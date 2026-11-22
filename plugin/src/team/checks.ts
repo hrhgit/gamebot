@@ -1,5 +1,5 @@
 import { createHash, randomUUID } from 'node:crypto'
-import { readFileSync } from 'node:fs'
+import { lstatSync, readFileSync } from 'node:fs'
 import { lstat, mkdir, open, readdir, realpath, rename, unlink } from 'node:fs/promises'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
@@ -7,9 +7,19 @@ import type { TeamOptions } from './types.ts'
 
 // Source runs from src/team, and the packaged plugin runs from lib.
 const baseFile = fileURLToPath(new URL(import.meta.url.endsWith('.ts') ? '../../seed/checks/base.mjs' : '../seed/checks/base.mjs', import.meta.url))
+const examples = join(dirname(baseFile), '..', 'rules', 'base.json')
 const reportFile = 'records/checks.md'
 const skipped = new Set(['data', 'node_modules', '.git'])
-const requiredChecks = ['api', 'grammar', 'replay', 'talk_slots', 'talk_replies', 'rules', 'map']
+const requiredChecks = ['api', 'grammar', 'replay', 'talk_slots', 'talk_replies', 'rules', 'map', 'kit']
+
+export function enforcedBase(teamDir: string): string {
+  const path = join(teamDir, 'checks', 'base.mjs')
+  return lstatSync(path, { throwIfNoEntry: false })?.isFile() ? path : baseFile
+}
+
+export function baseArgs(script: string, world: string): string[] {
+  return [script, '--world', world, '--json', ...(script === baseFile ? [] : ['--example-rules', examples])]
+}
 
 interface BaseCheck {
   name: string
@@ -87,7 +97,7 @@ export async function workFingerprint(root: string): Promise<string> {
   return createHash('sha256').update(JSON.stringify(files)).digest('hex')
 }
 
-function baseResult(process: CheckProcess): BaseResult | null {
+export function baseResult(process: CheckProcess): BaseResult | null {
   if (process.code !== 0 || process.truncated || process.timedOut) return null
   try {
     const result = JSON.parse(process.stdout) as BaseResult
@@ -204,7 +214,7 @@ export class TeamChecks {
       let base: BaseResult | null = null
       let baseError: string | null = null
       try {
-        const execution = await this.runProcess([baseFile, '--world', workDir, '--json'], workDir, 130_000, signal, true)
+        const execution = await this.runProcess(baseArgs(enforcedBase(this.options.dir), workDir), workDir, 130_000, signal, true)
         base = baseResult(execution)
         if (!base) baseError = execution.timedOut ? '基础检查运行超时' : '基础检查未返回完整结果'
       } catch { baseError = '无法在工作目录沙箱内运行基础检查' }

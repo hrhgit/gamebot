@@ -192,13 +192,15 @@ function textChanges(base, world, files) {
   return { rows: changes.filter(row => !row.file.startsWith('data/') || !authored.has(signature(row))), unavailable }
 }
 
-export function guard(baseDir, worldDir, out) {
+export function guard(baseDir, worldDir, out, generated) {
   const base = realpathSync(baseDir)
   const world = realpathSync(worldDir)
   const output = outputDirectory(out, [base, world])
   const previous = inventory(base)
   const current = inventory(world)
-  const generation = regenerate(world, current)
+  // The plugin can run the two builders in separately confined children.
+  const generation = generated ? { runs: [], differences: changes(current, inventory(generated)) } : regenerate(world, current)
+  if (generated) generation.consistent = generation.differences.length === 0
   const files = changes(previous, current).map(row => ({
     ...row, outsideLogicScope: row.file.startsWith('checks/') && row.file !== 'checks/base.mjs' &&
       !row.file.startsWith('checks/kit/'),
@@ -232,12 +234,12 @@ export function guard(baseDir, worldDir, out) {
 }
 
 await cli(import.meta.url, async argv => {
-  const usage = 'guard.mjs --base <改之前的游戏目录> --world <改之后的游戏目录>'
-  const args = argsFor(argv, { base: 1, world: 1 }, 0, 0, usage)
+  const usage = 'guard.mjs --base <改之前的游戏目录> --world <改之后的游戏目录> [--generated <已重建的副本>]'
+  const args = argsFor(argv, { base: 1, world: 1, generated: 1 }, 0, 0, usage)
   const base = requireOption(args.base, 'base', usage)
   const world = requireOption(args.world, 'world', usage)
   const output = outputDirectory(process.cwd(), [base, world])
-  const result = await withLock(output, '.guard.lock', () => guard(base, world, output))
+  const result = await withLock(output, '.guard.lock', () => guard(base, world, output, args.generated))
   console.log(result.summary)
   console.log('报告已写入 guard.md 和 guard.json。')
   if (!result.consistent) process.exitCode = 1

@@ -36,7 +36,9 @@ async function outcome(child: Subprocess, timer: AbortSignal): Promise<CheckProc
 }
 
 /** Uses the same confinement and managed subprocess services as the member's shell. */
-export function sandboxedChecks(ctx: Context, nodeFlags: readonly string[] = []): RunCheckProcess {
+export function sandboxedChecks(
+  ctx: Context, nodeFlags: readonly string[] = [], settings: { workspaceRoot?: string; outputLimit?: number } = {},
+): RunCheckProcess {
   return async (args, cwd, timeoutMs, parent, base) => {
     const sandbox = ctx.get('sandbox')
     const subprocess = ctx.get('subprocess') as SubprocessProvider | undefined
@@ -47,7 +49,7 @@ export function sandboxedChecks(ctx: Context, nodeFlags: readonly string[] = [])
     const launch = async (command: string[], stdio: Stdio, childSignal = signal, broker = false) => {
       childSignal.throwIfAborted()
       const argv = [process.execPath, ...nodeFlags, ...command]
-      const confined = await sandbox.confine(argv, { mode: 'workspace-write', workspaceRoot: cwd }, childSignal)
+      const confined = await sandbox.confine(argv, { mode: 'workspace-write', workspaceRoot: settings.workspaceRoot ?? cwd }, childSignal)
       childSignal.throwIfAborted()
       if (confined.argv.length <= argv.length) throw new Error('沙箱未提供受限的启动命令')
       return subprocess.spawn({
@@ -56,7 +58,8 @@ export function sandboxedChecks(ctx: Context, nodeFlags: readonly string[] = [])
       })
     }
     if (!base) {
-      const child = await launch(args, { stdin: 'ignore', stdout: collected(8000), stderr: collected(8000) })
+      const limit = settings.outputLimit ?? 8000
+      const child = await launch(args, { stdin: 'ignore', stdout: collected(limit), stderr: collected(limit) })
       try { return await outcome(child, timer) } finally { child.terminate(); await child.waitForExit() }
     }
 
@@ -81,19 +84,21 @@ export function sandboxedChecks(ctx: Context, nodeFlags: readonly string[] = [])
       for await (const line of wire) {
         if (!line.startsWith(marker)) continue
         const frame = JSON.parse(line.slice(marker.length))
-        if (frame.type === 'grammar') {
-          const grammarTimer = AbortSignal.timeout(Math.min(120_000, frame.ms))
+        if (frame.type === 'grammar' || frame.type === 'kit') {
+          const type = frame.type
+          const checkTimer = AbortSignal.timeout(Math.min(120_000, frame.ms))
+          const command = type === 'kit' ? ['checks/kit/selftest.mjs'] : ['grammar/parse.mjs', '--examples']
           tasks.push((async () => {
-            const child = await launch(['grammar/parse.mjs', '--examples'], {
+            const child = await launch(command, {
               stdin: 'ignore', stdout: collected(4000), stderr: collected(4000),
-            }, AbortSignal.any([signal, grammarTimer]))
+            }, AbortSignal.any([signal, checkTimer]))
             try {
-              const result = await outcome(child, grammarTimer)
+              const result = await outcome(child, checkTimer)
               const text = [result.stdout, result.stderr].filter(Boolean).join('\n')
-              send({ type: 'grammar', ok: result.code === 0 && !result.timedOut,
-                text: result.timedOut ? '沟通语法检查超时' : text || `解析器退出码 ${result.code ?? '无'}` })
+              send({ type, ok: result.code === 0 && !result.timedOut && !result.truncated,
+                text: result.timedOut ? '检查运行超时' : text || `检查退出码 ${result.code ?? '无'}` })
             } finally { child.terminate(); await child.waitForExit() }
-          })().catch(() => send({ type: 'grammar', ok: false, text: '无法在工作目录沙箱内运行解析器' })))
+          })().catch(() => send({ type, ok: false, text: '无法在工作目录沙箱内运行检查' })))
           continue
         }
         const id = frame.id

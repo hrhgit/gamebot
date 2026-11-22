@@ -3,8 +3,10 @@ import { existsSync, mkdirSync, mkdtempSync, readFileSync, realpathSync, rmSync,
 import { tmpdir } from 'node:os'
 import { basename, dirname, join } from 'node:path'
 import { test, type TestContext } from 'node:test'
+import type { IncomingMessage, ServerResponse } from 'node:http'
 import { setTimeout as sleep } from 'node:timers/promises'
 import { Config } from '../src/dsh/plugin.ts'
+import { registerHttp, type WebServerLike } from '../src/dsh/http.ts'
 import { DEFAULT_TEAM_OPTIONS, Team, charter } from '../src/team/index.ts'
 import type {
   BranchReviewRequest, BranchSubmission, BranchVerdict, Member, MemberState, ReviewRequest, ReviewResult,
@@ -64,7 +66,7 @@ function fixture(t: TestContext, overrides: Partial<TeamOptions> = {}) {
     return {
       code: 0, timedOut: false, truncated: false, stderr: '', stdout: JSON.stringify({
         rules,
-        checks: ['api', 'grammar', 'replay', 'talk_slots', 'talk_replies', 'rules', 'map'].map(name => {
+        checks: ['api', 'grammar', 'replay', 'talk_slots', 'talk_replies', 'rules', 'map', 'kit'].map(name => {
           const ok = passed && (name !== 'rules' || rules.counted !== null)
           return { name, title: name, ok, total: ok ? 0 : 1, problems: ok ? [] : ['试玩没走通'] }
         }),
@@ -107,6 +109,11 @@ test('branch reviewer configuration is optional and supports a provider, model a
   assert.equal(defaults.reviewEverySteps, 2000)
   assert.equal(defaults.reviewEveryRules, 500)
   assert.equal(defaults.reviewSettleMinutes, 15)
+  assert.deepEqual([
+    defaults.reviewParallel, defaults.reviewMaxPlayers, defaults.reviewMaxHours, defaults.reviewPlayerBudget,
+  ], [6, 40, 2, 60])
+  assert.deepEqual(defaults.reviewFixer, { provider: 'magpie-responses', model: 'codex/gpt-6.2-sol', effort: 'high' })
+  assert.deepEqual(defaults.reviewPlayer, { provider: 'magpie-responses', model: 'codex/gpt-6-luna', effort: 'high' })
   assert.equal(defaults.maxAwake, 10)
   assert.equal(defaults.branchReviewMinutes, 30)
   const route = { provider: 'fixture', model: 'playtester', effort: 'medium' }
@@ -188,6 +195,56 @@ test('manual review settles, then halts unfinished work and cancels an unfinishe
   assert.equal(member(team, 'b1').branch?.submission, undefined)
   assert.equal(member(team, 'b1').resting, false)
   assert.deepEqual(team.status().queue, [])
+})
+
+test('aborting while settling hands the team back without calling the review runner', async t => {
+  const f = fixture(t)
+  let reviews = 0
+  const { team, host } = f.start(async () => { reviews++; return outcome })
+  await team.start()
+  host.states.set('a1', 'working')
+  assert.equal(team.requestReview(), true)
+  assert.equal(team.status().phase, 'settling')
+  assert.equal(team.abortReview(), true)
+  await until(() => team.status().phase === 'generating')
+  await until(() => host.heard('a1').length > 1)
+  assert.equal(reviews, 0)
+  assert.deepEqual(team.status().lastReview, { round: 1, aborted: true })
+})
+
+test('review HTTP actions require authentication and expose progress and abort outcomes', async t => {
+  const f = fixture(t)
+  const { team } = f.start(async request => {
+    request.progress?.({ round: 1, phase: 'playing', playersRunning: 2, playersFinished: 1, branchesPending: 3, issues: 4, fixer: 'working' })
+    await hold(request.signal).catch(() => {})
+    return { merged: false, gate: { passed: false, reasons: ['中止'] }, branchIssues: {} }
+  })
+  await team.start()
+  let route: Parameters<WebServerLike['register']>[0]
+  let rejected = true
+  registerHttp({ register(value) { route = value; return () => {} } }, {} as Parameters<typeof registerHttp>[1],
+    () => rejected ? 401 : undefined, {}, {
+      team, readModels: async () => ({ models: [], assignments: {} }), writeModels: async () => ({ models: [], assignments: {} }),
+    })
+  async function call(path: string, method = 'POST') {
+    let status = 0
+    let data: ReturnType<Team['status']> & { accepted?: boolean }
+    await route.handler({ url: '/gamebot/api/team/' + path, method } as IncomingMessage, {
+      writeHead(code: number) { status = code },
+      end(text: string) { data = JSON.parse(text) },
+    } as unknown as ServerResponse)
+    return { status, data: data! }
+  }
+  assert.equal((await call('review')).status, 401)
+  rejected = false
+  assert.equal((await call('review/abort')).status, 409)
+  assert.equal((await call('review')).status, 202)
+  await until(() => team.status().reviewProgress?.issues === 4)
+  assert.equal((await call('state', 'GET')).data.reviewProgress?.branchesPending, 3)
+  assert.equal((await call('review')).status, 409)
+  assert.equal((await call('review/abort')).status, 202)
+  await until(() => team.status().phase === 'generating')
+  assert.equal((await call('state', 'GET')).data.lastReview?.result?.merged, false)
 })
 
 test('a branch review can finish while the team is settling', async t => {

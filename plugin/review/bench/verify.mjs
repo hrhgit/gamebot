@@ -25,7 +25,7 @@ function diceOnlyText(before, after) {
   return changed.length > 0 && changed.every(index => allowed.has(index))
 }
 
-export async function verify(round, world, kit) {
+export async function verify(round, world, kit, out = round) {
   const engine = await openWorld(world, { kit })
   const sources = new Map([[engine.root, Promise.resolve(engine)]])
   const issues = roundRecords(round, 'issues.jsonl').filter(({ entry }) => entry.kind === 'issue')
@@ -95,15 +95,16 @@ export async function verify(round, world, kit) {
     ]),
     ...rendering('原记录', row.before), ...rendering('目标版本', row.after),
   ])].join('\n')
-  writeReports(round, 'verify', { world: engine.root, counts, issues: rows }, markdown + '\n')
+  writeReports(out, 'verify', { world: engine.root, counts, issues: rows }, markdown + '\n')
   return summary
 }
 
 await cli(import.meta.url, async argv => {
-  const usage = 'verify.mjs --round <轮目录> --world <另一份游戏目录> [--kit <目录>]'
-  const args = argsFor(argv, { round: 1, world: 1, kit: 1 }, 0, 0, usage)
+  const usage = 'verify.mjs --round <轮目录> --world <另一份游戏目录> [--kit <目录>] [--out <目录>]'
+  const args = argsFor(argv, { round: 1, world: 1, kit: 1, out: 1 }, 0, 0, usage)
   const world = requireOption(args.world, 'world', usage)
   const round = outputDirectory(requireOption(args.round, 'round', usage), [world])
-  console.log(await withLock(round, '.verify.lock', () => verify(round, world, args.kit)))
+  const out = args.out ? outputDirectory(args.out, [world]) : round
+  console.log(await withLock(out, '.verify.lock', () => verify(round, world, args.kit, out)))
   console.log('报告已写入 verify.md 和 verify.json。')
 })

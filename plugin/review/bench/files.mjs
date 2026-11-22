@@ -78,15 +78,22 @@ function physical(path) {
 
 const protectedRoots = ['play', 'fix', 'merge', 'kit'].map(name =>
   fileURLToPath(new URL(`../../../review/r1/${name}`, import.meta.url)))
+const canRead = path => !process.permission || process.permission.has('fs.read', path)
 
 export function outputDirectory(directory, worlds = []) {
   const root = physical(directory)
-  const protectedWorlds = [...protectedRoots, ...worlds].map(physical)
+  // A restricted player may not even stat the old fixture paths. Keep the
+  // lexical exclusions without requesting access to those unrelated worlds.
+  const protectedWorlds = [
+    ...protectedRoots.map(path => canRead(path) ? physical(path) : resolve(path)),
+    ...worlds.map(physical),
+  ]
   if (protectedWorlds.some(world => inside(world, root))) {
     throw new Error('输出目录位于只读游戏或工具目录，请换用独立的审查目录')
   }
   for (let cursor = root; ; cursor = dirname(cursor)) {
-    if (existsSync(join(cursor, 'engine', 'game.mjs'))) {
+    const engine = join(cursor, 'engine', 'game.mjs')
+    if (canRead(engine) && existsSync(engine)) {
       throw new Error('输出目录位于游戏内，请换用独立的审查目录')
     }
     if (dirname(cursor) === cursor) break

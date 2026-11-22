@@ -139,7 +139,11 @@ Gamebot 的建造系统，做成 dsh 插件。有两种运行方式，由配置�
 
 `maxAwake`（10）计入醒着的成员、没有提交待机的分身和正在跑的临时试玩。分身提交待机时把自己的名额交给临时试玩，等待试玩时也不占名额。试玩未通过、分身要接着写时，直接接回这个名额。达到上限时分身工具返回满员，未取得名额的试玩和待机分身的唤醒进入持久队列。新队伍创建的普通成员数最多取 `initialAgents` 和 `maxAwake` 中较小的一个。调低 `maxAwake` 后重启，有可能仍有超过新上限的成员醒着，等名额降到上限以下后再接收新的工作。
 
-队伍把生成、收尾、审查、交回四个阶段、轮次和计数基准存入 `state.json`。默认每增长 2000 步或 500 条有效规则触发，收尾最多 15 分钟。集成方可向 `mountTeam` 传入 `ReviewRunner`，再调用 `Team.requestReview()` 和 `Team.abortReview()`。中止信号要求实现方停止工作并在合并前检查取消，队伍等实现方停止后交回。重启后同一轮使用相同编号。未接入 `ReviewRunner` 时，触发只记日志并重置基准。
+队伍把生成、收尾、审查、交回四个阶段、轮次和计数基准存入 `state.json`。默认每增长 2000 步或 500 条有效规则触发，收尾最多 15 分钟。面板可点“现在审查”和“中止这一轮审查”。对应接口是 `POST /gamebot/api/team/review` 和 `POST /gamebot/api/team/review/abort`，进度和上轮结果可从 `GET /gamebot/api/team/state` 读取。
+
+每轮在 `<teamDir>/review/r<N>/` 保存快照、会话进度和报告。先验证工作副本的 `checks/kit/selftest.mjs`，再由试玩会话记下问题、修复会话处理逻辑。重启时接着处理同一轮。中止时停止会话，直接交回。通过改动范围、检查回归和问题复作的检查后，且工作目录仍与快照一致，才把修改合进去。反馈写在 `records/review-<日期>-r<N>.md`。
+
+`reviewParallel`、`reviewMaxPlayers`、`reviewMaxHours`、`reviewPlayerBudget` 缺省分别为 6、40、2 小时、60 次互动。到累计派发或时间上限会停止当时仍在跑的试玩会话。`reviewFixer` 和 `reviewPlayer` 用 `provider`、`model` 和 `effort` 指定，缺省是 `magpie-responses` 下的 `codex/gpt-6.2-sol` 和 `codex/gpt-6-luna`，思考强度均为 `high`。配置的模型查不到时，本轮不启动，面板显示原因。
 
 dsh 重启会尝试恢复原先运行中的队伍，运行时间到期时直接停下。交回和唤醒待机分身的消息先存盘，再送进会话收件箱。重启会重发尚未确认落盘的消息，因此成员偶尔会看到重复消息。
 
@@ -149,7 +153,7 @@ dsh 重启会尝试恢复原先运行中的队伍，运行时间到期时直接�
 
 队伍启动或恢复后检查一次。全队之后每走 `checkEverySteps` 步（默认 100），如果工作目录里的文件有增删或修改时间有变化，就再检查一次。比较时跳过 `data/`、`node_modules/`、`.git/` 和 `records/checks.md`。设为 0 可关闭按步检查。面板上的“跑一次检查”或 `POST /gamebot/api/team/check` 可以随时发起检查，接口返回 202，最新摘要可用 `GET /gamebot/api/team/state` 查看。同一时间只运行一轮检查。
 
-插件用自己随种子发布的 `seed/checks/base.mjs` 跑基础检查，再逐个运行工作目录 `checks/` 中除 `base.mjs` 以外的 `.mjs`。检查进程使用 dsh 的 `workspace-write` 沙箱。结果写到工作目录的 `records/checks.md` 和队伍目录的 `checks.json`，运行记录里留一行摘要。有未通过的项，且问题和上次通知不一样时，醒着的成员会收到一条【系统】消息。全过时只写结果，清空上次通知的记录，之后同样的问题再出现也会通知。检查失败只作提示。
+基础检查优先使用通过审查后另存的 `<teamDir>/checks/base.mjs`，缺省用种子内的 `seed/checks/base.mjs`。随后逐个运行工作目录 `checks/` 中除 `base.mjs` 以外的 `.mjs`。检查进程使用 dsh 的 `workspace-write` 沙箱。结果写到工作目录的 `records/checks.md` 和队伍目录的 `checks.json`，运行记录里留一行摘要。有未通过的项，且问题和上次通知不一样时，醒着的成员会收到一条【系统】消息。全过时只写结果，清空上次通知的记录，之后同样的问题再出现也会通知。检查失败只作提示。
 
 `maxRules` 默认是 0。设为正数后，检查列出的有效规则达到该条数时，队伍会停止，种子自带的示例规则编号不计入。停止原因在面板和队伍运行记录里查看。
 

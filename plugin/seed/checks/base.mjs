@@ -7,8 +7,8 @@ import { resolve } from 'node:path'
 import { createInterface } from 'node:readline'
 import { isDeepStrictEqual, parseArgs } from 'node:util'
 
-const names = ['api', 'grammar', 'replay', 'talk_slots', 'talk_replies', 'rules', 'map']
-const titles = ['出口', '沟通语法', '能重放', '说话时的空和选项', '不同的话有不同的回答', '规则', '地图']
+const names = ['api', 'grammar', 'replay', 'talk_slots', 'talk_replies', 'rules', 'map', 'kit']
+const titles = ['出口', '沟通语法', '能重放', '说话时的空和选项', '不同的话有不同的回答', '规则', '地图', '检查工具']
 const checks = Object.fromEntries(names.map((name, i) => [name, { name, title: titles[i], ok: true, problems: [], total: 0 }]))
 const interactionChecks = {
   menu_flow: '菜单入口、选项与取消',
@@ -87,19 +87,19 @@ function validate(op, answer) {
 // checker owns its children directly, with the same JSON-lines checks.
 function broker() {
   const children = new Map()
-  let grammar
+  const checks = new Map()
   const send = frame => process.stderr.write(`GAMEBOT_CHECK ${JSON.stringify(frame)}\n`)
   const input = createInterface({ input: process.stdin, crlfDelay: Infinity })
   input.on('line', line => {
     const frame = JSON.parse(line)
-    if (frame.type === 'grammar') { grammar?.(frame); return }
+    if (checks.has(frame.type)) { checks.get(frame.type)(frame); return }
     const child = children.get(frame.id)
     if (frame.type === 'data') child?.data(frame.text)
     if (frame.type === 'end') child?.end(frame.reason)
   })
   input.on('close', () => {
     for (const child of children.values()) child.end('检查进程的通信已关闭')
-    grammar?.({ ok: false, text: '检查进程的通信已关闭' })
+    for (const finish of checks.values()) finish({ ok: false, text: '检查进程的通信已关闭' })
   })
   return {
     api(id, data, end) {
@@ -110,8 +110,8 @@ function broker() {
         close() { children.delete(id); send({ type: 'close', id }) },
       }
     },
-    grammar(ms) {
-      return new Promise(resolve => { grammar = resolve; send({ type: 'grammar', ms }) })
+    check(type, ms) {
+      return new Promise(resolve => { checks.set(type, resolve); send({ type, ms }) })
     },
     close() { input.close(); process.stdin.pause() },
   }
@@ -131,10 +131,12 @@ function local(world) {
         close() { child.stdin.end(); child.stdout.destroy(); child.kill() },
       }
     },
-    grammar(ms) {
+    check(type, ms) {
       return new Promise(resolve => {
         const signal = AbortSignal.timeout(ms)
-        const child = launch('grammar/parse.mjs', ['--examples'], ['ignore', 'pipe', 'pipe'], signal)
+        const child = type === 'kit'
+          ? launch('checks/kit/selftest.mjs', [], ['ignore', 'pipe', 'pipe'], signal)
+          : launch('grammar/parse.mjs', ['--examples'], ['ignore', 'pipe', 'pipe'], signal)
         let text = ''
         const keep = chunk => { text = (text + chunk).slice(-4000) }
         child.stdout.setEncoding('utf8').on('data', keep)
@@ -142,9 +144,9 @@ function local(world) {
         child.on('error', error => {
           child.stdout.destroy()
           child.stderr.destroy()
-          resolve({ ok: false, text: signal.aborted ? '沟通语法检查超时' : `无法运行解析器（${error.code ?? '启动失败'}）` })
+          resolve({ ok: false, text: signal.aborted ? '检查运行超时' : `无法运行检查（${error.code ?? '启动失败'}）` })
         })
-        child.on('close', code => resolve({ ok: code === 0, text: text || `解析器退出码 ${code ?? '无'}` }))
+        child.on('close', code => resolve({ ok: code === 0, text: text || `检查退出码 ${code ?? '无'}` }))
       })
     },
     close() {},
@@ -720,11 +722,19 @@ async function interactions(api) {
 
 async function run(world, seed, budget, timeout, transport) {
   const grammar = attempt('grammar', async () => {
-    const result = await transport.grammar(Math.max(1, deadline - Date.now()))
+    const result = await transport.check('grammar', Math.max(1, deadline - Date.now()))
     if (!result.ok) {
       const lines = result.text.trimEnd().split(/\r?\n/).slice(-5).filter(Boolean)
       for (const line of lines.length ? lines : ['沟通语法检查失败']) problem('grammar', line)
     }
+  })
+  const kit = attempt('kit', async () => {
+    if (!existsSync(resolve(world, 'checks/kit/selftest.mjs'))) {
+      problem('kit', '还没有 checks/kit（它是什么、要提供什么，见 checks/README.md）')
+      return
+    }
+    const result = await transport.check('kit', Math.max(1, deadline - Date.now()))
+    if (!result.ok) for (const line of result.text.trim().split(/\r?\n/)) problem('kit', line || '检查工具自测失败')
   })
   try {
     if (!existsSync(resolve(world, 'api.mjs'))) {
@@ -746,7 +756,7 @@ async function run(world, seed, budget, timeout, transport) {
         rules.counted = 0
         let examples = new Set()
         try {
-          const base = JSON.parse(readFileSync(new URL('../rules/base.json', import.meta.url), 'utf8'))
+          const base = JSON.parse(readFileSync(values['example-rules'] ?? new URL('../rules/base.json', import.meta.url), 'utf8'))
           examples = new Set(base.rules_example.map(rule => rule.id))
         } catch { /* A standalone copy may not have the example rules. */ }
         for (const rule of listed) {
@@ -766,12 +776,13 @@ async function run(world, seed, budget, timeout, transport) {
     } finally { api.close() }
     const mapApi = connect(transport, 2, timeout, seed, select)
     try { await attempt('map', () => checkMap(mapApi)) } finally { mapApi.close() }
-  } finally { await grammar; transport.close() }
+  } finally { await Promise.all([grammar, kit]); transport.close() }
 }
 
 const { values } = parseArgs({ options: {
   world: { type: 'string', default: '.' }, json: { type: 'boolean' }, seed: { type: 'string', default: '1' },
   budget: { type: 'string', default: '3000' }, timeout: { type: 'string', default: '10000' },
+  'example-rules': { type: 'string' },
 } })
 const [seed, budget, timeout] = [values.seed, values.budget, values.timeout].map(Number)
 if (![seed, budget, timeout].every(Number.isSafeInteger) || budget < 1 || timeout < 1

@@ -3,6 +3,11 @@
 import { createInterface } from 'node:readline'
 import { randomUUID } from 'node:crypto'
 
+if (process.argv[1]?.endsWith('selftest.mjs')) {
+  console.log(config.kitFailure ?? '检查工具可用')
+  process.exit(config.kitFailure ? 1 : 0)
+}
+
 const random = config.random ? randomUUID() : ''
 const choice = (id, label, kind) => ({ id, label, kind })
 const cancel = choice('cancel', '取消', 'cancel')
@@ -131,3 +136,4 @@ for await (const line of createInterface({ input: process.stdin })) {
   const request = JSON.parse(line)
   console.log(config.brokenNew && request.op === 'new' ? '非 JSON' : config.output ?? JSON.stringify(respond(request)))
 }
+

@@ -11,6 +11,10 @@ import { DEFAULT_TEAM_OPTIONS } from '../team/index.ts'
 import { registerHttp } from './http.ts'
 import { mountTeam } from './team_host.ts'
 import type { MountedTeam } from './team_host.ts'
+import { createReviewRunner } from '../review/runner.ts'
+import { DEFAULT_REVIEW_OPTIONS } from '../review/types.ts'
+import { sandboxedChecks } from './check_runner.ts'
+import { createReviewHost } from './review_host.ts'
 
 export const name = 'dsh-gamebot-growth'
 export const inject = ['webServer', 'connection', 'llm', 'agents', 'sessions', 'sessionController', 'workspaceRegistry', 'tools', 'systemPrompt']
@@ -18,6 +22,7 @@ export const inject = ['webServer', 'connection', 'llm', 'agents', 'sessions', '
 export type Config = Schemastery.TypeT<typeof Config>
 
 const modelKey = z.union([z.const('glm'), z.const('hy4')])
+const reviewModel = () => z.object({ provider: z.string().required(), model: z.string().required(), effort: z.string() })
 
 export const Config = z.object({
   mode: z.union([z.const('team'), z.const('pipeline')]).default('team').description('team：几个对等的智能体自由协作；pipeline：早先那条固定分工的流水线'),
@@ -42,6 +47,12 @@ export const Config = z.object({
   reviewEverySteps: z.natural().default(DEFAULT_TEAM_OPTIONS.reviewEverySteps).description('从上一轮交回算起，触发审查所需的全队步数，0 表示关闭'),
   reviewEveryRules: z.natural().default(DEFAULT_TEAM_OPTIONS.reviewEveryRules).description('从上一轮交回算起，触发审查所需的有效规则增量，0 表示关闭'),
   reviewSettleMinutes: z.number().min(0).default(DEFAULT_TEAM_OPTIONS.reviewSettleMinutes).description('审查前最多收尾多久，单位为分钟'),
+  reviewParallel: z.natural().min(1).default(DEFAULT_REVIEW_OPTIONS.reviewParallel).description('同时运行的试玩会话上限'),
+  reviewMaxPlayers: z.natural().min(1).default(DEFAULT_REVIEW_OPTIONS.reviewMaxPlayers).description('一轮累计派发的试玩会话上限'),
+  reviewMaxHours: z.number().min(0).default(DEFAULT_REVIEW_OPTIONS.reviewMaxHours).description('一轮试玩的时间上限，单位为小时'),
+  reviewPlayerBudget: z.natural().min(1).default(DEFAULT_REVIEW_OPTIONS.reviewPlayerBudget).description('一个试玩会话的互动预算'),
+  reviewFixer: reviewModel().default(DEFAULT_REVIEW_OPTIONS.reviewFixer).description('修复者的模型'),
+  reviewPlayer: reviewModel().default(DEFAULT_REVIEW_OPTIONS.reviewPlayer).description('试玩者的模型'),
   maxAwake: z.natural().min(1).default(DEFAULT_TEAM_OPTIONS.maxAwake).description('普通成员、醒着的分身和临时审查的合计上限'),
   branchReviewMinutes: z.number().min(0).default(DEFAULT_TEAM_OPTIONS.branchReviewMinutes).description('每次临时支线审查的超时分钟数'),
   branchReviewer: z.union([z.object({
@@ -121,6 +132,24 @@ export async function apply(ctx: Context, config: Config): Promise<void> {
     const agentPool = config.agentPool.length ? config.agentPool : [{
       provider: config.agentProvider || config.provider, model: config.agentModel || config.glmModel, effort: agentEffort,
     }]
+    const reviewOptions = {
+      reviewParallel: config.reviewParallel, reviewMaxPlayers: config.reviewMaxPlayers, reviewMaxHours: config.reviewMaxHours,
+      reviewPlayerBudget: config.reviewPlayerBudget, reviewFixer: config.reviewFixer, reviewPlayer: config.reviewPlayer,
+    }
+    const check = sandboxedChecks(ctx)
+    const run = sandboxedChecks(ctx, [], { outputLimit: 256 * 1024 })
+    const review = createReviewRunner(reviewOptions, {
+      host: createReviewHost(ctx, reviewOptions, agentPool, config.fallbackRestMinutes * 60_000, teamDir),
+      check, run,
+      selftest: (args, cwd, reports, signal) =>
+        sandboxedChecks(ctx, [], { workspaceRoot: reports, outputLimit: 256 * 1024 })(args, cwd, 60_000, signal, false),
+      privateLabels: async () => [
+        config.provider, config.agentProvider, config.agentModel, config.glmModel, config.hy4Model,
+        ...[...agentPool, ...(config.branchReviewer ? [config.branchReviewer] : []),
+          ...((await mounted?.readModels().catch(() => undefined))?.models ?? [])]
+          .flatMap(model => [model.provider, model.model]),
+      ],
+    })
     mounted = await mountTeam(ctx, {
       provider: config.provider, agentPool, agentEffort,
       digestModel: config.digestModel === 'glm' ? config.glmModel : config.hy4Model, playerModel: config.hy4Model, toolEffort: config.reasoningEffort,
@@ -133,7 +162,8 @@ export async function apply(ctx: Context, config: Config): Promise<void> {
       keepLines: DEFAULT_TEAM_OPTIONS.keepLines, maxSamples: DEFAULT_TEAM_OPTIONS.maxSamples,
       reviewEverySteps: config.reviewEverySteps, reviewEveryRules: config.reviewEveryRules, reviewSettleMinutes: config.reviewSettleMinutes,
       maxAwake: config.maxAwake, branchReviewMinutes: config.branchReviewMinutes, branchReviewer: config.branchReviewer ?? undefined,
-    })
+      ...reviewOptions,
+    }, review)
   }
   const models = { provider: config.provider, glm: config.glmModel, hy4: config.hy4Model, reasoningEffort: config.reasoningEffort, roles: { ...ROLE_MODEL, checker: config.checkerModel } }
   ctx.effect(() => async () => { scheduler.stop(true); await scheduler.idle() }, 'gamebot: scheduler')

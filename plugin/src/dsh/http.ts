@@ -50,6 +50,14 @@ export function registerHttp(server: WebServerLike, scheduler: Scheduler, author
         else if (method === 'POST' && route === 'start') { void team.start(); writeJson(response, 200, await teamState()) }
         else if (method === 'POST' && route === 'stop') { team.stop('手动停止'); writeJson(response, 200, await teamState()) }
         else if (method === 'POST' && route === 'check') { void team.checkNow(); writeJson(response, 202, await teamState()) }
+        else if (method === 'POST' && route === 'review') {
+          const accepted = team.requestReview()
+          writeJson(response, accepted ? 202 : 409, { ...await teamState(), accepted, ...(!accepted && { error: '目前不能开始审查' }) })
+        }
+        else if (method === 'POST' && route === 'review/abort') {
+          const accepted = team.abortReview()
+          writeJson(response, accepted ? 202 : 409, { ...await teamState(), accepted, ...(!accepted && { error: '目前没有可以中止的审查' }) })
+        }
         else if (method === 'POST' && route === 'tell') {
           const input = await body(request)
           writeJson(response, 200, { result: team.tell(OWNER, String(input.to ?? ''), String(input.text ?? '')) })

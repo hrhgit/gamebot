@@ -1,5 +1,6 @@
 import type { ModelRoute, PoolModel } from './pool.ts'
 import type { CheckSummary } from './checks.ts'
+import { DEFAULT_REVIEW_OPTIONS, type ReviewOptions, type ReviewProgress } from '../review/types.ts'
 
 /** One agent of the team. Every member is a full, long-lived agent with its own conversation. */
 export interface Member {
@@ -65,12 +66,13 @@ export interface ReviewRequest {
   branches: readonly BranchRecord[]
   baseline: CheckSummary | null
   signal: AbortSignal
+  progress?(value: ReviewProgress): void
 }
 
 export interface ReviewResult {
   feedbackPath?: string
   merged: boolean
-  gate: { passed: boolean; reasons: string[] }
+  gate: { passed: boolean; reasons: string[]; files?: string[] }
   branchIssues: Record<string, string>
 }
 
@@ -117,7 +119,7 @@ export interface TeamModels {
   player(prompt: string, signal: AbortSignal): Promise<string>
 }
 
-export interface TeamOptions {
+export interface TeamOptions extends ReviewOptions {
   /** Where the team's own state lives (roster, digests, message log). Agents do not work here. */
   dir: string
   /** The directory the agents share and work in. */
@@ -156,6 +158,7 @@ export interface TeamOptions {
 }
 
 export const DEFAULT_TEAM_OPTIONS: Omit<TeamOptions, 'dir' | 'workDir'> = {
+  ...DEFAULT_REVIEW_OPTIONS,
   initialAgents: 3, waitMaxMinutes: 40, maxSteps: 0, checkEverySteps: 100, maxRules: 0, lightEveryRules: 0, maxHours: 0, stallMinutes: 0,
   nudgeSeconds: 15, nudgeMaxSeconds: 1200, digestChars: 6000, keepLines: 8, maxSamples: 8,
   reviewEverySteps: 2000, reviewEveryRules: 500, reviewSettleMinutes: 15, maxAwake: 10, branchReviewMinutes: 30,
@@ -193,6 +196,7 @@ export interface TeamStatus {
   members: MemberView[]; messages: Message[]; log: string[]
   phase: TeamPhase; round: number; reviewStepsLeft: number | null; reviewRulesLeft: number | null
   lastReview: ReviewOutcome | null
+  reviewProgress: ReviewProgress | null
   maxAwake: number; awake: number
   queue: Array<TeamQueueEntry & { active: boolean }>
 }

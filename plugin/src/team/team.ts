@@ -10,6 +10,7 @@ import {
   recordsNotice, restFailed, restPendingLabel, restRecovered, restingLabel, resumed, settling,
 } from './prompts.ts'
 import { Records } from './records.ts'
+import type { ReviewProgress } from '../review/types.ts'
 import type {
   BranchRecord, BranchSubmission, BranchVerdict, Digest, Line, Member, MemberView, Message, ReviewOutcome,
   ReviewRunner, TeamHost, TeamModels, TeamOptions, TeamPhase, TeamQueueEntry, TeamStatus,
@@ -130,6 +131,7 @@ export class Team {
   private forcedSettle = false
   private phaseJob: Promise<void> | undefined
   private reviewAbort: AbortController | undefined
+  private reviewProgress: ReviewProgress | null = null
   private readonly queue: TeamQueueEntry[] = []
   private readonly outbox: Delivery[] = []
   private sendingRun: number | undefined
@@ -593,6 +595,7 @@ export class Team {
       return false
     }
     this.review.phase = 'settling'
+    this.reviewProgress = null
     this.review.round++
     this.review.baseline = null
     this.review.abortRequested = false
@@ -614,7 +617,16 @@ export class Team {
 
   /** Cancel a running round. The runner must stop all work before handback. */
   abortReview(): boolean {
-    if (!this.running || this.review.phase !== 'reviewing') return false
+    if (!this.running) return false
+    if (this.review.phase === 'settling') {
+      clearTimeout(this.settleTimer)
+      this.settleTimer = undefined
+      this.checks?.cancel()
+      this.review.last = { round: this.review.round, aborted: true }
+      this.handback(this.checks?.summary?.counted ?? null)
+      return true
+    }
+    if (this.review.phase !== 'reviewing') return false
     this.review.abortRequested = true
     this.save()
     this.reviewAbort?.abort()
@@ -666,10 +678,11 @@ export class Team {
   private async runReviewPhase(run: number): Promise<void> {
     if (!this.current(run)) return
     if (this.review.phase === 'settling') {
+      const round = this.review.round
       await this.checks?.whenIdle()
-      if (!this.current(run)) return
+      if (!this.current(run) || this.review.phase !== 'settling' || round !== this.review.round) return
       const baseline = await this.runChecks(true)
-      if (!this.current(run)) return
+      if (!this.current(run) || this.review.phase !== 'settling' || round !== this.review.round) return
       this.review.baseline = baseline
       this.reviewPauseAt = Date.now()
       this.review.phase = 'reviewing'
@@ -685,6 +698,7 @@ export class Team {
         outcome.result = await this.reviewRunner!({
           round: this.review.round, workDir: this.options.workDir, teamDir: this.options.dir,
           branches: structuredClone(this.branches()), baseline: this.review.baseline, signal: abort.signal,
+          progress: value => { if (this.current(run) && this.review.phase === 'reviewing') this.reviewProgress = value },
         })
       } catch (error) {
         if (!abort.signal.aborted) outcome.error = error instanceof Error ? error.message : String(error)
@@ -693,7 +707,7 @@ export class Team {
       }
       if (!this.current(run)) return
       if (this.review.abortRequested) {
-        delete outcome.result
+        if (outcome.result?.gate.reasons[0] !== '中止' || outcome.result.merged) delete outcome.result
         outcome.aborted = true
         this.review.abortRequested = false
       } else if (abort.signal.aborted) return
@@ -725,6 +739,7 @@ export class Team {
     const feedback = result?.feedbackPath
     const path = feedback && !isAbsolute(feedback) && !feedback.split(/[\\/]/).includes('..') ? feedback : undefined
     this.review.phase = 'generating'
+    this.reviewProgress = null
     if (counted !== null && this.options.maxRules > 0 && counted >= this.options.maxRules) this.review.stopAtRules = counted
     this.review.deadline = null
     this.settlingMembers.clear()
@@ -1323,6 +1338,7 @@ export class Team {
       playerCalls: this.playerCalls, workDir: this.options.workDir, members, messages: this.messages.slice(-60), log: this.logLines.slice(-80),
       phase: this.review.phase, round: this.review.round, reviewStepsLeft: this.reviewStepsLeft(), reviewRulesLeft: this.reviewRulesLeft(),
       lastReview: structuredClone(this.review.last), maxAwake: this.options.maxAwake, awake: this.awakeCount(),
+      reviewProgress: this.reviewProgress ? { ...this.reviewProgress } : null,
       queue: this.queue.map(entry => ({ ...structuredClone(entry), active: this.isActive(entry) })),
     }
   }

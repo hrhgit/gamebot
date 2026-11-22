@@ -1,6 +1,7 @@
 // 从实走的选择中搜索每个阶段的起点，保存可重放的路线。
 import { alternatives, execute, resultRecord } from './actions.mjs'
 import { existsSync, readdirSync, rmSync } from 'node:fs'
+import { dirname } from 'node:path'
 import { openWorld } from './kit-loader.mjs'
 import { argsFor, cli, errorText, localFile, outputDirectory, readJSON, requireOption, withLock, writeJSON } from './files.mjs'
 
@@ -82,9 +83,9 @@ function trials(engine, state, option) {
     row.result && row.want && row.want !== natural.rolls.find(roll => engine.sameRoll(roll, row.rollAt))?.outcome)]
 }
 
-function search(engine, starts, stage, target, distance, order, run, rememberEnding) {
+function search(engine, starts, stage, target, distance, order, run, rememberEnding, acceptEnding = false) {
   const goals = engine.searchGoals(stage)
-  const reached = view => target === undefined ? Boolean(view.ending) : view.stage === target
+  const reached = view => view.stage === target || (Boolean(view.ending) && (target === undefined || acceptEnding))
   const estimate = (state, view) => {
     const viable = goals.filter(goal => engine.availableGoal(goal, view))
     return Math.min(30, ...viable.map(goal => {
@@ -166,7 +167,7 @@ function stepsTo(engine, node) {
   return steps.reverse()
 }
 
-export async function stages(world, out, kit, failAll = false) {
+export async function stages(world, out, kit, failAll = false, fromStages) {
   // 先撤掉清单，再按产物结构清理路线，包括上次中断时已写出的路线。
   const manifestFile = localFile(out, 'stages.json')
   const prior = readJSON(manifestFile, null)
@@ -252,16 +253,32 @@ export async function stages(world, out, kit, failAll = false) {
       ? `结局 · 找到 · ${ending.name} · ${ending.place} · ${ending.steps} 步${fallbackLabel(ending)}`
       : `结局 · 未找到 · 追加搜索了 ${ending.expanded} 个局面`)
     for (const [reason, count] of rejected) lines.push(`略过 ${count} 次试演 · ${reason}`)
+    if (fromStages) {
+      const initial = readJSON(fromStages).stages
+      report.starts = []
+      for (const entry of initial.filter(row => row.status === '找到')) {
+        const snapshot = readJSON(localFile(dirname(fromStages), entry.file))
+        const origin = { state: engine.restore(snapshot.snapshot) }
+        const stage = stageOf(origin)
+        const target = order[order.indexOf(stage.id) + 1]
+        const result = engine.view(origin.state).ending ? { found: [origin], expanded: 0 }
+          : search(engine, [origin], stage, target, distance, order, run, undefined, true)
+        const row = { stage: stage.id, target: target ?? '结局', status: result.found.length ? '找到' : '未找到', expanded: result.expanded }
+        report.starts.push(row)
+        lines.push(`从 ${row.stage} 出发 · ${row.status}下一阶段或结局`)
+      }
+    }
   }
   writeJSON(manifestFile, report)
   return lines.join('\n')
 }
 
 await cli(import.meta.url, async argv => {
-  const usage = 'stages.mjs --world <游戏目录> --out <目录> [--kit <目录>] [--fail-all]'
-  const args = argsFor(argv, { world: 1, out: 1, kit: 1, 'fail-all': 0 }, 0, 0, usage)
+  const usage = 'stages.mjs --world <游戏目录> --out <目录> [--kit <目录>] [--fail-all [--from-stages <普通起点清单>]]'
+  const args = argsFor(argv, { world: 1, out: 1, kit: 1, 'fail-all': 0, 'from-stages': 1 }, 0, 0, usage)
   const world = requireOption(args.world, 'world', usage)
   const out = outputDirectory(requireOption(args.out, 'out', usage), [world])
-  console.log(await withLock(out, '.stages.lock', () => stages(world, out, args.kit, Boolean(args['fail-all']))))
+  if (args['from-stages'] && !args['fail-all']) throw new Error('--from-stages 仅在 --fail-all 时使用')
+  console.log(await withLock(out, '.stages.lock', () => stages(world, out, args.kit, Boolean(args['fail-all']), args['from-stages'])))
   console.log('起点清单已写入 stages.json。')
 })

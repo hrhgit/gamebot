@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import { execFile, spawn } from 'node:child_process'
-import { cpSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
+import { cpSync, mkdirSync, mkdtempSync, readFileSync, rmSync, unlinkSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { setTimeout as delay } from 'node:timers/promises'
@@ -16,7 +16,7 @@ const seed = new URL('../seed/', import.meta.url)
 const base = fileURLToPath(new URL('checks/base.mjs', seed))
 const fixtureApi = readFileSync(new URL('fixtures/check_world.mjs', import.meta.url), 'utf8')
 const checkNames = [
-  'api', 'grammar', 'replay', 'talk_slots', 'talk_replies', 'rules', 'map',
+  'api', 'grammar', 'replay', 'talk_slots', 'talk_replies', 'rules', 'map', 'kit',
   'menu_flow', 'inventory', 'dialogue', 'action_feedback', 'clock_text', 'crossing', 'retreat', 'ending_flow',
 ]
 const execute = promisify(execFile)
@@ -30,6 +30,8 @@ function world(t: TestContext) {
   })
   const cwd = join(root, 'world')
   cpSync(new URL('grammar/', seed), join(cwd, 'grammar'), { recursive: true })
+  mkdirSync(join(cwd, 'checks/kit'), { recursive: true })
+  writeFileSync(join(cwd, 'checks/kit/selftest.mjs'), `const config = {}\n${fixtureApi}`)
   return { cwd, dir: join(root, 'team'), cleanups }
 }
 
@@ -55,6 +57,22 @@ test('all checks pass, map is seventh and example rules are excluded from counte
   assert.deepEqual(Object.keys(result.checks), checkNames)
   assert.deepEqual(result.checks.map, { name: 'map', title: '地图', ok: true, problems: [], total: 0 })
   assert.deepEqual(result.rules, { count: 3, counted: 2 })
+})
+
+test('kit is eighth and reports missing, failed and passing selftests', async t => {
+  const { cwd } = world(t)
+  api(cwd)
+  const file = join(cwd, 'checks/kit/selftest.mjs')
+  let result = await inspect(cwd)
+  assert.equal(Object.keys(result.checks)[7], 'kit')
+  assert.deepEqual(result.checks.kit, { name: 'kit', title: '检查工具', ok: true, problems: [], total: 0 })
+  unlinkSync(file)
+  result = await inspect(cwd)
+  assert.deepEqual(result.checks.kit.problems, ['还没有 checks/kit（它是什么、要提供什么，见 checks/README.md）'])
+  writeFileSync(file, `const config = { kitFailure: '引擎入口坏了' }\n${fixtureApi}`)
+  result = await inspect(cwd)
+  assert.equal(result.checks.kit.ok, false)
+  assert.match(result.checks.kit.problems[0], /引擎入口坏了/)
 })
 
 test('missing API leaves the grammar check independent', async t => {
@@ -255,7 +273,7 @@ test('check scheduling uses changes, skips generated reports, and can run when s
   const fixture = world(t)
   const { cwd, dir } = fixture
   api(cwd)
-  mkdirSync(join(cwd, 'checks'))
+  mkdirSync(join(cwd, 'checks'), { recursive: true })
   mkdirSync(join(cwd, 'data'))
   writeFileSync(join(cwd, 'checks/base.mjs'), 'throw Error("use the bundled copy")')
   writeFileSync(join(cwd, 'checks/local.mjs'), 'console.log("检查通过")')
@@ -298,7 +316,7 @@ test('counted rules stop the team without giving members the limit', async t => 
   const fixture = world(t)
   const { cwd } = fixture
   api(cwd)
-  mkdirSync(join(cwd, 'checks'))
+  mkdirSync(join(cwd, 'checks'), { recursive: true })
   writeFileSync(join(cwd, 'checks/local.mjs'), 'process.exitCode = 2')
   const { team, notices, halted } = teamFor(fixture, 2)
   await team.start()
@@ -341,7 +359,7 @@ test('member-check output changes do not repeat notices but a changed exit code 
   const fixture = world(t)
   const { cwd } = fixture
   api(cwd)
-  mkdirSync(join(cwd, 'checks'))
+  mkdirSync(join(cwd, 'checks'), { recursive: true })
   const check = join(cwd, 'checks', 'local.mjs')
   writeFileSync(check, 'console.log("第一次输出"); process.exitCode = 1')
   const { team, notices } = teamFor(fixture, 0)
@@ -426,6 +444,6 @@ test('sandbox adapter confines the checker, all API processes, the grammar and m
   assert.equal(JSON.parse(result.stdout).ok, true)
   writeFileSync(join(cwd, 'member.mjs'), 'console.log("成员检查")')
   assert.match((await run(['member.mjs'], cwd, 8000, signal, false)).stdout, /成员检查/)
-  assert.deepEqual(wrapped.map(argv => argv[1]).sort(), [base, 'api.mjs', 'api.mjs', 'api.mjs', 'grammar/parse.mjs', 'member.mjs'].sort())
+  assert.deepEqual(wrapped.map(argv => argv[1]).sort(), [base, 'api.mjs', 'api.mjs', 'api.mjs', 'grammar/parse.mjs', 'checks/kit/selftest.mjs', 'member.mjs'].sort())
   await assert.rejects(sandboxedChecks({ get: () => undefined } as unknown as Context)([base], cwd, 8000, signal, true), /沙箱服务不可用/)
 })
