@@ -1,0 +1,2363 @@
+{
+  "items": [
+    {
+      "kind": "unmapped",
+      "turn": "E1.T01",
+      "episode": 1,
+      "detail": "greet",
+      "quote": "Hello guard,",
+      "annotator": "a",
+      "id": "R1"
+    },
+    {
+      "kind": "unmapped",
+      "turn": "E1.T01",
+      "episode": 1,
+      "detail": "be_huge",
+      "quote": "This place is HUGE!",
+      "annotator": "a",
+      "id": "R2"
+    },
+    {
+      "kind": "unmapped",
+      "turn": "E1.T02",
+      "episode": 1,
+      "detail": "greet",
+      "quote": "Hello there yourself Rider.",
+      "annotator": "a",
+      "id": "R3",
+      "blocks": "w5-1"
+    },
+    {
+      "kind": "unmapped",
+      "turn": "E1.T02",
+      "episode": 1,
+      "detail": "be_huge",
+      "quote": "this place is huge",
+      "annotator": "a",
+      "id": "R4",
+      "blocks": "w5-1"
+    },
+    {
+      "kind": "unmapped",
+      "turn": "E1.T02",
+      "episode": 1,
+      "detail": "house_dragons",
+      "quote": "it has to be to house all these wonderful dragons!",
+      "annotator": "a",
+      "id": "R5",
+      "blocks": "w5-1"
+    },
+    {
+      "kind": "unmapped",
+      "turn": "E1.T02",
+      "episode": 1,
+      "detail": "need_space_to_house_dragons",
+      "quote": "it has to be to house all these wonderful dragons!",
+      "annotator": "b",
+      "id": "R6",
+      "blocks": "w5-1"
+    },
+    {
+      "kind": "unmapped",
+      "turn": "E1.T03",
+      "episode": 1,
+      "detail": "have_dragon",
+      "quote": "Do you have a dragon?",
+      "annotator": "a",
+      "id": "R7",
+      "blocks": "w5-2"
+    },
+    {
+      "kind": "unmapped",
+      "turn": "E1.T04",
+      "episode": 1,
+      "detail": "not_have_dragon",
+      "quote": "I do not.",
+      "annotator": "a",
+      "id": "R8"
+    },
+    {
+      "kind": "unmapped",
+      "turn": "E1.T04",
+      "episode": 1,
+      "detail": "ask_past_action",
+      "quote": "Tell me Rider.. what did you do today?",
+      "annotator": "a",
+      "id": "R9"
+    },
+    {
+      "kind": "unmapped",
+      "turn": "E1.T04",
+      "episode": 1,
+      "detail": "not_need_dragon",
+      "quote": "I have no need for one",
+      "annotator": "b",
+      "id": "R10"
+    },
+    {
+      "kind": "unmapped",
+      "turn": "E1.T04",
+      "episode": 1,
+      "detail": "guard_dragons",
+      "quote": "since I guard all of these beauties.",
+      "annotator": "b",
+      "id": "R11"
+    },
+    {
+      "kind": "unmapped",
+      "turn": "E1.T05",
+      "episode": 1,
+      "detail": "fly",
+      "quote": "I flew around with my dragon",
+      "annotator": "a",
+      "id": "R12"
+    },
+    {
+      "kind": "unmapped",
+      "turn": "E1.T05",
+      "episode": 1,
+      "detail": "swoop_down_on",
+      "quote": "swooped down on some unsuspecting villagers.",
+      "annotator": "a",
+      "id": "R13"
+    },
+    {
+      "kind": "unmapped",
+      "turn": "E1.T05",
+      "episode": 1,
+      "detail": "be_hilarious",
+      "quote": "it was hilarious!",
+      "annotator": "a",
+      "id": "R14"
+    },
+    {
+      "kind": "unmapped",
+      "turn": "E1.T05",
+      "episode": 1,
+      "detail": "fly_with_dragon",
+      "quote": "I flew around with my dragon",
+      "annotator": "b",
+      "id": "R15"
+    },
+    {
+      "kind": "unmapped",
+      "turn": "E1.T05",
+      "episode": 1,
+      "detail": "swoop_down_on_villagers",
+      "quote": "adn swooped down on some unsuspecting villagers.",
+      "annotator": "b",
+      "id": "R16"
+    },
+    {
+      "kind": "unmapped",
+      "turn": "E1.T06",
+      "episode": 1,
+      "detail": "be_amazing",
+      "quote": "To see the looks on their faces would have been amazing!",
+      "annotator": "a",
+      "id": "R17"
+    },
+    {
+      "kind": "unmapped",
+      "turn": "E1.T06",
+      "episode": 1,
+      "detail": "congratulate",
+      "quote": "Hurrah for you.",
+      "annotator": "a",
+      "id": "R18"
+    },
+    {
+      "kind": "unmapped",
+      "turn": "E1.T06",
+      "episode": 1,
+      "detail": "have_long_day",
+      "quote": "I've just had a rather long day",
+      "annotator": "a",
+      "id": "R19"
+    },
+    {
+      "kind": "unmapped",
+      "turn": "E1.T06",
+      "episode": 1,
+      "detail": "need_laugh",
+      "quote": "needed that laugh.",
+      "annotator": "a",
+      "id": "R20"
+    },
+    {
+      "kind": "unmapped",
+      "turn": "E1.T06",
+      "episode": 1,
+      "detail": "be_long_day",
+      "quote": "I've just had a rather long day",
+      "annotator": "b",
+      "id": "R21"
+    },
+    {
+      "kind": "unmapped",
+      "turn": "E1.T07",
+      "episode": 1,
+      "detail": "ask_reason_for_long_day",
+      "quote": "Why has your day been long?",
+      "annotator": "a",
+      "id": "R22"
+    },
+    {
+      "kind": "unmapped",
+      "turn": "E1.T07",
+      "episode": 1,
+      "detail": "ask_why_long_day",
+      "quote": "Why has your day been long?",
+      "annotator": "b",
+      "id": "R23"
+    },
+    {
+      "kind": "unmapped",
+      "turn": "E1.T08",
+      "episode": 1,
+      "detail": "be_required_to_guard",
+      "quote": "I must not only guard",
+      "annotator": "a",
+      "id": "R24"
+    },
+    {
+      "kind": "unmapped",
+      "turn": "E1.T08",
+      "episode": 1,
+      "detail": "be_required_to_attend",
+      "quote": "attend these dragons and their riders as needed.",
+      "annotator": "a",
+      "id": "R25"
+    },
+    {
+      "kind": "unmapped",
+      "turn": "E1.T08",
+      "episode": 1,
+      "detail": "loose_dragon",
+      "quote": "One of the dragons was loosed earlier",
+      "annotator": "a",
+      "id": "R26"
+    },
+    {
+      "kind": "unmapped",
+      "turn": "E1.T08",
+      "episode": 1,
+      "detail": "catch_dragon",
+      "quote": "it took me a bit to catch it.",
+      "annotator": "a",
+      "id": "R27"
+    },
+    {
+      "kind": "unmapped",
+      "turn": "E1.T08",
+      "episode": 1,
+      "detail": "have_duties",
+      "quote": "I have many duties in this Lift.",
+      "annotator": "b",
+      "id": "R28"
+    },
+    {
+      "kind": "unmapped",
+      "turn": "E1.T08",
+      "episode": 1,
+      "detail": "must_guard_dragons",
+      "quote": "I must not only guard",
+      "annotator": "b",
+      "id": "R29"
+    },
+    {
+      "kind": "unmapped",
+      "turn": "E1.T08",
+      "episode": 1,
+      "detail": "must_attend_dragons_and_riders",
+      "quote": "but attend these dragons and their riders as needed.",
+      "annotator": "b",
+      "id": "R30"
+    },
+    {
+      "kind": "unmapped",
+      "turn": "E1.T08",
+      "episode": 1,
+      "detail": "be_loosed",
+      "quote": "One of the dragons was loosed earlier",
+      "annotator": "b",
+      "id": "R31"
+    },
+    {
+      "kind": "unmapped",
+      "turn": "E1.T10",
+      "episode": 1,
+      "detail": "live_adventure",
+      "quote": "not many get to live an adventure such as the one I have.",
+      "annotator": "a",
+      "id": "R32"
+    },
+    {
+      "kind": "unmapped",
+      "turn": "E1.T10",
+      "episode": 1,
+      "detail": "be_not_for_everyone",
+      "quote": "This life is not for everyone.",
+      "annotator": "a",
+      "id": "R33"
+    },
+    {
+      "kind": "unmapped",
+      "turn": "E1.T11",
+      "episode": 1,
+      "detail": "ask_origin",
+      "quote": "Where did this come from?",
+      "annotator": "a",
+      "id": "R34"
+    },
+    {
+      "kind": "unmapped",
+      "turn": "E1.T12",
+      "episode": 1,
+      "detail": "come_from",
+      "quote": "that is from Serenity the newest dragon here.",
+      "annotator": "a",
+      "id": "R35"
+    },
+    {
+      "kind": "unmapped",
+      "turn": "E1.T12",
+      "episode": 1,
+      "detail": "be_pregnant",
+      "quote": "She was pregnant",
+      "annotator": "a",
+      "id": "R36"
+    },
+    {
+      "kind": "unmapped",
+      "turn": "E1.T12",
+      "episode": 1,
+      "detail": "be_brought_in",
+      "quote": "when she was brought in.",
+      "annotator": "a",
+      "id": "R37"
+    },
+    {
+      "kind": "unmapped",
+      "turn": "E1.T12",
+      "episode": 1,
+      "detail": "be_due_to_hatch",
+      "quote": "That is due to hatch any day now.",
+      "annotator": "a",
+      "id": "R38"
+    },
+    {
+      "kind": "unmapped",
+      "turn": "E1.T12",
+      "episode": 1,
+      "detail": "polish_item",
+      "quote": "I was just polishing it.",
+      "annotator": "a",
+      "id": "R39"
+    },
+    {
+      "kind": "unmapped",
+      "turn": "E1.T12",
+      "episode": 1,
+      "detail": "be_from",
+      "quote": "that is from Serenity",
+      "annotator": "b",
+      "id": "R40"
+    },
+    {
+      "kind": "unmapped",
+      "turn": "E1.T12",
+      "episode": 1,
+      "detail": "bring_in_serenity",
+      "quote": "when she was brought in.",
+      "annotator": "b",
+      "id": "R41"
+    },
+    {
+      "kind": "unmapped",
+      "turn": "E1.T13",
+      "episode": 1,
+      "detail": "express_alarm",
+      "quote": "OH NO!",
+      "annotator": "a",
+      "id": "R42"
+    },
+    {
+      "kind": "unmapped",
+      "turn": "E1.T13",
+      "episode": 1,
+      "detail": "break_item",
+      "quote": "It broke!",
+      "annotator": "a",
+      "id": "R43"
+    },
+    {
+      "kind": "unmapped",
+      "turn": "E1.T13",
+      "episode": 1,
+      "detail": "drop_item",
+      "quote": "drop golden dragon egg",
+      "annotator": "a",
+      "id": "R44"
+    },
+    {
+      "kind": "unmapped",
+      "turn": "E1.T14",
+      "episode": 1,
+      "detail": "express_alarm",
+      "quote": "Oh no!!!",
+      "annotator": "a",
+      "id": "R45"
+    },
+    {
+      "kind": "unmapped",
+      "turn": "E1.T14",
+      "episode": 1,
+      "detail": "be_said",
+      "quote": "It is said",
+      "annotator": "b",
+      "id": "R46"
+    },
+    {
+      "kind": "unmapped",
+      "turn": "E2.T01",
+      "episode": 2,
+      "detail": "drop_item",
+      "quote": "The cutpurse dropped nothing but this purse.",
+      "annotator": "a",
+      "id": "R47"
+    },
+    {
+      "kind": "unmapped",
+      "turn": "E2.T01",
+      "episode": 2,
+      "detail": "point_at_item",
+      "quote": "point at broken purse",
+      "annotator": "a",
+      "id": "R48"
+    },
+    {
+      "kind": "unmapped",
+      "turn": "E2.T02",
+      "episode": 2,
+      "detail": "wear_item",
+      "quote": "He wore a torn glove with a split thumb",
+      "annotator": "a",
+      "id": "R49"
+    },
+    {
+      "kind": "unmapped",
+      "turn": "E2.T02",
+      "episode": 2,
+      "detail": "strike_person",
+      "quote": "he struck my brother",
+      "annotator": "a",
+      "id": "R50"
+    },
+    {
+      "kind": "unmapped",
+      "turn": "E2.T02",
+      "episode": 2,
+      "detail": "glare",
+      "quote": "glare",
+      "annotator": "a",
+      "id": "R51"
+    },
+    {
+      "kind": "unmapped",
+      "turn": "E2.T02",
+      "episode": 2,
+      "detail": "show_hand",
+      "quote": "show her bandaged hand",
+      "annotator": "a",
+      "id": "R52"
+    },
+    {
+      "kind": "unmapped",
+      "turn": "E2.T02",
+      "episode": 2,
+      "detail": "strike_char",
+      "quote": "he struck my brother",
+      "annotator": "b",
+      "id": "R53"
+    },
+    {
+      "kind": "unmapped",
+      "turn": "E2.T03",
+      "episode": 2,
+      "detail": "tuck_hand_under_cloak",
+      "quote": "tuck right hand under cloak",
+      "annotator": "a",
+      "id": "R54"
+    },
+    {
+      "kind": "unmapped",
+      "turn": "E2.T03",
+      "episode": 2,
+      "detail": "not_have_item",
+      "quote": "I have no glove of yours",
+      "annotator": "b",
+      "id": "R55"
+    },
+    {
+      "kind": "unmapped",
+      "turn": "E2.T03",
+      "episode": 2,
+      "detail": "tuck_hand",
+      "quote": "tuck right hand under cloak",
+      "annotator": "b",
+      "id": "R56"
+    },
+    {
+      "kind": "unmapped",
+      "turn": "E2.T04",
+      "episode": 2,
+      "detail": "keep_hands_visible",
+      "quote": "Then keep your hands where I can see them.",
+      "annotator": "a",
+      "id": "R57"
+    },
+    {
+      "kind": "unmapped",
+      "turn": "E2.T04",
+      "episode": 2,
+      "detail": "snap",
+      "quote": "snap",
+      "annotator": "a",
+      "id": "R58"
+    },
+    {
+      "kind": "unmapped",
+      "turn": "E2.T04",
+      "episode": 2,
+      "detail": "step_closer",
+      "quote": "step closer",
+      "annotator": "a",
+      "id": "R59"
+    },
+    {
+      "kind": "unmapped",
+      "turn": "E2.T04",
+      "episode": 2,
+      "detail": "move_closer",
+      "quote": "step closer",
+      "annotator": "b",
+      "id": "R60"
+    },
+    {
+      "kind": "near",
+      "turn": "E2.T04",
+      "episode": 2,
+      "detail": "char:jenna_vale: request(to=char:ansel_rook)",
+      "annotator": "b",
+      "id": "R61"
+    },
+    {
+      "kind": "unmapped",
+      "turn": "E3.T01",
+      "episode": 3,
+      "detail": "take_person",
+      "quote": "The river took my brother three nights ago.",
+      "annotator": "a",
+      "id": "R62"
+    },
+    {
+      "kind": "unmapped",
+      "turn": "E3.T01",
+      "episode": 3,
+      "detail": "bow",
+      "quote": "bow",
+      "annotator": "a",
+      "id": "R63"
+    },
+    {
+      "kind": "unmapped",
+      "turn": "E3.T01",
+      "episode": 3,
+      "detail": "take_brother",
+      "quote": "The river took my brother three nights ago.",
+      "annotator": "b",
+      "id": "R64"
+    },
+    {
+      "kind": "unmapped",
+      "turn": "E3.T02",
+      "episode": 3,
+      "detail": "prohibit_speak_name",
+      "quote": "Do not speak his name by the water",
+      "annotator": "a",
+      "id": "R65"
+    },
+    {
+      "kind": "unmapped",
+      "turn": "E3.T02",
+      "episode": 3,
+      "detail": "dip_item",
+      "quote": "dip oar",
+      "annotator": "a",
+      "id": "R66"
+    },
+    {
+      "kind": "unmapped",
+      "turn": "E3.T02",
+      "episode": 3,
+      "detail": "forbid_speak_name",
+      "quote": "Do not speak his name by the water",
+      "annotator": "b",
+      "id": "R67"
+    },
+    {
+      "kind": "unmapped",
+      "turn": "E3.T02",
+      "episode": 3,
+      "detail": "listen_for_name",
+      "quote": "the dead listen for it",
+      "annotator": "b",
+      "id": "R68"
+    },
+    {
+      "kind": "unmapped",
+      "turn": "E3.T03",
+      "episode": 3,
+      "detail": "wait_at_place",
+      "quote": "Did my drowned brother wait at your landing?",
+      "annotator": "a",
+      "id": "R69"
+    },
+    {
+      "kind": "unmapped",
+      "turn": "E3.T03",
+      "episode": 3,
+      "detail": "place_item",
+      "quote": "set silver coin on dock",
+      "annotator": "a",
+      "id": "R70"
+    },
+    {
+      "kind": "unmapped",
+      "turn": "E3.T03",
+      "episode": 3,
+      "detail": "ask_wait_at_place",
+      "quote": "Did my drowned brother wait at your landing?",
+      "annotator": "b",
+      "id": "R71"
+    },
+    {
+      "kind": "unmapped",
+      "turn": "E3.T03",
+      "episode": 3,
+      "detail": "set_item_on_place",
+      "quote": "set silver coin on dock",
+      "annotator": "b",
+      "id": "R72"
+    },
+    {
+      "kind": "unmapped",
+      "turn": "E3.T04",
+      "episode": 3,
+      "detail": "see_no_one",
+      "quote": "I saw no one who could answer to a name.",
+      "annotator": "a",
+      "id": "R73"
+    },
+    {
+      "kind": "unmapped",
+      "turn": "E3.T04",
+      "episode": 3,
+      "detail": "shrug",
+      "quote": "shrug",
+      "annotator": "a",
+      "id": "R74"
+    },
+    {
+      "kind": "unmapped",
+      "turn": "E3.T04",
+      "episode": 3,
+      "detail": "hold_item",
+      "quote": "keep silver coin under hand",
+      "annotator": "a",
+      "id": "R75"
+    },
+    {
+      "kind": "unmapped",
+      "turn": "E3.T04",
+      "episode": 3,
+      "detail": "keep_item_under_hand",
+      "quote": "keep silver coin under hand",
+      "annotator": "b",
+      "id": "R76"
+    },
+    {
+      "kind": "unmapped",
+      "turn": "E3.T05",
+      "episode": 3,
+      "detail": "call_name",
+      "quote": "Did the drowned knight call my brother's name?",
+      "annotator": "a",
+      "id": "R77",
+      "blocks": "w5-3"
+    },
+    {
+      "kind": "unmapped",
+      "turn": "E3.T05",
+      "episode": 3,
+      "detail": "ask_call_name",
+      "quote": "Did the drowned knight call my brother's name?",
+      "annotator": "b",
+      "id": "R78",
+      "blocks": "w5-3"
+    },
+    {
+      "kind": "unmapped",
+      "turn": "E102.T06",
+      "episode": 102,
+      "detail": "show_hands",
+      "quote": "keep your hands visible",
+      "annotator": "x",
+      "blocks": "w5-4",
+      "id": "R79"
+    },
+    {
+      "kind": "near",
+      "turn": "E102.T06",
+      "episode": 102,
+      "detail": "char:jenna_vale: ask(to=char:ansel_rook, content={char:ansel_rook: take(thing=item:torn_glove, from=?)})",
+      "annotator": "x",
+      "blocks": "w5-4",
+      "id": "R80"
+    },
+    {
+      "kind": "near",
+      "turn": "E102.T06",
+      "episode": 102,
+      "detail": "char:jenna_vale: look_at(at=item:torn_glove)",
+      "annotator": "x",
+      "blocks": "w5-4",
+      "id": "R81"
+    },
+    {
+      "kind": "near",
+      "turn": "E102.T08",
+      "episode": 102,
+      "detail": "char:jenna_vale: look_at(at=item:torn_glove)",
+      "annotator": "x",
+      "blocks": "w5-4",
+      "id": "R82"
+    },
+    {
+      "kind": "unmapped",
+      "turn": "E102.T09",
+      "episode": 102,
+      "detail": "release_person",
+      "quote": "let Ansel go",
+      "annotator": "x",
+      "blocks": "w5-4",
+      "id": "R83"
+    },
+    {
+      "kind": "unmapped",
+      "turn": "E102.T10",
+      "episode": 102,
+      "detail": "pocket_item",
+      "quote": "pocket glove",
+      "annotator": "x",
+      "blocks": "w5-4",
+      "id": "R84"
+    },
+    {
+      "kind": "unmapped",
+      "turn": "E102.T10",
+      "episode": 102,
+      "detail": "not_examine_item",
+      "quote": "without examining it",
+      "annotator": "x",
+      "blocks": "w5-4",
+      "id": "R85"
+    },
+    {
+      "kind": "unmapped",
+      "turn": "E102.T11",
+      "episode": 102,
+      "detail": "show_hands",
+      "quote": "Keep both hands where I can see them.",
+      "annotator": "x",
+      "blocks": "w5-4",
+      "id": "R86"
+    },
+    {
+      "kind": "near",
+      "turn": "E102.T11",
+      "episode": 102,
+      "detail": "char:jenna_vale: ask(to=char:ansel_rook, content={char:ansel_rook: take(thing=item:torn_glove, from=?)})",
+      "annotator": "x",
+      "blocks": "w5-4",
+      "id": "R87"
+    },
+    {
+      "kind": "unmapped",
+      "turn": "E102.T14",
+      "episode": 102,
+      "detail": "promise_silence",
+      "quote": "I'll say nothing about the stolen saddle.",
+      "annotator": "x",
+      "blocks": "w5-4",
+      "id": "R88"
+    },
+    {
+      "kind": "unmapped",
+      "turn": "E102.T15",
+      "episode": 102,
+      "detail": "arrest_person",
+      "quote": "I'm arresting you.",
+      "annotator": "x",
+      "blocks": "w5-4",
+      "id": "R89"
+    }
+  ],
+  "groups": [
+    {
+      "id": "G1-1",
+      "title": "invoking divine blessing or inspiration",
+      "layer": "grammar",
+      "note": "All ask for or announce God's favor (blessing the hunter, granting divine inspiration) and no verb covers speech about divine favor.",
+      "items": [],
+      "seen": 1,
+      "rejected": 0
+    },
+    {
+      "id": "G1-2",
+      "title": "praying",
+      "layer": "grammar",
+      "note": "All concern the act of praying (having tried it, continuing it, or asking who will be left to do it), which the grammar has no verb for.",
+      "items": [],
+      "seen": 1,
+      "rejected": 1
+    },
+    {
+      "id": "G1-4",
+      "title": "hunting and failing to catch prey",
+      "layer": "grammar",
+      "note": "All describe hunting, its failure, or being hunted down, and one hunt verb (with an outcome) would cover them all.",
+      "items": [],
+      "seen": 3,
+      "rejected": 1
+    },
+    {
+      "id": "G1-7",
+      "title": "saying what a thing contains or offers",
+      "layer": "list",
+      "note": "All describe what the bible contains (advice, inspiring deeds) and no tracked fact covers an item's contents.",
+      "items": [
+        {
+          "kind": "unmapped",
+          "turn": "E1.T02",
+          "episode": 1,
+          "detail": "house_dragons",
+          "quote": "it has to be to house all these wonderful dragons!",
+          "annotator": "a",
+          "id": "R5",
+          "blocks": "w5-1"
+        },
+        {
+          "kind": "unmapped",
+          "turn": "E1.T02",
+          "episode": 1,
+          "detail": "need_space_to_house_dragons",
+          "quote": "it has to be to house all these wonderful dragons!",
+          "annotator": "b",
+          "id": "R6",
+          "blocks": "w5-1"
+        }
+      ],
+      "seen": 2,
+      "rejected": 0
+    },
+    {
+      "id": "G1-8",
+      "title": "asking whether a thing helps or teaches a skill",
+      "layer": "grammar",
+      "note": "All are questions about what the bible will do for the hunter (help him catch animals, teach him skills), which needs verbs for what a thing teaches or helps with.",
+      "items": [],
+      "seen": 2,
+      "rejected": 0
+    },
+    {
+      "id": "G1-11",
+      "title": "offering a thing while handing it over",
+      "layer": "grammar",
+      "note": "Both are the speech act 'take this' that accompanies a give, which give alone does not capture.",
+      "items": [],
+      "seen": 2,
+      "rejected": 0
+    },
+    {
+      "id": "G1-13",
+      "title": "asking for and citing proof",
+      "layer": "grammar",
+      "note": "All concern what would prove the enterprise works, whether demanded as a question or stated as a standard of success.",
+      "items": [],
+      "seen": 2,
+      "rejected": 0
+    },
+    {
+      "id": "G1-15",
+      "title": "blaming or denying blame",
+      "layer": "grammar",
+      "note": "All assign or deny fault for an outcome ('your fault if we starve', 'not my fault'), which no verb covers.",
+      "items": [],
+      "seen": 1,
+      "rejected": 0
+    },
+    {
+      "id": "G1-16",
+      "title": "stealing a thing",
+      "layer": "grammar",
+      "note": "The spear is taken back against the holder's will, and give cannot express taking without consent.",
+      "items": [],
+      "seen": 2,
+      "rejected": 0
+    },
+    {
+      "id": "G1-17",
+      "title": "asking whether a past deed is done",
+      "layer": "grammar",
+      "note": "Both ask whether a previously arranged deed has happened, and ask cannot yet take a past action as its content.",
+      "items": [
+        {
+          "kind": "unmapped",
+          "turn": "E3.T03",
+          "episode": 3,
+          "detail": "wait_at_place",
+          "quote": "Did my drowned brother wait at your landing?",
+          "annotator": "a",
+          "id": "R69"
+        },
+        {
+          "kind": "unmapped",
+          "turn": "E3.T03",
+          "episode": 3,
+          "detail": "ask_wait_at_place",
+          "quote": "Did my drowned brother wait at your landing?",
+          "annotator": "b",
+          "id": "R71"
+        }
+      ],
+      "seen": 2,
+      "rejected": 0
+    },
+    {
+      "id": "G1-18",
+      "title": "praising someone",
+      "layer": "grammar",
+      "note": "All compliment the other party or their work, and no verb expresses praise or appreciation.",
+      "items": [
+        {
+          "kind": "unmapped",
+          "turn": "E1.T06",
+          "episode": 1,
+          "detail": "congratulate",
+          "quote": "Hurrah for you.",
+          "annotator": "a",
+          "id": "R18"
+        }
+      ],
+      "seen": 2,
+      "rejected": 0
+    },
+    {
+      "id": "G1-19",
+      "title": "displaying things to intimidate",
+      "layer": "grammar",
+      "note": "All describe showing the bodies publicly in order to dissuade the rebels, a display verb with its intimidating purpose.",
+      "items": [],
+      "seen": 1,
+      "rejected": 0
+    },
+    {
+      "id": "G1-20",
+      "title": "alerting others",
+      "layer": "grammar",
+      "note": "Both are the announced act of alerting the skeletons and zombies, which tell does not cover as a warning role.",
+      "items": [],
+      "seen": 1,
+      "rejected": 0
+    },
+    {
+      "id": "G1-21",
+      "title": "taking someone in",
+      "layer": "grammar",
+      "note": "Both refer to the dark king having sheltered the snake, a past action no verb can name.",
+      "items": [],
+      "seen": 1,
+      "rejected": 0
+    },
+    {
+      "id": "G1-22",
+      "title": "loyalty and standing with someone",
+      "layer": "list",
+      "note": "The report states proven loyalty over time, and no tracked fact records a character's loyalty or standing.",
+      "items": [],
+      "seen": 1,
+      "rejected": 0
+    },
+    {
+      "id": "G1-24",
+      "title": "serving someone",
+      "layer": "grammar",
+      "note": "The snake describes his service to the dark king, for which no verb exists.",
+      "items": [],
+      "seen": 1,
+      "rejected": 0
+    },
+    {
+      "id": "G1-25",
+      "title": "hugging someone",
+      "layer": "grammar",
+      "note": "Both are the physical action of hugging, which no current verb covers.",
+      "items": [],
+      "seen": 3,
+      "rejected": 0
+    },
+    {
+      "id": "G1-27",
+      "title": "expressing enjoyment or pleasure",
+      "layer": "grammar",
+      "note": "All express pleasure taken or expected in something (the king's anticipated pleasure, joy in serving, delight in crying).",
+      "items": [
+        {
+          "kind": "unmapped",
+          "turn": "E1.T05",
+          "episode": 1,
+          "detail": "be_hilarious",
+          "quote": "it was hilarious!",
+          "annotator": "a",
+          "id": "R14"
+        },
+        {
+          "kind": "unmapped",
+          "turn": "E1.T06",
+          "episode": 1,
+          "detail": "be_amazing",
+          "quote": "To see the looks on their faces would have been amazing!",
+          "annotator": "a",
+          "id": "R17"
+        },
+        {
+          "kind": "unmapped",
+          "turn": "E1.T06",
+          "episode": 1,
+          "detail": "need_laugh",
+          "quote": "needed that laugh.",
+          "annotator": "a",
+          "id": "R20"
+        },
+        {
+          "kind": "unmapped",
+          "turn": "E1.T10",
+          "episode": 1,
+          "detail": "live_adventure",
+          "quote": "not many get to live an adventure such as the one I have.",
+          "annotator": "a",
+          "id": "R32"
+        }
+      ],
+      "seen": 2,
+      "rejected": 0
+    },
+    {
+      "id": "G1-29",
+      "title": "hitting someone",
+      "layer": "grammar",
+      "note": "All are the repeated physical action of striking the snake, for which no verb exists.",
+      "items": [
+        {
+          "kind": "unmapped",
+          "turn": "E2.T02",
+          "episode": 2,
+          "detail": "strike_person",
+          "quote": "he struck my brother",
+          "annotator": "a",
+          "id": "R50"
+        },
+        {
+          "kind": "unmapped",
+          "turn": "E2.T02",
+          "episode": 2,
+          "detail": "strike_char",
+          "quote": "he struck my brother",
+          "annotator": "b",
+          "id": "R53"
+        }
+      ],
+      "seen": 2,
+      "rejected": 0
+    },
+    {
+      "id": "G2-1",
+      "title": "stating that one does not know something",
+      "layer": "grammar",
+      "note": "All are statements of not knowing (what to do, when the mother fox returns), and no verb lets a character state the limits of what it knows.",
+      "items": [],
+      "seen": 2,
+      "rejected": 1
+    },
+    {
+      "id": "G2-2",
+      "title": "stating an ability or inability",
+      "layer": "grammar",
+      "note": "All declare what a character can or cannot do (help, hold a thing, see at night), for which no verb exists.",
+      "items": [],
+      "seen": 3,
+      "rejected": 1
+    },
+    {
+      "id": "G2-3",
+      "title": "stating that one has a thing",
+      "layer": "grammar",
+      "note": "Both are assertions of possessing an item (water, a torch), which no verb can state even though holder is tracked.",
+      "items": [
+        {
+          "kind": "unmapped",
+          "turn": "E1.T03",
+          "episode": 1,
+          "detail": "have_dragon",
+          "quote": "Do you have a dragon?",
+          "annotator": "a",
+          "id": "R7",
+          "blocks": "w5-2"
+        },
+        {
+          "kind": "unmapped",
+          "turn": "E1.T04",
+          "episode": 1,
+          "detail": "not_have_dragon",
+          "quote": "I do not.",
+          "annotator": "a",
+          "id": "R8"
+        },
+        {
+          "kind": "unmapped",
+          "turn": "E2.T03",
+          "episode": 2,
+          "detail": "not_have_item",
+          "quote": "I have no glove of yours",
+          "annotator": "b",
+          "id": "R55"
+        }
+      ],
+      "seen": 3,
+      "rejected": 0
+    },
+    {
+      "id": "G2-4",
+      "title": "asking whether someone is thirsty",
+      "layer": "list",
+      "note": "Both ask about the foxes' thirst, a bodily need the game tracks only for hunger and not for thirst.",
+      "items": [],
+      "seen": 1,
+      "rejected": 0
+    },
+    {
+      "id": "G2-5",
+      "title": "offering to do something",
+      "layer": "grammar",
+      "note": "Both are the foxes offering to go out and search for the mother, a self-directed offer of action no verb expresses.",
+      "items": [],
+      "seen": 2,
+      "rejected": 0
+    },
+    {
+      "id": "G2-6",
+      "title": "stating that someone is cold",
+      "layer": "list",
+      "note": "The report claims the injured person must be cold, and no tracked fact records a character's warmth or coldness.",
+      "items": [],
+      "seen": 1,
+      "rejected": 0
+    },
+    {
+      "id": "G2-7",
+      "title": "asking whether someone needs a thing",
+      "layer": "grammar",
+      "note": "Both are the same question about whether the foxes need the flashlight, a question about a character's needs that no verb covers.",
+      "items": [
+        {
+          "kind": "unmapped",
+          "turn": "E1.T04",
+          "episode": 1,
+          "detail": "not_need_dragon",
+          "quote": "I have no need for one",
+          "annotator": "b",
+          "id": "R10"
+        }
+      ],
+      "seen": 4,
+      "rejected": 0
+    },
+    {
+      "id": "G2-8",
+      "title": "removing or putting off an item",
+      "layer": "grammar",
+      "note": "Both are physical actions of taking off or removing an item (the flashlight, the glittering tail), for which no verb exists.",
+      "items": [],
+      "seen": 1,
+      "rejected": 0
+    },
+    {
+      "id": "G2-9",
+      "title": "reassuring or telling someone not to worry",
+      "layer": "grammar",
+      "note": "The foxes tell the person there is no need to fret, a reassurance no current verb can write.",
+      "items": [],
+      "seen": 3,
+      "rejected": 0
+    },
+    {
+      "id": "G2-10",
+      "title": "greeting someone",
+      "layer": "grammar",
+      "note": "The merchant's 'Hello!' is a greeting, for which no verb exists.",
+      "items": [
+        {
+          "kind": "unmapped",
+          "turn": "E1.T01",
+          "episode": 1,
+          "detail": "greet",
+          "quote": "Hello guard,",
+          "annotator": "a",
+          "id": "R1"
+        },
+        {
+          "kind": "unmapped",
+          "turn": "E1.T02",
+          "episode": 1,
+          "detail": "greet",
+          "quote": "Hello there yourself Rider.",
+          "annotator": "a",
+          "id": "R3",
+          "blocks": "w5-1"
+        }
+      ],
+      "seen": 4,
+      "rejected": 0
+    },
+    {
+      "id": "G2-11",
+      "title": "asking about buying and exchange",
+      "layer": "grammar",
+      "note": "All are questions about the commercial exchange (what to purchase, what the tail can get), which needs a verb for trade or commerce.",
+      "items": [],
+      "seen": 1,
+      "rejected": 0
+    },
+    {
+      "id": "G3-1",
+      "title": "threatening someone",
+      "layer": "grammar",
+      "note": "Both report the reaper's announcement that the hiker's time has come, a threat of impending death no verb covers.",
+      "items": [],
+      "seen": 1,
+      "rejected": 0
+    },
+    {
+      "id": "G3-2",
+      "title": "putting or placing a thing somewhere",
+      "layer": "grammar",
+      "note": "All are physical acts of placing an item at a destination — the lock on the lair, the sack on the head, the bag in the stall — which no verb expresses.",
+      "items": [
+        {
+          "kind": "unmapped",
+          "turn": "E3.T02",
+          "episode": 3,
+          "detail": "dip_item",
+          "quote": "dip oar",
+          "annotator": "a",
+          "id": "R66"
+        },
+        {
+          "kind": "unmapped",
+          "turn": "E3.T03",
+          "episode": 3,
+          "detail": "place_item",
+          "quote": "set silver coin on dock",
+          "annotator": "a",
+          "id": "R70"
+        },
+        {
+          "kind": "unmapped",
+          "turn": "E3.T03",
+          "episode": 3,
+          "detail": "set_item_on_place",
+          "quote": "set silver coin on dock",
+          "annotator": "b",
+          "id": "R72"
+        },
+        {
+          "kind": "unmapped",
+          "turn": "E102.T10",
+          "episode": 102,
+          "detail": "pocket_item",
+          "quote": "pocket glove",
+          "annotator": "x",
+          "blocks": "w5-4",
+          "id": "R84"
+        }
+      ],
+      "seen": 3,
+      "rejected": 0
+    },
+    {
+      "id": "G3-3",
+      "title": "telling someone to wait or hold still",
+      "layer": "grammar",
+      "note": "Both are commands to pause or stop acting — 'Wait' and 'Hold still' — for which no verb exists.",
+      "items": [],
+      "seen": 1,
+      "rejected": 0
+    },
+    {
+      "id": "G3-4",
+      "title": "showing or presenting a thing to someone",
+      "layer": "grammar",
+      "note": "All are requests that the reaper show paperwork or identification, a display verb the grammar lacks.",
+      "items": [
+        {
+          "kind": "unmapped",
+          "turn": "E2.T02",
+          "episode": 2,
+          "detail": "show_hand",
+          "quote": "show her bandaged hand",
+          "annotator": "a",
+          "id": "R52"
+        },
+        {
+          "kind": "unmapped",
+          "turn": "E2.T04",
+          "episode": 2,
+          "detail": "keep_hands_visible",
+          "quote": "Then keep your hands where I can see them.",
+          "annotator": "a",
+          "id": "R57"
+        },
+        {
+          "kind": "near",
+          "turn": "E2.T04",
+          "episode": 2,
+          "detail": "char:jenna_vale: request(to=char:ansel_rook)",
+          "annotator": "b",
+          "id": "R61"
+        },
+        {
+          "kind": "unmapped",
+          "turn": "E102.T06",
+          "episode": 102,
+          "detail": "show_hands",
+          "quote": "keep your hands visible",
+          "annotator": "x",
+          "blocks": "w5-4",
+          "id": "R79"
+        },
+        {
+          "kind": "unmapped",
+          "turn": "E102.T11",
+          "episode": 102,
+          "detail": "show_hands",
+          "quote": "Keep both hands where I can see them.",
+          "annotator": "x",
+          "blocks": "w5-4",
+          "id": "R86"
+        }
+      ],
+      "seen": 2,
+      "rejected": 0
+    },
+    {
+      "id": "G3-5",
+      "title": "stating that a thing does not exist",
+      "layer": "grammar",
+      "note": "All deny the existence of things — no paperwork, no appeals, no lawyers — a negated claim about the world that no verb can state.",
+      "items": [],
+      "seen": 1,
+      "rejected": 0
+    },
+    {
+      "id": "G3-6",
+      "title": "consulting or meeting with someone",
+      "layer": "grammar",
+      "note": "Both are the hiker's demand to consult with his lawyer, a meeting with a person that no verb names.",
+      "items": [],
+      "seen": 1,
+      "rejected": 0
+    },
+    {
+      "id": "G3-7",
+      "title": "gathering signatures for a petition",
+      "layer": "grammar",
+      "note": "The hiker must gather signatures for a petition, an action for which no verb exists.",
+      "items": [],
+      "seen": 1,
+      "rejected": 0
+    },
+    {
+      "id": "G3-8",
+      "title": "saying where someone or something is",
+      "layer": "grammar",
+      "note": "Both state that the hiker is in the reaper's lair; location is tracked but no verb lets a character say where someone is.",
+      "items": [],
+      "seen": 2,
+      "rejected": 0
+    },
+    {
+      "id": "G3-9",
+      "title": "offering or pitching goods for trade",
+      "layer": "grammar",
+      "note": "The surface dweller pitches the goods in his bag as interesting to the merchant, an offer of trade no verb covers.",
+      "items": [],
+      "seen": 1,
+      "rejected": 0
+    },
+    {
+      "id": "G3-11",
+      "title": "stating or asking an item's value or quality",
+      "layer": "list",
+      "note": "All state or ask what goods are worth or how they compare — pretty plain, worth a lot, worth something — and no tracked fact records an item's value.",
+      "items": [],
+      "seen": 1,
+      "rejected": 0
+    },
+    {
+      "id": "G3-12",
+      "title": "saying what a thing is used for",
+      "layer": "list",
+      "note": "All concern what the Dinglehopper is used for, whether asked or answered, and no tracked fact records an item's purpose.",
+      "items": [],
+      "seen": 2,
+      "rejected": 0
+    },
+    {
+      "id": "G3-13",
+      "title": "saying what a thing is made of",
+      "layer": "list",
+      "note": "Both state that the statues are carved out of gold, and no tracked fact records an item's material.",
+      "items": [],
+      "seen": 1,
+      "rejected": 0
+    },
+    {
+      "id": "G3-14",
+      "title": "being magic",
+      "layer": "list",
+      "note": "All state or deny that a person or goods are magic, a property the game does not track.",
+      "items": [],
+      "seen": 1,
+      "rejected": 0
+    },
+    {
+      "id": "G3-15",
+      "title": "forbidding someone to do something",
+      "layer": "grammar",
+      "note": "Both are the merchant forbidding the surface dweller to come back until he has better goods, a prohibition no verb expresses.",
+      "items": [
+        {
+          "kind": "unmapped",
+          "turn": "E3.T02",
+          "episode": 3,
+          "detail": "prohibit_speak_name",
+          "quote": "Do not speak his name by the water",
+          "annotator": "a",
+          "id": "R65"
+        },
+        {
+          "kind": "unmapped",
+          "turn": "E3.T02",
+          "episode": 3,
+          "detail": "forbid_speak_name",
+          "quote": "Do not speak his name by the water",
+          "annotator": "b",
+          "id": "R67"
+        }
+      ],
+      "seen": 2,
+      "rejected": 0
+    },
+    {
+      "id": "G4-1",
+      "title": "asking what someone is doing",
+      "layer": "grammar",
+      "note": "The keeper asks what the surface dweller is doing here, and no verb lets one ask about another's current activity.",
+      "items": [
+        {
+          "kind": "unmapped",
+          "turn": "E1.T04",
+          "episode": 1,
+          "detail": "ask_past_action",
+          "quote": "Tell me Rider.. what did you do today?",
+          "annotator": "a",
+          "id": "R9"
+        }
+      ],
+      "seen": 2,
+      "rejected": 0
+    },
+    {
+      "id": "G4-2",
+      "title": "expressing dismay or fear about the situation",
+      "layer": "grammar",
+      "note": "'This is awful' and 'It's scary' both state a negative appraisal of the situation, which no verb covers.",
+      "items": [
+        {
+          "kind": "unmapped",
+          "turn": "E1.T13",
+          "episode": 1,
+          "detail": "express_alarm",
+          "quote": "OH NO!",
+          "annotator": "a",
+          "id": "R42"
+        },
+        {
+          "kind": "unmapped",
+          "turn": "E1.T14",
+          "episode": 1,
+          "detail": "express_alarm",
+          "quote": "Oh no!!!",
+          "annotator": "a",
+          "id": "R45"
+        }
+      ],
+      "seen": 2,
+      "rejected": 0
+    },
+    {
+      "id": "G4-3",
+      "title": "asking how to do something",
+      "layer": "grammar",
+      "note": "'How do I get out?' asks for the method of accomplishing something, a question no verb can write.",
+      "items": [],
+      "seen": 1,
+      "rejected": 0
+    },
+    {
+      "id": "G4-4",
+      "title": "having a quest, duty, or unfinished business imposed on someone",
+      "layer": "grammar",
+      "note": "All state or ask that someone has a task or destiny — unfinished business with him, something the dead need him to do, a quest, ridding the village of evil, being meant to kill the Great Demon.",
+      "items": [
+        {
+          "kind": "unmapped",
+          "turn": "E1.T08",
+          "episode": 1,
+          "detail": "be_required_to_guard",
+          "quote": "I must not only guard",
+          "annotator": "a",
+          "id": "R24"
+        },
+        {
+          "kind": "unmapped",
+          "turn": "E1.T08",
+          "episode": 1,
+          "detail": "be_required_to_attend",
+          "quote": "attend these dragons and their riders as needed.",
+          "annotator": "a",
+          "id": "R25"
+        },
+        {
+          "kind": "unmapped",
+          "turn": "E1.T08",
+          "episode": 1,
+          "detail": "have_duties",
+          "quote": "I have many duties in this Lift.",
+          "annotator": "b",
+          "id": "R28"
+        },
+        {
+          "kind": "unmapped",
+          "turn": "E1.T08",
+          "episode": 1,
+          "detail": "must_guard_dragons",
+          "quote": "I must not only guard",
+          "annotator": "b",
+          "id": "R29"
+        },
+        {
+          "kind": "unmapped",
+          "turn": "E1.T08",
+          "episode": 1,
+          "detail": "must_attend_dragons_and_riders",
+          "quote": "but attend these dragons and their riders as needed.",
+          "annotator": "b",
+          "id": "R30"
+        }
+      ],
+      "seen": 2,
+      "rejected": 1
+    },
+    {
+      "id": "G4-5",
+      "title": "declaring what one will or will not do",
+      "layer": "grammar",
+      "note": "All announce the speaker's own future conduct — getting out, not staying, not thanking the other — a declaration of intent no verb expresses.",
+      "items": [],
+      "seen": 1,
+      "rejected": 0
+    },
+    {
+      "id": "G4-6",
+      "title": "stating when or on what condition a thing exists or appears",
+      "layer": "grammar",
+      "note": "The door appearing only when the dead allow it is a conditional rule about the world that no verb can state.",
+      "items": [],
+      "seen": 1,
+      "rejected": 0
+    },
+    {
+      "id": "G4-7",
+      "title": "asking why or for a reason",
+      "layer": "grammar",
+      "note": "Both ask why the dead want the surface dweller here, a why-question no verb covers.",
+      "items": [
+        {
+          "kind": "unmapped",
+          "turn": "E1.T07",
+          "episode": 1,
+          "detail": "ask_reason_for_long_day",
+          "quote": "Why has your day been long?",
+          "annotator": "a",
+          "id": "R22"
+        },
+        {
+          "kind": "unmapped",
+          "turn": "E1.T07",
+          "episode": 1,
+          "detail": "ask_why_long_day",
+          "quote": "Why has your day been long?",
+          "annotator": "b",
+          "id": "R23"
+        }
+      ],
+      "seen": 2,
+      "rejected": 0
+    },
+    {
+      "id": "G4-8",
+      "title": "requesting an answer or unspecified information",
+      "layer": "grammar",
+      "note": "'Tell me' requests the answer to the keeper's own question, which request wrapping a tell cannot express since the content is unspecified.",
+      "items": [],
+      "seen": 1,
+      "rejected": 0
+    },
+    {
+      "id": "G4-9",
+      "title": "stating that someone wants something",
+      "layer": "grammar",
+      "note": "The claim that a dead acquaintance wants to communicate with him states a third party's desire, for which no verb exists.",
+      "items": [],
+      "seen": 1,
+      "rejected": 0
+    },
+    {
+      "id": "G4-10",
+      "title": "dying",
+      "layer": "grammar",
+      "note": "The grandfather's death is both asked about (who died recently) and told (he died a week ago), and no verb covers dying.",
+      "items": [
+        {
+          "kind": "unmapped",
+          "turn": "E3.T01",
+          "episode": 3,
+          "detail": "take_person",
+          "quote": "The river took my brother three nights ago.",
+          "annotator": "a",
+          "id": "R62"
+        },
+        {
+          "kind": "unmapped",
+          "turn": "E3.T01",
+          "episode": 3,
+          "detail": "take_brother",
+          "quote": "The river took my brother three nights ago.",
+          "annotator": "b",
+          "id": "R64"
+        }
+      ],
+      "seen": 2,
+      "rejected": 0
+    },
+    {
+      "id": "G4-11",
+      "title": "hedging or expressing uncertainty",
+      "layer": "grammar",
+      "note": "Both mark a claim as uncertain ('That's my guess, anyway' / 'I'm not so certain!'), which no verb or role can express.",
+      "items": [],
+      "seen": 1,
+      "rejected": 0
+    },
+    {
+      "id": "G4-12",
+      "title": "expressing condolence or sympathy",
+      "layer": "grammar",
+      "note": "'I'm sorry for your loss' expresses sympathy for the grandfather's death, which no verb covers.",
+      "items": [],
+      "seen": 1,
+      "rejected": 0
+    },
+    {
+      "id": "G4-13",
+      "title": "proposing a joint plan or course of action",
+      "layer": "grammar",
+      "note": "All put forward a shared plan — figuring out what the grandfather wants, or calling his name so they can confirm.",
+      "items": [],
+      "seen": 1,
+      "rejected": 0
+    },
+    {
+      "id": "G4-14",
+      "title": "fighting or protecting someone",
+      "layer": "grammar",
+      "note": "Fighting so his family is safe is an action for which no verb exists.",
+      "items": [
+        {
+          "kind": "unmapped",
+          "turn": "E1.T04",
+          "episode": 1,
+          "detail": "guard_dragons",
+          "quote": "since I guard all of these beauties.",
+          "annotator": "b",
+          "id": "R11"
+        }
+      ],
+      "seen": 2,
+      "rejected": 0
+    },
+    {
+      "id": "G4-15",
+      "title": "asking whether a plan will work",
+      "layer": "grammar",
+      "note": "Both ask whether calling the grandfather's name will work, a question about an action's success no verb can write.",
+      "items": [],
+      "seen": 1,
+      "rejected": 0
+    },
+    {
+      "id": "G4-16",
+      "title": "finding or discovering a thing",
+      "layer": "grammar",
+      "note": "Finding the silver key by the well is a past action of coming upon a thing that no verb records.",
+      "items": [],
+      "seen": 1,
+      "rejected": 0
+    },
+    {
+      "id": "G4-17",
+      "title": "promising to do something and keeping one's word",
+      "layer": "grammar",
+      "note": "All concern promises — making one (bringing the key, opening the cellar), referring to a past one, and judging or acknowledging whether it was kept.",
+      "items": [
+        {
+          "kind": "unmapped",
+          "turn": "E102.T14",
+          "episode": 102,
+          "detail": "promise_silence",
+          "quote": "I'll say nothing about the stolen saddle.",
+          "annotator": "x",
+          "blocks": "w5-4",
+          "id": "R88"
+        }
+      ],
+      "seen": 2,
+      "rejected": 1
+    },
+    {
+      "id": "G4-18",
+      "title": "holding out a hand to receive something",
+      "layer": "grammar",
+      "note": "The sister's held-out hand awaits the key being placed in it, a receiving gesture no verb covers.",
+      "items": [],
+      "seen": 1,
+      "rejected": 0
+    },
+    {
+      "id": "G4-19",
+      "title": "stating that something happened in the world",
+      "layer": "grammar",
+      "note": "The vespers bell ringing, the watch changing and the north-wall lantern going up are happenings no character performs and no verb can name.",
+      "items": [
+        {
+          "kind": "unmapped",
+          "turn": "E1.T08",
+          "episode": 1,
+          "detail": "loose_dragon",
+          "quote": "One of the dragons was loosed earlier",
+          "annotator": "a",
+          "id": "R26"
+        },
+        {
+          "kind": "unmapped",
+          "turn": "E1.T08",
+          "episode": 1,
+          "detail": "be_loosed",
+          "quote": "One of the dragons was loosed earlier",
+          "annotator": "b",
+          "id": "R31"
+        },
+        {
+          "kind": "unmapped",
+          "turn": "E1.T12",
+          "episode": 1,
+          "detail": "be_brought_in",
+          "quote": "when she was brought in.",
+          "annotator": "a",
+          "id": "R37"
+        },
+        {
+          "kind": "unmapped",
+          "turn": "E1.T12",
+          "episode": 1,
+          "detail": "bring_in_serenity",
+          "quote": "when she was brought in.",
+          "annotator": "b",
+          "id": "R41"
+        }
+      ],
+      "seen": 2,
+      "rejected": 0
+    },
+    {
+      "id": "G4-20",
+      "title": "being on time or late",
+      "layer": "list",
+      "note": "All state whether someone met a deadline (here in time, after the bell, late), and no tracked fact records timeliness or deadlines.",
+      "items": [],
+      "seen": 1,
+      "rejected": 1
+    },
+    {
+      "id": "G4-21",
+      "title": "handling or fidgeting with a held thing",
+      "layer": "grammar",
+      "note": "Jingling the iron key is an idle handling of a held item, an action no verb covers.",
+      "items": [],
+      "seen": 1,
+      "rejected": 0
+    },
+    {
+      "id": "G4-22",
+      "title": "saying that someone saw or perceived something",
+      "layer": "grammar",
+      "note": "Both stretched look_at (deliberate examination) to mean simply seeing or witnessing the lantern, so a verb for perceiving is missing.",
+      "items": [
+        {
+          "kind": "unmapped",
+          "turn": "E3.T04",
+          "episode": 3,
+          "detail": "see_no_one",
+          "quote": "I saw no one who could answer to a name.",
+          "annotator": "a",
+          "id": "R73"
+        }
+      ],
+      "seen": 2,
+      "rejected": 0
+    },
+    {
+      "id": "G4-23",
+      "title": "turning away or changing facing",
+      "layer": "grammar",
+      "note": "Turning away is a change of bodily orientation, a physical action no verb covers.",
+      "items": [],
+      "seen": 1,
+      "rejected": 0
+    },
+    {
+      "id": "G4-24",
+      "title": "opening a door or container",
+      "layer": "grammar",
+      "note": "The plea to open the cellar needs an open verb; the bare request that was written loses the content of what is to be opened.",
+      "items": [],
+      "seen": 1,
+      "rejected": 0
+    },
+    {
+      "id": "G4-25",
+      "title": "apologizing",
+      "layer": "grammar",
+      "note": "The sister demands an apology for coming late, an act of contrition no verb names.",
+      "items": [],
+      "seen": 1,
+      "rejected": 0
+    },
+    {
+      "id": "G4-26",
+      "title": "counting or verifying the contents of a thing",
+      "layer": "grammar",
+      "note": "Counting the coins in the poor box to check them is a specific act of tallying a container's contents that no verb covers.",
+      "items": [],
+      "seen": 1,
+      "rejected": 0
+    },
+    {
+      "id": "G5-1",
+      "title": "flying or riding a dragon",
+      "layer": "grammar",
+      "note": "Both describe flying around on the dragon, a movement no verb can write.",
+      "items": [
+        {
+          "kind": "unmapped",
+          "turn": "E1.T05",
+          "episode": 1,
+          "detail": "fly",
+          "quote": "I flew around with my dragon",
+          "annotator": "a",
+          "id": "R12"
+        },
+        {
+          "kind": "unmapped",
+          "turn": "E1.T05",
+          "episode": 1,
+          "detail": "fly_with_dragon",
+          "quote": "I flew around with my dragon",
+          "annotator": "b",
+          "id": "R15"
+        }
+      ],
+      "seen": 1,
+      "rejected": 0
+    },
+    {
+      "id": "G5-2",
+      "title": "swooping down on or diving at someone",
+      "layer": "grammar",
+      "note": "Both are the dive down on the unsuspecting villagers, an aggressive act no verb expresses.",
+      "items": [
+        {
+          "kind": "unmapped",
+          "turn": "E1.T05",
+          "episode": 1,
+          "detail": "swoop_down_on",
+          "quote": "swooped down on some unsuspecting villagers.",
+          "annotator": "a",
+          "id": "R13"
+        },
+        {
+          "kind": "unmapped",
+          "turn": "E1.T05",
+          "episode": 1,
+          "detail": "swoop_down_on_villagers",
+          "quote": "adn swooped down on some unsuspecting villagers.",
+          "annotator": "b",
+          "id": "R16"
+        }
+      ],
+      "seen": 1,
+      "rejected": 0
+    },
+    {
+      "id": "G5-3",
+      "title": "having had a long, tiring day",
+      "layer": "list",
+      "note": "Both state that the guard's day has been long and wearying, a condition no tracked fact records.",
+      "items": [
+        {
+          "kind": "unmapped",
+          "turn": "E1.T06",
+          "episode": 1,
+          "detail": "have_long_day",
+          "quote": "I've just had a rather long day",
+          "annotator": "a",
+          "id": "R19"
+        },
+        {
+          "kind": "unmapped",
+          "turn": "E1.T06",
+          "episode": 1,
+          "detail": "be_long_day",
+          "quote": "I've just had a rather long day",
+          "annotator": "b",
+          "id": "R21"
+        }
+      ],
+      "seen": 1,
+      "rejected": 0
+    },
+    {
+      "id": "G5-4",
+      "title": "catching a loose or fleeing creature",
+      "layer": "grammar",
+      "note": "Catching the loosed dragon is an act of recapture for which no verb exists.",
+      "items": [
+        {
+          "kind": "unmapped",
+          "turn": "E1.T08",
+          "episode": 1,
+          "detail": "catch_dragon",
+          "quote": "it took me a bit to catch it.",
+          "annotator": "a",
+          "id": "R27"
+        }
+      ],
+      "seen": 1,
+      "rejected": 0
+    },
+    {
+      "id": "G5-5",
+      "title": "saying where a thing came from or was gotten",
+      "layer": "grammar",
+      "note": "All ask or state a thing's source — the egg coming from Serenity, and where Ansel got the torn glove — for which no verb exists, so ask was stretched over a take with an unknown giver.",
+      "items": [
+        {
+          "kind": "unmapped",
+          "turn": "E1.T11",
+          "episode": 1,
+          "detail": "ask_origin",
+          "quote": "Where did this come from?",
+          "annotator": "a",
+          "id": "R34"
+        },
+        {
+          "kind": "unmapped",
+          "turn": "E1.T12",
+          "episode": 1,
+          "detail": "come_from",
+          "quote": "that is from Serenity the newest dragon here.",
+          "annotator": "a",
+          "id": "R35"
+        },
+        {
+          "kind": "unmapped",
+          "turn": "E1.T12",
+          "episode": 1,
+          "detail": "be_from",
+          "quote": "that is from Serenity",
+          "annotator": "b",
+          "id": "R40"
+        },
+        {
+          "kind": "near",
+          "turn": "E102.T06",
+          "episode": 102,
+          "detail": "char:jenna_vale: ask(to=char:ansel_rook, content={char:ansel_rook: take(thing=item:torn_glove, from=?)})",
+          "annotator": "x",
+          "blocks": "w5-4",
+          "id": "R80"
+        },
+        {
+          "kind": "near",
+          "turn": "E102.T11",
+          "episode": 102,
+          "detail": "char:jenna_vale: ask(to=char:ansel_rook, content={char:ansel_rook: take(thing=item:torn_glove, from=?)})",
+          "annotator": "x",
+          "blocks": "w5-4",
+          "id": "R87"
+        }
+      ],
+      "seen": 1,
+      "rejected": 0
+    },
+    {
+      "id": "G5-6",
+      "title": "being pregnant",
+      "layer": "list",
+      "note": "Serenity was pregnant when brought in, a bodily state no tracked fact records.",
+      "items": [
+        {
+          "kind": "unmapped",
+          "turn": "E1.T12",
+          "episode": 1,
+          "detail": "be_pregnant",
+          "quote": "She was pregnant",
+          "annotator": "a",
+          "id": "R36"
+        }
+      ],
+      "seen": 1,
+      "rejected": 0
+    },
+    {
+      "id": "G5-7",
+      "title": "saying that something is due to happen soon",
+      "layer": "grammar",
+      "note": "Announcing that the egg is due to hatch any day now needs a verb for an imminent happening.",
+      "items": [
+        {
+          "kind": "unmapped",
+          "turn": "E1.T12",
+          "episode": 1,
+          "detail": "be_due_to_hatch",
+          "quote": "That is due to hatch any day now.",
+          "annotator": "a",
+          "id": "R38"
+        }
+      ],
+      "seen": 1,
+      "rejected": 0
+    },
+    {
+      "id": "G5-8",
+      "title": "polishing or cleaning an item",
+      "layer": "grammar",
+      "note": "Polishing the golden egg is a physical care of an item no verb covers.",
+      "items": [
+        {
+          "kind": "unmapped",
+          "turn": "E1.T12",
+          "episode": 1,
+          "detail": "polish_item",
+          "quote": "I was just polishing it.",
+          "annotator": "a",
+          "id": "R39"
+        }
+      ],
+      "seen": 1,
+      "rejected": 0
+    },
+    {
+      "id": "G5-9",
+      "title": "breaking a thing",
+      "layer": "grammar",
+      "note": "The egg breaking is a change to a thing that no verb can state.",
+      "items": [
+        {
+          "kind": "unmapped",
+          "turn": "E1.T13",
+          "episode": 1,
+          "detail": "break_item",
+          "quote": "It broke!",
+          "annotator": "a",
+          "id": "R43"
+        }
+      ],
+      "seen": 1,
+      "rejected": 0
+    },
+    {
+      "id": "G5-10",
+      "title": "dropping a thing",
+      "layer": "grammar",
+      "note": "The dropped dragon egg and the cutpurse who dropped the purse both need a verb to let a held thing fall or be dropped.",
+      "items": [
+        {
+          "kind": "unmapped",
+          "turn": "E1.T13",
+          "episode": 1,
+          "detail": "drop_item",
+          "quote": "drop golden dragon egg",
+          "annotator": "a",
+          "id": "R44"
+        },
+        {
+          "kind": "unmapped",
+          "turn": "E2.T01",
+          "episode": 2,
+          "detail": "drop_item",
+          "quote": "The cutpurse dropped nothing but this purse.",
+          "annotator": "a",
+          "id": "R47"
+        }
+      ],
+      "seen": 1,
+      "rejected": 0
+    },
+    {
+      "id": "G5-11",
+      "title": "reporting hearsay or rumor",
+      "layer": "grammar",
+      "note": "'It is said the offspring from that egg is a prophet' reports what is said rather than asserting it, which no verb can mark.",
+      "items": [
+        {
+          "kind": "unmapped",
+          "turn": "E1.T14",
+          "episode": 1,
+          "detail": "be_said",
+          "quote": "It is said",
+          "annotator": "b",
+          "id": "R46"
+        }
+      ],
+      "seen": 1,
+      "rejected": 0
+    },
+    {
+      "id": "G5-12",
+      "title": "pointing at a thing or person",
+      "layer": "grammar",
+      "note": "Pointing at the broken purse is a directed gesture with a target, which emote cannot take.",
+      "items": [
+        {
+          "kind": "unmapped",
+          "turn": "E2.T01",
+          "episode": 2,
+          "detail": "point_at_item",
+          "quote": "point at broken purse",
+          "annotator": "a",
+          "id": "R48"
+        }
+      ],
+      "seen": 1,
+      "rejected": 0
+    },
+    {
+      "id": "G5-13",
+      "title": "wearing or having worn an item",
+      "layer": "grammar",
+      "note": "The cutpurse wore a torn glove with a split thumb, a wearing of an item no verb states.",
+      "items": [
+        {
+          "kind": "unmapped",
+          "turn": "E2.T02",
+          "episode": 2,
+          "detail": "wear_item",
+          "quote": "He wore a torn glove with a split thumb",
+          "annotator": "a",
+          "id": "R49"
+        }
+      ],
+      "seen": 1,
+      "rejected": 0
+    },
+    {
+      "id": "G5-14",
+      "title": "hiding or concealing something",
+      "layer": "grammar",
+      "note": "Tucking the hand under the cloak and keeping the silver coin under his hand both conceal something from view, which no verb expresses.",
+      "items": [
+        {
+          "kind": "unmapped",
+          "turn": "E2.T03",
+          "episode": 2,
+          "detail": "tuck_hand_under_cloak",
+          "quote": "tuck right hand under cloak",
+          "annotator": "a",
+          "id": "R54"
+        },
+        {
+          "kind": "unmapped",
+          "turn": "E2.T03",
+          "episode": 2,
+          "detail": "tuck_hand",
+          "quote": "tuck right hand under cloak",
+          "annotator": "b",
+          "id": "R56"
+        },
+        {
+          "kind": "unmapped",
+          "turn": "E3.T04",
+          "episode": 3,
+          "detail": "hold_item",
+          "quote": "keep silver coin under hand",
+          "annotator": "a",
+          "id": "R75"
+        },
+        {
+          "kind": "unmapped",
+          "turn": "E3.T04",
+          "episode": 3,
+          "detail": "keep_item_under_hand",
+          "quote": "keep silver coin under hand",
+          "annotator": "b",
+          "id": "R76"
+        }
+      ],
+      "seen": 1,
+      "rejected": 0
+    },
+    {
+      "id": "G5-15",
+      "title": "stepping closer or approaching someone",
+      "layer": "grammar",
+      "note": "Both are the guard stepping closer to Ansel, a movement toward a person that go(place) does not express.",
+      "items": [
+        {
+          "kind": "unmapped",
+          "turn": "E2.T04",
+          "episode": 2,
+          "detail": "step_closer",
+          "quote": "step closer",
+          "annotator": "a",
+          "id": "R59"
+        },
+        {
+          "kind": "unmapped",
+          "turn": "E2.T04",
+          "episode": 2,
+          "detail": "move_closer",
+          "quote": "step closer",
+          "annotator": "b",
+          "id": "R60"
+        }
+      ],
+      "seen": 1,
+      "rejected": 0
+    },
+    {
+      "id": "G5-16",
+      "title": "calling out someone's name",
+      "layer": "grammar",
+      "note": "Both ask whether the drowned knight called the brother's name, a vocal act of naming for which no verb exists.",
+      "items": [
+        {
+          "kind": "unmapped",
+          "turn": "E3.T05",
+          "episode": 3,
+          "detail": "call_name",
+          "quote": "Did the drowned knight call my brother's name?",
+          "annotator": "a",
+          "id": "R77",
+          "blocks": "w5-3"
+        },
+        {
+          "kind": "unmapped",
+          "turn": "E3.T05",
+          "episode": 3,
+          "detail": "ask_call_name",
+          "quote": "Did the drowned knight call my brother's name?",
+          "annotator": "b",
+          "id": "R78",
+          "blocks": "w5-3"
+        }
+      ],
+      "seen": 1,
+      "rejected": 0
+    },
+    {
+      "id": "G5-17",
+      "title": "releasing or letting someone go",
+      "layer": "grammar",
+      "note": "Letting Ansel go frees a held person, an action no verb names.",
+      "items": [
+        {
+          "kind": "unmapped",
+          "turn": "E102.T09",
+          "episode": 102,
+          "detail": "release_person",
+          "quote": "let Ansel go",
+          "annotator": "x",
+          "blocks": "w5-4",
+          "id": "R83"
+        }
+      ],
+      "seen": 1,
+      "rejected": 0
+    },
+    {
+      "id": "G5-18",
+      "title": "arresting or detaining someone",
+      "layer": "grammar",
+      "note": "Declaring 'I'm arresting you' is taking someone into custody, an action no verb covers.",
+      "items": [
+        {
+          "kind": "unmapped",
+          "turn": "E102.T15",
+          "episode": 102,
+          "detail": "arrest_person",
+          "quote": "I'm arresting you.",
+          "annotator": "x",
+          "blocks": "w5-4",
+          "id": "R89"
+        }
+      ],
+      "seen": 1,
+      "rejected": 0
+    }
+  ]
+}

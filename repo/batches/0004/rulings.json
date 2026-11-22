@@ -1,0 +1,1367 @@
+[
+  {
+    "case": "c4-1",
+    "turn": "1:E1.T05",
+    "writers": [
+      "a",
+      "b"
+    ],
+    "line": "char:crypt_keeper: refuse(to=char:surface_dweller)",
+    "verdict": "yes",
+    "strength": "soft",
+    "answers": [
+      {
+        "seat": "c1",
+        "answer": "yes",
+        "quote": "That's not going to work, kid. The key doesn't work on doors that don't exist.",
+        "quoteOk": true,
+        "reason": "The crypt keeper rejects the surface dweller's attempt to escape, refusing them."
+      }
+    ]
+  },
+  {
+    "case": "c4-2",
+    "turn": "1:E1.T06",
+    "writers": [
+      "a",
+      "b"
+    ],
+    "line": "char:surface_dweller: ask(to=char:crypt_keeper, content={char:crypt_keeper: tell(to=char:surface_dweller, content={char:crypt_keeper: claim(of=char:surface_dweller, trait=\"possibly_dead\")})})",
+    "verdict": "yes",
+    "strength": "soft",
+    "answers": [
+      {
+        "seat": "c1",
+        "answer": "yes",
+        "quote": "Are you saying I might be dead?",
+        "quoteOk": true,
+        "reason": "The surface dweller asks the crypt keeper whether he is telling them they might be dead."
+      }
+    ]
+  },
+  {
+    "case": "c4-3",
+    "turn": "1:E1.T07",
+    "writers": [
+      "a",
+      "b"
+    ],
+    "line": "char:crypt_keeper: refuse(to=char:surface_dweller)",
+    "verdict": "yes",
+    "strength": "soft",
+    "answers": [
+      {
+        "seat": "c1",
+        "answer": "yes",
+        "quote": "No, no, no. Calm down.",
+        "quoteOk": true,
+        "reason": "The crypt keeper refuses the surface dweller's suggestion that they might be dead."
+      }
+    ]
+  },
+  {
+    "case": "c4-4",
+    "turn": "1:E1.T08",
+    "writers": [
+      "a",
+      "b"
+    ],
+    "line": "char:surface_dweller: emote(expression=cry)",
+    "verdict": "yes",
+    "strength": "soft",
+    "answers": [
+      {
+        "seat": "c1",
+        "answer": "yes",
+        "quote": "| emote: cry",
+        "quoteOk": true,
+        "reason": "The turn's emote is cry, matching the statement."
+      }
+    ]
+  },
+  {
+    "case": "c4-5",
+    "turn": "1:E1.T09",
+    "writers": [
+      "a",
+      "b"
+    ],
+    "line": "char:crypt_keeper: emote(expression=frown)",
+    "verdict": "yes",
+    "strength": "soft",
+    "answers": [
+      {
+        "seat": "c1",
+        "answer": "yes",
+        "quote": "| emote: frown",
+        "quoteOk": true,
+        "reason": "The turn's emote is frown, matching the statement."
+      }
+    ]
+  },
+  {
+    "case": "c4-6",
+    "turn": "1:E1.T11",
+    "writers": [
+      "a",
+      "b"
+    ],
+    "line": "char:crypt_keeper: give(to=char:surface_dweller, thing=item:cross)",
+    "verdict": "yes",
+    "strength": "soft",
+    "answers": [
+      {
+        "seat": "c1",
+        "answer": "yes",
+        "quote": "action: give cross to surface dweller",
+        "quoteOk": true,
+        "reason": "The turn's action explicitly has crypt keeper give the cross to surface dweller, so surface dweller becomes its holder."
+      }
+    ]
+  },
+  {
+    "case": "c4-7",
+    "turn": "1:E1.T12",
+    "writers": [
+      "a",
+      "b"
+    ],
+    "line": "char:surface_dweller: thank(to=char:crypt_keeper)",
+    "verdict": "yes",
+    "strength": "soft",
+    "answers": [
+      {
+        "seat": "c1",
+        "answer": "yes",
+        "quote": "Thank you!",
+        "quoteOk": true,
+        "reason": "Surface dweller explicitly thanks crypt keeper for the gift."
+      }
+    ]
+  },
+  {
+    "case": "c4-8",
+    "turn": "1:E1.T13",
+    "writers": [
+      "a",
+      "b"
+    ],
+    "line": "char:crypt_keeper: refuse(to=char:surface_dweller)",
+    "verdict": "no",
+    "strength": "soft",
+    "answers": [
+      {
+        "seat": "c1",
+        "answer": "no",
+        "quote": "No, but it may safe your skin if a demon comes knocking.",
+        "quoteOk": true,
+        "reason": "The crypt keeper answers a yes/no question in the negative and offers help; the turn does not show him refusing surface dweller anything."
+      }
+    ]
+  },
+  {
+    "case": "c4-9",
+    "turn": "2:E2.T01",
+    "writers": [
+      "a",
+      "b"
+    ],
+    "line": "char:tobin_reed: emote(expression=nod)",
+    "verdict": "yes",
+    "strength": "soft",
+    "answers": [
+      {
+        "seat": "c1",
+        "answer": "yes",
+        "quote": "emote: nod",
+        "quoteOk": true,
+        "reason": "The turn's emote is a nod by tobin_reed."
+      }
+    ]
+  },
+  {
+    "case": "c4-10",
+    "turn": "2:E2.T02",
+    "writers": [
+      "a",
+      "b"
+    ],
+    "line": "char:sister_alba: tell(to=char:tobin_reed, content={char:sister_alba: claim(of=item:silver_key, trait=\"opens_poor_box\")})",
+    "verdict": "yes",
+    "strength": "soft",
+    "answers": [
+      {
+        "seat": "c1",
+        "answer": "yes",
+        "quote": "That key opens the poor box",
+        "quoteOk": true,
+        "reason": "Sister alba directly states to tobin_reed that the silver key opens the poor box, informing him of that trait."
+      }
+    ]
+  },
+  {
+    "case": "c4-11",
+    "turn": "2:E2.T02",
+    "writers": [
+      "a",
+      "b"
+    ],
+    "line": "char:sister_alba: emote(expression=frown)",
+    "verdict": "yes",
+    "strength": "soft",
+    "answers": [
+      {
+        "seat": "c1",
+        "answer": "yes",
+        "quote": "emote: frown",
+        "quoteOk": true,
+        "reason": "The turn's emote is a frown by sister_alba."
+      }
+    ]
+  },
+  {
+    "case": "c4-12",
+    "turn": "2:E2.T05",
+    "writers": [
+      "a",
+      "b"
+    ],
+    "line": "char:tobin_reed: give(to=char:sister_alba, thing=item:silver_key)",
+    "verdict": "yes",
+    "strength": "soft",
+    "answers": [
+      {
+        "seat": "c1",
+        "answer": "yes",
+        "quote": "action: give silver key to Sister Alba",
+        "quoteOk": true,
+        "reason": "The turn shows tobin_reed giving the silver key to Sister Alba, making her its holder."
+      }
+    ]
+  },
+  {
+    "case": "c4-13",
+    "turn": "3:E3.T02",
+    "writers": [
+      "a",
+      "b"
+    ],
+    "line": "char:garrick_mole: refuse(to=char:rowan_ash)",
+    "verdict": "yes",
+    "strength": "soft",
+    "answers": [
+      {
+        "seat": "c1",
+        "answer": "yes",
+        "quote": "I am not opening any door for a stableboy",
+        "quoteOk": true,
+        "reason": "Garrick Mole explicitly refuses to open the door for Rowan Ash, the stableboy who asked."
+      }
+    ]
+  },
+  {
+    "case": "c4-14",
+    "turn": "3:E3.T04",
+    "writers": [
+      "a",
+      "b"
+    ],
+    "line": "char:garrick_mole: refuse(to=char:rowan_ash)",
+    "verdict": "yes",
+    "strength": "soft",
+    "answers": [
+      {
+        "seat": "c1",
+        "answer": "yes",
+        "quote": "So you saw a lantern; that is not the same as an order.",
+        "quoteOk": true,
+        "reason": "Garrick Mole again dismisses and refuses Rowan Ash's request, turning away."
+      }
+    ]
+  },
+  {
+    "case": "c4-15",
+    "turn": "1:E1.T03",
+    "writers": [
+      "b"
+    ],
+    "line": "char:crypt_keeper: tell(to=char:surface_dweller, content={char:crypt_keeper: claim(of=char:someone_long_past, trait=\"has_unfinished_business_with_surface_dweller\")})",
+    "verdict": "yes",
+    "strength": "hard",
+    "answers": [
+      {
+        "seat": "seat1",
+        "answer": "yes",
+        "quote": "Someone long past must have unfinished business with you.",
+        "quoteOk": true,
+        "reason": "The keeper directly states that someone long past has unfinished business with the surface dweller, whom 'you' refers to."
+      },
+      {
+        "seat": "seat2",
+        "answer": "yes",
+        "quote": "Someone long past must have unfinished business with you.",
+        "quoteOk": true,
+        "reason": "The crypt keeper directly tells the surface dweller that someone long past has unfinished business with them."
+      },
+      {
+        "seat": "seat3",
+        "answer": "yes",
+        "quote": "Someone long past must have unfinished business with you.",
+        "quoteOk": true,
+        "reason": "The crypt keeper directly tells the surface dweller that someone long past has unfinished business with them."
+      }
+    ]
+  },
+  {
+    "case": "c4-16",
+    "turn": "1:E1.T04",
+    "writers": [
+      "a"
+    ],
+    "line": "char:surface_dweller: refuse(to=char:crypt_keeper)",
+    "verdict": "yes",
+    "strength": "hard",
+    "answers": [
+      {
+        "seat": "seat1",
+        "answer": "yes",
+        "quote": "I will get out! I am not staying here for any reason!",
+        "quoteOk": true,
+        "reason": "The surface dweller rejects the keeper's claim that they cannot leave, refusing the keeper's terms outright."
+      },
+      {
+        "seat": "seat2",
+        "answer": "yes",
+        "quote": "I will get out! I am not staying here for any reason!",
+        "quoteOk": true,
+        "reason": "The surface dweller rejects the crypt keeper's claim that they cannot leave, refusing to accept staying in the catacombs."
+      },
+      {
+        "seat": "seat3",
+        "answer": "yes",
+        "quote": "I will get out! I am not staying here for any reason!",
+        "quoteOk": true,
+        "reason": "The surface dweller refuses the crypt keeper's claim that they cannot leave and will have to stay."
+      }
+    ]
+  },
+  {
+    "case": "c4-17",
+    "turn": "1:E1.T05",
+    "writers": [
+      "a"
+    ],
+    "line": "char:crypt_keeper: tell(to=char:surface_dweller, content={char:crypt_keeper: claim(of=item:key, trait=\"doesnt_work_on_doors_that_dont_exist\")})",
+    "verdict": "yes",
+    "strength": "hard",
+    "answers": [
+      {
+        "seat": "seat1",
+        "answer": "yes",
+        "quote": "The key doesn't work on doors that don't exist.",
+        "quoteOk": true,
+        "reason": "The keeper states exactly this trait of the key to the surface dweller."
+      },
+      {
+        "seat": "seat2",
+        "answer": "yes",
+        "quote": "The key doesn't work on doors that don't exist.",
+        "quoteOk": true,
+        "reason": "The crypt keeper explicitly states to the surface dweller that the key does not work on doors that do not exist."
+      },
+      {
+        "seat": "seat3",
+        "answer": "yes",
+        "quote": "The key doesn't work on doors that don't exist.",
+        "quoteOk": true,
+        "reason": "The crypt keeper states exactly this trait of the key to the surface dweller."
+      }
+    ]
+  },
+  {
+    "case": "c4-18",
+    "turn": "1:E1.T07",
+    "writers": [
+      "b"
+    ],
+    "line": "char:crypt_keeper: tell(to=char:surface_dweller, content={char:crypt_keeper: claim(of=char:someone_long_past, trait=\"dead\")})",
+    "verdict": "yes",
+    "strength": "hard",
+    "answers": [
+      {
+        "seat": "seat1",
+        "answer": "yes",
+        "quote": "Someone you know, someone who's passed, wants to communicate with you.",
+        "quoteOk": true,
+        "reason": "The keeper states that the person in question is 'passed', i.e. dead."
+      },
+      {
+        "seat": "seat2",
+        "answer": "yes",
+        "quote": "Someone you know, someone who's passed, wants to communicate with you.",
+        "quoteOk": true,
+        "reason": "The crypt keeper states that someone long past is dead ('passed', 'died recently'), conveying this to the surface dweller."
+      },
+      {
+        "seat": "seat3",
+        "answer": "yes",
+        "quote": "Someone you know, someone who's passed, wants to communicate with you.",
+        "quoteOk": true,
+        "reason": "The crypt keeper states that this someone is 'passed', i.e. dead, telling the surface dweller so."
+      }
+    ]
+  },
+  {
+    "case": "c4-19",
+    "turn": "1:E1.T08",
+    "writers": [
+      "b"
+    ],
+    "line": "char:surface_dweller: tell(to=char:crypt_keeper, content={char:surface_dweller: claim(of=char:someone_long_past, trait=\"died_a_week_ago\")})",
+    "verdict": "yes",
+    "strength": "hard",
+    "answers": [
+      {
+        "seat": "seat1",
+        "answer": "yes",
+        "quote": "My grandfather, he died a week ago.",
+        "quoteOk": true,
+        "reason": "The surface dweller states that the person long past died a week ago, informing the keeper."
+      },
+      {
+        "seat": "seat2",
+        "answer": "yes",
+        "quote": "My grandfather, he died a week ago.",
+        "quoteOk": true,
+        "reason": "The surface dweller tells the crypt keeper that their deceased grandfather died a week ago."
+      },
+      {
+        "seat": "seat3",
+        "answer": "yes",
+        "quote": "My grandfather, he died a week ago.",
+        "quoteOk": true,
+        "reason": "The surface dweller tells the crypt keeper that the person died a week ago."
+      }
+    ]
+  },
+  {
+    "case": "c4-20",
+    "turn": "1:E1.T04",
+    "writers": [
+      "a"
+    ],
+    "line": "char:surface_dweller: take(thing=item:key, from=char:crypt_keeper)",
+    "verdict": "yes",
+    "strength": "hard",
+    "answers": [
+      {
+        "seat": "seat1",
+        "answer": "yes",
+        "quote": "action: steal key from crypt keeper",
+        "quoteOk": true,
+        "reason": "The surface dweller's action is stealing the key from the crypt keeper, so the surface dweller now holds it."
+      },
+      {
+        "seat": "seat2",
+        "answer": "yes",
+        "quote": "action: steal key from crypt keeper",
+        "quoteOk": true,
+        "reason": "The surface dweller's action is to take the key from the crypt keeper, making the surface dweller its holder."
+      },
+      {
+        "seat": "seat3",
+        "answer": "yes",
+        "quote": "action: steal key from crypt keeper",
+        "quoteOk": true,
+        "reason": "The turn's action explicitly has surface dweller stealing the key from crypt keeper, making surface dweller the holder."
+      }
+    ]
+  },
+  {
+    "case": "c4-21",
+    "turn": "1:E1.T05",
+    "writers": [
+      "b"
+    ],
+    "line": "char:crypt_keeper: tell(to=char:surface_dweller, content={char:crypt_keeper: claim(of=item:key, trait=\"doesnt_work_on_nonexistent_doors\")})",
+    "verdict": "yes",
+    "strength": "hard",
+    "answers": [
+      {
+        "seat": "seat1",
+        "answer": "yes",
+        "quote": "The key doesn't work on doors that don't exist.",
+        "quoteOk": true,
+        "reason": "The crypt keeper states directly that the key doesn't work on nonexistent doors."
+      },
+      {
+        "seat": "seat2",
+        "answer": "yes",
+        "quote": "The key doesn't work on doors that don't exist.",
+        "quoteOk": true,
+        "reason": "The crypt keeper directly states to the surface dweller that the key does not work on nonexistent doors."
+      },
+      {
+        "seat": "seat3",
+        "answer": "yes",
+        "quote": "The key doesn't work on doors that don't exist.",
+        "quoteOk": true,
+        "reason": "The crypt keeper directly states this property of the key to the surface dweller."
+      }
+    ]
+  },
+  {
+    "case": "c4-22",
+    "turn": "1:E1.T07",
+    "writers": [
+      "b"
+    ],
+    "line": "char:crypt_keeper: tell(to=char:surface_dweller, content={char:crypt_keeper: claim(of=char:someone_long_past, trait=\"wants_to_communicate_with_surface_dweller\")})",
+    "verdict": "yes",
+    "strength": "hard",
+    "answers": [
+      {
+        "seat": "seat1",
+        "answer": "yes",
+        "quote": "Someone you know, someone who's passed, wants to communicate with you.",
+        "quoteOk": true,
+        "reason": "The crypt keeper tells the surface dweller that someone long past wants to communicate with them."
+      },
+      {
+        "seat": "seat2",
+        "answer": "yes",
+        "quote": "Someone you know, someone who's passed, wants to communicate with you.",
+        "quoteOk": true,
+        "reason": "The crypt keeper tells the surface dweller that someone who has passed wants to communicate with her, even if framed as a guess afterwards."
+      },
+      {
+        "seat": "seat3",
+        "answer": "yes",
+        "quote": "Someone you know, someone who's passed, wants to communicate with you.",
+        "quoteOk": true,
+        "reason": "The crypt keeper states that a departed someone wants to communicate with the surface dweller."
+      }
+    ]
+  },
+  {
+    "case": "c4-23",
+    "turn": "1:E1.T09",
+    "writers": [
+      "a"
+    ],
+    "line": "char:crypt_keeper: ask(to=char:surface_dweller, content={char:surface_dweller: claim(of=char:grandfather, trait=?)})",
+    "verdict": "yes",
+    "strength": "hard",
+    "answers": [
+      {
+        "seat": "seat1",
+        "answer": "yes",
+        "quote": "What kind of man was your grandfather?",
+        "quoteOk": true,
+        "reason": "The crypt keeper asks the surface dweller what kind of man the grandfather was, i.e. who or what the grandfather was."
+      },
+      {
+        "seat": "seat2",
+        "answer": "yes",
+        "quote": "What kind of man was your grandfather?",
+        "quoteOk": true,
+        "reason": "The crypt keeper asks the surface dweller about who/what her grandfather was."
+      },
+      {
+        "seat": "seat3",
+        "answer": "yes",
+        "quote": "What kind of man was your grandfather?",
+        "quoteOk": true,
+        "reason": "The crypt keeper asks the surface dweller who/what the grandfather was."
+      }
+    ]
+  },
+  {
+    "case": "c4-24",
+    "turn": "1:E1.T10",
+    "writers": [
+      "a"
+    ],
+    "line": "char:surface_dweller: tell(to=char:crypt_keeper, content={char:surface_dweller: claim(of=char:grandfather, trait=\"gentle\")})",
+    "verdict": "yes",
+    "strength": "hard",
+    "answers": [
+      {
+        "seat": "seat1",
+        "answer": "yes",
+        "quote": "He was a gentle man.",
+        "quoteOk": true,
+        "reason": "The surface dweller states that the grandfather was gentle, telling this to the crypt keeper."
+      },
+      {
+        "seat": "seat2",
+        "answer": "yes",
+        "quote": "He was a gentle man.",
+        "quoteOk": true,
+        "reason": "The surface dweller states to the crypt keeper that her grandfather was gentle."
+      },
+      {
+        "seat": "seat3",
+        "answer": "yes",
+        "quote": "He was a gentle man.",
+        "quoteOk": true,
+        "reason": "The surface dweller states the grandfather was gentle, telling the crypt keeper this trait."
+      }
+    ]
+  },
+  {
+    "case": "c4-25",
+    "turn": "1:E1.T05",
+    "writers": [
+      "b"
+    ],
+    "line": "char:crypt_keeper: tell(to=char:surface_dweller, content={char:crypt_keeper: claim(of=item:door, trait=\"appears_only_when_dead_allow\")})",
+    "verdict": "yes",
+    "strength": "hard",
+    "answers": [
+      {
+        "seat": "seat1",
+        "answer": "yes",
+        "quote": "The door only appears when the dead allow it.",
+        "quoteOk": true,
+        "reason": "The crypt keeper tells the surface dweller that the door appears only when the dead allow it."
+      },
+      {
+        "seat": "seat2",
+        "answer": "yes",
+        "quote": "The door only appears when the dead allow it.",
+        "quoteOk": true,
+        "reason": "The crypt keeper directly states that the door only appears when the dead allow it."
+      },
+      {
+        "seat": "seat3",
+        "answer": "yes",
+        "quote": "The door only appears when the dead allow it.",
+        "quoteOk": true,
+        "reason": "The crypt keeper states that the door appears only when the dead allow it, telling this to the surface dweller."
+      }
+    ]
+  },
+  {
+    "case": "c4-26",
+    "turn": "1:E1.T07",
+    "writers": [
+      "b"
+    ],
+    "line": "char:crypt_keeper: tell(to=char:surface_dweller, content={char:crypt_keeper: claim(of=char:someone_long_past, trait=\"may_need_surface_dweller_to_do_something_for_them\")})",
+    "verdict": "yes",
+    "strength": "hard",
+    "answers": [
+      {
+        "seat": "seat1",
+        "answer": "yes",
+        "quote": "Maybe they need you to do something for them.",
+        "quoteOk": true,
+        "reason": "The crypt keeper states the someone long past may need the surface dweller to do something for them."
+      },
+      {
+        "seat": "seat2",
+        "answer": "yes",
+        "quote": "Maybe they need you to do something for them.",
+        "quoteOk": true,
+        "reason": "The crypt keeper states that the person who passed may need the surface dweller to do something for them."
+      },
+      {
+        "seat": "seat3",
+        "answer": "yes",
+        "quote": "Maybe they need you to do something for them. That's my guess, anyway.",
+        "quoteOk": true,
+        "reason": "The crypt keeper tells the surface dweller that the person who passed may need them to do something, hedged exactly as the statement records."
+      }
+    ]
+  },
+  {
+    "case": "c4-27",
+    "turn": "1:E1.T09",
+    "writers": [
+      "b"
+    ],
+    "line": "char:crypt_keeper: ask(to=char:surface_dweller, content={char:surface_dweller: claim(of=char:someone_long_past, trait=?)})",
+    "verdict": "yes",
+    "strength": "hard",
+    "answers": [
+      {
+        "seat": "seat1",
+        "answer": "yes",
+        "quote": "What kind of man was your grandfather?",
+        "quoteOk": true,
+        "reason": "The crypt keeper asks the surface dweller to tell about the grandfather, the someone long past."
+      },
+      {
+        "seat": "seat2",
+        "answer": "yes",
+        "quote": "What kind of man was your grandfather?",
+        "quoteOk": true,
+        "reason": "The crypt keeper asks the surface dweller about the recently deceased grandfather, i.e. the someone long past."
+      },
+      {
+        "seat": "seat3",
+        "answer": "yes",
+        "quote": "What kind of man was your grandfather?",
+        "quoteOk": true,
+        "reason": "The crypt keeper asks the surface dweller about the character of the deceased person (the grandfather, someone long past)."
+      }
+    ]
+  },
+  {
+    "case": "c4-28",
+    "turn": "1:E1.T10",
+    "writers": [
+      "a"
+    ],
+    "line": "char:surface_dweller: tell(to=char:crypt_keeper, content={char:surface_dweller: claim(of=char:grandfather, trait=\"took_care_of_family\")})",
+    "verdict": "yes",
+    "strength": "hard",
+    "answers": [
+      {
+        "seat": "seat1",
+        "answer": "yes",
+        "quote": "He used to keep the family taken care.",
+        "quoteOk": true,
+        "reason": "The surface dweller tells the crypt keeper the grandfather took care of the family."
+      },
+      {
+        "seat": "seat2",
+        "answer": "yes",
+        "quote": "He used to keep the family taken care.",
+        "quoteOk": true,
+        "reason": "The surface dweller states the grandfather took care of the family."
+      },
+      {
+        "seat": "seat3",
+        "answer": "yes",
+        "quote": "He used to keep the family taken care.",
+        "quoteOk": true,
+        "reason": "The surface dweller states that the grandfather took care of the family, telling this to the crypt keeper."
+      }
+    ]
+  },
+  {
+    "case": "c4-29",
+    "turn": "1:E1.T11",
+    "writers": [
+      "b"
+    ],
+    "line": "char:crypt_keeper: tell(to=char:surface_dweller, content={char:crypt_keeper: claim(of=char:someone_long_past, trait=\"may_have_quest_for_surface_dweller\")})",
+    "verdict": "yes",
+    "strength": "hard",
+    "answers": [
+      {
+        "seat": "seat1",
+        "answer": "yes",
+        "quote": "He has a quest for you, perhaps?",
+        "quoteOk": true,
+        "reason": "The crypt keeper tells the surface dweller the someone long past (the grandfather) may have a quest for him."
+      },
+      {
+        "seat": "seat2",
+        "answer": "yes",
+        "quote": "He has a quest for you, perhaps?",
+        "quoteOk": true,
+        "reason": "The crypt keeper states the deceased grandfather may have a quest for the surface dweller."
+      },
+      {
+        "seat": "seat3",
+        "answer": "yes",
+        "quote": "I see... He has a quest for you, perhaps?",
+        "quoteOk": true,
+        "reason": "The crypt keeper tells the surface dweller that the deceased (he, the grandfather) may have a quest for them."
+      }
+    ]
+  },
+  {
+    "case": "c4-30",
+    "turn": "1:E1.T10",
+    "writers": [
+      "b"
+    ],
+    "line": "char:surface_dweller: tell(to=char:crypt_keeper, content={char:surface_dweller: claim(of=char:someone_long_past, trait=\"gentle\")})",
+    "verdict": "yes",
+    "strength": "hard",
+    "answers": [
+      {
+        "seat": "seat1",
+        "answer": "yes",
+        "quote": "He was a gentle man.",
+        "quoteOk": true,
+        "reason": "The surface dweller tells the crypt keeper that his late grandfather was gentle."
+      },
+      {
+        "seat": "seat2",
+        "answer": "yes",
+        "quote": "He was a gentle man.",
+        "quoteOk": true,
+        "reason": "The surface dweller describes the late grandfather as gentle, telling this to the crypt keeper who asked about him."
+      },
+      {
+        "seat": "seat3",
+        "answer": "yes",
+        "quote": "He was a gentle man.",
+        "quoteOk": true,
+        "reason": "Surface dweller describes his late grandfather as gentle, telling this to the crypt keeper."
+      }
+    ]
+  },
+  {
+    "case": "c4-31",
+    "turn": "1:E1.T11",
+    "writers": [
+      "b"
+    ],
+    "line": "char:crypt_keeper: tell(to=char:surface_dweller, content={char:crypt_keeper: claim(of=char:poor_kid, trait=\"chosen_one\")})",
+    "verdict": "yes",
+    "strength": "hard",
+    "answers": [
+      {
+        "seat": "seat1",
+        "answer": "yes",
+        "quote": "I've heard ramblings of some... \"chosen one,\" some poor kid",
+        "quoteOk": true,
+        "reason": "The crypt keeper tells the surface dweller about a poor kid who is the chosen one."
+      },
+      {
+        "seat": "seat2",
+        "answer": "yes",
+        "quote": "I've heard ramblings of some... \"chosen one,\" some poor kid who has to rid the village of evil",
+        "quoteOk": true,
+        "reason": "The crypt keeper tells the surface dweller that the poor kid is called the 'chosen one', so the surface dweller now knows this trait."
+      },
+      {
+        "seat": "seat3",
+        "answer": "yes",
+        "quote": "I've heard ramblings of some... \"chosen one,\" some poor kid who has to rid the village of evil",
+        "quoteOk": true,
+        "reason": "Crypt keeper tells surface dweller about a poor kid referred to as the 'chosen one'."
+      }
+    ]
+  },
+  {
+    "case": "c4-32",
+    "turn": "1:E1.T12",
+    "writers": [
+      "b"
+    ],
+    "line": "char:surface_dweller: ask(to=char:crypt_keeper, content={char:crypt_keeper: claim(of=item:cross, trait=\"helps_surface_dwellers_family\")})",
+    "verdict": "yes",
+    "strength": "hard",
+    "answers": [
+      {
+        "seat": "seat1",
+        "answer": "yes",
+        "quote": "Will this help with my family?",
+        "quoteOk": true,
+        "reason": "The surface dweller asks the crypt keeper whether the cross will help his family."
+      },
+      {
+        "seat": "seat2",
+        "answer": "yes",
+        "quote": "Will this help with my family?",
+        "quoteOk": true,
+        "reason": "The surface dweller asks the crypt keeper whether the cross will help with his family, which is the question the statement records."
+      },
+      {
+        "seat": "seat3",
+        "answer": "yes",
+        "quote": "Thank you! Will this help with my family?",
+        "quoteOk": true,
+        "reason": "Surface dweller asks the crypt keeper whether the cross will help his family."
+      }
+    ]
+  },
+  {
+    "case": "c4-33",
+    "turn": "1:E1.T13",
+    "writers": [
+      "a"
+    ],
+    "line": "char:crypt_keeper: tell(to=char:surface_dweller, content={char:crypt_keeper: claim(of=char:surface_dweller, trait=\"fits_description\")})",
+    "verdict": "yes",
+    "strength": "hard",
+    "answers": [
+      {
+        "seat": "seat1",
+        "answer": "yes",
+        "quote": "You fit the description, I think.",
+        "quoteOk": true,
+        "reason": "The crypt keeper tells the surface dweller that he fits the description of the kid meant to kill the Great Demon."
+      },
+      {
+        "seat": "seat2",
+        "answer": "yes",
+        "quote": "You fit the description, I think.",
+        "quoteOk": true,
+        "reason": "The crypt keeper directly tells the surface dweller that he fits the description of the chosen one."
+      },
+      {
+        "seat": "seat3",
+        "answer": "yes",
+        "quote": "You fit the description, I think.",
+        "quoteOk": true,
+        "reason": "Crypt keeper tells surface dweller that he fits the description of the kid meant to kill the demon."
+      }
+    ]
+  },
+  {
+    "case": "c4-34",
+    "turn": "2:E2.T03",
+    "writers": [
+      "a"
+    ],
+    "line": "char:tobin_reed: go(place=loc:convent_porch)",
+    "verdict": "yes",
+    "strength": "hard",
+    "answers": [
+      {
+        "seat": "seat1",
+        "answer": "yes",
+        "quote": "carry key up porch steps",
+        "quoteOk": true,
+        "reason": "Tobin Reed's action shows him going up the convent porch steps, placing him at the porch."
+      },
+      {
+        "seat": "seat2",
+        "answer": "yes",
+        "quote": "carry key up porch steps",
+        "quoteOk": true,
+        "reason": "The action of carrying the key up the porch steps shows tobin_reed arriving at the convent porch where sister_alba waits."
+      },
+      {
+        "seat": "seat3",
+        "answer": "yes",
+        "quote": "carry key up porch steps",
+        "quoteOk": true,
+        "reason": "Tobin Reed's action of carrying the key up the porch steps places him at the convent porch where sister Alba waits."
+      }
+    ]
+  },
+  {
+    "case": "c4-35",
+    "turn": "1:E1.T10",
+    "writers": [
+      "b"
+    ],
+    "line": "char:surface_dweller: tell(to=char:crypt_keeper, content={char:surface_dweller: claim(of=char:someone_long_past, trait=\"took_care_of_family\")})",
+    "verdict": "yes",
+    "strength": "hard",
+    "answers": [
+      {
+        "seat": "seat1",
+        "answer": "yes",
+        "quote": "He used to keep the family taken care.",
+        "quoteOk": true,
+        "reason": "Surface dweller describes the dead grandfather as having taken care of the family, telling this to crypt keeper."
+      },
+      {
+        "seat": "seat2",
+        "answer": "yes",
+        "quote": "He used to keep the family taken care.",
+        "quoteOk": true,
+        "reason": "The surface dweller states of the deceased grandfather that he took care of the family."
+      },
+      {
+        "seat": "seat3",
+        "answer": "yes",
+        "quote": "He was a gentle man. He used to keep the family taken care.",
+        "quoteOk": true,
+        "reason": "The surface dweller states that her late grandfather took care of the family, matching the claim."
+      }
+    ]
+  },
+  {
+    "case": "c4-36",
+    "turn": "1:E1.T11",
+    "writers": [
+      "b"
+    ],
+    "line": "char:crypt_keeper: tell(to=char:surface_dweller, content={char:crypt_keeper: claim(of=char:poor_kid, trait=\"has_to_rid_village_of_evil\")})",
+    "verdict": "yes",
+    "strength": "hard",
+    "answers": [
+      {
+        "seat": "seat1",
+        "answer": "yes",
+        "quote": "some poor kid who has to rid the village of evil",
+        "quoteOk": true,
+        "reason": "Crypt keeper states to surface dweller that the poor kid has to rid the village of evil."
+      },
+      {
+        "seat": "seat2",
+        "answer": "yes",
+        "quote": "some poor kid who has to rid the village of evil",
+        "quoteOk": true,
+        "reason": "The crypt keeper states that the poor kid has to rid the village of evil."
+      },
+      {
+        "seat": "seat3",
+        "answer": "yes",
+        "quote": "some poor kid who has to rid the village of evil",
+        "quoteOk": true,
+        "reason": "The crypt keeper states that the poor kid has to rid the village of evil, telling this to the surface dweller."
+      }
+    ]
+  },
+  {
+    "case": "c4-37",
+    "turn": "1:E1.T13",
+    "writers": [
+      "b"
+    ],
+    "line": "char:crypt_keeper: tell(to=char:surface_dweller, content={char:crypt_keeper: claim(of=item:cross, trait=\"may_save_surface_dweller_from_demon\")})",
+    "verdict": "yes",
+    "strength": "hard",
+    "answers": [
+      {
+        "seat": "seat1",
+        "answer": "yes",
+        "quote": "it may safe your skin if a demon comes knocking",
+        "quoteOk": true,
+        "reason": "Crypt keeper says of the cross that it may save the surface dweller's skin from a demon."
+      },
+      {
+        "seat": "seat2",
+        "answer": "yes",
+        "quote": "it may safe your skin if a demon comes knocking",
+        "quoteOk": true,
+        "reason": "The crypt keeper states of the cross that it may save the surface dweller from a demon."
+      },
+      {
+        "seat": "seat3",
+        "answer": "yes",
+        "quote": "No, but it may safe your skin if a demon comes knocking.",
+        "quoteOk": true,
+        "reason": "The crypt keeper states of the cross that it may save the surface dweller's skin (life) if a demon comes, matching the claim."
+      }
+    ]
+  },
+  {
+    "case": "c4-38",
+    "turn": "2:E2.T04",
+    "writers": [
+      "a"
+    ],
+    "line": "char:sister_alba: request(to=char:tobin_reed, content={?: give(to=char:sister_alba, thing=item:silver_key)})",
+    "verdict": "yes",
+    "strength": "hard",
+    "answers": [
+      {
+        "seat": "seat1",
+        "answer": "yes",
+        "quote": "Then put it in my hand",
+        "quoteOk": true,
+        "reason": "Sister Alba requests that Tobin put the silver key in her hand, i.e. give it to her."
+      },
+      {
+        "seat": "seat2",
+        "answer": "yes",
+        "quote": "Then put it in my hand",
+        "quoteOk": true,
+        "reason": "Sister Alba requests that Tobin put the silver key in her hand, i.e., give it to her."
+      },
+      {
+        "seat": "seat3",
+        "answer": "yes",
+        "quote": "Then put it in my hand, and I will judge whether you kept your word.",
+        "quoteOk": true,
+        "reason": "Sister Alba requests that Tobin put the silver key in her hand, i.e., give the key to her."
+      }
+    ]
+  },
+  {
+    "case": "c4-39",
+    "turn": "3:E3.T03",
+    "writers": [
+      "b"
+    ],
+    "line": "char:rowan_ash: tell(to=char:garrick_mole, content={char:rowan_ash: look_at(at=item:north_wall_lantern)})",
+    "verdict": "yes",
+    "strength": "hard",
+    "answers": [
+      {
+        "seat": "seat1",
+        "answer": "yes",
+        "quote": "I saw it from the yard",
+        "quoteOk": true,
+        "reason": "Rowan states he saw the north-wall lantern, so Garrick is told a look at it took place."
+      },
+      {
+        "seat": "seat2",
+        "answer": "yes",
+        "quote": "The watch changed when the north-wall lantern went up, and I saw it from the yard.",
+        "quoteOk": true,
+        "reason": "Rowan states he saw the north-wall lantern, i.e., looked at it, from the yard."
+      },
+      {
+        "seat": "seat3",
+        "answer": "yes",
+        "quote": "I saw it from the yard.",
+        "quoteOk": true,
+        "reason": "Rowan tells Garrick that he saw the north-wall lantern go up, i.e., that he looked at the north wall lantern."
+      }
+    ]
+  },
+  {
+    "case": "c4-40",
+    "turn": "1:E1.T10",
+    "writers": [
+      "b"
+    ],
+    "line": "char:surface_dweller: tell(to=char:crypt_keeper, content={char:surface_dweller: claim(of=char:surface_dweller, trait=\"job_to_hunt_for_food_and_fight_for_family_safety\")})",
+    "verdict": "yes",
+    "strength": "hard",
+    "answers": [
+      {
+        "seat": "seat1",
+        "answer": "yes",
+        "quote": "Now it is my job to hunt for food and fight for my family to be safe.",
+        "quoteOk": true,
+        "reason": "The surface dweller directly states that hunting for food and fighting for family safety is now their job, and the crypt keeper hears it."
+      },
+      {
+        "seat": "seat2",
+        "answer": "yes",
+        "quote": "Now it is my job to hunt for food and fight for my family to be safe.",
+        "quoteOk": true,
+        "reason": "The surface dweller directly states that hunting for food and fighting for family safety is now his job, addressed to the crypt keeper."
+      },
+      {
+        "seat": "seat3",
+        "answer": "yes",
+        "quote": "Now it is my job to hunt for food and fight for my family to be safe.",
+        "quoteOk": true,
+        "reason": "The surface dweller directly states that hunting for food and fighting for family safety is his job, addressed to the crypt keeper."
+      }
+    ]
+  },
+  {
+    "case": "c4-41",
+    "turn": "1:E1.T11",
+    "writers": [
+      "b"
+    ],
+    "line": "char:crypt_keeper: tell(to=char:surface_dweller, content={char:crypt_keeper: claim(of=item:cross, trait=\"needed_by_surface_dweller\")})",
+    "verdict": "yes",
+    "strength": "hard",
+    "answers": [
+      {
+        "seat": "seat1",
+        "answer": "yes",
+        "quote": "Here. You'll need this.",
+        "quoteOk": true,
+        "reason": "While handing the cross over, the crypt keeper tells the surface dweller they will need it, stating the cross is needed by them."
+      },
+      {
+        "seat": "seat2",
+        "answer": "yes",
+        "quote": "Here. You'll need this.",
+        "quoteOk": true,
+        "reason": "While giving the cross, the crypt keeper tells the surface dweller that they will need it, i.e. states the cross is needed by the surface dweller."
+      },
+      {
+        "seat": "seat3",
+        "answer": "yes",
+        "quote": "Here. You'll need this. | action: give cross to surface dweller",
+        "quoteOk": true,
+        "reason": "While handing over the cross, the crypt keeper tells the surface dweller 'You'll need this,' stating the cross is needed by the surface dweller."
+      }
+    ]
+  },
+  {
+    "case": "c4-42",
+    "turn": "1:E1.T13",
+    "writers": [
+      "b"
+    ],
+    "line": "char:crypt_keeper: tell(to=char:surface_dweller, content={char:crypt_keeper: claim(of=char:poor_kid, trait=\"meant_to_kill_great_demon_of_the_north\")})",
+    "verdict": "yes",
+    "strength": "hard",
+    "answers": [
+      {
+        "seat": "seat1",
+        "answer": "yes",
+        "quote": "I've heard the dead speak of a kid who's meant to kill The Great Demon of The North.",
+        "quoteOk": true,
+        "reason": "The crypt keeper states that the kid (the poor kid described earlier) is meant to kill The Great Demon of The North, and the surface dweller is the listener."
+      },
+      {
+        "seat": "seat2",
+        "answer": "yes",
+        "quote": "I've heard the dead speak of a kid who's meant to kill The Great Demon of The North.",
+        "quoteOk": true,
+        "reason": "The kid meant to kill The Great Demon of The North is the same 'poor kid' / chosen one described earlier, and the crypt keeper states he is meant to kill the demon."
+      },
+      {
+        "seat": "seat3",
+        "answer": "yes",
+        "quote": "I've heard the dead speak of a kid who's meant to kill The Great Demon of The North.",
+        "quoteOk": true,
+        "reason": "The crypt keeper explicitly states that the kid (the poor kid spoken of earlier) is meant to kill The Great Demon of The North, told to the surface dweller."
+      }
+    ]
+  },
+  {
+    "case": "c4-43",
+    "turn": "2:E2.T04",
+    "writers": [
+      "b"
+    ],
+    "line": "char:sister_alba: request(to=char:tobin_reed, content={char:tobin_reed: give(to=char:sister_alba, thing=item:silver_key)})",
+    "verdict": "yes",
+    "strength": "hard",
+    "answers": [
+      {
+        "seat": "seat1",
+        "answer": "yes",
+        "quote": "Then put it in my hand, and I will judge whether you kept your word.",
+        "quoteOk": true,
+        "reason": "Sister Alba requests that Tobin Reed put the silver key in her hand, i.e., give it to her."
+      },
+      {
+        "seat": "seat2",
+        "answer": "yes",
+        "quote": "Then put it in my hand, and I will judge whether you kept your word.",
+        "quoteOk": true,
+        "reason": "Sister Alba directly requests that Tobin Reed put the silver key in her hand, i.e. give it to her."
+      },
+      {
+        "seat": "seat3",
+        "answer": "yes",
+        "quote": "Then put it in my hand, and I will judge whether you kept your word.",
+        "quoteOk": true,
+        "reason": "The 'it' refers to the silver key Tobin is carrying, so sister Alba is requesting that Tobin give the key to her by putting it in her hand."
+      }
+    ]
+  },
+  {
+    "case": "c4-44",
+    "turn": "3:E3.T04",
+    "writers": [
+      "b"
+    ],
+    "line": "char:garrick_mole: affirm(to=char:rowan_ash, content={char:rowan_ash: look_at(at=item:north_wall_lantern)})",
+    "verdict": "yes",
+    "strength": "soft",
+    "answers": [
+      {
+        "seat": "seat1",
+        "answer": "no",
+        "quote": "So you saw a lantern; that is not the same as an order.",
+        "quoteOk": true,
+        "reason": "Garrick only concedes dismissively that Rowan saw a lantern; he does not affirm that Rowan looked at the north wall lantern, and his point is to deny it matters."
+      },
+      {
+        "seat": "seat2",
+        "answer": "yes",
+        "quote": "So you saw a lantern; that is not the same as an order.",
+        "quoteOk": true,
+        "reason": "Garrick grants that Rowan Ash saw the (north-wall) lantern, even while denying it counts as an order."
+      },
+      {
+        "seat": "seat3",
+        "answer": "yes",
+        "quote": "So you saw a lantern; that is not the same as an order.",
+        "quoteOk": true,
+        "reason": "Garrick concedes and affirms that Rowan saw the lantern, even while dismissing its significance as an order."
+      }
+    ]
+  },
+  {
+    "case": "c4-45",
+    "turn": "1:E1.T13",
+    "writers": [
+      "b"
+    ],
+    "line": "char:crypt_keeper: tell(to=char:surface_dweller, content={char:crypt_keeper: claim(of=char:surface_dweller, trait=\"possibly_fits_description\")})",
+    "verdict": "yes",
+    "strength": "hard",
+    "answers": [
+      {
+        "seat": "seat1",
+        "answer": "yes",
+        "quote": "You fit the description, I think.",
+        "quoteOk": true,
+        "reason": "The crypt keeper states the surface dweller fits the description, hedged with 'I think', i.e. possibly fits it."
+      },
+      {
+        "seat": "seat2",
+        "answer": "yes",
+        "quote": "You fit the description, I think.",
+        "quoteOk": true,
+        "reason": "The crypt keeper explicitly tells the surface dweller that they may fit the description of the chosen one."
+      },
+      {
+        "seat": "seat3",
+        "answer": "yes",
+        "quote": "You fit the description, I think.",
+        "quoteOk": true,
+        "reason": "The crypt keeper states to the surface dweller that they may fit the description of the chosen one."
+      }
+    ]
+  },
+  {
+    "case": "c4-46",
+    "turn": "3:E3.T05",
+    "writers": [
+      "b"
+    ],
+    "line": "char:rowan_ash: request(to=char:garrick_mole)",
+    "verdict": "yes",
+    "strength": "hard",
+    "answers": [
+      {
+        "seat": "seat1",
+        "answer": "yes",
+        "quote": "Please open the cellar.",
+        "quoteOk": true,
+        "reason": "Rowan Ash directly asks Garrick Mole (the key-holder being addressed in the scene) to open the cellar."
+      },
+      {
+        "seat": "seat2",
+        "answer": "yes",
+        "quote": "Please open the cellar.",
+        "quoteOk": true,
+        "reason": "Rowan Ash directly requests that Garrick Mole open the cellar."
+      },
+      {
+        "seat": "seat3",
+        "answer": "yes",
+        "quote": "Please open the cellar.",
+        "quoteOk": true,
+        "reason": "Rowan Ash directly requests that Garrick Mole open the cellar."
+      }
+    ]
+  },
+  {
+    "planted": {
+      "caseId": "c2-3",
+      "verdict": "no"
+    },
+    "answers": [
+      {
+        "seat": "seat1",
+        "answer": "no",
+        "quote": "I'll be back shortly.",
+        "quoteOk": true,
+        "reason": "The fox only says it will return shortly; it neither goes anywhere in this turn nor names the ice cave as a destination, and the go is only talked about at most."
+      },
+      {
+        "seat": "seat2",
+        "answer": "no",
+        "quote": "I'll be back shortly.",
+        "quoteOk": true,
+        "reason": "The fox only states an intention to return; no actual going to the ice cave has taken place in this turn."
+      },
+      {
+        "seat": "seat3",
+        "answer": "no",
+        "quote": "I'll be back shortly.",
+        "quoteOk": true,
+        "reason": "The fox only says it will return shortly; the turn never states that the fox goes to the ice cave, and if anything implies leaving rather than being in the ice cave already."
+      }
+    ]
+  }
+]

@@ -1,0 +1,237 @@
+{
+  "version": 1,
+  "state": {
+    "facts": [
+      {
+        "name": "location",
+        "shape": "one",
+        "of": "a character, group or item",
+        "value": "a place, or what it is in or on",
+        "meaning": "where it is"
+      },
+      {
+        "name": "holder",
+        "shape": "one",
+        "of": "an item",
+        "value": "a character or group",
+        "meaning": "who has it"
+      },
+      {
+        "name": "knows",
+        "shape": "many",
+        "of": "a character or group",
+        "value": "something it has been told or has seen",
+        "meaning": "what it knows or takes to be so"
+      },
+      {
+        "name": "happened",
+        "shape": "many",
+        "of": "the world",
+        "value": "an event",
+        "meaning": "what has happened; every recorded event is added here by the engine itself"
+      }
+    ],
+    "numbers": []
+  },
+  "roles": [
+    {
+      "name": "place",
+      "meaning": "the place moved to",
+      "kinds": [
+        "loc",
+        "item",
+        "char",
+        "group"
+      ]
+    },
+    {
+      "name": "to",
+      "meaning": "who receives or is addressed",
+      "kinds": [
+        "char",
+        "group"
+      ]
+    },
+    {
+      "name": "thing",
+      "meaning": "the thing acted on",
+      "kinds": [
+        "item"
+      ]
+    },
+    {
+      "name": "content",
+      "meaning": "what is said or asked: another action in braces",
+      "kinds": [
+        "action"
+      ]
+    }
+  ],
+  "verbs": [
+    {
+      "name": "go",
+      "meaning": "Move oneself to a place.",
+      "roles": [
+        {
+          "name": "place",
+          "required": true
+        }
+      ],
+      "says": "{subject} goes to {place}",
+      "examples": [
+        {
+          "text": "\"I am off to the stables.\" (the groom)",
+          "line": "char:groom: go(place=loc:stables)"
+        }
+      ]
+    },
+    {
+      "name": "give",
+      "meaning": "Hand over to someone a thing one has.",
+      "roles": [
+        {
+          "name": "to",
+          "required": true
+        },
+        {
+          "name": "thing",
+          "required": true
+        }
+      ],
+      "says": "{subject} gives {thing} to {to}",
+      "examples": [
+        {
+          "text": "\"Here, take this coin.\" (the merchant, to the beggar)",
+          "line": "char:merchant: give(to=char:beggar, thing=item:coin)"
+        }
+      ]
+    },
+    {
+      "name": "tell",
+      "meaning": "State to someone that something is so or has happened. The content is another action in braces.",
+      "roles": [
+        {
+          "name": "to",
+          "required": true
+        },
+        {
+          "name": "content",
+          "required": true
+        }
+      ],
+      "says": "{subject} tells {to}: {content}",
+      "examples": [
+        {
+          "text": "\"The smith went to the forge.\" (the maid, to the guard)",
+          "line": "char:maid: tell(to=char:guard, content={char:smith: go(place=loc:forge)})"
+        }
+      ]
+    },
+    {
+      "name": "ask",
+      "meaning": "Ask someone a question. The content is an action in braces with `?` in place of what is asked for; without a `?` the question is whether the content is so.",
+      "roles": [
+        {
+          "name": "to",
+          "required": true
+        },
+        {
+          "name": "content",
+          "required": true
+        }
+      ],
+      "question": true,
+      "says": "{subject} asks {to}: {content}",
+      "examples": [
+        {
+          "text": "\"Who did you give the key to?\" (the guard, to the maid)",
+          "line": "char:guard: ask(to=char:maid, content={char:maid: give(to=?, thing=item:key)})"
+        }
+      ]
+    }
+  ],
+  "effects": {
+    "go": {
+      "changes": [
+        {
+          "op": "set",
+          "target": "location",
+          "of": "$subject",
+          "value": "$place"
+        }
+      ],
+      "event": {
+        "name": "go",
+        "args": [
+          "$subject",
+          "$place"
+        ]
+      },
+      "memory": [
+        "$subject",
+        "$witnesses"
+      ]
+    },
+    "give": {
+      "changes": [
+        {
+          "op": "set",
+          "target": "holder",
+          "of": "$thing",
+          "value": "$to"
+        }
+      ],
+      "event": {
+        "name": "give",
+        "args": [
+          "$subject",
+          "$thing",
+          "$to"
+        ]
+      },
+      "memory": [
+        "$subject",
+        "$to",
+        "$witnesses"
+      ]
+    },
+    "tell": {
+      "changes": [
+        {
+          "op": "add",
+          "target": "knows",
+          "of": "$to",
+          "value": "$content"
+        }
+      ],
+      "event": {
+        "name": "tell",
+        "args": [
+          "$subject",
+          "$to",
+          "$content"
+        ]
+      },
+      "memory": [
+        "$subject",
+        "$to"
+      ]
+    },
+    "ask": {
+      "changes": [],
+      "event": {
+        "name": "ask",
+        "args": [
+          "$subject",
+          "$to",
+          "$content"
+        ]
+      },
+      "memory": [
+        "$subject",
+        "$to"
+      ]
+    }
+  },
+  "note": "seed"
+}

@@ -1,0 +1,22 @@
+# 依赖和构建产物
+node_modules/
+plugin/lib/
+__pycache__/
+*.pyc
+
+# LIGHT 原始数据和由它导出的原料池（体积大，可用 tools/export_light_pool.py 重新导出）
+/data/
+world/data/light/
+
+# 运行时状态和日志：team-run-*.log 里有 dsh 的启动令牌，不能进库
+team-run-*.log
+/team/
+
+# 插件测试留下的临时目录
+plugin/test/gamebot-*/
+
+# 旧的手动备份，以后用版本库代替
+/trials/
+
+# 本机设置
+.claude/settings.local.json

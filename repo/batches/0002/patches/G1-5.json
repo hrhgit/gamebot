@@ -1,0 +1,216 @@
+{
+  "group": {
+    "id": "G1-5",
+    "title": "stating an intention or decision to act",
+    "layer": "grammar",
+    "note": "Both are the character declaring what he has decided to do rather than doing it, and no verb expresses intention.",
+    "items": [
+      {
+        "kind": "unmapped",
+        "turn": "E1.T09",
+        "episode": 1,
+        "detail": "promise",
+        "quote": "I will do what I can",
+        "annotator": "a",
+        "id": "R21"
+      },
+      {
+        "kind": "unmapped",
+        "turn": "E1.T13",
+        "episode": 1,
+        "detail": "promise_return",
+        "quote": "I'll be back shortly.",
+        "annotator": "b",
+        "id": "R30"
+      }
+    ],
+    "seen": 2,
+    "rejected": 0
+  },
+  "grammar": 9,
+  "proposal": {
+    "decision": "patch",
+    "reason": "Both reports are a character committing to a future act of his own, which no verb expresses; a hearer plainly responds differently to a promise (the injured person stops fretting and waits) than without one, so it belongs in the base. The smallest addition is one verb whose content is the intended action in braces, recorded as an event in the style of request and thank, with no new fact needed.",
+    "layer": "grammar",
+    "changes": {
+      "add_roles": [],
+      "add_verbs": [
+        {
+          "name": "intend",
+          "meaning": "State to someone that one has decided to carry out an action. The content is the intended action in braces; without content, a bare commitment to what was just asked or agreed.",
+          "roles": [
+            {
+              "name": "to",
+              "required": false
+            },
+            {
+              "name": "content",
+              "required": false
+            }
+          ],
+          "says": "{subject} declares to {to}[: {content}]",
+          "effect": {
+            "changes": [],
+            "event": {
+              "name": "intend",
+              "args": [
+                "$subject",
+                "$to",
+                "$content"
+              ]
+            },
+            "memory": [
+              "$subject",
+              "$to",
+              "$witnesses"
+            ]
+          }
+        }
+      ]
+    },
+    "positive": [
+      {
+        "text": "I will do what I can.",
+        "actor": "char:small_foxes_who_have_made_the_ice_cave_their_home",
+        "lines": [
+          "char:small_foxes_who_have_made_the_ice_cave_their_home: intend(to=char:person_who_adventured_the_cave_but_has_been_injured_and_is_awaiting_either_a_rescuer_or_death)"
+        ]
+      },
+      {
+        "text": "I'll be back shortly.",
+        "actor": "char:small_foxes_who_have_made_the_ice_cave_their_home",
+        "lines": [
+          "char:small_foxes_who_have_made_the_ice_cave_their_home: intend(to=char:person_who_adventured_the_cave_but_has_been_injured_and_is_awaiting_either_a_rescuer_or_death, content={char:small_foxes_who_have_made_the_ice_cave_their_home: go(place=char:person_who_adventured_the_cave_but_has_been_injured_and_is_awaiting_either_a_rescuer_or_death)})"
+        ]
+      },
+      {
+        "text": "I will go to the cave entrance.",
+        "actor": "char:small_foxes_who_have_made_the_ice_cave_their_home",
+        "to": "char:person_who_adventured_the_cave_but_has_been_injured_and_is_awaiting_either_a_rescuer_or_death",
+        "lines": [
+          "char:small_foxes_who_have_made_the_ice_cave_their_home: intend(to=char:person_who_adventured_the_cave_but_has_been_injured_and_is_awaiting_either_a_rescuer_or_death, content={char:small_foxes_who_have_made_the_ice_cave_their_home: go(place=loc:cave_entrance)})"
+        ]
+      }
+    ],
+    "negative": [
+      {
+        "text": "You should hurry and look for her.",
+        "actor": "char:person_who_adventured_the_cave_but_has_been_injured_and_is_awaiting_either_a_rescuer_or_death",
+        "to": "char:small_foxes_who_have_made_the_ice_cave_their_home",
+        "wrong": "char:person_who_adventured_the_cave_but_has_been_injured_and_is_awaiting_either_a_rescuer_or_death: intend(to=char:small_foxes_who_have_made_the_ice_cave_their_home, content={?: go(place=?)})",
+        "right": "char:person_who_adventured_the_cave_but_has_been_injured_and_is_awaiting_either_a_rescuer_or_death: request(to=char:small_foxes_who_have_made_the_ice_cave_their_home, content={?: go(place=?)})",
+        "why": "The speaker urges the listener to act rather than declaring his own decision; that is a request, which the base already has, and a character responds differently to being urged than to a promise."
+      },
+      {
+        "text": "I can see at night, you know.",
+        "actor": "char:small_foxes_who_have_made_the_ice_cave_their_home",
+        "to": "char:person_who_adventured_the_cave_but_has_been_injured_and_is_awaiting_either_a_rescuer_or_death",
+        "wrong": "char:small_foxes_who_have_made_the_ice_cave_their_home: intend(to=char:person_who_adventured_the_cave_but_has_been_injured_and_is_awaiting_either_a_rescuer_or_death, content={?: go(place=?)})",
+        "right": "",
+        "why": "It states what the speaker is capable of, not what he has decided to do; that is the separate gap G2-2 and needs its own treatment."
+      }
+    ],
+    "expected": "Settles G1-5, the reports R21 and R30, covering both the bare declaration of intent (\"I will do what I can\") and the declaration with a concrete intended act (\"I'll be back shortly\").",
+    "also_covers": []
+  },
+  "firstErrors": [
+    "positive line \"char:small_foxes_who_have_made_the_ice_cave_their_home: intend(to=char:person_who_adventured_the_cave_but_has_been_injured_and_is_awaiting_either_a_rescuer_or_death, content={go(place=char:person_who_adventured_the_cave_but_has_been_injured_and_is_awaiting_either_a_rescuer_or_death)})\" cannot be read: expected an entity id as subject at column 176",
+    "positive line \"char:small_foxes_who_have_made_the_ice_cave_their_home: intend(to=char:person_who_adventured_the_cave_but_has_been_injured_and_is_awaiting_either_a_rescuer_or_death, content={go(place=loc:cave_entrance)})\" cannot be read: expected an entity id as subject at column 176"
+  ],
+  "items": {
+    "verbs": [
+      "intend"
+    ],
+    "roles": [],
+    "facts": [],
+    "numbers": [],
+    "changedVerbs": []
+  },
+  "verification": {
+    "reannotated": [
+      {
+        "episode": 1,
+        "turn": "E1.T09",
+        "copy": "a",
+        "lines": [
+          "E1.T09 char:small_foxes_who_have_made_the_ice_cave_their_home: intend(to=char:person_who_adventured_the_cave_but_has_been_injured_and_is_awaiting_either_a_rescuer_or_death)"
+        ],
+        "usesNew": true
+      },
+      {
+        "episode": 1,
+        "turn": "E1.T09",
+        "copy": "b",
+        "lines": [
+          "E1.T09 char:small_foxes_who_have_made_the_ice_cave_their_home: intend(to=char:person_who_adventured_the_cave_but_has_been_injured_and_is_awaiting_either_a_rescuer_or_death)"
+        ],
+        "usesNew": true
+      },
+      {
+        "episode": 1,
+        "turn": "E1.T13",
+        "copy": "a",
+        "lines": [
+          "E1.T13 UNMAPPED | be_able_to_see_at_night | \"I can see at night\"",
+          "E1.T13 UNMAPPED | reassure | \"no need to fret\"",
+          "E1.T13 char:small_foxes_who_have_made_the_ice_cave_their_home: intend(to=char:person_who_adventured_the_cave_but_has_been_injured_and_is_awaiting_either_a_rescuer_or_death, content={char:small_foxes_who_have_made_the_ice_cave_their_home: go(place=loc:ice_cave)})"
+        ],
+        "usesNew": true
+      },
+      {
+        "episode": 1,
+        "turn": "E1.T13",
+        "copy": "b",
+        "lines": [
+          "E1.T13 UNMAPPED | be_able_to_see_at_night | \"I can see at night\"",
+          "E1.T13 char:small_foxes_who_have_made_the_ice_cave_their_home: intend(to=char:person_who_adventured_the_cave_but_has_been_injured_and_is_awaiting_either_a_rescuer_or_death, content={char:small_foxes_who_have_made_the_ice_cave_their_home: go(place=loc:ice_cave)})"
+        ],
+        "usesNew": true
+      }
+    ],
+    "adoption": 1,
+    "upheld": 0.5,
+    "positivesUpheld": 1,
+    "negativesRefused": 0,
+    "negatives": 0,
+    "answers": [
+      {
+        "id": "v1",
+        "line": "char:small_foxes_who_have_made_the_ice_cave_their_home: intend(to=char:person_who_adventured_the_cave_but_has_been_injured_and_is_awaiting_either_a_rescuer_or_death)",
+        "words": "small foxes who have made the ice cave their home declares to person who adventured the cave but has been injured and is awaiting either a rescuer or death.",
+        "verdict": "yes",
+        "reason": "The foxes' turn is a declaration made to the injured person, matching the statement's minimal claim of who declares to whom."
+      },
+      {
+        "id": "v2",
+        "line": "char:small_foxes_who_have_made_the_ice_cave_their_home: intend(to=char:person_who_adventured_the_cave_but_has_been_injured_and_is_awaiting_either_a_rescuer_or_death, content={char:small_foxes_who_have_made_the_ice_cave_their_home: go(place=loc:ice_cave)})",
+        "words": "small foxes who have made the ice cave their home declares to person who adventured the cave but has been injured and is awaiting either a rescuer or death: [small foxes who have made the ice cave their home goes to ice cave].",
+        "verdict": "no",
+        "reason": "The turn only says the fox will return shortly; it does not state that the foxes go to the ice cave, which is where they already are."
+      },
+      {
+        "id": "pos1_1",
+        "line": "char:small_foxes_who_have_made_the_ice_cave_their_home: intend(to=char:person_who_adventured_the_cave_but_has_been_injured_and_is_awaiting_either_a_rescuer_or_death)",
+        "words": "small foxes who have made the ice cave their home declares to person who adventured the cave but has been injured and is awaiting either a rescuer or death.",
+        "verdict": "yes",
+        "reason": "Same as Q1: the turn is a declaration by the foxes addressed to the injured person, which is all the statement claims."
+      },
+      {
+        "id": "pos2_1",
+        "line": "char:small_foxes_who_have_made_the_ice_cave_their_home: intend(to=char:person_who_adventured_the_cave_but_has_been_injured_and_is_awaiting_either_a_rescuer_or_death, content={char:small_foxes_who_have_made_the_ice_cave_their_home: go(place=char:person_who_adventured_the_cave_but_has_been_injured_and_is_awaiting_either_a_rescuer_or_death)})",
+        "words": "small foxes who have made the ice cave their home declares to person who adventured the cave but has been injured and is awaiting either a rescuer or death: [small foxes who have made the ice cave their home goes to person who adventured the cave but has been injured and is awaiting either a rescuer or death].",
+        "verdict": "unsure",
+        "reason": "'I'll be back shortly' suggests returning to the injured person, but it does not explicitly state that the foxes go to that person, so it can honestly be read both ways."
+      },
+      {
+        "id": "pos3_1",
+        "line": "char:small_foxes_who_have_made_the_ice_cave_their_home: intend(to=char:person_who_adventured_the_cave_but_has_been_injured_and_is_awaiting_either_a_rescuer_or_death, content={char:small_foxes_who_have_made_the_ice_cave_their_home: go(place=loc:cave_entrance)})",
+        "words": "small foxes who have made the ice cave their home declares to person who adventured the cave but has been injured and is awaiting either a rescuer or death: [small foxes who have made the ice cave their home goes to cave entrance].",
+        "verdict": "yes",
+        "reason": "The foxes state to the injured person that they will go to the cave entrance, exactly matching the bracketed content."
+      }
+    ]
+  },
+  "result": "rejected",
+  "detail": "the checker upheld 50% of the new lines"
+}

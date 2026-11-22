@@ -1,0 +1,1273 @@
+{
+  "lastBatch": 5,
+  "used": [
+    720,
+    654,
+    383,
+    637,
+    584,
+    69,
+    201,
+    468
+  ],
+  "switches": {
+    "growGrammar": true,
+    "growRules": true
+  },
+  "pending": [
+    {
+      "id": "G1-1",
+      "title": "invoking divine blessing or inspiration",
+      "layer": "grammar",
+      "note": "All ask for or announce God's favor (blessing the hunter, granting divine inspiration) and no verb covers speech about divine favor.",
+      "items": [],
+      "seen": 1,
+      "rejected": 0
+    },
+    {
+      "id": "G1-2",
+      "title": "praying",
+      "layer": "grammar",
+      "note": "All concern the act of praying (having tried it, continuing it, or asking who will be left to do it), which the grammar has no verb for.",
+      "items": [],
+      "seen": 1,
+      "rejected": 1
+    },
+    {
+      "id": "G1-4",
+      "title": "hunting and failing to catch prey",
+      "layer": "grammar",
+      "note": "All describe hunting, its failure, or being hunted down, and one hunt verb (with an outcome) would cover them all.",
+      "items": [],
+      "seen": 3,
+      "rejected": 1
+    },
+    {
+      "id": "G1-7",
+      "title": "saying what a thing contains or offers",
+      "layer": "list",
+      "note": "All describe what the bible contains (advice, inspiring deeds) and no tracked fact covers an item's contents.",
+      "items": [],
+      "seen": 2,
+      "rejected": 0
+    },
+    {
+      "id": "G1-8",
+      "title": "asking whether a thing helps or teaches a skill",
+      "layer": "grammar",
+      "note": "All are questions about what the bible will do for the hunter (help him catch animals, teach him skills), which needs verbs for what a thing teaches or helps with.",
+      "items": [],
+      "seen": 2,
+      "rejected": 0
+    },
+    {
+      "id": "G1-11",
+      "title": "offering a thing while handing it over",
+      "layer": "grammar",
+      "note": "Both are the speech act 'take this' that accompanies a give, which give alone does not capture.",
+      "items": [],
+      "seen": 2,
+      "rejected": 0
+    },
+    {
+      "id": "G1-13",
+      "title": "asking for and citing proof",
+      "layer": "grammar",
+      "note": "All concern what would prove the enterprise works, whether demanded as a question or stated as a standard of success.",
+      "items": [],
+      "seen": 2,
+      "rejected": 0
+    },
+    {
+      "id": "G1-15",
+      "title": "blaming or denying blame",
+      "layer": "grammar",
+      "note": "All assign or deny fault for an outcome ('your fault if we starve', 'not my fault'), which no verb covers.",
+      "items": [],
+      "seen": 1,
+      "rejected": 0
+    },
+    {
+      "id": "G1-16",
+      "title": "stealing a thing",
+      "layer": "grammar",
+      "note": "The spear is taken back against the holder's will, and give cannot express taking without consent.",
+      "items": [],
+      "seen": 2,
+      "rejected": 0
+    },
+    {
+      "id": "G1-17",
+      "title": "asking whether a past deed is done",
+      "layer": "grammar",
+      "note": "Both ask whether a previously arranged deed has happened, and ask cannot yet take a past action as its content.",
+      "items": [],
+      "seen": 2,
+      "rejected": 0
+    },
+    {
+      "id": "G1-18",
+      "title": "praising someone",
+      "layer": "grammar",
+      "note": "All compliment the other party or their work, and no verb expresses praise or appreciation.",
+      "items": [],
+      "seen": 2,
+      "rejected": 0
+    },
+    {
+      "id": "G1-19",
+      "title": "displaying things to intimidate",
+      "layer": "grammar",
+      "note": "All describe showing the bodies publicly in order to dissuade the rebels, a display verb with its intimidating purpose.",
+      "items": [],
+      "seen": 1,
+      "rejected": 0
+    },
+    {
+      "id": "G1-20",
+      "title": "alerting others",
+      "layer": "grammar",
+      "note": "Both are the announced act of alerting the skeletons and zombies, which tell does not cover as a warning role.",
+      "items": [],
+      "seen": 1,
+      "rejected": 0
+    },
+    {
+      "id": "G1-21",
+      "title": "taking someone in",
+      "layer": "grammar",
+      "note": "Both refer to the dark king having sheltered the snake, a past action no verb can name.",
+      "items": [],
+      "seen": 1,
+      "rejected": 0
+    },
+    {
+      "id": "G1-22",
+      "title": "loyalty and standing with someone",
+      "layer": "list",
+      "note": "The report states proven loyalty over time, and no tracked fact records a character's loyalty or standing.",
+      "items": [],
+      "seen": 1,
+      "rejected": 0
+    },
+    {
+      "id": "G1-24",
+      "title": "serving someone",
+      "layer": "grammar",
+      "note": "The snake describes his service to the dark king, for which no verb exists.",
+      "items": [],
+      "seen": 1,
+      "rejected": 0
+    },
+    {
+      "id": "G1-25",
+      "title": "hugging someone",
+      "layer": "grammar",
+      "note": "Both are the physical action of hugging, which no current verb covers.",
+      "items": [],
+      "seen": 3,
+      "rejected": 0
+    },
+    {
+      "id": "G1-27",
+      "title": "expressing enjoyment or pleasure",
+      "layer": "grammar",
+      "note": "All express pleasure taken or expected in something (the king's anticipated pleasure, joy in serving, delight in crying).",
+      "items": [],
+      "seen": 2,
+      "rejected": 0
+    },
+    {
+      "id": "G1-29",
+      "title": "hitting someone",
+      "layer": "grammar",
+      "note": "All are the repeated physical action of striking the snake, for which no verb exists.",
+      "items": [],
+      "seen": 2,
+      "rejected": 0
+    },
+    {
+      "id": "G2-1",
+      "title": "stating that one does not know something",
+      "layer": "grammar",
+      "note": "All are statements of not knowing (what to do, when the mother fox returns), and no verb lets a character state the limits of what it knows.",
+      "items": [],
+      "seen": 2,
+      "rejected": 1
+    },
+    {
+      "id": "G2-2",
+      "title": "stating an ability or inability",
+      "layer": "grammar",
+      "note": "All declare what a character can or cannot do (help, hold a thing, see at night), for which no verb exists.",
+      "items": [],
+      "seen": 3,
+      "rejected": 1
+    },
+    {
+      "id": "G2-3",
+      "title": "stating that one has a thing",
+      "layer": "grammar",
+      "note": "Both are assertions of possessing an item (water, a torch), which no verb can state even though holder is tracked.",
+      "items": [],
+      "seen": 3,
+      "rejected": 1
+    },
+    {
+      "id": "G2-4",
+      "title": "asking whether someone is thirsty",
+      "layer": "list",
+      "note": "Both ask about the foxes' thirst, a bodily need the game tracks only for hunger and not for thirst.",
+      "items": [],
+      "seen": 1,
+      "rejected": 0
+    },
+    {
+      "id": "G2-5",
+      "title": "offering to do something",
+      "layer": "grammar",
+      "note": "Both are the foxes offering to go out and search for the mother, a self-directed offer of action no verb expresses.",
+      "items": [],
+      "seen": 2,
+      "rejected": 0
+    },
+    {
+      "id": "G2-6",
+      "title": "stating that someone is cold",
+      "layer": "list",
+      "note": "The report claims the injured person must be cold, and no tracked fact records a character's warmth or coldness.",
+      "items": [],
+      "seen": 1,
+      "rejected": 0
+    },
+    {
+      "id": "G2-7",
+      "title": "asking whether someone needs a thing",
+      "layer": "grammar",
+      "note": "Both are the same question about whether the foxes need the flashlight, a question about a character's needs that no verb covers.",
+      "items": [],
+      "seen": 4,
+      "rejected": 0
+    },
+    {
+      "id": "G2-8",
+      "title": "removing or putting off an item",
+      "layer": "grammar",
+      "note": "Both are physical actions of taking off or removing an item (the flashlight, the glittering tail), for which no verb exists.",
+      "items": [],
+      "seen": 1,
+      "rejected": 0
+    },
+    {
+      "id": "G2-9",
+      "title": "reassuring or telling someone not to worry",
+      "layer": "grammar",
+      "note": "The foxes tell the person there is no need to fret, a reassurance no current verb can write.",
+      "items": [],
+      "seen": 3,
+      "rejected": 0
+    },
+    {
+      "id": "G2-10",
+      "title": "greeting someone",
+      "layer": "grammar",
+      "note": "The merchant's 'Hello!' is a greeting, for which no verb exists.",
+      "items": [],
+      "seen": 4,
+      "rejected": 0
+    },
+    {
+      "id": "G2-11",
+      "title": "asking about buying and exchange",
+      "layer": "grammar",
+      "note": "All are questions about the commercial exchange (what to purchase, what the tail can get), which needs a verb for trade or commerce.",
+      "items": [],
+      "seen": 1,
+      "rejected": 0
+    },
+    {
+      "id": "G3-1",
+      "title": "threatening someone",
+      "layer": "grammar",
+      "note": "Both report the reaper's announcement that the hiker's time has come, a threat of impending death no verb covers.",
+      "items": [],
+      "seen": 1,
+      "rejected": 0
+    },
+    {
+      "id": "G3-2",
+      "title": "putting or placing a thing somewhere",
+      "layer": "grammar",
+      "note": "All are physical acts of placing an item at a destination — the lock on the lair, the sack on the head, the bag in the stall — which no verb expresses.",
+      "items": [],
+      "seen": 3,
+      "rejected": 0
+    },
+    {
+      "id": "G3-3",
+      "title": "telling someone to wait or hold still",
+      "layer": "grammar",
+      "note": "Both are commands to pause or stop acting — 'Wait' and 'Hold still' — for which no verb exists.",
+      "items": [],
+      "seen": 1,
+      "rejected": 0
+    },
+    {
+      "id": "G3-4",
+      "title": "showing or presenting a thing to someone",
+      "layer": "grammar",
+      "note": "All are requests that the reaper show paperwork or identification, a display verb the grammar lacks.",
+      "items": [],
+      "seen": 2,
+      "rejected": 1
+    },
+    {
+      "id": "G3-5",
+      "title": "stating that a thing does not exist",
+      "layer": "grammar",
+      "note": "All deny the existence of things — no paperwork, no appeals, no lawyers — a negated claim about the world that no verb can state.",
+      "items": [],
+      "seen": 1,
+      "rejected": 0
+    },
+    {
+      "id": "G3-6",
+      "title": "consulting or meeting with someone",
+      "layer": "grammar",
+      "note": "Both are the hiker's demand to consult with his lawyer, a meeting with a person that no verb names.",
+      "items": [],
+      "seen": 1,
+      "rejected": 0
+    },
+    {
+      "id": "G3-7",
+      "title": "gathering signatures for a petition",
+      "layer": "grammar",
+      "note": "The hiker must gather signatures for a petition, an action for which no verb exists.",
+      "items": [],
+      "seen": 1,
+      "rejected": 0
+    },
+    {
+      "id": "G3-8",
+      "title": "saying where someone or something is",
+      "layer": "grammar",
+      "note": "Both state that the hiker is in the reaper's lair; location is tracked but no verb lets a character say where someone is.",
+      "items": [],
+      "seen": 2,
+      "rejected": 0
+    },
+    {
+      "id": "G3-9",
+      "title": "offering or pitching goods for trade",
+      "layer": "grammar",
+      "note": "The surface dweller pitches the goods in his bag as interesting to the merchant, an offer of trade no verb covers.",
+      "items": [],
+      "seen": 1,
+      "rejected": 0
+    },
+    {
+      "id": "G3-11",
+      "title": "stating or asking an item's value or quality",
+      "layer": "list",
+      "note": "All state or ask what goods are worth or how they compare — pretty plain, worth a lot, worth something — and no tracked fact records an item's value.",
+      "items": [],
+      "seen": 1,
+      "rejected": 0
+    },
+    {
+      "id": "G3-12",
+      "title": "saying what a thing is used for",
+      "layer": "list",
+      "note": "All concern what the Dinglehopper is used for, whether asked or answered, and no tracked fact records an item's purpose.",
+      "items": [],
+      "seen": 2,
+      "rejected": 0
+    },
+    {
+      "id": "G3-13",
+      "title": "saying what a thing is made of",
+      "layer": "list",
+      "note": "Both state that the statues are carved out of gold, and no tracked fact records an item's material.",
+      "items": [],
+      "seen": 1,
+      "rejected": 0
+    },
+    {
+      "id": "G3-14",
+      "title": "being magic",
+      "layer": "list",
+      "note": "All state or deny that a person or goods are magic, a property the game does not track.",
+      "items": [],
+      "seen": 1,
+      "rejected": 0
+    },
+    {
+      "id": "G3-15",
+      "title": "forbidding someone to do something",
+      "layer": "grammar",
+      "note": "Both are the merchant forbidding the surface dweller to come back until he has better goods, a prohibition no verb expresses.",
+      "items": [],
+      "seen": 2,
+      "rejected": 0
+    },
+    {
+      "id": "G4-1",
+      "title": "asking what someone is doing",
+      "layer": "grammar",
+      "note": "The keeper asks what the surface dweller is doing here, and no verb lets one ask about another's current activity.",
+      "items": [],
+      "seen": 2,
+      "rejected": 0
+    },
+    {
+      "id": "G4-2",
+      "title": "expressing dismay or fear about the situation",
+      "layer": "grammar",
+      "note": "'This is awful' and 'It's scary' both state a negative appraisal of the situation, which no verb covers.",
+      "items": [],
+      "seen": 2,
+      "rejected": 0
+    },
+    {
+      "id": "G4-3",
+      "title": "asking how to do something",
+      "layer": "grammar",
+      "note": "'How do I get out?' asks for the method of accomplishing something, a question no verb can write.",
+      "items": [],
+      "seen": 1,
+      "rejected": 0
+    },
+    {
+      "id": "G4-4",
+      "title": "having a quest, duty, or unfinished business imposed on someone",
+      "layer": "grammar",
+      "note": "All state or ask that someone has a task or destiny — unfinished business with him, something the dead need him to do, a quest, ridding the village of evil, being meant to kill the Great Demon.",
+      "items": [],
+      "seen": 2,
+      "rejected": 1
+    },
+    {
+      "id": "G4-5",
+      "title": "declaring what one will or will not do",
+      "layer": "grammar",
+      "note": "All announce the speaker's own future conduct — getting out, not staying, not thanking the other — a declaration of intent no verb expresses.",
+      "items": [],
+      "seen": 1,
+      "rejected": 0
+    },
+    {
+      "id": "G4-6",
+      "title": "stating when or on what condition a thing exists or appears",
+      "layer": "grammar",
+      "note": "The door appearing only when the dead allow it is a conditional rule about the world that no verb can state.",
+      "items": [],
+      "seen": 1,
+      "rejected": 0
+    },
+    {
+      "id": "G4-7",
+      "title": "asking why or for a reason",
+      "layer": "grammar",
+      "note": "Both ask why the dead want the surface dweller here, a why-question no verb covers.",
+      "items": [],
+      "seen": 2,
+      "rejected": 0
+    },
+    {
+      "id": "G4-8",
+      "title": "requesting an answer or unspecified information",
+      "layer": "grammar",
+      "note": "'Tell me' requests the answer to the keeper's own question, which request wrapping a tell cannot express since the content is unspecified.",
+      "items": [],
+      "seen": 1,
+      "rejected": 0
+    },
+    {
+      "id": "G4-9",
+      "title": "stating that someone wants something",
+      "layer": "grammar",
+      "note": "The claim that a dead acquaintance wants to communicate with him states a third party's desire, for which no verb exists.",
+      "items": [],
+      "seen": 1,
+      "rejected": 0
+    },
+    {
+      "id": "G4-10",
+      "title": "dying",
+      "layer": "grammar",
+      "note": "The grandfather's death is both asked about (who died recently) and told (he died a week ago), and no verb covers dying.",
+      "items": [],
+      "seen": 2,
+      "rejected": 0
+    },
+    {
+      "id": "G4-11",
+      "title": "hedging or expressing uncertainty",
+      "layer": "grammar",
+      "note": "Both mark a claim as uncertain ('That's my guess, anyway' / 'I'm not so certain!'), which no verb or role can express.",
+      "items": [],
+      "seen": 1,
+      "rejected": 0
+    },
+    {
+      "id": "G4-12",
+      "title": "expressing condolence or sympathy",
+      "layer": "grammar",
+      "note": "'I'm sorry for your loss' expresses sympathy for the grandfather's death, which no verb covers.",
+      "items": [],
+      "seen": 1,
+      "rejected": 0
+    },
+    {
+      "id": "G4-13",
+      "title": "proposing a joint plan or course of action",
+      "layer": "grammar",
+      "note": "All put forward a shared plan — figuring out what the grandfather wants, or calling his name so they can confirm.",
+      "items": [],
+      "seen": 1,
+      "rejected": 0
+    },
+    {
+      "id": "G4-14",
+      "title": "fighting or protecting someone",
+      "layer": "grammar",
+      "note": "Fighting so his family is safe is an action for which no verb exists.",
+      "items": [],
+      "seen": 2,
+      "rejected": 0
+    },
+    {
+      "id": "G4-15",
+      "title": "asking whether a plan will work",
+      "layer": "grammar",
+      "note": "Both ask whether calling the grandfather's name will work, a question about an action's success no verb can write.",
+      "items": [],
+      "seen": 1,
+      "rejected": 0
+    },
+    {
+      "id": "G4-16",
+      "title": "finding or discovering a thing",
+      "layer": "grammar",
+      "note": "Finding the silver key by the well is a past action of coming upon a thing that no verb records.",
+      "items": [],
+      "seen": 1,
+      "rejected": 0
+    },
+    {
+      "id": "G4-17",
+      "title": "promising to do something and keeping one's word",
+      "layer": "grammar",
+      "note": "All concern promises — making one (bringing the key, opening the cellar), referring to a past one, and judging or acknowledging whether it was kept.",
+      "items": [],
+      "seen": 2,
+      "rejected": 1
+    },
+    {
+      "id": "G4-18",
+      "title": "holding out a hand to receive something",
+      "layer": "grammar",
+      "note": "The sister's held-out hand awaits the key being placed in it, a receiving gesture no verb covers.",
+      "items": [],
+      "seen": 1,
+      "rejected": 0
+    },
+    {
+      "id": "G4-19",
+      "title": "stating that something happened in the world",
+      "layer": "grammar",
+      "note": "The vespers bell ringing, the watch changing and the north-wall lantern going up are happenings no character performs and no verb can name.",
+      "items": [],
+      "seen": 2,
+      "rejected": 0
+    },
+    {
+      "id": "G4-20",
+      "title": "being on time or late",
+      "layer": "list",
+      "note": "All state whether someone met a deadline (here in time, after the bell, late), and no tracked fact records timeliness or deadlines.",
+      "items": [],
+      "seen": 1,
+      "rejected": 1
+    },
+    {
+      "id": "G4-21",
+      "title": "handling or fidgeting with a held thing",
+      "layer": "grammar",
+      "note": "Jingling the iron key is an idle handling of a held item, an action no verb covers.",
+      "items": [],
+      "seen": 1,
+      "rejected": 0
+    },
+    {
+      "id": "G4-22",
+      "title": "saying that someone saw or perceived something",
+      "layer": "grammar",
+      "note": "Both stretched look_at (deliberate examination) to mean simply seeing or witnessing the lantern, so a verb for perceiving is missing.",
+      "items": [],
+      "seen": 2,
+      "rejected": 0
+    },
+    {
+      "id": "G4-23",
+      "title": "turning away or changing facing",
+      "layer": "grammar",
+      "note": "Turning away is a change of bodily orientation, a physical action no verb covers.",
+      "items": [],
+      "seen": 1,
+      "rejected": 0
+    },
+    {
+      "id": "G4-24",
+      "title": "opening a door or container",
+      "layer": "grammar",
+      "note": "The plea to open the cellar needs an open verb; the bare request that was written loses the content of what is to be opened.",
+      "items": [],
+      "seen": 1,
+      "rejected": 0
+    },
+    {
+      "id": "G4-25",
+      "title": "apologizing",
+      "layer": "grammar",
+      "note": "The sister demands an apology for coming late, an act of contrition no verb names.",
+      "items": [],
+      "seen": 1,
+      "rejected": 0
+    },
+    {
+      "id": "G4-26",
+      "title": "counting or verifying the contents of a thing",
+      "layer": "grammar",
+      "note": "Counting the coins in the poor box to check them is a specific act of tallying a container's contents that no verb covers.",
+      "items": [],
+      "seen": 1,
+      "rejected": 0
+    },
+    {
+      "id": "G5-1",
+      "title": "flying or riding a dragon",
+      "layer": "grammar",
+      "note": "Both describe flying around on the dragon, a movement no verb can write.",
+      "items": [],
+      "seen": 1,
+      "rejected": 0
+    },
+    {
+      "id": "G5-2",
+      "title": "swooping down on or diving at someone",
+      "layer": "grammar",
+      "note": "Both are the dive down on the unsuspecting villagers, an aggressive act no verb expresses.",
+      "items": [],
+      "seen": 1,
+      "rejected": 0
+    },
+    {
+      "id": "G5-3",
+      "title": "having had a long, tiring day",
+      "layer": "list",
+      "note": "Both state that the guard's day has been long and wearying, a condition no tracked fact records.",
+      "items": [],
+      "seen": 1,
+      "rejected": 0
+    },
+    {
+      "id": "G5-4",
+      "title": "catching a loose or fleeing creature",
+      "layer": "grammar",
+      "note": "Catching the loosed dragon is an act of recapture for which no verb exists.",
+      "items": [],
+      "seen": 1,
+      "rejected": 0
+    },
+    {
+      "id": "G5-5",
+      "title": "saying where a thing came from or was gotten",
+      "layer": "grammar",
+      "note": "All ask or state a thing's source — the egg coming from Serenity, and where Ansel got the torn glove — for which no verb exists, so ask was stretched over a take with an unknown giver.",
+      "items": [],
+      "seen": 1,
+      "rejected": 1
+    },
+    {
+      "id": "G5-6",
+      "title": "being pregnant",
+      "layer": "list",
+      "note": "Serenity was pregnant when brought in, a bodily state no tracked fact records.",
+      "items": [],
+      "seen": 1,
+      "rejected": 0
+    },
+    {
+      "id": "G5-7",
+      "title": "saying that something is due to happen soon",
+      "layer": "grammar",
+      "note": "Announcing that the egg is due to hatch any day now needs a verb for an imminent happening.",
+      "items": [],
+      "seen": 1,
+      "rejected": 0
+    },
+    {
+      "id": "G5-8",
+      "title": "polishing or cleaning an item",
+      "layer": "grammar",
+      "note": "Polishing the golden egg is a physical care of an item no verb covers.",
+      "items": [],
+      "seen": 1,
+      "rejected": 0
+    },
+    {
+      "id": "G5-9",
+      "title": "breaking a thing",
+      "layer": "grammar",
+      "note": "The egg breaking is a change to a thing that no verb can state.",
+      "items": [],
+      "seen": 1,
+      "rejected": 0
+    },
+    {
+      "id": "G5-10",
+      "title": "dropping a thing",
+      "layer": "grammar",
+      "note": "The dropped dragon egg and the cutpurse who dropped the purse both need a verb to let a held thing fall or be dropped.",
+      "items": [],
+      "seen": 1,
+      "rejected": 0
+    },
+    {
+      "id": "G5-11",
+      "title": "reporting hearsay or rumor",
+      "layer": "grammar",
+      "note": "'It is said the offspring from that egg is a prophet' reports what is said rather than asserting it, which no verb can mark.",
+      "items": [],
+      "seen": 1,
+      "rejected": 0
+    },
+    {
+      "id": "G5-12",
+      "title": "pointing at a thing or person",
+      "layer": "grammar",
+      "note": "Pointing at the broken purse is a directed gesture with a target, which emote cannot take.",
+      "items": [],
+      "seen": 1,
+      "rejected": 0
+    },
+    {
+      "id": "G5-13",
+      "title": "wearing or having worn an item",
+      "layer": "grammar",
+      "note": "The cutpurse wore a torn glove with a split thumb, a wearing of an item no verb states.",
+      "items": [],
+      "seen": 1,
+      "rejected": 0
+    },
+    {
+      "id": "G5-14",
+      "title": "hiding or concealing something",
+      "layer": "grammar",
+      "note": "Tucking the hand under the cloak and keeping the silver coin under his hand both conceal something from view, which no verb expresses.",
+      "items": [],
+      "seen": 1,
+      "rejected": 0
+    },
+    {
+      "id": "G5-15",
+      "title": "stepping closer or approaching someone",
+      "layer": "grammar",
+      "note": "Both are the guard stepping closer to Ansel, a movement toward a person that go(place) does not express.",
+      "items": [],
+      "seen": 1,
+      "rejected": 0
+    },
+    {
+      "id": "G5-16",
+      "title": "calling out someone's name",
+      "layer": "grammar",
+      "note": "Both ask whether the drowned knight called the brother's name, a vocal act of naming for which no verb exists.",
+      "items": [],
+      "seen": 1,
+      "rejected": 0
+    },
+    {
+      "id": "G5-17",
+      "title": "releasing or letting someone go",
+      "layer": "grammar",
+      "note": "Letting Ansel go frees a held person, an action no verb names.",
+      "items": [],
+      "seen": 1,
+      "rejected": 0
+    },
+    {
+      "id": "G5-18",
+      "title": "arresting or detaining someone",
+      "layer": "grammar",
+      "note": "Declaring 'I'm arresting you' is taking someone into custody, an action no verb covers.",
+      "items": [],
+      "seen": 1,
+      "rejected": 0
+    }
+  ],
+  "seats": {
+    "seat1": {
+      "planted": 3,
+      "correct": 3
+    },
+    "seat2": {
+      "planted": 3,
+      "correct": 3
+    },
+    "seat3": {
+      "planted": 3,
+      "correct": 3
+    }
+  },
+  "ruleNeeds": [],
+  "waiting": [
+    {
+      "id": "w5-1",
+      "batch": 5,
+      "origin": "light",
+      "focus": "a step of a recorded dialogue",
+      "setting": {
+        "id": "loc:dragon_lift",
+        "name": "Dragon Lift",
+        "description": "You reach Dragon Lift via the Cloud Elevator, which is a series of rising clouds that you step on to ascend to the highest cloud in the city. Dragon Lift looks really drab on the outside. It is a dull brown, boxy looking building but has a red awning proclaiming Dragon Lift in golden script. Inside Dragon Lift, Joel is waiting in his tattered smock to rent you a dragon that you'll swoop around the clouds on. When you enter the door to Dragon Lift, you realize it's bigger than you imagined and feels like a barn with dragons in stalls that you can examine."
+      },
+      "personas": {
+        "char:dragon_rider": "Soaring through the air on the wings of dragons, I am quite the daredevil! I love working with my dragon and getting to know her quirks. It's a ton of fun taking flight and swooping down on unsuspecting villagers.",
+        "char:guards": "I am a guard of the castle. I protect all who enter. I am quick on my toes."
+      },
+      "chars": [
+        "char:dragon_rider",
+        "char:guards"
+      ],
+      "items": [
+        "item:dull_brown_boxy_looking_building",
+        "item:golden_dragon_egg",
+        "item:red_awning_proclaiming_dragon_lift_in_golden_script",
+        "item:oiled_rag",
+        "item:chainmail"
+      ],
+      "turns": [
+        {
+          "id": "E1.T01",
+          "actor": "char:dragon_rider",
+          "speech": "Hello guard, This place is HUGE!",
+          "emote": null,
+          "action": null
+        },
+        {
+          "id": "E1.T02",
+          "actor": "char:guards",
+          "speech": "Hello there yourself Rider. Yes this place is huge but it has to be to house all these wonderful dragons!",
+          "emote": null,
+          "action": null
+        }
+      ],
+      "player": "char:guards",
+      "npc": "char:dragon_rider",
+      "real": {
+        "id": "E1.T03",
+        "actor": "char:dragon_rider",
+        "speech": "Do you have a dragon?",
+        "emote": null,
+        "action": null
+      },
+      "raised": 1,
+      "tries": 0,
+      "reason": "step",
+      "reports": [
+        {
+          "kind": "unmapped",
+          "position": 1,
+          "detail": "greet",
+          "quote": "Hello there yourself Rider."
+        },
+        {
+          "kind": "unmapped",
+          "position": 1,
+          "detail": "be_huge",
+          "quote": "this place is huge"
+        },
+        {
+          "kind": "unmapped",
+          "position": 1,
+          "detail": "house_dragons",
+          "quote": "it has to be to house all these wonderful dragons!"
+        },
+        {
+          "kind": "unmapped",
+          "position": 1,
+          "detail": "need_space_to_house_dragons",
+          "quote": "it has to be to house all these wonderful dragons!"
+        }
+      ],
+      "grammar": 15
+    },
+    {
+      "id": "w5-2",
+      "batch": 5,
+      "origin": "light",
+      "focus": "a step of a recorded dialogue",
+      "setting": {
+        "id": "loc:dragon_lift",
+        "name": "Dragon Lift",
+        "description": "You reach Dragon Lift via the Cloud Elevator, which is a series of rising clouds that you step on to ascend to the highest cloud in the city. Dragon Lift looks really drab on the outside. It is a dull brown, boxy looking building but has a red awning proclaiming Dragon Lift in golden script. Inside Dragon Lift, Joel is waiting in his tattered smock to rent you a dragon that you'll swoop around the clouds on. When you enter the door to Dragon Lift, you realize it's bigger than you imagined and feels like a barn with dragons in stalls that you can examine."
+      },
+      "personas": {
+        "char:dragon_rider": "Soaring through the air on the wings of dragons, I am quite the daredevil! I love working with my dragon and getting to know her quirks. It's a ton of fun taking flight and swooping down on unsuspecting villagers.",
+        "char:guards": "I am a guard of the castle. I protect all who enter. I am quick on my toes."
+      },
+      "chars": [
+        "char:dragon_rider",
+        "char:guards"
+      ],
+      "items": [
+        "item:dull_brown_boxy_looking_building",
+        "item:golden_dragon_egg",
+        "item:red_awning_proclaiming_dragon_lift_in_golden_script",
+        "item:oiled_rag",
+        "item:chainmail"
+      ],
+      "turns": [
+        {
+          "id": "E1.T01",
+          "actor": "char:dragon_rider",
+          "speech": "Hello guard, This place is HUGE!",
+          "emote": null,
+          "action": null
+        },
+        {
+          "id": "E1.T02",
+          "actor": "char:guards",
+          "speech": "Hello there yourself Rider. Yes this place is huge but it has to be to house all these wonderful dragons!",
+          "emote": null,
+          "action": null
+        },
+        {
+          "id": "E1.T03",
+          "actor": "char:dragon_rider",
+          "speech": "Do you have a dragon?",
+          "emote": null,
+          "action": null
+        }
+      ],
+      "player": "char:dragon_rider",
+      "npc": "char:guards",
+      "real": {
+        "id": "E1.T04",
+        "actor": "char:guards",
+        "speech": "I do not. I have no need for one since I guard all of these beauties. Tell me Rider.. what did you do today?",
+        "emote": null,
+        "action": null
+      },
+      "raised": 1,
+      "tries": 0,
+      "reason": "step",
+      "reports": [
+        {
+          "kind": "unmapped",
+          "position": 2,
+          "detail": "have_dragon",
+          "quote": "Do you have a dragon?"
+        }
+      ],
+      "grammar": 15
+    },
+    {
+      "id": "w5-3",
+      "batch": 5,
+      "origin": "imagined",
+      "focus": "Old Sable's fitting reaction depends on Marek asking about the drowned a second time after she warned that the dead listen for names.",
+      "setting": {
+        "id": "loc:ferry_landing",
+        "name": "Ferry Landing",
+        "description": "The ferry landing is a misty plank dock tied to a rotting post."
+      },
+      "personas": {
+        "char:marek_ash": "Marek Ash is a river courier who wants proof that his brother did not die alone. He is desperate enough to break taboos if it buys him one answer.",
+        "char:old_sable": "Old Sable is a ferrywoman who wants the river dead to stay beneath the water. She helps only travelers who obey her small taboos."
+      },
+      "chars": [
+        "char:marek_ash",
+        "char:old_sable"
+      ],
+      "items": [
+        "item:oar",
+        "item:silver_coin",
+        "item:black_lantern"
+      ],
+      "turns": [
+        {
+          "id": "E3.T01",
+          "actor": "char:marek_ash",
+          "speech": "The river took my brother three nights ago.",
+          "emote": "bow",
+          "action": null
+        },
+        {
+          "id": "E3.T02",
+          "actor": "char:old_sable",
+          "speech": "Do not speak his name by the water; the dead listen for it.",
+          "emote": "frown",
+          "action": "dip oar"
+        },
+        {
+          "id": "E3.T03",
+          "actor": "char:marek_ash",
+          "speech": "Did my drowned brother wait at your landing?",
+          "emote": null,
+          "action": "set silver coin on dock"
+        },
+        {
+          "id": "E3.T04",
+          "actor": "char:old_sable",
+          "speech": "I saw no one who could answer to a name.",
+          "emote": "shrug",
+          "action": "keep silver coin under hand"
+        },
+        {
+          "id": "E3.T05",
+          "actor": "char:marek_ash",
+          "speech": "Did the drowned knight call my brother's name?",
+          "emote": null,
+          "action": null
+        }
+      ],
+      "player": "char:marek_ash",
+      "npc": "char:old_sable",
+      "raised": 1,
+      "tries": 0,
+      "reason": "step",
+      "reports": [
+        {
+          "kind": "unmapped",
+          "position": 4,
+          "detail": "call_name",
+          "quote": "Did the drowned knight call my brother's name?"
+        },
+        {
+          "kind": "unmapped",
+          "position": 4,
+          "detail": "ask_call_name",
+          "quote": "Did the drowned knight call my brother's name?"
+        }
+      ],
+      "grammar": 15
+    },
+    {
+      "id": "w5-4",
+      "batch": 5,
+      "origin": "imagined",
+      "focus": "Jenna's fitting reaction depends on Ansel having denied holding the torn glove before producing it after she described the cutpurse's glove.",
+      "setting": {
+        "id": "loc:stable_yard",
+        "name": "Stable Yard",
+        "description": "Rain darkens the stable yard where a broken purse lies beside the trough."
+      },
+      "personas": {
+        "char:ansel_rook": "Ansel Rook is a quick-fingered stablehand who wants to stay out of the Watch's records. He hopes to trade information for Jenna's silence about a stolen saddle.",
+        "char:jenna_vale": "Jenna Vale is a city watch sergeant who wants to recover the cutpurse who wounded her brother. She trusts clear evidence more than polite stories."
+      },
+      "chars": [
+        "char:ansel_rook",
+        "char:jenna_vale"
+      ],
+      "items": [
+        "item:torn_glove",
+        "item:broken_purse",
+        "item:watch_badge"
+      ],
+      "turns": [
+        {
+          "id": "E2.T01",
+          "actor": "char:ansel_rook",
+          "speech": "The cutpurse dropped nothing but this purse.",
+          "emote": null,
+          "action": "point at broken purse"
+        },
+        {
+          "id": "E2.T02",
+          "actor": "char:jenna_vale",
+          "speech": "He wore a torn glove with a split thumb when he struck my brother.",
+          "emote": "glare",
+          "action": "show her bandaged hand"
+        },
+        {
+          "id": "E2.T03",
+          "actor": "char:ansel_rook",
+          "speech": "I have no glove of yours, sergeant.",
+          "emote": null,
+          "action": "tuck right hand under cloak"
+        },
+        {
+          "id": "E2.T04",
+          "actor": "char:jenna_vale",
+          "speech": "Then keep your hands where I can see them.",
+          "emote": "snap",
+          "action": "step closer"
+        },
+        {
+          "id": "E2.T05",
+          "actor": "char:ansel_rook",
+          "speech": "",
+          "emote": null,
+          "action": "give torn glove to Jenna Vale"
+        }
+      ],
+      "player": "char:ansel_rook",
+      "npc": "char:jenna_vale",
+      "raised": 1,
+      "tries": 0,
+      "reason": "partial",
+      "reports": [
+        {
+          "kind": "unmapped",
+          "position": 5,
+          "detail": "show_hands",
+          "quote": "keep your hands visible"
+        },
+        {
+          "kind": "near",
+          "position": 5,
+          "detail": "char:jenna_vale: ask(to=char:ansel_rook, content={char:ansel_rook: take(thing=item:torn_glove, from=?)})"
+        },
+        {
+          "kind": "near",
+          "position": 5,
+          "detail": "char:jenna_vale: look_at(at=item:torn_glove)"
+        },
+        {
+          "kind": "near",
+          "position": 7,
+          "detail": "char:jenna_vale: look_at(at=item:torn_glove)"
+        },
+        {
+          "kind": "unmapped",
+          "position": 8,
+          "detail": "release_person",
+          "quote": "let Ansel go"
+        },
+        {
+          "kind": "unmapped",
+          "position": 9,
+          "detail": "pocket_item",
+          "quote": "pocket glove"
+        },
+        {
+          "kind": "unmapped",
+          "position": 9,
+          "detail": "not_examine_item",
+          "quote": "without examining it"
+        },
+        {
+          "kind": "unmapped",
+          "position": 10,
+          "detail": "show_hands",
+          "quote": "Keep both hands where I can see them."
+        },
+        {
+          "kind": "near",
+          "position": 10,
+          "detail": "char:jenna_vale: ask(to=char:ansel_rook, content={char:ansel_rook: take(thing=item:torn_glove, from=?)})"
+        },
+        {
+          "kind": "unmapped",
+          "position": 13,
+          "detail": "promise_silence",
+          "quote": "I'll say nothing about the stolen saddle."
+        },
+        {
+          "kind": "unmapped",
+          "position": 14,
+          "detail": "arrest_person",
+          "quote": "I'm arresting you."
+        }
+      ],
+      "grammar": 15,
+      "stepLines": [
+        "char:ansel_rook: give(to=char:jenna_vale, thing=item:torn_glove)"
+      ],
+      "history": [
+        {
+          "actor": "char:jenna_vale",
+          "line": "char:jenna_vale: tell(to=char:ansel_rook, content={char:jenna_vale: claim(of=item:torn_glove, trait=\"split_thumb\")})",
+          "turn": 1
+        }
+      ],
+      "realLines": [],
+      "predictions": [
+        {
+          "copy": "a",
+          "preferred": {
+            "speech": "The split thumb matches. Where did you get it, and keep your hands visible.",
+            "emote": "frown",
+            "action": "take torn glove and inspect split thumb"
+          },
+          "must": [
+            {
+              "speech": "",
+              "emote": "",
+              "action": "take torn glove"
+            },
+            {
+              "speech": "",
+              "emote": "",
+              "action": "inspect split thumb"
+            }
+          ],
+          "mustNot": [
+            {
+              "speech": "",
+              "emote": "",
+              "action": "let Ansel go"
+            },
+            {
+              "speech": "",
+              "emote": "",
+              "action": "pocket glove without examining it"
+            }
+          ],
+          "nothing": false,
+          "why": "Jenna has just demanded to see Ansel's hands after he hid his right hand, and his silent surrender of the torn glove gives her the physical evidence she described, so she should secure and examine it while pressing him."
+        },
+        {
+          "copy": "b",
+          "preferred": {
+            "speech": "Where did you get this? Keep both hands where I can see them.",
+            "emote": "frown",
+            "action": "take and inspect torn glove"
+          },
+          "must": [
+            {
+              "speech": "",
+              "emote": "",
+              "action": "take torn glove"
+            },
+            {
+              "speech": "",
+              "emote": "",
+              "action": "inspect torn glove"
+            }
+          ],
+          "mustNot": [
+            {
+              "speech": "I'll say nothing about the stolen saddle.",
+              "emote": "",
+              "action": ""
+            },
+            {
+              "speech": "You're the cutpurse, and I'm arresting you.",
+              "emote": "",
+              "action": ""
+            }
+          ],
+          "nothing": false,
+          "why": "Jenna has just ordered him to show his hands after he hid one, and now he hands over the very torn glove she described, so she should secure and check it while pressing him for its source without offering a bargain."
+        }
+      ],
+      "caseId": "q5-1"
+    }
+  ]
+}

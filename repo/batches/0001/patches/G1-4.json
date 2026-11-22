@@ -1,0 +1,360 @@
+{
+  "group": {
+    "id": "G1-4",
+    "title": "hunting and failing to catch prey",
+    "layer": "grammar",
+    "note": "All describe hunting, its failure, or being hunted down, and one hunt verb (with an outcome) would cover them all.",
+    "items": [
+      {
+        "kind": "unmapped",
+        "turn": "E1.T01",
+        "episode": 1,
+        "detail": "hunt_for_food",
+        "quote": "as he ventures forth to provide us with sustenance.",
+        "annotator": "b",
+        "id": "R2"
+      },
+      {
+        "kind": "unmapped",
+        "turn": "E1.T02",
+        "episode": 1,
+        "detail": "fail_to_catch_anything",
+        "quote": "I haven't been albe to catch anything for days",
+        "annotator": "a",
+        "id": "R4"
+      },
+      {
+        "kind": "unmapped",
+        "turn": "E1.T02",
+        "episode": 1,
+        "detail": "fail_to_catch",
+        "quote": "I haven't been albe to catch anything for days",
+        "annotator": "b",
+        "id": "R6"
+      },
+      {
+        "kind": "unmapped",
+        "turn": "E1.T08",
+        "episode": 1,
+        "detail": "hunt_for_food",
+        "quote": "I go out looking for prey",
+        "annotator": "b",
+        "id": "R25"
+      },
+      {
+        "kind": "unmapped",
+        "turn": "E1.T14",
+        "episode": 1,
+        "detail": "hunt_for_food",
+        "quote": "I will go do it myself!",
+        "annotator": "b",
+        "id": "R54"
+      },
+      {
+        "kind": "unmapped",
+        "turn": "E2.T06",
+        "episode": 2,
+        "detail": "hunt_kind",
+        "quote": "my kind was hunted down in the name of their God.",
+        "annotator": "a",
+        "id": "R74"
+      }
+    ],
+    "seen": 1,
+    "rejected": 0
+  },
+  "grammar": 2,
+  "proposal": {
+    "decision": "patch",
+    "reason": "All reports are the same act with one varying detail: a hunt that ends caught, failed, or is only set out on. One verb 'hunt' with an optional 'prey' and an optional 'outcome' word covers hunting, failing to catch, and being hunted down; the outcome decides how others respond (e.g. food as proof of success), and a caught prey becomes held by the hunter.",
+    "layer": "grammar",
+    "changes": {
+      "add_roles": [
+        {
+          "name": "prey",
+          "meaning": "the animal, kind or creature hunted",
+          "kinds": [
+            "item",
+            "kind",
+            "char",
+            "group"
+          ]
+        },
+        {
+          "name": "outcome",
+          "meaning": "how the hunt ended; without it the hunt is only set out on",
+          "kinds": [
+            "word"
+          ],
+          "words": [
+            "caught",
+            "failed"
+          ]
+        }
+      ],
+      "add_verbs": [
+        {
+          "name": "hunt",
+          "meaning": "Seek prey to catch it; with an outcome the hunt has ended caught or failed, without one it is only being set out on.",
+          "roles": [
+            {
+              "name": "prey",
+              "required": false
+            },
+            {
+              "name": "outcome",
+              "required": false
+            }
+          ],
+          "says": "{subject} hunts[ for {prey}][, {outcome}]",
+          "effect": {
+            "changes": [
+              {
+                "op": "set",
+                "target": "holder",
+                "of": "$prey",
+                "value": "$subject",
+                "when": {
+                  "role": "outcome",
+                  "equals": "caught"
+                }
+              }
+            ],
+            "event": {
+              "name": "hunt",
+              "args": [
+                "$subject",
+                "$prey",
+                "$outcome"
+              ]
+            },
+            "memory": [
+              "$subject",
+              "$witnesses"
+            ]
+          }
+        }
+      ]
+    },
+    "positive": [
+      {
+        "text": "I haven't been able to catch anything for days.",
+        "actor": "char:hunter",
+        "lines": [
+          "char:hunter: hunt(outcome=failed)"
+        ]
+      },
+      {
+        "text": "I think its best I go out looking for prey instead of reading this silly book of tales.",
+        "actor": "char:hunter",
+        "lines": [
+          "char:hunter: hunt()"
+        ]
+      },
+      {
+        "text": "Thank you my lord, but it is you who took me in after my kind was hunted down in the name of their God.",
+        "actor": "char:snake",
+        "lines": [
+          "char:snake: tell(to=char:dark_king, content={group:believers: hunt(prey=kind:snake, outcome=caught)})"
+        ]
+      }
+    ],
+    "negative": [
+      {
+        "text": "I'm getting very hungry.",
+        "actor": "char:hunter",
+        "wrong": "char:hunter: hunt(outcome=failed)",
+        "right": "",
+        "why": "The sentence tells of the hunter's hunger, not of any hunt; hunger is a separate matter (G1-6), and writing it as a failed hunt would record a hunt that never happened in the turn."
+      }
+    ],
+    "expected": "Reports R2, R4, R6, R25, R54 and R74 can all be written as one hunt line, differing only in prey and outcome, settling gap G1-4.",
+    "also_covers": []
+  },
+  "items": {
+    "verbs": [
+      "hunt"
+    ],
+    "roles": [
+      "prey",
+      "outcome"
+    ],
+    "facts": [],
+    "numbers": [],
+    "changedVerbs": []
+  },
+  "verification": {
+    "reannotated": [
+      {
+        "episode": 2,
+        "turn": "E2.T06",
+        "copy": "a",
+        "lines": [
+          "E2.T06 UNMAPPED | thank | \"Thank you my lord\"",
+          "E2.T06 UNMAPPED | take_in | \"it is you who took me in\"",
+          "E2.T06 UNMAPPED | be_hunted_down | \"my kind was hunted down in the name of their God\"",
+          "E2.T06 UNMAPPED | blush | \"blush\""
+        ],
+        "usesNew": false
+      },
+      {
+        "episode": 2,
+        "turn": "E2.T06",
+        "copy": "b",
+        "lines": [
+          "E2.T06 UNMAPPED | thank | \"Thank you my lord\"",
+          "E2.T06 UNMAPPED | take_in | \"it is you who took me in\"",
+          "E2.T06 UNMAPPED | be_hunted_down | \"my kind was hunted down in the name of their God\"",
+          "E2.T06 UNMAPPED | blush | \"blush\""
+        ],
+        "usesNew": false
+      },
+      {
+        "episode": 1,
+        "turn": "E1.T01",
+        "copy": "a",
+        "lines": [
+          "E1.T01 UNMAPPED | bless | \"Glory to God, may he bless this igloo and this hunter as he ventures forth to provide us with sustenance.\""
+        ],
+        "usesNew": false
+      },
+      {
+        "episode": 1,
+        "turn": "E1.T01",
+        "copy": "b",
+        "lines": [
+          "E1.T01 UNMAPPED | bless | \"may he bless this igloo and this hunter as he ventures forth to provide us with sustenance.\""
+        ],
+        "usesNew": false
+      },
+      {
+        "episode": 1,
+        "turn": "E1.T02",
+        "copy": "a",
+        "lines": [
+          "E1.T02 char:hunter: tell(to=char:parishioner, content={char:hunter: hunt(outcome=failed)})",
+          "E1.T02 UNMAPPED | be_hungry | \"I'm getting very hungry.\""
+        ],
+        "usesNew": true
+      },
+      {
+        "episode": 1,
+        "turn": "E1.T02",
+        "copy": "b",
+        "lines": [
+          "E1.T02 ~ char:hunter: tell(to=char:parishioner, content={char:hunter: hunt(outcome=failed)})",
+          "E1.T02 UNMAPPED | be_hungry | \"I'm getting very hungry.\""
+        ],
+        "usesNew": true
+      },
+      {
+        "episode": 1,
+        "turn": "E1.T08",
+        "copy": "a",
+        "lines": [
+          "E1.T08 UNMAPPED | pray | \"I have tried praying\"",
+          "E1.T08 UNMAPPED | be_hungry | \"I am still hungry.\"",
+          "E1.T08 char:hunter: tell(to=char:parishioner, content={char:hunter: hunt()})"
+        ],
+        "usesNew": true
+      },
+      {
+        "episode": 1,
+        "turn": "E1.T08",
+        "copy": "b",
+        "lines": [
+          "E1.T08 UNMAPPED | pray | \"I have tried praying\"",
+          "E1.T08 UNMAPPED | be_hungry | \"I am still hungry.\"",
+          "E1.T08 char:hunter: tell(to=char:parishioner, content={char:hunter: hunt()})",
+          "E1.T08 UNMAPPED | not_read_item | \"instead of reading this silly book of tales.\"",
+          "E1.T08 char:hunter: give(to=char:parishioner, thing=item:bible)"
+        ],
+        "usesNew": true
+      },
+      {
+        "episode": 1,
+        "turn": "E1.T14",
+        "copy": "a",
+        "lines": [
+          "E1.T14 char:hunter: affirm(to=char:parishioner)",
+          "E1.T14 UNMAPPED | blame | \"Well it's your fault if we starve!\"",
+          "E1.T14 UNMAPPED | demand_return_item | \"Give me that back\"",
+          "E1.T14 char:hunter: tell(to=char:parishioner, content={char:hunter: hunt()})",
+          "E1.T14 UNMAPPED | steal_item | \"steal spear from parishioner\""
+        ],
+        "usesNew": true
+      },
+      {
+        "episode": 1,
+        "turn": "E1.T14",
+        "copy": "b",
+        "lines": [
+          "E1.T14 char:hunter: affirm(to=char:parishioner)",
+          "E1.T14 UNMAPPED | blame_for_starving | \"it's your fault if we starve!\"",
+          "E1.T14 UNMAPPED | demand_item_return | \"Give me that back\"",
+          "E1.T14 char:hunter: tell(to=char:parishioner, content={char:hunter: hunt()})",
+          "E1.T14 UNMAPPED | steal_item | \"steal spear from parishioner\""
+        ],
+        "usesNew": true
+      }
+    ],
+    "adoption": 0.6,
+    "upheld": 0.3333333333333333,
+    "positivesUpheld": 0.6666666666666666,
+    "negativesRefused": 1,
+    "negatives": 1,
+    "answers": [
+      {
+        "id": "v1",
+        "line": "char:hunter: tell(to=char:parishioner, content={char:hunter: hunt(outcome=failed)})",
+        "words": "hunter tells parishioner: [hunter hunts, failed]. As a result: the knows of parishioner now includes that a \"hunt\" took place involving hunter; failed.",
+        "verdict": "yes",
+        "reason": "The hunter tells the parishioner he has been unable to catch anything, i.e. hunting attempts that failed."
+      },
+      {
+        "id": "v2",
+        "line": "char:hunter: tell(to=char:parishioner, content={char:hunter: hunt()})",
+        "words": "hunter tells parishioner: [hunter hunts]. As a result: the knows of parishioner now includes that a \"hunt\" took place involving hunter.",
+        "verdict": "no",
+        "reason": "The hunter only expresses an intention to go hunting; the turn does not say a hunt has taken place."
+      },
+      {
+        "id": "v3",
+        "line": "char:hunter: tell(to=char:parishioner, content={char:hunter: hunt()})",
+        "words": "hunter tells parishioner: [hunter hunts]. As a result: the knows of parishioner now includes that a \"hunt\" took place involving hunter.",
+        "verdict": "no",
+        "reason": "The hunter states a future intention to hunt himself; no hunt is said to have taken place."
+      },
+      {
+        "id": "pos1_1",
+        "line": "char:hunter: hunt(outcome=failed)",
+        "words": "hunter hunts, failed.",
+        "verdict": "yes",
+        "reason": "The turn states the hunter's hunting/catching attempts have failed for days."
+      },
+      {
+        "id": "pos2_1",
+        "line": "char:hunter: hunt()",
+        "words": "hunter hunts.",
+        "verdict": "no",
+        "reason": "The turn only expresses a plan to hunt, not that hunting was done."
+      },
+      {
+        "id": "pos3_1",
+        "line": "char:snake: tell(to=char:dark_king, content={group:believers: hunt(prey=kind:snake, outcome=caught)})",
+        "words": "snake tells dark king: [believers hunts for the kind \"snake\", caught]. As a result: the knows of dark king now includes that a \"hunt\" took place involving believers; the kind \"snake\"; caught, and that the holder of the kind \"snake\" is believers.",
+        "verdict": "yes",
+        "reason": "The snake tells the dark king that its kind was hunted down (caught) by those acting in the name of their God, i.e., believers, which the dark king now knows."
+      },
+      {
+        "id": "neg1",
+        "line": "char:hunter: hunt(outcome=failed)",
+        "words": "hunter hunts, failed.",
+        "verdict": "no",
+        "reason": "The turn only states that the hunter is hungry; it says nothing about hunting or a failed hunt."
+      }
+    ]
+  },
+  "result": "rejected",
+  "detail": "the checker upheld 33% of the new lines"
+}

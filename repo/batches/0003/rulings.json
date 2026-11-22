@@ -1,0 +1,42 @@
+[
+  {
+    "case": "c3-1",
+    "turn": "1:E1.T05",
+    "writers": [
+      "a",
+      "b"
+    ],
+    "line": "char:reaper: give(to=char:hiker, thing=item:burlap_sack)",
+    "verdict": "yes",
+    "strength": "soft",
+    "answers": [
+      {
+        "seat": "c1",
+        "answer": "yes",
+        "quote": "give burlap sack to hiker",
+        "quoteOk": true,
+        "reason": "The turn's action explicitly states the reaper gives the burlap sack to the hiker, making the hiker its holder."
+      }
+    ]
+  },
+  {
+    "case": "c3-2",
+    "turn": "2:E2.T03",
+    "writers": [
+      "a",
+      "b"
+    ],
+    "line": "char:surface_dweller: give(to=char:merchant, thing=item:bag)",
+    "verdict": "yes",
+    "strength": "soft",
+    "answers": [
+      {
+        "seat": "c1",
+        "answer": "yes",
+        "quote": "give bag to merchant",
+        "quoteOk": true,
+        "reason": "The turn's action explicitly states the surface dweller gives the bag to the merchant, making the merchant its holder."
+      }
+    ]
+  }
+]

@@ -1,0 +1,497 @@
+{
+  "version": 7,
+  "state": {
+    "facts": [
+      {
+        "name": "location",
+        "shape": "one",
+        "of": "a character, group or item",
+        "value": "a place, or what it is in or on",
+        "meaning": "where it is"
+      },
+      {
+        "name": "holder",
+        "shape": "one",
+        "of": "an item",
+        "value": "a character or group",
+        "meaning": "who has it"
+      },
+      {
+        "name": "knows",
+        "shape": "many",
+        "of": "a character or group",
+        "value": "something it has been told or has seen",
+        "meaning": "what it knows or takes to be so"
+      },
+      {
+        "name": "happened",
+        "shape": "many",
+        "of": "the world",
+        "value": "an event",
+        "meaning": "what has happened; every recorded event is added here by the engine itself"
+      },
+      {
+        "name": "food_dependent_on",
+        "shape": "many",
+        "of": "a character or group",
+        "value": "a character or group",
+        "meaning": "who it depends on to bring it the food it eats"
+      }
+    ],
+    "numbers": [
+      {
+        "name": "hunger",
+        "of": "a character or group",
+        "toward": false,
+        "levels": [
+          "none",
+          "hungry",
+          "starving"
+        ],
+        "meaning": "how much it needs food, from sated to in danger of death"
+      },
+      {
+        "name": "injury",
+        "of": "a character or group",
+        "toward": false,
+        "levels": [
+          "none",
+          "hurt",
+          "badly_hurt",
+          "dying"
+        ],
+        "meaning": "how badly hurt it is, from unharmed to in danger of death"
+      }
+    ]
+  },
+  "roles": [
+    {
+      "name": "place",
+      "meaning": "the place moved to",
+      "kinds": [
+        "loc",
+        "item",
+        "char",
+        "group"
+      ]
+    },
+    {
+      "name": "to",
+      "meaning": "who receives or is addressed",
+      "kinds": [
+        "char",
+        "group"
+      ]
+    },
+    {
+      "name": "thing",
+      "meaning": "the thing acted on",
+      "kinds": [
+        "item"
+      ]
+    },
+    {
+      "name": "content",
+      "meaning": "what is said or asked: another action in braces",
+      "kinds": [
+        "action"
+      ]
+    },
+    {
+      "name": "level",
+      "meaning": "how hungry the one spoken of is",
+      "kinds": [
+        "word"
+      ],
+      "words": [
+        "none",
+        "hungry",
+        "starving"
+      ]
+    },
+    {
+      "name": "who",
+      "meaning": "the one the stated fact is about",
+      "kinds": [
+        "char",
+        "group"
+      ]
+    },
+    {
+      "name": "on",
+      "meaning": "who the dependence is on",
+      "kinds": [
+        "char",
+        "group"
+      ]
+    },
+    {
+      "name": "injury_level",
+      "meaning": "how badly hurt the one spoken of is",
+      "kinds": [
+        "word"
+      ],
+      "words": [
+        "none",
+        "hurt",
+        "badly_hurt",
+        "dying"
+      ]
+    }
+  ],
+  "verbs": [
+    {
+      "name": "go",
+      "meaning": "Move oneself to a place.",
+      "roles": [
+        {
+          "name": "place",
+          "required": true
+        }
+      ],
+      "says": "{subject} goes to {place}",
+      "examples": [
+        {
+          "text": "\"I am off to the stables.\" (the groom)",
+          "line": "char:groom: go(place=loc:stables)"
+        }
+      ]
+    },
+    {
+      "name": "give",
+      "meaning": "Hand over to someone a thing one has.",
+      "roles": [
+        {
+          "name": "to",
+          "required": true
+        },
+        {
+          "name": "thing",
+          "required": true
+        }
+      ],
+      "says": "{subject} gives {thing} to {to}",
+      "examples": [
+        {
+          "text": "\"Here, take this coin.\" (the merchant, to the beggar)",
+          "line": "char:merchant: give(to=char:beggar, thing=item:coin)"
+        }
+      ]
+    },
+    {
+      "name": "tell",
+      "meaning": "State to someone that something is so or has happened. The content is another action in braces.",
+      "roles": [
+        {
+          "name": "to",
+          "required": true
+        },
+        {
+          "name": "content",
+          "required": true
+        }
+      ],
+      "says": "{subject} tells {to}: {content}",
+      "examples": [
+        {
+          "text": "\"The smith went to the forge.\" (the maid, to the guard)",
+          "line": "char:maid: tell(to=char:guard, content={char:smith: go(place=loc:forge)})"
+        }
+      ]
+    },
+    {
+      "name": "ask",
+      "meaning": "Ask someone a question. The content is an action in braces with `?` in place of what is asked for; without a `?` the question is whether the content is so.",
+      "roles": [
+        {
+          "name": "to",
+          "required": true
+        },
+        {
+          "name": "content",
+          "required": true
+        }
+      ],
+      "question": true,
+      "says": "{subject} asks {to}: {content}",
+      "examples": [
+        {
+          "text": "\"Who did you give the key to?\" (the guard, to the maid)",
+          "line": "char:guard: ask(to=char:maid, content={char:maid: give(to=?, thing=item:key)})"
+        }
+      ]
+    },
+    {
+      "name": "affirm",
+      "meaning": "Confirm to someone that a claim or question of theirs is so, or accept their decision or proposal. The content is the claim or proposal as another action in braces; without content it is a bare yes-answer or acceptance of what was just asked, claimed or decided.",
+      "roles": [
+        {
+          "name": "to",
+          "required": true
+        },
+        {
+          "name": "content",
+          "required": false
+        }
+      ],
+      "says": "{subject} affirms to {to}[: {content}]",
+      "examples": [
+        {
+          "text": "\"Yes my lord.\" (snake)",
+          "line": "char:snake: affirm(to=char:dark_king)"
+        },
+        {
+          "text": "\"Fine!\" (hunter)",
+          "line": "char:hunter: affirm(to=char:parishioner)"
+        }
+      ]
+    },
+    {
+      "name": "be_hungry",
+      "meaning": "State how hungry someone is, from sated to in danger of death.",
+      "roles": [
+        {
+          "name": "level",
+          "required": true
+        }
+      ],
+      "says": "{subject} is {level}",
+      "examples": [
+        {
+          "text": "\"Thank you Parishioner... but I haven't been albe to catch anything for days and I'm getting very hungry.\" (hunter)",
+          "line": "char:hunter: be_hungry(level=hungry)"
+        }
+      ]
+    },
+    {
+      "name": "depend_for_food",
+      "meaning": "State that someone depends on another for the food they eat.",
+      "roles": [
+        {
+          "name": "who",
+          "required": true
+        },
+        {
+          "name": "on",
+          "required": true
+        }
+      ],
+      "says": "{subject} states that {who} depends on {on} for food",
+      "examples": []
+    },
+    {
+      "name": "request",
+      "meaning": "Ask or urge someone to carry out an action; without content, a bare plea for help.",
+      "roles": [
+        {
+          "name": "to",
+          "required": true
+        },
+        {
+          "name": "content",
+          "required": false
+        }
+      ],
+      "question": true,
+      "says": "{subject} requests of {to}[: {content}]",
+      "examples": [
+        {
+          "text": "\"Help me please!!!\" (person who adventured the cave but has been injured and is awaiting either a rescuer or death)",
+          "line": "char:person_who_adventured_the_cave_but_has_been_injured_and_is_awaiting_either_a_rescuer_or_death: request(to=char:small_foxes_who_have_made_the_ice_cave_their_home)"
+        },
+        {
+          "text": "\"Please go tell your mother fox to find a guide and bring them here!!\" (person who adventured the cave but has been injured and is awaiting either a rescuer or death)",
+          "line": "char:person_who_adventured_the_cave_but_has_been_injured_and_is_awaiting_either_a_rescuer_or_death: request(to=char:small_foxes_who_have_made_the_ice_cave_their_home, content={?: tell(to=char:mother_fox_who_is_out_hunting, content={?: go(place=char:person_who_adventured_the_cave_but_has_been_injured_and_is_awaiting_either_a_rescuer_or_death)})})"
+        }
+      ]
+    },
+    {
+      "name": "be_injured",
+      "meaning": "State how badly hurt the subject is, from unharmed to in danger of death.",
+      "roles": [
+        {
+          "name": "injury_level",
+          "required": true
+        }
+      ],
+      "says": "{subject} is {injury_level}",
+      "examples": [
+        {
+          "text": "\"I have this torch here...but please hurry i am very hurt\" (person who adventured the cave but has been injured and is awaiting either a rescuer or death)",
+          "line": "char:person_who_adventured_the_cave_but_has_been_injured_and_is_awaiting_either_a_rescuer_or_death: be_injured(injury_level=badly_hurt)"
+        },
+        {
+          "text": "\"I mean your leg does look pretty bad, she is out hunting now though. I do not know when she will be back.\" (small foxes who have made the ice cave their home)",
+          "line": "char:small_foxes_who_have_made_the_ice_cave_their_home: tell(to=char:person_who_adventured_the_cave_but_has_been_injured_and_is_awaiting_either_a_rescuer_or_death, content={char:person_who_adventured_the_cave_but_has_been_injured_and_is_awaiting_either_a_rescuer_or_death: be_injured(injury_level=badly_hurt)})"
+        }
+      ]
+    }
+  ],
+  "effects": {
+    "go": {
+      "changes": [
+        {
+          "op": "set",
+          "target": "location",
+          "of": "$subject",
+          "value": "$place"
+        }
+      ],
+      "event": {
+        "name": "go",
+        "args": [
+          "$subject",
+          "$place"
+        ]
+      },
+      "memory": [
+        "$subject",
+        "$witnesses"
+      ]
+    },
+    "give": {
+      "changes": [
+        {
+          "op": "set",
+          "target": "holder",
+          "of": "$thing",
+          "value": "$to"
+        }
+      ],
+      "event": {
+        "name": "give",
+        "args": [
+          "$subject",
+          "$thing",
+          "$to"
+        ]
+      },
+      "memory": [
+        "$subject",
+        "$to",
+        "$witnesses"
+      ]
+    },
+    "tell": {
+      "changes": [
+        {
+          "op": "add",
+          "target": "knows",
+          "of": "$to",
+          "value": "$content"
+        }
+      ],
+      "event": {
+        "name": "tell",
+        "args": [
+          "$subject",
+          "$to",
+          "$content"
+        ]
+      },
+      "memory": [
+        "$subject",
+        "$to"
+      ]
+    },
+    "ask": {
+      "changes": [],
+      "event": {
+        "name": "ask",
+        "args": [
+          "$subject",
+          "$to",
+          "$content"
+        ]
+      },
+      "memory": [
+        "$subject",
+        "$to"
+      ]
+    },
+    "affirm": {
+      "changes": [
+        {
+          "op": "add",
+          "target": "knows",
+          "of": "$to",
+          "value": "$content"
+        }
+      ],
+      "event": {
+        "name": "affirm",
+        "args": [
+          "$subject",
+          "$to",
+          "$content"
+        ]
+      },
+      "memory": [
+        "$subject",
+        "$to"
+      ]
+    },
+    "be_hungry": {
+      "changes": [
+        {
+          "op": "level",
+          "target": "hunger",
+          "of": "$subject",
+          "value": "$level"
+        }
+      ],
+      "event": null,
+      "memory": [
+        "$subject",
+        "$witnesses"
+      ]
+    },
+    "depend_for_food": {
+      "changes": [
+        {
+          "op": "add",
+          "target": "food_dependent_on",
+          "of": "$who",
+          "value": "$on"
+        }
+      ],
+      "event": null,
+      "memory": [
+        "$subject",
+        "$who",
+        "$witnesses"
+      ]
+    },
+    "request": {
+      "changes": [],
+      "event": {
+        "name": "request",
+        "args": [
+          "$subject",
+          "$to",
+          "$content"
+        ]
+      },
+      "memory": [
+        "$subject",
+        "$to"
+      ]
+    },
+    "be_injured": {
+      "changes": [
+        {
+          "op": "level",
+          "target": "injury",
+          "of": "$subject",
+          "value": "$injury_level"
+        }
+      ],
+      "event": null,
+      "memory": [
+        "$subject",
+        "$witnesses"
+      ]
+    }
+  },
+  "note": "grammar patch for G1-28: be_injured"
+}

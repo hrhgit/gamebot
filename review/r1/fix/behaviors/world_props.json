@@ -1,0 +1,1014 @@
+{
+  "about": "世界内容的性质、菜单和动作补充。a2 按 behaviors/base.json → 其他文件 的顺序合并，这里只加新键，不改 base.json 里已有的。菜单里的显示条件一律用结构化的 shown_when（fact），不用中文字串。",
+  "traits": {
+    "readable": {
+      "meaning": "上面有字，能读",
+      "menu": [
+        {
+          "label": "读上面的字",
+          "does": "read"
+        },
+        {
+          "label": "打量",
+          "does": "look"
+        }
+      ]
+    },
+    "food": {
+      "meaning": "能吃的东西",
+      "menu": [
+        {
+          "label": "吃掉",
+          "does": "eat",
+          "shown_when": {
+            "fact": "holder($target, $actor)"
+          }
+        },
+        {
+          "label": "打量",
+          "does": "look"
+        }
+      ]
+    },
+    "drink": {
+      "meaning": "能喝的东西",
+      "menu": [
+        {
+          "label": "喝一口",
+          "does": "drink",
+          "shown_when": {
+            "fact": "holder($target, $actor)"
+          }
+        },
+        {
+          "label": "打量",
+          "does": "look"
+        }
+      ]
+    },
+    "weapon": {
+      "meaning": "能当武器使的东西",
+      "menu": [
+        {
+          "label": "掂一掂",
+          "does": "weigh"
+        },
+        {
+          "label": "打量",
+          "does": "look"
+        }
+      ]
+    },
+    "light": {
+      "meaning": "能点着、能照亮的东西",
+      "menu": [
+        {
+          "label": "点着",
+          "does": "light",
+          "shown_when": { "fact": "not lit($target)" }
+        },
+        {
+          "label": "打量",
+          "does": "look"
+        }
+      ]
+    },
+    "money": {
+      "meaning": "钱",
+      "menu": [
+        {
+          "label": "数一数",
+          "does": "count"
+        },
+        {
+          "label": "打量",
+          "does": "look"
+        }
+      ]
+    },
+    "animal": {
+      "meaning": "动物。不能说话（除非它同时有 person，比如那条狗）",
+      "menu": [
+        {
+          "label": "摸一摸",
+          "does": "pet"
+        },
+        {
+          "label": "打量",
+          "does": "look"
+        }
+      ]
+    },
+    "spirit": {
+      "meaning": "不是活人的东西。能说话，但说的不是人话",
+      "menu": [
+        {
+          "label": "听它在说什么",
+          "does": "listen"
+        },
+        {
+          "label": "打量",
+          "does": "look"
+        }
+      ]
+    },
+    "herb": {
+      "meaning": "药草",
+      "menu": [
+        {
+          "label": "闻一闻",
+          "does": "sniff"
+        },
+        {
+          "label": "打量",
+          "does": "look"
+        }
+      ]
+    },
+    "tool": {
+      "meaning": "干活的家伙",
+      "menu": [
+        {
+          "label": "打量",
+          "does": "look"
+        }
+      ]
+    },
+    "material": {
+      "meaning": "料子，打东西用的",
+      "menu": [
+        {
+          "label": "掂一掂",
+          "does": "weigh"
+        },
+        {
+          "label": "打量",
+          "does": "look"
+        }
+      ]
+    },
+    "sleeper": {
+      "meaning": "睡着不醒的人。不能说话，但能看、能碰、能试着叫醒",
+      "menu": [
+        {
+          "label": "打量他",
+          "does": "look"
+        },
+        {
+          "label": "凑近看他的脸",
+          "does": "peer_face"
+        },
+        {
+          "label": "试试他的脉搏",
+          "does": "check_pulse"
+        },
+        {
+          "label": "低声叫他的名字",
+          "does": "call_name"
+        },
+        {
+          "label": "把手放在他手上",
+          "does": "hold_hand"
+        }
+      ]
+    },
+    "noble": {
+      "meaning": "有身份的人，穿戴和随身的东西看得出来",
+      "menu": [
+        {
+          "label": "打量他的穿着",
+          "does": "look_clothes"
+        }
+      ]
+    },
+    "well": {
+      "meaning": "一口井。地方上的东西，不能搬走",
+      "menu": [
+        {
+          "label": "往下看",
+          "does": "peer_down"
+        },
+        {
+          "label": "朝井里喊一声",
+          "does": "shout_in"
+        },
+        {
+          "label": "打量",
+          "does": "look"
+        }
+      ]
+    },
+    "altar": {
+      "meaning": "祭坛、平石这类让人跪下来的东西",
+      "menu": [
+        {
+          "label": "跪下来",
+          "does": "kneel"
+        },
+        {
+          "label": "摸一摸石面",
+          "does": "touch_stone"
+        },
+        {
+          "label": "点一支蜡烛",
+          "does": "place_candle",
+          "shown_when": {
+            "fact": "holder(item:candle, $actor)"
+          }
+        },
+        {
+          "label": "打量",
+          "does": "look"
+        }
+      ]
+    },
+    "bell": {
+      "meaning": "一口钟",
+      "menu": [
+        {
+          "label": "敲一下",
+          "does": "ring_bell"
+        },
+        {
+          "label": "看钟上的字",
+          "does": "read_bell",
+          "requires_text": true
+        },
+        {
+          "label": "摸一摸钟口",
+          "does": "touch_bell"
+        },
+        {
+          "label": "打量",
+          "does": "look"
+        }
+      ]
+    },
+    "grave": {
+      "meaning": "碑、坟、记号这类埋在土里的东西",
+      "menu": [
+        {
+          "label": "念碑上的字",
+          "does": "read_grave",
+          "requires_text": true
+        },
+        {
+          "label": "站一会儿",
+          "does": "stand_by"
+        },
+        {
+          "label": "打量",
+          "does": "look"
+        }
+      ]
+    },
+    "hearth": {
+      "meaning": "炉子、火塘这类生火的地方",
+      "menu": [
+        {
+          "label": "烤烤手",
+          "does": "warm_hands"
+        },
+        {
+          "label": "拨一拨火",
+          "does": "stoke_fire"
+        },
+        {
+          "label": "看炉膛里烧的是什么",
+          "does": "look_fire"
+        },
+        {
+          "label": "打量",
+          "does": "look"
+        }
+      ]
+    },
+    "scarecrow": {
+      "meaning": "田里的稻草人",
+      "menu": [
+        {
+          "label": "看它的脸",
+          "does": "look_face"
+        },
+        {
+          "label": "翻它的袖子",
+          "does": "check_sleeve"
+        },
+        {
+          "label": "摘下它的帽子",
+          "does": "take_hat"
+        },
+        {
+          "label": "打量",
+          "does": "look"
+        }
+      ]
+    },
+    "flagpole": {
+      "meaning": "旗杆、晾衣杆这类立在空地上的杆子",
+      "menu": [
+        {
+          "label": "摸一摸杆子",
+          "does": "touch_pole"
+        },
+        {
+          "label": "抬头看顶上",
+          "does": "look_up"
+        },
+        {
+          "label": "踢一脚",
+          "does": "kick_pole"
+        },
+        {
+          "label": "打量",
+          "does": "look"
+        }
+      ]
+    },
+    "stall": {
+      "meaning": "摊子、货架这类能翻的东西",
+      "menu": [
+        {
+          "label": "翻一翻",
+          "does": "search_stall"
+        },
+        {
+          "label": "看看下面",
+          "does": "look_under"
+        },
+        {
+          "label": "打量",
+          "does": "look"
+        }
+      ]
+    },
+    "ritual": {
+      "meaning": "要在它面前做点什么的东西。不是敌人，但也不只是说话——打开它自己的那几种办法",
+      "menu": [
+        {
+          "label": "在它面前做点什么",
+          "opens": "strategies"
+        },
+        {
+          "label": "打量",
+          "does": "look"
+        }
+      ]
+    },
+    "throne": {
+      "meaning": "王座这类只有一个人能坐的位置",
+      "menu": [
+        {
+          "label": "坐上去试试",
+          "does": "sit_on"
+        },
+        {
+          "label": "摸一摸扶手",
+          "does": "touch_arm"
+        },
+        {
+          "label": "看椅背上刻的是什么",
+          "does": "read_back"
+        },
+        {
+          "label": "打量",
+          "does": "look"
+        }
+      ]
+    },
+    "window": {
+      "meaning": "窗子",
+      "menu": [
+        {
+          "label": "往窗外看",
+          "does": "look_out"
+        },
+        {
+          "label": "把窗户推开",
+          "does": "open_window"
+        },
+        {
+          "label": "看窗台上有什么",
+          "does": "look_sill"
+        },
+        {
+          "label": "打量",
+          "does": "look"
+        }
+      ]
+    },
+    "bed": {
+      "meaning": "能躺下睡一晚的地方",
+      "menu": [
+        {
+          "label": "在这儿睡一觉",
+          "does": "rest",
+          "shown_when": {
+            "fact": "can_rest_at(char:innkeeper, player)"
+          }
+        },
+        {
+          "label": "打量",
+          "does": "look"
+        }
+      ]
+    },
+    "boat": {
+      "meaning": "一条船。能看、能解绳、能自己划走——划船是要看手艺的",
+      "menu": [
+        {
+          "label": "打量",
+          "does": "look"
+        },
+        {
+          "label": "试一试那个绳结",
+          "does": "try_knot"
+        },
+        {
+          "label": "自己划过去",
+          "does": "row_boat"
+        }
+      ]
+    },
+    "carved": {
+      "meaning": "被刻过字的石头。能看、能读，但认不认得出要看脑子",
+      "menu": [
+        {
+          "label": "辨认这些刻痕",
+          "does": "decipher"
+        }
+      ]
+    },
+    "royal_person": {
+      "meaning": "有身份的人，站在一道门前面。看得出累，也看得出不肯让",
+      "menu": [
+        {
+          "label": "请求她让开",
+          "does": "beg_queen"
+        }
+      ]
+    },
+    "shingle_beach": {
+      "meaning": "一片入水的石滩。站在这儿能做的事：下水过去",
+      "menu": [
+        {
+          "label": "蹚过去",
+          "does": "wade"
+        }
+      ]
+    },
+    "gate_watch": {
+      "meaning": "有门房看着的一道门。站在这儿能做的事：跟他说一声",
+      "menu": [
+        {
+          "label": "跟门房说一声",
+          "does": "talk_way_in"
+        }
+      ]
+    }
+  },
+  "actions": {
+    "pay_off": {
+      "meaning": "付了钱",
+      "changes": [{ "grant": "item:coin", "to": "$target" }],
+      "event": "$actor: pay_off(to=$target)"
+    },
+    "read": {
+      "meaning": "读出上面的字。有字的东西读出 text",
+      "needs": [],
+      "changes": [],
+      "event": "$actor: read(on=$target)"
+    },
+    "eat": {
+      "meaning": "吃掉",
+      "needs": [{ "fact": "holder($target, $actor)" }],
+      "changes": [{ "consume": "$target" }],
+      "event": "$actor: eat(thing=$target)"
+    },
+    "drink": {
+      "meaning": "喝一口",
+      "needs": [],
+      "changes": [],
+      "event": "$actor: drink(thing=$target)"
+    },
+    "light": {
+      "meaning": "点着",
+      "needs": [{ "fact": "not lit($target)" }],
+      "changes": [{ "set": "lit", "of": "$target", "to": true }],
+      "event": "$actor: light(on=$target)"
+    },
+    "weigh": {
+      "meaning": "掂一掂分量",
+      "needs": [],
+      "changes": [],
+      "event": "$actor: weigh(on=$target)"
+    },
+    "count": {
+      "meaning": "数一数",
+      "needs": [],
+      "changes": [],
+      "event": "$actor: count(on=$target)"
+    },
+    "pet": {
+      "meaning": "摸一摸动物",
+      "needs": [],
+      "changes": [],
+      "event": "$actor: pet(on=$target)"
+    },
+    "listen": {
+      "meaning": "安静下来听",
+      "needs": [],
+      "changes": [],
+      "event": "$actor: listen(on=$target)"
+    },
+    "sniff": {
+      "meaning": "闻一闻",
+      "free": true,
+      "needs": [],
+      "changes": [],
+      "event": "$actor: sniff(on=$target)"
+    },
+    "peer_face": {
+      "meaning": "凑近看睡着的那个人的脸",
+      "needs": [],
+      "changes": [],
+      "event": "$actor: peer_face(on=$target)"
+    },
+    "check_pulse": {
+      "meaning": "试睡着的那个人的脉搏",
+      "needs": [],
+      "changes": [],
+      "event": "$actor: check_pulse(on=$target)"
+    },
+    "call_name": {
+      "meaning": "低声叫他的名字",
+      "needs": [],
+      "changes": [],
+      "event": "$actor: call_name(on=$target)"
+    },
+    "hold_hand": {
+      "meaning": "把手放在他手上",
+      "needs": [],
+      "changes": [],
+      "event": "$actor: hold_hand(on=$target)"
+    },
+    "draw_water": {
+      "meaning": "打一桶水",
+      "needs": [],
+      "changes": [],
+      "event": "$actor: draw_water(from=$target)"
+    },
+    "peer_down": {
+      "meaning": "往下看",
+      "free": true,
+      "show": "$target.desc",
+      "needs": [],
+      "changes": [],
+      "event": "$actor: peer_down(on=$target)"
+    },
+    "shout_in": {
+      "meaning": "朝里面喊一声",
+      "needs": [],
+      "changes": [],
+      "event": "$actor: shout_in(on=$target)"
+    },
+    "kneel": {
+      "meaning": "跪下来",
+      "free": true,
+      "needs": [],
+      "changes": [],
+      "event": "$actor: kneel(before=$target)"
+    },
+    "touch_stone": {
+      "meaning": "摸一摸石面",
+      "free": true,
+      "needs": [],
+      "changes": [],
+      "event": "$actor: touch_stone(on=$target)"
+    },
+    "place_candle": {
+      "meaning": "点一支蜡烛放在这里",
+      "needs": [{ "fact": "holder(item:candle, $actor)" }],
+      "changes": [
+        { "set": "holder", "of": "item:candle", "to": null },
+        { "set": "at", "of": "item:candle", "to": "$target" },
+        { "set": "lit", "of": "item:candle", "to": true }
+      ],
+      "event": "$actor: place_candle(on=$target)",
+      "show": "你把蜡烛点上，立在石面的一角。火苗很稳，一点风都没有。"
+    },
+    "ring_bell": {
+      "meaning": "敲一下钟",
+      "needs": [],
+      "changes": [],
+      "event": "$actor: ring_bell(on=$target)"
+    },
+    "read_bell": {
+      "meaning": "看钟上的字",
+      "free": true,
+      "show": "$target.text",
+      "needs": [],
+      "changes": [],
+      "event": "$actor: read_bell(on=$target)"
+    },
+    "touch_bell": {
+      "meaning": "摸一摸钟口",
+      "free": true,
+      "needs": [],
+      "changes": [],
+      "event": "$actor: touch_bell(on=$target)"
+    },
+    "read_grave": {
+      "meaning": "念碑上的字",
+      "free": true,
+      "show": "$target.text",
+      "needs": [],
+      "changes": [],
+      "event": "$actor: read_grave(on=$target)"
+    },
+    "place_stone": {
+      "meaning": "放一块石头上去",
+      "needs": [],
+      "changes": [],
+      "event": "$actor: place_stone(on=$target)"
+    },
+    "stand_by": {
+      "meaning": "站一会儿",
+      "needs": [],
+      "changes": [],
+      "event": "$actor: stand_by(near=$target)"
+    },
+    "warm_hands": {
+      "meaning": "烤烤手",
+      "free": true,
+      "show": "你在$target旁烤了烤手。",
+      "needs": [],
+      "changes": [],
+      "event": "$actor: warm_hands(at=$target)"
+    },
+    "stoke_fire": {
+      "meaning": "拨一拨火",
+      "free": true,
+      "show": "你拨了拨$target里的火。",
+      "needs": [],
+      "changes": [],
+      "event": "$actor: stoke_fire(at=$target)"
+    },
+    "look_fire": {
+      "meaning": "看炉膛里烧的是什么",
+      "needs": [],
+      "changes": [],
+      "event": "$actor: look_fire(at=$target)"
+    },
+    "look_face": {
+      "meaning": "看稻草人的脸",
+      "needs": [],
+      "changes": [],
+      "event": "$actor: look_face(on=$target)"
+    },
+    "check_sleeve": {
+      "meaning": "翻稻草人的袖子",
+      "needs": [],
+      "changes": [],
+      "event": "$actor: check_sleeve(on=$target)"
+    },
+    "take_hat": {
+      "meaning": "把帽子摘下来看看",
+      "needs": [],
+      "changes": [],
+      "event": "$actor: take_hat(from=$target)"
+    },
+    "stand_here": {
+      "meaning": "站到它旁边，跟它比一比",
+      "needs": [],
+      "changes": [],
+      "event": "$actor: stand_here(beside=$target)"
+    },
+    "touch_pole": {
+      "meaning": "摸一摸杆子",
+      "needs": [],
+      "changes": [],
+      "event": "$actor: touch_pole(on=$target)",
+      "text": "杆子是木头的，被雨泡得发白。绳子勒出来的亮痕在手掌下面很光滑——磨了很多年，不是一天两天。"
+    },
+    "look_up": {
+      "meaning": "抬头看顶上",
+      "needs": [],
+      "changes": [],
+      "event": "$actor: look_up(at=$target)",
+      "text": "顶上光着。杆尖上留着一小截绳头，是剪断的，不是解的。解绳子的人会解到底，剪的人不会。"
+    },
+    "kick_pole": {
+      "meaning": "踢一脚",
+      "needs": [],
+      "changes": [],
+      "event": "$actor: kick_pole(on=$target)",
+      "text": "杆子纹丝不动。埋在土里的那截比你想的深。"
+    },
+    "search_stall": {
+      "meaning": "翻一翻摊子",
+      "needs": [],
+      "changes": [],
+      "event": "$actor: search_stall(at=$target)"
+    },
+    "look_under": {
+      "meaning": "看看摊子下面",
+      "needs": [],
+      "changes": [],
+      "event": "$actor: look_under(on=$target)"
+    },
+    "browse": {
+      "meaning": "拿起一样看看",
+      "needs": [],
+      "changes": [],
+      "event": "$actor: browse(at=$target)"
+    },
+    "sit_on": {
+      "meaning": "坐上去试试",
+      "needs": [],
+      "changes": [],
+      "event": "$actor: sit_on(on=$target)"
+    },
+    "touch_arm": {
+      "meaning": "摸一摸扶手",
+      "needs": [],
+      "changes": [],
+      "event": "$actor: touch_arm(on=$target)"
+    },
+    "read_back": {
+      "meaning": "看椅背上刻的是什么",
+      "free": true,
+      "show": "$target.desc",
+      "needs": [],
+      "changes": [],
+      "event": "$actor: read_back(on=$target)"
+    },
+    "look_out": {
+      "meaning": "往窗外看",
+      "needs": [],
+      "changes": [],
+      "event": "$actor: look_out(from=$target)"
+    },
+    "open_window": {
+      "meaning": "把窗户推开",
+      "needs": [],
+      "changes": [],
+      "event": "$actor: open_window(on=$target)"
+    },
+    "look_sill": {
+      "meaning": "看窗台上有什么",
+      "needs": [],
+      "changes": [],
+      "event": "$actor: look_sill(on=$target)"
+    },
+    "rest": {
+      "meaning": "在这儿睡一觉：时间跳到第二天早上，伤好一些",
+      "needs": [],
+      "changes": [],
+      "event": "$actor: rest(at=$target)"
+    },
+    "look_clothes": {
+      "meaning": "打量他穿的是什么",
+      "needs": [],
+      "changes": [],
+      "event": "$actor: look_clothes(on=$target)"
+    },
+    "try_knot": {
+      "meaning": "试绳结松不松",
+      "needs": [],
+      "changes": [],
+      "event": "$actor: try_knot(on=$target)",
+      "text": "绳结是湿的，越拉越紧。绕了三圈，是行家打的——解不开，只能整根松开。"
+    },
+    "row_boat": {
+      "meaning": "不等船夫，自己把船划过去",
+      "crossings": {
+        "loc:wharf_jetty": "loc:east_bank_wharf",
+        "loc:east_bank_wharf": "loc:wharf_jetty"
+      },
+      "needs": [],
+      "changes": [],
+      "event": "$actor: row_boat(on=$target,  result=$outcome)",
+      "check": {
+        "attribute": "agility",
+        "difficulty": 8,
+        "bonus": [
+          {
+            "when": {
+              "fact": "holder(item:oar, player)"
+            },
+            "add": 2
+          },
+          {
+            "when": {
+              "fact": "night(world)"
+            },
+            "add": 1
+          }
+        ]
+      },
+      "outcomes": {
+        "success": {
+          "text": "你松开绳头，把桨插进水里。河水推着船往下走，你花了很久才横过河心——但你过去了。",
+          "changes": [
+            { "set": "at", "of": "$actor", "to": "$destination" },
+            { "set": "at", "of": "$target", "to": "$destination" },
+            {
+              "now": "rowed_across(player)"
+            },
+            {
+              "add": "agility",
+              "of": "player",
+              "by": 1
+            }
+          ]
+        },
+        "partial": {
+          "text": "你划过去了，船头撞在岸石上响了一声。",
+          "changes": [
+            { "set": "at", "of": "$actor", "to": "$destination" },
+            { "set": "at", "of": "$target", "to": "$destination" },
+            {
+              "now": "rowed_across(player)"
+            },
+            {
+              "now": "ferryman_saw_you_take_the_boat(player)"
+            }
+          ]
+        },
+        "failure": {
+          "text": "船离了岸就往边上偏，你怎么划都划不进河心。水把你推回去，船头又撞回岸边。",
+          "changes": []
+        }
+      }
+    },
+    "decipher": {
+      "meaning": "在磨损的刻痕里认出字来",
+      "needs": [],
+      "changes": [],
+      "event": "$actor: decipher(on=$target,  result=$outcome)",
+      "check": {
+        "attribute": "wits",
+        "difficulty": 8,
+        "bonus": []
+      },
+      "outcomes": {
+        "success": {
+          "text": "你把脸凑得很近，沿着最深的那几道看。七个名字，一个挨一个，最后一个刻到一半就断了——刻的人只写下了第一个字的一半。",
+          "changes": [
+            {
+              "now": "knows(player, secret:seven_witnesses)"
+            },
+            {
+              "add": "wits",
+              "of": "player",
+              "by": 1
+            }
+          ]
+        },
+        "partial": {
+          "text": "你认出三个，另外四个已经被水磨平了。三个里面有两个人还在村里住着——其中一个你昨天还跟他说过话。",
+          "changes": []
+        },
+        "failure": {
+          "text": "刻痕太浅了。你看得眼睛发酸，只看出它是有顺序的——从上往下，一道一个人。",
+          "changes": []
+        }
+      }
+    },
+    "beg_queen": {
+      "meaning": "当面请求王后让开这道门",
+      "needs": [],
+      "changes": [],
+      "event": "$actor: beg_queen(on=$target,  result=$outcome)",
+      "check": {
+        "attribute": "charm",
+        "difficulty": 9,
+        "bonus": []
+      },
+      "outcomes": {
+        "success": {
+          "text": "你把话说完了，没有求她，也没有替她宽解。她看了你很久，然后把手从门环上放下来。「……进去吧。别待太久。」",
+          "changes": [
+            {
+              "now": "queen_lets_you_in(player)"
+            },
+            {
+              "add": "charm",
+              "of": "player",
+              "by": 1
+            }
+          ]
+        },
+        "partial": {
+          "text": "她没有让开，但她听完了。「我知道你不是来抢东西的。」（她停了很久。）「再等一等。等我一个人在的时候。」",
+          "changes": [
+            {
+              "now": "queen_will_hear_you_again(player)"
+            }
+          ]
+        },
+        "failure": {
+          "text": "她没有听你把话说完。「莉。」她叫了一声。走廊尽头有人应了一句。你退开了。",
+          "changes": [
+            {
+              "now": "queen_had_you_watched(player)"
+            }
+          ]
+        }
+      }
+    },
+    "wade": {
+      "meaning": "直接从浅水里蹚到湖心那块地方",
+      "needs": [],
+      "changes": [],
+      "event": "$actor: wade(on=$target)",
+      "check": {
+        "attribute": "agility",
+        "difficulty": 9,
+        "bonus": []
+      },
+      "outcomes": {
+        "success": {
+          "text": "水到腰，底下的石头滑。你一步一步挪，找着每一块能踩住的。等你踏上干地，腿已经不是自己的了。",
+          "changes": [
+            { "set": "at", "of": "$actor", "to": "loc:lake_island" },
+            {
+              "now": "waded_to_island(player)"
+            }
+          ]
+        },
+        "partial": {
+          "text": "你蹚过去了，可是在最后一步踩空了，整个人湿到胸口。水面上有一点动静，像是有什么翻了个身。",
+          "changes": [
+            { "set": "at", "of": "$actor", "to": "loc:lake_island" },
+            {
+              "now": "waded_to_island(player)"
+            },
+            {
+              "now": "lake_noticed_you(player)"
+            }
+          ]
+        },
+        "failure": {
+          "text": "你走到一半就踩不到底了。水往下拽，你退回石滩，坐在那儿喘。守湖人从对岸站起来，朝你喊了一句什么，然后踩着水过来了——他知道哪一段浅。「跟着我。」",
+          "changes": [
+            {
+              "now": "keeper_led_you(player)"
+            }
+          ]
+        }
+      }
+    },
+    "talk_way_in": {
+      "meaning": "跟门房解释你为什么该进去",
+      "needs": [],
+      "changes": [],
+      "event": "$actor: talk_way_in(on=$target)",
+      "check": {
+        "attribute": "charm",
+        "difficulty": 9,
+        "bonus": [
+          {
+            "when": {
+              "fact": "holder(item:royal_seal, player)"
+            },
+            "add": 3
+          }
+        ]
+      },
+      "outcomes": {
+        "success": {
+          "text": "他听完，把横杆抬起来一半，又看你一眼。「进去吧。别在大厅停留。」",
+          "changes": [
+            {
+              "now": "castle_gate_passed(player)"
+            }
+          ]
+        },
+        "partial": {
+          "text": "他让开了，但抬手叫了一个人过来。「跟着他。他要问什么，你就听着。」",
+          "changes": [
+            {
+              "now": "castle_gate_passed(player)"
+            },
+            {
+              "now": "escorted_in(player)"
+            }
+          ]
+        },
+        "failure": {
+          "text": "他摇了摇头，然后改了口：「行，进去。不过有人送。」（那个人比你高半个头。）他一路没说话，只在小本子上写了点什么。",
+          "changes": [
+            {
+              "now": "escorted_in(player)"
+            },
+            {
+              "now": "listed_as_visitor(player)"
+            }
+          ]
+        }
+      }
+    }
+  }
+}

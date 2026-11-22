@@ -1,0 +1,250 @@
+{
+  "batch": 5,
+  "grammar": 15,
+  "rules": 1,
+  "started": "2026-11-20T23:25:36.737Z",
+  "episodes": [
+    {
+      "episode": 1,
+      "source_index": 468,
+      "setting": {
+        "id": "loc:dragon_lift",
+        "name": "Dragon Lift",
+        "description": "You reach Dragon Lift via the Cloud Elevator, which is a series of rising clouds that you step on to ascend to the highest cloud in the city. Dragon Lift looks really drab on the outside. It is a dull brown, boxy looking building but has a red awning proclaiming Dragon Lift in golden script. Inside Dragon Lift, Joel is waiting in his tattered smock to rent you a dragon that you'll swoop around the clouds on. When you enter the door to Dragon Lift, you realize it's bigger than you imagined and feels like a barn with dragons in stalls that you can examine."
+      },
+      "personas": {
+        "char:dragon_rider": "Soaring through the air on the wings of dragons, I am quite the daredevil! I love working with my dragon and getting to know her quirks. It's a ton of fun taking flight and swooping down on unsuspecting villagers.",
+        "char:guards": "I am a guard of the castle. I protect all who enter. I am quick on my toes."
+      },
+      "chars": [
+        "char:dragon_rider",
+        "char:guards"
+      ],
+      "items": [
+        "item:dull_brown_boxy_looking_building",
+        "item:golden_dragon_egg",
+        "item:red_awning_proclaiming_dragon_lift_in_golden_script",
+        "item:oiled_rag",
+        "item:chainmail"
+      ],
+      "turns": [
+        {
+          "id": "E1.T01",
+          "actor": "char:dragon_rider",
+          "speech": "Hello guard, This place is HUGE!",
+          "emote": null,
+          "action": null
+        },
+        {
+          "id": "E1.T02",
+          "actor": "char:guards",
+          "speech": "Hello there yourself Rider. Yes this place is huge but it has to be to house all these wonderful dragons!",
+          "emote": null,
+          "action": null
+        },
+        {
+          "id": "E1.T03",
+          "actor": "char:dragon_rider",
+          "speech": "Do you have a dragon?",
+          "emote": null,
+          "action": null
+        },
+        {
+          "id": "E1.T04",
+          "actor": "char:guards",
+          "speech": "I do not. I have no need for one since I guard all of these beauties. Tell me Rider.. what did you do today?",
+          "emote": null,
+          "action": null
+        },
+        {
+          "id": "E1.T05",
+          "actor": "char:dragon_rider",
+          "speech": "I flew around with my dragon adn swooped down on some unsuspecting villagers. it was hilarious!",
+          "emote": null,
+          "action": null
+        },
+        {
+          "id": "E1.T06",
+          "actor": "char:guards",
+          "speech": "Ha! To see the looks on their faces would have been amazing! Hurrah for you. I've just had a rather long day and needed that laugh.",
+          "emote": null,
+          "action": null
+        },
+        {
+          "id": "E1.T07",
+          "actor": "char:dragon_rider",
+          "speech": "Why has your day been long?",
+          "emote": null,
+          "action": null
+        },
+        {
+          "id": "E1.T08",
+          "actor": "char:guards",
+          "speech": "I have many duties in this Lift. I must not only guard but attend these dragons and their riders as needed. One of the dragons was loosed earlier and it took me a bit to catch it.",
+          "emote": null,
+          "action": null
+        },
+        {
+          "id": "E1.T09",
+          "actor": "char:dragon_rider",
+          "speech": "They are very hard to tame. You have a rough job. ",
+          "emote": null,
+          "action": null
+        },
+        {
+          "id": "E1.T10",
+          "actor": "char:guards",
+          "speech": "Indeed but I am fortunate because not many get to live an adventure such as the one I have. This life is not for everyone.",
+          "emote": null,
+          "action": null
+        },
+        {
+          "id": "E1.T11",
+          "actor": "char:dragon_rider",
+          "speech": "Where did this come from?",
+          "emote": null,
+          "action": "get golden dragon egg"
+        },
+        {
+          "id": "E1.T12",
+          "actor": "char:guards",
+          "speech": "Ahhh that is from Serenity the newest dragon here. She was pregnant when she was brought in.  That is due to hatch any day now. I was just polishing it.",
+          "emote": null,
+          "action": null
+        },
+        {
+          "id": "E1.T13",
+          "actor": "char:dragon_rider",
+          "speech": "OH NO! It broke!",
+          "emote": null,
+          "action": "drop golden dragon egg"
+        },
+        {
+          "id": "E1.T14",
+          "actor": "char:guards",
+          "speech": "Oh no!!! It is said the offspring from that egg is a prophet!",
+          "emote": "cry",
+          "action": null
+        }
+      ]
+    },
+    {
+      "episode": 2,
+      "source_index": -1,
+      "setting": {
+        "id": "loc:stable_yard",
+        "name": "Stable Yard",
+        "description": "Rain darkens the stable yard where a broken purse lies beside the trough."
+      },
+      "personas": {
+        "char:ansel_rook": "Ansel Rook is a quick-fingered stablehand who wants to stay out of the Watch's records. He hopes to trade information for Jenna's silence about a stolen saddle.",
+        "char:jenna_vale": "Jenna Vale is a city watch sergeant who wants to recover the cutpurse who wounded her brother. She trusts clear evidence more than polite stories."
+      },
+      "chars": [
+        "char:ansel_rook",
+        "char:jenna_vale"
+      ],
+      "items": [
+        "item:torn_glove",
+        "item:broken_purse",
+        "item:watch_badge"
+      ],
+      "turns": [
+        {
+          "id": "E2.T01",
+          "actor": "char:ansel_rook",
+          "speech": "The cutpurse dropped nothing but this purse.",
+          "emote": null,
+          "action": "point at broken purse"
+        },
+        {
+          "id": "E2.T02",
+          "actor": "char:jenna_vale",
+          "speech": "He wore a torn glove with a split thumb when he struck my brother.",
+          "emote": "glare",
+          "action": "show her bandaged hand"
+        },
+        {
+          "id": "E2.T03",
+          "actor": "char:ansel_rook",
+          "speech": "I have no glove of yours, sergeant.",
+          "emote": null,
+          "action": "tuck right hand under cloak"
+        },
+        {
+          "id": "E2.T04",
+          "actor": "char:jenna_vale",
+          "speech": "Then keep your hands where I can see them.",
+          "emote": "snap",
+          "action": "step closer"
+        },
+        {
+          "id": "E2.T05",
+          "actor": "char:ansel_rook",
+          "speech": "",
+          "emote": null,
+          "action": "give torn glove to Jenna Vale"
+        }
+      ]
+    },
+    {
+      "episode": 3,
+      "source_index": -1,
+      "setting": {
+        "id": "loc:ferry_landing",
+        "name": "Ferry Landing",
+        "description": "The ferry landing is a misty plank dock tied to a rotting post."
+      },
+      "personas": {
+        "char:marek_ash": "Marek Ash is a river courier who wants proof that his brother did not die alone. He is desperate enough to break taboos if it buys him one answer.",
+        "char:old_sable": "Old Sable is a ferrywoman who wants the river dead to stay beneath the water. She helps only travelers who obey her small taboos."
+      },
+      "chars": [
+        "char:marek_ash",
+        "char:old_sable"
+      ],
+      "items": [
+        "item:oar",
+        "item:silver_coin",
+        "item:black_lantern"
+      ],
+      "turns": [
+        {
+          "id": "E3.T01",
+          "actor": "char:marek_ash",
+          "speech": "The river took my brother three nights ago.",
+          "emote": "bow",
+          "action": null
+        },
+        {
+          "id": "E3.T02",
+          "actor": "char:old_sable",
+          "speech": "Do not speak his name by the water; the dead listen for it.",
+          "emote": "frown",
+          "action": "dip oar"
+        },
+        {
+          "id": "E3.T03",
+          "actor": "char:marek_ash",
+          "speech": "Did my drowned brother wait at your landing?",
+          "emote": null,
+          "action": "set silver coin on dock"
+        },
+        {
+          "id": "E3.T04",
+          "actor": "char:old_sable",
+          "speech": "I saw no one who could answer to a name.",
+          "emote": "shrug",
+          "action": "keep silver coin under hand"
+        },
+        {
+          "id": "E3.T05",
+          "actor": "char:marek_ash",
+          "speech": "Did the drowned knight call my brother's name?",
+          "emote": null,
+          "action": null
+        }
+      ]
+    }
+  ]
+}

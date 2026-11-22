@@ -1,0 +1,4 @@
+# Machine paths (repoDir, poolPath) belong in the profile, never in this reusable bundle.
+- insert:
+    - id: dsh-gamebot-growth
+      name: dsh-gamebot-growth

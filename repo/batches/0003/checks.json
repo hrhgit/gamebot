@@ -1,0 +1,261 @@
+{
+  "agreement": [
+    {
+      "turn": "E1.T01",
+      "comparable": false,
+      "same": true,
+      "common": [],
+      "onlyA": [],
+      "onlyB": []
+    },
+    {
+      "turn": "E1.T02",
+      "comparable": false,
+      "same": true,
+      "common": [],
+      "onlyA": [],
+      "onlyB": []
+    },
+    {
+      "turn": "E1.T03",
+      "comparable": false,
+      "same": true,
+      "common": [],
+      "onlyA": [],
+      "onlyB": []
+    },
+    {
+      "turn": "E1.T04",
+      "comparable": false,
+      "same": true,
+      "common": [],
+      "onlyA": [],
+      "onlyB": []
+    },
+    {
+      "turn": "E1.T05",
+      "comparable": false,
+      "same": true,
+      "common": [
+        "{\"changes\":[{\"of\":\"item:burlap_sack\",\"op\":\"set\",\"target\":\"holder\",\"value\":\"char:hiker\"}],\"event\":{\"args\":[\"char:reaper\",\"item:burlap_sack\",\"char:hiker\"],\"name\":\"give\"},\"memory\":[\"$witnesses\",\"char:hiker\",\"char:reaper\"]}"
+      ],
+      "onlyA": [],
+      "onlyB": []
+    },
+    {
+      "turn": "E1.T06",
+      "comparable": false,
+      "same": true,
+      "common": [],
+      "onlyA": [],
+      "onlyB": []
+    },
+    {
+      "turn": "E1.T07",
+      "comparable": false,
+      "same": true,
+      "common": [],
+      "onlyA": [],
+      "onlyB": []
+    },
+    {
+      "turn": "E1.T08",
+      "comparable": false,
+      "same": true,
+      "common": [],
+      "onlyA": [],
+      "onlyB": []
+    },
+    {
+      "turn": "E1.T09",
+      "comparable": false,
+      "same": true,
+      "common": [],
+      "onlyA": [],
+      "onlyB": []
+    },
+    {
+      "turn": "E1.T10",
+      "comparable": false,
+      "same": true,
+      "common": [],
+      "onlyA": [],
+      "onlyB": []
+    },
+    {
+      "turn": "E1.T11",
+      "comparable": false,
+      "same": true,
+      "common": [],
+      "onlyA": [],
+      "onlyB": []
+    },
+    {
+      "turn": "E1.T12",
+      "comparable": false,
+      "same": true,
+      "common": [],
+      "onlyA": [],
+      "onlyB": []
+    },
+    {
+      "turn": "E1.T13",
+      "comparable": false,
+      "same": true,
+      "common": [],
+      "onlyA": [],
+      "onlyB": []
+    },
+    {
+      "turn": "E1.T14",
+      "comparable": false,
+      "same": true,
+      "common": [],
+      "onlyA": [],
+      "onlyB": []
+    },
+    {
+      "turn": "E2.T01",
+      "comparable": false,
+      "same": true,
+      "common": [],
+      "onlyA": [],
+      "onlyB": []
+    },
+    {
+      "turn": "E2.T02",
+      "comparable": false,
+      "same": true,
+      "common": [],
+      "onlyA": [],
+      "onlyB": []
+    },
+    {
+      "turn": "E2.T03",
+      "comparable": false,
+      "same": true,
+      "common": [
+        "{\"changes\":[{\"of\":\"item:bag\",\"op\":\"set\",\"target\":\"holder\",\"value\":\"char:merchant\"}],\"event\":{\"args\":[\"char:surface_dweller\",\"item:bag\",\"char:merchant\"],\"name\":\"give\"},\"memory\":[\"$witnesses\",\"char:merchant\",\"char:surface_dweller\"]}"
+      ],
+      "onlyA": [],
+      "onlyB": []
+    },
+    {
+      "turn": "E2.T04",
+      "comparable": false,
+      "same": true,
+      "common": [],
+      "onlyA": [],
+      "onlyB": []
+    },
+    {
+      "turn": "E2.T05",
+      "comparable": false,
+      "same": true,
+      "common": [],
+      "onlyA": [],
+      "onlyB": []
+    },
+    {
+      "turn": "E2.T06",
+      "comparable": false,
+      "same": true,
+      "common": [],
+      "onlyA": [],
+      "onlyB": []
+    },
+    {
+      "turn": "E2.T07",
+      "comparable": false,
+      "same": true,
+      "common": [],
+      "onlyA": [],
+      "onlyB": []
+    },
+    {
+      "turn": "E2.T08",
+      "comparable": false,
+      "same": true,
+      "common": [],
+      "onlyA": [],
+      "onlyB": []
+    },
+    {
+      "turn": "E2.T09",
+      "comparable": false,
+      "same": true,
+      "common": [],
+      "onlyA": [],
+      "onlyB": []
+    },
+    {
+      "turn": "E2.T10",
+      "comparable": false,
+      "same": true,
+      "common": [],
+      "onlyA": [],
+      "onlyB": []
+    },
+    {
+      "turn": "E2.T11",
+      "comparable": false,
+      "same": true,
+      "common": [],
+      "onlyA": [],
+      "onlyB": []
+    },
+    {
+      "turn": "E2.T12",
+      "comparable": false,
+      "same": true,
+      "common": [],
+      "onlyA": [],
+      "onlyB": []
+    },
+    {
+      "turn": "E2.T13",
+      "comparable": false,
+      "same": true,
+      "common": [],
+      "onlyA": [],
+      "onlyB": []
+    },
+    {
+      "turn": "E2.T14",
+      "comparable": false,
+      "same": true,
+      "common": [],
+      "onlyA": [],
+      "onlyB": []
+    }
+  ],
+  "light": {
+    "match": 4,
+    "unmapped": 16,
+    "missing": 0
+  },
+  "annotations": [
+    {
+      "episode": 1,
+      "a": {
+        "repaired": false,
+        "problems": []
+      },
+      "b": {
+        "repaired": false,
+        "problems": []
+      }
+    },
+    {
+      "episode": 2,
+      "a": {
+        "repaired": false,
+        "problems": []
+      },
+      "b": {
+        "repaired": false,
+        "problems": []
+      }
+    }
+  ]
+}

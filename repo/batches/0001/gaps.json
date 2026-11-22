@@ -1,0 +1,2267 @@
+{
+  "items": [
+    {
+      "kind": "unmapped",
+      "turn": "E1.T01",
+      "episode": 1,
+      "detail": "bless",
+      "quote": "Glory to God, may he bless this igloo and this hunter as he ventures forth to provide us with sustenance.",
+      "annotator": "a",
+      "id": "R1"
+    },
+    {
+      "kind": "unmapped",
+      "turn": "E1.T01",
+      "episode": 1,
+      "detail": "hunt_for_food",
+      "quote": "as he ventures forth to provide us with sustenance.",
+      "annotator": "b",
+      "id": "R2"
+    },
+    {
+      "kind": "unmapped",
+      "turn": "E1.T02",
+      "episode": 1,
+      "detail": "thank",
+      "quote": "Thank you Parishioner...",
+      "annotator": "a",
+      "id": "R3"
+    },
+    {
+      "kind": "unmapped",
+      "turn": "E1.T02",
+      "episode": 1,
+      "detail": "fail_to_catch_anything",
+      "quote": "I haven't been albe to catch anything for days",
+      "annotator": "a",
+      "id": "R4"
+    },
+    {
+      "kind": "unmapped",
+      "turn": "E1.T02",
+      "episode": 1,
+      "detail": "be_hungry",
+      "quote": "I'm getting very hungry.",
+      "annotator": "a",
+      "id": "R5"
+    },
+    {
+      "kind": "unmapped",
+      "turn": "E1.T02",
+      "episode": 1,
+      "detail": "fail_to_catch",
+      "quote": "I haven't been albe to catch anything for days",
+      "annotator": "b",
+      "id": "R6"
+    },
+    {
+      "kind": "unmapped",
+      "turn": "E1.T03",
+      "episode": 1,
+      "detail": "contain_advice",
+      "quote": "Here, perhaps this will contain the advice you seek.",
+      "annotator": "a",
+      "id": "R7"
+    },
+    {
+      "kind": "unmapped",
+      "turn": "E1.T04",
+      "episode": 1,
+      "detail": "ask_how_to_catch_animal",
+      "quote": "And how will this help me catch animals?",
+      "annotator": "a",
+      "id": "R8"
+    },
+    {
+      "kind": "unmapped",
+      "turn": "E1.T04",
+      "episode": 1,
+      "detail": "doubt_bible_help",
+      "quote": "It's but a bible.",
+      "annotator": "a",
+      "id": "R9"
+    },
+    {
+      "kind": "unmapped",
+      "turn": "E1.T04",
+      "episode": 1,
+      "detail": "ponder",
+      "quote": "ponder",
+      "annotator": "a",
+      "id": "R10"
+    },
+    {
+      "kind": "unmapped",
+      "turn": "E1.T04",
+      "episode": 1,
+      "detail": "ask_help_catch",
+      "quote": "how will this help me catch animals?",
+      "annotator": "b",
+      "id": "R11"
+    },
+    {
+      "kind": "unmapped",
+      "turn": "E1.T04",
+      "episode": 1,
+      "detail": "dismiss_item",
+      "quote": "It's but a bible.",
+      "annotator": "b",
+      "id": "R12"
+    },
+    {
+      "kind": "unmapped",
+      "turn": "E1.T05",
+      "episode": 1,
+      "detail": "contain_inspiring_deeds",
+      "quote": "There are many great deeds therein to inspire a hunter as mighty as yourself.",
+      "annotator": "a",
+      "id": "R13"
+    },
+    {
+      "kind": "unmapped",
+      "turn": "E1.T05",
+      "episode": 1,
+      "detail": "inspire",
+      "quote": "There are many great deeds therein to inspire a hunter as mighty as yourself.",
+      "annotator": "b",
+      "id": "R14"
+    },
+    {
+      "kind": "unmapped",
+      "turn": "E1.T06",
+      "episode": 1,
+      "detail": "ask_if_bible_teaches_hunting",
+      "quote": "So it will teach me how to throw my spear with greater accuracy and where to look for animals in such a cold climate?",
+      "annotator": "a",
+      "id": "R15"
+    },
+    {
+      "kind": "unmapped",
+      "turn": "E1.T06",
+      "episode": 1,
+      "detail": "get_item",
+      "quote": "get spear",
+      "annotator": "a",
+      "id": "R16"
+    },
+    {
+      "kind": "unmapped",
+      "turn": "E1.T06",
+      "episode": 1,
+      "detail": "ask_teach",
+      "quote": "So it will teach me how to throw my spear with greater accuracy and where to look for animals in such a cold climate?",
+      "annotator": "b",
+      "id": "R17"
+    },
+    {
+      "kind": "unmapped",
+      "turn": "E1.T07",
+      "episode": 1,
+      "detail": "conditionally_grant_divine_inspiration",
+      "quote": "With prayer to the Lord, he may grant you such divine inspiration if you are worthy.",
+      "annotator": "a",
+      "id": "R18"
+    },
+    {
+      "kind": "unmapped",
+      "turn": "E1.T07",
+      "episode": 1,
+      "detail": "pray",
+      "quote": "With prayer to the Lord",
+      "annotator": "b",
+      "id": "R19"
+    },
+    {
+      "kind": "unmapped",
+      "turn": "E1.T07",
+      "episode": 1,
+      "detail": "grant_divine_inspiration",
+      "quote": "he may grant you such divine inspiration if you are worthy.",
+      "annotator": "b",
+      "id": "R20"
+    },
+    {
+      "kind": "unmapped",
+      "turn": "E1.T08",
+      "episode": 1,
+      "detail": "pray",
+      "quote": "I have tried praying",
+      "annotator": "a",
+      "id": "R21"
+    },
+    {
+      "kind": "unmapped",
+      "turn": "E1.T08",
+      "episode": 1,
+      "detail": "be_hungry",
+      "quote": "I am still hungry.",
+      "annotator": "a",
+      "id": "R22"
+    },
+    {
+      "kind": "unmapped",
+      "turn": "E1.T08",
+      "episode": 1,
+      "detail": "intend_to_hunt",
+      "quote": "I think its best I go out looking for prey",
+      "annotator": "a",
+      "id": "R23"
+    },
+    {
+      "kind": "unmapped",
+      "turn": "E1.T08",
+      "episode": 1,
+      "detail": "refuse_to_read_bible",
+      "quote": "instead of reading this silly book of tales.",
+      "annotator": "a",
+      "id": "R24"
+    },
+    {
+      "kind": "unmapped",
+      "turn": "E1.T08",
+      "episode": 1,
+      "detail": "hunt_for_food",
+      "quote": "I go out looking for prey",
+      "annotator": "b",
+      "id": "R25"
+    },
+    {
+      "kind": "unmapped",
+      "turn": "E1.T09",
+      "episode": 1,
+      "detail": "accept_decision",
+      "quote": "suit yourself.",
+      "annotator": "a",
+      "id": "R26"
+    },
+    {
+      "kind": "unmapped",
+      "turn": "E1.T09",
+      "episode": 1,
+      "detail": "pray",
+      "quote": "I shall continue to pray for you.",
+      "annotator": "a",
+      "id": "R27"
+    },
+    {
+      "kind": "unmapped",
+      "turn": "E1.T09",
+      "episode": 1,
+      "detail": "accept",
+      "quote": "suit yourself.",
+      "annotator": "b",
+      "id": "R28"
+    },
+    {
+      "kind": "unmapped",
+      "turn": "E1.T09",
+      "episode": 1,
+      "detail": "pray_for",
+      "quote": "I shall continue to pray for you.",
+      "annotator": "b",
+      "id": "R29"
+    },
+    {
+      "kind": "unmapped",
+      "turn": "E1.T10",
+      "episode": 1,
+      "detail": "ask_help_hunt",
+      "quote": "What if you come out and help me hunt instead?",
+      "annotator": "a",
+      "id": "R30"
+    },
+    {
+      "kind": "unmapped",
+      "turn": "E1.T10",
+      "episode": 1,
+      "detail": "depend_on_meat",
+      "quote": "You are also dependant on the meat I bring back!",
+      "annotator": "a",
+      "id": "R31"
+    },
+    {
+      "kind": "unmapped",
+      "turn": "E1.T10",
+      "episode": 1,
+      "detail": "frown",
+      "quote": "frown",
+      "annotator": "a",
+      "id": "R32"
+    },
+    {
+      "kind": "unmapped",
+      "turn": "E1.T11",
+      "episode": 1,
+      "detail": "rebuke",
+      "quote": "Don't be silly",
+      "annotator": "a",
+      "id": "R33"
+    },
+    {
+      "kind": "unmapped",
+      "turn": "E1.T11",
+      "episode": 1,
+      "detail": "ask_who_will_pray",
+      "quote": "who would then be left to pray for our success?",
+      "annotator": "a",
+      "id": "R34"
+    },
+    {
+      "kind": "unmapped",
+      "turn": "E1.T11",
+      "episode": 1,
+      "detail": "dismiss",
+      "quote": "Don't be silly",
+      "annotator": "b",
+      "id": "R35"
+    },
+    {
+      "kind": "unmapped",
+      "turn": "E1.T11",
+      "episode": 1,
+      "detail": "ask_who_prays",
+      "quote": "who would then be left to pray for our success?",
+      "annotator": "b",
+      "id": "R36"
+    },
+    {
+      "kind": "unmapped",
+      "turn": "E1.T12",
+      "episode": 1,
+      "detail": "ask_for_proof",
+      "quote": "What proof do you have that it even works?!",
+      "annotator": "a",
+      "id": "R37"
+    },
+    {
+      "kind": "unmapped",
+      "turn": "E1.T12",
+      "episode": 1,
+      "detail": "order_take_item",
+      "quote": "take this",
+      "annotator": "a",
+      "id": "R38"
+    },
+    {
+      "kind": "unmapped",
+      "turn": "E1.T12",
+      "episode": 1,
+      "detail": "urge_go",
+      "quote": "lets go",
+      "annotator": "a",
+      "id": "R39"
+    },
+    {
+      "kind": "unmapped",
+      "turn": "E1.T12",
+      "episode": 1,
+      "detail": "starve",
+      "quote": "I am going to starve if I don't eat soon.",
+      "annotator": "a",
+      "id": "R40"
+    },
+    {
+      "kind": "unmapped",
+      "turn": "E1.T12",
+      "episode": 1,
+      "detail": "ask_proof",
+      "quote": "What proof do you have that it even works?!",
+      "annotator": "b",
+      "id": "R41"
+    },
+    {
+      "kind": "unmapped",
+      "turn": "E1.T12",
+      "episode": 1,
+      "detail": "demand_item",
+      "quote": "take this",
+      "annotator": "b",
+      "id": "R42"
+    },
+    {
+      "kind": "unmapped",
+      "turn": "E1.T13",
+      "episode": 1,
+      "detail": "be_proof_of_success",
+      "quote": "When you come back with food, that will be the only proof of success that you require.",
+      "annotator": "a",
+      "id": "R43"
+    },
+    {
+      "kind": "unmapped",
+      "turn": "E1.T13",
+      "episode": 1,
+      "detail": "return_with_food",
+      "quote": "When you come back with food",
+      "annotator": "b",
+      "id": "R44"
+    },
+    {
+      "kind": "unmapped",
+      "turn": "E1.T13",
+      "episode": 1,
+      "detail": "proof_of_success",
+      "quote": "that will be the only proof of success that you require.",
+      "annotator": "b",
+      "id": "R45"
+    },
+    {
+      "kind": "unmapped",
+      "turn": "E1.T14",
+      "episode": 1,
+      "detail": "accept_decision",
+      "quote": "Fine!",
+      "annotator": "a",
+      "id": "R46"
+    },
+    {
+      "kind": "unmapped",
+      "turn": "E1.T14",
+      "episode": 1,
+      "detail": "blame_for_starvation",
+      "quote": "it's your fault if we starve!",
+      "annotator": "a",
+      "id": "R47"
+    },
+    {
+      "kind": "unmapped",
+      "turn": "E1.T14",
+      "episode": 1,
+      "detail": "demand_item_back",
+      "quote": "Give me that back",
+      "annotator": "a",
+      "id": "R48"
+    },
+    {
+      "kind": "unmapped",
+      "turn": "E1.T14",
+      "episode": 1,
+      "detail": "intend_to_hunt",
+      "quote": "I will go do it myself!",
+      "annotator": "a",
+      "id": "R49"
+    },
+    {
+      "kind": "unmapped",
+      "turn": "E1.T14",
+      "episode": 1,
+      "detail": "steal_item",
+      "quote": "steal spear from parishioner",
+      "annotator": "a",
+      "id": "R50"
+    },
+    {
+      "kind": "unmapped",
+      "turn": "E1.T14",
+      "episode": 1,
+      "detail": "accept",
+      "quote": "Fine!",
+      "annotator": "b",
+      "id": "R51"
+    },
+    {
+      "kind": "unmapped",
+      "turn": "E1.T14",
+      "episode": 1,
+      "detail": "blame",
+      "quote": "it's your fault",
+      "annotator": "b",
+      "id": "R52"
+    },
+    {
+      "kind": "unmapped",
+      "turn": "E1.T14",
+      "episode": 1,
+      "detail": "starve",
+      "quote": "if we starve",
+      "annotator": "b",
+      "id": "R53"
+    },
+    {
+      "kind": "unmapped",
+      "turn": "E1.T14",
+      "episode": 1,
+      "detail": "hunt_for_food",
+      "quote": "I will go do it myself!",
+      "annotator": "b",
+      "id": "R54"
+    },
+    {
+      "kind": "unmapped",
+      "turn": "E2.T01",
+      "episode": 2,
+      "detail": "ask_if_deed_done",
+      "quote": "Is the foul deed done, my precious pet?",
+      "annotator": "a",
+      "id": "R55"
+    },
+    {
+      "kind": "unmapped",
+      "turn": "E2.T01",
+      "episode": 2,
+      "detail": "ask_whether_deed_done",
+      "quote": "Is the foul deed done, my precious pet?",
+      "annotator": "b",
+      "id": "R56"
+    },
+    {
+      "kind": "unmapped",
+      "turn": "E2.T02",
+      "episode": 2,
+      "detail": "affirm",
+      "quote": "Yes",
+      "annotator": "a",
+      "id": "R57"
+    },
+    {
+      "kind": "unmapped",
+      "turn": "E2.T02",
+      "episode": 2,
+      "detail": "expect_pleasure",
+      "quote": "I think you'll be pleased with my work.",
+      "annotator": "a",
+      "id": "R58"
+    },
+    {
+      "kind": "unmapped",
+      "turn": "E2.T02",
+      "episode": 2,
+      "detail": "get_item",
+      "quote": "get bodies",
+      "annotator": "a",
+      "id": "R59"
+    },
+    {
+      "kind": "unmapped",
+      "turn": "E2.T02",
+      "episode": 2,
+      "detail": "answer_yes",
+      "quote": "Yes my lord.",
+      "annotator": "b",
+      "id": "R60"
+    },
+    {
+      "kind": "unmapped",
+      "turn": "E2.T03",
+      "episode": 2,
+      "detail": "praise",
+      "quote": "Excellent.",
+      "annotator": "a",
+      "id": "R61"
+    },
+    {
+      "kind": "unmapped",
+      "turn": "E2.T03",
+      "episode": 2,
+      "detail": "display_item",
+      "quote": "I shall have to display them",
+      "annotator": "a",
+      "id": "R62"
+    },
+    {
+      "kind": "unmapped",
+      "turn": "E2.T03",
+      "episode": 2,
+      "detail": "dissuade_rebels",
+      "quote": "to dissuade the rebels",
+      "annotator": "a",
+      "id": "R63"
+    },
+    {
+      "kind": "unmapped",
+      "turn": "E2.T03",
+      "episode": 2,
+      "detail": "display_item_to_dissuade_rebels",
+      "quote": "I shall have to display them to dissuade the rebels.",
+      "annotator": "b",
+      "id": "R64"
+    },
+    {
+      "kind": "unmapped",
+      "turn": "E2.T04",
+      "episode": 2,
+      "detail": "praise",
+      "quote": "Excellent idea",
+      "annotator": "a",
+      "id": "R65"
+    },
+    {
+      "kind": "unmapped",
+      "turn": "E2.T04",
+      "episode": 2,
+      "detail": "alert",
+      "quote": "I shall alert the skeletons and zombies.",
+      "annotator": "a",
+      "id": "R66"
+    },
+    {
+      "kind": "unmapped",
+      "turn": "E2.T04",
+      "episode": 2,
+      "detail": "alert_beings",
+      "quote": "I shall alert the skeletons and zombies.",
+      "annotator": "b",
+      "id": "R67"
+    },
+    {
+      "kind": "unmapped",
+      "turn": "E2.T05",
+      "episode": 2,
+      "detail": "thank",
+      "quote": "Thank you",
+      "annotator": "a",
+      "id": "R68"
+    },
+    {
+      "kind": "unmapped",
+      "turn": "E2.T05",
+      "episode": 2,
+      "detail": "appreciate",
+      "quote": "Your dark lord appreciates you.",
+      "annotator": "a",
+      "id": "R69"
+    },
+    {
+      "kind": "unmapped",
+      "turn": "E2.T05",
+      "episode": 2,
+      "detail": "hit",
+      "quote": "hit snake",
+      "annotator": "a",
+      "id": "R70"
+    },
+    {
+      "kind": "unmapped",
+      "turn": "E2.T05",
+      "episode": 2,
+      "detail": "hit_character",
+      "quote": "hit snake",
+      "annotator": "b",
+      "id": "R71"
+    },
+    {
+      "kind": "unmapped",
+      "turn": "E2.T06",
+      "episode": 2,
+      "detail": "thank",
+      "quote": "Thank you",
+      "annotator": "a",
+      "id": "R72"
+    },
+    {
+      "kind": "unmapped",
+      "turn": "E2.T06",
+      "episode": 2,
+      "detail": "take_in",
+      "quote": "it is you who took me in",
+      "annotator": "a",
+      "id": "R73"
+    },
+    {
+      "kind": "unmapped",
+      "turn": "E2.T06",
+      "episode": 2,
+      "detail": "hunt_kind",
+      "quote": "my kind was hunted down in the name of their God.",
+      "annotator": "a",
+      "id": "R74"
+    },
+    {
+      "kind": "unmapped",
+      "turn": "E2.T06",
+      "episode": 2,
+      "detail": "blush",
+      "quote": "blush",
+      "annotator": "a",
+      "id": "R75"
+    },
+    {
+      "kind": "unmapped",
+      "turn": "E2.T06",
+      "episode": 2,
+      "detail": "take_in_character",
+      "quote": "it is you who took me in",
+      "annotator": "b",
+      "id": "R76"
+    },
+    {
+      "kind": "unmapped",
+      "turn": "E2.T07",
+      "episode": 2,
+      "detail": "be_fine_servant",
+      "quote": "Snakes are fine servants",
+      "annotator": "a",
+      "id": "R77"
+    },
+    {
+      "kind": "unmapped",
+      "turn": "E2.T07",
+      "episode": 2,
+      "detail": "refuse_to_hear_different",
+      "quote": "I will hear no different!",
+      "annotator": "a",
+      "id": "R78"
+    },
+    {
+      "kind": "unmapped",
+      "turn": "E2.T07",
+      "episode": 2,
+      "detail": "prove_loyalty",
+      "quote": "You have proven your loyalty to me these past months.",
+      "annotator": "a",
+      "id": "R79"
+    },
+    {
+      "kind": "unmapped",
+      "turn": "E2.T07",
+      "episode": 2,
+      "detail": "be_fine_servants",
+      "quote": "Snakes are fine servants",
+      "annotator": "b",
+      "id": "R80"
+    },
+    {
+      "kind": "unmapped",
+      "turn": "E2.T07",
+      "episode": 2,
+      "detail": "refuse_to_hear_objection",
+      "quote": "I will hear no different!",
+      "annotator": "b",
+      "id": "R81"
+    },
+    {
+      "kind": "unmapped",
+      "turn": "E2.T08",
+      "episode": 2,
+      "detail": "believe_truth_religion",
+      "quote": "I guess there is some truth in their religion",
+      "annotator": "a",
+      "id": "R82"
+    },
+    {
+      "kind": "unmapped",
+      "turn": "E2.T08",
+      "episode": 2,
+      "detail": "serve",
+      "quote": "serving you in the name of evil.",
+      "annotator": "a",
+      "id": "R83"
+    },
+    {
+      "kind": "unmapped",
+      "turn": "E2.T08",
+      "episode": 2,
+      "detail": "hug",
+      "quote": "hug dark king",
+      "annotator": "a",
+      "id": "R84"
+    },
+    {
+      "kind": "unmapped",
+      "turn": "E2.T08",
+      "episode": 2,
+      "detail": "believe_religion_truth",
+      "quote": "I guess there is some truth in their religion",
+      "annotator": "b",
+      "id": "R85"
+    },
+    {
+      "kind": "unmapped",
+      "turn": "E2.T08",
+      "episode": 2,
+      "detail": "enjoy_serving",
+      "quote": "since I've had no greater pleasure than serving you in the name of evil.",
+      "annotator": "b",
+      "id": "R86"
+    },
+    {
+      "kind": "unmapped",
+      "turn": "E2.T08",
+      "episode": 2,
+      "detail": "hug_character",
+      "quote": "hug dark king",
+      "annotator": "b",
+      "id": "R87"
+    },
+    {
+      "kind": "unmapped",
+      "turn": "E2.T09",
+      "episode": 2,
+      "detail": "forbid_hug",
+      "quote": "Dispense with that \\\"hug!\\\"",
+      "annotator": "a",
+      "id": "R88"
+    },
+    {
+      "kind": "unmapped",
+      "turn": "E2.T09",
+      "episode": 2,
+      "detail": "be_for_rebellious_fools",
+      "quote": "That is for those rebellious fools!",
+      "annotator": "a",
+      "id": "R89"
+    },
+    {
+      "kind": "unmapped",
+      "turn": "E2.T09",
+      "episode": 2,
+      "detail": "hit",
+      "quote": "hit snake",
+      "annotator": "a",
+      "id": "R90"
+    },
+    {
+      "kind": "unmapped",
+      "turn": "E2.T09",
+      "episode": 2,
+      "detail": "hit_character",
+      "quote": "hit snake",
+      "annotator": "b",
+      "id": "R91"
+    },
+    {
+      "kind": "unmapped",
+      "turn": "E2.T10",
+      "episode": 2,
+      "detail": "deny_fault",
+      "quote": "It's not my fault",
+      "annotator": "a",
+      "id": "R92"
+    },
+    {
+      "kind": "unmapped",
+      "turn": "E2.T10",
+      "episode": 2,
+      "detail": "create_without_hands",
+      "quote": "their God created me with no hands!",
+      "annotator": "a",
+      "id": "R93"
+    },
+    {
+      "kind": "unmapped",
+      "turn": "E2.T10",
+      "episode": 2,
+      "detail": "cry",
+      "quote": "cry",
+      "annotator": "a",
+      "id": "R94"
+    },
+    {
+      "kind": "unmapped",
+      "turn": "E2.T11",
+      "episode": 2,
+      "detail": "benefit_from_tears",
+      "quote": "your tears do me good.",
+      "annotator": "a",
+      "id": "R95"
+    },
+    {
+      "kind": "unmapped",
+      "turn": "E2.T11",
+      "episode": 2,
+      "detail": "enjoy_crying",
+      "quote": "I so enjoy the sweet sound of crying...",
+      "annotator": "a",
+      "id": "R96"
+    },
+    {
+      "kind": "unmapped",
+      "turn": "E2.T12",
+      "episode": 2,
+      "detail": "be_hurt",
+      "quote": "Even though I am hurt",
+      "annotator": "a",
+      "id": "R97"
+    },
+    {
+      "kind": "unmapped",
+      "turn": "E2.T12",
+      "episode": 2,
+      "detail": "feel_obliged_to_admit",
+      "quote": "I'll have to admit",
+      "annotator": "a",
+      "id": "R98"
+    },
+    {
+      "kind": "unmapped",
+      "turn": "E2.T12",
+      "episode": 2,
+      "detail": "praise",
+      "quote": "you have excellent taste.",
+      "annotator": "a",
+      "id": "R99"
+    },
+    {
+      "kind": "unmapped",
+      "turn": "E2.T12",
+      "episode": 2,
+      "detail": "groan",
+      "quote": "groan",
+      "annotator": "a",
+      "id": "R100"
+    },
+    {
+      "kind": "unmapped",
+      "turn": "E2.T12",
+      "episode": 2,
+      "detail": "admit_excellent_taste",
+      "quote": "I'll have to admit you have excellent taste.",
+      "annotator": "b",
+      "id": "R101"
+    },
+    {
+      "kind": "unmapped",
+      "turn": "E2.T13",
+      "episode": 2,
+      "detail": "affirm",
+      "quote": "Of course I do!",
+      "annotator": "a",
+      "id": "R102"
+    },
+    {
+      "kind": "unmapped",
+      "turn": "E2.T13",
+      "episode": 2,
+      "detail": "be_dark_lord",
+      "quote": "I am the dark lord of this land",
+      "annotator": "a",
+      "id": "R103"
+    },
+    {
+      "kind": "unmapped",
+      "turn": "E2.T13",
+      "episode": 2,
+      "detail": "be_best",
+      "quote": "what I desire is best!",
+      "annotator": "a",
+      "id": "R104"
+    },
+    {
+      "kind": "unmapped",
+      "turn": "E2.T13",
+      "episode": 2,
+      "detail": "affirm_excellent_taste",
+      "quote": "Of course I do!",
+      "annotator": "b",
+      "id": "R105"
+    },
+    {
+      "kind": "unmapped",
+      "turn": "E2.T13",
+      "episode": 2,
+      "detail": "state_desire_best",
+      "quote": "what I desire is best!",
+      "annotator": "b",
+      "id": "R106"
+    },
+    {
+      "kind": "unmapped",
+      "turn": "E2.T14",
+      "episode": 2,
+      "detail": "agree",
+      "quote": "Agreed my lord.",
+      "annotator": "a",
+      "id": "R107"
+    },
+    {
+      "kind": "unmapped",
+      "turn": "E2.T14",
+      "episode": 2,
+      "detail": "propose_discuss_plan",
+      "quote": "Shall we discuss the next plan?",
+      "annotator": "a",
+      "id": "R108"
+    },
+    {
+      "kind": "unmapped",
+      "turn": "E2.T14",
+      "episode": 2,
+      "detail": "nod",
+      "quote": "nod",
+      "annotator": "a",
+      "id": "R109"
+    },
+    {
+      "kind": "unmapped",
+      "turn": "E2.T14",
+      "episode": 2,
+      "detail": "ask_to_discuss_plan",
+      "quote": "Shall we discuss the next plan?",
+      "annotator": "b",
+      "id": "R110"
+    }
+  ],
+  "groups": [
+    {
+      "id": "G1-1",
+      "title": "invoking divine blessing or inspiration",
+      "layer": "grammar",
+      "note": "All ask for or announce God's favor (blessing the hunter, granting divine inspiration) and no verb covers speech about divine favor.",
+      "items": [
+        {
+          "kind": "unmapped",
+          "turn": "E1.T01",
+          "episode": 1,
+          "detail": "bless",
+          "quote": "Glory to God, may he bless this igloo and this hunter as he ventures forth to provide us with sustenance.",
+          "annotator": "a",
+          "id": "R1"
+        },
+        {
+          "kind": "unmapped",
+          "turn": "E1.T07",
+          "episode": 1,
+          "detail": "conditionally_grant_divine_inspiration",
+          "quote": "With prayer to the Lord, he may grant you such divine inspiration if you are worthy.",
+          "annotator": "a",
+          "id": "R18"
+        },
+        {
+          "kind": "unmapped",
+          "turn": "E1.T07",
+          "episode": 1,
+          "detail": "grant_divine_inspiration",
+          "quote": "he may grant you such divine inspiration if you are worthy.",
+          "annotator": "b",
+          "id": "R20"
+        }
+      ],
+      "seen": 1,
+      "rejected": 0
+    },
+    {
+      "id": "G1-2",
+      "title": "praying",
+      "layer": "grammar",
+      "note": "All concern the act of praying (having tried it, continuing it, or asking who will be left to do it), which the grammar has no verb for.",
+      "items": [
+        {
+          "kind": "unmapped",
+          "turn": "E1.T07",
+          "episode": 1,
+          "detail": "pray",
+          "quote": "With prayer to the Lord",
+          "annotator": "b",
+          "id": "R19"
+        },
+        {
+          "kind": "unmapped",
+          "turn": "E1.T08",
+          "episode": 1,
+          "detail": "pray",
+          "quote": "I have tried praying",
+          "annotator": "a",
+          "id": "R21"
+        },
+        {
+          "kind": "unmapped",
+          "turn": "E1.T09",
+          "episode": 1,
+          "detail": "pray",
+          "quote": "I shall continue to pray for you.",
+          "annotator": "a",
+          "id": "R27"
+        },
+        {
+          "kind": "unmapped",
+          "turn": "E1.T09",
+          "episode": 1,
+          "detail": "pray_for",
+          "quote": "I shall continue to pray for you.",
+          "annotator": "b",
+          "id": "R29"
+        },
+        {
+          "kind": "unmapped",
+          "turn": "E1.T11",
+          "episode": 1,
+          "detail": "ask_who_will_pray",
+          "quote": "who would then be left to pray for our success?",
+          "annotator": "a",
+          "id": "R34"
+        },
+        {
+          "kind": "unmapped",
+          "turn": "E1.T11",
+          "episode": 1,
+          "detail": "ask_who_prays",
+          "quote": "who would then be left to pray for our success?",
+          "annotator": "b",
+          "id": "R36"
+        }
+      ],
+      "seen": 1,
+      "rejected": 0
+    },
+    {
+      "id": "G1-3",
+      "title": "thanking someone",
+      "layer": "grammar",
+      "note": "All are expressions of gratitude for which no verb exists.",
+      "items": [
+        {
+          "kind": "unmapped",
+          "turn": "E1.T02",
+          "episode": 1,
+          "detail": "thank",
+          "quote": "Thank you Parishioner...",
+          "annotator": "a",
+          "id": "R3"
+        },
+        {
+          "kind": "unmapped",
+          "turn": "E2.T05",
+          "episode": 2,
+          "detail": "thank",
+          "quote": "Thank you",
+          "annotator": "a",
+          "id": "R68"
+        },
+        {
+          "kind": "unmapped",
+          "turn": "E2.T06",
+          "episode": 2,
+          "detail": "thank",
+          "quote": "Thank you",
+          "annotator": "a",
+          "id": "R72"
+        }
+      ],
+      "seen": 1,
+      "rejected": 0
+    },
+    {
+      "id": "G1-4",
+      "title": "hunting and failing to catch prey",
+      "layer": "grammar",
+      "note": "All describe hunting, its failure, or being hunted down, and one hunt verb (with an outcome) would cover them all.",
+      "items": [
+        {
+          "kind": "unmapped",
+          "turn": "E1.T01",
+          "episode": 1,
+          "detail": "hunt_for_food",
+          "quote": "as he ventures forth to provide us with sustenance.",
+          "annotator": "b",
+          "id": "R2"
+        },
+        {
+          "kind": "unmapped",
+          "turn": "E1.T02",
+          "episode": 1,
+          "detail": "fail_to_catch_anything",
+          "quote": "I haven't been albe to catch anything for days",
+          "annotator": "a",
+          "id": "R4"
+        },
+        {
+          "kind": "unmapped",
+          "turn": "E1.T02",
+          "episode": 1,
+          "detail": "fail_to_catch",
+          "quote": "I haven't been albe to catch anything for days",
+          "annotator": "b",
+          "id": "R6"
+        },
+        {
+          "kind": "unmapped",
+          "turn": "E1.T08",
+          "episode": 1,
+          "detail": "hunt_for_food",
+          "quote": "I go out looking for prey",
+          "annotator": "b",
+          "id": "R25"
+        },
+        {
+          "kind": "unmapped",
+          "turn": "E1.T14",
+          "episode": 1,
+          "detail": "hunt_for_food",
+          "quote": "I will go do it myself!",
+          "annotator": "b",
+          "id": "R54"
+        },
+        {
+          "kind": "unmapped",
+          "turn": "E2.T06",
+          "episode": 2,
+          "detail": "hunt_kind",
+          "quote": "my kind was hunted down in the name of their God.",
+          "annotator": "a",
+          "id": "R74"
+        }
+      ],
+      "seen": 1,
+      "rejected": 0
+    },
+    {
+      "id": "G1-5",
+      "title": "stating an intention or decision to act",
+      "layer": "grammar",
+      "note": "Both are the character declaring what he has decided to do rather than doing it, and no verb expresses intention.",
+      "items": [
+        {
+          "kind": "unmapped",
+          "turn": "E1.T08",
+          "episode": 1,
+          "detail": "intend_to_hunt",
+          "quote": "I think its best I go out looking for prey",
+          "annotator": "a",
+          "id": "R23"
+        },
+        {
+          "kind": "unmapped",
+          "turn": "E1.T14",
+          "episode": 1,
+          "detail": "intend_to_hunt",
+          "quote": "I will go do it myself!",
+          "annotator": "a",
+          "id": "R49"
+        }
+      ],
+      "seen": 1,
+      "rejected": 0
+    },
+    {
+      "id": "G1-6",
+      "title": "hunger, starvation and dependence on food",
+      "layer": "list",
+      "note": "All state who is hungry, starving, or dependent on someone else's meat, and the game tracks no food-need fact.",
+      "items": [
+        {
+          "kind": "unmapped",
+          "turn": "E1.T02",
+          "episode": 1,
+          "detail": "be_hungry",
+          "quote": "I'm getting very hungry.",
+          "annotator": "a",
+          "id": "R5"
+        },
+        {
+          "kind": "unmapped",
+          "turn": "E1.T08",
+          "episode": 1,
+          "detail": "be_hungry",
+          "quote": "I am still hungry.",
+          "annotator": "a",
+          "id": "R22"
+        },
+        {
+          "kind": "unmapped",
+          "turn": "E1.T10",
+          "episode": 1,
+          "detail": "depend_on_meat",
+          "quote": "You are also dependant on the meat I bring back!",
+          "annotator": "a",
+          "id": "R31"
+        },
+        {
+          "kind": "unmapped",
+          "turn": "E1.T12",
+          "episode": 1,
+          "detail": "starve",
+          "quote": "I am going to starve if I don't eat soon.",
+          "annotator": "a",
+          "id": "R40"
+        },
+        {
+          "kind": "unmapped",
+          "turn": "E1.T14",
+          "episode": 1,
+          "detail": "starve",
+          "quote": "if we starve",
+          "annotator": "b",
+          "id": "R53"
+        }
+      ],
+      "seen": 1,
+      "rejected": 0
+    },
+    {
+      "id": "G1-7",
+      "title": "saying what a thing contains or offers",
+      "layer": "list",
+      "note": "All describe what the bible contains (advice, inspiring deeds) and no tracked fact covers an item's contents.",
+      "items": [
+        {
+          "kind": "unmapped",
+          "turn": "E1.T03",
+          "episode": 1,
+          "detail": "contain_advice",
+          "quote": "Here, perhaps this will contain the advice you seek.",
+          "annotator": "a",
+          "id": "R7"
+        },
+        {
+          "kind": "unmapped",
+          "turn": "E1.T05",
+          "episode": 1,
+          "detail": "contain_inspiring_deeds",
+          "quote": "There are many great deeds therein to inspire a hunter as mighty as yourself.",
+          "annotator": "a",
+          "id": "R13"
+        },
+        {
+          "kind": "unmapped",
+          "turn": "E1.T05",
+          "episode": 1,
+          "detail": "inspire",
+          "quote": "There are many great deeds therein to inspire a hunter as mighty as yourself.",
+          "annotator": "b",
+          "id": "R14"
+        }
+      ],
+      "seen": 1,
+      "rejected": 0
+    },
+    {
+      "id": "G1-8",
+      "title": "asking whether a thing helps or teaches a skill",
+      "layer": "grammar",
+      "note": "All are questions about what the bible will do for the hunter (help him catch animals, teach him skills), which needs verbs for what a thing teaches or helps with.",
+      "items": [
+        {
+          "kind": "unmapped",
+          "turn": "E1.T04",
+          "episode": 1,
+          "detail": "ask_how_to_catch_animal",
+          "quote": "And how will this help me catch animals?",
+          "annotator": "a",
+          "id": "R8"
+        },
+        {
+          "kind": "unmapped",
+          "turn": "E1.T04",
+          "episode": 1,
+          "detail": "ask_help_catch",
+          "quote": "how will this help me catch animals?",
+          "annotator": "b",
+          "id": "R11"
+        },
+        {
+          "kind": "unmapped",
+          "turn": "E1.T06",
+          "episode": 1,
+          "detail": "ask_if_bible_teaches_hunting",
+          "quote": "So it will teach me how to throw my spear with greater accuracy and where to look for animals in such a cold climate?",
+          "annotator": "a",
+          "id": "R15"
+        },
+        {
+          "kind": "unmapped",
+          "turn": "E1.T06",
+          "episode": 1,
+          "detail": "ask_teach",
+          "quote": "So it will teach me how to throw my spear with greater accuracy and where to look for animals in such a cold climate?",
+          "annotator": "b",
+          "id": "R17"
+        }
+      ],
+      "seen": 1,
+      "rejected": 0
+    },
+    {
+      "id": "G1-9",
+      "title": "dismissing, refusing or belittling something",
+      "layer": "grammar",
+      "note": "All reject or scorn a thing, idea, suggestion, or behavior (the bible, the hunt proposal, dissent, the hug), and one dismiss or refuse verb would cover them.",
+      "items": [
+        {
+          "kind": "unmapped",
+          "turn": "E1.T04",
+          "episode": 1,
+          "detail": "doubt_bible_help",
+          "quote": "It's but a bible.",
+          "annotator": "a",
+          "id": "R9"
+        },
+        {
+          "kind": "unmapped",
+          "turn": "E1.T04",
+          "episode": 1,
+          "detail": "dismiss_item",
+          "quote": "It's but a bible.",
+          "annotator": "b",
+          "id": "R12"
+        },
+        {
+          "kind": "unmapped",
+          "turn": "E1.T08",
+          "episode": 1,
+          "detail": "refuse_to_read_bible",
+          "quote": "instead of reading this silly book of tales.",
+          "annotator": "a",
+          "id": "R24"
+        },
+        {
+          "kind": "unmapped",
+          "turn": "E1.T11",
+          "episode": 1,
+          "detail": "rebuke",
+          "quote": "Don't be silly",
+          "annotator": "a",
+          "id": "R33"
+        },
+        {
+          "kind": "unmapped",
+          "turn": "E1.T11",
+          "episode": 1,
+          "detail": "dismiss",
+          "quote": "Don't be silly",
+          "annotator": "b",
+          "id": "R35"
+        },
+        {
+          "kind": "unmapped",
+          "turn": "E2.T07",
+          "episode": 2,
+          "detail": "refuse_to_hear_different",
+          "quote": "I will hear no different!",
+          "annotator": "a",
+          "id": "R78"
+        },
+        {
+          "kind": "unmapped",
+          "turn": "E2.T07",
+          "episode": 2,
+          "detail": "refuse_to_hear_objection",
+          "quote": "I will hear no different!",
+          "annotator": "b",
+          "id": "R81"
+        },
+        {
+          "kind": "unmapped",
+          "turn": "E2.T09",
+          "episode": 2,
+          "detail": "forbid_hug",
+          "quote": "Dispense with that \\\"hug!\\\"",
+          "annotator": "a",
+          "id": "R88"
+        },
+        {
+          "kind": "unmapped",
+          "turn": "E2.T09",
+          "episode": 2,
+          "detail": "be_for_rebellious_fools",
+          "quote": "That is for those rebellious fools!",
+          "annotator": "a",
+          "id": "R89"
+        }
+      ],
+      "seen": 1,
+      "rejected": 0
+    },
+    {
+      "id": "G1-10",
+      "title": "picking up or taking a thing",
+      "layer": "grammar",
+      "note": "Both are physical actions of getting an item that neither go nor give can express.",
+      "items": [
+        {
+          "kind": "unmapped",
+          "turn": "E1.T06",
+          "episode": 1,
+          "detail": "get_item",
+          "quote": "get spear",
+          "annotator": "a",
+          "id": "R16"
+        },
+        {
+          "kind": "unmapped",
+          "turn": "E2.T02",
+          "episode": 2,
+          "detail": "get_item",
+          "quote": "get bodies",
+          "annotator": "a",
+          "id": "R59"
+        }
+      ],
+      "seen": 1,
+      "rejected": 0
+    },
+    {
+      "id": "G1-11",
+      "title": "offering a thing while handing it over",
+      "layer": "grammar",
+      "note": "Both are the speech act 'take this' that accompanies a give, which give alone does not capture.",
+      "items": [
+        {
+          "kind": "unmapped",
+          "turn": "E1.T12",
+          "episode": 1,
+          "detail": "order_take_item",
+          "quote": "take this",
+          "annotator": "a",
+          "id": "R38"
+        },
+        {
+          "kind": "unmapped",
+          "turn": "E1.T12",
+          "episode": 1,
+          "detail": "demand_item",
+          "quote": "take this",
+          "annotator": "b",
+          "id": "R42"
+        }
+      ],
+      "seen": 1,
+      "rejected": 0
+    },
+    {
+      "id": "G1-12",
+      "title": "requesting or proposing that someone do something",
+      "layer": "grammar",
+      "note": "All ask or urge another character to do an action (come hunting, come along, give something back, discuss the plan), and ask only handles questions, not requests for action.",
+      "items": [
+        {
+          "kind": "unmapped",
+          "turn": "E1.T10",
+          "episode": 1,
+          "detail": "ask_help_hunt",
+          "quote": "What if you come out and help me hunt instead?",
+          "annotator": "a",
+          "id": "R30"
+        },
+        {
+          "kind": "unmapped",
+          "turn": "E1.T12",
+          "episode": 1,
+          "detail": "urge_go",
+          "quote": "lets go",
+          "annotator": "a",
+          "id": "R39"
+        },
+        {
+          "kind": "unmapped",
+          "turn": "E1.T14",
+          "episode": 1,
+          "detail": "demand_item_back",
+          "quote": "Give me that back",
+          "annotator": "a",
+          "id": "R48"
+        },
+        {
+          "kind": "unmapped",
+          "turn": "E2.T14",
+          "episode": 2,
+          "detail": "propose_discuss_plan",
+          "quote": "Shall we discuss the next plan?",
+          "annotator": "a",
+          "id": "R108"
+        },
+        {
+          "kind": "unmapped",
+          "turn": "E2.T14",
+          "episode": 2,
+          "detail": "ask_to_discuss_plan",
+          "quote": "Shall we discuss the next plan?",
+          "annotator": "b",
+          "id": "R110"
+        }
+      ],
+      "seen": 1,
+      "rejected": 0
+    },
+    {
+      "id": "G1-13",
+      "title": "asking for and citing proof",
+      "layer": "grammar",
+      "note": "All concern what would prove the enterprise works, whether demanded as a question or stated as a standard of success.",
+      "items": [
+        {
+          "kind": "unmapped",
+          "turn": "E1.T12",
+          "episode": 1,
+          "detail": "ask_for_proof",
+          "quote": "What proof do you have that it even works?!",
+          "annotator": "a",
+          "id": "R37"
+        },
+        {
+          "kind": "unmapped",
+          "turn": "E1.T12",
+          "episode": 1,
+          "detail": "ask_proof",
+          "quote": "What proof do you have that it even works?!",
+          "annotator": "b",
+          "id": "R41"
+        },
+        {
+          "kind": "unmapped",
+          "turn": "E1.T13",
+          "episode": 1,
+          "detail": "be_proof_of_success",
+          "quote": "When you come back with food, that will be the only proof of success that you require.",
+          "annotator": "a",
+          "id": "R43"
+        },
+        {
+          "kind": "unmapped",
+          "turn": "E1.T13",
+          "episode": 1,
+          "detail": "return_with_food",
+          "quote": "When you come back with food",
+          "annotator": "b",
+          "id": "R44"
+        },
+        {
+          "kind": "unmapped",
+          "turn": "E1.T13",
+          "episode": 1,
+          "detail": "proof_of_success",
+          "quote": "that will be the only proof of success that you require.",
+          "annotator": "b",
+          "id": "R45"
+        }
+      ],
+      "seen": 1,
+      "rejected": 0
+    },
+    {
+      "id": "G1-14",
+      "title": "affirming, agreeing or accepting",
+      "layer": "grammar",
+      "note": "All are yes-answers, admissions, acceptances of a decision, or agreements, and the grammar has no verb for affirming or agreeing with a claim.",
+      "items": [
+        {
+          "kind": "unmapped",
+          "turn": "E1.T09",
+          "episode": 1,
+          "detail": "accept_decision",
+          "quote": "suit yourself.",
+          "annotator": "a",
+          "id": "R26"
+        },
+        {
+          "kind": "unmapped",
+          "turn": "E1.T09",
+          "episode": 1,
+          "detail": "accept",
+          "quote": "suit yourself.",
+          "annotator": "b",
+          "id": "R28"
+        },
+        {
+          "kind": "unmapped",
+          "turn": "E1.T14",
+          "episode": 1,
+          "detail": "accept_decision",
+          "quote": "Fine!",
+          "annotator": "a",
+          "id": "R46"
+        },
+        {
+          "kind": "unmapped",
+          "turn": "E1.T14",
+          "episode": 1,
+          "detail": "accept",
+          "quote": "Fine!",
+          "annotator": "b",
+          "id": "R51"
+        },
+        {
+          "kind": "unmapped",
+          "turn": "E2.T02",
+          "episode": 2,
+          "detail": "affirm",
+          "quote": "Yes",
+          "annotator": "a",
+          "id": "R57"
+        },
+        {
+          "kind": "unmapped",
+          "turn": "E2.T02",
+          "episode": 2,
+          "detail": "answer_yes",
+          "quote": "Yes my lord.",
+          "annotator": "b",
+          "id": "R60"
+        },
+        {
+          "kind": "unmapped",
+          "turn": "E2.T12",
+          "episode": 2,
+          "detail": "feel_obliged_to_admit",
+          "quote": "I'll have to admit",
+          "annotator": "a",
+          "id": "R98"
+        },
+        {
+          "kind": "unmapped",
+          "turn": "E2.T12",
+          "episode": 2,
+          "detail": "admit_excellent_taste",
+          "quote": "I'll have to admit you have excellent taste.",
+          "annotator": "b",
+          "id": "R101"
+        },
+        {
+          "kind": "unmapped",
+          "turn": "E2.T13",
+          "episode": 2,
+          "detail": "affirm",
+          "quote": "Of course I do!",
+          "annotator": "a",
+          "id": "R102"
+        },
+        {
+          "kind": "unmapped",
+          "turn": "E2.T13",
+          "episode": 2,
+          "detail": "affirm_excellent_taste",
+          "quote": "Of course I do!",
+          "annotator": "b",
+          "id": "R105"
+        },
+        {
+          "kind": "unmapped",
+          "turn": "E2.T14",
+          "episode": 2,
+          "detail": "agree",
+          "quote": "Agreed my lord.",
+          "annotator": "a",
+          "id": "R107"
+        }
+      ],
+      "seen": 1,
+      "rejected": 0
+    },
+    {
+      "id": "G1-15",
+      "title": "blaming or denying blame",
+      "layer": "grammar",
+      "note": "All assign or deny fault for an outcome ('your fault if we starve', 'not my fault'), which no verb covers.",
+      "items": [
+        {
+          "kind": "unmapped",
+          "turn": "E1.T14",
+          "episode": 1,
+          "detail": "blame_for_starvation",
+          "quote": "it's your fault if we starve!",
+          "annotator": "a",
+          "id": "R47"
+        },
+        {
+          "kind": "unmapped",
+          "turn": "E1.T14",
+          "episode": 1,
+          "detail": "blame",
+          "quote": "it's your fault",
+          "annotator": "b",
+          "id": "R52"
+        },
+        {
+          "kind": "unmapped",
+          "turn": "E2.T10",
+          "episode": 2,
+          "detail": "deny_fault",
+          "quote": "It's not my fault",
+          "annotator": "a",
+          "id": "R92"
+        }
+      ],
+      "seen": 1,
+      "rejected": 0
+    },
+    {
+      "id": "G1-16",
+      "title": "stealing a thing",
+      "layer": "grammar",
+      "note": "The spear is taken back against the holder's will, and give cannot express taking without consent.",
+      "items": [
+        {
+          "kind": "unmapped",
+          "turn": "E1.T14",
+          "episode": 1,
+          "detail": "steal_item",
+          "quote": "steal spear from parishioner",
+          "annotator": "a",
+          "id": "R50"
+        }
+      ],
+      "seen": 1,
+      "rejected": 0
+    },
+    {
+      "id": "G1-17",
+      "title": "asking whether a past deed is done",
+      "layer": "grammar",
+      "note": "Both ask whether a previously arranged deed has happened, and ask cannot yet take a past action as its content.",
+      "items": [
+        {
+          "kind": "unmapped",
+          "turn": "E2.T01",
+          "episode": 2,
+          "detail": "ask_if_deed_done",
+          "quote": "Is the foul deed done, my precious pet?",
+          "annotator": "a",
+          "id": "R55"
+        },
+        {
+          "kind": "unmapped",
+          "turn": "E2.T01",
+          "episode": 2,
+          "detail": "ask_whether_deed_done",
+          "quote": "Is the foul deed done, my precious pet?",
+          "annotator": "b",
+          "id": "R56"
+        }
+      ],
+      "seen": 1,
+      "rejected": 0
+    },
+    {
+      "id": "G1-18",
+      "title": "praising someone",
+      "layer": "grammar",
+      "note": "All compliment the other party or their work, and no verb expresses praise or appreciation.",
+      "items": [
+        {
+          "kind": "unmapped",
+          "turn": "E2.T03",
+          "episode": 2,
+          "detail": "praise",
+          "quote": "Excellent.",
+          "annotator": "a",
+          "id": "R61"
+        },
+        {
+          "kind": "unmapped",
+          "turn": "E2.T04",
+          "episode": 2,
+          "detail": "praise",
+          "quote": "Excellent idea",
+          "annotator": "a",
+          "id": "R65"
+        },
+        {
+          "kind": "unmapped",
+          "turn": "E2.T05",
+          "episode": 2,
+          "detail": "appreciate",
+          "quote": "Your dark lord appreciates you.",
+          "annotator": "a",
+          "id": "R69"
+        },
+        {
+          "kind": "unmapped",
+          "turn": "E2.T12",
+          "episode": 2,
+          "detail": "praise",
+          "quote": "you have excellent taste.",
+          "annotator": "a",
+          "id": "R99"
+        }
+      ],
+      "seen": 1,
+      "rejected": 0
+    },
+    {
+      "id": "G1-19",
+      "title": "displaying things to intimidate",
+      "layer": "grammar",
+      "note": "All describe showing the bodies publicly in order to dissuade the rebels, a display verb with its intimidating purpose.",
+      "items": [
+        {
+          "kind": "unmapped",
+          "turn": "E2.T03",
+          "episode": 2,
+          "detail": "display_item",
+          "quote": "I shall have to display them",
+          "annotator": "a",
+          "id": "R62"
+        },
+        {
+          "kind": "unmapped",
+          "turn": "E2.T03",
+          "episode": 2,
+          "detail": "dissuade_rebels",
+          "quote": "to dissuade the rebels",
+          "annotator": "a",
+          "id": "R63"
+        },
+        {
+          "kind": "unmapped",
+          "turn": "E2.T03",
+          "episode": 2,
+          "detail": "display_item_to_dissuade_rebels",
+          "quote": "I shall have to display them to dissuade the rebels.",
+          "annotator": "b",
+          "id": "R64"
+        }
+      ],
+      "seen": 1,
+      "rejected": 0
+    },
+    {
+      "id": "G1-20",
+      "title": "alerting others",
+      "layer": "grammar",
+      "note": "Both are the announced act of alerting the skeletons and zombies, which tell does not cover as a warning role.",
+      "items": [
+        {
+          "kind": "unmapped",
+          "turn": "E2.T04",
+          "episode": 2,
+          "detail": "alert",
+          "quote": "I shall alert the skeletons and zombies.",
+          "annotator": "a",
+          "id": "R66"
+        },
+        {
+          "kind": "unmapped",
+          "turn": "E2.T04",
+          "episode": 2,
+          "detail": "alert_beings",
+          "quote": "I shall alert the skeletons and zombies.",
+          "annotator": "b",
+          "id": "R67"
+        }
+      ],
+      "seen": 1,
+      "rejected": 0
+    },
+    {
+      "id": "G1-21",
+      "title": "taking someone in",
+      "layer": "grammar",
+      "note": "Both refer to the dark king having sheltered the snake, a past action no verb can name.",
+      "items": [
+        {
+          "kind": "unmapped",
+          "turn": "E2.T06",
+          "episode": 2,
+          "detail": "take_in",
+          "quote": "it is you who took me in",
+          "annotator": "a",
+          "id": "R73"
+        },
+        {
+          "kind": "unmapped",
+          "turn": "E2.T06",
+          "episode": 2,
+          "detail": "take_in_character",
+          "quote": "it is you who took me in",
+          "annotator": "b",
+          "id": "R76"
+        }
+      ],
+      "seen": 1,
+      "rejected": 0
+    },
+    {
+      "id": "G1-22",
+      "title": "loyalty and standing with someone",
+      "layer": "list",
+      "note": "The report states proven loyalty over time, and no tracked fact records a character's loyalty or standing.",
+      "items": [
+        {
+          "kind": "unmapped",
+          "turn": "E2.T07",
+          "episode": 2,
+          "detail": "prove_loyalty",
+          "quote": "You have proven your loyalty to me these past months.",
+          "annotator": "a",
+          "id": "R79"
+        }
+      ],
+      "seen": 1,
+      "rejected": 0
+    },
+    {
+      "id": "G1-23",
+      "title": "stating facts and opinions about the world",
+      "layer": "grammar",
+      "note": "All assert propositions (snakes are fine servants, some truth in their religion, God created me thus, I am the dark lord, my desire is best), and tell only accepts actions as content, not claims about states of the world.",
+      "items": [
+        {
+          "kind": "unmapped",
+          "turn": "E2.T07",
+          "episode": 2,
+          "detail": "be_fine_servant",
+          "quote": "Snakes are fine servants",
+          "annotator": "a",
+          "id": "R77"
+        },
+        {
+          "kind": "unmapped",
+          "turn": "E2.T07",
+          "episode": 2,
+          "detail": "be_fine_servants",
+          "quote": "Snakes are fine servants",
+          "annotator": "b",
+          "id": "R80"
+        },
+        {
+          "kind": "unmapped",
+          "turn": "E2.T08",
+          "episode": 2,
+          "detail": "believe_truth_religion",
+          "quote": "I guess there is some truth in their religion",
+          "annotator": "a",
+          "id": "R82"
+        },
+        {
+          "kind": "unmapped",
+          "turn": "E2.T08",
+          "episode": 2,
+          "detail": "believe_religion_truth",
+          "quote": "I guess there is some truth in their religion",
+          "annotator": "b",
+          "id": "R85"
+        },
+        {
+          "kind": "unmapped",
+          "turn": "E2.T10",
+          "episode": 2,
+          "detail": "create_without_hands",
+          "quote": "their God created me with no hands!",
+          "annotator": "a",
+          "id": "R93"
+        },
+        {
+          "kind": "unmapped",
+          "turn": "E2.T13",
+          "episode": 2,
+          "detail": "be_dark_lord",
+          "quote": "I am the dark lord of this land",
+          "annotator": "a",
+          "id": "R103"
+        },
+        {
+          "kind": "unmapped",
+          "turn": "E2.T13",
+          "episode": 2,
+          "detail": "be_best",
+          "quote": "what I desire is best!",
+          "annotator": "a",
+          "id": "R104"
+        },
+        {
+          "kind": "unmapped",
+          "turn": "E2.T13",
+          "episode": 2,
+          "detail": "state_desire_best",
+          "quote": "what I desire is best!",
+          "annotator": "b",
+          "id": "R106"
+        }
+      ],
+      "seen": 1,
+      "rejected": 0
+    },
+    {
+      "id": "G1-24",
+      "title": "serving someone",
+      "layer": "grammar",
+      "note": "The snake describes his service to the dark king, for which no verb exists.",
+      "items": [
+        {
+          "kind": "unmapped",
+          "turn": "E2.T08",
+          "episode": 2,
+          "detail": "serve",
+          "quote": "serving you in the name of evil.",
+          "annotator": "a",
+          "id": "R83"
+        }
+      ],
+      "seen": 1,
+      "rejected": 0
+    },
+    {
+      "id": "G1-25",
+      "title": "hugging someone",
+      "layer": "grammar",
+      "note": "Both are the physical action of hugging, which no current verb covers.",
+      "items": [
+        {
+          "kind": "unmapped",
+          "turn": "E2.T08",
+          "episode": 2,
+          "detail": "hug",
+          "quote": "hug dark king",
+          "annotator": "a",
+          "id": "R84"
+        },
+        {
+          "kind": "unmapped",
+          "turn": "E2.T08",
+          "episode": 2,
+          "detail": "hug_character",
+          "quote": "hug dark king",
+          "annotator": "b",
+          "id": "R87"
+        }
+      ],
+      "seen": 1,
+      "rejected": 0
+    },
+    {
+      "id": "G1-26",
+      "title": "emotes",
+      "layer": "grammar",
+      "note": "All are emotes (ponder, frown, blush, cry, groan, nod) that the grammar has no way to write.",
+      "items": [
+        {
+          "kind": "unmapped",
+          "turn": "E1.T04",
+          "episode": 1,
+          "detail": "ponder",
+          "quote": "ponder",
+          "annotator": "a",
+          "id": "R10"
+        },
+        {
+          "kind": "unmapped",
+          "turn": "E1.T10",
+          "episode": 1,
+          "detail": "frown",
+          "quote": "frown",
+          "annotator": "a",
+          "id": "R32"
+        },
+        {
+          "kind": "unmapped",
+          "turn": "E2.T06",
+          "episode": 2,
+          "detail": "blush",
+          "quote": "blush",
+          "annotator": "a",
+          "id": "R75"
+        },
+        {
+          "kind": "unmapped",
+          "turn": "E2.T10",
+          "episode": 2,
+          "detail": "cry",
+          "quote": "cry",
+          "annotator": "a",
+          "id": "R94"
+        },
+        {
+          "kind": "unmapped",
+          "turn": "E2.T12",
+          "episode": 2,
+          "detail": "groan",
+          "quote": "groan",
+          "annotator": "a",
+          "id": "R100"
+        },
+        {
+          "kind": "unmapped",
+          "turn": "E2.T14",
+          "episode": 2,
+          "detail": "nod",
+          "quote": "nod",
+          "annotator": "a",
+          "id": "R109"
+        }
+      ],
+      "seen": 1,
+      "rejected": 0
+    },
+    {
+      "id": "G1-27",
+      "title": "expressing enjoyment or pleasure",
+      "layer": "grammar",
+      "note": "All express pleasure taken or expected in something (the king's anticipated pleasure, joy in serving, delight in crying).",
+      "items": [
+        {
+          "kind": "unmapped",
+          "turn": "E2.T02",
+          "episode": 2,
+          "detail": "expect_pleasure",
+          "quote": "I think you'll be pleased with my work.",
+          "annotator": "a",
+          "id": "R58"
+        },
+        {
+          "kind": "unmapped",
+          "turn": "E2.T11",
+          "episode": 2,
+          "detail": "benefit_from_tears",
+          "quote": "your tears do me good.",
+          "annotator": "a",
+          "id": "R95"
+        },
+        {
+          "kind": "unmapped",
+          "turn": "E2.T11",
+          "episode": 2,
+          "detail": "enjoy_crying",
+          "quote": "I so enjoy the sweet sound of crying...",
+          "annotator": "a",
+          "id": "R96"
+        }
+      ],
+      "seen": 1,
+      "rejected": 0
+    },
+    {
+      "id": "G1-28",
+      "title": "being hurt",
+      "layer": "list",
+      "note": "The snake states he is hurt from being struck, and no tracked fact records a character's injury.",
+      "items": [
+        {
+          "kind": "unmapped",
+          "turn": "E2.T12",
+          "episode": 2,
+          "detail": "be_hurt",
+          "quote": "Even though I am hurt",
+          "annotator": "a",
+          "id": "R97"
+        }
+      ],
+      "seen": 1,
+      "rejected": 0
+    },
+    {
+      "id": "G1-29",
+      "title": "hitting someone",
+      "layer": "grammar",
+      "note": "All are the repeated physical action of striking the snake, for which no verb exists.",
+      "items": [
+        {
+          "kind": "unmapped",
+          "turn": "E2.T05",
+          "episode": 2,
+          "detail": "hit",
+          "quote": "hit snake",
+          "annotator": "a",
+          "id": "R70"
+        },
+        {
+          "kind": "unmapped",
+          "turn": "E2.T05",
+          "episode": 2,
+          "detail": "hit_character",
+          "quote": "hit snake",
+          "annotator": "b",
+          "id": "R71"
+        },
+        {
+          "kind": "unmapped",
+          "turn": "E2.T09",
+          "episode": 2,
+          "detail": "hit",
+          "quote": "hit snake",
+          "annotator": "a",
+          "id": "R90"
+        },
+        {
+          "kind": "unmapped",
+          "turn": "E2.T09",
+          "episode": 2,
+          "detail": "hit_character",
+          "quote": "hit snake",
+          "annotator": "b",
+          "id": "R91"
+        }
+      ],
+      "seen": 1,
+      "rejected": 0
+    }
+  ]
+}

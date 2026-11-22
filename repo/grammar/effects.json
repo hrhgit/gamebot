@@ -1,0 +1,269 @@
+{
+  "go": {
+    "changes": [
+      {
+        "op": "set",
+        "target": "location",
+        "of": "$subject",
+        "value": "$place"
+      }
+    ],
+    "event": {
+      "name": "go",
+      "args": [
+        "$subject",
+        "$place"
+      ]
+    },
+    "memory": [
+      "$subject",
+      "$witnesses"
+    ]
+  },
+  "give": {
+    "changes": [
+      {
+        "op": "set",
+        "target": "holder",
+        "of": "$thing",
+        "value": "$to"
+      }
+    ],
+    "event": {
+      "name": "give",
+      "args": [
+        "$subject",
+        "$thing",
+        "$to"
+      ]
+    },
+    "memory": [
+      "$subject",
+      "$to",
+      "$witnesses"
+    ]
+  },
+  "tell": {
+    "changes": [
+      {
+        "op": "add",
+        "target": "knows",
+        "of": "$to",
+        "value": "$content"
+      }
+    ],
+    "event": {
+      "name": "tell",
+      "args": [
+        "$subject",
+        "$to",
+        "$content"
+      ]
+    },
+    "memory": [
+      "$subject",
+      "$to"
+    ]
+  },
+  "ask": {
+    "changes": [],
+    "event": {
+      "name": "ask",
+      "args": [
+        "$subject",
+        "$to",
+        "$content"
+      ]
+    },
+    "memory": [
+      "$subject",
+      "$to"
+    ]
+  },
+  "affirm": {
+    "changes": [
+      {
+        "op": "add",
+        "target": "knows",
+        "of": "$to",
+        "value": "$content"
+      }
+    ],
+    "event": {
+      "name": "affirm",
+      "args": [
+        "$subject",
+        "$to",
+        "$content"
+      ]
+    },
+    "memory": [
+      "$subject",
+      "$to"
+    ]
+  },
+  "be_hungry": {
+    "changes": [
+      {
+        "op": "level",
+        "target": "hunger",
+        "of": "$subject",
+        "value": "$level"
+      }
+    ],
+    "event": null,
+    "memory": [
+      "$subject",
+      "$witnesses"
+    ]
+  },
+  "depend_for_food": {
+    "changes": [
+      {
+        "op": "add",
+        "target": "food_dependent_on",
+        "of": "$who",
+        "value": "$on"
+      }
+    ],
+    "event": null,
+    "memory": [
+      "$subject",
+      "$who",
+      "$witnesses"
+    ]
+  },
+  "request": {
+    "changes": [],
+    "event": {
+      "name": "request",
+      "args": [
+        "$subject",
+        "$to",
+        "$content"
+      ]
+    },
+    "memory": [
+      "$subject",
+      "$to"
+    ]
+  },
+  "be_injured": {
+    "changes": [
+      {
+        "op": "level",
+        "target": "injury",
+        "of": "$subject",
+        "value": "$injury_level"
+      }
+    ],
+    "event": null,
+    "memory": [
+      "$subject",
+      "$witnesses"
+    ]
+  },
+  "thank": {
+    "changes": [],
+    "event": {
+      "name": "thank",
+      "args": [
+        "$subject",
+        "$to"
+      ]
+    },
+    "memory": [
+      "$subject",
+      "$to"
+    ]
+  },
+  "refuse": {
+    "changes": [],
+    "event": {
+      "name": "refuse",
+      "args": [
+        "$subject",
+        "$to",
+        "$content",
+        "$thing"
+      ]
+    },
+    "memory": [
+      "$subject",
+      "$to"
+    ]
+  },
+  "look_at": {
+    "changes": [
+      {
+        "op": "add",
+        "target": "knows",
+        "of": "$subject",
+        "value": "$at"
+      }
+    ],
+    "event": {
+      "name": "look_at",
+      "args": [
+        "$subject",
+        "$at"
+      ]
+    },
+    "memory": [
+      "$subject",
+      "$witnesses"
+    ]
+  },
+  "claim": {
+    "changes": [
+      {
+        "op": "add",
+        "target": "trait",
+        "of": "$of",
+        "value": "$trait"
+      }
+    ],
+    "event": null,
+    "memory": [
+      "$subject",
+      "$of",
+      "$witnesses"
+    ]
+  },
+  "take": {
+    "changes": [
+      {
+        "op": "set",
+        "target": "holder",
+        "of": "$thing",
+        "value": "$subject"
+      }
+    ],
+    "event": {
+      "name": "take",
+      "args": [
+        "$subject",
+        "$thing",
+        "$from"
+      ]
+    },
+    "memory": [
+      "$subject",
+      "$witnesses"
+    ]
+  },
+  "emote": {
+    "changes": [],
+    "event": {
+      "name": "emote",
+      "args": [
+        "$subject",
+        "$expression"
+      ]
+    },
+    "memory": [
+      "$subject",
+      "$witnesses"
+    ]
+  }
+}

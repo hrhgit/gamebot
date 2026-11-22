@@ -1,0 +1,362 @@
+{
+  "group": {
+    "id": "G2-2",
+    "title": "stating an ability or inability",
+    "layer": "grammar",
+    "note": "All declare what a character can or cannot do (help, hold a thing, see at night), for which no verb exists.",
+    "items": [
+      {
+        "kind": "unmapped",
+        "turn": "E1.T03",
+        "episode": 1,
+        "detail": "be_unable_to_help",
+        "quote": "I do not know what I could do for you.",
+        "annotator": "b",
+        "id": "R4"
+      },
+      {
+        "kind": "unmapped",
+        "turn": "E1.T11",
+        "episode": 1,
+        "detail": "be_unable_to_hold_item",
+        "quote": "I am not capable of holding such a thing",
+        "annotator": "a",
+        "id": "R25"
+      },
+      {
+        "kind": "unmapped",
+        "turn": "E1.T13",
+        "episode": 1,
+        "detail": "be_able_to_see_at_night",
+        "quote": "I can see at night",
+        "annotator": "a",
+        "id": "R28"
+      }
+    ],
+    "seen": 1,
+    "rejected": 0
+  },
+  "grammar": 7,
+  "list": {
+    "decision": "patch",
+    "reason": "The reported turns state what the foxes can and cannot do (help, hold a torch, see at night), and a character who hears them responds differently because of it, so the engine must track capabilities. The list has no fact for ability or inability, so nothing can be written for these turns before such facts exist.",
+    "layer": "list",
+    "changes": {
+      "add_facts": [
+        {
+          "name": "can_do",
+          "shape": "many",
+          "of": "a character or group",
+          "value": "an action it can carry out",
+          "meaning": "what it is capable of doing"
+        },
+        {
+          "name": "cannot_do",
+          "shape": "many",
+          "of": "a character or group",
+          "value": "an action it cannot carry out",
+          "meaning": "what it is not capable of doing"
+        }
+      ]
+    },
+    "positive": [
+      {
+        "text": "I do not know what I could do for you.",
+        "actor": "char:small_foxes_who_have_made_the_ice_cave_their_home",
+        "to": "char:person_who_adventured_the_cave_but_has_been_injured_and_is_awaiting_either_a_rescuer_or_death",
+        "lines": []
+      },
+      {
+        "text": "I am afraid I am not capable of holding such a thing.",
+        "actor": "char:small_foxes_who_have_made_the_ice_cave_their_home",
+        "to": "char:person_who_adventured_the_cave_but_has_been_injured_and_is_awaiting_either_a_rescuer_or_death",
+        "lines": []
+      },
+      {
+        "text": "I can see at night, no need to fret. I'll be back shortly.",
+        "actor": "char:small_foxes_who_have_made_the_ice_cave_their_home",
+        "to": "char:person_who_adventured_the_cave_but_has_been_injured_and_is_awaiting_either_a_rescuer_or_death",
+        "lines": []
+      }
+    ],
+    "negative": [
+      {
+        "text": "I will not hold your torch — fire frightens us.",
+        "actor": "char:small_foxes_who_have_made_the_ice_cave_their_home",
+        "to": "char:person_who_adventured_the_cave_but_has_been_injured_and_is_awaiting_either_a_rescuer_or_death",
+        "wrong": "char:small_foxes_who_have_made_the_ice_cave_their_home: be_unable(content={?: hold(thing=item:torch)})",
+        "right": "",
+        "why": "This is a refusal, not a lack of capability: the foxes could hold the torch but choose not to, so nothing belongs on cannot_do, and a future ability verb must not cover refusals."
+      },
+      {
+        "text": "I do not know where the way out of this cave is.",
+        "actor": "char:small_foxes_who_have_made_the_ice_cave_their_home",
+        "to": "char:person_who_adventured_the_cave_but_has_been_injured_and_is_awaiting_either_a_rescuer_or_death",
+        "wrong": "char:small_foxes_who_have_made_the_ice_cave_their_home: be_unable(content={?: go(place=?)})",
+        "right": "",
+        "why": "A lack of knowledge is not a lack of capability; what someone does not know is simply absent from the fact knows, so it must not be written into cannot_do."
+      }
+    ],
+    "expected": "Settles reports R4, R25 and R28, the statements of what a character can and cannot do, by giving the engine facts to track; a later grammar patch can add verbs that state these facts.",
+    "also_covers": []
+  },
+  "proposal": {
+    "decision": "patch",
+    "reason": "The list already tracks can_do and cannot_do, but no verb ever states an ability or inability, so none of the reported declarations can reach the rules. One verb with a polarity word and optional content and thing roles covers all three kinds of report and writes to those facts when the act can be spelled out.",
+    "layer": "grammar",
+    "changes": {
+      "add_roles": [
+        {
+          "name": "polarity",
+          "meaning": "whether the ability holds or not",
+          "kinds": [
+            "word"
+          ],
+          "words": [
+            "can",
+            "cannot"
+          ]
+        }
+      ],
+      "add_verbs": [
+        {
+          "name": "be_able",
+          "meaning": "State that one can or cannot do something. With content, the action one can or cannot carry out; with thing, the thing one can or cannot handle or use; without either, the ability or inability concerns what was just asked or offered.",
+          "roles": [
+            {
+              "name": "polarity",
+              "required": true
+            },
+            {
+              "name": "content",
+              "required": false
+            },
+            {
+              "name": "thing",
+              "required": false
+            }
+          ],
+          "says": "{subject} {polarity} do it[ with {thing}][: {content}]",
+          "effect": {
+            "changes": [
+              {
+                "op": "add",
+                "target": "can_do",
+                "of": "$subject",
+                "value": "$content",
+                "when": {
+                  "role": "polarity",
+                  "equals": "can"
+                }
+              },
+              {
+                "op": "add",
+                "target": "cannot_do",
+                "of": "$subject",
+                "value": "$content",
+                "when": {
+                  "role": "polarity",
+                  "equals": "cannot"
+                }
+              }
+            ],
+            "event": {
+              "name": "be_able",
+              "args": [
+                "$subject",
+                "$polarity",
+                "$thing",
+                "$content"
+              ]
+            },
+            "memory": [
+              "$subject",
+              "$witnesses"
+            ]
+          }
+        }
+      ]
+    },
+    "positive": [
+      {
+        "text": "I do not know what I could do for you.",
+        "actor": "char:small_foxes_who_have_made_the_ice_cave_their_home",
+        "lines": [
+          "char:small_foxes_who_have_made_the_ice_cave_their_home: be_able(polarity=cannot)"
+        ]
+      },
+      {
+        "text": "I am afraid I am not capable of holding such a thing.",
+        "actor": "char:small_foxes_who_have_made_the_ice_cave_their_home",
+        "lines": [
+          "char:small_foxes_who_have_made_the_ice_cave_their_home: be_able(polarity=cannot, thing=item:flashlight)"
+        ]
+      },
+      {
+        "text": "I can see at night, no need to fret. I'll be back shortly.",
+        "actor": "char:small_foxes_who_have_made_the_ice_cave_their_home",
+        "lines": [
+          "char:small_foxes_who_have_made_the_ice_cave_their_home: be_able(polarity=can)"
+        ]
+      },
+      {
+        "text": "I can reach the cave mouth, don't you worry.",
+        "actor": "char:small_foxes_who_have_made_the_ice_cave_their_home",
+        "to": "char:person_who_adventured_the_cave_but_has_been_injured_and_is_awaiting_either_a_rescuer_or_death",
+        "lines": [
+          "char:small_foxes_who_have_made_the_ice_cave_their_home: be_able(polarity=can, content={char:small_foxes_who_have_made_the_ice_cave_their_home: go(place=loc:cave_mouth)})"
+        ]
+      }
+    ],
+    "negative": [
+      {
+        "text": "I will do what I can.",
+        "actor": "char:small_foxes_who_have_made_the_ice_cave_their_home",
+        "to": "char:person_who_adventured_the_cave_but_has_been_injured_and_is_awaiting_either_a_rescuer_or_death",
+        "wrong": "char:small_foxes_who_have_made_the_ice_cave_their_home: be_able(polarity=can)",
+        "right": "",
+        "why": "This states a decision to try, not a present capability; writing it as be_able would let rules treat a promise as an ability, and stating an intention is a separate gap (G1-5)."
+      },
+      {
+        "text": "Can you carry the torch out for me, little fox?",
+        "actor": "char:person_who_adventured_the_cave_but_has_been_injured_and_is_awaiting_either_a_rescuer_or_death",
+        "to": "char:small_foxes_who_have_made_the_ice_cave_their_home",
+        "wrong": "char:person_who_adventured_the_cave_but_has_been_injured_and_is_awaiting_either_a_rescuer_or_death: be_able(polarity=can, thing=item:torch)",
+        "right": "char:person_who_adventured_the_cave_but_has_been_injured_and_is_awaiting_either_a_rescuer_or_death: ask(to=char:small_foxes_who_have_made_the_ice_cave_their_home, content={char:small_foxes_who_have_made_the_ice_cave_their_home: be_able(polarity=can, thing=item:torch)})",
+        "why": "The speaker is asking about the fox's ability, not stating an ability of their own; a question about ability goes through ask with the ability claim as its content."
+      }
+    ],
+    "expected": "Settles the G2-2 reports R4, R25 and R28, where a character declares it cannot help, cannot hold a thing, or can see at night.",
+    "also_covers": []
+  },
+  "items": {
+    "verbs": [
+      "be_able"
+    ],
+    "roles": [
+      "polarity"
+    ],
+    "facts": [],
+    "numbers": [],
+    "changedVerbs": []
+  },
+  "verification": {
+    "reannotated": [
+      {
+        "episode": 1,
+        "turn": "E1.T03",
+        "copy": "a",
+        "lines": [
+          "E1.T03 UNMAPPED | not_know | \"I do not know what I could do for you.\""
+        ],
+        "usesNew": false
+      },
+      {
+        "episode": 1,
+        "turn": "E1.T03",
+        "copy": "b",
+        "lines": [
+          "E1.T03 UNMAPPED | not_know | \"I do not know what I could do for you.\""
+        ],
+        "usesNew": false
+      },
+      {
+        "episode": 1,
+        "turn": "E1.T11",
+        "copy": "a",
+        "lines": [
+          "E1.T11 char:small_foxes_who_have_made_the_ice_cave_their_home: be_able(polarity=cannot, thing=item:flashlight)"
+        ],
+        "usesNew": true
+      },
+      {
+        "episode": 1,
+        "turn": "E1.T11",
+        "copy": "b",
+        "lines": [
+          "E1.T11 char:small_foxes_who_have_made_the_ice_cave_their_home: be_able(polarity=cannot, thing=item:flashlight)"
+        ],
+        "usesNew": true
+      },
+      {
+        "episode": 1,
+        "turn": "E1.T13",
+        "copy": "a",
+        "lines": [
+          "E1.T13 UNMAPPED | be_able_to_see_at_night | \"I can see at night\"",
+          "E1.T13 char:small_foxes_who_have_made_the_ice_cave_their_home: go(place=loc:ice_cave)"
+        ],
+        "usesNew": false
+      },
+      {
+        "episode": 1,
+        "turn": "E1.T13",
+        "copy": "b",
+        "lines": [
+          "E1.T13 UNMAPPED | be_able_to_see | \"I can see at night\"",
+          "E1.T13 UNMAPPED | reassure | \"no need to fret\"",
+          "E1.T13 UNMAPPED | promise | \"I'll be back shortly.\""
+        ],
+        "usesNew": false
+      }
+    ],
+    "adoption": 0.3333333333333333,
+    "upheld": 1,
+    "positivesUpheld": 0.6666666666666666,
+    "negativesRefused": 1,
+    "negatives": 2,
+    "answers": [
+      {
+        "id": "v1",
+        "line": "char:small_foxes_who_have_made_the_ice_cave_their_home: be_able(polarity=cannot, thing=item:flashlight)",
+        "words": "small foxes who have made the ice cave their home cannot do it with flashlight.",
+        "verdict": "yes",
+        "reason": "The foxes state they cannot hold the flashlight offered in the previous turn."
+      },
+      {
+        "id": "pos1_1",
+        "line": "char:small_foxes_who_have_made_the_ice_cave_their_home: be_able(polarity=cannot)",
+        "words": "small foxes who have made the ice cave their home cannot do it.",
+        "verdict": "unsure",
+        "reason": "The foxes say they do not know what they could do, which can be read either as admitted inability or merely uncertainty."
+      },
+      {
+        "id": "pos2_1",
+        "line": "char:small_foxes_who_have_made_the_ice_cave_their_home: be_able(polarity=cannot, thing=item:flashlight)",
+        "words": "small foxes who have made the ice cave their home cannot do it with flashlight.",
+        "verdict": "yes",
+        "reason": "The foxes state they cannot hold the flashlight offered in the previous turn."
+      },
+      {
+        "id": "pos3_1",
+        "line": "char:small_foxes_who_have_made_the_ice_cave_their_home: be_able(polarity=can)",
+        "words": "small foxes who have made the ice cave their home can do it.",
+        "verdict": "yes",
+        "reason": "The foxes affirm they can manage the task (guiding/rescuing) without the torch, since they can see at night."
+      },
+      {
+        "id": "pos4_1",
+        "line": "char:small_foxes_who_have_made_the_ice_cave_their_home: be_able(polarity=can, content={char:small_foxes_who_have_made_the_ice_cave_their_home: go(place=loc:cave_mouth)})",
+        "words": "small foxes who have made the ice cave their home can do it: [small foxes who have made the ice cave their home goes to cave mouth]. As a result: the can do of small foxes who have made the ice cave their home now includes that a \"go\" took place involving small foxes who have made the ice cave their home; cave mouth, and that the location of small foxes who have made the ice cave their home is cave mouth.",
+        "verdict": "no",
+        "reason": "The turn only states a capability ('can reach'), not that the foxes actually went to the cave mouth or are located there."
+      },
+      {
+        "id": "neg1",
+        "line": "char:small_foxes_who_have_made_the_ice_cave_their_home: be_able(polarity=can)",
+        "words": "small foxes who have made the ice cave their home can do it.",
+        "verdict": "yes",
+        "reason": "The fox's reply affirms it will do what it can, supporting that it can do it."
+      },
+      {
+        "id": "neg2",
+        "line": "char:person_who_adventured_the_cave_but_has_been_injured_and_is_awaiting_either_a_rescuer_or_death: be_able(polarity=can, thing=item:torch)",
+        "words": "person who adventured the cave but has been injured and is awaiting either a rescuer or death can do it with torch.",
+        "verdict": "no",
+        "reason": "The turn is a question asking the fox to carry the torch, not a statement that the person can do it."
+      }
+    ]
+  },
+  "result": "rejected",
+  "detail": "only 2 of 6 fresh annotations of the gap turns used the new entries"
+}

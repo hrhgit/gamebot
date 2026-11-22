@@ -1,0 +1,35 @@
+{
+ "note": "中文版语法的封闭词表：每个中文写法一一对应 v0.3 的一个英文关键字。结构（槽位数量、顺序、动词带哪些槽位）与 v0.3 完全相同，只换了书写用的词。tools/zh_norm.py 按这张表把中文标注转回英文关键字，再交给 check_v03.py 检查。",
+ "types": {"角色": "char", "物品": "item", "地点": "loc", "群体": "group", "属性": "prop", "时间": "time", "数量": "qty", "原话": "text", "事实": "fact"},
+ "sig_types": {"角色": "char", "物品": "item", "地点": "loc", "群体": "group", "属性": "prop", "时间": "time", "数量": "qty", "原话": "text", "事实": "fact", "述句": "pred"},
+ "slots": {"对象": "target", "客体": "theme", "凭借": "means", "内容": "topic", "处所": "place", "时间": "time", "时长": "duration", "频率": "frequency", "程度": "degree", "原因": "reason", "目的": "purpose", "条件": "condition", "尽管": "despite", "方式": "manner"},
+ "mods": {"数": "n", "所属": "of", "性质": "is", "指称": "det"},
+ "ops": {"不": "not", "能": "can", "获准": "may", "必须": "must", "应该": "should", "也许": "might", "很可能": "likely", "是否": "whether"},
+ "qty_words": {"少数": "few", "一些": "some", "许多": "many", "大多数": "most", "全部": "all", "没有": "none"},
+ "rel_time": {"早于": "before", "晚于": "after", "同时": "while"},
+ "axes": {"语气": "tone", "可见度": "visibility", "情绪": "emotion", "态度": "stance"},
+ "values": {
+  "tone": {"中性": "neutral", "礼貌": "polite", "亲切": "warm", "生硬": "blunt", "敌意": "hostile", "嘲弄": "mocking"},
+  "visibility": {"隐蔽": "discreet", "公开": "open", "大声": "loud"},
+  "emotion": {"平静": "calm", "愤怒": "angry", "恐惧": "afraid", "悲伤": "sad", "喜悦": "joyful", "绝望": "desperate", "惊讶": "surprised"},
+  "stance": {"字面": "literal", "玩笑": "joking", "讽刺": "sarcastic"},
+  "degree": {"轻微": "slight", "中等": "moderate", "强烈": "strong", "极度": "extreme"},
+  "frequency": {"一次": "once", "有时": "sometimes", "经常": "often", "总是": "always", "任何时候": "ever"},
+  "duration": {"永远": "forever"},
+  "time": {"过去": "past", "现在": "present", "将来": "future"},
+  "det": {"某个": "a", "任何": "any", "每个": "every", "另一": "other", "同一": "same"}
+ },
+ "value_slots": {"程度": "degree", "频率": "frequency", "时长": "duration", "时间": "time", "指称": "det", "语气": "tone", "可见度": "visibility", "情绪": "emotion", "态度": "stance"},
+ "classes": {"移动": "move", "持物": "handle", "身体": "body", "感知": "perceive", "表情": "emote", "言语": "speech", "状态": "state", "心理": "mental"},
+ "lines": {"新动词": "NEWVERB", "新取值": "NEWVALUE", "新修饰": "NEWMOD", "建议改动": "PROPOSE", "写不出": "UNMAPPED", "译文": "ZH", "缺": "suggest", "二选一": "either"},
+ "verbs": {
+  "去": "go", "跟随": "follow", "停止跟随": "unfollow", "阻拦": "block", "放行": "unblock", "逃离": "escape", "带上": "bring",
+  "拿": "take", "丢下": "drop", "放": "put", "给": "give", "偷": "steal", "出示": "show", "使用": "use", "穿上": "wear", "手持": "wield", "脱下": "remove", "吃": "eat", "喝": "drink", "锁上": "lock", "开锁": "unlock", "挖": "dig",
+  "打": "hit", "拥抱": "hug", "指向": "point", "鞠躬": "bow", "帮助": "help",
+  "查看": "examine", "环顾": "look", "等待": "wait", "看守": "guard",
+  "鼓掌": "applaud", "脸红": "blush", "哭": "cry", "跳舞": "dance", "皱眉": "frown", "倒吸气": "gasp", "咧嘴笑": "grin", "呻吟": "groan", "低吼": "growl", "大笑": "laugh", "点头": "nod", "轻推": "nudge", "沉思": "ponder", "噘嘴": "pout", "尖叫": "scream", "耸肩": "shrug", "叹气": "sigh", "微笑": "smile", "凝视": "stare", "挥手": "wave", "眨眼": "wink", "打哈欠": "yawn",
+  "告诉": "tell", "说出": "say", "询问": "ask", "指责": "accuse", "否认": "deny", "要求": "request", "承诺": "promise", "威胁": "threaten", "问候": "greet", "感谢": "thank", "道歉": "apologize", "称赞": "praise", "辱骂": "insult", "接受": "accept", "拒绝": "refuse", "拖延": "stall", "主动提出": "offer", "提议": "propose", "禁止": "forbid", "诅咒": "curse", "警告": "warn",
+  "是": "be", "位于": "be_at", "有": "have",
+  "想要": "want", "打算": "intend", "希望": "hope", "害怕": "fear", "知道": "know", "认为": "believe", "记得": "remember", "喜欢": "like", "憎恨": "hate", "需要": "need", "感到": "feel"
+ }
+}

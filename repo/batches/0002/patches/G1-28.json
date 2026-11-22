@@ -1,0 +1,368 @@
+{
+  "group": {
+    "id": "G1-28",
+    "title": "being hurt",
+    "layer": "list",
+    "note": "The snake states he is hurt from being struck, and no tracked fact records a character's injury.",
+    "items": [
+      {
+        "kind": "unmapped",
+        "turn": "E1.T01",
+        "episode": 1,
+        "detail": "be_injured",
+        "quote": "you don't seem to be in the best of shape.",
+        "annotator": "a",
+        "id": "R1"
+      },
+      {
+        "kind": "unmapped",
+        "turn": "E1.T05",
+        "episode": 1,
+        "detail": "be_injured",
+        "quote": "your leg does look pretty bad",
+        "annotator": "a",
+        "id": "R6"
+      },
+      {
+        "kind": "unmapped",
+        "turn": "E1.T08",
+        "episode": 1,
+        "detail": "be_injured",
+        "quote": "i am very hurt",
+        "annotator": "a",
+        "id": "R19"
+      },
+      {
+        "kind": "unmapped",
+        "turn": "E1.T14",
+        "episode": 1,
+        "detail": "be_injured",
+        "quote": "Im injured!!",
+        "annotator": "a",
+        "id": "R32"
+      }
+    ],
+    "seen": 2,
+    "rejected": 0
+  },
+  "grammar": 5,
+  "list": {
+    "decision": "patch",
+    "reason": "How badly hurt someone is is tracked state that characters plainly respond to differently (the foxes urge haste and consider fetching help because of the injured leg), and the base tracks no such number. The smallest change is to add the number 'injury' to the list, in the pattern of 'hunger', so that a be_injured verb can later set it.",
+    "layer": "list",
+    "changes": {
+      "add_numbers": [
+        {
+          "name": "injury",
+          "of": "a character or group",
+          "toward": false,
+          "levels": [
+            "none",
+            "hurt",
+            "badly_hurt",
+            "dying"
+          ],
+          "meaning": "how badly hurt it is, from unharmed to in danger of death"
+        }
+      ]
+    },
+    "positive": [
+      {
+        "text": "Well you don't seem to be in the best of shape.",
+        "actor": "char:small_foxes_who_have_made_the_ice_cave_their_home",
+        "lines": []
+      },
+      {
+        "text": "I mean your leg does look pretty bad, she is out hunting now though. I do not know when she will be back.",
+        "actor": "char:small_foxes_who_have_made_the_ice_cave_their_home",
+        "lines": []
+      },
+      {
+        "text": "I have this torch here...but please hurry i am very hurt",
+        "actor": "char:person_who_adventured_the_cave_but_has_been_injured_and_is_awaiting_either_a_rescuer_or_death",
+        "lines": []
+      },
+      {
+        "text": "Thank you!!! Ahh hurry!! Im injured!! My legs!!!!",
+        "actor": "char:person_who_adventured_the_cave_but_has_been_injured_and_is_awaiting_either_a_rescuer_or_death",
+        "lines": []
+      }
+    ],
+    "negative": [
+      {
+        "text": "I imagine you must be cold.",
+        "actor": "char:small_foxes_who_have_made_the_ice_cave_their_home",
+        "to": "char:person_who_adventured_the_cave_but_has_been_injured_and_is_awaiting_either_a_rescuer_or_death",
+        "wrong": "char:small_foxes_who_have_made_the_ice_cave_their_home: be_injured(who=char:person_who_adventured_the_cave_but_has_been_injured_and_is_awaiting_either_a_rescuer_or_death, level=hurt)",
+        "right": "",
+        "why": "Feeling cold is not being wounded; the new number tracks bodily injury only, and no fact in the base tracks coldness, so this stays out."
+      },
+      {
+        "text": "I am so hungry I could eat a whole deer.",
+        "actor": "char:person_who_adventured_the_cave_but_has_been_injured_and_is_awaiting_either_a_rescuer_or_death",
+        "to": "char:small_foxes_who_have_made_the_ice_cave_their_home",
+        "wrong": "char:person_who_adventured_the_cave_but_has_been_injured_and_is_awaiting_either_a_rescuer_or_death: be_injured(level=starving)",
+        "right": "char:person_who_adventured_the_cave_but_has_been_injured_and_is_awaiting_either_a_rescuer_or_death: be_hungry(level=starving)",
+        "why": "Being starving is need of food, already tracked by the existing hunger number and be_hungry; it is not injury."
+      }
+    ],
+    "expected": "Settles G1-28 by giving the base a tracked injury number, so the reports R1, R6, R19 and R32 (the fox's remarks on the person's bad leg and the person's own cries of being hurt) can be written once a be_injured verb is added on top of it.",
+    "also_covers": []
+  },
+  "proposal": {
+    "decision": "patch",
+    "reason": "The list already tracks the number 'injury', but the grammar has no verb to state it, so none of the reported turns about being hurt could be written. One stating verb, mirroring be_hungry with a role for the injury level, closes the gap; statements about someone else's injury are writable as tell with this verb inside the content.",
+    "layer": "grammar",
+    "changes": {
+      "add_roles": [
+        {
+          "name": "injury_level",
+          "meaning": "how badly hurt the one spoken of is",
+          "kinds": [
+            "word"
+          ],
+          "words": [
+            "none",
+            "hurt",
+            "badly_hurt",
+            "dying"
+          ]
+        }
+      ],
+      "add_verbs": [
+        {
+          "name": "be_injured",
+          "meaning": "State how badly hurt the subject is, from unharmed to in danger of death.",
+          "roles": [
+            {
+              "name": "injury_level",
+              "required": true
+            }
+          ],
+          "says": "{subject} is {injury_level}",
+          "effect": {
+            "changes": [
+              {
+                "op": "level",
+                "target": "injury",
+                "of": "$subject",
+                "value": "$injury_level"
+              }
+            ],
+            "event": null,
+            "memory": [
+              "$subject",
+              "$witnesses"
+            ]
+          }
+        }
+      ]
+    },
+    "positive": [
+      {
+        "text": "I have this torch here...but please hurry i am very hurt",
+        "actor": "char:person_who_adventured_the_cave_but_has_been_injured_and_is_awaiting_either_a_rescuer_or_death",
+        "action": "get torch",
+        "lines": [
+          "char:person_who_adventured_the_cave_but_has_been_injured_and_is_awaiting_either_a_rescuer_or_death: be_injured(injury_level=badly_hurt)"
+        ]
+      },
+      {
+        "text": "I mean your leg does look pretty bad, she is out hunting now though. I do not know when she will be back.",
+        "actor": "char:small_foxes_who_have_made_the_ice_cave_their_home",
+        "lines": [
+          "char:small_foxes_who_have_made_the_ice_cave_their_home: tell(to=char:person_who_adventured_the_cave_but_has_been_injured_and_is_awaiting_either_a_rescuer_or_death, content={char:person_who_adventured_the_cave_but_has_been_injured_and_is_awaiting_either_a_rescuer_or_death: be_injured(injury_level=badly_hurt)})"
+        ]
+      },
+      {
+        "text": "You look hurt, friend.",
+        "actor": "char:grey_wolf",
+        "to": "char:lost_traveller",
+        "lines": [
+          "char:grey_wolf: tell(to=char:lost_traveller, content={char:lost_traveller: be_injured(injury_level=hurt)})"
+        ]
+      }
+    ],
+    "negative": [
+      {
+        "text": "Ow, my pride is hurt after what she said.",
+        "actor": "char:grey_wolf",
+        "to": "char:lost_traveller",
+        "wrong": "char:grey_wolf: be_injured(injury_level=hurt)",
+        "right": "",
+        "why": "Hurt feelings are not the physical injury the number 'injury' tracks, and a character hearing it would not respond as to a wounded body, so the sentence gets no line."
+      }
+    ],
+    "expected": "Settles G1-28: R1, R6, R19 and R32 become writable as be_injured (directly or inside tell when one character states another's injury).",
+    "also_covers": []
+  },
+  "items": {
+    "verbs": [
+      "be_injured"
+    ],
+    "roles": [
+      "injury_level"
+    ],
+    "facts": [],
+    "numbers": [],
+    "changedVerbs": []
+  },
+  "verification": {
+    "reannotated": [
+      {
+        "episode": 1,
+        "turn": "E1.T01",
+        "copy": "a",
+        "lines": [
+          "E1.T01 UNMAPPED | tell_injury | \"you don't seem to be in the best of shape.\""
+        ],
+        "usesNew": false
+      },
+      {
+        "episode": 1,
+        "turn": "E1.T01",
+        "copy": "b",
+        "lines": [
+          "E1.T01 UNMAPPED | be_injured | \"you don't seem to be in the best of shape.\""
+        ],
+        "usesNew": false
+      },
+      {
+        "episode": 1,
+        "turn": "E1.T05",
+        "copy": "a",
+        "lines": [
+          "E1.T05 char:small_foxes_who_have_made_the_ice_cave_their_home: tell(to=char:person_who_adventured_the_cave_but_has_been_injured_and_is_awaiting_either_a_rescuer_or_death, content={char:person_who_adventured_the_cave_but_has_been_injured_and_is_awaiting_either_a_rescuer_or_death: be_injured(injury_level=badly_hurt)})",
+          "E1.T05 UNMAPPED | tell_hunting | \"she is out hunting now though.\"",
+          "E1.T05 UNMAPPED | not_know_return_time | \"I do not know when she will be back.\""
+        ],
+        "usesNew": true
+      },
+      {
+        "episode": 1,
+        "turn": "E1.T05",
+        "copy": "b",
+        "lines": [
+          "E1.T05 UNMAPPED | be_injured | \"your leg does look pretty bad\"",
+          "E1.T05 UNMAPPED | hunt | \"she is out hunting now though.\"",
+          "E1.T05 UNMAPPED | not_know_return_time | \"I do not know when she will be back.\""
+        ],
+        "usesNew": false
+      },
+      {
+        "episode": 1,
+        "turn": "E1.T08",
+        "copy": "a",
+        "lines": [
+          "E1.T08 UNMAPPED | have_item | \"I have this torch here...\"",
+          "E1.T08 ~ char:person_who_adventured_the_cave_but_has_been_injured_and_is_awaiting_either_a_rescuer_or_death: request(to=char:small_foxes_who_have_made_the_ice_cave_their_home)",
+          "E1.T08 char:person_who_adventured_the_cave_but_has_been_injured_and_is_awaiting_either_a_rescuer_or_death: be_injured(injury_level=badly_hurt)",
+          "E1.T08 UNMAPPED | get_item | \"get torch\""
+        ],
+        "usesNew": true
+      },
+      {
+        "episode": 1,
+        "turn": "E1.T08",
+        "copy": "b",
+        "lines": [
+          "E1.T08 UNMAPPED | have_item | \"I have this torch here...\"",
+          "E1.T08 ~ char:person_who_adventured_the_cave_but_has_been_injured_and_is_awaiting_either_a_rescuer_or_death: request(to=char:small_foxes_who_have_made_the_ice_cave_their_home)",
+          "E1.T08 UNMAPPED | hurry | \"please hurry\"",
+          "E1.T08 char:person_who_adventured_the_cave_but_has_been_injured_and_is_awaiting_either_a_rescuer_or_death: be_injured(injury_level=hurt)",
+          "E1.T08 UNMAPPED | get_item | \"get torch\""
+        ],
+        "usesNew": true
+      },
+      {
+        "episode": 1,
+        "turn": "E1.T14",
+        "copy": "a",
+        "lines": [
+          "E1.T14 ~ char:person_who_adventured_the_cave_but_has_been_injured_and_is_awaiting_either_a_rescuer_or_death: request(to=char:small_foxes_who_have_made_the_ice_cave_their_home)",
+          "E1.T14 char:person_who_adventured_the_cave_but_has_been_injured_and_is_awaiting_either_a_rescuer_or_death: be_injured(injury_level=hurt)",
+          "E1.T14 UNMAPPED | hug | \"hug small foxes who have made the ice cave their home\""
+        ],
+        "usesNew": true
+      },
+      {
+        "episode": 1,
+        "turn": "E1.T14",
+        "copy": "b",
+        "lines": [
+          "E1.T14 UNMAPPED | thank | \"Thank you!!!\"",
+          "E1.T14 ~ char:person_who_adventured_the_cave_but_has_been_injured_and_is_awaiting_either_a_rescuer_or_death: request(to=char:small_foxes_who_have_made_the_ice_cave_their_home)",
+          "E1.T14 UNMAPPED | hurry | \"hurry!!\"",
+          "E1.T14 char:person_who_adventured_the_cave_but_has_been_injured_and_is_awaiting_either_a_rescuer_or_death: be_injured(injury_level=hurt)",
+          "E1.T14 UNMAPPED | hug | \"hug small foxes who have made the ice cave their home.\""
+        ],
+        "usesNew": true
+      }
+    ],
+    "adoption": 0.625,
+    "upheld": 1,
+    "positivesUpheld": 1,
+    "negativesRefused": 1,
+    "negatives": 1,
+    "answers": [
+      {
+        "id": "v1",
+        "line": "char:small_foxes_who_have_made_the_ice_cave_their_home: tell(to=char:person_who_adventured_the_cave_but_has_been_injured_and_is_awaiting_either_a_rescuer_or_death, content={char:person_who_adventured_the_cave_but_has_been_injured_and_is_awaiting_either_a_rescuer_or_death: be_injured(injury_level=badly_hurt)})",
+        "words": "small foxes who have made the ice cave their home tells person who adventured the cave but has been injured and is awaiting either a rescuer or death: [person who adventured the cave but has been injured and is awaiting either a rescuer or death is badly hurt]. As a result: the knows of person who adventured the cave but has been injured and is awaiting either a rescuer or death now includes that the injury of person who adventured the cave but has been injured and is awaiting either a rescuer or death is at level \"badly hurt\".",
+        "verdict": "yes",
+        "reason": "The fox tells the injured person that their leg looks pretty bad, supporting the claim of being badly hurt."
+      },
+      {
+        "id": "v2",
+        "line": "char:person_who_adventured_the_cave_but_has_been_injured_and_is_awaiting_either_a_rescuer_or_death: be_injured(injury_level=badly_hurt)",
+        "words": "person who adventured the cave but has been injured and is awaiting either a rescuer or death is badly hurt. As a result: the injury of person who adventured the cave but has been injured and is awaiting either a rescuer or death is at level \"badly hurt\".",
+        "verdict": "yes",
+        "reason": "The person states they are very hurt, which supports being badly hurt."
+      },
+      {
+        "id": "v4",
+        "line": "char:person_who_adventured_the_cave_but_has_been_injured_and_is_awaiting_either_a_rescuer_or_death: be_injured(injury_level=hurt)",
+        "words": "person who adventured the cave but has been injured and is awaiting either a rescuer or death is hurt. As a result: the injury of person who adventured the cave but has been injured and is awaiting either a rescuer or death is at level \"hurt\".",
+        "verdict": "yes",
+        "reason": "The person states they are injured, supporting the claim of being hurt."
+      },
+      {
+        "id": "pos1_1",
+        "line": "char:person_who_adventured_the_cave_but_has_been_injured_and_is_awaiting_either_a_rescuer_or_death: be_injured(injury_level=badly_hurt)",
+        "words": "person who adventured the cave but has been injured and is awaiting either a rescuer or death is badly hurt. As a result: the injury of person who adventured the cave but has been injured and is awaiting either a rescuer or death is at level \"badly hurt\".",
+        "verdict": "yes",
+        "reason": "The person states they are very hurt, which supports being badly hurt."
+      },
+      {
+        "id": "pos2_1",
+        "line": "char:small_foxes_who_have_made_the_ice_cave_their_home: tell(to=char:person_who_adventured_the_cave_but_has_been_injured_and_is_awaiting_either_a_rescuer_or_death, content={char:person_who_adventured_the_cave_but_has_been_injured_and_is_awaiting_either_a_rescuer_or_death: be_injured(injury_level=badly_hurt)})",
+        "words": "small foxes who have made the ice cave their home tells person who adventured the cave but has been injured and is awaiting either a rescuer or death: [person who adventured the cave but has been injured and is awaiting either a rescuer or death is badly hurt]. As a result: the knows of person who adventured the cave but has been injured and is awaiting either a rescuer or death now includes that the injury of person who adventured the cave but has been injured and is awaiting either a rescuer or death is at level \"badly hurt\".",
+        "verdict": "yes",
+        "reason": "The fox tells the injured person that their leg looks pretty bad, supporting the claim of being badly hurt."
+      },
+      {
+        "id": "v3",
+        "line": "char:person_who_adventured_the_cave_but_has_been_injured_and_is_awaiting_either_a_rescuer_or_death: be_injured(injury_level=hurt)",
+        "words": "person who adventured the cave but has been injured and is awaiting either a rescuer or death is hurt. As a result: the injury of person who adventured the cave but has been injured and is awaiting either a rescuer or death is at level \"hurt\".",
+        "verdict": "yes",
+        "reason": "The character states directly that they are very hurt."
+      },
+      {
+        "id": "pos3_1",
+        "line": "char:grey_wolf: tell(to=char:lost_traveller, content={char:lost_traveller: be_injured(injury_level=hurt)})",
+        "words": "grey wolf tells lost traveller: [lost traveller is hurt]. As a result: the knows of lost traveller now includes that the injury of lost traveller is at level \"hurt\".",
+        "verdict": "yes",
+        "reason": "Grey wolf tells lost traveller that lost traveller is hurt, conveying that information to them."
+      },
+      {
+        "id": "neg1",
+        "line": "char:grey_wolf: be_injured(injury_level=hurt)",
+        "words": "grey wolf is hurt. As a result: the injury of grey wolf is at level \"hurt\".",
+        "verdict": "no",
+        "reason": "The turn only speaks of wounded pride, not a physical injury, so it does not support grey wolf being hurt at injury level."
+      }
+    ]
+  },
+  "result": "accepted",
+  "detail": "be_injured (v7; adoption 5/8, upheld 100%)"
+}

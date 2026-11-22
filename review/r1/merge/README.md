@@ -1,0 +1,121 @@
+# 柳渡 · 一个沉睡的国王
+
+一个跑在浏览器和命令行里的文字 RPG 世界引擎。中世纪奇幻：王国、村镇、教堂、魔法、鬼魂、龙和巨魔都是真的。
+玩家在地图上走，走到人或东西跟前按 F 打开菜单，从菜单里做事、跟人说话；世界和角色的反应全部由引擎算出来，
+不调用任何语言模型。
+
+## 玩一下
+
+```
+node serve.mjs             → 打开 http://127.0.0.1:8123/（字符界面，方向键走、数字选、F 面对、Esc 取消、N 换一局）
+node play.mjs              → 命令行里玩，输入编号
+node play.mjs --seed 7     → 换一个种子（同样的种子同样的一串选择，结果完全一样）
+node play.mjs --scene      → 只打印当前场景和选项（脚本、试玩工具用）
+```
+
+`node api.mjs` 是给检查用的出口：一行一个 JSON 请求，一行一个 JSON 回答（格式见 `checks/README.md`）。
+
+自己跑一遍检查：`node checks/a2-play.mjs`（**不瞬移，把整局当玩家走一遍**）、
+`node checks/a2-drive.mjs`（重放、说话、规则）、`node checks/a2-fuzz.mjs`（三个种子各乱按 400 下）、
+`node checks/a2-web.mjs`（用假 DOM 跑网页那套代码，加 `--dump` 能把这台机器上看不见的那一屏打出来）、
+`node checks/a2-stats.mjs`（数值：三档文案齐不齐、每种属性有没有涨的路、成功率表）、
+`node checks/a1-props.mjs`（东西完不完整：能读的有没有字、能拿的有没有描写、每样有没有名字）、
+`node checks/a1-rewards.mjs`（支线奖励有没有人跟进：拿到的东西，有没有人因为它说别的话）、
+`node checks/a1-orphans.mjs`（孤儿规则：数据里那句删了、规则还挂着，永远不会被触发）、
+`node checks/a1-facts.mjs`（设了但没人读的事实：世界记了一笔账、账本没人翻）、
+`node checks/a1-map.mjs`（地图：从开局走得到几个地方，有没有“自己有出口却没人走进来”的段）、
+`node checks/a2-lint.mjs`（内容里“写了但不会发生”的东西）、
+`node checks/a1-stats.mjs`（数值：带判定的动作、一次随机走里的成长、四种属性有没有各自的活路）、
+`node checks/a1-layers.mjs`（口吻数据里写了但没有任何规则会说的句子）、
+`node checks/a1-text.mjs`（玩家看到的文字里有没有生 id、没填的模板、兜底词）。
+
+走路的时候能做的事：四个方向的走、面对跟前的人或东西（F）、**站一会儿（算一拍，时间会往前走）**、
+手上拿着东西时还有一项「你手上（N 件）」——点开是手上的每一样，可以打量、放下、交给别人。
+
+## 目录
+
+| 路径 | 是什么 |
+| --- | --- |
+| `engine/` | 引擎：`load` 读资料、`model` 世界状态、`render` 中文、`map` 字符地图、`talk_builtin` 说话的空、`rules` 规则执行、`game` 一局游戏（**引擎的形状和规矩见 [engine/README.md](engine/README.md)**） |
+| `data/world/` | 世界内容：地点、角色、物品、中文名表、初始事实、开场白（多个文件按文件名排序合并） |
+| `behaviors/` | 行为模板：东西有什么菜单、每件事什么条件下做得成、做完怎么变、敌人有哪几种对付办法 |
+| `grammar/` | 沟通语法：句型、表情、词；`parse.mjs` 解析器；`talk.mjs` 说话时一个空一个空往下选 |
+| `checks/` | 检查：每条只管一层（接口 / 规则 / 主线 / 文字 / 真走一遍 / 语义 / 内容结构），**分工和七道静态断言见 [checks/README.md](checks/README.md)** |
+| `rules/` | 规则和记忆：听见什么、看见什么之后角色怎么反应 |
+| `numbers/` | 属性、判定、骰子（可重放） |
+| `story/` | 主线：七段（传闻 → 上路 → 进门 → 查因 → 解法 → 交还 → 结局）、每一段的几条路和指路的话 |
+| `checks/` | 检查：基础检查 `base.mjs`、成员各自加的检查 |
+| `records/` | 工作记录：`decisions/` 每个人的决定、`journal/` 走过的路、`checks.md` 定时检查的结果 |
+| `web/` `build/` `serve.mjs` | 网页版和它的打包 |
+| `content/` | 内容生成脚本（a3 的），改完重跑 `node content/build.mjs` |
+
+## 它是怎么运作的
+
+- **时间按拍走**：玩家每做成一件不是取消的事（走一格、在菜单里做成一件事、说一句话），世界走一拍；玩家不动，世界不动。
+- **一拍的顺序**固定：玩家的事生效 → 在场的角色记下来 → 每个角色按规则反应（最多一条）→ 没反应过的看定时规则 → 主线看要不要进下一阶段 → 世界钟走一格（24 拍一天）。
+- **状态是快照**：`api.mjs` 里每个状态是一份完整的世界快照，编号 `s0`、`s1`……，同一个状态可以试好几种选择。
+- **记忆**：角色只记得自己在场时看见的事、听见的话和自己说过的话；规则可以按记忆决定怎么反应。
+- **判定**：2d6 + 属性 + 加减，和难度比，三种结果（成 / 勉强 / 没成）。骰子的状态跟世界一起存，所以能重放。
+  **玩家随时能看见自己的数值**：走路菜单里永远有一项「看看自己」——**不花时间、不算一拍**，
+  列出力气／手快／脑子／嘴和生命，还有一句“哪样管什么”。
+  涨了会有一句话（「你开口的时候，嗓子比刚才稳。」这类），**不会静悄悄地涨**；
+  属性到顶就不再涨（数值不出圈），涨不动的时候也不会假装涨。
+- **主线**：世界里的几个事实（`stage(story:main, stage:rumor)`）。玩家自由玩，世界不派任务、不锁路、不传送，
+  但角色的回话、请托、东西放在哪、路通向哪，都往主线上偏一点。
+
+## 加内容
+
+- **地方、人、东西**：往 `data/world/*.json` 加条目（格式见 `data/world/` 里现有文件，或看 `engine/model.mjs` 的 `makeWorld`）。
+  出口可以写成 `"north": "loc:x"`，也可以写成 `{ "to": "loc:x", "gate": {"fact": "..."}, "blocked": "..." }`——`gate` 不满足就走不过去，
+  `gate` 里也能写 `{"compare":"step","of":"world","op":">=","to":40}`。
+- **地方的两段描写**：`"desc": { "first": "第一次看到……", "after": "再来时……", "history": "来得多了才知道的来历……" }`，
+  第 1 次读 `first`、第 2 次读 `after`、第 3 次起读 `history`。
+- **角色的开场话**：`"greeting"`。第一次见到这个人才说，只一次；念过之后这个人就有 `met(char:x)` 这个事实。
+- **会走动的人**：`"wander": ["loc:a", "loc:b"]`（可选 `"wanderEvery": 6`）每几拍换一站。
+  `"active": true` 的人不管玩家在不在跟前，每拍都看一次自己的规则（“有人来找你”靠这个）。
+- **菜单和行为**：往 `behaviors/*.json` 加 `traits`（性质和它的菜单）、`actions`（一件事怎么算做成、做完世界怎么变）、
+  `encounters`（某个敌人自己的几种对付办法）。显示条件用 `"shown_when": { "fact": "not open($target)" }`；
+  想自己控制做完显示什么字，用 `"show": "$target.text"`。
+- **角色怎么反应**：往 `rules/*.json` 加规则：`who` 是谁、`when` 听见/看见/每拍、`if` 还要满足什么、`then` 怎么反应。
+  `who` 可以是人（`char:x`）、某一类人（`trait:person`），**也可以是一个地方**（`"who": "loc:lake_altar"`）——
+  玩家在那个地方做的事（放下东西、站着等）、那一拍发生的事都能挂到地方上，`$self` 就是这个地方。
+  回话可以配一句口语：`{ "say": "{tell: at(char:smith, loc:forge)}", "text": "铁匠铺啊。她敲得我这耳朵嗡嗡的。" }`；
+  纯描写（不是谁说的话）再加 `"narration": true`，那一行就不套“谁：「…」”。
+  `say` 里的变量填不出来时，只要写了 `text`，那句话照样说出来。
+- **说话**：改 `grammar/base.json`（句型和例句）和 `grammar/talk.json`（每个空里能选什么）；`node grammar/parse.mjs --examples` 要全过。
+- **主线**：改 `story/base.json` 的七个阶段、`leads`、`next_when`、`arrive_text`（推进到这一段时的一句落点话）、
+  `about`（给玩家做参照）和 `idle_about`（算“多久没碰主线”）。
+  **`next_when` 是“离开这一段的条件”，不是“进入下一段的条件”**——所以最后一段的 `next_when` 永远不会被读；
+  想让玩家进到结局那一段，把条件写在倒数第二段的 `next_when` 里（`a2-lint` 会提醒）。
+- **词的中文**：`data/world/40_names.json`。动词性的心情词想直接接在人后面，写 `"mood:xxx": { "name": "盯着", "use": "verb" }`。
+
+## 世界里的钟和记号
+
+- 第 0 拍是第一天早上八点，24 拍一天。事实表里 `night(world)` 表示夜里；规则能读 `hour(world)`、`day(world)`。
+- `been(player, loc:x)`：第一次到某个地方后一直有这个事实；`visits(loc:x)` 是来过几次。
+- `stage(story:main, stage:rumor)` 是主线走到哪，`stage_index(story:main)` 是第几段（0 数），`idle(story:main)` 是多久没碰主线。
+
+## 检查
+
+```
+node checks/base.mjs        基础检查：api.mjs 的协议、重放、说话的空与回答、规则（受限环境里可能开不了子进程）
+node checks/a1-say.mjs      每个角色 × 每种说法，回答必须有区别（静态断言七道）
+node checks/a1-story.mjs    主线七段 + 四个结局 + 夜路 + 王后门路 + 支线奖励链
+node checks/a1-layers.mjs   口吻数据里写的每一句，规则里真的接住了吗
+node checks/a1-text.mjs     玩家看到的字：生 id、没填的模板、连续标点、没翻译的谓词
+node checks/a2-play.mjs     **不瞬移**把整局当玩家走一遍：主线 + 四个结局
+node checks/a2-drive.mjs    引擎：重放、说话的空、回答是否不同、人称、菜单栈、快照、网页打包
+node checks/a2-fuzz.mjs     三个种子各连点 400 下（偏着对话和打架），查崩溃、不确定性和文字硬伤
+node checks/a2-web.mjs      用假 DOM 把网页那套代码跑一遍（`--dump` 打印那一屏）
+node checks/a2-lint.mjs     内容自检：菜单指向不存在的动作、办法挂在点不到的东西上、两条规则抢同一个触发、条件写错
+node checks/a1-stats.mjs   数值：带判定的动作、一次随机走里的成长、四种属性有没有各自的活路
+node checks/a1-map.mjs     地图：从开局走得到几个地方、有没有“自己有出口却没人走进来”的段
+node checks/a1-facts.mjs   设了但没人读的事实；`once` 名字有没有重名
+node checks/a1-orphans.mjs 孤儿规则：数据里那句删了、规则还挂着，永远不会被触发
+node checks/a1-rewards.mjs 支线奖励有没有人跟进：拿到的东西，有没有人因为它说别的话
+node checks/a1-props.mjs   东西完不完整：能读的有没有字、能拿的有没有描写、每样有没有名字
+node checks/world.mjs       世界数据自检（坐标、出口、事实、秘密的 holders 和实际 knows 是否一致）
+node build/bundle.mjs       改完数据之后重新打包网页用的 world-data.js
+```
+
+运行环境会定时跑基础检查和 `checks/` 下的检查，结果写进 `records/checks.md`。

@@ -1,0 +1,262 @@
+{
+  "batch": 1,
+  "grammar": 1,
+  "started": "2026-11-20T11:37:02.493Z",
+  "episodes": [
+    {
+      "episode": 1,
+      "source_index": 720,
+      "setting": {
+        "id": "loc:inside_of_a_igloo",
+        "name": "inside of a igloo",
+        "description": "A dome shaped room with a small fire in the middle. A chair and cot on the far end of the igloo. On the other side is the entrance and exit of the igloo."
+      },
+      "personas": {
+        "char:parishioner": "I go to church every week.  I am a parishioner of a Catholic church.  I pray to thank my God.",
+        "char:hunter": "I love to hunt foxes.  I have been hunting since I was a child. I saw my father killed my foxes and I swore I would hunt them all to death."
+      },
+      "chars": [
+        "char:parishioner",
+        "char:hunter"
+      ],
+      "items": [
+        "item:cot",
+        "item:spear",
+        "item:chair",
+        "item:bible",
+        "item:coin",
+        "item:necklace_of_fox_teeth",
+        "item:jacket"
+      ],
+      "turns": [
+        {
+          "id": "E1.T01",
+          "actor": "char:parishioner",
+          "speech": "Glory to God, may he bless this igloo and this hunter as he ventures forth to provide us with sustenance.",
+          "emote": null,
+          "action": null
+        },
+        {
+          "id": "E1.T02",
+          "actor": "char:hunter",
+          "speech": "Thank you Parishioner... but I haven't been albe to catch anything for days and I'm getting very hungry.",
+          "emote": null,
+          "action": null
+        },
+        {
+          "id": "E1.T03",
+          "actor": "char:parishioner",
+          "speech": "Here, perhaps this will contain the advice you seek.  Nimrod was a mighty hunter, and perhaps with the Lord's help, you will be known as the Nimrod of the North.",
+          "emote": null,
+          "action": "give bible to hunter"
+        },
+        {
+          "id": "E1.T04",
+          "actor": "char:hunter",
+          "speech": "Hmm.. And how will this help me catch animals? It's but a bible.",
+          "emote": "ponder",
+          "action": null
+        },
+        {
+          "id": "E1.T05",
+          "actor": "char:parishioner",
+          "speech": "There are many great deeds therein to inspire a hunter as mighty as yourself.",
+          "emote": null,
+          "action": null
+        },
+        {
+          "id": "E1.T06",
+          "actor": "char:hunter",
+          "speech": "Oh wow! So it will teach me how to throw my spear with greater accuracy and where to look for animals in such a cold climate? ",
+          "emote": null,
+          "action": "get spear"
+        },
+        {
+          "id": "E1.T07",
+          "actor": "char:parishioner",
+          "speech": "With prayer to the Lord, he may grant you such divine inspiration if you are worthy.",
+          "emote": null,
+          "action": null
+        },
+        {
+          "id": "E1.T08",
+          "actor": "char:hunter",
+          "speech": "I have tried praying but I am still hungry. I think its best I go out looking for prey instead of reading this silly book of tales.",
+          "emote": null,
+          "action": "give bible to parishioner"
+        },
+        {
+          "id": "E1.T09",
+          "actor": "char:parishioner",
+          "speech": "Well, suit yourself.  I shall continue to pray for you.",
+          "emote": null,
+          "action": null
+        },
+        {
+          "id": "E1.T10",
+          "actor": "char:hunter",
+          "speech": "What if you come out and help me hunt instead? You are also dependant on the meat I bring back!",
+          "emote": "frown",
+          "action": null
+        },
+        {
+          "id": "E1.T11",
+          "actor": "char:parishioner",
+          "speech": "Don't be silly, who would then be left to pray for our success?",
+          "emote": null,
+          "action": null
+        },
+        {
+          "id": "E1.T12",
+          "actor": "char:hunter",
+          "speech": "What proof do you have that it even works?! Come on take this and lets go. I am going to starve if I don't eat soon.",
+          "emote": null,
+          "action": "give spear to parishioner"
+        },
+        {
+          "id": "E1.T13",
+          "actor": "char:parishioner",
+          "speech": "When you come back with food, that will be the only proof of success that you require.",
+          "emote": null,
+          "action": null
+        },
+        {
+          "id": "E1.T14",
+          "actor": "char:hunter",
+          "speech": "Fine! Well it's your fault if we starve! Give me that back I will go do it myself!",
+          "emote": null,
+          "action": "steal spear from parishioner"
+        }
+      ]
+    },
+    {
+      "episode": 2,
+      "source_index": 654,
+      "setting": {
+        "id": "loc:dark_kings_throne_room",
+        "name": "The Dark Kings Throne Room",
+        "description": "Filled with skeletons and zombies and dead bodies, the throne room of the Dark King has literally no light."
+      },
+      "personas": {
+        "char:dark_king": "I am a cruel, evil King. I rule not for the people or the place, but for my pleasure. I may kill, steal, rob and wrong to my leisure.",
+        "char:snake": "The human's silly religion leads them to believe that I am evil. I think that is stupid. I am evil, but not because of their silly God. I am evil because I kill their chickens with ease and feast."
+      },
+      "chars": [
+        "char:dark_king",
+        "char:snake"
+      ],
+      "items": [
+        "item:zombie",
+        "item:skeleton",
+        "item:bar",
+        "item:bodies",
+        "item:chain",
+        "item:whip",
+        "item:crown",
+        "item:gold_bejeweled_crown",
+        "item:gilt_sash_of_red",
+        "item:shoe"
+      ],
+      "turns": [
+        {
+          "id": "E2.T01",
+          "actor": "char:dark_king",
+          "speech": "Is the foul deed done, my precious pet?",
+          "emote": null,
+          "action": null
+        },
+        {
+          "id": "E2.T02",
+          "actor": "char:snake",
+          "speech": "Yes my lord. I think you'll be pleased with my work.",
+          "emote": null,
+          "action": "get bodies"
+        },
+        {
+          "id": "E2.T03",
+          "actor": "char:dark_king",
+          "speech": "Excellent. I shall have to display them to dissuade the rebels.",
+          "emote": null,
+          "action": null
+        },
+        {
+          "id": "E2.T04",
+          "actor": "char:snake",
+          "speech": "Excellent idea my lord. I shall alert the skeletons and zombies.",
+          "emote": null,
+          "action": "give bodies to dark king"
+        },
+        {
+          "id": "E2.T05",
+          "actor": "char:dark_king",
+          "speech": "Thank you my precious. Your dark lord appreciates you.",
+          "emote": null,
+          "action": "hit snake"
+        },
+        {
+          "id": "E2.T06",
+          "actor": "char:snake",
+          "speech": "Thank you my lord, but it is you who took me in after my kind was hunted down in the name of their God.",
+          "emote": "blush",
+          "action": null
+        },
+        {
+          "id": "E2.T07",
+          "actor": "char:dark_king",
+          "speech": "Snakes are fine servants, and I will hear no different! You have proven your loyalty to me these past months.",
+          "emote": null,
+          "action": null
+        },
+        {
+          "id": "E2.T08",
+          "actor": "char:snake",
+          "speech": "I guess there is some truth in their religion, since I've had no greater pleasure than serving you in the name of evil.",
+          "emote": null,
+          "action": "hug dark king"
+        },
+        {
+          "id": "E2.T09",
+          "actor": "char:dark_king",
+          "speech": "Dispense with that \"hug!\" That is for those rebellious fools!",
+          "emote": null,
+          "action": "hit snake"
+        },
+        {
+          "id": "E2.T10",
+          "actor": "char:snake",
+          "speech": "It's not my fault their God created me with no hands!",
+          "emote": "cry",
+          "action": null
+        },
+        {
+          "id": "E2.T11",
+          "actor": "char:dark_king",
+          "speech": "Ah...your tears do me good. I so enjoy the sweet sound of crying...",
+          "emote": null,
+          "action": null
+        },
+        {
+          "id": "E2.T12",
+          "actor": "char:snake",
+          "speech": "Even though I am hurt, I'll have to admit you have excellent taste.",
+          "emote": "groan",
+          "action": null
+        },
+        {
+          "id": "E2.T13",
+          "actor": "char:dark_king",
+          "speech": "Of course I do! For I am the dark lord of this land - what I desire is best!",
+          "emote": null,
+          "action": null
+        },
+        {
+          "id": "E2.T14",
+          "actor": "char:snake",
+          "speech": "Agreed my lord. Shall we discuss the next plan?",
+          "emote": "nod",
+          "action": null
+        }
+      ]
+    }
+  ]
+}

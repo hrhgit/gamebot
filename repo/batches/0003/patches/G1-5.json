@@ -1,0 +1,398 @@
+{
+  "group": {
+    "id": "G1-5",
+    "title": "stating an intention or decision to act",
+    "layer": "grammar",
+    "note": "Both are the character declaring what he has decided to do rather than doing it, and no verb expresses intention.",
+    "items": [
+      {
+        "kind": "unmapped",
+        "turn": "E1.T04",
+        "episode": 1,
+        "detail": "leave",
+        "quote": "I should really be going",
+        "annotator": "a",
+        "id": "R8"
+      },
+      {
+        "kind": "unmapped",
+        "turn": "E1.T04",
+        "episode": 1,
+        "detail": "intend_to_leave",
+        "quote": "I should really be going",
+        "annotator": "b",
+        "id": "R11"
+      },
+      {
+        "kind": "unmapped",
+        "turn": "E1.T08",
+        "episode": 1,
+        "detail": "decide",
+        "quote": "I will decide for myself.",
+        "annotator": "a",
+        "id": "R25"
+      },
+      {
+        "kind": "unmapped",
+        "turn": "E1.T08",
+        "episode": 1,
+        "detail": "decide_for_self",
+        "quote": "I will decide for myself.",
+        "annotator": "b",
+        "id": "R27"
+      },
+      {
+        "kind": "unmapped",
+        "turn": "E1.T12",
+        "episode": 1,
+        "detail": "deliver_petition",
+        "quote": "deliver it to the King",
+        "annotator": "a",
+        "id": "R35"
+      },
+      {
+        "kind": "unmapped",
+        "turn": "E1.T12",
+        "episode": 1,
+        "detail": "deliver_item",
+        "quote": "and deliver it to the King",
+        "annotator": "b",
+        "id": "R37"
+      },
+      {
+        "kind": "unmapped",
+        "turn": "E2.T04",
+        "episode": 2,
+        "detail": "intend_to_inspect_items",
+        "quote": "I will have to look at these.",
+        "annotator": "b",
+        "id": "R60"
+      },
+      {
+        "kind": "unmapped",
+        "turn": "E2.T13",
+        "episode": 2,
+        "detail": "leave",
+        "quote": "Then I'll be on my way.",
+        "annotator": "a",
+        "id": "R90"
+      },
+      {
+        "kind": "unmapped",
+        "turn": "E2.T13",
+        "episode": 2,
+        "detail": "announce_departure",
+        "quote": "Then I'll be on my way.",
+        "annotator": "b",
+        "id": "R93"
+      }
+    ],
+    "seen": 3,
+    "rejected": 1
+  },
+  "grammar": 10,
+  "proposal": {
+    "decision": "patch",
+    "reason": "The reports are all declarations of an intention or decision to act, a speech act the base cannot write: the character is not going, giving or looking yet, so no existing verb fits, and the declaration is something a hearer plausibly responds to (the reaper would block the departure, the merchant may let him go). One verb with the existing content role, marked as a question so a part the character leaves open can stand as ?, covers every wording.",
+    "layer": "grammar",
+    "changes": {
+      "add_roles": [],
+      "add_verbs": [
+        {
+          "name": "intend",
+          "meaning": "Declare to someone an intention or decision of one's own to carry out an action, without carrying it out yet. The content is the intended action in braces; a ? inside it stands for a part of the action the character leaves open, such as where he will go.",
+          "roles": [
+            {
+              "name": "to",
+              "required": true
+            },
+            {
+              "name": "content",
+              "required": true
+            }
+          ],
+          "question": true,
+          "says": "{subject} declares to {to} an intention[: {content}]",
+          "effect": {
+            "changes": [],
+            "event": {
+              "name": "intend",
+              "args": [
+                "$subject",
+                "$to",
+                "$content"
+              ]
+            },
+            "memory": [
+              "$subject",
+              "$to"
+            ]
+          }
+        }
+      ]
+    },
+    "positive": [
+      {
+        "text": "Well, I should really be going - here, let me put this lock back on your lair where I found it.  It was obviously a mistake to come here, my love of tramping and exploring evidently got the best of me.",
+        "actor": "char:hiker",
+        "lines": [
+          "char:hiker: intend(to=char:reaper, content={char:hiker: go(place=?)})"
+        ]
+      },
+      {
+        "text": "Well, that doesn't seem right.  I must gather signatures for a petition and deliver it to the King so that he can correct this wrongness.",
+        "actor": "char:hiker",
+        "lines": [
+          "char:hiker: refuse(to=char:reaper)",
+          "char:hiker: intend(to=char:reaper, content={char:hiker: give(to=char:king, thing=item:petition)})"
+        ]
+      },
+      {
+        "text": "Then I'll be on my way.  I don't need to deal with you.",
+        "actor": "char:surface_dweller",
+        "lines": [
+          "char:surface_dweller: intend(to=char:merchant, content={char:surface_dweller: go(place=?)})",
+          "char:surface_dweller: refuse(to=char:merchant)"
+        ]
+      },
+      {
+        "text": "I will give the spear to you at dawn.",
+        "actor": "char:hunter",
+        "to": "char:smith",
+        "lines": [
+          "char:hunter: intend(to=char:smith, content={char:hunter: give(to=char:smith, thing=item:spear)})"
+        ]
+      }
+    ],
+    "negative": [
+      {
+        "text": "I'm leaving for the village right now.",
+        "actor": "char:trader",
+        "to": "char:guard",
+        "action": "leave for village",
+        "wrong": "char:trader: intend(to=char:guard, content={char:trader: go(place=loc:village)})",
+        "right": "char:trader: go(place=loc:village)",
+        "why": "The character is actually moving; go changes the location, while intend only records a declaration and changes nothing on the list."
+      },
+      {
+        "text": "You should really be going.",
+        "actor": "char:guard",
+        "to": "char:trader",
+        "wrong": "char:guard: intend(to=char:trader, content={char:trader: go(place=?)})",
+        "right": "char:guard: request(to=char:trader, content={char:trader: go(place=?)})",
+        "why": "The subject urges another character to act; the intention must be the subject's own, and urging someone to carry out an action is what request already covers."
+      }
+    ],
+    "expected": "This settles the reports of declared intention or decision whose intended act the base can already express (R8, R11, R35, R37, R90, R93); R25 and R60 become writable as soon as the verbs for their intended acts (deciding for oneself, looking at a thing) exist under their own gaps.",
+    "also_covers": []
+  },
+  "items": {
+    "verbs": [
+      "intend"
+    ],
+    "roles": [],
+    "facts": [],
+    "numbers": [],
+    "changedVerbs": []
+  },
+  "verification": {
+    "reannotated": [
+      {
+        "episode": 2,
+        "turn": "E2.T04",
+        "copy": "a",
+        "lines": [
+          "E2.T04 UNMAPPED | need_to_inspect_item | \"I will have to look at these.\"",
+          "E2.T04 UNMAPPED | be_plain | \"These are pretty plain compared to most of the unusual things found down here...\"",
+          "E2.T04 UNMAPPED | put_item_in_place | \"put bag in Stall\""
+        ],
+        "usesNew": false
+      },
+      {
+        "episode": 2,
+        "turn": "E2.T04",
+        "copy": "b",
+        "lines": [
+          "E2.T04 UNMAPPED | need_to_look_at_item | \"I will have to look at these.\"",
+          "E2.T04 UNMAPPED | be_plain | \"These are pretty plain compared to most of the unusual things found down here...\"",
+          "E2.T04 UNMAPPED | put_item_in | \"put bag in Stall\""
+        ],
+        "usesNew": false
+      },
+      {
+        "episode": 2,
+        "turn": "E2.T13",
+        "copy": "a",
+        "lines": [
+          "E2.T13 char:surface_dweller: intend(to=char:merchant, content={char:surface_dweller: go(place=?)})",
+          "E2.T13 char:surface_dweller: refuse(to=char:merchant)",
+          "E2.T13 UNMAPPED | take_item_from_place | \"get bag from Stall\""
+        ],
+        "usesNew": true
+      },
+      {
+        "episode": 2,
+        "turn": "E2.T13",
+        "copy": "b",
+        "lines": [
+          "E2.T13 char:surface_dweller: intend(to=char:merchant, content={char:surface_dweller: go(place=?)})",
+          "E2.T13 char:surface_dweller: refuse(to=char:merchant)",
+          "E2.T13 UNMAPPED | get_item_from | \"get bag from Stall\""
+        ],
+        "usesNew": true
+      },
+      {
+        "episode": 1,
+        "turn": "E1.T04",
+        "copy": "a",
+        "lines": [
+          "E1.T04 ~ char:hiker: intend(to=char:reaper, content={char:hiker: go(place=?)})",
+          "E1.T04 UNMAPPED | offer_return_item | \"let me put this lock back on your lair where I found it\"",
+          "E1.T04 UNMAPPED | get_item | \"get heavy lock\""
+        ],
+        "usesNew": true
+      },
+      {
+        "episode": 1,
+        "turn": "E1.T04",
+        "copy": "b",
+        "lines": [
+          "E1.T04 char:hiker: intend(to=char:reaper, content={char:hiker: go(place=?)})",
+          "E1.T04 UNMAPPED | ask_permission_to_put_item | \"let me put this lock back on your lair where I found it\"",
+          "E1.T04 UNMAPPED | get_item | \"get heavy lock\""
+        ],
+        "usesNew": true
+      },
+      {
+        "episode": 1,
+        "turn": "E1.T08",
+        "copy": "a",
+        "lines": [
+          "E1.T08 ~ char:hiker: refuse(to=char:reaper)",
+          "E1.T08 UNMAPPED | request_show_item | \"Show me the paperwork\"",
+          "E1.T08 UNMAPPED | decide | \"I will decide for myself\""
+        ],
+        "usesNew": false
+      },
+      {
+        "episode": 1,
+        "turn": "E1.T08",
+        "copy": "b",
+        "lines": [
+          "E1.T08 UNMAPPED | request_show_item | \"Show me the paperwork\"",
+          "E1.T08 char:hiker: refuse(to=char:reaper)"
+        ],
+        "usesNew": false
+      },
+      {
+        "episode": 1,
+        "turn": "E1.T12",
+        "copy": "a",
+        "lines": [
+          "E1.T12 char:hiker: refuse(to=char:reaper)",
+          "E1.T12 UNMAPPED | gather_signatures | \"I must gather signatures for a petition\"",
+          "E1.T12 ~ char:hiker: intend(to=char:reaper, content={char:hiker: give(to=char:king, thing=item:petition)})",
+          "E1.T12 UNMAPPED | correct_wrongness | \"so that he can correct this wrongness\""
+        ],
+        "usesNew": true
+      },
+      {
+        "episode": 1,
+        "turn": "E1.T12",
+        "copy": "b",
+        "lines": [
+          "E1.T12 char:hiker: refuse(to=char:reaper)",
+          "E1.T12 UNMAPPED | gather_signatures | \"gather signatures for a petition\"",
+          "E1.T12 ~ char:hiker: intend(to=char:reaper, content={char:hiker: give(to=char:king, thing=item:petition)})"
+        ],
+        "usesNew": true
+      }
+    ],
+    "adoption": 0.6,
+    "upheld": 0.3333333333333333,
+    "positivesUpheld": 0.8333333333333334,
+    "negativesRefused": 1,
+    "negatives": 2,
+    "answers": [
+      {
+        "id": "v1",
+        "line": "char:surface_dweller: intend(to=char:merchant, content={char:surface_dweller: go(place=?)})",
+        "words": "surface dweller declares to merchant an intention: [surface dweller goes to who or what (this is what is being asked)].",
+        "verdict": "no",
+        "reason": "The turn declares leaving, but names no who or what the surface dweller is going to."
+      },
+      {
+        "id": "v2",
+        "line": "char:hiker: intend(to=char:reaper, content={char:hiker: go(place=?)})",
+        "words": "hiker declares to reaper an intention: [hiker goes to who or what (this is what is being asked)].",
+        "verdict": "no",
+        "reason": "The turn declares leaving but gives no destination or person the hiker is going to."
+      },
+      {
+        "id": "v3",
+        "line": "char:hiker: intend(to=char:reaper, content={char:hiker: give(to=char:king, thing=item:petition)})",
+        "words": "hiker declares to reaper an intention: [hiker gives petition to king].",
+        "verdict": "yes",
+        "reason": "The hiker explicitly declares the intention to deliver the petition to the King."
+      },
+      {
+        "id": "pos1_1",
+        "line": "char:hiker: intend(to=char:reaper, content={char:hiker: go(place=?)})",
+        "words": "hiker declares to reaper an intention: [hiker goes to who or what (this is what is being asked)].",
+        "verdict": "no",
+        "reason": "The turn declares leaving but gives no destination or person the hiker is going to."
+      },
+      {
+        "id": "pos2_1",
+        "line": "char:hiker: refuse(to=char:reaper)",
+        "words": "hiker refuses reaper.",
+        "verdict": "yes",
+        "reason": "The hiker refuses to accept the reaper's ruling, rejecting it and declaring he will seek to overturn it."
+      },
+      {
+        "id": "pos2_2",
+        "line": "char:hiker: intend(to=char:reaper, content={char:hiker: give(to=char:king, thing=item:petition)})",
+        "words": "hiker declares to reaper an intention: [hiker gives petition to king].",
+        "verdict": "yes",
+        "reason": "The hiker states an intention to deliver a petition to the King."
+      },
+      {
+        "id": "pos3_1",
+        "line": "char:surface_dweller: intend(to=char:merchant, content={char:surface_dweller: go(place=?)})",
+        "words": "surface dweller declares to merchant an intention: [surface dweller goes to who or what (this is what is being asked)].",
+        "verdict": "yes",
+        "reason": "The surface dweller declares an intention to go on his way."
+      },
+      {
+        "id": "pos3_2",
+        "line": "char:surface_dweller: refuse(to=char:merchant)",
+        "words": "surface dweller refuses merchant.",
+        "verdict": "yes",
+        "reason": "The surface dweller refuses to deal with the merchant."
+      },
+      {
+        "id": "pos4_1",
+        "line": "char:hunter: intend(to=char:smith, content={char:hunter: give(to=char:smith, thing=item:spear)})",
+        "words": "hunter declares to smith an intention: [hunter gives spear to smith].",
+        "verdict": "yes",
+        "reason": "The hunter declares an intention to give the spear to the smith."
+      },
+      {
+        "id": "neg1",
+        "line": "char:trader: intend(to=char:guard, content={char:trader: go(place=loc:village)})",
+        "words": "trader declares to guard an intention: [trader goes to village].",
+        "verdict": "yes",
+        "reason": "The trader declares an intention to go to the village and acts on it."
+      },
+      {
+        "id": "neg2",
+        "line": "char:guard: intend(to=char:trader, content={char:trader: go(place=?)})",
+        "words": "guard declares to trader an intention: [trader goes to who or what (this is what is being asked)].",
+        "verdict": "no",
+        "reason": "The turn is an urging or advice that the trader should leave, not a declaration of intention by the guard."
+      }
+    ]
+  },
+  "result": "rejected",
+  "detail": "the checker upheld 33% of the new lines"
+}

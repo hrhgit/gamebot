@@ -1,0 +1,380 @@
+{
+  "group": {
+    "id": "G1-26",
+    "title": "emotes",
+    "layer": "grammar",
+    "note": "All are emotes (ponder, frown, blush, cry, groan, nod) that the grammar has no way to write.",
+    "items": [
+      {
+        "kind": "unmapped",
+        "turn": "E1.T04",
+        "episode": 1,
+        "detail": "ponder",
+        "quote": "ponder",
+        "annotator": "a",
+        "id": "R10"
+      },
+      {
+        "kind": "unmapped",
+        "turn": "E1.T10",
+        "episode": 1,
+        "detail": "frown",
+        "quote": "frown",
+        "annotator": "a",
+        "id": "R32"
+      },
+      {
+        "kind": "unmapped",
+        "turn": "E2.T06",
+        "episode": 2,
+        "detail": "blush",
+        "quote": "blush",
+        "annotator": "a",
+        "id": "R75"
+      },
+      {
+        "kind": "unmapped",
+        "turn": "E2.T10",
+        "episode": 2,
+        "detail": "cry",
+        "quote": "cry",
+        "annotator": "a",
+        "id": "R94"
+      },
+      {
+        "kind": "unmapped",
+        "turn": "E2.T12",
+        "episode": 2,
+        "detail": "groan",
+        "quote": "groan",
+        "annotator": "a",
+        "id": "R100"
+      },
+      {
+        "kind": "unmapped",
+        "turn": "E2.T14",
+        "episode": 2,
+        "detail": "nod",
+        "quote": "nod",
+        "annotator": "a",
+        "id": "R109"
+      }
+    ],
+    "seen": 1,
+    "rejected": 0
+  },
+  "grammar": 2,
+  "proposal": {
+    "decision": "patch",
+    "reason": "Emotes are visible gestures that bystanders respond to (the dark king's line in E2.T12 is a direct response to the snake crying), so they pass the response test; one verb with a word role for the gesture covers all six reported wordings without adding one verb per word.",
+    "layer": "grammar",
+    "changes": {
+      "add_roles": [
+        {
+          "name": "way",
+          "meaning": "the gesture or expression shown",
+          "kinds": [
+            "word"
+          ],
+          "words": [
+            "ponder",
+            "frown",
+            "blush",
+            "cry",
+            "groan",
+            "nod"
+          ]
+        }
+      ],
+      "add_verbs": [
+        {
+          "name": "emote",
+          "meaning": "Show a visible gesture or expression, such as pondering, frowning, blushing, crying, groaning or nodding.",
+          "roles": [
+            {
+              "name": "way",
+              "required": true
+            }
+          ],
+          "says": "{subject} shows a {way}",
+          "effect": {
+            "changes": [],
+            "event": {
+              "name": "emote",
+              "args": [
+                "$subject",
+                "$way"
+              ]
+            },
+            "memory": [
+              "$subject",
+              "$witnesses"
+            ]
+          }
+        }
+      ]
+    },
+    "positive": [
+      {
+        "text": "Hmm.. And how will this help me catch animals? It's but a bible.",
+        "actor": "char:hunter",
+        "lines": [
+          "char:hunter: emote(way=ponder)"
+        ]
+      },
+      {
+        "text": "It's not my fault their God created me with no hands!",
+        "actor": "char:snake",
+        "lines": [
+          "char:snake: emote(way=cry)"
+        ]
+      },
+      {
+        "text": "Agreed my lord. Shall we discuss the next plan?",
+        "actor": "char:snake",
+        "lines": [
+          "char:snake: emote(way=nod)"
+        ]
+      }
+    ],
+    "negative": [
+      {
+        "text": "The snake smiles warmly at the dark king's compliment.",
+        "actor": "char:snake",
+        "wrong": "char:snake: emote(way=smile)",
+        "right": "",
+        "why": "\"smile\" is not one of the words of the role \"way\"; a gesture outside the listed words cannot be written with this verb and would first need the role's word list extended."
+      },
+      {
+        "text": "The hunter shakes his fist at the parishioner in anger.",
+        "actor": "char:hunter",
+        "wrong": "char:hunter: emote(way=angry)",
+        "right": "",
+        "why": "\"angry\" names a feeling, not a gesture in the role's word list; a new gesture needs its own word added to the role, not a made-up value."
+      }
+    ],
+    "expected": "Settles G1-26: all six reported emotes (ponder, frown, blush, cry, groan, nod) become writable as a single emote line whose gesture is the value of the word role \"way\".",
+    "also_covers": []
+  },
+  "items": {
+    "verbs": [
+      "emote"
+    ],
+    "roles": [
+      "way"
+    ],
+    "facts": [],
+    "numbers": [],
+    "changedVerbs": []
+  },
+  "verification": {
+    "reannotated": [
+      {
+        "episode": 1,
+        "turn": "E1.T04",
+        "copy": "a",
+        "lines": [
+          "E1.T04 UNMAPPED | ask_how_item_help_catch_animals | \"And how will this help me catch animals?\"",
+          "E1.T04 UNMAPPED | be_mere_bible | \"It's but a bible.\"",
+          "E1.T04 char:hunter: emote(way=ponder)"
+        ],
+        "usesNew": true
+      },
+      {
+        "episode": 1,
+        "turn": "E1.T04",
+        "copy": "b",
+        "lines": [
+          "E1.T04 UNMAPPED | ask_help_catch_animals | \"And how will this help me catch animals?\"",
+          "E1.T04 UNMAPPED | dismiss_item | \"It's but a bible.\"",
+          "E1.T04 char:hunter: emote(way=ponder)"
+        ],
+        "usesNew": true
+      },
+      {
+        "episode": 1,
+        "turn": "E1.T10",
+        "copy": "a",
+        "lines": [
+          "E1.T10 UNMAPPED | propose_come_out_help_hunt | \"What if you come out and help me hunt instead?\"",
+          "E1.T10 UNMAPPED | be_dependant_on_meat | \"You are also dependant on the meat I bring back!\"",
+          "E1.T10 char:hunter: emote(way=frown)"
+        ],
+        "usesNew": true
+      },
+      {
+        "episode": 1,
+        "turn": "E1.T10",
+        "copy": "b",
+        "lines": [
+          "E1.T10 char:hunter: ask(to=char:parishioner, content={char:parishioner: go(place=loc:out)})",
+          "E1.T10 UNMAPPED | help_hunt | \"help me hunt instead?\"",
+          "E1.T10 UNMAPPED | be_dependent_on_meat | \"You are also dependant on the meat I bring back!\"",
+          "E1.T10 char:hunter: emote(way=frown)"
+        ],
+        "usesNew": true
+      },
+      {
+        "episode": 2,
+        "turn": "E2.T06",
+        "copy": "a",
+        "lines": [
+          "E2.T06 UNMAPPED | take_in | \"it is you who took me in\"",
+          "E2.T06 UNMAPPED | hunt_kind | \"my kind was hunted down in the name of their God\"",
+          "E2.T06 char:snake: emote(way=blush)"
+        ],
+        "usesNew": true
+      },
+      {
+        "episode": 2,
+        "turn": "E2.T06",
+        "copy": "b",
+        "lines": [
+          "E2.T06 UNMAPPED | thank | \"Thank you my lord\"",
+          "E2.T06 UNMAPPED | take_in | \"it is you who took me in\"",
+          "E2.T06 UNMAPPED | hunt_down | \"my kind was hunted down\"",
+          "E2.T06 char:snake: emote(way=blush)"
+        ],
+        "usesNew": true
+      },
+      {
+        "episode": 2,
+        "turn": "E2.T10",
+        "copy": "a",
+        "lines": [
+          "E2.T10 UNMAPPED | deny_fault | \"It's not my fault\"",
+          "E2.T10 UNMAPPED | create_without_hands | \"their God created me with no hands!\"",
+          "E2.T10 char:snake: emote(way=cry)"
+        ],
+        "usesNew": true
+      },
+      {
+        "episode": 2,
+        "turn": "E2.T10",
+        "copy": "b",
+        "lines": [
+          "E2.T10 UNMAPPED | deny_fault | \"It's not my fault\"",
+          "E2.T10 UNMAPPED | create | \"their God created me with no hands\"",
+          "E2.T10 char:snake: emote(way=cry)"
+        ],
+        "usesNew": true
+      },
+      {
+        "episode": 2,
+        "turn": "E2.T12",
+        "copy": "a",
+        "lines": [
+          "E2.T12 UNMAPPED | be_hurt | \"I am hurt\"",
+          "E2.T12 char:snake: affirm(to=char:dark_king)",
+          "E2.T12 char:snake: emote(way=groan)"
+        ],
+        "usesNew": true
+      },
+      {
+        "episode": 2,
+        "turn": "E2.T12",
+        "copy": "b",
+        "lines": [
+          "E2.T12 UNMAPPED | be_hurt | \"I am hurt\"",
+          "E2.T12 UNMAPPED | admit | \"I'll have to admit you have excellent taste.\"",
+          "E2.T12 char:snake: emote(way=groan)"
+        ],
+        "usesNew": true
+      },
+      {
+        "episode": 2,
+        "turn": "E2.T14",
+        "copy": "a",
+        "lines": [
+          "E2.T14 char:snake: affirm(to=char:dark_king)",
+          "E2.T14 UNMAPPED | discuss_plan | \"Shall we discuss the next plan?\"",
+          "E2.T14 char:snake: emote(way=nod)"
+        ],
+        "usesNew": true
+      },
+      {
+        "episode": 2,
+        "turn": "E2.T14",
+        "copy": "b",
+        "lines": [
+          "E2.T14 char:snake: affirm(to=char:dark_king)",
+          "E2.T14 UNMAPPED | discuss_plan | \"Shall we discuss the next plan?\"",
+          "E2.T14 char:snake: emote(way=nod)"
+        ],
+        "usesNew": true
+      }
+    ],
+    "adoption": 1,
+    "upheld": 1,
+    "positivesUpheld": 0,
+    "negativesRefused": 0,
+    "negatives": 0,
+    "answers": [
+      {
+        "id": "v1",
+        "line": "char:hunter: emote(way=ponder)",
+        "words": "hunter shows a ponder.",
+        "verdict": "yes",
+        "reason": "The turn explicitly includes the emote 'ponder' by the hunter."
+      },
+      {
+        "id": "v2",
+        "line": "char:hunter: emote(way=frown)",
+        "words": "hunter shows a frown.",
+        "verdict": "yes",
+        "reason": "The turn explicitly includes the emote 'frown' by the hunter."
+      },
+      {
+        "id": "v3",
+        "line": "char:snake: emote(way=blush)",
+        "words": "snake shows a blush.",
+        "verdict": "yes",
+        "reason": "The turn explicitly includes the emote 'blush' by the snake."
+      },
+      {
+        "id": "v4",
+        "line": "char:snake: emote(way=cry)",
+        "words": "snake shows a cry.",
+        "verdict": "yes",
+        "reason": "The turn explicitly includes the emote 'cry' by the snake."
+      },
+      {
+        "id": "v5",
+        "line": "char:snake: emote(way=groan)",
+        "words": "snake shows a groan.",
+        "verdict": "yes",
+        "reason": "The turn explicitly includes the emote 'groan' by the snake."
+      },
+      {
+        "id": "v6",
+        "line": "char:snake: emote(way=nod)",
+        "words": "snake shows a nod.",
+        "verdict": "yes",
+        "reason": "The turn's emote explicitly shows snake nodding."
+      },
+      {
+        "id": "pos1_1",
+        "line": "char:hunter: emote(way=ponder)",
+        "words": "hunter shows a ponder.",
+        "verdict": "no",
+        "reason": "The turn contains only speech; there is no emote or action showing a ponder."
+      },
+      {
+        "id": "pos2_1",
+        "line": "char:snake: emote(way=cry)",
+        "words": "snake shows a cry.",
+        "verdict": "no",
+        "reason": "The turn is speech only and shows no crying."
+      },
+      {
+        "id": "pos3_1",
+        "line": "char:snake: emote(way=nod)",
+        "words": "snake shows a nod.",
+        "verdict": "no",
+        "reason": "The turn is speech only; there is no nod emote or action."
+      }
+    ]
+  },
+  "result": "rejected",
+  "detail": "the checker did not uphold the patch's own positive examples"
+}

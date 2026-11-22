@@ -1,0 +1,449 @@
+{
+  "about": "主线。前情、五个阶段、几种结局，都已经落到这个世界自己的地方和人身上。这里写的是引擎和规则要用的部分（阶段、指路的话、走到下一阶段的标志）；谜底是什么、谁知道哪一块、四条路怎么走完，写在 content/story.json。",
+  "premise": [
+    "收获节的夜里，国王睡下了，再也没有醒来。到现在一个多月。",
+    "城堡对外说国王在养病。税吏不来了，商路乱了，林子里的东西越来越敢靠近村子。人人都在猜，没人知道实情。",
+    "玩家是个路过的旅人，在灰水河西岸的渡口村子柳渡落脚。这件事和他没有关系，除非他自己凑上去。"
+  ],
+  "player": "玩家没有任务栏，没有'必须去做'的事。他可以种地、摆渡、到处闲逛、只管自己发财。主线是世界里正在发生的最大的一件事：走到哪都听得到、看得到它的后果，顺着走下去越来越有意思；不理它，世界也照常回应玩家。",
+  "state": {
+    "about": "主线走到哪了，就是世界里的几个事实和一个数，和别的事实一样存、一样能被规则看到。",
+    "facts": [
+      {
+        "name": "stage",
+        "shape": "stage(story:main, stage:名字)",
+        "meaning": "主线现在在哪个阶段"
+      },
+      {
+        "name": "ending",
+        "shape": "ending(story:main, ending:名字)",
+        "meaning": "主线以哪种结局了结了"
+      },
+      {
+        "name": "asleep",
+        "shape": "asleep(谁)",
+        "meaning": "睡着不醒"
+      },
+      {
+        "name": "knows",
+        "shape": "knows(谁, secret:名字)",
+        "meaning": "知道一件不公开的事"
+      }
+    ],
+    "numbers": [
+      {
+        "name": "idle",
+        "shape": "idle(story:main)",
+        "meaning": "玩家已经连续多少拍没碰主线，算法见 pull"
+      }
+    ],
+    "初值": [
+      "stage(story:main, stage:rumor)",
+      "asleep(char:king)",
+      "at(char:king, loc:king_chamber)"
+    ]
+  },
+  "stages": [
+    {
+      "id": "rumor",
+      "name": "听说",
+      "where": "柳渡",
+      "what": "玩家在村子里，从人们嘴里和眼前的变化里知道：国王出事了。村子里的变化是具体的——告示上写着'缓税'，可被雨泡糊的小字里有'王上'；渡船不往上游开了；铁料断了两个月；商队北上没回来；林子里的狼敢靠近人了。",
+      "about": [
+        "char:king",
+        "char:old_priest",
+        "item:village_notice",
+        "loc:king_chamber"
+      ],
+      "about_note": "只算'问出了名堂'的几处：国王这件事本身、村口那张告示、礼拜堂里的神父。原来这里还列着船夫和整片村子，结果玩家在柳渡走两步就'碰了主线'、idle 永远归零，'漂久了拉一把'那条规则在最需要它的地方恰好永不触发。",
+      "ways": [
+        "跟村里任何人聊天，话都会拐到这件事上：小蒂、玛尔塔、阿尔玛、格里姆，一人一口。",
+        "村口界石上的告示（item:village_notice）：缓税，写字的人和被裁掉的小字。",
+        "渡口的格里姆：王城来人给了他一小把钱，让船别再往上游开。",
+        "客栈里的老柯：喝到第三杯，会说'这跟二十一年前一样'。"
+      ],
+      "leads": [
+        {
+          "who": "trait:person",
+          "line": "{tell sigh: asleep(char:king)}",
+          "means": "（叹气）国王还睡着，一直没醒。"
+        },
+        {
+          "who": "trait:person",
+          "line": "{tell: at(char:king, loc:king_chamber)}",
+          "means": "国王在王城银冠堡的最上面一层，谁也见不着。"
+        },
+        {
+          "who": "char:old_priest",
+          "line": "{tell: at(char:old_priest, loc:chapel_altar)}",
+          "means": "有些事，你得去礼拜堂问。"
+        },
+        {
+          "who": "char:child_ti",
+          "line": "{tell: not knows(player, secret:village_notice_lies)}",
+          "means": "告示上写的不是真的。我认得字。"
+        }
+      ],
+      "next_when": [
+        {
+          "heard": "{tell: asleep(char:king)}",
+          "meaning": "有人对玩家说了国王不醒的事"
+        }
+      ],
+      "idle_about": [
+        "char:king",
+        "char:old_priest",
+        "item:village_notice"
+      ]
+    },
+    {
+      "id": "road",
+      "name": "上路",
+      "where": "官道、石桥、对岸",
+      "what": "从柳渡去王城银冠城。路不好走了：石桥被巨魔戈姆占着，渡船停航，商队堵在对岸。",
+      "about": [
+        "loc:bridge_mid",
+        "char:bridge_troll",
+        "char:caravan_master",
+        "item:oar",
+        "char:grey_wolf"
+      ],
+      "ways": [
+        "过桥：对付守桥的巨魔（付过桥费、猜谜、趁它打盹、讲道理、硬闯）。",
+        "过河：让格里姆摆渡。他要一枚硬币，或者要你替他把船桨上的铁箍修好。",
+        "跟着商队走：巴托在银冠城的金鹿客栈。先帮他把'桥上有东西'这件事弄清楚，他才肯带人。",
+        "绕路：从对岸沿河往南走，路远，但没有人拦。"
+      ],
+      "leads": [
+        {
+          "who": "trait:person",
+          "line": "{tell: blocking(char:bridge_troll)}",
+          "means": "去王城的石桥上坐着个巨魔，谁也过不去。"
+        },
+        {
+          "who": "char:ferryman",
+          "line": "{tell: wants(char:ferryman, item:coin)}",
+          "means": "摆一趟渡，一枚硬币。"
+        },
+        {
+          "who": "char:innkeeper",
+          "line": "{tell: at(char:caravan_master, loc:city_inn)}",
+          "means": "商队的巴托在城里金鹿客栈，他们也要往北走。"
+        },
+        {
+          "who": "char:child_ti",
+          "line": "{tell: blocking(char:grey_wolf)}",
+          "means": "黑松林里有狼，你别一个人进去。"
+        }
+      ],
+      "next_when": [
+        {
+          "fact": "been(player, loc:city_gate_south)",
+          "meaning": "玩家从南门（石桥那边）来过银冠城"
+        },
+        {
+          "fact": "been(player, loc:city_gate_east)",
+          "meaning": "玩家从东门（摆渡、沿河那条路）来过银冠城"
+        }
+      ],
+      "idle_about": [
+        "loc:bridge_mid",
+        "char:bridge_troll",
+        "char:caravan_master"
+      ],
+      "arrive_text": "你站了一会儿才动。往北的那条路，今天有人走。"
+    },
+    {
+      "id": "castle",
+      "name": "进城堡",
+      "where": "银冠城、银冠堡",
+      "what": "城堡不放外人进去。国王寝宫那一层被封了，说是御医的意思——御医没说过这话。玩家得想办法进去，亲眼看到睡着的国王。",
+      "about": [
+        "loc:castle_outer",
+        "loc:king_chamber",
+        "char:king",
+        "char:steward",
+        "char:royal_healer",
+        "char:captain",
+        "char:watchman",
+        "item:lock"
+      ],
+      "ways": [
+        "给总管当帮手：塞维尔在找能替他跑腿的人，他要的是'事情有人办'的样子。",
+        "找御医：卡西安天天在药市，缺一味药——静湖的水。",
+        "夜里从厨房那道门溜进去：蓟说那道门夜里不上锁。",
+        "说服或者买通守卫：洛恩是阿尔玛的儿子，队长洛德有本子记着每道命令。"
+      ],
+      "leads": [
+        {
+          "who": "trait:person",
+          "line": "{tell: wants(char:steward, role:helper)}",
+          "means": "城堡的总管在找帮手。"
+        },
+        {
+          "who": "trait:person",
+          "line": "{tell: at(char:royal_healer, loc:herb_market)}",
+          "means": "御医每天都去药市，像在找什么。"
+        },
+        {
+          "who": "char:kitchen_girl",
+          "line": "{tell wink: not locked(item:lock)}",
+          "means": "（眨眼）城堡厨房那道小门，夜里不上锁。"
+        },
+        {
+          "who": "char:smith",
+          "line": "{tell: at(char:watchman, loc:castle_outer)}",
+          "means": "我儿子在银冠堡站岗，叫洛恩。你见着他，替我看一眼。"
+        }
+      ],
+      "next_when": [
+        {
+          "saw": "player: look(on=char:king)",
+          "meaning": "玩家亲眼打量了睡着的国王"
+        }
+      ],
+      "idle_about": [
+        "loc:king_chamber",
+        "char:king",
+        "char:steward",
+        "char:royal_healer"
+      ],
+      "arrive_text": "城门在你背后合上，回声在门洞里绕了两圈才散。"
+    },
+    {
+      "id": "cause",
+      "name": "查原因",
+      "where": "银冠堡、柳渡、荒丘、静湖、沼泽",
+      "what": "国王为什么不醒。知情的人各说各的，各有各的打算；线索散在城堡里、教堂里和城外。一个人的话要去对另一个人——神父绕开，御医查到边上，王后不说，老兵喝醉了才说，鬼魂还站在那一夜。",
+      "about": [
+        "char:old_priest",
+        "char:royal_healer",
+        "char:queen",
+        "char:old_soldier",
+        "char:ghost_soldier",
+        "char:lake_keeper",
+        "char:witch",
+        "loc:lake_altar",
+        "loc:barrow_graves"
+      ],
+      "ways": [
+        "一个一个地问知情的人，拿一个人的话去对另一个人的话（content/story.json 里 clue:priest → clue:ring → clue:ritual 是主链）。",
+        "找那一夜留下的东西：缺了三个月的年志、队长的小本子、烧掉一半的信、记数石。",
+        "去城外：荒丘问鬼魂，静湖问守湖人，沼泽问女巫。"
+      ],
+      "leads": [
+        {
+          "who": "trait:person",
+          "line": "{tell: feels(char:queen, mood:afraid)}",
+          "means": "王后在害怕什么。"
+        },
+        {
+          "who": "char:old_priest",
+          "line": "{tell: not knows(player, secret:lake_bargain)}",
+          "means": "二十一年前那场旱，你也该问问。"
+        },
+        {
+          "who": "char:old_soldier",
+          "line": "{tell: at(char:old_priest, loc:chapel_altar)}",
+          "means": "去问布兰神父。他知道，他只是不说。"
+        },
+        {
+          "who": "char:witch",
+          "line": "{tell: wants(char:witch, item:silver_ring)}",
+          "means": "换来的东西要拿东西换回去。这话我不白说。"
+        },
+        {
+          "who": "char:lake_keeper",
+          "line": "{tell: at(char:lake_keeper, loc:lake_keeper_hut)}",
+          "means": "湖边上有人守着。他不让人靠近，也不让人问。"
+        }
+      ],
+      "next_when": [
+        {
+          "fact": "knows(player, secret:kings_sleep)",
+          "meaning": "玩家知道了国王不醒的原因"
+        }
+      ],
+      "idle_about": [
+        "char:old_priest",
+        "char:royal_healer",
+        "char:queen",
+        "char:lake_keeper",
+        "char:witch",
+        "loc:lake_altar"
+      ],
+      "arrive_text": "你把几件原本不相干的事对上了。它们合起来只有一个样子——你现在知道是怎么回事了。"
+    },
+    {
+      "id": "method",
+      "name": "解法",
+      "where": "沼泽、荒丘、地洞",
+      "what": "知道原因还不够——要知道怎么把这件事了结。",
+      "about": [
+        "char:witch",
+        "char:lake_keeper",
+        "char:deserter",
+        "loc:witch_hut",
+        "loc:barrow_cave"
+      ],
+      "ways": [
+        "问女巫（她知道规矩）/ 从石板上认出来 / 问守湖人他守的是什么"
+      ],
+      "leads": [
+        {
+          "who": "char:witch",
+          "line": "{ask: knows(char:witch, secret:ritual_cure)}",
+          "means": "沼泽里那个女巫知道解约的规矩。"
+        },
+        {
+          "who": "char:deserter",
+          "line": "{ask: knows(char:deserter, secret:seven_witnesses)}",
+          "means": "地洞里那块石板是他刻的。"
+        }
+      ],
+      "next_when": [
+        {
+          "fact": "knows(player, secret:ritual_cure)",
+          "meaning": "玩家知道了怎么解"
+        }
+      ],
+      "idle_about": [
+        "char:witch",
+        "char:lake_keeper",
+        "loc:barrow_cave"
+      ],
+      "arrive_text": "你知道它为什么睡着了。可知道原因不会让它醒——你还得知道该拿什么去换。"
+    },
+    {
+      "id": "ring",
+      "name": "拿戒指",
+      "where": "静湖、守湖人小屋",
+      "what": "解约要带对的东西。那枚戒指不能空手去拿。",
+      "about": [
+        "loc:lake_island",
+        "loc:lake_altar",
+        "item:silver_ring",
+        "char:lake_keeper",
+        "char:lake_spirit"
+      ],
+      "ways": [
+        "湖底自己浮上来（站对地方、对的时辰）/ 守湖人交给你 / 用别的东西换"
+      ],
+      "leads": [
+        {
+          "who": "char:lake_keeper",
+          "line": "{ask: knows(char:lake_keeper, secret:ring_below)}",
+          "means": "守着湖的那个人知道戒指在哪儿。"
+        },
+        {
+          "who": "trait:person",
+          "line": "{tell: at(item:silver_ring, loc:lake_island)}",
+          "means": "戒指在湖心那块地方。"
+        }
+      ],
+      "next_when": [
+        {
+          "fact": "ending(story:main, ending:king_wakes)",
+          "meaning": "国王醒了"
+        },
+        {
+          "fact": "ending(story:main, ending:new_ruler)",
+          "meaning": "国王没醒，有人接了位"
+        },
+        {
+          "fact": "ending(story:main, ending:secret_kept)",
+          "meaning": "玩家拿了好处，没把实情说出去"
+        },
+        {
+          "fact": "ending(story:main, ending:walked_away)",
+          "meaning": "玩家走了，王国自己往下走"
+        }
+      ],
+      "idle_about": [
+        "loc:lake_altar",
+        "char:lake_keeper",
+        "char:lake_spirit"
+      ],
+      "arrive_text": "东西拿到了。现在缺的是地方和时辰。"
+    },
+    {
+      "id": "ending",
+      "name": "了结",
+      "where": "静湖、银冠堡、金鹿客栈",
+      "what": "玩家知道了原因，接下来怎么办由他选。每种选法都有人高兴、有人吃亏。",
+      "about": [
+        "item:silver_ring",
+        "loc:lake_altar",
+        "char:queen",
+        "char:steward",
+        "char:royal_healer",
+        "char:old_priest"
+      ],
+      "ways": [
+        "把戒指还回去（ending:king_wakes）：雨停，王国回到旱里，这一次没有人替它睡。",
+        "帮某个人接手王国（ending:new_ruler）：王印交到塞维尔或王后手里，雨继续下，顶层继续封着。",
+        "把秘密卖个好价钱（ending:secret_kept）：钱到手，王国照旧。",
+        "什么都不做，走开（ending:walked_away）。"
+      ],
+      "leads": [
+        {
+          "who": "trait:person",
+          "line": "{ask ponder: wants(player, ?)}",
+          "means": "（沉思）那你打算怎么办？"
+        },
+        {
+          "who": "char:steward",
+          "line": "{tell: wants(char:steward, mood:regent)}",
+          "means": "总管想当摄政。"
+        },
+        {
+          "who": "char:queen",
+          "line": "{tell sigh: wants(char:queen, mood:silence)}",
+          "means": "（叹气）王后只想让这件事别传出去。"
+        },
+        {
+          "who": "char:old_priest",
+          "line": "{tell: wants(char:old_priest, item:silver_ring)}",
+          "means": "那枚戒指，你要是找到了……"
+        }
+      ],
+      "idle_about": [
+        "item:silver_ring",
+        "loc:lake_altar",
+        "char:queen"
+      ],
+      "arrive_text": {
+        "king_wakes": "你把手里的东西放下了。雨是下午开始下的，不是小雨。你没有回头看湖。",
+        "new_ruler": "城门开了。有人在你身后说话，你没有听清是谁。这件事从这一刻起不归你管了。",
+        "secret_kept": "你手上多了一袋钱，比来的时候重。这座城里没有一个人知道你今天做过什么。这就是你要的。",
+        "walked_away": "界碑在这儿。再往前就不是柳渡了。你走了这么远，什么也没做——而世界没有等你。",
+        "default": "到这里，这件事就算有个结果了。剩下的路，你自己走。"
+      }
+    }
+  ],
+  "after": "了结不是游戏结束。世界按那种结局的样子接着走，玩家可以接着玩。",
+  "leaning": {
+    "about": "玩家想怎么玩都行，但世界的各种反馈都朝主线偏一点，他不会走得太远。设计每一样东西的时候都问一句：它和主线在哪一处连着。",
+    "说话": "角色回完玩家的话，没有别的要说，就带一句指路的话（规则里的 lead）。玩家问到什么，回答里尽量带上主线上的人、地方或东西。每个知情的人只说得出自己那一块，而且各有各的利害。",
+    "请托": "角色想要的东西、托玩家办的事，报酬（东西、消息、人情）在主线上用得着，要去的地方顺着主线的方向。例：铁匠要铁锭（castle 线，她儿子是守卫）；守湖人要一枚戒指（ending 线）；女巫要人的骨头（cause 线）。",
+    "东西": "主线上用得着的东西放在玩家平时走动会经过的地方，而且不止一处能弄到。银戒指在守湖人屋里；湖里也能再要一枚（问水里的东西要，它收东西也还东西）；年志、本子、信各有各的持有人。",
+    "对付敌人": "赢了往前走，输了留在原地或者退回上一处，不把人扔到远处。失败是付出代价，不是把路堵死：每个阶段都有不止一条路——桥过不去可以摆渡，摆渡不肯可以绕对岸。",
+    "地图": "路通向主线下一阶段的地方。离主线越远，地方越少、越小，走到头会绕回来：荒丘从官道西边岔出去，黑松林从官道东边岔出去，南边沼泽从南野出去，三条都是死巷，尽头都有一个人或一样东西指回主线。",
+    "世界的变化": "国王不醒的后果（税、商路、治安、流言）在哪里都看得到：枯的麦子、断的篱笆、低下去的河、敢靠近人的狼、封了的楼层、空了的肉铺钩子、一锅永远在煮的汤。玩家走到哪都被提醒有这件事。",
+    "支线": "要多。每条支线都和主线有一处相连：同一个人、同一样东西，或者同一个原因。content/story.json 的 side_quests 有八条，全部接在主线上。"
+  },
+  "pull": {
+    "about": "玩家离开主线久了，世界拉他一把。拉的力气分几档，越久越明显，但从不强迫。",
+    "idle": "idle(story:main) 是玩家已经连续多少拍没碰主线。玩家做的一件事、说的或听到的一句话里，出现了当前阶段 about 里的人、东西或地方，就算碰了主线，idle 归零；有人对玩家说了一句指路的话，也归零；否则每拍加 1。",
+    "always": "平时：角色的回话里带指路的话（见 leaning 的'说话'）。",
+    "nearby_speaks_up_after": 15,
+    "nearby_speaks_up": "idle 到了这个数：和玩家在同一个地方的人主动开口，说一句指路的话（rules/ 里的 person_speaks_up_when_player_drifts）。",
+    "comes_to_you_after": 30,
+    "comes_to_you": "idle 到了这个数：有人专门来找玩家，或者一件事直接发生在玩家眼前——柳渡的孩子跑来说河上来了个外乡人；银冠城贴出新告示；商队的人从南边回来。这需要角色会走动、世界会自己出事，写法由你们定。",
+    "never": "不把玩家传走，不锁死别的路，不因为偏离而惩罚玩家，不替玩家做决定。玩家一直不理主线，世界也照常回应他。",
+    "note": "15 和 30 是随手定的，试玩之后改。"
+  },
+  "open": "还没做的：阶段之间怎么被规则真正推进（next_when 的判定、stage 事实的改写）、角色主动走动和'世界自己出事'、结局之后的世界变化。",
+  "idle_about_note": "about 是设计上归主线的东西，给人做参照；idle_about 是专门算 idle 的窄表——只算“问出了名堂”的人、能读的东西、能成事的地方，不算路过的地方。两者原来是同一份，结果玩家在柳渡走两步就算碰了主线，idle 永远归零，“漂久了拉一把”那条在最需要它的地方恰好不触发。",
+  "arrive_text_note": "arrive_text 是主线推进到这一段的那一拍，引擎放在输出里的一句话，只出现一次。写法：不解释“你进入了新阶段”，只写一件此刻发生的、具体的事。第一段 rumor 是开局就有的，不写。"
+}

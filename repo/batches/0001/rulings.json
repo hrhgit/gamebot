@@ -1,0 +1,82 @@
+[
+  {
+    "case": "c1-1",
+    "turn": "1:E1.T03",
+    "writers": [
+      "a",
+      "b"
+    ],
+    "line": "char:parishioner: give(to=char:hunter, thing=item:bible)",
+    "verdict": "yes",
+    "strength": "soft",
+    "answers": [
+      {
+        "seat": "c1",
+        "answer": "yes",
+        "quote": "action: give bible to hunter",
+        "quoteOk": true,
+        "reason": "The turn's action explicitly shows the parishioner giving the bible to the hunter."
+      }
+    ]
+  },
+  {
+    "case": "c1-2",
+    "turn": "1:E1.T08",
+    "writers": [
+      "a",
+      "b"
+    ],
+    "line": "char:hunter: give(to=char:parishioner, thing=item:bible)",
+    "verdict": "yes",
+    "strength": "soft",
+    "answers": [
+      {
+        "seat": "c1",
+        "answer": "yes",
+        "quote": "action: give bible to parishioner",
+        "quoteOk": true,
+        "reason": "The turn's action explicitly shows the hunter giving the bible to the parishioner."
+      }
+    ]
+  },
+  {
+    "case": "c1-3",
+    "turn": "1:E1.T12",
+    "writers": [
+      "a",
+      "b"
+    ],
+    "line": "char:hunter: give(to=char:parishioner, thing=item:spear)",
+    "verdict": "yes",
+    "strength": "soft",
+    "answers": [
+      {
+        "seat": "c1",
+        "answer": "yes",
+        "quote": "action: give spear to parishioner",
+        "quoteOk": true,
+        "reason": "The turn's action explicitly shows the hunter giving the spear to the parishioner."
+      }
+    ]
+  },
+  {
+    "case": "c1-4",
+    "turn": "2:E2.T04",
+    "writers": [
+      "a",
+      "b"
+    ],
+    "line": "char:snake: give(to=char:dark_king, thing=item:bodies)",
+    "verdict": "yes",
+    "strength": "soft",
+    "answers": [
+      {
+        "seat": "c1",
+        "answer": "yes",
+        "quote": "action: give bodies to dark king",
+        "quoteOk": true,
+        "reason": "The turn's action explicitly shows the snake giving the bodies to the dark king."
+      }
+    ]
+  }
+]

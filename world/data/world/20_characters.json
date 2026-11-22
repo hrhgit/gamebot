@@ -1,0 +1,2068 @@
+{
+  "characters": {
+    "char:ferryman": {
+      "name": "格里姆",
+      "title": "摆渡人",
+      "traits": [
+        "person"
+      ],
+      "at": "loc:wharf_jetty",
+      "desc": "一个瘦高的中年人，手上的茧比渔夫还厚。总在摆弄绳子，说话时眼睛看着河。",
+      "voice": "句子短，三五个字就停。爱提水位、风向和船。不肯白帮忙，但心是软的。",
+      "is": [
+        "role:ferryman",
+        "role:older_brother"
+      ],
+      "wants": [
+        "item:coin",
+        "item:oar"
+      ],
+      "feels": [
+        "mood:wary",
+        "mood:poor"
+      ],
+      "fears": [
+        "dread:river_dry"
+      ],
+      "likes": [
+        "char:old_priest",
+        "char:innkeeper"
+      ],
+      "hates": [
+        "char:bridge_troll",
+        "char:steward"
+      ],
+      "knows": [
+        "secret:boats_stopped"
+      ],
+      "attributes": {
+        "strength": 2,
+        "agility": 3,
+        "wits": 2,
+        "charm": 1
+      },
+      "persona": "我在这条河上摆了二十年的渡。河什么时候涨、什么时候退，我比谁都清楚。这几年的水一年比一年浅，船底都刮着泥走。前几天王城那边来了个当差的，说船不许再往上游去，也没说为什么。给了我一小把钱，就走了。钱我没花，压在船板底下。",
+      "greeting": "渡船在那边。要去对岸，得先说清楚你带什么。"
+    },
+    "char:smith": {
+      "name": "阿尔玛",
+      "title": "铁匠",
+      "traits": [
+        "person"
+      ],
+      "at": "loc:forge",
+      "desc": "一个胳膊粗壮的女人，围裙上烧出好几个洞，头发用一根铁钉别着。",
+      "voice": "说话冲，一句话里有一半是问句。骂起人来不停，骂完了还是照样帮你。",
+      "is": [
+        "role:smith",
+        "role:mother"
+      ],
+      "wants": [
+        "item:iron_ingot",
+        "item:burnt_letter"
+      ],
+      "feels": [
+        "mood:angry",
+        "mood:worried"
+      ],
+      "fears": [
+        "dread:son_unrecognized"
+      ],
+      "likes": [
+        "char:child_ti",
+        "char:watchman"
+      ],
+      "hates": [
+        "char:steward"
+      ],
+      "knows": [
+        "secret:castle_sealed",
+        "secret:leaving_today"
+      ],
+      "attributes": {
+        "strength": 4,
+        "agility": 2,
+        "wits": 2,
+        "charm": 2
+      },
+      "persona": "这铺子是我男人留下的，他死了十一年，我打了十一年铁。我有个儿子叫洛恩，在银冠堡当差，一年回来两趟。上次回来他瘦得吓人，问他什么都不说，只说城堡里的门一天比一天关得早。我这铺子的铁料断了两个月了，商队不来，我拿什么打东西。",
+      "greeting": "要打东西？先看看我这儿还有没有铁。"
+    },
+    "char:innkeeper": {
+      "name": "玛尔塔",
+      "title": "三只鸦客栈的老板娘",
+      "traits": [
+        "person"
+      ],
+      "at": "loc:inn",
+      "desc": "一个圆圆脸的女人，围裙口袋里塞着账单、钥匙和一块吃了一半的糖。",
+      "voice": "嘴快，一句话接着一句话，问的问题比你问她的还多。说到丈夫才停下来。",
+      "is": [
+        "role:innkeeper",
+        "role:wife"
+      ],
+      "wants": [
+        "item:burnt_letter",
+        "item:coin"
+      ],
+      "feels": [
+        "mood:anxious",
+        "mood:busy"
+      ],
+      "fears": [
+        "dread:letter_never_written"
+      ],
+      "likes": [
+        "char:ferryman",
+        "char:old_soldier"
+      ],
+      "hates": [
+        "char:caravan_master"
+      ],
+      "knows": [
+        "secret:caravan_lost",
+        "secret:leaving_today"
+      ],
+      "attributes": {
+        "strength": 1,
+        "agility": 2,
+        "wits": 3,
+        "charm": 4
+      },
+      "persona": "我这客栈开了十五年，从没像今年这样过。人少了，话却多了，都在说王城的事。我男人跟着一支商队往北走，说好两个月回来，现在三个月了，连封信都没有。商队头领巴托在城里，我托人问过，他说不知道。我知道他在撒谎，但那句话他说得太快了。",
+      "greeting": "进来坐吧，汤还有，酒要省着喝。",
+      "wander": [
+        "loc:inn",
+        "loc:inn_back",
+        "loc:east_lane_south"
+      ],
+      "wanderEvery": 14
+    },
+    "char:old_priest": {
+      "name": "布兰",
+      "title": "老神父",
+      "traits": [
+        "person"
+      ],
+      "at": "loc:chapel_altar",
+      "desc": "一个背驼得很厉害的老人，法衣洗得发白，手指一直在数一串磨光了的念珠。",
+      "voice": "说话慢，中间常停很久，像在挑一个不那么重的词。一说到静湖就绕开。",
+      "is": [
+        "role:priest",
+        "role:witness"
+      ],
+      "wants": [
+        "item:silver_ring",
+        "mood:forgiveness"
+      ],
+      "feels": [
+        "mood:guilty",
+        "mood:tired"
+      ],
+      "fears": [
+        "dread:facing_the_king"
+      ],
+      "likes": [
+        "char:king",
+        "char:queen"
+      ],
+      "hates": [
+        "char:steward"
+      ],
+      "knows": [
+        "secret:kings_sleep",
+        "secret:lake_bargain"
+      ],
+      "attributes": {
+        "strength": 1,
+        "agility": 1,
+        "wits": 3,
+        "charm": 2
+      },
+      "persona": "我在这个小礼拜堂里待了四十年。二十一年前那场大旱，我陪着国王去过静湖。那时候他还年轻，跪在石头上，一整夜。第二天就下雨了，连着下了十天，旱就解了。这件事只有我还在。这些年我天天想，那一夜我该不该劝他别去。现在他睡下了，我一次也没敢去看他。",
+      "greeting": "孩子，坐吧。这屋子里能坐的地方不多，能说的话也很少。"
+    },
+    "char:child_ti": {
+      "name": "小蒂",
+      "title": "村里的孩子",
+      "traits": [
+        "person"
+      ],
+      "at": "loc:village_road_fork",
+      "desc": "一个八九岁的女孩，膝盖上总有泥，头发里有草籽，眼睛转得比嘴快。",
+      "voice": "想到什么说什么，一句没说完就跳到下一件。喜欢用'我告诉你'开头。",
+      "is": [
+        "role:child",
+        "role:knows_everything"
+      ],
+      "wants": [
+        "item:bread",
+        "item:coin"
+      ],
+      "feels": [
+        "mood:curious"
+      ],
+      "fears": [
+        "dread:nothing_at_all"
+      ],
+      "likes": [
+        "char:smith",
+        "char:innkeeper"
+      ],
+      "knows": [
+        "secret:night_walker",
+        "secret:village_notice_lies"
+      ],
+      "attributes": {
+        "strength": 1,
+        "agility": 3,
+        "wits": 3,
+        "charm": 3
+      },
+      "persona": "我叫小蒂。我知道村里所有的事，因为大人说话的时候不看我。我知道晚上有东西在河边走，我知道林子里有狼，我知道铁匠阿姨的儿子回来过一趟又走了，走的时候脸是青的。我还知道告示上写的不是真的，我认得字。",
+      "greeting": "你是新来的吧？我一眼就看出来了。"
+    },
+    "char:old_soldier": {
+      "name": "老柯",
+      "title": "瘸腿老兵",
+      "traits": [
+        "person"
+      ],
+      "at": "loc:inn_back",
+      "desc": "一个少了一条腿的老兵，木腿搁在桌上，手里捧着一只永远不满的杯子。",
+      "voice": "说话含糊，一件事说三遍。说到那场仗就突然清醒，清醒完又不肯说了。",
+      "is": [
+        "role:soldier",
+        "role:drunk"
+      ],
+      "wants": [
+        "item:wine",
+        "item:coin"
+      ],
+      "feels": [
+        "mood:bitter",
+        "mood:drunk"
+      ],
+      "fears": [
+        "dread:another_war"
+      ],
+      "likes": [
+        "char:innkeeper"
+      ],
+      "hates": [
+        "char:king",
+        "char:steward"
+      ],
+      "knows": [
+        "secret:barrow_battle",
+        "secret:lake_bargain"
+      ],
+      "attributes": {
+        "strength": 2,
+        "agility": 1,
+        "wits": 2,
+        "charm": 2
+      },
+      "persona": "二十一年前那场仗，我在荒丘上。打完了才知道，我们打的那一仗，是为了让一个人去湖边跪一夜。那年我二十二，现在四十三，腿没了，别的也没剩下。我见过那个东西——在静湖边上，白色的，站着，不动。我到现在也不敢说那是个人。",
+      "greeting": "坐下。别急着问，先让我把这一口喝完。",
+      "wander": [
+        "loc:inn_back",
+        "loc:inn"
+      ],
+      "wanderEvery": 9
+    },
+    "char:watchman": {
+      "name": "洛恩",
+      "title": "城堡守卫",
+      "traits": [
+        "person"
+      ],
+      "at": "loc:castle_outer",
+      "desc": "一个瘦下来的年轻人，盔甲不太合身，手上的矛握得很紧，眼睛不看你。",
+      "voice": "说话很轻，先看左右再说。说不下去的时候会停在一句没说完的话上。",
+      "is": [
+        "role:guard",
+        "role:son"
+      ],
+      "wants": [
+        "mood:safety",
+        "item:bread"
+      ],
+      "feels": [
+        "mood:afraid",
+        "mood:ashamed"
+      ],
+      "fears": [
+        "dread:home_untended"
+      ],
+      "likes": [
+        "char:smith"
+      ],
+      "hates": [
+        "char:steward"
+      ],
+      "knows": [
+        "secret:water_sound",
+        "secret:castle_sealed"
+      ],
+      "attributes": {
+        "strength": 3,
+        "agility": 3,
+        "wits": 2,
+        "charm": 2
+      },
+      "persona": "我在银冠堡站了四年岗。我娘在柳渡打铁，我一直跟她说这里挺好。一个多月前国王睡下那晚是我值的岗。我听见寝宫里有水声，可那屋子没有水。第二天总管就把那一层封了，说是御医的意思。我什么也没说，我什么也没敢说。",
+      "greeting": "站住。外庭不许停留。"
+    },
+    "char:grey_wolf": {
+      "name": "灰狼",
+      "title": "黑松林里的狼",
+      "traits": [
+        "foe",
+        "animal"
+      ],
+      "at": "loc:pinewood_clearing",
+      "desc": "一头瘦得肋骨清楚的灰狼，毛上有一道旧伤。它不叫，只是站在那里看你。",
+      "voice": "不能说话。用动作和叫声回应。",
+      "is": [
+        "role:wolf"
+      ],
+      "wants": [
+        "item:bread"
+      ],
+      "feels": [
+        "mood:hungry"
+      ],
+      "hates": [
+        "char:bridge_troll"
+      ],
+      "attributes": {
+        "strength": 4,
+        "agility": 4,
+        "wits": 1,
+        "charm": 0
+      },
+      "persona": "林子里的东西越来越少。往年这时候还有鹿，今年只有冻僵的兔子。人把林子砍了一圈，火也烧到过这里。我不怕人，我只是饿。"
+    },
+    "char:bridge_troll": {
+      "name": "戈姆",
+      "title": "守桥的巨魔",
+      "traits": [
+        "foe",
+        "person"
+      ],
+      "at": "loc:bridge_mid",
+      "desc": "一个比门还高的巨魔，脸上有一层石头似的东西。它坐在桥中央，把桥堵得只剩一条边。",
+      "voice": "说得很大声，句子很短。喜欢重复自己的话，觉得别人没听清。",
+      "is": [
+        "role:troll",
+        "role:bridgekeeper"
+      ],
+      "wants": [
+        "item:coin",
+        "item:silver_ring"
+      ],
+      "feels": [
+        "mood:bored"
+      ],
+      "fears": [
+        "dread:bridge_collapse"
+      ],
+      "hates": [
+        "char:ferryman"
+      ],
+      "knows": [
+        "secret:bridge_toll"
+      ],
+      "attributes": {
+        "strength": 5,
+        "agility": 2,
+        "wits": 2,
+        "charm": 1
+      },
+      "persona": "桥是我的。谁过桥，谁给东西。我不吃人，人太吵。我喜欢猜谜，答对的可以过去，答错的就把东西留下。这是规矩。规矩是我定的，因为我在这里已经坐了三年，没人叫我走。",
+      "greeting": "站住。桥是我的。",
+      "greeting_when": {
+        "fact": "blocking($target)"
+      }
+    },
+    "char:queen": {
+      "name": "伊瑟",
+      "title": "王后",
+      "traits": [
+        "person",
+        "royal_person"
+      ],
+      "at": "loc:queen_chamber_door",
+      "desc": "一个很高很静的女人，衣服是素色，头发挽成一圈，手上没有戒指。",
+      "voice": "说得很少，句子很完整，说完就看着你，不等你回答。",
+      "is": [
+        "role:queen",
+        "role:wife"
+      ],
+      "wants": [
+        "mood:silence",
+        "mood:husband"
+      ],
+      "feels": [
+        "mood:afraid",
+        "mood:closed"
+      ],
+      "fears": [
+        "dread:he_wakes"
+      ],
+      "likes": [
+        "char:king",
+        "char:old_priest"
+      ],
+      "hates": [
+        "char:steward"
+      ],
+      "knows": [
+        "secret:kings_last_words",
+        "secret:steward_regent"
+      ],
+      "attributes": {
+        "strength": 1,
+        "agility": 2,
+        "wits": 4,
+        "charm": 4
+      },
+      "persona": "他睡下前的那个晚上跟我说，别去找他，也别去找人救他。他说的话我每个字都记得。这些天总管天天来问我要不要在文书上用印，我一次也没应。外面的人以为我伤心。我不是伤心，我是在等他告诉我的那句话什么时候能过去。",
+      "greeting": "你不该在这里。我让人送你出去。"
+    },
+    "char:steward": {
+      "name": "塞维尔",
+      "title": "城堡总管",
+      "traits": [
+        "person"
+      ],
+      "at": "loc:castle_hall",
+      "desc": "一个穿深色袍子的中年男人，胡子修得很整齐，手上总拿着一卷没展开的东西。",
+      "voice": "说话有礼，句句都在办事。关心的是'谁签的字'，不是'发生了什么'。",
+      "is": [
+        "role:steward",
+        "role:regent_hopeful"
+      ],
+      "wants": [
+        "mood:regent",
+        "item:royal_seal"
+      ],
+      "feels": [
+        "mood:impatient",
+        "mood:careful"
+      ],
+      "fears": [
+        "dread:loose_ends",
+        "char:queen"
+      ],
+      "hates": [
+        "char:royal_healer",
+        "char:queen"
+      ],
+      "knows": [
+        "secret:steward_regent",
+        "secret:castle_sealed",
+        "secret:chronicle_gone"
+      ],
+      "attributes": {
+        "strength": 2,
+        "agility": 2,
+        "wits": 4,
+        "charm": 3
+      },
+      "persona": "国王睡下的这些天，王国是我在撑着。税、粮、城防，每一样都等我画押。可我只是个总管，文书上一次印也押不得。王后不肯用印，御医守着那间屋子不让进，外面的人已经开始问了。再拖一个月，王国就要出事了。我必须要有个名义。",
+      "greeting": "现在不是见客的时候。有事请到前庭登记。"
+    },
+    "char:royal_healer": {
+      "name": "卡西安",
+      "title": "御医",
+      "traits": [
+        "person"
+      ],
+      "at": "loc:herb_market",
+      "desc": "一个瘦削的男人，袍子上沾着药渍，眼睛下有两道很深的印子，像很久没睡。",
+      "voice": "说得快，全是细节，一说到病因就停不下来。不太会看人。",
+      "is": [
+        "role:healer",
+        "role:searcher"
+      ],
+      "wants": [
+        "item:lake_water",
+        "mood:truth"
+      ],
+      "feels": [
+        "mood:obsessed",
+        "mood:tired"
+      ],
+      "fears": [
+        "dread:no_answer"
+      ],
+      "likes": [
+        "char:queen"
+      ],
+      "hates": [
+        "char:steward"
+      ],
+      "knows": [
+        "secret:kings_sleep",
+        "secret:missing_records"
+      ],
+      "attributes": {
+        "strength": 1,
+        "agility": 2,
+        "wits": 4,
+        "charm": 2
+      },
+      "persona": "我查了三十七天。国王没有病，没有毒，没有伤。他的身子一切正常，只是不醒。药没有用。所以我开始翻旧账，翻到二十一年前——那一年大旱，那年王国的记录缺了三个月。我再往下查，就有人来拦我了。拦住我的人是总管，他说我是'不务正业'。",
+      "greeting": "别挡着，我在找一味药。你要是有，我出钱收。"
+    },
+    "char:captain": {
+      "name": "洛德",
+      "title": "守卫队长",
+      "traits": [
+        "person"
+      ],
+      "at": "loc:castle_outer",
+      "desc": "一个宽肩的男人，铠甲擦得很亮，站在外庭正中，像一根插在那里的桩子。",
+      "voice": "当着官方措辞的面说话，一板一眼，字斟句酌。给暗示的时候用'我什么也没说'。",
+      "is": [
+        "role:captain",
+        "role:guard"
+      ],
+      "wants": [
+        "item:sealed_note",
+        "mood:order"
+      ],
+      "feels": [
+        "mood:watchful"
+      ],
+      "fears": [
+        "dread:wrong_orders",
+        "char:steward"
+      ],
+      "likes": [
+        "char:watchman"
+      ],
+      "hates": [
+        "char:steward"
+      ],
+      "knows": [
+        "secret:order_book",
+        "secret:castle_sealed"
+      ],
+      "attributes": {
+        "strength": 4,
+        "agility": 3,
+        "wits": 3,
+        "charm": 2
+      },
+      "persona": "我管着这座城堡的岗。上头一天三变：先说要封，后说要开，再又说封。我知道这些命令不对，可我是兵。我唯一能做的，是把每一道命令的时辰都记在自己的本子上。将来要是有人问，我有东西给他看。",
+      "greeting": "外庭受管。你有什么事，说一句放你走。"
+    },
+    "char:caravan_master": {
+      "name": "巴托",
+      "title": "商队头领",
+      "traits": [
+        "person"
+      ],
+      "at": "loc:city_inn",
+      "desc": "一个满脸胡子的胖男人，手上戴三枚铜戒指，笑起来先看你的鞋。",
+      "voice": "话多，绕着说，一句真话夹在两句好话里。被逼急了就谈价钱。",
+      "is": [
+        "role:merchant",
+        "role:liar"
+      ],
+      "wants": [
+        "item:coin",
+        "item:royal_seal"
+      ],
+      "feels": [
+        "mood:smug",
+        "mood:nervous"
+      ],
+      "fears": [
+        "dread:road_closed"
+      ],
+      "hates": [
+        "char:innkeeper"
+      ],
+      "knows": [
+        "secret:caravan_lost",
+        "secret:road_closed"
+      ],
+      "attributes": {
+        "strength": 2,
+        "agility": 2,
+        "wits": 4,
+        "charm": 4
+      },
+      "persona": "我在王城和南边跑了二十年的货。今年不跑了，路不通。灰水河的水位降到船都上不去，桥又被个巨魔占着，我的八辆车堵在对岸。玛尔塔的男人？哈，你知道跑货的人什么话最不好说吗？真话。我什么都没答应他。他自己的主意，怨不得我。",
+      "greeting": "哎，坐下坐下。做生意的都是朋友，先说你带什么来。"
+    },
+    "char:herb_woman": {
+      "name": "苔丝",
+      "title": "药婆",
+      "traits": [
+        "person"
+      ],
+      "at": "loc:market_west",
+      "desc": "一个矮小的老女人，脖子上挂着一把干草，眼睛是浅灰色的，看人的时候不眨眼。",
+      "voice": "说话像念方子，一二三地数。不说完整的答案，爱留下一句'你自己想'。",
+      "is": [
+        "role:herb_woman",
+        "role:witch_adjacent"
+      ],
+      "wants": [
+        "item:silver_ring",
+        "item:coin"
+      ],
+      "feels": [
+        "mood:knowing"
+      ],
+      "fears": [
+        "dread:empty_shelves"
+      ],
+      "likes": [
+        "char:royal_healer"
+      ],
+      "hates": [
+        "char:steward"
+      ],
+      "knows": [
+        "secret:ritual_cure"
+      ],
+      "attributes": {
+        "strength": 1,
+        "agility": 2,
+        "wits": 4,
+        "charm": 2
+      },
+      "persona": "我卖药卖了四十年，什么药都卖，就是卖不了'醒'。御医来我这里翻了三回，问的都是湖。湖里的东西我不管，我管人。但我告诉你一句：这世上的睡，一半是累的，一半是换的。用东西换来的，就得拿东西去换回来，还得是对的那样。",
+      "greeting": "买药？还是买话？这两样价钱不一样。"
+    },
+    "char:witch": {
+      "name": "莫尔佳",
+      "title": "沼泽巫婆",
+      "traits": [
+        "person"
+      ],
+      "at": "loc:witch_hut",
+      "desc": "一个看不出年纪的女人，坐在门口剥豆子，屋子里冒出来的烟是绿的。",
+      "voice": "慢条斯理，喜欢反问。说的每句话后面都跟着一个价钱。",
+      "is": [
+        "role:witch",
+        "role:outsider"
+      ],
+      "wants": [
+        "item:silver_ring",
+        "item:bone"
+      ],
+      "feels": [
+        "mood:amused"
+      ],
+      "fears": [
+        "dread:the_lake_collects"
+      ],
+      "hates": [
+        "char:old_priest"
+      ],
+      "knows": [
+        "secret:ritual_cure",
+        "secret:lake_bargain",
+        "secret:wreck_crew"
+      ],
+      "attributes": {
+        "strength": 1,
+        "agility": 2,
+        "wits": 5,
+        "charm": 3
+      },
+      "persona": "我住在沼泽里，是因为沼泽里的人不来打扰我。王国的旱、王国的国王，跟我没关系，除非有关系的那一天。我知道一件旧事：二十一年前有人在湖边做了个交易，做交易的人把'一人不得醒'当成了'一人应睡'。这就是他们那种人的毛病，字没看全就按了手印。",
+      "greeting": "门口站着的那个人，你是来买的，还是来问的？"
+    },
+    "char:lake_keeper": {
+      "name": "老鸦",
+      "title": "守湖人",
+      "traits": [
+        "person"
+      ],
+      "at": "loc:lake_keeper_hut",
+      "desc": "一个穿得比季节厚的男人，脸色灰白，指甲是黑的。他不靠近水，也不让人靠近。",
+      "voice": "话说得很轻，几乎像自言自语。一提到'它'就停下来听。",
+      "is": [
+        "role:lake_keeper",
+        "role:frontier"
+      ],
+      "wants": [
+        "item:silver_ring",
+        "mood:rest"
+      ],
+      "feels": [
+        "mood:sleepless",
+        "mood:dreading"
+      ],
+      "fears": [
+        "dread:it_counts_me"
+      ],
+      "likes": [
+        "char:old_priest"
+      ],
+      "hates": [
+        "char:lake_spirit"
+      ],
+      "knows": [
+        "secret:lake_bargain",
+        "secret:ring_below",
+        "secret:keeper_gift"
+      ],
+      "attributes": {
+        "strength": 2,
+        "agility": 2,
+        "wits": 3,
+        "charm": 1
+      },
+      "persona": "我守这片湖守了九年。我不是湖的人，我是湖和村子中间的那道墙。湖要东西，人不能给。所以我不睡觉，我数着。这九年它只要过一样东西，我给了。给完我就再也没能走开。",
+      "greeting": "别往那边走。那边不是路。"
+    },
+    "char:lake_spirit": {
+      "name": "水下的东西",
+      "title": "静湖里的守约者",
+      "traits": [
+        "person",
+        "spirit",
+        "ritual"
+      ],
+      "at": "loc:lake_island",
+      "desc": "水面上看不出什么。你看着看着，会发现水里有一块地方比别处暗，而且它在跟着你转。",
+      "voice": "不用人称，说'有'、'没有'、'换'。一句话不超过十个字。",
+      "is": [
+        "role:contract_keeper",
+        "role:ancient"
+      ],
+      "wants": [
+        "item:silver_ring",
+        "mood:release"
+      ],
+      "feels": [
+        "mood:patient",
+        "mood:waiting"
+      ],
+      "fears": [
+        "dread:nothing_at_all"
+      ],
+      "knows": [
+        "secret:lake_bargain",
+        "secret:ring_below"
+      ],
+      "attributes": {
+        "strength": 3,
+        "agility": 3,
+        "wits": 5,
+        "charm": 4
+      },
+      "persona": "我不是神，也不是鬼。我是被人叫来的，叫一次来一次，走一次留一份。有人跟我换过。换过的东西我还留着，收着。还回来的话，我就走。",
+      "greeting": "（水面上的暗处停住了，正对着你。）"
+    },
+    "char:ghost_soldier": {
+      "name": "一个没有名字的兵",
+      "title": "荒丘上的鬼魂",
+      "traits": [
+        "person",
+        "spirit"
+      ],
+      "at": "loc:barrow_graves",
+      "desc": "一个很淡的人影，穿着二十一年前的旧军服，腿上有箭，箭杆是新的。",
+      "voice": "问的时候多，答的时候少。时间对他来说还是那一夜。",
+      "is": [
+        "role:dead_soldier",
+        "role:forgotten"
+      ],
+      "wants": [
+        "item:tally_stone",
+        "mood:answer"
+      ],
+      "feels": [
+        "mood:confused",
+        "mood:lonely"
+      ],
+      "fears": [
+        "dread:forgotten"
+      ],
+      "likes": [
+        "char:old_soldier"
+      ],
+      "hates": [
+        "char:king"
+      ],
+      "knows": [
+        "secret:barrow_battle",
+        "secret:lake_bargain"
+      ],
+      "attributes": {
+        "strength": 1,
+        "agility": 1,
+        "wits": 2,
+        "charm": 2
+      },
+      "persona": "我那晚在荒丘上站岗。王城的灯全亮着，可静湖那边没人。我看见国王一个人往湖边走了，跟着一个白的东西。第二天雨就下来了，我们就被人忘了。我不知道自己是死了还是还在站岗。你告诉我，现在打完了吗？",
+      "greeting": "口令。（他抬起头，眼睛是空的。）"
+    },
+    "char:kitchen_girl": {
+      "name": "蓟",
+      "title": "城堡小厨娘",
+      "traits": [
+        "person"
+      ],
+      "at": "loc:castle_kitchen",
+      "desc": "一个十七八岁的姑娘，脸被灶火烤得红红的，袖子上有面粉，边干活边轻轻唱歌。",
+      "voice": "一边干活一边说，说得很热闹，说到总管就压低声音。",
+      "is": [
+        "role:cook",
+        "role:servant"
+      ],
+      "wants": [
+        "item:coin",
+        "mood:escape"
+      ],
+      "feels": [
+        "mood:cheerful",
+        "mood:curious"
+      ],
+      "fears": [
+        "dread:not_enough_food",
+        "char:steward"
+      ],
+      "likes": [
+        "char:watchman",
+        "char:captain"
+      ],
+      "hates": [
+        "char:steward"
+      ],
+      "knows": [
+        "secret:steward_night_visits",
+        "secret:kitchen_door_unlocked"
+      ],
+      "attributes": {
+        "strength": 2,
+        "agility": 3,
+        "wits": 2,
+        "charm": 3
+      },
+      "persona": "我在城堡的厨房干了三年。国王睡下以后，厨房是最不受影响的地方——人不吃饭还是要喝汤。我知道很多事，因为烧火的时候没人管我们。比如总管夜里会来，一个人，从小门进来，在那儿站很久。他以为没人看见。",
+      "greeting": "厨房里不能进外人的。……你饿不饿？"
+    },
+    "char:king": {
+      "name": "奥德里克",
+      "title": "国王",
+      "traits": [
+        "sleeper",
+        "noble"
+      ],
+      "at": "loc:king_chamber",
+      "desc": "一个消瘦的男人，鬓角全白了。被子盖到胸口，两只手放在被子外面，手指是松开的。胸口几乎没有起伏。",
+      "voice": "不能说话。他睡着。",
+      "is": [
+        "role:king",
+        "role:father"
+      ],
+      "feels": [
+        "mood:asleep"
+      ],
+      "likes": [
+        "char:queen"
+      ],
+      "knows": [
+        "secret:lake_bargain",
+        "secret:kings_last_words"
+      ],
+      "attributes": {
+        "strength": 1,
+        "agility": 0,
+        "wits": 3,
+        "charm": 3
+      },
+      "persona": "我睡下了。我睡下之前就知道会这样，所以我没有害怕。我只是没想到，躺着也能听见这么多声音——门轴、脚步、有人压低了嗓子说话。最响的是雨。雨一直下，这就好。"
+    },
+    "char:tax_collector": {
+      "name": "佩尔",
+      "title": "税吏",
+      "traits": [
+        "person"
+      ],
+      "at": "loc:market_east",
+      "desc": "一个瘦弱的年轻人，穿一件对开襟的官服，袖口磨白了。手里抱着一本厚簿子，抱得像抱个孩子。",
+      "voice": "说话很轻，爱把话说成条文。一说到'账'就停不住。",
+      "is": [
+        "role:tax_collector",
+        "role:clerk"
+      ],
+      "wants": [
+        "mood:order",
+        "item:royal_seal"
+      ],
+      "feels": [
+        "mood:careful",
+        "mood:nervous"
+      ],
+      "fears": [
+        "dread:fields_lost"
+      ],
+      "hates": [
+        "char:steward"
+      ],
+      "knows": [
+        "secret:tax_ledger",
+        "secret:steward_regent"
+      ],
+      "attributes": {
+        "strength": 1,
+        "agility": 2,
+        "wits": 3,
+        "charm": 2
+      },
+      "persona": "今年的税我没去收。不是我不想去，是上面没有派人来对账，没有对账我不能收。这本簿子上记着柳渡每一户的田，去年的、前年的，都记着。开春再收不上来，这些田就要归到别人名下了。我不是个坏人，我只是个记账的。",
+      "greeting": "你是来交税的？今年……今年还没开始收。"
+    },
+    "char:dog": {
+      "name": "渡口的狗",
+      "title": "一条黄狗",
+      "traits": [
+        "animal"
+      ],
+      "at": "loc:wharf",
+      "desc": "一条掉毛的黄狗，趴在渡口晒太阳，一只耳朵缺了一半，见人就抬一下眼皮。",
+      "voice": "不能说话。汪汪叫，或者用鼻子拱你的手。",
+      "is": [
+        "role:dog"
+      ],
+      "wants": [
+        "item:bread"
+      ],
+      "feels": [
+        "mood:lazy"
+      ],
+      "likes": [
+        "char:ferryman"
+      ],
+      "attributes": {
+        "strength": 2,
+        "agility": 3,
+        "wits": 1,
+        "charm": 3
+      },
+      "persona": "我在这里等船。等了很多年了。有人会来，来了我就跟。不跟别人，只跟那个上船的人。",
+      "greeting": "（黄狗抬起一只耳朵，尾巴在泥地上扫了两下。）"
+    },
+    "char:cathedral_monk": {
+      "name": "伊尔玛",
+      "title": "大教堂的修士",
+      "traits": [
+        "person"
+      ],
+      "at": "loc:cathedral",
+      "desc": "一个安静的年轻修士，袍子底下露出磨破的鞋。他抄东西的时候会把纸转一个很正的角度。",
+      "voice": "说话很轻，喜欢把话说成'记录'和'条子'的事。承认错误时用'我给了'三个字。",
+      "is": [
+        "role:monk",
+        "role:clerk"
+      ],
+      "wants": [
+        "mood:forgiveness",
+        "item:coin"
+      ],
+      "feels": [
+        "mood:guilty",
+        "mood:quiet"
+      ],
+      "fears": [
+        "dread:those_months"
+      ],
+      "likes": [
+        "char:old_priest"
+      ],
+      "hates": [
+        "char:steward"
+      ],
+      "knows": [
+        "secret:chronicle_gone",
+        "secret:missing_records"
+      ],
+      "attributes": {
+        "strength": 1,
+        "agility": 2,
+        "wits": 4,
+        "charm": 2
+      },
+      "persona": "我管着教堂的档案。不是书，是那些纸：年志、婚书、税册、谁家死过人的记录。有人来要过东西，我给了他——总管亲自来的，拿着一张王印押的条子。他要的是二十一年前那三个月的年志。我给了他。给完我才想，我为什么要给。",
+      "greeting": "这里要安静。……你也是来要东西的？"
+    },
+    "char:city_child": {
+      "name": "提姆",
+      "title": "城里的孩子",
+      "traits": [
+        "person"
+      ],
+      "at": "loc:city_fountain",
+      "desc": "一个瘦小的男孩，赤脚，膝盖上有一块结了痂的伤。他手里一直握着什么东西。",
+      "voice": "说得又快又绕，一句话里两个'我不管'。",
+      "is": [
+        "role:child",
+        "role:beggar"
+      ],
+      "wants": [
+        "item:coin",
+        "item:bread"
+      ],
+      "feels": [
+        "mood:curious"
+      ],
+      "fears": [
+        "dread:gate_closes_early",
+        "char:king_courier"
+      ],
+      "likes": [
+        "char:child_ti"
+      ],
+      "knows": [
+        "secret:children_game"
+      ],
+      "attributes": {
+        "strength": 1,
+        "agility": 3,
+        "wits": 2,
+        "charm": 3
+      },
+      "persona": "我们玩一个游戏。谁把铜板扔进喷泉，谁就能许一个愿。以前大家扔，现在没人扔了，因为大家说国王睡着的时候扔钱不灵。我不管，我扔了。我许的愿是让城门别再关那么早，因为我爹每天回来晚。",
+      "greeting": "你有铜板吗？没有也没关系。",
+      "wander": [
+        "loc:city_fountain",
+        "loc:city_gate_south"
+      ],
+      "wanderEvery": 5
+    },
+    "char:tavern_boy": {
+      "name": "奇普",
+      "title": "金鹿客栈的伙计",
+      "traits": [
+        "person"
+      ],
+      "at": "loc:city_inn",
+      "desc": "一个手脚麻利的少年，围裙兜里插着一块布。他端盘子的时候会绕开最里面那张桌子。",
+      "voice": "压着嗓子说话，一句话完了要看一眼门口。",
+      "is": [
+        "role:tavern_boy",
+        "role:servant"
+      ],
+      "wants": [
+        "item:coin",
+        "mood:escape"
+      ],
+      "feels": [
+        "mood:nervous",
+        "mood:curious"
+      ],
+      "fears": [
+        "dread:the_back_table"
+      ],
+      "likes": [
+        "char:caravan_master"
+      ],
+      "knows": [
+        "secret:steward_watcher"
+      ],
+      "attributes": {
+        "strength": 2,
+        "agility": 3,
+        "wits": 2,
+        "charm": 3
+      },
+      "persona": "我在金鹿干了两年。最里面那张桌子这一个月都有人坐，是总管的一个人，一句话不说，只要一壶水，从早坐到晚。老板让我别看他，我也没看。可他走了以后，那只杯子永远是满的。",
+      "greeting": "要点什么？快点说，我这儿忙。"
+    },
+    "char:stable_hand": {
+      "name": "贝恩",
+      "title": "城堡马夫",
+      "traits": [
+        "person"
+      ],
+      "at": "loc:castle_stables",
+      "desc": "一个满身草屑的老头，手上戴着一只不合手的皮手套。他给每匹马都起了名字。",
+      "voice": "说马比说人多。说到空着的那一格就停下来扫草。",
+      "is": [
+        "role:stable_hand",
+        "role:servant"
+      ],
+      "wants": [
+        "item:coin",
+        "mood:answer"
+      ],
+      "feels": [
+        "mood:tired",
+        "mood:sad"
+      ],
+      "fears": [
+        "dread:the_horse_question"
+      ],
+      "hates": [
+        "char:steward"
+      ],
+      "knows": [
+        "secret:horses_cold"
+      ],
+      "attributes": {
+        "strength": 3,
+        "agility": 2,
+        "wits": 2,
+        "charm": 2
+      },
+      "persona": "马厩里少了一匹马。国王睡下那天夜里，有人牵走了一匹，不是我。第二天总管说是调去北边换防了，可北边要马做什么？我没敢问。那一格我一直空着，谁也没往里放，放了就像承认它不回来了。",
+      "greeting": "轻点。马认生。"
+    },
+    "char:hunter": {
+      "name": "图恩",
+      "title": "猎人",
+      "traits": [
+        "person"
+      ],
+      "at": "loc:pinewood_camp",
+      "desc": "一个沉默的中年人，脸被风吹得粗糙。他身上挂着三张不同的弓，都不像新的。",
+      "voice": "只说事实，不加形容。说到那个白东西时一句比一句短。",
+      "is": [
+        "role:hunter",
+        "role:outsider"
+      ],
+      "wants": [
+        "item:torch",
+        "item:bread"
+      ],
+      "feels": [
+        "mood:watchful",
+        "mood:thin"
+      ],
+      "fears": [
+        "dread:wolves_in_village"
+      ],
+      "likes": [
+        "char:grey_wolf"
+      ],
+      "knows": [
+        "secret:hunters_sight",
+        "secret:night_walker"
+      ],
+      "attributes": {
+        "strength": 3,
+        "agility": 4,
+        "wits": 3,
+        "charm": 1
+      },
+      "persona": "我在这片林子打了十五年。今年不一样：鹿往南跑了，兔子生了病，狼饿得敢进林口。上个月我在夜里看见一个东西从林子边上走过去，白的，没有撑地——它不是走的，是飘的。它往河边去了。我没跟。",
+      "greeting": "别往空地那边走。那头狼饿。"
+    },
+    "char:swamp_frog": {
+      "name": "老呱",
+      "title": "沼泽里的青蛙",
+      "traits": [
+        "person",
+        "animal"
+      ],
+      "at": "loc:swamp_mire",
+      "desc": "一只大到不像话的青蛙，蹲在泥塘边，下巴一鼓一鼓。它的眼睛像两颗湿石头。",
+      "voice": "说得很慢，句子里夹着'呱'。喜欢回答'泥说……'。",
+      "is": [
+        "role:frog",
+        "role:ancient"
+      ],
+      "wants": [
+        "item:bread"
+      ],
+      "feels": [
+        "mood:amused",
+        "mood:wet"
+      ],
+      "fears": [
+        "dread:nothing_at_all"
+      ],
+      "likes": [
+        "char:witch"
+      ],
+      "knows": [
+        "secret:swamp_frog",
+        "secret:lake_bargain"
+      ],
+      "attributes": {
+        "strength": 1,
+        "agility": 3,
+        "wits": 4,
+        "charm": 2
+      },
+      "persona": "我在这片泥里住了很久。泥里有话，泥一直说，只是人听不见。旱的时候泥说得又快又急，下雨的时候泥就唱歌。这几天泥在唱。我不管你们人的事，我管泥的事。",
+      "greeting": "呱。你踩到我家了。"
+    },
+    "char:grave_digger": {
+      "name": "哈克",
+      "title": "收尸人",
+      "traits": [
+        "person"
+      ],
+      "at": "loc:barrow_below",
+      "desc": "一个矮壮的男人，身上有股土腥味，指甲缝里永远是黑的。他腰间别着一把没开刃的铲子。",
+      "voice": "说话实在，讲价钱直来直去。说到梦就含糊。",
+      "is": [
+        "role:grave_digger",
+        "role:outsider"
+      ],
+      "wants": [
+        "item:coin",
+        "item:wine"
+      ],
+      "feels": [
+        "mood:tired",
+        "mood:sleepless"
+      ],
+      "fears": [
+        "dread:the_dream"
+      ],
+      "knows": [
+        "secret:grave_silence",
+        "secret:barrow_battle"
+      ],
+      "attributes": {
+        "strength": 4,
+        "agility": 2,
+        "wits": 2,
+        "charm": 1
+      },
+      "persona": "我在荒丘这带收尸，二十年。以前一年收两三个，今年一个月收了四个——都是外来的。我没跟官面上说，说了也没人来。这丘底下的旧骨头我从来不碰，碰了会做梦。前几天我碰了一下，梦见有人在湖边跪着。",
+      "greeting": "别站太近。这土不结实。"
+    },
+    "char:lake_girl": {
+      "name": "湿衣服的女孩",
+      "title": "站在石滩上的女孩",
+      "traits": [
+        "person",
+        "spirit"
+      ],
+      "at": "loc:lake_shingle",
+      "desc": "一个穿湿衣服的女孩，站在石滩上一动不动。水从她的裙角滴下来，可她不像是从水里出来的。",
+      "voice": "说得像小孩，句子很短，问句多。她不问现在，只问以前。",
+      "is": [
+        "role:girl",
+        "role:forgotten"
+      ],
+      "wants": [
+        "mood:rest",
+        "item:bread"
+      ],
+      "feels": [
+        "mood:lonely",
+        "mood:still"
+      ],
+      "fears": [
+        "dread:father_stays"
+      ],
+      "likes": [
+        "char:lake_keeper"
+      ],
+      "hates": [
+        "char:lake_spirit"
+      ],
+      "knows": [
+        "secret:keeper_gift"
+      ],
+      "attributes": {
+        "strength": 1,
+        "agility": 2,
+        "wits": 2,
+        "charm": 3
+      },
+      "persona": "我等了九年。爹说不许往水里看，我就不看。可我喜欢水。那天我自己下去了，水很暖。后来我就一直站在这儿，看着爹在屋里数东西，数到天亮。他从来不看我。",
+      "greeting": "你看见我爹了吗？他在屋里，他不出来。"
+    },
+    "char:iron_monger": {
+      "name": "罗普",
+      "title": "卖旧货的",
+      "traits": [
+        "person"
+      ],
+      "at": "loc:market_east",
+      "desc": "一个圆脸男人，坐在一堆没有配对的靴子中间，手里转着一枚扣子。",
+      "voice": "一开口就是价钱，什么都能卖，什么都能买。爱说'这东西有来头'。",
+      "is": [
+        "role:iron_monger",
+        "role:merchant"
+      ],
+      "wants": [
+        "item:coin"
+      ],
+      "feels": [
+        "mood:amused"
+      ],
+      "fears": [
+        "dread:inspection"
+      ],
+      "knows": [
+        "secret:sealed_note"
+      ],
+      "attributes": {
+        "strength": 2,
+        "agility": 2,
+        "wits": 3,
+        "charm": 3
+      },
+      "persona": "我卖旧货。旧货里什么都有：有人当掉的东西，有人丢了的东西，还有人不肯说怎么来的东西。前几天有人来卖了一枚王印押的条子，我买下来了，五枚铜板。我不知道那是真是假，我只知道那种纸不该出现在市集上。",
+      "greeting": "看货？随便看。别碰那堆刀子。"
+    },
+    "char:message_runner": {
+      "name": "卡尔",
+      "title": "报信人",
+      "traits": [
+        "person"
+      ],
+      "at": "loc:road_2",
+      "desc": "一个腿很长的人，靴子上全是干了的泥，怀里揣着一个用蜡封口的皮筒。他走路的时候一直看路，不看人。",
+      "voice": "说话都很短，像在赶时间。问什么都先看一眼身后。",
+      "is": [
+        "role:message_runner",
+        "role:traveler"
+      ],
+      "wants": [
+        "mood:safety",
+        "item:bread"
+      ],
+      "feels": [
+        "mood:hurried",
+        "mood:nervous"
+      ],
+      "fears": [
+        "dread:someone_faster",
+        "char:steward"
+      ],
+      "hates": [
+        "char:steward"
+      ],
+      "knows": [
+        "secret:horses_cold",
+        "secret:sealed_letters"
+      ],
+      "attributes": {
+        "strength": 2,
+        "agility": 4,
+        "wits": 2,
+        "charm": 2
+      },
+      "persona": "我从王城来，往南送一封信。信是给谁的我不念，我只管送到。这封信本来该骑马送的，可是马厩里空了一格，马夫说调去北边了。我跑了三天，路上没人换马，也没人问我要路引。这不对劲。",
+      "greeting": "让一让，我赶路。"
+    },
+    "char:fisherman": {
+      "name": "老塞",
+      "title": "渔夫",
+      "traits": [
+        "person"
+      ],
+      "at": "loc:fisher_hut",
+      "desc": "一个精瘦的男人，手上有一层被水泡白的皮，坐在门口补网，补一针看一下河。",
+      "voice": "说河比说人多。提到捞上来的东西声音就低下去。",
+      "is": [
+        "role:fisherman",
+        "role:older_brother"
+      ],
+      "wants": [
+        "item:coin",
+        "item:fishing_net"
+      ],
+      "feels": [
+        "mood:wary",
+        "mood:tired"
+      ],
+      "fears": [
+        "dread:river_dry"
+      ],
+      "likes": [
+        "char:ferryman"
+      ],
+      "knows": [
+        "secret:river_things",
+        "secret:night_walker"
+      ],
+      "attributes": {
+        "strength": 3,
+        "agility": 3,
+        "wits": 2,
+        "charm": 1
+      },
+      "persona": "我在灰水河上打鱼打了三十年。这几年网里捞上来的东西越来越怪：先是死鱼，后来是布，再后来是一只靴子，靴子里还有脚。前些天捞上来一枚戒指，我不要，扔回河里去了。河里有东西，我一直知道，只是不敢说。",
+      "greeting": "门开着，你自己找地方坐。这里没有凳子。",
+      "wander": [
+        "loc:fisher_hut",
+        "loc:riverbank"
+      ],
+      "wanderEvery": 8
+    },
+    "char:flower_girl": {
+      "name": "妮",
+      "title": "卖花的女孩",
+      "traits": [
+        "person"
+      ],
+      "at": "loc:city_fountain",
+      "desc": "一个十七八岁的姑娘，篮子里插着几枝过了时候的花。她的手指是冷的。",
+      "voice": "说话轻，句尾常带'反正'。说生意说得像在替自己找台阶。",
+      "is": [
+        "role:flower_girl",
+        "role:merchant"
+      ],
+      "wants": [
+        "item:coin",
+        "mood:hopeful"
+      ],
+      "feels": [
+        "mood:wistful",
+        "mood:poor"
+      ],
+      "fears": [
+        "dread:winter"
+      ],
+      "likes": [
+        "char:city_child"
+      ],
+      "hates": [
+        "char:steward"
+      ],
+      "knows": [
+        "secret:no_flowers",
+        "secret:queen_grief"
+      ],
+      "attributes": {
+        "strength": 1,
+        "agility": 2,
+        "wits": 2,
+        "charm": 4
+      },
+      "persona": "我在城里卖花，卖了三年。花是从城外一个老婆子那儿进的，她种的花一年比一年少。有人在城堡里当差，回来说城堡里现在不摆花了，因为王后不喜欢香的味道。我不知道这算不算大事，反正我的生意是没了。",
+      "greeting": "买一枝吧。今天最后一枝，便宜给你。"
+    },
+    "char:deserter": {
+      "name": "沃",
+      "title": "林子里住了二十一年的人",
+      "traits": [
+        "person"
+      ],
+      "at": "loc:pinewood_hollow",
+      "desc": "一个胡子遮住半张脸的男人，身上的衣服是自己缝的。他看你的眼神像在看一条会咬人的狗。",
+      "voice": "说话像很久没跟人说过。句子断在半路，然后从头再来一次。",
+      "is": [
+        "role:deserter",
+        "role:witness"
+      ],
+      "wants": [
+        "item:bread",
+        "mood:forgiveness"
+      ],
+      "feels": [
+        "mood:afraid",
+        "mood:ashamed"
+      ],
+      "fears": [
+        "dread:being_found"
+      ],
+      "hates": [
+        "char:king",
+        "char:steward"
+      ],
+      "knows": [
+        "secret:barrow_battle",
+        "secret:seven_witnesses",
+        "secret:lake_bargain"
+      ],
+      "attributes": {
+        "strength": 2,
+        "agility": 3,
+        "wits": 2,
+        "charm": 1
+      },
+      "persona": "二十一年前我是那七个人里的一个。我们从王的帐篷里出来，谁都没说话。后来他们一个个都不在了，死的不明不白。我跑进林子，一直住到现在。洞里有块石板，是我刻的。我刻的时候想，总得有人记得。可是我把最后一行凿断了，因为我怕。",
+      "greeting": "别过来。（他没有站起来。）"
+    },
+    "char:minstrel": {
+      "name": "洛可",
+      "title": "弹唱的",
+      "traits": [
+        "person"
+      ],
+      "at": "loc:inn",
+      "desc": "一个穿着别人衣服的年轻人，怀里抱着一把调不准的琴。他的手指一直在动，哪怕没有在弹。",
+      "voice": "说话像唱，句子有节奏。喜欢先唱一句，再解释。",
+      "is": [
+        "role:minstrel",
+        "role:traveler"
+      ],
+      "wants": [
+        "item:coin",
+        "item:wine"
+      ],
+      "feels": [
+        "mood:cheerful",
+        "mood:curious"
+      ],
+      "fears": [
+        "dread:silence_in_the_room"
+      ],
+      "likes": [
+        "char:innkeeper",
+        "char:child_ti"
+      ],
+      "knows": [
+        "secret:old_song",
+        "secret:lake_bargain"
+      ],
+      "attributes": {
+        "strength": 1,
+        "agility": 3,
+        "wits": 2,
+        "charm": 4
+      },
+      "persona": "我唱了六年，从北唱到南。我现在唱的这首歌，是从一个老女人那儿学的，她说她也是听来的。歌里有一句：'王跪湖边，雨落三更'。唱到这一句，客人就不笑了，有人会多给我一杯。我不知道这歌是什么意思，我只知道这半年点它的人越来越多。",
+      "greeting": "要听一段吗？今天不收钱，今天我想唱。",
+      "wander": [
+        "loc:inn",
+        "loc:inn",
+        "loc:square_east"
+      ],
+      "wanderEvery": 6
+    },
+    "char:beggar": {
+      "name": "一个坐在城门口的人",
+      "title": "讨饭的",
+      "traits": [
+        "person"
+      ],
+      "at": "loc:city_gate_south",
+      "desc": "一个裹着两层破毯子的人，看不出年纪。面前放着一只豁口的碗，碗里有两枚铜板。",
+      "voice": "说话像在报账，一件一件地数。问他要东西，他先问你给什么。",
+      "is": [
+        "role:beggar",
+        "role:watchman_of_gate"
+      ],
+      "wants": [
+        "item:coin",
+        "item:bread"
+      ],
+      "feels": [
+        "mood:watchful",
+        "mood:poor"
+      ],
+      "fears": [
+        "dread:rain"
+      ],
+      "knows": [
+        "secret:gate_curfew",
+        "secret:steward_regent"
+      ],
+      "attributes": {
+        "strength": 1,
+        "agility": 2,
+        "wits": 3,
+        "charm": 3
+      },
+      "persona": "我在这城门口坐了两年。两年来我见过所有进出的人，记得他们走路的样子。这一个月，进城的人少了，出城的人多了，而且出城的人都不回头。以前关城门的时辰是入夜，现在提前了两个钟头，理由没人说。",
+      "greeting": "行行好。……要不，坐下听我说两句也行。"
+    },
+    "char:king_courier": {
+      "name": "一个披斗篷的人",
+      "title": "从王城来的人",
+      "traits": [
+        "person"
+      ],
+      "at": "loc:city_gate_south",
+      "desc": "一个把斗篷帽子压得很低的人，靴子上有从官道一路带来的白灰。他站在路口，像在等什么人，又像在躲什么人。",
+      "voice": "声音压得很低，说一句看一眼身后。说到'封了第四回'的时候会停一下。",
+      "is": [
+        "role:king_courier",
+        "role:traveler"
+      ],
+      "wants": [
+        "mood:safety",
+        "item:bread"
+      ],
+      "feels": [
+        "mood:afraid",
+        "mood:hurried"
+      ],
+      "fears": [
+        "dread:erased"
+      ],
+      "hates": [
+        "char:steward"
+      ],
+      "knows": [
+        "secret:castle_sealed",
+        "secret:steward_regent",
+        "secret:kings_sleep"
+      ],
+      "attributes": {
+        "strength": 2,
+        "agility": 3,
+        "wits": 3,
+        "charm": 2
+      },
+      "persona": "我从王城来，走了两天两夜，没有换马。我带的不是信，是一句话：城堡顶层封了第四回，这次连总管的人也不许上。我知道这话说出来我就回不去了。我走了这么远，是因为总得有个人在还听得见的地方说出来。",
+      "greeting": "别回头。你听着就行。",
+      "active": true
+    },
+    "char:noble": {
+      "name": "阿德里安",
+      "title": "留在城堡里的贵族",
+      "traits": [
+        "person",
+        "noble"
+      ],
+      "at": "loc:castle_hall",
+      "desc": "一个衣着讲究但袖口起球的中年男人，站在大厅角落，手里那杯酒已经温了。他站的位置离门最近。",
+      "voice": "说话很客气，但每句话都在算。不喜欢直接回答问题，喜欢反问一句把话推回来。",
+      "is": [
+        "role:noble",
+        "role:petitioner"
+      ],
+      "wants": [
+        "item:royal_seal",
+        "mood:order"
+      ],
+      "feels": [
+        "mood:impatient",
+        "mood:careful"
+      ],
+      "fears": [
+        "dread:paper_void"
+      ],
+      "hates": [
+        "char:steward"
+      ],
+      "knows": [
+        "secret:steward_regent",
+        "secret:queen_grief"
+      ],
+      "attributes": {
+        "strength": 1,
+        "agility": 2,
+        "wits": 3,
+        "charm": 3
+      },
+      "persona": "我在城堡里等了三个星期。不是等国王醒，是等一个能说得上话的人。我的封地在河边，今年一粒粮都没收上来，我得有人给我签一张免赋的纸。总管说等他拿到王印。王后说她不用印。我站在这儿，是因为我走不了——走了就等于我认了。",
+      "greeting": "你也是来等消息的？那你要站远一点，这个位置我占了三个星期。"
+    },
+    "char:maid": {
+      "name": "莉",
+      "title": "王后的女仆",
+      "traits": [
+        "person"
+      ],
+      "at": "loc:queen_chamber_door",
+      "desc": "一个走路几乎没有声音的年轻女人，围裙洗得发白，手里总端着一只空托盘。",
+      "voice": "说话很轻，先说'夫人'再说事。不肯说主子的坏话，但会说'我不能说'。",
+      "is": [
+        "role:maid",
+        "role:servant"
+      ],
+      "wants": [
+        "mood:safety",
+        "item:coin"
+      ],
+      "feels": [
+        "mood:afraid",
+        "mood:sad"
+      ],
+      "fears": [
+        "dread:dismissed",
+        "char:queen"
+      ],
+      "likes": [
+        "char:queen"
+      ],
+      "hates": [
+        "char:steward"
+      ],
+      "knows": [
+        "secret:queen_grief",
+        "secret:kings_last_words"
+      ],
+      "attributes": {
+        "strength": 1,
+        "agility": 3,
+        "wits": 3,
+        "charm": 2
+      },
+      "persona": "我伺候王后六年。这一个月她几乎不吃东西，只让我送蜡烛。一夜一支，都是同一种没有味道的。她说不出门，也不许人进。有一天我进去，看见她坐在窗边，手里拿着一件男人的外袍，就那么坐着，坐到天亮。",
+      "greeting": "夫人在里面。……她不让人进。你有什么事，跟我说也一样的。"
+    },
+    "char:lost_traveler": {
+      "name": "一个走丢了的人",
+      "title": "在沼泽里走了三天的人",
+      "traits": [
+        "person"
+      ],
+      "at": "loc:swamp_dead_tree",
+      "desc": "一个浑身是泥的人，坐在树根上，鞋只剩一只。他看见你过来，先笑了，然后才想起来该害怕。",
+      "voice": "说得颠三倒四，一件事反复说。问他商队的事他会突然清楚起来。",
+      "is": [
+        "role:lost_traveler",
+        "role:traveler"
+      ],
+      "wants": [
+        "item:bread",
+        "mood:safety"
+      ],
+      "feels": [
+        "mood:afraid",
+        "mood:confused"
+      ],
+      "fears": [
+        "dread:the_tree_again"
+      ],
+      "hates": [
+        "char:caravan_master"
+      ],
+      "knows": [
+        "secret:caravan_lost",
+        "secret:night_walker"
+      ],
+      "attributes": {
+        "strength": 1,
+        "agility": 2,
+        "wits": 1,
+        "charm": 2
+      },
+      "persona": "我本来是跟着商队往北走的。三天前夜里我起来解手，回头就看不见火光了。我一直在往一个方向走，可那棵死树我碰到四次。我知道这不对。我不敢再走了，可我也不能一直坐着。",
+      "greeting": "别动！……对不起。我以为又是那棵树。"
+    },
+    "char:cooper": {
+      "name": "恩德",
+      "title": "箍桶匠",
+      "traits": [
+        "person"
+      ],
+      "at": "loc:cooper",
+      "desc": "一个肩膀很宽的老头，身上有股木屑和鱼腥混在一起的味道。他说话的时候手上一直在削一块木片。",
+      "voice": "爱用手上的活打比方。说一件事要绕到桶或者箍上去，绕回来才说结论。",
+      "is": [
+        "role:cooper",
+        "role:craftsman"
+      ],
+      "wants": [
+        "item:coin",
+        "mood:order"
+      ],
+      "feels": [
+        "mood:tired",
+        "mood:sad"
+      ],
+      "fears": [
+        "dread:nothing_to_hold"
+      ],
+      "likes": [
+        "char:fisherman"
+      ],
+      "hates": [
+        "char:steward"
+      ],
+      "knows": [
+        "secret:no_grain_stored",
+        "secret:tax_ledger"
+      ],
+      "attributes": {
+        "strength": 3,
+        "agility": 2,
+        "wits": 2,
+        "charm": 2
+      },
+      "persona": "我箍了三十年桶。桶这东西，看着是装水的，其实是装日子的——一个桶箍得好，能用十年。今年我一共接了三单，往年一个月就三单。没人存粮了，还要桶做什么。",
+      "greeting": "别踩那只桶。它还没箍。",
+      "wander": [
+        "loc:cooper",
+        "loc:market_west"
+      ],
+      "wanderEvery": 11
+    },
+    "char:butcher": {
+      "name": "格蕾塔",
+      "title": "肉铺老板",
+      "traits": [
+        "person"
+      ],
+      "at": "loc:market_butcher",
+      "desc": "一个手臂粗壮的女人，围裙上全是旧血渍，磨刀的动作很慢。她看你的时候先看你的手。",
+      "voice": "说话干脆，讲价钱不含糊。不喜欢绕弯子的人，一绕她就磨刀。",
+      "is": [
+        "role:butcher",
+        "role:craftsman"
+      ],
+      "wants": [
+        "item:coin",
+        "mood:order"
+      ],
+      "feels": [
+        "mood:watchful",
+        "mood:angry"
+      ],
+      "fears": [
+        "dread:serving_them"
+      ],
+      "likes": [
+        "char:cooper"
+      ],
+      "hates": [
+        "char:steward"
+      ],
+      "knows": [
+        "secret:castle_buys_meat",
+        "secret:road_closed"
+      ],
+      "attributes": {
+        "strength": 4,
+        "agility": 2,
+        "wits": 2,
+        "charm": 2
+      },
+      "persona": "我这铺子的钩子空了一大半。不是没肉卖，是没人赶牲口来了——商路断在桥上，牧人不敢走夜路。我现在一天只杀一头，还卖不完。奇怪的是城堡那边照样每天要肉，要的量一点没少。",
+      "greeting": "要什么？今天的还剩下半扇。"
+    },
+    "char:border_guard": {
+      "name": "一个坐在界碑上的人",
+      "title": "守了三十年边的人",
+      "traits": [
+        "person"
+      ],
+      "at": "loc:west_boundary",
+      "desc": "一个裹着旧军服的老头，坐在界碑上，两只手搭在膝盖上。他不带武器，也不拦人。他只是在看。",
+      "voice": "说得慢，一次只说一句。说完会看着你，等你自己回答。从不劝人，也从不留人。",
+      "is": [
+        "role:border_guard",
+        "role:watcher"
+      ],
+      "wants": [
+        "mood:answer",
+        "item:bread"
+      ],
+      "feels": [
+        "mood:patient",
+        "mood:lonely"
+      ],
+      "fears": [
+        "dread:nothing_at_all"
+      ],
+      "knows": [
+        "secret:border_counts",
+        "secret:road_closed"
+      ],
+      "attributes": {
+        "strength": 2,
+        "agility": 1,
+        "wits": 3,
+        "charm": 2
+      },
+      "persona": "我在这块碑上坐了三十年。不是我走不了，是我一直没走。每一年都有人从这儿过去：有人背着包袱，有人抱着孩子，有人连头都不回。我从来不问他们为什么走。我只问一句——你现在还回得去吗？",
+      "greeting": "坐下歇歇。你要走的话，我不拦。"
+    },
+    "char:pilgrim": {
+      "name": "一个跪着的人",
+      "title": "大教堂最前面那个人",
+      "traits": [
+        "person"
+      ],
+      "at": "loc:cathedral",
+      "desc": "一个跪在最前面的男人，背对着门。他跪得太久了，肩膀在抖，可他没有起来。",
+      "voice": "声音很低，说得断断续续。一说到站起来就停住，好像那不是个选项。",
+      "is": [
+        "role:pilgrim",
+        "role:villager"
+      ],
+      "wants": [
+        "mood:answer",
+        "mood:forgiveness"
+      ],
+      "feels": [
+        "mood:sad",
+        "mood:tired"
+      ],
+      "fears": [
+        "dread:standing_up"
+      ],
+      "likes": [
+        "char:old_priest"
+      ],
+      "knows": [
+        "secret:priest_changed",
+        "secret:kings_sleep"
+      ],
+      "attributes": {
+        "strength": 2,
+        "agility": 1,
+        "wits": 2,
+        "charm": 2
+      },
+      "persona": "我从礼拜天就跪在这儿。牧师说祷告不能让人醒，我说我知道。我不知道别的地方还能去哪。我兄弟在柳渡，他说村里的老神父从王城回来以后就不一样了，也不说是为什么。我想问问他，可我一直没回去。",
+      "greeting": "（他没有回头。）门在你后面。你要出去就把门带上。"
+    },
+    "char:patient": {
+      "name": "一个抱着孩子的人",
+      "title": "在药市等了一天的人",
+      "traits": [
+        "person"
+      ],
+      "at": "loc:herb_market",
+      "desc": "一个抱着孩子的女人，蹲在药摊的墙角。孩子睡着了，脸很红。她一直在数手里的铜板，数完再数一遍。",
+      "voice": "说得很快很轻，怕吵醒孩子。一说到钱就停一下，然后接着说。",
+      "is": [
+        "role:patient",
+        "role:mother"
+      ],
+      "wants": [
+        "item:dried_herb",
+        "item:coin"
+      ],
+      "feels": [
+        "mood:worried",
+        "mood:exhausted"
+      ],
+      "fears": [
+        "dread:another_empty_day"
+      ],
+      "hates": [
+        "char:royal_healer"
+      ],
+      "knows": [
+        "secret:healer_walks_fast",
+        "secret:herb_running_out"
+      ],
+      "attributes": {
+        "strength": 1,
+        "agility": 2,
+        "wits": 2,
+        "charm": 2
+      },
+      "persona": "我从早上就蹲在这儿。御医天天来这条街，翻一样的摊子，翻完就走。我想问他一句，可他走得太快。孩子已经烧了四天。我这三枚铜板，买不起他摊子上任何一样东西。",
+      "greeting": "小声点。……你要买药吗？你先买，我等。"
+    },
+    "char:waiting_woman": {
+      "name": "一个在岸边等着的人",
+      "title": "每天早上来等船的女人",
+      "traits": [
+        "person"
+      ],
+      "at": "loc:east_bank_wharf",
+      "desc": "一个中年女人，坐在一只旧包袱上，脸朝着上游。她的鞋尖磨破了，脚背上有一层干了的泥。",
+      "voice": "说话像在算日子，句子短。最后一句总是\"还差一点\"。",
+      "is": [
+        "role:waiting_woman",
+        "role:mother"
+      ],
+      "wants": [
+        "item:coin",
+        "mood:answer"
+      ],
+      "feels": [
+        "mood:patient",
+        "mood:sad"
+      ],
+      "fears": [
+        "dread:never_getting_there"
+      ],
+      "likes": [
+        "char:ferryman"
+      ],
+      "knows": [
+        "secret:boats_stopped",
+        "secret:river_low"
+      ],
+      "attributes": {
+        "strength": 1,
+        "agility": 2,
+        "wits": 3,
+        "charm": 2
+      },
+      "persona": "我娘家在上游，隔着两个渡口。我嫁到这边来的时候，是从上游坐船下来的，坐了一整天。这三年我每年回去一趟，今年是第四趟了。船停了，我还是来。坐着等和在家等不一样，坐着等至少看得见水。",
+      "greeting": "（她没有回头。）上游的船今天不来了。你要回柳渡，往西走。"
+    },
+    "char:leaving_man": {
+      "name": "老周",
+      "title": "今天要搬走的人",
+      "traits": [
+        "person"
+      ],
+      "at": "loc:village_road_north",
+      "desc": "一个男人蹲在车边，正在给车轴上油。车上已经绑好了，绳子上压着一只锅。他身后什么都没有了——门是关着的，院子里是空的。",
+      "voice": "说话很平，句子短，说到数字很清楚。一说到他娘的坟就会停下来。",
+      "is": [
+        "role:leaving_man",
+        "role:villager"
+      ],
+      "wants": [
+        "item:coin",
+        "mood:answer"
+      ],
+      "feels": [
+        "mood:sad",
+        "mood:tired"
+      ],
+      "fears": [
+        "dread:never_coming_back"
+      ],
+      "likes": [
+        "char:child_ti"
+      ],
+      "knows": [
+        "secret:village_failing",
+        "secret:well_dry"
+      ],
+      "attributes": {
+        "strength": 3,
+        "agility": 2,
+        "wits": 2,
+        "charm": 2
+      },
+      "persona": "我在这儿住了三十七年，我爹也是。今年是第三年没收成了，第一年还说忍忍，第二年卖了牛，今年连种都不种了。车是我借的，明天还就得还。我不怨谁，我就是不知道该怎么跟我娘说——她的坟在西野，这一走，明年清明谁来看。",
+      "greeting": "（他从车底下抬起头。）让一让。这车轴不听话。"
+    },
+    "char:gate_guard": {
+      "name": "一个靠着门洞打盹的守卫",
+      "title": "东门的守卫",
+      "traits": [
+        "person"
+      ],
+      "at": "loc:city_gate_east",
+      "desc": "一个年轻守卫，盔戴歪了，枪靠在墙上。眼睛半闭着，但你走近的时候，他先动了一下。",
+      "voice": "说话像没睡醒，一半用鼻子应。句子短，说完了眼睛又闭上。",
+      "is": [
+        "role:guard",
+        "role:villager"
+      ],
+      "wants": [
+        "item:coin",
+        "mood:rest"
+      ],
+      "feels": [
+        "mood:tired",
+        "mood:bored"
+      ],
+      "fears": [
+        "dread:being_noticed"
+      ],
+      "hates": [
+        "char:steward"
+      ],
+      "knows": [
+        "secret:gate_unwatched",
+        "secret:castle_sealed"
+      ],
+      "attributes": {
+        "strength": 3,
+        "agility": 2,
+        "wits": 2,
+        "charm": 2
+      },
+      "persona": "我在东门守了两年。东门没什么人走，南门才忙——被派到这边的人，都是上面不想让他站南门的人。所以我在这儿打盹，也算是照他们的意思。你问我叫什么？不用问，这门口的名字没有用。",
+      "greeting": "（他眼睛没睁开。）东门。走吧。"
+    }
+  }
+}

@@ -1,0 +1,698 @@
+{
+  "items": {
+    "item:coin": {
+      "name": "铜币",
+      "traits": [
+        "portable",
+        "valuable",
+        "money"
+      ],
+      "desc": "几枚磨得看不清人脸的铜币，边上打了孔，大概被人串着使过。",
+      "holder": "player",
+      "count": 3
+    },
+    "item:bread": {
+      "name": "一块黑面包",
+      "traits": [
+        "portable",
+        "food"
+      ],
+      "desc": "硬得像砖，掰开里面是干的。能顶一顿。",
+      "holder": "player"
+    },
+    "item:oar": {
+      "name": "船桨",
+      "traits": [
+        "portable",
+        "tool"
+      ],
+      "desc": "一支浸过油的木桨，桨叶裂了一道缝，用麻绳缠着。",
+      "at": "loc:wharf"
+    },
+    "item:oar_chest": {
+      "name": "船桨箱",
+      "traits": [
+        "container"
+      ],
+      "desc": "一只矮木箱，本来是装桨的，现在里面塞着半箱湿绳子。",
+      "at": "loc:wharf",
+      "state": {
+        "open": false,
+        "locked": false
+      },
+      "fixed": true
+    },
+    "item:rusty_key": {
+      "name": "生锈的钥匙",
+      "traits": [
+        "portable",
+        "key"
+      ],
+      "desc": "一把厚重的铁钥匙，锈得发红，齿口还很清楚。挂在一截皮绳上。",
+      "at": "loc:forge"
+    },
+    "item:village_notice": {
+      "name": "村口的告示",
+      "traits": [
+        "readable"
+      ],
+      "desc": "一张钉在界石上的纸，字是官府的写法。风把一角掀起来了。",
+      "at": "loc:village_road_north",
+      "text": "「本年秋税，缓至来年开春。各户照旧耕作，不得擅离田地。此示。」\n下面另有一行小字，被雨泡糊了，只认得出『王上』两个字。"
+    },
+    "item:candle": {
+      "name": "半截蜡烛",
+      "traits": [
+        "portable",
+        "light"
+      ],
+      "desc": "烧了一半的白蜡，蜡油顺着往下淌过，凝成了一串。",
+      "at": "loc:chapel"
+    },
+    "item:bowl_of_stew": {
+      "name": "一碗炖菜",
+      "traits": [
+        "food"
+      ],
+      "desc": "汤是棕色的，里面有几块根菜和一点咸肉。还行。",
+      "at": "loc:inn"
+    },
+    "item:wine": {
+      "name": "一壶酒",
+      "traits": [
+        "drink",
+        "portable"
+      ],
+      "desc": "陶壶，塞子是用布卷的。晃一晃，里面还有半壶。",
+      "at": "loc:inn"
+    },
+    "item:torch": {
+      "name": "火把",
+      "traits": [
+        "portable",
+        "light"
+      ],
+      "desc": "松木芯子浸了油，一头裹着布。能用一阵子，烧完就没了。",
+      "at": "loc:pinewood_camp"
+    },
+    "item:hunting_knife": {
+      "name": "猎刀",
+      "traits": [
+        "portable",
+        "weapon"
+      ],
+      "desc": "短刃，刀背有锯，刀柄缠着鹿皮。握着很顺手。",
+      "at": "loc:pinewood_camp"
+    },
+    "item:burnt_letter": {
+      "name": "烧了一半的信",
+      "traits": [
+        "portable",
+        "readable"
+      ],
+      "desc": "半张信纸，边上是焦的。还能读出几行字。",
+      "at": "loc:south_lane_mid",
+      "text": "「……玛尔塔，我跟着他们过了桥，桥上有东西，他们没等。如果你收到这封，就当我没说过。别去问巴托，他……」\n后面全烧没了。"
+    },
+    "item:fishing_net": {
+      "name": "渔网",
+      "traits": [
+        "portable",
+        "tool"
+      ],
+      "desc": "一张补到一半的网，网上还插着一根骨针。网眼里卡着几片鳞。",
+      "at": "loc:fisher_hut"
+    },
+    "item:dried_herb": {
+      "name": "干草药",
+      "traits": [
+        "portable",
+        "herb",
+        "medicine"
+      ],
+      "desc": "一束扎好的干草，闻着苦。标签上写着『静心』。",
+      "at": "loc:herb_market"
+    },
+    "item:silver_ring": {
+      "name": "银戒指",
+      "traits": [
+        "portable",
+        "valuable"
+      ],
+      "desc": "一枚素银戒指，内壁刻着一个名字，磨得只剩下前两个字：『埃德』。",
+      "at": "loc:lake_keeper_hut"
+    },
+    "item:witch_salt": {
+      "name": "巫婆的盐",
+      "traits": [
+        "portable",
+        "herb"
+      ],
+      "desc": "一小袋灰白的粗盐，里面有黑色的颗粒。捏在手里会发热。",
+      "at": "loc:witch_hut"
+    },
+    "item:iron_ingot": {
+      "name": "一块铁锭",
+      "traits": [
+        "portable",
+        "material"
+      ],
+      "desc": "压手的铁块，切口还是亮的，说明刚出炉不久。是从断了货的商路上漏出来的。",
+      "at": "loc:market_east"
+    },
+    "item:tally_stone": {
+      "name": "记数石",
+      "traits": [
+        "portable",
+        "readable"
+      ],
+      "desc": "一块巴掌大的石头，上面刻着二十一道横杠，每一道都刻得很深。",
+      "at": "loc:barrow_graves",
+      "text": "二十一道横杠，刻得一样深。最后一道下面多刻了一笔，像没刻完。"
+    },
+    "item:lake_water": {
+      "name": "静湖的水",
+      "traits": [
+        "portable",
+        "drink"
+      ],
+      "desc": "一皮囊水，很清，一点味道都没有，也不像别的水那样会晃。",
+      "at": "loc:lake_shingle"
+    },
+    "item:royal_seal": {
+      "name": "王印",
+      "traits": [
+        "portable",
+        "valuable",
+        "money"
+      ],
+      "desc": "一枚小小的金印，刻着王国的纹样。押在纸上，一个字就能调动一个城。它压在一只翻倒的印盒下面，盒里垫着一层灰——很久没有人动过它了。",
+      "at": "loc:night_room"
+    },
+    "item:bone": {
+      "name": "一根骨头",
+      "traits": [
+        "portable"
+      ],
+      "desc": "一段大腿骨，被啃得很干净。长度不像人的，也不像羊的。",
+      "at": "loc:road_river_willows"
+    },
+    "item:lock": {
+      "name": "城堡侧门",
+      "traits": [
+        "door"
+      ],
+      "desc": "一扇藏在厨房后面的小铁门，从外面看着像墙的一部分。",
+      "at": "loc:castle_kitchen_door",
+      "state": {
+        "open": false,
+        "locked": true,
+        "key": "item:rusty_key"
+      },
+      "fixed": true
+    },
+    "item:chapel_hatch": {
+      "name": "祭坛下的暗格",
+      "traits": [
+        "container"
+      ],
+      "desc": "祭坛前那块颜色不一样的地板，掀起来下面是个浅坑，铺着布。",
+      "at": "loc:chapel_altar",
+      "state": {
+        "open": false,
+        "locked": false
+      },
+      "fixed": true
+    },
+    "item:well_bucket": {
+      "name": "井桶",
+      "traits": [
+        "portable",
+        "container"
+      ],
+      "desc": "一只箍着铁圈的旧木桶，桶底破了个洞。",
+      "at": "loc:square_well",
+      "state": {
+        "open": true
+      }
+    },
+    "item:old_chronicle": {
+      "name": "旧年志",
+      "traits": [
+        "readable"
+      ],
+      "desc": "一本很厚的羊皮纸书，摊在档案室的桌上。翻到二十一年前的秋天，纸是齐的，但有三处刀口，刀口下面的字没有了。",
+      "at": "loc:cathedral",
+      "text": "「……秋，大旱第三年。王祷于静湖。归而雨。」\n下面少了三页。切口很整齐，是从书脊上划下来的。"
+    },
+    "item:royal_letter": {
+      "name": "一封信",
+      "traits": [
+        "readable"
+      ],
+      "desc": "信纸折了四折，边角磨毛了，显然被人反复打开过。",
+      "holder": "char:royal_healer",
+      "text": "「……那年军中的孩子我没有留下，只留了一枚戒指。若你长大成人，愿你永不问起此事。父字。」\n落款的印记是一个王冠，很小，写在纸上而不是压在蜡上。"
+    },
+    "item:human_bone": {
+      "name": "一根人骨",
+      "traits": [
+        "portable",
+        "grave"
+      ],
+      "desc": "一段小臂骨，半截还埋在土里。雨水把上面的泥冲掉了，露出很干净的骨头——太干净了，不像在土里待了二十年。",
+      "at": "loc:barrow_trench"
+    },
+    "item:bone_whistle": {
+      "name": "骨哨",
+      "traits": [
+        "portable",
+        "tool"
+      ],
+      "desc": "一截钻了孔的骨头，吹起来只有气声。吹久了，后颈会发凉。",
+      "at": "loc:barrow_top"
+    },
+    "item:wet_ribbon": {
+      "name": "湿的发带",
+      "traits": [
+        "portable"
+      ],
+      "desc": "一条深蓝色的发带，一直没干，捏在手里是凉的。上面绣着一个歪歪扭扭的字，像小孩写的。",
+      "at": "loc:lake_shingle"
+    },
+    "item:shovel": {
+      "name": "没开刃的铲子",
+      "traits": [
+        "portable",
+        "tool",
+        "weapon"
+      ],
+      "desc": "一把用了很多年的铲子，刃口被土磨得圆钝。握着的时候手心会出汗。",
+      "at": "loc:barrow_below"
+    },
+    "item:tax_ledger": {
+      "name": "税簿",
+      "traits": [
+        "readable",
+        "portable"
+      ],
+      "desc": "一本厚簿子，每条脊都磨圆了。里面记着柳渡每一户的田，一页一户。",
+      "holder": "char:tax_collector",
+      "text": "「柳渡。阿尔玛，铁铺一间，田二亩，本年未征。\n格里姆，渡船一条，无田，本年未征。\n玛尔塔，客栈一间，本年未征。」\n后面一页被撕掉了，撕口很新。"
+    },
+    "item:sealed_note": {
+      "name": "王印的条子",
+      "traits": [
+        "readable",
+        "valuable"
+      ],
+      "desc": "一张对折的纸，压着一枚小而清楚的金印。纸上的字不多，但每个字都能让一个官差跑断腿。",
+      "at": "loc:market_east",
+      "text": "「凭此调银冠堡守卫一队，往北，即日。不得问，不得不办。印。」"
+    },
+    "item:rope_coil": {
+      "name": "一卷麻绳",
+      "traits": [
+        "portable",
+        "tool"
+      ],
+      "desc": "长长一卷麻绳，够从塔顶垂到二层。绳上打过几个结，都是会的打法。",
+      "at": "loc:castle_stables"
+    },
+    "item:apple": {
+      "name": "一个酸苹果",
+      "traits": [
+        "portable",
+        "food"
+      ],
+      "desc": "小得可怜，皮是青的。咬一口，牙会倒。",
+      "at": "loc:market_west"
+    },
+    "item:village_well": {
+      "name": "村里的井",
+      "traits": [
+        "well"
+      ],
+      "desc": "井口是一圈磨圆的石头，绳子在石头上勒出很深的沟。井很深，往里看的时候，底下的水亮得像一块铁。",
+      "at": "loc:square_well",
+      "fixed": true
+    },
+    "item:chapel_altar": {
+      "name": "祭坛",
+      "traits": [
+        "altar"
+      ],
+      "desc": "石头的祭坛，台面上有常年点蜡烛留下的圆印子，一圈套一圈。",
+      "at": "loc:chapel_altar",
+      "fixed": true
+    },
+    "item:lake_flat_stone": {
+      "name": "湖边的平石",
+      "traits": [
+        "altar"
+      ],
+      "desc": "一块大得能躺下一个人的平石，石面上有两个跪出来的浅窝，窝里有水，一直不干。",
+      "at": "loc:lake_altar",
+      "fixed": true
+    },
+    "item:castle_bell": {
+      "name": "守夜钟",
+      "traits": [
+        "bell"
+      ],
+      "desc": "一口不算大的铜钟，挂在木架上，钟身上没有一点绿锈。钟口磨得发亮，像常被人摸。",
+      "at": "loc:castle_tower_top",
+      "text": "钟身上刻着一行字：「一人不醒，一国得雨。」下面还有更小的一行，被人用凿子刮过，只剩下几个笔画。",
+      "fixed": true
+    },
+    "item:barrow_marker": {
+      "name": "残碑",
+      "traits": [
+        "grave"
+      ],
+      "desc": "半截碑倒在土里，碑面朝上，字被风和沙磨掉了一半。碑的下半截还埋在土里，土是实的。",
+      "at": "loc:barrow_stone",
+      "text": "能认出的字只有一个王的名字，后面断了。碑侧刻着二十一道横杠。",
+      "fixed": true
+    },
+    "item:inn_hearth": {
+      "name": "客栈的火塘",
+      "traits": [
+        "hearth"
+      ],
+      "desc": "石头砌的火塘，火一直没灭过。塘边挂着三只熏干的乌鸦。",
+      "at": "loc:inn",
+      "fixed": true
+    },
+    "item:forge_fire": {
+      "name": "铁铺的炉子",
+      "traits": [
+        "hearth"
+      ],
+      "desc": "炉膛里的火压得很低，炭是红透的那种红。炉边的风箱皮子裂了一道。",
+      "at": "loc:forge_hearth",
+      "fixed": true
+    },
+    "item:witch_fire": {
+      "name": "巫婆的灶",
+      "traits": [
+        "hearth"
+      ],
+      "desc": "灶上的锅一直冒烟，烟是绿的。锅里的东西看不出是什么，也看不出煮了多久。",
+      "at": "loc:witch_hut",
+      "fixed": true
+    },
+    "item:cave_slab": {
+      "name": "靠墙的石板",
+      "traits": [
+        "readable",
+        "carved"
+      ],
+      "desc": "一块齐腰高的石板，靠墙立着，石面朝着洞外。字刻得很深，刻的人花了不少工夫。",
+      "at": "loc:cave_deep",
+      "text": "「旱三年。王自去。不去者死。\n去者跪于石，一夜。言：以一人之睡，易一国十年之雨。\n归而雨。王命：此事不入志，不问，不言。\n书此者，从王者七人，今存一。」\n最后一行被人从中间凿断了。",
+      "fixed": true
+    },
+    "item:cave_spear": {
+      "name": "断了的矛头",
+      "traits": [
+        "portable",
+        "weapon"
+      ],
+      "desc": "一只锈成一片的铁矛头，杆子早烂了。刃上有一道很深的缺口。",
+      "at": "loc:cave_hall"
+    },
+    "item:cave_pot": {
+      "name": "洞里的陶罐",
+      "traits": [
+        "container"
+      ],
+      "desc": "一只没上釉的粗陶罐，罐口用布塞着，布已经烂了。",
+      "at": "loc:cave_hall",
+      "state": {
+        "open": false,
+        "locked": false
+      }
+    },
+    "item:empty_barrel": {
+      "name": "空桶",
+      "traits": [
+        "container"
+      ],
+      "desc": "一只箍得很紧的空桶。桶底有一小片干掉的酒渍，颜色很深。",
+      "at": "loc:cooper",
+      "state": {
+        "open": true
+      }
+    },
+    "item:night_roster": {
+      "name": "排班表",
+      "traits": [
+        "readable"
+      ],
+      "desc": "钉在墙上的纸，一个月一格，格子里写着名字。有一格被人用指甲反复划，纸都划破了。",
+      "at": "loc:night_room",
+      "text": "「收获节。夜。洛恩。」\n「收获节。夜。洛恩。洛恩。」\n同一个名字被写了三遍，第三遍是用指甲刻的。",
+      "fixed": true
+    },
+    "item:queen_cloak": {
+      "name": "叠好的外袍",
+      "traits": [
+        "portable"
+      ],
+      "desc": "一件男人的外袍，肩上有磨损，袖口绣着很小的王冠。叠得很整齐，像是有人每天叠一次。",
+      "at": "loc:queen_chamber"
+    },
+    "item:notice_board": {
+      "name": "广场的告示板",
+      "traits": [
+        "readable"
+      ],
+      "desc": "一块钉在两根柱子上的木板，上面压着一块石头。纸被雨水泡过又晒干，边都卷了。",
+      "at": "loc:square_south",
+      "text": "「各村各户，照旧耕作，不得擅离。\n王上安好，各安其事，勿听流言。」\n落款的地方有一个印，印被人用指甲刮花了。",
+      "fixed": true
+    },
+    "item:scarecrow": {
+      "name": "稻草人",
+      "traits": [
+        "scarecrow"
+      ],
+      "desc": "一个穿好衣服的稻草人。衣服是真的，袖口绣着一圈看不出颜色的线。它的脸是一块白布，上面用炭画了眼睛，画得很认真。",
+      "at": "loc:west_field_wheat",
+      "fixed": true
+    },
+    "item:village_flagpole": {
+      "name": "没旗的旗杆",
+      "traits": [
+        "flagpole"
+      ],
+      "desc": "一根插在路口的高杆子，顶上什么都没有。杆子上有一圈绳子勒出来的亮痕，说明旗子挂了很多年，是最近才摘的。",
+      "at": "loc:village_road_fork",
+      "fixed": true
+    },
+    "item:willow_doll": {
+      "name": "柳条扎的小人",
+      "traits": [
+        "portable"
+      ],
+      "desc": "用柳条扎的小人，扎得很笨，胳膊一长一短。人形上缠着一小缕头发，用红线捆着。",
+      "at": "loc:willow_deep"
+    },
+    "item:sealed_door": {
+      "name": "被钉死的门",
+      "traits": [
+        "door"
+      ],
+      "desc": "一扇门被从外面钉死了，钉子很新，钉帽还亮。门槛底下塞着一块布，挡住门缝。",
+      "at": "loc:south_lane_w1",
+      "state": {
+        "open": false,
+        "locked": true
+      },
+      "fixed": true
+    },
+    "item:inn_sign": {
+      "name": "客栈的招牌",
+      "traits": [
+        "readable"
+      ],
+      "desc": "一块挂在铁架上的木牌，刻着三只乌鸦，风一吹就转。牌背后还有一行小字。",
+      "at": "loc:east_lane",
+      "text": "正面：三只鸦。\n背面：「本店不留官差。恕不远送。」字是刻上去的，刻得很浅，像是怕人看见。",
+      "fixed": true
+    },
+    "item:stall_table": {
+      "name": "没收拾的摊子",
+      "traits": [
+        "stall"
+      ],
+      "desc": "一张搭在两条凳子上的板桌，桌上有几只空筐和一摊烂菜叶。摊主不在，东西也没收。",
+      "at": "loc:square_north",
+      "fixed": true
+    },
+    "item:order_book": {
+      "name": "队长的小本子",
+      "traits": [
+        "readable",
+        "portable"
+      ],
+      "desc": "一本巴掌大的皮面本子，边角磨圆了。里面一页一页记着命令和时辰，字很小很硬。",
+      "holder": "char:captain",
+      "text": "「收获节次日，卯时，封顶层。」\n「三日后，午时，开顶层（总管口谕）。」\n「同日，申时，复封。」\n「再三日，开（御医手令，无印）。」\n「同日，酉时，复封。」\n每一行后面都有一个小记号，是记的人自己加的。"
+    },
+    "item:healer_notes": {
+      "name": "御医的记录",
+      "traits": [
+        "readable",
+        "portable"
+      ],
+      "desc": "一叠散页，按日子排着，边上写满了小字。最上面一页被翻得起了毛。",
+      "holder": "char:royal_healer",
+      "text": "「第三十七日。脉、息、温、色，与第一日无异。无病。无毒。无伤。\n问：一个没有病的人，为什么会不醒？\n查大旱三年，秋季。年志缺三个月。问档案，答：总管持王印条子取走。\n此非医案。这是一个人的名字被人从书里撕下去。」"
+    },
+    "item:castle_throne": {
+      "name": "王座",
+      "traits": [
+        "throne"
+      ],
+      "desc": "大厅尽头高起来三级台阶上的空椅子。椅背很高，上面刻着一圈交缠的鹿角。椅面上落了一层薄灰，扶手上却没有灰——有人常摸，没人坐。",
+      "at": "loc:castle_hall",
+      "fixed": true
+    },
+    "item:window_light": {
+      "name": "窗口的光",
+      "traits": [
+        "window"
+      ],
+      "desc": "窗子朝西，现在整片光正落在空椅子上。窗台上有七只烧完的蜡烛，一样的长度。",
+      "at": "loc:queen_chamber",
+      "fixed": true
+    },
+    "item:kitchen_pot": {
+      "name": "厨房的大锅",
+      "traits": [
+        "hearth"
+      ],
+      "desc": "一口能装下半个人的锅，一直在煮。汤是清的，里面只有根菜。锅边搭着一只勺子，柄被握得发亮。",
+      "at": "loc:castle_kitchen",
+      "fixed": true
+    },
+    "item:blank_paper": {
+      "name": "一张干燥的纸",
+      "traits": [
+        "portable"
+      ],
+      "desc": "一叠没写过字的纸，裁得很齐。教堂里有的是这种东西，值不了几个钱，但在村里很难弄到一张干的。",
+      "at": "loc:cathedral",
+      "text": "空白。纸边有一圈很淡的水印，是教堂的纹样。"
+    },
+    "item:iron_band": {
+      "name": "一截铁箍",
+      "traits": [
+        "portable",
+        "material"
+      ],
+      "desc": "一截断了的铁箍，内径正好能箍住一支船桨。边上有一道裂口，敲两下就能合上。",
+      "at": "loc:forge"
+    },
+    "item:dry_herb_bundle": {
+      "name": "一束晒干的草",
+      "traits": [
+        "portable",
+        "herb"
+      ],
+      "desc": "挂在礼拜堂门后的一束草，是驱虫用的。闻着有一点发苦的甜味。",
+      "at": "loc:chapel"
+    },
+    "item:wreck_lantern": {
+      "name": "船舱里的灯",
+      "traits": [
+        "light",
+        "portable"
+      ],
+      "desc": "一盏铜皮提灯，挂在沉船的舱口，还亮着。灯芯烧得很稳，说明有人刚给它添过油。",
+      "at": "loc:swamp_wreck"
+    },
+    "item:lake_steps_stone": {
+      "name": "石阶上的刻字",
+      "traits": [
+        "readable"
+      ],
+      "desc": "最上一级石阶的侧面刻着字，被水磨得很浅，得贴着水面看。",
+      "at": "loc:lake_steps",
+      "text": "「到这里为止。往下不是给活人走的。」\n字下面还有一行更小的，几乎看不清：「也不全是给死人走的。」",
+      "fixed": true
+    },
+    "item:butcher_scale": {
+      "name": "肉铺的秤",
+      "traits": [
+        "stall",
+        "readable"
+      ],
+      "desc": "一杆黄铜的提秤，秤杆上的刻度被磨得模糊了。秤盘边上刻着一行小字。",
+      "at": "loc:market_butcher",
+      "text": "秤杆背面刻着：「短一两，减一命。」下面还有一行更小的：「祖上传下来的规矩。」",
+      "fixed": true
+    },
+    "item:beggar_bowl": {
+      "name": "豁口的碗",
+      "traits": [
+        "stall"
+      ],
+      "desc": "一只缺了口的粗瓷碗，碗里有两枚铜板和一瓣干掉的橘子皮。碗底刻着一个字，被磨得快认不出。",
+      "at": "loc:city_gate_south",
+      "fixed": true
+    },
+    "item:cathedral_bell": {
+      "name": "大教堂的钟",
+      "traits": [
+        "bell"
+      ],
+      "desc": "一口比人还高的铜钟，挂在门厅的梁上。钟身上蒙着一层薄灰——它已经一个多月没响过了。",
+      "at": "loc:cathedral",
+      "text": "钟身刻着一圈字，最后一段是：「王在，钟鸣；王不在，钟默。」"
+    },
+    "item:market_cage": {
+      "name": "摊子上的笼子",
+      "traits": [
+        "container"
+      ],
+      "desc": "一只柳条编的小笼子，里面铺着草，草还是新换的。笼门开着，里面已经空了。",
+      "at": "loc:market_east",
+      "state": {
+        "open": false,
+        "locked": false
+      },
+      "fixed": true
+    },
+    "item:short_blade": {
+      "name": "一把握手的短刃",
+      "traits": [
+        "portable",
+        "weapon",
+        "tool"
+      ],
+      "desc": "阿尔玛打的最后一把握手。刃口有一道细纹，是收火收急了留下的。握在手里比看着重。",
+      "holder": "char:smith"
+    },
+    "item:inn_bed": {
+      "name": "后堂那张床",
+      "traits": [
+        "bed",
+        "fixed"
+      ],
+      "desc": "靠墙放的一张窄床，草垫子上铺着一条旧毯子。毯子的角被叠得很整齐——是有人每天都叠的。",
+      "at": "loc:inn_back"
+    },
+    "item:ferry_boat": {
+      "name": "渡船",
+      "traits": [
+        "boat",
+        "fixed"
+      ],
+      "desc": "一条旧渡船，绳头绕在木桩上绕了三圈。船底有积水，桨横在船里，桨柄被手磨得发亮。",
+      "at": "loc:wharf_jetty"
+    }
+  }
+}

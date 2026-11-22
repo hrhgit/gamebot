@@ -1,0 +1,532 @@
+{
+  "questions": [
+    {
+      "turn": "E1.T02",
+      "origin": "light",
+      "focus": "a step of a recorded dialogue",
+      "waiting": "w5-1",
+      "reports": [
+        {
+          "kind": "unmapped",
+          "position": 1,
+          "detail": "greet",
+          "quote": "Hello there yourself Rider."
+        },
+        {
+          "kind": "unmapped",
+          "position": 1,
+          "detail": "be_huge",
+          "quote": "this place is huge"
+        },
+        {
+          "kind": "unmapped",
+          "position": 1,
+          "detail": "house_dragons",
+          "quote": "it has to be to house all these wonderful dragons!"
+        },
+        {
+          "kind": "unmapped",
+          "position": 1,
+          "detail": "need_space_to_house_dragons",
+          "quote": "it has to be to house all these wonderful dragons!"
+        }
+      ],
+      "result": "the step could not be written; it waits for the base"
+    },
+    {
+      "turn": "E1.T03",
+      "origin": "light",
+      "focus": "a step of a recorded dialogue",
+      "waiting": "w5-2",
+      "reports": [
+        {
+          "kind": "unmapped",
+          "position": 2,
+          "detail": "have_dragon",
+          "quote": "Do you have a dragon?"
+        }
+      ],
+      "result": "the step could not be written; it waits for the base"
+    },
+    {
+      "turn": "E3.T05",
+      "origin": "imagined",
+      "focus": "Old Sable's fitting reaction depends on Marek asking about the drowned a second time after she warned that the dead listen for names.",
+      "waiting": "w5-3",
+      "reports": [
+        {
+          "kind": "unmapped",
+          "position": 4,
+          "detail": "call_name",
+          "quote": "Did the drowned knight call my brother's name?"
+        },
+        {
+          "kind": "unmapped",
+          "position": 4,
+          "detail": "ask_call_name",
+          "quote": "Did the drowned knight call my brother's name?"
+        }
+      ],
+      "result": "the step could not be written; it waits for the base"
+    },
+    {
+      "turn": "E2.T05",
+      "waiting": "w5-4",
+      "origin": "imagined",
+      "focus": "Jenna's fitting reaction depends on Ansel having denied holding the torn glove before producing it after she described the cutpurse's glove.",
+      "player": "char:ansel_rook",
+      "npc": "char:jenna_vale",
+      "stepLines": [
+        "char:ansel_rook: give(to=char:jenna_vale, thing=item:torn_glove)"
+      ],
+      "predictions": [
+        {
+          "copy": "a",
+          "preferred": {
+            "speech": "The split thumb matches. Where did you get it, and keep your hands visible.",
+            "emote": "frown",
+            "action": "take torn glove and inspect split thumb"
+          },
+          "must": [
+            {
+              "speech": "",
+              "emote": "",
+              "action": "take torn glove"
+            },
+            {
+              "speech": "",
+              "emote": "",
+              "action": "inspect split thumb"
+            }
+          ],
+          "mustNot": [
+            {
+              "speech": "",
+              "emote": "",
+              "action": "let Ansel go"
+            },
+            {
+              "speech": "",
+              "emote": "",
+              "action": "pocket glove without examining it"
+            }
+          ],
+          "nothing": false,
+          "why": "Jenna has just demanded to see Ansel's hands after he hid his right hand, and his silent surrender of the torn glove gives her the physical evidence she described, so she should secure and examine it while pressing him."
+        },
+        {
+          "copy": "b",
+          "preferred": {
+            "speech": "Where did you get this? Keep both hands where I can see them.",
+            "emote": "frown",
+            "action": "take and inspect torn glove"
+          },
+          "must": [
+            {
+              "speech": "",
+              "emote": "",
+              "action": "take torn glove"
+            },
+            {
+              "speech": "",
+              "emote": "",
+              "action": "inspect torn glove"
+            }
+          ],
+          "mustNot": [
+            {
+              "speech": "I'll say nothing about the stolen saddle.",
+              "emote": "",
+              "action": ""
+            },
+            {
+              "speech": "You're the cutpurse, and I'm arresting you.",
+              "emote": "",
+              "action": ""
+            }
+          ],
+          "nothing": false,
+          "why": "Jenna has just ordered him to show his hands after he hid one, and now he hands over the very torn glove she described, so she should secure and check it while pressing him for its source without offering a bargain."
+        }
+      ],
+      "statements": [
+        {
+          "from": "a",
+          "kind": "preferred",
+          "words": "says \"The split thumb matches. Where did you get it, and keep your hands visible.\" | emote: frown | action: take torn glove and inspect split thumb",
+          "lines": [],
+          "tracked": true
+        },
+        {
+          "from": "a",
+          "kind": "must",
+          "words": "action: take torn glove",
+          "lines": [
+            "char:jenna_vale: take(thing=item:torn_glove)"
+          ],
+          "tracked": true
+        },
+        {
+          "from": "a",
+          "kind": "must",
+          "words": "action: inspect split thumb",
+          "lines": [],
+          "tracked": true
+        },
+        {
+          "from": "a",
+          "kind": "mustNot",
+          "words": "action: let Ansel go",
+          "lines": [],
+          "tracked": true
+        },
+        {
+          "from": "a",
+          "kind": "mustNot",
+          "words": "action: pocket glove without examining it",
+          "lines": [],
+          "tracked": true
+        },
+        {
+          "from": "b",
+          "kind": "preferred",
+          "words": "says \"Where did you get this? Keep both hands where I can see them.\" | emote: frown | action: take and inspect torn glove",
+          "lines": [],
+          "tracked": true
+        },
+        {
+          "from": "b",
+          "kind": "must",
+          "words": "action: take torn glove",
+          "lines": [
+            "char:jenna_vale: take(thing=item:torn_glove)"
+          ],
+          "tracked": true
+        },
+        {
+          "from": "b",
+          "kind": "must",
+          "words": "action: inspect torn glove",
+          "lines": [
+            "char:jenna_vale: look_at(at=item:torn_glove)"
+          ],
+          "tracked": true
+        },
+        {
+          "from": "b",
+          "kind": "mustNot",
+          "words": "says \"I'll say nothing about the stolen saddle.\"",
+          "lines": [],
+          "tracked": true
+        },
+        {
+          "from": "b",
+          "kind": "mustNot",
+          "words": "says \"You're the cutpurse, and I'm arresting you.\"",
+          "lines": [],
+          "tracked": true
+        }
+      ],
+      "expectation": {
+        "must": [
+          {
+            "words": "action: take torn glove",
+            "lines": [
+              "char:jenna_vale: take(thing=item:torn_glove)"
+            ],
+            "from": [
+              "a",
+              "b"
+            ]
+          }
+        ],
+        "allowed": [
+          {
+            "words": "action: inspect torn glove",
+            "lines": [
+              "char:jenna_vale: look_at(at=item:torn_glove)"
+            ],
+            "from": [
+              "b"
+            ]
+          }
+        ],
+        "mustNot": [],
+        "nothing": false
+      },
+      "realNextTurnRuledOut": false,
+      "id": "q5-1",
+      "frozen": false,
+      "reaction": [],
+      "matched": [],
+      "result": "no_rule",
+      "stillWaitsFor": [
+        {
+          "kind": "unmapped",
+          "position": 5,
+          "detail": "show_hands",
+          "quote": "keep your hands visible"
+        },
+        {
+          "kind": "near",
+          "position": 5,
+          "detail": "char:jenna_vale: ask(to=char:ansel_rook, content={char:ansel_rook: take(thing=item:torn_glove, from=?)})"
+        },
+        {
+          "kind": "near",
+          "position": 5,
+          "detail": "char:jenna_vale: look_at(at=item:torn_glove)"
+        },
+        {
+          "kind": "near",
+          "position": 7,
+          "detail": "char:jenna_vale: look_at(at=item:torn_glove)"
+        },
+        {
+          "kind": "unmapped",
+          "position": 8,
+          "detail": "release_person",
+          "quote": "let Ansel go"
+        },
+        {
+          "kind": "unmapped",
+          "position": 9,
+          "detail": "pocket_item",
+          "quote": "pocket glove"
+        },
+        {
+          "kind": "unmapped",
+          "position": 9,
+          "detail": "not_examine_item",
+          "quote": "without examining it"
+        },
+        {
+          "kind": "unmapped",
+          "position": 10,
+          "detail": "show_hands",
+          "quote": "Keep both hands where I can see them."
+        },
+        {
+          "kind": "near",
+          "position": 10,
+          "detail": "char:jenna_vale: ask(to=char:ansel_rook, content={char:ansel_rook: take(thing=item:torn_glove, from=?)})"
+        },
+        {
+          "kind": "unmapped",
+          "position": 13,
+          "detail": "promise_silence",
+          "quote": "I'll say nothing about the stolen saddle."
+        },
+        {
+          "kind": "unmapped",
+          "position": 14,
+          "detail": "arrest_person",
+          "quote": "I'm arresting you."
+        }
+      ]
+    }
+  ],
+  "dropped": [],
+  "retries": [],
+  "waiting": [
+    {
+      "id": "w5-1",
+      "since": 5,
+      "reason": "step",
+      "focus": "a step of a recorded dialogue",
+      "step": "char:guards says: \"Hello there yourself Rider. Yes this place is huge but it has to be to house all these wonderful dragons!\"",
+      "reports": [
+        {
+          "kind": "unmapped",
+          "position": 1,
+          "detail": "greet",
+          "quote": "Hello there yourself Rider."
+        },
+        {
+          "kind": "unmapped",
+          "position": 1,
+          "detail": "be_huge",
+          "quote": "this place is huge"
+        },
+        {
+          "kind": "unmapped",
+          "position": 1,
+          "detail": "house_dragons",
+          "quote": "it has to be to house all these wonderful dragons!"
+        },
+        {
+          "kind": "unmapped",
+          "position": 1,
+          "detail": "need_space_to_house_dragons",
+          "quote": "it has to be to house all these wonderful dragons!"
+        }
+      ],
+      "raised": 1,
+      "tries": 0
+    },
+    {
+      "id": "w5-2",
+      "since": 5,
+      "reason": "step",
+      "focus": "a step of a recorded dialogue",
+      "step": "char:dragon_rider says: \"Do you have a dragon?\"",
+      "reports": [
+        {
+          "kind": "unmapped",
+          "position": 2,
+          "detail": "have_dragon",
+          "quote": "Do you have a dragon?"
+        }
+      ],
+      "raised": 1,
+      "tries": 0
+    },
+    {
+      "id": "w5-3",
+      "since": 5,
+      "reason": "step",
+      "focus": "Old Sable's fitting reaction depends on Marek asking about the drowned a second time after she warned that the dead listen for names.",
+      "step": "char:marek_ash says: \"Did the drowned knight call my brother's name?\"",
+      "reports": [
+        {
+          "kind": "unmapped",
+          "position": 4,
+          "detail": "call_name",
+          "quote": "Did the drowned knight call my brother's name?"
+        },
+        {
+          "kind": "unmapped",
+          "position": 4,
+          "detail": "ask_call_name",
+          "quote": "Did the drowned knight call my brother's name?"
+        }
+      ],
+      "raised": 1,
+      "tries": 0
+    },
+    {
+      "id": "w5-4",
+      "since": 5,
+      "reason": "partial",
+      "focus": "Jenna's fitting reaction depends on Ansel having denied holding the torn glove before producing it after she described the cutpurse's glove.",
+      "question": "q5-1",
+      "step": "char:ansel_rook says: \"\" | action: give torn glove to Jenna Vale",
+      "reports": [
+        {
+          "kind": "unmapped",
+          "position": 5,
+          "detail": "show_hands",
+          "quote": "keep your hands visible"
+        },
+        {
+          "kind": "near",
+          "position": 5,
+          "detail": "char:jenna_vale: ask(to=char:ansel_rook, content={char:ansel_rook: take(thing=item:torn_glove, from=?)})"
+        },
+        {
+          "kind": "near",
+          "position": 5,
+          "detail": "char:jenna_vale: look_at(at=item:torn_glove)"
+        },
+        {
+          "kind": "near",
+          "position": 7,
+          "detail": "char:jenna_vale: look_at(at=item:torn_glove)"
+        },
+        {
+          "kind": "unmapped",
+          "position": 8,
+          "detail": "release_person",
+          "quote": "let Ansel go"
+        },
+        {
+          "kind": "unmapped",
+          "position": 9,
+          "detail": "pocket_item",
+          "quote": "pocket glove"
+        },
+        {
+          "kind": "unmapped",
+          "position": 9,
+          "detail": "not_examine_item",
+          "quote": "without examining it"
+        },
+        {
+          "kind": "unmapped",
+          "position": 10,
+          "detail": "show_hands",
+          "quote": "Keep both hands where I can see them."
+        },
+        {
+          "kind": "near",
+          "position": 10,
+          "detail": "char:jenna_vale: ask(to=char:ansel_rook, content={char:ansel_rook: take(thing=item:torn_glove, from=?)})"
+        },
+        {
+          "kind": "unmapped",
+          "position": 13,
+          "detail": "promise_silence",
+          "quote": "I'll say nothing about the stolen saddle."
+        },
+        {
+          "kind": "unmapped",
+          "position": 14,
+          "detail": "arrest_person",
+          "quote": "I'm arresting you."
+        }
+      ],
+      "raised": 1,
+      "tries": 0
+    }
+  ],
+  "needs": [],
+  "metrics": {
+    "rulesBefore": 1,
+    "rulesAfter": 1,
+    "rules": 1,
+    "questions": 1,
+    "firstPass": 0,
+    "outcomes": {
+      "fits": 0,
+      "no_rule": 1,
+      "missing_must": 0,
+      "has_must_not": 0,
+      "outside": 0
+    },
+    "blocked": 3,
+    "unwritable": 7,
+    "waiting": {
+      "before": 0,
+      "added": 4,
+      "retried": 0,
+      "entered": 0,
+      "resolved": 0,
+      "dropped": 0,
+      "after": 4
+    },
+    "storedPass": 0.75,
+    "frozenPass": null,
+    "predictorMiss": {
+      "missed": 0,
+      "of": 0
+    },
+    "patches": {
+      "proposed": 1,
+      "accepted": 0,
+      "rejected": 1,
+      "needsBase": 0
+    },
+    "neighbours": {
+      "asked": 0,
+      "fit": 0
+    },
+    "repetition": 0,
+    "conflicts": 0,
+    "invalidated": 0,
+    "sameEffectGaps": 0,
+    "callShare": {
+      "base": 0.848,
+      "rule": 0.152
+    }
+  }
+}

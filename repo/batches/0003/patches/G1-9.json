@@ -1,0 +1,478 @@
+{
+  "group": {
+    "id": "G1-9",
+    "title": "dismissing, refusing or belittling something",
+    "layer": "grammar",
+    "note": "All reject or scorn a thing, idea, suggestion, or behavior (the bible, the hunt proposal, dissent, the hug), and one dismiss or refuse verb would cover them.",
+    "items": [
+      {
+        "kind": "unmapped",
+        "turn": "E1.T02",
+        "episode": 1,
+        "detail": "die",
+        "quote": "I would really rather it not be, if it's it's all the same to you.",
+        "annotator": "a",
+        "id": "R3"
+      },
+      {
+        "kind": "unmapped",
+        "turn": "E1.T02",
+        "episode": 1,
+        "detail": "refuse",
+        "quote": "I would really rather it not be, if it's it's all the same to you.",
+        "annotator": "b",
+        "id": "R4"
+      },
+      {
+        "kind": "unmapped",
+        "turn": "E1.T03",
+        "episode": 1,
+        "detail": "refuse",
+        "quote": "You don't have a choice in the matter!",
+        "annotator": "b",
+        "id": "R7"
+      },
+      {
+        "kind": "unmapped",
+        "turn": "E1.T05",
+        "episode": 1,
+        "detail": "refuse",
+        "quote": "Too late.",
+        "annotator": "b",
+        "id": "R14"
+      },
+      {
+        "kind": "unmapped",
+        "turn": "E1.T14",
+        "episode": 1,
+        "detail": "run_reaping_outfit",
+        "quote": "What kind of reaping outfit are you running here?",
+        "annotator": "a",
+        "id": "R47"
+      },
+      {
+        "kind": "unmapped",
+        "turn": "E1.T14",
+        "episode": 1,
+        "detail": "be_unregulated_dangerous",
+        "quote": "Sounds unregulated and dangerous.",
+        "annotator": "a",
+        "id": "R48"
+      },
+      {
+        "kind": "unmapped",
+        "turn": "E2.T05",
+        "episode": 2,
+        "detail": "lowball",
+        "quote": "You're just trying to lowball me.",
+        "annotator": "a",
+        "id": "R63"
+      },
+      {
+        "kind": "unmapped",
+        "turn": "E2.T05",
+        "episode": 2,
+        "detail": "accuse_of_lowballing",
+        "quote": "You're just trying to lowball me.",
+        "annotator": "b",
+        "id": "R66"
+      },
+      {
+        "kind": "unmapped",
+        "turn": "E2.T13",
+        "episode": 2,
+        "detail": "refuse_to_deal",
+        "quote": "I don't need to deal with you.",
+        "annotator": "a",
+        "id": "R91"
+      },
+      {
+        "kind": "unmapped",
+        "turn": "E2.T13",
+        "episode": 2,
+        "detail": "refuse_deal",
+        "quote": "I don't need to deal with you.",
+        "annotator": "b",
+        "id": "R94"
+      }
+    ],
+    "seen": 2,
+    "rejected": 1
+  },
+  "grammar": 9,
+  "proposal": {
+    "decision": "patch",
+    "reason": "All the reported turns are one kind of speech act the grammar has no verb for: rejecting, refusing or scorning what the other party just claimed, proposed, demanded or showed, with or without naming what is rejected. One verb with an optional content (the claim or action rejected) and an optional thing (the item dismissed) covers the kind, and the recorded event lets characters respond differently to a refusal than to acceptance.",
+    "layer": "grammar",
+    "changes": {
+      "add_roles": [],
+      "add_verbs": [
+        {
+          "name": "refuse",
+          "meaning": "Refuse, reject or dismiss to someone a claim, proposal, request, action or thing; without content or thing, a bare refusal or scorn of what was just asked, claimed or proposed.",
+          "roles": [
+            {
+              "name": "to",
+              "required": true
+            },
+            {
+              "name": "content",
+              "required": false
+            },
+            {
+              "name": "thing",
+              "required": false
+            }
+          ],
+          "says": "{subject} refuses {to}[: {content}][ {thing}]",
+          "effect": {
+            "changes": [],
+            "event": {
+              "name": "refuse",
+              "args": [
+                "$subject",
+                "$to",
+                "$content",
+                "$thing"
+              ]
+            },
+            "memory": [
+              "$subject",
+              "$to"
+            ]
+          }
+        }
+      ]
+    },
+    "positive": [
+      {
+        "text": "Oh no!  I would really rather it not be, if it's it's all the same to you.",
+        "actor": "char:hiker",
+        "lines": [
+          "char:hiker: refuse(to=char:reaper)"
+        ]
+      },
+      {
+        "text": "You don't have a choice in the matter!",
+        "actor": "char:reaper",
+        "emote": "laugh",
+        "lines": [
+          "char:reaper: refuse(to=char:hiker)"
+        ]
+      },
+      {
+        "text": "Too late. Put this sack on your head.",
+        "actor": "char:reaper",
+        "action": "give burlap sack to hiker",
+        "lines": [
+          "char:reaper: refuse(to=char:hiker)",
+          "char:reaper: give(to=char:hiker, thing=item:burlap_sack)"
+        ]
+      },
+      {
+        "text": "You're just trying to lowball me.  You know what is in there is worth a lot indeed. ",
+        "actor": "char:surface_dweller",
+        "emote": "frown",
+        "lines": [
+          "char:surface_dweller: refuse(to=char:merchant)"
+        ]
+      },
+      {
+        "text": "Then I'll be on my way.  I don't need to deal with you.",
+        "actor": "char:surface_dweller",
+        "lines": [
+          "char:surface_dweller: refuse(to=char:merchant)"
+        ]
+      },
+      {
+        "text": "No, reaper, I will not hand over my map, and that is final.",
+        "actor": "char:hiker",
+        "to": "char:reaper",
+        "lines": [
+          "char:hiker: refuse(to=char:reaper, content={char:hiker: give(to=char:reaper, thing=item:map)})"
+        ]
+      },
+      {
+        "text": "Keep your cursed bible, priest; I want nothing to do with it.",
+        "actor": "char:wanderer",
+        "to": "char:priest",
+        "lines": [
+          "char:wanderer: refuse(to=char:priest, thing=item:bible)"
+        ]
+      }
+    ],
+    "negative": [
+      {
+        "text": "All right then, I accept your offer.",
+        "actor": "char:hiker",
+        "to": "char:reaper",
+        "wrong": "char:hiker: refuse(to=char:reaper)",
+        "right": "char:hiker: affirm(to=char:reaper)",
+        "why": "The words accept what was proposed; writing them as a refusal would make a character respond as though the offer had been rejected."
+      },
+      {
+        "text": "Your bag looks plain and cheap to me.",
+        "actor": "char:merchant",
+        "to": "char:surface_dweller",
+        "wrong": "char:merchant: refuse(to=char:surface_dweller, thing=item:bag)",
+        "right": "",
+        "why": "This states an opinion about the bag's quality without rejecting any offer, claim or thing; it belongs to the gaps on stating facts and opinions and on value or quality, not to refusing."
+      }
+    ],
+    "expected": "Settles R3, R4, R7, R14, R63, R66, R91 and R94 as refusals addressed to the other party, and writes the dismissive stance of R47/R48 as a bare refusal, while the opinions about the outfit's regulation and quality stay with the gaps on facts and opinions and on value.",
+    "also_covers": []
+  },
+  "items": {
+    "verbs": [
+      "refuse"
+    ],
+    "roles": [],
+    "facts": [],
+    "numbers": [],
+    "changedVerbs": []
+  },
+  "verification": {
+    "reannotated": [
+      {
+        "episode": 2,
+        "turn": "E2.T05",
+        "copy": "a",
+        "lines": [
+          "E2.T05 UNMAPPED | accuse | \"You're just trying to lowball me.\"",
+          "E2.T05 UNMAPPED | claim_value | \"You know what is in there is worth a lot indeed.\"",
+          "E2.T05 UNMAPPED | frown | \"frown\""
+        ],
+        "usesNew": false
+      },
+      {
+        "episode": 2,
+        "turn": "E2.T05",
+        "copy": "b",
+        "lines": [
+          "E2.T05 UNMAPPED | accuse_of_lowballing | \"You're just trying to lowball me.\"",
+          "E2.T05 UNMAPPED | claim_worth | \"You know what is in there is worth a lot indeed.\"",
+          "E2.T05 UNMAPPED | frown | \"frown\""
+        ],
+        "usesNew": false
+      },
+      {
+        "episode": 2,
+        "turn": "E2.T13",
+        "copy": "a",
+        "lines": [
+          "E2.T13 UNMAPPED | leave | \"Then I'll be on my way.\"",
+          "E2.T13 char:surface_dweller: refuse(to=char:merchant)",
+          "E2.T13 UNMAPPED | get_item | \"get bag from Stall\""
+        ],
+        "usesNew": true
+      },
+      {
+        "episode": 2,
+        "turn": "E2.T13",
+        "copy": "b",
+        "lines": [
+          "E2.T13 UNMAPPED | leave | \"Then I'll be on my way.\"",
+          "E2.T13 char:surface_dweller: refuse(to=char:merchant)",
+          "E2.T13 UNMAPPED | take_item | \"get bag from Stall\""
+        ],
+        "usesNew": true
+      },
+      {
+        "episode": 1,
+        "turn": "E1.T02",
+        "copy": "a",
+        "lines": [
+          "E1.T02 char:hiker: refuse(to=char:reaper)"
+        ],
+        "usesNew": true
+      },
+      {
+        "episode": 1,
+        "turn": "E1.T02",
+        "copy": "b",
+        "lines": [
+          "E1.T02 char:hiker: refuse(to=char:reaper)"
+        ],
+        "usesNew": true
+      },
+      {
+        "episode": 1,
+        "turn": "E1.T03",
+        "copy": "a",
+        "lines": [
+          "E1.T03 char:reaper: refuse(to=char:hiker)",
+          "E1.T03 UNMAPPED | laugh | \"laugh\""
+        ],
+        "usesNew": true
+      },
+      {
+        "episode": 1,
+        "turn": "E1.T03",
+        "copy": "b",
+        "lines": [
+          "E1.T03 char:reaper: refuse(to=char:hiker)",
+          "E1.T03 UNMAPPED | laugh | \"laugh\""
+        ],
+        "usesNew": true
+      },
+      {
+        "episode": 1,
+        "turn": "E1.T05",
+        "copy": "a",
+        "lines": [
+          "E1.T05 char:reaper: refuse(to=char:hiker)",
+          "E1.T05 UNMAPPED | wear_item | \"Put this sack on your head.\"",
+          "E1.T05 char:reaper: give(to=char:hiker, thing=item:burlap_sack)"
+        ],
+        "usesNew": true
+      },
+      {
+        "episode": 1,
+        "turn": "E1.T05",
+        "copy": "b",
+        "lines": [
+          "E1.T05 char:reaper: refuse(to=char:hiker)",
+          "E1.T05 UNMAPPED | request_put_item_on_head | \"Put this sack on your head.\"",
+          "E1.T05 char:reaper: give(to=char:hiker, thing=item:burlap_sack)"
+        ],
+        "usesNew": true
+      },
+      {
+        "episode": 1,
+        "turn": "E1.T14",
+        "copy": "a",
+        "lines": [
+          "E1.T14 char:hiker: refuse(to=char:reaper)",
+          "E1.T14 UNMAPPED | require_identification | \"I will need you to show me some identification first\""
+        ],
+        "usesNew": true
+      },
+      {
+        "episode": 1,
+        "turn": "E1.T14",
+        "copy": "b",
+        "lines": [
+          "E1.T14 UNMAPPED | request_show_identification | \"I will need you to show me some identification first\"",
+          "E1.T14 UNMAPPED | ask_about_no_paperwork_appeals_lawyers | \"no paperwork, no appeals, no lawyers?\"",
+          "E1.T14 UNMAPPED | ask_about_reaping_outfit | \"What kind of reaping outfit are you running here?\"",
+          "E1.T14 UNMAPPED | state_unregulated_and_dangerous | \"Sounds unregulated and dangerous.\""
+        ],
+        "usesNew": false
+      }
+    ],
+    "adoption": 0.75,
+    "upheld": 1,
+    "positivesUpheld": 1,
+    "negativesRefused": 2,
+    "negatives": 2,
+    "answers": [
+      {
+        "id": "v1",
+        "line": "char:surface_dweller: refuse(to=char:merchant)",
+        "words": "surface dweller refuses merchant.",
+        "verdict": "yes",
+        "reason": "The surface dweller declines to continue dealing with the merchant and leaves."
+      },
+      {
+        "id": "v2",
+        "line": "char:hiker: refuse(to=char:reaper)",
+        "words": "hiker refuses reaper.",
+        "verdict": "yes",
+        "reason": "The hiker rejects the reaper's declaration that his time has come."
+      },
+      {
+        "id": "v3",
+        "line": "char:reaper: refuse(to=char:hiker)",
+        "words": "reaper refuses hiker.",
+        "verdict": "yes",
+        "reason": "The reaper rejects the hiker's wish to postpone his death."
+      },
+      {
+        "id": "v4",
+        "line": "char:reaper: refuse(to=char:hiker)",
+        "words": "reaper refuses hiker.",
+        "verdict": "yes",
+        "reason": "The reaper dismisses the hiker's attempt to leave and refuses his appeal, insisting on the sack instead."
+      },
+      {
+        "id": "v5",
+        "line": "char:hiker: refuse(to=char:reaper)",
+        "words": "hiker refuses reaper.",
+        "verdict": "yes",
+        "reason": "The hiker refuses to comply with the reaper until identification is shown."
+      },
+      {
+        "id": "pos1_1",
+        "line": "char:hiker: refuse(to=char:reaper)",
+        "words": "hiker refuses reaper.",
+        "verdict": "yes",
+        "reason": "The hiker rejects the reaper's declaration that his time has come."
+      },
+      {
+        "id": "pos2_1",
+        "line": "char:reaper: refuse(to=char:hiker)",
+        "words": "reaper refuses hiker.",
+        "verdict": "yes",
+        "reason": "The reaper rejects the hiker's attempt to opt out."
+      },
+      {
+        "id": "pos3_1",
+        "line": "char:reaper: refuse(to=char:hiker)",
+        "words": "reaper refuses hiker.",
+        "verdict": "yes",
+        "reason": "The reaper refuses the hiker's attempt to leave and dismisses his request."
+      },
+      {
+        "id": "pos3_2",
+        "line": "char:reaper: give(to=char:hiker, thing=item:burlap_sack)",
+        "words": "reaper gives burlap sack to hiker. As a result: the holder of burlap sack is hiker.",
+        "verdict": "yes",
+        "reason": "The turn explicitly shows the reaper giving the burlap sack to the hiker, making the hiker its holder."
+      },
+      {
+        "id": "pos4_1",
+        "line": "char:surface_dweller: refuse(to=char:merchant)",
+        "words": "surface dweller refuses merchant.",
+        "verdict": "yes",
+        "reason": "The surface dweller rejects the merchant's low valuation of the goods."
+      },
+      {
+        "id": "pos5_1",
+        "line": "char:surface_dweller: refuse(to=char:merchant)",
+        "words": "surface dweller refuses merchant.",
+        "verdict": "yes",
+        "reason": "The surface dweller explicitly declines to continue dealing with the merchant and leaves."
+      },
+      {
+        "id": "pos6_1",
+        "line": "char:hiker: refuse(to=char:reaper, content={char:hiker: give(to=char:reaper, thing=item:map)})",
+        "words": "hiker refuses reaper: [hiker gives map to reaper].",
+        "verdict": "yes",
+        "reason": "The hiker directly refuses to give the map to the reaper."
+      },
+      {
+        "id": "pos7_1",
+        "line": "char:wanderer: refuse(to=char:priest, thing=item:bible)",
+        "words": "wanderer refuses priest bible.",
+        "verdict": "yes",
+        "reason": "The wanderer explicitly rejects the priest's bible."
+      },
+      {
+        "id": "neg1",
+        "line": "char:hiker: refuse(to=char:reaper)",
+        "words": "hiker refuses reaper.",
+        "verdict": "no",
+        "reason": "The hiker accepts the reaper's offer rather than refusing him."
+      },
+      {
+        "id": "neg2",
+        "line": "char:merchant: refuse(to=char:surface_dweller, thing=item:bag)",
+        "words": "merchant refuses surface dweller bag.",
+        "verdict": "no",
+        "reason": "The merchant merely insults the bag; there is no refusal of the surface dweller or the bag."
+      }
+    ]
+  },
+  "result": "accepted",
+  "detail": "refuse (v10; adoption 9/12, upheld 100%; 11 earlier rulings to be looked at again)"
+}

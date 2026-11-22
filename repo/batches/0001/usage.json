@@ -1,0 +1,9 @@
+{
+  "verbs": {
+    "give": 8
+  },
+  "roles": {
+    "to": 8,
+    "thing": 8
+  }
+}

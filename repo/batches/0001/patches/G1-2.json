@@ -1,0 +1,168 @@
+{
+  "group": {
+    "id": "G1-2",
+    "title": "praying",
+    "layer": "grammar",
+    "note": "All concern the act of praying (having tried it, continuing it, or asking who will be left to do it), which the grammar has no verb for.",
+    "items": [
+      {
+        "kind": "unmapped",
+        "turn": "E1.T07",
+        "episode": 1,
+        "detail": "pray",
+        "quote": "With prayer to the Lord",
+        "annotator": "b",
+        "id": "R19"
+      },
+      {
+        "kind": "unmapped",
+        "turn": "E1.T08",
+        "episode": 1,
+        "detail": "pray",
+        "quote": "I have tried praying",
+        "annotator": "a",
+        "id": "R21"
+      },
+      {
+        "kind": "unmapped",
+        "turn": "E1.T09",
+        "episode": 1,
+        "detail": "pray",
+        "quote": "I shall continue to pray for you.",
+        "annotator": "a",
+        "id": "R27"
+      },
+      {
+        "kind": "unmapped",
+        "turn": "E1.T09",
+        "episode": 1,
+        "detail": "pray_for",
+        "quote": "I shall continue to pray for you.",
+        "annotator": "b",
+        "id": "R29"
+      },
+      {
+        "kind": "unmapped",
+        "turn": "E1.T11",
+        "episode": 1,
+        "detail": "ask_who_will_pray",
+        "quote": "who would then be left to pray for our success?",
+        "annotator": "a",
+        "id": "R34"
+      },
+      {
+        "kind": "unmapped",
+        "turn": "E1.T11",
+        "episode": 1,
+        "detail": "ask_who_prays",
+        "quote": "who would then be left to pray for our success?",
+        "annotator": "b",
+        "id": "R36"
+      }
+    ],
+    "seen": 1,
+    "rejected": 0
+  },
+  "grammar": 4,
+  "proposal": {
+    "decision": "patch",
+    "reason": "Praying is an act that characters perform and respond to (the parishioner answers the hunter's claim of having prayed, then prays for him in return), but no verb records it. One verb pray with optional roles for the divine being addressed and for who or what the prayer is on behalf of covers all the reported wordings without one verb per phrasing.",
+    "layer": "grammar",
+    "changes": {
+      "add_roles": [
+        {
+          "name": "deity",
+          "meaning": "the divine being prayed to, named plainly",
+          "kinds": [
+            "string"
+          ]
+        },
+        {
+          "name": "for",
+          "meaning": "who or what the prayer is on behalf of",
+          "kinds": [
+            "char",
+            "group",
+            "string"
+          ]
+        }
+      ],
+      "add_verbs": [
+        {
+          "name": "pray",
+          "meaning": "Pray, optionally to a named divine being and on behalf of someone or something.",
+          "roles": [
+            {
+              "name": "deity",
+              "required": false
+            },
+            {
+              "name": "for",
+              "required": false
+            }
+          ],
+          "says": "{subject} prays[ to {deity}][ for {for}]",
+          "effect": {
+            "changes": [],
+            "event": {
+              "name": "pray",
+              "args": [
+                "$subject",
+                "$deity",
+                "$for"
+              ]
+            },
+            "memory": [
+              "$subject",
+              "$witnesses"
+            ]
+          }
+        }
+      ]
+    },
+    "positive": [
+      {
+        "text": "Well, suit yourself.  I shall continue to pray for you.",
+        "actor": "char:parishioner",
+        "lines": [
+          "char:parishioner: pray(for=char:hunter)"
+        ]
+      },
+      {
+        "text": "Don't be silly, who would then be left to pray for our success?",
+        "actor": "char:parishioner",
+        "lines": [
+          "char:parishioner: ask(to=char:hunter, content={?: pray(for=\"our success\")})"
+        ]
+      },
+      {
+        "text": "I have tried praying but I am still hungry. I think its best I go out looking for prey instead of reading this silly book of tales.",
+        "actor": "char:hunter",
+        "lines": [
+          "char:hunter: tell(to=char:parishioner, content={char:hunter: pray(deity=\"the lord\")})",
+          "char:hunter: be_hungry(level=hungry)",
+          "char:hunter: give(to=char:parishioner, thing=item:bible)"
+        ]
+      }
+    ],
+    "negative": [
+      {
+        "text": "With prayer to the Lord, he may grant you such divine inspiration if you are worthy.",
+        "actor": "char:parishioner",
+        "wrong": "char:parishioner: pray(deity=\"the lord\")",
+        "right": "",
+        "why": "The parishioner is not praying here; he claims that prayer may bring divine inspiration, which belongs to the still-open G1-1 and G1-23, so no line should record him as performing the act of praying."
+      }
+    ],
+    "expected": "The reports of the pray act (R21, R27/R29, R34/R36) become writable as pray with optional deity and for roles, while R19 stays with the open G1-1/G1-23 for the claim about what prayer brings.",
+    "also_covers": []
+  },
+  "firstErrors": [
+    "positive line \"char:parishioner: ask(to=char:hunter, content={?: pray(for=\"our success\")})\" cannot be read: expected an entity id as subject at column 48"
+  ],
+  "errors": [
+    "positive line \"char:parishioner: ask(to=char:hunter, content={?: pray(for=\"our success\")})\" cannot be read: expected an entity id as subject at column 48"
+  ],
+  "result": "rejected",
+  "detail": "failed the program checks: positive line \"char:parishioner: ask(to=char:hunter, content={?: pray(for=\"our success\")})\" cannot be read: expected an entity id as subject at column 48"
+}

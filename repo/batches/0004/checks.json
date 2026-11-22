@@ -1,0 +1,319 @@
+{
+  "agreement": [
+    {
+      "turn": "E1.T01",
+      "comparable": false,
+      "same": true,
+      "common": [],
+      "onlyA": [],
+      "onlyB": []
+    },
+    {
+      "turn": "E1.T02",
+      "comparable": false,
+      "same": true,
+      "common": [],
+      "onlyA": [],
+      "onlyB": []
+    },
+    {
+      "turn": "E1.T03",
+      "comparable": false,
+      "same": false,
+      "common": [],
+      "onlyA": [],
+      "onlyB": [
+        "{\"changes\":[{\"of\":\"char:surface_dweller\",\"op\":\"add\",\"target\":\"knows\",\"value\":\"claim{\\\"changes\\\":[{\\\"of\\\":\\\"char:someone_long_past\\\",\\\"op\\\":\\\"add\\\",\\\"target\\\":\\\"trait\\\",\\\"value\\\":\\\"\\\\\\\"has_unfinished_business_with_surface_dweller\\\\\\\"\\\"}],\\\"event\\\":null}\"}],\"event\":{\"args\":[\"char:crypt_keeper\",\"char:surface_dweller\",\"claim{\\\"changes\\\":[{\\\"of\\\":\\\"char:someone_long_past\\\",\\\"op\\\":\\\"add\\\",\\\"target\\\":\\\"trait\\\",\\\"value\\\":\\\"\\\\\\\"has_unfinished_business_with_surface_dweller\\\\\\\"\\\"}],\\\"event\\\":null}\"],\"name\":\"tell\"},\"memory\":[\"char:crypt_keeper\",\"char:surface_dweller\"]}"
+      ]
+    },
+    {
+      "turn": "E1.T04",
+      "comparable": false,
+      "same": false,
+      "common": [
+        "{\"changes\":[{\"of\":\"item:key\",\"op\":\"set\",\"target\":\"holder\",\"value\":\"char:surface_dweller\"}],\"event\":{\"args\":[\"char:surface_dweller\",\"item:key\",\"char:crypt_keeper\"],\"name\":\"take\"},\"memory\":[\"$witnesses\",\"char:surface_dweller\"]}"
+      ],
+      "onlyA": [
+        "{\"changes\":[],\"event\":{\"args\":[\"char:surface_dweller\",\"char:crypt_keeper\",\"_\",\"_\"],\"name\":\"refuse\"},\"memory\":[\"char:crypt_keeper\",\"char:surface_dweller\"]}"
+      ],
+      "onlyB": []
+    },
+    {
+      "turn": "E1.T05",
+      "comparable": false,
+      "same": false,
+      "common": [
+        "{\"changes\":[],\"event\":{\"args\":[\"char:crypt_keeper\",\"char:surface_dweller\",\"_\",\"_\"],\"name\":\"refuse\"},\"memory\":[\"char:crypt_keeper\",\"char:surface_dweller\"]}"
+      ],
+      "onlyA": [
+        "{\"changes\":[{\"of\":\"char:surface_dweller\",\"op\":\"add\",\"target\":\"knows\",\"value\":\"claim{\\\"changes\\\":[{\\\"of\\\":\\\"item:key\\\",\\\"op\\\":\\\"add\\\",\\\"target\\\":\\\"trait\\\",\\\"value\\\":\\\"\\\\\\\"doesnt_work_on_doors_that_dont_exist\\\\\\\"\\\"}],\\\"event\\\":null}\"}],\"event\":{\"args\":[\"char:crypt_keeper\",\"char:surface_dweller\",\"claim{\\\"changes\\\":[{\\\"of\\\":\\\"item:key\\\",\\\"op\\\":\\\"add\\\",\\\"target\\\":\\\"trait\\\",\\\"value\\\":\\\"\\\\\\\"doesnt_work_on_doors_that_dont_exist\\\\\\\"\\\"}],\\\"event\\\":null}\"],\"name\":\"tell\"},\"memory\":[\"char:crypt_keeper\",\"char:surface_dweller\"]}"
+      ],
+      "onlyB": [
+        "{\"changes\":[{\"of\":\"char:surface_dweller\",\"op\":\"add\",\"target\":\"knows\",\"value\":\"claim{\\\"changes\\\":[{\\\"of\\\":\\\"item:key\\\",\\\"op\\\":\\\"add\\\",\\\"target\\\":\\\"trait\\\",\\\"value\\\":\\\"\\\\\\\"doesnt_work_on_nonexistent_doors\\\\\\\"\\\"}],\\\"event\\\":null}\"}],\"event\":{\"args\":[\"char:crypt_keeper\",\"char:surface_dweller\",\"claim{\\\"changes\\\":[{\\\"of\\\":\\\"item:key\\\",\\\"op\\\":\\\"add\\\",\\\"target\\\":\\\"trait\\\",\\\"value\\\":\\\"\\\\\\\"doesnt_work_on_nonexistent_doors\\\\\\\"\\\"}],\\\"event\\\":null}\"],\"name\":\"tell\"},\"memory\":[\"char:crypt_keeper\",\"char:surface_dweller\"]}",
+        "{\"changes\":[{\"of\":\"char:surface_dweller\",\"op\":\"add\",\"target\":\"knows\",\"value\":\"claim{\\\"changes\\\":[{\\\"of\\\":\\\"item:door\\\",\\\"op\\\":\\\"add\\\",\\\"target\\\":\\\"trait\\\",\\\"value\\\":\\\"\\\\\\\"appears_only_when_dead_allow\\\\\\\"\\\"}],\\\"event\\\":null}\"}],\"event\":{\"args\":[\"char:crypt_keeper\",\"char:surface_dweller\",\"claim{\\\"changes\\\":[{\\\"of\\\":\\\"item:door\\\",\\\"op\\\":\\\"add\\\",\\\"target\\\":\\\"trait\\\",\\\"value\\\":\\\"\\\\\\\"appears_only_when_dead_allow\\\\\\\"\\\"}],\\\"event\\\":null}\"],\"name\":\"tell\"},\"memory\":[\"char:crypt_keeper\",\"char:surface_dweller\"]}"
+      ]
+    },
+    {
+      "turn": "E1.T06",
+      "comparable": false,
+      "same": true,
+      "common": [
+        "{\"changes\":[],\"event\":{\"args\":[\"char:surface_dweller\",\"char:crypt_keeper\",\"claim{\\\"changes\\\":[{\\\"of\\\":\\\"char:surface_dweller\\\",\\\"op\\\":\\\"add\\\",\\\"target\\\":\\\"knows\\\",\\\"value\\\":\\\"claim{\\\\\\\"changes\\\\\\\":[{\\\\\\\"of\\\\\\\":\\\\\\\"char:surface_dweller\\\\\\\",\\\\\\\"op\\\\\\\":\\\\\\\"add\\\\\\\",\\\\\\\"target\\\\\\\":\\\\\\\"trait\\\\\\\",\\\\\\\"value\\\\\\\":\\\\\\\"\\\\\\\\\\\\\\\"possibly_dead\\\\\\\\\\\\\\\"\\\\\\\"}],\\\\\\\"event\\\\\\\":null}\\\"}],\\\"event\\\":{\\\"args\\\":[\\\"char:crypt_keeper\\\",\\\"char:surface_dweller\\\",\\\"claim{\\\\\\\"changes\\\\\\\":[{\\\\\\\"of\\\\\\\":\\\\\\\"char:surface_dweller\\\\\\\",\\\\\\\"op\\\\\\\":\\\\\\\"add\\\\\\\",\\\\\\\"target\\\\\\\":\\\\\\\"trait\\\\\\\",\\\\\\\"value\\\\\\\":\\\\\\\"\\\\\\\\\\\\\\\"possibly_dead\\\\\\\\\\\\\\\"\\\\\\\"}],\\\\\\\"event\\\\\\\":null}\\\"],\\\"name\\\":\\\"tell\\\"}}\"],\"name\":\"ask\"},\"memory\":[\"char:crypt_keeper\",\"char:surface_dweller\"]}"
+      ],
+      "onlyA": [],
+      "onlyB": []
+    },
+    {
+      "turn": "E1.T07",
+      "comparable": false,
+      "same": false,
+      "common": [
+        "{\"changes\":[],\"event\":{\"args\":[\"char:crypt_keeper\",\"char:surface_dweller\",\"_\",\"_\"],\"name\":\"refuse\"},\"memory\":[\"char:crypt_keeper\",\"char:surface_dweller\"]}"
+      ],
+      "onlyA": [],
+      "onlyB": [
+        "{\"changes\":[{\"of\":\"char:surface_dweller\",\"op\":\"add\",\"target\":\"knows\",\"value\":\"claim{\\\"changes\\\":[{\\\"of\\\":\\\"char:someone_long_past\\\",\\\"op\\\":\\\"add\\\",\\\"target\\\":\\\"trait\\\",\\\"value\\\":\\\"\\\\\\\"dead\\\\\\\"\\\"}],\\\"event\\\":null}\"}],\"event\":{\"args\":[\"char:crypt_keeper\",\"char:surface_dweller\",\"claim{\\\"changes\\\":[{\\\"of\\\":\\\"char:someone_long_past\\\",\\\"op\\\":\\\"add\\\",\\\"target\\\":\\\"trait\\\",\\\"value\\\":\\\"\\\\\\\"dead\\\\\\\"\\\"}],\\\"event\\\":null}\"],\"name\":\"tell\"},\"memory\":[\"char:crypt_keeper\",\"char:surface_dweller\"]}",
+        "{\"changes\":[{\"of\":\"char:surface_dweller\",\"op\":\"add\",\"target\":\"knows\",\"value\":\"claim{\\\"changes\\\":[{\\\"of\\\":\\\"char:someone_long_past\\\",\\\"op\\\":\\\"add\\\",\\\"target\\\":\\\"trait\\\",\\\"value\\\":\\\"\\\\\\\"wants_to_communicate_with_surface_dweller\\\\\\\"\\\"}],\\\"event\\\":null}\"}],\"event\":{\"args\":[\"char:crypt_keeper\",\"char:surface_dweller\",\"claim{\\\"changes\\\":[{\\\"of\\\":\\\"char:someone_long_past\\\",\\\"op\\\":\\\"add\\\",\\\"target\\\":\\\"trait\\\",\\\"value\\\":\\\"\\\\\\\"wants_to_communicate_with_surface_dweller\\\\\\\"\\\"}],\\\"event\\\":null}\"],\"name\":\"tell\"},\"memory\":[\"char:crypt_keeper\",\"char:surface_dweller\"]}",
+        "{\"changes\":[{\"of\":\"char:surface_dweller\",\"op\":\"add\",\"target\":\"knows\",\"value\":\"claim{\\\"changes\\\":[{\\\"of\\\":\\\"char:someone_long_past\\\",\\\"op\\\":\\\"add\\\",\\\"target\\\":\\\"trait\\\",\\\"value\\\":\\\"\\\\\\\"may_need_surface_dweller_to_do_something_for_them\\\\\\\"\\\"}],\\\"event\\\":null}\"}],\"event\":{\"args\":[\"char:crypt_keeper\",\"char:surface_dweller\",\"claim{\\\"changes\\\":[{\\\"of\\\":\\\"char:someone_long_past\\\",\\\"op\\\":\\\"add\\\",\\\"target\\\":\\\"trait\\\",\\\"value\\\":\\\"\\\\\\\"may_need_surface_dweller_to_do_something_for_them\\\\\\\"\\\"}],\\\"event\\\":null}\"],\"name\":\"tell\"},\"memory\":[\"char:crypt_keeper\",\"char:surface_dweller\"]}"
+      ]
+    },
+    {
+      "turn": "E1.T08",
+      "comparable": false,
+      "same": false,
+      "common": [
+        "{\"changes\":[],\"event\":{\"args\":[\"char:surface_dweller\",\"cry\"],\"name\":\"emote\"},\"memory\":[\"$witnesses\",\"char:surface_dweller\"]}"
+      ],
+      "onlyA": [],
+      "onlyB": [
+        "{\"changes\":[{\"of\":\"char:crypt_keeper\",\"op\":\"add\",\"target\":\"knows\",\"value\":\"claim{\\\"changes\\\":[{\\\"of\\\":\\\"char:someone_long_past\\\",\\\"op\\\":\\\"add\\\",\\\"target\\\":\\\"trait\\\",\\\"value\\\":\\\"\\\\\\\"died_a_week_ago\\\\\\\"\\\"}],\\\"event\\\":null}\"}],\"event\":{\"args\":[\"char:surface_dweller\",\"char:crypt_keeper\",\"claim{\\\"changes\\\":[{\\\"of\\\":\\\"char:someone_long_past\\\",\\\"op\\\":\\\"add\\\",\\\"target\\\":\\\"trait\\\",\\\"value\\\":\\\"\\\\\\\"died_a_week_ago\\\\\\\"\\\"}],\\\"event\\\":null}\"],\"name\":\"tell\"},\"memory\":[\"char:crypt_keeper\",\"char:surface_dweller\"]}"
+      ]
+    },
+    {
+      "turn": "E1.T09",
+      "comparable": false,
+      "same": false,
+      "common": [
+        "{\"changes\":[],\"event\":{\"args\":[\"char:crypt_keeper\",\"frown\"],\"name\":\"emote\"},\"memory\":[\"$witnesses\",\"char:crypt_keeper\"]}"
+      ],
+      "onlyA": [
+        "{\"changes\":[],\"event\":{\"args\":[\"char:crypt_keeper\",\"char:surface_dweller\",\"claim{\\\"changes\\\":[{\\\"of\\\":\\\"char:grandfather\\\",\\\"op\\\":\\\"add\\\",\\\"target\\\":\\\"trait\\\",\\\"value\\\":\\\"?\\\"}],\\\"event\\\":null}\"],\"name\":\"ask\"},\"memory\":[\"char:crypt_keeper\",\"char:surface_dweller\"]}"
+      ],
+      "onlyB": [
+        "{\"changes\":[],\"event\":{\"args\":[\"char:crypt_keeper\",\"char:surface_dweller\",\"claim{\\\"changes\\\":[{\\\"of\\\":\\\"char:someone_long_past\\\",\\\"op\\\":\\\"add\\\",\\\"target\\\":\\\"trait\\\",\\\"value\\\":\\\"?\\\"}],\\\"event\\\":null}\"],\"name\":\"ask\"},\"memory\":[\"char:crypt_keeper\",\"char:surface_dweller\"]}"
+      ]
+    },
+    {
+      "turn": "E1.T10",
+      "comparable": false,
+      "same": false,
+      "common": [],
+      "onlyA": [
+        "{\"changes\":[{\"of\":\"char:crypt_keeper\",\"op\":\"add\",\"target\":\"knows\",\"value\":\"claim{\\\"changes\\\":[{\\\"of\\\":\\\"char:grandfather\\\",\\\"op\\\":\\\"add\\\",\\\"target\\\":\\\"trait\\\",\\\"value\\\":\\\"\\\\\\\"gentle\\\\\\\"\\\"}],\\\"event\\\":null}\"}],\"event\":{\"args\":[\"char:surface_dweller\",\"char:crypt_keeper\",\"claim{\\\"changes\\\":[{\\\"of\\\":\\\"char:grandfather\\\",\\\"op\\\":\\\"add\\\",\\\"target\\\":\\\"trait\\\",\\\"value\\\":\\\"\\\\\\\"gentle\\\\\\\"\\\"}],\\\"event\\\":null}\"],\"name\":\"tell\"},\"memory\":[\"char:crypt_keeper\",\"char:surface_dweller\"]}",
+        "{\"changes\":[{\"of\":\"char:crypt_keeper\",\"op\":\"add\",\"target\":\"knows\",\"value\":\"claim{\\\"changes\\\":[{\\\"of\\\":\\\"char:grandfather\\\",\\\"op\\\":\\\"add\\\",\\\"target\\\":\\\"trait\\\",\\\"value\\\":\\\"\\\\\\\"took_care_of_family\\\\\\\"\\\"}],\\\"event\\\":null}\"}],\"event\":{\"args\":[\"char:surface_dweller\",\"char:crypt_keeper\",\"claim{\\\"changes\\\":[{\\\"of\\\":\\\"char:grandfather\\\",\\\"op\\\":\\\"add\\\",\\\"target\\\":\\\"trait\\\",\\\"value\\\":\\\"\\\\\\\"took_care_of_family\\\\\\\"\\\"}],\\\"event\\\":null}\"],\"name\":\"tell\"},\"memory\":[\"char:crypt_keeper\",\"char:surface_dweller\"]}"
+      ],
+      "onlyB": [
+        "{\"changes\":[{\"of\":\"char:crypt_keeper\",\"op\":\"add\",\"target\":\"knows\",\"value\":\"claim{\\\"changes\\\":[{\\\"of\\\":\\\"char:someone_long_past\\\",\\\"op\\\":\\\"add\\\",\\\"target\\\":\\\"trait\\\",\\\"value\\\":\\\"\\\\\\\"gentle\\\\\\\"\\\"}],\\\"event\\\":null}\"}],\"event\":{\"args\":[\"char:surface_dweller\",\"char:crypt_keeper\",\"claim{\\\"changes\\\":[{\\\"of\\\":\\\"char:someone_long_past\\\",\\\"op\\\":\\\"add\\\",\\\"target\\\":\\\"trait\\\",\\\"value\\\":\\\"\\\\\\\"gentle\\\\\\\"\\\"}],\\\"event\\\":null}\"],\"name\":\"tell\"},\"memory\":[\"char:crypt_keeper\",\"char:surface_dweller\"]}",
+        "{\"changes\":[{\"of\":\"char:crypt_keeper\",\"op\":\"add\",\"target\":\"knows\",\"value\":\"claim{\\\"changes\\\":[{\\\"of\\\":\\\"char:someone_long_past\\\",\\\"op\\\":\\\"add\\\",\\\"target\\\":\\\"trait\\\",\\\"value\\\":\\\"\\\\\\\"took_care_of_family\\\\\\\"\\\"}],\\\"event\\\":null}\"}],\"event\":{\"args\":[\"char:surface_dweller\",\"char:crypt_keeper\",\"claim{\\\"changes\\\":[{\\\"of\\\":\\\"char:someone_long_past\\\",\\\"op\\\":\\\"add\\\",\\\"target\\\":\\\"trait\\\",\\\"value\\\":\\\"\\\\\\\"took_care_of_family\\\\\\\"\\\"}],\\\"event\\\":null}\"],\"name\":\"tell\"},\"memory\":[\"char:crypt_keeper\",\"char:surface_dweller\"]}",
+        "{\"changes\":[{\"of\":\"char:crypt_keeper\",\"op\":\"add\",\"target\":\"knows\",\"value\":\"claim{\\\"changes\\\":[{\\\"of\\\":\\\"char:surface_dweller\\\",\\\"op\\\":\\\"add\\\",\\\"target\\\":\\\"trait\\\",\\\"value\\\":\\\"\\\\\\\"job_to_hunt_for_food_and_fight_for_family_safety\\\\\\\"\\\"}],\\\"event\\\":null}\"}],\"event\":{\"args\":[\"char:surface_dweller\",\"char:crypt_keeper\",\"claim{\\\"changes\\\":[{\\\"of\\\":\\\"char:surface_dweller\\\",\\\"op\\\":\\\"add\\\",\\\"target\\\":\\\"trait\\\",\\\"value\\\":\\\"\\\\\\\"job_to_hunt_for_food_and_fight_for_family_safety\\\\\\\"\\\"}],\\\"event\\\":null}\"],\"name\":\"tell\"},\"memory\":[\"char:crypt_keeper\",\"char:surface_dweller\"]}"
+      ]
+    },
+    {
+      "turn": "E1.T11",
+      "comparable": false,
+      "same": false,
+      "common": [
+        "{\"changes\":[{\"of\":\"item:cross\",\"op\":\"set\",\"target\":\"holder\",\"value\":\"char:surface_dweller\"}],\"event\":{\"args\":[\"char:crypt_keeper\",\"item:cross\",\"char:surface_dweller\"],\"name\":\"give\"},\"memory\":[\"$witnesses\",\"char:crypt_keeper\",\"char:surface_dweller\"]}"
+      ],
+      "onlyA": [],
+      "onlyB": [
+        "{\"changes\":[{\"of\":\"char:surface_dweller\",\"op\":\"add\",\"target\":\"knows\",\"value\":\"claim{\\\"changes\\\":[{\\\"of\\\":\\\"char:someone_long_past\\\",\\\"op\\\":\\\"add\\\",\\\"target\\\":\\\"trait\\\",\\\"value\\\":\\\"\\\\\\\"may_have_quest_for_surface_dweller\\\\\\\"\\\"}],\\\"event\\\":null}\"}],\"event\":{\"args\":[\"char:crypt_keeper\",\"char:surface_dweller\",\"claim{\\\"changes\\\":[{\\\"of\\\":\\\"char:someone_long_past\\\",\\\"op\\\":\\\"add\\\",\\\"target\\\":\\\"trait\\\",\\\"value\\\":\\\"\\\\\\\"may_have_quest_for_surface_dweller\\\\\\\"\\\"}],\\\"event\\\":null}\"],\"name\":\"tell\"},\"memory\":[\"char:crypt_keeper\",\"char:surface_dweller\"]}",
+        "{\"changes\":[{\"of\":\"char:surface_dweller\",\"op\":\"add\",\"target\":\"knows\",\"value\":\"claim{\\\"changes\\\":[{\\\"of\\\":\\\"char:poor_kid\\\",\\\"op\\\":\\\"add\\\",\\\"target\\\":\\\"trait\\\",\\\"value\\\":\\\"\\\\\\\"chosen_one\\\\\\\"\\\"}],\\\"event\\\":null}\"}],\"event\":{\"args\":[\"char:crypt_keeper\",\"char:surface_dweller\",\"claim{\\\"changes\\\":[{\\\"of\\\":\\\"char:poor_kid\\\",\\\"op\\\":\\\"add\\\",\\\"target\\\":\\\"trait\\\",\\\"value\\\":\\\"\\\\\\\"chosen_one\\\\\\\"\\\"}],\\\"event\\\":null}\"],\"name\":\"tell\"},\"memory\":[\"char:crypt_keeper\",\"char:surface_dweller\"]}",
+        "{\"changes\":[{\"of\":\"char:surface_dweller\",\"op\":\"add\",\"target\":\"knows\",\"value\":\"claim{\\\"changes\\\":[{\\\"of\\\":\\\"char:poor_kid\\\",\\\"op\\\":\\\"add\\\",\\\"target\\\":\\\"trait\\\",\\\"value\\\":\\\"\\\\\\\"has_to_rid_village_of_evil\\\\\\\"\\\"}],\\\"event\\\":null}\"}],\"event\":{\"args\":[\"char:crypt_keeper\",\"char:surface_dweller\",\"claim{\\\"changes\\\":[{\\\"of\\\":\\\"char:poor_kid\\\",\\\"op\\\":\\\"add\\\",\\\"target\\\":\\\"trait\\\",\\\"value\\\":\\\"\\\\\\\"has_to_rid_village_of_evil\\\\\\\"\\\"}],\\\"event\\\":null}\"],\"name\":\"tell\"},\"memory\":[\"char:crypt_keeper\",\"char:surface_dweller\"]}",
+        "{\"changes\":[{\"of\":\"char:surface_dweller\",\"op\":\"add\",\"target\":\"knows\",\"value\":\"claim{\\\"changes\\\":[{\\\"of\\\":\\\"item:cross\\\",\\\"op\\\":\\\"add\\\",\\\"target\\\":\\\"trait\\\",\\\"value\\\":\\\"\\\\\\\"needed_by_surface_dweller\\\\\\\"\\\"}],\\\"event\\\":null}\"}],\"event\":{\"args\":[\"char:crypt_keeper\",\"char:surface_dweller\",\"claim{\\\"changes\\\":[{\\\"of\\\":\\\"item:cross\\\",\\\"op\\\":\\\"add\\\",\\\"target\\\":\\\"trait\\\",\\\"value\\\":\\\"\\\\\\\"needed_by_surface_dweller\\\\\\\"\\\"}],\\\"event\\\":null}\"],\"name\":\"tell\"},\"memory\":[\"char:crypt_keeper\",\"char:surface_dweller\"]}"
+      ]
+    },
+    {
+      "turn": "E1.T12",
+      "comparable": false,
+      "same": false,
+      "common": [
+        "{\"changes\":[],\"event\":{\"args\":[\"char:surface_dweller\",\"char:crypt_keeper\"],\"name\":\"thank\"},\"memory\":[\"char:crypt_keeper\",\"char:surface_dweller\"]}"
+      ],
+      "onlyA": [],
+      "onlyB": [
+        "{\"changes\":[],\"event\":{\"args\":[\"char:surface_dweller\",\"char:crypt_keeper\",\"claim{\\\"changes\\\":[{\\\"of\\\":\\\"item:cross\\\",\\\"op\\\":\\\"add\\\",\\\"target\\\":\\\"trait\\\",\\\"value\\\":\\\"\\\\\\\"helps_surface_dwellers_family\\\\\\\"\\\"}],\\\"event\\\":null}\"],\"name\":\"ask\"},\"memory\":[\"char:crypt_keeper\",\"char:surface_dweller\"]}"
+      ]
+    },
+    {
+      "turn": "E1.T13",
+      "comparable": false,
+      "same": false,
+      "common": [
+        "{\"changes\":[],\"event\":{\"args\":[\"char:crypt_keeper\",\"char:surface_dweller\",\"_\",\"_\"],\"name\":\"refuse\"},\"memory\":[\"char:crypt_keeper\",\"char:surface_dweller\"]}"
+      ],
+      "onlyA": [
+        "{\"changes\":[{\"of\":\"char:surface_dweller\",\"op\":\"add\",\"target\":\"knows\",\"value\":\"claim{\\\"changes\\\":[{\\\"of\\\":\\\"char:surface_dweller\\\",\\\"op\\\":\\\"add\\\",\\\"target\\\":\\\"trait\\\",\\\"value\\\":\\\"\\\\\\\"fits_description\\\\\\\"\\\"}],\\\"event\\\":null}\"}],\"event\":{\"args\":[\"char:crypt_keeper\",\"char:surface_dweller\",\"claim{\\\"changes\\\":[{\\\"of\\\":\\\"char:surface_dweller\\\",\\\"op\\\":\\\"add\\\",\\\"target\\\":\\\"trait\\\",\\\"value\\\":\\\"\\\\\\\"fits_description\\\\\\\"\\\"}],\\\"event\\\":null}\"],\"name\":\"tell\"},\"memory\":[\"char:crypt_keeper\",\"char:surface_dweller\"]}"
+      ],
+      "onlyB": [
+        "{\"changes\":[{\"of\":\"char:surface_dweller\",\"op\":\"add\",\"target\":\"knows\",\"value\":\"claim{\\\"changes\\\":[{\\\"of\\\":\\\"item:cross\\\",\\\"op\\\":\\\"add\\\",\\\"target\\\":\\\"trait\\\",\\\"value\\\":\\\"\\\\\\\"may_save_surface_dweller_from_demon\\\\\\\"\\\"}],\\\"event\\\":null}\"}],\"event\":{\"args\":[\"char:crypt_keeper\",\"char:surface_dweller\",\"claim{\\\"changes\\\":[{\\\"of\\\":\\\"item:cross\\\",\\\"op\\\":\\\"add\\\",\\\"target\\\":\\\"trait\\\",\\\"value\\\":\\\"\\\\\\\"may_save_surface_dweller_from_demon\\\\\\\"\\\"}],\\\"event\\\":null}\"],\"name\":\"tell\"},\"memory\":[\"char:crypt_keeper\",\"char:surface_dweller\"]}",
+        "{\"changes\":[{\"of\":\"char:surface_dweller\",\"op\":\"add\",\"target\":\"knows\",\"value\":\"claim{\\\"changes\\\":[{\\\"of\\\":\\\"char:poor_kid\\\",\\\"op\\\":\\\"add\\\",\\\"target\\\":\\\"trait\\\",\\\"value\\\":\\\"\\\\\\\"meant_to_kill_great_demon_of_the_north\\\\\\\"\\\"}],\\\"event\\\":null}\"}],\"event\":{\"args\":[\"char:crypt_keeper\",\"char:surface_dweller\",\"claim{\\\"changes\\\":[{\\\"of\\\":\\\"char:poor_kid\\\",\\\"op\\\":\\\"add\\\",\\\"target\\\":\\\"trait\\\",\\\"value\\\":\\\"\\\\\\\"meant_to_kill_great_demon_of_the_north\\\\\\\"\\\"}],\\\"event\\\":null}\"],\"name\":\"tell\"},\"memory\":[\"char:crypt_keeper\",\"char:surface_dweller\"]}",
+        "{\"changes\":[{\"of\":\"char:surface_dweller\",\"op\":\"add\",\"target\":\"knows\",\"value\":\"claim{\\\"changes\\\":[{\\\"of\\\":\\\"char:surface_dweller\\\",\\\"op\\\":\\\"add\\\",\\\"target\\\":\\\"trait\\\",\\\"value\\\":\\\"\\\\\\\"possibly_fits_description\\\\\\\"\\\"}],\\\"event\\\":null}\"}],\"event\":{\"args\":[\"char:crypt_keeper\",\"char:surface_dweller\",\"claim{\\\"changes\\\":[{\\\"of\\\":\\\"char:surface_dweller\\\",\\\"op\\\":\\\"add\\\",\\\"target\\\":\\\"trait\\\",\\\"value\\\":\\\"\\\\\\\"possibly_fits_description\\\\\\\"\\\"}],\\\"event\\\":null}\"],\"name\":\"tell\"},\"memory\":[\"char:crypt_keeper\",\"char:surface_dweller\"]}"
+      ]
+    },
+    {
+      "turn": "E1.T14",
+      "comparable": false,
+      "same": true,
+      "common": [],
+      "onlyA": [],
+      "onlyB": []
+    },
+    {
+      "turn": "E2.T01",
+      "comparable": false,
+      "same": true,
+      "common": [
+        "{\"changes\":[],\"event\":{\"args\":[\"char:tobin_reed\",\"nod\"],\"name\":\"emote\"},\"memory\":[\"$witnesses\",\"char:tobin_reed\"]}"
+      ],
+      "onlyA": [],
+      "onlyB": []
+    },
+    {
+      "turn": "E2.T02",
+      "comparable": false,
+      "same": true,
+      "common": [
+        "{\"changes\":[{\"of\":\"char:tobin_reed\",\"op\":\"add\",\"target\":\"knows\",\"value\":\"claim{\\\"changes\\\":[{\\\"of\\\":\\\"item:silver_key\\\",\\\"op\\\":\\\"add\\\",\\\"target\\\":\\\"trait\\\",\\\"value\\\":\\\"\\\\\\\"opens_poor_box\\\\\\\"\\\"}],\\\"event\\\":null}\"}],\"event\":{\"args\":[\"char:sister_alba\",\"char:tobin_reed\",\"claim{\\\"changes\\\":[{\\\"of\\\":\\\"item:silver_key\\\",\\\"op\\\":\\\"add\\\",\\\"target\\\":\\\"trait\\\",\\\"value\\\":\\\"\\\\\\\"opens_poor_box\\\\\\\"\\\"}],\\\"event\\\":null}\"],\"name\":\"tell\"},\"memory\":[\"char:sister_alba\",\"char:tobin_reed\"]}",
+        "{\"changes\":[],\"event\":{\"args\":[\"char:sister_alba\",\"frown\"],\"name\":\"emote\"},\"memory\":[\"$witnesses\",\"char:sister_alba\"]}"
+      ],
+      "onlyA": [],
+      "onlyB": []
+    },
+    {
+      "turn": "E2.T03",
+      "comparable": false,
+      "same": false,
+      "common": [],
+      "onlyA": [
+        "{\"changes\":[{\"of\":\"char:tobin_reed\",\"op\":\"set\",\"target\":\"location\",\"value\":\"loc:convent_porch\"}],\"event\":{\"args\":[\"char:tobin_reed\",\"loc:convent_porch\"],\"name\":\"go\"},\"memory\":[\"$witnesses\",\"char:tobin_reed\"]}"
+      ],
+      "onlyB": []
+    },
+    {
+      "turn": "E2.T04",
+      "comparable": false,
+      "same": false,
+      "common": [],
+      "onlyA": [
+        "{\"changes\":[],\"event\":{\"args\":[\"char:sister_alba\",\"char:tobin_reed\",\"claim{\\\"changes\\\":[{\\\"of\\\":\\\"item:silver_key\\\",\\\"op\\\":\\\"set\\\",\\\"target\\\":\\\"holder\\\",\\\"value\\\":\\\"char:sister_alba\\\"}],\\\"event\\\":{\\\"args\\\":[\\\"?\\\",\\\"item:silver_key\\\",\\\"char:sister_alba\\\"],\\\"name\\\":\\\"give\\\"}}\"],\"name\":\"request\"},\"memory\":[\"char:sister_alba\",\"char:tobin_reed\"]}"
+      ],
+      "onlyB": [
+        "{\"changes\":[],\"event\":{\"args\":[\"char:sister_alba\",\"char:tobin_reed\",\"claim{\\\"changes\\\":[{\\\"of\\\":\\\"item:silver_key\\\",\\\"op\\\":\\\"set\\\",\\\"target\\\":\\\"holder\\\",\\\"value\\\":\\\"char:sister_alba\\\"}],\\\"event\\\":{\\\"args\\\":[\\\"char:tobin_reed\\\",\\\"item:silver_key\\\",\\\"char:sister_alba\\\"],\\\"name\\\":\\\"give\\\"}}\"],\"name\":\"request\"},\"memory\":[\"char:sister_alba\",\"char:tobin_reed\"]}"
+      ]
+    },
+    {
+      "turn": "E2.T05",
+      "comparable": true,
+      "same": true,
+      "common": [
+        "{\"changes\":[{\"of\":\"item:silver_key\",\"op\":\"set\",\"target\":\"holder\",\"value\":\"char:sister_alba\"}],\"event\":{\"args\":[\"char:tobin_reed\",\"item:silver_key\",\"char:sister_alba\"],\"name\":\"give\"},\"memory\":[\"$witnesses\",\"char:sister_alba\",\"char:tobin_reed\"]}"
+      ],
+      "onlyA": [],
+      "onlyB": []
+    },
+    {
+      "turn": "E3.T01",
+      "comparable": false,
+      "same": true,
+      "common": [],
+      "onlyA": [],
+      "onlyB": []
+    },
+    {
+      "turn": "E3.T02",
+      "comparable": false,
+      "same": true,
+      "common": [
+        "{\"changes\":[],\"event\":{\"args\":[\"char:garrick_mole\",\"char:rowan_ash\",\"_\",\"_\"],\"name\":\"refuse\"},\"memory\":[\"char:garrick_mole\",\"char:rowan_ash\"]}",
+        "{\"changes\":[],\"event\":{\"args\":[\"char:garrick_mole\",\"frown\"],\"name\":\"emote\"},\"memory\":[\"$witnesses\",\"char:garrick_mole\"]}"
+      ],
+      "onlyA": [],
+      "onlyB": []
+    },
+    {
+      "turn": "E3.T03",
+      "comparable": false,
+      "same": true,
+      "common": [
+        "{\"changes\":[{\"of\":\"char:garrick_mole\",\"op\":\"add\",\"target\":\"knows\",\"value\":\"claim{\\\"changes\\\":[{\\\"of\\\":\\\"char:rowan_ash\\\",\\\"op\\\":\\\"add\\\",\\\"target\\\":\\\"knows\\\",\\\"value\\\":\\\"item:north_wall_lantern\\\"}],\\\"event\\\":{\\\"args\\\":[\\\"char:rowan_ash\\\",\\\"item:north_wall_lantern\\\"],\\\"name\\\":\\\"look_at\\\"}}\"}],\"event\":{\"args\":[\"char:rowan_ash\",\"char:garrick_mole\",\"claim{\\\"changes\\\":[{\\\"of\\\":\\\"char:rowan_ash\\\",\\\"op\\\":\\\"add\\\",\\\"target\\\":\\\"knows\\\",\\\"value\\\":\\\"item:north_wall_lantern\\\"}],\\\"event\\\":{\\\"args\\\":[\\\"char:rowan_ash\\\",\\\"item:north_wall_lantern\\\"],\\\"name\\\":\\\"look_at\\\"}}\"],\"name\":\"tell\"},\"memory\":[\"char:garrick_mole\",\"char:rowan_ash\"]}"
+      ],
+      "onlyA": [],
+      "onlyB": []
+    },
+    {
+      "turn": "E3.T04",
+      "comparable": false,
+      "same": false,
+      "common": [
+        "{\"changes\":[],\"event\":{\"args\":[\"char:garrick_mole\",\"char:rowan_ash\",\"_\",\"_\"],\"name\":\"refuse\"},\"memory\":[\"char:garrick_mole\",\"char:rowan_ash\"]}"
+      ],
+      "onlyA": [
+        "{\"changes\":[{\"of\":\"char:rowan_ash\",\"op\":\"add\",\"target\":\"knows\",\"value\":\"claim{\\\"changes\\\":[{\\\"of\\\":\\\"char:rowan_ash\\\",\\\"op\\\":\\\"add\\\",\\\"target\\\":\\\"knows\\\",\\\"value\\\":\\\"item:north_wall_lantern\\\"}],\\\"event\\\":{\\\"args\\\":[\\\"char:rowan_ash\\\",\\\"item:north_wall_lantern\\\"],\\\"name\\\":\\\"look_at\\\"}}\"}],\"event\":{\"args\":[\"char:garrick_mole\",\"char:rowan_ash\",\"claim{\\\"changes\\\":[{\\\"of\\\":\\\"char:rowan_ash\\\",\\\"op\\\":\\\"add\\\",\\\"target\\\":\\\"knows\\\",\\\"value\\\":\\\"item:north_wall_lantern\\\"}],\\\"event\\\":{\\\"args\\\":[\\\"char:rowan_ash\\\",\\\"item:north_wall_lantern\\\"],\\\"name\\\":\\\"look_at\\\"}}\"],\"name\":\"tell\"},\"memory\":[\"char:garrick_mole\",\"char:rowan_ash\"]}"
+      ],
+      "onlyB": [
+        "{\"changes\":[{\"of\":\"char:rowan_ash\",\"op\":\"add\",\"target\":\"knows\",\"value\":\"claim{\\\"changes\\\":[{\\\"of\\\":\\\"char:rowan_ash\\\",\\\"op\\\":\\\"add\\\",\\\"target\\\":\\\"knows\\\",\\\"value\\\":\\\"item:north_wall_lantern\\\"}],\\\"event\\\":{\\\"args\\\":[\\\"char:rowan_ash\\\",\\\"item:north_wall_lantern\\\"],\\\"name\\\":\\\"look_at\\\"}}\"}],\"event\":{\"args\":[\"char:garrick_mole\",\"char:rowan_ash\",\"claim{\\\"changes\\\":[{\\\"of\\\":\\\"char:rowan_ash\\\",\\\"op\\\":\\\"add\\\",\\\"target\\\":\\\"knows\\\",\\\"value\\\":\\\"item:north_wall_lantern\\\"}],\\\"event\\\":{\\\"args\\\":[\\\"char:rowan_ash\\\",\\\"item:north_wall_lantern\\\"],\\\"name\\\":\\\"look_at\\\"}}\"],\"name\":\"affirm\"},\"memory\":[\"char:garrick_mole\",\"char:rowan_ash\"]}"
+      ]
+    },
+    {
+      "turn": "E3.T05",
+      "comparable": false,
+      "same": true,
+      "common": [
+        "{\"changes\":[],\"event\":{\"args\":[\"char:rowan_ash\",\"char:garrick_mole\",\"_\"],\"name\":\"request\"},\"memory\":[\"char:garrick_mole\",\"char:rowan_ash\"]}"
+      ],
+      "onlyA": [],
+      "onlyB": []
+    }
+  ],
+  "light": {
+    "match": 8,
+    "unmapped": 4,
+    "missing": 0
+  },
+  "annotations": [
+    {
+      "episode": 1,
+      "a": {
+        "repaired": false,
+        "problems": []
+      },
+      "b": {
+        "repaired": true,
+        "problems": []
+      }
+    },
+    {
+      "episode": 2,
+      "a": {
+        "repaired": false,
+        "problems": []
+      },
+      "b": {
+        "repaired": false,
+        "problems": []
+      }
+    },
+    {
+      "episode": 3,
+      "a": {
+        "repaired": false,
+        "problems": []
+      },
+      "b": {
+        "repaired": false,
+        "problems": []
+      }
+    }
+  ]
+}

@@ -1,0 +1,85 @@
+{
+  "facts": [
+    {
+      "name": "location",
+      "shape": "one",
+      "of": "a character, group or item",
+      "value": "a place, or what it is in or on",
+      "meaning": "where it is"
+    },
+    {
+      "name": "holder",
+      "shape": "one",
+      "of": "an item",
+      "value": "a character or group",
+      "meaning": "who has it"
+    },
+    {
+      "name": "knows",
+      "shape": "many",
+      "of": "a character or group",
+      "value": "something it has been told or has seen",
+      "meaning": "what it knows or takes to be so"
+    },
+    {
+      "name": "happened",
+      "shape": "many",
+      "of": "the world",
+      "value": "an event",
+      "meaning": "what has happened; every recorded event is added here by the engine itself"
+    },
+    {
+      "name": "food_dependent_on",
+      "shape": "many",
+      "of": "a character or group",
+      "value": "a character or group",
+      "meaning": "who it depends on to bring it the food it eats"
+    },
+    {
+      "name": "can_do",
+      "shape": "many",
+      "of": "a character or group",
+      "value": "an action it can carry out",
+      "meaning": "what it is capable of doing"
+    },
+    {
+      "name": "cannot_do",
+      "shape": "many",
+      "of": "a character or group",
+      "value": "an action it cannot carry out",
+      "meaning": "what it is not capable of doing"
+    },
+    {
+      "name": "trait",
+      "shape": "many",
+      "of": "a character, group, item or kind",
+      "value": "a word for a standing quality, identity, record, liking or opinion said of it",
+      "meaning": "what is stated, claimed or taken to hold true of it over and above what the other facts and numbers track"
+    }
+  ],
+  "numbers": [
+    {
+      "name": "hunger",
+      "of": "a character or group",
+      "toward": false,
+      "levels": [
+        "none",
+        "hungry",
+        "starving"
+      ],
+      "meaning": "how much it needs food, from sated to in danger of death"
+    },
+    {
+      "name": "injury",
+      "of": "a character or group",
+      "toward": false,
+      "levels": [
+        "none",
+        "hurt",
+        "badly_hurt",
+        "dying"
+      ],
+      "meaning": "how badly hurt it is, from unharmed to in danger of death"
+    }
+  ]
+}

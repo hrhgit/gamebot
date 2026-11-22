@@ -1,0 +1,712 @@
+{
+  "about": "最基础的行为模板：玩家在世界里怎么和东西交互。只演示写法，东西很少。往里加、改形式、换掉都可以。",
+  "how_the_player_acts": "方向键走动。走到一个人或一样东西跟前按 F，弹出菜单；菜单里有什么，由这个东西的性质和它现在的状态决定，也看玩家手上有什么。选项可以直接做成一件事，也可以展开下一级菜单，一次交互不一定一步就结束。每一级菜单的最后都自带一项“取消”，不用写在性质里：在下一级菜单里选它回到上一级，在第一级选它关掉菜单。取消什么也没做成，世界不走拍。",
+  "objects_example": [
+    {
+      "id": "char:ferryman",
+      "name": "船夫",
+      "traits": [
+        "person"
+      ]
+    },
+    {
+      "id": "item:shed_door",
+      "name": "棚屋的门",
+      "traits": [
+        "door"
+      ],
+      "state": {
+        "open": false,
+        "locked": true,
+        "key": "item:rusty_key"
+      }
+    },
+    {
+      "id": "item:rusty_key",
+      "name": "生锈的钥匙",
+      "traits": [
+        "portable"
+      ]
+    },
+    {
+      "id": "item:net_chest",
+      "name": "装渔网的箱子",
+      "traits": [
+        "container"
+      ],
+      "state": {
+        "open": false
+      }
+    },
+    {
+      "id": "char:grey_wolf",
+      "name": "灰狼",
+      "traits": [
+        "foe"
+      ],
+      "state": {
+        "blocking": true
+      }
+    },
+    {
+      "id": "char:bridge_troll",
+      "name": "守桥的巨魔",
+      "traits": [
+        "foe",
+        "person"
+      ],
+      "state": {
+        "blocking": true,
+        "dozing": false
+      }
+    }
+  ],
+  "traits": {
+    "person": {
+      "meaning": "人。能说话，所以有对话",
+      "menu": [
+        {
+          "label": "说话",
+          "opens": "talk"
+        },
+        {
+          "label": "给东西",
+          "opens": "pick_held_item",
+          "then": "give"
+        },
+        {
+          "label": "打量",
+          "does": "look"
+        }
+      ]
+    },
+    "door": {
+      "meaning": "门。没有对话",
+      "menu": [
+        {
+          "label": "打开",
+          "does": "open",
+          "shown_when": "关着"
+        },
+        {
+          "label": "关上",
+          "does": "close",
+          "shown_when": "开着"
+        },
+        {
+          "label": "用钥匙开锁",
+          "opens": "pick_held_item",
+          "then": "unlock",
+          "shown_when": "锁着"
+        },
+        {
+          "label": "撞开",
+          "does": "force",
+          "shown_when": "锁着"
+        }
+      ]
+    },
+    "portable": {
+      "meaning": "拿得起来的东西",
+      "menu": [
+        {
+          "label": "拿起",
+          "does": "take"
+        },
+        {
+          "label": "打量",
+          "does": "look"
+        }
+      ]
+    },
+    "foe": {
+      "meaning": "挡路的、有敌意的人或生灵。没有通用的战斗：每种敌人有自己的几种对付办法（见 encounters_example）",
+      "menu": [
+        {
+          "label": "对付",
+          "opens": "strategies"
+        },
+        {
+          "label": "打量",
+          "does": "look"
+        }
+      ]
+    },
+    "container": {
+      "meaning": "能装东西的东西",
+      "menu": [
+        {
+          "label": "打开",
+          "does": "open",
+          "shown_when": "关着"
+        },
+        {
+          "label": "看里面",
+          "opens": "list_contents",
+          "then": "take",
+          "shown_when": "开着"
+        }
+      ]
+    }
+  },
+  "submenus": {
+    "talk": "进入对话。一句一句来回：玩家按 grammar/ 里的沟通语法选句型、一个空一个空地选词（每句至少 3 个空，每个空至少 3 个选项），对方回一句，直到玩家选“告辞”。",
+    "pick_held_item": "列出玩家手上的东西，选一件，再做 then 指的那件事。",
+    "list_contents": "列出里面的东西，选一件，再做 then 指的那件事。",
+    "strategies": "列出这个敌人自己的几种对付办法，选一种，掷骰子判定（见 numbers/），按结果走。结果可以让这次对抗结束，也可以回到这张菜单再选。"
+  },
+  "actions": {
+    "look": {
+      "meaning": "打量对方，看到它的样子",
+      "needs": [],
+      "changes": [],
+      "event": "$actor: look(on=$target)"
+    },
+    "move": {
+      "meaning": "走到另一个地方去",
+      "needs": [],
+      "changes": [
+        {
+          "set": "at",
+          "of": "$actor",
+          "to": "$target"
+        }
+      ],
+      "event": "$actor: move(to=$target)"
+    },
+    "take": {
+      "meaning": "拿起来",
+      "needs": [
+        "$target 不在别人手上"
+      ],
+      "changes": [
+        {
+          "set": "holder",
+          "of": "$target",
+          "to": "$actor"
+        }
+      ],
+      "event": "$actor: take(thing=$target)"
+    },
+    "give": {
+      "meaning": "把选中的东西交给对方",
+      "needs": [
+        "$actor 拿着 $picked"
+      ],
+      "changes": [
+        {
+          "set": "holder",
+          "of": "$picked",
+          "to": "$target"
+        }
+      ],
+      "event": "$actor: give(to=$target, thing=$picked)"
+    },
+    "open": {
+      "meaning": "打开",
+      "needs": [
+        "$target 没锁"
+      ],
+      "changes": [
+        {
+          "set": "open",
+          "of": "$target",
+          "to": true
+        }
+      ],
+      "event": "$actor: open(on=$target)"
+    },
+    "close": {
+      "meaning": "关上",
+      "needs": [],
+      "changes": [
+        {
+          "set": "open",
+          "of": "$target",
+          "to": false
+        }
+      ],
+      "event": "$actor: close(on=$target)"
+    },
+    "unlock": {
+      "meaning": "用选中的东西开锁",
+      "needs": [
+        "$picked 是 $target 的钥匙"
+      ],
+      "changes": [
+        {
+          "set": "locked",
+          "of": "$target",
+          "to": false
+        }
+      ],
+      "event": "$actor: unlock(on=$target, with=$picked)"
+    },
+    "force": {
+      "meaning": "撞开锁着的门。做不做得成要判定",
+      "needs": [
+        "$target 锁着"
+      ],
+      "check": {
+        "attribute": "strength",
+        "difficulty": 10
+      },
+      "outcomes": {
+        "success": {
+          "text": "门被撞开了。",
+          "changes": [
+            {
+              "set": "locked",
+              "of": "$target",
+              "to": false
+            },
+            {
+              "set": "open",
+              "of": "$target",
+              "to": true
+            },
+            {
+              "add": "strength",
+              "of": "player",
+              "by": 1
+            }
+          ]
+        },
+        "partial": {
+          "text": "门框松了，门还关着。",
+          "changes": []
+        },
+        "failure": {
+          "text": "门纹丝不动，肩膀撞得生疼。",
+          "changes": [
+            {
+              "add": "health",
+              "of": "$actor",
+              "by": -1
+            }
+          ]
+        }
+      },
+      "event": "$actor: force(on=$target, result=$outcome)"
+    }
+  },
+  "encounters_example": {
+    "about": "对付敌人不走通用的战斗（没有一轮一轮的攻防，敌人也没有血条）：每种敌人有自己的几种办法，玩家选一种，掷一次骰子，三种结果各有后果。encounter 写这次对抗是结束了（over）还是回到菜单再选（goes_on）。",
+    "char:grey_wolf": [
+      {
+        "label": "挥火把吓退它",
+        "does": "scare_off",
+        "shown_when": "$actor 拿着 item:torch",
+        "check": {
+          "attribute": "charm",
+          "difficulty": 6
+        },
+        "outcomes": {
+          "success": {
+            "text": "狼夹着尾巴退进了林子。",
+            "changes": [
+              {
+                "set": "blocking",
+                "of": "$target",
+                "to": false
+              }
+            ],
+            "encounter": "over"
+          },
+          "partial": {
+            "text": "狼退开几步，还在不远处盯着你。",
+            "changes": [],
+            "encounter": "goes_on"
+          },
+          "failure": {
+            "text": "狼不怕火，扑上来咬了一口。",
+            "changes": [
+              {
+                "add": "health",
+                "of": "$actor",
+                "by": -2
+              }
+            ],
+            "encounter": "goes_on"
+          }
+        },
+        "event": "$actor: scare_off(on=$target, with=item:torch, result=$outcome)"
+      },
+      {
+        "label": "扔吃的引开它",
+        "opens": "pick_held_item",
+        "then": "lure_away",
+        "check": {
+          "attribute": "agility",
+          "difficulty": 6
+        },
+        "outcomes": {
+          "success": {
+            "text": "狼叼起吃的跑远了。",
+            "changes": [
+              {
+                "set": "holder",
+                "of": "$picked",
+                "to": "$target"
+              },
+              {
+                "set": "blocking",
+                "of": "$target",
+                "to": false
+              }
+            ],
+            "encounter": "over"
+          },
+          "partial": {
+            "text": "狼把吃的吞了，却没有走。",
+            "changes": [
+              {
+                "set": "holder",
+                "of": "$picked",
+                "to": "$target"
+              }
+            ],
+            "encounter": "goes_on"
+          },
+          "failure": {
+            "text": "扔偏了，狼朝你扑过来。",
+            "changes": [
+              {
+                "add": "health",
+                "of": "$actor",
+                "by": -1
+              }
+            ],
+            "encounter": "goes_on"
+          }
+        },
+        "event": "$actor: lure_away(on=$target, with=$picked, result=$outcome)"
+      },
+      {
+        "label": "硬打",
+        "does": "fight",
+        "check": {
+          "attribute": "strength",
+          "difficulty": 10,
+          "bonus": [
+            {
+              "when": "$actor 拿着武器",
+              "add": 2
+            }
+          ]
+        },
+        "outcomes": {
+          "success": {
+            "text": "狼挨了几下，逃走了。",
+            "changes": [
+              {
+                "set": "blocking",
+                "of": "$target",
+                "to": false
+              }
+            ],
+            "encounter": "over"
+          },
+          "partial": {
+            "text": "你把狼赶跑了，自己也挂了彩。",
+            "changes": [
+              {
+                "set": "blocking",
+                "of": "$target",
+                "to": false
+              },
+              {
+                "add": "health",
+                "of": "$actor",
+                "by": -2
+              }
+            ],
+            "encounter": "over"
+          },
+          "failure": {
+            "text": "狼咬住了你的胳膊。",
+            "changes": [
+              {
+                "add": "health",
+                "of": "$actor",
+                "by": -4
+              }
+            ],
+            "encounter": "goes_on"
+          }
+        },
+        "event": "$actor: fight(on=$target, result=$outcome)"
+      },
+      {
+        "label": "慢慢退开",
+        "does": "back_away",
+        "check": {
+          "attribute": "agility",
+          "difficulty": 8
+        },
+        "outcomes": {
+          "success": {
+            "text": "你退到了安全的地方，狼还守在原处。",
+            "changes": [],
+            "encounter": "over"
+          },
+          "partial": {
+            "text": "你退开了，腿上被咬了一口。",
+            "changes": [
+              {
+                "add": "health",
+                "of": "$actor",
+                "by": -1
+              }
+            ],
+            "encounter": "over"
+          },
+          "failure": {
+            "text": "你一转身，狼就追了上来。",
+            "changes": [
+              {
+                "add": "health",
+                "of": "$actor",
+                "by": -3
+              }
+            ],
+            "encounter": "goes_on"
+          }
+        },
+        "event": "$actor: back_away(on=$target, result=$outcome)"
+      }
+    ],
+    "char:bridge_troll": [
+      {
+        "label": "付过桥费",
+        "opens": "pick_held_item",
+        "then": "pay_toll",
+        "check": {
+          "attribute": "charm",
+          "difficulty": 6,
+          "bonus": [
+            {
+              "when": "$picked 是值钱的东西",
+              "add": 2
+            }
+          ]
+        },
+        "outcomes": {
+          "success": {
+            "text": "巨魔收下东西，让开了路。",
+            "changes": [
+              {
+                "set": "holder",
+                "of": "$picked",
+                "to": "$target"
+              },
+              {
+                "set": "blocking",
+                "of": "$target",
+                "to": false
+              }
+            ],
+            "encounter": "over"
+          },
+          "partial": {
+            "text": "巨魔收下了，伸手还要一样。",
+            "changes": [
+              {
+                "set": "holder",
+                "of": "$picked",
+                "to": "$target"
+              }
+            ],
+            "encounter": "goes_on"
+          },
+          "failure": {
+            "text": "巨魔收下东西，却不认账。",
+            "changes": [
+              {
+                "set": "holder",
+                "of": "$picked",
+                "to": "$target"
+              }
+            ],
+            "encounter": "goes_on"
+          }
+        },
+        "event": "$actor: pay_toll(to=$target, thing=$picked, result=$outcome)"
+      },
+      {
+        "label": "猜它的谜语",
+        "does": "answer_riddle",
+        "check": {
+          "attribute": "wits",
+          "difficulty": 8
+        },
+        "outcomes": {
+          "success": {
+            "text": "你答对了，巨魔不情愿地让开。",
+            "changes": [
+              {
+                "set": "blocking",
+                "of": "$target",
+                "to": false
+              }
+            ],
+            "encounter": "over"
+          },
+          "partial": {
+            "text": "巨魔说这个不算，再来一个。",
+            "changes": [],
+            "encounter": "goes_on"
+          },
+          "failure": {
+            "text": "巨魔大笑，一巴掌把你扇回桥头。",
+            "changes": [
+              {
+                "add": "health",
+                "of": "$actor",
+                "by": -2
+              }
+            ],
+            "encounter": "over"
+          }
+        },
+        "event": "$actor: answer_riddle(on=$target, result=$outcome)"
+      },
+      {
+        "label": "趁它打盹溜过去",
+        "does": "sneak_past",
+        "shown_when": "$target 在打盹",
+        "check": {
+          "attribute": "agility",
+          "difficulty": 8
+        },
+        "outcomes": {
+          "success": {
+            "text": "你踮着脚过了桥。",
+            "changes": [
+              {
+                "set": "at",
+                "of": "$actor",
+                "to": "loc:far_bank"
+              }
+            ],
+            "encounter": "over"
+          },
+          "partial": {
+            "text": "巨魔翻了个身，你缩了回来。",
+            "changes": [],
+            "encounter": "goes_on"
+          },
+          "failure": {
+            "text": "桥板响了一声，巨魔醒了。",
+            "changes": [
+              {
+                "set": "dozing",
+                "of": "$target",
+                "to": false
+              },
+              {
+                "add": "health",
+                "of": "$actor",
+                "by": -2
+              }
+            ],
+            "encounter": "goes_on"
+          }
+        },
+        "event": "$actor: sneak_past(on=$target, result=$outcome)"
+      },
+      {
+        "label": "硬闯",
+        "does": "fight",
+        "check": {
+          "attribute": "strength",
+          "difficulty": 12,
+          "bonus": [
+            {
+              "when": "$actor 拿着武器",
+              "add": 2
+            }
+          ]
+        },
+        "outcomes": {
+          "success": {
+            "text": "巨魔被你撞下了桥。",
+            "changes": [
+              {
+                "set": "blocking",
+                "of": "$target",
+                "to": false
+              }
+            ],
+            "encounter": "over"
+          },
+          "partial": {
+            "text": "你冲了过去，背上挨了一棒。",
+            "changes": [
+              {
+                "set": "at",
+                "of": "$actor",
+                "to": "loc:far_bank"
+              },
+              {
+                "add": "health",
+                "of": "$actor",
+                "by": -3
+              }
+            ],
+            "encounter": "over"
+          },
+          "failure": {
+            "text": "巨魔把你拎起来扔回了桥头。",
+            "changes": [
+              {
+                "add": "health",
+                "of": "$actor",
+                "by": -4
+              }
+            ],
+            "encounter": "over"
+          }
+        },
+        "event": "$actor: fight(on=$target, result=$outcome)"
+      }
+    ]
+  },
+  "words": {
+    "$actor": "做这件事的人：玩家，或者一个角色",
+    "$target": "按 F 时面对的那个人或东西",
+    "$picked": "在下一级菜单里选中的东西",
+    "$outcome": "判定的结果：outcome:success、outcome:partial、outcome:failure",
+    "check": "这件事要掷骰子判定：用哪项属性、难度多少、当时有什么加减。写法和算法见 numbers/。有 check 的事不写 changes，改写 outcomes：三种结果各自显示什么、世界怎么变",
+    "changes": "世界怎么变：{set, of, to} 是把一个事实改成某个值，{add, of, by} 是把一个数加上或减去",
+    "event": "做成以后记下来的一行：谁、用什么、对谁、做什么。看见的人记住它，规则按它决定世界和角色怎么反应。"
+  },
+  "facts": [
+    {
+      "name": "at",
+      "of": "人或东西",
+      "meaning": "在地图上哪一格，或者在哪件东西里"
+    },
+    {
+      "name": "holder",
+      "of": "东西",
+      "meaning": "在谁手上"
+    },
+    {
+      "name": "open / locked",
+      "of": "门、箱子这类东西",
+      "meaning": "开着没有、锁着没有"
+    },
+    {
+      "name": "health",
+      "of": "人或生灵",
+      "meaning": "生命，见 numbers/"
+    },
+    {
+      "name": "blocking",
+      "of": "敌人",
+      "meaning": "是不是还挡着路"
+    }
+  ],
+  "characters": "角色不按 F，也不看菜单：它们由规则决定做 actions 里的哪件事，记下来的 event 和玩家做的一样。"
+}

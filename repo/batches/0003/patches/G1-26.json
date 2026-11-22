@@ -1,0 +1,269 @@
+{
+  "group": {
+    "id": "G1-26",
+    "title": "emotes",
+    "layer": "grammar",
+    "note": "All are emotes (ponder, frown, blush, cry, groan, nod) that the grammar has no way to write.",
+    "items": [
+      {
+        "kind": "unmapped",
+        "turn": "E1.T03",
+        "episode": 1,
+        "detail": "laugh",
+        "quote": "laugh",
+        "annotator": "a",
+        "id": "R6"
+      },
+      {
+        "kind": "unmapped",
+        "turn": "E2.T05",
+        "episode": 2,
+        "detail": "frown",
+        "quote": "frown",
+        "annotator": "a",
+        "id": "R65"
+      },
+      {
+        "kind": "unmapped",
+        "turn": "E2.T11",
+        "episode": 2,
+        "detail": "frown",
+        "quote": "frown",
+        "annotator": "a",
+        "id": "R82"
+      }
+    ],
+    "seen": 2,
+    "rejected": 1
+  },
+  "grammar": 14,
+  "proposal": {
+    "decision": "patch",
+    "reason": "A laugh after a threat or a frown at a lowball is something others present respond to differently, so it passes the response test; the base only needs one verb that records the expression as an event, with a word role carrying which expression it is.",
+    "layer": "grammar",
+    "changes": {
+      "add_roles": [
+        {
+          "name": "expression",
+          "meaning": "the feeling or reaction shown by the body",
+          "kinds": [
+            "word"
+          ],
+          "words": [
+            "laugh",
+            "frown",
+            "ponder",
+            "blush",
+            "cry",
+            "groan",
+            "nod"
+          ]
+        }
+      ],
+      "add_verbs": [
+        {
+          "name": "emote",
+          "meaning": "Show a feeling or reaction through a bodily expression, such as laughing, frowning, blushing or nodding.",
+          "roles": [
+            {
+              "name": "expression",
+              "required": true
+            }
+          ],
+          "says": "{subject} shows {expression}",
+          "effect": {
+            "changes": [],
+            "event": {
+              "name": "emote",
+              "args": [
+                "$subject",
+                "$expression"
+              ]
+            },
+            "memory": [
+              "$subject",
+              "$witnesses"
+            ]
+          }
+        }
+      ]
+    },
+    "positive": [
+      {
+        "text": "You don't have a choice in the matter!",
+        "actor": "char:reaper",
+        "emote": "laugh",
+        "lines": [
+          "char:reaper: emote(expression=laugh)"
+        ]
+      },
+      {
+        "text": "You're just trying to lowball me.  You know what is in there is worth a lot indeed. ",
+        "actor": "char:surface_dweller",
+        "emote": "frown",
+        "lines": [
+          "char:surface_dweller: emote(expression=frown)"
+        ]
+      },
+      {
+        "text": "Fine, you're right, that's a fair price.",
+        "actor": "char:merchant",
+        "to": "char:surface_dweller",
+        "emote": "nod",
+        "lines": [
+          "char:merchant: emote(expression=nod)"
+        ]
+      }
+    ],
+    "negative": [
+      {
+        "text": "Ow! My arm, I think it's broken!",
+        "actor": "char:hiker",
+        "to": "char:reaper",
+        "emote": "groan",
+        "wrong": "char:hiker: emote(expression=groan)",
+        "right": "char:hiker: be_injured(injury_level=hurt)",
+        "why": "The words tell of real harm that the list tracks, so the line must state the injury; an emote alone records only the outward expression and leaves nothing about the harm for rules to act on."
+      }
+    ],
+    "expected": "This patch settles G1-26: the emotes laugh, frown, ponder, blush, cry, groan and nod in reports R6, R65, R82 and any other open report can each be written as one emote line.",
+    "also_covers": []
+  },
+  "items": {
+    "verbs": [
+      "emote"
+    ],
+    "roles": [
+      "expression"
+    ],
+    "facts": [],
+    "numbers": [],
+    "changedVerbs": []
+  },
+  "verification": {
+    "reannotated": [
+      {
+        "episode": 1,
+        "turn": "E1.T03",
+        "copy": "a",
+        "lines": [
+          "E1.T03 char:reaper: refuse(to=char:hiker)",
+          "E1.T03 char:reaper: emote(expression=laugh)"
+        ],
+        "usesNew": true
+      },
+      {
+        "episode": 1,
+        "turn": "E1.T03",
+        "copy": "b",
+        "lines": [
+          "E1.T03 char:reaper: refuse(to=char:hiker)",
+          "E1.T03 char:reaper: emote(expression=laugh)"
+        ],
+        "usesNew": true
+      },
+      {
+        "episode": 2,
+        "turn": "E2.T05",
+        "copy": "a",
+        "lines": [
+          "E2.T05 UNMAPPED | try_to_lowball | \"You're just trying to lowball me.\"",
+          "E2.T05 char:surface_dweller: tell(to=char:merchant, content={char:surface_dweller: claim(of=item:wares, trait=\"worth_a_lot\")})",
+          "E2.T05 char:surface_dweller: emote(expression=frown)"
+        ],
+        "usesNew": true
+      },
+      {
+        "episode": 2,
+        "turn": "E2.T05",
+        "copy": "b",
+        "lines": [
+          "E2.T05 UNMAPPED | lowball | \"You're just trying to lowball me.\"",
+          "E2.T05 char:surface_dweller: tell(to=char:merchant, content={char:surface_dweller: claim(of=item:wares, trait=\"worth_a_lot\")})",
+          "E2.T05 char:surface_dweller: emote(expression=frown)"
+        ],
+        "usesNew": true
+      },
+      {
+        "episode": 2,
+        "turn": "E2.T11",
+        "copy": "a",
+        "lines": [
+          "E2.T11 UNMAPPED | have_item | \"magic items I have\"",
+          "E2.T11 char:surface_dweller: request(to=char:merchant, content={char:merchant: look_at(at=item:bag)})",
+          "E2.T11 char:surface_dweller: emote(expression=frown)"
+        ],
+        "usesNew": true
+      },
+      {
+        "episode": 2,
+        "turn": "E2.T11",
+        "copy": "b",
+        "lines": [
+          "E2.T11 UNMAPPED | have_magic_items | \"magic items I have\"",
+          "E2.T11 char:surface_dweller: request(to=char:merchant, content={char:merchant: look_at(at=item:bag)})",
+          "E2.T11 char:surface_dweller: emote(expression=frown)"
+        ],
+        "usesNew": true
+      }
+    ],
+    "adoption": 1,
+    "upheld": 1,
+    "positivesUpheld": 1,
+    "negativesRefused": 0,
+    "negatives": 1,
+    "answers": [
+      {
+        "id": "v1",
+        "line": "char:reaper: emote(expression=laugh)",
+        "words": "reaper shows laugh.",
+        "verdict": "yes",
+        "reason": "The turn includes an emote showing reaper laughing."
+      },
+      {
+        "id": "v2",
+        "line": "char:surface_dweller: emote(expression=frown)",
+        "words": "surface dweller shows frown.",
+        "verdict": "yes",
+        "reason": "The turn includes an emote showing surface dweller frowning."
+      },
+      {
+        "id": "v3",
+        "line": "char:surface_dweller: emote(expression=frown)",
+        "words": "surface dweller shows frown.",
+        "verdict": "yes",
+        "reason": "The turn includes an emote showing surface dweller frowning."
+      },
+      {
+        "id": "pos1_1",
+        "line": "char:reaper: emote(expression=laugh)",
+        "words": "reaper shows laugh.",
+        "verdict": "yes",
+        "reason": "The turn includes an emote showing reaper laughing."
+      },
+      {
+        "id": "pos2_1",
+        "line": "char:surface_dweller: emote(expression=frown)",
+        "words": "surface dweller shows frown.",
+        "verdict": "yes",
+        "reason": "The turn includes an emote showing surface dweller frowning."
+      },
+      {
+        "id": "pos3_1",
+        "line": "char:merchant: emote(expression=nod)",
+        "words": "merchant shows nod.",
+        "verdict": "yes",
+        "reason": "The merchant's turn includes the emote nod, which the statement accurately describes."
+      },
+      {
+        "id": "neg1",
+        "line": "char:hiker: emote(expression=groan)",
+        "words": "hiker shows groan.",
+        "verdict": "yes",
+        "reason": "The hiker's turn includes the emote groan, which the statement accurately describes."
+      }
+    ]
+  },
+  "result": "accepted",
+  "detail": "emote (v15; adoption 6/6, upheld 100%)"
+}

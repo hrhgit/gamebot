@@ -1,0 +1,311 @@
+{
+  "group": {
+    "id": "G1-12",
+    "title": "requesting or proposing that someone do something",
+    "layer": "grammar",
+    "note": "All ask or urge another character to do an action (come hunting, come along, give something back, discuss the plan), and ask only handles questions, not requests for action.",
+    "items": [
+      {
+        "kind": "unmapped",
+        "turn": "E1.T02",
+        "episode": 1,
+        "detail": "request_help",
+        "quote": "Help me please!!!",
+        "annotator": "a",
+        "id": "R2"
+      },
+      {
+        "kind": "unmapped",
+        "turn": "E1.T04",
+        "episode": 1,
+        "detail": "request_go_tell",
+        "quote": "Please go tell your mother fox to find a guide and bring them here!!",
+        "annotator": "a",
+        "id": "R5"
+      },
+      {
+        "kind": "unmapped",
+        "turn": "E1.T08",
+        "episode": 1,
+        "detail": "request_hurry",
+        "quote": "please hurry",
+        "annotator": "a",
+        "id": "R18"
+      },
+      {
+        "kind": "unmapped",
+        "turn": "E1.T14",
+        "episode": 1,
+        "detail": "request_hurry",
+        "quote": "hurry!!",
+        "annotator": "a",
+        "id": "R31"
+      }
+    ],
+    "seen": 2,
+    "rejected": 0
+  },
+  "grammar": 4,
+  "proposal": {
+    "decision": "patch",
+    "reason": "The reports are all acts of asking or urging another character to carry out an action, which ask cannot express (it only handles questions) and tell would wrongly record as a fact the addressee comes to know. One verb 'request' with the existing roles 'to' and 'content' (the action asked for, in braces) covers the whole kind; no new roles or tracked facts are needed, since what a rule needs is the recorded event that the addressee was asked to do something.",
+    "layer": "grammar",
+    "changes": {
+      "add_roles": [],
+      "add_verbs": [
+        {
+          "name": "request",
+          "meaning": "Ask or urge someone to carry out an action; without content, a bare plea for help.",
+          "roles": [
+            {
+              "name": "to",
+              "required": true
+            },
+            {
+              "name": "content",
+              "required": false
+            }
+          ],
+          "question": true,
+          "says": "{subject} requests of {to}[: {content}]",
+          "effect": {
+            "changes": [],
+            "event": {
+              "name": "request",
+              "args": [
+                "$subject",
+                "$to",
+                "$content"
+              ]
+            },
+            "memory": [
+              "$subject",
+              "$to"
+            ]
+          }
+        }
+      ]
+    },
+    "positive": [
+      {
+        "text": "Help me please!!!",
+        "actor": "char:person_who_adventured_the_cave_but_has_been_injured_and_is_awaiting_either_a_rescuer_or_death",
+        "lines": [
+          "char:person_who_adventured_the_cave_but_has_been_injured_and_is_awaiting_either_a_rescuer_or_death: request(to=char:small_foxes_who_have_made_the_ice_cave_their_home)"
+        ]
+      },
+      {
+        "text": "Please go tell your mother fox to find a guide and bring them here!!",
+        "actor": "char:person_who_adventured_the_cave_but_has_been_injured_and_is_awaiting_either_a_rescuer_or_death",
+        "lines": [
+          "char:person_who_adventured_the_cave_but_has_been_injured_and_is_awaiting_either_a_rescuer_or_death: request(to=char:small_foxes_who_have_made_the_ice_cave_their_home, content={?: tell(to=char:mother_fox_who_is_out_hunting, content={?: go(place=char:person_who_adventured_the_cave_but_has_been_injured_and_is_awaiting_either_a_rescuer_or_death)})})"
+        ]
+      },
+      {
+        "text": "I have this torch here...but please hurry i am very hurt",
+        "actor": "char:person_who_adventured_the_cave_but_has_been_injured_and_is_awaiting_either_a_rescuer_or_death",
+        "action": "get torch",
+        "lines": [
+          "char:person_who_adventured_the_cave_but_has_been_injured_and_is_awaiting_either_a_rescuer_or_death: request(to=char:small_foxes_who_have_made_the_ice_cave_their_home, content={?: go(place=?)})"
+        ]
+      },
+      {
+        "text": "Thank you!!! Ahh hurry!! Im injured!! My legs!!!!",
+        "actor": "char:person_who_adventured_the_cave_but_has_been_injured_and_is_awaiting_either_a_rescuer_or_death",
+        "action": "hug small foxes who have made the ice cave their home.",
+        "lines": [
+          "char:person_who_adventured_the_cave_but_has_been_injured_and_is_awaiting_either_a_rescuer_or_death: request(to=char:small_foxes_who_have_made_the_ice_cave_their_home, content={?: go(place=?)})"
+        ]
+      }
+    ],
+    "negative": [
+      {
+        "text": "I'll hurry back with her, don't you worry.",
+        "actor": "char:small_foxes_who_have_made_the_ice_cave_their_home",
+        "to": "char:person_who_adventured_the_cave_but_has_been_injured_and_is_awaiting_either_a_rescuer_or_death",
+        "wrong": "char:small_foxes_who_have_made_the_ice_cave_their_home: request(to=char:person_who_adventured_the_cave_but_has_been_injured_and_is_awaiting_either_a_rescuer_or_death, content={?: go(place=?)})",
+        "right": "",
+        "why": "The speaker states his own intention to act; nothing is asked of the addressee, and stating an intention is a separate gap (G1-5) that this patch does not cover."
+      }
+    ],
+    "expected": "Settles the G1-12 reports R2 (bare plea for help), R5 (go tell your mother fox), R18 and R31 (urging the fox to hurry on the going-out it agreed to).",
+    "also_covers": []
+  },
+  "items": {
+    "verbs": [
+      "request"
+    ],
+    "roles": [],
+    "facts": [],
+    "numbers": [],
+    "changedVerbs": []
+  },
+  "verification": {
+    "reannotated": [
+      {
+        "episode": 1,
+        "turn": "E1.T02",
+        "copy": "a",
+        "lines": [
+          "E1.T02 char:person_who_adventured_the_cave_but_has_been_injured_and_is_awaiting_either_a_rescuer_or_death: request(to=char:small_foxes_who_have_made_the_ice_cave_their_home)"
+        ],
+        "usesNew": true
+      },
+      {
+        "episode": 1,
+        "turn": "E1.T02",
+        "copy": "b",
+        "lines": [
+          "E1.T02 char:person_who_adventured_the_cave_but_has_been_injured_and_is_awaiting_either_a_rescuer_or_death: request(to=char:small_foxes_who_have_made_the_ice_cave_their_home)"
+        ],
+        "usesNew": true
+      },
+      {
+        "episode": 1,
+        "turn": "E1.T04",
+        "copy": "a",
+        "lines": [
+          "E1.T04 char:person_who_adventured_the_cave_but_has_been_injured_and_is_awaiting_either_a_rescuer_or_death: request(to=char:small_foxes_who_have_made_the_ice_cave_their_home, content={char:small_foxes_who_have_made_the_ice_cave_their_home: go(place=char:mother_fox)})",
+          "E1.T04 ~ char:person_who_adventured_the_cave_but_has_been_injured_and_is_awaiting_either_a_rescuer_or_death: request(to=char:small_foxes_who_have_made_the_ice_cave_their_home, content={char:small_foxes_who_have_made_the_ice_cave_their_home: request(to=char:mother_fox)})",
+          "E1.T04 UNMAPPED | find_guide | \"find a guide\"",
+          "E1.T04 UNMAPPED | bring_guide_here | \"bring them here\""
+        ],
+        "usesNew": true
+      },
+      {
+        "episode": 1,
+        "turn": "E1.T04",
+        "copy": "b",
+        "lines": [
+          "E1.T04 UNMAPPED | request_tell_mother_to_find_and_bring_guide | \"Please go tell your mother fox to find a guide and bring them here!!\""
+        ],
+        "usesNew": false
+      },
+      {
+        "episode": 1,
+        "turn": "E1.T08",
+        "copy": "a",
+        "lines": [
+          "E1.T08 UNMAPPED | have_item | \"I have this torch here...\"",
+          "E1.T08 ~ char:person_who_adventured_the_cave_but_has_been_injured_and_is_awaiting_either_a_rescuer_or_death: request(to=char:small_foxes_who_have_made_the_ice_cave_their_home)",
+          "E1.T08 UNMAPPED | be_injured | \"i am very hurt\"",
+          "E1.T08 UNMAPPED | get_item | \"get torch\""
+        ],
+        "usesNew": true
+      },
+      {
+        "episode": 1,
+        "turn": "E1.T08",
+        "copy": "b",
+        "lines": [
+          "E1.T08 UNMAPPED | have_item | \"I have this torch here...\"",
+          "E1.T08 UNMAPPED | request_hurry | \"please hurry\"",
+          "E1.T08 UNMAPPED | be_injured | \"i am very hurt\"",
+          "E1.T08 UNMAPPED | get_item | \"get torch\""
+        ],
+        "usesNew": false
+      },
+      {
+        "episode": 1,
+        "turn": "E1.T14",
+        "copy": "a",
+        "lines": [
+          "E1.T14 ~ char:person_who_adventured_the_cave_but_has_been_injured_and_is_awaiting_either_a_rescuer_or_death: request(to=char:small_foxes_who_have_made_the_ice_cave_their_home)",
+          "E1.T14 UNMAPPED | be_injured | \"Im injured!! My legs!!!!\"",
+          "E1.T14 UNMAPPED | hug | \"hug small foxes who have made the ice cave their home\""
+        ],
+        "usesNew": true
+      },
+      {
+        "episode": 1,
+        "turn": "E1.T14",
+        "copy": "b",
+        "lines": [
+          "E1.T14 UNMAPPED | request_hurry | \"hurry!!\"",
+          "E1.T14 UNMAPPED | be_injured | \"Im injured!! My legs!!!!\"",
+          "E1.T14 UNMAPPED | hug | \"hug small foxes who have made the ice cave their home.\""
+        ],
+        "usesNew": false
+      }
+    ],
+    "adoption": 0.625,
+    "upheld": 1,
+    "positivesUpheld": 1,
+    "negativesRefused": 1,
+    "negatives": 1,
+    "answers": [
+      {
+        "id": "v1",
+        "line": "char:person_who_adventured_the_cave_but_has_been_injured_and_is_awaiting_either_a_rescuer_or_death: request(to=char:small_foxes_who_have_made_the_ice_cave_their_home)",
+        "words": "person who adventured the cave but has been injured and is awaiting either a rescuer or death requests of small foxes who have made the ice cave their home.",
+        "verdict": "yes",
+        "reason": "The injured person makes a request for help directed at the small foxes who addressed them."
+      },
+      {
+        "id": "v2",
+        "line": "char:person_who_adventured_the_cave_but_has_been_injured_and_is_awaiting_either_a_rescuer_or_death: request(to=char:small_foxes_who_have_made_the_ice_cave_their_home, content={char:small_foxes_who_have_made_the_ice_cave_their_home: go(place=char:mother_fox)})",
+        "words": "person who adventured the cave but has been injured and is awaiting either a rescuer or death requests of small foxes who have made the ice cave their home: [small foxes who have made the ice cave their home goes to mother fox].",
+        "verdict": "yes",
+        "reason": "The turn is a request that the small foxes go to their mother fox (to find a guide and bring them back)."
+      },
+      {
+        "id": "v4",
+        "line": "char:person_who_adventured_the_cave_but_has_been_injured_and_is_awaiting_either_a_rescuer_or_death: request(to=char:small_foxes_who_have_made_the_ice_cave_their_home)",
+        "words": "person who adventured the cave but has been injured and is awaiting either a rescuer or death requests of small foxes who have made the ice cave their home.",
+        "verdict": "yes",
+        "reason": "The turn is a request to the small foxes to hurry, made while getting the torch."
+      },
+      {
+        "id": "v5",
+        "line": "char:person_who_adventured_the_cave_but_has_been_injured_and_is_awaiting_either_a_rescuer_or_death: request(to=char:small_foxes_who_have_made_the_ice_cave_their_home)",
+        "words": "person who adventured the cave but has been injured and is awaiting either a rescuer or death requests of small foxes who have made the ice cave their home.",
+        "verdict": "yes",
+        "reason": "The turn includes a request directed at the small foxes to hurry."
+      },
+      {
+        "id": "pos1_1",
+        "line": "char:person_who_adventured_the_cave_but_has_been_injured_and_is_awaiting_either_a_rescuer_or_death: request(to=char:small_foxes_who_have_made_the_ice_cave_their_home)",
+        "words": "person who adventured the cave but has been injured and is awaiting either a rescuer or death requests of small foxes who have made the ice cave their home.",
+        "verdict": "yes",
+        "reason": "The injured person makes a request for help directed at the small foxes."
+      },
+      {
+        "id": "v3",
+        "line": "char:person_who_adventured_the_cave_but_has_been_injured_and_is_awaiting_either_a_rescuer_or_death: request(to=char:small_foxes_who_have_made_the_ice_cave_their_home, content={char:small_foxes_who_have_made_the_ice_cave_their_home: request(to=char:mother_fox)})",
+        "words": "person who adventured the cave but has been injured and is awaiting either a rescuer or death requests of small foxes who have made the ice cave their home: [small foxes who have made the ice cave their home requests of mother fox].",
+        "verdict": "yes",
+        "reason": "The injured person asks the small foxes to tell (i.e., make a request of) their mother fox to find a guide."
+      },
+      {
+        "id": "pos2_1",
+        "line": "char:person_who_adventured_the_cave_but_has_been_injured_and_is_awaiting_either_a_rescuer_or_death: request(to=char:small_foxes_who_have_made_the_ice_cave_their_home, content={?: tell(to=char:mother_fox_who_is_out_hunting, content={?: go(place=char:person_who_adventured_the_cave_but_has_been_injured_and_is_awaiting_either_a_rescuer_or_death)})})",
+        "words": "person who adventured the cave but has been injured and is awaiting either a rescuer or death requests of small foxes who have made the ice cave their home: [who (this is what is being asked) tells mother fox who is out hunting: [who (this is what is being asked) goes to person who adventured the cave but has been injured and is awaiting either a rescuer or death]].",
+        "verdict": "yes",
+        "reason": "The person asks the small foxes to tell their mother fox to find a guide and bring them to where the injured person is."
+      },
+      {
+        "id": "pos3_1",
+        "line": "char:person_who_adventured_the_cave_but_has_been_injured_and_is_awaiting_either_a_rescuer_or_death: request(to=char:small_foxes_who_have_made_the_ice_cave_their_home, content={?: go(place=?)})",
+        "words": "person who adventured the cave but has been injured and is awaiting either a rescuer or death requests of small foxes who have made the ice cave their home: [who (this is what is being asked) goes to who or what (this is what is being asked)].",
+        "verdict": "yes",
+        "reason": "In reply to the foxes offering to pop out and look for her, 'please hurry' is a request that they go (and quickly)."
+      },
+      {
+        "id": "pos4_1",
+        "line": "char:person_who_adventured_the_cave_but_has_been_injured_and_is_awaiting_either_a_rescuer_or_death: request(to=char:small_foxes_who_have_made_the_ice_cave_their_home, content={?: go(place=?)})",
+        "words": "person who adventured the cave but has been injured and is awaiting either a rescuer or death requests of small foxes who have made the ice cave their home: [who (this is what is being asked) goes to who or what (this is what is being asked)].",
+        "verdict": "yes",
+        "reason": "After the foxes say they will be back shortly, 'hurry' is a request that they go (to fetch help) quickly."
+      },
+      {
+        "id": "neg1",
+        "line": "char:small_foxes_who_have_made_the_ice_cave_their_home: request(to=char:person_who_adventured_the_cave_but_has_been_injured_and_is_awaiting_either_a_rescuer_or_death, content={?: go(place=?)})",
+        "words": "small foxes who have made the ice cave their home requests of person who adventured the cave but has been injured and is awaiting either a rescuer or death: [who (this is what is being asked) goes to who or what (this is what is being asked)].",
+        "verdict": "no",
+        "reason": "The small foxes are promising to hurry back with the mother fox, not requesting that the injured person go anywhere."
+      }
+    ]
+  },
+  "result": "accepted",
+  "detail": "request (v5; adoption 5/8, upheld 100%; 13 earlier rulings to be looked at again)"
+}

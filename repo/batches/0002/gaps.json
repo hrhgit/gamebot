@@ -1,0 +1,1087 @@
+{
+  "items": [
+    {
+      "kind": "unmapped",
+      "turn": "E1.T01",
+      "episode": 1,
+      "detail": "be_injured",
+      "quote": "you don't seem to be in the best of shape.",
+      "annotator": "a",
+      "id": "R1"
+    },
+    {
+      "kind": "unmapped",
+      "turn": "E1.T02",
+      "episode": 1,
+      "detail": "request_help",
+      "quote": "Help me please!!!",
+      "annotator": "a",
+      "id": "R2"
+    },
+    {
+      "kind": "unmapped",
+      "turn": "E1.T03",
+      "episode": 1,
+      "detail": "not_know",
+      "quote": "I do not know what I could do for you.",
+      "annotator": "a",
+      "id": "R3"
+    },
+    {
+      "kind": "unmapped",
+      "turn": "E1.T03",
+      "episode": 1,
+      "detail": "be_unable_to_help",
+      "quote": "I do not know what I could do for you.",
+      "annotator": "b",
+      "id": "R4"
+    },
+    {
+      "kind": "unmapped",
+      "turn": "E1.T04",
+      "episode": 1,
+      "detail": "request_go_tell",
+      "quote": "Please go tell your mother fox to find a guide and bring them here!!",
+      "annotator": "a",
+      "id": "R5"
+    },
+    {
+      "kind": "unmapped",
+      "turn": "E1.T05",
+      "episode": 1,
+      "detail": "be_injured",
+      "quote": "your leg does look pretty bad",
+      "annotator": "a",
+      "id": "R6"
+    },
+    {
+      "kind": "unmapped",
+      "turn": "E1.T05",
+      "episode": 1,
+      "detail": "be_out_hunting",
+      "quote": "she is out hunting now",
+      "annotator": "a",
+      "id": "R7"
+    },
+    {
+      "kind": "unmapped",
+      "turn": "E1.T05",
+      "episode": 1,
+      "detail": "not_know",
+      "quote": "I do not know when she will be back.",
+      "annotator": "a",
+      "id": "R8"
+    },
+    {
+      "kind": "unmapped",
+      "turn": "E1.T05",
+      "episode": 1,
+      "detail": "not_know_return_time",
+      "quote": "I do not know when she will be back.",
+      "annotator": "b",
+      "id": "R9"
+    },
+    {
+      "kind": "unmapped",
+      "turn": "E1.T06",
+      "episode": 1,
+      "detail": "have_item",
+      "quote": "I have some water for you",
+      "annotator": "a",
+      "id": "R10"
+    },
+    {
+      "kind": "unmapped",
+      "turn": "E1.T06",
+      "episode": 1,
+      "detail": "ask_thirst",
+      "quote": "you thirsty?",
+      "annotator": "a",
+      "id": "R11"
+    },
+    {
+      "kind": "unmapped",
+      "turn": "E1.T06",
+      "episode": 1,
+      "detail": "ask_thirsty",
+      "quote": "you thirsty?",
+      "annotator": "b",
+      "id": "R12"
+    },
+    {
+      "kind": "unmapped",
+      "turn": "E1.T07",
+      "episode": 1,
+      "detail": "offer_to_search",
+      "quote": "I suppose I could pop out and take a look for her",
+      "annotator": "a",
+      "id": "R13"
+    },
+    {
+      "kind": "unmapped",
+      "turn": "E1.T07",
+      "episode": 1,
+      "detail": "be_cold",
+      "quote": "you must be cold",
+      "annotator": "a",
+      "id": "R14"
+    },
+    {
+      "kind": "unmapped",
+      "turn": "E1.T07",
+      "episode": 1,
+      "detail": "thank",
+      "quote": "Thank you for that",
+      "annotator": "b",
+      "id": "R15"
+    },
+    {
+      "kind": "unmapped",
+      "turn": "E1.T07",
+      "episode": 1,
+      "detail": "offer_search_for_mother",
+      "quote": "I suppose I could pop out and take a look for her.",
+      "annotator": "b",
+      "id": "R16"
+    },
+    {
+      "kind": "unmapped",
+      "turn": "E1.T08",
+      "episode": 1,
+      "detail": "have_item",
+      "quote": "I have this torch here",
+      "annotator": "a",
+      "id": "R17"
+    },
+    {
+      "kind": "unmapped",
+      "turn": "E1.T08",
+      "episode": 1,
+      "detail": "request_hurry",
+      "quote": "please hurry",
+      "annotator": "a",
+      "id": "R18"
+    },
+    {
+      "kind": "unmapped",
+      "turn": "E1.T08",
+      "episode": 1,
+      "detail": "be_injured",
+      "quote": "i am very hurt",
+      "annotator": "a",
+      "id": "R19"
+    },
+    {
+      "kind": "unmapped",
+      "turn": "E1.T08",
+      "episode": 1,
+      "detail": "get_item",
+      "quote": "get torch",
+      "annotator": "a",
+      "id": "R20"
+    },
+    {
+      "kind": "unmapped",
+      "turn": "E1.T09",
+      "episode": 1,
+      "detail": "promise",
+      "quote": "I will do what I can",
+      "annotator": "a",
+      "id": "R21"
+    },
+    {
+      "kind": "unmapped",
+      "turn": "E1.T10",
+      "episode": 1,
+      "detail": "ask_need_for_item",
+      "quote": "do you need a flashlight to guide you?",
+      "annotator": "a",
+      "id": "R22"
+    },
+    {
+      "kind": "unmapped",
+      "turn": "E1.T10",
+      "episode": 1,
+      "detail": "remove_item",
+      "quote": "remove flashlight",
+      "annotator": "a",
+      "id": "R23"
+    },
+    {
+      "kind": "unmapped",
+      "turn": "E1.T10",
+      "episode": 1,
+      "detail": "ask_need_flashlight",
+      "quote": "do you need a flashlight to guide you?",
+      "annotator": "b",
+      "id": "R24"
+    },
+    {
+      "kind": "unmapped",
+      "turn": "E1.T11",
+      "episode": 1,
+      "detail": "be_unable_to_hold_item",
+      "quote": "I am not capable of holding such a thing",
+      "annotator": "a",
+      "id": "R25"
+    },
+    {
+      "kind": "unmapped",
+      "turn": "E1.T12",
+      "episode": 1,
+      "detail": "offer_item",
+      "quote": "What about this torch",
+      "annotator": "a",
+      "id": "R26"
+    },
+    {
+      "kind": "unmapped",
+      "turn": "E1.T12",
+      "episode": 1,
+      "detail": "ask_about_torch",
+      "quote": "What about this torch",
+      "annotator": "b",
+      "id": "R27"
+    },
+    {
+      "kind": "unmapped",
+      "turn": "E1.T13",
+      "episode": 1,
+      "detail": "be_able_to_see_at_night",
+      "quote": "I can see at night",
+      "annotator": "a",
+      "id": "R28"
+    },
+    {
+      "kind": "unmapped",
+      "turn": "E1.T13",
+      "episode": 1,
+      "detail": "not_need_to_worry",
+      "quote": "no need to fret.",
+      "annotator": "b",
+      "id": "R29"
+    },
+    {
+      "kind": "unmapped",
+      "turn": "E1.T13",
+      "episode": 1,
+      "detail": "promise_return",
+      "quote": "I'll be back shortly.",
+      "annotator": "b",
+      "id": "R30"
+    },
+    {
+      "kind": "unmapped",
+      "turn": "E1.T14",
+      "episode": 1,
+      "detail": "request_hurry",
+      "quote": "hurry!!",
+      "annotator": "a",
+      "id": "R31"
+    },
+    {
+      "kind": "unmapped",
+      "turn": "E1.T14",
+      "episode": 1,
+      "detail": "be_injured",
+      "quote": "Im injured!!",
+      "annotator": "a",
+      "id": "R32"
+    },
+    {
+      "kind": "unmapped",
+      "turn": "E1.T14",
+      "episode": 1,
+      "detail": "hug",
+      "quote": "hug small foxes who have made the ice cave their home",
+      "annotator": "a",
+      "id": "R33"
+    },
+    {
+      "kind": "unmapped",
+      "turn": "E1.T14",
+      "episode": 1,
+      "detail": "thank",
+      "quote": "Thank you!!!",
+      "annotator": "b",
+      "id": "R34"
+    },
+    {
+      "kind": "unmapped",
+      "turn": "E2.T01",
+      "episode": 2,
+      "detail": "greet",
+      "quote": "Hello!",
+      "annotator": "a",
+      "id": "R35"
+    },
+    {
+      "kind": "unmapped",
+      "turn": "E2.T01",
+      "episode": 2,
+      "detail": "ask_what_to_purchase",
+      "quote": "What would you like to purchase today, fine merperson?",
+      "annotator": "a",
+      "id": "R36"
+    },
+    {
+      "kind": "unmapped",
+      "turn": "E2.T01",
+      "episode": 2,
+      "detail": "ask_about_purchase",
+      "quote": "What would you like to purchase today, fine merperson?",
+      "annotator": "b",
+      "id": "R37"
+    },
+    {
+      "kind": "unmapped",
+      "turn": "E2.T02",
+      "episode": 2,
+      "detail": "ask_what_can_get_for_item",
+      "quote": "What can I get for this?",
+      "annotator": "a",
+      "id": "R38"
+    },
+    {
+      "kind": "unmapped",
+      "turn": "E2.T02",
+      "episode": 2,
+      "detail": "remove_item",
+      "quote": "remove glittering tail",
+      "annotator": "a",
+      "id": "R39"
+    },
+    {
+      "kind": "unmapped",
+      "turn": "E2.T02",
+      "episode": 2,
+      "detail": "ask_about_exchange_for_item",
+      "quote": "What can I get for this?",
+      "annotator": "b",
+      "id": "R40"
+    }
+  ],
+  "groups": [
+    {
+      "id": "G1-1",
+      "title": "invoking divine blessing or inspiration",
+      "layer": "grammar",
+      "note": "All ask for or announce God's favor (blessing the hunter, granting divine inspiration) and no verb covers speech about divine favor.",
+      "items": [],
+      "seen": 1,
+      "rejected": 0
+    },
+    {
+      "id": "G1-2",
+      "title": "praying",
+      "layer": "grammar",
+      "note": "All concern the act of praying (having tried it, continuing it, or asking who will be left to do it), which the grammar has no verb for.",
+      "items": [],
+      "seen": 1,
+      "rejected": 1
+    },
+    {
+      "id": "G1-3",
+      "title": "thanking someone",
+      "layer": "grammar",
+      "note": "All are expressions of gratitude for which no verb exists.",
+      "items": [
+        {
+          "kind": "unmapped",
+          "turn": "E1.T07",
+          "episode": 1,
+          "detail": "thank",
+          "quote": "Thank you for that",
+          "annotator": "b",
+          "id": "R15"
+        },
+        {
+          "kind": "unmapped",
+          "turn": "E1.T14",
+          "episode": 1,
+          "detail": "thank",
+          "quote": "Thank you!!!",
+          "annotator": "b",
+          "id": "R34"
+        }
+      ],
+      "seen": 2,
+      "rejected": 0
+    },
+    {
+      "id": "G1-4",
+      "title": "hunting and failing to catch prey",
+      "layer": "grammar",
+      "note": "All describe hunting, its failure, or being hunted down, and one hunt verb (with an outcome) would cover them all.",
+      "items": [
+        {
+          "kind": "unmapped",
+          "turn": "E1.T05",
+          "episode": 1,
+          "detail": "be_out_hunting",
+          "quote": "she is out hunting now",
+          "annotator": "a",
+          "id": "R7"
+        }
+      ],
+      "seen": 2,
+      "rejected": 1
+    },
+    {
+      "id": "G1-5",
+      "title": "stating an intention or decision to act",
+      "layer": "grammar",
+      "note": "Both are the character declaring what he has decided to do rather than doing it, and no verb expresses intention.",
+      "items": [
+        {
+          "kind": "unmapped",
+          "turn": "E1.T09",
+          "episode": 1,
+          "detail": "promise",
+          "quote": "I will do what I can",
+          "annotator": "a",
+          "id": "R21"
+        },
+        {
+          "kind": "unmapped",
+          "turn": "E1.T13",
+          "episode": 1,
+          "detail": "promise_return",
+          "quote": "I'll be back shortly.",
+          "annotator": "b",
+          "id": "R30"
+        }
+      ],
+      "seen": 2,
+      "rejected": 0
+    },
+    {
+      "id": "G1-7",
+      "title": "saying what a thing contains or offers",
+      "layer": "list",
+      "note": "All describe what the bible contains (advice, inspiring deeds) and no tracked fact covers an item's contents.",
+      "items": [],
+      "seen": 1,
+      "rejected": 0
+    },
+    {
+      "id": "G1-8",
+      "title": "asking whether a thing helps or teaches a skill",
+      "layer": "grammar",
+      "note": "All are questions about what the bible will do for the hunter (help him catch animals, teach him skills), which needs verbs for what a thing teaches or helps with.",
+      "items": [],
+      "seen": 1,
+      "rejected": 0
+    },
+    {
+      "id": "G1-9",
+      "title": "dismissing, refusing or belittling something",
+      "layer": "grammar",
+      "note": "All reject or scorn a thing, idea, suggestion, or behavior (the bible, the hunt proposal, dissent, the hug), and one dismiss or refuse verb would cover them.",
+      "items": [],
+      "seen": 1,
+      "rejected": 1
+    },
+    {
+      "id": "G1-10",
+      "title": "picking up or taking a thing",
+      "layer": "grammar",
+      "note": "Both are physical actions of getting an item that neither go nor give can express.",
+      "items": [
+        {
+          "kind": "unmapped",
+          "turn": "E1.T08",
+          "episode": 1,
+          "detail": "get_item",
+          "quote": "get torch",
+          "annotator": "a",
+          "id": "R20"
+        }
+      ],
+      "seen": 2,
+      "rejected": 0
+    },
+    {
+      "id": "G1-11",
+      "title": "offering a thing while handing it over",
+      "layer": "grammar",
+      "note": "Both are the speech act 'take this' that accompanies a give, which give alone does not capture.",
+      "items": [
+        {
+          "kind": "unmapped",
+          "turn": "E1.T12",
+          "episode": 1,
+          "detail": "offer_item",
+          "quote": "What about this torch",
+          "annotator": "a",
+          "id": "R26"
+        },
+        {
+          "kind": "unmapped",
+          "turn": "E1.T12",
+          "episode": 1,
+          "detail": "ask_about_torch",
+          "quote": "What about this torch",
+          "annotator": "b",
+          "id": "R27"
+        }
+      ],
+      "seen": 2,
+      "rejected": 0
+    },
+    {
+      "id": "G1-12",
+      "title": "requesting or proposing that someone do something",
+      "layer": "grammar",
+      "note": "All ask or urge another character to do an action (come hunting, come along, give something back, discuss the plan), and ask only handles questions, not requests for action.",
+      "items": [
+        {
+          "kind": "unmapped",
+          "turn": "E1.T02",
+          "episode": 1,
+          "detail": "request_help",
+          "quote": "Help me please!!!",
+          "annotator": "a",
+          "id": "R2"
+        },
+        {
+          "kind": "unmapped",
+          "turn": "E1.T04",
+          "episode": 1,
+          "detail": "request_go_tell",
+          "quote": "Please go tell your mother fox to find a guide and bring them here!!",
+          "annotator": "a",
+          "id": "R5"
+        },
+        {
+          "kind": "unmapped",
+          "turn": "E1.T08",
+          "episode": 1,
+          "detail": "request_hurry",
+          "quote": "please hurry",
+          "annotator": "a",
+          "id": "R18"
+        },
+        {
+          "kind": "unmapped",
+          "turn": "E1.T14",
+          "episode": 1,
+          "detail": "request_hurry",
+          "quote": "hurry!!",
+          "annotator": "a",
+          "id": "R31"
+        }
+      ],
+      "seen": 2,
+      "rejected": 0
+    },
+    {
+      "id": "G1-13",
+      "title": "asking for and citing proof",
+      "layer": "grammar",
+      "note": "All concern what would prove the enterprise works, whether demanded as a question or stated as a standard of success.",
+      "items": [],
+      "seen": 1,
+      "rejected": 0
+    },
+    {
+      "id": "G1-15",
+      "title": "blaming or denying blame",
+      "layer": "grammar",
+      "note": "All assign or deny fault for an outcome ('your fault if we starve', 'not my fault'), which no verb covers.",
+      "items": [],
+      "seen": 1,
+      "rejected": 0
+    },
+    {
+      "id": "G1-16",
+      "title": "stealing a thing",
+      "layer": "grammar",
+      "note": "The spear is taken back against the holder's will, and give cannot express taking without consent.",
+      "items": [],
+      "seen": 1,
+      "rejected": 0
+    },
+    {
+      "id": "G1-17",
+      "title": "asking whether a past deed is done",
+      "layer": "grammar",
+      "note": "Both ask whether a previously arranged deed has happened, and ask cannot yet take a past action as its content.",
+      "items": [],
+      "seen": 1,
+      "rejected": 0
+    },
+    {
+      "id": "G1-18",
+      "title": "praising someone",
+      "layer": "grammar",
+      "note": "All compliment the other party or their work, and no verb expresses praise or appreciation.",
+      "items": [],
+      "seen": 1,
+      "rejected": 0
+    },
+    {
+      "id": "G1-19",
+      "title": "displaying things to intimidate",
+      "layer": "grammar",
+      "note": "All describe showing the bodies publicly in order to dissuade the rebels, a display verb with its intimidating purpose.",
+      "items": [],
+      "seen": 1,
+      "rejected": 0
+    },
+    {
+      "id": "G1-20",
+      "title": "alerting others",
+      "layer": "grammar",
+      "note": "Both are the announced act of alerting the skeletons and zombies, which tell does not cover as a warning role.",
+      "items": [],
+      "seen": 1,
+      "rejected": 0
+    },
+    {
+      "id": "G1-21",
+      "title": "taking someone in",
+      "layer": "grammar",
+      "note": "Both refer to the dark king having sheltered the snake, a past action no verb can name.",
+      "items": [],
+      "seen": 1,
+      "rejected": 0
+    },
+    {
+      "id": "G1-22",
+      "title": "loyalty and standing with someone",
+      "layer": "list",
+      "note": "The report states proven loyalty over time, and no tracked fact records a character's loyalty or standing.",
+      "items": [],
+      "seen": 1,
+      "rejected": 0
+    },
+    {
+      "id": "G1-23",
+      "title": "stating facts and opinions about the world",
+      "layer": "grammar",
+      "note": "All assert propositions (snakes are fine servants, some truth in their religion, God created me thus, I am the dark lord, my desire is best), and tell only accepts actions as content, not claims about states of the world.",
+      "items": [],
+      "seen": 1,
+      "rejected": 0
+    },
+    {
+      "id": "G1-24",
+      "title": "serving someone",
+      "layer": "grammar",
+      "note": "The snake describes his service to the dark king, for which no verb exists.",
+      "items": [],
+      "seen": 1,
+      "rejected": 0
+    },
+    {
+      "id": "G1-25",
+      "title": "hugging someone",
+      "layer": "grammar",
+      "note": "Both are the physical action of hugging, which no current verb covers.",
+      "items": [
+        {
+          "kind": "unmapped",
+          "turn": "E1.T14",
+          "episode": 1,
+          "detail": "hug",
+          "quote": "hug small foxes who have made the ice cave their home",
+          "annotator": "a",
+          "id": "R33"
+        }
+      ],
+      "seen": 2,
+      "rejected": 0
+    },
+    {
+      "id": "G1-26",
+      "title": "emotes",
+      "layer": "grammar",
+      "note": "All are emotes (ponder, frown, blush, cry, groan, nod) that the grammar has no way to write.",
+      "items": [],
+      "seen": 1,
+      "rejected": 1
+    },
+    {
+      "id": "G1-27",
+      "title": "expressing enjoyment or pleasure",
+      "layer": "grammar",
+      "note": "All express pleasure taken or expected in something (the king's anticipated pleasure, joy in serving, delight in crying).",
+      "items": [],
+      "seen": 1,
+      "rejected": 0
+    },
+    {
+      "id": "G1-28",
+      "title": "being hurt",
+      "layer": "list",
+      "note": "The snake states he is hurt from being struck, and no tracked fact records a character's injury.",
+      "items": [
+        {
+          "kind": "unmapped",
+          "turn": "E1.T01",
+          "episode": 1,
+          "detail": "be_injured",
+          "quote": "you don't seem to be in the best of shape.",
+          "annotator": "a",
+          "id": "R1"
+        },
+        {
+          "kind": "unmapped",
+          "turn": "E1.T05",
+          "episode": 1,
+          "detail": "be_injured",
+          "quote": "your leg does look pretty bad",
+          "annotator": "a",
+          "id": "R6"
+        },
+        {
+          "kind": "unmapped",
+          "turn": "E1.T08",
+          "episode": 1,
+          "detail": "be_injured",
+          "quote": "i am very hurt",
+          "annotator": "a",
+          "id": "R19"
+        },
+        {
+          "kind": "unmapped",
+          "turn": "E1.T14",
+          "episode": 1,
+          "detail": "be_injured",
+          "quote": "Im injured!!",
+          "annotator": "a",
+          "id": "R32"
+        }
+      ],
+      "seen": 2,
+      "rejected": 0
+    },
+    {
+      "id": "G1-29",
+      "title": "hitting someone",
+      "layer": "grammar",
+      "note": "All are the repeated physical action of striking the snake, for which no verb exists.",
+      "items": [],
+      "seen": 1,
+      "rejected": 0
+    },
+    {
+      "id": "G2-1",
+      "title": "stating that one does not know something",
+      "layer": "grammar",
+      "note": "All are statements of not knowing (what to do, when the mother fox returns), and no verb lets a character state the limits of what it knows.",
+      "items": [
+        {
+          "kind": "unmapped",
+          "turn": "E1.T03",
+          "episode": 1,
+          "detail": "not_know",
+          "quote": "I do not know what I could do for you.",
+          "annotator": "a",
+          "id": "R3"
+        },
+        {
+          "kind": "unmapped",
+          "turn": "E1.T05",
+          "episode": 1,
+          "detail": "not_know",
+          "quote": "I do not know when she will be back.",
+          "annotator": "a",
+          "id": "R8"
+        },
+        {
+          "kind": "unmapped",
+          "turn": "E1.T05",
+          "episode": 1,
+          "detail": "not_know_return_time",
+          "quote": "I do not know when she will be back.",
+          "annotator": "b",
+          "id": "R9"
+        }
+      ],
+      "seen": 1,
+      "rejected": 0
+    },
+    {
+      "id": "G2-2",
+      "title": "stating an ability or inability",
+      "layer": "grammar",
+      "note": "All declare what a character can or cannot do (help, hold a thing, see at night), for which no verb exists.",
+      "items": [
+        {
+          "kind": "unmapped",
+          "turn": "E1.T03",
+          "episode": 1,
+          "detail": "be_unable_to_help",
+          "quote": "I do not know what I could do for you.",
+          "annotator": "b",
+          "id": "R4"
+        },
+        {
+          "kind": "unmapped",
+          "turn": "E1.T11",
+          "episode": 1,
+          "detail": "be_unable_to_hold_item",
+          "quote": "I am not capable of holding such a thing",
+          "annotator": "a",
+          "id": "R25"
+        },
+        {
+          "kind": "unmapped",
+          "turn": "E1.T13",
+          "episode": 1,
+          "detail": "be_able_to_see_at_night",
+          "quote": "I can see at night",
+          "annotator": "a",
+          "id": "R28"
+        }
+      ],
+      "seen": 1,
+      "rejected": 0
+    },
+    {
+      "id": "G2-3",
+      "title": "stating that one has a thing",
+      "layer": "grammar",
+      "note": "Both are assertions of possessing an item (water, a torch), which no verb can state even though holder is tracked.",
+      "items": [
+        {
+          "kind": "unmapped",
+          "turn": "E1.T06",
+          "episode": 1,
+          "detail": "have_item",
+          "quote": "I have some water for you",
+          "annotator": "a",
+          "id": "R10"
+        },
+        {
+          "kind": "unmapped",
+          "turn": "E1.T08",
+          "episode": 1,
+          "detail": "have_item",
+          "quote": "I have this torch here",
+          "annotator": "a",
+          "id": "R17"
+        }
+      ],
+      "seen": 1,
+      "rejected": 0
+    },
+    {
+      "id": "G2-4",
+      "title": "asking whether someone is thirsty",
+      "layer": "list",
+      "note": "Both ask about the foxes' thirst, a bodily need the game tracks only for hunger and not for thirst.",
+      "items": [
+        {
+          "kind": "unmapped",
+          "turn": "E1.T06",
+          "episode": 1,
+          "detail": "ask_thirst",
+          "quote": "you thirsty?",
+          "annotator": "a",
+          "id": "R11"
+        },
+        {
+          "kind": "unmapped",
+          "turn": "E1.T06",
+          "episode": 1,
+          "detail": "ask_thirsty",
+          "quote": "you thirsty?",
+          "annotator": "b",
+          "id": "R12"
+        }
+      ],
+      "seen": 1,
+      "rejected": 0
+    },
+    {
+      "id": "G2-5",
+      "title": "offering to do something",
+      "layer": "grammar",
+      "note": "Both are the foxes offering to go out and search for the mother, a self-directed offer of action no verb expresses.",
+      "items": [
+        {
+          "kind": "unmapped",
+          "turn": "E1.T07",
+          "episode": 1,
+          "detail": "offer_to_search",
+          "quote": "I suppose I could pop out and take a look for her",
+          "annotator": "a",
+          "id": "R13"
+        },
+        {
+          "kind": "unmapped",
+          "turn": "E1.T07",
+          "episode": 1,
+          "detail": "offer_search_for_mother",
+          "quote": "I suppose I could pop out and take a look for her.",
+          "annotator": "b",
+          "id": "R16"
+        }
+      ],
+      "seen": 1,
+      "rejected": 0
+    },
+    {
+      "id": "G2-6",
+      "title": "stating that someone is cold",
+      "layer": "list",
+      "note": "The report claims the injured person must be cold, and no tracked fact records a character's warmth or coldness.",
+      "items": [
+        {
+          "kind": "unmapped",
+          "turn": "E1.T07",
+          "episode": 1,
+          "detail": "be_cold",
+          "quote": "you must be cold",
+          "annotator": "a",
+          "id": "R14"
+        }
+      ],
+      "seen": 1,
+      "rejected": 0
+    },
+    {
+      "id": "G2-7",
+      "title": "asking whether someone needs a thing",
+      "layer": "grammar",
+      "note": "Both are the same question about whether the foxes need the flashlight, a question about a character's needs that no verb covers.",
+      "items": [
+        {
+          "kind": "unmapped",
+          "turn": "E1.T10",
+          "episode": 1,
+          "detail": "ask_need_for_item",
+          "quote": "do you need a flashlight to guide you?",
+          "annotator": "a",
+          "id": "R22"
+        },
+        {
+          "kind": "unmapped",
+          "turn": "E1.T10",
+          "episode": 1,
+          "detail": "ask_need_flashlight",
+          "quote": "do you need a flashlight to guide you?",
+          "annotator": "b",
+          "id": "R24"
+        }
+      ],
+      "seen": 1,
+      "rejected": 0
+    },
+    {
+      "id": "G2-8",
+      "title": "removing or putting off an item",
+      "layer": "grammar",
+      "note": "Both are physical actions of taking off or removing an item (the flashlight, the glittering tail), for which no verb exists.",
+      "items": [
+        {
+          "kind": "unmapped",
+          "turn": "E1.T10",
+          "episode": 1,
+          "detail": "remove_item",
+          "quote": "remove flashlight",
+          "annotator": "a",
+          "id": "R23"
+        },
+        {
+          "kind": "unmapped",
+          "turn": "E2.T02",
+          "episode": 2,
+          "detail": "remove_item",
+          "quote": "remove glittering tail",
+          "annotator": "a",
+          "id": "R39"
+        }
+      ],
+      "seen": 1,
+      "rejected": 0
+    },
+    {
+      "id": "G2-9",
+      "title": "reassuring or telling someone not to worry",
+      "layer": "grammar",
+      "note": "The foxes tell the person there is no need to fret, a reassurance no current verb can write.",
+      "items": [
+        {
+          "kind": "unmapped",
+          "turn": "E1.T13",
+          "episode": 1,
+          "detail": "not_need_to_worry",
+          "quote": "no need to fret.",
+          "annotator": "b",
+          "id": "R29"
+        }
+      ],
+      "seen": 1,
+      "rejected": 0
+    },
+    {
+      "id": "G2-10",
+      "title": "greeting someone",
+      "layer": "grammar",
+      "note": "The merchant's 'Hello!' is a greeting, for which no verb exists.",
+      "items": [
+        {
+          "kind": "unmapped",
+          "turn": "E2.T01",
+          "episode": 2,
+          "detail": "greet",
+          "quote": "Hello!",
+          "annotator": "a",
+          "id": "R35"
+        }
+      ],
+      "seen": 1,
+      "rejected": 0
+    },
+    {
+      "id": "G2-11",
+      "title": "asking about buying and exchange",
+      "layer": "grammar",
+      "note": "All are questions about the commercial exchange (what to purchase, what the tail can get), which needs a verb for trade or commerce.",
+      "items": [
+        {
+          "kind": "unmapped",
+          "turn": "E2.T01",
+          "episode": 2,
+          "detail": "ask_what_to_purchase",
+          "quote": "What would you like to purchase today, fine merperson?",
+          "annotator": "a",
+          "id": "R36"
+        },
+        {
+          "kind": "unmapped",
+          "turn": "E2.T01",
+          "episode": 2,
+          "detail": "ask_about_purchase",
+          "quote": "What would you like to purchase today, fine merperson?",
+          "annotator": "b",
+          "id": "R37"
+        },
+        {
+          "kind": "unmapped",
+          "turn": "E2.T02",
+          "episode": 2,
+          "detail": "ask_what_can_get_for_item",
+          "quote": "What can I get for this?",
+          "annotator": "a",
+          "id": "R38"
+        },
+        {
+          "kind": "unmapped",
+          "turn": "E2.T02",
+          "episode": 2,
+          "detail": "ask_about_exchange_for_item",
+          "quote": "What can I get for this?",
+          "annotator": "b",
+          "id": "R40"
+        }
+      ],
+      "seen": 1,
+      "rejected": 0
+    }
+  ]
+}

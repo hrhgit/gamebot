@@ -1,0 +1,436 @@
+// 说话时能说什么、每个空能填什么。引擎在 talk 模式下调 talkChoices，把返回值当选项返回。
+//
+// 用法（引擎侧只需要这一个函数）：
+//   import { talkChoices } from './grammar/talk.mjs'
+//   const r = talkChoices({ view, listener: 'char:ferryman', draft })
+//   r = { done: false, slot: { index: 0, name: '句型' }, choices: [{ id, label, kind: 'word' }] }
+//   r = { done: true, said: '{ask: at(char:smith, loc:forge)}' }
+//
+// view 是引擎给的一小份世界视图（id 带类别前缀，name 是中文字）：
+//   {
+//     persons: [{ id: 'char:ferryman', name: '船夫' }],   // 世界里的人
+//     things:  [{ id: 'item:oar', name: '船桨' }],        // 物品
+//     places:  [{ id: 'loc:ferry_landing', name: '渡口' }],// 地方
+//     here: ['char:ferryman', 'item:torch'],              // 这个地方在场的对象
+//     held: ['item:coin'],                                // 玩家手上的东西
+//     player: { id: 'player', name: '你' },               // 可省，默认叫“你”
+//     traits: { 'char:ferryman': ['person'] },            // 可省，用来限制哪些句型能说
+//     wider: { persons: [...], things: [...], places: [...] } // 可省：整个世界的同类，附近凑不齐时用来补
+//   }
+// persons/things/places 也可以直接是 id 字符串（name 用 id 冒号后面那截）。
+//
+// 约定：这里给出的 choices 不含“取消”，引擎在最后自己加一项取消。
+// 同一个 listener、同一个 draft，给出的 choices 永远一样（重放靠这个）。
+
+import { parse, format } from './parse.mjs'
+
+const TALK = await (async () => {
+  try {
+    const { readFileSync } = await import('node:fs')
+    return JSON.parse(readFileSync(new URL('./talk.json', import.meta.url), 'utf8'))
+  } catch {
+    const response = await fetch(new URL('./talk.json', import.meta.url))
+    return response.json()
+  }
+})()
+
+const PLAYER_DEFAULT = { id: 'player', name: '你' }
+const MIN = TALK.min_options ?? 3
+
+const entry = value => {
+  if (typeof value === 'string') return { id: value, name: value.split(':').at(-1) }
+  return { id: value.id, name: value.name ?? String(value.id).split(':').at(-1) }
+}
+
+const unique = list => {
+  const seen = new Set()
+  const out = []
+  for (const item of list) {
+    if (seen.has(item.id)) continue
+    seen.add(item.id)
+    out.push(item)
+  }
+  return out
+}
+
+// 一句话里每个空能填的词。名字按 pool 名从 view 里取，取不到就看 vocab。
+//
+// 附近的人/东西/地方排在前面；附近凑不齐 3 个，就从 view.wider（整个世界的同类）里补，
+// 说话时提到远处的人和地方本来就合理（“国王在城堡里”）。最多 MAX_WORDS 个，免得菜单太长。
+const MAX_WORDS = 30
+
+export function buildPools(view, listener) {
+  const wider = view.wider ?? {}
+  const persons = unique([...((view.persons ?? []).map(entry))])
+  const things = unique([...((view.things ?? []).map(entry))])
+  const places = unique([...((view.places ?? []).map(entry))])
+  const player = entry(view.player ?? PLAYER_DEFAULT)
+  const traits = view.traits ?? {}
+
+  const known = new Map()
+  for (const item of [...persons, ...things, ...places, player]) known.set(item.id, item.name)
+  const named = id => known.get(id) ?? { id, name: String(id).split(':').at(-1) }
+  const here = unique((view.here ?? []).map(id => named(id)))
+  const held = unique((view.held ?? []).map(id => named(id)))
+  const role = TALK.vocab?.role ?? []
+  const mood = TALK.vocab?.mood ?? []
+  const secret = TALK.vocab?.secret ?? []
+
+  // 附近优先，再从大世界里补，最多 MAX_WORDS 个。
+  const widen = (local, from) => {
+    const filled = unique([...local, ...((from ?? []).map(entry))])
+    return filled.length && filled.length < MIN ? filled : filled.slice(0, MAX_WORDS)
+  }
+  const allPersons = widen(persons, wider.persons).filter(item => item.id !== listener && item.id !== player.id)
+  const allThings = widen(things, wider.things)
+  // 东西：按“跟这个人有没有关系”排，而不是文件顺序。
+  // 玩家问“他想要什么”时，最可能点的就是他可能想要的那几样；
+  // 以前是文件顺序切前 30，世界上一百多件东西里大概只有六分之一进得来。
+  const relatedThings = new Set()
+  for (const fact of view.facts ?? []) {
+    if (!fact.includes(listener)) continue
+    for (const match of fact.matchAll(/(item:[a-z_0-9]+)/g)) relatedThings.add(match[1])
+  }
+  const hereIds = new Set((view.here ?? []).map(id => String(id)))
+  const heldIds = new Set((view.held ?? []).map(id => String(id)))
+  // 先拼出**全量**（不截断），再按关系排——只从附近那一小撮里挑“相关的”是不够的：
+  // 他想要的那件东西常常不在他这一格。
+  const allThingsFull = unique([...things, ...(wider.things ?? []).map(entry)])
+  const thingsRanked = unique([
+    ...allThingsFull.filter(item => relatedThings.has(item.id)),
+    ...allThingsFull.filter(item => hereIds.has(item.id)),
+    ...allThingsFull.filter(item => heldIds.has(item.id)),
+    ...allThingsFull,
+  ]).slice(0, MAX_WORDS)
+  // 地方：地图上的地方之外，名字表里那些“半抽象的地方”（王城、家乡、对岸）也算——玩家会说“我往王城去”。
+  const namedPlaces = Object.entries(view.names ?? {})
+    .filter(([id]) => id.startsWith('loc:') || id.startsWith('place:'))
+    .map(([id, label]) => ({ id, name: label }))
+  const allPlaces = widen(unique([...places, ...namedPlaces]), wider.places)
+  // 地方也一样：附近 → 名字表里的 → **世界里的事提到过的** → 其余。
+  // 不然一百多格切前 30，湖、界碑、城门这些主线上的地方全在外面——
+  // 玩家问“X 在哪”时，最想对的恰恰是这些。
+  // 世界里的事提到过的地方，按“提到几次”排：提到得多的多半是人聚着、事发生的地方（城门、湖、城堡）。
+  const mentionedCount = new Map()
+  for (const fact of view.facts ?? []) {
+    for (const match of fact.matchAll(/(loc:[a-z_0-9]+)/g)) {
+      mentionedCount.set(match[1], (mentionedCount.get(match[1]) ?? 0) + 1)
+    }
+  }
+  const mentionedPlaces = [...mentionedCount.entries()]
+    .sort((a, b) => b[1] - a[1])
+    .map(([id]) => ({ id, name: (view.names ?? {})[id] ?? '某个地方' }))
+  const placesRanked = unique([
+    ...places.slice(0, 8),
+    ...mentionedPlaces,
+    ...namedPlaces.slice(0, 10),
+    ...places.slice(8),
+    ...(wider.places ?? []).map(entry),
+  ]).slice(0, MAX_WORDS)
+  const currentPlace = (view.facts ?? []).map(fact => /^at\(player,\s*(loc:[a-z_0-9]+)\)/.exec(fact)?.[1]).find(Boolean)
+
+  // 身份、心情、内情这些词：世界名字表里有就用世界的（content 的作者一直在加），
+  // 世界里有人正对上的排在前面（问“谁是摆渡的”比问“谁是想当摄政的”更常有用），再不够用 talk.json 的底。
+  //
+  // 以前这里是 `facts.includes(word.id)`——把几百条事实拼成一个长串，然后每个候选词都在里面找一遍子串，
+  // 一步菜单要做好几百次长串扫描，是说话模式最贵的地方。改成先把事实里出现过的 id 收进一个集合，再 O(1) 查。
+  const factTerms = new Set()
+  for (const fact of view.facts ?? []) {
+    for (const match of fact.matchAll(/[a-z_]+:[a-z_0-9]+/g)) factTerms.add(match[0])
+  }
+  const wordPool = (prefix, fallback) => {
+    const fromWorld = Object.entries(view.names ?? {})
+      .filter(([id]) => id.startsWith(`${prefix}:`))
+      .map(([id, label]) => ({ id, name: label }))
+    const all = unique([...fromWorld, ...fallback.map(entry)])
+    const hot = all.filter(word => factTerms.has(word.id))
+    const cold = all.filter(word => !factTerms.has(word.id))
+    return [...hot, ...cold].slice(0, MAX_WORDS)
+  }
+  const roles = wordPool('role', role)
+  const moods = wordPool('mood', mood)
+  const secrets = wordPool('secret', secret)
+  // 怕的是“事”，不是心情：单独一类 dread（a3 的词表）
+  // 怕也一样：他自己怕的那几条排前面——不然“你怕这个吗”永远问不出口（玩家猜到了也确认不了）。
+  const dreadBase = wordPool('dread', TALK.vocab?.dread ?? [])
+  const hisFears = []
+  for (const fact of view.facts ?? []) {
+    if (!fact.startsWith(`fears(${listener}, `)) continue
+    const close = fact.lastIndexOf(')')
+    const id = fact.slice(`fears(${listener}, `.length, close).trim()
+    if (id && !hisFears.some(item => item.id === id)) hisFears.push({ id, name: (view.names ?? {})[id] ?? id.split(':').at(-1) })
+  }
+  const dreads = unique([...hisFears, ...dreadBase]).slice(0, MAX_WORDS)
+  // 玩家知道的秘密一定要说得出口：哪怕名字表里还没给它写中文名（会露出 id 尾），
+  // 也比他明明知道、却说不出来要好。名字齐了自然就用名字。
+  const knownSecrets = []
+  for (const fact of view.facts ?? []) {
+    if (!fact.startsWith('knows(player, secret:')) continue
+    const close = fact.lastIndexOf(')')
+    const id = fact.slice('knows(player, '.length, close).trim()
+    if (id) knownSecrets.push({ id, name: (view.names ?? {})[id] ?? id.split(':').at(-1) })
+  }
+  // 这个人自己知道的秘密：问“你知不知道……”时，最想点的就是他可能知道的那一件。
+  // 只排“玩家知道的”不够——玩家的 knows 开局是 0 条，新加的内情就会永远排在池子外面。
+  const heKnows = []
+  for (const fact of view.facts ?? []) {
+    if (!fact.startsWith(`knows(${listener}, secret:`)) continue
+    const close = fact.lastIndexOf(')')
+    const id = fact.slice(`knows(${listener}, `.length, close).trim()
+    if (id) heKnows.push({ id, name: (view.names ?? {})[id] ?? id.split(':').at(-1) })
+  }
+  if (knownSecrets.length) {
+    const rest = secrets.filter(word => !knownSecrets.some(item => item.id === word.id))
+    secrets.splice(0, secrets.length, ...unique([...knownSecrets, ...rest]).slice(0, MAX_WORDS))
+  }
+  // 问的那一套：他说得出 / 玩家说得出 / 其余
+  const secretsHeCanAnswer = unique([...heKnows, ...knownSecrets, ...secrets]).slice(0, MAX_WORDS)
+
+  // 关于玩家自己的词：只能选玩家真有的。玩家自称“我是摆渡的”而世界没这条事实，是让玩家说假话——
+  // 所以 greet 里那几类要是凑不够 3 个，模板自动消失（说话时说自己到哪儿了）。
+  //
+  // 这里不用正则：以前每一类都要把整张事实表（几百条）过一遍 `new RegExp`，
+  // 一次菜单就要造上千个正则，是说话模式最贵的一处。改成一趟扫描、按前缀分桶。
+  const named2 = id => known.get(id) ?? (view.names ?? {})[id] ?? String(id).split(':').at(-1)
+  const mineBy = { is: [], wants: [], likes: [], feels: [] }
+  for (const fact of view.facts ?? []) {
+    if (!fact.startsWith('is(player, ') && !fact.startsWith('wants(player, ') && !fact.startsWith('likes(player, ') && !fact.startsWith('feels(player, ')) continue
+    const open = fact.indexOf('(')
+    const close = fact.lastIndexOf(')')
+    if (close < 0) continue
+    const predicate = fact.slice(0, open)
+    const rest = fact.slice(open + 1, close)
+    if (!rest.startsWith('player, ')) continue
+    const value = rest.slice('player, '.length).trim()
+    if (!value) continue
+    mineBy[predicate]?.push({ id: value, name: named2(value) })
+  }
+  const myRole = unique(mineBy.is)
+  const myWant = unique([...mineBy.wants, ...mineBy.likes])
+  const myFeel = unique(mineBy.feels)
+  const myLike = unique(mineBy.likes)
+
+  const foes = allPersons.filter(person => (traits[person.id] ?? []).includes('foe'))
+  // 眼前看得见的东西：屋子里的物件 + 手上拿着的。威胁“我把这个拿走了”“我把这个撞开”只能说看得见的，
+  // 不能是玩家这辈子没见过的船桨箱。凑不够 3 个就退回全世界的东西（否则这个句型会整个消失）。
+  const inSightThings = unique([...here.filter(item => String(item.id).startsWith('item:')), ...held])
+  const inSight = inSightThings.length >= MIN ? inSightThings : allThings
+  const pools = {
+    // 说话的对象排第一：威胁这类话说的就是“你”，默认目标必须是他，不能是旁边随便一个人。
+    you: unique([{ id: listener, name: known.get(listener) ?? String(listener).split(':').at(-1) }, ...allPersons, player]),
+    // listener 必须排第一：问“你怕什么 / 你是谁 / 你想要什么”时，第一个候选就得是他本人。
+    // 以前他排在最后，人一多就被 MAX_WORDS 截掉了——那整层“问这个人自己的事”根本问不出来。
+    person: unique([{ id: listener, name: known.get(listener) ?? String(listener).split(':').at(-1) }, ...allPersons, player]),
+    otherPerson: unique([...allPersons, player].filter(item => item.id !== listener)),
+    thing: thingsRanked,
+    inSight,
+    place: placesRanked,
+    // “往哪儿去”不能是“你现在站着的地方”——空里的第一个选项最像推荐，它不该是假的。
+    // 玩家现在站着的地方（从事实里读：at(player, loc:x)）——“往哪儿去”不能是它。
+    elsewhere: unique(placesRanked.filter(item => item.id !== currentPlace)),
+    here,
+    held,
+    foe: foes.length >= MIN ? foes : allPersons,
+    // “他想要什么”也一样：先他想要的（东西、地方、人），再附近，再其余。
+    wantWhat: unique([
+      ...thingsRanked.filter(item => relatedThings.has(item.id)),
+      ...allPlaces.filter(item => relatedThings.has(item.id)),
+      ...allPersons.filter(item => relatedThings.has(item.id)),
+      ...thingsRanked,
+      ...allPlaces,
+      ...allPersons,
+      ...roles,
+    ]).slice(0, MAX_WORDS * 2),
+    personOrThing: unique([...allPersons, ...allThings]),
+    role: roles,
+    mood: moods,
+    secret: secrets,
+    hisSecret: secretsHeCanAnswer,
+    dread: dreads,
+    myRole,
+    myWant,
+    myFeel,
+    myLike,
+  }
+  return pools
+}
+
+const typeAllowed = (type, view, listener) => {
+  const limits = TALK.limits ?? {}
+  const traits = (view.traits ?? {})[listener] ?? []
+  const listed = traits.map(trait => limits.traits?.[trait]).filter(Boolean)
+  const list = listed.length ? [...new Set(listed.flat())] : (limits.default ?? Object.keys(TALK.type_labels ?? {}))
+  return list.includes(type)
+}
+
+// 模板在这个 listener、这个世界下能不能用：每个空都得有至少 3 个词，句子还得能解析。
+export function templatesFor(view, listener, pools) {
+  const usable = []
+  for (const template of TALK.templates ?? []) {
+    if (!typeAllowed(template.type, view, listener)) continue
+    const candidates = template.terms.map(pool => pools[pool] ?? [])
+    if (candidates.some(list => list.length < MIN)) continue
+    usable.push({ template, candidates })
+  }
+  return usable
+}
+
+const lineOf = (template, chosen, listener) => {
+  let content = template.content
+  chosen.forEach((word, i) => { content = content.split(`{${i + 1}}`).join(word.special ?? word.id) })
+  content = content.split('{s}').join(listener).split('{p}').join(TALK.player ?? 'player')
+  return `{${template.type}: ${content}}`
+}
+
+/**
+ * 现在这个空有什么可选。draft 是从进入对话起已经选过的 id。
+ * 返回 { done:false, slot:{index,name}, choices:[{id,label,kind:'word'}] }，或者 { done:true, said }。
+ */
+export function talkChoices({ grammar, view = {}, listener, draft = [] } = {}) {
+  if (typeof listener !== 'string') throw new Error('talkChoices 少了 listener')
+  const G = grammar ?? view.grammar ?? grammarCache
+  const pools = buildPools(view, listener)
+  const templates = templatesFor(view, listener, pools)
+
+  if (draft.length === 0) {
+    // 一种句型至少要能给出 3 种说法，否则点进去第 2 个空只有一两个词，不如不出现。
+    const count = type => templates.filter(item => item.template.type === type).length
+    const types = [...new Set(templates.map(item => item.template.type))].filter(type => count(type) >= MIN)
+    const choices = types.map(type => ({ id: `t:${type}`, label: TALK.type_labels?.[type] ?? type, kind: 'word' }))
+    return { done: false, slot: { index: 0, name: '句型' }, choices }
+  }
+
+  const type = draft[0].startsWith('t:') ? draft[0].slice(2) : null
+  const inType = templates.filter(item => item.template.type === type)
+  if (draft.length === 1) {
+    const choices = inType.map(({ template }) => ({ id: `p:${template.id}`, label: template.label, kind: 'word' }))
+    if (!choices.length) throw new Error(`句型 ${type} 对 ${listener} 一句也说不出来`)
+    return { done: false, slot: { index: 1, name: '说什么' }, choices }
+  }
+
+  const found = inType.find(({ template }) => `p:${template.id}` === draft[1])
+  if (!found) throw new Error(`不认识的说法 ${draft[1]}`)
+  const { template, candidates } = found
+  const position = draft.length - 2
+
+  if (position < template.terms.length) {
+    const pool = template.terms[position]
+    const choices = candidates[position].map(word => ({ id: `w${position}:${word.id}`, label: word.name, kind: 'word' }))
+    // 开放问句：这个空多一个特殊的 “?”，比如 {ask: at(char:smith, ?)} 是“阿尔玛在哪？”
+    const blank = template.blanks?.[String(position)]
+    if (blank) choices.unshift({ id: `w${position}:?`, label: blank.label ?? '什么', kind: 'word' })
+    return { done: false, slot: { index: draft.length, name: TALK.pool_labels?.[pool] ?? '词' }, choices }
+  }
+
+  const chosen = draft.slice(2).map((id, i) => {
+    if (id === `w${i}:?`) return { special: '?' }
+    const word = candidates[i].find(item => `w${i}:${item.id}` === id)
+    if (!word) throw new Error(`不认识的说法 ${id}`)
+    return word
+  })
+  const line = lineOf(template, chosen, listener)
+  if (!G) throw new Error('talkChoices 需要 grammar（引擎传一份，或者先调 useGrammar）')
+  const sentence = parse(line, G, { speaker: TALK.player ?? 'player', listener })
+  return { done: true, said: format(sentence) }
+}
+
+// 自检和没给 grammar 的时候用。引擎传自己的 grammar 更准确（语法是共用的那一份）。
+let grammarCache
+
+/** 把语法挂进来（可选）：之后不传 grammar 也能用。 */
+export function useGrammar(grammar) {
+  grammarCache = grammar
+  return grammar
+}
+
+/**
+ * 这里用到的词的中文名：身份、心情、内情，还有句型和每个空的名字。
+ * 引擎渲染一句话时，世界名字表里没有的（role:、mood:、secret: 这些）可以拿这个兜底。
+ */
+export function vocabNames() {
+  const names = {}
+  for (const [pool, list] of Object.entries(TALK.vocab ?? {})) {
+    if (!Array.isArray(list)) continue
+    for (const word of list) names[word.id] = word.name
+    if (!names[`pool:${pool}`]) names[`pool:${pool}`] = TALK.pool_labels?.[pool] ?? pool
+  }
+  for (const [type, label] of Object.entries(TALK.type_labels ?? {})) names[`type:${type}`] = label
+  return names
+}
+
+// ---- 命令行自检 ----
+
+const SAMPLE_VIEW = {
+  persons: [
+    { id: 'char:ferryman', name: '船夫' },
+    { id: 'char:smith', name: '铁匠' },
+    { id: 'char:innkeeper', name: '客栈老板' },
+    { id: 'char:bridge_troll', name: '守桥的巨魔' },
+  ],
+  things: [
+    { id: 'item:oar', name: '船桨' },
+    { id: 'item:coin', name: '硬币' },
+    { id: 'item:rusty_key', name: '生锈的钥匙' },
+    { id: 'item:torch', name: '火把' },
+  ],
+  places: [
+    { id: 'loc:ferry_landing', name: '渡口' },
+    { id: 'loc:forge', name: '铁匠铺' },
+    { id: 'loc:inn', name: '客栈' },
+    { id: 'loc:bridge', name: '石桥' },
+  ],
+  here: ['char:ferryman', 'item:oar', 'item:coin'],
+  held: ['item:coin'],
+  traits: { 'char:ferryman': ['person'], 'char:smith': ['person'], 'char:innkeeper': ['person'], 'char:bridge_troll': ['foe', 'person'] },
+}
+
+async function selftest(argv) {
+  const { readFileSync } = await import('node:fs')
+  const grammar = JSON.parse(readFileSync(new URL('./base.json', import.meta.url), 'utf8'))
+  useGrammar(grammar)
+  const view = { ...SAMPLE_VIEW, grammar }
+  const problems = []
+  let sentences = 0
+  let slotsSeen = 0
+  let minOptions = Infinity
+
+  const walk = (listener, draft, depth) => {
+    const answer = talkChoices({ view, listener, draft })
+    if (answer.done) {
+      sentences++
+      try { parse(answer.said, grammar, { speaker: 'player', listener }) } catch (error) { problems.push(`不能解析：${answer.said}（${error.message}）`) }
+      if (draft.length < 3) problems.push(`空太少：${answer.said}（${draft.length} 个空）`)
+      return
+    }
+    const words = answer.choices
+    if (words.length < MIN) problems.push(`${listener} 第 ${answer.slot.index + 1} 个空只有 ${words.length} 个选项`)
+    minOptions = Math.min(minOptions, words.length)
+    slotsSeen++
+    for (const choice of words) walk(listener, [...draft, choice.id], depth + 1)
+  }
+
+  for (const person of SAMPLE_VIEW.persons) walk(person.id, [], 0)
+
+  const lines = [...new Set((argv ?? []).filter(arg => !arg.startsWith('--')))]
+  if (lines.length) {
+    for (const line of lines) {
+      try { parse(line, grammar) } catch (error) { problems.push(`不能解析：${line}（${error.message}）`) }
+    }
+  }
+
+  const byType = new Map()
+  for (const template of TALK.templates) byType.set(template.type, (byType.get(template.type) ?? 0) + 1)
+  console.log(`模板 ${TALK.templates.length} 个，句型 ${byType.size} 种：`)
+  for (const [type, count] of byType) console.log(`  ${TALK.type_labels[type] ?? type}（${type}）：${count} 种说法`)
+  console.log(`样例世界下能说 ${sentences} 句话，访问 ${slotsSeen} 个空，最窄的空 ${minOptions} 个选项。`)
+  for (const problem of problems.slice(0, 20)) console.log(`  问题：${problem}`)
+  console.log(problems.length ? `${problems.length} 个问题。` : '没有发现问题。')
+  return problems.length ? 1 : 0
+}
+
+const invoked = typeof process !== 'undefined' && process.argv?.[1]
+  ? (await import('node:url')).pathToFileURL(process.argv[1]).href.toLowerCase() === import.meta.url.toLowerCase()
+  : false
+if (invoked) {
+  process.exitCode = await selftest(process.argv.slice(2))
+}

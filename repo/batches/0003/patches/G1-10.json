@@ -1,0 +1,298 @@
+{
+  "group": {
+    "id": "G1-10",
+    "title": "picking up or taking a thing",
+    "layer": "grammar",
+    "note": "Both are physical actions of getting an item that neither go nor give can express.",
+    "items": [
+      {
+        "kind": "unmapped",
+        "turn": "E1.T04",
+        "episode": 1,
+        "detail": "get_item",
+        "quote": "get heavy lock",
+        "annotator": "a",
+        "id": "R10"
+      },
+      {
+        "kind": "unmapped",
+        "turn": "E2.T13",
+        "episode": 2,
+        "detail": "get_item_from",
+        "quote": "get bag from Stall",
+        "annotator": "a",
+        "id": "R92"
+      },
+      {
+        "kind": "unmapped",
+        "turn": "E2.T13",
+        "episode": 2,
+        "detail": "take_item",
+        "quote": "get bag from Stall",
+        "annotator": "b",
+        "id": "R95"
+      },
+      {
+        "kind": "unmapped",
+        "turn": "E2.T14",
+        "episode": 2,
+        "detail": "get_item",
+        "quote": "get dye",
+        "annotator": "a",
+        "id": "R97"
+      },
+      {
+        "kind": "unmapped",
+        "turn": "E2.T14",
+        "episode": 2,
+        "detail": "take_item",
+        "quote": "get dye",
+        "annotator": "b",
+        "id": "R99"
+      }
+    ],
+    "seen": 3,
+    "rejected": 0
+  },
+  "grammar": 13,
+  "proposal": {
+    "decision": "patch",
+    "reason": "Picking up or taking a thing is a physical act that changes who holds the item, and a witness would respond differently to a thing changing hands by the actor's own act; neither go nor give covers it, and the list fact 'holder' is already what it changes.",
+    "layer": "grammar",
+    "changes": {
+      "add_roles": [
+        {
+          "name": "from",
+          "meaning": "who or where the thing is taken from",
+          "kinds": [
+            "char",
+            "group",
+            "loc",
+            "item"
+          ]
+        }
+      ],
+      "add_verbs": [
+        {
+          "name": "take",
+          "meaning": "Pick up or take a thing, making it one's own.",
+          "roles": [
+            {
+              "name": "thing",
+              "required": true
+            },
+            {
+              "name": "from",
+              "required": false
+            }
+          ],
+          "says": "{subject} takes {thing}[ from {from}]",
+          "effect": {
+            "changes": [
+              {
+                "op": "set",
+                "target": "holder",
+                "of": "$thing",
+                "value": "$subject"
+              }
+            ],
+            "event": {
+              "name": "take",
+              "args": [
+                "$subject",
+                "$thing",
+                "$from"
+              ]
+            },
+            "memory": [
+              "$subject",
+              "$witnesses"
+            ]
+          }
+        }
+      ]
+    },
+    "positive": [
+      {
+        "text": "Well, I should really be going - here, let me put this lock back on your lair where I found it.  It was obviously a mistake to come here, my love of tramping and exploring evidently got the best of me.",
+        "actor": "char:hiker",
+        "action": "get heavy lock",
+        "lines": [
+          "char:hiker: take(thing=item:heavy_lock)"
+        ]
+      },
+      {
+        "text": "Then I'll be on my way.  I don't need to deal with you.",
+        "actor": "char:surface_dweller",
+        "action": "get bag from Stall",
+        "lines": [
+          "char:surface_dweller: take(thing=item:bag, from=loc:stall)"
+        ]
+      },
+      {
+        "text": "Don't bother coming back until you have something like a centaur... Or chocolate",
+        "actor": "char:merchant",
+        "action": "get dye",
+        "lines": [
+          "char:merchant: take(thing=item:dye)"
+        ]
+      }
+    ],
+    "negative": [
+      {
+        "text": "Here, you keep the lock, it's yours.",
+        "actor": "char:reaper",
+        "to": "char:hiker",
+        "action": "hand lock to hiker",
+        "wrong": "char:reaper: take(thing=item:lock)",
+        "right": "char:reaper: give(to=char:hiker, thing=item:lock)",
+        "why": "The item passes to someone else, not to the actor; a hand-over is give, and take would wrongly make the reaper the holder."
+      }
+    ],
+    "expected": "Settles R10, R92, R95, R97 and R99: every report of a character picking up or taking an item, with or without a source, is written with one take verb.",
+    "also_covers": []
+  },
+  "items": {
+    "verbs": [
+      "take"
+    ],
+    "roles": [
+      "from"
+    ],
+    "facts": [],
+    "numbers": [],
+    "changedVerbs": []
+  },
+  "verification": {
+    "reannotated": [
+      {
+        "episode": 2,
+        "turn": "E2.T13",
+        "copy": "a",
+        "lines": [
+          "E2.T13 UNMAPPED | leave | \"Then I'll be on my way.\"",
+          "E2.T13 char:surface_dweller: refuse(to=char:merchant)",
+          "E2.T13 char:surface_dweller: take(thing=item:bag, from=item:stall)"
+        ],
+        "usesNew": true
+      },
+      {
+        "episode": 2,
+        "turn": "E2.T13",
+        "copy": "b",
+        "lines": [
+          "E2.T13 UNMAPPED | leave | \"Then I'll be on my way.\"",
+          "E2.T13 char:surface_dweller: refuse(to=char:merchant)",
+          "E2.T13 char:surface_dweller: take(thing=item:bag, from=item:stall)"
+        ],
+        "usesNew": true
+      },
+      {
+        "episode": 2,
+        "turn": "E2.T14",
+        "copy": "a",
+        "lines": [
+          "E2.T14 char:merchant: refuse(to=char:surface_dweller, content={char:surface_dweller: go(place=loc:marketplace)})",
+          "E2.T14 UNMAPPED | have | \"until you have something like a centaur... Or chocolate\"",
+          "E2.T14 char:merchant: take(thing=item:dye)"
+        ],
+        "usesNew": true
+      },
+      {
+        "episode": 2,
+        "turn": "E2.T14",
+        "copy": "b",
+        "lines": [
+          "E2.T14 ~ char:merchant: refuse(to=char:surface_dweller)",
+          "E2.T14 UNMAPPED | have_item | \"until you have something like a centaur... Or chocolate\"",
+          "E2.T14 char:merchant: take(thing=item:dye)"
+        ],
+        "usesNew": true
+      },
+      {
+        "episode": 1,
+        "turn": "E1.T04",
+        "copy": "a",
+        "lines": [
+          "E1.T04 UNMAPPED | should_leave | \"I should really be going\"",
+          "E1.T04 UNMAPPED | ask_permission_to_put_item_back | \"let me put this lock back on your lair where I found it\"",
+          "E1.T04 UNMAPPED | be_mistake_to_come | \"It was obviously a mistake to come here\"",
+          "E1.T04 char:hiker: tell(to=char:reaper, content={char:hiker: claim(of=char:hiker, trait=\"loves_tramping_and_exploring\")})",
+          "E1.T04 char:hiker: take(thing=item:heavy_lock)"
+        ],
+        "usesNew": true
+      },
+      {
+        "episode": 1,
+        "turn": "E1.T04",
+        "copy": "b",
+        "lines": [
+          "E1.T04 UNMAPPED | intend_to_leave | \"I should really be going\"",
+          "E1.T04 UNMAPPED | ask_permission_to_put_item | \"let me put this lock back on your lair where I found it\"",
+          "E1.T04 UNMAPPED | be_mistake | \"It was obviously a mistake to come here\"",
+          "E1.T04 char:hiker: tell(to=char:reaper, content={char:hiker: claim(of=char:hiker, trait=\"loves_tramping_and_exploring\")})",
+          "E1.T04 char:hiker: take(thing=item:heavy_lock)"
+        ],
+        "usesNew": true
+      }
+    ],
+    "adoption": 1,
+    "upheld": 1,
+    "positivesUpheld": 1,
+    "negativesRefused": 1,
+    "negatives": 1,
+    "answers": [
+      {
+        "id": "v1",
+        "line": "char:surface_dweller: take(thing=item:bag, from=item:stall)",
+        "words": "surface dweller takes bag from stall. As a result: the holder of bag is surface dweller.",
+        "verdict": "yes",
+        "reason": "The turn's action shows the surface dweller getting the bag from the stall."
+      },
+      {
+        "id": "v2",
+        "line": "char:merchant: take(thing=item:dye)",
+        "words": "merchant takes dye. As a result: the holder of dye is merchant.",
+        "verdict": "yes",
+        "reason": "The merchant's action is taking the dye."
+      },
+      {
+        "id": "v3",
+        "line": "char:hiker: take(thing=item:heavy_lock)",
+        "words": "hiker takes heavy lock. As a result: the holder of heavy lock is hiker.",
+        "verdict": "yes",
+        "reason": "The hiker's action is taking the heavy lock, so the hiker holds it."
+      },
+      {
+        "id": "pos1_1",
+        "line": "char:hiker: take(thing=item:heavy_lock)",
+        "words": "hiker takes heavy lock. As a result: the holder of heavy lock is hiker.",
+        "verdict": "yes",
+        "reason": "The hiker's action is taking the heavy lock, so the hiker holds it."
+      },
+      {
+        "id": "pos2_1",
+        "line": "char:surface_dweller: take(thing=item:bag, from=loc:stall)",
+        "words": "surface dweller takes bag from stall. As a result: the holder of bag is surface dweller.",
+        "verdict": "yes",
+        "reason": "The turn's action shows the surface dweller getting the bag from the stall."
+      },
+      {
+        "id": "pos3_1",
+        "line": "char:merchant: take(thing=item:dye)",
+        "words": "merchant takes dye. As a result: the holder of dye is merchant.",
+        "verdict": "yes",
+        "reason": "The turn shows the merchant getting the dye, making the merchant its holder."
+      },
+      {
+        "id": "neg1",
+        "line": "char:reaper: take(thing=item:lock)",
+        "words": "reaper takes lock. As a result: the holder of lock is reaper.",
+        "verdict": "no",
+        "reason": "The reaper hands the lock to the hiker, so the hiker, not the reaper, holds it."
+      }
+    ]
+  },
+  "result": "accepted",
+  "detail": "take (v14; adoption 6/6, upheld 100%)"
+}

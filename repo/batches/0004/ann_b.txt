@@ -1,0 +1,81 @@
+E1.T01 UNMAPPED | greet | "Hello?"
+E1.T01 UNMAPPED | ask_activity | "What are you doing here?"
+E1.T02 UNMAPPED | not_know | "I don't know how I got here!"
+E1.T02 UNMAPPED | be_awful | "This is awful!"
+E1.T02 UNMAPPED | ask_how_to_leave | "How do I get out?"
+E1.T02 UNMAPPED | gasp | "gasp"
+E1.T03 UNMAPPED | can_enter | "Only those chosen by the dead can enter."
+E1.T03 char:crypt_keeper: tell(to=char:surface_dweller, content={char:crypt_keeper: claim(of=char:someone_long_past, trait="has_unfinished_business_with_surface_dweller")})
+E1.T03 UNMAPPED | be_unable_to_leave | "You won't be able to leave until its resolved."
+E1.T03 UNMAPPED | be_deadly | "These catacombs are deadly indeed."
+E1.T04 UNMAPPED | leave | "I will get out!"
+E1.T04 UNMAPPED | not_stay | "I am not staying here for any reason!"
+E1.T04 ~ char:surface_dweller: take(thing=item:key, from=char:crypt_keeper)
+E1.T05 char:crypt_keeper: refuse(to=char:surface_dweller)
+E1.T05 char:crypt_keeper: tell(to=char:surface_dweller, content={char:crypt_keeper: claim(of=item:key, trait="doesnt_work_on_nonexistent_doors")})
+E1.T05 char:crypt_keeper: tell(to=char:surface_dweller, content={char:crypt_keeper: claim(of=item:door, trait="appears_only_when_dead_allow")})
+E1.T05 UNMAPPED | ask_reason | "Why would the dead want you here?"
+E1.T05 UNMAPPED | request_tell | "Tell me"
+E1.T05 UNMAPPED | offer_help | "I might be able to help you"
+E1.T06 UNMAPPED | not_know | "I have no idea!"
+E1.T06 UNMAPPED | not_know | "I don't know how I got in here!"
+E1.T06 char:surface_dweller: ask(to=char:crypt_keeper, content={char:crypt_keeper: tell(to=char:surface_dweller, content={char:surface_dweller: claim(of=char:surface_dweller, trait="possibly_dead")})})
+E1.T07 char:crypt_keeper: refuse(to=char:surface_dweller)
+E1.T07 UNMAPPED | calm_down | "Calm down."
+E1.T07 char:crypt_keeper: tell(to=char:surface_dweller, content={char:crypt_keeper: claim(of=char:someone_long_past, trait="dead")})
+E1.T07 char:crypt_keeper: tell(to=char:surface_dweller, content={char:crypt_keeper: claim(of=char:someone_long_past, trait="wants_to_communicate_with_surface_dweller")})
+E1.T07 UNMAPPED | ask_who_died_recently | "You do you know that died recently?"
+E1.T07 char:crypt_keeper: tell(to=char:surface_dweller, content={char:crypt_keeper: claim(of=char:someone_long_past, trait="may_need_surface_dweller_to_do_something_for_them")})
+E1.T07 UNMAPPED | speculate | "That's my guess, anyway."
+E1.T08 char:surface_dweller: tell(to=char:crypt_keeper, content={char:surface_dweller: claim(of=char:someone_long_past, trait="died_a_week_ago")})
+E1.T08 char:surface_dweller: emote(expression=cry)
+E1.T09 char:crypt_keeper: ask(to=char:surface_dweller, content={char:surface_dweller: claim(of=char:someone_long_past, trait=?)})
+E1.T09 UNMAPPED | propose_figure_out | "Maybe we should figure out what he wants."
+E1.T09 char:crypt_keeper: emote(expression=frown)
+E1.T10 char:surface_dweller: tell(to=char:crypt_keeper, content={char:surface_dweller: claim(of=char:someone_long_past, trait="gentle")})
+E1.T10 char:surface_dweller: tell(to=char:crypt_keeper, content={char:surface_dweller: claim(of=char:someone_long_past, trait="took_care_of_family")})
+E1.T10 char:surface_dweller: tell(to=char:crypt_keeper, content={char:surface_dweller: claim(of=char:surface_dweller, trait="job_to_hunt_for_food_and_fight_for_family_safety")})
+E1.T11 char:crypt_keeper: tell(to=char:surface_dweller, content={char:crypt_keeper: claim(of=char:someone_long_past, trait="may_have_quest_for_surface_dweller")})
+E1.T11 char:crypt_keeper: tell(to=char:surface_dweller, content={char:crypt_keeper: claim(of=char:poor_kid, trait="chosen_one")})
+E1.T11 char:crypt_keeper: tell(to=char:surface_dweller, content={char:crypt_keeper: claim(of=char:poor_kid, trait="has_to_rid_village_of_evil")})
+E1.T11 char:crypt_keeper: tell(to=char:surface_dweller, content={char:crypt_keeper: claim(of=item:cross, trait="needed_by_surface_dweller")})
+E1.T11 char:crypt_keeper: give(to=char:surface_dweller, thing=item:cross)
+E1.T12 char:surface_dweller: thank(to=char:crypt_keeper)
+E1.T12 char:surface_dweller: ask(to=char:crypt_keeper, content={char:crypt_keeper: claim(of=item:cross, trait="helps_surface_dwellers_family")})
+E1.T12 UNMAPPED | put_item_in_container | "put cross in bag"
+E1.T13 char:crypt_keeper: refuse(to=char:surface_dweller)
+E1.T13 char:crypt_keeper: tell(to=char:surface_dweller, content={char:crypt_keeper: claim(of=item:cross, trait="may_save_surface_dweller_from_demon")})
+E1.T13 char:crypt_keeper: tell(to=char:surface_dweller, content={char:crypt_keeper: claim(of=char:poor_kid, trait="meant_to_kill_great_demon_of_the_north")})
+E1.T13 char:crypt_keeper: tell(to=char:surface_dweller, content={char:crypt_keeper: claim(of=char:surface_dweller, trait="possibly_fits_description")})
+E1.T13 UNMAPPED | propose_call_to_confirm | "Perhaps if you call your grandfather's name, we can confirm."
+E1.T14 UNMAPPED | ask_whether_plan_works | "You think that will work?"
+E1.T14 UNMAPPED | be_uncertain | "I'm not so certain!"
+E1.T14 UNMAPPED | be_scary | "It's scary..."
+E2.T01 UNMAPPED | find_item | "I found this silver key by the well"
+E2.T01 UNMAPPED | promise | "I will bring it to you before vespers."
+E2.T01 char:tobin_reed: emote(expression=nod)
+E2.T02 char:sister_alba: tell(to=char:tobin_reed, content={char:sister_alba: claim(of=item:silver_key, trait="opens_poor_box")})
+E2.T02 UNMAPPED | refuse_thanks | "I will not thank you if you come after the bell."
+E2.T02 char:sister_alba: emote(expression=frown)
+E2.T02 UNMAPPED | hold_out_hand | "hold out hand"
+E2.T03 UNMAPPED | bell_ringing | "The vespers bell is still ringing"
+E2.T03 UNMAPPED | be_in_time | "so I am here in time."
+E2.T03 UNMAPPED | carry_item | "carry key up porch steps"
+E2.T04 char:sister_alba: request(to=char:tobin_reed, content={char:tobin_reed: give(to=char:sister_alba, thing=item:silver_key)})
+E2.T04 UNMAPPED | judge_promise | "I will judge whether you kept your word."
+E2.T04 UNMAPPED | stare | "stare"
+E2.T05 char:tobin_reed: give(to=char:sister_alba, thing=item:silver_key)
+E3.T01 UNMAPPED | promise | "You promised that when the watch changed you would open the cellar for me."
+E3.T02 char:garrick_mole: refuse(to=char:rowan_ash)
+E3.T02 ~ char:garrick_mole: emote(expression=frown)
+E3.T02 UNMAPPED | jingle_key | "jingle iron key"
+E3.T03 UNMAPPED | change_watch | "The watch changed"
+E3.T03 UNMAPPED | rise_lantern | "when the north-wall lantern went up"
+E3.T03 char:rowan_ash: tell(to=char:garrick_mole, content={char:rowan_ash: look_at(at=item:north_wall_lantern)})
+E3.T03 UNMAPPED | be_at | "from the yard"
+E3.T04 char:garrick_mole: affirm(to=char:rowan_ash, content={char:rowan_ash: look_at(at=item:north_wall_lantern)})
+E3.T04 char:garrick_mole: refuse(to=char:rowan_ash)
+E3.T04 UNMAPPED | shrug | "shrug"
+E3.T04 UNMAPPED | turn_away | "turn away"
+E3.T05 char:rowan_ash: request(to=char:garrick_mole)
+E3.T05 UNMAPPED | open_cellar | "open the cellar"

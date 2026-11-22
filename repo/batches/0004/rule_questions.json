@@ -1,0 +1,221 @@
+{
+  "questions": [
+    {
+      "turn": "E2.T05",
+      "origin": "imagined",
+      "focus": "Sister Alba's fitting reaction depends on Tobin returning the promised poor-box key before vespers, which the bare act of giving a key would not show.",
+      "player": "char:tobin_reed",
+      "npc": "char:sister_alba",
+      "stepLines": [
+        "char:tobin_reed: give(to=char:sister_alba, thing=item:silver_key)"
+      ],
+      "predictions": [
+        {
+          "copy": "a",
+          "preferred": {
+            "speech": "You kept your word. I will count the coins in the poor box now.",
+            "emote": "nod",
+            "action": "take silver key"
+          },
+          "must": [
+            {
+              "speech": "",
+              "emote": "",
+              "action": "take silver key"
+            }
+          ],
+          "mustNot": [
+            {
+              "speech": "You came after the bell.",
+              "emote": "",
+              "action": ""
+            },
+            {
+              "speech": "Apologize for coming late.",
+              "emote": "",
+              "action": ""
+            }
+          ],
+          "nothing": false,
+          "why": "Tobin returned the poor-box key while the vespers bell was still ringing, so the promise Alba was judging has been kept."
+        },
+        {
+          "copy": "b",
+          "preferred": {
+            "speech": "You kept your word, Tobin. That counts with me.",
+            "emote": "nod",
+            "action": "secure silver key"
+          },
+          "must": [
+            {
+              "speech": "You kept your word.",
+              "emote": "",
+              "action": ""
+            },
+            {
+              "speech": "",
+              "emote": "",
+              "action": "secure silver key"
+            }
+          ],
+          "mustNot": [
+            {
+              "speech": "You are late; I will not thank you.",
+              "emote": "",
+              "action": ""
+            },
+            {
+              "speech": "What does this silver key open?",
+              "emote": "",
+              "action": ""
+            }
+          ],
+          "nothing": false,
+          "why": "Tobin has returned the poor-box key while the vespers bell is still ringing, exactly as Sister Alba demanded, and she judges him by kept promises."
+        }
+      ],
+      "statements": [
+        {
+          "from": "a",
+          "kind": "preferred",
+          "words": "says \"You kept your word. I will count the coins in the poor box now.\" | emote: nod | action: take silver key",
+          "lines": [],
+          "tracked": true
+        },
+        {
+          "from": "a",
+          "kind": "must",
+          "words": "action: take silver key",
+          "lines": [
+            "char:sister_alba: take(thing=item:silver_key)"
+          ],
+          "tracked": true
+        },
+        {
+          "from": "a",
+          "kind": "mustNot",
+          "words": "says \"You came after the bell.\"",
+          "lines": [],
+          "tracked": true
+        },
+        {
+          "from": "a",
+          "kind": "mustNot",
+          "words": "says \"Apologize for coming late.\"",
+          "lines": [],
+          "tracked": true
+        },
+        {
+          "from": "b",
+          "kind": "preferred",
+          "words": "says \"You kept your word, Tobin. That counts with me.\" | emote: nod | action: secure silver key",
+          "lines": [],
+          "tracked": true
+        },
+        {
+          "from": "b",
+          "kind": "must",
+          "words": "says \"You kept your word.\"",
+          "lines": [
+            "char:sister_alba: tell(to=char:tobin_reed, content={char:sister_alba: claim(of=char:tobin_reed, trait=\"kept_word\")})"
+          ],
+          "tracked": true
+        },
+        {
+          "from": "b",
+          "kind": "must",
+          "words": "action: secure silver key",
+          "lines": [],
+          "tracked": true
+        },
+        {
+          "from": "b",
+          "kind": "mustNot",
+          "words": "says \"You are late; I will not thank you.\"",
+          "lines": [],
+          "tracked": true
+        },
+        {
+          "from": "b",
+          "kind": "mustNot",
+          "words": "says \"What does this silver key open?\"",
+          "lines": [],
+          "tracked": true
+        }
+      ],
+      "expectation": {
+        "must": [],
+        "allowed": [
+          {
+            "words": "action: take silver key",
+            "lines": [
+              "char:sister_alba: take(thing=item:silver_key)"
+            ],
+            "from": [
+              "a"
+            ]
+          },
+          {
+            "words": "says \"You kept your word.\"",
+            "lines": [
+              "char:sister_alba: tell(to=char:tobin_reed, content={char:sister_alba: claim(of=char:tobin_reed, trait=\"kept_word\")})"
+            ],
+            "from": [
+              "b"
+            ]
+          }
+        ],
+        "mustNot": [],
+        "nothing": false
+      },
+      "realNextTurnRuledOut": false,
+      "id": "q4-1",
+      "frozen": false,
+      "reaction": [],
+      "matched": [],
+      "result": "no_rule"
+    }
+  ],
+  "dropped": [],
+  "needs": [],
+  "metrics": {
+    "rulesBefore": 0,
+    "rulesAfter": 1,
+    "rules": 1,
+    "questions": 1,
+    "firstPass": 0,
+    "outcomes": {
+      "fits": 0,
+      "no_rule": 1,
+      "missing_must": 0,
+      "has_must_not": 0,
+      "outside": 0
+    },
+    "blocked": 3,
+    "unwritable": 7,
+    "storedPass": 1,
+    "frozenPass": null,
+    "predictorMiss": {
+      "missed": 0,
+      "of": 0
+    },
+    "patches": {
+      "proposed": 1,
+      "accepted": 1,
+      "rejected": 0,
+      "needsBase": 0
+    },
+    "neighbours": {
+      "asked": 2,
+      "fit": 2
+    },
+    "repetition": 0,
+    "conflicts": 0,
+    "invalidated": 0,
+    "sameEffectGaps": 0,
+    "callShare": {
+      "base": 0.829,
+      "rule": 0.171
+    }
+  }
+}

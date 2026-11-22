@@ -1,0 +1,2265 @@
+{
+  "items": [
+    {
+      "kind": "unmapped",
+      "turn": "E1.T01",
+      "episode": 1,
+      "detail": "die",
+      "quote": "Your time has come, hiker!",
+      "annotator": "a",
+      "id": "R1"
+    },
+    {
+      "kind": "unmapped",
+      "turn": "E1.T01",
+      "episode": 1,
+      "detail": "threaten",
+      "quote": "Your time has come, hiker!",
+      "annotator": "b",
+      "id": "R2"
+    },
+    {
+      "kind": "unmapped",
+      "turn": "E1.T02",
+      "episode": 1,
+      "detail": "die",
+      "quote": "I would really rather it not be, if it's it's all the same to you.",
+      "annotator": "a",
+      "id": "R3"
+    },
+    {
+      "kind": "unmapped",
+      "turn": "E1.T02",
+      "episode": 1,
+      "detail": "refuse",
+      "quote": "I would really rather it not be, if it's it's all the same to you.",
+      "annotator": "b",
+      "id": "R4"
+    },
+    {
+      "kind": "unmapped",
+      "turn": "E1.T03",
+      "episode": 1,
+      "detail": "have_choice",
+      "quote": "You don't have a choice in the matter!",
+      "annotator": "a",
+      "id": "R5"
+    },
+    {
+      "kind": "unmapped",
+      "turn": "E1.T03",
+      "episode": 1,
+      "detail": "laugh",
+      "quote": "laugh",
+      "annotator": "a",
+      "id": "R6"
+    },
+    {
+      "kind": "unmapped",
+      "turn": "E1.T03",
+      "episode": 1,
+      "detail": "refuse",
+      "quote": "You don't have a choice in the matter!",
+      "annotator": "b",
+      "id": "R7"
+    },
+    {
+      "kind": "unmapped",
+      "turn": "E1.T04",
+      "episode": 1,
+      "detail": "leave",
+      "quote": "I should really be going",
+      "annotator": "a",
+      "id": "R8"
+    },
+    {
+      "kind": "unmapped",
+      "turn": "E1.T04",
+      "episode": 1,
+      "detail": "put_item",
+      "quote": "here, let me put this lock back on your lair where I found it.",
+      "annotator": "a",
+      "id": "R9"
+    },
+    {
+      "kind": "unmapped",
+      "turn": "E1.T04",
+      "episode": 1,
+      "detail": "get_item",
+      "quote": "get heavy lock",
+      "annotator": "a",
+      "id": "R10"
+    },
+    {
+      "kind": "unmapped",
+      "turn": "E1.T04",
+      "episode": 1,
+      "detail": "intend_to_leave",
+      "quote": "I should really be going",
+      "annotator": "b",
+      "id": "R11"
+    },
+    {
+      "kind": "unmapped",
+      "turn": "E1.T05",
+      "episode": 1,
+      "detail": "be_too_late",
+      "quote": "Too late.",
+      "annotator": "a",
+      "id": "R12"
+    },
+    {
+      "kind": "unmapped",
+      "turn": "E1.T05",
+      "episode": 1,
+      "detail": "wear_item",
+      "quote": "Put this sack on your head.",
+      "annotator": "a",
+      "id": "R13"
+    },
+    {
+      "kind": "unmapped",
+      "turn": "E1.T05",
+      "episode": 1,
+      "detail": "refuse",
+      "quote": "Too late.",
+      "annotator": "b",
+      "id": "R14"
+    },
+    {
+      "kind": "unmapped",
+      "turn": "E1.T05",
+      "episode": 1,
+      "detail": "put_item",
+      "quote": "Put this sack on your head.",
+      "annotator": "b",
+      "id": "R15"
+    },
+    {
+      "kind": "unmapped",
+      "turn": "E1.T06",
+      "episode": 1,
+      "detail": "know_right_person",
+      "quote": "how do you know you even have the right person?",
+      "annotator": "a",
+      "id": "R16"
+    },
+    {
+      "kind": "unmapped",
+      "turn": "E1.T06",
+      "episode": 1,
+      "detail": "wait",
+      "quote": "Wait",
+      "annotator": "b",
+      "id": "R17"
+    },
+    {
+      "kind": "unmapped",
+      "turn": "E1.T06",
+      "episode": 1,
+      "detail": "ask_how_know",
+      "quote": "how do you know you even have the right person?",
+      "annotator": "b",
+      "id": "R18"
+    },
+    {
+      "kind": "unmapped",
+      "turn": "E1.T07",
+      "episode": 1,
+      "detail": "pick_wrong_person",
+      "quote": "I haven't ever picked the wrong person.",
+      "annotator": "a",
+      "id": "R19"
+    },
+    {
+      "kind": "unmapped",
+      "turn": "E1.T07",
+      "episode": 1,
+      "detail": "be_afraid",
+      "quote": "There is no reason to be afraid.",
+      "annotator": "a",
+      "id": "R20"
+    },
+    {
+      "kind": "unmapped",
+      "turn": "E1.T07",
+      "episode": 1,
+      "detail": "state_never_picked_wrong_person",
+      "quote": "I haven't ever picked the wrong person.",
+      "annotator": "b",
+      "id": "R21"
+    },
+    {
+      "kind": "unmapped",
+      "turn": "E1.T07",
+      "episode": 1,
+      "detail": "reassure",
+      "quote": "There is no reason to be afraid.",
+      "annotator": "b",
+      "id": "R22"
+    },
+    {
+      "kind": "unmapped",
+      "turn": "E1.T08",
+      "episode": 1,
+      "detail": "be_first_time",
+      "quote": "there's always a first time for everything isn't there?",
+      "annotator": "a",
+      "id": "R23"
+    },
+    {
+      "kind": "unmapped",
+      "turn": "E1.T08",
+      "episode": 1,
+      "detail": "show_paperwork",
+      "quote": "Show me the paperwork",
+      "annotator": "a",
+      "id": "R24"
+    },
+    {
+      "kind": "unmapped",
+      "turn": "E1.T08",
+      "episode": 1,
+      "detail": "decide",
+      "quote": "I will decide for myself.",
+      "annotator": "a",
+      "id": "R25"
+    },
+    {
+      "kind": "unmapped",
+      "turn": "E1.T08",
+      "episode": 1,
+      "detail": "request_show_item",
+      "quote": "Show me the paperwork",
+      "annotator": "b",
+      "id": "R26"
+    },
+    {
+      "kind": "unmapped",
+      "turn": "E1.T08",
+      "episode": 1,
+      "detail": "decide_for_self",
+      "quote": "I will decide for myself.",
+      "annotator": "b",
+      "id": "R27"
+    },
+    {
+      "kind": "unmapped",
+      "turn": "E1.T09",
+      "episode": 1,
+      "detail": "paperwork_exist",
+      "quote": "There is no paperwork",
+      "annotator": "a",
+      "id": "R28"
+    },
+    {
+      "kind": "unmapped",
+      "turn": "E1.T09",
+      "episode": 1,
+      "detail": "deny_existence_of_item",
+      "quote": "There is no paperwork",
+      "annotator": "b",
+      "id": "R29"
+    },
+    {
+      "kind": "unmapped",
+      "turn": "E1.T10",
+      "episode": 1,
+      "detail": "consult_lawyer",
+      "quote": "I demand to consult with my lawyer.",
+      "annotator": "a",
+      "id": "R30"
+    },
+    {
+      "kind": "unmapped",
+      "turn": "E1.T10",
+      "episode": 1,
+      "detail": "demand_consult_lawyer",
+      "quote": "I demand to consult with my lawyer.",
+      "annotator": "b",
+      "id": "R31"
+    },
+    {
+      "kind": "unmapped",
+      "turn": "E1.T11",
+      "episode": 1,
+      "detail": "appeal_exist",
+      "quote": "There are no appeals in my line of work.",
+      "annotator": "a",
+      "id": "R32"
+    },
+    {
+      "kind": "unmapped",
+      "turn": "E1.T11",
+      "episode": 1,
+      "detail": "deny_existence_of_appeals",
+      "quote": "There are no appeals in my line of work.",
+      "annotator": "b",
+      "id": "R33"
+    },
+    {
+      "kind": "unmapped",
+      "turn": "E1.T12",
+      "episode": 1,
+      "detail": "gather_signatures",
+      "quote": "I must gather signatures for a petition",
+      "annotator": "a",
+      "id": "R34"
+    },
+    {
+      "kind": "unmapped",
+      "turn": "E1.T12",
+      "episode": 1,
+      "detail": "deliver_petition",
+      "quote": "deliver it to the King",
+      "annotator": "a",
+      "id": "R35"
+    },
+    {
+      "kind": "unmapped",
+      "turn": "E1.T12",
+      "episode": 1,
+      "detail": "correct_wrongness",
+      "quote": "he can correct this wrongness.",
+      "annotator": "a",
+      "id": "R36"
+    },
+    {
+      "kind": "unmapped",
+      "turn": "E1.T12",
+      "episode": 1,
+      "detail": "deliver_item",
+      "quote": "and deliver it to the King",
+      "annotator": "b",
+      "id": "R37"
+    },
+    {
+      "kind": "unmapped",
+      "turn": "E1.T13",
+      "episode": 1,
+      "detail": "be_in_lair",
+      "quote": "You're in my lair for a reason.",
+      "annotator": "a",
+      "id": "R38"
+    },
+    {
+      "kind": "unmapped",
+      "turn": "E1.T13",
+      "episode": 1,
+      "detail": "hold_still",
+      "quote": "Hold still.",
+      "annotator": "a",
+      "id": "R39"
+    },
+    {
+      "kind": "unmapped",
+      "turn": "E1.T13",
+      "episode": 1,
+      "detail": "be_painless",
+      "quote": "It will be painless.",
+      "annotator": "a",
+      "id": "R40"
+    },
+    {
+      "kind": "unmapped",
+      "turn": "E1.T13",
+      "episode": 1,
+      "detail": "be_in_place",
+      "quote": "You're in my lair for a reason.",
+      "annotator": "b",
+      "id": "R41"
+    },
+    {
+      "kind": "unmapped",
+      "turn": "E1.T13",
+      "episode": 1,
+      "detail": "reassure",
+      "quote": "It will be painless.",
+      "annotator": "b",
+      "id": "R42"
+    },
+    {
+      "kind": "unmapped",
+      "turn": "E1.T14",
+      "episode": 1,
+      "detail": "show_identification",
+      "quote": "I will need you to show me some identification first",
+      "annotator": "a",
+      "id": "R43"
+    },
+    {
+      "kind": "unmapped",
+      "turn": "E1.T14",
+      "episode": 1,
+      "detail": "paperwork_exist",
+      "quote": "no paperwork",
+      "annotator": "a",
+      "id": "R44"
+    },
+    {
+      "kind": "unmapped",
+      "turn": "E1.T14",
+      "episode": 1,
+      "detail": "appeal_exist",
+      "quote": "no appeals",
+      "annotator": "a",
+      "id": "R45"
+    },
+    {
+      "kind": "unmapped",
+      "turn": "E1.T14",
+      "episode": 1,
+      "detail": "lawyer_exist",
+      "quote": "no lawyers?",
+      "annotator": "a",
+      "id": "R46"
+    },
+    {
+      "kind": "unmapped",
+      "turn": "E1.T14",
+      "episode": 1,
+      "detail": "run_reaping_outfit",
+      "quote": "What kind of reaping outfit are you running here?",
+      "annotator": "a",
+      "id": "R47"
+    },
+    {
+      "kind": "unmapped",
+      "turn": "E1.T14",
+      "episode": 1,
+      "detail": "be_unregulated_dangerous",
+      "quote": "Sounds unregulated and dangerous.",
+      "annotator": "a",
+      "id": "R48"
+    },
+    {
+      "kind": "unmapped",
+      "turn": "E1.T14",
+      "episode": 1,
+      "detail": "request_show_item",
+      "quote": "I will need you to show me some identification first",
+      "annotator": "b",
+      "id": "R49"
+    },
+    {
+      "kind": "unmapped",
+      "turn": "E2.T01",
+      "episode": 2,
+      "detail": "greet",
+      "quote": "Good day merchant.",
+      "annotator": "a",
+      "id": "R50"
+    },
+    {
+      "kind": "unmapped",
+      "turn": "E2.T01",
+      "episode": 2,
+      "detail": "have_item",
+      "quote": "I have some goods in my bag",
+      "annotator": "a",
+      "id": "R51"
+    },
+    {
+      "kind": "unmapped",
+      "turn": "E2.T01",
+      "episode": 2,
+      "detail": "offer_item",
+      "quote": "you might be interested in.",
+      "annotator": "b",
+      "id": "R52"
+    },
+    {
+      "kind": "unmapped",
+      "turn": "E2.T02",
+      "episode": 2,
+      "detail": "want_to_see_item",
+      "quote": "I would love to see what you have.",
+      "annotator": "a",
+      "id": "R53"
+    },
+    {
+      "kind": "unmapped",
+      "turn": "E2.T02",
+      "episode": 2,
+      "detail": "request_to_see_goods",
+      "quote": "I would love to see what you have.",
+      "annotator": "b",
+      "id": "R54"
+    },
+    {
+      "kind": "unmapped",
+      "turn": "E2.T03",
+      "episode": 2,
+      "detail": "look_inside_item",
+      "quote": "Just peek inside",
+      "annotator": "a",
+      "id": "R55"
+    },
+    {
+      "kind": "unmapped",
+      "turn": "E2.T03",
+      "episode": 2,
+      "detail": "request_look_in_bag",
+      "quote": "Just peek inside",
+      "annotator": "b",
+      "id": "R56"
+    },
+    {
+      "kind": "unmapped",
+      "turn": "E2.T04",
+      "episode": 2,
+      "detail": "look_at_item",
+      "quote": "I will have to look at these.",
+      "annotator": "a",
+      "id": "R57"
+    },
+    {
+      "kind": "unmapped",
+      "turn": "E2.T04",
+      "episode": 2,
+      "detail": "be_plain",
+      "quote": "These are pretty plain compared to most of the unusual things found down here...",
+      "annotator": "a",
+      "id": "R58"
+    },
+    {
+      "kind": "unmapped",
+      "turn": "E2.T04",
+      "episode": 2,
+      "detail": "put_item_in",
+      "quote": "put bag in Stall",
+      "annotator": "a",
+      "id": "R59"
+    },
+    {
+      "kind": "unmapped",
+      "turn": "E2.T04",
+      "episode": 2,
+      "detail": "intend_to_inspect_items",
+      "quote": "I will have to look at these.",
+      "annotator": "b",
+      "id": "R60"
+    },
+    {
+      "kind": "unmapped",
+      "turn": "E2.T04",
+      "episode": 2,
+      "detail": "state_low_item_value",
+      "quote": "These are pretty plain compared to most of the unusual things found down here...",
+      "annotator": "b",
+      "id": "R61"
+    },
+    {
+      "kind": "unmapped",
+      "turn": "E2.T04",
+      "episode": 2,
+      "detail": "put_item_in_container",
+      "quote": "put bag in Stall",
+      "annotator": "b",
+      "id": "R62"
+    },
+    {
+      "kind": "unmapped",
+      "turn": "E2.T05",
+      "episode": 2,
+      "detail": "lowball",
+      "quote": "You're just trying to lowball me.",
+      "annotator": "a",
+      "id": "R63"
+    },
+    {
+      "kind": "unmapped",
+      "turn": "E2.T05",
+      "episode": 2,
+      "detail": "be_worth",
+      "quote": "You know what is in there is worth a lot indeed.",
+      "annotator": "a",
+      "id": "R64"
+    },
+    {
+      "kind": "unmapped",
+      "turn": "E2.T05",
+      "episode": 2,
+      "detail": "frown",
+      "quote": "frown",
+      "annotator": "a",
+      "id": "R65"
+    },
+    {
+      "kind": "unmapped",
+      "turn": "E2.T05",
+      "episode": 2,
+      "detail": "accuse_of_lowballing",
+      "quote": "You're just trying to lowball me.",
+      "annotator": "b",
+      "id": "R66"
+    },
+    {
+      "kind": "unmapped",
+      "turn": "E2.T05",
+      "episode": 2,
+      "detail": "state_high_item_value",
+      "quote": "You know what is in there is worth a lot indeed.",
+      "annotator": "b",
+      "id": "R67"
+    },
+    {
+      "kind": "unmapped",
+      "turn": "E2.T06",
+      "episode": 2,
+      "detail": "describe_item",
+      "quote": "Well you describe what this Dinglehopper is used for... Other than combing hair...",
+      "annotator": "a",
+      "id": "R68"
+    },
+    {
+      "kind": "unmapped",
+      "turn": "E2.T06",
+      "episode": 2,
+      "detail": "request_description",
+      "quote": "you describe what this Dinglehopper is used for... Other than combing hair...",
+      "annotator": "b",
+      "id": "R69"
+    },
+    {
+      "kind": "unmapped",
+      "turn": "E2.T07",
+      "episode": 2,
+      "detail": "be_used_for",
+      "quote": "to prop open a door of course!",
+      "annotator": "a",
+      "id": "R70"
+    },
+    {
+      "kind": "unmapped",
+      "turn": "E2.T07",
+      "episode": 2,
+      "detail": "describe_item_use",
+      "quote": "to prop open a door of course!",
+      "annotator": "b",
+      "id": "R71"
+    },
+    {
+      "kind": "unmapped",
+      "turn": "E2.T08",
+      "episode": 2,
+      "detail": "have_no_need_for_item",
+      "quote": "we have no need for doors here",
+      "annotator": "a",
+      "id": "R72"
+    },
+    {
+      "kind": "unmapped",
+      "turn": "E2.T08",
+      "episode": 2,
+      "detail": "state_no_need_for_item",
+      "quote": "we have no need for doors here",
+      "annotator": "b",
+      "id": "R73"
+    },
+    {
+      "kind": "unmapped",
+      "turn": "E2.T09",
+      "episode": 2,
+      "detail": "be_worth",
+      "quote": "What about the beautifully carved statues, those have to be worth something",
+      "annotator": "a",
+      "id": "R74"
+    },
+    {
+      "kind": "unmapped",
+      "turn": "E2.T09",
+      "episode": 2,
+      "detail": "ask_about_item_value",
+      "quote": "What about the beautifully carved statues, those have to be worth something",
+      "annotator": "b",
+      "id": "R75"
+    },
+    {
+      "kind": "unmapped",
+      "turn": "E2.T10",
+      "episode": 2,
+      "detail": "be_made_of",
+      "quote": "They are carved out of merely gold.",
+      "annotator": "a",
+      "id": "R76"
+    },
+    {
+      "kind": "unmapped",
+      "turn": "E2.T10",
+      "episode": 2,
+      "detail": "like_item",
+      "quote": "We like colorful dyes and magic for our items.",
+      "annotator": "a",
+      "id": "R77"
+    },
+    {
+      "kind": "unmapped",
+      "turn": "E2.T10",
+      "episode": 2,
+      "detail": "state_item_material",
+      "quote": "They are carved out of merely gold.",
+      "annotator": "b",
+      "id": "R78"
+    },
+    {
+      "kind": "unmapped",
+      "turn": "E2.T10",
+      "episode": 2,
+      "detail": "state_item_preference",
+      "quote": "We like colorful dyes and magic for our items.",
+      "annotator": "b",
+      "id": "R79"
+    },
+    {
+      "kind": "unmapped",
+      "turn": "E2.T11",
+      "episode": 2,
+      "detail": "have_item",
+      "quote": "magic items I have",
+      "annotator": "a",
+      "id": "R80"
+    },
+    {
+      "kind": "unmapped",
+      "turn": "E2.T11",
+      "episode": 2,
+      "detail": "look_inside_item",
+      "quote": "look towards the bottom of the bag.",
+      "annotator": "a",
+      "id": "R81"
+    },
+    {
+      "kind": "unmapped",
+      "turn": "E2.T11",
+      "episode": 2,
+      "detail": "frown",
+      "quote": "frown",
+      "annotator": "a",
+      "id": "R82"
+    },
+    {
+      "kind": "unmapped",
+      "turn": "E2.T11",
+      "episode": 2,
+      "detail": "request_look_in_bag",
+      "quote": "look towards the bottom of the bag.",
+      "annotator": "b",
+      "id": "R83"
+    },
+    {
+      "kind": "unmapped",
+      "turn": "E2.T12",
+      "episode": 2,
+      "detail": "be_magic",
+      "quote": "She is magic.",
+      "annotator": "a",
+      "id": "R84"
+    },
+    {
+      "kind": "unmapped",
+      "turn": "E2.T12",
+      "episode": 2,
+      "detail": "not_see_magic",
+      "quote": "I do not see any Magic from you Surface finds",
+      "annotator": "a",
+      "id": "R85"
+    },
+    {
+      "kind": "unmapped",
+      "turn": "E2.T12",
+      "episode": 2,
+      "detail": "hug",
+      "quote": "hug mermaid",
+      "annotator": "a",
+      "id": "R86"
+    },
+    {
+      "kind": "unmapped",
+      "turn": "E2.T12",
+      "episode": 2,
+      "detail": "ask_if_person_seen",
+      "quote": "You see my friend Arial here?",
+      "annotator": "b",
+      "id": "R87"
+    },
+    {
+      "kind": "unmapped",
+      "turn": "E2.T12",
+      "episode": 2,
+      "detail": "state_person_magic",
+      "quote": "She is magic.",
+      "annotator": "b",
+      "id": "R88"
+    },
+    {
+      "kind": "unmapped",
+      "turn": "E2.T12",
+      "episode": 2,
+      "detail": "state_no_magic_in_items",
+      "quote": "I do not see any Magic from you Surface finds",
+      "annotator": "b",
+      "id": "R89"
+    },
+    {
+      "kind": "unmapped",
+      "turn": "E2.T13",
+      "episode": 2,
+      "detail": "leave",
+      "quote": "Then I'll be on my way.",
+      "annotator": "a",
+      "id": "R90"
+    },
+    {
+      "kind": "unmapped",
+      "turn": "E2.T13",
+      "episode": 2,
+      "detail": "refuse_to_deal",
+      "quote": "I don't need to deal with you.",
+      "annotator": "a",
+      "id": "R91"
+    },
+    {
+      "kind": "unmapped",
+      "turn": "E2.T13",
+      "episode": 2,
+      "detail": "get_item_from",
+      "quote": "get bag from Stall",
+      "annotator": "a",
+      "id": "R92"
+    },
+    {
+      "kind": "unmapped",
+      "turn": "E2.T13",
+      "episode": 2,
+      "detail": "announce_departure",
+      "quote": "Then I'll be on my way.",
+      "annotator": "b",
+      "id": "R93"
+    },
+    {
+      "kind": "unmapped",
+      "turn": "E2.T13",
+      "episode": 2,
+      "detail": "refuse_deal",
+      "quote": "I don't need to deal with you.",
+      "annotator": "b",
+      "id": "R94"
+    },
+    {
+      "kind": "unmapped",
+      "turn": "E2.T13",
+      "episode": 2,
+      "detail": "take_item",
+      "quote": "get bag from Stall",
+      "annotator": "b",
+      "id": "R95"
+    },
+    {
+      "kind": "unmapped",
+      "turn": "E2.T14",
+      "episode": 2,
+      "detail": "prohibit_return",
+      "quote": "Don't bother coming back until you have something like a centaur... Or chocolate",
+      "annotator": "a",
+      "id": "R96"
+    },
+    {
+      "kind": "unmapped",
+      "turn": "E2.T14",
+      "episode": 2,
+      "detail": "get_item",
+      "quote": "get dye",
+      "annotator": "a",
+      "id": "R97"
+    },
+    {
+      "kind": "unmapped",
+      "turn": "E2.T14",
+      "episode": 2,
+      "detail": "forbid_return",
+      "quote": "Don't bother coming back until you have something like a centaur... Or chocolate",
+      "annotator": "b",
+      "id": "R98"
+    },
+    {
+      "kind": "unmapped",
+      "turn": "E2.T14",
+      "episode": 2,
+      "detail": "take_item",
+      "quote": "get dye",
+      "annotator": "b",
+      "id": "R99"
+    }
+  ],
+  "groups": [
+    {
+      "id": "G1-1",
+      "title": "invoking divine blessing or inspiration",
+      "layer": "grammar",
+      "note": "All ask for or announce God's favor (blessing the hunter, granting divine inspiration) and no verb covers speech about divine favor.",
+      "items": [],
+      "seen": 1,
+      "rejected": 0
+    },
+    {
+      "id": "G1-2",
+      "title": "praying",
+      "layer": "grammar",
+      "note": "All concern the act of praying (having tried it, continuing it, or asking who will be left to do it), which the grammar has no verb for.",
+      "items": [],
+      "seen": 1,
+      "rejected": 1
+    },
+    {
+      "id": "G1-4",
+      "title": "hunting and failing to catch prey",
+      "layer": "grammar",
+      "note": "All describe hunting, its failure, or being hunted down, and one hunt verb (with an outcome) would cover them all.",
+      "items": [],
+      "seen": 2,
+      "rejected": 1
+    },
+    {
+      "id": "G1-5",
+      "title": "stating an intention or decision to act",
+      "layer": "grammar",
+      "note": "Both are the character declaring what he has decided to do rather than doing it, and no verb expresses intention.",
+      "items": [
+        {
+          "kind": "unmapped",
+          "turn": "E1.T04",
+          "episode": 1,
+          "detail": "leave",
+          "quote": "I should really be going",
+          "annotator": "a",
+          "id": "R8"
+        },
+        {
+          "kind": "unmapped",
+          "turn": "E1.T04",
+          "episode": 1,
+          "detail": "intend_to_leave",
+          "quote": "I should really be going",
+          "annotator": "b",
+          "id": "R11"
+        },
+        {
+          "kind": "unmapped",
+          "turn": "E1.T08",
+          "episode": 1,
+          "detail": "decide",
+          "quote": "I will decide for myself.",
+          "annotator": "a",
+          "id": "R25"
+        },
+        {
+          "kind": "unmapped",
+          "turn": "E1.T08",
+          "episode": 1,
+          "detail": "decide_for_self",
+          "quote": "I will decide for myself.",
+          "annotator": "b",
+          "id": "R27"
+        },
+        {
+          "kind": "unmapped",
+          "turn": "E1.T12",
+          "episode": 1,
+          "detail": "deliver_petition",
+          "quote": "deliver it to the King",
+          "annotator": "a",
+          "id": "R35"
+        },
+        {
+          "kind": "unmapped",
+          "turn": "E1.T12",
+          "episode": 1,
+          "detail": "deliver_item",
+          "quote": "and deliver it to the King",
+          "annotator": "b",
+          "id": "R37"
+        },
+        {
+          "kind": "unmapped",
+          "turn": "E2.T04",
+          "episode": 2,
+          "detail": "intend_to_inspect_items",
+          "quote": "I will have to look at these.",
+          "annotator": "b",
+          "id": "R60"
+        },
+        {
+          "kind": "unmapped",
+          "turn": "E2.T13",
+          "episode": 2,
+          "detail": "leave",
+          "quote": "Then I'll be on my way.",
+          "annotator": "a",
+          "id": "R90"
+        },
+        {
+          "kind": "unmapped",
+          "turn": "E2.T13",
+          "episode": 2,
+          "detail": "announce_departure",
+          "quote": "Then I'll be on my way.",
+          "annotator": "b",
+          "id": "R93"
+        }
+      ],
+      "seen": 3,
+      "rejected": 1
+    },
+    {
+      "id": "G1-7",
+      "title": "saying what a thing contains or offers",
+      "layer": "list",
+      "note": "All describe what the bible contains (advice, inspiring deeds) and no tracked fact covers an item's contents.",
+      "items": [],
+      "seen": 1,
+      "rejected": 0
+    },
+    {
+      "id": "G1-8",
+      "title": "asking whether a thing helps or teaches a skill",
+      "layer": "grammar",
+      "note": "All are questions about what the bible will do for the hunter (help him catch animals, teach him skills), which needs verbs for what a thing teaches or helps with.",
+      "items": [],
+      "seen": 1,
+      "rejected": 0
+    },
+    {
+      "id": "G1-9",
+      "title": "dismissing, refusing or belittling something",
+      "layer": "grammar",
+      "note": "All reject or scorn a thing, idea, suggestion, or behavior (the bible, the hunt proposal, dissent, the hug), and one dismiss or refuse verb would cover them.",
+      "items": [
+        {
+          "kind": "unmapped",
+          "turn": "E1.T02",
+          "episode": 1,
+          "detail": "die",
+          "quote": "I would really rather it not be, if it's it's all the same to you.",
+          "annotator": "a",
+          "id": "R3"
+        },
+        {
+          "kind": "unmapped",
+          "turn": "E1.T02",
+          "episode": 1,
+          "detail": "refuse",
+          "quote": "I would really rather it not be, if it's it's all the same to you.",
+          "annotator": "b",
+          "id": "R4"
+        },
+        {
+          "kind": "unmapped",
+          "turn": "E1.T03",
+          "episode": 1,
+          "detail": "refuse",
+          "quote": "You don't have a choice in the matter!",
+          "annotator": "b",
+          "id": "R7"
+        },
+        {
+          "kind": "unmapped",
+          "turn": "E1.T05",
+          "episode": 1,
+          "detail": "refuse",
+          "quote": "Too late.",
+          "annotator": "b",
+          "id": "R14"
+        },
+        {
+          "kind": "unmapped",
+          "turn": "E1.T14",
+          "episode": 1,
+          "detail": "run_reaping_outfit",
+          "quote": "What kind of reaping outfit are you running here?",
+          "annotator": "a",
+          "id": "R47"
+        },
+        {
+          "kind": "unmapped",
+          "turn": "E1.T14",
+          "episode": 1,
+          "detail": "be_unregulated_dangerous",
+          "quote": "Sounds unregulated and dangerous.",
+          "annotator": "a",
+          "id": "R48"
+        },
+        {
+          "kind": "unmapped",
+          "turn": "E2.T05",
+          "episode": 2,
+          "detail": "lowball",
+          "quote": "You're just trying to lowball me.",
+          "annotator": "a",
+          "id": "R63"
+        },
+        {
+          "kind": "unmapped",
+          "turn": "E2.T05",
+          "episode": 2,
+          "detail": "accuse_of_lowballing",
+          "quote": "You're just trying to lowball me.",
+          "annotator": "b",
+          "id": "R66"
+        },
+        {
+          "kind": "unmapped",
+          "turn": "E2.T13",
+          "episode": 2,
+          "detail": "refuse_to_deal",
+          "quote": "I don't need to deal with you.",
+          "annotator": "a",
+          "id": "R91"
+        },
+        {
+          "kind": "unmapped",
+          "turn": "E2.T13",
+          "episode": 2,
+          "detail": "refuse_deal",
+          "quote": "I don't need to deal with you.",
+          "annotator": "b",
+          "id": "R94"
+        }
+      ],
+      "seen": 2,
+      "rejected": 1
+    },
+    {
+      "id": "G1-10",
+      "title": "picking up or taking a thing",
+      "layer": "grammar",
+      "note": "Both are physical actions of getting an item that neither go nor give can express.",
+      "items": [
+        {
+          "kind": "unmapped",
+          "turn": "E1.T04",
+          "episode": 1,
+          "detail": "get_item",
+          "quote": "get heavy lock",
+          "annotator": "a",
+          "id": "R10"
+        },
+        {
+          "kind": "unmapped",
+          "turn": "E2.T13",
+          "episode": 2,
+          "detail": "get_item_from",
+          "quote": "get bag from Stall",
+          "annotator": "a",
+          "id": "R92"
+        },
+        {
+          "kind": "unmapped",
+          "turn": "E2.T13",
+          "episode": 2,
+          "detail": "take_item",
+          "quote": "get bag from Stall",
+          "annotator": "b",
+          "id": "R95"
+        },
+        {
+          "kind": "unmapped",
+          "turn": "E2.T14",
+          "episode": 2,
+          "detail": "get_item",
+          "quote": "get dye",
+          "annotator": "a",
+          "id": "R97"
+        },
+        {
+          "kind": "unmapped",
+          "turn": "E2.T14",
+          "episode": 2,
+          "detail": "take_item",
+          "quote": "get dye",
+          "annotator": "b",
+          "id": "R99"
+        }
+      ],
+      "seen": 3,
+      "rejected": 0
+    },
+    {
+      "id": "G1-11",
+      "title": "offering a thing while handing it over",
+      "layer": "grammar",
+      "note": "Both are the speech act 'take this' that accompanies a give, which give alone does not capture.",
+      "items": [],
+      "seen": 2,
+      "rejected": 0
+    },
+    {
+      "id": "G1-13",
+      "title": "asking for and citing proof",
+      "layer": "grammar",
+      "note": "All concern what would prove the enterprise works, whether demanded as a question or stated as a standard of success.",
+      "items": [
+        {
+          "kind": "unmapped",
+          "turn": "E1.T06",
+          "episode": 1,
+          "detail": "know_right_person",
+          "quote": "how do you know you even have the right person?",
+          "annotator": "a",
+          "id": "R16"
+        },
+        {
+          "kind": "unmapped",
+          "turn": "E1.T06",
+          "episode": 1,
+          "detail": "ask_how_know",
+          "quote": "how do you know you even have the right person?",
+          "annotator": "b",
+          "id": "R18"
+        }
+      ],
+      "seen": 2,
+      "rejected": 0
+    },
+    {
+      "id": "G1-15",
+      "title": "blaming or denying blame",
+      "layer": "grammar",
+      "note": "All assign or deny fault for an outcome ('your fault if we starve', 'not my fault'), which no verb covers.",
+      "items": [],
+      "seen": 1,
+      "rejected": 0
+    },
+    {
+      "id": "G1-16",
+      "title": "stealing a thing",
+      "layer": "grammar",
+      "note": "The spear is taken back against the holder's will, and give cannot express taking without consent.",
+      "items": [],
+      "seen": 1,
+      "rejected": 0
+    },
+    {
+      "id": "G1-17",
+      "title": "asking whether a past deed is done",
+      "layer": "grammar",
+      "note": "Both ask whether a previously arranged deed has happened, and ask cannot yet take a past action as its content.",
+      "items": [],
+      "seen": 1,
+      "rejected": 0
+    },
+    {
+      "id": "G1-18",
+      "title": "praising someone",
+      "layer": "grammar",
+      "note": "All compliment the other party or their work, and no verb expresses praise or appreciation.",
+      "items": [],
+      "seen": 1,
+      "rejected": 0
+    },
+    {
+      "id": "G1-19",
+      "title": "displaying things to intimidate",
+      "layer": "grammar",
+      "note": "All describe showing the bodies publicly in order to dissuade the rebels, a display verb with its intimidating purpose.",
+      "items": [],
+      "seen": 1,
+      "rejected": 0
+    },
+    {
+      "id": "G1-20",
+      "title": "alerting others",
+      "layer": "grammar",
+      "note": "Both are the announced act of alerting the skeletons and zombies, which tell does not cover as a warning role.",
+      "items": [],
+      "seen": 1,
+      "rejected": 0
+    },
+    {
+      "id": "G1-21",
+      "title": "taking someone in",
+      "layer": "grammar",
+      "note": "Both refer to the dark king having sheltered the snake, a past action no verb can name.",
+      "items": [],
+      "seen": 1,
+      "rejected": 0
+    },
+    {
+      "id": "G1-22",
+      "title": "loyalty and standing with someone",
+      "layer": "list",
+      "note": "The report states proven loyalty over time, and no tracked fact records a character's loyalty or standing.",
+      "items": [],
+      "seen": 1,
+      "rejected": 0
+    },
+    {
+      "id": "G1-23",
+      "title": "stating facts and opinions about the world",
+      "layer": "grammar",
+      "note": "All assert propositions (snakes are fine servants, some truth in their religion, God created me thus, I am the dark lord, my desire is best), and tell only accepts actions as content, not claims about states of the world.",
+      "items": [
+        {
+          "kind": "unmapped",
+          "turn": "E1.T05",
+          "episode": 1,
+          "detail": "be_too_late",
+          "quote": "Too late.",
+          "annotator": "a",
+          "id": "R12"
+        },
+        {
+          "kind": "unmapped",
+          "turn": "E1.T07",
+          "episode": 1,
+          "detail": "pick_wrong_person",
+          "quote": "I haven't ever picked the wrong person.",
+          "annotator": "a",
+          "id": "R19"
+        },
+        {
+          "kind": "unmapped",
+          "turn": "E1.T07",
+          "episode": 1,
+          "detail": "state_never_picked_wrong_person",
+          "quote": "I haven't ever picked the wrong person.",
+          "annotator": "b",
+          "id": "R21"
+        },
+        {
+          "kind": "unmapped",
+          "turn": "E1.T08",
+          "episode": 1,
+          "detail": "be_first_time",
+          "quote": "there's always a first time for everything isn't there?",
+          "annotator": "a",
+          "id": "R23"
+        },
+        {
+          "kind": "unmapped",
+          "turn": "E2.T10",
+          "episode": 2,
+          "detail": "like_item",
+          "quote": "We like colorful dyes and magic for our items.",
+          "annotator": "a",
+          "id": "R77"
+        },
+        {
+          "kind": "unmapped",
+          "turn": "E2.T10",
+          "episode": 2,
+          "detail": "state_item_preference",
+          "quote": "We like colorful dyes and magic for our items.",
+          "annotator": "b",
+          "id": "R79"
+        }
+      ],
+      "seen": 2,
+      "rejected": 0
+    },
+    {
+      "id": "G1-24",
+      "title": "serving someone",
+      "layer": "grammar",
+      "note": "The snake describes his service to the dark king, for which no verb exists.",
+      "items": [],
+      "seen": 1,
+      "rejected": 0
+    },
+    {
+      "id": "G1-25",
+      "title": "hugging someone",
+      "layer": "grammar",
+      "note": "Both are the physical action of hugging, which no current verb covers.",
+      "items": [
+        {
+          "kind": "unmapped",
+          "turn": "E2.T12",
+          "episode": 2,
+          "detail": "hug",
+          "quote": "hug mermaid",
+          "annotator": "a",
+          "id": "R86"
+        }
+      ],
+      "seen": 3,
+      "rejected": 0
+    },
+    {
+      "id": "G1-26",
+      "title": "emotes",
+      "layer": "grammar",
+      "note": "All are emotes (ponder, frown, blush, cry, groan, nod) that the grammar has no way to write.",
+      "items": [
+        {
+          "kind": "unmapped",
+          "turn": "E1.T03",
+          "episode": 1,
+          "detail": "laugh",
+          "quote": "laugh",
+          "annotator": "a",
+          "id": "R6"
+        },
+        {
+          "kind": "unmapped",
+          "turn": "E2.T05",
+          "episode": 2,
+          "detail": "frown",
+          "quote": "frown",
+          "annotator": "a",
+          "id": "R65"
+        },
+        {
+          "kind": "unmapped",
+          "turn": "E2.T11",
+          "episode": 2,
+          "detail": "frown",
+          "quote": "frown",
+          "annotator": "a",
+          "id": "R82"
+        }
+      ],
+      "seen": 2,
+      "rejected": 1
+    },
+    {
+      "id": "G1-27",
+      "title": "expressing enjoyment or pleasure",
+      "layer": "grammar",
+      "note": "All express pleasure taken or expected in something (the king's anticipated pleasure, joy in serving, delight in crying).",
+      "items": [],
+      "seen": 1,
+      "rejected": 0
+    },
+    {
+      "id": "G1-29",
+      "title": "hitting someone",
+      "layer": "grammar",
+      "note": "All are the repeated physical action of striking the snake, for which no verb exists.",
+      "items": [],
+      "seen": 1,
+      "rejected": 0
+    },
+    {
+      "id": "G2-1",
+      "title": "stating that one does not know something",
+      "layer": "grammar",
+      "note": "All are statements of not knowing (what to do, when the mother fox returns), and no verb lets a character state the limits of what it knows.",
+      "items": [],
+      "seen": 1,
+      "rejected": 1
+    },
+    {
+      "id": "G2-2",
+      "title": "stating an ability or inability",
+      "layer": "grammar",
+      "note": "All declare what a character can or cannot do (help, hold a thing, see at night), for which no verb exists.",
+      "items": [
+        {
+          "kind": "unmapped",
+          "turn": "E1.T03",
+          "episode": 1,
+          "detail": "have_choice",
+          "quote": "You don't have a choice in the matter!",
+          "annotator": "a",
+          "id": "R5"
+        },
+        {
+          "kind": "unmapped",
+          "turn": "E1.T12",
+          "episode": 1,
+          "detail": "correct_wrongness",
+          "quote": "he can correct this wrongness.",
+          "annotator": "a",
+          "id": "R36"
+        }
+      ],
+      "seen": 2,
+      "rejected": 1
+    },
+    {
+      "id": "G2-3",
+      "title": "stating that one has a thing",
+      "layer": "grammar",
+      "note": "Both are assertions of possessing an item (water, a torch), which no verb can state even though holder is tracked.",
+      "items": [
+        {
+          "kind": "unmapped",
+          "turn": "E2.T01",
+          "episode": 2,
+          "detail": "have_item",
+          "quote": "I have some goods in my bag",
+          "annotator": "a",
+          "id": "R51"
+        },
+        {
+          "kind": "unmapped",
+          "turn": "E2.T11",
+          "episode": 2,
+          "detail": "have_item",
+          "quote": "magic items I have",
+          "annotator": "a",
+          "id": "R80"
+        }
+      ],
+      "seen": 2,
+      "rejected": 0
+    },
+    {
+      "id": "G2-4",
+      "title": "asking whether someone is thirsty",
+      "layer": "list",
+      "note": "Both ask about the foxes' thirst, a bodily need the game tracks only for hunger and not for thirst.",
+      "items": [],
+      "seen": 1,
+      "rejected": 0
+    },
+    {
+      "id": "G2-5",
+      "title": "offering to do something",
+      "layer": "grammar",
+      "note": "Both are the foxes offering to go out and search for the mother, a self-directed offer of action no verb expresses.",
+      "items": [],
+      "seen": 1,
+      "rejected": 0
+    },
+    {
+      "id": "G2-6",
+      "title": "stating that someone is cold",
+      "layer": "list",
+      "note": "The report claims the injured person must be cold, and no tracked fact records a character's warmth or coldness.",
+      "items": [],
+      "seen": 1,
+      "rejected": 0
+    },
+    {
+      "id": "G2-7",
+      "title": "asking whether someone needs a thing",
+      "layer": "grammar",
+      "note": "Both are the same question about whether the foxes need the flashlight, a question about a character's needs that no verb covers.",
+      "items": [
+        {
+          "kind": "unmapped",
+          "turn": "E2.T08",
+          "episode": 2,
+          "detail": "have_no_need_for_item",
+          "quote": "we have no need for doors here",
+          "annotator": "a",
+          "id": "R72"
+        },
+        {
+          "kind": "unmapped",
+          "turn": "E2.T08",
+          "episode": 2,
+          "detail": "state_no_need_for_item",
+          "quote": "we have no need for doors here",
+          "annotator": "b",
+          "id": "R73"
+        }
+      ],
+      "seen": 2,
+      "rejected": 0
+    },
+    {
+      "id": "G2-8",
+      "title": "removing or putting off an item",
+      "layer": "grammar",
+      "note": "Both are physical actions of taking off or removing an item (the flashlight, the glittering tail), for which no verb exists.",
+      "items": [],
+      "seen": 1,
+      "rejected": 0
+    },
+    {
+      "id": "G2-9",
+      "title": "reassuring or telling someone not to worry",
+      "layer": "grammar",
+      "note": "The foxes tell the person there is no need to fret, a reassurance no current verb can write.",
+      "items": [
+        {
+          "kind": "unmapped",
+          "turn": "E1.T07",
+          "episode": 1,
+          "detail": "be_afraid",
+          "quote": "There is no reason to be afraid.",
+          "annotator": "a",
+          "id": "R20"
+        },
+        {
+          "kind": "unmapped",
+          "turn": "E1.T07",
+          "episode": 1,
+          "detail": "reassure",
+          "quote": "There is no reason to be afraid.",
+          "annotator": "b",
+          "id": "R22"
+        },
+        {
+          "kind": "unmapped",
+          "turn": "E1.T13",
+          "episode": 1,
+          "detail": "be_painless",
+          "quote": "It will be painless.",
+          "annotator": "a",
+          "id": "R40"
+        },
+        {
+          "kind": "unmapped",
+          "turn": "E1.T13",
+          "episode": 1,
+          "detail": "reassure",
+          "quote": "It will be painless.",
+          "annotator": "b",
+          "id": "R42"
+        }
+      ],
+      "seen": 2,
+      "rejected": 0
+    },
+    {
+      "id": "G2-10",
+      "title": "greeting someone",
+      "layer": "grammar",
+      "note": "The merchant's 'Hello!' is a greeting, for which no verb exists.",
+      "items": [
+        {
+          "kind": "unmapped",
+          "turn": "E2.T01",
+          "episode": 2,
+          "detail": "greet",
+          "quote": "Good day merchant.",
+          "annotator": "a",
+          "id": "R50"
+        }
+      ],
+      "seen": 2,
+      "rejected": 0
+    },
+    {
+      "id": "G2-11",
+      "title": "asking about buying and exchange",
+      "layer": "grammar",
+      "note": "All are questions about the commercial exchange (what to purchase, what the tail can get), which needs a verb for trade or commerce.",
+      "items": [],
+      "seen": 1,
+      "rejected": 0
+    },
+    {
+      "id": "G3-1",
+      "title": "threatening someone",
+      "layer": "grammar",
+      "note": "Both report the reaper's announcement that the hiker's time has come, a threat of impending death no verb covers.",
+      "items": [
+        {
+          "kind": "unmapped",
+          "turn": "E1.T01",
+          "episode": 1,
+          "detail": "die",
+          "quote": "Your time has come, hiker!",
+          "annotator": "a",
+          "id": "R1"
+        },
+        {
+          "kind": "unmapped",
+          "turn": "E1.T01",
+          "episode": 1,
+          "detail": "threaten",
+          "quote": "Your time has come, hiker!",
+          "annotator": "b",
+          "id": "R2"
+        }
+      ],
+      "seen": 1,
+      "rejected": 0
+    },
+    {
+      "id": "G3-2",
+      "title": "putting or placing a thing somewhere",
+      "layer": "grammar",
+      "note": "All are physical acts of placing an item at a destination — the lock on the lair, the sack on the head, the bag in the stall — which no verb expresses.",
+      "items": [
+        {
+          "kind": "unmapped",
+          "turn": "E1.T04",
+          "episode": 1,
+          "detail": "put_item",
+          "quote": "here, let me put this lock back on your lair where I found it.",
+          "annotator": "a",
+          "id": "R9"
+        },
+        {
+          "kind": "unmapped",
+          "turn": "E1.T05",
+          "episode": 1,
+          "detail": "wear_item",
+          "quote": "Put this sack on your head.",
+          "annotator": "a",
+          "id": "R13"
+        },
+        {
+          "kind": "unmapped",
+          "turn": "E1.T05",
+          "episode": 1,
+          "detail": "put_item",
+          "quote": "Put this sack on your head.",
+          "annotator": "b",
+          "id": "R15"
+        },
+        {
+          "kind": "unmapped",
+          "turn": "E2.T04",
+          "episode": 2,
+          "detail": "put_item_in",
+          "quote": "put bag in Stall",
+          "annotator": "a",
+          "id": "R59"
+        },
+        {
+          "kind": "unmapped",
+          "turn": "E2.T04",
+          "episode": 2,
+          "detail": "put_item_in_container",
+          "quote": "put bag in Stall",
+          "annotator": "b",
+          "id": "R62"
+        }
+      ],
+      "seen": 1,
+      "rejected": 0
+    },
+    {
+      "id": "G3-3",
+      "title": "telling someone to wait or hold still",
+      "layer": "grammar",
+      "note": "Both are commands to pause or stop acting — 'Wait' and 'Hold still' — for which no verb exists.",
+      "items": [
+        {
+          "kind": "unmapped",
+          "turn": "E1.T06",
+          "episode": 1,
+          "detail": "wait",
+          "quote": "Wait",
+          "annotator": "b",
+          "id": "R17"
+        },
+        {
+          "kind": "unmapped",
+          "turn": "E1.T13",
+          "episode": 1,
+          "detail": "hold_still",
+          "quote": "Hold still.",
+          "annotator": "a",
+          "id": "R39"
+        }
+      ],
+      "seen": 1,
+      "rejected": 0
+    },
+    {
+      "id": "G3-4",
+      "title": "showing or presenting a thing to someone",
+      "layer": "grammar",
+      "note": "All are requests that the reaper show paperwork or identification, a display verb the grammar lacks.",
+      "items": [
+        {
+          "kind": "unmapped",
+          "turn": "E1.T08",
+          "episode": 1,
+          "detail": "show_paperwork",
+          "quote": "Show me the paperwork",
+          "annotator": "a",
+          "id": "R24"
+        },
+        {
+          "kind": "unmapped",
+          "turn": "E1.T08",
+          "episode": 1,
+          "detail": "request_show_item",
+          "quote": "Show me the paperwork",
+          "annotator": "b",
+          "id": "R26"
+        },
+        {
+          "kind": "unmapped",
+          "turn": "E1.T14",
+          "episode": 1,
+          "detail": "show_identification",
+          "quote": "I will need you to show me some identification first",
+          "annotator": "a",
+          "id": "R43"
+        },
+        {
+          "kind": "unmapped",
+          "turn": "E1.T14",
+          "episode": 1,
+          "detail": "request_show_item",
+          "quote": "I will need you to show me some identification first",
+          "annotator": "b",
+          "id": "R49"
+        }
+      ],
+      "seen": 1,
+      "rejected": 0
+    },
+    {
+      "id": "G3-5",
+      "title": "stating that a thing does not exist",
+      "layer": "grammar",
+      "note": "All deny the existence of things — no paperwork, no appeals, no lawyers — a negated claim about the world that no verb can state.",
+      "items": [
+        {
+          "kind": "unmapped",
+          "turn": "E1.T09",
+          "episode": 1,
+          "detail": "paperwork_exist",
+          "quote": "There is no paperwork",
+          "annotator": "a",
+          "id": "R28"
+        },
+        {
+          "kind": "unmapped",
+          "turn": "E1.T09",
+          "episode": 1,
+          "detail": "deny_existence_of_item",
+          "quote": "There is no paperwork",
+          "annotator": "b",
+          "id": "R29"
+        },
+        {
+          "kind": "unmapped",
+          "turn": "E1.T11",
+          "episode": 1,
+          "detail": "appeal_exist",
+          "quote": "There are no appeals in my line of work.",
+          "annotator": "a",
+          "id": "R32"
+        },
+        {
+          "kind": "unmapped",
+          "turn": "E1.T11",
+          "episode": 1,
+          "detail": "deny_existence_of_appeals",
+          "quote": "There are no appeals in my line of work.",
+          "annotator": "b",
+          "id": "R33"
+        },
+        {
+          "kind": "unmapped",
+          "turn": "E1.T14",
+          "episode": 1,
+          "detail": "paperwork_exist",
+          "quote": "no paperwork",
+          "annotator": "a",
+          "id": "R44"
+        },
+        {
+          "kind": "unmapped",
+          "turn": "E1.T14",
+          "episode": 1,
+          "detail": "appeal_exist",
+          "quote": "no appeals",
+          "annotator": "a",
+          "id": "R45"
+        },
+        {
+          "kind": "unmapped",
+          "turn": "E1.T14",
+          "episode": 1,
+          "detail": "lawyer_exist",
+          "quote": "no lawyers?",
+          "annotator": "a",
+          "id": "R46"
+        }
+      ],
+      "seen": 1,
+      "rejected": 0
+    },
+    {
+      "id": "G3-6",
+      "title": "consulting or meeting with someone",
+      "layer": "grammar",
+      "note": "Both are the hiker's demand to consult with his lawyer, a meeting with a person that no verb names.",
+      "items": [
+        {
+          "kind": "unmapped",
+          "turn": "E1.T10",
+          "episode": 1,
+          "detail": "consult_lawyer",
+          "quote": "I demand to consult with my lawyer.",
+          "annotator": "a",
+          "id": "R30"
+        },
+        {
+          "kind": "unmapped",
+          "turn": "E1.T10",
+          "episode": 1,
+          "detail": "demand_consult_lawyer",
+          "quote": "I demand to consult with my lawyer.",
+          "annotator": "b",
+          "id": "R31"
+        }
+      ],
+      "seen": 1,
+      "rejected": 0
+    },
+    {
+      "id": "G3-7",
+      "title": "gathering signatures for a petition",
+      "layer": "grammar",
+      "note": "The hiker must gather signatures for a petition, an action for which no verb exists.",
+      "items": [
+        {
+          "kind": "unmapped",
+          "turn": "E1.T12",
+          "episode": 1,
+          "detail": "gather_signatures",
+          "quote": "I must gather signatures for a petition",
+          "annotator": "a",
+          "id": "R34"
+        }
+      ],
+      "seen": 1,
+      "rejected": 0
+    },
+    {
+      "id": "G3-8",
+      "title": "saying where someone or something is",
+      "layer": "grammar",
+      "note": "Both state that the hiker is in the reaper's lair; location is tracked but no verb lets a character say where someone is.",
+      "items": [
+        {
+          "kind": "unmapped",
+          "turn": "E1.T13",
+          "episode": 1,
+          "detail": "be_in_lair",
+          "quote": "You're in my lair for a reason.",
+          "annotator": "a",
+          "id": "R38"
+        },
+        {
+          "kind": "unmapped",
+          "turn": "E1.T13",
+          "episode": 1,
+          "detail": "be_in_place",
+          "quote": "You're in my lair for a reason.",
+          "annotator": "b",
+          "id": "R41"
+        }
+      ],
+      "seen": 1,
+      "rejected": 0
+    },
+    {
+      "id": "G3-9",
+      "title": "offering or pitching goods for trade",
+      "layer": "grammar",
+      "note": "The surface dweller pitches the goods in his bag as interesting to the merchant, an offer of trade no verb covers.",
+      "items": [
+        {
+          "kind": "unmapped",
+          "turn": "E2.T01",
+          "episode": 2,
+          "detail": "offer_item",
+          "quote": "you might be interested in.",
+          "annotator": "b",
+          "id": "R52"
+        }
+      ],
+      "seen": 1,
+      "rejected": 0
+    },
+    {
+      "id": "G3-10",
+      "title": "looking at, examining or seeing a thing",
+      "layer": "grammar",
+      "note": "All are about looking at, examining or perceiving things — the goods, inside the bag, the items, the mermaid Arial — for which no perception verb exists.",
+      "items": [
+        {
+          "kind": "unmapped",
+          "turn": "E2.T02",
+          "episode": 2,
+          "detail": "want_to_see_item",
+          "quote": "I would love to see what you have.",
+          "annotator": "a",
+          "id": "R53"
+        },
+        {
+          "kind": "unmapped",
+          "turn": "E2.T02",
+          "episode": 2,
+          "detail": "request_to_see_goods",
+          "quote": "I would love to see what you have.",
+          "annotator": "b",
+          "id": "R54"
+        },
+        {
+          "kind": "unmapped",
+          "turn": "E2.T03",
+          "episode": 2,
+          "detail": "look_inside_item",
+          "quote": "Just peek inside",
+          "annotator": "a",
+          "id": "R55"
+        },
+        {
+          "kind": "unmapped",
+          "turn": "E2.T03",
+          "episode": 2,
+          "detail": "request_look_in_bag",
+          "quote": "Just peek inside",
+          "annotator": "b",
+          "id": "R56"
+        },
+        {
+          "kind": "unmapped",
+          "turn": "E2.T04",
+          "episode": 2,
+          "detail": "look_at_item",
+          "quote": "I will have to look at these.",
+          "annotator": "a",
+          "id": "R57"
+        },
+        {
+          "kind": "unmapped",
+          "turn": "E2.T11",
+          "episode": 2,
+          "detail": "look_inside_item",
+          "quote": "look towards the bottom of the bag.",
+          "annotator": "a",
+          "id": "R81"
+        },
+        {
+          "kind": "unmapped",
+          "turn": "E2.T11",
+          "episode": 2,
+          "detail": "request_look_in_bag",
+          "quote": "look towards the bottom of the bag.",
+          "annotator": "b",
+          "id": "R83"
+        },
+        {
+          "kind": "unmapped",
+          "turn": "E2.T12",
+          "episode": 2,
+          "detail": "ask_if_person_seen",
+          "quote": "You see my friend Arial here?",
+          "annotator": "b",
+          "id": "R87"
+        }
+      ],
+      "seen": 1,
+      "rejected": 0
+    },
+    {
+      "id": "G3-11",
+      "title": "stating or asking an item's value or quality",
+      "layer": "list",
+      "note": "All state or ask what goods are worth or how they compare — pretty plain, worth a lot, worth something — and no tracked fact records an item's value.",
+      "items": [
+        {
+          "kind": "unmapped",
+          "turn": "E2.T04",
+          "episode": 2,
+          "detail": "be_plain",
+          "quote": "These are pretty plain compared to most of the unusual things found down here...",
+          "annotator": "a",
+          "id": "R58"
+        },
+        {
+          "kind": "unmapped",
+          "turn": "E2.T04",
+          "episode": 2,
+          "detail": "state_low_item_value",
+          "quote": "These are pretty plain compared to most of the unusual things found down here...",
+          "annotator": "b",
+          "id": "R61"
+        },
+        {
+          "kind": "unmapped",
+          "turn": "E2.T05",
+          "episode": 2,
+          "detail": "be_worth",
+          "quote": "You know what is in there is worth a lot indeed.",
+          "annotator": "a",
+          "id": "R64"
+        },
+        {
+          "kind": "unmapped",
+          "turn": "E2.T05",
+          "episode": 2,
+          "detail": "state_high_item_value",
+          "quote": "You know what is in there is worth a lot indeed.",
+          "annotator": "b",
+          "id": "R67"
+        },
+        {
+          "kind": "unmapped",
+          "turn": "E2.T09",
+          "episode": 2,
+          "detail": "be_worth",
+          "quote": "What about the beautifully carved statues, those have to be worth something",
+          "annotator": "a",
+          "id": "R74"
+        },
+        {
+          "kind": "unmapped",
+          "turn": "E2.T09",
+          "episode": 2,
+          "detail": "ask_about_item_value",
+          "quote": "What about the beautifully carved statues, those have to be worth something",
+          "annotator": "b",
+          "id": "R75"
+        }
+      ],
+      "seen": 1,
+      "rejected": 0
+    },
+    {
+      "id": "G3-12",
+      "title": "saying what a thing is used for",
+      "layer": "list",
+      "note": "All concern what the Dinglehopper is used for, whether asked or answered, and no tracked fact records an item's purpose.",
+      "items": [
+        {
+          "kind": "unmapped",
+          "turn": "E2.T06",
+          "episode": 2,
+          "detail": "describe_item",
+          "quote": "Well you describe what this Dinglehopper is used for... Other than combing hair...",
+          "annotator": "a",
+          "id": "R68"
+        },
+        {
+          "kind": "unmapped",
+          "turn": "E2.T06",
+          "episode": 2,
+          "detail": "request_description",
+          "quote": "you describe what this Dinglehopper is used for... Other than combing hair...",
+          "annotator": "b",
+          "id": "R69"
+        },
+        {
+          "kind": "unmapped",
+          "turn": "E2.T07",
+          "episode": 2,
+          "detail": "be_used_for",
+          "quote": "to prop open a door of course!",
+          "annotator": "a",
+          "id": "R70"
+        },
+        {
+          "kind": "unmapped",
+          "turn": "E2.T07",
+          "episode": 2,
+          "detail": "describe_item_use",
+          "quote": "to prop open a door of course!",
+          "annotator": "b",
+          "id": "R71"
+        }
+      ],
+      "seen": 1,
+      "rejected": 0
+    },
+    {
+      "id": "G3-13",
+      "title": "saying what a thing is made of",
+      "layer": "list",
+      "note": "Both state that the statues are carved out of gold, and no tracked fact records an item's material.",
+      "items": [
+        {
+          "kind": "unmapped",
+          "turn": "E2.T10",
+          "episode": 2,
+          "detail": "be_made_of",
+          "quote": "They are carved out of merely gold.",
+          "annotator": "a",
+          "id": "R76"
+        },
+        {
+          "kind": "unmapped",
+          "turn": "E2.T10",
+          "episode": 2,
+          "detail": "state_item_material",
+          "quote": "They are carved out of merely gold.",
+          "annotator": "b",
+          "id": "R78"
+        }
+      ],
+      "seen": 1,
+      "rejected": 0
+    },
+    {
+      "id": "G3-14",
+      "title": "being magic",
+      "layer": "list",
+      "note": "All state or deny that a person or goods are magic, a property the game does not track.",
+      "items": [
+        {
+          "kind": "unmapped",
+          "turn": "E2.T12",
+          "episode": 2,
+          "detail": "be_magic",
+          "quote": "She is magic.",
+          "annotator": "a",
+          "id": "R84"
+        },
+        {
+          "kind": "unmapped",
+          "turn": "E2.T12",
+          "episode": 2,
+          "detail": "not_see_magic",
+          "quote": "I do not see any Magic from you Surface finds",
+          "annotator": "a",
+          "id": "R85"
+        },
+        {
+          "kind": "unmapped",
+          "turn": "E2.T12",
+          "episode": 2,
+          "detail": "state_person_magic",
+          "quote": "She is magic.",
+          "annotator": "b",
+          "id": "R88"
+        },
+        {
+          "kind": "unmapped",
+          "turn": "E2.T12",
+          "episode": 2,
+          "detail": "state_no_magic_in_items",
+          "quote": "I do not see any Magic from you Surface finds",
+          "annotator": "b",
+          "id": "R89"
+        }
+      ],
+      "seen": 1,
+      "rejected": 0
+    },
+    {
+      "id": "G3-15",
+      "title": "forbidding someone to do something",
+      "layer": "grammar",
+      "note": "Both are the merchant forbidding the surface dweller to come back until he has better goods, a prohibition no verb expresses.",
+      "items": [
+        {
+          "kind": "unmapped",
+          "turn": "E2.T14",
+          "episode": 2,
+          "detail": "prohibit_return",
+          "quote": "Don't bother coming back until you have something like a centaur... Or chocolate",
+          "annotator": "a",
+          "id": "R96"
+        },
+        {
+          "kind": "unmapped",
+          "turn": "E2.T14",
+          "episode": 2,
+          "detail": "forbid_return",
+          "quote": "Don't bother coming back until you have something like a centaur... Or chocolate",
+          "annotator": "b",
+          "id": "R98"
+        }
+      ],
+      "seen": 1,
+      "rejected": 0
+    }
+  ]
+}

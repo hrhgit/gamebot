@@ -1,0 +1,496 @@
+{
+  "group": {
+    "id": "G4-17",
+    "title": "promising to do something and keeping one's word",
+    "layer": "grammar",
+    "note": "All concern promises — making one (bringing the key, opening the cellar), referring to a past one, and judging or acknowledging whether it was kept.",
+    "items": [
+      {
+        "kind": "unmapped",
+        "turn": "E2.T01",
+        "episode": 2,
+        "detail": "promise",
+        "quote": "I will bring it to you before vespers",
+        "annotator": "a",
+        "id": "R48"
+      },
+      {
+        "kind": "unmapped",
+        "turn": "E2.T04",
+        "episode": 2,
+        "detail": "judge_kept_word",
+        "quote": "I will judge whether you kept your word",
+        "annotator": "a",
+        "id": "R56"
+      },
+      {
+        "kind": "unmapped",
+        "turn": "E2.T04",
+        "episode": 2,
+        "detail": "judge_promise",
+        "quote": "I will judge whether you kept your word.",
+        "annotator": "b",
+        "id": "R58"
+      },
+      {
+        "kind": "unmapped",
+        "turn": "E3.T01",
+        "episode": 3,
+        "detail": "promise",
+        "quote": "You promised that when the watch changed you would open the cellar for me.",
+        "annotator": "a",
+        "id": "R59"
+      },
+      {
+        "kind": "unmapped",
+        "turn": "E101.T10",
+        "episode": 101,
+        "detail": "secure_item",
+        "quote": "secure silver key",
+        "annotator": "x",
+        "id": "R79"
+      }
+    ],
+    "seen": 1,
+    "rejected": 0
+  },
+  "grammar": 15,
+  "list": {
+    "decision": "patch",
+    "reason": "Promises are commitments to future actions that characters later judge as kept or broken, and nothing on the list tracks them, so R48, R59 and R79 cannot be written. Adding the fact 'promised' gives the engine the thing to track; the recipient already fits inside the action value, and a later judgement that a word was kept or broken is an assertion about the promiser that the existing 'claim' verb can write once the promise itself is recorded.",
+    "layer": "list",
+    "changes": {
+      "add_facts": [
+        {
+          "name": "promised",
+          "shape": "many",
+          "of": "a character or group",
+          "value": "an action it has committed to carry out, together with who it was promised to, as stated in a promise",
+          "meaning": "the promises it has given; a promise is kept when the promised action has happened and broken otherwise, which rules and characters can then judge"
+        }
+      ]
+    },
+    "positive": [
+      {
+        "text": "I found this silver key by the well, and I will bring it to you before vespers.",
+        "actor": "char:tobin_reed",
+        "lines": []
+      },
+      {
+        "text": "You promised that when the watch changed you would open the cellar for me.",
+        "actor": "char:rowan_ash",
+        "lines": []
+      },
+      {
+        "text": "You kept your word, Tobin. That counts with me.",
+        "actor": "char:sister_alba",
+        "lines": []
+      }
+    ],
+    "negative": [
+      {
+        "text": "The porter promised that the cellar would be opened for me when the watch changed.",
+        "actor": "char:rowan_ash",
+        "to": "char:watch_captain",
+        "wrong": "a value in the promised fact of char:rowan_ash holding the opening of the cellar",
+        "right": "",
+        "why": "This is a spoken report of someone else's promise, not a promise by the speaker; the commitment belongs to the porter, and a report by rowan_ash must not put an entry in rowan_ash's own promised fact."
+      }
+    ],
+    "expected": "This patch settles all of G4-17's reports — making a promise (R48, R59), referring to a past one, and judging or acknowledging whether it was kept (R56, R58, R79) — by giving the engine the promised fact to track, with judgements writable through the existing claim verb.",
+    "also_covers": []
+  },
+  "listItems": [
+    "promised"
+  ],
+  "proposal": {
+    "decision": "patch",
+    "reason": "The list already tracks 'promised', but no verb ever writes to it, so making a promise, referring to one, and judging whether it was kept cannot be written. Add 'promise' to record a commitment and 'judge_word' to state or declare the judgment on it; referring to a past promise is then a 'tell' whose content is that promise action.",
+    "layer": "grammar",
+    "changes": {
+      "add_roles": [
+        {
+          "name": "verdict",
+          "meaning": "the judgment reached on whether the promise was kept",
+          "kinds": [
+            "word"
+          ],
+          "words": [
+            "kept",
+            "broken"
+          ]
+        }
+      ],
+      "add_verbs": [
+        {
+          "name": "promise",
+          "meaning": "Commit oneself to someone to carry out an action, giving one's word; the content is the promised action in braces, and the promisee is recorded with the promise in the event.",
+          "roles": [
+            {
+              "name": "to",
+              "required": true
+            },
+            {
+              "name": "content",
+              "required": true
+            }
+          ],
+          "says": "{subject} promises {to}: {content}",
+          "effect": {
+            "changes": [
+              {
+                "op": "add",
+                "target": "promised",
+                "of": "$subject",
+                "value": "$content"
+              }
+            ],
+            "event": {
+              "name": "promise",
+              "args": [
+                "$subject",
+                "$to",
+                "$content"
+              ]
+            },
+            "memory": [
+              "$subject",
+              "$to",
+              "$witnesses"
+            ]
+          }
+        },
+        {
+          "name": "judge_word",
+          "meaning": "Judge whether someone kept their word on a promise they gave; with content, the promise judged is that action; with verdict, state the judgment reached (kept or broken); without verdict, an open judging, such as a declaration that one will judge.",
+          "roles": [
+            {
+              "name": "who",
+              "required": true
+            },
+            {
+              "name": "content",
+              "required": false
+            },
+            {
+              "name": "verdict",
+              "required": false
+            }
+          ],
+          "says": "{subject} judges whether {who} kept their word[ about {content}][: {verdict}]",
+          "effect": {
+            "changes": [
+              {
+                "op": "add",
+                "target": "trait",
+                "of": "$who",
+                "value": "kept_word",
+                "when": {
+                  "role": "verdict",
+                  "equals": "kept"
+                }
+              },
+              {
+                "op": "add",
+                "target": "trait",
+                "of": "$who",
+                "value": "broke_word",
+                "when": {
+                  "role": "verdict",
+                  "equals": "broken"
+                }
+              }
+            ],
+            "event": {
+              "name": "judge_word",
+              "args": [
+                "$subject",
+                "$who",
+                "$content",
+                "$verdict"
+              ]
+            },
+            "memory": [
+              "$subject",
+              "$who",
+              "$witnesses"
+            ]
+          }
+        }
+      ]
+    },
+    "positive": [
+      {
+        "text": "I found this silver key by the well, and I will bring it to you before vespers.",
+        "actor": "char:tobin_reed",
+        "emote": "nod",
+        "lines": [
+          "char:tobin_reed: promise(to=char:sister_alba, content={char:tobin_reed: give(to=char:sister_alba, thing=item:silver_key)})",
+          "char:tobin_reed: emote(expression=nod)"
+        ]
+      },
+      {
+        "text": "Then put it in my hand, and I will judge whether you kept your word.",
+        "actor": "char:sister_alba",
+        "emote": "stare",
+        "lines": [
+          "char:sister_alba: request(to=char:tobin_reed, content={char:tobin_reed: give(to=char:sister_alba, thing=item:silver_key)})",
+          "char:sister_alba: judge_word(who=char:tobin_reed)"
+        ]
+      },
+      {
+        "text": "You kept your word, Tobin. That counts with me.",
+        "actor": "char:sister_alba",
+        "emote": "nod",
+        "action": "secure silver key",
+        "lines": [
+          "char:sister_alba: judge_word(who=char:tobin_reed, verdict=kept)",
+          "char:sister_alba: emote(expression=nod)",
+          "char:sister_alba: take(thing=item:silver_key)"
+        ]
+      },
+      {
+        "text": "You promised that you would give me the torch.",
+        "actor": "char:rowan_ash",
+        "to": "char:gatekeeper_hollis",
+        "lines": [
+          "char:rowan_ash: tell(to=char:gatekeeper_hollis, content={char:gatekeeper_hollis: promise(to=char:rowan_ash, content={char:gatekeeper_hollis: give(to=char:rowan_ash, thing=item:torch)})})"
+        ]
+      }
+    ],
+    "negative": [
+      {
+        "text": "I may yet bring the key to you.",
+        "actor": "char:tobin_reed",
+        "to": "char:sister_alba",
+        "wrong": "char:tobin_reed: promise(to=char:sister_alba, content={char:tobin_reed: give(to=char:sister_alba, thing=item:silver_key)})",
+        "right": "",
+        "why": "A hedged 'may yet' is not giving one's word; writing it as a promise would add the act to 'promised' and let rules treat him as bound, which the speaker never committed to."
+      },
+      {
+        "text": "You are an honest man, Tobin.",
+        "actor": "char:sister_alba",
+        "to": "char:tobin_reed",
+        "wrong": "char:sister_alba: judge_word(who=char:tobin_reed, verdict=kept)",
+        "right": "char:sister_alba: claim(of=char:tobin_reed, trait=\"honest\")",
+        "why": "Praising a standing quality is a claim; judge_word is only for judging whether a promise was kept, and would wrongly put 'kept_word' on record as though a specific word had been judged."
+      }
+    ],
+    "expected": "Settles R48 (making the promise), R56 and R58 (declaring the judging) and R79 (acknowledging the word kept), and R59's reminder of a past promise becomes writable as a tell of a promise once G4-24 supplies the 'open' action inside it.",
+    "also_covers": []
+  },
+  "firstErrors": [
+    "positive line \"char:rowan_ash: tell(to=char:gatekeeper_hollis, content={char:gatekeeper_hollis: promise(to=char:rowan_ash, content={char:gatekeeper_hollis: give(to=char:rowan_ash, thing=item:torch})})\" cannot be read: expected \",\" at column 182, found \"})})\""
+  ],
+  "items": {
+    "verbs": [
+      "promise",
+      "judge_word"
+    ],
+    "roles": [
+      "verdict"
+    ],
+    "facts": [],
+    "numbers": [],
+    "changedVerbs": []
+  },
+  "verification": {
+    "reannotated": [
+      {
+        "episode": 3,
+        "turn": "E3.T01",
+        "copy": "a",
+        "lines": [
+          "E3.T01 UNMAPPED | promise | \"You promised that when the watch changed you would open the cellar for me.\""
+        ],
+        "usesNew": false
+      },
+      {
+        "episode": 3,
+        "turn": "E3.T01",
+        "copy": "b",
+        "lines": [
+          "E3.T01 UNMAPPED | promise | \"You promised that when the watch changed you would open the cellar for me.\""
+        ],
+        "usesNew": false
+      },
+      {
+        "episode": 2,
+        "turn": "E2.T01",
+        "copy": "a",
+        "lines": [
+          "E2.T01 char:tobin_reed: tell(to=char:sister_alba, content={char:tobin_reed: take(thing=item:silver_key, from=loc:well)})",
+          "E2.T01 char:tobin_reed: promise(to=char:sister_alba, content={char:tobin_reed: give(to=char:sister_alba, thing=item:silver_key)})",
+          "E2.T01 UNMAPPED | be_before_vespers | \"before vespers\"",
+          "E2.T01 char:tobin_reed: emote(expression=nod)"
+        ],
+        "usesNew": true
+      },
+      {
+        "episode": 2,
+        "turn": "E2.T01",
+        "copy": "b",
+        "lines": [
+          "E2.T01 UNMAPPED | find_item | \"I found this silver key by the well\"",
+          "E2.T01 char:tobin_reed: promise(to=char:sister_alba, content={char:tobin_reed: give(to=char:sister_alba, thing=item:silver_key)})",
+          "E2.T01 UNMAPPED | be_before_vespers | \"before vespers\"",
+          "E2.T01 char:tobin_reed: emote(expression=nod)"
+        ],
+        "usesNew": true
+      },
+      {
+        "episode": 2,
+        "turn": "E2.T04",
+        "copy": "a",
+        "lines": [
+          "E2.T04 char:sister_alba: request(to=char:tobin_reed, content={char:tobin_reed: give(to=char:sister_alba, thing=item:silver_key)})",
+          "E2.T04 char:sister_alba: judge_word(who=char:tobin_reed, content={char:tobin_reed: give(to=char:sister_alba, thing=item:silver_key)})",
+          "E2.T04 UNMAPPED | stare | \"stare\""
+        ],
+        "usesNew": true
+      },
+      {
+        "episode": 2,
+        "turn": "E2.T04",
+        "copy": "b",
+        "lines": [
+          "E2.T04 char:sister_alba: request(to=char:tobin_reed, content={?: give(to=char:sister_alba, thing=item:silver_key)})",
+          "E2.T04 char:sister_alba: judge_word(who=char:tobin_reed)",
+          "E2.T04 UNMAPPED | stare | \"stare\""
+        ],
+        "usesNew": true
+      },
+      {
+        "episode": 101,
+        "turn": "E101.T10",
+        "copy": "a",
+        "lines": [
+          "E101.T10 char:sister_alba: judge_word(who=char:tobin_reed, verdict=kept)",
+          "E101.T10 char:sister_alba: tell(to=char:tobin_reed, content={char:sister_alba: claim(of=char:sister_alba, trait=\"values_kept_word\")})",
+          "E101.T10 char:sister_alba: emote(expression=nod)",
+          "E101.T10 UNMAPPED | secure_item | \"secure silver key\""
+        ],
+        "usesNew": true
+      },
+      {
+        "episode": 101,
+        "turn": "E101.T10",
+        "copy": "b",
+        "lines": [
+          "E101.T10 char:sister_alba: judge_word(who=char:tobin_reed, verdict=kept)",
+          "E101.T10 char:sister_alba: tell(to=char:tobin_reed, content={char:sister_alba: claim(of=char:sister_alba, trait=\"values_kept_word\")})",
+          "E101.T10 char:sister_alba: emote(expression=nod)",
+          "E101.T10 UNMAPPED | secure_item | \"secure silver key\""
+        ],
+        "usesNew": true
+      }
+    ],
+    "adoption": 0.75,
+    "upheld": 0.5,
+    "positivesUpheld": 0.75,
+    "negativesRefused": 2,
+    "negatives": 2,
+    "answers": [
+      {
+        "id": "v1",
+        "line": "char:tobin_reed: promise(to=char:sister_alba, content={char:tobin_reed: give(to=char:sister_alba, thing=item:silver_key)})",
+        "words": "tobin reed promises sister alba: [tobin reed gives silver key to sister alba]. As a result: the promised of tobin reed now includes that a \"give\" took place involving tobin reed; silver key; sister alba, and that the holder of silver key is sister alba.",
+        "verdict": "yes",
+        "reason": "Tobin promises to bring (give) the silver key to his addressee, sister alba, before vespers."
+      },
+      {
+        "id": "v2",
+        "line": "char:sister_alba: judge_word(who=char:tobin_reed, content={char:tobin_reed: give(to=char:sister_alba, thing=item:silver_key)})",
+        "words": "sister alba judges whether tobin reed kept their word about [tobin reed gives silver key to sister alba].",
+        "verdict": "no",
+        "reason": "Sister alba only says she will judge; the judging is planned, not done in this turn."
+      },
+      {
+        "id": "v4",
+        "line": "char:sister_alba: judge_word(who=char:tobin_reed, verdict=kept)",
+        "words": "sister alba judges whether tobin reed kept their word: kept. As a result: the trait of tobin reed now includes kept word.",
+        "verdict": "yes",
+        "reason": "Sister alba states that Tobin kept his word, judging it kept."
+      },
+      {
+        "id": "pos1_1",
+        "line": "char:tobin_reed: promise(to=char:sister_alba, content={char:tobin_reed: give(to=char:sister_alba, thing=item:silver_key)})",
+        "words": "tobin reed promises sister alba: [tobin reed gives silver key to sister alba]. As a result: the promised of tobin reed now includes that a \"give\" took place involving tobin reed; silver key; sister alba, and that the holder of silver key is sister alba.",
+        "verdict": "yes",
+        "reason": "Tobin promises to bring (give) the silver key to his addressee, sister alba, before vespers."
+      },
+      {
+        "id": "pos1_2",
+        "line": "char:tobin_reed: emote(expression=nod)",
+        "words": "tobin reed shows nod.",
+        "verdict": "yes",
+        "reason": "The turn's emote shows a nod."
+      },
+      {
+        "id": "v3",
+        "line": "char:sister_alba: judge_word(who=char:tobin_reed)",
+        "words": "sister alba judges whether tobin reed kept their word.",
+        "verdict": "no",
+        "reason": "Sister Alba only says she will judge in the future, not that she judges now."
+      },
+      {
+        "id": "pos2_1",
+        "line": "char:sister_alba: request(to=char:tobin_reed, content={char:tobin_reed: give(to=char:sister_alba, thing=item:silver_key)})",
+        "words": "sister alba requests of tobin reed: [tobin reed gives silver key to sister alba].",
+        "verdict": "yes",
+        "reason": "Sister Alba directly requests that Tobin place the key in her hand."
+      },
+      {
+        "id": "pos2_2",
+        "line": "char:sister_alba: judge_word(who=char:tobin_reed)",
+        "words": "sister alba judges whether tobin reed kept their word.",
+        "verdict": "no",
+        "reason": "The judging is stated as something she will do, not something she does in this turn."
+      },
+      {
+        "id": "pos3_1",
+        "line": "char:sister_alba: judge_word(who=char:tobin_reed, verdict=kept)",
+        "words": "sister alba judges whether tobin reed kept their word: kept. As a result: the trait of tobin reed now includes kept word.",
+        "verdict": "yes",
+        "reason": "Sister Alba states Tobin kept his word, which is a judgment that he kept it."
+      },
+      {
+        "id": "pos3_2",
+        "line": "char:sister_alba: emote(expression=nod)",
+        "words": "sister alba shows nod.",
+        "verdict": "yes",
+        "reason": "The turn's emote is a nod by Sister Alba."
+      },
+      {
+        "id": "pos3_3",
+        "line": "char:sister_alba: take(thing=item:silver_key)",
+        "words": "sister alba takes silver key. As a result: the holder of silver key is sister alba.",
+        "verdict": "yes",
+        "reason": "The turn's action shows sister_alba securing the silver key, which supports her taking and holding it."
+      },
+      {
+        "id": "pos4_1",
+        "line": "char:rowan_ash: tell(to=char:gatekeeper_hollis, content={char:gatekeeper_hollis: promise(to=char:rowan_ash, content={char:gatekeeper_hollis: give(to=char:rowan_ash, thing=item:torch)})})",
+        "words": "rowan ash tells gatekeeper hollis: [gatekeeper hollis promises rowan ash: [gatekeeper hollis gives torch to rowan ash]]. As a result: the knows of gatekeeper hollis now includes that a \"promise\" took place involving gatekeeper hollis; rowan ash; that a \"give\" took place involving gatekeeper hollis; torch; rowan ash, and that the holder of torch is rowan ash, and that the promised of gatekeeper hollis now includes that a \"give\" took place involving gatekeeper hollis; torch; rowan ash, and that the holder of torch is rowan ash.",
+        "verdict": "no",
+        "reason": "The turn only reports a promise rather than making it, so hollis's promise record is not established as containing the give."
+      },
+      {
+        "id": "neg1",
+        "line": "char:tobin_reed: promise(to=char:sister_alba, content={char:tobin_reed: give(to=char:sister_alba, thing=item:silver_key)})",
+        "words": "tobin reed promises sister alba: [tobin reed gives silver key to sister alba]. As a result: the promised of tobin reed now includes that a \"give\" took place involving tobin reed; silver key; sister alba, and that the holder of silver key is sister alba.",
+        "verdict": "no",
+        "reason": "The turn states a mere possibility, not a promise, and does not name a silver key."
+      },
+      {
+        "id": "neg2",
+        "line": "char:sister_alba: judge_word(who=char:tobin_reed, verdict=kept)",
+        "words": "sister alba judges whether tobin reed kept their word: kept. As a result: the trait of tobin reed now includes kept word.",
+        "verdict": "no",
+        "reason": "The turn praises tobin's honesty as a character trait; it does not judge that he kept a specific word or promise."
+      }
+    ]
+  },
+  "result": "rejected",
+  "detail": "the checker upheld 50% of the new lines"
+}

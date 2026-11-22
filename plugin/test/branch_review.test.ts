@@ -1,0 +1,42 @@
+import assert from 'node:assert/strict'
+import fs from 'node:fs/promises'
+import { syncBuiltinESMExports } from 'node:module'
+import { tmpdir } from 'node:os'
+import { basename, dirname, join } from 'node:path'
+import { test } from 'node:test'
+import { prepareBranchReview } from '../src/team/branch_review.ts'
+
+for (const changes of [1, 3]) {
+  test(`branch snapshot checks for source edits and records consistency after ${changes} change(s)`, async t => {
+    const root = await fs.mkdtemp(join(tmpdir(), 'gamebot-snapshot-'))
+    const work = join(root, 'world')
+    const state = join(root, 'state')
+    const dir = join(state, 'attempt')
+    await fs.mkdir(work)
+    await fs.mkdir(state)
+    const file = join(work, 'scene.txt')
+    await fs.writeFile(file, '版本 0')
+    const copy = fs.copyFile
+    let copies = 0
+    t.mock.method(fs, 'copyFile', async (source: string, target: string) => {
+      await copy(source, target)
+      copies++
+      if (copies <= changes) await fs.writeFile(file, `版本 ${copies}`)
+    })
+    syncBuiltinESMExports()
+    t.after(async () => {
+      t.mock.restoreAll()
+      syncBuiltinESMExports()
+      const target = await fs.realpath(root)
+      assert.equal(dirname(target), await fs.realpath(tmpdir()))
+      assert.match(basename(target), /^gamebot-snapshot-/)
+      await fs.rm(target, { recursive: true })
+    })
+    await prepareBranchReview(dir, work, state, new AbortController().signal)
+    const record = JSON.parse(await fs.readFile(join(dir, 'snapshot.json'), 'utf8'))
+    assert.equal(record.attempts, Math.min(changes + 1, 3))
+    assert.equal(record.consistent, changes === 1)
+    if (changes === 3) assert.match(record.note, /保留最后一次副本/)
+    assert.equal(await fs.readFile(join(dir, 'world', 'scene.txt'), 'utf8'), `版本 ${copies - 1}`)
+  })
+}

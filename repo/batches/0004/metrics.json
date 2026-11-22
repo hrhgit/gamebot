@@ -1,0 +1,89 @@
+{
+  "batch": 4,
+  "grammarBefore": 15,
+  "grammarAfter": 15,
+  "turns": 24,
+  "faithfulness": 0.978,
+  "judged": {
+    "yes": 45,
+    "no": 1,
+    "disputed": 0
+  },
+  "lightMatch": 0.667,
+  "light": {
+    "match": 8,
+    "unmapped": 4,
+    "missing": 0
+  },
+  "sameEffect": 1,
+  "sameEffectTurns": {
+    "same": 1,
+    "compared": 1
+  },
+  "coverage": 0.104,
+  "size": {
+    "verbs": 15,
+    "roles": 13,
+    "facts": 8,
+    "numbers": 2,
+    "effects": 15
+  },
+  "panelSplit": 0.031,
+  "patches": {
+    "proposed": 3,
+    "accepted": 0,
+    "rejected": 3,
+    "covered": 0
+  },
+  "calls": {
+    "poser": 1,
+    "annotator": 26,
+    "checker": 10,
+    "arbiter": 21,
+    "predictor": 6,
+    "manager": 1,
+    "proposer": 10,
+    "tester": 1
+  },
+  "seconds": 2528,
+  "rule": {
+    "rulesBefore": 0,
+    "rulesAfter": 1,
+    "rules": 1,
+    "questions": 1,
+    "firstPass": 0,
+    "outcomes": {
+      "fits": 0,
+      "no_rule": 1,
+      "missing_must": 0,
+      "has_must_not": 0,
+      "outside": 0
+    },
+    "blocked": 3,
+    "unwritable": 7,
+    "storedPass": 1,
+    "frozenPass": null,
+    "predictorMiss": {
+      "missed": 0,
+      "of": 0
+    },
+    "patches": {
+      "proposed": 1,
+      "accepted": 1,
+      "rejected": 0,
+      "needsBase": 0
+    },
+    "neighbours": {
+      "asked": 2,
+      "fit": 2
+    },
+    "repetition": 0,
+    "conflicts": 0,
+    "invalidated": 0,
+    "sameEffectGaps": 0,
+    "callShare": {
+      "base": 0.829,
+      "rule": 0.171
+    }
+  }
+}

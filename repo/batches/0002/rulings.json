@@ -1,0 +1,75 @@
+[
+  {
+    "case": "c2-1",
+    "turn": "1:E1.T06",
+    "writers": [
+      "a",
+      "b"
+    ],
+    "line": "char:person_who_adventured_the_cave_but_has_been_injured_and_is_awaiting_either_a_rescuer_or_death: give(to=char:small_foxes_who_have_made_the_ice_cave_their_home, thing=item:water)",
+    "verdict": "yes",
+    "strength": "soft",
+    "answers": [
+      {
+        "seat": "c1",
+        "answer": "yes",
+        "quote": "give water to small foxes who have made the ice cave their home.",
+        "quoteOk": true,
+        "reason": "The action shows the injured person giving water to the small foxes, making them the holder."
+      }
+    ]
+  },
+  {
+    "case": "c2-2",
+    "turn": "1:E1.T12",
+    "writers": [
+      "a",
+      "b"
+    ],
+    "line": "char:person_who_adventured_the_cave_but_has_been_injured_and_is_awaiting_either_a_rescuer_or_death: give(to=char:small_foxes_who_have_made_the_ice_cave_their_home, thing=item:torch)",
+    "verdict": "yes",
+    "strength": "soft",
+    "answers": [
+      {
+        "seat": "c1",
+        "answer": "yes",
+        "quote": "give torch to small foxes who have made the ice cave their home.",
+        "quoteOk": true,
+        "reason": "The action shows the injured person giving the torch to the small foxes, making them the holder."
+      }
+    ]
+  },
+  {
+    "case": "c2-3",
+    "turn": "1:E1.T13",
+    "writers": [
+      "a"
+    ],
+    "line": "char:small_foxes_who_have_made_the_ice_cave_their_home: tell(to=char:person_who_adventured_the_cave_but_has_been_injured_and_is_awaiting_either_a_rescuer_or_death, content={char:small_foxes_who_have_made_the_ice_cave_their_home: go(place=loc:ice_cave)})",
+    "verdict": "no",
+    "strength": "hard",
+    "answers": [
+      {
+        "seat": "seat1",
+        "answer": "no",
+        "quote": "I'll be back shortly.",
+        "quoteOk": true,
+        "reason": "The fox says it will return shortly, implying it leaves, but the turn never states that it goes to the ice cave."
+      },
+      {
+        "seat": "seat2",
+        "answer": "no",
+        "quote": "I'll be back shortly.",
+        "quoteOk": true,
+        "reason": "The turn only says the fox will return shortly; it never states the fox goes to the ice cave or that the fox's location is the ice cave."
+      },
+      {
+        "seat": "seat3",
+        "answer": "no",
+        "quote": "I'll be back shortly.",
+        "quoteOk": true,
+        "reason": "The turn only says the fox will return shortly; it does not state that the fox goes to the ice cave, which is already where the fox resides."
+      }
+    ]
+  }
+]

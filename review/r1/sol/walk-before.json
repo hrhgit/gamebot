@@ -1,0 +1,7506 @@
+{
+  "world": "play",
+  "seeds": [
+    1,
+    7
+  ],
+  "limitPerSeed": 12500,
+  "states": 10503,
+  "expanded": 4280,
+  "choices": 25000,
+  "cancels": 1597,
+  "timeComparisons": 1526,
+  "coverage": {
+    "places": 113,
+    "characters": 20,
+    "items": 42
+  },
+  "unvisited": {
+    "places": [
+      "loc:pinewood_clearing",
+      "loc:bridge_north",
+      "loc:bridge_span_n",
+      "loc:bridge_mid",
+      "loc:bridge_rail",
+      "loc:bridge_shallows",
+      "loc:east_bank_wharf",
+      "loc:east_bank_reeds",
+      "loc:east_bank_track",
+      "loc:riverside_track",
+      "loc:track_fork_lake",
+      "loc:riverside_track_s",
+      "loc:caravan_old_camp",
+      "loc:east_bank_south",
+      "loc:lake_north_shore",
+      "loc:lake_shingle",
+      "loc:lake_island",
+      "loc:lake_birch",
+      "loc:lake_altar",
+      "loc:lake_keeper_hut",
+      "loc:lake_east_shore",
+      "loc:lake_steps",
+      "loc:lake_shallows",
+      "loc:city_gate_south",
+      "loc:city_wall_west",
+      "loc:city_gate_east",
+      "loc:market_west",
+      "loc:market_butcher",
+      "loc:market_east",
+      "loc:herb_market",
+      "loc:city_inn",
+      "loc:city_fountain",
+      "loc:cathedral_front",
+      "loc:cathedral",
+      "loc:cathedral_lane",
+      "loc:city_corner_se",
+      "loc:cooper",
+      "loc:lane_east",
+      "loc:queen_chamber",
+      "loc:night_room",
+      "loc:west_gate",
+      "loc:west_road",
+      "loc:west_boundary",
+      "loc:castle_outer",
+      "loc:castle_hall",
+      "loc:castle_corridor",
+      "loc:castle_kitchen_door",
+      "loc:castle_stables",
+      "loc:castle_kitchen",
+      "loc:castle_chapel",
+      "loc:queen_chamber_door",
+      "loc:castle_tower_stairs",
+      "loc:king_chamber",
+      "loc:castle_tower_top"
+    ],
+    "characters": [
+      "char:watchman",
+      "char:queen",
+      "char:steward",
+      "char:royal_healer",
+      "char:captain",
+      "char:caravan_master",
+      "char:herb_woman",
+      "char:lake_keeper",
+      "char:lake_spirit",
+      "char:kitchen_girl",
+      "char:king",
+      "char:tax_collector",
+      "char:cathedral_monk",
+      "char:city_child",
+      "char:tavern_boy",
+      "char:stable_hand",
+      "char:lake_girl",
+      "char:iron_monger",
+      "char:flower_girl",
+      "char:beggar",
+      "char:king_courier",
+      "char:noble",
+      "char:maid",
+      "char:cooper",
+      "char:butcher",
+      "char:border_guard",
+      "char:pilgrim",
+      "char:patient",
+      "char:waiting_woman",
+      "char:gate_guard"
+    ],
+    "items": [
+      "item:dried_herb",
+      "item:silver_ring",
+      "item:iron_ingot",
+      "item:lake_water",
+      "item:royal_seal",
+      "item:lock",
+      "item:old_chronicle",
+      "item:royal_letter",
+      "item:wet_ribbon",
+      "item:tax_ledger",
+      "item:sealed_note",
+      "item:rope_coil",
+      "item:apple",
+      "item:lake_flat_stone",
+      "item:castle_bell",
+      "item:empty_barrel",
+      "item:night_roster",
+      "item:queen_cloak",
+      "item:order_book",
+      "item:healer_notes",
+      "item:castle_throne",
+      "item:window_light",
+      "item:kitchen_pot",
+      "item:blank_paper",
+      "item:lake_steps_stone",
+      "item:butcher_scale",
+      "item:beggar_bowl",
+      "item:cathedral_bell",
+      "item:market_cage",
+      "item:short_blade"
+    ]
+  },
+  "findings": {
+    "cancel-only | item:well_bucket | 看里面": {
+      "seed": 1,
+      "picks": [
+        3,
+        5,
+        3
+      ],
+      "text": "里面有什么？"
+    },
+    "time-only | item:village_well | 打一桶水": {
+      "seed": 1,
+      "picks": [
+        3,
+        6,
+        1
+      ],
+      "text": "你打一桶水。",
+      "step": 2
+    },
+    "time-only | item:village_well | 往下看": {
+      "seed": 1,
+      "picks": [
+        3,
+        6,
+        2
+      ],
+      "text": "你往下看。",
+      "step": 2
+    },
+    "time-only | item:stall_table | 拿起一样看看": {
+      "seed": 1,
+      "picks": [
+        3,
+        4,
+        5,
+        3
+      ],
+      "text": "你拿起一样看看。",
+      "step": 3
+    },
+    "cancel-only | item:chapel_hatch | 看里面": {
+      "seed": 1,
+      "picks": [
+        3,
+        3,
+        3,
+        6,
+        1
+      ],
+      "text": "里面有什么？"
+    },
+    "time-only | item:chapel_altar | 跪下来": {
+      "seed": 1,
+      "picks": [
+        3,
+        3,
+        3,
+        7,
+        1
+      ],
+      "text": "你跪下来。",
+      "step": 4
+    },
+    "time-only | item:chapel_altar | 摸一摸石面": {
+      "seed": 1,
+      "picks": [
+        3,
+        3,
+        3,
+        7,
+        2
+      ],
+      "text": "你摸一摸石面。",
+      "step": 4
+    },
+    "time-only | item:forge_fire | 烤烤手": {
+      "seed": 1,
+      "picks": [
+        3,
+        4,
+        4,
+        5,
+        1
+      ],
+      "text": "你烤烤手。",
+      "step": 4
+    },
+    "time-only | item:forge_fire | 拨一拨火": {
+      "seed": 1,
+      "picks": [
+        3,
+        4,
+        4,
+        5,
+        2
+      ],
+      "text": "你拨一拨火。",
+      "step": 4
+    },
+    "cancel-only | item:oar_chest | 看里面": {
+      "seed": 1,
+      "picks": [
+        2,
+        1,
+        1,
+        1,
+        6,
+        1
+      ],
+      "text": "里面有什么？"
+    },
+    "time-only | item:inn_hearth | 烤烤手": {
+      "seed": 1,
+      "picks": [
+        2,
+        1,
+        2,
+        3,
+        3,
+        9,
+        1
+      ],
+      "text": "你烤烤手。",
+      "step": 6
+    },
+    "time-only | item:inn_hearth | 拨一拨火": {
+      "seed": 1,
+      "picks": [
+        2,
+        1,
+        2,
+        3,
+        3,
+        9,
+        2
+      ],
+      "text": "你拨一拨火。",
+      "step": 6
+    },
+    "time-only | item:scarecrow | 站到它旁边": {
+      "seed": 1,
+      "picks": [
+        3,
+        4,
+        4,
+        4,
+        3,
+        5,
+        4
+      ],
+      "text": "你站到它旁边。",
+      "step": 6
+    },
+    "time-only | item:barrow_marker | 念碑上的字": {
+      "seed": 1,
+      "picks": [
+        1,
+        2,
+        3,
+        1,
+        1,
+        1,
+        1,
+        1,
+        4,
+        3,
+        1,
+        2,
+        3,
+        1
+      ],
+      "text": "你念碑上的字。",
+      "step": 13
+    },
+    "time-only | item:barrow_marker | 放一块石头上去": {
+      "seed": 1,
+      "picks": [
+        1,
+        2,
+        3,
+        1,
+        1,
+        1,
+        1,
+        1,
+        4,
+        3,
+        1,
+        2,
+        3,
+        2
+      ],
+      "text": "你放一块石头上去。",
+      "step": 13
+    },
+    "time-only | item:barrow_marker | 站一会儿": {
+      "seed": 1,
+      "picks": [
+        1,
+        2,
+        3,
+        1,
+        1,
+        1,
+        1,
+        1,
+        4,
+        3,
+        1,
+        2,
+        3,
+        3
+      ],
+      "text": "你站一会儿。",
+      "step": 13
+    },
+    "time-only | item:human_bone | 念碑上的字": {
+      "seed": 1,
+      "picks": [
+        1,
+        2,
+        3,
+        1,
+        1,
+        1,
+        1,
+        1,
+        4,
+        3,
+        1,
+        4,
+        4,
+        3
+      ],
+      "text": "你念碑上的字。",
+      "step": 13
+    },
+    "time-only | item:human_bone | 放一块石头上去": {
+      "seed": 1,
+      "picks": [
+        1,
+        2,
+        3,
+        1,
+        1,
+        1,
+        1,
+        1,
+        4,
+        3,
+        1,
+        4,
+        4,
+        4
+      ],
+      "text": "你放一块石头上去。",
+      "step": 13
+    },
+    "time-only | item:human_bone | 站一会儿": {
+      "seed": 1,
+      "picks": [
+        1,
+        2,
+        3,
+        1,
+        1,
+        1,
+        1,
+        1,
+        4,
+        3,
+        1,
+        4,
+        4,
+        5
+      ],
+      "text": "你站一会儿。",
+      "step": 13
+    },
+    "time-only | item:wreck_lantern | 点着": {
+      "seed": 1,
+      "picks": [
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        2,
+        2,
+        1,
+        1,
+        3,
+        1
+      ],
+      "text": "你点着。",
+      "step": 13
+    },
+    "cancel-only | item:cave_pot | 看里面": {
+      "seed": 1,
+      "picks": [
+        1,
+        2,
+        3,
+        1,
+        1,
+        1,
+        1,
+        1,
+        4,
+        3,
+        3,
+        3,
+        2,
+        5,
+        1
+      ],
+      "text": "里面有什么？"
+    },
+    "time-only | item:witch_salt | 闻一闻": {
+      "seed": 1,
+      "picks": [
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        2,
+        2,
+        2,
+        8,
+        6,
+        3
+      ],
+      "text": "你闻一闻。",
+      "step": 13
+    },
+    "time-only | item:witch_fire | 烤烤手": {
+      "seed": 1,
+      "picks": [
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        2,
+        2,
+        2,
+        8,
+        7,
+        1
+      ],
+      "text": "你烤烤手。",
+      "step": 13
+    },
+    "time-only | item:witch_fire | 拨一拨火": {
+      "seed": 1,
+      "picks": [
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        2,
+        2,
+        2,
+        8,
+        7,
+        2
+      ],
+      "text": "你拨一拨火。",
+      "step": 13
+    },
+    "time-only | item:dry_herb_bundle | 闻一闻": {
+      "seed": 1,
+      "picks": [
+        3,
+        3,
+        3,
+        4,
+        5,
+        1,
+        5,
+        3
+      ],
+      "text": "你闻一闻。",
+      "step": 6
+    },
+    "time-only | item:candle | 点着": {
+      "seed": 1,
+      "picks": [
+        3,
+        3,
+        3,
+        4,
+        6,
+        1,
+        5,
+        3
+      ],
+      "text": "你点着。",
+      "step": 6
+    }
+  },
+  "locations": {
+    "loc:village_road_fork": {
+      "seed": 1,
+      "picks": []
+    },
+    "loc:village_road_east": {
+      "seed": 1,
+      "picks": [
+        1
+      ]
+    },
+    "loc:north_field_ridge": {
+      "seed": 1,
+      "picks": [
+        2
+      ]
+    },
+    "loc:square_well": {
+      "seed": 1,
+      "picks": [
+        3
+      ]
+    },
+    "loc:village_road_mid": {
+      "seed": 1,
+      "picks": [
+        4
+      ]
+    },
+    "loc:village_road": {
+      "seed": 1,
+      "picks": [
+        1,
+        2
+      ]
+    },
+    "loc:north_field": {
+      "seed": 1,
+      "picks": [
+        2,
+        1
+      ]
+    },
+    "loc:square_east": {
+      "seed": 1,
+      "picks": [
+        2,
+        2
+      ]
+    },
+    "loc:square_center": {
+      "seed": 1,
+      "picks": [
+        3,
+        3
+      ]
+    },
+    "loc:square_north": {
+      "seed": 1,
+      "picks": [
+        3,
+        4
+      ]
+    },
+    "loc:village_road_south": {
+      "seed": 1,
+      "picks": [
+        4,
+        4
+      ]
+    },
+    "loc:village_road_north": {
+      "seed": 1,
+      "picks": [
+        1,
+        2,
+        3
+      ]
+    },
+    "loc:north_field_river": {
+      "seed": 1,
+      "picks": [
+        2,
+        1,
+        1
+      ]
+    },
+    "loc:east_lane": {
+      "seed": 1,
+      "picks": [
+        2,
+        1,
+        2
+      ]
+    },
+    "loc:square_south": {
+      "seed": 1,
+      "picks": [
+        2,
+        2,
+        3
+      ]
+    },
+    "loc:chapel_altar": {
+      "seed": 1,
+      "picks": [
+        3,
+        3,
+        3
+      ]
+    },
+    "loc:square": {
+      "seed": 1,
+      "picks": [
+        3,
+        3,
+        4
+      ]
+    },
+    "loc:forge_hearth": {
+      "seed": 1,
+      "picks": [
+        3,
+        4,
+        4
+      ]
+    },
+    "loc:road_south_end": {
+      "seed": 1,
+      "picks": [
+        1,
+        2,
+        3,
+        1
+      ]
+    },
+    "loc:wharf": {
+      "seed": 1,
+      "picks": [
+        2,
+        1,
+        1,
+        1
+      ]
+    },
+    "loc:east_lane_south": {
+      "seed": 1,
+      "picks": [
+        2,
+        1,
+        2,
+        3
+      ]
+    },
+    "loc:south_lane_east": {
+      "seed": 1,
+      "picks": [
+        2,
+        2,
+        3,
+        3
+      ]
+    },
+    "loc:south_lane_s": {
+      "seed": 1,
+      "picks": [
+        3,
+        3,
+        3,
+        3
+      ]
+    },
+    "loc:chapel": {
+      "seed": 1,
+      "picks": [
+        3,
+        3,
+        3,
+        4
+      ]
+    },
+    "loc:square_west": {
+      "seed": 1,
+      "picks": [
+        3,
+        3,
+        4,
+        4
+      ]
+    },
+    "loc:forge": {
+      "seed": 1,
+      "picks": [
+        3,
+        4,
+        4,
+        4
+      ]
+    },
+    "loc:road_1": {
+      "seed": 1,
+      "picks": [
+        1,
+        2,
+        3,
+        1,
+        1
+      ]
+    },
+    "loc:wharf_jetty": {
+      "seed": 1,
+      "picks": [
+        2,
+        1,
+        1,
+        1,
+        2
+      ]
+    },
+    "loc:inn": {
+      "seed": 1,
+      "picks": [
+        2,
+        1,
+        2,
+        3,
+        3
+      ]
+    },
+    "loc:south_lane_e1": {
+      "seed": 1,
+      "picks": [
+        2,
+        2,
+        3,
+        3,
+        3
+      ]
+    },
+    "loc:south_field_n5": {
+      "seed": 1,
+      "picks": [
+        3,
+        3,
+        3,
+        3,
+        3
+      ]
+    },
+    "loc:south_lane_mid": {
+      "seed": 1,
+      "picks": [
+        3,
+        3,
+        3,
+        3,
+        4
+      ]
+    },
+    "loc:south_lane_upper": {
+      "seed": 1,
+      "picks": [
+        3,
+        3,
+        3,
+        4,
+        4
+      ]
+    },
+    "loc:forge_door": {
+      "seed": 1,
+      "picks": [
+        3,
+        3,
+        4,
+        4,
+        4
+      ]
+    },
+    "loc:west_field_wheat": {
+      "seed": 1,
+      "picks": [
+        3,
+        4,
+        4,
+        4,
+        3
+      ]
+    },
+    "loc:road_fork": {
+      "seed": 1,
+      "picks": [
+        1,
+        2,
+        3,
+        1,
+        1,
+        1
+      ]
+    },
+    "loc:inn_back": {
+      "seed": 1,
+      "picks": [
+        2,
+        1,
+        1,
+        1,
+        2,
+        3
+      ]
+    },
+    "loc:south_lane_east_end": {
+      "seed": 1,
+      "picks": [
+        2,
+        1,
+        2,
+        3,
+        3,
+        3
+      ]
+    },
+    "loc:south_field_n6": {
+      "seed": 1,
+      "picks": [
+        2,
+        2,
+        3,
+        3,
+        3,
+        3
+      ]
+    },
+    "loc:south_field_s4": {
+      "seed": 1,
+      "picks": [
+        3,
+        3,
+        3,
+        3,
+        3,
+        3
+      ]
+    },
+    "loc:south_field_n4": {
+      "seed": 1,
+      "picks": [
+        3,
+        3,
+        3,
+        3,
+        3,
+        4
+      ]
+    },
+    "loc:south_lane_w2": {
+      "seed": 1,
+      "picks": [
+        3,
+        3,
+        3,
+        3,
+        4,
+        4
+      ]
+    },
+    "loc:south_lane_north": {
+      "seed": 1,
+      "picks": [
+        3,
+        3,
+        3,
+        4,
+        4,
+        4
+      ]
+    },
+    "loc:west_field_fence": {
+      "seed": 1,
+      "picks": [
+        3,
+        3,
+        4,
+        4,
+        4,
+        4
+      ]
+    },
+    "loc:willow_west_edge": {
+      "seed": 1,
+      "picks": [
+        3,
+        4,
+        4,
+        4,
+        3,
+        1
+      ]
+    },
+    "loc:west_field_north": {
+      "seed": 1,
+      "picks": [
+        3,
+        4,
+        4,
+        4,
+        3,
+        4
+      ]
+    },
+    "loc:road_2": {
+      "seed": 1,
+      "picks": [
+        1,
+        2,
+        3,
+        1,
+        1,
+        1,
+        1
+      ]
+    },
+    "loc:road_ruts": {
+      "seed": 1,
+      "picks": [
+        1,
+        2,
+        3,
+        1,
+        1,
+        1,
+        2
+      ]
+    },
+    "loc:road_west_grass": {
+      "seed": 1,
+      "picks": [
+        1,
+        2,
+        3,
+        1,
+        1,
+        1,
+        4
+      ]
+    },
+    "loc:fisher_hut": {
+      "seed": 1,
+      "picks": [
+        2,
+        1,
+        1,
+        1,
+        2,
+        3,
+        2
+      ]
+    },
+    "loc:south_field_river": {
+      "seed": 1,
+      "picks": [
+        2,
+        1,
+        2,
+        3,
+        3,
+        3,
+        3
+      ]
+    },
+    "loc:south_field_s5": {
+      "seed": 1,
+      "picks": [
+        2,
+        2,
+        3,
+        3,
+        3,
+        3,
+        3
+      ]
+    },
+    "loc:south_field_gate": {
+      "seed": 1,
+      "picks": [
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3
+      ]
+    },
+    "loc:south_field_n3": {
+      "seed": 1,
+      "picks": [
+        3,
+        3,
+        3,
+        3,
+        3,
+        4,
+        4
+      ]
+    },
+    "loc:south_lane_w1": {
+      "seed": 1,
+      "picks": [
+        3,
+        3,
+        3,
+        3,
+        4,
+        4,
+        4
+      ]
+    },
+    "loc:west_field_corner": {
+      "seed": 1,
+      "picks": [
+        3,
+        3,
+        3,
+        4,
+        4,
+        4,
+        4
+      ]
+    },
+    "loc:west_field": {
+      "seed": 1,
+      "picks": [
+        3,
+        3,
+        4,
+        4,
+        4,
+        4,
+        4
+      ]
+    },
+    "loc:willow_deep": {
+      "seed": 1,
+      "picks": [
+        3,
+        4,
+        4,
+        4,
+        3,
+        1,
+        1
+      ]
+    },
+    "loc:willow_grove": {
+      "seed": 1,
+      "picks": [
+        3,
+        4,
+        4,
+        4,
+        3,
+        1,
+        3
+      ]
+    },
+    "loc:road_north": {
+      "seed": 1,
+      "picks": [
+        1,
+        2,
+        3,
+        1,
+        1,
+        1,
+        1,
+        1
+      ]
+    },
+    "loc:pinewood_mouth": {
+      "seed": 1,
+      "picks": [
+        1,
+        2,
+        3,
+        1,
+        1,
+        1,
+        2,
+        1
+      ]
+    },
+    "loc:riverbank": {
+      "seed": 1,
+      "picks": [
+        2,
+        1,
+        1,
+        1,
+        2,
+        3,
+        2,
+        2
+      ]
+    },
+    "loc:south_field_s6": {
+      "seed": 1,
+      "picks": [
+        2,
+        1,
+        2,
+        3,
+        3,
+        3,
+        3,
+        3
+      ]
+    },
+    "loc:south_track_north": {
+      "seed": 1,
+      "picks": [
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3
+      ]
+    },
+    "loc:south_field_s3": {
+      "seed": 1,
+      "picks": [
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        4
+      ]
+    },
+    "loc:south_field_paddy": {
+      "seed": 1,
+      "picks": [
+        3,
+        3,
+        3,
+        3,
+        3,
+        4,
+        4,
+        4
+      ]
+    },
+    "loc:south_lane_west_end": {
+      "seed": 1,
+      "picks": [
+        3,
+        3,
+        3,
+        3,
+        4,
+        4,
+        4,
+        4
+      ]
+    },
+    "loc:west_field_end": {
+      "seed": 1,
+      "picks": [
+        3,
+        3,
+        3,
+        4,
+        4,
+        4,
+        4,
+        4
+      ]
+    },
+    "loc:willow_north_tip": {
+      "seed": 1,
+      "picks": [
+        3,
+        4,
+        4,
+        4,
+        3,
+        1,
+        1,
+        2
+      ]
+    },
+    "loc:road_north_end": {
+      "seed": 1,
+      "picks": [
+        1,
+        2,
+        3,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1
+      ]
+    },
+    "loc:road_dry_willow": {
+      "seed": 1,
+      "picks": [
+        1,
+        2,
+        3,
+        1,
+        1,
+        1,
+        1,
+        1,
+        2
+      ]
+    },
+    "loc:road_west_pit": {
+      "seed": 1,
+      "picks": [
+        1,
+        2,
+        3,
+        1,
+        1,
+        1,
+        1,
+        1,
+        4
+      ]
+    },
+    "loc:pinewood_1": {
+      "seed": 1,
+      "picks": [
+        1,
+        2,
+        3,
+        1,
+        1,
+        1,
+        2,
+        1,
+        1
+      ]
+    },
+    "loc:pinewood_old": {
+      "seed": 1,
+      "picks": [
+        1,
+        2,
+        3,
+        1,
+        1,
+        1,
+        2,
+        1,
+        2
+      ]
+    },
+    "loc:riverbank_down": {
+      "seed": 1,
+      "picks": [
+        2,
+        1,
+        1,
+        1,
+        2,
+        3,
+        2,
+        2,
+        2
+      ]
+    },
+    "loc:swamp_edge": {
+      "seed": 1,
+      "picks": [
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        2
+      ]
+    },
+    "loc:south_field_s2": {
+      "seed": 1,
+      "picks": [
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        4,
+        3
+      ]
+    },
+    "loc:south_field_n2": {
+      "seed": 1,
+      "picks": [
+        3,
+        3,
+        3,
+        3,
+        3,
+        4,
+        4,
+        4,
+        4
+      ]
+    },
+    "loc:south_field_west": {
+      "seed": 1,
+      "picks": [
+        3,
+        3,
+        3,
+        3,
+        4,
+        4,
+        4,
+        4,
+        4
+      ]
+    },
+    "loc:bridge_south": {
+      "seed": 1,
+      "picks": [
+        1,
+        2,
+        3,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1
+      ]
+    },
+    "loc:road_river_willows": {
+      "seed": 1,
+      "picks": [
+        1,
+        2,
+        3,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        2
+      ]
+    },
+    "loc:road_river_rocks": {
+      "seed": 1,
+      "picks": [
+        1,
+        2,
+        3,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        4
+      ]
+    },
+    "loc:barrow_steps": {
+      "seed": 1,
+      "picks": [
+        1,
+        2,
+        3,
+        1,
+        1,
+        1,
+        1,
+        1,
+        4,
+        3
+      ]
+    },
+    "loc:pinewood_fallen": {
+      "seed": 1,
+      "picks": [
+        1,
+        2,
+        3,
+        1,
+        1,
+        1,
+        2,
+        1,
+        1,
+        1
+      ]
+    },
+    "loc:pinewood_dead": {
+      "seed": 1,
+      "picks": [
+        1,
+        2,
+        3,
+        1,
+        1,
+        1,
+        2,
+        1,
+        2,
+        3
+      ]
+    },
+    "loc:swamp_mire": {
+      "seed": 1,
+      "picks": [
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        2,
+        2
+      ]
+    },
+    "loc:swamp_reeds": {
+      "seed": 1,
+      "picks": [
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        2,
+        3
+      ]
+    },
+    "loc:south_field_s1": {
+      "seed": 1,
+      "picks": [
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        4,
+        3,
+        3
+      ]
+    },
+    "loc:south_field_n1": {
+      "seed": 1,
+      "picks": [
+        3,
+        3,
+        3,
+        3,
+        3,
+        4,
+        4,
+        4,
+        4,
+        4
+      ]
+    },
+    "loc:bridge_span_s": {
+      "seed": 1,
+      "picks": [
+        1,
+        2,
+        3,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1
+      ]
+    },
+    "loc:barrow_graves": {
+      "seed": 1,
+      "picks": [
+        1,
+        2,
+        3,
+        1,
+        1,
+        1,
+        1,
+        1,
+        4,
+        3,
+        1
+      ]
+    },
+    "loc:barrow_below": {
+      "seed": 1,
+      "picks": [
+        1,
+        2,
+        3,
+        1,
+        1,
+        1,
+        1,
+        1,
+        4,
+        3,
+        3
+      ]
+    },
+    "loc:pinewood_2": {
+      "seed": 1,
+      "picks": [
+        1,
+        2,
+        3,
+        1,
+        1,
+        1,
+        2,
+        1,
+        1,
+        1,
+        1
+      ]
+    },
+    "loc:pinewood_trail": {
+      "seed": 1,
+      "picks": [
+        1,
+        2,
+        3,
+        1,
+        1,
+        1,
+        2,
+        1,
+        2,
+        3,
+        2
+      ]
+    },
+    "loc:swamp_float": {
+      "seed": 1,
+      "picks": [
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        2,
+        2,
+        1
+      ]
+    },
+    "loc:witch_hut": {
+      "seed": 1,
+      "picks": [
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        2,
+        2,
+        2
+      ]
+    },
+    "loc:swamp_deep": {
+      "seed": 1,
+      "picks": [
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        2,
+        3,
+        3
+      ]
+    },
+    "loc:south_field_far": {
+      "seed": 1,
+      "picks": [
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        4,
+        3,
+        3,
+        3
+      ]
+    },
+    "loc:barrow_slope": {
+      "seed": 1,
+      "picks": [
+        1,
+        2,
+        3,
+        1,
+        1,
+        1,
+        1,
+        1,
+        4,
+        3,
+        1,
+        1
+      ]
+    },
+    "loc:barrow_stone": {
+      "seed": 1,
+      "picks": [
+        1,
+        2,
+        3,
+        1,
+        1,
+        1,
+        1,
+        1,
+        4,
+        3,
+        1,
+        2
+      ]
+    },
+    "loc:barrow_trench": {
+      "seed": 1,
+      "picks": [
+        1,
+        2,
+        3,
+        1,
+        1,
+        1,
+        1,
+        1,
+        4,
+        3,
+        1,
+        4
+      ]
+    },
+    "loc:cave_mouth": {
+      "seed": 1,
+      "picks": [
+        1,
+        2,
+        3,
+        1,
+        1,
+        1,
+        1,
+        1,
+        4,
+        3,
+        3,
+        3
+      ]
+    },
+    "loc:pinewood_deep": {
+      "seed": 1,
+      "picks": [
+        1,
+        2,
+        3,
+        1,
+        1,
+        1,
+        2,
+        1,
+        1,
+        1,
+        1,
+        2
+      ]
+    },
+    "loc:pinewood_thicket": {
+      "seed": 1,
+      "picks": [
+        1,
+        2,
+        3,
+        1,
+        1,
+        1,
+        2,
+        1,
+        1,
+        1,
+        1,
+        3
+      ]
+    },
+    "loc:pinewood_hollow": {
+      "seed": 1,
+      "picks": [
+        1,
+        2,
+        3,
+        1,
+        1,
+        1,
+        2,
+        1,
+        2,
+        3,
+        2,
+        3
+      ]
+    },
+    "loc:swamp_wreck": {
+      "seed": 1,
+      "picks": [
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        2,
+        2,
+        1,
+        1
+      ]
+    },
+    "loc:swamp_dead_tree": {
+      "seed": 1,
+      "picks": [
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        2,
+        2,
+        2,
+        3
+      ]
+    },
+    "loc:barrow_top": {
+      "seed": 1,
+      "picks": [
+        1,
+        2,
+        3,
+        1,
+        1,
+        1,
+        1,
+        1,
+        4,
+        3,
+        1,
+        1,
+        1
+      ]
+    },
+    "loc:barrow_foot": {
+      "seed": 1,
+      "picks": [
+        1,
+        2,
+        3,
+        1,
+        1,
+        1,
+        1,
+        1,
+        4,
+        3,
+        1,
+        1,
+        3
+      ]
+    },
+    "loc:cave_hall": {
+      "seed": 1,
+      "picks": [
+        1,
+        2,
+        3,
+        1,
+        1,
+        1,
+        1,
+        1,
+        4,
+        3,
+        3,
+        3,
+        2
+      ]
+    },
+    "loc:pinewood_camp": {
+      "seed": 1,
+      "picks": [
+        1,
+        2,
+        3,
+        1,
+        1,
+        1,
+        2,
+        1,
+        1,
+        1,
+        1,
+        3,
+        2
+      ]
+    },
+    "loc:cave_deep": {
+      "seed": 1,
+      "picks": [
+        1,
+        2,
+        3,
+        1,
+        1,
+        1,
+        1,
+        1,
+        4,
+        3,
+        3,
+        3,
+        2,
+        1
+      ]
+    },
+    "loc:cave_pool": {
+      "seed": 1,
+      "picks": [
+        1,
+        2,
+        3,
+        1,
+        1,
+        1,
+        1,
+        1,
+        4,
+        3,
+        3,
+        3,
+        2,
+        2
+      ]
+    }
+  },
+  "people": {
+    "char:child_ti": {
+      "seed": 1,
+      "picks": []
+    },
+    "char:leaving_man": {
+      "seed": 1,
+      "picks": [
+        1,
+        2,
+        3
+      ]
+    },
+    "char:old_priest": {
+      "seed": 1,
+      "picks": [
+        3,
+        3,
+        3
+      ]
+    },
+    "char:dog": {
+      "seed": 1,
+      "picks": [
+        2,
+        1,
+        1,
+        1
+      ]
+    },
+    "char:smith": {
+      "seed": 1,
+      "picks": [
+        3,
+        4,
+        4,
+        4
+      ]
+    },
+    "char:ferryman": {
+      "seed": 1,
+      "picks": [
+        2,
+        1,
+        1,
+        1,
+        2
+      ]
+    },
+    "char:innkeeper": {
+      "seed": 1,
+      "picks": [
+        2,
+        1,
+        2,
+        3,
+        3
+      ]
+    },
+    "char:minstrel": {
+      "seed": 1,
+      "picks": [
+        2,
+        1,
+        2,
+        3,
+        3
+      ]
+    },
+    "char:old_soldier": {
+      "seed": 1,
+      "picks": [
+        2,
+        1,
+        1,
+        1,
+        2,
+        3
+      ]
+    },
+    "char:message_runner": {
+      "seed": 1,
+      "picks": [
+        1,
+        2,
+        3,
+        1,
+        1,
+        1,
+        1
+      ]
+    },
+    "char:fisherman": {
+      "seed": 1,
+      "picks": [
+        2,
+        1,
+        1,
+        1,
+        2,
+        3,
+        2
+      ]
+    },
+    "char:grey_wolf": {
+      "seed": 1,
+      "picks": [
+        1,
+        2,
+        3,
+        1,
+        1,
+        1,
+        2,
+        1,
+        1,
+        2
+      ]
+    },
+    "char:swamp_frog": {
+      "seed": 1,
+      "picks": [
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        2,
+        2
+      ]
+    },
+    "char:ghost_soldier": {
+      "seed": 1,
+      "picks": [
+        1,
+        2,
+        3,
+        1,
+        1,
+        1,
+        1,
+        1,
+        4,
+        3,
+        1
+      ]
+    },
+    "char:grave_digger": {
+      "seed": 1,
+      "picks": [
+        1,
+        2,
+        3,
+        1,
+        1,
+        1,
+        1,
+        1,
+        4,
+        3,
+        3
+      ]
+    },
+    "char:witch": {
+      "seed": 1,
+      "picks": [
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        2,
+        2,
+        2
+      ]
+    },
+    "char:bridge_troll": {
+      "seed": 1,
+      "picks": [
+        1,
+        2,
+        3,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1
+      ]
+    },
+    "char:deserter": {
+      "seed": 1,
+      "picks": [
+        1,
+        2,
+        3,
+        1,
+        1,
+        1,
+        2,
+        1,
+        2,
+        3,
+        2,
+        3
+      ]
+    },
+    "char:lost_traveler": {
+      "seed": 1,
+      "picks": [
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        2,
+        2,
+        2,
+        3
+      ]
+    },
+    "char:hunter": {
+      "seed": 1,
+      "picks": [
+        1,
+        2,
+        3,
+        1,
+        1,
+        1,
+        2,
+        1,
+        1,
+        1,
+        1,
+        3,
+        2
+      ]
+    }
+  },
+  "items": {
+    "item:village_flagpole": {
+      "seed": 1,
+      "picks": []
+    },
+    "item:coin": {
+      "seed": 1,
+      "picks": []
+    },
+    "item:bread": {
+      "seed": 1,
+      "picks": []
+    },
+    "item:well_bucket": {
+      "seed": 1,
+      "picks": [
+        3
+      ]
+    },
+    "item:village_well": {
+      "seed": 1,
+      "picks": [
+        3
+      ]
+    },
+    "item:stall_table": {
+      "seed": 1,
+      "picks": [
+        3,
+        4
+      ]
+    },
+    "item:village_notice": {
+      "seed": 1,
+      "picks": [
+        1,
+        2,
+        3
+      ]
+    },
+    "item:inn_sign": {
+      "seed": 1,
+      "picks": [
+        2,
+        1,
+        2
+      ]
+    },
+    "item:notice_board": {
+      "seed": 1,
+      "picks": [
+        2,
+        2,
+        3
+      ]
+    },
+    "item:chapel_hatch": {
+      "seed": 1,
+      "picks": [
+        3,
+        3,
+        3
+      ]
+    },
+    "item:chapel_altar": {
+      "seed": 1,
+      "picks": [
+        3,
+        3,
+        3
+      ]
+    },
+    "item:forge_fire": {
+      "seed": 1,
+      "picks": [
+        3,
+        4,
+        4
+      ]
+    },
+    "item:oar": {
+      "seed": 1,
+      "picks": [
+        2,
+        1,
+        1,
+        1
+      ]
+    },
+    "item:oar_chest": {
+      "seed": 1,
+      "picks": [
+        2,
+        1,
+        1,
+        1
+      ]
+    },
+    "item:candle": {
+      "seed": 1,
+      "picks": [
+        3,
+        3,
+        3,
+        4
+      ]
+    },
+    "item:dry_herb_bundle": {
+      "seed": 1,
+      "picks": [
+        3,
+        3,
+        3,
+        4
+      ]
+    },
+    "item:rusty_key": {
+      "seed": 1,
+      "picks": [
+        3,
+        4,
+        4,
+        4
+      ]
+    },
+    "item:iron_band": {
+      "seed": 1,
+      "picks": [
+        3,
+        4,
+        4,
+        4
+      ]
+    },
+    "item:ferry_boat": {
+      "seed": 1,
+      "picks": [
+        2,
+        1,
+        1,
+        1,
+        2
+      ]
+    },
+    "item:bowl_of_stew": {
+      "seed": 1,
+      "picks": [
+        2,
+        1,
+        2,
+        3,
+        3
+      ]
+    },
+    "item:wine": {
+      "seed": 1,
+      "picks": [
+        2,
+        1,
+        2,
+        3,
+        3
+      ]
+    },
+    "item:inn_hearth": {
+      "seed": 1,
+      "picks": [
+        2,
+        1,
+        2,
+        3,
+        3
+      ]
+    },
+    "item:burnt_letter": {
+      "seed": 1,
+      "picks": [
+        3,
+        3,
+        3,
+        3,
+        4
+      ]
+    },
+    "item:scarecrow": {
+      "seed": 1,
+      "picks": [
+        3,
+        4,
+        4,
+        4,
+        3
+      ]
+    },
+    "item:inn_bed": {
+      "seed": 1,
+      "picks": [
+        2,
+        1,
+        1,
+        1,
+        2,
+        3
+      ]
+    },
+    "item:fishing_net": {
+      "seed": 1,
+      "picks": [
+        2,
+        1,
+        1,
+        1,
+        2,
+        3,
+        2
+      ]
+    },
+    "item:sealed_door": {
+      "seed": 1,
+      "picks": [
+        3,
+        3,
+        3,
+        3,
+        4,
+        4,
+        4
+      ]
+    },
+    "item:willow_doll": {
+      "seed": 1,
+      "picks": [
+        3,
+        4,
+        4,
+        4,
+        3,
+        1,
+        1
+      ]
+    },
+    "item:bone": {
+      "seed": 1,
+      "picks": [
+        1,
+        2,
+        3,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        2
+      ]
+    },
+    "item:tally_stone": {
+      "seed": 1,
+      "picks": [
+        1,
+        2,
+        3,
+        1,
+        1,
+        1,
+        1,
+        1,
+        4,
+        3,
+        1
+      ]
+    },
+    "item:shovel": {
+      "seed": 1,
+      "picks": [
+        1,
+        2,
+        3,
+        1,
+        1,
+        1,
+        1,
+        1,
+        4,
+        3,
+        3
+      ]
+    },
+    "item:witch_salt": {
+      "seed": 1,
+      "picks": [
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        2,
+        2,
+        2
+      ]
+    },
+    "item:witch_fire": {
+      "seed": 1,
+      "picks": [
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        2,
+        2,
+        2
+      ]
+    },
+    "item:barrow_marker": {
+      "seed": 1,
+      "picks": [
+        1,
+        2,
+        3,
+        1,
+        1,
+        1,
+        1,
+        1,
+        4,
+        3,
+        1,
+        2
+      ]
+    },
+    "item:human_bone": {
+      "seed": 1,
+      "picks": [
+        1,
+        2,
+        3,
+        1,
+        1,
+        1,
+        1,
+        1,
+        4,
+        3,
+        1,
+        4
+      ]
+    },
+    "item:wreck_lantern": {
+      "seed": 1,
+      "picks": [
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        2,
+        2,
+        1,
+        1
+      ]
+    },
+    "item:bone_whistle": {
+      "seed": 1,
+      "picks": [
+        1,
+        2,
+        3,
+        1,
+        1,
+        1,
+        1,
+        1,
+        4,
+        3,
+        1,
+        1,
+        1
+      ]
+    },
+    "item:cave_spear": {
+      "seed": 1,
+      "picks": [
+        1,
+        2,
+        3,
+        1,
+        1,
+        1,
+        1,
+        1,
+        4,
+        3,
+        3,
+        3,
+        2
+      ]
+    },
+    "item:cave_pot": {
+      "seed": 1,
+      "picks": [
+        1,
+        2,
+        3,
+        1,
+        1,
+        1,
+        1,
+        1,
+        4,
+        3,
+        3,
+        3,
+        2
+      ]
+    },
+    "item:torch": {
+      "seed": 1,
+      "picks": [
+        1,
+        2,
+        3,
+        1,
+        1,
+        1,
+        2,
+        1,
+        1,
+        1,
+        1,
+        3,
+        2
+      ]
+    },
+    "item:hunting_knife": {
+      "seed": 1,
+      "picks": [
+        1,
+        2,
+        3,
+        1,
+        1,
+        1,
+        2,
+        1,
+        1,
+        1,
+        1,
+        3,
+        2
+      ]
+    },
+    "item:cave_slab": {
+      "seed": 1,
+      "picks": [
+        1,
+        2,
+        3,
+        1,
+        1,
+        1,
+        1,
+        1,
+        4,
+        3,
+        3,
+        3,
+        2,
+        1
+      ]
+    }
+  },
+  "samples": {
+    "char:child_ti | 说话": {
+      "seed": 1,
+      "picks": [
+        5,
+        1
+      ],
+      "text": "你想说什么？"
+    },
+    "char:child_ti | 给东西": {
+      "seed": 1,
+      "picks": [
+        5,
+        2
+      ],
+      "text": "用哪一样？"
+    },
+    "char:child_ti | 打量": {
+      "seed": 1,
+      "picks": [
+        5,
+        3
+      ],
+      "text": "你看了看小蒂。\n她用一根树枝在泥地上画东西，画完自己踩掉，再画。"
+    },
+    "item:village_flagpole | 摸一摸杆子": {
+      "seed": 1,
+      "picks": [
+        6,
+        1
+      ],
+      "text": "杆子是木头的，被雨泡得发白。绳子勒出来的亮痕在手掌下面很光滑——磨了很多年，不是一天两天。\n小蒂：「我告诉你，王上睡着了就没醒过！一个多月了！」\n你站了一会儿才动。往北的那条路，今天有人走。"
+    },
+    "item:village_flagpole | 抬头看顶上": {
+      "seed": 1,
+      "picks": [
+        6,
+        2
+      ],
+      "text": "顶上光着。杆尖上留着一小截绳头，是剪断的，不是解的。解绳子的人会解到底，剪的人不会。\n小蒂：「以前有旗的。收税的那天摘的。我看见了。」"
+    },
+    "item:village_flagpole | 踢一脚": {
+      "seed": 1,
+      "picks": [
+        6,
+        3
+      ],
+      "text": "杆子纹丝不动。埋在土里的那截比你想的深。\n小蒂：「我告诉你，王上睡着了就没醒过！一个多月了！」\n你站了一会儿才动。往北的那条路，今天有人走。"
+    },
+    "item:village_flagpole | 打量": {
+      "seed": 1,
+      "picks": [
+        6,
+        4
+      ],
+      "text": "你看了看没旗的旗杆。\n小蒂：「我告诉你，王上睡着了就没醒过！一个多月了！」\n你站了一会儿才动。往北的那条路，今天有人走。"
+    },
+    "player | 铜币": {
+      "seed": 1,
+      "picks": [
+        9,
+        1
+      ],
+      "text": "铜币就在你手上。\n几枚磨得看不清人脸的铜币，边上打了孔，大概被人串着使过。"
+    },
+    "player | 一块黑面包": {
+      "seed": 1,
+      "picks": [
+        9,
+        2
+      ],
+      "text": "一块黑面包就在你手上。\n硬得像砖，掰开里面是干的。能顶一顿。"
+    },
+    "item:well_bucket | 拿起": {
+      "seed": 1,
+      "picks": [
+        3,
+        5,
+        1
+      ],
+      "text": "你拿起了井桶。"
+    },
+    "item:well_bucket | 打量": {
+      "seed": 1,
+      "picks": [
+        3,
+        5,
+        2
+      ],
+      "text": "你看了看井桶。"
+    },
+    "item:well_bucket | 看里面": {
+      "seed": 1,
+      "picks": [
+        3,
+        5,
+        3
+      ],
+      "text": "里面有什么？"
+    },
+    "char:child_ti | 说某人/某样东西在哪": {
+      "seed": 1,
+      "picks": [
+        5,
+        1,
+        1,
+        1
+      ],
+      "text": ""
+    },
+    "char:child_ti | 说某人是做什么的": {
+      "seed": 1,
+      "picks": [
+        5,
+        1,
+        1,
+        2
+      ],
+      "text": ""
+    },
+    "char:child_ti | 说某人想要什么": {
+      "seed": 1,
+      "picks": [
+        5,
+        1,
+        1,
+        3
+      ],
+      "text": ""
+    },
+    "char:child_ti | 说某人现在怎样": {
+      "seed": 1,
+      "picks": [
+        5,
+        1,
+        1,
+        4
+      ],
+      "text": ""
+    },
+    "char:child_ti | 说某人喜欢谁": {
+      "seed": 1,
+      "picks": [
+        5,
+        1,
+        1,
+        5
+      ],
+      "text": ""
+    },
+    "char:child_ti | 说某人不喜欢谁": {
+      "seed": 1,
+      "picks": [
+        5,
+        1,
+        1,
+        6
+      ],
+      "text": ""
+    },
+    "char:child_ti | 说对方怕什么": {
+      "seed": 1,
+      "picks": [
+        5,
+        1,
+        1,
+        7
+      ],
+      "text": ""
+    },
+    "char:child_ti | 说他知不知情": {
+      "seed": 1,
+      "picks": [
+        5,
+        1,
+        1,
+        8
+      ],
+      "text": ""
+    },
+    "char:child_ti | 说东西在谁手上": {
+      "seed": 1,
+      "picks": [
+        5,
+        1,
+        1,
+        9
+      ],
+      "text": ""
+    },
+    "char:child_ti | 说这门还关着": {
+      "seed": 1,
+      "picks": [
+        5,
+        1,
+        1,
+        10
+      ],
+      "text": ""
+    },
+    "char:child_ti | 说这东西锁着": {
+      "seed": 1,
+      "picks": [
+        5,
+        1,
+        1,
+        11
+      ],
+      "text": ""
+    },
+    "char:child_ti | 说谁还挡着路": {
+      "seed": 1,
+      "picks": [
+        5,
+        1,
+        1,
+        12
+      ],
+      "text": ""
+    },
+    "char:child_ti | 说谁睡着不醒": {
+      "seed": 1,
+      "picks": [
+        5,
+        1,
+        1,
+        13
+      ],
+      "text": ""
+    },
+    "char:child_ti | 说谁给了谁东西": {
+      "seed": 1,
+      "picks": [
+        5,
+        1,
+        1,
+        14
+      ],
+      "text": ""
+    },
+    "char:child_ti | 说谁打量过谁": {
+      "seed": 1,
+      "picks": [
+        5,
+        1,
+        1,
+        15
+      ],
+      "text": ""
+    },
+    "item:village_well | 打一桶水": {
+      "seed": 1,
+      "picks": [
+        3,
+        6,
+        1
+      ],
+      "text": "你打一桶水。"
+    },
+    "item:village_well | 往下看": {
+      "seed": 1,
+      "picks": [
+        3,
+        6,
+        2
+      ],
+      "text": "你往下看。"
+    },
+    "item:village_well | 朝井里喊一声": {
+      "seed": 1,
+      "picks": [
+        3,
+        6,
+        3
+      ],
+      "text": "你朝里面喊一声。"
+    },
+    "item:village_well | 打量": {
+      "seed": 1,
+      "picks": [
+        3,
+        6,
+        4
+      ],
+      "text": "你看了看村里的井。"
+    },
+    "char:child_ti | 问某人是什么身份": {
+      "seed": 1,
+      "picks": [
+        5,
+        1,
+        2,
+        1
+      ],
+      "text": ""
+    },
+    "char:child_ti | 问谁知道这件内情": {
+      "seed": 1,
+      "picks": [
+        5,
+        1,
+        2,
+        2
+      ],
+      "text": ""
+    },
+    "char:child_ti | 问某人在哪儿": {
+      "seed": 1,
+      "picks": [
+        5,
+        1,
+        2,
+        3
+      ],
+      "text": ""
+    },
+    "char:child_ti | 问某人想要什么": {
+      "seed": 1,
+      "picks": [
+        5,
+        1,
+        2,
+        4
+      ],
+      "text": ""
+    },
+    "char:child_ti | 问对方是不是这样": {
+      "seed": 1,
+      "picks": [
+        5,
+        1,
+        2,
+        5
+      ],
+      "text": ""
+    },
+    "char:child_ti | 问对方怕什么": {
+      "seed": 1,
+      "picks": [
+        5,
+        1,
+        2,
+        6
+      ],
+      "text": ""
+    },
+    "char:child_ti | 问对方喜不喜欢": {
+      "seed": 1,
+      "picks": [
+        5,
+        1,
+        2,
+        7
+      ],
+      "text": ""
+    },
+    "char:child_ti | 问对方知不知道这件内情": {
+      "seed": 1,
+      "picks": [
+        5,
+        1,
+        2,
+        8
+      ],
+      "text": ""
+    },
+    "char:child_ti | 问这东西锁着没有": {
+      "seed": 1,
+      "picks": [
+        5,
+        1,
+        2,
+        9
+      ],
+      "text": ""
+    },
+    "char:child_ti | 问这东西开着没有": {
+      "seed": 1,
+      "picks": [
+        5,
+        1,
+        2,
+        10
+      ],
+      "text": ""
+    },
+    "char:child_ti | 问东西在谁手上": {
+      "seed": 1,
+      "picks": [
+        5,
+        1,
+        2,
+        11
+      ],
+      "text": ""
+    },
+    "char:child_ti | 问对方是不是睡着不醒": {
+      "seed": 1,
+      "picks": [
+        5,
+        1,
+        2,
+        12
+      ],
+      "text": ""
+    },
+    "char:child_ti | 问对方是不是还挡着路": {
+      "seed": 1,
+      "picks": [
+        5,
+        1,
+        2,
+        13
+      ],
+      "text": ""
+    },
+    "char:child_ti | 请对方给你一样东西": {
+      "seed": 1,
+      "picks": [
+        5,
+        1,
+        3,
+        1
+      ],
+      "text": ""
+    },
+    "char:child_ti | 请对方打开": {
+      "seed": 1,
+      "picks": [
+        5,
+        1,
+        3,
+        2
+      ],
+      "text": ""
+    },
+    "char:child_ti | 请对方关上": {
+      "seed": 1,
+      "picks": [
+        5,
+        1,
+        3,
+        3
+      ],
+      "text": ""
+    },
+    "char:child_ti | 请对方开锁": {
+      "seed": 1,
+      "picks": [
+        5,
+        1,
+        3,
+        4
+      ],
+      "text": ""
+    },
+    "char:child_ti | 请对方撞开": {
+      "seed": 1,
+      "picks": [
+        5,
+        1,
+        3,
+        5
+      ],
+      "text": ""
+    },
+    "char:child_ti | 请对方看看": {
+      "seed": 1,
+      "picks": [
+        5,
+        1,
+        3,
+        6
+      ],
+      "text": ""
+    },
+    "char:child_ti | 请对方拿起": {
+      "seed": 1,
+      "picks": [
+        5,
+        1,
+        3,
+        7
+      ],
+      "text": ""
+    },
+    "char:child_ti | 请对方动手": {
+      "seed": 1,
+      "picks": [
+        5,
+        1,
+        3,
+        8
+      ],
+      "text": ""
+    },
+    "char:child_ti | 请对方去猜谜": {
+      "seed": 1,
+      "picks": [
+        5,
+        1,
+        3,
+        9
+      ],
+      "text": ""
+    },
+    "char:child_ti | 请对方溜过去": {
+      "seed": 1,
+      "picks": [
+        5,
+        1,
+        3,
+        10
+      ],
+      "text": ""
+    },
+    "char:child_ti | 请对方去付过桥费": {
+      "seed": 1,
+      "picks": [
+        5,
+        1,
+        3,
+        11
+      ],
+      "text": ""
+    },
+    "char:child_ti | 请对方别打开": {
+      "seed": 1,
+      "picks": [
+        5,
+        1,
+        3,
+        12
+      ],
+      "text": ""
+    },
+    "item:stall_table | 翻一翻": {
+      "seed": 1,
+      "picks": [
+        3,
+        4,
+        5,
+        1
+      ],
+      "text": "你翻一翻摊子。"
+    },
+    "item:stall_table | 看看下面": {
+      "seed": 1,
+      "picks": [
+        3,
+        4,
+        5,
+        2
+      ],
+      "text": "你看看摊子下面。"
+    },
+    "item:stall_table | 拿起一样看看": {
+      "seed": 1,
+      "picks": [
+        3,
+        4,
+        5,
+        3
+      ],
+      "text": "你拿起一样看看。"
+    },
+    "item:stall_table | 打量": {
+      "seed": 1,
+      "picks": [
+        3,
+        4,
+        5,
+        4
+      ],
+      "text": "你看了看没收拾的摊子。"
+    },
+    "char:child_ti | 答应给对方一样东西": {
+      "seed": 1,
+      "picks": [
+        5,
+        1,
+        4,
+        1
+      ],
+      "text": ""
+    },
+    "char:child_ti | 答应替对方看看": {
+      "seed": 1,
+      "picks": [
+        5,
+        1,
+        4,
+        2
+      ],
+      "text": ""
+    },
+    "char:child_ti | 保证不拿": {
+      "seed": 1,
+      "picks": [
+        5,
+        1,
+        4,
+        3
+      ],
+      "text": ""
+    },
+    "char:child_ti | 答应替对方动手": {
+      "seed": 1,
+      "picks": [
+        5,
+        1,
+        4,
+        4
+      ],
+      "text": ""
+    },
+    "char:leaving_man | 说话": {
+      "seed": 1,
+      "picks": [
+        1,
+        2,
+        3,
+        4,
+        1
+      ],
+      "text": "你想说什么？"
+    },
+    "char:leaving_man | 给东西": {
+      "seed": 1,
+      "picks": [
+        1,
+        2,
+        3,
+        4,
+        2
+      ],
+      "text": "用哪一样？"
+    },
+    "char:leaving_man | 打量": {
+      "seed": 1,
+      "picks": [
+        1,
+        2,
+        3,
+        4,
+        3
+      ],
+      "text": "你看了看老周。\n他在给车轴上油。上完了用手转一圈车轮，听那声音。"
+    },
+    "item:village_notice | 读上面的字": {
+      "seed": 1,
+      "picks": [
+        1,
+        2,
+        3,
+        5,
+        1
+      ],
+      "text": "「本年秋税，缓至来年开春。各户照旧耕作，不得擅离田地。此示。」\n下面另有一行小字，被雨泡糊了，只认得出『王上』两个字。"
+    },
+    "item:village_notice | 打量": {
+      "seed": 1,
+      "picks": [
+        1,
+        2,
+        3,
+        5,
+        2
+      ],
+      "text": "「本年秋税，缓至来年开春。各户照旧耕作，不得擅离田地。此示。」\n下面另有一行小字，被雨泡糊了，只认得出『王上』两个字。"
+    },
+    "char:child_ti | 谢对方给的东西": {
+      "seed": 1,
+      "picks": [
+        5,
+        1,
+        5,
+        1
+      ],
+      "text": ""
+    },
+    "char:child_ti | 谢对方打开的东西": {
+      "seed": 1,
+      "picks": [
+        5,
+        1,
+        5,
+        2
+      ],
+      "text": ""
+    },
+    "char:child_ti | 谢对方替你看了一眼": {
+      "seed": 1,
+      "picks": [
+        5,
+        1,
+        5,
+        3
+      ],
+      "text": ""
+    },
+    "char:child_ti | 谢对方拿来的东西": {
+      "seed": 1,
+      "picks": [
+        5,
+        1,
+        5,
+        4
+      ],
+      "text": ""
+    },
+    "item:inn_sign | 读上面的字": {
+      "seed": 1,
+      "picks": [
+        2,
+        1,
+        2,
+        5,
+        1
+      ],
+      "text": "正面：三只鸦。\n背面：「本店不留官差。恕不远送。」字是刻上去的，刻得很浅，像是怕人看见。"
+    },
+    "item:inn_sign | 打量": {
+      "seed": 1,
+      "picks": [
+        2,
+        1,
+        2,
+        5,
+        2
+      ],
+      "text": "正面：三只鸦。\n背面：「本店不留官差。恕不远送。」字是刻上去的，刻得很浅，像是怕人看见。"
+    },
+    "item:notice_board | 读上面的字": {
+      "seed": 1,
+      "picks": [
+        2,
+        2,
+        3,
+        5,
+        1
+      ],
+      "text": "「各村各户，照旧耕作，不得擅离。\n王上安好，各安其事，勿听流言。」\n落款的地方有一个印，印被人用指甲刮花了。"
+    },
+    "item:notice_board | 打量": {
+      "seed": 1,
+      "picks": [
+        2,
+        2,
+        3,
+        5,
+        2
+      ],
+      "text": "「各村各户，照旧耕作，不得擅离。\n王上安好，各安其事，勿听流言。」\n落款的地方有一个印，印被人用指甲刮花了。"
+    },
+    "char:child_ti | 说自己到了哪儿": {
+      "seed": 1,
+      "picks": [
+        5,
+        1,
+        6,
+        1
+      ],
+      "text": ""
+    },
+    "char:child_ti | 说自己往哪儿去": {
+      "seed": 1,
+      "picks": [
+        5,
+        1,
+        6,
+        2
+      ],
+      "text": ""
+    },
+    "char:child_ti | 说自己还没到哪儿": {
+      "seed": 1,
+      "picks": [
+        5,
+        1,
+        6,
+        3
+      ],
+      "text": ""
+    },
+    "char:old_priest | 说话": {
+      "seed": 1,
+      "picks": [
+        3,
+        3,
+        3,
+        5,
+        1
+      ],
+      "text": "你想说什么？"
+    },
+    "char:old_priest | 给东西": {
+      "seed": 1,
+      "picks": [
+        3,
+        3,
+        3,
+        5,
+        2
+      ],
+      "text": "用哪一样？"
+    },
+    "char:old_priest | 打量": {
+      "seed": 1,
+      "picks": [
+        3,
+        3,
+        3,
+        5,
+        3
+      ],
+      "text": "你看了看布兰。\n他在数念珠。数到一半又从头数，好像忘了数到哪儿。"
+    },
+    "item:chapel_hatch | 看里面": {
+      "seed": 1,
+      "picks": [
+        3,
+        3,
+        3,
+        6,
+        1
+      ],
+      "text": "里面有什么？"
+    },
+    "char:child_ti | 夸对方这一手": {
+      "seed": 1,
+      "picks": [
+        5,
+        1,
+        7,
+        1
+      ],
+      "text": ""
+    },
+    "char:child_ti | 说喜欢对方": {
+      "seed": 1,
+      "picks": [
+        5,
+        1,
+        7,
+        2
+      ],
+      "text": ""
+    },
+    "char:child_ti | 夸对方心性好": {
+      "seed": 1,
+      "picks": [
+        5,
+        1,
+        7,
+        3
+      ],
+      "text": ""
+    },
+    "item:chapel_altar | 跪下来": {
+      "seed": 1,
+      "picks": [
+        3,
+        3,
+        3,
+        7,
+        1
+      ],
+      "text": "你跪下来。"
+    },
+    "item:chapel_altar | 摸一摸石面": {
+      "seed": 1,
+      "picks": [
+        3,
+        3,
+        3,
+        7,
+        2
+      ],
+      "text": "你摸一摸石面。"
+    },
+    "item:chapel_altar | 打量": {
+      "seed": 1,
+      "picks": [
+        3,
+        3,
+        3,
+        7,
+        3
+      ],
+      "text": "你看了看祭坛。"
+    },
+    "char:child_ti | 说要跟他动手": {
+      "seed": 1,
+      "picks": [
+        5,
+        1,
+        8,
+        1
+      ],
+      "text": ""
+    },
+    "char:child_ti | 说我要硬来": {
+      "seed": 1,
+      "picks": [
+        5,
+        1,
+        8,
+        2
+      ],
+      "text": ""
+    },
+    "char:child_ti | 说东西我拿走了": {
+      "seed": 1,
+      "picks": [
+        5,
+        1,
+        8,
+        3
+      ],
+      "text": ""
+    },
+    "item:forge_fire | 烤烤手": {
+      "seed": 1,
+      "picks": [
+        3,
+        4,
+        4,
+        5,
+        1
+      ],
+      "text": "你烤烤手。"
+    },
+    "item:forge_fire | 拨一拨火": {
+      "seed": 1,
+      "picks": [
+        3,
+        4,
+        4,
+        5,
+        2
+      ],
+      "text": "你拨一拨火。"
+    },
+    "item:forge_fire | 看炉膛里烧的是什么": {
+      "seed": 1,
+      "picks": [
+        3,
+        4,
+        4,
+        5,
+        3
+      ],
+      "text": "你做完了铁铺的炉子这件事。"
+    },
+    "item:forge_fire | 打量": {
+      "seed": 1,
+      "picks": [
+        3,
+        4,
+        4,
+        5,
+        4
+      ],
+      "text": "你看了看铁铺的炉子。"
+    },
+    "char:dog | 摸一摸": {
+      "seed": 1,
+      "picks": [
+        2,
+        1,
+        1,
+        1,
+        4,
+        1
+      ],
+      "text": "你摸一摸动物。"
+    },
+    "char:dog | 打量": {
+      "seed": 1,
+      "picks": [
+        2,
+        1,
+        1,
+        1,
+        4,
+        2
+      ],
+      "text": "你看了看渡口的狗。\n（黄狗抬起一只耳朵，尾巴在泥地上扫了两下。）"
+    },
+    "char:dog | 给东西": {
+      "seed": 1,
+      "picks": [
+        2,
+        1,
+        1,
+        1,
+        4,
+        3
+      ],
+      "text": "用哪一样？"
+    },
+    "char:child_ti | 为拿了东西道歉": {
+      "seed": 1,
+      "picks": [
+        5,
+        1,
+        9,
+        1
+      ],
+      "text": ""
+    },
+    "char:child_ti | 为硬来道歉": {
+      "seed": 1,
+      "picks": [
+        5,
+        1,
+        9,
+        2
+      ],
+      "text": ""
+    },
+    "char:child_ti | 为盯着看道歉": {
+      "seed": 1,
+      "picks": [
+        5,
+        1,
+        9,
+        3
+      ],
+      "text": ""
+    },
+    "item:oar | 拿起": {
+      "seed": 1,
+      "picks": [
+        2,
+        1,
+        1,
+        1,
+        5,
+        1
+      ],
+      "text": "你拿起了船桨。"
+    },
+    "item:oar | 打量": {
+      "seed": 1,
+      "picks": [
+        2,
+        1,
+        1,
+        1,
+        5,
+        2
+      ],
+      "text": "你看了看船桨。"
+    },
+    "item:oar_chest | 看里面": {
+      "seed": 1,
+      "picks": [
+        2,
+        1,
+        1,
+        1,
+        6,
+        1
+      ],
+      "text": "里面有什么？"
+    },
+    "char:child_ti | 说自己从哪儿来": {
+      "seed": 1,
+      "picks": [
+        5,
+        1,
+        10,
+        2
+      ],
+      "text": ""
+    },
+    "char:child_ti | 说自己累了": {
+      "seed": 1,
+      "picks": [
+        5,
+        1,
+        10,
+        3
+      ],
+      "text": ""
+    },
+    "char:child_ti | 戳他怕的事": {
+      "seed": 1,
+      "picks": [
+        5,
+        1,
+        11,
+        1
+      ],
+      "text": ""
+    },
+    "char:child_ti | 说他是什么德性": {
+      "seed": 1,
+      "picks": [
+        5,
+        1,
+        11,
+        2
+      ],
+      "text": ""
+    },
+    "char:child_ti | 说他不待见谁": {
+      "seed": 1,
+      "picks": [
+        5,
+        1,
+        11,
+        3
+      ],
+      "text": ""
+    },
+    "item:candle | 拿起": {
+      "seed": 1,
+      "picks": [
+        3,
+        3,
+        3,
+        4,
+        5,
+        1
+      ],
+      "text": "你拿起了半截蜡烛。"
+    },
+    "item:candle | 打量": {
+      "seed": 1,
+      "picks": [
+        3,
+        3,
+        3,
+        4,
+        5,
+        2
+      ],
+      "text": "你看了看半截蜡烛。"
+    },
+    "item:candle | 点着": {
+      "seed": 1,
+      "picks": [
+        3,
+        3,
+        3,
+        4,
+        5,
+        3
+      ],
+      "text": "你点着。"
+    },
+    "item:dry_herb_bundle | 拿起": {
+      "seed": 1,
+      "picks": [
+        3,
+        3,
+        3,
+        4,
+        6,
+        1
+      ],
+      "text": "你拿起了一束晒干的草。"
+    },
+    "item:dry_herb_bundle | 打量": {
+      "seed": 1,
+      "picks": [
+        3,
+        3,
+        3,
+        4,
+        6,
+        2
+      ],
+      "text": "你看了看一束晒干的草。"
+    },
+    "item:dry_herb_bundle | 闻一闻": {
+      "seed": 1,
+      "picks": [
+        3,
+        3,
+        3,
+        4,
+        6,
+        3
+      ],
+      "text": "你闻一闻。"
+    },
+    "char:child_ti | 提议给他一样东西": {
+      "seed": 1,
+      "picks": [
+        5,
+        1,
+        12,
+        1
+      ],
+      "text": ""
+    },
+    "char:child_ti | 提议一起看看": {
+      "seed": 1,
+      "picks": [
+        5,
+        1,
+        12,
+        2
+      ],
+      "text": ""
+    },
+    "char:child_ti | 提议自己来拿": {
+      "seed": 1,
+      "picks": [
+        5,
+        1,
+        12,
+        3
+      ],
+      "text": ""
+    },
+    "char:smith | 说话": {
+      "seed": 1,
+      "picks": [
+        3,
+        4,
+        4,
+        4,
+        4,
+        1
+      ],
+      "text": "你想说什么？"
+    },
+    "char:smith | 给东西": {
+      "seed": 1,
+      "picks": [
+        3,
+        4,
+        4,
+        4,
+        4,
+        2
+      ],
+      "text": "用哪一样？"
+    },
+    "char:smith | 打量": {
+      "seed": 1,
+      "picks": [
+        3,
+        4,
+        4,
+        4,
+        4,
+        3
+      ],
+      "text": "你看了看阿尔玛。\n她把手伸进炉口试了试，又缩回来——那块铁凉了，得重新烧。"
+    },
+    "item:rusty_key | 拿起": {
+      "seed": 1,
+      "picks": [
+        3,
+        4,
+        4,
+        4,
+        5,
+        1
+      ],
+      "text": "你拿起了生锈的钥匙。"
+    },
+    "item:rusty_key | 打量": {
+      "seed": 1,
+      "picks": [
+        3,
+        4,
+        4,
+        4,
+        5,
+        2
+      ],
+      "text": "你看了看生锈的钥匙。"
+    },
+    "item:iron_band | 拿起": {
+      "seed": 1,
+      "picks": [
+        3,
+        4,
+        4,
+        4,
+        6,
+        1
+      ],
+      "text": "你拿起了一截铁箍。"
+    },
+    "item:iron_band | 打量": {
+      "seed": 1,
+      "picks": [
+        3,
+        4,
+        4,
+        4,
+        6,
+        2
+      ],
+      "text": "你看了看一截铁箍。"
+    },
+    "item:iron_band | 掂一掂": {
+      "seed": 1,
+      "picks": [
+        3,
+        4,
+        4,
+        4,
+        6,
+        3
+      ],
+      "text": "你掂一掂分量。"
+    },
+    "char:child_ti | 拿一样东西换": {
+      "seed": 1,
+      "picks": [
+        5,
+        1,
+        13,
+        1
+      ],
+      "text": ""
+    },
+    "char:child_ti | 拿钱换": {
+      "seed": 1,
+      "picks": [
+        5,
+        1,
+        13,
+        2
+      ],
+      "text": ""
+    },
+    "char:child_ti | 说不给这个": {
+      "seed": 1,
+      "picks": [
+        5,
+        1,
+        13,
+        3
+      ],
+      "text": ""
+    },
+    "char:ferryman | 说话": {
+      "seed": 1,
+      "picks": [
+        2,
+        1,
+        1,
+        1,
+        2,
+        5,
+        1
+      ],
+      "text": "你想说什么？"
+    },
+    "char:ferryman | 给东西": {
+      "seed": 1,
+      "picks": [
+        2,
+        1,
+        1,
+        1,
+        2,
+        5,
+        2
+      ],
+      "text": "用哪一样？"
+    },
+    "char:ferryman | 打量": {
+      "seed": 1,
+      "picks": [
+        2,
+        1,
+        1,
+        1,
+        2,
+        5,
+        3
+      ],
+      "text": "你看了看格里姆。\n他在把一段绳子解开又系上，第三次了。"
+    },
+    "item:ferry_boat | 打量": {
+      "seed": 1,
+      "picks": [
+        2,
+        1,
+        1,
+        1,
+        2,
+        6,
+        1
+      ],
+      "text": "你看了看渡船。"
+    },
+    "item:ferry_boat | 试一试那个绳结": {
+      "seed": 1,
+      "picks": [
+        2,
+        1,
+        1,
+        1,
+        2,
+        6,
+        2
+      ],
+      "text": "绳结是湿的，越拉越紧。绕了三圈，是行家打的——解不开，只能整根松开。"
+    },
+    "item:ferry_boat | 自己划过去": {
+      "seed": 1,
+      "picks": [
+        2,
+        1,
+        1,
+        1,
+        2,
+        6,
+        3
+      ],
+      "text": "你划过去了，船头撞在岸石上响了一声。回头看，格里姆站在栈桥上看着你，没有说话。\n（掷出 7，对上 8：勉强）\n格里姆站在栈桥上，看着你，没有说话。过了一会儿他才开口：「……你会划船。」（他停了一下。）「那以后你自己划，船费我不要了。」"
+    },
+    "char:innkeeper | 说话": {
+      "seed": 1,
+      "picks": [
+        2,
+        1,
+        2,
+        3,
+        3,
+        5,
+        1
+      ],
+      "text": "你想说什么？"
+    },
+    "char:innkeeper | 给东西": {
+      "seed": 1,
+      "picks": [
+        2,
+        1,
+        2,
+        3,
+        3,
+        5,
+        2
+      ],
+      "text": "用哪一样？"
+    },
+    "char:innkeeper | 打量": {
+      "seed": 1,
+      "picks": [
+        2,
+        1,
+        2,
+        3,
+        3,
+        5,
+        3
+      ],
+      "text": "你看了看玛尔塔。\n她一边说话一边搅锅，勺子刮到锅底，声音很轻。"
+    },
+    "char:minstrel | 说话": {
+      "seed": 1,
+      "picks": [
+        2,
+        1,
+        2,
+        3,
+        3,
+        6,
+        1
+      ],
+      "text": "你想说什么？"
+    },
+    "char:minstrel | 给东西": {
+      "seed": 1,
+      "picks": [
+        2,
+        1,
+        2,
+        3,
+        3,
+        6,
+        2
+      ],
+      "text": "用哪一样？"
+    },
+    "char:minstrel | 打量": {
+      "seed": 1,
+      "picks": [
+        2,
+        1,
+        2,
+        3,
+        3,
+        6,
+        3
+      ],
+      "text": "你看了看洛可。\n他在调弦，调不准，再调。调到自己听不下去才停。"
+    },
+    "item:bowl_of_stew | 打量": {
+      "seed": 1,
+      "picks": [
+        2,
+        1,
+        2,
+        3,
+        3,
+        7,
+        1
+      ],
+      "text": "你看了看一碗炖菜。"
+    },
+    "item:wine | 打量": {
+      "seed": 1,
+      "picks": [
+        2,
+        1,
+        2,
+        3,
+        3,
+        8,
+        1
+      ],
+      "text": "你看了看一壶酒。"
+    },
+    "item:wine | 拿起": {
+      "seed": 1,
+      "picks": [
+        2,
+        1,
+        2,
+        3,
+        3,
+        8,
+        2
+      ],
+      "text": "你拿起了一壶酒。"
+    },
+    "item:inn_hearth | 烤烤手": {
+      "seed": 1,
+      "picks": [
+        2,
+        1,
+        2,
+        3,
+        3,
+        9,
+        1
+      ],
+      "text": "你烤烤手。"
+    },
+    "item:inn_hearth | 拨一拨火": {
+      "seed": 1,
+      "picks": [
+        2,
+        1,
+        2,
+        3,
+        3,
+        9,
+        2
+      ],
+      "text": "你拨一拨火。"
+    },
+    "item:inn_hearth | 看炉膛里烧的是什么": {
+      "seed": 1,
+      "picks": [
+        2,
+        1,
+        2,
+        3,
+        3,
+        9,
+        3
+      ],
+      "text": "你做完了客栈的火塘这件事。"
+    },
+    "item:inn_hearth | 打量": {
+      "seed": 1,
+      "picks": [
+        2,
+        1,
+        2,
+        3,
+        3,
+        9,
+        4
+      ],
+      "text": "你看了看客栈的火塘。"
+    },
+    "item:burnt_letter | 拿起": {
+      "seed": 1,
+      "picks": [
+        3,
+        3,
+        3,
+        3,
+        4,
+        5,
+        1
+      ],
+      "text": "你拿起了烧了一半的信。"
+    },
+    "item:burnt_letter | 打量": {
+      "seed": 1,
+      "picks": [
+        3,
+        3,
+        3,
+        3,
+        4,
+        5,
+        2
+      ],
+      "text": "「……玛尔塔，我跟着他们过了桥，桥上有东西，他们没等。如果你收到这封，就当我没说过。别去问巴托，他……」\n后面全烧没了。"
+    },
+    "item:burnt_letter | 读上面的字": {
+      "seed": 1,
+      "picks": [
+        3,
+        3,
+        3,
+        3,
+        4,
+        5,
+        3
+      ],
+      "text": "「……玛尔塔，我跟着他们过了桥，桥上有东西，他们没等。如果你收到这封，就当我没说过。别去问巴托，他……」\n后面全烧没了。"
+    },
+    "item:scarecrow | 看它的脸": {
+      "seed": 1,
+      "picks": [
+        3,
+        4,
+        4,
+        4,
+        3,
+        5,
+        1
+      ],
+      "text": "你看稻草人的脸。"
+    },
+    "item:scarecrow | 翻它的袖子": {
+      "seed": 1,
+      "picks": [
+        3,
+        4,
+        4,
+        4,
+        3,
+        5,
+        2
+      ],
+      "text": "你翻稻草人的袖子。"
+    },
+    "item:scarecrow | 摘下它的帽子": {
+      "seed": 1,
+      "picks": [
+        3,
+        4,
+        4,
+        4,
+        3,
+        5,
+        3
+      ],
+      "text": "你把帽子摘下来看看。"
+    },
+    "item:scarecrow | 站到它旁边": {
+      "seed": 1,
+      "picks": [
+        3,
+        4,
+        4,
+        4,
+        3,
+        5,
+        4
+      ],
+      "text": "你站到它旁边。"
+    },
+    "item:scarecrow | 打量": {
+      "seed": 1,
+      "picks": [
+        3,
+        4,
+        4,
+        4,
+        3,
+        5,
+        5
+      ],
+      "text": "你看了看稻草人。"
+    },
+    "char:old_soldier | 说话": {
+      "seed": 1,
+      "picks": [
+        2,
+        1,
+        1,
+        1,
+        2,
+        3,
+        4,
+        1
+      ],
+      "text": "你想说什么？"
+    },
+    "char:old_soldier | 给东西": {
+      "seed": 1,
+      "picks": [
+        2,
+        1,
+        1,
+        1,
+        2,
+        3,
+        4,
+        2
+      ],
+      "text": "用哪一样？"
+    },
+    "char:old_soldier | 打量": {
+      "seed": 1,
+      "picks": [
+        2,
+        1,
+        1,
+        1,
+        2,
+        3,
+        4,
+        3
+      ],
+      "text": "你看了看老柯。\n他用手掌擦桌面上的一圈水痕，擦不掉，也就不擦了。\n玛尔塔走了过来。"
+    },
+    "item:inn_bed | 打量": {
+      "seed": 1,
+      "picks": [
+        2,
+        1,
+        1,
+        1,
+        2,
+        3,
+        5,
+        1
+      ],
+      "text": "你看了看后堂那张床。\n玛尔塔走了过来。"
+    },
+    "char:message_runner | 说话": {
+      "seed": 1,
+      "picks": [
+        1,
+        2,
+        3,
+        1,
+        1,
+        1,
+        1,
+        3,
+        1
+      ],
+      "text": "你想说什么？"
+    },
+    "char:message_runner | 给东西": {
+      "seed": 1,
+      "picks": [
+        1,
+        2,
+        3,
+        1,
+        1,
+        1,
+        1,
+        3,
+        2
+      ],
+      "text": "用哪一样？"
+    },
+    "char:message_runner | 打量": {
+      "seed": 1,
+      "picks": [
+        1,
+        2,
+        3,
+        1,
+        1,
+        1,
+        1,
+        3,
+        3
+      ],
+      "text": "你看了看卡尔。\n他摸了一下怀里的皮筒，确认还在，才接着说话。"
+    },
+    "char:fisherman | 说话": {
+      "seed": 1,
+      "picks": [
+        2,
+        1,
+        1,
+        1,
+        2,
+        3,
+        2,
+        4,
+        1
+      ],
+      "text": "你想说什么？"
+    },
+    "char:fisherman | 给东西": {
+      "seed": 1,
+      "picks": [
+        2,
+        1,
+        1,
+        1,
+        2,
+        3,
+        2,
+        4,
+        2
+      ],
+      "text": "用哪一样？"
+    },
+    "char:fisherman | 打量": {
+      "seed": 1,
+      "picks": [
+        2,
+        1,
+        1,
+        1,
+        2,
+        3,
+        2,
+        4,
+        3
+      ],
+      "text": "你看了看老塞。\n他在补网，补一针就抬头看一下河。\n老塞走开了。"
+    },
+    "item:fishing_net | 拿起": {
+      "seed": 1,
+      "picks": [
+        2,
+        1,
+        1,
+        1,
+        2,
+        3,
+        2,
+        5,
+        1
+      ],
+      "text": "你拿起了渔网。\n老塞走开了。"
+    },
+    "item:fishing_net | 打量": {
+      "seed": 1,
+      "picks": [
+        2,
+        1,
+        1,
+        1,
+        2,
+        3,
+        2,
+        5,
+        2
+      ],
+      "text": "你看了看渔网。\n老塞走开了。"
+    },
+    "item:sealed_door | 关上": {
+      "seed": 1,
+      "picks": [
+        3,
+        3,
+        3,
+        3,
+        4,
+        4,
+        4,
+        5,
+        1
+      ],
+      "text": "你关上了被钉死的门。"
+    },
+    "item:sealed_door | 用钥匙开锁": {
+      "seed": 1,
+      "picks": [
+        3,
+        3,
+        3,
+        3,
+        4,
+        4,
+        4,
+        5,
+        2
+      ],
+      "text": "用哪一样？"
+    },
+    "item:sealed_door | 撞开": {
+      "seed": 1,
+      "picks": [
+        3,
+        3,
+        3,
+        3,
+        4,
+        4,
+        4,
+        5,
+        3
+      ],
+      "text": "门纹丝不动，肩膀撞得生疼。\n（掷出 7，对上 10：没成）\n一个披斗篷的人（皱眉）问你：「被钉死的门开着？」"
+    },
+    "item:willow_doll | 拿起": {
+      "seed": 1,
+      "picks": [
+        3,
+        4,
+        4,
+        4,
+        3,
+        1,
+        1,
+        3,
+        1
+      ],
+      "text": "你拿起了柳条扎的小人。"
+    },
+    "item:willow_doll | 打量": {
+      "seed": 1,
+      "picks": [
+        3,
+        4,
+        4,
+        4,
+        3,
+        1,
+        1,
+        3,
+        2
+      ],
+      "text": "你看了看柳条扎的小人。"
+    },
+    "char:grey_wolf | 扔点吃的引开它": {
+      "seed": 1,
+      "picks": [
+        1,
+        2,
+        3,
+        1,
+        1,
+        1,
+        2,
+        1,
+        1,
+        2,
+        1
+      ],
+      "text": "用哪一样？"
+    },
+    "char:grey_wolf | 硬打": {
+      "seed": 1,
+      "picks": [
+        1,
+        2,
+        3,
+        1,
+        1,
+        1,
+        2,
+        1,
+        1,
+        2,
+        2
+      ],
+      "text": "你扑了个空，它绕到你侧面，一口咬在小腿上。\n（掷出 7，对上 10：没成）\n（你掉了 4 点生命，还剩 6。）"
+    },
+    "char:grey_wolf | 不转身，慢慢退开": {
+      "seed": 1,
+      "picks": [
+        1,
+        2,
+        3,
+        1,
+        1,
+        1,
+        2,
+        1,
+        1,
+        2,
+        3
+      ],
+      "text": "你退开了，可它跟了两步，在你腿上留下一道浅伤。\n（掷出 7，对上 8：勉强）\n（你掉了 1 点生命，还剩 9。）"
+    },
+    "char:grey_wolf | 盯着它，等它先动": {
+      "seed": 1,
+      "picks": [
+        1,
+        2,
+        3,
+        1,
+        1,
+        1,
+        2,
+        1,
+        1,
+        2,
+        4
+      ],
+      "text": "你眨眼的那一下被它看见了，它直接扑了上来。\n（掷出 6，对上 10：没成）\n（你掉了 3 点生命，还剩 7。）"
+    },
+    "item:bone | 拿起": {
+      "seed": 1,
+      "picks": [
+        1,
+        2,
+        3,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        2,
+        3,
+        1
+      ],
+      "text": "你拿起了一根骨头。"
+    },
+    "item:bone | 打量": {
+      "seed": 1,
+      "picks": [
+        1,
+        2,
+        3,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        2,
+        3,
+        2
+      ],
+      "text": "你看了看一根骨头。"
+    },
+    "char:swamp_frog | 说话": {
+      "seed": 1,
+      "picks": [
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        2,
+        2,
+        4,
+        1
+      ],
+      "text": "你想说什么？"
+    },
+    "char:swamp_frog | 给东西": {
+      "seed": 1,
+      "picks": [
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        2,
+        2,
+        4,
+        2
+      ],
+      "text": "用哪一样？"
+    },
+    "char:swamp_frog | 打量": {
+      "seed": 1,
+      "picks": [
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        2,
+        2,
+        4,
+        3
+      ],
+      "text": "你看了看老呱。\n它蹲着。下巴一鼓一鼓。"
+    },
+    "char:swamp_frog | 摸一摸": {
+      "seed": 1,
+      "picks": [
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        2,
+        2,
+        4,
+        4
+      ],
+      "text": "你摸一摸动物。"
+    },
+    "char:bridge_troll | 付过桥费": {
+      "seed": 1,
+      "picks": [
+        1,
+        2,
+        3,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "text": "用哪一样？"
+    },
+    "char:bridge_troll | 猜它的谜语": {
+      "seed": 1,
+      "picks": [
+        1,
+        2,
+        3,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        2
+      ],
+      "text": "巨魔挠了挠下巴：『不算。再来一个。』它显然很享受，你显然不。\n（掷出 6，对上 8：勉强）\n天黑了。"
+    },
+    "char:bridge_troll | 跟它讲道理": {
+      "seed": 1,
+      "picks": [
+        1,
+        2,
+        3,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        3
+      ],
+      "text": "『你话太多。』巨魔一拳砸在你旁边的桥面上，石头碎了一地。\n（掷出 6，对上 10：没成）\n天黑了。\n（你掉了 2 点生命，还剩 8。）"
+    },
+    "char:bridge_troll | 硬闯": {
+      "seed": 1,
+      "picks": [
+        1,
+        2,
+        3,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        4
+      ],
+      "text": "巨魔一把把你按在桥栏上。你听见石头和骨头一起响了几声。\n（掷出 7，对上 12：没成）\n天黑了。\n（你掉了 4 点生命，还剩 6。）"
+    },
+    "char:ghost_soldier | 说话": {
+      "seed": 1,
+      "picks": [
+        1,
+        2,
+        3,
+        1,
+        1,
+        1,
+        1,
+        1,
+        4,
+        3,
+        1,
+        5,
+        1
+      ],
+      "text": "你想说什么？"
+    },
+    "char:ghost_soldier | 给东西": {
+      "seed": 1,
+      "picks": [
+        1,
+        2,
+        3,
+        1,
+        1,
+        1,
+        1,
+        1,
+        4,
+        3,
+        1,
+        5,
+        2
+      ],
+      "text": "用哪一样？"
+    },
+    "char:ghost_soldier | 打量": {
+      "seed": 1,
+      "picks": [
+        1,
+        2,
+        3,
+        1,
+        1,
+        1,
+        1,
+        1,
+        4,
+        3,
+        1,
+        5,
+        3
+      ],
+      "text": "你看了看一个没有名字的兵。\n他在摸腿上那支箭的箭杆。箭杆是新的。\n天黑了。"
+    },
+    "char:ghost_soldier | 听它在说什么": {
+      "seed": 1,
+      "picks": [
+        1,
+        2,
+        3,
+        1,
+        1,
+        1,
+        1,
+        1,
+        4,
+        3,
+        1,
+        5,
+        4
+      ],
+      "text": "你安静下来听。\n天黑了。"
+    },
+    "item:tally_stone | 拿起": {
+      "seed": 1,
+      "picks": [
+        1,
+        2,
+        3,
+        1,
+        1,
+        1,
+        1,
+        1,
+        4,
+        3,
+        1,
+        6,
+        1
+      ],
+      "text": "你拿起了记数石。\n天黑了。"
+    },
+    "item:tally_stone | 打量": {
+      "seed": 1,
+      "picks": [
+        1,
+        2,
+        3,
+        1,
+        1,
+        1,
+        1,
+        1,
+        4,
+        3,
+        1,
+        6,
+        2
+      ],
+      "text": "二十一道横杠，刻得一样深。最后一道下面多刻了一笔，像没刻完。\n天黑了。"
+    },
+    "item:tally_stone | 读上面的字": {
+      "seed": 1,
+      "picks": [
+        1,
+        2,
+        3,
+        1,
+        1,
+        1,
+        1,
+        1,
+        4,
+        3,
+        1,
+        6,
+        3
+      ],
+      "text": "二十一道横杠，刻得一样深。最后一道下面多刻了一笔，像没刻完。\n天黑了。"
+    },
+    "char:grave_digger | 说话": {
+      "seed": 1,
+      "picks": [
+        1,
+        2,
+        3,
+        1,
+        1,
+        1,
+        1,
+        1,
+        4,
+        3,
+        3,
+        4,
+        1
+      ],
+      "text": "你想说什么？"
+    },
+    "char:grave_digger | 给东西": {
+      "seed": 1,
+      "picks": [
+        1,
+        2,
+        3,
+        1,
+        1,
+        1,
+        1,
+        1,
+        4,
+        3,
+        3,
+        4,
+        2
+      ],
+      "text": "用哪一样？"
+    },
+    "char:grave_digger | 打量": {
+      "seed": 1,
+      "picks": [
+        1,
+        2,
+        3,
+        1,
+        1,
+        1,
+        1,
+        1,
+        4,
+        3,
+        3,
+        4,
+        3
+      ],
+      "text": "你看了看哈克。\n他把铲子上的土擦掉，擦完又沾上一层。\n天黑了。"
+    },
+    "item:shovel | 拿起": {
+      "seed": 1,
+      "picks": [
+        1,
+        2,
+        3,
+        1,
+        1,
+        1,
+        1,
+        1,
+        4,
+        3,
+        3,
+        5,
+        1
+      ],
+      "text": "你拿起了没开刃的铲子。\n天黑了。"
+    },
+    "item:shovel | 打量": {
+      "seed": 1,
+      "picks": [
+        1,
+        2,
+        3,
+        1,
+        1,
+        1,
+        1,
+        1,
+        4,
+        3,
+        3,
+        5,
+        2
+      ],
+      "text": "你看了看没开刃的铲子。\n天黑了。"
+    },
+    "item:shovel | 掂一掂": {
+      "seed": 1,
+      "picks": [
+        1,
+        2,
+        3,
+        1,
+        1,
+        1,
+        1,
+        1,
+        4,
+        3,
+        3,
+        5,
+        3
+      ],
+      "text": "你掂一掂分量。\n天黑了。"
+    },
+    "char:witch | 说话": {
+      "seed": 1,
+      "picks": [
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        2,
+        2,
+        2,
+        5,
+        1
+      ],
+      "text": "你想说什么？"
+    },
+    "char:witch | 给东西": {
+      "seed": 1,
+      "picks": [
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        2,
+        2,
+        2,
+        5,
+        2
+      ],
+      "text": "用哪一样？"
+    },
+    "char:witch | 打量": {
+      "seed": 1,
+      "picks": [
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        2,
+        2,
+        2,
+        5,
+        3
+      ],
+      "text": "你看了看莫尔佳。\n她在剥豆子。剥得很慢，豆子落在碗里一声一声的。\n天黑了。"
+    },
+    "item:witch_salt | 拿起": {
+      "seed": 1,
+      "picks": [
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        2,
+        2,
+        2,
+        6,
+        1
+      ],
+      "text": "你拿起了巫婆的盐。\n天黑了。"
+    },
+    "item:witch_salt | 打量": {
+      "seed": 1,
+      "picks": [
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        2,
+        2,
+        2,
+        6,
+        2
+      ],
+      "text": "你看了看巫婆的盐。\n天黑了。"
+    },
+    "item:witch_salt | 闻一闻": {
+      "seed": 1,
+      "picks": [
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        2,
+        2,
+        2,
+        6,
+        3
+      ],
+      "text": "你闻一闻。\n天黑了。"
+    },
+    "item:witch_fire | 烤烤手": {
+      "seed": 1,
+      "picks": [
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        2,
+        2,
+        2,
+        7,
+        1
+      ],
+      "text": "你烤烤手。\n天黑了。"
+    },
+    "item:witch_fire | 拨一拨火": {
+      "seed": 1,
+      "picks": [
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        2,
+        2,
+        2,
+        7,
+        2
+      ],
+      "text": "你拨一拨火。\n天黑了。"
+    },
+    "item:witch_fire | 看炉膛里烧的是什么": {
+      "seed": 1,
+      "picks": [
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        2,
+        2,
+        2,
+        7,
+        3
+      ],
+      "text": "你做完了巫婆的灶这件事。\n天黑了。"
+    },
+    "item:witch_fire | 打量": {
+      "seed": 1,
+      "picks": [
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        2,
+        2,
+        2,
+        7,
+        4
+      ],
+      "text": "你看了看巫婆的灶。\n天黑了。"
+    },
+    "item:barrow_marker | 念碑上的字": {
+      "seed": 1,
+      "picks": [
+        1,
+        2,
+        3,
+        1,
+        1,
+        1,
+        1,
+        1,
+        4,
+        3,
+        1,
+        2,
+        3,
+        1
+      ],
+      "text": "你念碑上的字。"
+    },
+    "item:barrow_marker | 放一块石头上去": {
+      "seed": 1,
+      "picks": [
+        1,
+        2,
+        3,
+        1,
+        1,
+        1,
+        1,
+        1,
+        4,
+        3,
+        1,
+        2,
+        3,
+        2
+      ],
+      "text": "你放一块石头上去。"
+    },
+    "item:barrow_marker | 站一会儿": {
+      "seed": 1,
+      "picks": [
+        1,
+        2,
+        3,
+        1,
+        1,
+        1,
+        1,
+        1,
+        4,
+        3,
+        1,
+        2,
+        3,
+        3
+      ],
+      "text": "你站一会儿。"
+    },
+    "item:barrow_marker | 打量": {
+      "seed": 1,
+      "picks": [
+        1,
+        2,
+        3,
+        1,
+        1,
+        1,
+        1,
+        1,
+        4,
+        3,
+        1,
+        2,
+        3,
+        4
+      ],
+      "text": "能认出的字只有一个王的名字，后面断了。碑侧刻着二十一道横杠。"
+    },
+    "item:human_bone | 拿起": {
+      "seed": 1,
+      "picks": [
+        1,
+        2,
+        3,
+        1,
+        1,
+        1,
+        1,
+        1,
+        4,
+        3,
+        1,
+        4,
+        4,
+        1
+      ],
+      "text": "你拿起了一根人骨。"
+    },
+    "item:human_bone | 打量": {
+      "seed": 1,
+      "picks": [
+        1,
+        2,
+        3,
+        1,
+        1,
+        1,
+        1,
+        1,
+        4,
+        3,
+        1,
+        4,
+        4,
+        2
+      ],
+      "text": "你看了看一根人骨。"
+    },
+    "item:human_bone | 念碑上的字": {
+      "seed": 1,
+      "picks": [
+        1,
+        2,
+        3,
+        1,
+        1,
+        1,
+        1,
+        1,
+        4,
+        3,
+        1,
+        4,
+        4,
+        3
+      ],
+      "text": "你念碑上的字。"
+    },
+    "item:human_bone | 放一块石头上去": {
+      "seed": 1,
+      "picks": [
+        1,
+        2,
+        3,
+        1,
+        1,
+        1,
+        1,
+        1,
+        4,
+        3,
+        1,
+        4,
+        4,
+        4
+      ],
+      "text": "你放一块石头上去。"
+    },
+    "item:human_bone | 站一会儿": {
+      "seed": 1,
+      "picks": [
+        1,
+        2,
+        3,
+        1,
+        1,
+        1,
+        1,
+        1,
+        4,
+        3,
+        1,
+        4,
+        4,
+        5
+      ],
+      "text": "你站一会儿。"
+    },
+    "char:deserter | 说话": {
+      "seed": 1,
+      "picks": [
+        1,
+        2,
+        3,
+        1,
+        1,
+        1,
+        2,
+        1,
+        2,
+        3,
+        2,
+        3,
+        3,
+        1
+      ],
+      "text": "你想说什么？"
+    },
+    "char:deserter | 给东西": {
+      "seed": 1,
+      "picks": [
+        1,
+        2,
+        3,
+        1,
+        1,
+        1,
+        2,
+        1,
+        2,
+        3,
+        2,
+        3,
+        3,
+        2
+      ],
+      "text": "用哪一样？"
+    },
+    "char:deserter | 打量": {
+      "seed": 1,
+      "picks": [
+        1,
+        2,
+        3,
+        1,
+        1,
+        1,
+        2,
+        1,
+        2,
+        3,
+        2,
+        3,
+        3,
+        3
+      ],
+      "text": "你看了看沃。\n他在削一根木棍，削得极细，地上堆着一小把木屑。"
+    },
+    "item:wreck_lantern | 点着": {
+      "seed": 1,
+      "picks": [
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        2,
+        2,
+        1,
+        1,
+        3,
+        1
+      ],
+      "text": "你点着。"
+    },
+    "item:wreck_lantern | 打量": {
+      "seed": 1,
+      "picks": [
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        2,
+        2,
+        1,
+        1,
+        3,
+        2
+      ],
+      "text": "你看了看船舱里的灯。"
+    },
+    "item:wreck_lantern | 拿起": {
+      "seed": 1,
+      "picks": [
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        2,
+        2,
+        1,
+        1,
+        3,
+        3
+      ],
+      "text": "你拿起了船舱里的灯。"
+    },
+    "char:lost_traveler | 说话": {
+      "seed": 1,
+      "picks": [
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        2,
+        2,
+        2,
+        3,
+        3,
+        1
+      ],
+      "text": "你想说什么？"
+    },
+    "char:lost_traveler | 给东西": {
+      "seed": 1,
+      "picks": [
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        2,
+        2,
+        2,
+        3,
+        3,
+        2
+      ],
+      "text": "用哪一样？"
+    },
+    "char:lost_traveler | 打量": {
+      "seed": 1,
+      "picks": [
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        2,
+        2,
+        2,
+        3,
+        3,
+        3
+      ],
+      "text": "你看了看一个走丢了的人。\n他把仅剩的那只鞋翻来覆去地看，鞋底已经磨穿了一个洞。"
+    },
+    "item:bone_whistle | 拿起": {
+      "seed": 1,
+      "picks": [
+        1,
+        2,
+        3,
+        1,
+        1,
+        1,
+        1,
+        1,
+        4,
+        3,
+        1,
+        1,
+        1,
+        3,
+        1
+      ],
+      "text": "你拿起了骨哨。"
+    },
+    "item:bone_whistle | 打量": {
+      "seed": 1,
+      "picks": [
+        1,
+        2,
+        3,
+        1,
+        1,
+        1,
+        1,
+        1,
+        4,
+        3,
+        1,
+        1,
+        1,
+        3,
+        2
+      ],
+      "text": "你看了看骨哨。"
+    },
+    "item:cave_spear | 拿起": {
+      "seed": 1,
+      "picks": [
+        1,
+        2,
+        3,
+        1,
+        1,
+        1,
+        1,
+        1,
+        4,
+        3,
+        3,
+        3,
+        2,
+        4,
+        1
+      ],
+      "text": "你拿起了断了的矛头。"
+    },
+    "item:cave_spear | 打量": {
+      "seed": 1,
+      "picks": [
+        1,
+        2,
+        3,
+        1,
+        1,
+        1,
+        1,
+        1,
+        4,
+        3,
+        3,
+        3,
+        2,
+        4,
+        2
+      ],
+      "text": "你看了看断了的矛头。"
+    },
+    "item:cave_spear | 掂一掂": {
+      "seed": 1,
+      "picks": [
+        1,
+        2,
+        3,
+        1,
+        1,
+        1,
+        1,
+        1,
+        4,
+        3,
+        3,
+        3,
+        2,
+        4,
+        3
+      ],
+      "text": "你掂一掂分量。"
+    },
+    "item:cave_pot | 看里面": {
+      "seed": 1,
+      "picks": [
+        1,
+        2,
+        3,
+        1,
+        1,
+        1,
+        1,
+        1,
+        4,
+        3,
+        3,
+        3,
+        2,
+        5,
+        1
+      ],
+      "text": "里面有什么？"
+    },
+    "char:hunter | 说话": {
+      "seed": 1,
+      "picks": [
+        1,
+        2,
+        3,
+        1,
+        1,
+        1,
+        2,
+        1,
+        1,
+        1,
+        1,
+        3,
+        2,
+        3,
+        1
+      ],
+      "text": "你想说什么？"
+    },
+    "char:hunter | 给东西": {
+      "seed": 1,
+      "picks": [
+        1,
+        2,
+        3,
+        1,
+        1,
+        1,
+        2,
+        1,
+        1,
+        1,
+        1,
+        3,
+        2,
+        3,
+        2
+      ],
+      "text": "用哪一样？"
+    },
+    "char:hunter | 打量": {
+      "seed": 1,
+      "picks": [
+        1,
+        2,
+        3,
+        1,
+        1,
+        1,
+        2,
+        1,
+        1,
+        1,
+        1,
+        3,
+        2,
+        3,
+        3
+      ],
+      "text": "你看了看图恩。\n他在给弓弦打结，用的是鹿筋，打一下用牙咬紧。"
+    },
+    "item:torch | 拿起": {
+      "seed": 1,
+      "picks": [
+        1,
+        2,
+        3,
+        1,
+        1,
+        1,
+        2,
+        1,
+        1,
+        1,
+        1,
+        3,
+        2,
+        4,
+        1
+      ],
+      "text": "你拿起了火把。"
+    },
+    "item:torch | 打量": {
+      "seed": 1,
+      "picks": [
+        1,
+        2,
+        3,
+        1,
+        1,
+        1,
+        2,
+        1,
+        1,
+        1,
+        1,
+        3,
+        2,
+        4,
+        2
+      ],
+      "text": "你看了看火把。"
+    },
+    "item:torch | 点着": {
+      "seed": 1,
+      "picks": [
+        1,
+        2,
+        3,
+        1,
+        1,
+        1,
+        2,
+        1,
+        1,
+        1,
+        1,
+        3,
+        2,
+        4,
+        3
+      ],
+      "text": "你点着。"
+    },
+    "item:hunting_knife | 拿起": {
+      "seed": 1,
+      "picks": [
+        1,
+        2,
+        3,
+        1,
+        1,
+        1,
+        2,
+        1,
+        1,
+        1,
+        1,
+        3,
+        2,
+        5,
+        1
+      ],
+      "text": "你拿起了猎刀。"
+    },
+    "item:hunting_knife | 打量": {
+      "seed": 1,
+      "picks": [
+        1,
+        2,
+        3,
+        1,
+        1,
+        1,
+        2,
+        1,
+        1,
+        1,
+        1,
+        3,
+        2,
+        5,
+        2
+      ],
+      "text": "你看了看猎刀。"
+    },
+    "item:hunting_knife | 掂一掂": {
+      "seed": 1,
+      "picks": [
+        1,
+        2,
+        3,
+        1,
+        1,
+        1,
+        2,
+        1,
+        1,
+        1,
+        1,
+        3,
+        2,
+        5,
+        3
+      ],
+      "text": "你掂一掂分量。"
+    },
+    "item:cave_slab | 读上面的字": {
+      "seed": 1,
+      "picks": [
+        1,
+        2,
+        3,
+        1,
+        1,
+        1,
+        1,
+        1,
+        4,
+        3,
+        3,
+        3,
+        2,
+        1,
+        2,
+        1
+      ],
+      "text": "「旱三年。王自去。不去者死。\n去者跪于石，一夜。言：以一人之睡，易一国十年之雨。\n归而雨。王命：此事不入志，不问，不言。\n书此者，从王者七人，今存一。」\n最后一行被人从中间凿断了。"
+    },
+    "item:cave_slab | 打量": {
+      "seed": 1,
+      "picks": [
+        1,
+        2,
+        3,
+        1,
+        1,
+        1,
+        1,
+        1,
+        4,
+        3,
+        3,
+        3,
+        2,
+        1,
+        2,
+        2
+      ],
+      "text": "「旱三年。王自去。不去者死。\n去者跪于石，一夜。言：以一人之睡，易一国十年之雨。\n归而雨。王命：此事不入志，不问，不言。\n书此者，从王者七人，今存一。」\n最后一行被人从中间凿断了。"
+    },
+    "item:cave_slab | 辨认这些刻痕": {
+      "seed": 1,
+      "picks": [
+        1,
+        2,
+        3,
+        1,
+        1,
+        1,
+        1,
+        1,
+        4,
+        3,
+        3,
+        3,
+        2,
+        1,
+        2,
+        3
+      ],
+      "text": "你认出三个，另外四个已经被水磨平了。三个里面有两个人还在村里住着——其中一个你昨天还跟他说过话。\n（掷出 6，对上 8：勉强）"
+    },
+    "char:child_ti | give | 铜币×3": {
+      "seed": 1,
+      "picks": [
+        5,
+        2,
+        1
+      ],
+      "text": "你把铜币给了小蒂。\n小蒂：「谢谢！这个……真的给我？（说完就咬了一口）」"
+    },
+    "char:child_ti | give | 一块黑面包": {
+      "seed": 1,
+      "picks": [
+        5,
+        2,
+        2
+      ],
+      "text": "你把一块黑面包给了小蒂。\n小蒂：「谢谢！这个……真的给我？（说完就咬了一口）」"
+    },
+    "item:coin | 放下": {
+      "seed": 1,
+      "picks": [
+        9,
+        1,
+        1
+      ],
+      "text": "你把铜币放在了柳渡·岔口。\n小蒂：「我告诉你，王上睡着了就没醒过！一个多月了！」\n你站了一会儿才动。往北的那条路，今天有人走。"
+    },
+    "item:coin | 打量": {
+      "seed": 1,
+      "picks": [
+        9,
+        1,
+        2
+      ],
+      "text": "你看了看铜币。\n小蒂：「我告诉你，王上睡着了就没醒过！一个多月了！」\n你站了一会儿才动。往北的那条路，今天有人走。"
+    },
+    "item:coin | 数一数": {
+      "seed": 1,
+      "picks": [
+        9,
+        1,
+        3
+      ],
+      "text": "你数一数。\n小蒂：「我告诉你，王上睡着了就没醒过！一个多月了！」\n你站了一会儿才动。往北的那条路，今天有人走。"
+    },
+    "item:bread | 放下": {
+      "seed": 1,
+      "picks": [
+        9,
+        2,
+        1
+      ],
+      "text": "你把一块黑面包放在了柳渡·岔口。\n小蒂：「我告诉你，王上睡着了就没醒过！一个多月了！」\n你站了一会儿才动。往北的那条路，今天有人走。"
+    },
+    "item:bread | 打量": {
+      "seed": 1,
+      "picks": [
+        9,
+        2,
+        2
+      ],
+      "text": "你看了看一块黑面包。\n小蒂：「我告诉你，王上睡着了就没醒过！一个多月了！」\n你站了一会儿才动。往北的那条路，今天有人走。"
+    },
+    "item:bread | 吃一点": {
+      "seed": 1,
+      "picks": [
+        9,
+        2,
+        3
+      ],
+      "text": "你吃了一块黑面包。\n小蒂：「我告诉你，王上睡着了就没醒过！一个多月了！」\n你站了一会儿才动。往北的那条路，今天有人走。"
+    },
+    "char:leaving_man | give | 铜币×3": {
+      "seed": 1,
+      "picks": [
+        1,
+        2,
+        3,
+        4,
+        2,
+        1
+      ],
+      "text": "你把铜币给了老周。\n老周：「（他把铜板在手上掂了掂，然后塞进贴身的那个口袋。）路上用。谢谢你。」"
+    },
+    "char:leaving_man | give | 一块黑面包": {
+      "seed": 1,
+      "picks": [
+        1,
+        2,
+        3,
+        4,
+        2,
+        2
+      ],
+      "text": "你把一块黑面包给了老周。\n老周：「（他把铜板在手上掂了掂，然后塞进贴身的那个口袋。）路上用。谢谢你。」"
+    },
+    "char:old_priest | give | 铜币×3": {
+      "seed": 1,
+      "picks": [
+        3,
+        3,
+        3,
+        5,
+        2,
+        1
+      ],
+      "text": "你把铜币给了布兰。\n布兰：「孩子，你留着吧。……你给了我，我也得给你点什么。」"
+    },
+    "char:old_priest | give | 一块黑面包": {
+      "seed": 1,
+      "picks": [
+        3,
+        3,
+        3,
+        5,
+        2,
+        2
+      ],
+      "text": "你把一块黑面包给了布兰。\n布兰：「孩子，你留着吧。……你给了我，我也得给你点什么。」"
+    },
+    "player | 井桶": {
+      "seed": 1,
+      "picks": [
+        3,
+        5,
+        1,
+        8,
+        3
+      ],
+      "text": "井桶就在你手上。\n一只箍着铁圈的旧木桶，桶底破了个洞。"
+    },
+    "char:dog | give | 铜币×3": {
+      "seed": 1,
+      "picks": [
+        2,
+        1,
+        1,
+        1,
+        4,
+        3,
+        1
+      ],
+      "text": "你把铜币给了渡口的狗。"
+    },
+    "char:dog | give | 一块黑面包": {
+      "seed": 1,
+      "picks": [
+        2,
+        1,
+        1,
+        1,
+        4,
+        3,
+        2
+      ],
+      "text": "你把一块黑面包给了渡口的狗。\n（黄狗把面包叼到一边，几口吃完，然后站起来，抖了抖毛，跟在你后面三步远的地方。）\n你忽然明白，跟不说话的活物打交道也是一门本事。\n（你说话的时候，别人更愿意听下去。）"
+    },
+    "char:smith | give | 铜币×3": {
+      "seed": 1,
+      "picks": [
+        3,
+        4,
+        4,
+        4,
+        4,
+        2,
+        1
+      ],
+      "text": "你把铜币给了阿尔玛。\n阿尔玛：「你哪儿弄来的？——不管了。谢了。」"
+    },
+    "char:smith | give | 一块黑面包": {
+      "seed": 1,
+      "picks": [
+        3,
+        4,
+        4,
+        4,
+        4,
+        2,
+        2
+      ],
+      "text": "你把一块黑面包给了阿尔玛。\n阿尔玛：「你哪儿弄来的？——不管了。谢了。」"
+    },
+    "player | 船桨": {
+      "seed": 1,
+      "picks": [
+        2,
+        1,
+        1,
+        1,
+        5,
+        1,
+        8,
+        3
+      ],
+      "text": "船桨就在你手上。\n一支浸过油的木桨，桨叶裂了一道缝，用麻绳缠着。"
+    },
+    "char:ferryman | give | 铜币×3": {
+      "seed": 1,
+      "picks": [
+        2,
+        1,
+        1,
+        1,
+        2,
+        5,
+        2,
+        1
+      ],
+      "text": "你把铜币给了格里姆。\n格里姆：「……嗯。（他把硬币翻过来看反面，看了很久。）」"
+    },
+    "char:ferryman | give | 一块黑面包": {
+      "seed": 1,
+      "picks": [
+        2,
+        1,
+        1,
+        1,
+        2,
+        5,
+        2,
+        2
+      ],
+      "text": "你把一块黑面包给了格里姆。\n格里姆：「……嗯。（他把硬币翻过来看反面，看了很久。）」"
+    },
+    "char:innkeeper | give | 铜币×3": {
+      "seed": 1,
+      "picks": [
+        2,
+        1,
+        2,
+        3,
+        3,
+        5,
+        2,
+        1
+      ],
+      "text": "你把铜币给了玛尔塔。\n玛尔塔：「哎哟，你这个人。行，这顿算我的。」"
+    },
+    "char:innkeeper | give | 一块黑面包": {
+      "seed": 1,
+      "picks": [
+        2,
+        1,
+        2,
+        3,
+        3,
+        5,
+        2,
+        2
+      ],
+      "text": "你把一块黑面包给了玛尔塔。\n玛尔塔：「哎哟，你这个人。行，这顿算我的。」"
+    },
+    "char:minstrel | give | 铜币×3": {
+      "seed": 1,
+      "picks": [
+        2,
+        1,
+        2,
+        3,
+        3,
+        6,
+        2,
+        1
+      ],
+      "text": "你把铜币给了洛可。\n洛可：「我给你唱一段！——不不不，不用谢，我早就想唱了。」"
+    },
+    "char:minstrel | give | 一块黑面包": {
+      "seed": 1,
+      "picks": [
+        2,
+        1,
+        2,
+        3,
+        3,
+        6,
+        2,
+        2
+      ],
+      "text": "你把一块黑面包给了洛可。\n洛可：「我给你唱一段！——不不不，不用谢，我早就想唱了。」"
+    },
+    "player | 半截蜡烛": {
+      "seed": 1,
+      "picks": [
+        3,
+        3,
+        3,
+        4,
+        5,
+        1,
+        8,
+        3
+      ],
+      "text": "半截蜡烛就在你手上。\n烧了一半的白蜡，蜡油顺着往下淌过，凝成了一串。"
+    },
+    "player | 一束晒干的草": {
+      "seed": 1,
+      "picks": [
+        3,
+        3,
+        3,
+        4,
+        6,
+        1,
+        8,
+        3
+      ],
+      "text": "一束晒干的草就在你手上。\n挂在礼拜堂门后的一束草，是驱虫用的。闻着有一点发苦的甜味。"
+    },
+    "player | 生锈的钥匙": {
+      "seed": 1,
+      "picks": [
+        3,
+        4,
+        4,
+        4,
+        5,
+        1,
+        8,
+        3
+      ],
+      "text": "生锈的钥匙就在你手上。\n一把厚重的铁钥匙，锈得发红，齿口还很清楚。挂在一截皮绳上。"
+    },
+    "player | 一截铁箍": {
+      "seed": 1,
+      "picks": [
+        3,
+        4,
+        4,
+        4,
+        6,
+        1,
+        8,
+        3
+      ],
+      "text": "一截铁箍就在你手上。\n一截断了的铁箍，内径正好能箍住一支船桨。边上有一道裂口，敲两下就能合上。"
+    },
+    "char:old_soldier | give | 铜币×3": {
+      "seed": 1,
+      "picks": [
+        2,
+        1,
+        1,
+        1,
+        2,
+        3,
+        4,
+        2,
+        1
+      ],
+      "text": "你把铜币给了老柯。\n老柯：「你是个好人。这年头好人不多了。……再来一杯？」\n玛尔塔走了过来。"
+    },
+    "char:old_soldier | give | 一块黑面包": {
+      "seed": 1,
+      "picks": [
+        2,
+        1,
+        1,
+        1,
+        2,
+        3,
+        4,
+        2,
+        2
+      ],
+      "text": "你把一块黑面包给了老柯。\n老柯：「你是个好人。这年头好人不多了。……再来一杯？」\n玛尔塔走了过来。"
+    },
+    "player | 一壶酒": {
+      "seed": 1,
+      "picks": [
+        2,
+        1,
+        2,
+        3,
+        3,
+        8,
+        2,
+        11,
+        3
+      ],
+      "text": "一壶酒就在你手上。\n陶壶，塞子是用布卷的。晃一晃，里面还有半壶。"
+    },
+    "item:chapel_altar | 点一支蜡烛": {
+      "seed": 1,
+      "picks": [
+        3,
+        3,
+        3,
+        4,
+        5,
+        1,
+        2,
+        7,
+        3
+      ],
+      "text": "你把蜡烛点上，立在石面的一角。火苗很稳，一点风都没有。"
+    },
+    "char:message_runner | give | 铜币×3": {
+      "seed": 1,
+      "picks": [
+        1,
+        2,
+        3,
+        1,
+        1,
+        1,
+        1,
+        3,
+        2,
+        1
+      ],
+      "text": "你把铜币给了卡尔。\n卡尔：「谢了。我路上吃。（他已经走了两步。）」"
+    },
+    "char:message_runner | give | 一块黑面包": {
+      "seed": 1,
+      "picks": [
+        1,
+        2,
+        3,
+        1,
+        1,
+        1,
+        1,
+        3,
+        2,
+        2
+      ],
+      "text": "你把一块黑面包给了卡尔。\n卡尔：「谢了。我路上吃。（他已经走了两步。）」"
+    },
+    "player | 烧了一半的信": {
+      "seed": 1,
+      "picks": [
+        3,
+        3,
+        3,
+        3,
+        4,
+        5,
+        1,
+        7,
+        3
+      ],
+      "text": "烧了一半的信就在你手上。\n半张信纸，边上是焦的。还能读出几行字。"
+    },
+    "char:fisherman | give | 铜币×3": {
+      "seed": 1,
+      "picks": [
+        2,
+        1,
+        1,
+        1,
+        2,
+        3,
+        2,
+        4,
+        2,
+        1
+      ],
+      "text": "你把铜币给了老塞。\n老塞：「谢了。下次有鱼我给你留一条。」\n老塞走开了。"
+    },
+    "char:fisherman | give | 一块黑面包": {
+      "seed": 1,
+      "picks": [
+        2,
+        1,
+        1,
+        1,
+        2,
+        3,
+        2,
+        4,
+        2,
+        2
+      ],
+      "text": "你把一块黑面包给了老塞。\n老塞：「谢了。下次有鱼我给你留一条。」\n老塞走开了。"
+    },
+    "item:sealed_door | unlock | 铜币×3": {
+      "seed": 1,
+      "picks": [
+        3,
+        3,
+        3,
+        3,
+        4,
+        4,
+        4,
+        5,
+        2,
+        1
+      ],
+      "text": "还不行：铜币 是 被钉死的门 的钥匙。"
+    },
+    "item:sealed_door | unlock | 一块黑面包": {
+      "seed": 1,
+      "picks": [
+        3,
+        3,
+        3,
+        3,
+        4,
+        4,
+        4,
+        5,
+        2,
+        2
+      ],
+      "text": "还不行：一块黑面包 是 被钉死的门 的钥匙。"
+    },
+    "char:leaving_man | 说某人/某样东西在哪": {
+      "seed": 1,
+      "picks": [
+        1,
+        2,
+        3,
+        4,
+        1,
+        1,
+        1
+      ],
+      "text": ""
+    },
+    "char:leaving_man | 说某人是做什么的": {
+      "seed": 1,
+      "picks": [
+        1,
+        2,
+        3,
+        4,
+        1,
+        1,
+        2
+      ],
+      "text": ""
+    },
+    "char:leaving_man | 说某人想要什么": {
+      "seed": 1,
+      "picks": [
+        1,
+        2,
+        3,
+        4,
+        1,
+        1,
+        3
+      ],
+      "text": ""
+    },
+    "char:leaving_man | 说某人现在怎样": {
+      "seed": 1,
+      "picks": [
+        1,
+        2,
+        3,
+        4,
+        1,
+        1,
+        4
+      ],
+      "text": ""
+    },
+    "char:leaving_man | 说某人喜欢谁": {
+      "seed": 1,
+      "picks": [
+        1,
+        2,
+        3,
+        4,
+        1,
+        1,
+        5
+      ],
+      "text": ""
+    },
+    "char:leaving_man | 说某人不喜欢谁": {
+      "seed": 1,
+      "picks": [
+        1,
+        2,
+        3,
+        4,
+        1,
+        1,
+        6
+      ],
+      "text": ""
+    },
+    "char:leaving_man | 说对方怕什么": {
+      "seed": 1,
+      "picks": [
+        1,
+        2,
+        3,
+        4,
+        1,
+        1,
+        7
+      ],
+      "text": ""
+    },
+    "char:leaving_man | 说他知不知情": {
+      "seed": 1,
+      "picks": [
+        1,
+        2,
+        3,
+        4,
+        1,
+        1,
+        8
+      ],
+      "text": ""
+    },
+    "char:leaving_man | 说东西在谁手上": {
+      "seed": 1,
+      "picks": [
+        1,
+        2,
+        3,
+        4,
+        1,
+        1,
+        9
+      ],
+      "text": ""
+    },
+    "char:leaving_man | 说这门还关着": {
+      "seed": 1,
+      "picks": [
+        1,
+        2,
+        3,
+        4,
+        1,
+        1,
+        10
+      ],
+      "text": ""
+    },
+    "char:leaving_man | 说这东西锁着": {
+      "seed": 1,
+      "picks": [
+        1,
+        2,
+        3,
+        4,
+        1,
+        1,
+        11
+      ],
+      "text": ""
+    },
+    "char:leaving_man | 说谁还挡着路": {
+      "seed": 1,
+      "picks": [
+        1,
+        2,
+        3,
+        4,
+        1,
+        1,
+        12
+      ],
+      "text": ""
+    },
+    "char:leaving_man | 说谁睡着不醒": {
+      "seed": 1,
+      "picks": [
+        1,
+        2,
+        3,
+        4,
+        1,
+        1,
+        13
+      ],
+      "text": ""
+    },
+    "char:leaving_man | 说谁给了谁东西": {
+      "seed": 1,
+      "picks": [
+        1,
+        2,
+        3,
+        4,
+        1,
+        1,
+        14
+      ],
+      "text": ""
+    },
+    "char:leaving_man | 说谁打量过谁": {
+      "seed": 1,
+      "picks": [
+        1,
+        2,
+        3,
+        4,
+        1,
+        1,
+        15
+      ],
+      "text": ""
+    },
+    "char:leaving_man | 问某人是什么身份": {
+      "seed": 1,
+      "picks": [
+        1,
+        2,
+        3,
+        4,
+        1,
+        2,
+        1
+      ],
+      "text": ""
+    },
+    "char:leaving_man | 问谁知道这件内情": {
+      "seed": 1,
+      "picks": [
+        1,
+        2,
+        3,
+        4,
+        1,
+        2,
+        2
+      ],
+      "text": ""
+    },
+    "char:leaving_man | 问某人在哪儿": {
+      "seed": 1,
+      "picks": [
+        1,
+        2,
+        3,
+        4,
+        1,
+        2,
+        3
+      ],
+      "text": ""
+    },
+    "char:leaving_man | 问某人想要什么": {
+      "seed": 1,
+      "picks": [
+        1,
+        2,
+        3,
+        4,
+        1,
+        2,
+        4
+      ],
+      "text": ""
+    },
+    "char:leaving_man | 问对方是不是这样": {
+      "seed": 1,
+      "picks": [
+        1,
+        2,
+        3,
+        4,
+        1,
+        2,
+        5
+      ],
+      "text": ""
+    },
+    "char:leaving_man | 问对方怕什么": {
+      "seed": 1,
+      "picks": [
+        1,
+        2,
+        3,
+        4,
+        1,
+        2,
+        6
+      ],
+      "text": ""
+    },
+    "char:leaving_man | 问对方喜不喜欢": {
+      "seed": 1,
+      "picks": [
+        1,
+        2,
+        3,
+        4,
+        1,
+        2,
+        7
+      ],
+      "text": ""
+    },
+    "char:leaving_man | 问对方知不知道这件内情": {
+      "seed": 1,
+      "picks": [
+        1,
+        2,
+        3,
+        4,
+        1,
+        2,
+        8
+      ],
+      "text": ""
+    },
+    "char:leaving_man | 问这东西锁着没有": {
+      "seed": 1,
+      "picks": [
+        1,
+        2,
+        3,
+        4,
+        1,
+        2,
+        9
+      ],
+      "text": ""
+    },
+    "char:leaving_man | 问这东西开着没有": {
+      "seed": 1,
+      "picks": [
+        1,
+        2,
+        3,
+        4,
+        1,
+        2,
+        10
+      ],
+      "text": ""
+    },
+    "char:leaving_man | 问东西在谁手上": {
+      "seed": 1,
+      "picks": [
+        1,
+        2,
+        3,
+        4,
+        1,
+        2,
+        11
+      ],
+      "text": ""
+    },
+    "char:leaving_man | 问对方是不是睡着不醒": {
+      "seed": 1,
+      "picks": [
+        1,
+        2,
+        3,
+        4,
+        1,
+        2,
+        12
+      ],
+      "text": ""
+    },
+    "char:leaving_man | 问对方是不是还挡着路": {
+      "seed": 1,
+      "picks": [
+        1,
+        2,
+        3,
+        4,
+        1,
+        2,
+        13
+      ],
+      "text": ""
+    },
+    "char:leaving_man | 请对方给你一样东西": {
+      "seed": 1,
+      "picks": [
+        1,
+        2,
+        3,
+        4,
+        1,
+        3,
+        1
+      ],
+      "text": ""
+    },
+    "char:leaving_man | 请对方打开": {
+      "seed": 1,
+      "picks": [
+        1,
+        2,
+        3,
+        4,
+        1,
+        3,
+        2
+      ],
+      "text": ""
+    },
+    "char:leaving_man | 请对方关上": {
+      "seed": 1,
+      "picks": [
+        1,
+        2,
+        3,
+        4,
+        1,
+        3,
+        3
+      ],
+      "text": ""
+    },
+    "char:leaving_man | 请对方开锁": {
+      "seed": 1,
+      "picks": [
+        1,
+        2,
+        3,
+        4,
+        1,
+        3,
+        4
+      ],
+      "text": ""
+    },
+    "char:leaving_man | 请对方撞开": {
+      "seed": 1,
+      "picks": [
+        1,
+        2,
+        3,
+        4,
+        1,
+        3,
+        5
+      ],
+      "text": ""
+    },
+    "char:leaving_man | 请对方看看": {
+      "seed": 1,
+      "picks": [
+        1,
+        2,
+        3,
+        4,
+        1,
+        3,
+        6
+      ],
+      "text": ""
+    },
+    "char:leaving_man | 请对方拿起": {
+      "seed": 1,
+      "picks": [
+        1,
+        2,
+        3,
+        4,
+        1,
+        3,
+        7
+      ],
+      "text": ""
+    },
+    "char:leaving_man | 请对方动手": {
+      "seed": 1,
+      "picks": [
+        1,
+        2,
+        3,
+        4,
+        1,
+        3,
+        8
+      ],
+      "text": ""
+    },
+    "char:leaving_man | 请对方去猜谜": {
+      "seed": 1,
+      "picks": [
+        1,
+        2,
+        3,
+        4,
+        1,
+        3,
+        9
+      ],
+      "text": ""
+    },
+    "char:leaving_man | 请对方溜过去": {
+      "seed": 1,
+      "picks": [
+        1,
+        2,
+        3,
+        4,
+        1,
+        3,
+        10
+      ],
+      "text": ""
+    },
+    "char:leaving_man | 请对方去付过桥费": {
+      "seed": 1,
+      "picks": [
+        1,
+        2,
+        3,
+        4,
+        1,
+        3,
+        11
+      ],
+      "text": ""
+    },
+    "char:leaving_man | 请对方别打开": {
+      "seed": 1,
+      "picks": [
+        1,
+        2,
+        3,
+        4,
+        1,
+        3,
+        12
+      ],
+      "text": ""
+    },
+    "char:leaving_man | 答应给对方一样东西": {
+      "seed": 1,
+      "picks": [
+        1,
+        2,
+        3,
+        4,
+        1,
+        4,
+        1
+      ],
+      "text": ""
+    },
+    "char:leaving_man | 答应替对方看看": {
+      "seed": 1,
+      "picks": [
+        1,
+        2,
+        3,
+        4,
+        1,
+        4,
+        2
+      ],
+      "text": ""
+    },
+    "char:leaving_man | 保证不拿": {
+      "seed": 1,
+      "picks": [
+        1,
+        2,
+        3,
+        4,
+        1,
+        4,
+        3
+      ],
+      "text": ""
+    },
+    "char:leaving_man | 答应替对方动手": {
+      "seed": 1,
+      "picks": [
+        1,
+        2,
+        3,
+        4,
+        1,
+        4,
+        4
+      ],
+      "text": ""
+    },
+    "char:leaving_man | 谢对方给的东西": {
+      "seed": 1,
+      "picks": [
+        1,
+        2,
+        3,
+        4,
+        1,
+        5,
+        1
+      ],
+      "text": ""
+    },
+    "char:leaving_man | 谢对方打开的东西": {
+      "seed": 1,
+      "picks": [
+        1,
+        2,
+        3,
+        4,
+        1,
+        5,
+        2
+      ],
+      "text": ""
+    },
+    "char:leaving_man | 谢对方替你看了一眼": {
+      "seed": 1,
+      "picks": [
+        1,
+        2,
+        3,
+        4,
+        1,
+        5,
+        3
+      ],
+      "text": ""
+    },
+    "char:leaving_man | 谢对方拿来的东西": {
+      "seed": 1,
+      "picks": [
+        1,
+        2,
+        3,
+        4,
+        1,
+        5,
+        4
+      ],
+      "text": ""
+    },
+    "char:leaving_man | 说自己到了哪儿": {
+      "seed": 1,
+      "picks": [
+        1,
+        2,
+        3,
+        4,
+        1,
+        6,
+        1
+      ],
+      "text": ""
+    },
+    "char:leaving_man | 说自己往哪儿去": {
+      "seed": 1,
+      "picks": [
+        1,
+        2,
+        3,
+        4,
+        1,
+        6,
+        2
+      ],
+      "text": ""
+    },
+    "char:leaving_man | 说自己还没到哪儿": {
+      "seed": 1,
+      "picks": [
+        1,
+        2,
+        3,
+        4,
+        1,
+        6,
+        3
+      ],
+      "text": ""
+    },
+    "char:leaving_man | 夸对方这一手": {
+      "seed": 1,
+      "picks": [
+        1,
+        2,
+        3,
+        4,
+        1,
+        7,
+        1
+      ],
+      "text": ""
+    },
+    "char:leaving_man | 说喜欢对方": {
+      "seed": 1,
+      "picks": [
+        1,
+        2,
+        3,
+        4,
+        1,
+        7,
+        2
+      ],
+      "text": ""
+    },
+    "char:leaving_man | 夸对方心性好": {
+      "seed": 1,
+      "picks": [
+        1,
+        2,
+        3,
+        4,
+        1,
+        7,
+        3
+      ],
+      "text": ""
+    },
+    "char:leaving_man | 说要跟他动手": {
+      "seed": 1,
+      "picks": [
+        1,
+        2,
+        3,
+        4,
+        1,
+        8,
+        1
+      ],
+      "text": ""
+    },
+    "char:leaving_man | 说我要硬来": {
+      "seed": 1,
+      "picks": [
+        1,
+        2,
+        3,
+        4,
+        1,
+        8,
+        2
+      ],
+      "text": ""
+    },
+    "char:leaving_man | 说东西我拿走了": {
+      "seed": 1,
+      "picks": [
+        1,
+        2,
+        3,
+        4,
+        1,
+        8,
+        3
+      ],
+      "text": ""
+    },
+    "char:leaving_man | 为拿了东西道歉": {
+      "seed": 1,
+      "picks": [
+        1,
+        2,
+        3,
+        4,
+        1,
+        9,
+        1
+      ],
+      "text": ""
+    },
+    "char:leaving_man | 为硬来道歉": {
+      "seed": 1,
+      "picks": [
+        1,
+        2,
+        3,
+        4,
+        1,
+        9,
+        2
+      ],
+      "text": ""
+    },
+    "char:leaving_man | 为盯着看道歉": {
+      "seed": 1,
+      "picks": [
+        1,
+        2,
+        3,
+        4,
+        1,
+        9,
+        3
+      ],
+      "text": ""
+    },
+    "char:leaving_man | 说自己从哪儿来": {
+      "seed": 1,
+      "picks": [
+        1,
+        2,
+        3,
+        4,
+        1,
+        10,
+        2
+      ],
+      "text": ""
+    },
+    "char:leaving_man | 说自己累了": {
+      "seed": 1,
+      "picks": [
+        1,
+        2,
+        3,
+        4,
+        1,
+        10,
+        3
+      ],
+      "text": ""
+    },
+    "char:leaving_man | 戳他怕的事": {
+      "seed": 1,
+      "picks": [
+        1,
+        2,
+        3,
+        4,
+        1,
+        11,
+        1
+      ],
+      "text": ""
+    },
+    "char:leaving_man | 说他是什么德性": {
+      "seed": 1,
+      "picks": [
+        1,
+        2,
+        3,
+        4,
+        1,
+        11,
+        2
+      ],
+      "text": ""
+    },
+    "char:leaving_man | 说他不待见谁": {
+      "seed": 1,
+      "picks": [
+        1,
+        2,
+        3,
+        4,
+        1,
+        11,
+        3
+      ],
+      "text": ""
+    },
+    "char:leaving_man | 提议给他一样东西": {
+      "seed": 1,
+      "picks": [
+        1,
+        2,
+        3,
+        4,
+        1,
+        12,
+        1
+      ],
+      "text": ""
+    },
+    "char:leaving_man | 提议一起看看": {
+      "seed": 1,
+      "picks": [
+        1,
+        2,
+        3,
+        4,
+        1,
+        12,
+        2
+      ],
+      "text": ""
+    },
+    "char:leaving_man | 提议自己来拿": {
+      "seed": 1,
+      "picks": [
+        1,
+        2,
+        3,
+        4,
+        1,
+        12,
+        3
+      ],
+      "text": ""
+    },
+    "char:leaving_man | 拿一样东西换": {
+      "seed": 1,
+      "picks": [
+        1,
+        2,
+        3,
+        4,
+        1,
+        13,
+        1
+      ],
+      "text": ""
+    },
+    "char:leaving_man | 拿钱换": {
+      "seed": 1,
+      "picks": [
+        1,
+        2,
+        3,
+        4,
+        1,
+        13,
+        2
+      ],
+      "text": ""
+    },
+    "char:leaving_man | 说不给这个": {
+      "seed": 1,
+      "picks": [
+        1,
+        2,
+        3,
+        4,
+        1,
+        13,
+        3
+      ],
+      "text": ""
+    },
+    "char:old_priest | 说某人/某样东西在哪": {
+      "seed": 7,
+      "picks": [
+        3,
+        3,
+        3,
+        5,
+        1,
+        1,
+        1
+      ],
+      "text": ""
+    }
+  }
+}

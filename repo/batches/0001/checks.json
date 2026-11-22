@@ -1,0 +1,265 @@
+{
+  "agreement": [
+    {
+      "turn": "E1.T01",
+      "comparable": false,
+      "same": true,
+      "common": [],
+      "onlyA": [],
+      "onlyB": []
+    },
+    {
+      "turn": "E1.T02",
+      "comparable": false,
+      "same": true,
+      "common": [],
+      "onlyA": [],
+      "onlyB": []
+    },
+    {
+      "turn": "E1.T03",
+      "comparable": false,
+      "same": true,
+      "common": [
+        "{\"changes\":[{\"of\":\"item:bible\",\"op\":\"set\",\"target\":\"holder\",\"value\":\"char:hunter\"}],\"event\":{\"args\":[\"char:parishioner\",\"item:bible\",\"char:hunter\"],\"name\":\"give\"},\"memory\":[\"$witnesses\",\"char:hunter\",\"char:parishioner\"]}"
+      ],
+      "onlyA": [],
+      "onlyB": []
+    },
+    {
+      "turn": "E1.T04",
+      "comparable": false,
+      "same": true,
+      "common": [],
+      "onlyA": [],
+      "onlyB": []
+    },
+    {
+      "turn": "E1.T05",
+      "comparable": false,
+      "same": true,
+      "common": [],
+      "onlyA": [],
+      "onlyB": []
+    },
+    {
+      "turn": "E1.T06",
+      "comparable": false,
+      "same": true,
+      "common": [],
+      "onlyA": [],
+      "onlyB": []
+    },
+    {
+      "turn": "E1.T07",
+      "comparable": false,
+      "same": true,
+      "common": [],
+      "onlyA": [],
+      "onlyB": []
+    },
+    {
+      "turn": "E1.T08",
+      "comparable": false,
+      "same": true,
+      "common": [
+        "{\"changes\":[{\"of\":\"item:bible\",\"op\":\"set\",\"target\":\"holder\",\"value\":\"char:parishioner\"}],\"event\":{\"args\":[\"char:hunter\",\"item:bible\",\"char:parishioner\"],\"name\":\"give\"},\"memory\":[\"$witnesses\",\"char:hunter\",\"char:parishioner\"]}"
+      ],
+      "onlyA": [],
+      "onlyB": []
+    },
+    {
+      "turn": "E1.T09",
+      "comparable": false,
+      "same": true,
+      "common": [],
+      "onlyA": [],
+      "onlyB": []
+    },
+    {
+      "turn": "E1.T10",
+      "comparable": false,
+      "same": true,
+      "common": [],
+      "onlyA": [],
+      "onlyB": []
+    },
+    {
+      "turn": "E1.T11",
+      "comparable": false,
+      "same": true,
+      "common": [],
+      "onlyA": [],
+      "onlyB": []
+    },
+    {
+      "turn": "E1.T12",
+      "comparable": false,
+      "same": true,
+      "common": [
+        "{\"changes\":[{\"of\":\"item:spear\",\"op\":\"set\",\"target\":\"holder\",\"value\":\"char:parishioner\"}],\"event\":{\"args\":[\"char:hunter\",\"item:spear\",\"char:parishioner\"],\"name\":\"give\"},\"memory\":[\"$witnesses\",\"char:hunter\",\"char:parishioner\"]}"
+      ],
+      "onlyA": [],
+      "onlyB": []
+    },
+    {
+      "turn": "E1.T13",
+      "comparable": false,
+      "same": true,
+      "common": [],
+      "onlyA": [],
+      "onlyB": []
+    },
+    {
+      "turn": "E1.T14",
+      "comparable": false,
+      "same": true,
+      "common": [],
+      "onlyA": [],
+      "onlyB": []
+    },
+    {
+      "turn": "E2.T01",
+      "comparable": false,
+      "same": true,
+      "common": [],
+      "onlyA": [],
+      "onlyB": []
+    },
+    {
+      "turn": "E2.T02",
+      "comparable": false,
+      "same": true,
+      "common": [],
+      "onlyA": [],
+      "onlyB": []
+    },
+    {
+      "turn": "E2.T03",
+      "comparable": false,
+      "same": true,
+      "common": [],
+      "onlyA": [],
+      "onlyB": []
+    },
+    {
+      "turn": "E2.T04",
+      "comparable": false,
+      "same": true,
+      "common": [
+        "{\"changes\":[{\"of\":\"item:bodies\",\"op\":\"set\",\"target\":\"holder\",\"value\":\"char:dark_king\"}],\"event\":{\"args\":[\"char:snake\",\"item:bodies\",\"char:dark_king\"],\"name\":\"give\"},\"memory\":[\"$witnesses\",\"char:dark_king\",\"char:snake\"]}"
+      ],
+      "onlyA": [],
+      "onlyB": []
+    },
+    {
+      "turn": "E2.T05",
+      "comparable": false,
+      "same": true,
+      "common": [],
+      "onlyA": [],
+      "onlyB": []
+    },
+    {
+      "turn": "E2.T06",
+      "comparable": false,
+      "same": true,
+      "common": [],
+      "onlyA": [],
+      "onlyB": []
+    },
+    {
+      "turn": "E2.T07",
+      "comparable": false,
+      "same": true,
+      "common": [],
+      "onlyA": [],
+      "onlyB": []
+    },
+    {
+      "turn": "E2.T08",
+      "comparable": false,
+      "same": true,
+      "common": [],
+      "onlyA": [],
+      "onlyB": []
+    },
+    {
+      "turn": "E2.T09",
+      "comparable": false,
+      "same": true,
+      "common": [],
+      "onlyA": [],
+      "onlyB": []
+    },
+    {
+      "turn": "E2.T10",
+      "comparable": false,
+      "same": true,
+      "common": [],
+      "onlyA": [],
+      "onlyB": []
+    },
+    {
+      "turn": "E2.T11",
+      "comparable": false,
+      "same": true,
+      "common": [],
+      "onlyA": [],
+      "onlyB": []
+    },
+    {
+      "turn": "E2.T12",
+      "comparable": false,
+      "same": true,
+      "common": [],
+      "onlyA": [],
+      "onlyB": []
+    },
+    {
+      "turn": "E2.T13",
+      "comparable": false,
+      "same": true,
+      "common": [],
+      "onlyA": [],
+      "onlyB": []
+    },
+    {
+      "turn": "E2.T14",
+      "comparable": false,
+      "same": true,
+      "common": [],
+      "onlyA": [],
+      "onlyB": []
+    }
+  ],
+  "light": {
+    "match": 8,
+    "unmapped": 24,
+    "missing": 0
+  },
+  "annotations": [
+    {
+      "episode": 1,
+      "a": {
+        "repaired": false,
+        "problems": []
+      },
+      "b": {
+        "repaired": false,
+        "problems": []
+      }
+    },
+    {
+      "episode": 2,
+      "a": {
+        "repaired": false,
+        "problems": []
+      },
+      "b": {
+        "repaired": false,
+        "problems": []
+      }
+    }
+  ]
+}

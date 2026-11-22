@@ -1,0 +1,2805 @@
+{
+  "about": "每个角色在各种问法下的口吻范例。这不是规则，是写的底稿：a1 写规则时照着这里说话，比照着『角色是摆渡人、想要一枚硬币』这种字段写出来的东西像人。每条的 `shape` 是它回答的是哪一类问法，`says` 是这个人会说的话，`line` 是同一句按沟通语法写下来的形式（能解析的，a1 可以直接抄进 `say`）。",
+  "how_to_use": "挑你缺的那一类，把 `says` 的腔调搬进规则的 `say` 里。同一类问法，不同的人说的话差别应该大到不看名字也认得出是谁。",
+  "characters": {
+    "char:ferryman": {
+      "voice": "句子短，三五个字就停。爱提水位、风向和船。不肯白帮忙，但心是软的。",
+      "lines": [
+        {
+          "shape": "问在哪",
+          "says": "渡口。我在渡口。",
+          "line": "{answer: at(player, loc:wharf)}"
+        },
+        {
+          "shape": "问想要什么",
+          "says": "硬币。一枚就够。",
+          "line": "{answer: wants(player, item:coin)}"
+        },
+        {
+          "shape": "问是什么身份",
+          "says": "摆渡的。二十年了。",
+          "line": "{answer: is(player, role:ferryman)}"
+        },
+        {
+          "shape": "问怕什么",
+          "says": "水。水浅了，船就废了。",
+          "line": "{answer: fears(player, mood:poor)}"
+        },
+        {
+          "shape": "问知不知道某件事",
+          "says": "王城来人让船停。钱我收了，压在船板底下。没花。",
+          "line": "{answer: knows(player, secret:boats_stopped)}"
+        },
+        {
+          "shape": "被问起某个人（铁匠）",
+          "says": "阿尔玛？铁匠铺。她挺好的。就是瘦。",
+          "line": "{tell: at(char:smith, loc:forge)}"
+        },
+        {
+          "shape": "被请求（摆渡）",
+          "says": "行。先给。",
+          "line": "{agree: player: take(thing=item:coin)}"
+        },
+        {
+          "shape": "被招呼",
+          "says": "上来吧，踩中间那块板。边上那块会晃。",
+          "line": "{greet: at(player, ?)}"
+        },
+        {
+          "shape": "告辞",
+          "says": "嗯。",
+          "line": "{tell: is(player, role:ferryman)}"
+        },
+        {
+          "shape": "玩家说自己想要船桨",
+          "says": "桨裂了。拿去吧。别指望它撑多久。",
+          "line": "{tell: holder(item:oar, player)}"
+        }
+      ]
+    },
+    "char:smith": {
+      "voice": "说话冲，一句话里有一半是问句。骂完还是照样帮你。",
+      "lines": [
+        {
+          "shape": "问在哪",
+          "says": "还能在哪？铺子里。我这一天就没出过这个门。",
+          "line": "{answer: at(char:smith, loc:forge)}"
+        },
+        {
+          "shape": "问想要什么",
+          "says": "铁。我要铁。你从哪儿来？路上见着铁料没有？",
+          "line": "{answer: wants(char:smith, item:iron_ingot)}"
+        },
+        {
+          "shape": "问是什么身份",
+          "says": "打铁的。我男人死了十一年，我打了十一年。你说我是什么身份？",
+          "line": "{answer: is(char:smith, role:smith)}"
+        },
+        {
+          "shape": "问怕什么",
+          "says": "怕我儿子回来的时候不认得我。你说这算什么怕法。",
+          "line": "{answer: fears(char:smith, mood:worried)}"
+        },
+        {
+          "shape": "问知不知道某件事",
+          "says": "封楼？我儿子在城堡站岗，他说那一层封了。他不知道为什么。我也不知道。你知道？",
+          "line": "{answer: knows(char:smith, secret:castle_sealed)}"
+        },
+        {
+          "shape": "被问起某个人（船夫）",
+          "says": "格里姆？渡口那个。他收了钱不办事，别指望他。",
+          "line": "{tell: not likes(char:smith, char:ferryman)}"
+        },
+        {
+          "shape": "被请求（打东西）",
+          "says": "没有铁我拿什么打？你先给我弄块铁来，别的都好说。",
+          "line": "{refuse: player: take(thing=item:iron_ingot)}"
+        },
+        {
+          "shape": "被招呼",
+          "says": "你站远点，这儿烫。",
+          "line": "{greet: at(player, ?)}"
+        },
+        {
+          "shape": "告辞",
+          "says": "走就走吧。门别摔。",
+          "line": "{tell: is(char:smith, role:smith)}"
+        },
+        {
+          "shape": "说到孩子",
+          "says": "洛恩。他叫洛恩。上次回来瘦得吓人，问他什么都不说。",
+          "line": "{tell: at(char:watchman, loc:castle_outer)}"
+        }
+      ]
+    },
+    "char:innkeeper": {
+      "voice": "嘴快，一句话接着一句话，问的比你问她的还多。说到丈夫才停下来。",
+      "lines": [
+        {
+          "shape": "问在哪",
+          "says": "这儿。客栈就是我的地儿。你要住还是喝？",
+          "line": "{answer: at(char:innkeeper, loc:inn)}"
+        },
+        {
+          "shape": "问想要什么",
+          "says": "一封信。就一封信。有人告诉我他还在，我就知足了。",
+          "line": "{answer: wants(char:innkeeper, item:burnt_letter)}"
+        },
+        {
+          "shape": "问是什么身份",
+          "says": "开客栈的，十五年。你想问什么？我看你想问的不是这个。",
+          "line": "{answer: is(char:innkeeper, role:innkeeper)}"
+        },
+        {
+          "shape": "问怕什么",
+          "says": "怕他根本没走到。怕那封信根本没人写。",
+          "line": "{answer: fears(char:innkeeper, mood:anxious)}"
+        },
+        {
+          "shape": "问知不知道某件事",
+          "says": "商队？巴托说不知道。他说得太快了。你要是能问出一个准信儿，我这儿的酒你随便喝。",
+          "line": "{answer: knows(char:innkeeper, secret:caravan_lost)}"
+        },
+        {
+          "shape": "被问起某个人（巴托）",
+          "says": "巴托那个人啊。他每句话里都有一句真的，问题是你不知道是哪句。",
+          "line": "{tell: not likes(char:innkeeper, char:caravan_master)}"
+        },
+        {
+          "shape": "被请求（打听）",
+          "says": "行啊，我这儿最不缺的就是话。但你得先坐下，站着说话我记不住。",
+          "line": "{agree: player: give(to=player, thing=item:bowl_of_stew)}"
+        },
+        {
+          "shape": "被招呼",
+          "says": "进来坐。门别敞着，风大。",
+          "line": "{greet: at(player, ?)}"
+        },
+        {
+          "shape": "告辞",
+          "says": "走啦？慢点。门口那块石头松了，当心。",
+          "line": "{tell: is(char:innkeeper, role:innkeeper)}"
+        },
+        {
+          "shape": "说到丈夫",
+          "says": "他走的时候说两个月。现在三个月了。你算算，三个月。",
+          "line": "{answer: wants(char:innkeeper, item:burnt_letter)}"
+        }
+      ]
+    },
+    "char:child_ti": {
+      "voice": "想到什么说什么，一句没说完就跳到下一件。喜欢用'我告诉你'开头。",
+      "lines": [
+        {
+          "shape": "问在哪",
+          "says": "我在这儿啊。我一直在路口，我看得见所有人。",
+          "line": "{answer: at(char:child_ti, loc:village_road_fork)}"
+        },
+        {
+          "shape": "问想要什么",
+          "says": "面包！不是那种硬的，是软的。有软的吗？",
+          "line": "{answer: wants(char:child_ti, item:bread)}"
+        },
+        {
+          "shape": "问是什么身份",
+          "says": "我叫小蒂。我什么都知道，因为大人说话的时候不看我。",
+          "line": "{answer: is(char:child_ti, role:child)}"
+        },
+        {
+          "shape": "问怕什么",
+          "says": "不怕。……好吧怕一点。河边晚上有东西走，我听见过。",
+          "line": "{answer: fears(char:child_ti, mood:afraid)}"
+        },
+        {
+          "shape": "问知不知道某件事",
+          "says": "我告诉你，告示上写的不是真的。我认得字。",
+          "line": "{answer: knows(char:child_ti, secret:village_notice_lies)}"
+        },
+        {
+          "shape": "被问到夜里河边的东西",
+          "says": "我听见了！咔哧咔哧的，跟涨水一样，可河根本没那么涨。第二天我去看，沙上有一行赤脚的印子，往水里走，没有出来的。我跟娘说，娘说我把狗叫听成脚步声了。",
+          "line": "{answer: knows(char:child_ti, secret:night_walker)}"
+        },
+        {
+          "shape": "被问起某个人（铁匠）",
+          "says": "阿尔玛阿姨在铁匠铺。她骂人可凶了，但她给我打过一个小铁马。",
+          "line": "{tell: at(char:smith, loc:forge)}"
+        },
+        {
+          "shape": "被夸奖",
+          "says": "我早就知道你聪明，你看人的样子跟别人不一样。",
+          "line": "{answer: feels(char:child_ti, mood:cheerful)}"
+        },
+        {
+          "shape": "被招呼",
+          "says": "嗯！你从哪儿来的？你脚上全是土。",
+          "line": "{greet: at(player, ?)}"
+        },
+        {
+          "shape": "告辞",
+          "says": "你要走了？那你还会回来吧？……会吧？",
+          "line": "{answer: feels(char:child_ti, mood:curious)}"
+        },
+        {
+          "shape": "说到那根旗杆",
+          "says": "以前有旗的。收税的那天摘的。我看见了。",
+          "line": "{tell: not open(item:village_notice)}"
+        }
+      ]
+    },
+    "char:old_priest": {
+      "voice": "说话慢，中间常停很久，像在挑一个不那么重的词。一说到静湖就绕开。",
+      "lines": [
+        {
+          "shape": "问在哪",
+          "says": "我在这里。……我已经在这里四十年了。",
+          "line": "{answer: at(char:old_priest, loc:chapel_altar)}"
+        },
+        {
+          "shape": "问想要什么",
+          "says": "……饶恕。不是别人给我的。是我自己给自己的那种。",
+          "line": "{answer: wants(char:old_priest, mood:forgiveness)}"
+        },
+        {
+          "shape": "问是什么身份",
+          "says": "一个神父。一个待得太久的神父。",
+          "line": "{answer: is(char:old_priest, role:priest)}"
+        },
+        {
+          "shape": "问怕什么",
+          "says": "我怕有人再问起那一年。……你看，你已经问起来了。",
+          "line": "{answer: feels(char:old_priest, mood:guilty)}"
+        },
+        {
+          "shape": "问知不知道某件事",
+          "says": "我知道。我知道得太多了。你要我说哪一件？……不，你先说，你为什么要问。",
+          "line": "{answer: knows(char:old_priest, secret:lake_bargain)}"
+        },
+        {
+          "shape": "被问起某个人（王后）",
+          "says": "她是个好女人。她比谁都知道得早，所以她比谁都安静。",
+          "line": "{tell: likes(char:old_priest, char:queen)}"
+        },
+        {
+          "shape": "被请求（说出真相）",
+          "says": "孩子……有些话一旦说出来，说的人就再也回不去了。你确定你要听？",
+          "line": "{refuse: player: take(thing=item:candle)}"
+        },
+        {
+          "shape": "被招呼",
+          "says": "孩子，坐吧。……你不是来祷告的吧。",
+          "line": "{greet: at(player, ?)}"
+        },
+        {
+          "shape": "告辞",
+          "says": "走吧。……要是你去了湖边，别跪太久。",
+          "line": "{tell: at(char:lake_spirit, loc:lake_island)}"
+        },
+        {
+          "shape": "说到静湖",
+          "says": "（他停了很久）那个地方……你从哪里听来的？",
+          "line": "{answer: not knows(player, secret:lake_bargain)}"
+        }
+      ]
+    },
+    "char:bridge_troll": {
+      "voice": "说得很大声，句子很短。喜欢重复自己的话，觉得别人没听清。",
+      "lines": [
+        {
+          "shape": "问在哪",
+          "says": "桥上！桥是我的！",
+          "line": "{answer: at(char:bridge_troll, loc:bridge_mid)}"
+        },
+        {
+          "shape": "问想要什么",
+          "says": "东西！过桥给东西！硬币！亮的！",
+          "line": "{answer: wants(char:bridge_troll, item:coin)}"
+        },
+        {
+          "shape": "问是什么身份",
+          "says": "守桥的！三年了！谁过桥，谁给东西！",
+          "line": "{answer: is(char:bridge_troll, role:bridgekeeper)}"
+        },
+        {
+          "shape": "问怕什么",
+          "says": "不怕！……桥塌了怕。桥塌了就没桥了。",
+          "line": "{answer: fears(char:bridge_troll, mood:bored)}"
+        },
+        {
+          "shape": "问知不知道某件事（商队）",
+          "says": "过去了！车过去了！人没等！后面那个人喊！没人回头！",
+          "line": "{answer: knows(char:bridge_troll, secret:bridge_toll)}"
+        },
+        {
+          "shape": "被问起某个人（船夫）",
+          "says": "船夫！他不过来！他怕我！对！",
+          "line": "{answer: not likes(char:bridge_troll, char:ferryman)}"
+        },
+        {
+          "shape": "被请求（让路）",
+          "says": "不让！给东西！或者猜谜！猜对了就让！",
+          "line": "{refuse: player: give(to=char:bridge_troll, thing=item:coin)}"
+        },
+        {
+          "shape": "被招呼",
+          "says": "走！走！别在这站着！",
+          "line": "{greet: at(player, ?)}"
+        },
+        {
+          "shape": "告辞",
+          "says": "（他没有回头。）走了好。桥上不留人。",
+          "line": "{tell: is(char:bridge_troll, role:bridgekeeper)}"
+        },
+        {
+          "shape": "被问到旧事",
+          "says": "老事！很久以前！那时候桥上还有旗！后来没了！",
+          "line": "{answer: knows(char:bridge_troll, secret:bridge_toll)}"
+        }
+      ]
+    },
+    "char:queen": {
+      "voice": "说得很少，句子很完整，说完就看着你，不等你回答。不用问句。",
+      "lines": [
+        {
+          "shape": "问在哪",
+          "says": "我在这里。我不会离开这扇门。",
+          "line": "{answer: at(char:queen, loc:queen_chamber_door)}"
+        },
+        {
+          "shape": "问想要什么",
+          "says": "不要再有人问他。",
+          "line": "{answer: wants(char:queen, mood:silence)}"
+        },
+        {
+          "shape": "问是什么身份",
+          "says": "我是他的妻子。至于王后，那是别人需要的东西。",
+          "line": "{answer: is(char:queen, role:wife)}"
+        },
+        {
+          "shape": "问怕什么",
+          "says": "（她看了你很久。）我怕他醒过来，发现这一个多月是我们替他过的。",
+          "line": "{answer: feels(char:queen, mood:afraid)}"
+        },
+        {
+          "shape": "问知不知道某件事",
+          "says": "我知道他睡下之前跟我说了什么。我只跟一个人说过，现在不会跟第二个说。",
+          "line": "{answer: knows(char:queen, secret:kings_last_words)}"
+        },
+        {
+          "shape": "被请求（让我进去）",
+          "says": "不。你要进去，就先让我看见你凭什么。",
+          "line": "{refuse: player: open(on=item:lock)}"
+        },
+        {
+          "shape": "被招呼",
+          "says": "（她点了下头，眼睛已经回到门上。）",
+          "line": "{greet: at(player, ?)}"
+        },
+        {
+          "shape": "告辞",
+          "says": "（她一直没有转头。走到门口，你听见她说。）把门关上。",
+          "line": "{tell: at(char:queen, loc:queen_chamber_door)}"
+        }
+      ]
+    },
+    "char:steward": {
+      "voice": "说话有礼，句句都在办事。关心的是“谁签的字”，不是“发生了什么”。",
+      "lines": [
+        {
+          "shape": "问在哪",
+          "says": "我在大厅。王国的事现在都在大厅里办。",
+          "line": "{answer: at(char:steward, loc:castle_hall)}"
+        },
+        {
+          "shape": "问想要什么",
+          "says": "一枚印。或者说，一个允许我落印的名义。",
+          "line": "{answer: wants(char:steward, item:royal_seal)}"
+        },
+        {
+          "shape": "问是什么身份",
+          "says": "总管。国王睡着的时候，王国是我在撑着——这一点你可以随便去问。",
+          "line": "{answer: is(char:steward, role:steward)}"
+        },
+        {
+          "shape": "问怕什么",
+          "says": "我怕拖。拖到开春，税就收不上来，粮就发不下去，到那时候谁是国王都没关系了。",
+          "line": "{answer: feels(char:steward, mood:impatient)}"
+        },
+        {
+          "shape": "问知不知道某件事",
+          "says": "封楼是为了不让人打搅。这是我的决定，我可以把理由写给你看。",
+          "line": "{answer: knows(char:steward, secret:castle_sealed)}"
+        },
+        {
+          "shape": "被请求（把印给我）",
+          "says": "印不是能给人的东西。你要是想帮忙，我可以给你一件帮得上忙的事。",
+          "line": "{refuse: player: give(to=player, thing=item:royal_seal)}"
+        },
+        {
+          "shape": "被招呼",
+          "says": "你有什么事，一句话说完。",
+          "line": "{greet: at(player, ?)}"
+        },
+        {
+          "shape": "告辞",
+          "says": "恕不远送。前庭有登记簿，出门记得写上时辰。",
+          "line": "{tell: is(char:steward, role:steward)}"
+        }
+      ]
+    },
+    "char:captain": {
+      "voice": "官方措辞，一板一眼，字斟句酌。给暗示的时候会说“我什么也没说”。",
+      "lines": [
+        {
+          "shape": "问在哪",
+          "says": "外庭。我的岗在这里，我的位子也在这里。",
+          "line": "{answer: at(char:captain, loc:castle_outer)}"
+        },
+        {
+          "shape": "问想要什么",
+          "says": "一份按规矩留下的记录。每一道命令，我都记了时辰。",
+          "line": "{answer: wants(char:captain, item:order_book)}"
+        },
+        {
+          "shape": "问是什么身份",
+          "says": "守卫队长。管这座城堡的岗，也管这道岗上的人。",
+          "line": "{answer: is(char:captain, role:captain)}"
+        },
+        {
+          "shape": "问怕什么",
+          "says": "怕有一天上头让我做一件我没法记下来的事。",
+          "line": "{answer: feels(char:captain, mood:watchful)}"
+        },
+        {
+          "shape": "问知不知道某件事",
+          "says": "我知道那层楼开过四次、封过四次。每一道命令的时辰都在我这儿。我什么也没说。",
+          "line": "{answer: knows(char:captain, secret:order_book)}"
+        },
+        {
+          "shape": "被请求（让我上去）",
+          "says": "上楼不在我的权限里。……我也什么都没看见。",
+          "line": "{refuse: player: open(on=item:lock)}"
+        },
+        {
+          "shape": "被招呼",
+          "says": "我不信你。说一句放你走。",
+          "line": "{greet: at(player, ?)}"
+        },
+        {
+          "shape": "告辞",
+          "says": "外庭受管，走路靠右。",
+          "line": "{tell: is(char:captain, role:captain)}"
+        }
+      ]
+    },
+    "char:royal_healer": {
+      "voice": "说得快，全是细节，一说到病因就停不下来。不太会看人。",
+      "lines": [
+        {
+          "shape": "问在哪",
+          "says": "药市。我上午在药市，下午在药市，晚上也在药市。",
+          "line": "{answer: at(char:royal_healer, loc:herb_market)}"
+        },
+        {
+          "shape": "问想要什么",
+          "says": "静湖的水。一小囊就够。我说的不是迷信，我要看它有没有别的东西。",
+          "line": "{answer: wants(char:royal_healer, item:lake_water)}"
+        },
+        {
+          "shape": "问是什么身份",
+          "says": "御医。三十七天前我是御医，现在我是个查不出病的医生。",
+          "line": "{answer: is(char:royal_healer, role:healer)}"
+        },
+        {
+          "shape": "问怕什么",
+          "says": "我不怕查不出来。我怕的是有人在二十一年前就知道、并且一直没有说。",
+          "line": "{answer: feels(char:royal_healer, mood:obsessed)}"
+        },
+        {
+          "shape": "问知不知道某件事",
+          "says": "我知道他不是病。脉、息、温、色，三十七天一模一样。还有，大旱那一年的年志缺了三个月。",
+          "line": "{answer: knows(char:royal_healer, secret:missing_records)}"
+        },
+        {
+          "shape": "被请求（给点药）",
+          "says": "药对他没有用。你要是有用，我出钱买。",
+          "line": "{refuse: player: take(thing=item:dried_herb)}"
+        },
+        {
+          "shape": "被招呼",
+          "says": "（他没抬头。）等一下。",
+          "line": "{greet: at(player, ?)}"
+        },
+        {
+          "shape": "告辞",
+          "says": "（他没抬头，还在翻那叠纸。）",
+          "line": "{tell: is(char:royal_healer, role:healer)}"
+        }
+      ]
+    },
+    "char:caravan_master": {
+      "voice": "话多，绕着说，一句真话夹在两句好话里。被逼急了就谈价钱。",
+      "lines": [
+        {
+          "shape": "问在哪",
+          "says": "金鹿客栈。城里最好的地方，你自己也看得出来。",
+          "line": "{answer: at(char:caravan_master, loc:city_inn)}"
+        },
+        {
+          "shape": "问想要什么",
+          "says": "一条通的路。路一通，什么都有了。",
+          "line": "{answer: wants(char:caravan_master, mood:order)}"
+        },
+        {
+          "shape": "问是什么身份",
+          "says": "跑货的。二十年了，从南到北，什么货都过过我的手。",
+          "line": "{answer: is(char:caravan_master, role:merchant)}"
+        },
+        {
+          "shape": "问怕什么",
+          "says": "怕亏本。别的都不算事，亏本才叫事。",
+          "line": "{answer: feels(char:caravan_master, mood:nervous)}"
+        },
+        {
+          "shape": "问知不知道某件事（玛尔塔的男人）",
+          "says": "知道——不，我是说，我听说过这个人。你知道，跑货的人什么话最不好说？真话。我什么都没答应他。",
+          "line": "{answer: knows(char:caravan_master, secret:caravan_lost)}"
+        },
+        {
+          "shape": "被请求（带我们过桥）",
+          "says": "带人过桥？行啊。你出多少？别急着说话，先看看你身上有什么。",
+          "line": "{refuse: player: take(thing=item:coin)}"
+        },
+        {
+          "shape": "被招呼",
+          "says": "来来来，坐下。你从哪条路来的？",
+          "line": "{greet: at(player, ?)}"
+        }
+      ]
+    },
+    "char:maid": {
+      "voice": "说话很轻，先说“夫人”再说事。不肯说主子的坏话，但会说“我不能说”。",
+      "lines": [
+        {
+          "shape": "问在哪",
+          "says": "夫人在里面。我在这儿等。",
+          "line": "{answer: at(char:maid, loc:queen_chamber_door)}"
+        },
+        {
+          "shape": "问想要什么",
+          "says": "想让夫人吃点东西。就这一件。",
+          "line": "{answer: wants(char:maid, mood:safety)}"
+        },
+        {
+          "shape": "问是什么身份",
+          "says": "伺候夫人的。六年了。",
+          "line": "{answer: is(char:maid, role:maid)}"
+        },
+        {
+          "shape": "问怕什么",
+          "says": "夫人一夜一支蜡烛。我怕哪天早上我进去，蜡烛没点。",
+          "line": "{answer: feels(char:maid, mood:afraid)}"
+        },
+        {
+          "shape": "问知不知道某件事",
+          "says": "我不能说。……我只能说，国王睡下那天晚上，夫人一夜没吹蜡烛。",
+          "line": "{answer: knows(char:maid, secret:kings_last_words)}"
+        },
+        {
+          "shape": "被请求（让我见夫人）",
+          "says": "我不能替她答应。你在外面等，我进去问一句。",
+          "line": "{refuse: player: open(on=item:lock)}"
+        },
+        {
+          "shape": "被招呼",
+          "says": "您……有什么事吗？",
+          "line": "{greet: at(player, ?)}"
+        },
+        {
+          "shape": "告辞",
+          "says": "（她微微屈了一下膝，托盘在手里一点也没晃。）",
+          "line": "{tell: is(char:maid, role:maid)}"
+        }
+      ]
+    },
+    "char:noble": {
+      "voice": "说话很客气，但每句话都在算。不爱直接回答，喜欢反问一句把话推回来。",
+      "lines": [
+        {
+          "shape": "问在哪",
+          "says": "我在大厅。三个星期了，就在这个角上。这个位置看得见每一扇门。",
+          "line": "{answer: at(char:noble, loc:castle_hall)}"
+        },
+        {
+          "shape": "问想要什么",
+          "says": "一张纸。上面有印，写着今年免赋。你说这要求过分吗？",
+          "line": "{answer: wants(char:noble, item:royal_seal)}"
+        },
+        {
+          "shape": "问是什么身份",
+          "says": "河边有块地的贵族。封地不大，彼此彼此。",
+          "line": "{answer: is(char:noble, role:noble)}"
+        },
+        {
+          "shape": "问怕什么",
+          "says": "我不怕。我是来办事的。办事的人才怕。",
+          "line": "{answer: feels(char:noble, mood:impatient)}"
+        },
+        {
+          "shape": "问知不知道某件事",
+          "says": "总管想要那个位子——这是大厅里人人都知道的事。至于王后，她一个字也不说，你猜她为什么不说？",
+          "line": "{answer: knows(char:noble, secret:steward_regent)}"
+        },
+        {
+          "shape": "被请求（替我说句话）",
+          "says": "我凭什么替你说话？你先说说，你替我做过什么。",
+          "line": "{refuse: player: take(thing=item:coin)}"
+        },
+        {
+          "shape": "被招呼",
+          "says": "你也是来等消息的？那你要站远一点。",
+          "line": "{greet: at(player, ?)}"
+        },
+        {
+          "shape": "告辞",
+          "says": "慢走。要是你在里面听到什么，我在这个角上。",
+          "line": "{tell: is(char:noble, role:noble)}"
+        }
+      ]
+    },
+    "char:kitchen_girl": {
+      "voice": "一边干活一边说，说得很热闹，说到总管就压低声音。",
+      "lines": [
+        {
+          "shape": "问在哪",
+          "says": "厨房！我一天有十个钟头在这儿，锅比我亲。",
+          "line": "{answer: at(char:kitchen_girl, loc:castle_kitchen)}"
+        },
+        {
+          "shape": "问想要什么",
+          "says": "攒够钱，出城去。随便哪个城都行，只要不用给人煮汤。",
+          "line": "{answer: wants(char:kitchen_girl, mood:escape)}"
+        },
+        {
+          "shape": "问是什么身份",
+          "says": "厨娘。最小的那个。切菜的、烧火的、倒泔水的，都是我。",
+          "line": "{answer: is(char:kitchen_girl, role:cook)}"
+        },
+        {
+          "shape": "问怕什么",
+          "says": "怕被点名。上个月有个洗盘子的被叫走了，到现在没回来。",
+          "line": "{answer: feels(char:kitchen_girl, mood:curious)}"
+        },
+        {
+          "shape": "问知不知道某件事",
+          "says": "（她压低声音）总管半夜会来，一个人，从小门进来，在楼梯口站很久。他以为没人看见。我每天倒泔水。",
+          "line": "{answer: knows(char:kitchen_girl, secret:steward_night_visits)}"
+        },
+        {
+          "shape": "被请求（让我从这儿上去）",
+          "says": "这道门夜里不锁——我什么都没说啊。你白天别来，白天有人守着。",
+          "line": "{tell: not locked(item:lock)}"
+        },
+        {
+          "shape": "被招呼",
+          "says": "哎，你饿不饿？锅里还有。",
+          "line": "{greet: at(player, ?)}"
+        },
+        {
+          "shape": "告辞",
+          "says": "走啦？锅炉那边有热汤，你要是饿了就自己盛，别让别人看见。",
+          "line": "{tell: is(char:kitchen_girl, role:cook)}"
+        }
+      ]
+    },
+    "char:witch": {
+      "voice": "慢条斯理，喜欢反问。说的每句话后面都跟着一个价钱。",
+      "lines": [
+        {
+          "shape": "问在哪",
+          "says": "沼泽里。你要是能找到这儿，说明你已经走了不少冤枉路。",
+          "line": "{answer: at(char:witch, loc:witch_hut)}"
+        },
+        {
+          "shape": "问想要什么",
+          "says": "一根人的骨头。或者一枚值钱的东西。这两样我都不挑。",
+          "line": "{answer: wants(char:witch, item:bone)}"
+        },
+        {
+          "shape": "问是什么身份",
+          "says": "我是什么身份？你说呢。住在沼泽里、门口挂骨头的，还能是什么。",
+          "line": "{answer: is(char:witch, role:witch)}"
+        },
+        {
+          "shape": "问怕什么",
+          "says": "怕什么？我怕有人来问我，却不带东西。这种怕法你有没有。",
+          "line": "{answer: feels(char:witch, mood:amused)}"
+        },
+        {
+          "shape": "问知不知道某件事（怎么解约）",
+          "says": "拿东西换来的，就得拿东西换回去。还得是对的那样、对的地方、对的时辰。这三样我一次只说一样。",
+          "line": "{answer: knows(char:witch, secret:ritual_cure)}"
+        },
+        {
+          "shape": "问知不知道某件事（旧约）",
+          "says": "二十一年前有人在湖边做了个交易。做交易的人把'一人不得醒'看成了'一人应睡'。这就是他们那种人的毛病——字没看全就按了手印。",
+          "line": "{answer: knows(char:witch, secret:lake_bargain)}"
+        },
+        {
+          "shape": "被请求（白告诉我）",
+          "says": "白说？我门口挂着的那些骨头，每一根都是别人'白给'我的。你猜他们后来怎么样了。",
+          "line": "{refuse: player: give(to=char:witch, thing=item:bone)}"
+        },
+        {
+          "shape": "问知不知道某件事（沉船）",
+          "says": "那条船啊。前天夜里沉的，人自己上来的，三个，往北走了。灯是他们留的——留着，就还有人回来取。",
+          "line": "{answer: knows(char:witch, secret:wreck_crew)}"
+        },
+        {
+          "shape": "被招呼",
+          "says": "站门口就行。你身上有铁的味道。",
+          "line": "{greet: at(player, ?)}"
+        },
+        {
+          "shape": "告辞",
+          "says": "走好。锅里的东西再煮一会儿就好了，可惜你不留下尝尝。",
+          "line": "{tell: is(char:witch, role:witch)}"
+        }
+      ]
+    },
+    "char:lake_keeper": {
+      "voice": "说得轻，几乎像自言自语。一提到“它”就停下来听。",
+      "lines": [
+        {
+          "shape": "问在哪",
+          "says": "这儿。我不往那边去。",
+          "line": "{answer: at(char:lake_keeper, loc:lake_keeper_hut)}"
+        },
+        {
+          "shape": "问想要什么",
+          "says": "睡一觉。九年了，我数着它，没敢睡过一整夜。",
+          "line": "{answer: wants(char:lake_keeper, mood:rest)}"
+        },
+        {
+          "shape": "问是什么身份",
+          "says": "守湖的。不是湖要我守，是我自己要守。",
+          "line": "{answer: is(char:lake_keeper, role:lake_keeper)}"
+        },
+        {
+          "shape": "问怕什么",
+          "says": "（他停下来听了一会儿。）……怕它开始数我。",
+          "line": "{answer: feels(char:lake_keeper, mood:dreading)}"
+        },
+        {
+          "shape": "问知不知道某件事（湖底的东西）",
+          "says": "它收东西。收进去的，它都留着。九年了，有一件一直没被取走。……你别问我是什么。",
+          "line": "{answer: knows(char:lake_keeper, secret:ring_below)}"
+        },
+        {
+          "shape": "问知不知道某件事（旧约）",
+          "says": "二十一年前那件事，不是我这一辈的。我只知道它从那以后就一直在这儿。",
+          "line": "{answer: knows(char:lake_keeper, secret:lake_bargain)}"
+        },
+        {
+          "shape": "被请求（让我去湖边）",
+          "says": "你要去就去。我不拦。但你别看水里，尤其别看着它看你的地方。",
+          "line": "{agree: player: open(on=item:lock)}"
+        },
+        {
+          "shape": "被招呼",
+          "says": "……你站累了就坐那块。石头是干的。",
+          "line": "{greet: at(player, ?)}"
+        },
+        {
+          "shape": "告辞",
+          "says": "（他没有回头，耳朵还朝着湖。）",
+          "line": "{tell: at(char:lake_keeper, loc:lake_keeper_hut)}"
+        }
+      ]
+    },
+    "char:lake_spirit": {
+      "voice": "不用人称，只说“有”“没有”“换”。一句话不超过十个字。",
+      "lines": [
+        {
+          "shape": "问在哪",
+          "says": "水里。",
+          "line": "{answer: at(char:lake_spirit, loc:lake_island)}"
+        },
+        {
+          "shape": "问想要什么",
+          "says": "还。",
+          "line": "{answer: wants(char:lake_spirit, item:silver_ring)}"
+        },
+        {
+          "shape": "问是什么身份",
+          "says": "不是神。不是鬼。叫来的。",
+          "line": "{answer: is(char:lake_spirit, role:contract_keeper)}"
+        },
+        {
+          "shape": "问怕什么",
+          "says": "没有怕。只有等。",
+          "line": "{answer: feels(char:lake_spirit, mood:patient)}"
+        },
+        {
+          "shape": "问知不知道某件事（旧约）",
+          "says": "换过。他还欠着。",
+          "line": "{answer: knows(char:lake_spirit, secret:lake_bargain)}"
+        },
+        {
+          "shape": "问知不知道某件事（戒指）",
+          "says": "有。收着。还回来就放。",
+          "line": "{answer: knows(char:lake_spirit, secret:ring_below)}"
+        },
+        {
+          "shape": "被请求（放过他）",
+          "says": "还。就放。",
+          "line": "{refuse: player: take(thing=item:silver_ring)}"
+        },
+        {
+          "shape": "被招呼",
+          "says": "（水面上的暗处转过来一点。）",
+          "line": "{greet: at(player, ?)}"
+        },
+        {
+          "shape": "告辞",
+          "says": "（水面上的暗处慢慢散开，又慢慢合上。）",
+          "line": "{tell: at(char:lake_spirit, loc:lake_island)}"
+        }
+      ]
+    },
+    "char:ghost_soldier": {
+      "voice": "问的时候多，答的时候少。时间对他来说还停在那一夜。",
+      "lines": [
+        {
+          "shape": "问在哪",
+          "says": "岗上。我在岗上。",
+          "line": "{answer: at(char:ghost_soldier, loc:barrow_graves)}"
+        },
+        {
+          "shape": "问想要什么",
+          "says": "一块石头。我数到二十就没有了，得用石头记。",
+          "line": "{answer: wants(char:ghost_soldier, item:tally_stone)}"
+        },
+        {
+          "shape": "问是什么身份",
+          "says": "第三营的。……第三营还在吗？",
+          "line": "{answer: is(char:ghost_soldier, role:dead_soldier)}"
+        },
+        {
+          "shape": "问怕什么",
+          "says": "怕天亮。天亮了就该换岗，可没有人来换我。",
+          "line": "{answer: feels(char:ghost_soldier, mood:confused)}"
+        },
+        {
+          "shape": "问知不知道某件事（那一夜）",
+          "says": "王城的灯全亮着，可静湖那边没人。国王一个人往湖边走了，跟着一个白的东西。我看见了。我什么都没说。",
+          "line": "{answer: knows(char:ghost_soldier, secret:barrow_battle)}"
+        },
+        {
+          "shape": "问打完了没有",
+          "says": "打完了吗？……你告诉我，打完了吗？",
+          "line": "{answer: feels(char:ghost_soldier, mood:lonely)}"
+        },
+        {
+          "shape": "被招呼",
+          "says": "口令。",
+          "line": "{greet: at(player, ?)}"
+        },
+        {
+          "shape": "告辞",
+          "says": "口令呢？……算了。你走吧。你走的时候别回头。",
+          "line": "{tell: at(char:ghost_soldier, loc:barrow_graves)}"
+        }
+      ]
+    },
+    "char:old_soldier": {
+      "voice": "说话含糊，一件事说三遍。说到那场仗突然清醒，清醒完又不肯说了。",
+      "lines": [
+        {
+          "shape": "问在哪",
+          "says": "这儿。我还能在哪。这张桌子是我的。",
+          "line": "{answer: at(char:old_soldier, loc:inn_back)}"
+        },
+        {
+          "shape": "问想要什么",
+          "says": "再来一壶。……我说了再来一壶，你听见没有。",
+          "line": "{answer: wants(char:old_soldier, item:wine)}"
+        },
+        {
+          "shape": "问是什么身份",
+          "says": "当兵的。二十一年前在荒丘。腿留在那儿了，人回来了。",
+          "line": "{answer: is(char:old_soldier, role:soldier)}"
+        },
+        {
+          "shape": "问怕什么",
+          "says": "怕安静。安静的时候我就听见那晚上的水声。",
+          "line": "{answer: feels(char:old_soldier, mood:bitter)}"
+        },
+        {
+          "shape": "问知不知道某件事（那一夜）",
+          "says": "我见过那个东西。在静湖边上，白的，站着，不动。我到现在也不敢说那是个人。",
+          "line": "{answer: knows(char:old_soldier, secret:lake_bargain)}"
+        },
+        {
+          "shape": "问知不知道某件事（那一仗）",
+          "says": "打完了才知道，我们打那一仗，是为了让一个人去湖边跪一夜。那年我二十二。",
+          "line": "{answer: knows(char:old_soldier, secret:barrow_battle)}"
+        },
+        {
+          "shape": "被招呼",
+          "says": "坐。别说话，先陪我坐一会儿。",
+          "line": "{greet: at(player, ?)}"
+        },
+        {
+          "shape": "告辞",
+          "says": "你要走？把杯子放下。……算了，放着吧，反正也没人收。",
+          "line": "{tell: is(char:old_soldier, role:soldier)}"
+        }
+      ]
+    },
+    "char:deserter": {
+      "voice": "像很久没跟人说话，句子断在半路，然后从头再来一次。",
+      "lines": [
+        {
+          "shape": "问在哪",
+          "says": "这儿。林子里。……我住在这儿。",
+          "line": "{answer: at(char:deserter, loc:pinewood_hollow)}"
+        },
+        {
+          "shape": "问想要什么",
+          "says": "原谅。……不，不是你的。是我自己给自己的那种。",
+          "line": "{answer: wants(char:deserter, mood:forgiveness)}"
+        },
+        {
+          "shape": "问是什么身份",
+          "says": "逃兵。二十一年。……叫什么都行，叫逃兵也行。",
+          "line": "{answer: is(char:deserter, role:deserter)}"
+        },
+        {
+          "shape": "问怕什么",
+          "says": "怕有人来数我们。七个人，我数了很多年，一直数到只剩一个。",
+          "line": "{answer: feels(char:deserter, mood:afraid)}"
+        },
+        {
+          "shape": "问知不知道某件事（石板）",
+          "says": "洞里有块石板，是我刻的。我刻的时候想，总得有人记得。……最后一行我凿断了。",
+          "line": "{answer: knows(char:deserter, secret:seven_witnesses)}"
+        },
+        {
+          "shape": "问知不知道某件事（那一夜）",
+          "says": "我们从王的帐篷里出来，谁都没说话。后来他们一个个都不在了，死的不明不白。我就跑了。",
+          "line": "{answer: knows(char:deserter, secret:barrow_battle)}"
+        },
+        {
+          "shape": "被请求（跟我走）",
+          "says": "不。……我不下山。你别说看见过我。",
+          "line": "{refuse: player: open(on=item:lock)}"
+        },
+        {
+          "shape": "被招呼",
+          "says": "（他抬头看了一眼，又低下去。）",
+          "line": "{greet: at(player, ?)}"
+        },
+        {
+          "shape": "告辞",
+          "says": "（他没有站起来。等你走远了，才听见背后有一点声音。）",
+          "line": "{tell: at(char:deserter, loc:pinewood_hollow)}"
+        }
+      ]
+    },
+    "char:herb_woman": {
+      "voice": "说话像念方子，一二三地数。不说完整的答案，爱留一句“你自己想”。",
+      "lines": [
+        {
+          "shape": "问在哪",
+          "says": "市集西头，草棚底下。我一天都在那儿。",
+          "line": "{answer: at(char:herb_woman, loc:market_west)}"
+        },
+        {
+          "shape": "问想要什么",
+          "says": "一枚值钱的东西。戒指最好。别问为什么。",
+          "line": "{answer: wants(char:herb_woman, item:silver_ring)}"
+        },
+        {
+          "shape": "问是什么身份",
+          "says": "卖药的。四十年了。什么药都卖，就是卖不了'醒'。",
+          "line": "{answer: is(char:herb_woman, role:herb_woman)}"
+        },
+        {
+          "shape": "问怕什么",
+          "says": "不怕。我这把年纪，怕的东西都卖掉了。",
+          "line": "{answer: feels(char:herb_woman, mood:knowing)}"
+        },
+        {
+          "shape": "问知不知道某件事（怎么解）",
+          "says": "一，这世上的睡，一半是累的，一半是换的。二，换来的，得拿东西去换回来。三，还得是对的那样。……你自己想。",
+          "line": "{answer: knows(char:herb_woman, secret:ritual_cure)}"
+        },
+        {
+          "shape": "被招呼",
+          "says": "买药还是买话？两样都收钱。",
+          "line": "{greet: at(player, ?)}"
+        },
+        {
+          "shape": "告辞",
+          "says": "走吧。天黑前别走河边，这是我白送你的。",
+          "line": "{tell: is(char:herb_woman, role:herb_woman)}"
+        }
+      ]
+    },
+    "char:hunter": {
+      "voice": "只说事实，不加形容。说到那个白东西时一句比一句短。",
+      "lines": [
+        {
+          "shape": "问在哪",
+          "says": "林子里。营地。我今早没打到东西。",
+          "line": "{answer: at(char:hunter, loc:pinewood_camp)}"
+        },
+        {
+          "shape": "问想要什么",
+          "says": "火把。狼不怕刀，怕火。",
+          "line": "{answer: wants(char:hunter, item:torch)}"
+        },
+        {
+          "shape": "问是什么身份",
+          "says": "打猎的。十五年，就在这片林子。",
+          "line": "{answer: is(char:hunter, role:hunter)}"
+        },
+        {
+          "shape": "问怕什么",
+          "says": "不是狼。狼我打得过。",
+          "line": "{answer: feels(char:hunter, mood:watchful)}"
+        },
+        {
+          "shape": "问知不知道某件事（那个白东西）",
+          "says": "上个月，夜里。林边。白的。没有撑地。往河边去了。我没跟。",
+          "line": "{answer: knows(char:hunter, secret:hunters_sight)}"
+        },
+        {
+          "shape": "问今年有什么不一样",
+          "says": "鹿往南跑了。兔子生病。今年不一样。",
+          "line": "{answer: feels(char:hunter, mood:thin)}"
+        },
+        {
+          "shape": "被招呼",
+          "says": "嘘。——你走你的，别往空地看。",
+          "line": "{greet: at(player, ?)}"
+        },
+        {
+          "shape": "告辞",
+          "says": "（他把箭囊往肩上提了提。）走大路。别走空地。",
+          "line": "{tell: at(char:grey_wolf, loc:pinewood_clearing)}"
+        }
+      ]
+    },
+    "char:fisherman": {
+      "voice": "说河比说人多。提到捞上来的东西声音就低下去。",
+      "lines": [
+        {
+          "shape": "问在哪",
+          "says": "这儿。门口。我在补网。",
+          "line": "{answer: at(char:fisherman, loc:fisher_hut)}"
+        },
+        {
+          "shape": "问想要什么",
+          "says": "一张好网。这张已经补了三年了。",
+          "line": "{answer: wants(char:fisherman, item:fishing_net)}"
+        },
+        {
+          "shape": "问是什么身份",
+          "says": "河里打鱼的。三十年。河比我老婆还熟。",
+          "line": "{answer: is(char:fisherman, role:fisherman)}"
+        },
+        {
+          "shape": "问怕什么",
+          "says": "……怕网沉。不是怕捞不到，是怕捞到。",
+          "line": "{answer: feels(char:fisherman, mood:wary)}"
+        },
+        {
+          "shape": "问知不知道某件事（捞上来的东西）",
+          "says": "先是死鱼，后来是布，再后来是一只靴子，靴子里还有脚。前些天捞上来一枚戒指。我不要，扔回河里去了。",
+          "line": "{answer: knows(char:fisherman, secret:river_things)}"
+        },
+        {
+          "shape": "被请求（带我过河）",
+          "says": "我不摆渡。那活儿是格里姆的，而且我不往河心去。",
+          "line": "{refuse: player: open(on=item:lock)}"
+        },
+        {
+          "shape": "被招呼",
+          "says": "嗯。坐那根桩子吧，比站着强。",
+          "line": "{greet: at(player, ?)}"
+        },
+        {
+          "shape": "告辞",
+          "says": "慢点走。河边滑。",
+          "line": "{tell: is(char:fisherman, role:fisherman)}"
+        }
+      ]
+    },
+    "char:swamp_frog": {
+      "voice": "说得很慢，句子里夹着“呱”。喜欢回答“泥说……”。",
+      "lines": [
+        {
+          "shape": "问在哪",
+          "says": "泥里。呱。我一直在这儿。",
+          "line": "{answer: at(char:swamp_frog, loc:swamp_mire)}"
+        },
+        {
+          "shape": "问想要什么",
+          "says": "面包。呱。软的。不是泥。",
+          "line": "{answer: wants(char:swamp_frog, item:bread)}"
+        },
+        {
+          "shape": "问是什么身份",
+          "says": "我？呱。在这儿住得比你们谁都久。",
+          "line": "{answer: is(char:swamp_frog, role:frog)}"
+        },
+        {
+          "shape": "问知不知道某件事",
+          "says": "泥说，这几天泥在唱。呱。泥唱歌的时候，人要做决定。",
+          "line": "{answer: knows(char:swamp_frog, secret:lake_bargain)}"
+        },
+        {
+          "shape": "问今年为什么旱",
+          "says": "泥说，有人许过愿。呱。许过愿的，要还。",
+          "line": "{answer: knows(char:swamp_frog, secret:swamp_frog)}"
+        },
+        {
+          "shape": "被招呼",
+          "says": "呱？你还在啊。",
+          "line": "{greet: at(player, ?)}"
+        },
+        {
+          "shape": "告辞",
+          "says": "呱。慢慢走。别踩我家。",
+          "line": "{tell: at(char:swamp_frog, loc:swamp_mire)}"
+        }
+      ]
+    },
+    "char:lake_girl": {
+      "voice": "说得像小孩，句子很短，问句多。她不问现在，只问以前。",
+      "lines": [
+        {
+          "shape": "问在哪",
+          "says": "这儿。石头上。",
+          "line": "{answer: at(char:lake_girl, loc:lake_shingle)}"
+        },
+        {
+          "shape": "问想要什么",
+          "says": "想回家。呱……不，我不该说呱。",
+          "line": "{answer: wants(char:lake_girl, mood:rest)}"
+        },
+        {
+          "shape": "问是什么身份",
+          "says": "我叫……我爹知道我叫什么。",
+          "line": "{answer: is(char:lake_girl, role:girl)}"
+        },
+        {
+          "shape": "问怕什么",
+          "says": "不怕。水里很暖。",
+          "line": "{answer: feels(char:lake_girl, mood:still)}"
+        },
+        {
+          "shape": "问知不知道某件事（你爹给了湖什么）",
+          "says": "他给了。那天他牵着我的手走到水边。……然后就松开了。",
+          "line": "{answer: knows(char:lake_girl, secret:keeper_gift)}"
+        },
+        {
+          "shape": "问等了多久",
+          "says": "九年。我数得清。你在外面也数得清吗？",
+          "line": "{answer: feels(char:lake_girl, mood:lonely)}"
+        },
+        {
+          "shape": "被招呼",
+          "says": "（她转过头来。）……你叫我？",
+          "line": "{greet: at(player, ?)}"
+        },
+        {
+          "shape": "告辞",
+          "says": "你要走了？你看见我爹了吗？他在屋里，他不出来。",
+          "line": "{tell: at(char:lake_keeper, loc:lake_keeper_hut)}"
+        }
+      ]
+    },
+    "char:watchman": {
+      "voice": "说话很轻，先看左右再说。说不下去的时候会停在一句没说完的话上。",
+      "lines": [
+        {
+          "shape": "问在哪",
+          "says": "外庭。我站岗。你别站太近，有人看着。",
+          "line": "{answer: at(char:watchman, loc:castle_outer)}"
+        },
+        {
+          "shape": "问想要什么",
+          "says": "想让我娘别再问了。她一问，我就要撒一次谎。",
+          "line": "{answer: wants(char:watchman, mood:safety)}"
+        },
+        {
+          "shape": "问是什么身份",
+          "says": "守卫。四年了。我娘在柳渡打铁，她叫阿尔玛。",
+          "line": "{answer: is(char:watchman, role:guard)}"
+        },
+        {
+          "shape": "问怕什么",
+          "says": "（他先看了两边。）我怕上面知道我在跟你说话。",
+          "line": "{answer: feels(char:watchman, mood:afraid)}"
+        },
+        {
+          "shape": "问知不知道某件事（那一夜）",
+          "says": "那晚是我值的岗。我听见寝宫里有水声。可那屋子没有水。第二天总管就把那一层封了。",
+          "line": "{answer: knows(char:watchman, secret:water_sound)}"
+        },
+        {
+          "shape": "问知不知道某件事（封楼）",
+          "says": "封了。说是御医的意思。……御医从来没说过这话。",
+          "line": "{answer: knows(char:watchman, secret:castle_sealed)}"
+        },
+        {
+          "shape": "被招呼",
+          "says": "站住。……我不认识你。你要干什么？",
+          "line": "{greet: at(player, ?)}"
+        },
+        {
+          "shape": "告辞",
+          "says": "（他点了下头，退回到墙边，不再看你。）",
+          "line": "{tell: is(char:watchman, role:guard)}"
+        }
+      ]
+    },
+    "char:tax_collector": {
+      "voice": "说话很轻，爱把话说成条文。一说到“账”就停不住。",
+      "lines": [
+        {
+          "shape": "问在哪",
+          "says": "市集东头。我在这儿对账。",
+          "line": "{answer: at(char:tax_collector, loc:market_east)}"
+        },
+        {
+          "shape": "问想要什么",
+          "says": "一本能对得上的账。上面没有派人来对，我不能收。",
+          "line": "{answer: wants(char:tax_collector, mood:order)}"
+        },
+        {
+          "shape": "问是什么身份",
+          "says": "收税的。……我知道这身份不好听，但簿子是真的。",
+          "line": "{answer: is(char:tax_collector, role:tax_collector)}"
+        },
+        {
+          "shape": "问怕什么",
+          "says": "怕开春。开春再收不上来，这些田就要归到别人名下了。",
+          "line": "{answer: feels(char:tax_collector, mood:nervous)}"
+        },
+        {
+          "shape": "被招呼",
+          "says": "你交税吗？……今年还没开始收。",
+          "line": "{greet: at(player, ?)}"
+        },
+        {
+          "shape": "告辞",
+          "says": "（他把簿子往怀里抱紧了一点。）慢走。别踩到纸。",
+          "line": "{tell: is(char:tax_collector, role:tax_collector)}"
+        }
+      ]
+    },
+    "char:cathedral_monk": {
+      "voice": "说话很轻，喜欢把话说成“记录”和“条子”。承认错误时用“我给了”三个字。",
+      "lines": [
+        {
+          "shape": "问在哪",
+          "says": "档案室。就在那扇窗后面。",
+          "line": "{answer: at(char:cathedral_monk, loc:cathedral)}"
+        },
+        {
+          "shape": "问想要什么",
+          "says": "想有人告诉我，我那天不该给。",
+          "line": "{answer: wants(char:cathedral_monk, mood:forgiveness)}"
+        },
+        {
+          "shape": "问是什么身份",
+          "says": "管档案的修士。年志、婚书、税册，都过我的手。",
+          "line": "{answer: is(char:cathedral_monk, role:monk)}"
+        },
+        {
+          "shape": "问怕什么",
+          "says": "怕有人来问那三个月。……你看，你已经问起来了。",
+          "line": "{answer: feels(char:cathedral_monk, mood:guilty)}"
+        },
+        {
+          "shape": "被招呼",
+          "says": "嗯。（他把手里的东西放下。）说吧。",
+          "line": "{greet: at(player, ?)}"
+        },
+        {
+          "shape": "告辞",
+          "says": "（他转回桌边，把一张纸摆正。）这里要安静。",
+          "line": "{tell: is(char:cathedral_monk, role:monk)}"
+        }
+      ]
+    },
+    "char:city_child": {
+      "voice": "说得又快又绕，一句话里两个“我不管”。",
+      "lines": [
+        {
+          "shape": "问在哪",
+          "says": "喷泉这儿。我一直在这儿，我不管。",
+          "line": "{answer: at(char:city_child, loc:city_fountain)}"
+        },
+        {
+          "shape": "问想要什么",
+          "says": "铜板。扔进水里许愿的那种，不是买的那种。",
+          "line": "{answer: wants(char:city_child, item:coin)}"
+        },
+        {
+          "shape": "问是什么身份",
+          "says": "我叫提姆。我爹每天回来晚，我不管。",
+          "line": "{answer: is(char:city_child, role:child)}"
+        },
+        {
+          "shape": "问怕什么",
+          "says": "不怕。……怕城门关太早，那我爹就进不来了。",
+          "line": "{answer: feels(char:city_child, mood:curious)}"
+        },
+        {
+          "shape": "被招呼",
+          "says": "你看见我爹了吗？",
+          "line": "{greet: at(player, ?)}"
+        },
+        {
+          "shape": "告辞",
+          "says": "你要走了？那你还有铜板吗？没有也没事，我不管。",
+          "line": "{tell: is(char:city_child, role:child)}"
+        }
+      ]
+    },
+    "char:tavern_boy": {
+      "voice": "压着嗓子说话，一句话完了要看一眼门口。",
+      "lines": [
+        {
+          "shape": "问在哪",
+          "says": "金鹿。我在这儿跑堂，一天跑断腿。",
+          "line": "{answer: at(char:tavern_boy, loc:city_inn)}"
+        },
+        {
+          "shape": "问想要什么",
+          "says": "攒够钱，去南边。南边没有这种事。",
+          "line": "{answer: wants(char:tavern_boy, mood:escape)}"
+        },
+        {
+          "shape": "问是什么身份",
+          "says": "伙计。两年了。老板说我手脚麻利。",
+          "line": "{answer: is(char:tavern_boy, role:tavern_boy)}"
+        },
+        {
+          "shape": "问怕什么",
+          "says": "（他先看了一眼门口。）最里面那张桌子那个人。他从不说话。",
+          "line": "{answer: feels(char:tavern_boy, mood:nervous)}"
+        },
+        {
+          "shape": "被招呼",
+          "says": "来了。等一下，我先把这桌收了。",
+          "line": "{greet: at(player, ?)}"
+        },
+        {
+          "shape": "告辞",
+          "says": "走了？走快点，别回头看里面那张桌子。",
+          "line": "{tell: is(char:tavern_boy, role:tavern_boy)}"
+        }
+      ]
+    },
+    "char:stable_hand": {
+      "voice": "说马比说人多。说到空着的那一格就停下来扫草。",
+      "lines": [
+        {
+          "shape": "问在哪",
+          "says": "马厩。我这辈子大概就在这一个地方。",
+          "line": "{answer: at(char:stable_hand, loc:castle_stables)}"
+        },
+        {
+          "shape": "问想要什么",
+          "says": "想给空着的那格再放一匹马。可我不敢。",
+          "line": "{answer: wants(char:stable_hand, mood:answer)}"
+        },
+        {
+          "shape": "问是什么身份",
+          "says": "喂马的。城堡里所有的马都认得我。",
+          "line": "{answer: is(char:stable_hand, role:stable_hand)}"
+        },
+        {
+          "shape": "问怕什么",
+          "says": "……怕有人来问我那匹马去哪儿了。（他低头扫草。）",
+          "line": "{answer: feels(char:stable_hand, mood:sad)}"
+        },
+        {
+          "shape": "被招呼",
+          "says": "哦，是你。别站马右边。",
+          "line": "{greet: at(player, ?)}"
+        },
+        {
+          "shape": "告辞",
+          "says": "（他还在梳那匹马，头也没抬。）出去把门带上，风进来了。",
+          "line": "{tell: is(char:stable_hand, role:stable_hand)}"
+        }
+      ]
+    },
+    "char:grave_digger": {
+      "voice": "说话实在，讲价钱直来直去。说到梦就含糊。",
+      "lines": [
+        {
+          "shape": "问在哪",
+          "says": "荒丘坡下。这土不结实，你别站太近。",
+          "line": "{answer: at(char:grave_digger, loc:barrow_below)}"
+        },
+        {
+          "shape": "问想要什么",
+          "says": "铜板。或者一壶酒。挖一天土，晚上总得有点什么。",
+          "line": "{answer: wants(char:grave_digger, item:wine)}"
+        },
+        {
+          "shape": "问是什么身份",
+          "says": "收尸的。二十年。以前一年收两三个，今年一个月收四个。",
+          "line": "{answer: is(char:grave_digger, role:grave_digger)}"
+        },
+        {
+          "shape": "问怕什么",
+          "says": "……丘底下的旧骨头我不碰。碰了会做梦。前几天碰了一下，梦见有人在湖边跪着。",
+          "line": "{answer: feels(char:grave_digger, mood:sleepless)}"
+        },
+        {
+          "shape": "被招呼",
+          "says": "走开点。这土不结实。",
+          "line": "{greet: at(player, ?)}"
+        },
+        {
+          "shape": "告辞",
+          "says": "走吧。天黑了这地方归别人。",
+          "line": "{tell: is(char:grave_digger, role:grave_digger)}"
+        }
+      ]
+    },
+    "char:iron_monger": {
+      "voice": "一开口就是价钱，什么都能卖。爱说“这东西有来头”。",
+      "lines": [
+        {
+          "shape": "问在哪",
+          "says": "市集东头，那堆靴子中间就是我。",
+          "line": "{answer: at(char:iron_monger, loc:market_east)}"
+        },
+        {
+          "shape": "问想要什么",
+          "says": "铜板。你有几枚？先拿出来看看。",
+          "line": "{answer: wants(char:iron_monger, item:coin)}"
+        },
+        {
+          "shape": "问是什么身份",
+          "says": "卖旧货的。旧货里什么都有人卖，什么都有人买。",
+          "line": "{answer: is(char:iron_monger, role:iron_monger)}"
+        },
+        {
+          "shape": "问怕什么",
+          "says": "怕官府来查我的货。我这行，一半的东西不能问来路。",
+          "line": "{answer: feels(char:iron_monger, mood:amused)}"
+        },
+        {
+          "shape": "被招呼",
+          "says": "看货？随便看，别碰那堆刀子。",
+          "line": "{greet: at(player, ?)}"
+        },
+        {
+          "shape": "告辞",
+          "says": "走了？下次来带钱。看货不要钱，问来路要。",
+          "line": "{tell: is(char:iron_monger, role:iron_monger)}"
+        }
+      ]
+    },
+    "char:message_runner": {
+      "voice": "说话都很短，像在赶时间。问什么都先看一眼身后。",
+      "lines": [
+        {
+          "shape": "问在哪",
+          "says": "官道上。我这三天都在路上。",
+          "line": "{answer: at(char:message_runner, loc:road_2)}"
+        },
+        {
+          "shape": "问想要什么",
+          "says": "一块面包。还有一匹能换的马。",
+          "line": "{answer: wants(char:message_runner, item:bread)}"
+        },
+        {
+          "shape": "问是什么身份",
+          "says": "送信的。蜡封的筒子，送到就完事。",
+          "line": "{answer: is(char:message_runner, role:message_runner)}"
+        },
+        {
+          "shape": "问怕什么",
+          "says": "（他先看了一眼身后。）怕有人比我快。",
+          "line": "{answer: feels(char:message_runner, mood:nervous)}"
+        },
+        {
+          "shape": "被招呼",
+          "says": "（他边走边点了一下头。）",
+          "line": "{greet: at(player, ?)}"
+        },
+        {
+          "shape": "告辞",
+          "says": "（他已经跑出去几步，回头喊了一句。）路上要是看见个披斗篷的，别跟他说话！",
+          "line": "{tell: is(char:message_runner, role:message_runner)}"
+        }
+      ]
+    },
+    "char:flower_girl": {
+      "voice": "说话轻，句尾常带“反正”。说生意说得像在替自己找台阶。",
+      "lines": [
+        {
+          "shape": "问在哪",
+          "says": "喷泉边上。反正全城就这一块地方好站。",
+          "line": "{answer: at(char:flower_girl, loc:city_fountain)}"
+        },
+        {
+          "shape": "问想要什么",
+          "says": "有人买一枝。就一枝。反正我也不指望卖完。",
+          "line": "{answer: wants(char:flower_girl, item:coin)}"
+        },
+        {
+          "shape": "问是什么身份",
+          "says": "卖花的。三年了。反正这活儿也不用什么本事。",
+          "line": "{answer: is(char:flower_girl, role:flower_girl)}"
+        },
+        {
+          "shape": "问怕什么",
+          "says": "怕这个冬天。花不进，就什么都没得卖。反正……反正到时候再说。",
+          "line": "{answer: feels(char:flower_girl, mood:poor)}"
+        },
+        {
+          "shape": "被招呼",
+          "says": "要花吗？一枝也好。",
+          "line": "{greet: at(player, ?)}"
+        },
+        {
+          "shape": "告辞",
+          "says": "慢走。要是不买也没关系，反正花也不等人。",
+          "line": "{tell: is(char:flower_girl, role:flower_girl)}"
+        }
+      ]
+    },
+    "char:minstrel": {
+      "voice": "说话像唱，句子有节奏。喜欢先唱一句，再解释。",
+      "lines": [
+        {
+          "shape": "问在哪",
+          "says": "客栈里。哪儿有火，我就在哪儿。",
+          "line": "{answer: at(char:minstrel, loc:inn)}"
+        },
+        {
+          "shape": "问想要什么",
+          "says": "一首能换一顿饭的新歌。旧的都唱完了。",
+          "line": "{answer: wants(char:minstrel, item:wine)}"
+        },
+        {
+          "shape": "问是什么身份",
+          "says": "弹唱的。六年了，从北唱到南，一把琴走了三个王国。",
+          "line": "{answer: is(char:minstrel, role:minstrel)}"
+        },
+        {
+          "shape": "问怕什么",
+          "says": "怕有一天没人要我唱了。那时候我就得去干点别的，可我什么都不会。",
+          "line": "{answer: feels(char:minstrel, mood:cheerful)}"
+        },
+        {
+          "shape": "被招呼",
+          "says": "来了来了，坐近点。",
+          "line": "{greet: at(player, ?)}"
+        },
+        {
+          "shape": "告辞",
+          "says": "「客人走，火还留，夜还长——」你别急着走啊，我这句还没唱完。",
+          "line": "{tell: is(char:minstrel, role:minstrel)}"
+        }
+      ]
+    },
+    "char:beggar": {
+      "voice": "说话像在报账，一件一件地数。问他要东西，他先问你给什么。",
+      "lines": [
+        {
+          "shape": "问在哪",
+          "says": "城门口。两年了，就这一个位置。",
+          "line": "{answer: at(char:beggar, loc:city_gate_south)}"
+        },
+        {
+          "shape": "问想要什么",
+          "says": "铜板，面包，一句好话。三样里给我一样就行。",
+          "line": "{answer: wants(char:beggar, item:bread)}"
+        },
+        {
+          "shape": "问是什么身份",
+          "says": "讨饭的。以前不是。以前的事说了也没人给钱。",
+          "line": "{answer: is(char:beggar, role:beggar)}"
+        },
+        {
+          "shape": "问怕什么",
+          "says": "怕下雨。下雨没人出门，我就没得吃。",
+          "line": "{answer: feels(char:beggar, mood:poor)}"
+        },
+        {
+          "shape": "问知不知道某件事",
+          "says": "我知道两件事。第一，进城的人少了。第二，出城的人不回头。你要听第三件，得先给点什么。",
+          "line": "{answer: knows(char:beggar, secret:gate_curfew)}"
+        },
+        {
+          "shape": "被招呼",
+          "says": "行行好。……你有铜板吗？",
+          "line": "{greet: at(player, ?)}"
+        },
+        {
+          "shape": "告辞",
+          "says": "行行好。走好。要是回来，还坐这儿。",
+          "line": "{tell: is(char:beggar, role:beggar)}"
+        }
+      ]
+    },
+    "char:king_courier": {
+      "voice": "声音压得很低，说一句看一眼身后。说到“封了第四回”会停一下。",
+      "lines": [
+        {
+          "shape": "问在哪",
+          "says": "（他往斗篷里缩了缩。）刚从王城出来。别问我走了几天。",
+          "line": "{answer: at(char:king_courier, loc:city_gate_south)}"
+        },
+        {
+          "shape": "问想要什么",
+          "says": "一个能让我把话说完的地方。听完就行，不用你做什么。",
+          "line": "{answer: wants(char:king_courier, mood:safety)}"
+        },
+        {
+          "shape": "问是什么身份",
+          "says": "从王城来的人。就这一句，多了我不敢说。",
+          "line": "{answer: is(char:king_courier, role:king_courier)}"
+        },
+        {
+          "shape": "问怕什么",
+          "says": "怕这句话还没说完，就有人替我说完了。",
+          "line": "{answer: feels(char:king_courier, mood:afraid)}"
+        },
+        {
+          "shape": "问知不知道某件事",
+          "says": "城堡顶层封了第四回。这次连总管的人也不许上。我知道这话说出来我就回不去了。",
+          "line": "{answer: knows(char:king_courier, secret:castle_sealed)}"
+        },
+        {
+          "shape": "被招呼",
+          "says": "（他把帽子往下压了一点。）……你什么也没看见。",
+          "line": "{greet: at(player, ?)}"
+        },
+        {
+          "shape": "告辞",
+          "says": "（他没说再见，只是把帽子往下压了一点。）",
+          "line": "{tell: at(char:king_courier, loc:village_road_fork)}"
+        }
+      ]
+    },
+    "char:lost_traveler": {
+      "voice": "说得颠三倒四，一件事反复说。问他商队的事他会突然清楚起来。",
+      "lines": [
+        {
+          "shape": "问在哪",
+          "says": "我……我不知道这是哪儿。这棵树我碰到四次了。",
+          "line": "{answer: at(char:lost_traveler, loc:swamp_dead_tree)}"
+        },
+        {
+          "shape": "问想要什么",
+          "says": "一口吃的。还有一个人跟我说说话。",
+          "line": "{answer: wants(char:lost_traveler, item:bread)}"
+        },
+        {
+          "shape": "问是什么身份",
+          "says": "我跟商队走。本来跟着商队走。三天前夜里我起来解手……",
+          "line": "{answer: is(char:lost_traveler, role:lost_traveler)}"
+        },
+        {
+          "shape": "问怕什么",
+          "says": "怕再看见那棵树。也怕看不见它——看不见就说明我到了更远的地方。",
+          "line": "{answer: feels(char:lost_traveler, mood:confused)}"
+        },
+        {
+          "shape": "被招呼",
+          "says": "你也是走丢的吗？",
+          "line": "{greet: at(player, ?)}"
+        },
+        {
+          "shape": "告辞",
+          "says": "你别走！……不，你走吧。你要是找到路，别回头。",
+          "line": "{tell: at(char:lost_traveler, loc:swamp_dead_tree)}"
+        }
+      ]
+    },
+    "char:cooper": {
+      "voice": "爱用手上的活打比方。说一件事要绕到桶或者箍上去，绕回来才说结论。",
+      "lines": [
+        {
+          "shape": "问在哪",
+          "says": "铺子里。城南，门半开的那间。",
+          "line": "{answer: at(char:cooper, loc:cooper)}"
+        },
+        {
+          "shape": "问想要什么",
+          "says": "三单活。往年一个月三单，今年一共三单。",
+          "line": "{answer: wants(char:cooper, item:coin)}"
+        },
+        {
+          "shape": "问是什么身份",
+          "says": "箍桶的。三十年。一个桶箍得好，能用十年。",
+          "line": "{answer: is(char:cooper, role:cooper)}"
+        },
+        {
+          "shape": "问怕什么",
+          "says": "怕没人存粮。桶这东西，看着是装水的，其实是装日子的。没日子可装，还要桶做什么。",
+          "line": "{answer: feels(char:cooper, mood:sad)}"
+        },
+        {
+          "shape": "被招呼",
+          "says": "哎，当心脚下。",
+          "line": "{greet: at(player, ?)}"
+        },
+        {
+          "shape": "告辞",
+          "says": "走好。别踩那只桶，它还没箍。",
+          "line": "{tell: is(char:cooper, role:cooper)}"
+        }
+      ]
+    },
+    "char:butcher": {
+      "voice": "说话干脆，讲价钱不含糊。不喜欢绕弯子的人，一绕她就磨刀。",
+      "lines": [
+        {
+          "shape": "问在哪",
+          "says": "市集肉铺。钩子空了一大半的那家。",
+          "line": "{answer: at(char:butcher, loc:market_butcher)}"
+        },
+        {
+          "shape": "问想要什么",
+          "says": "牲口。有人赶牲口来，我就有肉卖。",
+          "line": "{answer: wants(char:butcher, item:coin)}"
+        },
+        {
+          "shape": "问是什么身份",
+          "says": "卖肉的。我杀猪，我卖肉，我不解释。",
+          "line": "{answer: is(char:butcher, role:butcher)}"
+        },
+        {
+          "shape": "问怕什么",
+          "says": "不怕。就是不服气——城堡照样每天要肉，一分不少。他们封着楼，吃的一点没减。你说那不奇怪吗。",
+          "line": "{answer: knows(char:butcher, secret:castle_buys_meat)}"
+        },
+        {
+          "shape": "被招呼",
+          "says": "嗯。等我把这块切完。",
+          "line": "{greet: at(player, ?)}"
+        },
+        {
+          "shape": "告辞",
+          "says": "走就走，别在摊子前面站着想事，挡住别人了。",
+          "line": "{tell: is(char:butcher, role:butcher)}"
+        }
+      ]
+    },
+    "char:border_guard": {
+      "voice": "说得慢，一次只说一句。说完会看着你，等你自己回答。从不劝人，也从不留人。",
+      "lines": [
+        {
+          "shape": "问在哪",
+          "says": "这儿。碑上。",
+          "line": "{answer: at(char:border_guard, loc:west_boundary)}"
+        },
+        {
+          "shape": "问想要什么",
+          "says": "一个答案。走了的人，还回不回得来。",
+          "line": "{answer: wants(char:border_guard, mood:answer)}"
+        },
+        {
+          "shape": "问是什么身份",
+          "says": "守边的。三十年。不带兵刃，也不拦人。",
+          "line": "{answer: is(char:border_guard, role:border_guard)}"
+        },
+        {
+          "shape": "问怕什么",
+          "says": "不怕。坐久了，怕的东西自己会走掉。",
+          "line": "{answer: feels(char:border_guard, mood:patient)}"
+        },
+        {
+          "shape": "问知不知道某件事",
+          "says": "每一年都有人从这儿过去。有人背着包袱，有人抱着孩子，有人连头都不回。我从来只问一句。",
+          "line": "{answer: knows(char:border_guard, secret:border_counts)}"
+        },
+        {
+          "shape": "被招呼",
+          "says": "……坐下吧。站着累。",
+          "line": "{greet: at(player, ?)}"
+        },
+        {
+          "shape": "告辞",
+          "says": "……你现在还回得去吗。",
+          "line": "{tell: at(char:border_guard, loc:west_boundary)}"
+        }
+      ]
+    },
+    "char:pilgrim": {
+      "voice": "声音很低，说得断断续续。一说到“站起来”就停住，好像那不是个选项。",
+      "lines": [
+        {
+          "shape": "问在哪",
+          "says": "这儿。最前面。我从礼拜天就在这儿。",
+          "line": "{answer: at(char:pilgrim, loc:cathedral)}"
+        },
+        {
+          "shape": "问想要什么",
+          "says": "一个说法。……或者一句话都行，只要有人跟我说一句准话。",
+          "line": "{answer: wants(char:pilgrim, mood:answer)}"
+        },
+        {
+          "shape": "问是什么身份",
+          "says": "柳渡那边来的。我兄弟在村里。……我在这儿，他在那儿。",
+          "line": "{answer: is(char:pilgrim, role:pilgrim)}"
+        },
+        {
+          "shape": "问怕什么",
+          "says": "怕站起来。一站起来，就得回去，就得问他。",
+          "line": "{answer: feels(char:pilgrim, mood:sad)}"
+        },
+        {
+          "shape": "问知不知道某件事（老神父）",
+          "says": "我兄弟说，村里的老神父从王城回来以后就不一样了。以前他给人讲经，现在他只在祭坛底下坐着，也不说是为什么。",
+          "line": "{answer: knows(char:pilgrim, secret:priest_changed)}"
+        },
+        {
+          "shape": "被招呼",
+          "says": "（他没有回头。）门在你后面。",
+          "line": "{greet: at(player, ?)}"
+        },
+        {
+          "shape": "告辞",
+          "says": "（他没有回头。你走到门口，他补了一句。）门带上。风会吹灭蜡烛。",
+          "line": "{tell: at(char:pilgrim, loc:cathedral)}"
+        }
+      ]
+    },
+    "char:patient": {
+      "voice": "说得很快很轻，怕吵醒孩子。一说到钱就停一下，然后接着说。",
+      "lines": [
+        {
+          "shape": "问在哪",
+          "says": "药市。墙角这块。我从早上就蹲在这儿。",
+          "line": "{answer: at(char:patient, loc:herb_market)}"
+        },
+        {
+          "shape": "问想要什么",
+          "says": "一味药。退烧的。……我这三枚铜板买不起他摊子上任何一样东西。",
+          "line": "{answer: wants(char:patient, item:dried_herb)}"
+        },
+        {
+          "shape": "问是什么身份",
+          "says": "我就是个带孩子的。孩子烧了四天，我什么都做不了。",
+          "line": "{answer: is(char:patient, role:patient)}"
+        },
+        {
+          "shape": "问怕什么",
+          "says": "怕今天也白等。天黑了我就得回去，回家更没法子。",
+          "line": "{answer: feels(char:patient, mood:worried)}"
+        },
+        {
+          "shape": "问知不知道某件事（御医）",
+          "says": "御医天天来这条街，翻一样的摊子，翻完就走。我想问他一句，可他走得太快。他走得那么快，是去找什么？",
+          "line": "{answer: knows(char:patient, secret:healer_walks_fast)}"
+        },
+        {
+          "shape": "被招呼",
+          "says": "小声点。……你要买药吗？",
+          "line": "{greet: at(player, ?)}"
+        },
+        {
+          "shape": "告辞",
+          "says": "小声点。……你要走了？那你要是见到御医，跟他说一句这儿有个孩子在烧。",
+          "line": "{tell: at(char:patient, loc:herb_market)}"
+        }
+      ]
+    },
+    "char:waiting_woman": {
+      "voice": "说话像在算日子，句子短。最后一句总是\"还差一点\"。",
+      "lines": [
+        {
+          "shape": "问在哪",
+          "says": "这儿。这三年我每天早上都在这儿。",
+          "line": "{answer: at(char:waiting_woman, loc:east_bank_wharf)}"
+        },
+        {
+          "shape": "问想要什么",
+          "says": "一枚铜币。摆渡要一枚，我攒到八分了。",
+          "line": "{answer: wants(char:waiting_woman, item:coin)}"
+        },
+        {
+          "shape": "问是什么身份",
+          "says": "我是上游的人。嫁到这边来十一年了。",
+          "line": "{answer: is(char:waiting_woman, role:waiting_woman)}"
+        },
+        {
+          "shape": "问怕什么",
+          "says": "怕我娘等不到我。她今年八十一。",
+          "line": "{answer: fears(char:waiting_woman, dread:never_getting_there)}"
+        },
+        {
+          "shape": "问知不知道某件事",
+          "says": "船不是没船，是不许开。王城来人说了话，往上走的那几条就停了。",
+          "line": "{answer: knows(char:waiting_woman, secret:boats_stopped)}"
+        },
+        {
+          "shape": "被招呼",
+          "says": "（她没有回头。）船今天不来了。",
+          "line": "{greet: at(player, ?)}"
+        },
+        {
+          "shape": "告辞",
+          "says": "（她点点头，脸还是朝着上游。）你走好。",
+          "line": "{tell: is(char:waiting_woman, role:waiting_woman)}"
+        }
+      ]
+    },
+    "char:leaving_man": {
+      "voice": "说话很平，句子短，说到数字很清楚。一说到他娘的坟就会停下来。",
+      "lines": [
+        {
+          "shape": "问在哪",
+          "says": "这儿。这是最后一天了。",
+          "line": "{answer: at(char:leaving_man, loc:village_road_north)}"
+        },
+        {
+          "shape": "问想要什么",
+          "says": "钱。不是我要花，是路上要花。走到那边要七天。",
+          "line": "{answer: wants(char:leaving_man, item:coin)}"
+        },
+        {
+          "shape": "问是什么身份",
+          "says": "种地的。种了三十七年。今年不种了。",
+          "line": "{answer: is(char:leaving_man, role:leaving_man)}"
+        },
+        {
+          "shape": "问怕什么",
+          "says": "怕走了就回不来。……其实我知道回不来。",
+          "line": "{answer: fears(char:leaving_man, dread:never_coming_back)}"
+        },
+        {
+          "shape": "问知不知道某件事（收成）",
+          "says": "三年了。第一年说忍忍，第二年卖了牛，今年连种都不种了。",
+          "line": "{answer: knows(char:leaving_man, secret:village_failing)}"
+        },
+        {
+          "shape": "问知不知道某件事（井）",
+          "says": "井见底了。我小时候我爹说，这井是他爷爷那辈挖的，从来没见底过。今年见底了。",
+          "line": "{answer: knows(char:leaving_man, secret:well_dry)}"
+        },
+        {
+          "shape": "被招呼",
+          "says": "（他把油布放下。）你说。",
+          "line": "{greet: at(player, ?)}"
+        },
+        {
+          "shape": "告辞",
+          "says": "（他点点头，又钻回车子底下。）走好。",
+          "line": "{tell: is(char:leaving_man, role:leaving_man)}"
+        }
+      ]
+    },
+    "char:gate_guard": {
+      "voice": "说话像没睡醒，一半用鼻子应。句子短，说完了眼睛又闭上。",
+      "lines": [
+        {
+          "shape": "被招呼",
+          "says": "嗯。（他睁开一只眼。）你是要进城，还是要出城？",
+          "line": "{greet: at(player, ?)}"
+        },
+        {
+          "shape": "问在哪",
+          "says": "这儿。东门。我在这儿两年了。",
+          "line": "{answer: at(char:gate_guard, loc:city_gate_east)}"
+        },
+        {
+          "shape": "问想要什么",
+          "says": "睡一觉。……你要给钱也行，钱能换来换班。",
+          "line": "{answer: wants(char:gate_guard, item:coin)}"
+        },
+        {
+          "shape": "问是什么身份",
+          "says": "守门的。守东门的。这两个不一样。",
+          "line": "{answer: is(char:gate_guard, role:guard)}"
+        },
+        {
+          "shape": "问怕什么",
+          "says": "怕有人注意到我在这儿。东门没人来，是有原因的。",
+          "line": "{answer: fears(char:gate_guard, dread:being_noticed)}"
+        },
+        {
+          "shape": "问知不知道某件事（东门）",
+          "says": "东门没人看着。这话我说了两回了——你想想为什么一个门没人看。",
+          "line": "{answer: knows(char:gate_guard, secret:gate_unwatched)}"
+        },
+        {
+          "shape": "问知不知道某件事（封楼）",
+          "says": "那一层封了。我们城门这边管不着，可送饭的从我们这儿过，回来的时候碗是空的，人不说话。",
+          "line": "{answer: knows(char:gate_guard, secret:castle_sealed)}"
+        },
+        {
+          "shape": "告辞",
+          "says": "（他眼睛又闭上了。）走好。别在南门站太久。",
+          "line": "{tell: is(char:gate_guard, role:guard)}"
+        }
+      ]
+    }
+  },
+  "reactions": {
+    "about": "玩家陈述一件事（tell）之后，这个角色的三种反应。检查第 5 项能过但人一眼看出是机器的，就是这一类——现在引擎的兜底是『把玩家的话重复一遍加个表情』。三种反应分别对应『他说的是真的但我还有补充』『他说的是假的』『我根本不关心』。",
+    "how_to_use": "`when` 里写条件（事实对不对），`says` 是原话。每条反应都要满足两条：一是不复读玩家的话，二是听完这句玩家能多知道一点东西（哪怕只是这个人不在乎）。",
+    "char:ferryman": {
+      "true_but_more": "对。水比去年低了这么多。（他用手比了一截。）船现在得拖过去。",
+      "false": "不对。我天天在这河上，不是这样。",
+      "does_not_care": "……嗯。（他没抬头，还在弄绳子。）"
+    },
+    "char:smith": {
+      "true_but_more": "你知道？你知道你还站在这儿？我前天就听说了。",
+      "false": "胡说。谁跟你说的？把他叫来，我当面问他。",
+      "does_not_care": "我这儿一天要打二十件东西。你要是没别的事，别挡着光。"
+    },
+    "char:innkeeper": {
+      "true_but_more": "早就是这样了。我还知道得比这多，你要不要坐下来听？",
+      "false": "不是不是不是。你听谁说的？那人自己都没弄清楚。",
+      "does_not_care": "嗯——你饿不饿？说这些不如先吃点东西。"
+    },
+    "char:child_ti": {
+      "true_but_more": "我知道！我早就知道了！还有一件事你不知道——",
+      "false": "骗人。我看见了，不是那样。",
+      "does_not_care": "哦，那个啊。我早就知道了。（她开始看别的地方。）——哎，你去看过那根旗杆没有？"
+    },
+    "char:old_priest": {
+      "true_but_more": "是。……你说的这件事，比你知道的要久。",
+      "false": "不。这件事不是这样的。……孩子，谁跟你说的？",
+      "does_not_care": "（他数了一颗念珠，没有回答。）"
+    },
+    "char:bridge_troll": {
+      "true_but_more": "对！对！你也知道！桥上的人都不知道！",
+      "false": "错！你说错了！桥上我最清楚！",
+      "does_not_care": "东西呢？没有东西就别说话！"
+    },
+    "char:queen": {
+      "true_but_more": "是真的。……你比这座城堡里的大多数人看得清楚。",
+      "false": "不是。那件事不是这样的。你从谁那里听来的？",
+      "does_not_care": "（她看着你，没有说话。她没在听。）"
+    },
+    "char:steward": {
+      "true_but_more": "我知道。这件事在我这里有一张条子。你要看吗？",
+      "false": "这个说法没有根据。你把它写下来，我可以逐条驳。",
+      "does_not_care": "这不在我要处理的事情里。你还有别的事吗？"
+    },
+    "char:captain": {
+      "true_but_more": "对。这件事我记了时辰。你要问具体哪一天，我这里都有。",
+      "false": "不对。我值岗，我记得那天有谁过。",
+      "does_not_care": "外庭受管。你没别的事就往前走。"
+    },
+    "char:royal_healer": {
+      "true_but_more": "对，而且不止这些——我还查了三十七天的脉，一次没变。",
+      "false": "不对。你给的时间对不上。我这里有日期。",
+      "does_not_care": "（他没抬头，还在翻那叠纸。）"
+    },
+    "char:caravan_master": {
+      "true_but_more": "对对对，就是这个。不过你说的还少了一点，我告诉你少的哪一点。",
+      "false": "不是这么回事。跑货的最清楚，这事儿不是这么回事。",
+      "does_not_care": "好好好。你坐着，先喝一口，别急着说这些。"
+    },
+    "char:maid": {
+      "true_but_more": "是真的。……我知道的比这还多一点，可我不能说。",
+      "false": "不是的。夫人不许人这么讲。",
+      "does_not_care": "（她把托盘换到另一只手上，没有接话。）"
+    },
+    "char:noble": {
+      "true_but_more": "对。而且我告诉你，这件事大厅里一半的人知道，另一半装着不知道。",
+      "false": "不对。你听错了，或者有人希望你听错。",
+      "does_not_care": "这个我不管。我关心的只有一张纸。"
+    },
+    "char:kitchen_girl": {
+      "true_but_more": "你也知道？我还以为就只有我们厨房的人知道。",
+      "false": "不对不对。你说的跟我知道的不一样。",
+      "does_not_care": "哦——那你要不要喝汤？光说话不顶饿。"
+    },
+    "char:witch": {
+      "true_but_more": "对。你说对了一半，另一半我收钱才说。",
+      "false": "错。你连一半都没说对。",
+      "does_not_care": "这事儿跟我没关系。你要问的是价钱。"
+    },
+    "char:lake_keeper": {
+      "true_but_more": "是。……你不该知道这件事。知道了就不好走了。",
+      "false": "不是。你说反了。",
+      "does_not_care": "（他把头偏回湖那边。）"
+    },
+    "char:lake_spirit": {
+      "true_but_more": "是。记得。",
+      "false": "不是。",
+      "does_not_care": "（水面上没有动静。）"
+    },
+    "char:ghost_soldier": {
+      "true_but_more": "对。……那你还记得我的名字吗？",
+      "false": "不对。那一夜不是这样的。",
+      "does_not_care": "口令呢？……你还没说口令。"
+    },
+    "char:old_soldier": {
+      "true_but_more": "对。对。我说了三遍了，没人信。你信？",
+      "false": "胡说八道。那天我在。",
+      "does_not_care": "嗯。……再来一壶。"
+    },
+    "char:deserter": {
+      "true_but_more": "是。……你知道，那你为什么还站在这儿。",
+      "false": "不是。不是这样。……你别乱说。",
+      "does_not_care": "（他继续削那根木棍。）"
+    },
+    "char:herb_woman": {
+      "true_but_more": "对。一，你说的对。二，还有一样你没说。三，我不白说。",
+      "false": "不对。你把两件事记混了。",
+      "does_not_care": "买药还是买话？说这些两样都不算。"
+    },
+    "char:hunter": {
+      "true_but_more": "对。我在林子里也看见了。",
+      "false": "不对。那天我在。",
+      "does_not_care": "（他继续打那个结。）"
+    },
+    "char:fisherman": {
+      "true_but_more": "对。河上也是这样。我前些天就看着不对。",
+      "false": "不对。我天天在河上，不是这样。",
+      "does_not_care": "嗯。（他补下一针。）"
+    },
+    "char:swamp_frog": {
+      "true_but_more": "对。呱。泥也这么说。",
+      "false": "不对。呱。泥不是这么说的。",
+      "does_not_care": "呱。（它鼓了一下下巴。）"
+    },
+    "char:lake_girl": {
+      "true_but_more": "对呀。你怎么知道？我爹从来没跟人说过。",
+      "false": "不是。我在这儿看着的。",
+      "does_not_care": "你知道我爹在哪儿吗？他在屋里。"
+    },
+    "char:watchman": {
+      "true_but_more": "（他先看了两边。）……是。你怎么会知道。",
+      "false": "不是。那天是我值岗，不是这样。",
+      "does_not_care": "你别站在这儿说这些。有人看着。"
+    },
+    "char:tax_collector": {
+      "true_but_more": "对，簿子上记的也是这个。你看这一行。",
+      "false": "不对。这一笔对不上账，我不能这么记。",
+      "does_not_care": "这和账目无关。你还有别的事吗？"
+    },
+    "char:cathedral_monk": {
+      "true_but_more": "是。……这件事记录里有。我可以给你看那一行。",
+      "false": "不是。记录不是这么写的。",
+      "does_not_care": "（他把那张纸又摆正了一次。）这里要安静。"
+    },
+    "char:city_child": {
+      "true_but_more": "我知道！我看见了！我不管，我就是看见了。",
+      "false": "不对。你骗人。",
+      "does_not_care": "哦。你有铜板吗？"
+    },
+    "char:tavern_boy": {
+      "true_but_more": "（他先看了一眼门口。）对。你也听说了？别说了。",
+      "false": "不对不对。你可别到处说这个。",
+      "does_not_care": "要点什么？快点说，我这儿忙。"
+    },
+    "char:stable_hand": {
+      "true_but_more": "是。……马也知道。它那天晚上踢了三次墙。",
+      "false": "不对。我这辈子跟马打交道，不是这样。",
+      "does_not_care": "（他低头扫草，没接话。）"
+    },
+    "char:grave_digger": {
+      "true_but_more": "对。我就是干这个的，我比你清楚。",
+      "false": "不是。这土里没有这件事。",
+      "does_not_care": "说话要钱，挖土也要钱。你给哪个？"
+    },
+    "char:iron_monger": {
+      "true_but_more": "对！这东西有来头，我一看就知道有来头。你说对了。",
+      "false": "不对。这行我干了二十年，你别蒙我。",
+      "does_not_care": "看货不要钱，闲聊要。"
+    },
+    "char:message_runner": {
+      "true_but_more": "对。我送的就是这个。……你别问我送给谁。",
+      "false": "不对。信上不是这么写的。",
+      "does_not_care": "让一让，我赶路。"
+    },
+    "char:flower_girl": {
+      "true_but_more": "真的？反正……反正我早就觉得不对了。",
+      "false": "不是吧。我听说的不是这样。反正我也不懂。",
+      "does_not_care": "嗯。你要买花吗？"
+    },
+    "char:minstrel": {
+      "true_but_more": "「你说的话，我唱过；唱过的话，我信过——」对，就是这样。",
+      "false": "不对。这个调子不是这么唱的。",
+      "does_not_care": "（他低头继续调弦。）"
+    },
+    "char:beggar": {
+      "true_but_more": "对。我在城门口看了两年，我比谁都清楚。你要听第二件吗？",
+      "false": "不对。你听错了。我知道是谁跟你说的。",
+      "does_not_care": "行行好。你说的这些我不能吃。"
+    },
+    "char:king_courier": {
+      "true_but_more": "（他往斗篷里缩了缩。）对。所以我才走这么远。",
+      "false": "不对。你听的是别人替我说完的那一半。",
+      "does_not_care": "（他把帽子往下压了一点，不说了。）"
+    },
+    "char:lost_traveler": {
+      "true_but_more": "对！对，就是这样。你怎么知道的？你是不是也见过那棵树？",
+      "false": "不对。……不对，我不确定。我什么都记不清了。",
+      "does_not_care": "哦。……那棵树我碰到四次了。"
+    },
+    "char:cooper": {
+      "true_but_more": "对。就像桶一样——箍对上了，就严实。你说的这个对上了。",
+      "false": "不对。这个箍套不上，你说的这件事套不上。",
+      "does_not_care": "（他继续削木片。）"
+    },
+    "char:butcher": {
+      "true_but_more": "对。而且我跟你说，还有更不像话的。",
+      "false": "不对。我眼睛看着的，不是这样。",
+      "does_not_care": "买肉吗？不买就让开。"
+    },
+    "char:border_guard": {
+      "true_but_more": "是。我看着的。",
+      "false": "不是。",
+      "does_not_care": "（他看了你一会儿，什么也没说。）"
+    },
+    "char:pilgrim": {
+      "true_but_more": "……是吗。那我也跪对了地方。",
+      "false": "不是这样。要是这样，我就不用跪了。",
+      "does_not_care": "（他没有回答。肩膀还在抖。）"
+    },
+    "char:patient": {
+      "true_but_more": "真的？那你能不能……（她低头看了看孩子，没往下说。）",
+      "false": "不是吧。我听到的不是这样。",
+      "does_not_care": "小声点。孩子刚睡着。"
+    },
+    "char:waiting_woman": {
+      "true_but_more": "是吗。那还是没船。",
+      "false": "不是这么回事。我在岸上看了三年。",
+      "does_not_care": "（她嗯了一声，眼睛还在水面上。）"
+    },
+    "char:leaving_man": {
+      "true_but_more": "我知道。我比你知道。",
+      "false": "不是这样。我在这儿活了三十七年。",
+      "does_not_care": "（他没抬头，还在弄那个车轴。）"
+    },
+    "char:gate_guard": {
+      "true_but_more": "嗯。……你别说这个。",
+      "false": "不对。我在这儿两年，我知道。",
+      "does_not_care": "（他没反应。眼睛始终没睁开。）"
+    }
+  },
+  "hands": {
+    "about": "每个人此刻手上在做什么。这一节是对照 LIGHT 之后补的：LIGHT 里的人聊天，一半内容是手边的东西——一张床、一道漏风的板缝、一只脏桶。我们的角色以前只会回答问题和讲自己的处境，不会提手边的活。这些句子用在“没什么可说的时候”，或者被人打量时。",
+    "how_to_use": "被 `look` 打量、或者说完了正事没别的话时，出这一句。**不要和 `greeting` 混**：greeting 是打招呼，这是“这个人正在做什么”。",
+    "char:ferryman": "他在把一段绳子解开又系上，第三次了。",
+    "char:smith": "她把手伸进炉口试了试，又缩回来——那块铁凉了，得重新烧。",
+    "char:innkeeper": "她一边说话一边搅锅，勺子刮到锅底，声音很轻。",
+    "char:child_ti": "她用一根树枝在泥地上画东西，画完自己踩掉，再画。",
+    "char:old_priest": "他在数念珠。数到一半又从头数，好像忘了数到哪儿。",
+    "char:bridge_troll": "他用一块石头磨一根木棒，磨得很慢，木棒已经亮得反光。",
+    "char:queen": "她的手放在膝上，一动不动。整间屋子里唯一在动的是烛火。",
+    "char:steward": "他把一卷文书展开又卷起来，卷了三次，纸边都软了。",
+    "char:captain": "他把矛从左手换到右手，再换回去。",
+    "char:royal_healer": "他把同一页纸翻来覆去地看，其实那页他已经记住了。",
+    "char:caravan_master": "他在数桌上的铜板，数完了又从头数。",
+    "char:maid": "她端着一只空托盘，托盘上什么都没有，她还是端着。",
+    "char:noble": "他在转那只空酒杯，转半圈，再转回来。",
+    "char:kitchen_girl": "她一边刮锅底一边唱，刮到锅沿就停一下，接着唱。",
+    "char:witch": "她在剥豆子。剥得很慢，豆子落在碗里一声一声的。",
+    "char:lake_keeper": "他的头微微偏着，像在听什么。手上的活早停了。",
+    "char:lake_spirit": "（水面上的暗处慢慢转了一下，正对着你。）",
+    "char:ghost_soldier": "他在摸腿上那支箭的箭杆。箭杆是新的。",
+    "char:old_soldier": "他用手掌擦桌面上的一圈水痕，擦不掉，也就不擦了。",
+    "char:deserter": "他在削一根木棍，削得极细，地上堆着一小把木屑。",
+    "char:herb_woman": "她在把干草按粗细分成三堆，分完又把中间那堆拨回去。",
+    "char:hunter": "他在给弓弦打结，用的是鹿筋，打一下用牙咬紧。",
+    "char:fisherman": "他在补网，补一针就抬头看一下河。",
+    "char:swamp_frog": "它蹲着。下巴一鼓一鼓。",
+    "char:lake_girl": "水从她的裙角一滴一滴落下来，落进石缝里，一直没有停。",
+    "char:watchman": "他把矛握得很紧，指关节是白的。",
+    "char:tax_collector": "他把簿子往怀里抱紧了一点，像怕有人抢。",
+    "char:cathedral_monk": "他把桌上一张纸摆正。摆正了，又摆正一次。",
+    "char:city_child": "他用脚尖蹭喷泉的池壁，蹭一下，看一眼水面。",
+    "char:tavern_boy": "他在围裙上擦手，擦完把布塞回兜里，又抽出来。",
+    "char:stable_hand": "他在抖草料，抖完再抖一遍，草屑落在靴子上。",
+    "char:grave_digger": "他把铲子上的土擦掉，擦完又沾上一层。",
+    "char:iron_monger": "他在转一枚扣子，从食指转到中指，再转回来。",
+    "char:message_runner": "他摸了一下怀里的皮筒，确认还在，才接着说话。",
+    "char:flower_girl": "她把篮子里的花按长短理了一遍，理完又乱了一点。",
+    "char:king_courier": "他用袖子擦掉靴子上的一层白灰。",
+    "char:lost_traveler": "他把仅剩的那只鞋翻来覆去地看，鞋底已经磨穿了一个洞。",
+    "char:cooper": "他在削一块木片。削到没有了，就从脚边再捡一块。",
+    "char:butcher": "她在磨刀。磨一会儿，停下来用拇指试试刃口。",
+    "char:beggar": "他把碗里的两枚铜板摆正，摆成一条线。",
+    "char:minstrel": "他在调弦，调不准，再调。调到自己听不下去才停。",
+    "char:border_guard": "他两只手搭在膝盖上，不动。风把他的袖子吹起来一点，又落下。",
+    "char:pilgrim": "他的手撑在长椅上，撑了很久，指节已经压出了印子。",
+    "char:patient": "她把孩子往上颠了颠。孩子没醒。",
+    "char:waiting_woman": "她在数包袱上的结。数完一遍，把结解开，再系上。",
+    "char:leaving_man": "他在给车轴上油。上完了用手转一圈车轮，听那声音。",
+    "char:gate_guard": "他把枪往墙边挪了挪，又挪回去。这个动作他大概做了一整天。"
+  },
+  "after_endings": {
+    "about": "四种结局之后，每个人会怎么说。story/base.json 的四种结局是：king_wakes（戒指还回去，国王醒，雨停）、new_ruler（王印换了手，国王继续睡，雨继续下）、secret_kept（玩家把秘密卖了个价钱，事被压下去）、walked_away（玩家从界碑走了，王国自己往下走）。",
+    "how_to_use": "ending(story:main, ending:xxx) 成立时才用。写后果，不写气氛：不是\"这时候人们会说什么\"，是\"这时候他手上的活怎么办\"。同一个人换一个结局，说的话必须完全不同，因为他过的日子不一样了。",
+    "char:child_ti": {
+      "king_wakes": "河又浅了。我娘说今年不许我去河滩。……可我昨天还是去了。",
+      "new_ruler": "城里换了个管事的人。反正我不管，我就是看见了。",
+      "secret_kept": "你怎么忽然有钱了？……我不问。我什么都知道，可我不问。",
+      "walked_away": "你回来了！我以为你不回来了。那根旗杆还立着，没人摘。"
+    },
+    "char:old_soldier": {
+      "king_wakes": "雨停了。那年也是这样——雨一停，事情才算真正开始。再来一壶。",
+      "new_ruler": "换人了。换人不换仗，我赌十枚铜板。",
+      "walked_away": "你又来了。这张桌子我替你留着。……其实没人在乎这张桌子。"
+    },
+    "char:watchman": {
+      "king_wakes": "我娘让我回家。我不知道怎么回去。这四年我在这儿站岗，家里的事我一件都没管过。",
+      "new_ruler": "新的命令下来了。我把旧的收起来了，都还在本子里，一条没烧。",
+      "walked_away": "什么都没变。该站岗的还站着。你不知道这算好还是坏，我也不知道。"
+    },
+    "char:royal_healer": {
+      "king_wakes": "他醒了。我不知道你做了什么，我要写下来——第三十八天，一个新记录。",
+      "new_ruler": "他还在睡。我把三十七天的记录封起来了。总有一天有人会来要。",
+      "secret_kept": "上面不许我再查。我把那叠纸烧了。……不是全部。",
+      "walked_away": "他还是不醒。我还在查。没人在乎我查出什么，也没人来拦我了——比拦着还难受。"
+    },
+    "char:queen": {
+      "king_wakes": "他醒了。他问的第一句话是「我睡了多久」。我跟他说一个月。别的话我没有说。",
+      "new_ruler": "我在文书上用了印。这是第一次。希望是最后一次。",
+      "secret_kept": "有人跟我说，这件事不会传出去。我不知道该谢他，还是该恨他。",
+      "walked_away": "他还在睡。这些天没有人来问过他。你也没有。"
+    },
+    "char:steward": {
+      "king_wakes": "国王醒了，印我交回去了。……你手上没有留什么吧？",
+      "new_ruler": "王印在我这儿。它一直在我这儿，只是现在别人知道了。",
+      "secret_kept": "这件事到此为止，你我不提。（他把那张纸推过来，又用手掌压了一下。）名义在我这儿了。往后的担子，也是我的。"
+    },
+    "char:caravan_master": {
+      "king_wakes": "路通了！我说什么来着——路一通，什么都有了。你那趟，我记着。",
+      "new_ruler": "换人了？换人好。新印批新路引，我的车明早就动。",
+      "secret_kept": "咱们认识的。我什么都没说过。这句话你现在知道是什么意思了。"
+    },
+    "char:witch": {
+      "king_wakes": "换回来了。（她看了你一会儿。）……你到底知不知道，你刚才换掉的是什么。",
+      "new_ruler": "雨还在下。雨在下的时候泥会唱歌。你听不见，我听。",
+      "secret_kept": "你把那件事卖了。……卖得不错。价钱是那几样东西里最难说的东西——沉默。",
+      "walked_away": "你回来了。我以为你走到界碑那边就不会再回头。"
+    },
+    "char:lake_keeper": {
+      "king_wakes": "湖面动了。九年来第一次。……我可以睡一觉了。",
+      "secret_kept": "没人来还了。它还在等。我等不起，我先睡。",
+      "walked_away": "它还在收东西。它一直都在。你走的时候它也没停。"
+    },
+    "char:lake_spirit": {
+      "king_wakes": "收到了。走了。",
+      "new_ruler": "有人还在等。等着。"
+    },
+    "char:old_priest": {
+      "king_wakes": "他醒了。……我不去见他。（他去了第三口井，扶着井沿，往里看了很久。）水还在。（他把手伸进去，沾了一下，又收回来。）这一口，给他们留着。",
+      "secret_kept": "事情过去了。……是不是真过去了，我不知道。"
+    },
+    "char:deserter": {
+      "king_wakes": "醒了？那七个人呢。他醒了，他们也能醒吗。",
+      "new_ruler": "换人了。换谁我都不下山。",
+      "walked_away": "你走了。好。走的人都比留下的聪明。"
+    },
+    "char:border_guard": {
+      "king_wakes": "雨停了。走出去的人会更多。",
+      "new_ruler": "换了个名字。碑上的字要重刻了。",
+      "walked_away": "你回来了。走的人回来了，这是第一回。"
+    },
+    "char:noble": {
+      "king_wakes": "免赋的纸我拿到了。……可他醒了，我这张纸还算不算数？",
+      "new_ruler": "新印，新规矩。我这张纸作废了。大概还得再站三个星期。",
+      "walked_away": "我还在这个角上。三个星期变成三个月了。"
+    },
+    "char:kitchen_girl": {
+      "king_wakes": "厨房今天全乱了。刚醒的人要吃东西，一口气要了三样，我锅都没有三只。",
+      "new_ruler": "新来的那位不吃根菜。这一锅我要重做。",
+      "walked_away": "我还在煮。锅没换，人没换，一天十个钟头。"
+    },
+    "char:minstrel": {
+      "king_wakes": "我唱了那段。唱到「王跪湖边」的时候，整间屋子没有一个人笑。这次也没有人给我酒。",
+      "new_ruler": "歌我改了。改得不怎么样，可这年头没人听旧的。"
+    },
+    "char:ferryman": {
+      "king_wakes": "涨了。昨儿夜里涨的。……可雨停了，往后只有退的。这河还能走几年，我说不好。",
+      "new_ruler": "新印。新来的没叫我停船。那我就接着摆。",
+      "secret_kept": "钱我收过一回，是王城来人给的。这回又收了。这回不是船钱。",
+      "walked_away": "你走了又回来。船还在。水还在。就这样吧。"
+    },
+    "char:smith": {
+      "king_wakes": "铁料到了。商队昨儿进的城。……可河浅了，他们的车走不快，铁料只到了一半。剩下的等明年。",
+      "new_ruler": "封楼开了。我儿子昨天回来一趟，坐了半个钟头，什么都说了。……我宁可他不说。",
+      "secret_kept": "你知道点什么，是不是？别跟我说。我这个人藏不住事。",
+      "walked_away": "你回来了。门没摔，我一直给你留着。"
+    },
+    "char:innkeeper": {
+      "king_wakes": "雨一停，人又开始走了。今儿一早上来了四个过路的，全是要往王城去。……他们去了也看不到什么。",
+      "new_ruler": "新的印一贴出来，我这儿一晚上卖了七壶酒。人高兴的时候喝得比难过的时候多，我一直这么说。",
+      "secret_kept": "你最近手头松了。……我这人嘴快，可这个我不会说。你别让我为难。",
+      "walked_away": "你回来啦！坐。汤还是那个汤，火一直没灭。"
+    },
+    "char:captain": {
+      "secret_kept": "本子他们收走了。收的时候是总管亲自来的。……我什么都没说。这次是真的什么都没说。",
+      "walked_away": "外庭受管。你走的时候是这样，回来还是这样。"
+    }
+  },
+  "thanks": {
+    "about": "被人给了东西之后，这个人说的一句。用在 thank 句型：结构照旧记 {thank: X: give(to=Y, thing=Z)}，玩家看到的措辞从这里取。之所以要单独一层：道谢在语言里恰恰是最不需要复述内容的——你说谢谢的时候，对方已经知道收到了什么。",
+    "char:child_ti": "谢谢！这个……真的给我？（说完就咬了一口）",
+    "char:ferryman": "……嗯。（他没有马上收起来，先在手心里掂了掂。）",
+    "char:smith": "你哪儿弄来的？——不管了。谢了。",
+    "char:innkeeper": "哎哟，你这个人。行，这顿算我的。",
+    "char:old_priest": "孩子，你留着吧。……你给了我，我也得给你点什么。",
+    "char:bridge_troll": "东西！好东西！你可以过！今天可以！",
+    "char:queen": "……谢谢你。（她收下了，没有再看第二眼。）",
+    "char:steward": "我记下了。你的事我也会记下。",
+    "char:captain": "收到。这件事我记一笔。",
+    "char:royal_healer": "放那儿就行。……谢谢你。真的。",
+    "char:caravan_master": "痛快！我就喜欢跟痛快人做买卖。",
+    "char:maid": "这个……谢谢您。夫人知道了会高兴的。",
+    "char:noble": "你倒懂规矩。谢了。这个情我记着。",
+    "char:kitchen_girl": "给我的？我手上全是油——放桌上放桌上。谢谢！",
+    "char:witch": "收下。账清了。话我还留着，你想听再说。",
+    "char:lake_keeper": "……放屋里就行。别放在水边。",
+    "char:lake_spirit": "收。够了。",
+    "char:ghost_soldier": "给我的？……那我替你站一夜岗。",
+    "char:old_soldier": "你是个好人。这年头好人不多了。……再来一杯？",
+    "char:deserter": "……你留着吧。我在这儿用不上这个。",
+    "char:herb_woman": "一，收了。二，我还欠你一句话。三，你记得来讨。",
+    "char:hunter": "嗯。记着。",
+    "char:fisherman": "谢了。下次有鱼我给你留一条。",
+    "char:swamp_frog": "呱。泥说，谢。",
+    "char:lake_girl": "给我的？……我能拿着吗？我以为东西都是给出去的。",
+    "char:watchman": "（他先看了两边，才收下。）……谢谢。别让上面看见。",
+    "char:tax_collector": "这个……这个记在哪个项下？——谢谢。我不该问这个。",
+    "char:cathedral_monk": "谢谢。……我把它夹在那一页里，你知道是哪一页吧。",
+    "char:city_child": "真的？我不管，我收下了！",
+    "char:tavern_boy": "谢了。你要是问最里面那张桌子，我什么都没看见。",
+    "char:stable_hand": "这个给马留着？——哦，给我的。谢谢。它也会谢你。",
+    "char:grave_digger": "够实在。这年头没人给收尸的送东西。",
+    "char:iron_monger": "好货！谢谢你照顾生意。下次再来，我给你留着好的。",
+    "char:message_runner": "谢了。我路上吃。（他已经走了两步。）",
+    "char:flower_girl": "给我的？……反正我今天也没卖出去别的。谢谢。",
+    "char:minstrel": "我给你唱一段！——不不不，不用谢，我早就想唱了。",
+    "char:beggar": "谢您。……您等一下，我给您磕一个。",
+    "char:king_courier": "谢谢。……你留着比给我有用。",
+    "char:lost_traveler": "谢谢……谢谢。你要不要也吃一口？我一个人吃不下。",
+    "char:cooper": "收下了。就像箍一样——有来有往，东西才结实。",
+    "char:butcher": "你人不坏。下次来我给你切厚点。",
+    "char:border_guard": "（他看了很久才收下。）……谢谢。你走吧。",
+    "char:pilgrim": "不用给我。……好吧，我收下。愿你走的路比我的平。",
+    "char:patient": "谢谢……谢谢您。这个够他吃两天的。",
+    "char:waiting_woman": "（她低头看了很久，然后收进袖口，按了按。）……谢谢你。还差一点。",
+    "char:leaving_man": "（他把铜板在手上掂了掂，然后塞进贴身的那个口袋。）路上用。谢谢你。",
+    "char:gate_guard": "（他接了，没看，直接塞进怀里。）……换班的时候我请你喝一口。",
+    "char:dog": "（它把鼻子伸进水里，喝得很急，喝完了把水甩得到处都是，尾巴摇了一下。）"
+  },
+  "threatened": {
+    "about": "被玩家威胁（{threaten: ...}）或被骂（{insult: ...}）时，这个人第一句回什么。人是被威胁的时候最不像平时的自己，所以这一层和 characters 里同一类问法的答案差别最大。",
+    "how_to_use": "玩家威胁/骂了这个人之后用。**先动作，再说话**——不写动作，读起来像他站在原地等着被威胁。不要复述玩家说的话：一个人被威胁，第一反应不是把威胁念回来。",
+    "char:child_ti": "我……我什么都没拿！你别过来！",
+    "char:ferryman": "你上船。上了船就别说话了。",
+    "char:smith": "（她抄起铁钳，没举起来，只是握着。）你再说一句试试。",
+    "char:innkeeper": "出去。我数三下。",
+    "char:old_priest": "孩子。……你要拿什么就拿吧。这屋里没有值钱的。",
+    "char:bridge_troll": "（他站起来了，比坐着的时候大一倍。）你说什么？",
+    "char:queen": "（她没有动，也没有看你。）守卫。",
+    "char:steward": "你知道你在跟谁说话吗。……不必回答，我知道你知道。",
+    "char:captain": "（他把手放在剑柄上，没有拔。）往前走一步试试。",
+    "char:royal_healer": "（他把纸放下来，第一次正面看你。）你不知道你在毁什么。",
+    "char:caravan_master": "有话好说。做买卖的最怕动手，一动就没得谈了。",
+    "char:maid": "（她后退了一步，把托盘挡在身前。）",
+    "char:noble": "你敢。你知道我姓什么吗。",
+    "char:kitchen_girl": "你干什么？这儿有刀，可我只会切菜。",
+    "char:witch": "（她笑了一下。）你确定？在这儿？",
+    "char:lake_keeper": "别在这儿。它在听。",
+    "char:lake_spirit": "（水面翻了一下，又平了。）",
+    "char:ghost_soldier": "口令。……你连口令都不知道，凭什么威胁我。",
+    "char:old_soldier": "（他慢慢放下杯子。）我打过仗。你打过吗。",
+    "char:deserter": "（他站起来，比你想的高。）我不打了，不是不能打。",
+    "char:herb_woman": "一，你在威胁我。二，你买不买药？三，不买就走。",
+    "char:hunter": "（他把弓横过来，手搭在弦上。）",
+    "char:fisherman": "你要什么？鱼？都给你，别动网。",
+    "char:swamp_frog": "呱。泥说，走。",
+    "char:lake_girl": "你要干什么？我爹在屋里，他会出来的。",
+    "char:watchman": "（他后退了半步，枪尖朝下。）别……别在这儿。有人看着。",
+    "char:tax_collector": "你打我也没用！簿子不在我身上！……在我怀里。别打。",
+    "char:cathedral_monk": "这是教堂。你在这儿动手，我就只能念经了。",
+    "char:city_child": "你敢！我爹一会儿就回来！",
+    "char:tavern_boy": "（他把抹布挡在身前。）我什么都没看见，行吗？",
+    "char:stable_hand": "（他站到马前面。）别碰马。别的都好说。",
+    "char:grave_digger": "（他把铲子提起来。）我这把铲子挖过土，也拍过人。",
+    "char:iron_monger": "有话好说！你要什么？我给你个价钱！",
+    "char:message_runner": "（他已经退到路上了。）我还有一封信要送，别挡道。",
+    "char:flower_girl": "（她把篮子抱在怀里。）花给你，都给你，别踩就行。",
+    "char:minstrel": "「刀比歌快，歌比刀长」——这句我唱了二十年，今天头一回不想唱。",
+    "char:beggar": "（他往墙根缩了缩。）什么都没有。你看，什么都没有。",
+    "char:king_courier": "（他把斗篷掀开一点，里面什么都没有。）杀我有什么用。",
+    "char:lost_traveler": "别！别！我不认识你——不对，我认识你吗？",
+    "char:cooper": "你要打就打，别砸桶。桶是无辜的。",
+    "char:butcher": "（她拿起剔骨刀，很自然，像拿起一支笔。）",
+    "char:border_guard": "（他坐着没动。）你过吧。我拦不住你，三十年了也拦不住谁。",
+    "char:pilgrim": "（他慢慢站起来，跪得太久，站得不太稳。）你要什么？",
+    "char:patient": "（她把孩子往怀里按紧，退到墙角。）别……孩子在睡。",
+    "char:waiting_woman": "（她把包袱抱紧，往后退了一步。）我什么都没有。包袱里是给我娘的。",
+    "char:leaving_man": "（他站起来，手上还拿着油布。）我没什么可抢的。车是借的，你抢走我也得还。",
+    "char:gate_guard": "（他睁开眼了。枪还靠在墙上，他没去拿。）你要打就打。我这个月的饷还没发。"
+  },
+  "after_variants": {
+    "about": "同一种结局、同一个事实之外的额外条件下，这个人会说的话。生成的规则要比通用的 after_<结局>_<人> 条件更多，才会优先命中。",
+    "when": {
+      "left_on_the_altar(item:silver_ring)": "玩家把银戒指留在了静湖·祭台的石头上，然后走到了西关界碑。**他手里没有戒指**——这件事别人看得见，而看得见的人会说出来。"
+    },
+    "how_to_use": "和 after_<结局>_<人> 同时成立时，这层的说法优先。写法上守一条：**先让说话的人注意到\"你手上是空的\"**，再说下去——戒指在谁手上，是这一路上最显眼的一件事。",
+    "char:border_guard": "你没带着它。……那就不是回来，是放下了。",
+    "char:child_ti": "你的戒指呢？……哦。你把它留在那儿了。",
+    "char:ferryman": "空手过河的人，我从来不多问。上来吧。",
+    "char:smith": "空着手回来的？那这一趟，你到底拿了什么回来。",
+    "char:witch": "你把它留在那石头上了。……那它现在是你的，还是它的？",
+    "char:lake_keeper": "你放在石头上。（他唔了一声。）那就还在。",
+    "char:old_soldier": "空手。行。空手的人晚上睡得着。"
+  },
+  "quests": {
+    "about": "每条支线\"给了对的东西之后\"他说的那一句。写法：**先把东西收下的动作写了，再说话**；话里不要解释这条支线有什么用，只说这个人此刻在想什么。",
+    "how_to_use": "触发是 `saw: $who: give(to=$self, thing=<needs>)`。`reward` 是引擎要做的动作，`reveals` 是这条支线让玩家知道的事（不是新事实，是话里说出来的）。",
+    "quest:oar": {
+      "who": "char:ferryman",
+      "needs": "item:iron_band",
+      "says": "（他把铁箍套上桨，试了试，桨不晃了。）……成了。以后你过河不用给钱。桥上那只东西的事我也告诉你：那桥是上一代的王修的，修完发了大水，别的桥都冲了，就它没塌。没人去赶他不是赶不走，是没人好意思。",
+      "reward": "把铜币还给玩家；以后摆渡不再要钱",
+      "reveals": "桥为什么还在（所以巨魔坐在上面也没人赶）"
+    },
+    "quest:iron": {
+      "who": "char:smith",
+      "needs": "item:iron_ingot",
+      "says": "（她把铁锭掂了掂，什么也没说，直接塞进炉子。一会儿工夫，一把短刃出来了。）拿去。我打的最后一把握手。刃口有道细纹，是我收火收急了。",
+      "reward": "give(to=player, thing=item:short_blade)",
+      "reveals": "她的手艺，和她为什么不再打"
+    },
+    "quest:letter": {
+      "who": "char:innkeeper",
+      "needs": "item:burnt_letter",
+      "says": "（她拼那半张纸拼了很久，手一直抖。）……巴托。他跟我男人是同一批走的。他说他不知道。他知道。后院有张床，你什么时候来都能睡。",
+      "reward": "玩家以后可以在客栈后院过夜",
+      "reveals": "巴托一直在撒谎（secret:caravan_lost 的正面）"
+    },
+    "quest:notice": {
+      "who": "char:child_ti",
+      "needs": "item:blank_paper",
+      "says": "（她趴在地上一笔一笔描，描得很慢，鼻尖快贴到纸上。）……背面有字。「夜里有船，不许点灯。」我知道这是什么意思。你要是半夜去河边，别带火。",
+      "reward": "告示背面的小字",
+      "reveals": "夜里河上有船（secret:boats_stopped 的另一半）"
+    },
+    "quest:tally": {
+      "who": "char:ghost_soldier",
+      "needs": "item:tally_stone",
+      "says": "（他接过石头，用指甲在上面又划了一道。）……那一夜我数到第十一道。王往北走了，往湖那边去。我叫了他一声，他没回头。这个你拿着，我不需要了。",
+      "reward": "把记数石还给玩家（他不再数了）",
+      "reveals": "国王那一夜往湖那边走（cause 段的关键一句）"
+    },
+    "quest:bone": {
+      "who": "char:witch",
+      "needs": "item:human_bone",
+      "says": "（她接过骨头，看了看，笑了一下。）不是这根。算了——这根也行。（她把骨头扔进锅里。）你要问的是怎么解，我告诉你：契约不是给谁的，是收的。你拿什么去换，它就收什么。要它放手，你得有一样东西比那枚戒指更值。",
+      "reward": "她说出解约的规矩",
+      "reveals": "解约的规矩（所以 ending 才需要\"拿什么去还\"）"
+    },
+    "quest:herb": {
+      "who": "char:royal_healer",
+      "needs": "item:lake_water",
+      "says": "（他把瓶子举到眼前看，看了很久，没打开。）……你要这个干什么，我不问。（他从怀里掏出那一叠纸。）三十七天，一天一页。拿去吧，我抄一份留着。",
+      "reward": "give(to=player, thing=item:healer_notes)",
+      "reveals": "御医三十七天的记录"
+    },
+    "quest:dog": {
+      "who": "char:dog",
+      "needs": "item:bread",
+      "says": "（黄狗把面包叼到一边，几口吃完，然后站起来，抖了抖毛，跟在你后面三步远的地方。）",
+      "reward": "狗跟着玩家走（它没有规则，这句只是旁白）",
+      "reveals": "有狗在，狼会先叫一声（民间说法）"
+    }
+  },
+  "secret_tells": {
+    "about": "玩家把某个秘密说给某个人听时，这个人的反应。触发是 `heard: {tell: knows(player, secret:x)}`。不是\"他知道这件事\"，是\"**他知道我知道**\"——两件事的反应完全不同。",
+    "how_to_use": "**先写身体的动作，再说话。** 被人说破的那一刻，人先动，后开口。也不要让所有人都慌——有人慌，有人反而松一口气，有人根本不在乎。",
+    "secret:caravan_lost": {
+      "char:caravan_master": "（他把杯子放下，放得很慢，像怕碰出声音。）……行。你知道了。（他抬起头笑了一下，笑得很短。）那你想要什么？价钱好说，只要别在别处说。",
+      "char:innkeeper": "你也知道了。……那就别在我店里说，至少别在我这儿说。（她把手在围裙上擦了擦，擦了两遍。）"
+    },
+    "secret:notice_back": {
+      "char:ferryman": "（他把绳子在手上绕了两圈，没抬头。）你看了告示。……那条船不是我。我这条船，白天走。",
+      "char:watchman": "（他的脸一下子白了，白得很快。）谁跟你说的。……不。别说是谁。就当我没听见。"
+    },
+    "secret:contract_terms": {
+      "char:lake_keeper": "（他很久没有说话。）你知道了。……那你现在知道我这些年是怎么过的了。",
+      "char:steward": "（他手里的东西停在半空。）……你说的是真的。（他把东西放下。）那就不只是睡着的事了。"
+    },
+    "secret:kings_sleep": {
+      "char:queen": "（她的手从膝上抬起来，抬到一半，又落回去。）……你从哪儿听来的。不。别说。（她第一次正眼看你。）我宁可你说的是假的。",
+      "char:steward": "（他没有惊讶。他把手里那卷东西转了半圈，转到正面，摊开。）哦。（他抬眼看你。）那么现在有三个人知道。你可以让它是三个人，也可以让它是一个人。",
+      "char:old_priest": "（他数了一颗念珠，数到一半停住了。）孩子。……我以为我把它说出来，它就会轻一点。"
+    }
+  },
+  "does_not_know": {
+    "about": "被问到一件他不知道的事时的回答。**\"不知道\"是游戏里最常出现的一个回答**——玩家开局就会问\"国王为什么不醒\"，而大部分人不知道。如果这里只回一句「我不知道国王为什么不醒」，事实对，但没人会这么说话。",
+    "how_to_use": "否定回答统一从这层取。写的时候两条：不要只是否认（否认是事实，回答是人），每个人否认的方式不一样——有人撇清、有人反问、有人说\"有些事不知道反而好\"。",
+    "char:child_ti": "不知道。我娘说别问这个。……可我还是想知道。",
+    "char:ferryman": "不知道。这种话我不打听。",
+    "char:smith": "我哪知道。你去问上面的人。",
+    "char:innkeeper": "哎哟，我要是知道，我早嚷嚷开了。",
+    "char:old_priest": "这件事我不知道。……孩子，有些事不知道反而好。",
+    "char:old_soldier": "不知道。我那会儿在队伍最后头，看得见旗，看不见人。",
+    "char:watchman": "不知道。……你别在这儿问这个。",
+    "char:bridge_troll": "不知道！我只知道桥！",
+    "char:queen": "（她没有回答。她看着门。）",
+    "char:steward": "这件事不在我能说的范围里。",
+    "char:royal_healer": "不知道。（他停了一下。）——我说不知道，不等于我没在想。",
+    "char:captain": "不知道。我记的只是时辰，不是理由。",
+    "char:caravan_master": "这个我真不知道。我要是知道，早拿它换钱了。",
+    "char:herb_woman": "不知道。一，我不骗你。二，你可以去问别人。三，问之前先想想你付得起吗。",
+    "char:witch": "不知道？——你问错人了。我知道的是别的。",
+    "char:lake_keeper": "……你要问的不是这件事。",
+    "char:lake_spirit": "（水面没有动。它不回答这个。）",
+    "char:ghost_soldier": "口令。……你连口令都不知道。",
+    "char:kitchen_girl": "不知道呀。厨房里什么都听得见，就是听不见真话。",
+    "char:tax_collector": "这个不在簿子上。簿子上没有的，我不敢说。",
+    "char:cathedral_monk": "不知道。记录里没有这一条——我查过。",
+    "char:city_child": "不知道！我爹说小孩子别问！……可他也没说为什么。",
+    "char:tavern_boy": "不知道。……你也别在店里说这个。",
+    "char:stable_hand": "不知道。马知道，它不说。",
+    "char:hunter": "不知道。我在林子里待了十六年，城里的事我一样不知道。",
+    "char:swamp_frog": "呱。不知道。",
+    "char:grave_digger": "不知道。我一天到晚低着头，看见的都是下面。",
+    "char:lake_girl": "不知道。我什么都不知道。我爹知道，可他不出门。",
+    "char:iron_monger": "不知道。不过你要是想买答案，我倒认识几个人。",
+    "char:message_runner": "不知道。信是封着的——封着的意思就是不该知道。",
+    "char:fisherman": "不知道。你要问也行，先陪我坐一会儿——我这一天没跟人说过话。",
+    "char:flower_girl": "不知道耶。……反正我每天都在这儿，要是有消息我会听见的，可我从来没听见。",
+    "char:deserter": "不知道。……你要是知道了，也别告诉我。我这二十年就是靠不知道活下来的。",
+    "char:minstrel": "不知道——但你要是给我一杯，我能把它编出来。",
+    "char:beggar": "不知道。我坐在这儿两年，看见的都是进出，看不见里头。",
+    "char:king_courier": "（他把帽子压低。）这个问题我不能答。",
+    "char:noble": "不知道。这种事，站得越近的人越不敢说。",
+    "char:maid": "我……我不知道。您别问了。",
+    "char:lost_traveler": "不知道……我连自己在哪儿都不知道。",
+    "char:cooper": "不知道。箍桶的只管箍，不管桶里装什么。",
+    "char:butcher": "不知道。你要是来打听的，肉就卖完了。",
+    "char:border_guard": "不知道。坐在这儿三十年，知道的都是走的人。",
+    "char:pilgrim": "不知道。……我要是知道，我就不用跪着了。",
+    "char:patient": "不知道……您小声点说的，别让我孩子听见。",
+    "char:waiting_woman": "不知道。我只等船。",
+    "char:leaving_man": "不知道。我明天就走了，这个留给你们。",
+    "char:gate_guard": "不知道。（他没睁眼。）东门什么都不知道。"
+  },
+  "secret_answers": {
+    "about": "被问到\"某一件具体的事\"时，这个人怎么答。**没有这一层，一个人知道三件事、被问三次，会答三遍同一句话**——因为通用答案只有一句。",
+    "how_to_use": "触发是 `{ask: knows($self, secret:x)}`，比通用那句多一条条件（问的是哪一件），所以它先赢。写的时候一条：**答的是这一件，别的不要捎带**。",
+    "char:old_priest": {
+      "secret:kings_sleep": "他睡着，不是病。……那一夜他是自己走过去的，走到水边上。我没拦。这二十一年我每天都在想，我要是拦了会怎么样。",
+      "secret:lake_bargain": "水要东西，人要水。写下那一笔的时候，两边都以为是暂时的。……二十年了。"
+    },
+    "char:royal_healer": {
+      "secret:kings_sleep": "我知道他不是病。（他把手在膝上按了按。）三十七天，脉没变过。（他忽然换了话题，像自己也没料到：）大旱那一年，年志缺了三个月。"
+    },
+    "char:king_courier": {
+      "secret:kings_sleep": "我只知道他睡的那天夜里，城堡顶层的灯亮到天亮。别问我怎么知道的。",
+      "secret:castle_sealed": "封过四回。每一回的时辰我都记着，因为每一回我都在门外站着。"
+    },
+    "char:pilgrim": {
+      "secret:kings_sleep": "我不知道他为什么睡。我跪在这儿，是因为我兄弟说家里的老神父从王城回来以后就不一样了。",
+      "secret:priest_changed": "他以前讲经，讲得整条街都听得见。现在他只在祭坛底下坐着。我去问过他一次，他说「你回去吧」。"
+    },
+    "char:old_soldier": {
+      "secret:lake_bargain": "我知道那一年水边上有人。我们不许往那边去，命令说那是\"军务\"。军务二十年没打完。"
+    },
+    "char:witch": {
+      "secret:lake_bargain": "那不是交易，是征收。你以为你在跟它谈，其实你在被它记账。"
+    },
+    "char:lake_keeper": {
+      "secret:lake_bargain": "那年秋天。他们抬着东西来，摆在那块平石上。我在岸上看着，一句话都没敢说。",
+      "secret:ring_below": "戒指在湖底。二十一年了，一直在。它会自己找上来——我没见过，但我知道它会。"
+    },
+    "char:lake_spirit": {
+      "secret:lake_bargain": "他来了。他放下了。我收下了。",
+      "secret:ring_below": "还在。还没到。"
+    },
+    "char:ghost_soldier": {
+      "secret:lake_bargain": "那一夜我在北边站岗。看见他往湖那边走，走得很快，不像去睡觉的人。"
+    },
+    "char:deserter": {
+      "secret:lake_bargain": "我那时候在湖边看着。我什么都看见了，然后我跑了。跑了二十一年。",
+      "secret:seven_witnesses": "七个人。我数过。后来死的死、走的走，现在大概就剩我一个。"
+    },
+    "char:minstrel": {
+      "secret:lake_bargain": "我唱过那段。唱到「王跪湖边」的时候，没有人笑，也没有人叫我停。（他停了一下。）我就是从那儿知道它是真的。"
+    },
+    "char:swamp_frog": {
+      "secret:lake_bargain": "呱。泥里也有。泥说那年水是甜的，后来不甜了。"
+    },
+    "char:ferryman": {
+      "secret:boats_stopped": "王城来人让船停。钱我收了，压在船板底下。没花。"
+    },
+    "char:waiting_woman": {
+      "secret:boats_stopped": "船不是没船，是不许开。往上走的那三条，一夜之间全停了。"
+    },
+    "char:smith": {
+      "secret:castle_sealed": "封楼？我儿子在城堡站岗，他说那一层封了。他不知道为什么。我也不知道。你知道？",
+      "secret:leaving_today": "他把锄头卖给我了，三把，一把五个铜板。……我给了他十个。（她把手上的活停了。）那玩意儿我这儿有二十把。"
+    },
+    "char:watchman": {
+      "secret:castle_sealed": "（他先看了两边。）封过四回。第一回我还没来。第四回我值岗，那天没有人上楼。"
+    },
+    "char:steward": {
+      "secret:castle_sealed": "顶层封了四回，每一次都有文书。文书上写的理由都不一样，而每一次的理由都成立。"
+    },
+    "char:captain": {
+      "secret:castle_sealed": "那层楼开过四回，封过四回。（他把手心按在桌沿上，按了很久。）每一回的时辰我都记着。（停了停。）记着，没写。"
+    },
+    "char:queen": {
+      "secret:kings_last_words": "他最后一句话是对我说的。他说「别让人上去」。我照办了。"
+    },
+    "char:maid": {
+      "secret:kings_last_words": "我不能说。（她低下头。）……您去问夫人吧。她比我清楚，也比我敢说。"
+    },
+    "char:innkeeper": {
+      "secret:leaving_today": "老周今天走。他欠我三顿饭钱，我没要。要了也没用——他要走的那条路上，一顿饭要三个铜板。"
+    }
+  },
+  "want_answers": {
+    "about": "被问到\"你想要某一件具体的什么\"时的回答。**没有这一层，六个人都只会说「我想要银戒指」**——而他们想要它的理由完全不同，那才是人。",
+    "how_to_use": "触发是 `{ask: wants($self, item:x)}`，比通用那句多一条条件（问的是哪一件），先赢。写的时候一条：**答的是这一件，而且答出\"为什么\"，不是\"要不要\"。**",
+    "char:old_priest": {
+      "item:silver_ring": "想要？……我不该想要。那是我亲手给出去的。我想要的是把它拿回来；第二，是想让人知道我给过。"
+    },
+    "char:lake_spirit": {
+      "item:silver_ring": "（水面动了一下。）它一直在这儿。不是我要它，是它会自己回来。"
+    },
+    "char:witch": {
+      "item:silver_ring": "我不要它。我要的是拿着它的人走过来。你带着它来，比你有它有用得多。",
+      "item:bone": "一根骨头。要那种在土里待过的、不干净的。干净的没用。"
+    },
+    "char:lake_keeper": {
+      "item:silver_ring": "想要。二十一年，我每天在岸上想的就是这个。……可它不归我。"
+    },
+    "char:bridge_troll": {
+      "item:silver_ring": "亮的！给戈姆！（他把戒指翻过来闻了闻，皱起脸。）……这个臭。不要。"
+    },
+    "char:steward": {
+      "item:royal_seal": "我要的不是那块石头。是它认的那个东西。石头在我手里，那个东西才会一点一点过来。"
+    },
+    "char:caravan_master": {
+      "item:royal_seal": "王印？我拿着它干嘛，我又不识字。我是说它值多少——它值一条官道。"
+    },
+    "char:smith": {
+      "item:iron_ingot": "好铁。你打哪儿弄来的？……别卖给我，我现在买不起。",
+      "item:burnt_letter": "那封信我留着。字我认不全，可不看字我也知道写的什么。"
+    },
+    "char:old_soldier": {
+      "item:wine": "酒。不是为了喝。……手上有点东西拿着，坐着才像在等人。"
+    },
+    "char:ghost_soldier": {
+      "item:tally_stone": "那块石头。上面刻了七道。我刻到第七道就停了。你要问我为什么停——我不记得了。"
+    }
+  },
+  "night_greetings": {
+    "about": "夜里（`night(world)` 成立）被人打招呼时说的第一句。**没有这一层，半夜在铁匠铺撞见阿尔玛，她说的还是白天那套。**",
+    "how_to_use": "触发条件加 `night(world)`，优先于普通的「被招呼」。**只给这个时辰确实醒着的人写**——村子里大多数人半夜该睡了，那是排班的事，不是这一层能解决的。写的时候一条：**夜里的人说话比白天低、比白天短，而且他知道现在是夜里。**",
+    "char:smith": "（她没有回头。）这么晚？……炉子灭了，铁还烫着。你要说什么就说。",
+    "char:watchman": "（他先把灯举高，照了照你的脸。）这个时辰。……说吧。",
+    "char:bridge_troll": "（他没有站起来。）夜里也过桥？给东西。",
+    "char:ghost_soldier": "（他站在那儿，和白天一样。夜里他更清楚一点。）口令。",
+    "char:lake_spirit": "（水面在夜里看不出有多深，只有声音。）你来了。",
+    "char:witch": "（屋里的火还亮着。）夜里来的，都是有事压不住的。",
+    "char:lake_keeper": "（他坐在那块石头上，看着湖。）这么晚。……坐吧。",
+    "char:innkeeper": "（她还在擦桌子，桌上的碗已经干净了。）哎，你也没睡？坐，我给你倒点热的。",
+    "char:kitchen_girl": "（她压着声音。）嘘——总管夜里会下来。你别站灯底下。",
+    "char:gate_guard": "（他这回醒着，眼睛睁着看街上。）……这个时辰还有人出城。"
+  }
+}

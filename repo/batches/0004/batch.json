@@ -1,0 +1,252 @@
+{
+  "batch": 4,
+  "grammar": 15,
+  "rules": 0,
+  "started": "2026-11-20T21:22:18.193Z",
+  "episodes": [
+    {
+      "episode": 1,
+      "source_index": 201,
+      "setting": {
+        "id": "loc:dungeon",
+        "name": "Dungeon",
+        "description": "Dark and dreary, the dungeon hosts a portal for evil to access the netherworld. The moist dank smell casts doubt of goodness as you see the drab construct of jail cells lining the perimeter of the room."
+      },
+      "personas": {
+        "char:crypt_keeper": "I am a deliverer of the dead. I love to tend the crypts in the cemetery. I am more comfortable communicating with the dead rather than the living.",
+        "char:surface_dweller": "I am a surface dweller. I live above ground unlike the vermin. I hunt for my own food and fight to keep my family safe."
+      },
+      "chars": [
+        "char:crypt_keeper",
+        "char:surface_dweller"
+      ],
+      "items": [
+        "item:secret",
+        "item:portal_for_evil_to_access",
+        "item:cells",
+        "item:bone",
+        "item:cross",
+        "item:key",
+        "item:bag",
+        "item:dirty_shirt",
+        "item:worn_leather_shoe"
+      ],
+      "turns": [
+        {
+          "id": "E1.T01",
+          "actor": "char:crypt_keeper",
+          "speech": ".... Hello? What are you doing here? ",
+          "emote": null,
+          "action": null
+        },
+        {
+          "id": "E1.T02",
+          "actor": "char:surface_dweller",
+          "speech": "I don't know how I got here! This is awful! How do I get out?",
+          "emote": "gasp",
+          "action": null
+        },
+        {
+          "id": "E1.T03",
+          "actor": "char:crypt_keeper",
+          "speech": "Only those chosen by the dead can enter. Someone long past must have unfinished business with you. You won't be able to leave until its resolved. Good luck, stranger. These catacombs are deadly indeed.",
+          "emote": null,
+          "action": null
+        },
+        {
+          "id": "E1.T04",
+          "actor": "char:surface_dweller",
+          "speech": "I will get out! I am not staying here for any reason!",
+          "emote": null,
+          "action": "steal key from crypt keeper"
+        },
+        {
+          "id": "E1.T05",
+          "actor": "char:crypt_keeper",
+          "speech": "That's not going to work, kid. The key doesn't work on doors that don't exist. The door only appears when the dead allow it. Why would the dead want you here? Tell me, and I might be able to help you.",
+          "emote": null,
+          "action": null
+        },
+        {
+          "id": "E1.T06",
+          "actor": "char:surface_dweller",
+          "speech": "I have no idea! I don't know how I got in here! Are you saying I might be dead?",
+          "emote": null,
+          "action": null
+        },
+        {
+          "id": "E1.T07",
+          "actor": "char:crypt_keeper",
+          "speech": "No, no, no. Calm down. Someone you know, someone who's passed, wants to communicate with you. You do you know that died recently? Maybe they need you to do something for them. That's my guess, anyway.",
+          "emote": null,
+          "action": null
+        },
+        {
+          "id": "E1.T08",
+          "actor": "char:surface_dweller",
+          "speech": "My grandfather, he died a week ago.",
+          "emote": "cry",
+          "action": null
+        },
+        {
+          "id": "E1.T09",
+          "actor": "char:crypt_keeper",
+          "speech": "Now, now. I'm sorry for your loss... What kind of man was your grandfather? Maybe we should figure out what he wants.",
+          "emote": "frown",
+          "action": null
+        },
+        {
+          "id": "E1.T10",
+          "actor": "char:surface_dweller",
+          "speech": "He was a gentle man. He used to keep the family taken care. Now it is my job to hunt for food and fight for my family to be safe.",
+          "emote": null,
+          "action": null
+        },
+        {
+          "id": "E1.T11",
+          "actor": "char:crypt_keeper",
+          "speech": "I see... He has a quest for you, perhaps? I've heard ramblings of some... \"chosen one,\" some poor kid who has to rid the village of evil, yada yada. Here. You'll need this.",
+          "emote": null,
+          "action": "give cross to surface dweller"
+        },
+        {
+          "id": "E1.T12",
+          "actor": "char:surface_dweller",
+          "speech": "Thank you! Will this help with my family?",
+          "emote": null,
+          "action": "put cross in bag"
+        },
+        {
+          "id": "E1.T13",
+          "actor": "char:crypt_keeper",
+          "speech": "No, but it may safe your skin if a demon comes knocking. I've heard the dead speak of a kid who's meant to kill The Great Demon of The North. You fit the description, I think. Perhaps if you call your grandfather's name, we can confirm.",
+          "emote": null,
+          "action": null
+        },
+        {
+          "id": "E1.T14",
+          "actor": "char:surface_dweller",
+          "speech": "You think that will work? I'm not so certain! It's scary...",
+          "emote": null,
+          "action": null
+        }
+      ]
+    },
+    {
+      "episode": 2,
+      "source_index": -1,
+      "setting": {
+        "id": "loc:convent_porch",
+        "name": "Convent porch",
+        "description": "A narrow stone porch smells of rain and candle smoke while the vespers bell shakes the convent wall."
+      },
+      "personas": {
+        "char:tobin_reed": "Tobin Reed is a travelling tinker who mends pots and locks between the villages. He wants to keep the silver key he found, but he tries not to lie to people who have trusted him.",
+        "char:sister_alba": "Sister Alba guards the convent gate and counts the coins in the poor box each evening. She wants lost church property returned, and she cares more about kept promises than quick apologies."
+      },
+      "chars": [
+        "char:tobin_reed",
+        "char:sister_alba"
+      ],
+      "items": [
+        "item:silver_key",
+        "item:poor_box"
+      ],
+      "turns": [
+        {
+          "id": "E2.T01",
+          "actor": "char:tobin_reed",
+          "speech": "I found this silver key by the well, and I will bring it to you before vespers.",
+          "emote": "nod",
+          "action": null
+        },
+        {
+          "id": "E2.T02",
+          "actor": "char:sister_alba",
+          "speech": "That key opens the poor box, and I will not thank you if you come after the bell.",
+          "emote": "frown",
+          "action": "hold out hand"
+        },
+        {
+          "id": "E2.T03",
+          "actor": "char:tobin_reed",
+          "speech": "The vespers bell is still ringing, so I am here in time.",
+          "emote": null,
+          "action": "carry key up porch steps"
+        },
+        {
+          "id": "E2.T04",
+          "actor": "char:sister_alba",
+          "speech": "Then put it in my hand, and I will judge whether you kept your word.",
+          "emote": "stare",
+          "action": null
+        },
+        {
+          "id": "E2.T05",
+          "actor": "char:tobin_reed",
+          "speech": "",
+          "emote": null,
+          "action": "give silver key to Sister Alba"
+        }
+      ]
+    },
+    {
+      "episode": 3,
+      "source_index": -1,
+      "setting": {
+        "id": "loc:cellar_stair",
+        "name": "Cellar stair",
+        "description": "A damp stair drops behind the keep's kitchen, with a locked door at the bottom and a torch bracket on the wall."
+      },
+      "personas": {
+        "char:rowan_ash": "Rowan Ash is a stablehand at a border keep who knows which servants leave the hall early. He wants to search the cellar for a hidden strongbox and is polite when he wants a favor.",
+        "char:garrick_mole": "Garrick Mole is the keep's gaoler with a limp, a hangover, and a strong fear of the castellan. He wants to stay out of trouble and avoids promises that others can use against him."
+      },
+      "chars": [
+        "char:rowan_ash",
+        "char:garrick_mole"
+      ],
+      "items": [
+        "item:iron_key",
+        "item:torch"
+      ],
+      "turns": [
+        {
+          "id": "E3.T01",
+          "actor": "char:rowan_ash",
+          "speech": "You promised that when the watch changed you would open the cellar for me.",
+          "emote": null,
+          "action": null
+        },
+        {
+          "id": "E3.T02",
+          "actor": "char:garrick_mole",
+          "speech": "I remember no such promise, and I am not opening any door for a stableboy.",
+          "emote": "scowl",
+          "action": "jingle iron key"
+        },
+        {
+          "id": "E3.T03",
+          "actor": "char:rowan_ash",
+          "speech": "The watch changed when the north-wall lantern went up, and I saw it from the yard.",
+          "emote": null,
+          "action": null
+        },
+        {
+          "id": "E3.T04",
+          "actor": "char:garrick_mole",
+          "speech": "So you saw a lantern; that is not the same as an order.",
+          "emote": "shrug",
+          "action": "turn away"
+        },
+        {
+          "id": "E3.T05",
+          "actor": "char:rowan_ash",
+          "speech": "Please open the cellar.",
+          "emote": null,
+          "action": null
+        }
+      ]
+    }
+  ]
+}

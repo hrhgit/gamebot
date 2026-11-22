@@ -1,0 +1,20 @@
+{
+  "verbs": {
+    "affirm": 4,
+    "tell": 18,
+    "claim": 18,
+    "emote": 6,
+    "take": 2,
+    "refuse": 2,
+    "request": 1,
+    "give": 2
+  },
+  "roles": {
+    "to": 27,
+    "content": 18,
+    "of": 18,
+    "trait": 18,
+    "expression": 6,
+    "thing": 4
+  }
+}

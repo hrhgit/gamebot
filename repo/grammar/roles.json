@@ -1,0 +1,127 @@
+[
+  {
+    "name": "place",
+    "meaning": "the place moved to",
+    "kinds": [
+      "loc",
+      "item",
+      "char",
+      "group"
+    ]
+  },
+  {
+    "name": "to",
+    "meaning": "who receives or is addressed",
+    "kinds": [
+      "char",
+      "group"
+    ]
+  },
+  {
+    "name": "thing",
+    "meaning": "the thing acted on",
+    "kinds": [
+      "item"
+    ]
+  },
+  {
+    "name": "content",
+    "meaning": "what is said or asked: another action in braces",
+    "kinds": [
+      "action"
+    ]
+  },
+  {
+    "name": "level",
+    "meaning": "how hungry the one spoken of is",
+    "kinds": [
+      "word"
+    ],
+    "words": [
+      "none",
+      "hungry",
+      "starving"
+    ]
+  },
+  {
+    "name": "who",
+    "meaning": "the one the stated fact is about",
+    "kinds": [
+      "char",
+      "group"
+    ]
+  },
+  {
+    "name": "on",
+    "meaning": "who the dependence is on",
+    "kinds": [
+      "char",
+      "group"
+    ]
+  },
+  {
+    "name": "injury_level",
+    "meaning": "how badly hurt the one spoken of is",
+    "kinds": [
+      "word"
+    ],
+    "words": [
+      "none",
+      "hurt",
+      "badly_hurt",
+      "dying"
+    ]
+  },
+  {
+    "name": "at",
+    "meaning": "the thing, character or group looked at or examined",
+    "kinds": [
+      "item",
+      "char",
+      "group"
+    ]
+  },
+  {
+    "name": "of",
+    "meaning": "the one the stated quality, identity, record, liking or opinion is about",
+    "kinds": [
+      "char",
+      "group",
+      "item",
+      "kind"
+    ]
+  },
+  {
+    "name": "trait",
+    "meaning": "the quality, identity, record, liking or opinion asserted, as a single word",
+    "kinds": [
+      "string"
+    ]
+  },
+  {
+    "name": "from",
+    "meaning": "who or where the thing is taken from",
+    "kinds": [
+      "char",
+      "group",
+      "loc",
+      "item"
+    ]
+  },
+  {
+    "name": "expression",
+    "meaning": "the feeling or reaction shown by the body",
+    "kinds": [
+      "word"
+    ],
+    "words": [
+      "laugh",
+      "frown",
+      "ponder",
+      "blush",
+      "cry",
+      "groan",
+      "nod"
+    ]
+  }
+]

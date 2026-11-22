@@ -1,0 +1,167 @@
+{
+  "agreement": [
+    {
+      "turn": "E1.T01",
+      "comparable": false,
+      "same": true,
+      "common": [],
+      "onlyA": [],
+      "onlyB": []
+    },
+    {
+      "turn": "E1.T02",
+      "comparable": false,
+      "same": true,
+      "common": [],
+      "onlyA": [],
+      "onlyB": []
+    },
+    {
+      "turn": "E1.T03",
+      "comparable": false,
+      "same": true,
+      "common": [],
+      "onlyA": [],
+      "onlyB": []
+    },
+    {
+      "turn": "E1.T04",
+      "comparable": false,
+      "same": true,
+      "common": [],
+      "onlyA": [],
+      "onlyB": []
+    },
+    {
+      "turn": "E1.T05",
+      "comparable": false,
+      "same": true,
+      "common": [],
+      "onlyA": [],
+      "onlyB": []
+    },
+    {
+      "turn": "E1.T06",
+      "comparable": false,
+      "same": true,
+      "common": [
+        "{\"changes\":[{\"of\":\"item:water\",\"op\":\"set\",\"target\":\"holder\",\"value\":\"char:small_foxes_who_have_made_the_ice_cave_their_home\"}],\"event\":{\"args\":[\"char:person_who_adventured_the_cave_but_has_been_injured_and_is_awaiting_either_a_rescuer_or_death\",\"item:water\",\"char:small_foxes_who_have_made_the_ice_cave_their_home\"],\"name\":\"give\"},\"memory\":[\"$witnesses\",\"char:person_who_adventured_the_cave_but_has_been_injured_and_is_awaiting_either_a_rescuer_or_death\",\"char:small_foxes_who_have_made_the_ice_cave_their_home\"]}"
+      ],
+      "onlyA": [],
+      "onlyB": []
+    },
+    {
+      "turn": "E1.T07",
+      "comparable": false,
+      "same": true,
+      "common": [],
+      "onlyA": [],
+      "onlyB": []
+    },
+    {
+      "turn": "E1.T08",
+      "comparable": false,
+      "same": true,
+      "common": [],
+      "onlyA": [],
+      "onlyB": []
+    },
+    {
+      "turn": "E1.T09",
+      "comparable": false,
+      "same": true,
+      "common": [],
+      "onlyA": [],
+      "onlyB": []
+    },
+    {
+      "turn": "E1.T10",
+      "comparable": false,
+      "same": true,
+      "common": [],
+      "onlyA": [],
+      "onlyB": []
+    },
+    {
+      "turn": "E1.T11",
+      "comparable": false,
+      "same": true,
+      "common": [],
+      "onlyA": [],
+      "onlyB": []
+    },
+    {
+      "turn": "E1.T12",
+      "comparable": false,
+      "same": true,
+      "common": [
+        "{\"changes\":[{\"of\":\"item:torch\",\"op\":\"set\",\"target\":\"holder\",\"value\":\"char:small_foxes_who_have_made_the_ice_cave_their_home\"}],\"event\":{\"args\":[\"char:person_who_adventured_the_cave_but_has_been_injured_and_is_awaiting_either_a_rescuer_or_death\",\"item:torch\",\"char:small_foxes_who_have_made_the_ice_cave_their_home\"],\"name\":\"give\"},\"memory\":[\"$witnesses\",\"char:person_who_adventured_the_cave_but_has_been_injured_and_is_awaiting_either_a_rescuer_or_death\",\"char:small_foxes_who_have_made_the_ice_cave_their_home\"]}"
+      ],
+      "onlyA": [],
+      "onlyB": []
+    },
+    {
+      "turn": "E1.T13",
+      "comparable": false,
+      "same": false,
+      "common": [],
+      "onlyA": [
+        "{\"changes\":[{\"of\":\"char:person_who_adventured_the_cave_but_has_been_injured_and_is_awaiting_either_a_rescuer_or_death\",\"op\":\"add\",\"target\":\"knows\",\"value\":\"claim{\\\"changes\\\":[{\\\"of\\\":\\\"char:small_foxes_who_have_made_the_ice_cave_their_home\\\",\\\"op\\\":\\\"set\\\",\\\"target\\\":\\\"location\\\",\\\"value\\\":\\\"loc:ice_cave\\\"}],\\\"event\\\":{\\\"args\\\":[\\\"char:small_foxes_who_have_made_the_ice_cave_their_home\\\",\\\"loc:ice_cave\\\"],\\\"name\\\":\\\"go\\\"}}\"}],\"event\":{\"args\":[\"char:small_foxes_who_have_made_the_ice_cave_their_home\",\"char:person_who_adventured_the_cave_but_has_been_injured_and_is_awaiting_either_a_rescuer_or_death\",\"claim{\\\"changes\\\":[{\\\"of\\\":\\\"char:small_foxes_who_have_made_the_ice_cave_their_home\\\",\\\"op\\\":\\\"set\\\",\\\"target\\\":\\\"location\\\",\\\"value\\\":\\\"loc:ice_cave\\\"}],\\\"event\\\":{\\\"args\\\":[\\\"char:small_foxes_who_have_made_the_ice_cave_their_home\\\",\\\"loc:ice_cave\\\"],\\\"name\\\":\\\"go\\\"}}\"],\"name\":\"tell\"},\"memory\":[\"char:person_who_adventured_the_cave_but_has_been_injured_and_is_awaiting_either_a_rescuer_or_death\",\"char:small_foxes_who_have_made_the_ice_cave_their_home\"]}"
+      ],
+      "onlyB": []
+    },
+    {
+      "turn": "E1.T14",
+      "comparable": false,
+      "same": true,
+      "common": [],
+      "onlyA": [],
+      "onlyB": []
+    },
+    {
+      "turn": "E2.T01",
+      "comparable": false,
+      "same": true,
+      "common": [],
+      "onlyA": [],
+      "onlyB": []
+    },
+    {
+      "turn": "E2.T02",
+      "comparable": false,
+      "same": true,
+      "common": [],
+      "onlyA": [],
+      "onlyB": []
+    }
+  ],
+  "light": {
+    "match": 4,
+    "unmapped": 8,
+    "missing": 0
+  },
+  "annotations": [
+    {
+      "episode": 1,
+      "a": {
+        "repaired": false,
+        "problems": []
+      },
+      "b": {
+        "repaired": false,
+        "problems": []
+      }
+    },
+    {
+      "episode": 2,
+      "a": {
+        "repaired": false,
+        "problems": []
+      },
+      "b": {
+        "repaired": false,
+        "problems": []
+      }
+    }
+  ]
+}

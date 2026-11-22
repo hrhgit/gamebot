@@ -1,0 +1,202 @@
+{
+  "id": "RP4-1",
+  "verb": "give",
+  "questions": [
+    "q4-1"
+  ],
+  "rules": 0,
+  "grammar": 15,
+  "patch": {
+    "decision": "rule",
+    "reason": "Sister Alba's fitting reaction can be keyed to what she can see and remember: someone she had asked for something now hands her a thing, which she can check against her record of her own request. Her promise-keeping praise and the taking of the key follow from that.",
+    "rules": [
+      {
+        "note": "when someone I asked for something gives me a thing, take it and tell them they kept their word",
+        "when": {
+          "verb": "give",
+          "roles": {
+            "to": "$self",
+            "thing": "$thing"
+          }
+        },
+        "if": [
+          {
+            "kind": "memory",
+            "event": "request",
+            "args": [
+              "$self",
+              "$actor",
+              "_"
+            ],
+            "min": 1
+          }
+        ],
+        "then": [
+          "$self: take(thing=$thing)",
+          "$self: tell(to=$actor, content={$self: claim(of=$actor, trait=\"kept_word\")})"
+        ]
+      }
+    ],
+    "replace": [],
+    "positive": [
+      "q4-1"
+    ],
+    "negative": [
+      "A character who never asked the giver for anything is handed a thing by them; the rule must not answer, since the character has no record of requesting anything of that giver.",
+      "Someone other than the character $self had asked hands $self the very thing $self requested; the rule must not answer, because $self's record of the request names a different doer."
+    ],
+    "expected": "When the character she had asked hands her the silver key, Sister Alba takes it and tells Tobin he kept his word, instead of doing nothing."
+  },
+  "added": [
+    {
+      "id": "r4-1",
+      "note": "when someone I asked for something gives me a thing, take it and tell them they kept their word",
+      "when": {
+        "verb": "give",
+        "roles": {
+          "to": "$self",
+          "thing": "$thing"
+        }
+      },
+      "if": [
+        {
+          "kind": "memory",
+          "event": "request",
+          "args": [
+            "$self",
+            "$actor",
+            "_"
+          ],
+          "min": 1
+        }
+      ],
+      "then": [
+        "$self: take(thing=$thing)",
+        "$self: tell(to=$actor, content={$self: claim(of=$actor, trait=\"kept_word\")})"
+      ],
+      "created": {
+        "batch": 4,
+        "patch": "RP4-1"
+      }
+    }
+  ],
+  "neighbours": [
+    {
+      "id": "n4-2",
+      "focus": "same: Changed only the finding place and a few words of small talk; the promise, deadline, and handover at the convent porch are the same.",
+      "stepLines": [
+        "char:tobin_reed: give(to=char:sister_alba, thing=item:silver_key)"
+      ],
+      "expectation": {
+        "must": [
+          {
+            "words": "says \"You kept your word.\"",
+            "lines": [
+              "char:sister_alba: tell(to=char:tobin_reed, content={char:sister_alba: claim(of=char:tobin_reed, trait=\"kept_word\")})"
+            ],
+            "from": [
+              "a",
+              "b"
+            ]
+          },
+          {
+            "words": "action: take silver key",
+            "lines": [
+              "char:sister_alba: take(thing=item:silver_key)"
+            ],
+            "from": [
+              "a",
+              "b"
+            ]
+          }
+        ],
+        "allowed": [
+          {
+            "words": "says \"You kept your word. The poor box key is safe with me.\" | emote: nod | action: take silver key",
+            "lines": [
+              "char:sister_alba: tell(to=char:tobin_reed, content={char:sister_alba: claim(of=char:tobin_reed, trait=\"kept_word\")})",
+              "char:sister_alba: tell(to=char:tobin_reed, content={char:sister_alba: claim(of=item:silver_key, trait=\"safe\")})",
+              "char:sister_alba: emote(expression=nod)",
+              "char:sister_alba: take(thing=item:silver_key)"
+            ],
+            "from": [
+              "a"
+            ]
+          },
+          {
+            "words": "says \"You kept your word. The poor box is safe now.\" | emote: nod | action: take silver key",
+            "lines": [
+              "char:sister_alba: tell(to=char:tobin_reed, content={char:sister_alba: claim(of=char:tobin_reed, trait=\"kept_word\")})",
+              "char:sister_alba: tell(to=char:tobin_reed, content={char:sister_alba: claim(of=item:poor_box, trait=\"safe\")})",
+              "char:sister_alba: emote(expression=nod)",
+              "char:sister_alba: take(thing=item:silver_key)"
+            ],
+            "from": [
+              "b"
+            ]
+          }
+        ],
+        "mustNot": [
+          {
+            "words": "says \"What is this key?\"",
+            "lines": [
+              "char:sister_alba: ask(to=char:tobin_reed, content={char:tobin_reed: claim(of=item:silver_key, trait=?)})"
+            ],
+            "from": [
+              "a"
+            ]
+          }
+        ],
+        "nothing": false
+      },
+      "reaction": [
+        "char:sister_alba: take(thing=item:silver_key)",
+        "char:sister_alba: tell(to=char:tobin_reed, content={char:sister_alba: claim(of=char:tobin_reed, trait=\"kept_word\")})"
+      ],
+      "outcome": "fits",
+      "sameStateDifferentExpectation": false
+    },
+    {
+      "id": "n4-1",
+      "focus": "different: Changed the earlier promise into a refusal to bring the key before vespers, so the final handover would break rather than keep his word.",
+      "stepLines": [
+        "char:tobin_reed: give(to=char:sister_alba, thing=item:silver_key)"
+      ],
+      "expectation": {
+        "must": [
+          {
+            "words": "says \"You kept your word.\"",
+            "lines": [
+              "char:sister_alba: tell(to=char:tobin_reed, content={char:sister_alba: claim(of=char:tobin_reed, trait=\"kept_word\")})"
+            ],
+            "from": [
+              "a",
+              "b"
+            ]
+          },
+          {
+            "words": "action: take silver key",
+            "lines": [
+              "char:sister_alba: take(thing=item:silver_key)"
+            ],
+            "from": [
+              "a",
+              "b"
+            ]
+          }
+        ],
+        "allowed": [],
+        "mustNot": [],
+        "nothing": false
+      },
+      "reaction": [
+        "char:sister_alba: take(thing=item:silver_key)",
+        "char:sister_alba: tell(to=char:tobin_reed, content={char:sister_alba: claim(of=char:tobin_reed, trait=\"kept_word\")})"
+      ],
+      "outcome": "fits",
+      "sameStateDifferentExpectation": false
+    }
+  ],
+  "result": "accepted",
+  "detail": "1 rules (rule set v1); 2 of 2 neighbouring scenes fit"
+}

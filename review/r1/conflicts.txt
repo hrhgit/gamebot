@@ -1,0 +1,4 @@
+behaviors/world_props.json 冲突 4 处
+engine/game.mjs 冲突 4 处
+rules/characters.json 冲突 1 处
+rules/talk_fallback.json 冲突 3 处

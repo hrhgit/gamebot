@@ -1,0 +1,394 @@
+{
+  "group": {
+    "id": "G4-4",
+    "title": "having a quest, duty, or unfinished business imposed on someone",
+    "layer": "grammar",
+    "note": "All state or ask that someone has a task or destiny — unfinished business with him, something the dead need him to do, a quest, ridding the village of evil, being meant to kill the Great Demon.",
+    "items": [
+      {
+        "kind": "unmapped",
+        "turn": "E1.T03",
+        "episode": 1,
+        "detail": "have_unfinished_business",
+        "quote": "Someone long past must have unfinished business with you.",
+        "annotator": "a",
+        "id": "R8"
+      },
+      {
+        "kind": "unmapped",
+        "turn": "E1.T07",
+        "episode": 1,
+        "detail": "need_to_do_something",
+        "quote": "Maybe they need you to do something for them.",
+        "annotator": "a",
+        "id": "R25"
+      },
+      {
+        "kind": "unmapped",
+        "turn": "E1.T11",
+        "episode": 1,
+        "detail": "have_quest",
+        "quote": "He has a quest for you, perhaps?",
+        "annotator": "a",
+        "id": "R33"
+      },
+      {
+        "kind": "unmapped",
+        "turn": "E1.T11",
+        "episode": 1,
+        "detail": "need_to_rid_village_of_evil",
+        "quote": "some poor kid who has to rid the village of evil",
+        "annotator": "a",
+        "id": "R34"
+      },
+      {
+        "kind": "unmapped",
+        "turn": "E1.T13",
+        "episode": 1,
+        "detail": "be_meant_to_kill_great_demon",
+        "quote": "I've heard the dead speak of a kid who's meant to kill The Great Demon of The North.",
+        "annotator": "a",
+        "id": "R40"
+      }
+    ],
+    "seen": 1,
+    "rejected": 0
+  },
+  "grammar": 15,
+  "list": {
+    "decision": "patch",
+    "reason": "The keeper's turns turn on who has been charged with what — unfinished business, a quest, a destiny — and both characters respond differently because of it (the keeper plans his next question and hands over the cross, the dweller takes it and asks about his family), so this is state the engine must track. The value must be an action in braces, not a string, so that a rule can later state it, ask about it, confirm it or mark it resolved; inside a question the action's subject may be '?', for an unknown dead person who has laid a task on the one spoken to.",
+    "layer": "list",
+    "changes": {
+      "add_facts": [
+        {
+          "name": "task",
+          "shape": "many",
+          "of": "a character or group",
+          "value": "an action it is charged with, destined or meant to carry out, or that someone dead or living has left with it and that is not yet done",
+          "meaning": "what quest, duty, destiny or unfinished business is laid on it and not yet done"
+        }
+      ]
+    },
+    "positive": [
+      {
+        "text": "Someone long past must have unfinished business with you.",
+        "actor": "char:crypt_keeper",
+        "lines": []
+      },
+      {
+        "text": "Maybe they need you to do something for them.",
+        "actor": "char:crypt_keeper",
+        "lines": []
+      },
+      {
+        "text": "He has a quest for you, perhaps? I've heard ramblings of some... \"chosen one,\" some poor kid who has to rid the village of evil, yada yada.",
+        "actor": "char:crypt_keeper",
+        "lines": []
+      },
+      {
+        "text": "I've heard the dead speak of a kid who's meant to kill The Great Demon of The North.",
+        "actor": "char:crypt_keeper",
+        "lines": []
+      }
+    ],
+    "negative": [
+      {
+        "text": "You have to rid the village of evil.",
+        "actor": "char:crypt_keeper",
+        "to": "char:surface_dweller",
+        "wrong": "char:crypt_keeper: claim(of=char:surface_dweller, trait=\"has_to_rid_the_village_of_evil\")",
+        "right": "",
+        "why": "A task is an action the one charged is meant to carry out, not a standing quality, and a rule cannot look inside a quoted string, so written this way it could never be asked about, affirmed or later resolved. It belongs on the new fact 'task' as an action in braces, written by the verb that will set this fact, not on 'trait'."
+      }
+    ],
+    "expected": "Gives the list what R8, R25, R33, R34 and R40 need tracked — a task, quest or unfinished business laid on someone as an action in braces, with '?' allowed as that action's subject inside a question — so the verbs that state, ask about, confirm or resolve such a task can build on it.",
+    "also_covers": []
+  },
+  "listItems": [
+    "task"
+  ],
+  "proposal": {
+    "decision": "patch",
+    "reason": "The list already tracks 'task' (a quest, duty, destiny or unfinished business laid on someone), but no verb can state or ask that such a task lies on anyone, so none of the reported turns can touch that fact. One verb with a role for the charged deed covers all five reports, with '?' for a deed or doer the turn does not name.",
+    "layer": "grammar",
+    "changes": {
+      "add_roles": [
+        {
+          "name": "deed",
+          "meaning": "the action the one spoken of is charged, destined or meant to carry out",
+          "kinds": [
+            "action"
+          ]
+        }
+      ],
+      "add_verbs": [
+        {
+          "name": "have_task",
+          "meaning": "State or assert that someone has a task, quest, duty, destiny or unfinished business laid on them and not yet done. The deed is the action they are to carry out, given as another action in braces; '?' standing in or inside the deed is read as a deed or doer the turn does not name.",
+          "question": true,
+          "roles": [
+            {
+              "name": "who",
+              "required": true
+            },
+            {
+              "name": "deed",
+              "required": true
+            }
+          ],
+          "says": "{subject} states that {who} has a task: {deed}",
+          "effect": {
+            "changes": [
+              {
+                "op": "add",
+                "target": "task",
+                "of": "$who",
+                "value": "$deed"
+              }
+            ],
+            "event": null,
+            "memory": [
+              "$subject",
+              "$who",
+              "$witnesses"
+            ]
+          }
+        }
+      ]
+    },
+    "positive": [
+      {
+        "text": "Someone long past must have unfinished business with you.",
+        "actor": "char:crypt_keeper",
+        "lines": [
+          "char:crypt_keeper: have_task(who=char:surface_dweller, deed={?: request(to=char:surface_dweller)})"
+        ]
+      },
+      {
+        "text": "Maybe they need you to do something for them.",
+        "actor": "char:crypt_keeper",
+        "lines": [
+          "char:crypt_keeper: have_task(who=char:surface_dweller, deed={?: request(to=char:surface_dweller)})"
+        ]
+      },
+      {
+        "text": "I see... He has a quest for you, perhaps? I've heard ramblings of some... \"chosen one,\" some poor kid who has to rid the village of evil, yada yada.",
+        "actor": "char:crypt_keeper",
+        "lines": [
+          "char:crypt_keeper: ask(to=char:surface_dweller, content={char:surface_dweller: have_task(who=char:surface_dweller, deed={char:grandfather: request(to=char:surface_dweller)})})",
+          "char:crypt_keeper: have_task(who=char:chosen_one, deed={char:chosen_one: claim(of=kind:evil, trait=\"driven_out_of_the_village\")})"
+        ]
+      },
+      {
+        "text": "I've heard the dead speak of a kid who's meant to kill The Great Demon of The North.",
+        "actor": "char:crypt_keeper",
+        "lines": [
+          "char:crypt_keeper: have_task(who=char:chosen_one, deed={char:chosen_one: claim(of=char:greatest_demon_north, trait=\"dead\")})"
+        ]
+      }
+    ],
+    "negative": [
+      {
+        "text": "The Great Demon of the North is dead.",
+        "actor": "char:crypt_keeper",
+        "to": "char:surface_dweller",
+        "wrong": "char:crypt_keeper: have_task(who=char:chosen_one, deed={char:chosen_one: claim(of=char:greatest_demon_north, trait=\"dead\")})",
+        "right": "char:crypt_keeper: claim(of=char:greatest_demon_north, trait=\"dead\")",
+        "why": "The sentence asserts a quality that already holds of the demon, not that anyone is charged with bringing it about; have_task would falsely lay a quest on the kid."
+      },
+      {
+        "text": "You must let me out of here, keeper!",
+        "actor": "char:surface_dweller",
+        "to": "char:crypt_keeper",
+        "wrong": "char:surface_dweller: have_task(who=char:crypt_keeper, deed={char:surface_dweller: request(to=char:crypt_keeper)})",
+        "right": "char:surface_dweller: request(to=char:crypt_keeper)",
+        "why": "An urging spoken to the hearer on the spot is a request they can grant or refuse, not the assertion of a standing task laid on them by someone dead or living or by destiny."
+      }
+    ],
+    "expected": "Settles the whole of G4-4: R8, R25, R33, R34 and R40 all become writable as statements or questions that a task, quest, destiny or unfinished business lies on someone, with the deed either named as an action or left unnamed with '?'.",
+    "also_covers": []
+  },
+  "firstErrors": [
+    "positive line \"char:crypt_keeper: have_task(who=char:chosen_one, deed={char:chosen_one: claim(of=loc:village, trait=\"free_of_evil\")})\": role \"of\" takes a character id (char:…) or a group id (group:…) or an item id (item:…) or a kind id (kind:…), but claim(of=...) gives a place id (loc:…)"
+  ],
+  "items": {
+    "verbs": [
+      "have_task"
+    ],
+    "roles": [
+      "deed"
+    ],
+    "facts": [],
+    "numbers": [],
+    "changedVerbs": []
+  },
+  "verification": {
+    "reannotated": [
+      {
+        "episode": 1,
+        "turn": "E1.T03",
+        "copy": "a",
+        "lines": [
+          "E1.T03 UNMAPPED | be_able_to_enter | \"Only those chosen by the dead can enter.\"",
+          "E1.T03 UNMAPPED | have_task | \"Someone long past must have unfinished business with you.\"",
+          "E1.T03 UNMAPPED | be_unable_to_leave | \"You won't be able to leave until its resolved.\"",
+          "E1.T03 UNMAPPED | wish_luck | \"Good luck, stranger.\"",
+          "E1.T03 UNMAPPED | be_deadly | \"These catacombs are deadly indeed.\""
+        ],
+        "usesNew": false
+      },
+      {
+        "episode": 1,
+        "turn": "E1.T03",
+        "copy": "b",
+        "lines": [
+          "E1.T03 UNMAPPED | be_able_to_enter | \"Only those chosen by the dead can enter.\"",
+          "E1.T03 UNMAPPED | have_task | \"Someone long past must have unfinished business with you.\"",
+          "E1.T03 UNMAPPED | be_unable_to_leave | \"You won't be able to leave until its resolved.\"",
+          "E1.T03 UNMAPPED | be_deadly | \"These catacombs are deadly indeed.\""
+        ],
+        "usesNew": false
+      },
+      {
+        "episode": 1,
+        "turn": "E1.T07",
+        "copy": "a",
+        "lines": [
+          "E1.T07 char:crypt_keeper: refuse(to=char:surface_dweller)",
+          "E1.T07 UNMAPPED | calm_down | \"Calm down.\"",
+          "E1.T07 UNMAPPED | want_to_communicate | \"Someone you know, someone who's passed, wants to communicate with you.\"",
+          "E1.T07 UNMAPPED | ask_who_died | \"You do you know that died recently?\"",
+          "E1.T07 UNMAPPED | have_task | \"Maybe they need you to do something for them.\""
+        ],
+        "usesNew": false
+      },
+      {
+        "episode": 1,
+        "turn": "E1.T07",
+        "copy": "b",
+        "lines": [
+          "E1.T07 char:crypt_keeper: refuse(to=char:surface_dweller)",
+          "E1.T07 UNMAPPED | calm_down | \"Calm down.\"",
+          "E1.T07 UNMAPPED | want_to_communicate | \"Someone you know, someone who's passed, wants to communicate with you.\"",
+          "E1.T07 UNMAPPED | ask_if_know_recently_dead | \"You do you know that died recently?\"",
+          "E1.T07 UNMAPPED | have_task | \"Maybe they need you to do something for them.\""
+        ],
+        "usesNew": false
+      },
+      {
+        "episode": 1,
+        "turn": "E1.T11",
+        "copy": "a",
+        "lines": [
+          "E1.T11 UNMAPPED | have_task | \"He has a quest for you, perhaps?\"",
+          "E1.T11 UNMAPPED | hear_report | \"I've heard ramblings\"",
+          "E1.T11 UNMAPPED | be_chosen_one | \"chosen one\"",
+          "E1.T11 UNMAPPED | have_task_to_rid_village_of_evil | \"some poor kid who has to rid the village of evil, yada yada.\"",
+          "E1.T11 UNMAPPED | need_item | \"You'll need this.\"",
+          "E1.T11 char:crypt_keeper: give(to=char:surface_dweller, thing=item:cross)"
+        ],
+        "usesNew": false
+      },
+      {
+        "episode": 1,
+        "turn": "E1.T11",
+        "copy": "b",
+        "lines": [
+          "E1.T11 UNMAPPED | ask_if_has_task | \"He has a quest for you, perhaps?\"",
+          "E1.T11 char:crypt_keeper: tell(to=char:surface_dweller, content={char:crypt_keeper: claim(of=char:poor_kid, trait=\"chosen_one\")})",
+          "E1.T11 UNMAPPED | have_task | \"some poor kid who has to rid the village of evil\"",
+          "E1.T11 UNMAPPED | need_item | \"You'll need this.\"",
+          "E1.T11 char:crypt_keeper: give(to=char:surface_dweller, thing=item:cross)"
+        ],
+        "usesNew": false
+      },
+      {
+        "episode": 1,
+        "turn": "E1.T13",
+        "copy": "a",
+        "lines": [
+          "E1.T13 char:crypt_keeper: refuse(to=char:surface_dweller)",
+          "E1.T13 UNMAPPED | save_skin_from_demon | \"it may safe your skin if a demon comes knocking.\"",
+          "E1.T13 UNMAPPED | hear_report | \"I've heard the dead speak\"",
+          "E1.T13 UNMAPPED | have_task_to_kill_great_demon | \"a kid who's meant to kill The Great Demon of The North.\"",
+          "E1.T13 UNMAPPED | fit_description | \"You fit the description, I think.\"",
+          "E1.T13 UNMAPPED | call_grandfathers_name_to_confirm | \"Perhaps if you call your grandfather's name, we can confirm.\""
+        ],
+        "usesNew": false
+      },
+      {
+        "episode": 1,
+        "turn": "E1.T13",
+        "copy": "b",
+        "lines": [
+          "E1.T13 char:crypt_keeper: refuse(to=char:surface_dweller)",
+          "E1.T13 UNMAPPED | save_skin | \"it may safe your skin if a demon comes knocking.\"",
+          "E1.T13 UNMAPPED | have_task | \"a kid who's meant to kill The Great Demon of The North\"",
+          "E1.T13 char:crypt_keeper: tell(to=char:surface_dweller, content={char:crypt_keeper: claim(of=char:surface_dweller, trait=\"fits_the_description\")})",
+          "E1.T13 UNMAPPED | call_name | \"call your grandfather's name\"",
+          "E1.T13 UNMAPPED | confirm | \"we can confirm\""
+        ],
+        "usesNew": false
+      }
+    ],
+    "adoption": 0,
+    "upheld": 0,
+    "positivesUpheld": 0.6,
+    "negativesRefused": 1,
+    "negatives": 2,
+    "answers": [
+      {
+        "id": "pos1_1",
+        "line": "char:crypt_keeper: have_task(who=char:surface_dweller, deed={?: request(to=char:surface_dweller)})",
+        "words": "crypt keeper states that surface dweller has a task: [someone (the turn does not say who) requests of surface dweller]. As a result: the task of surface dweller now includes that a \"request\" took place involving who (this is what is being asked); surface dweller.",
+        "verdict": "no",
+        "reason": "The turn only speculates that someone has unfinished business with surface dweller; it does not state that anyone requested anything of them."
+      },
+      {
+        "id": "pos2_1",
+        "line": "char:crypt_keeper: have_task(who=char:surface_dweller, deed={?: request(to=char:surface_dweller)})",
+        "words": "crypt keeper states that surface dweller has a task: [someone (the turn does not say who) requests of surface dweller]. As a result: the task of surface dweller now includes that a \"request\" took place involving who (this is what is being asked); surface dweller.",
+        "verdict": "no",
+        "reason": "The turn offers a guess that they may need surface dweller to do something; it does not state that a request took place."
+      },
+      {
+        "id": "pos3_1",
+        "line": "char:crypt_keeper: ask(to=char:surface_dweller, content={char:surface_dweller: have_task(who=char:surface_dweller, deed={char:grandfather: request(to=char:surface_dweller)})})",
+        "words": "crypt keeper asks surface dweller: [surface dweller states that surface dweller has a task: [grandfather requests of surface dweller]].",
+        "verdict": "yes",
+        "reason": "The crypt keeper asks surface dweller whether their grandfather has a quest (a request) for them."
+      },
+      {
+        "id": "pos3_2",
+        "line": "char:crypt_keeper: have_task(who=char:chosen_one, deed={char:chosen_one: claim(of=kind:evil, trait=\"driven_out_of_the_village\")})",
+        "words": "crypt keeper states that chosen one has a task: [chosen one states of the kind \"evil\": \"driven_out_of_the_village\"]. As a result: the task of chosen one now includes that the trait of the kind \"evil\" now includes \"driven out of the village\".",
+        "verdict": "yes",
+        "reason": "The crypt keeper states that the chosen one has the task of ridding (driving out) the village of evil."
+      },
+      {
+        "id": "pos4_1",
+        "line": "char:crypt_keeper: have_task(who=char:chosen_one, deed={char:chosen_one: claim(of=char:greatest_demon_north, trait=\"dead\")})",
+        "words": "crypt keeper states that chosen one has a task: [chosen one states of greatest demon north: \"dead\"]. As a result: the task of chosen one now includes that the trait of greatest demon north now includes \"dead\".",
+        "verdict": "yes",
+        "reason": "The crypt keeper states that the chosen one has the task of killing (making dead) The Great Demon of The North."
+      },
+      {
+        "id": "neg1",
+        "line": "char:crypt_keeper: have_task(who=char:chosen_one, deed={char:chosen_one: claim(of=char:greatest_demon_north, trait=\"dead\")})",
+        "words": "crypt keeper states that chosen one has a task: [chosen one states of greatest demon north: \"dead\"]. As a result: the task of chosen one now includes that the trait of greatest demon north now includes \"dead\".",
+        "verdict": "no",
+        "reason": "The statement is made by the crypt_keeper, not by the chosen one, and nothing in the turn assigns a task to the chosen one."
+      },
+      {
+        "id": "neg2",
+        "line": "char:surface_dweller: have_task(who=char:crypt_keeper, deed={char:surface_dweller: request(to=char:crypt_keeper)})",
+        "words": "surface dweller states that crypt keeper has a task: [surface dweller requests of crypt keeper]. As a result: the task of crypt keeper now includes that a \"request\" took place involving surface dweller; crypt keeper.",
+        "verdict": "yes",
+        "reason": "The surface_dweller makes a request directed at the crypt_keeper, which tasks the crypt_keeper accordingly."
+      }
+    ]
+  },
+  "result": "rejected",
+  "detail": "only 0 of 8 fresh annotations of the gap turns used the new entries"
+}

@@ -1,0 +1,27 @@
+{
+  "verbs": {
+    "tell": 28,
+    "claim": 28,
+    "refuse": 11,
+    "take": 2,
+    "ask": 5,
+    "emote": 10,
+    "give": 6,
+    "thank": 2,
+    "go": 1,
+    "request": 4,
+    "look_at": 4,
+    "affirm": 1
+  },
+  "roles": {
+    "to": 57,
+    "content": 36,
+    "of": 28,
+    "trait": 28,
+    "thing": 8,
+    "from": 2,
+    "expression": 10,
+    "place": 1,
+    "at": 4
+  }
+}

@@ -1,0 +1,13 @@
+{
+  "verbs": {
+    "give": 4,
+    "tell": 1,
+    "go": 1
+  },
+  "roles": {
+    "to": 5,
+    "thing": 4,
+    "content": 1,
+    "place": 1
+  }
+}

@@ -1,0 +1,330 @@
+[
+  {
+    "name": "go",
+    "meaning": "Move oneself to a place.",
+    "roles": [
+      {
+        "name": "place",
+        "required": true
+      }
+    ],
+    "says": "{subject} goes to {place}",
+    "examples": [
+      {
+        "text": "\"I am off to the stables.\" (the groom)",
+        "line": "char:groom: go(place=loc:stables)"
+      }
+    ]
+  },
+  {
+    "name": "give",
+    "meaning": "Hand over to someone a thing one has.",
+    "roles": [
+      {
+        "name": "to",
+        "required": true
+      },
+      {
+        "name": "thing",
+        "required": true
+      }
+    ],
+    "says": "{subject} gives {thing} to {to}",
+    "examples": [
+      {
+        "text": "\"Here, take this coin.\" (the merchant, to the beggar)",
+        "line": "char:merchant: give(to=char:beggar, thing=item:coin)"
+      }
+    ]
+  },
+  {
+    "name": "tell",
+    "meaning": "State to someone that something is so or has happened. The content is another action in braces.",
+    "roles": [
+      {
+        "name": "to",
+        "required": true
+      },
+      {
+        "name": "content",
+        "required": true
+      }
+    ],
+    "says": "{subject} tells {to}: {content}",
+    "examples": [
+      {
+        "text": "\"The smith went to the forge.\" (the maid, to the guard)",
+        "line": "char:maid: tell(to=char:guard, content={char:smith: go(place=loc:forge)})"
+      }
+    ]
+  },
+  {
+    "name": "ask",
+    "meaning": "Ask someone a question. The content is an action in braces with `?` in place of what is asked for; without a `?` the question is whether the content is so.",
+    "roles": [
+      {
+        "name": "to",
+        "required": true
+      },
+      {
+        "name": "content",
+        "required": true
+      }
+    ],
+    "question": true,
+    "says": "{subject} asks {to}: {content}",
+    "examples": [
+      {
+        "text": "\"Who did you give the key to?\" (the guard, to the maid)",
+        "line": "char:guard: ask(to=char:maid, content={char:maid: give(to=?, thing=item:key)})"
+      }
+    ]
+  },
+  {
+    "name": "affirm",
+    "meaning": "Confirm to someone that a claim or question of theirs is so, or accept their decision or proposal. The content is the claim or proposal as another action in braces; without content it is a bare yes-answer or acceptance of what was just asked, claimed or decided.",
+    "roles": [
+      {
+        "name": "to",
+        "required": true
+      },
+      {
+        "name": "content",
+        "required": false
+      }
+    ],
+    "says": "{subject} affirms to {to}[: {content}]",
+    "examples": [
+      {
+        "text": "\"Yes my lord.\" (snake)",
+        "line": "char:snake: affirm(to=char:dark_king)"
+      },
+      {
+        "text": "\"Fine!\" (hunter)",
+        "line": "char:hunter: affirm(to=char:parishioner)"
+      }
+    ]
+  },
+  {
+    "name": "be_hungry",
+    "meaning": "State how hungry someone is, from sated to in danger of death.",
+    "roles": [
+      {
+        "name": "level",
+        "required": true
+      }
+    ],
+    "says": "{subject} is {level}",
+    "examples": [
+      {
+        "text": "\"Thank you Parishioner... but I haven't been albe to catch anything for days and I'm getting very hungry.\" (hunter)",
+        "line": "char:hunter: be_hungry(level=hungry)"
+      }
+    ]
+  },
+  {
+    "name": "depend_for_food",
+    "meaning": "State that someone depends on another for the food they eat.",
+    "roles": [
+      {
+        "name": "who",
+        "required": true
+      },
+      {
+        "name": "on",
+        "required": true
+      }
+    ],
+    "says": "{subject} states that {who} depends on {on} for food",
+    "examples": []
+  },
+  {
+    "name": "request",
+    "meaning": "Ask or urge someone to carry out an action; without content, a bare plea for help.",
+    "roles": [
+      {
+        "name": "to",
+        "required": true
+      },
+      {
+        "name": "content",
+        "required": false
+      }
+    ],
+    "question": true,
+    "says": "{subject} requests of {to}[: {content}]",
+    "examples": [
+      {
+        "text": "\"Help me please!!!\" (person who adventured the cave but has been injured and is awaiting either a rescuer or death)",
+        "line": "char:person_who_adventured_the_cave_but_has_been_injured_and_is_awaiting_either_a_rescuer_or_death: request(to=char:small_foxes_who_have_made_the_ice_cave_their_home)"
+      },
+      {
+        "text": "\"Please go tell your mother fox to find a guide and bring them here!!\" (person who adventured the cave but has been injured and is awaiting either a rescuer or death)",
+        "line": "char:person_who_adventured_the_cave_but_has_been_injured_and_is_awaiting_either_a_rescuer_or_death: request(to=char:small_foxes_who_have_made_the_ice_cave_their_home, content={?: tell(to=char:mother_fox_who_is_out_hunting, content={?: go(place=char:person_who_adventured_the_cave_but_has_been_injured_and_is_awaiting_either_a_rescuer_or_death)})})"
+      }
+    ]
+  },
+  {
+    "name": "be_injured",
+    "meaning": "State how badly hurt the subject is, from unharmed to in danger of death.",
+    "roles": [
+      {
+        "name": "injury_level",
+        "required": true
+      }
+    ],
+    "says": "{subject} is {injury_level}",
+    "examples": [
+      {
+        "text": "\"I have this torch here...but please hurry i am very hurt\" (person who adventured the cave but has been injured and is awaiting either a rescuer or death)",
+        "line": "char:person_who_adventured_the_cave_but_has_been_injured_and_is_awaiting_either_a_rescuer_or_death: be_injured(injury_level=badly_hurt)"
+      },
+      {
+        "text": "\"I mean your leg does look pretty bad, she is out hunting now though. I do not know when she will be back.\" (small foxes who have made the ice cave their home)",
+        "line": "char:small_foxes_who_have_made_the_ice_cave_their_home: tell(to=char:person_who_adventured_the_cave_but_has_been_injured_and_is_awaiting_either_a_rescuer_or_death, content={char:person_who_adventured_the_cave_but_has_been_injured_and_is_awaiting_either_a_rescuer_or_death: be_injured(injury_level=badly_hurt)})"
+      }
+    ]
+  },
+  {
+    "name": "thank",
+    "meaning": "Express gratitude to someone for something they have done or given.",
+    "roles": [
+      {
+        "name": "to",
+        "required": true
+      }
+    ],
+    "says": "{subject} thanks {to}",
+    "examples": [
+      {
+        "text": "\"Thank you for that, I suppose I could pop out and take a look for her. I imagine you must be cold.\" (small foxes who have made the ice cave their home)",
+        "line": "char:small_foxes_who_have_made_the_ice_cave_their_home: thank(to=char:person_who_adventured_the_cave_but_has_been_injured_and_is_awaiting_either_a_rescuer_or_death)"
+      },
+      {
+        "text": "\"Thank you!!! Ahh hurry!! Im injured!! My legs!!!!\" (person who adventured the cave but has been injured and is awaiting either a rescuer or death)",
+        "line": "char:person_who_adventured_the_cave_but_has_been_injured_and_is_awaiting_either_a_rescuer_or_death: thank(to=char:small_foxes_who_have_made_the_ice_cave_their_home)"
+      }
+    ]
+  },
+  {
+    "name": "refuse",
+    "meaning": "Refuse, reject or dismiss to someone a claim, proposal, request, action or thing; without content or thing, a bare refusal or scorn of what was just asked, claimed or proposed.",
+    "roles": [
+      {
+        "name": "to",
+        "required": true
+      },
+      {
+        "name": "content",
+        "required": false
+      },
+      {
+        "name": "thing",
+        "required": false
+      }
+    ],
+    "says": "{subject} refuses {to}[: {content}][ {thing}]",
+    "examples": [
+      {
+        "text": "\"Oh no!  I would really rather it not be, if it's it's all the same to you.\" (hiker)",
+        "line": "char:hiker: refuse(to=char:reaper)"
+      },
+      {
+        "text": "\"You don't have a choice in the matter!\" (reaper)",
+        "line": "char:reaper: refuse(to=char:hiker)"
+      }
+    ]
+  },
+  {
+    "name": "look_at",
+    "meaning": "Look at, examine or look inside a thing or person, taking in what it shows.",
+    "roles": [
+      {
+        "name": "at",
+        "required": true
+      }
+    ],
+    "says": "{subject} looks at {at}",
+    "examples": [
+      {
+        "text": "\"I do business with traders from all over the land.. I would love to see what you have.\" (merchant)",
+        "line": "char:merchant: request(to=char:surface_dweller, content={char:merchant: look_at(at=?)})"
+      },
+      {
+        "text": "\"Just peek inside and you'll see the most wondrous sights.\" (surface dweller)",
+        "line": "char:surface_dweller: request(to=char:merchant, content={char:merchant: look_at(at=item:bag)})"
+      }
+    ]
+  },
+  {
+    "name": "claim",
+    "meaning": "State or assert of someone or something a standing quality, identity, record, liking or opinion.",
+    "roles": [
+      {
+        "name": "of",
+        "required": true
+      },
+      {
+        "name": "trait",
+        "required": true
+      }
+    ],
+    "says": "{subject} states of {of}: {trait}",
+    "examples": [
+      {
+        "text": "\"I haven't ever picked the wrong person.\" (reaper)",
+        "line": "char:reaper: tell(to=char:hiker, content={char:reaper: claim(of=char:reaper, trait=\"never_picked_the_wrong_person\")})"
+      },
+      {
+        "text": "\"We like colorful dyes and magic for our items.\" (merchant)",
+        "line": "char:merchant: tell(to=char:surface_dweller, content={char:merchant: claim(of=char:merchant, trait=\"likes_colorful_dyes_for_items\")})"
+      }
+    ]
+  },
+  {
+    "name": "take",
+    "meaning": "Pick up or take a thing, making it one's own.",
+    "roles": [
+      {
+        "name": "thing",
+        "required": true
+      },
+      {
+        "name": "from",
+        "required": false
+      }
+    ],
+    "says": "{subject} takes {thing}[ from {from}]",
+    "examples": [
+      {
+        "text": "\"Well, I should really be going - here, let me put this lock back on your lair where I found it.  It was obviously a mistake to come here, my love of tramping and exploring evidently got the best of me.\" (hiker)",
+        "line": "char:hiker: take(thing=item:heavy_lock)"
+      },
+      {
+        "text": "\"Then I'll be on my way.  I don't need to deal with you.\" (surface dweller)",
+        "line": "char:surface_dweller: take(thing=item:bag, from=loc:stall)"
+      }
+    ]
+  },
+  {
+    "name": "emote",
+    "meaning": "Show a feeling or reaction through a bodily expression, such as laughing, frowning, blushing or nodding.",
+    "roles": [
+      {
+        "name": "expression",
+        "required": true
+      }
+    ],
+    "says": "{subject} shows {expression}",
+    "examples": [
+      {
+        "text": "\"You don't have a choice in the matter!\" (reaper)",
+        "line": "char:reaper: emote(expression=laugh)"
+      },
+      {
+        "text": "\"You're just trying to lowball me.  You know what is in there is worth a lot indeed. \" (surface dweller)",
+        "line": "char:surface_dweller: emote(expression=frown)"
+      }
+    ]
+  }
+]

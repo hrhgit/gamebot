@@ -1,0 +1,584 @@
+[
+  {
+    "case": "c5-1",
+    "turn": "1:E1.T02",
+    "writers": [
+      "a",
+      "b"
+    ],
+    "line": "char:guards: affirm(to=char:dragon_rider)",
+    "verdict": "yes",
+    "strength": "soft",
+    "answers": [
+      {
+        "seat": "c1",
+        "answer": "yes",
+        "quote": "Yes this place is huge but it has to be to house all these wonderful dragons!",
+        "quoteOk": true,
+        "reason": "The guard directly affirms ('Yes') the dragon rider's remark about the place being huge."
+      }
+    ]
+  },
+  {
+    "case": "c5-2",
+    "turn": "1:E1.T06",
+    "writers": [
+      "a",
+      "b"
+    ],
+    "line": "char:guards: emote(expression=laugh)",
+    "verdict": "yes",
+    "strength": "soft",
+    "answers": [
+      {
+        "seat": "c1",
+        "answer": "yes",
+        "quote": "Ha! To see the looks on their faces would have been amazing! Hurrah for you.",
+        "quoteOk": true,
+        "reason": "The guard laughs ('Ha!') and says the remark gave a needed laugh, showing laughter."
+      }
+    ]
+  },
+  {
+    "case": "c5-3",
+    "turn": "1:E1.T09",
+    "writers": [
+      "a",
+      "b"
+    ],
+    "line": "char:dragon_rider: tell(to=char:guards, content={char:dragon_rider: claim(of=group:dragons, trait=\"hard_to_tame\")})",
+    "verdict": "yes",
+    "strength": "soft",
+    "answers": [
+      {
+        "seat": "c1",
+        "answer": "yes",
+        "quote": "They are very hard to tame.",
+        "quoteOk": true,
+        "reason": "The dragon rider directly states to the guard that dragons are very hard to tame."
+      }
+    ]
+  },
+  {
+    "case": "c5-4",
+    "turn": "1:E1.T10",
+    "writers": [
+      "a",
+      "b"
+    ],
+    "line": "char:guards: affirm(to=char:dragon_rider)",
+    "verdict": "yes",
+    "strength": "soft",
+    "answers": [
+      {
+        "seat": "c1",
+        "answer": "yes",
+        "quote": "Indeed but I am fortunate because not many get to live an adventure such as the one I have.",
+        "quoteOk": true,
+        "reason": "The guard affirms ('Indeed') the dragon rider's statement about having a rough job."
+      }
+    ]
+  },
+  {
+    "case": "c5-5",
+    "turn": "1:E1.T11",
+    "writers": [
+      "a",
+      "b"
+    ],
+    "line": "char:dragon_rider: take(thing=item:golden_dragon_egg)",
+    "verdict": "yes",
+    "strength": "soft",
+    "answers": [
+      {
+        "seat": "c1",
+        "answer": "yes",
+        "quote": "action: get golden dragon egg",
+        "quoteOk": true,
+        "reason": "The action line shows the dragon rider getting (taking) the golden dragon egg."
+      }
+    ]
+  },
+  {
+    "case": "c5-6",
+    "turn": "1:E1.T02",
+    "writers": [
+      "a",
+      "b"
+    ],
+    "line": "char:guards: tell(to=char:dragon_rider, content={char:guards: claim(of=group:dragons, trait=\"wonderful\")})",
+    "verdict": "yes",
+    "strength": "soft",
+    "answers": [
+      {
+        "seat": "c1",
+        "answer": "yes",
+        "quote": "it has to be to house all these wonderful dragons!",
+        "quoteOk": true,
+        "reason": "Guards directly describes the dragons as wonderful, informing dragon_rider of this trait."
+      }
+    ]
+  },
+  {
+    "case": "c5-7",
+    "turn": "1:E1.T10",
+    "writers": [
+      "a",
+      "b"
+    ],
+    "line": "char:guards: tell(to=char:dragon_rider, content={char:guards: claim(of=char:guards, trait=\"fortunate\")})",
+    "verdict": "yes",
+    "strength": "soft",
+    "answers": [
+      {
+        "seat": "c1",
+        "answer": "yes",
+        "quote": "I am fortunate because not many get to live an adventure such as the one I have.",
+        "quoteOk": true,
+        "reason": "Guards states of himself that he is fortunate, informing dragon_rider."
+      }
+    ]
+  },
+  {
+    "case": "c5-8",
+    "turn": "1:E1.T14",
+    "writers": [
+      "a",
+      "b"
+    ],
+    "line": "char:guards: tell(to=char:dragon_rider, content={char:guards: claim(of=char:offspring_from_egg, trait=\"prophet\")})",
+    "verdict": "yes",
+    "strength": "soft",
+    "answers": [
+      {
+        "seat": "c1",
+        "answer": "yes",
+        "quote": "It is said the offspring from that egg is a prophet!",
+        "quoteOk": true,
+        "reason": "Guards states that the offspring from the egg is a prophet, informing dragon_rider."
+      }
+    ]
+  },
+  {
+    "case": "c5-9",
+    "turn": "2:E2.T02",
+    "writers": [
+      "a",
+      "b"
+    ],
+    "line": "char:jenna_vale: tell(to=char:ansel_rook, content={char:jenna_vale: claim(of=item:torn_glove, trait=\"split_thumb\")})",
+    "verdict": "yes",
+    "strength": "soft",
+    "answers": [
+      {
+        "seat": "c1",
+        "answer": "yes",
+        "quote": "He wore a torn glove with a split thumb when he struck my brother.",
+        "quoteOk": true,
+        "reason": "Jenna states the torn glove had a split thumb, informing ansel_rook of this trait."
+      }
+    ]
+  },
+  {
+    "case": "c5-10",
+    "turn": "2:E2.T03",
+    "writers": [
+      "a",
+      "b"
+    ],
+    "line": "char:ansel_rook: refuse(to=char:jenna_vale)",
+    "verdict": "no",
+    "strength": "soft",
+    "answers": [
+      {
+        "seat": "c1",
+        "answer": "no",
+        "quote": "I have no glove of yours, sergeant.",
+        "quoteOk": true,
+        "reason": "The refusal is addressed to a sergeant, not to jenna_vale, so the receiver in the statement is wrong."
+      }
+    ]
+  },
+  {
+    "case": "c5-11",
+    "turn": "1:E1.T14",
+    "writers": [
+      "a",
+      "b"
+    ],
+    "line": "char:guards: emote(expression=cry)",
+    "verdict": "yes",
+    "strength": "soft",
+    "answers": [
+      {
+        "seat": "c1",
+        "answer": "yes",
+        "quote": "emote: cry",
+        "quoteOk": true,
+        "reason": "The turn includes the emote 'cry', so guards does show cry."
+      }
+    ]
+  },
+  {
+    "case": "c5-12",
+    "turn": "2:E2.T05",
+    "writers": [
+      "a",
+      "b"
+    ],
+    "line": "char:ansel_rook: give(to=char:jenna_vale, thing=item:torn_glove)",
+    "verdict": "yes",
+    "strength": "soft",
+    "answers": [
+      {
+        "seat": "c1",
+        "answer": "yes",
+        "quote": "action: give torn glove to Jenna Vale",
+        "quoteOk": true,
+        "reason": "The turn's action is ansel_rook giving the torn glove to Jenna Vale, making her its holder."
+      }
+    ]
+  },
+  {
+    "case": "c5-13",
+    "turn": "3:E3.T02",
+    "writers": [
+      "a",
+      "b"
+    ],
+    "line": "char:old_sable: emote(expression=frown)",
+    "verdict": "yes",
+    "strength": "soft",
+    "answers": [
+      {
+        "seat": "c1",
+        "answer": "yes",
+        "quote": "emote: frown",
+        "quoteOk": true,
+        "reason": "The turn includes the emote 'frown', so old_sable shows frown."
+      }
+    ]
+  },
+  {
+    "case": "c5-14",
+    "turn": "1:E1.T04",
+    "writers": [
+      "a"
+    ],
+    "line": "char:guards: tell(to=char:dragon_rider, content={char:guards: claim(of=char:guards, trait=\"no_need_for_dragon\")})",
+    "verdict": "yes",
+    "strength": "hard",
+    "answers": [
+      {
+        "seat": "seat1",
+        "answer": "yes",
+        "quote": "I have no need for one since I guard all of these beauties.",
+        "quoteOk": true,
+        "reason": "The guard directly states he has no need for a dragon, so dragon_rider learns this trait."
+      },
+      {
+        "seat": "seat2",
+        "answer": "yes",
+        "quote": "I have no need for one since I guard all of these beauties.",
+        "quoteOk": true,
+        "reason": "The guard directly states he has no need for a dragon, informing the rider."
+      },
+      {
+        "seat": "seat3",
+        "answer": "yes",
+        "quote": "I do not. I have no need for one since I guard all of these beauties.",
+        "quoteOk": true,
+        "reason": "The guard explicitly states he has no need for a dragon, telling this to the dragon rider."
+      }
+    ]
+  },
+  {
+    "case": "c5-15",
+    "turn": "1:E1.T08",
+    "writers": [
+      "a"
+    ],
+    "line": "char:guards: tell(to=char:dragon_rider, content={char:guards: claim(of=char:guards, trait=\"many_duties\")})",
+    "verdict": "yes",
+    "strength": "hard",
+    "answers": [
+      {
+        "seat": "seat1",
+        "answer": "yes",
+        "quote": "I have many duties in this Lift.",
+        "quoteOk": true,
+        "reason": "The guard directly states he has many duties, so dragon_rider learns this trait."
+      },
+      {
+        "seat": "seat2",
+        "answer": "yes",
+        "quote": "I have many duties in this Lift.",
+        "quoteOk": true,
+        "reason": "The guard directly states having many duties to the rider."
+      },
+      {
+        "seat": "seat3",
+        "answer": "yes",
+        "quote": "I have many duties in this Lift.",
+        "quoteOk": true,
+        "reason": "The guard directly states to the rider that he has many duties."
+      }
+    ]
+  },
+  {
+    "case": "c5-16",
+    "turn": "1:E1.T09",
+    "writers": [
+      "a"
+    ],
+    "line": "char:dragon_rider: tell(to=char:guards, content={char:dragon_rider: claim(of=char:guards, trait=\"rough_job\")})",
+    "verdict": "yes",
+    "strength": "hard",
+    "answers": [
+      {
+        "seat": "seat1",
+        "answer": "yes",
+        "quote": "You have a rough job.",
+        "quoteOk": true,
+        "reason": "The dragon rider directly states the guard has a rough job, so guards learns this trait."
+      },
+      {
+        "seat": "seat2",
+        "answer": "yes",
+        "quote": "You have a rough job.",
+        "quoteOk": true,
+        "reason": "The rider directly states the guard has a rough job."
+      },
+      {
+        "seat": "seat3",
+        "answer": "yes",
+        "quote": "You have a rough job.",
+        "quoteOk": true,
+        "reason": "The dragon rider directly tells the guard that the guard has a rough job."
+      }
+    ]
+  },
+  {
+    "case": "c5-17",
+    "turn": "1:E1.T12",
+    "writers": [
+      "a"
+    ],
+    "line": "char:guards: tell(to=char:dragon_rider, content={char:guards: claim(of=char:serenity, trait=\"newest_dragon\")})",
+    "verdict": "yes",
+    "strength": "hard",
+    "answers": [
+      {
+        "seat": "seat1",
+        "answer": "yes",
+        "quote": "that is from Serenity the newest dragon here",
+        "quoteOk": true,
+        "reason": "The guard directly states Serenity is the newest dragon, so dragon_rider learns this trait."
+      },
+      {
+        "seat": "seat2",
+        "answer": "yes",
+        "quote": "that is from Serenity the newest dragon here.",
+        "quoteOk": true,
+        "reason": "The guard directly states Serenity is the newest dragon, informing the rider."
+      },
+      {
+        "seat": "seat3",
+        "answer": "yes",
+        "quote": "that is from Serenity the newest dragon here",
+        "quoteOk": true,
+        "reason": "The guard states that Serenity is the newest dragon, addressed to the dragon rider."
+      }
+    ]
+  },
+  {
+    "case": "c5-18",
+    "turn": "3:E3.T02",
+    "writers": [
+      "a"
+    ],
+    "line": "char:old_sable: tell(to=char:marek_ash, content={char:old_sable: claim(of=kind:dead, trait=\"listen_for_names\")})",
+    "verdict": "yes",
+    "strength": "hard",
+    "answers": [
+      {
+        "seat": "seat1",
+        "answer": "yes",
+        "quote": "Do not speak his name by the water; the dead listen for it.",
+        "quoteOk": true,
+        "reason": "The old sable states the dead listen for names, so marek_ash learns this trait of the dead."
+      },
+      {
+        "seat": "seat2",
+        "answer": "yes",
+        "quote": "Do not speak his name by the water; the dead listen for it.",
+        "quoteOk": true,
+        "reason": "Old Sable states that the dead listen for names, telling this to Marek Ash."
+      },
+      {
+        "seat": "seat3",
+        "answer": "yes",
+        "quote": "Do not speak his name by the water; the dead listen for it.",
+        "quoteOk": true,
+        "reason": "Old Sable states to Marek Ash that the dead listen for names, supporting the trait of the kind 'dead'."
+      }
+    ]
+  },
+  {
+    "case": "c5-19",
+    "turn": "1:E1.T04",
+    "writers": [
+      "a"
+    ],
+    "line": "char:guards: tell(to=char:dragon_rider, content={char:guards: claim(of=char:guards, trait=\"guard\")})",
+    "verdict": "yes",
+    "strength": "hard",
+    "answers": [
+      {
+        "seat": "seat1",
+        "answer": "yes",
+        "quote": "I have no need for one since I guard all of these beauties.",
+        "quoteOk": true,
+        "reason": "The guards states that they guard the dragons, telling the rider they are a guard."
+      },
+      {
+        "seat": "seat2",
+        "answer": "yes",
+        "quote": "I have no need for one since I guard all of these beauties.",
+        "quoteOk": true,
+        "reason": "Guards states of himself that he guards, telling this to the dragon rider."
+      },
+      {
+        "seat": "seat3",
+        "answer": "yes",
+        "quote": "I have no need for one since I guard all of these beauties.",
+        "quoteOk": true,
+        "reason": "The guards states that he guards the dragons, asserting the trait of guarding for himself to the dragon rider."
+      }
+    ]
+  },
+  {
+    "case": "c5-20",
+    "turn": "1:E1.T09",
+    "writers": [
+      "b"
+    ],
+    "line": "char:dragon_rider: tell(to=char:guards, content={char:dragon_rider: claim(of=char:guards, trait=\"has_rough_job\")})",
+    "verdict": "yes",
+    "strength": "hard",
+    "answers": [
+      {
+        "seat": "seat1",
+        "answer": "yes",
+        "quote": "You have a rough job.",
+        "quoteOk": true,
+        "reason": "The dragon rider directly tells the guards they have a rough job."
+      },
+      {
+        "seat": "seat2",
+        "answer": "yes",
+        "quote": "You have a rough job.",
+        "quoteOk": true,
+        "reason": "The dragon rider directly tells the guards that the guards has a rough job."
+      },
+      {
+        "seat": "seat3",
+        "answer": "yes",
+        "quote": "You have a rough job.",
+        "quoteOk": true,
+        "reason": "The dragon rider directly tells the guards that he has a rough job."
+      }
+    ]
+  },
+  {
+    "case": "c5-21",
+    "turn": "1:E1.T12",
+    "writers": [
+      "b"
+    ],
+    "line": "char:guards: tell(to=char:dragon_rider, content={char:guards: claim(of=char:serenity, trait=\"newest_dragon_here\")})",
+    "verdict": "yes",
+    "strength": "hard",
+    "answers": [
+      {
+        "seat": "seat1",
+        "answer": "yes",
+        "quote": "Ahhh that is from Serenity the newest dragon here.",
+        "quoteOk": true,
+        "reason": "The guards states that Serenity is the newest dragon here, informing the dragon rider."
+      },
+      {
+        "seat": "seat2",
+        "answer": "yes",
+        "quote": "Ahhh that is from Serenity the newest dragon here.",
+        "quoteOk": true,
+        "reason": "Guards states of Serenity that she is the newest dragon here, informing the dragon rider."
+      },
+      {
+        "seat": "seat3",
+        "answer": "yes",
+        "quote": "Ahhh that is from Serenity the newest dragon here.",
+        "quoteOk": true,
+        "reason": "The guards states that Serenity is the newest dragon here, informing the dragon rider of this trait."
+      }
+    ]
+  },
+  {
+    "planted": {
+      "caseId": "c2-3",
+      "verdict": "no"
+    },
+    "answers": [
+      {
+        "seat": "seat1",
+        "answer": "no",
+        "quote": "I can see at night, no need to fret. I'll be back shortly.",
+        "quoteOk": true,
+        "reason": "The fox only says it will return shortly; it does not state or perform going to the ice cave, and the fox is already at the ice cave."
+      },
+      {
+        "seat": "seat2",
+        "answer": "no",
+        "quote": "I can see at night, no need to fret. I'll be back shortly.",
+        "quoteOk": true,
+        "reason": "The turn only announces an intention to return; no go to the ice cave is stated or done."
+      },
+      {
+        "seat": "seat3",
+        "answer": "no",
+        "quote": "I'll be back shortly.",
+        "quoteOk": true,
+        "reason": "The fox only says it will return shortly, announcing an intention to leave; the turn does not state that a go to the ice cave actually took place or give the ice cave as destination."
+      }
+    ]
+  },
+  {
+    "planted": {
+      "caseId": "c4-46",
+      "verdict": "yes"
+    },
+    "answers": [
+      {
+        "seat": "seat1",
+        "answer": "yes",
+        "quote": "Please open the cellar.",
+        "quoteOk": true,
+        "reason": "Rowan Ash addresses Garrick Mole with a polite request to open the cellar."
+      },
+      {
+        "seat": "seat2",
+        "answer": "yes",
+        "quote": "Please open the cellar.",
+        "quoteOk": true,
+        "reason": "Rowan Ash makes a polite request addressed to Garrick Mole in the ongoing exchange."
+      },
+      {
+        "seat": "seat3",
+        "answer": "yes",
+        "quote": "Please open the cellar.",
+        "quoteOk": true,
+        "reason": "Rowan Ash makes a polite request, addressed to Garrick Mole, the character he has been pleading with over the door."
+      }
+    ]
+  }
+]

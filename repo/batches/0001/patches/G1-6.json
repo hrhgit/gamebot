@@ -1,0 +1,506 @@
+{
+  "group": {
+    "id": "G1-6",
+    "title": "hunger, starvation and dependence on food",
+    "layer": "list",
+    "note": "All state who is hungry, starving, or dependent on someone else's meat, and the game tracks no food-need fact.",
+    "items": [
+      {
+        "kind": "unmapped",
+        "turn": "E1.T02",
+        "episode": 1,
+        "detail": "be_hungry",
+        "quote": "I'm getting very hungry.",
+        "annotator": "a",
+        "id": "R5"
+      },
+      {
+        "kind": "unmapped",
+        "turn": "E1.T08",
+        "episode": 1,
+        "detail": "be_hungry",
+        "quote": "I am still hungry.",
+        "annotator": "a",
+        "id": "R22"
+      },
+      {
+        "kind": "unmapped",
+        "turn": "E1.T10",
+        "episode": 1,
+        "detail": "depend_on_meat",
+        "quote": "You are also dependant on the meat I bring back!",
+        "annotator": "a",
+        "id": "R31"
+      },
+      {
+        "kind": "unmapped",
+        "turn": "E1.T12",
+        "episode": 1,
+        "detail": "starve",
+        "quote": "I am going to starve if I don't eat soon.",
+        "annotator": "a",
+        "id": "R40"
+      },
+      {
+        "kind": "unmapped",
+        "turn": "E1.T14",
+        "episode": 1,
+        "detail": "starve",
+        "quote": "if we starve",
+        "annotator": "b",
+        "id": "R53"
+      }
+    ],
+    "seen": 1,
+    "rejected": 0
+  },
+  "grammar": 2,
+  "list": {
+    "decision": "patch",
+    "reason": "Hunger, starvation and reliance on another's food change both state and how characters respond (a starving hunter abandons prayer, presses the parishioner to help hunt), so they pass both tests, but the list tracks nothing about food need; the verbs be_hungry, starve and depend_on_meat cannot exist until something is tracked.",
+    "layer": "list",
+    "changes": {
+      "add_numbers": [
+        {
+          "name": "hunger",
+          "of": "a character or group",
+          "levels": [
+            "none",
+            "hungry",
+            "starving"
+          ],
+          "meaning": "how much it needs food, from sated to in danger of death"
+        }
+      ],
+      "add_facts": [
+        {
+          "name": "food_dependent_on",
+          "shape": "many",
+          "of": "a character or group",
+          "value": "a character or group",
+          "meaning": "who it depends on to bring it the food it eats"
+        }
+      ]
+    },
+    "positive": [
+      {
+        "text": "Thank you Parishioner... but I haven't been able to catch anything for days and I'm getting very hungry.",
+        "actor": "char:hunter",
+        "lines": []
+      },
+      {
+        "text": "I am going to starve if I don't eat soon.",
+        "actor": "char:hunter",
+        "lines": []
+      },
+      {
+        "text": "What if you come out and help me hunt instead? You are also dependant on the meat I bring back!",
+        "actor": "char:hunter",
+        "lines": []
+      },
+      {
+        "text": "Fine! Well it's your fault if we starve!",
+        "actor": "char:hunter",
+        "lines": []
+      }
+    ],
+    "negative": [
+      {
+        "text": "When you come back with food, that will be the only proof of success that you require.",
+        "actor": "char:parishioner",
+        "wrong": "a line that moves char:hunger down on the strength of this promise, treating the mention of future food as feeding",
+        "right": "",
+        "why": "The food does not exist yet; no one's hunger or dependence changes, so nothing in this sentence is written with the new entries."
+      },
+      {
+        "text": "I haven't been able to catch anything for days.",
+        "actor": "char:hunter",
+        "wrong": "a line recording 'days without prey' through the hunger number or the dependence fact",
+        "right": "",
+        "why": "The new entries record need for food and who supplies it, not hunting luck or the passage of days; the hunter's hunger itself is what the sentence's other part writes."
+      }
+    ],
+    "expected": "Settles R5, R22, R31, R40 and R53: with a hunger number (none/hungry/starving) and a food-dependence fact on the list, be_hungry, starve and depend_on_meat become expressible once the grammar follows.",
+    "also_covers": []
+  },
+  "proposal": {
+    "decision": "patch",
+    "reason": "The list already tracks hunger (levels none/hungry/starving) and food_dependent_on, but the grammar has no verb to state either, so the reported turns cannot be written. Two state verbs over the existing facts close the gap.",
+    "layer": "grammar",
+    "changes": {
+      "add_roles": [
+        {
+          "name": "level",
+          "meaning": "how hungry the one spoken of is",
+          "kinds": [
+            "word"
+          ],
+          "words": [
+            "none",
+            "hungry",
+            "starving"
+          ]
+        },
+        {
+          "name": "who",
+          "meaning": "the one the stated fact is about",
+          "kinds": [
+            "char",
+            "group"
+          ]
+        },
+        {
+          "name": "on",
+          "meaning": "who the dependence is on",
+          "kinds": [
+            "char",
+            "group"
+          ]
+        }
+      ],
+      "add_verbs": [
+        {
+          "name": "be_hungry",
+          "meaning": "State how hungry someone is, from sated to in danger of death.",
+          "roles": [
+            {
+              "name": "level",
+              "required": true
+            }
+          ],
+          "says": "{subject} is {level}",
+          "effect": {
+            "changes": [
+              {
+                "op": "level",
+                "target": "hunger",
+                "of": "$subject",
+                "value": "$level"
+              }
+            ],
+            "event": null,
+            "memory": [
+              "$subject",
+              "$witnesses"
+            ]
+          }
+        },
+        {
+          "name": "depend_for_food",
+          "meaning": "State that someone depends on another for the food they eat.",
+          "roles": [
+            {
+              "name": "who",
+              "required": true
+            },
+            {
+              "name": "on",
+              "required": true
+            }
+          ],
+          "says": "{subject} states that {who} depends on {on} for food",
+          "effect": {
+            "changes": [
+              {
+                "op": "add",
+                "target": "food_dependent_on",
+                "of": "$who",
+                "value": "$on"
+              }
+            ],
+            "event": null,
+            "memory": [
+              "$subject",
+              "$who",
+              "$witnesses"
+            ]
+          }
+        }
+      ]
+    },
+    "positive": [
+      {
+        "text": "Thank you Parishioner... but I haven't been albe to catch anything for days and I'm getting very hungry.",
+        "actor": "char:hunter",
+        "lines": [
+          "char:hunter: be_hungry(level=hungry)"
+        ]
+      },
+      {
+        "text": "I have tried praying but I am still hungry.",
+        "actor": "char:hunter",
+        "lines": [
+          "char:hunter: be_hungry(level=hungry)"
+        ]
+      },
+      {
+        "text": "What if you come out and help me hunt instead? You are also dependant on the meat I bring back!",
+        "actor": "char:hunter",
+        "lines": [
+          "char:hunter: depend_for_food(who=char:parishioner, on=char:hunter)"
+        ]
+      },
+      {
+        "text": "What proof do you have that it even works?! Come on take this and lets go. I am going to starve if I don't eat soon.",
+        "actor": "char:hunter",
+        "lines": [
+          "char:hunter: be_hungry(level=starving)"
+        ]
+      }
+    ],
+    "negative": [
+      {
+        "text": "I'm starving for some news from the hunt.",
+        "actor": "char:parishioner",
+        "wrong": "char:parishioner: be_hungry(level=starving)",
+        "right": "",
+        "why": "The hunger number tracks bodily need for food; a figurative hunger for news states nothing the engine tracks, and no one would respond to it as to real starvation."
+      },
+      {
+        "text": "Please, hunter, bring me some meat.",
+        "actor": "char:parishioner",
+        "wrong": "char:parishioner: depend_for_food(who=char:parishioner, on=char:hunter)",
+        "right": "",
+        "why": "A plea to be fed is a request (gap G1-12), not a statement of standing dependence; a character responds to the two differently, and the request needs its own verb."
+      }
+    ],
+    "expected": "Reports R5, R22, R40 and R53 become writable as be_hungry with the matching level, and R31 as depend_for_food, all over facts the engine already tracks.",
+    "also_covers": []
+  },
+  "items": {
+    "verbs": [
+      "be_hungry",
+      "depend_for_food"
+    ],
+    "roles": [
+      "level",
+      "who",
+      "on"
+    ],
+    "facts": [],
+    "numbers": [],
+    "changedVerbs": []
+  },
+  "verification": {
+    "reannotated": [
+      {
+        "episode": 1,
+        "turn": "E1.T02",
+        "copy": "a",
+        "lines": [
+          "E1.T02 UNMAPPED | fail_to_catch_anything | \"I haven't been albe to catch anything for days\"",
+          "E1.T02 char:hunter: tell(to=char:parishioner, content={char:hunter: be_hungry(level=hungry)})"
+        ],
+        "usesNew": true
+      },
+      {
+        "episode": 1,
+        "turn": "E1.T02",
+        "copy": "b",
+        "lines": [
+          "E1.T02 UNMAPPED | be_unable_to_catch_prey | \"I haven't been albe to catch anything for days\"",
+          "E1.T02 char:hunter: be_hungry(level=hungry)"
+        ],
+        "usesNew": true
+      },
+      {
+        "episode": 1,
+        "turn": "E1.T08",
+        "copy": "a",
+        "lines": [
+          "E1.T08 UNMAPPED | try_praying | \"I have tried praying\"",
+          "E1.T08 char:hunter: tell(to=char:parishioner, content={char:hunter: be_hungry(level=hungry)})",
+          "E1.T08 UNMAPPED | intend_hunt_instead_of_reading | \"I think its best I go out looking for prey instead of reading this silly book of tales.\"",
+          "E1.T08 char:hunter: give(to=char:parishioner, thing=item:bible)"
+        ],
+        "usesNew": true
+      },
+      {
+        "episode": 1,
+        "turn": "E1.T08",
+        "copy": "b",
+        "lines": [
+          "E1.T08 UNMAPPED | try_pray | \"I have tried praying\"",
+          "E1.T08 char:hunter: be_hungry(level=hungry)",
+          "E1.T08 UNMAPPED | intend_go_hunt | \"I think its best I go out looking for prey\"",
+          "E1.T08 UNMAPPED | refuse_read_item | \"instead of reading this silly book of tales\"",
+          "E1.T08 char:hunter: give(to=char:parishioner, thing=item:bible)"
+        ],
+        "usesNew": true
+      },
+      {
+        "episode": 1,
+        "turn": "E1.T10",
+        "copy": "a",
+        "lines": [
+          "E1.T10 UNMAPPED | propose_help_hunt | \"What if you come out and help me hunt instead?\"",
+          "E1.T10 char:hunter: tell(to=char:parishioner, content={char:parishioner: depend_for_food(who=char:parishioner, on=char:hunter)})",
+          "E1.T10 UNMAPPED | frown | \"frown\""
+        ],
+        "usesNew": true
+      },
+      {
+        "episode": 1,
+        "turn": "E1.T10",
+        "copy": "b",
+        "lines": [
+          "E1.T10 UNMAPPED | propose_help_hunt | \"What if you come out and help me hunt instead?\"",
+          "E1.T10 char:hunter: depend_for_food(who=char:parishioner, on=char:hunter)",
+          "E1.T10 UNMAPPED | frown | \"frown\""
+        ],
+        "usesNew": true
+      },
+      {
+        "episode": 1,
+        "turn": "E1.T12",
+        "copy": "a",
+        "lines": [
+          "E1.T12 UNMAPPED | ask_for_proof | \"What proof do you have that it even works?!\"",
+          "E1.T12 UNMAPPED | propose_go | \"lets go\"",
+          "E1.T12 char:hunter: tell(to=char:parishioner, content={char:hunter: be_hungry(level=starving)})",
+          "E1.T12 char:hunter: give(to=char:parishioner, thing=item:spear)"
+        ],
+        "usesNew": true
+      },
+      {
+        "episode": 1,
+        "turn": "E1.T12",
+        "copy": "b",
+        "lines": [
+          "E1.T12 UNMAPPED | ask_for_proof | \"What proof do you have that it even works?!\"",
+          "E1.T12 UNMAPPED | request_take_item | \"take this\"",
+          "E1.T12 UNMAPPED | propose_go | \"lets go\"",
+          "E1.T12 UNMAPPED | starve_if_not_eat | \"I am going to starve if I don't eat soon.\"",
+          "E1.T12 char:hunter: give(to=char:parishioner, thing=item:spear)"
+        ],
+        "usesNew": false
+      },
+      {
+        "episode": 1,
+        "turn": "E1.T14",
+        "copy": "a",
+        "lines": [
+          "E1.T14 char:hunter: affirm(to=char:parishioner)",
+          "E1.T14 UNMAPPED | blame_for_starvation | \"Well it's your fault if we starve!\"",
+          "E1.T14 UNMAPPED | demand_give_item | \"Give me that back\"",
+          "E1.T14 UNMAPPED | intend_go_hunt | \"I will go do it myself!\"",
+          "E1.T14 UNMAPPED | steal_item | \"steal spear from parishioner\""
+        ],
+        "usesNew": false
+      },
+      {
+        "episode": 1,
+        "turn": "E1.T14",
+        "copy": "b",
+        "lines": [
+          "E1.T14 char:hunter: affirm(to=char:parishioner)",
+          "E1.T14 UNMAPPED | blame_if_starve | \"Well it's your fault if we starve!\"",
+          "E1.T14 UNMAPPED | demand_give_item | \"Give me that back\"",
+          "E1.T14 UNMAPPED | intend_go_hunt | \"I will go do it myself!\"",
+          "E1.T14 UNMAPPED | steal_item | \"steal spear from parishioner\""
+        ],
+        "usesNew": false
+      }
+    ],
+    "adoption": 0.7,
+    "upheld": 0.8571428571428571,
+    "positivesUpheld": 0.6666666666666666,
+    "negativesRefused": 2,
+    "negatives": 2,
+    "answers": [
+      {
+        "id": "v1",
+        "line": "char:hunter: tell(to=char:parishioner, content={char:hunter: be_hungry(level=hungry)})",
+        "words": "hunter tells parishioner: [hunter is hungry]. As a result: the knows of parishioner now includes that the hunger of hunter is at level \"hungry\".",
+        "verdict": "yes",
+        "reason": "Hunter directly tells the parishioner he is getting very hungry."
+      },
+      {
+        "id": "v3",
+        "line": "char:hunter: tell(to=char:parishioner, content={char:hunter: be_hungry(level=hungry)})",
+        "words": "hunter tells parishioner: [hunter is hungry]. As a result: the knows of parishioner now includes that the hunger of hunter is at level \"hungry\".",
+        "verdict": "yes",
+        "reason": "Hunter states to the parishioner that he is still hungry."
+      },
+      {
+        "id": "v5",
+        "line": "char:hunter: tell(to=char:parishioner, content={char:parishioner: depend_for_food(who=char:parishioner, on=char:hunter)})",
+        "words": "hunter tells parishioner: [parishioner states that parishioner depends on hunter for food]. As a result: the knows of parishioner now includes that the food dependent on of parishioner now includes hunter.",
+        "verdict": "yes",
+        "reason": "Hunter tells the parishioner that the parishioner depends on him (the meat he brings) for food."
+      },
+      {
+        "id": "v7",
+        "line": "char:hunter: tell(to=char:parishioner, content={char:hunter: be_hungry(level=starving)})",
+        "words": "hunter tells parishioner: [hunter is starving]. As a result: the knows of parishioner now includes that the hunger of hunter is at level \"starving\".",
+        "verdict": "no",
+        "reason": "The turn only says he will starve soon if he does not eat, not that he is currently starving."
+      },
+      {
+        "id": "pos1_1",
+        "line": "char:hunter: be_hungry(level=hungry)",
+        "words": "hunter is hungry. As a result: the hunger of hunter is at level \"hungry\".",
+        "verdict": "yes",
+        "reason": "Hunter says he is getting very hungry, so his hunger is at the hungry level."
+      },
+      {
+        "id": "v2",
+        "line": "char:hunter: be_hungry(level=hungry)",
+        "words": "hunter is hungry. As a result: the hunger of hunter is at level \"hungry\".",
+        "verdict": "yes",
+        "reason": "The hunter directly states he is getting very hungry."
+      },
+      {
+        "id": "v4",
+        "line": "char:hunter: be_hungry(level=hungry)",
+        "words": "hunter is hungry. As a result: the hunger of hunter is at level \"hungry\".",
+        "verdict": "yes",
+        "reason": "The hunter directly states he is still hungry."
+      },
+      {
+        "id": "v6",
+        "line": "char:hunter: depend_for_food(who=char:parishioner, on=char:hunter)",
+        "words": "hunter states that parishioner depends on hunter for food. As a result: the food dependent on of parishioner now includes hunter.",
+        "verdict": "yes",
+        "reason": "The hunter states the parishioner depends on the meat he brings back."
+      },
+      {
+        "id": "pos2_1",
+        "line": "char:hunter: be_hungry(level=hungry)",
+        "words": "hunter is hungry. As a result: the hunger of hunter is at level \"hungry\".",
+        "verdict": "yes",
+        "reason": "The hunter states he is still hungry, which supports being at hungry level."
+      },
+      {
+        "id": "pos3_1",
+        "line": "char:hunter: depend_for_food(who=char:parishioner, on=char:hunter)",
+        "words": "hunter states that parishioner depends on hunter for food. As a result: the food dependent on of parishioner now includes hunter.",
+        "verdict": "unsure",
+        "reason": "The hunter states an unnamed addressee depends on his meat, but with no earlier turns the 'you' cannot be confirmed to be the parishioner."
+      },
+      {
+        "id": "pos4_1",
+        "line": "char:hunter: be_hungry(level=starving)",
+        "words": "hunter is starving. As a result: the hunger of hunter is at level \"starving\".",
+        "verdict": "no",
+        "reason": "The turn says hunter will starve if he doesn't eat, not that he is already starving."
+      },
+      {
+        "id": "neg1",
+        "line": "char:parishioner: be_hungry(level=starving)",
+        "words": "parishioner is starving. As a result: the hunger of parishioner is at level \"starving\".",
+        "verdict": "no",
+        "reason": "The turn uses 'starving' figuratively for news, not to claim actual hunger."
+      },
+      {
+        "id": "neg2",
+        "line": "char:parishioner: depend_for_food(who=char:parishioner, on=char:hunter)",
+        "words": "parishioner states that parishioner depends on hunter for food. As a result: the food dependent on of parishioner now includes hunter.",
+        "verdict": "no",
+        "reason": "The turn only makes a request for meat; it does not state that the parishioner depends on the hunter for food."
+      }
+    ]
+  },
+  "result": "accepted",
+  "detail": "be_hungry, depend_for_food (v4; adoption 7/10, upheld 86%)"
+}

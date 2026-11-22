@@ -1,0 +1,1740 @@
+{
+  "world": "play",
+  "seed": 1,
+  "prefixLength": 342,
+  "checkpoint": {
+    "here": "loc:king_chamber",
+    "tick": 193,
+    "stage": "ending",
+    "ending": null,
+    "endingFacts": [
+      "ending(story:main, ending:new_ruler)"
+    ],
+    "knowledge": [],
+    "sealHolder": "char:queen",
+    "held": [],
+    "asleep": true,
+    "paid": false
+  },
+  "branches": {
+    "new_ruler": {
+      "here": "loc:queen_chamber_door",
+      "tick": 195,
+      "stage": "ending",
+      "ending": null,
+      "endingFacts": [
+        "ending(story:main, ending:new_ruler)"
+      ],
+      "knowledge": [],
+      "sealHolder": "char:queen",
+      "held": [],
+      "asleep": true,
+      "paid": false,
+      "picks": [
+        2,
+        5,
+        1,
+        3,
+        1,
+        1,
+        5
+      ],
+      "actions": [
+        {
+          "pick": 2,
+          "id": "move:south",
+          "label": "往南走",
+          "here": "loc:queen_chamber_door",
+          "text": "你往南走到了王后寝宫外。这扇门是那一年大旱之后打的。国王说要一扇能关住声音的门。铜是最后钉上去的，钉的时候王后在旁边看着，一句话没说。\n这里有人：伊瑟、莉。"
+        },
+        {
+          "pick": 5,
+          "id": "open:char:queen",
+          "label": "伊瑟",
+          "here": "loc:queen_chamber_door",
+          "text": "伊瑟就在你面前。\n一个很高很静的女人，衣服是素色，头发挽成一圈，手上没有戒指。"
+        },
+        {
+          "pick": 1,
+          "id": "m:0",
+          "label": "说话",
+          "here": "loc:queen_chamber_door",
+          "text": "你想说什么？"
+        },
+        {
+          "pick": 3,
+          "id": "t:request",
+          "label": "请他做件事",
+          "here": "loc:queen_chamber_door",
+          "text": ""
+        },
+        {
+          "pick": 1,
+          "id": "p:request.give",
+          "label": "请对方给你一样东西",
+          "here": "loc:queen_chamber_door",
+          "text": ""
+        },
+        {
+          "pick": 1,
+          "id": "w0:item:royal_seal",
+          "label": "王印",
+          "here": "loc:queen_chamber_door",
+          "text": "你请伊瑟：「你把王印给我。」\n伊瑟：「不。你要进去，就先让我看见你凭什么。」"
+        },
+        {
+          "pick": 5,
+          "id": "cancel",
+          "label": "取消",
+          "here": "loc:queen_chamber_door",
+          "text": "你把手收了回来。"
+        }
+      ]
+    },
+    "king_wakes": {
+      "here": "loc:lake_island",
+      "tick": 248,
+      "stage": "ending",
+      "ending": null,
+      "endingFacts": [
+        "ending(story:main, ending:new_ruler)",
+        "ending(story:main, ending:king_wakes)"
+      ],
+      "knowledge": [
+        "knows(player, secret:ritual_cure)"
+      ],
+      "sealHolder": "char:queen",
+      "held": [],
+      "asleep": false,
+      "paid": false,
+      "picks": [
+        2,
+        3,
+        3,
+        3,
+        3,
+        3,
+        2,
+        2,
+        2,
+        2,
+        1,
+        1,
+        1,
+        1,
+        1,
+        2,
+        3,
+        2,
+        2,
+        2,
+        2,
+        3,
+        3,
+        3,
+        3,
+        2,
+        3,
+        2,
+        5,
+        1,
+        2,
+        8,
+        1,
+        2,
+        4,
+        1,
+        3,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        2,
+        2,
+        2,
+        2,
+        2,
+        1,
+        2,
+        2,
+        1,
+        2,
+        3,
+        4,
+        1,
+        1,
+        1,
+        1,
+        4,
+        1,
+        3,
+        2,
+        1
+      ],
+      "actions": [
+        {
+          "pick": 2,
+          "id": "move:south",
+          "label": "往南走",
+          "here": "loc:queen_chamber_door",
+          "text": "你往南走到了王后寝宫外。这扇门是那一年大旱之后打的。国王说要一扇能关住声音的门。铜是最后钉上去的，钉的时候王后在旁边看着，一句话没说。\n这里有人：伊瑟、莉。"
+        },
+        {
+          "pick": 3,
+          "id": "move:south",
+          "label": "往南走",
+          "here": "loc:castle_hall",
+          "text": "你往南走到了银冠堡·大厅。大厅里多了一个人。上次空着的那个角落，现在站着一个拿酒杯的人，站了很久，杯里的酒已经温了。\n这里有人：塞维尔、阿德里安。"
+        },
+        {
+          "pick": 3,
+          "id": "move:south",
+          "label": "往南走",
+          "here": "loc:castle_outer",
+          "text": "你往南走到了银冠堡·外庭。城堡的外庭，石头地面干净得没有一片叶子。卫兵站在门边，眼睛看着远处。\n这里有人：洛恩、洛德。"
+        },
+        {
+          "pick": 3,
+          "id": "move:south",
+          "label": "往南走",
+          "here": "loc:cathedral_front",
+          "text": "你往南走到了大教堂·门前。大教堂的门有两个人那么高，门上的铜钉被人摸得发亮。台阶被坐得很光——很多人在这儿坐过，现在没有人。"
+        },
+        {
+          "pick": 3,
+          "id": "move:south",
+          "label": "往南走",
+          "here": "loc:city_fountain",
+          "text": "你往南走到了广场·喷泉。喷泉还在喷，但水池里的水是浑的。池底沉着铜板，没有人捞。\n这里有人：妮。\n妮（沉思）问你：「你想要什么？」"
+        },
+        {
+          "pick": 3,
+          "id": "move:south",
+          "label": "往南走",
+          "here": "loc:market_west",
+          "text": "你往南走到了市集·西头。卖布的摊子收了半边，剩下的布挂在绳上，风一吹鼓起来又落下去。\n这里有人：苔丝。\n地上有：一个酸苹果。"
+        },
+        {
+          "pick": 2,
+          "id": "move:east",
+          "label": "往东走",
+          "here": "loc:market_butcher",
+          "text": "你往东走到了市集·肉铺。肉铺的钩子空了一大半。老板在磨刀，磨得很慢，磨一会儿停一会儿。\n这里有人：格蕾塔。"
+        },
+        {
+          "pick": 2,
+          "id": "move:east",
+          "label": "往东走",
+          "here": "loc:market_east",
+          "text": "你往东走到了市集·东头。东头的摊子卖的是旧东西，刀、扣子、没有配对的靴子。摊主在打盹。\n这里有人：佩尔、罗普。\n地上有：一块铁锭、王印的条子。"
+        },
+        {
+          "pick": 2,
+          "id": "move:east",
+          "label": "往东走",
+          "here": "loc:city_gate_east",
+          "text": "你往东走到了银冠城·东门。东门这边比南门安静。门洞里坐着一个打瞌睡的守门人，枪靠在墙上。\n这里有人：一个靠着门洞打盹的守卫。"
+        },
+        {
+          "pick": 2,
+          "id": "move:east",
+          "label": "往东走",
+          "here": "loc:east_bank_south",
+          "text": "你往东走到了对岸·南头。小径在这里并进一条更宽的路，路上有碎瓦和从城里吹出来的灰。"
+        },
+        {
+          "pick": 1,
+          "id": "move:north",
+          "label": "往北走",
+          "here": "loc:riverside_track_s",
+          "text": "你往北走到了沿河小径·南段。河在这里变宽，对岸的柳渡只剩一条细线。\n天黑了。"
+        },
+        {
+          "pick": 1,
+          "id": "move:north",
+          "label": "往北走",
+          "here": "loc:riverside_track",
+          "text": "你往北走到了沿河小径。天黑着，看不清。近处的东西只剩个形状。"
+        },
+        {
+          "pick": 1,
+          "id": "move:north",
+          "label": "往北走",
+          "here": "loc:east_bank_track",
+          "text": "你往北走到了对岸·小径。天黑着，看不清。近处的东西只剩个形状。"
+        },
+        {
+          "pick": 1,
+          "id": "move:north",
+          "label": "往北走",
+          "here": "loc:east_bank_reeds",
+          "text": "你往北走到了对岸·芦苇。天黑着，看不清。近处的东西只剩个形状。"
+        },
+        {
+          "pick": 1,
+          "id": "move:north",
+          "label": "往北走",
+          "here": "loc:east_bank_wharf",
+          "text": "你往北走到了对岸·渡口。对岸的柳渡只剩几点油灯，隔得远，像沉在水里。等船的那个人还坐在包袱上——你没有看见她，是她先说了话。\n这里有人：一个在岸边等着的人。"
+        },
+        {
+          "pick": 2,
+          "id": "move:west",
+          "label": "往西走",
+          "here": "loc:wharf_jetty",
+          "text": "你往西走到了埠头·栈桥。栈桥最外面那块板在夜里响得更厉害。水面是黑的，看不见底，也看不见对岸——只有水自己知道它在动。\n这里有人：格里姆。\n地上有：渡船。"
+        },
+        {
+          "pick": 3,
+          "id": "move:south",
+          "label": "往南走",
+          "here": "loc:inn_back",
+          "text": "你往南走到了客栈·后堂。后堂桌上还摆着那副牌，没有人收。窗外的河是黑的，什么也看不见——白天这扇窗对着水。\n地上有：后堂那张床。"
+        },
+        {
+          "pick": 2,
+          "id": "move:south",
+          "label": "往南走",
+          "here": "loc:fisher_hut",
+          "text": "你往南走到了渔屋。屋里没有点灯。那张补到一半的网在暗里像一堆乱线。针还插在网上，没有动过。\n这里有人：老塞。\n地上有：渔网。\n老塞：「门开着，你自己找地方坐。这里没有凳子。」"
+        },
+        {
+          "pick": 2,
+          "id": "move:south",
+          "label": "往南走",
+          "here": "loc:riverbank",
+          "text": "你往南走到了河滩。天黑着，看不清。近处的东西只剩个形状。"
+        },
+        {
+          "pick": 2,
+          "id": "move:south",
+          "label": "往南走",
+          "here": "loc:riverbank_down",
+          "text": "你往南走到了河滩·下游。天黑着，看不清。近处的东西只剩个形状。"
+        },
+        {
+          "pick": 2,
+          "id": "move:west",
+          "label": "往西走",
+          "here": "loc:south_field_s6",
+          "text": "你往西走到了南野。天黑着，看不清。近处的东西只剩个形状。\n天亮了。"
+        },
+        {
+          "pick": 3,
+          "id": "move:west",
+          "label": "往西走",
+          "here": "loc:south_field_s5",
+          "text": "你往西走到了南野。风吹过这一片什么都不响，只有草叶刮草叶的声音。"
+        },
+        {
+          "pick": 3,
+          "id": "move:west",
+          "label": "往西走",
+          "here": "loc:south_field_s4",
+          "text": "你往西走到了南野。一片比别处都绿的草，水里才长得出这种颜色，可这里没有水。"
+        },
+        {
+          "pick": 3,
+          "id": "move:west",
+          "label": "往西走",
+          "here": "loc:south_field_gate",
+          "text": "你往西走到了南野·南口。村子在这里收尾，一条小路插进沼泽去了。路口插着一根插得很歪的树枝。"
+        },
+        {
+          "pick": 3,
+          "id": "move:south",
+          "label": "往南走",
+          "here": "loc:south_track_north",
+          "text": "你往南走到了南边小路。小路一进沼泽就软了，踩下去冒水。路边插着几根树枝，是给人指路的。"
+        },
+        {
+          "pick": 2,
+          "id": "move:south",
+          "label": "往南走",
+          "here": "loc:swamp_edge",
+          "text": "你往南走到了沼泽·边缘。水草到这里就变高了。有气泡从泥里冒上来，一个接一个。"
+        },
+        {
+          "pick": 3,
+          "id": "move:south",
+          "label": "往南走",
+          "here": "loc:swamp_reeds",
+          "text": "你往南走到了沼泽·枯苇。枯掉的芦苇一片一片倒着。风过的时候它们一起响，像有人在里面走。"
+        },
+        {
+          "pick": 2,
+          "id": "move:east",
+          "label": "往东走",
+          "here": "loc:witch_hut",
+          "text": "你往东走到了巫婆屋。沼泽里唯一不歪的屋子。门梁上挂着一串骨头和铜片，风一吹就碰出声音。门口在冒烟。\n这里有人：莫尔佳。\n地上有：巫婆的盐。\n莫尔佳：「门口站着的那个人，你是来买的，还是来问的？」\n莫尔佳（沉思）问你：「你想要什么？」"
+        },
+        {
+          "pick": 5,
+          "id": "open:char:witch",
+          "label": "莫尔佳",
+          "here": "loc:witch_hut",
+          "text": "莫尔佳就在你面前。\n一个看不出年纪的女人，坐在门口剥豆子，屋子里冒出来的烟是绿的。"
+        },
+        {
+          "pick": 1,
+          "id": "m:0",
+          "label": "说话",
+          "here": "loc:witch_hut",
+          "text": "你想说什么？"
+        },
+        {
+          "pick": 2,
+          "id": "t:ask",
+          "label": "问一问",
+          "here": "loc:witch_hut",
+          "text": ""
+        },
+        {
+          "pick": 8,
+          "id": "p:ask.know",
+          "label": "问对方知不知道这件内情",
+          "here": "loc:witch_hut",
+          "text": ""
+        },
+        {
+          "pick": 1,
+          "id": "w0:char:witch",
+          "label": "莫尔佳",
+          "here": "loc:witch_hut",
+          "text": ""
+        },
+        {
+          "pick": 2,
+          "id": "w1:secret:ritual_cure",
+          "label": "怎么把换来的东西换回去",
+          "here": "loc:witch_hut",
+          "text": "你问莫尔佳：「你知道怎么把换来的东西换回去？」\n莫尔佳：「拿东西换来的，就得拿东西换回去。还得是对的那样、对的地方、对的时辰。这三样我一次只说一样。」\n莫尔佳告诉你：「我想要银戒指。」"
+        },
+        {
+          "pick": 4,
+          "id": "cancel",
+          "label": "取消",
+          "here": "loc:witch_hut",
+          "text": "你把手收了回来。"
+        },
+        {
+          "pick": 1,
+          "id": "move:north",
+          "label": "往北走",
+          "here": "loc:swamp_mire",
+          "text": "你往北走到了沼泽·泥塘。一片没有底的泥，泥上浮着一层彩虹色的膜。一只青蛙蹲在边上，一动不动。\n这里有人：老呱。\n老呱：「呱。你踩到我家了。」"
+        },
+        {
+          "pick": 3,
+          "id": "move:west",
+          "label": "往西走",
+          "here": "loc:swamp_edge",
+          "text": "你往西走到了沼泽·边缘。水草到这里就变高了。有气泡从泥里冒上来，一个接一个。"
+        },
+        {
+          "pick": 1,
+          "id": "move:north",
+          "label": "往北走",
+          "here": "loc:south_track_north",
+          "text": "你往北走到了南边小路。小路一进沼泽就软了，踩下去冒水。路边插着几根树枝，是给人指路的。"
+        },
+        {
+          "pick": 1,
+          "id": "move:north",
+          "label": "往北走",
+          "here": "loc:south_field_gate",
+          "text": "你往北走到了南野·南口。村子在这里收尾，一条小路插进沼泽去了。路口插着一根插得很歪的树枝。"
+        },
+        {
+          "pick": 1,
+          "id": "move:north",
+          "label": "往北走",
+          "here": "loc:south_field_n4",
+          "text": "你往北走到了南野。远远能看见村子的屋顶，还有屋顶后面那条河。"
+        },
+        {
+          "pick": 1,
+          "id": "move:north",
+          "label": "往北走",
+          "here": "loc:south_lane_mid",
+          "text": "你往北走到了南街。街心有一小堆烧过的纸，风一吹散开，是烧给谁的信。\n地上有：烧了一半的信。\n天黑了。"
+        },
+        {
+          "pick": 1,
+          "id": "move:north",
+          "label": "往北走",
+          "here": "loc:chapel",
+          "text": "你往北走到了小礼拜堂。礼拜堂的门开着一条缝，里面点着一根蜡烛。有人坐在最后一排，一直没有动。\n地上有：半截蜡烛、一束晒干的草。"
+        },
+        {
+          "pick": 1,
+          "id": "move:north",
+          "label": "往北走",
+          "here": "loc:square",
+          "text": "你往北走到了柳渡·广场。广场夜里是空的。四边的屋子都黑着，只有客栈那个方向透出一线黄光，落在门口的土上。"
+        },
+        {
+          "pick": 2,
+          "id": "move:east",
+          "label": "往东走",
+          "here": "loc:square_center",
+          "text": "你往东走到了广场·中央。议事情的地方夜里没有人。地上有一圈被踩实了的干印子——白天有人在这儿站过很久，站完之后走了，谁也没有留下话。"
+        },
+        {
+          "pick": 2,
+          "id": "move:east",
+          "label": "往东走",
+          "here": "loc:square_south",
+          "text": "你往东走到了广场·南头。告示板上的纸被月光照着。上面的字还是看不清——泡过水的纸在夜里都一样是白的。"
+        },
+        {
+          "pick": 2,
+          "id": "move:east",
+          "label": "往东走",
+          "here": "loc:east_lane_south",
+          "text": "你往东走到了东街·南段。窄巷夜里更窄。那只搁在墙角的烟斗已经不在了——有人回来拿走了，或者有人拿走了。"
+        },
+        {
+          "pick": 2,
+          "id": "move:east",
+          "label": "往东走",
+          "here": "loc:wharf_jetty",
+          "text": "你往东走到了埠头·栈桥。栈桥最外面那块板在夜里响得更厉害。水面是黑的，看不见底，也看不见对岸——只有水自己知道它在动。\n这里有人：格里姆。\n地上有：渡船。"
+        },
+        {
+          "pick": 2,
+          "id": "move:east",
+          "label": "往东走",
+          "here": "loc:east_bank_wharf",
+          "text": "你往东走到了对岸·渡口。对岸的柳渡只剩几点油灯，隔得远，像沉在水里。等船的那个人还坐在包袱上——你没有看见她，是她先说了话。\n这里有人：一个在岸边等着的人。"
+        },
+        {
+          "pick": 1,
+          "id": "move:south",
+          "label": "往南走",
+          "here": "loc:east_bank_reeds",
+          "text": "你往南走到了对岸·芦苇。天黑着，看不清。近处的东西只剩个形状。"
+        },
+        {
+          "pick": 2,
+          "id": "move:south",
+          "label": "往南走",
+          "here": "loc:east_bank_track",
+          "text": "你往南走到了对岸·小径。天黑着，看不清。近处的东西只剩个形状。"
+        },
+        {
+          "pick": 2,
+          "id": "move:east",
+          "label": "往东走",
+          "here": "loc:track_fork_lake",
+          "text": "你往东走到了岔路·向湖。天黑着，看不清。近处的东西只剩个形状。\n天亮了。"
+        },
+        {
+          "pick": 1,
+          "id": "move:east",
+          "label": "往东走",
+          "here": "loc:lake_north_shore",
+          "text": "你往东走到了静湖·北岸。湖面平得像一块放着的金属，一丝波纹也没有。岸边的草很软，踩下去不出声，也没有鸟叫——你站了一会儿才发觉，是一直没有鸟叫。"
+        },
+        {
+          "pick": 2,
+          "id": "move:south",
+          "label": "往南走",
+          "here": "loc:lake_birch",
+          "text": "你往南走到了静湖·桦树林。一圈白桦树，树干上刻着许多名字，越往上刻得越用力。"
+        },
+        {
+          "pick": 3,
+          "id": "move:south",
+          "label": "往南走",
+          "here": "loc:lake_keeper_hut",
+          "text": "你往南走到了静湖·守湖人小屋。一间用芦苇和泥糊的屋子，门朝湖开着。屋里的地上铺着草，草上有一个躺过的印子。\n这里有人：老鸦。\n地上有：银戒指。\n老鸦（沉思）问你：「你想要什么？」"
+        },
+        {
+          "pick": 4,
+          "id": "open:item:silver_ring",
+          "label": "银戒指",
+          "here": "loc:lake_keeper_hut",
+          "text": "银戒指就在你面前。\n一枚素银戒指，内壁刻着一个名字，磨得只剩下前两个字：『埃德』。"
+        },
+        {
+          "pick": 1,
+          "id": "m:0",
+          "label": "拿起",
+          "here": "loc:lake_keeper_hut",
+          "text": "你拿起了银戒指。"
+        },
+        {
+          "pick": 1,
+          "id": "move:north",
+          "label": "往北走",
+          "here": "loc:lake_birch",
+          "text": "你往北走到了静湖·桦树林。一圈白桦树，树干上刻着许多名字，越往上刻得越用力。"
+        },
+        {
+          "pick": 1,
+          "id": "move:north",
+          "label": "往北走",
+          "here": "loc:lake_north_shore",
+          "text": "你往北走到了静湖·北岸。湖面平得像一块放着的金属，一丝波纹也没有。岸边的草很软，踩下去不出声，也没有鸟叫——你站了一会儿才发觉，是一直没有鸟叫。"
+        },
+        {
+          "pick": 1,
+          "id": "move:east",
+          "label": "往东走",
+          "here": "loc:lake_shingle",
+          "text": "你往东走到了静湖·石滩。这片石滩不是天然的。是有人在很多年里，一块一块把石头搬到这儿放平的。为什么没人说得清，只知道湖面上要是有动静，这里的石头会比别处先温。\n这里有人：湿衣服的女孩。"
+        },
+        {
+          "pick": 4,
+          "id": "place:0",
+          "label": "蹚过去",
+          "here": "loc:lake_shingle",
+          "text": "水到腰，底下的石头滑。你一步一步挪，找着每一块能踩住的。等你踏上干地，腿已经不是自己的了。\n（掷出 12，对上 9：成了）"
+        },
+        {
+          "pick": 1,
+          "id": "move:east",
+          "label": "往东走",
+          "here": "loc:lake_island",
+          "text": "你往东走到了静湖·湖心岛。湖心那一小块地上立着几块石头，围成一个圈。水把这一圈围得很整齐。\n这里有人：水下的东西。"
+        },
+        {
+          "pick": 3,
+          "id": "open:char:lake_spirit",
+          "label": "水下的东西",
+          "here": "loc:lake_island",
+          "text": "水下的东西就在你面前。\n水面上看不出什么。你看着看着，会发现水里有一块地方比别处暗，而且它在跟着你转。"
+        },
+        {
+          "pick": 2,
+          "id": "m:1",
+          "label": "给东西",
+          "here": "loc:lake_island",
+          "text": "用哪一样？"
+        },
+        {
+          "pick": 1,
+          "id": "pick:item:silver_ring",
+          "label": "银戒指",
+          "here": "loc:lake_island",
+          "text": "你把银戒指给了水下的东西。\n水下的东西：「（水面上的暗处停住了，慢慢沉了下去。）」"
+        }
+      ]
+    },
+    "secret_kept": {
+      "here": "loc:castle_hall",
+      "tick": 233,
+      "stage": "ending",
+      "ending": null,
+      "endingFacts": [
+        "ending(story:main, ending:new_ruler)",
+        "ending(story:main, ending:secret_kept)"
+      ],
+      "knowledge": [
+        "knows(player, secret:kings_sleep)"
+      ],
+      "sealHolder": "char:queen",
+      "held": [],
+      "asleep": true,
+      "paid": true,
+      "picks": [
+        2,
+        3,
+        3,
+        3,
+        3,
+        3,
+        2,
+        2,
+        2,
+        2,
+        1,
+        1,
+        1,
+        1,
+        1,
+        2,
+        3,
+        3,
+        4,
+        4,
+        5,
+        1,
+        2,
+        8,
+        1,
+        3,
+        4,
+        1,
+        2,
+        2,
+        2,
+        2,
+        1,
+        2,
+        3,
+        2,
+        3,
+        2,
+        1,
+        2,
+        3,
+        1,
+        2,
+        1,
+        1,
+        5,
+        1,
+        1,
+        8,
+        31,
+        1,
+        4
+      ],
+      "actions": [
+        {
+          "pick": 2,
+          "id": "move:south",
+          "label": "往南走",
+          "here": "loc:queen_chamber_door",
+          "text": "你往南走到了王后寝宫外。这扇门是那一年大旱之后打的。国王说要一扇能关住声音的门。铜是最后钉上去的，钉的时候王后在旁边看着，一句话没说。\n这里有人：伊瑟、莉。"
+        },
+        {
+          "pick": 3,
+          "id": "move:south",
+          "label": "往南走",
+          "here": "loc:castle_hall",
+          "text": "你往南走到了银冠堡·大厅。大厅里多了一个人。上次空着的那个角落，现在站着一个拿酒杯的人，站了很久，杯里的酒已经温了。\n这里有人：塞维尔、阿德里安。"
+        },
+        {
+          "pick": 3,
+          "id": "move:south",
+          "label": "往南走",
+          "here": "loc:castle_outer",
+          "text": "你往南走到了银冠堡·外庭。城堡的外庭，石头地面干净得没有一片叶子。卫兵站在门边，眼睛看着远处。\n这里有人：洛恩、洛德。"
+        },
+        {
+          "pick": 3,
+          "id": "move:south",
+          "label": "往南走",
+          "here": "loc:cathedral_front",
+          "text": "你往南走到了大教堂·门前。大教堂的门有两个人那么高，门上的铜钉被人摸得发亮。台阶被坐得很光——很多人在这儿坐过，现在没有人。"
+        },
+        {
+          "pick": 3,
+          "id": "move:south",
+          "label": "往南走",
+          "here": "loc:city_fountain",
+          "text": "你往南走到了广场·喷泉。喷泉还在喷，但水池里的水是浑的。池底沉着铜板，没有人捞。\n这里有人：妮。\n妮（沉思）问你：「你想要什么？」"
+        },
+        {
+          "pick": 3,
+          "id": "move:south",
+          "label": "往南走",
+          "here": "loc:market_west",
+          "text": "你往南走到了市集·西头。卖布的摊子收了半边，剩下的布挂在绳上，风一吹鼓起来又落下去。\n这里有人：苔丝。\n地上有：一个酸苹果。"
+        },
+        {
+          "pick": 2,
+          "id": "move:east",
+          "label": "往东走",
+          "here": "loc:market_butcher",
+          "text": "你往东走到了市集·肉铺。肉铺的钩子空了一大半。老板在磨刀，磨得很慢，磨一会儿停一会儿。\n这里有人：格蕾塔。"
+        },
+        {
+          "pick": 2,
+          "id": "move:east",
+          "label": "往东走",
+          "here": "loc:market_east",
+          "text": "你往东走到了市集·东头。东头的摊子卖的是旧东西，刀、扣子、没有配对的靴子。摊主在打盹。\n这里有人：佩尔、罗普。\n地上有：一块铁锭、王印的条子。"
+        },
+        {
+          "pick": 2,
+          "id": "move:east",
+          "label": "往东走",
+          "here": "loc:city_gate_east",
+          "text": "你往东走到了银冠城·东门。东门这边比南门安静。门洞里坐着一个打瞌睡的守门人，枪靠在墙上。\n这里有人：一个靠着门洞打盹的守卫。"
+        },
+        {
+          "pick": 2,
+          "id": "move:east",
+          "label": "往东走",
+          "here": "loc:east_bank_south",
+          "text": "你往东走到了对岸·南头。小径在这里并进一条更宽的路，路上有碎瓦和从城里吹出来的灰。"
+        },
+        {
+          "pick": 1,
+          "id": "move:north",
+          "label": "往北走",
+          "here": "loc:riverside_track_s",
+          "text": "你往北走到了沿河小径·南段。河在这里变宽，对岸的柳渡只剩一条细线。\n天黑了。"
+        },
+        {
+          "pick": 1,
+          "id": "move:north",
+          "label": "往北走",
+          "here": "loc:riverside_track",
+          "text": "你往北走到了沿河小径。天黑着，看不清。近处的东西只剩个形状。"
+        },
+        {
+          "pick": 1,
+          "id": "move:north",
+          "label": "往北走",
+          "here": "loc:east_bank_track",
+          "text": "你往北走到了对岸·小径。天黑着，看不清。近处的东西只剩个形状。"
+        },
+        {
+          "pick": 1,
+          "id": "move:north",
+          "label": "往北走",
+          "here": "loc:east_bank_reeds",
+          "text": "你往北走到了对岸·芦苇。天黑着，看不清。近处的东西只剩个形状。"
+        },
+        {
+          "pick": 1,
+          "id": "move:north",
+          "label": "往北走",
+          "here": "loc:east_bank_wharf",
+          "text": "你往北走到了对岸·渡口。对岸的柳渡只剩几点油灯，隔得远，像沉在水里。等船的那个人还坐在包袱上——你没有看见她，是她先说了话。\n这里有人：一个在岸边等着的人。"
+        },
+        {
+          "pick": 2,
+          "id": "move:west",
+          "label": "往西走",
+          "here": "loc:wharf_jetty",
+          "text": "你往西走到了埠头·栈桥。栈桥最外面那块板在夜里响得更厉害。水面是黑的，看不见底，也看不见对岸——只有水自己知道它在动。\n这里有人：格里姆。\n地上有：渡船。"
+        },
+        {
+          "pick": 3,
+          "id": "move:south",
+          "label": "往南走",
+          "here": "loc:inn_back",
+          "text": "你往南走到了客栈·后堂。后堂桌上还摆着那副牌，没有人收。窗外的河是黑的，什么也看不见——白天这扇窗对着水。\n地上有：后堂那张床。"
+        },
+        {
+          "pick": 3,
+          "id": "move:west",
+          "label": "往西走",
+          "here": "loc:inn",
+          "text": "你往西走到了三只鸦客栈。炉子还没灭。坐着的人比白天少，说话的声音也低，没有人往门口看。\n这里有人：老柯、玛尔塔。\n地上有：一碗炖菜、一壶酒。"
+        },
+        {
+          "pick": 4,
+          "id": "move:west",
+          "label": "往西走",
+          "here": "loc:south_lane_east",
+          "text": "你往西走到了南街·东段。客栈里的声音到夜里反而清楚。有人在唱，唱到一半停了，然后是一阵笑，笑得也不像白天。"
+        },
+        {
+          "pick": 4,
+          "id": "move:west",
+          "label": "往西走",
+          "here": "loc:chapel_altar",
+          "text": "你往西走到了小礼拜堂·祭坛。祭坛上只剩一根蜡烛。另一根烧完了，蜡流到台面上，凝成一片，边缘已经发灰。\n这里有人：布兰。"
+        },
+        {
+          "pick": 5,
+          "id": "open:char:old_priest",
+          "label": "布兰",
+          "here": "loc:chapel_altar",
+          "text": "布兰就在你面前。\n一个背驼得很厉害的老人，法衣洗得发白，手指一直在数一串磨光了的念珠。"
+        },
+        {
+          "pick": 1,
+          "id": "m:0",
+          "label": "说话",
+          "here": "loc:chapel_altar",
+          "text": "你想说什么？"
+        },
+        {
+          "pick": 2,
+          "id": "t:ask",
+          "label": "问一问",
+          "here": "loc:chapel_altar",
+          "text": ""
+        },
+        {
+          "pick": 8,
+          "id": "p:ask.know",
+          "label": "问对方知不知道这件内情",
+          "here": "loc:chapel_altar",
+          "text": ""
+        },
+        {
+          "pick": 1,
+          "id": "w0:char:old_priest",
+          "label": "布兰",
+          "here": "loc:chapel_altar",
+          "text": ""
+        },
+        {
+          "pick": 3,
+          "id": "w1:secret:lake_bargain",
+          "label": "静湖畔的旧约",
+          "here": "loc:chapel_altar",
+          "text": "你问布兰：「你知道静湖畔的旧约？」\n布兰：「水要东西，人要水。写下那一笔的时候，两边都以为是暂时的。……二十年了。」\n布兰告诉你：「我想要银戒指。」\n布兰（沉思）问你：「你想要什么？」\n几件原本不相干的事在你脑子里对上了——你知道自己该往哪儿走了。\n天亮了。\n（有些事你比以前看得明白了。）"
+        },
+        {
+          "pick": 4,
+          "id": "cancel",
+          "label": "取消",
+          "here": "loc:chapel_altar",
+          "text": "你把手收了回来。"
+        },
+        {
+          "pick": 1,
+          "id": "move:north",
+          "label": "往北走",
+          "here": "loc:square_center",
+          "text": "你往北走到了广场·中央。广场正中间空着，是村里议事情的地方。今天也空着，人都不太愿意站在一处。"
+        },
+        {
+          "pick": 2,
+          "id": "move:east",
+          "label": "往东走",
+          "here": "loc:square_south",
+          "text": "你往东走到了广场·南头。南头有一块压着石头的告示板，上面那张纸被雨水泡得看不清字。"
+        },
+        {
+          "pick": 2,
+          "id": "move:east",
+          "label": "往东走",
+          "here": "loc:east_lane_south",
+          "text": "你往东走到了东街·南段。再往前就是客栈的后门和几条窄巷。巷子深处本来有说话的声音，你走进去就没了。墙角搁着半只烟斗，还是温的。"
+        },
+        {
+          "pick": 2,
+          "id": "move:east",
+          "label": "往东走",
+          "here": "loc:wharf_jetty",
+          "text": "你往东走到了埠头·栈桥。这个栈桥换过四回木板。每一次换，格里姆都在场，每一次都不是他换的。他说他是摆渡的，不是木匠。\n这里有人：格里姆。\n地上有：渡船。"
+        },
+        {
+          "pick": 2,
+          "id": "move:east",
+          "label": "往东走",
+          "here": "loc:east_bank_wharf",
+          "text": "你往东走到了对岸·渡口。这个渡口比柳渡那个早。早先两岸的人都从这边上船，后来水位退了，船靠不了，才在柳渡那边重新开的。旧木桩还立着，没有人拔。\n这里有人：一个在岸边等着的人。"
+        },
+        {
+          "pick": 1,
+          "id": "move:south",
+          "label": "往南走",
+          "here": "loc:east_bank_reeds",
+          "text": "你往南走到了对岸·芦苇。芦苇比人高，里面有一条被压出来的道。走了这么久还没见人。"
+        },
+        {
+          "pick": 2,
+          "id": "move:south",
+          "label": "往南走",
+          "here": "loc:east_bank_track",
+          "text": "你往南走到了对岸·小径。一条沿河的硬土小径，长着车辙以外的地方全是草。"
+        },
+        {
+          "pick": 3,
+          "id": "move:south",
+          "label": "往南走",
+          "here": "loc:riverside_track",
+          "text": "你往南走到了沿河小径。小径贴着河走，一边是水，一边是一道没有人家的荒坡。"
+        },
+        {
+          "pick": 2,
+          "id": "move:south",
+          "label": "往南走",
+          "here": "loc:riverside_track_s",
+          "text": "你往南走到了沿河小径·南段。河在这里变宽，对岸的柳渡只剩一条细线。"
+        },
+        {
+          "pick": 3,
+          "id": "move:south",
+          "label": "往南走",
+          "here": "loc:east_bank_south",
+          "text": "你往南走到了对岸·南头。小径在这里并进一条更宽的路，路上有碎瓦和从城里吹出来的灰。"
+        },
+        {
+          "pick": 2,
+          "id": "move:east",
+          "label": "往东走",
+          "here": "loc:city_gate_east",
+          "text": "你往东走到了银冠城·东门。东门这边比南门安静。门洞里坐着一个打瞌睡的守门人，枪靠在墙上。\n这里有人：一个靠着门洞打盹的守卫。"
+        },
+        {
+          "pick": 1,
+          "id": "move:north",
+          "label": "往北走",
+          "here": "loc:cathedral_lane",
+          "text": "你往北走到了教堂后巷。巷子窄得两个人错不开身。墙根下有一扇窗，窗里是档案室的灯。窗台上摆着一只空碗。"
+        },
+        {
+          "pick": 2,
+          "id": "move:west",
+          "label": "往西走",
+          "here": "loc:herb_market",
+          "text": "你往西走到了药市。这条街原本是卖布的。有一年旱，布卖不动，药倒抢手，一夜之间全改行了。现在的摊主里还有一半是当年卖布的，招牌没换，字底下能看出旧痕迹。\n这里有人：卡西安、一个抱着孩子的人。"
+        },
+        {
+          "pick": 3,
+          "id": "move:west",
+          "label": "往西走",
+          "here": "loc:city_inn",
+          "text": "你往西走到了金鹿客栈。城里最好的客栈。炉火烧得旺，坐满了人，但说话的人很少，都在听别人说。\n这里有人：巴托、奇普。\n天黑了。"
+        },
+        {
+          "pick": 1,
+          "id": "move:north",
+          "label": "往北走",
+          "here": "loc:cathedral",
+          "text": "你往北走到了大教堂。彩窗变成几块深色的方。长椅上没有人，只有最前面那个位置还跪着一个人，一动不动。蜡烛是新的——有人刚给它换过。\n这里有人：伊尔玛、一个跪着的人。\n地上有：旧年志、一张干燥的纸、大教堂的钟。\n伊尔玛：「这里要安静。……你也是来要东西的？」\n一个跪着的人：「（他没有回头。）门在你后面。你要出去就把门带上。」"
+        },
+        {
+          "pick": 2,
+          "id": "move:west",
+          "label": "往西走",
+          "here": "loc:cathedral_front",
+          "text": "你往西走到了大教堂·门前。天黑着，看不清。近处的东西只剩个形状。"
+        },
+        {
+          "pick": 1,
+          "id": "move:north",
+          "label": "往北走",
+          "here": "loc:castle_outer",
+          "text": "你往北走到了银冠堡·外庭。外庭夜里只有两侧墙上的火把，地面被照成一条一条的。卫兵的影子在地上很长，跟着他一起动。城堡里面没有灯，只有窗——一层一层的，全是黑的，除了最高那一层的角落。\n这里有人：洛恩、洛德。\n洛恩（沉思）问你：「你想要什么？」\n洛德（沉思）问你：「你想要什么？」"
+        },
+        {
+          "pick": 1,
+          "id": "move:north",
+          "label": "往北走",
+          "here": "loc:castle_hall",
+          "text": "你往北走到了银冠堡·大厅。大厅里没有点灯。你只能看见几扇高窗外面的一点天光，落在地上是几块淡的。旗帜在黑暗里像垂着的布。壁上有一处火把的位置，是空的。\n这里有人：塞维尔、阿德里安。"
+        },
+        {
+          "pick": 5,
+          "id": "open:char:steward",
+          "label": "塞维尔",
+          "here": "loc:castle_hall",
+          "text": "塞维尔就在你面前。\n一个穿深色袍子的中年男人，胡子修得很整齐，手上总拿着一卷没展开的东西。"
+        },
+        {
+          "pick": 1,
+          "id": "m:0",
+          "label": "说话",
+          "here": "loc:castle_hall",
+          "text": "你想说什么？"
+        },
+        {
+          "pick": 1,
+          "id": "t:tell",
+          "label": "说一下",
+          "here": "loc:castle_hall",
+          "text": ""
+        },
+        {
+          "pick": 8,
+          "id": "p:tell.know",
+          "label": "说他知不知情",
+          "here": "loc:castle_hall",
+          "text": ""
+        },
+        {
+          "pick": 31,
+          "id": "w0:player",
+          "label": "你",
+          "here": "loc:castle_hall",
+          "text": ""
+        },
+        {
+          "pick": 1,
+          "id": "w1:secret:kings_sleep",
+          "label": "国王为什么不醒",
+          "here": "loc:castle_hall",
+          "text": "你跟塞维尔说你知道国王为什么不醒。\n塞维尔：「（他没有惊讶。他把手里那卷东西转了半圈，转到正面，摊开。）哦。（他抬眼看你。）那么现在有三个人知道。你可以让它是三个人，也可以让它是一个人。」"
+        },
+        {
+          "pick": 4,
+          "id": "cancel",
+          "label": "取消",
+          "here": "loc:castle_hall",
+          "text": "你把手收了回来。"
+        }
+      ]
+    },
+    "walked_away": {
+      "here": "loc:west_boundary",
+      "tick": 203,
+      "stage": "ending",
+      "ending": null,
+      "endingFacts": [
+        "ending(story:main, ending:new_ruler)",
+        "ending(story:main, ending:walked_away)"
+      ],
+      "knowledge": [],
+      "sealHolder": "char:queen",
+      "held": [],
+      "asleep": true,
+      "paid": false,
+      "picks": [
+        2,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        4,
+        2,
+        2
+      ],
+      "actions": [
+        {
+          "pick": 2,
+          "id": "move:south",
+          "label": "往南走",
+          "here": "loc:queen_chamber_door",
+          "text": "你往南走到了王后寝宫外。这扇门是那一年大旱之后打的。国王说要一扇能关住声音的门。铜是最后钉上去的，钉的时候王后在旁边看着，一句话没说。\n这里有人：伊瑟、莉。"
+        },
+        {
+          "pick": 3,
+          "id": "move:south",
+          "label": "往南走",
+          "here": "loc:castle_hall",
+          "text": "你往南走到了银冠堡·大厅。大厅里多了一个人。上次空着的那个角落，现在站着一个拿酒杯的人，站了很久，杯里的酒已经温了。\n这里有人：塞维尔、阿德里安。"
+        },
+        {
+          "pick": 3,
+          "id": "move:south",
+          "label": "往南走",
+          "here": "loc:castle_outer",
+          "text": "你往南走到了银冠堡·外庭。城堡的外庭，石头地面干净得没有一片叶子。卫兵站在门边，眼睛看着远处。\n这里有人：洛恩、洛德。"
+        },
+        {
+          "pick": 3,
+          "id": "move:south",
+          "label": "往南走",
+          "here": "loc:cathedral_front",
+          "text": "你往南走到了大教堂·门前。大教堂的门有两个人那么高，门上的铜钉被人摸得发亮。台阶被坐得很光——很多人在这儿坐过，现在没有人。"
+        },
+        {
+          "pick": 3,
+          "id": "move:south",
+          "label": "往南走",
+          "here": "loc:city_fountain",
+          "text": "你往南走到了广场·喷泉。喷泉还在喷，但水池里的水是浑的。池底沉着铜板，没有人捞。\n这里有人：妮。\n妮（沉思）问你：「你想要什么？」"
+        },
+        {
+          "pick": 3,
+          "id": "move:south",
+          "label": "往南走",
+          "here": "loc:market_west",
+          "text": "你往南走到了市集·西头。卖布的摊子收了半边，剩下的布挂在绳上，风一吹鼓起来又落下去。\n这里有人：苔丝。\n地上有：一个酸苹果。"
+        },
+        {
+          "pick": 3,
+          "id": "move:south",
+          "label": "往南走",
+          "here": "loc:city_wall_west",
+          "text": "你往南走到了城墙·西段。城墙很高，墙根下有人搭了个小棚子，棚里晒着药草。"
+        },
+        {
+          "pick": 4,
+          "id": "move:west",
+          "label": "往西走",
+          "here": "loc:west_gate",
+          "text": "你往西走到了西关·城门。城的西门比另外两座小，门洞里没有守卫，只有一扇半开着的门。门板上钉着一块牌子，字被磨平了。"
+        },
+        {
+          "pick": 2,
+          "id": "move:south",
+          "label": "往南走",
+          "here": "loc:west_road",
+          "text": "你往南走到了西关·驿道。一条往西去的土路。路两边的草长得很高，说明这条路上近来没多少人走。"
+        },
+        {
+          "pick": 2,
+          "id": "move:south",
+          "label": "往南走",
+          "here": "loc:west_boundary",
+          "text": "你往南走到了西关·界碑。路边立着一块半人高的界碑，碑上刻着王国的边界。再往前走，就是别的王国了，没有人会问你从哪来，也没有人会问你带走了什么。\n这里有人：一个坐在界碑上的人。\n一个坐在界碑上的人：「坐下歇歇。你要走的话，我不拦。」"
+        }
+      ]
+    }
+  },
+  "originalGift": {
+    "choiceNumber": 296,
+    "here": "loc:queen_chamber_door",
+    "tick": 177,
+    "stage": "ending",
+    "ending": null,
+    "endingFacts": [
+      "ending(story:main, ending:new_ruler)"
+    ],
+    "knowledge": [],
+    "sealHolder": "char:queen",
+    "held": [
+      "铜币"
+    ],
+    "asleep": true,
+    "paid": false,
+    "action": {
+      "pick": 2,
+      "id": "pick:item:royal_seal",
+      "label": "王印",
+      "here": "loc:queen_chamber_door",
+      "text": "你把王印给了伊瑟。\n伊瑟：「（她没有立刻伸手，先看了你一眼。）」\n你把几件原本不相干的事对上了。它们合起来只有一个样子——你现在知道是怎么回事了。\n你知道它为什么睡着了。可知道原因不会让它醒——你还得知道该拿什么去换。\n东西拿到了。现在缺的是地方和时辰。\n城门开了。有人在你身后说话，你没有听清是谁。这件事从这一刻起不归你管了。"
+    }
+  },
+  "fromOpening": {
+    "firstOutcome": {
+      "here": "loc:west_boundary",
+      "tick": 20,
+      "stage": "ending",
+      "ending": null,
+      "endingFacts": [
+        "ending(story:main, ending:walked_away)"
+      ],
+      "knowledge": [],
+      "sealHolder": null,
+      "held": [
+        "铜币×2",
+        "一块黑面包"
+      ],
+      "asleep": true,
+      "paid": false
+    },
+    "final": {
+      "here": "loc:castle_hall",
+      "tick": 58,
+      "stage": "ending",
+      "ending": null,
+      "endingFacts": [
+        "ending(story:main, ending:walked_away)",
+        "ending(story:main, ending:secret_kept)"
+      ],
+      "knowledge": [
+        "knows(player, secret:kings_sleep)"
+      ],
+      "sealHolder": null,
+      "held": [
+        "铜币×2",
+        "一块黑面包"
+      ],
+      "asleep": true,
+      "paid": true
+    },
+    "actions": [
+      {
+        "pick": 3,
+        "id": "move:south",
+        "label": "往南走",
+        "here": "loc:square_well",
+        "text": "你往南走到了广场·井台。井台边的石头被绳子磨出深深的沟。井绳不见了，只剩下一个空钩子。\n地上有：井桶。"
+      },
+      {
+        "pick": 3,
+        "id": "move:south",
+        "label": "往南走",
+        "here": "loc:square_center",
+        "text": "你往南走到了广场·中央。广场正中间空着，是村里议事情的地方。今天也空着，人都不太愿意站在一处。"
+      },
+      {
+        "pick": 2,
+        "id": "move:east",
+        "label": "往东走",
+        "here": "loc:square_south",
+        "text": "你往东走到了广场·南头。南头有一块压着石头的告示板，上面那张纸被雨水泡得看不清字。"
+      },
+      {
+        "pick": 2,
+        "id": "move:east",
+        "label": "往东走",
+        "here": "loc:east_lane_south",
+        "text": "你往东走到了东街·南段。再往前就是客栈的后门和几条窄巷。巷子深处本来有说话的声音，你走进去就没了。墙角搁着半只烟斗，还是温的。"
+      },
+      {
+        "pick": 2,
+        "id": "move:east",
+        "label": "往东走",
+        "here": "loc:wharf_jetty",
+        "text": "你往东走到了埠头·栈桥。几块木板搭到水面上，最外面那块踩上去会晃。水面上的浮萍被什么东西拨开一道缝。\n这里有人：格里姆。\n地上有：渡船。\n格里姆：「渡船在那边。要去对岸，得先说清楚你带什么。」\n格里姆：「王上还睡着。船也不让往上游走了。」\n你站了一会儿才动。往北的那条路，今天有人走。"
+      },
+      {
+        "pick": 5,
+        "id": "open:char:ferryman",
+        "label": "格里姆",
+        "here": "loc:wharf_jetty",
+        "text": "格里姆就在你面前。\n一个瘦高的中年人，手上的茧比渔夫还厚。总在摆弄绳子，说话时眼睛看着河。"
+      },
+      {
+        "pick": 2,
+        "id": "m:1",
+        "label": "给东西",
+        "here": "loc:wharf_jetty",
+        "text": "用哪一样？"
+      },
+      {
+        "pick": 1,
+        "id": "pick:item:coin",
+        "label": "铜币×3",
+        "here": "loc:wharf_jetty",
+        "text": "你把铜币给了格里姆。\n格里姆：「……嗯。（他把硬币翻过来看反面，看了很久。）」"
+      },
+      {
+        "pick": 4,
+        "id": "cancel",
+        "label": "取消",
+        "here": "loc:wharf_jetty",
+        "text": "你把手收了回来。"
+      },
+      {
+        "pick": 2,
+        "id": "move:east",
+        "label": "往东走",
+        "here": "loc:east_bank_wharf",
+        "text": "你往东走到了对岸·渡口。河这边也有一个埠头，比柳渡那个小。木桩上系着一条旧渡船，绳子发绿。回头看，村子在西边，烟从几根烟囱里直着升上去。\n这里有人：一个在岸边等着的人。\n一个在岸边等着的人：「（她没有回头。）船今天不来了。你要过河，往那边走。」"
+      },
+      {
+        "pick": 1,
+        "id": "move:south",
+        "label": "往南走",
+        "here": "loc:east_bank_reeds",
+        "text": "你往南走到了对岸·芦苇。芦苇比人高，里面有一条被压出来的道。走了这么久还没见人。"
+      },
+      {
+        "pick": 2,
+        "id": "move:south",
+        "label": "往南走",
+        "here": "loc:east_bank_track",
+        "text": "你往南走到了对岸·小径。一条沿河的硬土小径，长着车辙以外的地方全是草。"
+      },
+      {
+        "pick": 3,
+        "id": "move:south",
+        "label": "往南走",
+        "here": "loc:riverside_track",
+        "text": "你往南走到了沿河小径。小径贴着河走，一边是水，一边是一道没有人家的荒坡。"
+      },
+      {
+        "pick": 2,
+        "id": "move:south",
+        "label": "往南走",
+        "here": "loc:riverside_track_s",
+        "text": "你往南走到了沿河小径·南段。河在这里变宽，对岸的柳渡只剩一条细线。"
+      },
+      {
+        "pick": 3,
+        "id": "move:south",
+        "label": "往南走",
+        "here": "loc:east_bank_south",
+        "text": "你往南走到了对岸·南头。小径在这里并进一条更宽的路，路上有碎瓦和从城里吹出来的灰。\n天黑了。"
+      },
+      {
+        "pick": 2,
+        "id": "move:east",
+        "label": "往东走",
+        "here": "loc:city_gate_east",
+        "text": "你往东走到了银冠城·东门。门洞里点着一盏灯，光只照到门口三尺。守门的人靠着墙，枪在灯影外面。城里有人在很远处敲什么东西，一下一下。\n这里有人：一个靠着门洞打盹的守卫。\n一个靠着门洞打盹的守卫：「（他眼睛没睁开。）东门。走吧。」\n城门在你背后合上，回声在门洞里绕了两圈才散。"
+      },
+      {
+        "pick": 3,
+        "id": "move:south",
+        "label": "往南走",
+        "here": "loc:city_corner_se",
+        "text": "你往南走到了城·东南角楼。天黑着，看不清。近处的东西只剩个形状。"
+      },
+      {
+        "pick": 2,
+        "id": "move:west",
+        "label": "往西走",
+        "here": "loc:lane_east",
+        "text": "你往西走到了东门内巷。天黑着，看不清。近处的东西只剩个形状。"
+      },
+      {
+        "pick": 3,
+        "id": "move:west",
+        "label": "往西走",
+        "here": "loc:city_gate_south",
+        "text": "你往西走到了银冠城·南门。天黑着，看不清。近处的东西只剩个形状。\n这里有人：一个坐在城门口的人、一个披斗篷的人、提姆。\n一个坐在城门口的人：「行行好。……要不，坐下听我说两句也行。」\n一个披斗篷的人：「别回头。你听着就行。」"
+      },
+      {
+        "pick": 4,
+        "id": "move:west",
+        "label": "往西走",
+        "here": "loc:city_wall_west",
+        "text": "你往西走到了城墙·西段。天黑着，看不清。近处的东西只剩个形状。"
+      },
+      {
+        "pick": 4,
+        "id": "move:west",
+        "label": "往西走",
+        "here": "loc:west_gate",
+        "text": "你往西走到了西关·城门。天黑着，看不清。近处的东西只剩个形状。"
+      },
+      {
+        "pick": 2,
+        "id": "move:south",
+        "label": "往南走",
+        "here": "loc:west_road",
+        "text": "你往南走到了西关·驿道。天黑着，看不清。近处的东西只剩个形状。"
+      },
+      {
+        "pick": 2,
+        "id": "move:south",
+        "label": "往南走",
+        "here": "loc:west_boundary",
+        "text": "你往南走到了西关·界碑。天黑着，看不清。近处的东西只剩个形状。\n这里有人：一个坐在界碑上的人。\n一个坐在界碑上的人：「坐下歇歇。你要走的话，我不拦。」\n你把几件原本不相干的事对上了。它们合起来只有一个样子——你现在知道是怎么回事了。\n你知道它为什么睡着了。可知道原因不会让它醒——你还得知道该拿什么去换。\n东西拿到了。现在缺的是地方和时辰。\n界碑在这儿。再往前就不是柳渡了。你走了这么远，什么也没做——而世界没有等你。"
+      },
+      {
+        "pick": 1,
+        "id": "move:north",
+        "label": "往北走",
+        "here": "loc:west_road",
+        "text": "你往北走到了西关·驿道。天黑着，看不清。近处的东西只剩个形状。"
+      },
+      {
+        "pick": 1,
+        "id": "move:north",
+        "label": "往北走",
+        "here": "loc:west_gate",
+        "text": "你往北走到了西关·城门。天黑着，看不清。近处的东西只剩个形状。\n天亮了。"
+      },
+      {
+        "pick": 1,
+        "id": "move:east",
+        "label": "往东走",
+        "here": "loc:city_wall_west",
+        "text": "你往东走到了城墙·西段。城墙很高，墙根下有人搭了个小棚子，棚里晒着药草。"
+      },
+      {
+        "pick": 1,
+        "id": "move:north",
+        "label": "往北走",
+        "here": "loc:market_west",
+        "text": "你往北走到了市集·西头。卖布的摊子收了半边，剩下的布挂在绳上，风一吹鼓起来又落下去。\n这里有人：苔丝。\n地上有：一个酸苹果。\n苔丝：「买药？还是买话？这两样价钱不一样。」"
+      },
+      {
+        "pick": 2,
+        "id": "move:east",
+        "label": "往东走",
+        "here": "loc:market_butcher",
+        "text": "你往东走到了市集·肉铺。肉铺的钩子空了一大半。老板在磨刀，磨得很慢，磨一会儿停一会儿。\n这里有人：格蕾塔。\n格蕾塔：「要什么？今天的还剩下半扇。」"
+      },
+      {
+        "pick": 2,
+        "id": "move:east",
+        "label": "往东走",
+        "here": "loc:market_east",
+        "text": "你往东走到了市集·东头。东头的摊子卖的是旧东西，刀、扣子、没有配对的靴子。摊主在打盹。\n这里有人：佩尔、罗普。\n地上有：一块铁锭、王印的条子。\n佩尔：「你是来交税的？今年……今年还没开始收。」\n罗普：「看货？随便看。别碰那堆刀子。」"
+      },
+      {
+        "pick": 2,
+        "id": "move:east",
+        "label": "往东走",
+        "here": "loc:city_gate_east",
+        "text": "你往东走到了银冠城·东门。东门这边比南门安静。门洞里坐着一个打瞌睡的守门人，枪靠在墙上。\n这里有人：一个靠着门洞打盹的守卫。"
+      },
+      {
+        "pick": 2,
+        "id": "move:east",
+        "label": "往东走",
+        "here": "loc:east_bank_south",
+        "text": "你往东走到了对岸·南头。小径在这里并进一条更宽的路，路上有碎瓦和从城里吹出来的灰。"
+      },
+      {
+        "pick": 1,
+        "id": "move:north",
+        "label": "往北走",
+        "here": "loc:riverside_track_s",
+        "text": "你往北走到了沿河小径·南段。河在这里变宽，对岸的柳渡只剩一条细线。"
+      },
+      {
+        "pick": 1,
+        "id": "move:north",
+        "label": "往北走",
+        "here": "loc:riverside_track",
+        "text": "你往北走到了沿河小径。小径贴着河走，一边是水，一边是一道没有人家的荒坡。"
+      },
+      {
+        "pick": 1,
+        "id": "move:north",
+        "label": "往北走",
+        "here": "loc:east_bank_track",
+        "text": "你往北走到了对岸·小径。一条沿河的硬土小径，长着车辙以外的地方全是草。"
+      },
+      {
+        "pick": 1,
+        "id": "move:north",
+        "label": "往北走",
+        "here": "loc:east_bank_reeds",
+        "text": "你往北走到了对岸·芦苇。芦苇比人高，里面有一条被压出来的道。走了这么久还没见人。"
+      },
+      {
+        "pick": 1,
+        "id": "move:north",
+        "label": "往北走",
+        "here": "loc:east_bank_wharf",
+        "text": "你往北走到了对岸·渡口。河这边也有一个埠头，比柳渡那个小。木桩上系着一条旧渡船，绳子发绿。回头看，村子在西边，烟从几根烟囱里直着升上去。\n这里有人：一个在岸边等着的人。"
+      },
+      {
+        "pick": 2,
+        "id": "move:west",
+        "label": "往西走",
+        "here": "loc:wharf_jetty",
+        "text": "你往西走到了埠头·栈桥。几块木板搭到水面上，最外面那块踩上去会晃。水面上的浮萍被什么东西拨开一道缝。\n这里有人：格里姆。\n地上有：渡船。"
+      },
+      {
+        "pick": 3,
+        "id": "move:south",
+        "label": "往南走",
+        "here": "loc:inn_back",
+        "text": "你往南走到了客栈·后堂。后堂比前面暗，摆着一张长桌，桌上有没收拾的牌和一只空碗。窗户正对着河。\n这里有人：玛尔塔。\n地上有：后堂那张床。\n玛尔塔：「进来坐吧，汤还有，酒要省着喝。」\n玛尔塔走开了。"
+      },
+      {
+        "pick": 3,
+        "id": "move:west",
+        "label": "往西走",
+        "here": "loc:inn",
+        "text": "你往西走到了三只鸦客栈。河边这间客栈是柳渡唯一还热闹的地方。梁上真的挂着三只晒干的乌鸦。桌上有酒、有汤、有听不完的话。\n这里有人：老柯。\n地上有：一碗炖菜、一壶酒。\n老柯：「坐下。别急着问，先让我把这一口喝完。」\n老柯（沉思）问你：「你想要什么？」\n老柯走开了。\n洛可走了过来。\n天黑了。"
+      },
+      {
+        "pick": 4,
+        "id": "move:west",
+        "label": "往西走",
+        "here": "loc:south_lane_east",
+        "text": "你往西走到了南街·东段。客栈里的声音到夜里反而清楚。有人在唱，唱到一半停了，然后是一阵笑，笑得也不像白天。"
+      },
+      {
+        "pick": 4,
+        "id": "move:west",
+        "label": "往西走",
+        "here": "loc:chapel_altar",
+        "text": "你往西走到了小礼拜堂·祭坛。祭坛上只剩一根蜡烛。另一根烧完了，蜡流到台面上，凝成一片，边缘已经发灰。\n这里有人：布兰。\n布兰：「孩子，坐吧。这屋子里能坐的地方不多，能说的话也很少。」"
+      },
+      {
+        "pick": 5,
+        "id": "open:char:old_priest",
+        "label": "布兰",
+        "here": "loc:chapel_altar",
+        "text": "布兰就在你面前。\n一个背驼得很厉害的老人，法衣洗得发白，手指一直在数一串磨光了的念珠。"
+      },
+      {
+        "pick": 1,
+        "id": "m:0",
+        "label": "说话",
+        "here": "loc:chapel_altar",
+        "text": "你想说什么？"
+      },
+      {
+        "pick": 2,
+        "id": "t:ask",
+        "label": "问一问",
+        "here": "loc:chapel_altar",
+        "text": ""
+      },
+      {
+        "pick": 8,
+        "id": "p:ask.know",
+        "label": "问对方知不知道这件内情",
+        "here": "loc:chapel_altar",
+        "text": ""
+      },
+      {
+        "pick": 1,
+        "id": "w0:char:old_priest",
+        "label": "布兰",
+        "here": "loc:chapel_altar",
+        "text": ""
+      },
+      {
+        "pick": 3,
+        "id": "w1:secret:lake_bargain",
+        "label": "静湖畔的旧约",
+        "here": "loc:chapel_altar",
+        "text": "你问布兰：「你知道静湖畔的旧约？」\n布兰：「水要东西，人要水。写下那一笔的时候，两边都以为是暂时的。……二十年了。」\n布兰告诉你：「我想要银戒指。」\n布兰（沉思）问你：「你想要什么？」\n几件原本不相干的事在你脑子里对上了——你知道自己该往哪儿走了。\n（有些事你比以前看得明白了。）"
+      },
+      {
+        "pick": 4,
+        "id": "cancel",
+        "label": "取消",
+        "here": "loc:chapel_altar",
+        "text": "你把手收了回来。"
+      },
+      {
+        "pick": 1,
+        "id": "move:north",
+        "label": "往北走",
+        "here": "loc:square_center",
+        "text": "你往北走到了广场·中央。议事情的地方夜里没有人。地上有一圈被踩实了的干印子——白天有人在这儿站过很久，站完之后走了，谁也没有留下话。"
+      },
+      {
+        "pick": 2,
+        "id": "move:east",
+        "label": "往东走",
+        "here": "loc:square_south",
+        "text": "你往东走到了广场·南头。告示板上的纸被月光照着。上面的字还是看不清——泡过水的纸在夜里都一样是白的。"
+      },
+      {
+        "pick": 2,
+        "id": "move:east",
+        "label": "往东走",
+        "here": "loc:east_lane_south",
+        "text": "你往东走到了东街·南段。窄巷夜里更窄。那只搁在墙角的烟斗已经不在了——有人回来拿走了，或者有人拿走了。\n这里有人：玛尔塔。\n玛尔塔走开了。"
+      },
+      {
+        "pick": 2,
+        "id": "move:east",
+        "label": "往东走",
+        "here": "loc:wharf_jetty",
+        "text": "你往东走到了埠头·栈桥。栈桥最外面那块板在夜里响得更厉害。水面是黑的，看不见底，也看不见对岸——只有水自己知道它在动。\n这里有人：格里姆。\n地上有：渡船。"
+      },
+      {
+        "pick": 2,
+        "id": "move:east",
+        "label": "往东走",
+        "here": "loc:east_bank_wharf",
+        "text": "你往东走到了对岸·渡口。对岸的柳渡只剩几点油灯，隔得远，像沉在水里。等船的那个人还坐在包袱上——你没有看见她，是她先说了话。\n这里有人：一个在岸边等着的人。"
+      },
+      {
+        "pick": 1,
+        "id": "move:south",
+        "label": "往南走",
+        "here": "loc:east_bank_reeds",
+        "text": "你往南走到了对岸·芦苇。天黑着，看不清。近处的东西只剩个形状。"
+      },
+      {
+        "pick": 2,
+        "id": "move:south",
+        "label": "往南走",
+        "here": "loc:east_bank_track",
+        "text": "你往南走到了对岸·小径。天黑着，看不清。近处的东西只剩个形状。\n天亮了。"
+      },
+      {
+        "pick": 3,
+        "id": "move:south",
+        "label": "往南走",
+        "here": "loc:riverside_track",
+        "text": "你往南走到了沿河小径。小径贴着河走，一边是水，一边是一道没有人家的荒坡。"
+      },
+      {
+        "pick": 2,
+        "id": "move:south",
+        "label": "往南走",
+        "here": "loc:riverside_track_s",
+        "text": "你往南走到了沿河小径·南段。河在这里变宽，对岸的柳渡只剩一条细线。"
+      },
+      {
+        "pick": 3,
+        "id": "move:south",
+        "label": "往南走",
+        "here": "loc:east_bank_south",
+        "text": "你往南走到了对岸·南头。小径在这里并进一条更宽的路，路上有碎瓦和从城里吹出来的灰。"
+      },
+      {
+        "pick": 2,
+        "id": "move:east",
+        "label": "往东走",
+        "here": "loc:city_gate_east",
+        "text": "你往东走到了银冠城·东门。东门这边比南门安静。门洞里坐着一个打瞌睡的守门人，枪靠在墙上。\n这里有人：一个靠着门洞打盹的守卫。"
+      },
+      {
+        "pick": 1,
+        "id": "move:north",
+        "label": "往北走",
+        "here": "loc:cathedral_lane",
+        "text": "你往北走到了教堂后巷。巷子窄得两个人错不开身。墙根下有一扇窗，窗里是档案室的灯。窗台上摆着一只空碗。"
+      },
+      {
+        "pick": 2,
+        "id": "move:west",
+        "label": "往西走",
+        "here": "loc:herb_market",
+        "text": "你往西走到了药市。一整条街都是药味，有甜的、苦的、还有闻着像铁锈的。摊位前都摆着一小碟样品。\n这里有人：卡西安、一个抱着孩子的人。\n地上有：干草药。\n卡西安：「别挡着，我在找一味药。你要是有，我出钱收。」\n一个抱着孩子的人：「小声点。……你要买药吗？你先买，我等。」"
+      },
+      {
+        "pick": 3,
+        "id": "move:west",
+        "label": "往西走",
+        "here": "loc:city_inn",
+        "text": "你往西走到了金鹿客栈。城里最好的客栈。炉火烧得旺，坐满了人，但说话的人很少，都在听别人说。\n这里有人：巴托、奇普。\n巴托：「哎，坐下坐下。做生意的都是朋友，先说你带什么来。」\n奇普：「要点什么？快点说，我这儿忙。」"
+      },
+      {
+        "pick": 1,
+        "id": "move:north",
+        "label": "往北走",
+        "here": "loc:cathedral",
+        "text": "你往北走到了大教堂。彩窗把光切成一块一块落在地上。长椅上空着大半，最前面跪着一个人，一动不动。\n这里有人：伊尔玛、一个跪着的人。\n地上有：旧年志、一张干燥的纸、大教堂的钟。\n伊尔玛：「这里要安静。……你也是来要东西的？」\n一个跪着的人：「（他没有回头。）门在你后面。你要出去就把门带上。」"
+      },
+      {
+        "pick": 2,
+        "id": "move:west",
+        "label": "往西走",
+        "here": "loc:cathedral_front",
+        "text": "你往西走到了大教堂·门前。大教堂的门有两个人那么高，门上的铜钉被人摸得发亮。台阶被坐得很光——很多人在这儿坐过，现在没有人。"
+      },
+      {
+        "pick": 1,
+        "id": "move:north",
+        "label": "往北走",
+        "here": "loc:castle_outer",
+        "text": "你往北走到了银冠堡·外庭。城堡的外庭，石头地面干净得没有一片叶子。卫兵站在门边，眼睛看着远处。\n这里有人：洛恩、洛德。\n洛恩：「站住。外庭不许停留。」\n洛德：「外庭受管。你有什么事，说一句放你走。」\n洛恩（沉思）问你：「你想要什么？」\n洛德（沉思）问你：「你想要什么？」"
+      },
+      {
+        "pick": 1,
+        "id": "move:north",
+        "label": "往北走",
+        "here": "loc:castle_hall",
+        "text": "你往北走到了银冠堡·大厅。大厅高得看不见顶。墙上挂着的旗帜垂着，一动不动，连风都没有。\n这里有人：塞维尔、阿德里安。\n塞维尔：「现在不是见客的时候。有事请到前庭登记。」\n阿德里安：「你也是来等消息的？那你要站远一点，这个位置我占了三个星期。」"
+      },
+      {
+        "pick": 5,
+        "id": "open:char:steward",
+        "label": "塞维尔",
+        "here": "loc:castle_hall",
+        "text": "塞维尔就在你面前。\n一个穿深色袍子的中年男人，胡子修得很整齐，手上总拿着一卷没展开的东西。"
+      },
+      {
+        "pick": 1,
+        "id": "m:0",
+        "label": "说话",
+        "here": "loc:castle_hall",
+        "text": "你想说什么？"
+      },
+      {
+        "pick": 1,
+        "id": "t:tell",
+        "label": "说一下",
+        "here": "loc:castle_hall",
+        "text": ""
+      },
+      {
+        "pick": 8,
+        "id": "p:tell.know",
+        "label": "说他知不知情",
+        "here": "loc:castle_hall",
+        "text": ""
+      },
+      {
+        "pick": 31,
+        "id": "w0:player",
+        "label": "你",
+        "here": "loc:castle_hall",
+        "text": ""
+      },
+      {
+        "pick": 1,
+        "id": "w1:secret:kings_sleep",
+        "label": "国王为什么不醒",
+        "here": "loc:castle_hall",
+        "text": "你跟塞维尔说你知道国王为什么不醒。\n塞维尔：「（他没有惊讶。他把手里那卷东西转了半圈，转到正面，摊开。）哦。（他抬眼看你。）那么现在有三个人知道。你可以让它是三个人，也可以让它是一个人。」"
+      },
+      {
+        "pick": 4,
+        "id": "cancel",
+        "label": "取消",
+        "here": "loc:castle_hall",
+        "text": "你把手收了回来。"
+      }
+    ]
+  }
+}

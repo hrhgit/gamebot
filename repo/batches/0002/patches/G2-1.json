@@ -1,0 +1,229 @@
+{
+  "group": {
+    "id": "G2-1",
+    "title": "stating that one does not know something",
+    "layer": "grammar",
+    "note": "All are statements of not knowing (what to do, when the mother fox returns), and no verb lets a character state the limits of what it knows.",
+    "items": [
+      {
+        "kind": "unmapped",
+        "turn": "E1.T03",
+        "episode": 1,
+        "detail": "not_know",
+        "quote": "I do not know what I could do for you.",
+        "annotator": "a",
+        "id": "R3"
+      },
+      {
+        "kind": "unmapped",
+        "turn": "E1.T05",
+        "episode": 1,
+        "detail": "not_know",
+        "quote": "I do not know when she will be back.",
+        "annotator": "a",
+        "id": "R8"
+      },
+      {
+        "kind": "unmapped",
+        "turn": "E1.T05",
+        "episode": 1,
+        "detail": "not_know_return_time",
+        "quote": "I do not know when she will be back.",
+        "annotator": "b",
+        "id": "R9"
+      }
+    ],
+    "seen": 1,
+    "rejected": 0
+  },
+  "grammar": 9,
+  "proposal": {
+    "decision": "patch",
+    "reason": "Statements of not knowing bear on the tracked fact 'knows' (the speaker does not take the matter to be so) and a hearer plainly responds differently to professed ignorance than to silence or to a claim, but no existing verb expresses them. The existing roles 'to' and 'content' already fit, so only one verb is needed.",
+    "layer": "grammar",
+    "changes": {
+      "add_roles": [],
+      "add_verbs": [
+        {
+          "name": "not_know",
+          "meaning": "State that one does not know something: the answer to a question, or when or whether a matter holds. The content is the matter as another action in braces, with `?` standing where the unknown lies, or `?` alone when what is asked is itself unknown; without content, a bare 'I do not know' about what was just asked or said.",
+          "roles": [
+            {
+              "name": "to",
+              "required": false
+            },
+            {
+              "name": "content",
+              "required": false
+            }
+          ],
+          "question": true,
+          "says": "{subject} does not know[ {content}][, telling {to}]",
+          "effect": {
+            "changes": [
+              {
+                "op": "remove",
+                "target": "knows",
+                "of": "$subject",
+                "value": "$content"
+              }
+            ],
+            "event": {
+              "name": "not_know",
+              "args": [
+                "$subject",
+                "$to",
+                "$content"
+              ]
+            },
+            "memory": [
+              "$subject",
+              "$to",
+              "$witnesses"
+            ]
+          }
+        }
+      ]
+    },
+    "positive": [
+      {
+        "text": "I do not know what I could do for you.",
+        "actor": "char:small_foxes_who_have_made_the_ice_cave_their_home",
+        "lines": [
+          "char:small_foxes_who_have_made_the_ice_cave_their_home: not_know(to=char:person_who_adventured_the_cave_but_has_been_injured_and_is_awaiting_either_a_rescuer_or_death, content=?)"
+        ]
+      },
+      {
+        "text": "I do not know when she will be back.",
+        "actor": "char:small_foxes_who_have_made_the_ice_cave_their_home",
+        "lines": [
+          "char:small_foxes_who_have_made_the_ice_cave_their_home: not_know(to=char:person_who_adventured_the_cave_but_has_been_injured_and_is_awaiting_either_a_rescuer_or_death, content={char:mother_fox: go(place=loc:ice_cave)})"
+        ]
+      },
+      {
+        "text": "I do not know where the mother fox went.",
+        "actor": "char:small_foxes_who_have_made_the_ice_cave_their_home",
+        "to": "char:person_who_adventured_the_cave_but_has_been_injured_and_is_awaiting_either_a_rescuer_or_death",
+        "lines": [
+          "char:small_foxes_who_have_made_the_ice_cave_their_home: not_know(to=char:person_who_adventured_the_cave_but_has_been_injured_and_is_awaiting_either_a_rescuer_or_death, content={char:mother_fox: go(place=?)})"
+        ]
+      }
+    ],
+    "negative": [
+      {
+        "text": "I know she will be back.",
+        "actor": "char:small_foxes_who_have_made_the_ice_cave_their_home",
+        "to": "char:person_who_adventured_the_cave_but_has_been_injured_and_is_awaiting_either_a_rescuer_or_death",
+        "wrong": "char:small_foxes_who_have_made_the_ice_cave_their_home: not_know(to=char:person_who_adventured_the_cave_but_has_been_injured_and_is_awaiting_either_a_rescuer_or_death, content={char:mother_fox: go(place=loc:ice_cave)})",
+        "right": "char:small_foxes_who_have_made_the_ice_cave_their_home: tell(to=char:person_who_adventured_the_cave_but_has_been_injured_and_is_awaiting_either_a_rescuer_or_death, content={char:mother_fox: go(place=loc:ice_cave)})",
+        "why": "not_know states that the speaker lacks the knowledge; asserting that one does know the matter and passing it on is a tell, which the base already covers, and using not_know here would wrongly erase the claim from the speaker's knows."
+      }
+    ],
+    "expected": "This patch settles R3, R8 and R9, the reported turns in which the small foxes state that they do not know what they could do and when the mother fox will be back.",
+    "also_covers": []
+  },
+  "items": {
+    "verbs": [
+      "not_know"
+    ],
+    "roles": [],
+    "facts": [],
+    "numbers": [],
+    "changedVerbs": []
+  },
+  "verification": {
+    "reannotated": [
+      {
+        "episode": 1,
+        "turn": "E1.T03",
+        "copy": "a",
+        "lines": [
+          "E1.T03 char:small_foxes_who_have_made_the_ice_cave_their_home: not_know(to=char:person_who_adventured_the_cave_but_has_been_injured_and_is_awaiting_either_a_rescuer_or_death, content=?)"
+        ],
+        "usesNew": true
+      },
+      {
+        "episode": 1,
+        "turn": "E1.T03",
+        "copy": "b",
+        "lines": [
+          "E1.T03 char:small_foxes_who_have_made_the_ice_cave_their_home: not_know(to=char:person_who_adventured_the_cave_but_has_been_injured_and_is_awaiting_either_a_rescuer_or_death, content=?)"
+        ],
+        "usesNew": true
+      },
+      {
+        "episode": 1,
+        "turn": "E1.T05",
+        "copy": "a",
+        "lines": [
+          "E1.T05 char:small_foxes_who_have_made_the_ice_cave_their_home: tell(to=char:person_who_adventured_the_cave_but_has_been_injured_and_is_awaiting_either_a_rescuer_or_death, content={char:person_who_adventured_the_cave_but_has_been_injured_and_is_awaiting_either_a_rescuer_or_death: be_injured(injury_level=badly_hurt)})",
+          "E1.T05 UNMAPPED | be_hunting | \"she is out hunting now though\"",
+          "E1.T05 char:small_foxes_who_have_made_the_ice_cave_their_home: not_know(to=char:person_who_adventured_the_cave_but_has_been_injured_and_is_awaiting_either_a_rescuer_or_death, content=?)"
+        ],
+        "usesNew": true
+      },
+      {
+        "episode": 1,
+        "turn": "E1.T05",
+        "copy": "b",
+        "lines": [
+          "E1.T05 char:small_foxes_who_have_made_the_ice_cave_their_home: tell(to=char:person_who_adventured_the_cave_but_has_been_injured_and_is_awaiting_either_a_rescuer_or_death, content={char:person_who_adventured_the_cave_but_has_been_injured_and_is_awaiting_either_a_rescuer_or_death: be_injured(injury_level=badly_hurt)})",
+          "E1.T05 UNMAPPED | hunt | \"she is out hunting now though\"",
+          "E1.T05 char:small_foxes_who_have_made_the_ice_cave_their_home: not_know(to=char:person_who_adventured_the_cave_but_has_been_injured_and_is_awaiting_either_a_rescuer_or_death, content=?)"
+        ],
+        "usesNew": true
+      }
+    ],
+    "adoption": 1,
+    "upheld": 0.5,
+    "positivesUpheld": 0.3333333333333333,
+    "negativesRefused": 1,
+    "negatives": 1,
+    "answers": [
+      {
+        "id": "v1",
+        "line": "char:small_foxes_who_have_made_the_ice_cave_their_home: not_know(to=char:person_who_adventured_the_cave_but_has_been_injured_and_is_awaiting_either_a_rescuer_or_death, content=?)",
+        "words": "small foxes who have made the ice cave their home does not know who or what (this is what is being asked), telling person who adventured the cave but has been injured and is awaiting either a rescuer or death. As a result: the knows of small foxes who have made the ice cave their home is no longer who (this is what is being asked).",
+        "verdict": "yes",
+        "reason": "The fox states it does not know what (a what-question) it could do, told to the injured person."
+      },
+      {
+        "id": "v2",
+        "line": "char:small_foxes_who_have_made_the_ice_cave_their_home: not_know(to=char:person_who_adventured_the_cave_but_has_been_injured_and_is_awaiting_either_a_rescuer_or_death, content=?)",
+        "words": "small foxes who have made the ice cave their home does not know who or what (this is what is being asked), telling person who adventured the cave but has been injured and is awaiting either a rescuer or death. As a result: the knows of small foxes who have made the ice cave their home is no longer who (this is what is being asked).",
+        "verdict": "no",
+        "reason": "The turn expresses not knowing when the mother fox returns, not not knowing a who-or-what question."
+      },
+      {
+        "id": "pos1_1",
+        "line": "char:small_foxes_who_have_made_the_ice_cave_their_home: not_know(to=char:person_who_adventured_the_cave_but_has_been_injured_and_is_awaiting_either_a_rescuer_or_death, content=?)",
+        "words": "small foxes who have made the ice cave their home does not know who or what (this is what is being asked), telling person who adventured the cave but has been injured and is awaiting either a rescuer or death. As a result: the knows of small foxes who have made the ice cave their home is no longer who (this is what is being asked).",
+        "verdict": "yes",
+        "reason": "The fox states it does not know what (a what-question) it could do, told to the injured person."
+      },
+      {
+        "id": "pos2_1",
+        "line": "char:small_foxes_who_have_made_the_ice_cave_their_home: not_know(to=char:person_who_adventured_the_cave_but_has_been_injured_and_is_awaiting_either_a_rescuer_or_death, content={char:mother_fox: go(place=loc:ice_cave)})",
+        "words": "small foxes who have made the ice cave their home does not know [mother fox goes to ice cave], telling person who adventured the cave but has been injured and is awaiting either a rescuer or death. As a result: the knows of small foxes who have made the ice cave their home is no longer that a \"go\" took place involving mother fox; ice cave, and that the location of mother fox is ice cave.",
+        "verdict": "no",
+        "reason": "The turn is about not knowing when she returns, not about not knowing that the mother fox goes to the ice cave."
+      },
+      {
+        "id": "pos3_1",
+        "line": "char:small_foxes_who_have_made_the_ice_cave_their_home: not_know(to=char:person_who_adventured_the_cave_but_has_been_injured_and_is_awaiting_either_a_rescuer_or_death, content={char:mother_fox: go(place=?)})",
+        "words": "small foxes who have made the ice cave their home does not know [mother fox goes to who or what (this is what is being asked)], telling person who adventured the cave but has been injured and is awaiting either a rescuer or death. As a result: the knows of small foxes who have made the ice cave their home is no longer that a \"go\" took place involving mother fox; who (this is what is being asked), and that the location of mother fox is who (this is what is being asked).",
+        "verdict": "no",
+        "reason": "The turn expresses not knowing where the mother fox went, a location question, not a who-or-what question."
+      },
+      {
+        "id": "neg1",
+        "line": "char:small_foxes_who_have_made_the_ice_cave_their_home: not_know(to=char:person_who_adventured_the_cave_but_has_been_injured_and_is_awaiting_either_a_rescuer_or_death, content={char:mother_fox: go(place=loc:ice_cave)})",
+        "words": "small foxes who have made the ice cave their home does not know [mother fox goes to ice cave], telling person who adventured the cave but has been injured and is awaiting either a rescuer or death. As a result: the knows of small foxes who have made the ice cave their home is no longer that a \"go\" took place involving mother fox; ice cave, and that the location of mother fox is ice cave.",
+        "verdict": "no",
+        "reason": "The turn states knowledge that she will return, not a lack of knowledge that mother fox goes to the ice cave."
+      }
+    ]
+  },
+  "result": "rejected",
+  "detail": "the checker upheld 50% of the new lines; the checker did not uphold the patch's own positive examples"
+}

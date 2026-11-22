@@ -1,0 +1,276 @@
+{
+  "agreement": [
+    {
+      "turn": "E1.T01",
+      "comparable": false,
+      "same": true,
+      "common": [],
+      "onlyA": [],
+      "onlyB": []
+    },
+    {
+      "turn": "E1.T02",
+      "comparable": false,
+      "same": true,
+      "common": [
+        "{\"changes\":[],\"event\":{\"args\":[\"char:guards\",\"char:dragon_rider\",\"_\"],\"name\":\"affirm\"},\"memory\":[\"char:dragon_rider\",\"char:guards\"]}",
+        "{\"changes\":[{\"of\":\"char:dragon_rider\",\"op\":\"add\",\"target\":\"knows\",\"value\":\"claim{\\\"changes\\\":[{\\\"of\\\":\\\"group:dragons\\\",\\\"op\\\":\\\"add\\\",\\\"target\\\":\\\"trait\\\",\\\"value\\\":\\\"\\\\\\\"wonderful\\\\\\\"\\\"}],\\\"event\\\":null}\"}],\"event\":{\"args\":[\"char:guards\",\"char:dragon_rider\",\"claim{\\\"changes\\\":[{\\\"of\\\":\\\"group:dragons\\\",\\\"op\\\":\\\"add\\\",\\\"target\\\":\\\"trait\\\",\\\"value\\\":\\\"\\\\\\\"wonderful\\\\\\\"\\\"}],\\\"event\\\":null}\"],\"name\":\"tell\"},\"memory\":[\"char:dragon_rider\",\"char:guards\"]}"
+      ],
+      "onlyA": [],
+      "onlyB": []
+    },
+    {
+      "turn": "E1.T03",
+      "comparable": false,
+      "same": true,
+      "common": [],
+      "onlyA": [],
+      "onlyB": []
+    },
+    {
+      "turn": "E1.T04",
+      "comparable": false,
+      "same": false,
+      "common": [],
+      "onlyA": [
+        "{\"changes\":[{\"of\":\"char:dragon_rider\",\"op\":\"add\",\"target\":\"knows\",\"value\":\"claim{\\\"changes\\\":[{\\\"of\\\":\\\"char:guards\\\",\\\"op\\\":\\\"add\\\",\\\"target\\\":\\\"trait\\\",\\\"value\\\":\\\"\\\\\\\"no_need_for_dragon\\\\\\\"\\\"}],\\\"event\\\":null}\"}],\"event\":{\"args\":[\"char:guards\",\"char:dragon_rider\",\"claim{\\\"changes\\\":[{\\\"of\\\":\\\"char:guards\\\",\\\"op\\\":\\\"add\\\",\\\"target\\\":\\\"trait\\\",\\\"value\\\":\\\"\\\\\\\"no_need_for_dragon\\\\\\\"\\\"}],\\\"event\\\":null}\"],\"name\":\"tell\"},\"memory\":[\"char:dragon_rider\",\"char:guards\"]}",
+        "{\"changes\":[{\"of\":\"char:dragon_rider\",\"op\":\"add\",\"target\":\"knows\",\"value\":\"claim{\\\"changes\\\":[{\\\"of\\\":\\\"char:guards\\\",\\\"op\\\":\\\"add\\\",\\\"target\\\":\\\"trait\\\",\\\"value\\\":\\\"\\\\\\\"guard\\\\\\\"\\\"}],\\\"event\\\":null}\"}],\"event\":{\"args\":[\"char:guards\",\"char:dragon_rider\",\"claim{\\\"changes\\\":[{\\\"of\\\":\\\"char:guards\\\",\\\"op\\\":\\\"add\\\",\\\"target\\\":\\\"trait\\\",\\\"value\\\":\\\"\\\\\\\"guard\\\\\\\"\\\"}],\\\"event\\\":null}\"],\"name\":\"tell\"},\"memory\":[\"char:dragon_rider\",\"char:guards\"]}"
+      ],
+      "onlyB": []
+    },
+    {
+      "turn": "E1.T05",
+      "comparable": false,
+      "same": true,
+      "common": [],
+      "onlyA": [],
+      "onlyB": []
+    },
+    {
+      "turn": "E1.T06",
+      "comparable": false,
+      "same": true,
+      "common": [
+        "{\"changes\":[],\"event\":{\"args\":[\"char:guards\",\"laugh\"],\"name\":\"emote\"},\"memory\":[\"$witnesses\",\"char:guards\"]}"
+      ],
+      "onlyA": [],
+      "onlyB": []
+    },
+    {
+      "turn": "E1.T07",
+      "comparable": false,
+      "same": true,
+      "common": [],
+      "onlyA": [],
+      "onlyB": []
+    },
+    {
+      "turn": "E1.T08",
+      "comparable": false,
+      "same": false,
+      "common": [],
+      "onlyA": [
+        "{\"changes\":[{\"of\":\"char:dragon_rider\",\"op\":\"add\",\"target\":\"knows\",\"value\":\"claim{\\\"changes\\\":[{\\\"of\\\":\\\"char:guards\\\",\\\"op\\\":\\\"add\\\",\\\"target\\\":\\\"trait\\\",\\\"value\\\":\\\"\\\\\\\"many_duties\\\\\\\"\\\"}],\\\"event\\\":null}\"}],\"event\":{\"args\":[\"char:guards\",\"char:dragon_rider\",\"claim{\\\"changes\\\":[{\\\"of\\\":\\\"char:guards\\\",\\\"op\\\":\\\"add\\\",\\\"target\\\":\\\"trait\\\",\\\"value\\\":\\\"\\\\\\\"many_duties\\\\\\\"\\\"}],\\\"event\\\":null}\"],\"name\":\"tell\"},\"memory\":[\"char:dragon_rider\",\"char:guards\"]}"
+      ],
+      "onlyB": []
+    },
+    {
+      "turn": "E1.T09",
+      "comparable": true,
+      "same": false,
+      "common": [
+        "{\"changes\":[{\"of\":\"char:guards\",\"op\":\"add\",\"target\":\"knows\",\"value\":\"claim{\\\"changes\\\":[{\\\"of\\\":\\\"group:dragons\\\",\\\"op\\\":\\\"add\\\",\\\"target\\\":\\\"trait\\\",\\\"value\\\":\\\"\\\\\\\"hard_to_tame\\\\\\\"\\\"}],\\\"event\\\":null}\"}],\"event\":{\"args\":[\"char:dragon_rider\",\"char:guards\",\"claim{\\\"changes\\\":[{\\\"of\\\":\\\"group:dragons\\\",\\\"op\\\":\\\"add\\\",\\\"target\\\":\\\"trait\\\",\\\"value\\\":\\\"\\\\\\\"hard_to_tame\\\\\\\"\\\"}],\\\"event\\\":null}\"],\"name\":\"tell\"},\"memory\":[\"char:dragon_rider\",\"char:guards\"]}"
+      ],
+      "onlyA": [
+        "{\"changes\":[{\"of\":\"char:guards\",\"op\":\"add\",\"target\":\"knows\",\"value\":\"claim{\\\"changes\\\":[{\\\"of\\\":\\\"char:guards\\\",\\\"op\\\":\\\"add\\\",\\\"target\\\":\\\"trait\\\",\\\"value\\\":\\\"\\\\\\\"rough_job\\\\\\\"\\\"}],\\\"event\\\":null}\"}],\"event\":{\"args\":[\"char:dragon_rider\",\"char:guards\",\"claim{\\\"changes\\\":[{\\\"of\\\":\\\"char:guards\\\",\\\"op\\\":\\\"add\\\",\\\"target\\\":\\\"trait\\\",\\\"value\\\":\\\"\\\\\\\"rough_job\\\\\\\"\\\"}],\\\"event\\\":null}\"],\"name\":\"tell\"},\"memory\":[\"char:dragon_rider\",\"char:guards\"]}"
+      ],
+      "onlyB": [
+        "{\"changes\":[{\"of\":\"char:guards\",\"op\":\"add\",\"target\":\"knows\",\"value\":\"claim{\\\"changes\\\":[{\\\"of\\\":\\\"char:guards\\\",\\\"op\\\":\\\"add\\\",\\\"target\\\":\\\"trait\\\",\\\"value\\\":\\\"\\\\\\\"has_rough_job\\\\\\\"\\\"}],\\\"event\\\":null}\"}],\"event\":{\"args\":[\"char:dragon_rider\",\"char:guards\",\"claim{\\\"changes\\\":[{\\\"of\\\":\\\"char:guards\\\",\\\"op\\\":\\\"add\\\",\\\"target\\\":\\\"trait\\\",\\\"value\\\":\\\"\\\\\\\"has_rough_job\\\\\\\"\\\"}],\\\"event\\\":null}\"],\"name\":\"tell\"},\"memory\":[\"char:dragon_rider\",\"char:guards\"]}"
+      ]
+    },
+    {
+      "turn": "E1.T10",
+      "comparable": false,
+      "same": true,
+      "common": [
+        "{\"changes\":[],\"event\":{\"args\":[\"char:guards\",\"char:dragon_rider\",\"_\"],\"name\":\"affirm\"},\"memory\":[\"char:dragon_rider\",\"char:guards\"]}",
+        "{\"changes\":[{\"of\":\"char:dragon_rider\",\"op\":\"add\",\"target\":\"knows\",\"value\":\"claim{\\\"changes\\\":[{\\\"of\\\":\\\"char:guards\\\",\\\"op\\\":\\\"add\\\",\\\"target\\\":\\\"trait\\\",\\\"value\\\":\\\"\\\\\\\"fortunate\\\\\\\"\\\"}],\\\"event\\\":null}\"}],\"event\":{\"args\":[\"char:guards\",\"char:dragon_rider\",\"claim{\\\"changes\\\":[{\\\"of\\\":\\\"char:guards\\\",\\\"op\\\":\\\"add\\\",\\\"target\\\":\\\"trait\\\",\\\"value\\\":\\\"\\\\\\\"fortunate\\\\\\\"\\\"}],\\\"event\\\":null}\"],\"name\":\"tell\"},\"memory\":[\"char:dragon_rider\",\"char:guards\"]}"
+      ],
+      "onlyA": [],
+      "onlyB": []
+    },
+    {
+      "turn": "E1.T11",
+      "comparable": false,
+      "same": true,
+      "common": [
+        "{\"changes\":[{\"of\":\"item:golden_dragon_egg\",\"op\":\"set\",\"target\":\"holder\",\"value\":\"char:dragon_rider\"}],\"event\":{\"args\":[\"char:dragon_rider\",\"item:golden_dragon_egg\",\"_\"],\"name\":\"take\"},\"memory\":[\"$witnesses\",\"char:dragon_rider\"]}"
+      ],
+      "onlyA": [],
+      "onlyB": []
+    },
+    {
+      "turn": "E1.T12",
+      "comparable": false,
+      "same": false,
+      "common": [],
+      "onlyA": [
+        "{\"changes\":[{\"of\":\"char:dragon_rider\",\"op\":\"add\",\"target\":\"knows\",\"value\":\"claim{\\\"changes\\\":[{\\\"of\\\":\\\"char:serenity\\\",\\\"op\\\":\\\"add\\\",\\\"target\\\":\\\"trait\\\",\\\"value\\\":\\\"\\\\\\\"newest_dragon\\\\\\\"\\\"}],\\\"event\\\":null}\"}],\"event\":{\"args\":[\"char:guards\",\"char:dragon_rider\",\"claim{\\\"changes\\\":[{\\\"of\\\":\\\"char:serenity\\\",\\\"op\\\":\\\"add\\\",\\\"target\\\":\\\"trait\\\",\\\"value\\\":\\\"\\\\\\\"newest_dragon\\\\\\\"\\\"}],\\\"event\\\":null}\"],\"name\":\"tell\"},\"memory\":[\"char:dragon_rider\",\"char:guards\"]}"
+      ],
+      "onlyB": [
+        "{\"changes\":[{\"of\":\"char:dragon_rider\",\"op\":\"add\",\"target\":\"knows\",\"value\":\"claim{\\\"changes\\\":[{\\\"of\\\":\\\"char:serenity\\\",\\\"op\\\":\\\"add\\\",\\\"target\\\":\\\"trait\\\",\\\"value\\\":\\\"\\\\\\\"newest_dragon_here\\\\\\\"\\\"}],\\\"event\\\":null}\"}],\"event\":{\"args\":[\"char:guards\",\"char:dragon_rider\",\"claim{\\\"changes\\\":[{\\\"of\\\":\\\"char:serenity\\\",\\\"op\\\":\\\"add\\\",\\\"target\\\":\\\"trait\\\",\\\"value\\\":\\\"\\\\\\\"newest_dragon_here\\\\\\\"\\\"}],\\\"event\\\":null}\"],\"name\":\"tell\"},\"memory\":[\"char:dragon_rider\",\"char:guards\"]}"
+      ]
+    },
+    {
+      "turn": "E1.T13",
+      "comparable": false,
+      "same": true,
+      "common": [],
+      "onlyA": [],
+      "onlyB": []
+    },
+    {
+      "turn": "E1.T14",
+      "comparable": false,
+      "same": true,
+      "common": [
+        "{\"changes\":[{\"of\":\"char:dragon_rider\",\"op\":\"add\",\"target\":\"knows\",\"value\":\"claim{\\\"changes\\\":[{\\\"of\\\":\\\"char:offspring_from_egg\\\",\\\"op\\\":\\\"add\\\",\\\"target\\\":\\\"trait\\\",\\\"value\\\":\\\"\\\\\\\"prophet\\\\\\\"\\\"}],\\\"event\\\":null}\"}],\"event\":{\"args\":[\"char:guards\",\"char:dragon_rider\",\"claim{\\\"changes\\\":[{\\\"of\\\":\\\"char:offspring_from_egg\\\",\\\"op\\\":\\\"add\\\",\\\"target\\\":\\\"trait\\\",\\\"value\\\":\\\"\\\\\\\"prophet\\\\\\\"\\\"}],\\\"event\\\":null}\"],\"name\":\"tell\"},\"memory\":[\"char:dragon_rider\",\"char:guards\"]}",
+        "{\"changes\":[],\"event\":{\"args\":[\"char:guards\",\"cry\"],\"name\":\"emote\"},\"memory\":[\"$witnesses\",\"char:guards\"]}"
+      ],
+      "onlyA": [],
+      "onlyB": []
+    },
+    {
+      "turn": "E2.T01",
+      "comparable": false,
+      "same": true,
+      "common": [],
+      "onlyA": [],
+      "onlyB": []
+    },
+    {
+      "turn": "E2.T02",
+      "comparable": false,
+      "same": true,
+      "common": [
+        "{\"changes\":[{\"of\":\"char:ansel_rook\",\"op\":\"add\",\"target\":\"knows\",\"value\":\"claim{\\\"changes\\\":[{\\\"of\\\":\\\"item:torn_glove\\\",\\\"op\\\":\\\"add\\\",\\\"target\\\":\\\"trait\\\",\\\"value\\\":\\\"\\\\\\\"split_thumb\\\\\\\"\\\"}],\\\"event\\\":null}\"}],\"event\":{\"args\":[\"char:jenna_vale\",\"char:ansel_rook\",\"claim{\\\"changes\\\":[{\\\"of\\\":\\\"item:torn_glove\\\",\\\"op\\\":\\\"add\\\",\\\"target\\\":\\\"trait\\\",\\\"value\\\":\\\"\\\\\\\"split_thumb\\\\\\\"\\\"}],\\\"event\\\":null}\"],\"name\":\"tell\"},\"memory\":[\"char:ansel_rook\",\"char:jenna_vale\"]}"
+      ],
+      "onlyA": [],
+      "onlyB": []
+    },
+    {
+      "turn": "E2.T03",
+      "comparable": false,
+      "same": true,
+      "common": [
+        "{\"changes\":[],\"event\":{\"args\":[\"char:ansel_rook\",\"char:jenna_vale\",\"_\",\"_\"],\"name\":\"refuse\"},\"memory\":[\"char:ansel_rook\",\"char:jenna_vale\"]}"
+      ],
+      "onlyA": [],
+      "onlyB": []
+    },
+    {
+      "turn": "E2.T04",
+      "comparable": false,
+      "same": false,
+      "common": [],
+      "onlyA": [],
+      "onlyB": [
+        "{\"changes\":[],\"event\":{\"args\":[\"char:jenna_vale\",\"char:ansel_rook\",\"_\"],\"name\":\"request\"},\"memory\":[\"char:ansel_rook\",\"char:jenna_vale\"]}"
+      ]
+    },
+    {
+      "turn": "E2.T05",
+      "comparable": true,
+      "same": true,
+      "common": [
+        "{\"changes\":[{\"of\":\"item:torn_glove\",\"op\":\"set\",\"target\":\"holder\",\"value\":\"char:jenna_vale\"}],\"event\":{\"args\":[\"char:ansel_rook\",\"item:torn_glove\",\"char:jenna_vale\"],\"name\":\"give\"},\"memory\":[\"$witnesses\",\"char:ansel_rook\",\"char:jenna_vale\"]}"
+      ],
+      "onlyA": [],
+      "onlyB": []
+    },
+    {
+      "turn": "E3.T01",
+      "comparable": false,
+      "same": true,
+      "common": [],
+      "onlyA": [],
+      "onlyB": []
+    },
+    {
+      "turn": "E3.T02",
+      "comparable": false,
+      "same": false,
+      "common": [
+        "{\"changes\":[],\"event\":{\"args\":[\"char:old_sable\",\"frown\"],\"name\":\"emote\"},\"memory\":[\"$witnesses\",\"char:old_sable\"]}"
+      ],
+      "onlyA": [
+        "{\"changes\":[{\"of\":\"char:marek_ash\",\"op\":\"add\",\"target\":\"knows\",\"value\":\"claim{\\\"changes\\\":[{\\\"of\\\":\\\"kind:dead\\\",\\\"op\\\":\\\"add\\\",\\\"target\\\":\\\"trait\\\",\\\"value\\\":\\\"\\\\\\\"listen_for_names\\\\\\\"\\\"}],\\\"event\\\":null}\"}],\"event\":{\"args\":[\"char:old_sable\",\"char:marek_ash\",\"claim{\\\"changes\\\":[{\\\"of\\\":\\\"kind:dead\\\",\\\"op\\\":\\\"add\\\",\\\"target\\\":\\\"trait\\\",\\\"value\\\":\\\"\\\\\\\"listen_for_names\\\\\\\"\\\"}],\\\"event\\\":null}\"],\"name\":\"tell\"},\"memory\":[\"char:marek_ash\",\"char:old_sable\"]}"
+      ],
+      "onlyB": []
+    },
+    {
+      "turn": "E3.T03",
+      "comparable": false,
+      "same": true,
+      "common": [],
+      "onlyA": [],
+      "onlyB": []
+    },
+    {
+      "turn": "E3.T04",
+      "comparable": false,
+      "same": true,
+      "common": [],
+      "onlyA": [],
+      "onlyB": []
+    },
+    {
+      "turn": "E3.T05",
+      "comparable": false,
+      "same": true,
+      "common": [],
+      "onlyA": [],
+      "onlyB": []
+    }
+  ],
+  "light": {
+    "match": 4,
+    "unmapped": 2,
+    "missing": 0
+  },
+  "annotations": [
+    {
+      "episode": 1,
+      "a": {
+        "repaired": false,
+        "problems": []
+      },
+      "b": {
+        "repaired": true,
+        "problems": []
+      }
+    },
+    {
+      "episode": 2,
+      "a": {
+        "repaired": false,
+        "problems": []
+      },
+      "b": {
+        "repaired": false,
+        "problems": []
+      }
+    },
+    {
+      "episode": 3,
+      "a": {
+        "repaired": false,
+        "problems": []
+      },
+      "b": {
+        "repaired": false,
+        "problems": []
+      }
+    }
+  ]
+}

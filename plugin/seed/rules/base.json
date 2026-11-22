@@ -1,0 +1,206 @@
+{
+  "about": "规则和记忆的基础：时间怎么走，角色记住什么，一件事发生或一句话说出来之后角色怎么反应。只演示写法，规则很少。往里加、改形式、换掉都可以；改了形式要同时改 match.mjs，保证每条规则都还能被检查。",
+
+  "time": {
+    "step": "没有真实时间。玩家每做成一件事（走一格、在菜单里做成一件事、说一句话），世界走一拍，step 加 1。玩家不动，世界也不动。",
+    "each_step": [
+      "玩家做的事生效，记成一行 event；说的话是一句 line。",
+      "在场的角色把它记进自己的记忆。",
+      "在场的每个角色按规则反应，一拍里最多用一条规则。角色的反应（说的话、做的事）也会被在场的人记住，但在这一拍里不再引出新的反应。",
+      "每个角色再看一遍 tick 规则（不看刚才发生了什么，只看世界现在怎样），这一拍已经反应过的角色不看。"
+    ],
+    "note": "怎么算在场（同一个地方、看得见、听得见）由你们定。一拍里的先后顺序要固定，这样同样的种子、同样的一串行为，结果完全一样。"
+  },
+
+  "memory": {
+    "about": "每个角色有自己的一份记忆，是一条条按时间排的记录。只记它在场时看见的事、听见的话和自己说过的话；不在场的事它不知道，除非有人告诉它。",
+    "entries": {
+      "saw": "看见的一件事，就是那件事的 event。自己做的事也这样记。",
+      "said": "一句说出来的话。by 是说的人，to 是对谁说的。别人说的、自己说的都这样记。"
+    },
+    "examples": [
+      { "step": 12, "saw": "player: take(thing=item:rusty_key)" },
+      { "step": 14, "saw": "player: give(to=char:ferryman, thing=item:coin)" },
+      { "step": 15, "said": "{promise: player: give(to=char:ferryman, thing=item:coin)}", "by": "player", "to": "char:ferryman" }
+    ],
+    "open": "记忆会不会淡忘、能记多少条、别人转告的事和亲眼看见的事要不要区分、角色之间会不会传话，由你们定。"
+  },
+
+  "rule_shape": {
+    "id": "规则的名字，不能重复",
+    "who": "这条规则是谁的：一个角色（char:ferryman），或者有某种性质的所有角色（trait:person）",
+    "when": {
+      "about": "什么时候看这条规则，三种里写一种",
+      "heard": "有人对它说了一句对得上的话。写一句话，可以带变量",
+      "saw": "它看见了一件对得上的事。写一个行为，可以带变量；只写出来的参数要对得上，没写的不管",
+      "tick": "写 true。每一拍都看，不管刚才发生了什么"
+    },
+    "if": {
+      "about": "还要满足的条件，一条一条按顺序看，全部满足才算。可以不写",
+      "fact": "世界里现在有这个事实。前面加 not 就是没有。里面没有值的变量会被填上找到的第一个",
+      "remembers": "它的记忆里有一条对得上的记录：写行为就找看见的事，写一句话就找说过的话。可以加 by 限定是谁说的。从最近的往回找",
+      "not_remembers": "它的记忆里没有对得上的记录",
+      "compare": "比一个数：{ compare: 数的名字, of: 谁的, op: 比较, to: 数 }。op 是 <、<=、>、>=、=、!="
+    },
+    "then": {
+      "about": "反应，按顺序做",
+      "say": "说一句话。to 是对谁说；heard 触发的规则不写 to 就是回给说话的人",
+      "do": "做一件事。主语必须是 $self，做的事是 behaviors/ 里的事，照样看它的 needs、改世界、该判定就判定",
+      "now": "让一个事实从现在起成立；前面加 not 就是不再成立",
+      "add": "把一个数加上或减去：{ add: 数的名字, of: 谁的, by: 数 }，和 behaviors/ 里一样",
+      "lead": "说一句把人往主线上引的话：从 story/ 里当前阶段的 leads 中，挑这个角色还没对这个人说过的一句。to 的写法和 say 一样"
+    }
+  },
+
+  "variables": {
+    "about": "规则里以 $ 开头的是变量。同一个变量在一条规则里指同一样东西。",
+    "$self": "规则的主人，这个角色自己",
+    "$speaker": "heard 触发的规则里，说那句话的人",
+    "其余": "名字随便起（$thing、$who、$what……）。在 when 和 if 里对上了什么，后面就代表什么。then 里用到的变量必须在前面出现过。",
+    "整段内容": "一句话的内容整个写成一个变量，比如 {request: $what}，就是不管请求的是什么都对得上；后面可以原样用，比如 {refuse: $what}。"
+  },
+
+  "choosing": "同一拍里，一个角色有几条规则都对得上的时候，只用一条：先用写明是它自己的规则（who 是这个角色），再用 trait 的；一样的话用条件（if）更多的；还一样就用写在前面的。所以把泛泛的规则当作兜底，把具体的规则写细。",
+
+  "rules_example": [
+    {
+      "id": "ferryman_gives_oar_when_paid",
+      "meaning": "船夫记得对方给过自己硬币，就答应把船桨给他，并且真的给",
+      "who": "char:ferryman",
+      "when": { "heard": "{request: $self: give(to=$speaker, thing=item:oar)}" },
+      "if": [
+        { "fact": "holder(item:oar, $self)" },
+        { "remembers": "$speaker: give(to=$self, thing=item:coin)" }
+      ],
+      "then": [
+        { "say": "{agree nod: $self: give(to=$speaker, thing=item:oar)}" },
+        { "do": "$self: give(to=$speaker, thing=item:oar)" }
+      ]
+    },
+    {
+      "id": "ferryman_keeps_oar",
+      "meaning": "没收到过硬币：船夫不给，并且说出自己想要什么",
+      "who": "char:ferryman",
+      "when": { "heard": "{request: $self: give(to=$speaker, thing=item:oar)}" },
+      "if": [
+        { "fact": "wants($self, $thing)" }
+      ],
+      "then": [
+        { "say": "{refuse: $self: give(to=$speaker, thing=item:oar)}" },
+        { "say": "{tell: wants($self, $thing)}" }
+      ]
+    },
+    {
+      "id": "ferryman_sees_door_forced",
+      "meaning": "船夫看见有人撞棚屋的门：叫他别撞，从此不喜欢他",
+      "who": "char:ferryman",
+      "when": { "saw": "$who: force(on=item:shed_door)" },
+      "then": [
+        { "say": "{request frown: not $who: force(on=item:shed_door)}", "to": "$who" },
+        { "now": "not likes($self, $who)" }
+      ]
+    },
+    {
+      "id": "person_thanks_for_gift",
+      "meaning": "任何人收到东西都道谢",
+      "who": "trait:person",
+      "when": { "saw": "$who: give(to=$self, thing=$thing)" },
+      "then": [
+        { "say": "{thank smile: $who: give(to=$self, thing=$thing)}", "to": "$who" }
+      ]
+    },
+    {
+      "id": "person_refuses_by_default",
+      "meaning": "兜底：没有别的规则管的请求，一律不答应",
+      "who": "trait:person",
+      "when": { "heard": "{request: $what}" },
+      "then": [
+        { "say": "{refuse shrug: $what}" }
+      ]
+    },
+    {
+      "id": "person_leads_after_small_talk",
+      "meaning": "兜底：别人告诉它一件事，它没有别的话要回，就说一句往主线上引的话",
+      "who": "trait:person",
+      "when": { "heard": "{tell: $what}" },
+      "then": [
+        { "lead": "story:main" }
+      ]
+    },
+    {
+      "id": "person_speaks_up_when_player_drifts",
+      "meaning": "玩家已经很多拍没碰主线了：同一个地方的人主动开口，说一句往主线上引的话",
+      "who": "trait:person",
+      "when": { "tick": true },
+      "if": [
+        { "compare": "idle", "of": "story:main", "op": ">=", "to": 15 },
+        { "fact": "at(player, $where)" },
+        { "fact": "at($self, $where)" }
+      ],
+      "then": [
+        { "lead": "story:main", "to": "player" }
+      ]
+    }
+  ],
+
+  "world_example": {
+    "about": "只为演示规则怎么用：一小块世界现在的样子。引擎里世界怎么存由你们定，不必是这个形状。",
+    "traits": { "char:ferryman": ["person"], "char:smith": ["person"] },
+    "facts": [
+      "at(player, loc:ferry_landing)",
+      "at(char:ferryman, loc:ferry_landing)",
+      "at(char:smith, loc:forge)",
+      "holder(item:oar, char:ferryman)",
+      "wants(char:ferryman, item:coin)",
+      "stage(story:main, stage:rumor)"
+    ],
+    "numbers": { "idle(story:main)": 4, "health(player)": 10 },
+    "memory": { "char:ferryman": [], "char:smith": [] }
+  },
+
+  "tries_example": [
+    {
+      "about": "玩家没给过硬币就向船夫要船桨：船夫不给，说自己想要硬币",
+      "trigger": { "kind": "heard", "self": "char:ferryman", "by": "player", "line": "{request: char:ferryman: give(to=player, thing=item:oar)}" },
+      "expect": "ferryman_keeps_oar"
+    },
+    {
+      "about": "玩家先给了硬币，过几拍再要船桨：船夫记得，给了",
+      "memory": [{ "step": 14, "saw": "player: give(to=char:ferryman, thing=item:coin)" }],
+      "trigger": { "kind": "heard", "self": "char:ferryman", "by": "player", "line": "{request: char:ferryman: give(to=player, thing=item:oar)}" },
+      "expect": "ferryman_gives_oar_when_paid"
+    },
+    {
+      "about": "玩家请船夫打开棚屋的门：没有专门的规则，落到兜底，不答应",
+      "trigger": { "kind": "heard", "self": "char:ferryman", "by": "player", "line": "{request: char:ferryman: open(on=item:shed_door)}" },
+      "expect": "person_refuses_by_default"
+    },
+    {
+      "about": "船夫看见玩家撞门，没撞开",
+      "trigger": { "kind": "saw", "self": "char:ferryman", "event": "player: force(on=item:shed_door, result=outcome:failure)" },
+      "expect": "ferryman_sees_door_forced"
+    },
+    {
+      "about": "玩家给了铁匠一样东西",
+      "trigger": { "kind": "saw", "self": "char:smith", "event": "player: give(to=char:smith, thing=item:rusty_key)" },
+      "expect": "person_thanks_for_gift"
+    },
+    {
+      "about": "玩家才 4 拍没碰主线：船夫不主动开口",
+      "trigger": { "kind": "tick", "self": "char:ferryman" },
+      "expect": null
+    },
+    {
+      "about": "玩家 15 拍没碰主线：和玩家在同一个地方的船夫主动开口",
+      "numbers": { "idle(story:main)": 15 },
+      "trigger": { "kind": "tick", "self": "char:ferryman" },
+      "expect": "person_speaks_up_when_player_drifts"
+    },
+    {
+      "about": "同样 15 拍：铁匠不在玩家身边，不开口",
+      "numbers": { "idle(story:main)": 15 },
+      "trigger": { "kind": "tick", "self": "char:smith" },
+      "expect": null
+    }
+  ]
+}

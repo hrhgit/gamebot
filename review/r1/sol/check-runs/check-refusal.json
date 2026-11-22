@@ -1,0 +1,67 @@
+[
+  {
+    "name": "a1-layers.mjs",
+    "exit": 0,
+    "line": "其余层（reactions / hands / thanks / threatened / quests / secret_* / does_not_*）没接上的：0"
+  },
+  {
+    "name": "a1-say.mjs",
+    "exit": 0,
+    "line": "没有发现问题。"
+  },
+  {
+    "name": "a1-stats.mjs",
+    "exit": 0,
+    "line": "没有发现问题。"
+  },
+  {
+    "name": "a1-story.mjs",
+    "exit": 0,
+    "line": "主线这一段是通的。"
+  },
+  {
+    "name": "a1-text.mjs",
+    "exit": 0,
+    "line": "没有发现问题。"
+  },
+  {
+    "name": "a2-drive.mjs",
+    "exit": 0,
+    "line": "没有发现问题。"
+  },
+  {
+    "name": "a2-fuzz.mjs",
+    "exit": 0,
+    "line": "没有发现问题。"
+  },
+  {
+    "name": "a2-lint.mjs",
+    "exit": 0,
+    "line": "没有发现问题（4 条提醒）。"
+  },
+  {
+    "name": "a2-play.mjs",
+    "exit": 0,
+    "line": "种子 1 往北：被拦在外面"
+  },
+  {
+    "name": "a2-stats.mjs",
+    "exit": 0,
+    "line": "没有发现问题（4 条提醒）。"
+  },
+  {
+    "name": "a2-web.mjs",
+    "exit": 0,
+    "line": "没有发现问题。"
+  },
+  {
+    "name": "base.mjs",
+    "exit": 0,
+    "line": "{\"ok\":true,\"at\":\"2026-11-22T00:52:33.573Z\",\"checks\":[{\"name\":\"api\",\"title\":\"出口\",\"ok\":true,\"problems\":[],\"total\":0},{\"name\":\"grammar\",\"title\":\"沟通语法\",\"ok\":true,\"problems\":[],\"total\":0},{\"name\":\"replay\",\"title\":\"能重放\",\"ok\":true,\"problems\":[],\"total\":0},{\"name\":\"talk_slots\",\"title\":\"说话时的空和选项\",\"ok\":true,\"problems\":[],\"total\":0},{\"name\":\"talk_replies\",\"title\":\"不同的话有不同的回答\",\"ok\":true,\"problems\":[],\"total\":0},{\"name\":\"rules\",\"title\":\"规则\",\"ok\":true,\"problems\":[],\"total\":0}],\"rules\":{\"count\":1235,\"counted\":1235}}"
+  },
+  {
+    "name": "world.mjs",
+    "exit": 0,
+    "line": "没有发现问题。"
+  }
+]

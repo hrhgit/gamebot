@@ -1,0 +1,322 @@
+{
+  "group": {
+    "id": "G4-20",
+    "title": "being on time or late",
+    "layer": "list",
+    "note": "All state whether someone met a deadline (here in time, after the bell, late), and no tracked fact records timeliness or deadlines.",
+    "items": [
+      {
+        "kind": "unmapped",
+        "turn": "E2.T03",
+        "episode": 2,
+        "detail": "be_in_time",
+        "quote": "I am here in time",
+        "annotator": "a",
+        "id": "R53"
+      },
+      {
+        "kind": "unmapped",
+        "turn": "E101.T08",
+        "episode": 101,
+        "detail": "be_late",
+        "quote": "after the bell",
+        "annotator": "x",
+        "id": "R75"
+      },
+      {
+        "kind": "near",
+        "turn": "E101.T08",
+        "episode": 101,
+        "detail": "char:sister_alba: tell(to=char:tobin_reed, content={char:tobin_reed: go(place=loc:convent_porch)})",
+        "annotator": "x",
+        "id": "R76"
+      },
+      {
+        "kind": "unmapped",
+        "turn": "E101.T09",
+        "episode": 101,
+        "detail": "be_late",
+        "quote": "coming late",
+        "annotator": "x",
+        "id": "R78"
+      },
+      {
+        "kind": "unmapped",
+        "turn": "E101.T13",
+        "episode": 101,
+        "detail": "be_late",
+        "quote": "You are late",
+        "annotator": "x",
+        "id": "R81"
+      }
+    ],
+    "seen": 1,
+    "rejected": 0
+  },
+  "grammar": 15,
+  "proposal": {
+    "decision": "patch",
+    "reason": "Timeliness passes the response test: a character who hears 'you are late' responds differently (refusing thanks, demanding apology) than to 'I am here in time', and the base has no way to record it. The smallest change is one statement verb with a word role carrying the single detail that varies, in_time versus late; the outcome is recorded as an event in 'happened' and in memory, so no new fact on the list is needed.",
+    "layer": "grammar",
+    "changes": {
+      "add_roles": [
+        {
+          "name": "timeliness",
+          "meaning": "whether the one spoken of met the deadline, in time or late",
+          "kinds": [
+            "word"
+          ],
+          "words": [
+            "in_time",
+            "late"
+          ]
+        }
+      ],
+      "add_verbs": [
+        {
+          "name": "be_timely",
+          "meaning": "State whether someone met a deadline, that is whether the coming or deed that was due was in time or late.",
+          "roles": [
+            {
+              "name": "who",
+              "required": true
+            },
+            {
+              "name": "timeliness",
+              "required": true
+            }
+          ],
+          "says": "{subject} states that {who} was {timeliness}",
+          "effect": {
+            "changes": [],
+            "event": {
+              "name": "be_timely",
+              "args": [
+                "$who",
+                "$timeliness"
+              ]
+            },
+            "memory": [
+              "$subject",
+              "$who",
+              "$witnesses"
+            ]
+          }
+        }
+      ]
+    },
+    "positive": [
+      {
+        "text": "The vespers bell is still ringing, so I am here in time.",
+        "actor": "char:tobin_reed",
+        "action": "carry key up porch steps",
+        "lines": [
+          "char:tobin_reed: go(place=loc:convent_porch)",
+          "char:tobin_reed: tell(to=char:sister_alba, content={char:tobin_reed: be_timely(who=char:tobin_reed, timeliness=in_time)})"
+        ]
+      },
+      {
+        "text": "You came after the bell.",
+        "actor": "char:sister_alba",
+        "lines": [
+          "char:sister_alba: tell(to=char:tobin_reed, content={char:tobin_reed: be_timely(who=char:tobin_reed, timeliness=late)})"
+        ]
+      },
+      {
+        "text": "You are late; I will not thank you.",
+        "actor": "char:sister_alba",
+        "lines": [
+          "char:sister_alba: tell(to=char:tobin_reed, content={char:tobin_reed: be_timely(who=char:tobin_reed, timeliness=late)})",
+          "char:sister_alba: refuse(to=char:tobin_reed, content={char:sister_alba: thank(to=char:tobin_reed)})"
+        ]
+      }
+    ],
+    "negative": [
+      {
+        "text": "I will be there before the bell tomorrow.",
+        "actor": "char:tobin_reed",
+        "to": "char:sister_alba",
+        "wrong": "char:tobin_reed: be_timely(who=char:tobin_reed, timeliness=in_time)",
+        "right": "",
+        "why": "This is a promise about a future arrival, not a statement of whether a deadline has already been met; be_timely asserts the outcome of a coming or deed that has happened, and promising is handled by other open gaps (G4-5, G4-17)."
+      }
+    ],
+    "expected": "Settles R53, R75 and R81 fully and makes the lateness spoken of in R78 writable, leaving only the apology itself to the open gap G4-25.",
+    "also_covers": []
+  },
+  "items": {
+    "verbs": [
+      "be_timely"
+    ],
+    "roles": [
+      "timeliness"
+    ],
+    "facts": [],
+    "numbers": [],
+    "changedVerbs": []
+  },
+  "verification": {
+    "reannotated": [
+      {
+        "episode": 2,
+        "turn": "E2.T03",
+        "copy": "a",
+        "lines": [
+          "E2.T03 UNMAPPED | ring_bell | \"The vespers bell is still ringing\"",
+          "E2.T03 char:tobin_reed: tell(to=char:sister_alba, content={char:tobin_reed: be_timely(who=char:tobin_reed, timeliness=in_time)})",
+          "E2.T03 UNMAPPED | carry_item | \"carry key\"",
+          "E2.T03 ~ char:tobin_reed: go(place=loc:convent_porch)"
+        ],
+        "usesNew": true
+      },
+      {
+        "episode": 2,
+        "turn": "E2.T03",
+        "copy": "b",
+        "lines": [
+          "E2.T03 UNMAPPED | be_ringing | \"The vespers bell is still ringing\"",
+          "E2.T03 char:tobin_reed: tell(to=char:sister_alba, content={char:tobin_reed: be_timely(who=char:tobin_reed, timeliness=in_time)})",
+          "E2.T03 UNMAPPED | carry_item | \"carry key\"",
+          "E2.T03 char:tobin_reed: go(place=loc:convent_porch)"
+        ],
+        "usesNew": true
+      },
+      {
+        "episode": 101,
+        "turn": "E101.T08",
+        "copy": "a",
+        "lines": [
+          "E101.T08 char:sister_alba: tell(to=char:tobin_reed, content={char:tobin_reed: be_timely(who=char:tobin_reed, timeliness=late)})"
+        ],
+        "usesNew": true
+      },
+      {
+        "episode": 101,
+        "turn": "E101.T08",
+        "copy": "b",
+        "lines": [
+          "E101.T08 char:sister_alba: tell(to=char:tobin_reed, content={char:tobin_reed: be_timely(who=char:tobin_reed, timeliness=late)})"
+        ],
+        "usesNew": true
+      },
+      {
+        "episode": 101,
+        "turn": "E101.T09",
+        "copy": "a",
+        "lines": [
+          "E101.T09 UNMAPPED | apologize | \"Apologize for coming late.\""
+        ],
+        "usesNew": false
+      },
+      {
+        "episode": 101,
+        "turn": "E101.T09",
+        "copy": "b",
+        "lines": [
+          "E101.T09 UNMAPPED | apologize | \"Apologize\"",
+          "E101.T09 char:sister_alba: tell(to=char:tobin_reed, content={char:tobin_reed: be_timely(who=char:tobin_reed, timeliness=late)})"
+        ],
+        "usesNew": true
+      },
+      {
+        "episode": 101,
+        "turn": "E101.T13",
+        "copy": "a",
+        "lines": [
+          "E101.T13 char:sister_alba: tell(to=char:tobin_reed, content={char:tobin_reed: be_timely(who=char:tobin_reed, timeliness=late)})",
+          "E101.T13 char:sister_alba: refuse(to=char:tobin_reed, content={char:sister_alba: thank(to=char:tobin_reed)})"
+        ],
+        "usesNew": true
+      },
+      {
+        "episode": 101,
+        "turn": "E101.T13",
+        "copy": "b",
+        "lines": [
+          "E101.T13 char:sister_alba: tell(to=char:tobin_reed, content={char:tobin_reed: be_timely(who=char:tobin_reed, timeliness=late)})",
+          "E101.T13 char:sister_alba: refuse(to=char:tobin_reed, content={char:sister_alba: thank(to=char:tobin_reed)})"
+        ],
+        "usesNew": true
+      }
+    ],
+    "adoption": 0.875,
+    "upheld": 0.25,
+    "positivesUpheld": 0.6,
+    "negativesRefused": 1,
+    "negatives": 1,
+    "answers": [
+      {
+        "id": "v1",
+        "line": "char:tobin_reed: tell(to=char:sister_alba, content={char:tobin_reed: be_timely(who=char:tobin_reed, timeliness=in_time)})",
+        "words": "tobin reed tells sister alba: [tobin reed states that tobin reed was in time]. As a result: the knows of sister alba now includes that a \"be timely\" took place involving tobin reed; in time.",
+        "verdict": "yes",
+        "reason": "Tobin Reed himself states he is in time, addressed to Sister Alba who awaits him with hand outstretched."
+      },
+      {
+        "id": "v2",
+        "line": "char:sister_alba: tell(to=char:tobin_reed, content={char:tobin_reed: be_timely(who=char:tobin_reed, timeliness=late)})",
+        "words": "sister alba tells tobin reed: [tobin reed states that tobin reed was late]. As a result: the knows of tobin reed now includes that a \"be timely\" took place involving tobin reed; late.",
+        "verdict": "no",
+        "reason": "The statement claims Tobin Reed states he was late, but Sister Alba is the one saying he was late."
+      },
+      {
+        "id": "v3",
+        "line": "char:sister_alba: tell(to=char:tobin_reed, content={char:tobin_reed: be_timely(who=char:tobin_reed, timeliness=late)})",
+        "words": "sister alba tells tobin reed: [tobin reed states that tobin reed was late]. As a result: the knows of tobin reed now includes that a \"be timely\" took place involving tobin reed; late.",
+        "verdict": "no",
+        "reason": "Sister Alba requests an apology; Tobin Reed does not state anything, and the claim that he stated he was late is not supported."
+      },
+      {
+        "id": "v4",
+        "line": "char:sister_alba: tell(to=char:tobin_reed, content={char:tobin_reed: be_timely(who=char:tobin_reed, timeliness=late)})",
+        "words": "sister alba tells tobin reed: [tobin reed states that tobin reed was late]. As a result: the knows of tobin reed now includes that a \"be timely\" took place involving tobin reed; late.",
+        "verdict": "no",
+        "reason": "Sister Alba states Tobin Reed is late; the statement wrongly attributes the statement to Tobin Reed himself."
+      },
+      {
+        "id": "pos1_1",
+        "line": "char:tobin_reed: go(place=loc:convent_porch)",
+        "words": "tobin reed goes to convent porch. As a result: the location of tobin reed is convent porch.",
+        "verdict": "yes",
+        "reason": "Tobin Reed's action of carrying the key up the porch steps places him at the convent porch, where Sister Alba waits."
+      },
+      {
+        "id": "pos1_2",
+        "line": "char:tobin_reed: tell(to=char:sister_alba, content={char:tobin_reed: be_timely(who=char:tobin_reed, timeliness=in_time)})",
+        "words": "tobin reed tells sister alba: [tobin reed states that tobin reed was in time]. As a result: the knows of sister alba now includes that a \"be timely\" took place involving tobin reed; in time.",
+        "verdict": "yes",
+        "reason": "Tobin states he arrived in time, which supports the claim."
+      },
+      {
+        "id": "pos2_1",
+        "line": "char:sister_alba: tell(to=char:tobin_reed, content={char:tobin_reed: be_timely(who=char:tobin_reed, timeliness=late)})",
+        "words": "sister alba tells tobin reed: [tobin reed states that tobin reed was late]. As a result: the knows of tobin reed now includes that a \"be timely\" took place involving tobin reed; late.",
+        "verdict": "no",
+        "reason": "It is sister alba who speaks, not tobin reed as the statement claims."
+      },
+      {
+        "id": "pos3_1",
+        "line": "char:sister_alba: tell(to=char:tobin_reed, content={char:tobin_reed: be_timely(who=char:tobin_reed, timeliness=late)})",
+        "words": "sister alba tells tobin reed: [tobin reed states that tobin reed was late]. As a result: the knows of tobin reed now includes that a \"be timely\" took place involving tobin reed; late.",
+        "verdict": "no",
+        "reason": "It is sister alba who states Tobin is late, not tobin reed stating it himself."
+      },
+      {
+        "id": "pos3_2",
+        "line": "char:sister_alba: refuse(to=char:tobin_reed, content={char:sister_alba: thank(to=char:tobin_reed)})",
+        "words": "sister alba refuses tobin reed: [sister alba thanks tobin reed].",
+        "verdict": "yes",
+        "reason": "Sister Alba explicitly refuses to thank Tobin."
+      },
+      {
+        "id": "neg1",
+        "line": "char:tobin_reed: be_timely(who=char:tobin_reed, timeliness=in_time)",
+        "words": "tobin reed states that tobin reed was in time.",
+        "verdict": "no",
+        "reason": "Tobin only promises future timeliness, not stating he was in time."
+      }
+    ]
+  },
+  "result": "rejected",
+  "detail": "the checker upheld 25% of the new lines"
+}

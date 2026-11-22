@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>柳渡 · 一个沉睡的国王</title>
+  <link rel="stylesheet" href="./style.css">
+</head>
+<body>
+  <main id="app">
+    <header id="top">
+      <div id="where"><span id="place">……</span><span id="step"></span></div>
+      <div id="status"></div>
+    </header>
+    <section id="scene"></section>
+    <pre id="map" aria-hidden="true"></pre>
+    <section id="log" aria-live="polite"></section>
+    <section id="prompt"></section>
+    <section id="choices"></section>
+    <footer id="hint">方向键走动 · 数字键选 · F 面对跟前的人或东西 · Esc 取消</footer>
+  </main>
+  <script type="module" src="./app.mjs"></script>
+</body>
+</html>

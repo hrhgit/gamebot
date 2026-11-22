@@ -1,0 +1,45 @@
+{
+  "batch": 1,
+  "grammarBefore": 1,
+  "grammarAfter": 4,
+  "turns": 28,
+  "faithfulness": 1,
+  "judged": {
+    "yes": 4,
+    "no": 0,
+    "disputed": 0
+  },
+  "lightMatch": 0.25,
+  "light": {
+    "match": 8,
+    "unmapped": 24,
+    "missing": 0
+  },
+  "sameEffect": null,
+  "sameEffectTurns": {
+    "same": 0,
+    "compared": 0
+  },
+  "coverage": 0,
+  "size": {
+    "verbs": 7,
+    "roles": 7,
+    "facts": 5,
+    "numbers": 1,
+    "effects": 7
+  },
+  "panelSplit": null,
+  "patches": {
+    "proposed": 6,
+    "accepted": 2,
+    "rejected": 4,
+    "covered": 0
+  },
+  "calls": {
+    "annotator": 24,
+    "checker": 14,
+    "manager": 1,
+    "proposer": 10
+  },
+  "seconds": 1505
+}

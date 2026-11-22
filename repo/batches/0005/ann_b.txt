@@ -1,0 +1,72 @@
+E1.T01 UNMAPPED | greet | "Hello guard,"
+E1.T01 UNMAPPED | be_huge | "This place is HUGE!"
+E1.T02 UNMAPPED | greet | "Hello there yourself Rider."
+E1.T02 char:guards: affirm(to=char:dragon_rider)
+E1.T02 UNMAPPED | be_huge | "this place is huge"
+E1.T02 UNMAPPED | need_space_to_house_dragons | "it has to be to house all these wonderful dragons!"
+E1.T02 char:guards: tell(to=char:dragon_rider, content={char:guards: claim(of=group:dragons, trait="wonderful")})
+E1.T03 UNMAPPED | have_dragon | "Do you have a dragon?"
+E1.T04 UNMAPPED | not_have_dragon | "I do not."
+E1.T04 UNMAPPED | not_need_dragon | "I have no need for one"
+E1.T04 UNMAPPED | guard_dragons | "since I guard all of these beauties."
+E1.T04 UNMAPPED | ask_past_action | "Tell me Rider.. what did you do today?"
+E1.T05 UNMAPPED | fly_with_dragon | "I flew around with my dragon"
+E1.T05 UNMAPPED | swoop_down_on_villagers | "adn swooped down on some unsuspecting villagers."
+E1.T05 UNMAPPED | be_hilarious | "it was hilarious!"
+E1.T06 char:guards: emote(expression=laugh)
+E1.T06 UNMAPPED | be_long_day | "I've just had a rather long day"
+E1.T06 UNMAPPED | need_laugh | "needed that laugh."
+E1.T07 UNMAPPED | ask_why_long_day | "Why has your day been long?"
+E1.T08 UNMAPPED | have_duties | "I have many duties in this Lift."
+E1.T08 UNMAPPED | must_guard_dragons | "I must not only guard"
+E1.T08 UNMAPPED | must_attend_dragons_and_riders | "but attend these dragons and their riders as needed."
+E1.T08 UNMAPPED | be_loosed | "One of the dragons was loosed earlier"
+E1.T08 UNMAPPED | catch_dragon | "it took me a bit to catch it."
+E1.T09 char:dragon_rider: tell(to=char:guards, content={char:dragon_rider: claim(of=group:dragons, trait="hard_to_tame")})
+E1.T09 char:dragon_rider: tell(to=char:guards, content={char:dragon_rider: claim(of=char:guards, trait="has_rough_job")})
+E1.T10 char:guards: affirm(to=char:dragon_rider)
+E1.T10 char:guards: tell(to=char:dragon_rider, content={char:guards: claim(of=char:guards, trait="fortunate")})
+E1.T10 UNMAPPED | live_adventure | "not many get to live an adventure such as the one I have."
+E1.T10 UNMAPPED | be_not_for_everyone | "This life is not for everyone."
+E1.T11 UNMAPPED | ask_origin | "Where did this come from?"
+E1.T11 char:dragon_rider: take(thing=item:golden_dragon_egg)
+E1.T12 UNMAPPED | be_from | "that is from Serenity"
+E1.T12 char:guards: tell(to=char:dragon_rider, content={char:guards: claim(of=char:serenity, trait="newest_dragon_here")})
+E1.T12 UNMAPPED | be_pregnant | "She was pregnant"
+E1.T12 UNMAPPED | bring_in_serenity | "when she was brought in."
+E1.T12 UNMAPPED | be_due_to_hatch | "That is due to hatch any day now."
+E1.T12 UNMAPPED | polish_item | "I was just polishing it."
+E1.T13 UNMAPPED | express_alarm | "OH NO!"
+E1.T13 UNMAPPED | break_item | "It broke!"
+E1.T13 UNMAPPED | drop_item | "drop golden dragon egg"
+E1.T14 UNMAPPED | express_alarm | "Oh no!!!"
+E1.T14 UNMAPPED | be_said | "It is said"
+E1.T14 char:guards: tell(to=char:dragon_rider, content={char:guards: claim(of=char:offspring_from_egg, trait="prophet")})
+E1.T14 char:guards: emote(expression=cry)
+E2.T01 UNMAPPED | drop_item | "The cutpurse dropped nothing but this purse."
+E2.T01 UNMAPPED | point_at_item | "point at broken purse"
+E2.T02 UNMAPPED | wear_item | "He wore a torn glove"
+E2.T02 char:jenna_vale: tell(to=char:ansel_rook, content={char:jenna_vale: claim(of=item:torn_glove, trait="split_thumb")})
+E2.T02 UNMAPPED | strike_char | "he struck my brother"
+E2.T02 UNMAPPED | glare | "glare"
+E2.T02 UNMAPPED | show_hand | "show her bandaged hand"
+E2.T03 char:ansel_rook: refuse(to=char:jenna_vale)
+E2.T03 UNMAPPED | not_have_item | "I have no glove of yours"
+E2.T03 UNMAPPED | tuck_hand | "tuck right hand under cloak"
+E2.T04 ~ char:jenna_vale: request(to=char:ansel_rook)
+E2.T04 UNMAPPED | keep_hands_visible | "Then keep your hands where I can see them."
+E2.T04 UNMAPPED | snap | "snap"
+E2.T04 UNMAPPED | move_closer | "step closer"
+E2.T05 char:ansel_rook: give(to=char:jenna_vale, thing=item:torn_glove)
+E3.T01 UNMAPPED | take_brother | "The river took my brother three nights ago."
+E3.T01 UNMAPPED | bow | "bow"
+E3.T02 UNMAPPED | forbid_speak_name | "Do not speak his name by the water"
+E3.T02 UNMAPPED | listen_for_name | "the dead listen for it"
+E3.T02 char:old_sable: emote(expression=frown)
+E3.T02 UNMAPPED | dip_item | "dip oar"
+E3.T03 UNMAPPED | ask_wait_at_place | "Did my drowned brother wait at your landing?"
+E3.T03 UNMAPPED | set_item_on_place | "set silver coin on dock"
+E3.T04 UNMAPPED | see_no_one | "I saw no one who could answer to a name."
+E3.T04 UNMAPPED | shrug | "shrug"
+E3.T04 UNMAPPED | keep_item_under_hand | "keep silver coin under hand"
+E3.T05 UNMAPPED | ask_call_name | "Did the drowned knight call my brother's name?"

@@ -1,0 +1,38 @@
+{
+  "version": 1,
+  "rules": [
+    {
+      "id": "r4-1",
+      "note": "when someone I asked for something gives me a thing, take it and tell them they kept their word",
+      "when": {
+        "verb": "give",
+        "roles": {
+          "to": "$self",
+          "thing": "$thing"
+        }
+      },
+      "if": [
+        {
+          "kind": "memory",
+          "event": "request",
+          "args": [
+            "$self",
+            "$actor",
+            "_"
+          ],
+          "min": 1
+        }
+      ],
+      "then": [
+        "$self: take(thing=$thing)",
+        "$self: tell(to=$actor, content={$self: claim(of=$actor, trait=\"kept_word\")})"
+      ],
+      "created": {
+        "batch": 4,
+        "patch": "RP4-1"
+      }
+    }
+  ],
+  "note": "RP4-1: when someone I asked for something gives me a thing, take it and tell them they kept their word",
+  "at": "2026-11-20T22:03:37.045Z"
+}

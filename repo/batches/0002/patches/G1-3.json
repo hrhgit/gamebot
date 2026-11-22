@@ -1,0 +1,212 @@
+{
+  "group": {
+    "id": "G1-3",
+    "title": "thanking someone",
+    "layer": "grammar",
+    "note": "All are expressions of gratitude for which no verb exists.",
+    "items": [
+      {
+        "kind": "unmapped",
+        "turn": "E1.T07",
+        "episode": 1,
+        "detail": "thank",
+        "quote": "Thank you for that",
+        "annotator": "b",
+        "id": "R15"
+      },
+      {
+        "kind": "unmapped",
+        "turn": "E1.T14",
+        "episode": 1,
+        "detail": "thank",
+        "quote": "Thank you!!!",
+        "annotator": "b",
+        "id": "R34"
+      }
+    ],
+    "seen": 2,
+    "rejected": 0
+  },
+  "grammar": 8,
+  "proposal": {
+    "decision": "patch",
+    "reason": "Thanking is an act a character plausibly responds to in its own right (warmth, renewed willingness to help), and neither affirm nor any other verb records it. Like ask and request it needs no change on the list: recording the event, remembered by subject and addressee, is what rules respond to, so a single event-only verb in the grammar is the smallest addition.",
+    "layer": "grammar",
+    "changes": {
+      "add_roles": [],
+      "add_verbs": [
+        {
+          "name": "thank",
+          "meaning": "Express gratitude to someone for something they have done or given.",
+          "roles": [
+            {
+              "name": "to",
+              "required": true
+            }
+          ],
+          "says": "{subject} thanks {to}",
+          "effect": {
+            "changes": [],
+            "event": {
+              "name": "thank",
+              "args": [
+                "$subject",
+                "$to"
+              ]
+            },
+            "memory": [
+              "$subject",
+              "$to"
+            ]
+          }
+        }
+      ]
+    },
+    "positive": [
+      {
+        "text": "Thank you for that, I suppose I could pop out and take a look for her. I imagine you must be cold.",
+        "actor": "char:small_foxes_who_have_made_the_ice_cave_their_home",
+        "lines": [
+          "char:small_foxes_who_have_made_the_ice_cave_their_home: thank(to=char:person_who_adventured_the_cave_but_has_been_injured_and_is_awaiting_either_a_rescuer_or_death)"
+        ]
+      },
+      {
+        "text": "Thank you!!! Ahh hurry!! Im injured!! My legs!!!!",
+        "actor": "char:person_who_adventured_the_cave_but_has_been_injured_and_is_awaiting_either_a_rescuer_or_death",
+        "lines": [
+          "char:person_who_adventured_the_cave_but_has_been_injured_and_is_awaiting_either_a_rescuer_or_death: thank(to=char:small_foxes_who_have_made_the_ice_cave_their_home)",
+          "char:person_who_adventured_the_cave_but_has_been_injured_and_is_awaiting_either_a_rescuer_or_death: request(to=char:small_foxes_who_have_made_the_ice_cave_their_home)",
+          "char:person_who_adventured_the_cave_but_has_been_injured_and_is_awaiting_either_a_rescuer_or_death: be_injured(injury_level=badly_hurt)"
+        ]
+      }
+    ],
+    "negative": [
+      {
+        "text": "I'm sorry about your leg.",
+        "actor": "char:small_foxes_who_have_made_the_ice_cave_their_home",
+        "to": "char:person_who_adventured_the_cave_but_has_been_injured_and_is_awaiting_either_a_rescuer_or_death",
+        "wrong": "char:small_foxes_who_have_made_the_ice_cave_their_home: thank(to=char:person_who_adventured_the_cave_but_has_been_injured_and_is_awaiting_either_a_rescuer_or_death)",
+        "right": "",
+        "why": "The words express sympathy for a misfortune, not gratitude for something done; thanking here would record an event that never happened, and no verb in the base covers sympathy."
+      }
+    ],
+    "expected": "Settles G1-3: both reported thanks (R15 in E1.T07 and R34 in E1.T14) become writable as a single thank line each.",
+    "also_covers": []
+  },
+  "items": {
+    "verbs": [
+      "thank"
+    ],
+    "roles": [],
+    "facts": [],
+    "numbers": [],
+    "changedVerbs": []
+  },
+  "verification": {
+    "reannotated": [
+      {
+        "episode": 1,
+        "turn": "E1.T07",
+        "copy": "a",
+        "lines": [
+          "E1.T07 char:small_foxes_who_have_made_the_ice_cave_their_home: thank(to=char:person_who_adventured_the_cave_but_has_been_injured_and_is_awaiting_either_a_rescuer_or_death)",
+          "E1.T07 UNMAPPED | offer_to_search | \"I suppose I could pop out and take a look for her.\"",
+          "E1.T07 UNMAPPED | be_cold | \"I imagine you must be cold.\""
+        ],
+        "usesNew": true
+      },
+      {
+        "episode": 1,
+        "turn": "E1.T07",
+        "copy": "b",
+        "lines": [
+          "E1.T07 char:small_foxes_who_have_made_the_ice_cave_their_home: thank(to=char:person_who_adventured_the_cave_but_has_been_injured_and_is_awaiting_either_a_rescuer_or_death)",
+          "E1.T07 UNMAPPED | offer_to_go_and_look_for_mother_fox | \"I suppose I could pop out and take a look for her.\""
+        ],
+        "usesNew": true
+      },
+      {
+        "episode": 1,
+        "turn": "E1.T14",
+        "copy": "a",
+        "lines": [
+          "E1.T14 char:person_who_adventured_the_cave_but_has_been_injured_and_is_awaiting_either_a_rescuer_or_death: thank(to=char:small_foxes_who_have_made_the_ice_cave_their_home)",
+          "E1.T14 char:person_who_adventured_the_cave_but_has_been_injured_and_is_awaiting_either_a_rescuer_or_death: request(to=char:small_foxes_who_have_made_the_ice_cave_their_home)",
+          "E1.T14 char:person_who_adventured_the_cave_but_has_been_injured_and_is_awaiting_either_a_rescuer_or_death: be_injured(injury_level=badly_hurt)",
+          "E1.T14 UNMAPPED | hug | \"hug small foxes who have made the ice cave their home.\""
+        ],
+        "usesNew": true
+      },
+      {
+        "episode": 1,
+        "turn": "E1.T14",
+        "copy": "b",
+        "lines": [
+          "E1.T14 char:person_who_adventured_the_cave_but_has_been_injured_and_is_awaiting_either_a_rescuer_or_death: thank(to=char:small_foxes_who_have_made_the_ice_cave_their_home)",
+          "E1.T14 char:person_who_adventured_the_cave_but_has_been_injured_and_is_awaiting_either_a_rescuer_or_death: request(to=char:small_foxes_who_have_made_the_ice_cave_their_home)",
+          "E1.T14 char:person_who_adventured_the_cave_but_has_been_injured_and_is_awaiting_either_a_rescuer_or_death: be_injured(injury_level=badly_hurt)",
+          "E1.T14 UNMAPPED | hug | \"hug small foxes who have made the ice cave their home.\""
+        ],
+        "usesNew": true
+      }
+    ],
+    "adoption": 1,
+    "upheld": 1,
+    "positivesUpheld": 1,
+    "negativesRefused": 1,
+    "negatives": 1,
+    "answers": [
+      {
+        "id": "v1",
+        "line": "char:small_foxes_who_have_made_the_ice_cave_their_home: thank(to=char:person_who_adventured_the_cave_but_has_been_injured_and_is_awaiting_either_a_rescuer_or_death)",
+        "words": "small foxes who have made the ice cave their home thanks person who adventured the cave but has been injured and is awaiting either a rescuer or death.",
+        "verdict": "yes",
+        "reason": "The foxes explicitly thank the injured person for the water."
+      },
+      {
+        "id": "v2",
+        "line": "char:person_who_adventured_the_cave_but_has_been_injured_and_is_awaiting_either_a_rescuer_or_death: thank(to=char:small_foxes_who_have_made_the_ice_cave_their_home)",
+        "words": "person who adventured the cave but has been injured and is awaiting either a rescuer or death thanks small foxes who have made the ice cave their home.",
+        "verdict": "yes",
+        "reason": "The injured person explicitly thanks the foxes."
+      },
+      {
+        "id": "pos1_1",
+        "line": "char:small_foxes_who_have_made_the_ice_cave_their_home: thank(to=char:person_who_adventured_the_cave_but_has_been_injured_and_is_awaiting_either_a_rescuer_or_death)",
+        "words": "small foxes who have made the ice cave their home thanks person who adventured the cave but has been injured and is awaiting either a rescuer or death.",
+        "verdict": "yes",
+        "reason": "The foxes explicitly thank the injured person."
+      },
+      {
+        "id": "pos2_1",
+        "line": "char:person_who_adventured_the_cave_but_has_been_injured_and_is_awaiting_either_a_rescuer_or_death: thank(to=char:small_foxes_who_have_made_the_ice_cave_their_home)",
+        "words": "person who adventured the cave but has been injured and is awaiting either a rescuer or death thanks small foxes who have made the ice cave their home.",
+        "verdict": "yes",
+        "reason": "The injured person explicitly thanks the foxes."
+      },
+      {
+        "id": "pos2_2",
+        "line": "char:person_who_adventured_the_cave_but_has_been_injured_and_is_awaiting_either_a_rescuer_or_death: request(to=char:small_foxes_who_have_made_the_ice_cave_their_home)",
+        "words": "person who adventured the cave but has been injured and is awaiting either a rescuer or death requests of small foxes who have made the ice cave their home.",
+        "verdict": "yes",
+        "reason": "The injured person makes an urgent request of the foxes to hurry."
+      },
+      {
+        "id": "pos2_3",
+        "line": "char:person_who_adventured_the_cave_but_has_been_injured_and_is_awaiting_either_a_rescuer_or_death: be_injured(injury_level=badly_hurt)",
+        "words": "person who adventured the cave but has been injured and is awaiting either a rescuer or death is badly hurt. As a result: the injury of person who adventured the cave but has been injured and is awaiting either a rescuer or death is at level \"badly hurt\".",
+        "verdict": "yes",
+        "reason": "The turn explicitly states the person is injured and urgently cries out about their legs, supporting being badly hurt."
+      },
+      {
+        "id": "neg1",
+        "line": "char:small_foxes_who_have_made_the_ice_cave_their_home: thank(to=char:person_who_adventured_the_cave_but_has_been_injured_and_is_awaiting_either_a_rescuer_or_death)",
+        "words": "small foxes who have made the ice cave their home thanks person who adventured the cave but has been injured and is awaiting either a rescuer or death.",
+        "verdict": "no",
+        "reason": "The fox apologizes for the leg injury rather than thanking the person."
+      }
+    ]
+  },
+  "result": "accepted",
+  "detail": "thank (v9; adoption 4/4, upheld 100%; 7 earlier rulings to be looked at again)"
+}

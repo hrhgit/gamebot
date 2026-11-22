@@ -1,0 +1,253 @@
+import { createHash, randomUUID } from 'node:crypto'
+import { readFileSync } from 'node:fs'
+import { lstat, mkdir, open, readdir, realpath, rename, unlink } from 'node:fs/promises'
+import { dirname, join } from 'node:path'
+import { fileURLToPath } from 'node:url'
+import type { TeamOptions } from './types.ts'
+
+// Source runs from src/team, and the packaged plugin runs from lib.
+const baseFile = fileURLToPath(new URL(import.meta.url.endsWith('.ts') ? '../../seed/checks/base.mjs' : '../seed/checks/base.mjs', import.meta.url))
+const reportFile = 'records/checks.md'
+const skipped = new Set(['data', 'node_modules', '.git'])
+const requiredChecks = ['api', 'grammar', 'replay', 'talk_slots', 'talk_replies', 'rules', 'map']
+
+interface BaseCheck {
+  name: string
+  title: string
+  ok: boolean
+  problems: string[]
+  total: number
+}
+
+interface BaseResult {
+  ok: boolean
+  at: string
+  checks: BaseCheck[]
+  rules: { count: number; counted: number } | { count: null; counted: null }
+}
+
+export interface CheckProcess {
+  code: number | null
+  stdout: string
+  stderr: string
+  timedOut: boolean
+  truncated: boolean
+}
+
+export type RunCheckProcess = (args: string[], cwd: string, timeoutMs: number, signal: AbortSignal, base: boolean) => Promise<CheckProcess>
+
+interface MemberCheck {
+  file: string
+  ok: boolean
+  code: number | null
+  output: string
+  timedOut: boolean
+  truncated: boolean
+}
+
+export interface CheckResult {
+  at: string
+  base: BaseResult | null
+  baseError: string | null
+  members: MemberCheck[]
+}
+
+export interface CheckSummary {
+  at: string
+  passed: number
+  total: number
+  failed: string[]
+  baseError: string | null
+  ruleCount: number | null
+  counted: number | null
+}
+
+type SavedCheck = CheckResult & { notified: string | null }
+const missing = (error: unknown) => (error as NodeJS.ErrnoException).code === 'ENOENT'
+const dirEntries = (dir: string) => readdir(dir, { withFileTypes: true }).catch(error => { if (missing(error)) return []; throw error })
+
+async function snapshot(root: string): Promise<Map<string, number>> {
+  const files = new Map<string, number>()
+  async function visit(folder: string) {
+    for (const entry of await dirEntries(join(root, folder))) {
+      const path = folder ? `${folder}/${entry.name}` : entry.name
+      if (entry.isDirectory() && !skipped.has(entry.name.toLowerCase())) await visit(path)
+      if (!entry.isFile() || path.toLowerCase() === reportFile) continue
+      const stat = await lstat(join(root, path)).catch(error => { if (missing(error)) return null; throw error })
+      if (stat?.isFile()) files.set(path, stat.mtimeMs)
+    }
+  }
+  await visit('')
+  return files
+}
+
+/** A digest of every file's path and modification time in the work directory, without the generated report. */
+export async function workFingerprint(root: string): Promise<string> {
+  const files = [...(await snapshot(root)).entries()].sort(([a], [b]) => a < b ? -1 : a > b ? 1 : 0)
+  return createHash('sha256').update(JSON.stringify(files)).digest('hex')
+}
+
+function baseResult(process: CheckProcess): BaseResult | null {
+  if (process.code !== 0 || process.truncated || process.timedOut) return null
+  try {
+    const result = JSON.parse(process.stdout) as BaseResult
+    const names = new Set(result.checks.map(check => check.name))
+    if (names.size !== result.checks.length || !requiredChecks.every(name => names.has(name))
+      || !result.checks.every(check => typeof check.name === 'string' && check.name.length > 0
+      && typeof check.ok === 'boolean' && typeof check.title === 'string' && Number.isSafeInteger(check.total)
+      && Array.isArray(check.problems) && check.problems.every(text => typeof text === 'string'))) return null
+    const { count, counted } = result.rules
+    if (count === null && counted === null) return result
+    return count !== null && counted !== null && Number.isSafeInteger(count) && Number.isSafeInteger(counted)
+      && counted >= 0 && counted <= count ? result : null
+  } catch { return null }
+}
+
+export function summarizeChecks(result: CheckResult): CheckSummary {
+  const checks = result.base?.checks ?? []
+  return {
+    at: result.at, passed: checks.filter(check => check.ok).length, total: result.base?.checks.length ?? requiredChecks.length, failed: checks.filter(check => !check.ok).map(check => check.title),
+    baseError: result.baseError, ruleCount: result.base?.rules.count ?? null, counted: result.base?.rules.counted ?? null,
+  }
+}
+
+function failureFingerprint(result: CheckResult): string | null {
+  const base = result.base?.checks.filter(check => !check.ok) ?? []
+  const members = result.members.filter(check => !check.ok)
+  if (!result.baseError && !base.length && !members.length) return null
+  return createHash('sha256').update(JSON.stringify([
+    result.baseError,
+    result.base ? base.map(check => [check.name, check.total, [...check.problems].sort()]) : undefined,
+    members.map(check => [check.file, check.ok, check.code]),
+  ])).digest('hex')
+}
+
+function markdown(result: CheckResult): string {
+  const lines = ['<!-- 自动生成，改了会被覆盖 -->', '# 检查结果', '', `检查时间（UTC） ${result.at}`, '', '## 基础检查', '']
+  if (result.baseError) lines.push(result.baseError)
+  for (const check of result.base?.checks ?? []) {
+    lines.push(`### ${check.ok ? '通过' : '未通过'} · ${check.title}`, '')
+    for (const problem of check.problems) lines.push(`- ${problem}`)
+    if (check.total > check.problems.length) lines.push(`- 另有 ${check.total - check.problems.length} 条问题`)
+    if (!check.ok) lines.push('')
+  }
+  lines.push(`规则条数：${result.base?.rules.count ?? '未取得'}`, '', '## 成员的检查', '')
+  if (!result.members.length) lines.push('没有成员检查。')
+  for (const check of result.members) {
+    lines.push(`### ${check.ok ? '通过' : '未通过'} · ${check.file}`, '')
+    lines.push(`退出码：${check.code ?? '无'}${check.timedOut ? '（超时）' : ''}`, '')
+    if (check.output) {
+      const fence = '~'.repeat(Math.max(3, ...Array.from(check.output.matchAll(/~+/g), match => match[0].length + 1)))
+      lines.push(fence, check.output, fence, '')
+    }
+    if (check.truncated) lines.push('输出已截断。', '')
+  }
+  return `${lines.join('\n')}\n`
+}
+
+async function replace(file: string, text: string): Promise<void> {
+  const temp = `${file}.${randomUUID()}.tmp`
+  const handle = await open(temp, 'wx')
+  try {
+    try { await handle.writeFile(text) } finally { await handle.close() }
+    await rename(temp, file)
+  } finally { await unlink(temp).catch(error => { if (!missing(error)) throw error }) }
+}
+
+export class TeamChecks {
+  private saved: SavedCheck | undefined
+  private lastFiles: Map<string, number> | undefined
+  private active: { promise: Promise<void>; force: boolean; abort: AbortController } | undefined
+  private disposed = false
+  error: string | null = null
+
+  constructor(options: TeamOptions, runProcess: RunCheckProcess) {
+    this.options = options
+    this.runProcess = runProcess
+    try { this.saved = JSON.parse(readFileSync(this.statePath, 'utf8')) as SavedCheck } catch { /* No previous run. */ }
+  }
+
+  private readonly options: TeamOptions
+  private readonly runProcess: RunCheckProcess
+  private get statePath(): string { return join(this.options.dir, 'checks.json') }
+  get running(): boolean { return this.active !== undefined }
+  get summary(): CheckSummary | null { return this.saved ? summarizeChecks(this.saved) : null }
+  async whenIdle(): Promise<void> { await this.active?.promise.catch(() => {}) }
+
+  cancel(): void { this.active?.abort.abort() }
+
+  dispose(): void {
+    this.disposed = true
+    this.active?.abort.abort()
+  }
+
+  /** A forced request can promote a pending mtime scan. */
+  run(force: boolean, current: () => boolean, complete: (result: CheckResult, shouldNotify: boolean) => boolean): Promise<void> {
+    if (this.disposed || !current()) return Promise.resolve()
+    if (this.active) {
+      if (this.active.abort.signal.aborted) return this.active.promise.catch(() => {}).then(() => this.run(force, current, complete))
+      this.active.force ||= force
+      return this.active.promise
+    }
+    const abort = new AbortController()
+    const job = { force, abort, promise: Promise.resolve() }
+    this.active = job
+    this.error = null
+    job.promise = (async () => {
+      const { workDir } = this.options
+      const files = await snapshot(workDir)
+      if (!job.force && this.lastFiles?.size === files.size && [...files].every(([path, time]) => this.lastFiles?.get(path) === time)) return
+      const signal = abort.signal
+      signal.throwIfAborted()
+      if (!current()) return
+      const at = new Date().toISOString()
+      let base: BaseResult | null = null
+      let baseError: string | null = null
+      try {
+        const execution = await this.runProcess([baseFile, '--world', workDir, '--json'], workDir, 130_000, signal, true)
+        base = baseResult(execution)
+        if (!base) baseError = execution.timedOut ? '基础检查运行超时' : '基础检查未返回完整结果'
+      } catch { baseError = '无法在工作目录沙箱内运行基础检查' }
+      const members: MemberCheck[] = []
+      const checksDir = join(workDir, 'checks')
+      const stat = await lstat(checksDir).catch(error => { if (missing(error)) return null; throw error })
+      const entries = stat?.isDirectory() ? await dirEntries(checksDir) : []
+      for (const file of entries.filter(entry => entry.isFile() && entry.name.endsWith('.mjs') && entry.name !== 'base.mjs').map(entry => entry.name).sort()) {
+        signal.throwIfAborted()
+        try {
+          const execution = await this.runProcess([join(checksDir, file)], workDir, 60_000, signal, false)
+          const { code, timedOut, truncated, stdout, stderr } = execution
+          const output = stdout && stderr && !stdout.endsWith('\n') ? `${stdout}\n${stderr}` : stdout + stderr
+          members.push({ file, code, timedOut, truncated, ok: code === 0 && !timedOut, output })
+        } catch {
+          members.push({ file, code: null, timedOut: false, truncated: false, ok: false, output: '无法在工作目录沙箱内运行此检查' })
+        }
+      }
+      const result = { at, base, baseError, members }
+      const signature = failureFingerprint(result)
+      const kept = this.saved?.notified ?? null
+      signal.throwIfAborted()
+      const report = join(workDir, reportFile)
+      await mkdir(dirname(report), { recursive: true })
+      if (await realpath(dirname(report)) !== join(await realpath(workDir), 'records')) throw new Error('检查报告目录指向其他位置')
+      await replace(report, markdown(result))
+      signal.throwIfAborted()
+      const next = { ...result, notified: signature === null ? null : kept }
+      await replace(this.statePath, JSON.stringify(next, null, 2))
+      signal.throwIfAborted()
+      this.saved = next
+      this.lastFiles = files
+      signal.throwIfAborted()
+      if (!current()) return
+      if (complete(result, signature !== null && kept !== signature)) {
+        next.notified = signature
+        await replace(this.statePath, JSON.stringify(next, null, 2))
+      }
+    })().catch(error => {
+      if (abort.signal.aborted) return
+      this.error = '保存或扫描检查结果失败，详见运行记录。'
+      throw error
+    }).finally(() => { this.active = undefined })
+    return job.promise
+  }
+}

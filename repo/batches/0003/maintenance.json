@@ -1,0 +1,26 @@
+{
+  "suggestions": {
+    "merge": [
+      {
+        "keep": "tell",
+        "drop": "affirm",
+        "why": "tell and affirm have identical game effects: both add $content to the 'knows' of $to, with the same argument structure and the same memory of [$subject, $to]. The only difference is the event label itself, so no rule could ever tell the two acts apart; affirm (0 uses, 8 stored examples) can be written as tell, which is already in use (1 use, 19 examples)."
+      }
+    ],
+    "remove": []
+  },
+  "applied": [],
+  "refused": [
+    "merge affirm into tell: their effects differ, so rules can tell them apart"
+  ],
+  "reruled": [
+    {
+      "case": "c2-3",
+      "was": "no",
+      "now": "no",
+      "strength": "hard",
+      "wasStale": false
+    }
+  ],
+  "overturnedShare": 0
+}

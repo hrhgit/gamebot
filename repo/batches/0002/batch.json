@@ -1,0 +1,178 @@
+{
+  "batch": 2,
+  "grammar": 4,
+  "started": "2026-11-20T12:04:07.845Z",
+  "episodes": [
+    {
+      "episode": 1,
+      "source_index": 383,
+      "setting": {
+        "id": "loc:ice_cave",
+        "name": "Ice Cave",
+        "description": "Amidst the frozen tundra there is a large outcropping of rocks and ice. A small opening leads down stairs beneath this pile of rocks into a large chamber. The chamber is lined with torches and the walls are made of large stones."
+      },
+      "personas": {
+        "char:small_foxes_who_have_made_the_ice_cave_their_home": "I am a fox. My family and I have made this ice cave our home, and have done our best to adapt to the chilling life here. We would like to stay somewhere warmer, but the bigger predators will not let us.",
+        "char:person_who_adventured_the_cave_but_has_been_injured_and_is_awaiting_either_a_rescuer_or_death": "I guess I am what you would call a failed adventurer. I found myself in this lowly state by attempting to take shelter from the rain and ended up injuring myself to the point of immobility. If I am not discovered soon I will be naught but a corpse."
+      },
+      "chars": [
+        "char:small_foxes_who_have_made_the_ice_cave_their_home",
+        "char:person_who_adventured_the_cave_but_has_been_injured_and_is_awaiting_either_a_rescuer_or_death"
+      ],
+      "items": [
+        "item:torch",
+        "item:wood",
+        "item:water",
+        "item:flashlight",
+        "item:shirt",
+        "item:glove"
+      ],
+      "turns": [
+        {
+          "id": "E1.T01",
+          "actor": "char:small_foxes_who_have_made_the_ice_cave_their_home",
+          "speech": "Well you don't seem to be in the best of shape.",
+          "emote": null,
+          "action": null
+        },
+        {
+          "id": "E1.T02",
+          "actor": "char:person_who_adventured_the_cave_but_has_been_injured_and_is_awaiting_either_a_rescuer_or_death",
+          "speech": "Help me please!!!",
+          "emote": null,
+          "action": null
+        },
+        {
+          "id": "E1.T03",
+          "actor": "char:small_foxes_who_have_made_the_ice_cave_their_home",
+          "speech": "I do not know what I could do for you.",
+          "emote": null,
+          "action": null
+        },
+        {
+          "id": "E1.T04",
+          "actor": "char:person_who_adventured_the_cave_but_has_been_injured_and_is_awaiting_either_a_rescuer_or_death",
+          "speech": "Please go tell your mother fox to find a guide and bring them here!!",
+          "emote": null,
+          "action": null
+        },
+        {
+          "id": "E1.T05",
+          "actor": "char:small_foxes_who_have_made_the_ice_cave_their_home",
+          "speech": "I mean your leg does look pretty bad, she is out hunting now though. I do not know when she will be back.",
+          "emote": null,
+          "action": null
+        },
+        {
+          "id": "E1.T06",
+          "actor": "char:person_who_adventured_the_cave_but_has_been_injured_and_is_awaiting_either_a_rescuer_or_death",
+          "speech": "I have some water for you, you thirsty?",
+          "emote": null,
+          "action": "give water to small foxes who have made the ice cave their home."
+        },
+        {
+          "id": "E1.T07",
+          "actor": "char:small_foxes_who_have_made_the_ice_cave_their_home",
+          "speech": "Thank you for that, I suppose I could pop out and take a look for her. I imagine you must be cold.",
+          "emote": null,
+          "action": null
+        },
+        {
+          "id": "E1.T08",
+          "actor": "char:person_who_adventured_the_cave_but_has_been_injured_and_is_awaiting_either_a_rescuer_or_death",
+          "speech": "I have this torch here...but please hurry i am very hurt",
+          "emote": null,
+          "action": "get torch"
+        },
+        {
+          "id": "E1.T09",
+          "actor": "char:small_foxes_who_have_made_the_ice_cave_their_home",
+          "speech": "I will do what I can.",
+          "emote": null,
+          "action": null
+        },
+        {
+          "id": "E1.T10",
+          "actor": "char:person_who_adventured_the_cave_but_has_been_injured_and_is_awaiting_either_a_rescuer_or_death",
+          "speech": "do you need a flashlight to guide you?",
+          "emote": null,
+          "action": "remove flashlight"
+        },
+        {
+          "id": "E1.T11",
+          "actor": "char:small_foxes_who_have_made_the_ice_cave_their_home",
+          "speech": "I am afraid I am not capable of holding such a thing.",
+          "emote": null,
+          "action": null
+        },
+        {
+          "id": "E1.T12",
+          "actor": "char:person_who_adventured_the_cave_but_has_been_injured_and_is_awaiting_either_a_rescuer_or_death",
+          "speech": "What about this torch",
+          "emote": null,
+          "action": "give torch to small foxes who have made the ice cave their home."
+        },
+        {
+          "id": "E1.T13",
+          "actor": "char:small_foxes_who_have_made_the_ice_cave_their_home",
+          "speech": "I can see at night, no need to fret. I'll be back shortly.",
+          "emote": null,
+          "action": null
+        },
+        {
+          "id": "E1.T14",
+          "actor": "char:person_who_adventured_the_cave_but_has_been_injured_and_is_awaiting_either_a_rescuer_or_death",
+          "speech": "Thank you!!! Ahh hurry!! Im injured!! My legs!!!!",
+          "emote": null,
+          "action": "hug small foxes who have made the ice cave their home."
+        }
+      ]
+    },
+    {
+      "episode": 2,
+      "source_index": 637,
+      "setting": {
+        "id": "loc:marketplace",
+        "name": "The Marketplace",
+        "description": "The marketplace is unlike any surface dwellers' paltry trading area, for beneath the waves there is no need for gravity to limit where and how the wares can be displayed.  Indeed, the market is quite crowded, with merchants as likely setting up stalls upside down on the ceiling as on the floor.  Colorful dyes are used around some of the more exotic booths, the color clouding the water and drawing the eye to it.  High shrills pierce the waters as various merchants call out their wares to the merpeoples passing by."
+      },
+      "personas": {
+        "char:merchant": "Come in, come in, and browse my wares! I do business with traders from all across the lands. My merchandise is one of a kind! You won't find higher quality supplies or gifts anywhere else!",
+        "char:merperson": "I am a merperson of the sea. I have made contact with humans. I have a long, strong tail."
+      },
+      "chars": [
+        "char:merchant",
+        "char:merperson"
+      ],
+      "items": [
+        "item:stall",
+        "item:wares",
+        "item:dye",
+        "item:mystical_booth",
+        "item:water",
+        "item:ale",
+        "item:abacus",
+        "item:bread",
+        "item:loose_shirt",
+        "item:gold_ring",
+        "item:leather_belt"
+      ],
+      "turns": [
+        {
+          "id": "E2.T01",
+          "actor": "char:merchant",
+          "speech": "Hello! What would you like to purchase today, fine merperson?",
+          "emote": null,
+          "action": null
+        },
+        {
+          "id": "E2.T02",
+          "actor": "char:merperson",
+          "speech": "What can I get for this?",
+          "emote": null,
+          "action": "remove glittering tail"
+        }
+      ]
+    }
+  ]
+}

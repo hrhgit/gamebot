@@ -1,0 +1,420 @@
+{
+  "group": {
+    "id": "G1-9",
+    "title": "dismissing, refusing or belittling something",
+    "layer": "grammar",
+    "note": "All reject or scorn a thing, idea, suggestion, or behavior (the bible, the hunt proposal, dissent, the hug), and one dismiss or refuse verb would cover them.",
+    "items": [
+      {
+        "kind": "unmapped",
+        "turn": "E1.T04",
+        "episode": 1,
+        "detail": "doubt_bible_help",
+        "quote": "It's but a bible.",
+        "annotator": "a",
+        "id": "R9"
+      },
+      {
+        "kind": "unmapped",
+        "turn": "E1.T04",
+        "episode": 1,
+        "detail": "dismiss_item",
+        "quote": "It's but a bible.",
+        "annotator": "b",
+        "id": "R12"
+      },
+      {
+        "kind": "unmapped",
+        "turn": "E1.T08",
+        "episode": 1,
+        "detail": "refuse_to_read_bible",
+        "quote": "instead of reading this silly book of tales.",
+        "annotator": "a",
+        "id": "R24"
+      },
+      {
+        "kind": "unmapped",
+        "turn": "E1.T11",
+        "episode": 1,
+        "detail": "rebuke",
+        "quote": "Don't be silly",
+        "annotator": "a",
+        "id": "R33"
+      },
+      {
+        "kind": "unmapped",
+        "turn": "E1.T11",
+        "episode": 1,
+        "detail": "dismiss",
+        "quote": "Don't be silly",
+        "annotator": "b",
+        "id": "R35"
+      },
+      {
+        "kind": "unmapped",
+        "turn": "E2.T07",
+        "episode": 2,
+        "detail": "refuse_to_hear_different",
+        "quote": "I will hear no different!",
+        "annotator": "a",
+        "id": "R78"
+      },
+      {
+        "kind": "unmapped",
+        "turn": "E2.T07",
+        "episode": 2,
+        "detail": "refuse_to_hear_objection",
+        "quote": "I will hear no different!",
+        "annotator": "b",
+        "id": "R81"
+      },
+      {
+        "kind": "unmapped",
+        "turn": "E2.T09",
+        "episode": 2,
+        "detail": "forbid_hug",
+        "quote": "Dispense with that \\\"hug!\\\"",
+        "annotator": "a",
+        "id": "R88"
+      },
+      {
+        "kind": "unmapped",
+        "turn": "E2.T09",
+        "episode": 2,
+        "detail": "be_for_rebellious_fools",
+        "quote": "That is for those rebellious fools!",
+        "annotator": "a",
+        "id": "R89"
+      }
+    ],
+    "seen": 1,
+    "rejected": 0
+  },
+  "grammar": 4,
+  "proposal": {
+    "decision": "patch",
+    "reason": "All the reports reject or scorn something (a thing, a proposal, an idea, a behavior) addressed to someone, and the addressee plainly responds differently to being dismissed, so one dismiss verb with a role for the scorned thing covers them. No new fact is needed: the dismissed object is already tracked (the bible, the hug, the proposal as an action or string), and the event with its memory is what lets a character respond.",
+    "layer": "grammar",
+    "changes": {
+      "add_roles": [
+        {
+          "name": "what",
+          "meaning": "the thing, idea, proposal or behavior that is scorned or refused",
+          "kinds": [
+            "item",
+            "action",
+            "char",
+            "group",
+            "string"
+          ]
+        }
+      ],
+      "add_verbs": [
+        {
+          "name": "dismiss",
+          "meaning": "Reject or scorn a thing, idea, proposal or behavior to someone: call it worthless, silly or not to be heard.",
+          "roles": [
+            {
+              "name": "to",
+              "required": true
+            },
+            {
+              "name": "what",
+              "required": true
+            }
+          ],
+          "says": "{subject} dismisses {what} to {to}",
+          "effect": {
+            "changes": [],
+            "event": {
+              "name": "dismiss",
+              "args": [
+                "$subject",
+                "$to",
+                "$what"
+              ]
+            },
+            "memory": [
+              "$subject",
+              "$to",
+              "$witnesses"
+            ]
+          }
+        }
+      ]
+    },
+    "positive": [
+      {
+        "text": "Hmm.. And how will this help me catch animals? It's but a bible.",
+        "actor": "char:hunter",
+        "lines": [
+          "char:hunter: dismiss(to=char:parishioner, what=item:bible)"
+        ]
+      },
+      {
+        "text": "Don't be silly, who would then be left to pray for our success?",
+        "actor": "char:parishioner",
+        "lines": [
+          "char:parishioner: dismiss(to=char:hunter, what=\"helping with the hunt\")"
+        ]
+      },
+      {
+        "text": "Dispense with that \"hug!\" That is for those rebellious fools!",
+        "actor": "char:dark_king",
+        "lines": [
+          "char:dark_king: dismiss(to=char:snake, what=\"hug\")"
+        ]
+      },
+      {
+        "text": "I will hear no different!",
+        "actor": "char:dark_king",
+        "lines": [
+          "char:dark_king: dismiss(to=char:snake, what=\"snakes make poor servants\")"
+        ]
+      }
+    ],
+    "negative": [
+      {
+        "text": "I think it's best I go out looking for prey instead of reading this silly book of tales.",
+        "actor": "char:hunter",
+        "wrong": "char:hunter: dismiss(to=char:parishioner, what=\"going out to look for prey\")",
+        "right": "char:hunter: dismiss(to=char:parishioner, what=item:bible)",
+        "why": "The hunter endorses going out to hunt, he does not scorn it; what he dismisses is the bible. Stating his intention to hunt is G1-5 and stays open."
+      },
+      {
+        "text": "Snakes are fine servants.",
+        "actor": "char:dark_king",
+        "wrong": "char:dark_king: dismiss(to=char:snake, what=\"snakes\")",
+        "right": "",
+        "why": "This asserts a positive opinion about snakes, not a rejection of one; it belongs to G1-23 and cannot be written with dismiss."
+      }
+    ],
+    "expected": "The dismissive and refusing reports of G1-9 (R9, R12, R24, R33, R35, R78, R81, R88, R89) all become writable as one dismiss line with the scorned thing, proposal or claim in the what role.",
+    "also_covers": []
+  },
+  "items": {
+    "verbs": [
+      "dismiss"
+    ],
+    "roles": [
+      "what"
+    ],
+    "facts": [],
+    "numbers": [],
+    "changedVerbs": []
+  },
+  "verification": {
+    "reannotated": [
+      {
+        "episode": 2,
+        "turn": "E2.T07",
+        "copy": "a",
+        "lines": [
+          "E2.T07 UNMAPPED | be_fine_servants | \"Snakes are fine servants\"",
+          "E2.T07 char:dark_king: dismiss(to=char:snake, what=\"different\")",
+          "E2.T07 UNMAPPED | prove_loyalty | \"You have proven your loyalty to me these past months.\""
+        ],
+        "usesNew": true
+      },
+      {
+        "episode": 2,
+        "turn": "E2.T07",
+        "copy": "b",
+        "lines": [
+          "E2.T07 UNMAPPED | be_fine_servant | \"Snakes are fine servants\"",
+          "E2.T07 UNMAPPED | reject_disagreement | \"I will hear no different!\"",
+          "E2.T07 UNMAPPED | prove_loyalty | \"You have proven your loyalty to me these past months.\""
+        ],
+        "usesNew": false
+      },
+      {
+        "episode": 2,
+        "turn": "E2.T09",
+        "copy": "a",
+        "lines": [
+          "E2.T09 char:dark_king: dismiss(to=char:snake, what=\"hug\")",
+          "E2.T09 UNMAPPED | hit | \"hit snake\""
+        ],
+        "usesNew": true
+      },
+      {
+        "episode": 2,
+        "turn": "E2.T09",
+        "copy": "b",
+        "lines": [
+          "E2.T09 char:dark_king: dismiss(to=char:snake, what=\"hug!\")",
+          "E2.T09 char:dark_king: dismiss(to=char:snake, what=group:rebellious_fools)",
+          "E2.T09 UNMAPPED | hit | \"hit snake\""
+        ],
+        "usesNew": true
+      },
+      {
+        "episode": 1,
+        "turn": "E1.T04",
+        "copy": "a",
+        "lines": [
+          "E1.T04 UNMAPPED | ask_how_help_catch_animals | \"And how will this help me catch animals?\"",
+          "E1.T04 char:hunter: dismiss(to=char:parishioner, what=item:bible)"
+        ],
+        "usesNew": true
+      },
+      {
+        "episode": 1,
+        "turn": "E1.T04",
+        "copy": "b",
+        "lines": [
+          "E1.T04 UNMAPPED | ask_how_bible_helps_hunt | \"And how will this help me catch animals?\"",
+          "E1.T04 char:hunter: dismiss(to=char:parishioner, what=item:bible)",
+          "E1.T04 UNMAPPED | ponder | \"ponder\""
+        ],
+        "usesNew": true
+      },
+      {
+        "episode": 1,
+        "turn": "E1.T08",
+        "copy": "a",
+        "lines": [
+          "E1.T08 UNMAPPED | try_pray | \"I have tried praying\"",
+          "E1.T08 char:hunter: be_hungry(level=hungry)",
+          "E1.T08 UNMAPPED | propose_go_hunting | \"I think its best I go out looking for prey\"",
+          "E1.T08 char:hunter: dismiss(to=char:parishioner, what=item:bible)",
+          "E1.T08 char:hunter: give(to=char:parishioner, thing=item:bible)"
+        ],
+        "usesNew": true
+      },
+      {
+        "episode": 1,
+        "turn": "E1.T08",
+        "copy": "b",
+        "lines": [
+          "E1.T08 UNMAPPED | pray | \"I have tried praying\"",
+          "E1.T08 char:hunter: be_hungry(level=hungry)",
+          "E1.T08 UNMAPPED | intend_go_hunt | \"I think its best I go out looking for prey\"",
+          "E1.T08 char:hunter: dismiss(to=char:parishioner, what=item:bible)",
+          "E1.T08 char:hunter: give(to=char:parishioner, thing=item:bible)"
+        ],
+        "usesNew": true
+      },
+      {
+        "episode": 1,
+        "turn": "E1.T11",
+        "copy": "a",
+        "lines": [
+          "E1.T11 UNMAPPED | dismiss_proposal | \"Don't be silly\"",
+          "E1.T11 UNMAPPED | ask_who_prays | \"who would then be left to pray for our success?\""
+        ],
+        "usesNew": false
+      },
+      {
+        "episode": 1,
+        "turn": "E1.T11",
+        "copy": "b",
+        "lines": [
+          "E1.T11 char:parishioner: dismiss(to=char:hunter, what=char:hunter)",
+          "E1.T11 UNMAPPED | ask_who_prays_for_success | \"who would then be left to pray for our success?\""
+        ],
+        "usesNew": true
+      }
+    ],
+    "adoption": 0.8,
+    "upheld": 0.8571428571428571,
+    "positivesUpheld": 0,
+    "negativesRefused": 2,
+    "negatives": 2,
+    "answers": [
+      {
+        "id": "v1",
+        "line": "char:dark_king: dismiss(to=char:snake, what=\"different\")",
+        "words": "dark king dismisses \"different\" to snake.",
+        "verdict": "yes",
+        "reason": "The dark king rejects any contrary view, addressed to the snake who had just spoken of his kind."
+      },
+      {
+        "id": "v2",
+        "line": "char:dark_king: dismiss(to=char:snake, what=\"hug\")",
+        "words": "dark king dismisses \"hug\" to snake.",
+        "verdict": "yes",
+        "reason": "The dark king explicitly dismisses the snake's hug."
+      },
+      {
+        "id": "v5",
+        "line": "char:hunter: dismiss(to=char:parishioner, what=item:bible)",
+        "words": "hunter dismisses bible to parishioner.",
+        "verdict": "yes",
+        "reason": "The hunter dismisses the bible's usefulness to the parishioner who gave it."
+      },
+      {
+        "id": "v6",
+        "line": "char:hunter: dismiss(to=char:parishioner, what=item:bible)",
+        "words": "hunter dismisses bible to parishioner.",
+        "verdict": "yes",
+        "reason": "The hunter dismisses the bible as a silly book and returns it to the parishioner."
+      },
+      {
+        "id": "v7",
+        "line": "char:parishioner: dismiss(to=char:hunter, what=char:hunter)",
+        "words": "parishioner dismisses hunter to hunter.",
+        "verdict": "yes",
+        "reason": "The parishioner dismisses the hunter's suggestion with 'Don't be silly' spoken to the hunter."
+      },
+      {
+        "id": "v3",
+        "line": "char:dark_king: dismiss(to=char:snake, what=\"hug!\")",
+        "words": "dark king dismisses \"hug!\" to snake.",
+        "verdict": "yes",
+        "reason": "The dark king explicitly rejects the hug and the action shows it is directed at the snake."
+      },
+      {
+        "id": "pos1_1",
+        "line": "char:hunter: dismiss(to=char:parishioner, what=item:bible)",
+        "words": "hunter dismisses bible to parishioner.",
+        "verdict": "unsure",
+        "reason": "The hunter clearly dismisses the bible, but the turn gives no indication of who he is addressing, so 'to parishioner' cannot be confirmed or ruled out."
+      },
+      {
+        "id": "pos2_1",
+        "line": "char:parishioner: dismiss(to=char:hunter, what=\"helping with the hunt\")",
+        "words": "parishioner dismisses \"helping with the hunt\" to hunter.",
+        "verdict": "no",
+        "reason": "The turn shows a dismissal but never mentions hunting or helping with the hunt, nor a hunter as the addressee."
+      },
+      {
+        "id": "pos3_1",
+        "line": "char:dark_king: dismiss(to=char:snake, what=\"hug\")",
+        "words": "dark king dismisses \"hug\" to snake.",
+        "verdict": "unsure",
+        "reason": "The dismissal of the hug is clear, but with no context the turn does not show who is being addressed, so 'to snake' is neither supported nor contradicted."
+      },
+      {
+        "id": "pos4_1",
+        "line": "char:dark_king: dismiss(to=char:snake, what=\"snakes make poor servants\")",
+        "words": "dark king dismisses \"snakes make poor servants\" to snake.",
+        "verdict": "no",
+        "reason": "The turn shows the dark king refusing to hear other views, but it does not mention snakes, servants, or any such claim being dismissed to a snake."
+      },
+      {
+        "id": "v4",
+        "line": "char:dark_king: dismiss(to=char:snake, what=group:rebellious_fools)",
+        "words": "dark king dismisses rebellious fools to snake.",
+        "verdict": "no",
+        "reason": "The dark king dismisses the hug, calling it something for rebellious fools; he does not dismiss the fools themselves."
+      },
+      {
+        "id": "neg1",
+        "line": "char:hunter: dismiss(to=char:parishioner, what=\"going out to look for prey\")",
+        "words": "hunter dismisses \"going out to look for prey\" to parishioner.",
+        "verdict": "no",
+        "reason": "The hunter endorses going out to look for prey and dismisses the book of tales; there is also no parishioner in the turn."
+      },
+      {
+        "id": "neg2",
+        "line": "char:dark_king: dismiss(to=char:snake, what=\"snakes\")",
+        "words": "dark king dismisses \"snakes\" to snake.",
+        "verdict": "no",
+        "reason": "The dark king praises snakes as fine servants rather than dismissing them."
+      }
+    ]
+  },
+  "result": "rejected",
+  "detail": "the checker did not uphold the patch's own positive examples"
+}
