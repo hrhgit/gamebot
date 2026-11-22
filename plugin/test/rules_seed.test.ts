@@ -71,10 +71,11 @@ test('the example rules are well formed, and the checker catches the usual mista
 })
 
 test('each example trigger picks the rule it says it does', () => {
-  interface Try { about: string; trigger: { self: string }; memory?: unknown[]; numbers?: Record<string, number>; expect: string | null }
+  interface Try { about: string; trigger: { self: string }; memory?: unknown[]; numbers?: Record<string, number>; facts?: string[]; expect: string | null }
   for (const example of rules.tries_example as Try[]) {
     const world = structuredClone(rules.world_example)
     Object.assign(world.numbers, example.numbers)
+    world.facts.push(...(example.facts ?? []))
     world.memory[example.trigger.self] = [...(world.memory[example.trigger.self] ?? []), ...(example.memory ?? [])]
     const result = choose(examples, example.trigger, world, grammar)
     assert.equal(result?.id ?? null, example.expect, example.about)
@@ -131,9 +132,14 @@ test('every stage of the main line has leads that parse and a readable way to th
   assert.ok(stages[0].leads.some(lead => match(read(stages[0].next_when[0].heard, grammar), read(lead.line, grammar))))
 })
 
-test('the pull thresholds in the main line and in the example rules agree', () => {
-  const { nearby_speaks_up_after: nearby, comes_to_you_after: comes } = story.pull
-  assert.ok(nearby > 0 && comes > nearby)
-  const drift = examples.find(rule => rule.id === 'person_speaks_up_when_player_drifts')!
-  assert.deepEqual(drift.if![0], { compare: 'idle', of: 'story:main', op: '>=', to: nearby })
+test('news from the main story changes what people say without tracking player inactivity', () => {
+  const { fact, rule } = story.pull.example
+  const world = structuredClone(rules.world_example)
+  const trigger = { kind: 'tick', self: 'char:ferryman' }
+  assert.equal(choose(examples, trigger, world, grammar), null)
+  world.facts.push(fact)
+  const response = choose(examples, trigger, world, grammar)
+  assert.equal(response.id, rule)
+  assert.deepEqual(response.then, [{ say: '{tell: at(item:royal_notice, loc:ferry_landing)}', to: 'player' }])
+  assert.equal(choose(examples, { ...trigger, self: 'char:smith' }, world, grammar), null)
 })

@@ -68,7 +68,7 @@ test('kit is eighth and reports missing, failed and passing selftests', async t 
   assert.deepEqual(result.checks.kit, { name: 'kit', title: '检查工具', ok: true, problems: [], total: 0 })
   unlinkSync(file)
   result = await inspect(cwd)
-  assert.deepEqual(result.checks.kit.problems, ['还没有 checks/kit（它是什么、要提供什么，见 checks/README.md）'])
+  assert.deepEqual(result.checks.kit.problems, ['还没有 checks/kit（它是什么、要提供什么，见 records/base-checks.md）'])
   writeFileSync(file, `const config = { kitFailure: '引擎入口坏了' }\n${fixtureApi}`)
   result = await inspect(cwd)
   assert.equal(result.checks.kit.ok, false)
@@ -98,7 +98,7 @@ test('an API without the map request fails only the map check', async t => {
   const result = await inspect(cwd)
   assert.equal(result.ok, false)
   assert.deepEqual(Object.values(result.checks).filter(check => !(check as { ok: boolean }).ok).length, 1)
-  assert.deepEqual(result.checks.map.problems, ['api.mjs 还不回答 map 请求（格式见 checks/README.md）'])
+  assert.deepEqual(result.checks.map.problems, ['api.mjs 还不回答 map 请求（格式见 records/base-checks.md）'])
 })
 
 for (const [name, map, problem] of [
@@ -310,6 +310,23 @@ test('check scheduling uses changes, skips generated reports, and can run when s
   assert.match(notices[1], /基础检查有 1 项未通过（规则）/)
   assert.equal(team.status().running, false)
   assert.equal(JSON.parse(readFileSync(join(dir, 'checks.json'), 'utf8')).members[0].code, 2)
+})
+
+test('runtime check guidance comes from the seed and leaves the authors’ checks README intact', async t => {
+  const fixture = world(t)
+  api(fixture.cwd)
+  const memberGuide = join(fixture.cwd, 'checks/README.md')
+  const text = '# 作者自己的检查\n跑 checks/local.mjs。\n'
+  writeFileSync(memberGuide, text)
+  const { team } = teamFor(fixture, 0)
+  await team.checkNow()
+  const guide = readFileSync(join(fixture.cwd, 'records/base-checks.md'), 'utf8')
+  const original = readFileSync(new URL('checks/README.md', seed), 'utf8')
+  assert.match(guide, /^<!-- 这份由运行环境生成，改了也会被覆盖；你们自己的检查说明写在 checks\/README.md -->/)
+  const expected = original.slice(original.indexOf('## 基础检查怎么看游戏'), original.indexOf('## 检查之外')).trimEnd().replace(/\r\n/g, '\n')
+  assert.equal(guide.split(/\r?\n/).slice(2).join('\n').trimEnd(), expected)
+  assert.equal(readFileSync(memberGuide, 'utf8'), text)
+  assert.match(readFileSync(join(fixture.cwd, 'records/checks.md'), 'utf8'), /基础检查的格式和用法见 \[base-checks\.md\]/)
 })
 
 test('counted rules stop the team without giving members the limit', async t => {

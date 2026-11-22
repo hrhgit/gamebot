@@ -28,7 +28,7 @@ const rules = { count: null, counted: null }
 const at = new Date().toISOString()
 const deadline = Date.now() + 120_000
 const unavailable = '没法检查：api.mjs 不可用'
-const missingMap = 'api.mjs 还不回答 map 请求（格式见 checks/README.md）'
+const missingMap = 'api.mjs 还不回答 map 请求（格式见 records/base-checks.md）'
 const lineLimit = 512 * 1024
 const problem = (name, text) => {
   const check = checks[name]
@@ -730,7 +730,7 @@ async function run(world, seed, budget, timeout, transport) {
   })
   const kit = attempt('kit', async () => {
     if (!existsSync(resolve(world, 'checks/kit/selftest.mjs'))) {
-      problem('kit', '还没有 checks/kit（它是什么、要提供什么，见 checks/README.md）')
+      problem('kit', '还没有 checks/kit（它是什么、要提供什么，见 records/base-checks.md）')
       return
     }
     const result = await transport.check('kit', Math.max(1, deadline - Date.now()))

@@ -241,10 +241,42 @@ test('review HTTP actions require authentication and expose progress and abort o
   assert.equal((await call('review')).status, 202)
   await until(() => team.status().reviewProgress?.issues === 4)
   assert.equal((await call('state', 'GET')).data.reviewProgress?.branchesPending, 3)
+  assert.deepEqual(await call('check'), { status: 409, data: { error: '审查期间不跑检查' } })
   assert.equal((await call('review')).status, 409)
   assert.equal((await call('review/abort')).status, 202)
   await until(() => team.status().phase === 'generating')
   assert.equal((await call('state', 'GET')).data.lastReview?.result?.merged, false)
+})
+
+test('a merge recovery error stops the team without announcing a handback', async t => {
+  const f = fixture(t)
+  const { team, host } = f.start(async () => ({ ...outcome, mergeError: ['engine.mjs · done · 当前内容与合并前后均不一致'] }))
+  await team.start()
+  assert.equal(team.requestReview(), true)
+  await until(() => !team.status().running)
+  assert.equal(team.status().reason, '合并出错，等待主人处理')
+  assert.deepEqual(team.status().lastReview?.result?.mergeError, ['engine.mjs · done · 当前内容与合并前后均不一致'])
+  assert.equal(host.heard('a1').length, 1)
+})
+
+test('settling abort waits for the cancelled checks to exit before waking members', async t => {
+  const f = fixture(t)
+  const { team, host } = f.start(async () => { throw new Error('review should not start') }, undefined, true)
+  await team.start()
+  await until(() => !team.status().checking)
+  let release: (() => void) | undefined
+  let checkSignal: AbortSignal | undefined
+  f.controlChecks(signal => new Promise<void>(resolve => { checkSignal = signal; release = resolve }))
+  assert.equal(team.requestReview(), true)
+  try {
+    await until(() => !!checkSignal)
+    assert.equal(team.abortReview(), true)
+    assert.equal(checkSignal?.aborted, true)
+    assert.equal(team.status().reviewAborting, true)
+    assert.equal(team.status().phase, 'settling')
+    assert.equal(host.heard('a1').length, 1)
+  } finally { release?.() }
+  await until(() => team.status().phase === 'generating' && host.heard('a1').length > 1)
 })
 
 test('a branch review can finish while the team is settling', async t => {

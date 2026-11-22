@@ -1,61 +1,74 @@
 import { join } from 'node:path'
 import { BENCH_DIR } from './files.ts'
 
-const bench = `node "${join(BENCH_DIR, 'bench.mjs')}"`
+// Agent-facing text for the review squad. Hand-written; keep it short: goal, what matters, required formats.
+
+const benchScript = join(BENCH_DIR, 'bench.mjs')
+const benchReadme = join(BENCH_DIR, 'README.md')
+
 const directions = [
-  '跟着主线走：打听发生了什么，照人们指的方向去，能推进就推进，尽量走得远。',
-  '不急着推主线：先把附近的地方、人和东西摸一遍，接别人托的事，看世界对你做的事有什么反应。',
-  '只走主线：不做支线，不捡东西，不讨好任何人，被拦住时先试最直接的办法。记下哪些关口挡得太狠、被挡住之后有没有别的路可以接着走；卡住了就照下面的办法写 `stuck.md`。',
+  '跟着主线走，尽量走得远。',
+  '不急着推主线：把附近的地方、人和东西摸一遍，接别人托的事；也试试答应了不去办、有人求你不理，过一阵回来看看。',
+  '只走主线，而且走得很省：不做支线、不捡东西、不讨好任何人。看一个什么都没准备的玩家会不会被哪里挡死。',
 ]
+
+const inspectTools = '这个模式下可以用 `expand` 先看一个动作的各种结果，用 `do … --want` 指定掷骰结果。'
 
 export type PlayerStart =
   | { kind: 'experience'; index: number }
   | { kind: 'stage'; stage: string; file: string }
   | { kind: 'branch'; id: string; from?: string }
 
-export function playerPrompt(dir: string, play: string, start: PlayerStart, budget: number): string {
-  const checks = [
-    '每一步看：游戏的回应和你刚做的事、之前发生过的事、时间地点、手上的东西对不对得上；回应是冲着你这个动作、这个人、这样东西来的，还是换成谁都是同一句；你之前对一个人做过的事，他后来记不记得；选项是不是真的不一样，被拦住时有没有别的办法；关口过了或没过，后面有没有不同；屏幕上有没有占位词、内部标识、不成话的句子。',
-    `看到问题当场记：${bench} note issue here "<标题>" "<详情>"。详情写清你做了什么、游戏回了什么（引原文，用「」）、为什么不对或单薄、你本来预期会怎样。写得好的地方用 ${bench} note good here "<标题>" "<详情>"。看到同类的已有记录（scene 会提示），同一个问题用 ${bench} note same "<问题编号>"。`,
-    `互动满 ${budget} 次、到了结局、或者卡住走不动（在目录里写 stuck.md，说明卡在哪一屏、试过什么）时停下。停之前用 ${bench} note done "<总结>" 写总结：走了哪些地方、见了哪些人、办成了什么；地方描写、人物个性、回应是否针对你的动作、后果与记忆、物品的用处、掷骰与成长、分支是否真的不同，七项各打 1–5 分，各一两句依据，没碰到的写“没碰到”。`,
-  ]
-  const directory = `你的目录是 ${dir}，所有命令都在这里运行。用审查台玩，用法见 ${join(BENCH_DIR, 'README.md')}，先用 review_read 读它。用 review_node 运行下面的 node 命令，脚本路径和参数分别填写。`
-  const alone = '只在你自己的目录里产生文件。不要读别的试玩目录。'
-  if (start.kind === 'experience') return [
-    '你要试玩一个中文文字冒险游戏，找出它在分支和反馈上不合理、不丰富的地方，也记下写得好的地方。你只负责找和记，不修改游戏，也不读它的代码和数据。',
-    `${directory}开局：${bench} start --world "${play}" --mode experience --seed ${start.index + 1}。这个模式下你只看得到玩家看得到的东西，像第一次玩的人那样玩。`,
-    `这一趟：${directions[start.index]}`, ...checks, alone,
-  ].join('\n\n')
+export function playerPrompt(_dir: string, play: string, start: PlayerStart, budget: number): string {
+  const opening = start.kind === 'experience'
+    ? `开局：\`bench start --world "${play}" --mode experience --seed ${start.index + 1}\`。这个模式下你看到的和普通玩家一样。`
+    : start.kind === 'stage'
+      ? `开局：\`bench start --world "${play}" --from "${start.file}"\`，你从“${start.stage}”这一段的开头接手。${inspectTools}`
+      : `你已经在一个局面上了，先 \`bench scene\` 看现在在哪、为什么值得从这里走。${inspectTools}`
+  const trip = start.kind === 'experience'
+    ? directions[start.index] ?? directions[0]
+    : start.kind === 'stage'
+      ? '把这一段的关口都看一遍：每种过法各是什么结果，挑值得的走下去，至少走一次失败的，看失败以后怎么接着走。'
+      : '从这里接着走，看这条路后面和别的路有什么不同。'
   return [
-    '你要检查一个中文文字冒险游戏里的一段，找出分支和反馈上不合理、不丰富的地方，也记下写得好的地方。你只负责找和记，不修改游戏，也不读它的代码和数据。',
-    directory + (start.kind === 'stage'
-      ? `开局：${bench} start --world "${play}" --from "${start.file}"，你从 ${start.stage} 这一段的开头接手。`
-      : `你已经被安排在一个局面上：先运行 ${bench} scene 看现在在哪、为什么值得从这里走。`),
-    '这个模式下你可以展开一个人或东西的全部动作（expand）、指定掷骰的结果（do … --want）、直接赶路（go、find）。用它们把这一段的每个关口都看一遍：每种过法成功、勉强、失败各是什么结果，后面会不会不同。',
-    ...checks,
-    `走到岔口时，走一条，把值得走的另一条用 ${bench} note branch <编号> "<为什么值得走>" 登记下来，会有别人从那里接着走。只登记选了之后局面回不到原样的岔口。`, alone,
+    '你要试玩一个中文文字冒险游戏，找出它哪里不合理、哪里单薄，也记下写得好的地方。只凭屏幕上的字判断。',
+    `用审查台玩：用 review_node 运行它，script 填 \`${benchScript}\`，args 填命令和参数（下文的 \`bench scene\` 就是 args 为 ["scene"]）。用法见 \`${benchReadme}\` 的“审查员”一节，用 review_read 读。${opening}`,
+    trip,
+    '特别留意：回应是不是针对你做的事；你做过的、和该做而没做的事，后来有没有后果；被拦住时有没有别的路；离开主线一阵，能不能感到那边的事在往前走。',
+    '看到问题当场记：刚做的那一步出的问题用 `note issue last`，这一屏本身的问题用 `note issue here`。写清你做了什么、游戏回了什么（引原文）、哪里不对。写得好的用 `note good`。值得别人从这里接着走的岔口，在你选之前用 `note branch` 登记。',
+    `互动满 ${budget} 次、到了结局、或者卡住走不动时停下；卡住的话用 review_write 写一个 \`stuck.md\` 说明卡在哪。最后用 \`note done\` 写总结：走了哪些地方、办成了什么、你觉得最要紧的几个问题。`,
   ].join('\n\n')
 }
 
 export const continuePlayer = (why: string) =>
-  `你停下了，但这一趟还没做完：${why}。从现在的位置接着做，照原来的要求一步一步走、看到问题当场记。真的卡住走不动时，在你的目录里写 stuck.md。做完写总结。`
+  `这一趟还没做完：${why}。先 \`bench scene\` 看现在在哪，接着做。`
 
 export function fixerPrompt(round: string): string {
   return [
-    '你负责一个中文文字冒险游戏的逻辑正确性：复核并修复逻辑问题，维护它的基础检查和共用检查工具。剧情丰不丰富不归你管。',
-    `都在 ${round} 下：\n\n- fix/：你的工作目录，游戏的一份副本，你对游戏的修改都落在这里。\n- play/：同一时刻的另一份副本，冻结，试玩在这份上进行，也是算出你改了什么的基准。一个字节都不要改。\n- players/<名字>/：每个试玩一个目录，只读。里面是审查台的会话和问题记录，会陆续增加。怎么读、怎么在 fix/ 上重现一条记录，见 ${join(BENCH_DIR, 'README.md')} 里调度方的部分（在 sol/ 里运行 node "${join(BENCH_DIR, 'verify.mjs')}" --round "${round}" --world "${join(round, 'fix')}" --out "${join(round, 'sol')}" 能把记录在 fix/ 上重做并对照）。\n- branches.json：游戏里现有的支线和写它的人，只读。\n- sol/：你的输出目录。`,
-    '其余目录都不要读写。',
-    '先用 review_read 读 fix/README.md、fix/checks/README.md、fix/checks/kit/README.md，再按需要读代码。用 review_node 运行 node 命令，脚本路径和参数分别填写。',
-    '**归你修的**是逻辑问题：游戏说的话和状态不一致；状态改错了（数量、位置、时间、生死）；走进去出不来；选项指向不存在或不该出现的东西；占位词、内部标识、没填的模板出现在玩家眼前；显示的数字和实际不符。**不归你的**是丰富度问题：没有专门的回应、反馈单薄、不记事、东西没用处——凡是要新写剧情或台词才能解决的。拿不准看修法：改引擎、改规则的条件或效果、改检查能解决的是逻辑问题；必须添新内容的是丰富度问题。',
-    '修的时候：\n\n- 修根因，同一个原因的一起修。改动尽量小，不改剧情走向，不改人物台词的意思，不添新内容。\n- 不删、不改写作者写的文字来消除矛盾。文字和设定上的矛盾记下来，交给作者。\n- 生成出来的文件（data/world/、web/world-data.js 之类）不直接改，改源头再运行生成脚本。\n- 每修完一个问题，在 fix/ 里把 checks/ 下的全部检查跑一遍。作者自己的检查因为你的修改而失败时，先弄清是你改错了，还是那条检查依赖了原来的错误行为；前者改回去，后者可以改那条检查，但要在 sol/feedback.md 里逐条写明改了什么、为什么。\n- 你可以改 fix/checks/base.mjs（基础检查）和 fix/checks/kit/（共用检查工具）。基础检查只通过 api.mjs 看游戏；加的检查查的是一类问题，不是某一个例子。',
-    '输出都写在 sol/：\n\n- sol/fixed.json：你修好的问题，[{"id": "<问题记录的编号>", "files": ["…"], "how": "…"}]。只列你在 fix/ 上重做确认过已经不一样了的。\n- sol/feedback.md：交给游戏作者看的文档草稿，中文，分四节：**试玩看到的问题**（按地方和人物归类；每条写现象、怎么走到、属于哪一类：走不通、不合情理、重复、单薄等）；**已经改掉的逻辑问题**（每条写原来怎样、改了什么、动了哪些文件）；**合并时动到你们的地方**（改了哪些检查脚本、共用工具，各自的原因）；**写得好的地方**。文档的读者是游戏的作者，他们不知道这一轮是怎么进行的：不写谁试玩、用了什么工具或模型，只写游戏本身。\n- sol/branch-issues.json：把问题按 branches.json 里的支线归类，{"<支线编号>": "<这条支线上的问题，写给它的作者>"}；不属于任何支线的不放进来。',
-    '现在先读材料、熟悉游戏。试玩记录会陆续进来，有新记录时你会收到消息。',
+    '你负责这个中文文字冒险游戏的逻辑问题：核实试玩记下的问题，修其中的逻辑错误。玩家看得到的文字你不改，剧情和内容也不归你，这两类核实后交给游戏的作者。',
+    `你在 ${round} 里用命令行工作，不出这个目录：\n\n- \`fix/\`：游戏的副本，你改的就是它。\n- \`play/\`：冻结的原版，试玩在它上面进行。不要动它。\n- \`players/\`：试玩记录，会陆续增加。\n- \`branches.json\`：游戏里现有的支线和写它的人。\n- \`sol/\`：你的输出。`,
+    `先读 \`fix/README.md\` 和 \`fix/checks/README.md\`。怎么读试玩记录、怎么用 \`verify\` 在 \`fix/\` 上重做一条记录，见 \`${benchReadme}\` 的“调度方”一节；在 fix/ 上重做全部记录：\`node "${join(BENCH_DIR, 'verify.mjs')}" --round "${round}" --world "${join(round, 'fix')}" --out "${join(round, 'sol')}"\`。`,
+    '归你修的，是改代码或数据里非文字的部分（条件、效果、数值、结构）就能解决的问题。要改文字或加内容才能解决的，交给作者；拿不准的，也不改。`DIRECTION.md`、`records/`、`data/light/` 不改。',
+    '生成出来的文件改源头再重新生成。每修一处，把 `checks/` 下的检查跑一遍；作者的检查如果是因为依赖了原来的错误才失败，可以改它。基础检查 `checks/base.mjs` 和共用工具 `checks/kit/` 也由你维护，值得的话为一类问题加一项检查。',
+    '输出写在 `sol/`：\n\n'
+      + '- `triage.json`：每条记录的处置，`{"<编号>": {"kind": "逻辑|丰富度|文字|未复现|重复", "status": "已修|没修|交给作者", "reason": "…"}}`\n'
+      + '- `fixed.json`：修好、并用 `verify` 确认结果变了的，`[{"id": "<编号>", "files": ["…"], "summary": "<写给作者：原来怎样，现在怎样>"}]`\n'
+      + '- `check-edits.json`：你改过的检查和工具，`[{"file": "…", "why": "…"}]`\n'
+      + '- `feedback.md`：给作者的草稿，两节：“试玩看到的问题”（按地方和人物归类）和“写得好的地方”。有 `reports/gate-outcomes.json` 时，再写一节“关口的后续”：同一个关口的不同结果，往后是不是真的不一样。只写游戏本身。\n'
+      + '- `branch-issues.json`：落在某条支线上的问题，`{"<支线编号>": "<写给它的作者>"}`',
+    '有新记录时你会收到消息。最后一条消息会告诉你怎么收尾。',
   ].join('\n\n')
 }
 
 export const newIssues = (count: number, folders: string[]) =>
-  `又有 ${count} 条新的问题记录（${folders.join('、')}）。处理它们：在 fix/ 上重现，确认是逻辑问题的修，丰富度问题汇总进草稿。`
+  `又有 ${count} 条新记录（${folders.join('、')}）。`
 export const finishFix = (count: number) =>
-  `试玩结束了，一共 ${count} 条问题记录。把还没处理的处理完，写好 sol/fixed.json、sol/feedback.md、sol/branch-issues.json，然后结束这一轮。`
+  `试玩结束了，一共 ${count} 条记录。处理完，写好 sol/ 下的文件。`
 export const regressions = (items: string[]) =>
-  `你的修改让下面这些检查从通过变成了不通过：\n${items.join('\n')}\n逐条处理：是你改错了就改回去；是检查依赖了原来的错误行为，就改检查并在 sol/feedback.md 的“合并时动到你们的地方”里写明。处理完结束这一轮。`
+  `你的修改让这些检查变差了：\n${items.join('\n')}\n是你改错了就改回去；是检查依赖了原来的错误，就改检查，写进 sol/check-edits.json。`
+export const triageMissing = (ids: string[]) =>
+  `sol/triage.json 还缺这些记录：${ids.join('、')}。补上。`
+export const doneMissing = (done: string) =>
+  `还没写 sol/done.json。做完了就写上：${done}`
+export const doneInstruction = (round: number, token: string) =>
+  `做完后写 sol/done.json：${JSON.stringify({ round, after: token })}`

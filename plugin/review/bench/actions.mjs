@@ -62,7 +62,7 @@ export function makeRow(engine, state, spec, option) {
 }
 
 export function branchEffect(diff) {
-  return JSON.stringify([diff.location, diff.facts, diff.stage])
+  return JSON.stringify([diff.location, diff.facts, diff.stage, diff.health, diff.memory])
 }
 
 export function situation(engine, state) {

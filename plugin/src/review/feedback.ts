@@ -1,6 +1,6 @@
 import { join } from 'node:path'
 import { localFile, readJSON, readText, writeJSON } from './files.ts'
-import type { Verification } from './gate.ts'
+import type { FixedIssue, Verification } from './gate.ts'
 
 export interface Issue {
   id: string
@@ -35,23 +35,28 @@ function formatIssues(rows: Issue[]): string {
   return [...groups].map(([name, rows]) => `### ${name}\n\n${rows.join('\n')}`).join('\n\n') || '没有留下记录。'
 }
 
-function stripMergeSections(draft: string): string {
-  let skip: number | undefined
+function draftSections(draft: string): string {
+  let allowed = true
+  let depth = 0
   let fence = ''
   return draft.split(/\r?\n/).filter(line => {
     const marker = /^\s*(`{3,}|~{3,})/.exec(line)?.[1]
     if (marker && (!fence || marker.startsWith(fence))) {
       fence = fence ? '' : marker
-      return skip === undefined
+      return allowed
     }
     const heading = !fence ? /^(#{1,6})\s+(.*)$/.exec(line) : null
-    if (!heading || (skip !== undefined && heading[1]!.length > skip)) return skip === undefined
-    if (/已经改掉的逻辑问题|合并时动到你们的地方/.test(heading[2]!)) {
-      skip = heading[1]!.length
-      return false
+    if (!heading) return allowed
+    const title = heading[2]!.trim()
+    if (title === '试玩看到的问题' || title === '写得好的地方' || title === '关口的后续') {
+      allowed = true
+      depth = heading[1]!.length
+    } else if (!depth && heading[1]!.length === 1) {
+      return true
+    } else if (!depth || heading[1]!.length <= depth || /已经改掉的逻辑问题|合并时动到你们的地方/.test(title)) {
+      allowed = false
     }
-    skip = undefined
-    return true
+    return allowed
   }).join('\n')
 }
 
@@ -65,6 +70,8 @@ export interface FeedbackInput {
   missing: string[]
   pending: string[]
   unverified: Verification[]
+  verified?: FixedIssue[]
+  editNotes?: string[]
   kitProblem?: string
 }
 
@@ -80,15 +87,18 @@ export function feedback(input: FeedbackInput): { text: string; branchIssues: Re
         return to
       })
     }
-    for (const name of [...new Set(privateLabels.filter(Boolean))].sort((a, b) => b.length - a.length)) {
-      replace(new RegExp(name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'giu'), '试玩')
-    }
+    const labels = [...new Set(privateLabels.filter(Boolean))].sort((a, b) => b.length - a.length)
+    const term = '[\\p{Script=Latin}\\p{N}_.+/-]'
+    if (labels.length) replace(new RegExp(`(?<!${term})(?:${labels.map(name => name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|')})(?!${term})`, 'giu'), '试玩')
+    replace(/审查台/g, '试玩')
+    replace(/(?<![\w.-])(?:bench|verify|guard|stages|frontier|coverage)(?:\.mjs)?(?![\w.-])/gi, '试玩')
+    replace(/(?<![\w.-])(?:note (?:issue|good|same|branch|done)|scene|expand|do|go|find|start)(?![\w.-])/gi, '试玩')
     replace(/审查组|修复者|试玩者/g, '试玩')
     replace(/合并关口|过关口|关口(?:未过|结果|检查|失败|未通过|没通过|没过|未能通过|未能完成)|通过关口/g, '这一轮')
     return value
   }
   const draft = useDraft ? readText(localFile(dir, 'sol/feedback.md')).trim() : ''
-  const sections = draft ? (passed ? draft : stripMergeSections(draft)) : [
+  const sections = draft ? draftSections(draft) : [
     '# 试玩记录', '', '## 试玩看到的问题', '', formatIssues(issues(dir, names).map(row => row.entry)),
     '', '## 写得好的地方', '', formatIssues(issues(dir, names, 'good.jsonl').map(row => row.entry)),
   ].join('\n')
@@ -97,6 +107,12 @@ export function feedback(input: FeedbackInput): { text: string; branchIssues: Re
   ].filter(Boolean).join('\n\n') + '\n' : [
     ...(!passed ? ['这一轮的修改没有合进来，下面只有试玩记下的问题。', ''] : []),
     sections, '',
+    ...(passed ? [
+      '## 已经改掉的逻辑问题', '',
+      ...(input.verified?.length ? input.verified.map(row => `- ${row.id} · ${row.summary || '重做结果已有变化。'}`) : ['无已核实的修改。']), '',
+      '## 合并时动到你们的地方', '',
+      ...(input.editNotes?.length ? input.editNotes.map(row => `- ${row}`) : ['无。']), '',
+    ] : []),
     ...(missing.length ? ['## 可能卡死', '', '以下是在玩家判定一律失败的设定下、在搜索范围内没找到的结果，不等于一定走不到。', '', ...missing.map(line => `- ${line}`), ''] : []),
     ...(pending.length ? ['## 没走到的地方', '', ...pending.map(line => `- ${line}`), ''] : []),
     ...(unverified.length ? ['## 没能核实', '', ...unverified.map(row => `- ${row.title ?? row.id}：${row.reason ?? row.status}`), ''] : []),

@@ -1,7 +1,7 @@
 // 审查员的命令入口。
 import { alternatives, branchEffect, diffText, execute, groupResults, makeRow, resultRecord } from './actions.mjs'
 import { openWorld } from './kit-loader.mjs'
-import { argsFor, cli, localFile, outputDirectory, requireOption, withLock, writeText } from './files.mjs'
+import { argsFor, cli, localFile, outputDirectory, requireOption, shortId, withLock, writeText } from './files.mjs'
 import { travel } from './navigation.mjs'
 import { agree, branchNote, confirmedText, flushBranches, initialBoard, oneLine, receiveBoard, reviewNote, similarIssues } from './records.mjs'
 import { diceSite, initSession, openSession, readSession, recordStep, reference, rememberScreen, saveSession, token } from './session.mjs'
@@ -189,8 +189,11 @@ function act(context, { ref, want }) {
   const roll = result.selectedRoll
     ? result.rolls.find(item => engine.sameRoll(item, result.selectedRoll)) : result.rolls.find(item => item.player)
   const notes = []
+  const observed = resultRecord(engine, state, result)
+  session.lastAction = { state, option: ref.option, want, rollAt: ref.rollAt ?? result.selectedRoll, record: observed }
   if (roll) {
-    const selected = branchEffect(resultRecord(engine, state, result).diff)
+    const selected = branchEffect(observed.diff)
+    const group = { id: shortId('D'), outcome: roll.outcome, rollAt: result.selectedRoll ?? ref.rollAt, effect: observed.diff }
     const registered = new Set([selected])
     for (const variant of alternatives(engine, state, ref.option).sort((a, b) =>
       Number(b.want === 'failure') - Number(a.want === 'failure'))) {
@@ -200,7 +203,7 @@ function act(context, { ref, want }) {
       if (registered.has(effect)) continue
       registered.add(effect)
       const branch = branchNote(context, { option: ref.option, want: variant.want, rollAt: variant.rollAt },
-        '与走过的结果相比，位置、事实或主线阶段不同', variant.result, true)
+        '与走过的结果相比，位置、事实、主线阶段、生命或人物记忆不同', variant.result, true, group)
       if (session.mode === 'inspect') notes.push(`自动登记分支 ${branch} · ${engine.outcomes[variant.want]}`)
     }
   }
@@ -214,7 +217,7 @@ function act(context, { ref, want }) {
 
 function noteArgs([kind, ...args]) {
   const limits = { done: [1, 1, '<总结>'], same: [2, 1, '<问题编号> [补充]'],
-    branch: [2, 2, '<短编号> <为什么值得走>'], issue: [3, 3, '<编号或 here> <标题> <详情> [--new]'],
+    branch: [2, 2, '<短编号> <为什么值得走>'], issue: [3, 3, '<last、here 或编号> <标题> <详情> [--new]'],
     good: [3, 3, '<编号或 here> <标题> <详情>'] }
   if (!Object.hasOwn(limits, kind)) throw new Error('记录命令不认识，请用 note issue、same、good、branch 或 done')
   const [max, min, usage] = limits[kind]
@@ -245,7 +248,9 @@ function note(context, parsed) {
     return
   }
   const [id, title, details] = words
-  const entry = id === 'here' ? undefined : reference(session, id)
+  const last = kind === 'issue' && id === 'last'
+  const entry = last ? session.lastAction : id === 'here' ? undefined : reference(session, id)
+  if (last && !entry) throw new Error('刚才没有执行 do，请用 here 或选项短编号')
   if (kind === 'issue' && !parsed.new) {
     const similar = similarIssues(root, entry?.option)
     if (similar.length) {
@@ -257,7 +262,7 @@ function note(context, parsed) {
   }
   const evidence = entry && (entry.record ?? resultRecord(engine, state,
     execute(engine, state, entry.option, { want: entry.want, rollAt: entry.rollAt })))
-  console.log(`已记${kind === 'issue' ? '问题' : '亮点'} ${reviewNote(context, kind, entry, evidence, title, details)}`)
+  console.log(`已记${kind === 'issue' ? '问题' : '亮点'} ${reviewNote(last ? { ...context, state: entry.state } : context, kind, entry, evidence, title, details)}`)
 }
 
 export async function main([command, ...argv], root = process.cwd()) {

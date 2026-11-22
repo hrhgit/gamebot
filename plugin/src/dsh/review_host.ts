@@ -5,22 +5,37 @@ import { SessionId } from '@deepseek-ai/dsh-session'
 import { defineTool, type ToolDefinition } from '@deepseek-ai/dsh-tools'
 import { setApprovalPolicy } from '@deepseek-ai/dsh-user-approval'
 import { randomUUID } from 'node:crypto'
-import { lstatSync, readdirSync, unlinkSync } from 'node:fs'
-import { basename, isAbsolute, join, resolve } from 'node:path'
+import { execFile } from 'node:child_process'
+import { existsSync, unlinkSync } from 'node:fs'
+import { basename, join, resolve } from 'node:path'
 import { setTimeout as wait } from 'node:timers/promises'
-import { BENCH_DIR, KIT_DIR, inside, localFile, readText, removeDeadLock, writeFile } from '../review/files.ts'
+import { BENCH_DIR, KIT_DIR, localFile, readJSON, readText, removeDeadLock, writeFile } from '../review/files.ts'
 import { processOutput } from '../review/gate.ts'
-import type { ReviewHost, ReviewOptions, ReviewSession, Turn } from '../review/types.ts'
-import { BLOCKED, EXHAUSTED, createFallback } from '../team/fallback.ts'
+import { abortable, type ReviewHost, type ReviewOptions, type ReviewSession, type Turn } from '../review/types.ts'
+import { BLOCKED, EXHAUSTED } from '../team/fallback.ts'
 import { ModelPool, modelKey, type PoolModel } from '../team/pool.ts'
 import { sandboxedChecks } from './check_runner.ts'
+import { PRIVATE_TOOLS } from './team_host.ts'
+
+export async function grantReviewWorkspace(dir: string, signal: AbortSignal): Promise<void> {
+  if (process.platform !== 'win32') return
+  const system = join(process.env.SystemRoot ?? 'C:\\Windows', 'System32')
+  const run = (program: string, args: string[], message: string) => new Promise<string>((resolve, reject) => {
+    execFile(join(system, program), args, { windowsHide: true, timeout: 30_000, signal },
+      (error, stdout) => error ? reject(new Error(message)) : resolve(stdout))
+  })
+  const account = await run('whoami.exe', ['/user', '/fo', 'csv', '/nh'], '无法识别当前 Windows 账户')
+  const sid = /"(S-1-(?:\d+-)+\d+)"\s*$/i.exec(account)?.[1]
+  if (!sid) throw new Error('无法识别当前 Windows 账户')
+  await run('icacls.exe', [dir, '/grant:r', `*${sid}:(OI)(CI)F`], '无法为当前账户授予审查轮目录的完全控制权限')
+}
 
 interface Live {
   agent: Agent
   spec: ReviewSession
   last: number
   route?: PoolModel
-  error?: string
+  error?: { message: string; kind?: 'quota' | 'blocked' }
   retry?: Promise<void>
   controller: AbortController
   signal: AbortSignal
@@ -32,165 +47,133 @@ const output = {
   render: (_args: unknown, text: string) => [{ type: 'text' as const, text }],
 } as const
 const message = (text: string) => createUserMessage({ content: [{ type: 'text', text }], source: { kind: 'user' } })
+const retryMessage = '从刚才停止的地方接着做，照原来的任务继续。'
 const errorMessage = (error: unknown) =>
   typeof error === 'object' && error !== null && 'message' in error ? String(error.message) : String(error)
 
-/** Player tools expose the bench, never a general shell or access to the game sources. */
-function equip(ctx: Context, agent: Agent, spec: ReviewSession, signal: AbortSignal): () => void {
-  const { roundDir, dir, role } = spec
-  const isPlayer = role === 'player'
-  const fix = localFile(roundDir, 'fix')
-  const sol = localFile(roundDir, 'sol')
-  const player = resolve(dir)
+export function reviewFailure(error: unknown): NonNullable<Live['error']> {
+  const info = error as { code?: string; status?: number; statusCode?: number; response?: { status?: number } } | undefined
+  const status = info?.status ?? info?.statusCode ?? info?.response?.status
+  const message = errorMessage(error)
+  const code = info?.code ?? ''
+  if (status === 429 || EXHAUSTED.test(code)) return { message, kind: 'quota' }
+  if (status === 401 || status === 403 || BLOCKED.test(code)) return { message, kind: 'blocked' }
+  return { message, kind: BLOCKED.test(message) ? 'blocked' : EXHAUSTED.test(message) ? 'quota' : undefined }
+}
+
+export function validatePlayerCommand(spec: ReviewSession, args: string[]): string | undefined {
+  const [verb] = args
+  if (!['start', 'scene', 'expand', 'do', 'go', 'find', 'note'].includes(verb ?? '') || args.includes('--kit')) throw new Error('只可运行审查台试玩命令')
+  const played = readJSON<{ interactions?: number }>(localFile(spec.dir, 'session.json'))
+  if (verb === 'start') {
+    if (spec.assigned || played) throw new Error('已有试玩局面，请从当前位置接着走')
+    const option = (flag: string) => args.includes(flag) ? args[args.indexOf(flag) + 1] : undefined
+    const path = (flag: string) => resolve(spec.dir, option(flag) ?? '')
+    if (path('--world') !== localFile(spec.roundDir, 'play')) throw new Error('开局必须使用冻结的 play 副本')
+    if (spec.startFile ? !option('--from') || path('--from') !== spec.startFile || option('--mode') === 'experience'
+      : args.includes('--from') || option('--mode') !== 'experience') throw new Error('必须使用这一趟指定的起点和模式')
+  }
+  if ((played?.interactions ?? 0) >= (spec.budget ?? Infinity) && !['scene', 'note'].includes(verb!)) {
+    return '这一趟的互动已经满了，写总结结束'
+  }
+}
+
+/** Only the two manuals and the bench surface are available to a player. */
+export function equipReviewTools(ctx: Context, agent: Agent, spec: ReviewSession, signal: AbortSignal): () => void {
+  const { roundDir, dir } = spec
   const bench = join(BENCH_DIR, 'bench.mjs')
-  const verify = join(BENCH_DIR, 'verify.mjs')
-  const allowedNames = new Set<string>()
-  const undo = [agent.ctx.tools.guard(exec => allowedNames.has(exec.name) ? undefined : '这个工具在这里不可用。')]
-  function register(tool: ToolDefinition): void {
-    allowedNames.add(tool.name)
-    undo.push(agent.ctx.tools.register(tool))
-  }
-  function pathOf(path: string, mutable = false): string {
-    const requested = isAbsolute(path) ? resolve(path) : resolve(isPlayer ? player : roundDir, path)
-    const docs = [join(BENCH_DIR, 'README.md'), join(KIT_DIR, 'README.md')]
-    if (!mutable && docs.includes(requested)) return requested
-    if (isPlayer) {
-      const file = localFile(player, requested)
-      if (mutable && file !== join(player, 'stuck.md')) throw new Error('请通过审查台保存试玩记录')
-      return file
-    }
-    const roots = mutable ? [fix, sol] : [fix, sol, localFile(roundDir, 'play'), localFile(roundDir, 'players')]
-    const root = roots.find(root => inside(root, requested))
-    if (!root) {
-      if (!mutable && requested === join(roundDir, 'branches.json')) return localFile(roundDir, requested)
-      throw new Error('文件超出可以访问的目录')
-    }
-    return requested === root ? localFile(roundDir, root) : localFile(root, requested)
-  }
-  register(defineTool({
-    name: 'review_read', description: '读取 README、自己的记录或允许读取的文件。offset 从开头的字符数算起。', output,
+  const documents = [join(BENCH_DIR, 'README.md'), join(KIT_DIR, 'README.md')]
+  const allowed = new Set(['review_read', 'review_write', 'review_node'])
+  const undo = [agent.ctx.tools.restrict({ allow: [] }),
+    agent.ctx.tools.guard(exec => allowed.has(exec.name) ? undefined : '这个工具在这里不可用。')]
+  undo.push(agent.ctx.tools.register(defineTool({
+    name: 'review_read', description: '读取审查台或检查工具的 README。', output,
     parameters: { path: { type: 'string', required: true }, offset: { type: 'number' } },
     async execute({ path, offset }) {
       signal.throwIfAborted()
-      const file = pathOf(path)
-      const stat = lstatSync(file)
-      if (stat.isDirectory()) return readdirSync(file).sort().join('\n')
-      if (!stat.isFile()) throw new Error('只能读取普通文件')
-      const text = readText(file)
-      const start = Math.max(0, Math.trunc(offset ?? 0))
-      return text.slice(start, start + 24_000)
+      const file = resolve(dir, path)
+      if (!documents.includes(file)) throw new Error('只可读取审查台和检查工具的 README')
+      const from = Math.max(0, Math.trunc(offset ?? 0))
+      return readText(file).slice(from, from + 24_000)
     },
-  }))
-  register(defineTool({
-    name: 'review_write', description: isPlayer ? '写 stuck.md 说明卡在哪里。' : '在 fix/ 或 sol/ 下写文件。', output,
+  })))
+  undo.push(agent.ctx.tools.register(defineTool({
+    name: 'review_write', description: '写 stuck.md 说明卡在哪里。', output,
     parameters: { path: { type: 'string', required: true }, text: { type: 'string', required: true } },
     async execute({ path, text }) {
       signal.throwIfAborted()
-      writeFile(pathOf(path, true), text)
+      const file = localFile(dir, path)
+      if (file !== join(dir, 'stuck.md')) throw new Error('这里只可写 stuck.md')
+      writeFile(file, text)
       return '已写入。'
     },
-  }))
-  if (!isPlayer) {
-    register(defineTool({
-      name: 'review_edit', description: '在允许修改的文件中，替换一处唯一且精确匹配的原文。', output,
-      parameters: { path: { type: 'string', required: true }, before: { type: 'string', required: true }, after: { type: 'string', required: true } },
-      async execute({ path, before, after }) {
-        signal.throwIfAborted()
-        const file = pathOf(path, true)
-        const text = readText(file)
-        const at = text.indexOf(before)
-        if (!before || at === -1 || text.indexOf(before, at + before.length) !== -1) return '原文必须精确出现一次。'
-        writeFile(file, text.slice(0, at) + after + text.slice(at + before.length))
-        return '已修改。'
-      },
-    }))
-    register(defineTool({
-      name: 'review_delete', description: '删除 fix/ 或 sol/ 里的一个普通文件。', output,
-      parameters: { path: { type: 'string', required: true } },
-      async execute({ path }) {
-        signal.throwIfAborted()
-        const file = pathOf(path, true)
-        if (!lstatSync(file).isFile()) throw new Error('只能删除普通文件')
-        unlinkSync(file)
-        return '已删除。'
-      },
-    }))
-  }
-  register(defineTool({
-    name: 'review_node', description: '运行任务说明中的 node 命令。script 写脚本路径，args 逐项填命令参数，cwd 可写 fix 或 sol。', output,
-    parameters: {
-      script: { type: 'string', required: true },
-      args: { type: 'array', items: { type: 'string' }, required: true },
-      cwd: { type: 'string' },
-    },
-    async execute({ script, args, cwd }, exec) {
+  })))
+  let running = false
+  undo.push(agent.ctx.tools.register(defineTool({
+    name: 'review_node', description: '运行审查台命令，分别填写脚本路径和参数。', output,
+    parameters: { script: { type: 'string', required: true },
+      args: { type: 'array', items: { type: 'string' }, required: true } },
+    async execute({ script, args }, exec) {
       const combined = AbortSignal.any([signal, exec.signal])
       combined.throwIfAborted()
-      const where = isPlayer ? player : cwd === 'sol' || resolve(cwd || fix) === sol ? sol : fix
-      const command = resolve(where, script)
-      const playable = new Set(['start', 'scene', 'expand', 'do', 'go', 'find', 'note', 'help'])
-      if (isPlayer) {
-        if (command !== bench || !playable.has(args[0] ?? '') || args.includes('--kit')) throw new Error('只可运行审查台试玩命令')
-        const worldAt = args.indexOf('--world')
-        const fromAt = args.indexOf('--from')
-        if (args[0] === 'start' && (worldAt < 0 || resolve(where, args[worldAt + 1] ?? '') !== localFile(roundDir, 'play'))) {
-          throw new Error('开局必须使用冻结的 play 副本')
-        }
-        const modeAt = args.indexOf('--mode')
-        if (args[0] === 'start' && spec.playMode === 'experience'
-          && (modeAt < 0 || args[modeAt + 1] !== 'experience' || fromAt >= 0)) {
-          throw new Error('这一趟请按说明从开局使用体验模式')
-        }
-        if (fromAt >= 0) localFile(localFile(roundDir, 'reports/stages'), resolve(where, args[fromAt + 1] ?? ''))
-      } else if (command !== verify) {
-        localFile(where, command)
-        if (!command.endsWith('.mjs')) throw new Error('只可运行工作目录里的 .mjs 文件')
-      }
-      const verifyArgs = ['--round', roundDir, '--world', fix, '--out', sol]
-      const actualDir = command === verify ? sol : where
-      if (command === verify || isPlayer) removeDeadLock(actualDir, isPlayer ? '.bench.lock' : '.verify.lock')
-      const trustedBench = command === verify || isPlayer
-      const readRoots = trustedBench ? [roundDir, BENCH_DIR] : [where]
-      // Node's own filesystem permissions also fence the Windows sandbox's private temp area.
-      const temp = Buffer.from(`for (const k of ['TMP','TEMP','TMPDIR']) process.env[k] = ${JSON.stringify(actualDir)}`).toString('base64')
-      const flags = ['--permission', ...readRoots.map(path => `--allow-fs-read=${path}`),
-        `--allow-fs-write=${actualDir}`, '--import', `data:text/javascript;base64,${temp}`]
-      const run = sandboxedChecks(ctx, flags, { outputLimit: 64 * 1024 })
-      const base = command === join(fix, 'checks', 'base.mjs')
-      const arguments_ = command === verify ? verifyArgs : args
-      const result = await run([command, ...arguments_], actualDir, 130_000, combined, base)
-      return `退出码 ${result.code ?? '无'}\n${processOutput(result)}`
+      if (running) throw new Error('请等当前命令结束')
+      if (resolve(dir, script) !== bench) throw new Error('只可运行审查台试玩命令')
+      const denied = validatePlayerCommand(spec, args)
+      if (denied) return denied
+      const temp = Buffer.from(`for (const k of ['TMP','TEMP','TMPDIR']) process.env[k] = ${JSON.stringify(dir)}`).toString('base64')
+      const run = sandboxedChecks(ctx, ['--permission', `--allow-fs-read=${roundDir}`, `--allow-fs-read=${BENCH_DIR}`,
+        `--allow-fs-write=${dir}`, '--import', `data:text/javascript;base64,${temp}`], { outputLimit: 64 * 1024 })
+      running = true
+      try {
+        removeDeadLock(dir, '.bench.lock')
+        const result = await run([bench, ...args], dir, 130_000, combined, false)
+        return `退出码 ${result.code ?? '无'}\n${processOutput(result)}`
+      } finally { running = false }
     },
-  }))
+  })))
   return () => { for (const dispose of undo.reverse()) dispose() }
 }
 
 export function createReviewHost(
-  ctx: Context, options: ReviewOptions, backup: PoolModel[], restMs: number, teamDir: string,
+  ctx: Context, options: ReviewOptions, backup: PoolModel[], restMs: number, teamDir: string, hiddenTools: readonly string[] = [],
 ): ReviewHost {
   const live = new Map<string, Live>()
   const opening = new Map<string, { spec: ReviewSession; signal: AbortSignal }>()
   const protectedAgents = new WeakSet<Agent>()
   const reviewRoot = resolve(teamDir, 'review')
+  const retryFile = (slot: Live) => localFile(teamDir, join('review-control', basename(slot.spec.roundDir), `${slot.spec.name}-retry.txt`))
   const workspace = new Map<string, Awaited<ReturnType<Context['workspaceRegistry']['create']>>>()
   const log = (text: string) => ctx.logger.info('gamebot review: %s', text)
   const pool = new ModelPool(restMs, log)
-  const routes = [...new Map([options.reviewPlayer, options.reviewFixer, ...backup].map(route => [modelKey(route), route])).values()]
-  const hasModel = async (route: PoolModel): Promise<boolean> => Boolean(await ctx.llm.resolveModelInfo(route.provider, route.model))
-  const refresh = async () => { pool.entries = await Promise.all(routes.map(async route => ({ route, found: await hasModel(route) }))) }
-  const fallback = createFallback(pool, refresh, log)
-  const pick = (slot: Live, signal: AbortSignal) => fallback.call(slot.spec.model, async route => {
-    signal.throwIfAborted()
-    slot.agent.model.select({ provider: route.provider, model: route.model, reasoningEffort: ReasoningEffortId(route.effort ?? 'high') })
-    slot.route = route
-  }, signal)
+  const primaries = [options.reviewPlayer, options.reviewFixer]
+  const primaryKeys = new Set(primaries.map(modelKey))
+  const routes = [...new Map([...primaries, ...backup.filter(route => !primaryKeys.has(modelKey(route)))].map(route => [modelKey(route), route])).values()]
+  const hasModel = async (route: PoolModel): Promise<boolean> => {
+    const deadline = AbortSignal.timeout(10_000)
+    try { return Boolean(await abortable(ctx.llm.resolveModelInfo(route.provider, route.model, deadline), deadline)) }
+    catch { return false }
+  }
+  const pick = async (slot: Live, signal: AbortSignal) => {
+    const primary = modelKey(slot.spec.model)
+    while (true) {
+      pool.entries = await abortable(Promise.all(routes.map(async route => ({ route, found: await hasModel(route) }))), signal)
+      signal.throwIfAborted()
+      const available = pool.available()
+      const route = available.find(route => modelKey(route) === primary) ?? available[0]
+      if (route) {
+        slot.agent.model.select({ provider: route.provider, model: route.model, reasoningEffort: ReasoningEffortId(route.effort ?? 'high') })
+        slot.route = route
+        return
+      }
+      const earliest = Math.min(...pool.view().filter(route => route.status === 'resting' && route.restUntil).map(route => Date.parse(route.restUntil!)))
+      if (!Number.isFinite(earliest)) throw new Error('当前没有可用的审查模型')
+      await wait(Math.min(2_147_483_647, Math.max(1, earliest - Date.now())), undefined, { signal })
+    }
+  }
 
   function protect(agent: Agent): void {
     if (protectedAgents.has(agent)) return
     protectedAgents.add(agent)
-    agent.session.append('sandbox/mode', { mode: 'read-only' })
-    setApprovalPolicy(agent.session, 'never')
-    agent.ctx.tools.restrict({ allow: [] })
     agent.ctx.on('agent/pre-step', (payload, next) => {
       const slot = live.get(String(agent.id))
       return payload.agent === agent && (!slot || slot.signal.aborted)
@@ -206,15 +189,30 @@ export function createReviewHost(
     prior?.cleanup()
     try { ctx.get('sessionTitle')?.rename(agent.session, spec.name) } catch { /* The session id remains usable. */ }
     const controller = new AbortController()
-    const combined = AbortSignal.any([signal, controller.signal])
-    const tools = equip(ctx, agent, spec, combined)
+    const combined = AbortSignal.any([spec.roundSignal ?? signal, controller.signal])
+    const undo: Array<() => void> = []
+    if (spec.role === 'player') {
+      agent.session.append('sandbox/mode', { mode: 'read-only' })
+      undo.push(equipReviewTools(ctx, agent, spec, combined))
+    } else {
+      const presets = ctx.get('permissionPresets')
+      if (!presets) throw new Error('修复会话缺少 workspace-write 权限服务')
+      presets.set(agent.session, 'workspace-write')
+      for (const name of new Set([...hiddenTools, ...PRIVATE_TOOLS])) {
+        try { undo.push(agent.ctx.tools.restrict({ deny: [name] })) }
+        catch (error) { if (!/unknown global tool/.test(errorMessage(error))) throw error }
+      }
+    }
+    setApprovalPolicy(agent.session, 'never')
     const abortTurn = () => agent.cancel({ kind: 'user' })
     combined.addEventListener('abort', abortTurn, { once: true })
-    live.set(id, { agent, spec, last: Date.now(), controller, signal: combined, cleanup() {
+    const slot: Live = { agent, spec, last: Date.now(), controller, signal: combined, cleanup() {
       combined.removeEventListener('abort', abortTurn)
       controller.abort()
-      tools()
-    } })
+      for (const dispose of undo.reverse()) dispose()
+    } }
+    if (existsSync(retryFile(slot))) slot.error = { message: '继续上次中断的会话', kind: 'quota' }
+    live.set(id, slot)
   }
 
   ctx.on('agent/created', ({ agent }) => {
@@ -232,13 +230,19 @@ export function createReviewHost(
   })
   ctx.on('agent/error', ({ agent, error }) => {
     const slot = live.get(String(agent.id))
-    if (slot) slot.error = errorMessage(error)
+    if (slot) {
+      const failure = reviewFailure(error)
+      if (!slot.error?.kind || failure.kind) slot.error = failure
+    }
   })
   ctx.on('agent/request-error', (payload, next) => {
     const slot = live.get(String(payload.agent.id))
-    const error = errorMessage(payload.failure)
-    if (slot && (EXHAUSTED.test(error) || BLOCKED.test(error))) {
+    const error = reviewFailure(payload.failure)
+    if (slot && error.kind) {
       slot.error = error
+      const route = slot.route ?? slot.spec.model
+      if (error.kind === 'quota') pool.rest(route)
+      else pool.block(route, '提供方拒绝请求')
       return Promise.resolve(undefined)
     }
     return next()
@@ -261,16 +265,16 @@ export function createReviewHost(
       signal.throwIfAborted()
       let root = workspace.get(spec.roundDir)
       if (!root) {
-        root = await ctx.workspaceRegistry.create(spec.roundDir, `Gamebot 审查 ${basename(spec.roundDir)}`)
+        root = await abortable(ctx.workspaceRegistry.create(spec.roundDir, `Gamebot 审查 ${basename(spec.roundDir)}`), signal)
         workspace.set(spec.roundDir, root)
       }
       signal.throwIfAborted()
       const id = SessionId(`session-${randomUUID()}`)
       opening.set(String(id), { spec, signal })
       try {
-        const created = await ctx.sessionController.create({ workspaceId: root.id, sessionId: id })
+        const created = await abortable(ctx.sessionController.create({ workspaceId: root.id, sessionId: id }), signal)
         signal.throwIfAborted()
-        const resolved = await ctx.sessionController.resolveAgent(created.sessionId)
+        const resolved = await abortable(ctx.sessionController.resolveAgent(created.sessionId), signal)
         if ('error' in resolved) throw new Error('无法打开审查会话')
         signal.throwIfAborted()
         install(String(id), resolved.agent, spec, signal)
@@ -286,7 +290,7 @@ export function createReviewHost(
       if (current?.signal.aborted === false) return true
       opening.set(id, { spec, signal })
       try {
-        const resolved = await ctx.sessionController.resolveAgent(SessionId(id))
+        const resolved = await abortable(ctx.sessionController.resolveAgent(SessionId(id)), signal)
         signal.throwIfAborted()
         if ('error' in resolved || resolve(resolved.agent.session.header.cwd ?? '') !== resolve(spec.roundDir)) return false
         install(id, resolved.agent, spec, signal)
@@ -297,44 +301,55 @@ export function createReviewHost(
       const slot = live.get(id)
       if (!slot) throw new Error('会话已消失')
       const combined = AbortSignal.any([slot.signal, signal])
-      if (slot.retry) await slot.retry
+      if (slot.retry) await abortable(slot.retry, combined)
       if (slot.agent.status === 'idle') await pick(slot, combined)
       combined.throwIfAborted()
       delete slot.error
       slot.last = Date.now()
       slot.agent.steer(message(text))
-      if (!await ctx.sessions.flush(slot.agent.session)) throw new Error('审查会话收件箱未确认落盘')
+      if (!await abortable(ctx.sessions.flush(slot.agent.session), combined)) throw new Error('审查会话收件箱未确认落盘')
+      if (existsSync(retryFile(slot))) unlinkSync(retryFile(slot))
     },
     turn(id): Turn {
       const slot = live.get(id)
       if (!slot) return { status: 'failed', error: '找不到会话' }
-      if (slot.retry || slot.agent.status === 'running') return { status: 'working', activity: slot.last }
+      if (slot.retry || slot.agent.status === 'running') return { status: 'working', activity: slot.retry ? Date.now() : slot.last }
       const failure = slot.error
       if (!failure) return { status: 'idle', activity: slot.last }
       const route = slot.route ?? slot.spec.model
-      if (BLOCKED.test(failure) || EXHAUSTED.test(failure)) {
-        if (BLOCKED.test(failure)) pool.block(route, '提供方拒绝请求')
+      if (failure.kind) {
+        if (failure.kind === 'blocked') pool.block(route, '提供方拒绝请求')
         else pool.rest(route)
-        slot.retry = pick(slot, slot.signal).then(() => {
+        const file = retryFile(slot)
+        writeFile(file, retryMessage)
+        slot.retry = pick(slot, slot.signal).then(async () => {
           slot.signal.throwIfAborted()
           delete slot.error
-          slot.agent.steer(message('从刚才停止的地方接着做，照原来的任务继续。'))
-        }).catch(() => { slot.error = '当前没有可继续这一会话的模型' }).finally(() => { delete slot.retry })
-        return { status: 'working', activity: slot.last }
+          slot.agent.steer(message(retryMessage))
+          if (!await abortable(ctx.sessions.flush(slot.agent.session), slot.signal)) throw new Error('重试消息未确认落盘')
+          unlinkSync(file)
+        }).catch(() => { slot.error = { message: '当前没有可继续这一会话的模型' } }).finally(() => { delete slot.retry })
+        return { status: 'working', activity: Date.now() }
       }
-      return { status: 'failed', error: failure, activity: slot.last }
+      return { status: 'failed', error: failure.message, activity: slot.last }
     },
     async stop(id) {
       const slot = live.get(id)
+      const timeout = AbortSignal.timeout(Math.ceil(options.reviewStopSeconds * 1000))
       if (!slot) {
-        ctx.sessionController.cancel({ sessionId: SessionId(id) })
+        const session = SessionId(id)
+        const agent = ctx.agents.get(session)
+        if (agent) {
+          ctx.sessionController.cancel({ sessionId: session })
+          await abortable(agent.whenIdle(), timeout)
+        }
         return
       }
       slot.controller.abort()
       slot.agent.cancel({ kind: 'user' })
-      while (slot.agent.status === 'running' && live.get(id) === slot) await wait(50)
+      await abortable(slot.agent.whenIdle(), timeout)
       slot.cleanup()
-      live.delete(id)
+      if (live.get(id) === slot) live.delete(id)
     },
   }
 }

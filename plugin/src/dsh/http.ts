@@ -49,7 +49,10 @@ export function registerHttp(server: WebServerLike, scheduler: Scheduler, author
         else if (method === 'GET' && route === 'look') writeJson(response, 200, { text: await team.look(OWNER, url.searchParams.get('agent') ?? '') })
         else if (method === 'POST' && route === 'start') { void team.start(); writeJson(response, 200, await teamState()) }
         else if (method === 'POST' && route === 'stop') { team.stop('手动停止'); writeJson(response, 200, await teamState()) }
-        else if (method === 'POST' && route === 'check') { void team.checkNow(); writeJson(response, 202, await teamState()) }
+        else if (method === 'POST' && route === 'check') {
+          if (team.status().phase !== 'generating') writeJson(response, 409, { error: '审查期间不跑检查' })
+          else { void team.checkNow(); writeJson(response, 202, await teamState()) }
+        }
         else if (method === 'POST' && route === 'review') {
           const accepted = team.requestReview()
           writeJson(response, accepted ? 202 : 409, { ...await teamState(), accepted, ...(!accepted && { error: '目前不能开始审查' }) })

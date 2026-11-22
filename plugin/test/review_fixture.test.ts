@@ -5,6 +5,7 @@ import { tmpdir } from 'node:os'
 import { basename, dirname, join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { test } from 'node:test'
+import { grantReviewWorkspace } from '../src/dsh/review_host.ts'
 import { BENCH_DIR, copyFiles, inventory, readJSON, readText, writeFile, writeJSON } from '../src/review/files.ts'
 import { createReviewRunner } from '../src/review/runner.ts'
 import { DEFAULT_REVIEW_OPTIONS, type ReviewHost, type ReviewSession } from '../src/review/types.ts'
@@ -22,7 +23,9 @@ const run: RunCheckProcess = (args, cwd, timeout, signal) => new Promise((done, 
   })
 })
 
-test('a complete review round on a temporary r1 merge with real bench and fake conversations', {
+for (const realFix of [false, true]) test(realFix
+  ? 'real last-action replay verifies and merges a logic-only change on a temporary r1 merge'
+  : 'a complete review round on a temporary r1 merge with real bench and fake conversations', {
   skip: !existsSync(join(source, 'engine/game.mjs')) && `找不到游戏目录 ${source}`,
   timeout: 600_000,
 }, async t => {
@@ -37,6 +40,19 @@ test('a complete review round on a temporary r1 merge with real bench and fake c
   const teamDir = join(root, 'team')
   mkdirSync(teamDir)
   copyFiles(source, workDir, inventory(source))
+  const baseCheck = 'checks/base.mjs'
+  const gameBase = join(workDir, baseCheck)
+  if (realFix) writeFile(gameBase, readText(fileURLToPath(new URL('../seed/checks/base.mjs', import.meta.url))))
+  let revisedBaseRuns = 0
+  const check: RunCheckProcess = async (args, cwd, timeout, signal, base) => {
+    if (base && readText(args[0]!).includes('review-fixture-base-executed')) {
+      const outcome = await run(args, cwd, timeout, signal, base)
+      assert.match(outcome.stderr, /review-fixture-base-executed/)
+      revisedBaseRuns++
+      return outcome
+    }
+    return run(args, cwd, timeout, signal, base)
+  }
   const install = await run([join(BENCH_DIR, '../kit-install.mjs'), '--world', workDir, '--force'], workDir, 30_000, t.signal, false)
   assert.equal(install.code, 0, install.stderr)
   const players = new Map<string, ReviewSession>()
@@ -52,19 +68,33 @@ test('a complete review round on a temporary r1 merge with real bench and fake c
         if (text.startsWith('试玩结束了')) {
           const sol = join(spec.roundDir, 'sol')
           const record = JSON.parse(readText(join(spec.roundDir, 'players/p01/issues.jsonl')).trim())
-          // A harmless executable change demonstrates the real merge. The artificial issue
-          // intentionally lacks a comparable option and must appear as unverified.
-          writeFile(join(spec.dir, 'tools/review-fixture.mjs'), 'export const reviewed = true\n')
-          writeJSON(join(sol, 'fixed.json'), [{ id: record.id, files: ['tools/review-fixture.mjs'], how: '假会话演示复核边界' }])
+          const file = realFix ? 'engine/game.mjs' : 'tools/review-fixture.mjs'
+          if (realFix) {
+            const engine = readText(join(spec.dir, file))
+            const original = 'state.numbers[localKey] = number(state, localKey) + 1'
+            assert.ok(engine.includes(original))
+            writeFile(join(spec.dir, file), engine.replace(original, original.replace('+ 1', '+ 2')))
+            writeFile(join(spec.dir, baseCheck), readText(join(spec.dir, baseCheck)) + '\nconsole.error("review-fixture-base-executed")\n')
+            writeJSON(join(sol, 'check-edits.json'), [{ file: baseCheck, why: '在临时验收中标记这一份基础检查实际运行过。' }])
+          } else writeFile(join(spec.dir, file), 'export const reviewed = true\n')
+          writeJSON(join(sol, 'fixed.json'), [{ id: record.id, files: [file], how: '假会话演示复核',
+            summary: '原先等待会使当地等待计数增加一格。改为增加两格，等待时显示的提示随计数改变。' }])
+          writeJSON(join(sol, 'triage.json'), { [record.id]: { kind: '逻辑', status: realFix ? '已修' : '没修', reason: '端到端演示记录' } })
           writeJSON(join(sol, 'branch-issues.json'), { b1: '这条支线需要复看桥头的提示。' })
           writeFile(join(sol, 'feedback.md'), [
             '# 试玩记录（假会话演示）', '', '## 试玩看到的问题', '',
-            '### 开局', '', '- 用开局现场记录演示复核。这里没有选择记录，不能重做对照。', '',
-            '## 已经改掉的逻辑问题', '', '- 只新增一个演示用脚本 tools/review-fixture.mjs。没有改动游戏逻辑。', '',
-            '## 合并时动到你们的地方', '', '- 没有改动作者检查和共用检查工具。', '',
+            '### 开局', '', realFix ? '- 在柳渡·岔口选等一会儿，原先按当地等待一次来选提示。'
+              : '- 用开局现场记录演示复核。这里没有选择记录，不能重做对照。', '',
             '## 写得好的地方', '', '- 开局画面和选项能正常读出。', '',
           ].join('\n'))
         }
+        const marker = /sol\/done\.json[^{\n]*(\{[^\n]+\})/.exec(text)
+        if (marker) writeFile(join(spec.roundDir, 'sol/done.json'), marker[1]!)
+        return
+      }
+      if (spec.assigned) {
+        writeFile(join(spec.dir, 'stuck.md'), '假会话结束本次演示。')
+        writeFile(join(spec.dir, 'summary.md'), '从已派发的位置继续。')
         return
       }
       const from = / --from "([^"]+)"/.exec(text)?.[1]
@@ -73,16 +103,27 @@ test('a complete review round on a temporary r1 merge with real bench and fake c
         const result = await run(['--permission', `--allow-fs-read=${spec.roundDir}`, `--allow-fs-read=${BENCH_DIR}`,
           `--allow-fs-write=${spec.dir}`, script, ...argv], spec.dir, 30_000, signal, false)
         assert.equal(result.code, 0, result.stderr + result.stdout)
+        return result.stdout
       }
-      await command('start', '--world', play, ...args)
-      if (id === 'p01') await command('note', 'issue', 'here', '开局现场演示', '用于核实没有操作记录时怎样归类。')
+      const scene = await command('start', '--world', play, ...args)
+      if (id === 'p01') {
+        if (realFix) {
+          const played = readJSON<{ screen: { refs: Record<string, { option: { path: Array<{ id: string }> } }> } }>(join(spec.dir, 'session.json'))
+          const choice = Object.entries(played?.screen.refs ?? {}).find(([, entry]) => entry.option.path.at(-1)?.id === 'wait')?.[0]
+          assert.ok(choice, scene)
+          await command('do', choice)
+          await command('note', 'issue', 'last', '等待计数和反馈', '在柳渡·岔口等待，检查当地等待次数和提示的关联。')
+        } else await command('note', 'issue', 'here', '开局现场演示', '用于核实没有操作记录时怎样归类。')
+      }
       writeFile(join(spec.dir, 'stuck.md'), '假会话结束本次演示。')
       await command('note', 'done', '进入游戏，读到现场描写和选项。')
     },
     turn: () => ({ status: 'idle' }),
     async stop() {},
   }
-  const runner = createReviewRunner(DEFAULT_REVIEW_OPTIONS, { host, check: run, pollMs: 1 })
+  const runner = createReviewRunner(DEFAULT_REVIEW_OPTIONS, { host, check, pollMs: 1,
+    ...(realFix && { prepareWorkspace: grantReviewWorkspace }),
+  })
   const result = await runner({
     round: 1, workDir, teamDir, signal: t.signal, baseline: null,
     branches: [{ id: 'b1', memberId: 'b1', parent: 'a1', state: 'resting', brief: '桥头' }],
@@ -139,10 +180,22 @@ test('a complete review round on a temporary r1 merge with real bench and fake c
     console.log('reports 摘要\n' + JSON.stringify(list(reports), null, 2))
     console.log('反馈文档全文\n' + feedback)
   }
-  assert.equal(result.gate.passed, true, JSON.stringify(result.gate))
+  assert.equal(result.gate.passed, true, JSON.stringify({ gate: result.gate,
+    failures: readJSON<{ fixer: { error?: string }; players: Array<{ name: string; error?: string }> }>(join(dir, 'state.json'))?.players.filter(row => row.error),
+    fixer: readJSON<{ fixer: { error?: string } }>(join(dir, 'state.json'))?.fixer.error }))
   assert.equal(result.merged, true)
-  assert.equal(readText(join(workDir, 'tools/review-fixture.mjs')), 'export const reviewed = true\n')
-  assert.match(feedback, /## 没能核实[\s\S]*开局现场演示/)
+  if (realFix) {
+    assert.equal(readText(join(workDir, 'engine/game.mjs')), readText(join(dir, 'fix/engine/game.mjs')))
+    assert.match(readText(join(workDir, 'engine/game.mjs')), /state\.numbers\[localKey\] = number\(state, localKey\) \+ 2/)
+    assert.match(readText(join(reports, 'verify.json')), /反馈或状态不同/)
+    assert.match(feedback, /## 已经改掉的逻辑问题[\s\S]*改为增加两格/)
+    assert.doesNotMatch(feedback, /## 没能核实[\s\S]*等待计数和反馈/)
+    assert.equal(revisedBaseRuns, 2)
+    assert.equal(readText(join(teamDir, baseCheck)), readText(join(dir, 'fix', baseCheck)))
+  } else {
+    assert.equal(readText(join(workDir, 'tools/review-fixture.mjs')), 'export const reviewed = true\n')
+    assert.match(feedback, /## 没能核实[\s\S]*开局现场演示/)
+  }
   assert.deepEqual(result.branchIssues, { b1: '这条支线需要复看桥头的提示。' })
   assert.ok(players.size > 4)
 })

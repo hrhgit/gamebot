@@ -9,6 +9,7 @@ import type { TeamOptions } from './types.ts'
 const baseFile = fileURLToPath(new URL(import.meta.url.endsWith('.ts') ? '../../seed/checks/base.mjs' : '../seed/checks/base.mjs', import.meta.url))
 const examples = join(dirname(baseFile), '..', 'rules', 'base.json')
 const reportFile = 'records/checks.md'
+const baseGuideFile = 'records/base-checks.md'
 const skipped = new Set(['data', 'node_modules', '.git'])
 const requiredChecks = ['api', 'grammar', 'replay', 'talk_slots', 'talk_replies', 'rules', 'map', 'kit']
 
@@ -82,7 +83,7 @@ async function snapshot(root: string): Promise<Map<string, number>> {
     for (const entry of await dirEntries(join(root, folder))) {
       const path = folder ? `${folder}/${entry.name}` : entry.name
       if (entry.isDirectory() && !skipped.has(entry.name.toLowerCase())) await visit(path)
-      if (!entry.isFile() || path.toLowerCase() === reportFile) continue
+      if (!entry.isFile() || [reportFile, baseGuideFile].includes(path.toLowerCase())) continue
       const stat = await lstat(join(root, path)).catch(error => { if (missing(error)) return null; throw error })
       if (stat?.isFile()) files.set(path, stat.mtimeMs)
     }
@@ -133,7 +134,7 @@ function failureFingerprint(result: CheckResult): string | null {
 }
 
 function markdown(result: CheckResult): string {
-  const lines = ['<!-- 自动生成，改了会被覆盖 -->', '# 检查结果', '', `检查时间（UTC） ${result.at}`, '', '## 基础检查', '']
+  const lines = ['<!-- 自动生成，改了会被覆盖 -->', '# 检查结果', '', '基础检查的格式和用法见 [base-checks.md](base-checks.md)。', '', `检查时间（UTC） ${result.at}`, '', '## 基础检查', '']
   if (result.baseError) lines.push(result.baseError)
   for (const check of result.base?.checks ?? []) {
     lines.push(`### ${check.ok ? '通过' : '未通过'} · ${check.title}`, '')
@@ -210,6 +211,16 @@ export class TeamChecks {
       const signal = abort.signal
       signal.throwIfAborted()
       if (!current()) return
+      const report = join(workDir, reportFile)
+      await mkdir(dirname(report), { recursive: true })
+      if (await realpath(dirname(report)) !== join(await realpath(workDir), 'records')) throw new Error('检查报告目录指向其他位置')
+      const seedGuide = readFileSync(join(dirname(baseFile), 'README.md'), 'utf8')
+      const headings = /^## (?:基础检查|共用检查工具)[^\n]*\r?\n[\s\S]*?(?=^## |(?![\s\S]))/gm
+      const guide = [...seedGuide.matchAll(headings)].map(match => match[0].trimEnd()).join('\n\n')
+      signal.throwIfAborted()
+      await replace(join(workDir, baseGuideFile),
+        `<!-- 这份由运行环境生成，改了也会被覆盖；你们自己的检查说明写在 checks/README.md -->\n\n${guide}\n`)
+      signal.throwIfAborted()
       const at = new Date().toISOString()
       let base: BaseResult | null = null
       let baseError: string | null = null
@@ -237,9 +248,6 @@ export class TeamChecks {
       const signature = failureFingerprint(result)
       const kept = this.saved?.notified ?? null
       signal.throwIfAborted()
-      const report = join(workDir, reportFile)
-      await mkdir(dirname(report), { recursive: true })
-      if (await realpath(dirname(report)) !== join(await realpath(workDir), 'records')) throw new Error('检查报告目录指向其他位置')
       await replace(report, markdown(result))
       signal.throwIfAborted()
       const next = { ...result, notified: signature === null ? null : kept }

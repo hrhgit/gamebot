@@ -143,13 +143,21 @@ Gamebot 的建造系统，做成 dsh 插件。有两种运行方式，由配置�
 
 每轮在 `<teamDir>/review/r<N>/` 保存快照、会话进度和报告。先验证工作副本的 `checks/kit/selftest.mjs`，再由试玩会话记下问题、修复会话处理逻辑。重启时接着处理同一轮。中止时停止会话，直接交回。通过改动范围、检查回归和问题复作的检查后，且工作目录仍与快照一致，才把修改合进去。反馈写在 `records/review-<日期>-r<N>.md`。
 
-`reviewParallel`、`reviewMaxPlayers`、`reviewMaxHours`、`reviewPlayerBudget` 缺省分别为 6、40、2 小时、60 次互动。到累计派发或时间上限会停止当时仍在跑的试玩会话。`reviewFixer` 和 `reviewPlayer` 用 `provider`、`model` 和 `effort` 指定，缺省是 `magpie-responses` 下的 `codex/gpt-6.2-sol` 和 `codex/gpt-6-luna`，思考强度均为 `high`。配置的模型查不到时，本轮不启动，面板显示原因。
+`reviewParallel`、`reviewMaxPlayers`、`reviewMaxHours`、`reviewPlayerBudget` 缺省分别为 6、40、2 小时、60 次互动。到累计派发或时间上限会停止当时仍在跑的试玩会话。`reviewFixer` 和 `reviewPlayer` 用 `provider`、`model` 和 `effort` 指定，缺省是 `magpie-responses` 下的 `codex/gpt-6.2-sol` 和 `codex/gpt-6-luna`，思考强度均为 `high`。两个配置的模型都不可用时，本轮不启动，面板显示对应的模型。单个模型不可用时可用其他候选接替。
 
 dsh 重启会尝试恢复原先运行中的队伍，运行时间到期时直接停下。交回和唤醒待机分身的消息先存盘，再送进会话收件箱。重启会重发尚未确认落盘的消息，因此成员偶尔会看到重复消息。
 
 临时试玩用 `branchReviewer` 指定 `provider`、`model` 和可选的 `effort`，缺省使用成员模型池。每次尝试最多 `branchReviewMinutes`（30）分钟。审查台入口为插件内 `review/bench/bench.mjs`。
 
+试玩上限累计本轮运行时间，停机时间不计。收尾修复与补交累计最多 `reviewFixMinutes` 分钟，默认 90。停止审查会话最多等待 `reviewStopSeconds` 秒，默认 60，未确认停止的会话会列入轮报告。修复会话在轮目录使用 `workspace-write` 通用工具，试玩会话通过审查台操作。
+
+关口比较能识别的玩家可见文字，包括数据中的显示字段、引擎反馈里的文案字面量和生成产物中对应的字段。删除、改写和新增都会挡下合并。条件或状态改变以后选择显示另一句已有文案，可以通过。无法逐句识别的改动按文件写入反馈；`DIRECTION.md`、`records/` 和 `data/light/` 改动以及冻结副本改动会挡下合并。作者检查只有原脚本在修订版上确实失败、且修复者在 `sol/check-edits.json` 说明了原因时才可改。
+
+合并按 `merge.json` 逐文件记账，权威副本在队伍状态的 `review-control/` 下。完整提交后继续收尾。做到一半时退回已经写入的文件，收到中止时也按相同记录处理。退回时会校验合并前后的内容，遇到无法退回的文件停队等待主人处理。已有的同名反馈保留，新反馈使用下一可用编号。
+
 ### 基础检查
+
+基础检查的接口和共用工具说明随检查写入 `records/base-checks.md`，内容来自种子说明。成员可以在 `checks/README.md` 写自己的检查用法。
 
 队伍启动或恢复后检查一次。全队之后每走 `checkEverySteps` 步（默认 100），如果工作目录里的文件有增删或修改时间有变化，就再检查一次。比较时跳过 `data/`、`node_modules/`、`.git/` 和 `records/checks.md`。设为 0 可关闭按步检查。面板上的“跑一次检查”或 `POST /gamebot/api/team/check` 可以随时发起检查，接口返回 202，最新摘要可用 `GET /gamebot/api/team/state` 查看。同一时间只运行一轮检查。
 

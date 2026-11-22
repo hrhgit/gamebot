@@ -3,7 +3,8 @@ import { existsSync, mkdirSync, mkdtempSync, readFileSync, realpathSync, rmSync,
 import { tmpdir } from 'node:os'
 import { basename, dirname, join } from 'node:path'
 import { test, type TestContext } from 'node:test'
-import { readJSON, readText, removeDeadLock, writeFile, writeJSON } from '../src/review/files.ts'
+import { inventory, readJSON, readText, removeDeadLock, writeFile, writeJSON } from '../src/review/files.ts'
+import { executeMerge, planMerge, recoverMerge, type MergeJournal } from '../src/review/merge.ts'
 import { createReviewRunner, type ReviewServices } from '../src/review/runner.ts'
 import { DEFAULT_REVIEW_OPTIONS, type ReviewHost, type ReviewOptions, type ReviewProgress, type ReviewSession, type Turn } from '../src/review/types.ts'
 import { TeamChecks } from '../src/team/checks.ts'
@@ -25,6 +26,7 @@ class FakeHost implements ReviewHost {
   readonly stopped: string[] = []
   readonly messages: Array<{ name: string; text: string }> = []
   available = true
+  acknowledge = true
   peak = 0
   onSend?: (spec: ReviewSession, text: string) => Turn | void
   async hasModel() { return this.available }
@@ -44,6 +46,10 @@ class FakeHost implements ReviewHost {
       writeJSON(join(spec.roundDir, 'sol/fixed.json'), [])
     }
     const turn = this.onSend?.(spec, text)
+    const marker = /sol\/done\.json[^{\n]*(\{[^\n]+\})/.exec(text)
+    if (this.acknowledge && marker && (!turn || turn.status === 'idle')) {
+      writeFile(join(spec.roundDir, 'sol/done.json'), marker[1]!)
+    }
     if (turn) slot.status = turn
     else if (spec.role === 'player') {
       writeJSON(join(spec.dir, 'session.json'), { interactions: 60 })
@@ -205,9 +211,9 @@ test('review launches the first cohort, limits concurrency, assigns frontier and
   assert.match(messages[0]!, /跟着主线走/)
   assert.match(messages[1]!, /不急着推主线/)
   assert.match(messages[2]!, /只走主线/)
-  assert.match(messages[3]!, /从 到城里 这一段/)
-  assert.match(messages[4]!, /从 问过桥 这一段/)
-  assert.match(messages[5]!, /已经被安排在一个局面上/)
+  assert.match(messages[3]!, /从“到城里”这一段/)
+  assert.match(messages[4]!, /从“问过桥”这一段/)
+  assert.match(messages[5]!, /你已经在一个局面上了/)
   assert.equal(f.host.peak, 2)
   assert.deepEqual(f.assigned, ['F1234'])
   assert.equal(readJSON<{ end: string }>(join(f.dir, 'state.json'))?.end, '清单已空')
@@ -232,7 +238,7 @@ test('incomplete players receive at most three reminders and then finish with a 
   f.host.onSend = (spec, text) => {
     if (spec.role !== 'player') return
     writeJSON(join(spec.dir, 'session.json'), { interactions: 18 })
-    if (text.startsWith('你停下了')) writeFile(join(spec.dir, 'summary.md'), '走过小路。')
+    if (text.startsWith('这一趟还没做完')) writeFile(join(spec.dir, 'summary.md'), '走过小路。')
     return { status: 'idle' }
   }
   await f.start()
@@ -248,8 +254,8 @@ test('final player records still deliver every ten issues before the final fixer
   f.host.onSend = spec => { if (spec.role === 'player') record(spec, 23) }
   await f.start()
   const messages = f.host.messages.filter(row => row.name === 'sol').map(row => row.text)
-  assert.match(messages[1]!, /又有 10 条新的问题记录（players\/p01\/）/)
-  assert.match(messages[2]!, /又有 10 条新的问题记录（players\/p01\/）/)
+  assert.match(messages[1]!, /又有 10 条新记录（players\/p01\/）/)
+  assert.match(messages[2]!, /又有 10 条新记录（players\/p01\/）/)
   assert.match(messages[3]!, /试玩结束了，一共 23 条/)
 })
 
@@ -378,7 +384,8 @@ test('abort stops active sessions, keeps round progress and never merges pending
   assert.deepEqual(f.host.stopped.sort(), ['p01:2', 'sol:1'])
   assert.equal(readText(join(f.workDir, 'logic.mjs')), 'export const ok = true')
   assert.equal(readJSON<{ phase: string }>(join(f.dir, 'state.json'))?.phase, 'playing')
-  assert.equal(f.progress.at(-1)?.playersRunning, 1)
+  assert.equal(f.progress.at(-1)?.playersRunning, 0)
+  assert.ok(readJSON<{ players: Array<{ message?: string }> }>(join(f.dir, 'state.json'))?.players[0]?.message)
 })
 
 test('a resumed round keeps completed players and retries a missing session once', async t => {
@@ -437,4 +444,163 @@ test('fixer failure returns the raw playtest issues without merging or using its
   assert.equal(existsSync(join(f.workDir, 'bad.mjs')), false)
   assert.match(f.document(result.feedbackPath), /桥头[\s\S]*给了钥匙后又索要/)
   assert.doesNotMatch(f.document(result.feedbackPath), /修改了引擎/)
+})
+
+test('a throwing model lookup identifies the missing role without starting a session', async t => {
+  const f = fixture(t)
+  f.host.hasModel = async () => { throw new Error('provider not registered') }
+  const result = await f.start()
+  assert.equal(result.notStarted, true)
+  assert.match(result.gate.reasons[0]!, /修复者 .*试玩者/)
+  assert.deepEqual(f.host.created, [])
+})
+
+test('an old done marker does not complete the fixer and a missing marker is requested once', async t => {
+  const f = fixture(t)
+  f.host.acknowledge = false
+  f.host.onSend = (spec, text) => {
+    if (spec.role === 'player') record(spec)
+    if (text.startsWith('试玩结束了')) {
+      writeJSON(join(spec.roundDir, 'sol/done.json'), { round: 1, after: 'old-task' })
+      writeFile(join(spec.dir, 'new.mjs'), 'never merge')
+    }
+  }
+  const result = await f.start()
+  assert.equal(result.merged, false)
+  assert.deepEqual(result.gate.reasons, ['修复者会话失败'])
+  assert.equal(f.host.messages.filter(row => row.text.startsWith('还没写 sol/done.json')).length, 1)
+  assert.match(f.document(result.feedbackPath), /给了钥匙后又索要/)
+})
+
+test('a missing baseline prevents merge and the same check may not contaminate another copy', async t => {
+  const f = fixture(t)
+  writeFile(join(f.workDir, 'checks/other.mjs'), 'pass')
+  const run = f.runner.check
+  f.runner.check = async (args, cwd, timeout, signal, base) => {
+    if (base) {
+      writeFile(join(cwd, 'wrote-in-base'), 'should be isolated')
+      if (!existsSync(join(cwd, 'changed-in-fix'))) return output('invalid JSON')
+    } else assert.equal(existsSync(join(cwd, 'wrote-in-base')), false)
+    return run(args, cwd, timeout, signal, base)
+  }
+  f.host.onSend = (spec, text) => {
+    if (text.startsWith('试玩结束了')) writeFile(join(spec.dir, 'changed-in-fix'), 'fix')
+  }
+  assert.ok((await f.start()).gate.reasons.includes('没能取得基准'))
+})
+
+test('an author check edit requires both a structured reason and a failing original in the revised game', async t => {
+  for (const originalFails of [false, true]) {
+    const f = fixture(t)
+    writeFile(join(f.workDir, 'checks/local.mjs'), 'original')
+    const check = f.runner.check
+    f.runner.check = async (args, cwd, timeout, signal, base) => {
+      if (!base && readText(args[0]!) === 'original' && existsSync(join(cwd, 'changed')) && originalFails) return output('too strict', 1)
+      if (!base) return { ...output(), truncated: true }
+      return check(args, cwd, timeout, signal, base)
+    }
+    f.host.onSend = (spec, text) => {
+      if (!text.startsWith('试玩结束了')) return
+      writeFile(join(spec.dir, 'changed'), 'logic')
+      writeFile(join(spec.dir, 'checks/local.mjs'), 'revised')
+      writeJSON(join(spec.roundDir, 'sol/check-edits.json'), [{ file: 'checks/local.mjs', why: '原检查依赖旧效果' }])
+    }
+    const result = await f.start()
+    assert.equal(result.gate.passed, originalFails)
+    if (originalFails) assert.match(f.document(result.feedbackPath), /checks\/local\.mjs · 原检查依赖旧效果/)
+    else assert.match(result.gate.reasons.join(' '), /作者检查的改动未证实/)
+  }
+})
+
+test('recognized added and changed player text blocks merge even when it comes from runtime code', async t => {
+  for (const kind of ['added', 'changed']) {
+    const f = fixture(t)
+    const run = f.runner.run!
+    f.runner.run = async (args, cwd, timeout, signal, base) => {
+      const result = await run(args, cwd, timeout, signal, base)
+      if (basename(args[0]!) === 'guard.mjs') {
+        writeJSON(join(cwd, 'guard.json'), {
+          text: { changed: [], added: [], [kind]: [{ file: 'engine/game.mjs', runtime: true }] }, generation: { differences: [] },
+        })
+      }
+      return result
+    }
+    assert.deepEqual((await f.start()).gate.reasons, ['玩家可见文字有改动'])
+  }
+})
+
+test('feedback preserves a pre-existing report at its default name', async t => {
+  const f = fixture(t)
+  const now = new Date()
+  const date = [now.getFullYear(), now.getMonth() + 1, now.getDate()].map(n => String(n).padStart(2, '0')).join('-')
+  const previous = `records/review-${date}-r1.md`
+  writeFile(join(f.workDir, previous), '手工报告')
+  const result = await f.start()
+  assert.match(result.feedbackPath!, /-r1-2\.md$/)
+  assert.equal(f.document(previous), '手工报告')
+})
+
+test('a damaged frozen copy blocks the gate before checks run', async t => {
+  const f = fixture(t)
+  f.host.onSend = (spec, text) => {
+    if (text.startsWith('试玩结束了')) writeFile(join(spec.roundDir, 'play/logic.mjs'), 'changed')
+  }
+  const result = await f.start()
+  assert.deepEqual(result.gate.reasons, ['冻结的快照被改动'])
+  assert.ok(!f.invoked.some(name => name.endsWith('base.mjs')))
+})
+
+function mergeFixture(t: TestContext) {
+  const f = fixture(t)
+  const fix = join(f.dir, 'fix')
+  const play = join(f.dir, 'play')
+  const file = join(f.dir, 'merge.json')
+  for (const dir of [f.workDir, play, fix]) {
+    writeFile(join(dir, 'a'), 'old a')
+    writeFile(join(dir, 'b'), 'old b')
+  }
+  const before = inventory(f.workDir)
+  writeFile(join(fix, 'a'), 'new a')
+  writeFile(join(fix, 'b'), 'new b')
+  // Restrict the target manifest to the files involved in this merge.
+  const after = { ...before, ...inventory(fix) }
+  return { f, before, after, ctx: { world: f.workDir, team: f.teamDir, fix, play, file, signal: f.signal.signal } }
+}
+
+test('a partial merge rolls back from the on-disk journal after restart, including when already aborted', async t => {
+  for (const abort of [false, true]) {
+    const { f, before, after, ctx } = mergeFixture(t)
+    await assert.rejects(executeMerge({ ...ctx, afterOperation(index) { if (index === 0) throw new Error('simulated crash') } },
+      planMerge(before, after), before), /simulated crash/)
+    assert.equal(readText(join(f.workDir, 'a')), 'new a')
+    assert.equal(readText(join(f.workDir, 'b')), 'old b')
+    if (abort) f.signal.abort()
+    const journal = readJSON<MergeJournal>(ctx.file)!
+    assert.deepEqual(recoverMerge(ctx, journal, undefined, before), [])
+    assert.equal(journal.phase, 'rolled-back')
+    assert.deepEqual(inventory(f.workDir), before)
+  }
+})
+
+test('a late external edit is not overwritten, and only already applied paths are restored', async t => {
+  const { f, before, after, ctx } = mergeFixture(t)
+  await assert.rejects(executeMerge({ ...ctx, afterOperation(index) {
+    if (index === 0) writeFile(join(f.workDir, 'b'), 'owner edit')
+  } }, planMerge(before, after), before), /审查期间工作目录有变化/)
+  const journal = readJSON<MergeJournal>(ctx.file)!
+  assert.deepEqual(recoverMerge(ctx, journal, undefined, before), [])
+  assert.equal(readText(join(f.workDir, 'a')), 'old a')
+  assert.equal(readText(join(f.workDir, 'b')), 'owner edit')
+})
+
+test('rollback refuses an externally replaced applied file and records its state', async t => {
+  const { f, before, after, ctx } = mergeFixture(t)
+  await assert.rejects(executeMerge({ ...ctx, afterOperation() {
+    writeFile(join(f.workDir, 'a'), 'owner edit')
+    throw new Error('crash')
+  } }, planMerge(before, after), before), /crash/)
+  const journal = readJSON<MergeJournal>(ctx.file)!
+  assert.match(recoverMerge(ctx, journal, undefined, before)[0]!, /a · done · .*保留现状/)
+  assert.equal(journal.phase, 'error')
+  assert.equal(readText(join(f.workDir, 'a')), 'owner edit')
 })

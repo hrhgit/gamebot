@@ -559,6 +559,7 @@ export class Team {
     this.branchRuns.clear()
     this.cancelForks()
     this.reviewAbort?.abort()
+    this.reviewProgress = null
   }
 
   // ---- review rounds ----
@@ -617,17 +618,14 @@ export class Team {
 
   /** Cancel a running round. The runner must stop all work before handback. */
   abortReview(): boolean {
-    if (!this.running) return false
+    if (!this.running || this.review.abortRequested) return false
+    if (this.review.phase !== 'settling' && this.review.phase !== 'reviewing') return false
+    this.review.abortRequested = true
     if (this.review.phase === 'settling') {
       clearTimeout(this.settleTimer)
       this.settleTimer = undefined
       this.checks?.cancel()
-      this.review.last = { round: this.review.round, aborted: true }
-      this.handback(this.checks?.summary?.counted ?? null)
-      return true
     }
-    if (this.review.phase !== 'reviewing') return false
-    this.review.abortRequested = true
     this.save()
     this.reviewAbort?.abort()
     this.advanceReview()
@@ -650,7 +648,7 @@ export class Team {
       this.review.phase = 'handback'
       this.save()
     }
-    if (this.review.phase === 'settling') {
+    if (this.review.phase === 'settling' && !this.review.abortRequested) {
       if (!this.forcedSettle && Date.now() >= (this.review.deadline ?? 0)) {
         this.forcedSettle = true
         this.settlingMembers.clear()
@@ -681,8 +679,15 @@ export class Team {
       const round = this.review.round
       await this.checks?.whenIdle()
       if (!this.current(run) || this.review.phase !== 'settling' || round !== this.review.round) return
+      if (this.review.abortRequested) {
+        this.review.abortRequested = false
+        this.review.last = { round, aborted: true }
+        this.handback(this.checks?.summary?.counted ?? null)
+        return
+      }
       const baseline = await this.runChecks(true)
       if (!this.current(run) || this.review.phase !== 'settling' || round !== this.review.round) return
+      if (this.review.abortRequested) return
       this.review.baseline = baseline
       this.reviewPauseAt = Date.now()
       this.review.phase = 'reviewing'
@@ -694,7 +699,6 @@ export class Team {
       if (this.review.abortRequested) abort.abort()
       const outcome: ReviewOutcome = { round: this.review.round }
       try {
-        abort.signal.throwIfAborted()
         outcome.result = await this.reviewRunner!({
           round: this.review.round, workDir: this.options.workDir, teamDir: this.options.dir,
           branches: structuredClone(this.branches()), baseline: this.review.baseline, signal: abort.signal,
@@ -706,9 +710,20 @@ export class Team {
         this.reviewAbort = undefined
       }
       if (!this.current(run)) return
+      if (outcome.result?.mergeError) {
+        this.review.last = outcome
+        this.review.phase = 'generating'
+        this.review.abortRequested = false
+        this.reviewProgress = null
+        this.resetReviewCounts(null)
+        this.stop('合并出错，等待主人处理')
+        return
+      }
       if (this.review.abortRequested) {
-        if (outcome.result?.gate.reasons[0] !== '中止' || outcome.result.merged) delete outcome.result
-        outcome.aborted = true
+        if (!outcome.result?.merged) {
+          if (outcome.result?.gate.reasons[0] !== '中止') delete outcome.result
+          outcome.aborted = true
+        }
         this.review.abortRequested = false
       } else if (abort.signal.aborted) return
       this.review.last = outcome
@@ -746,7 +761,7 @@ export class Team {
     if (this.reviewPauseAt !== null) this.lastChangeAt += Date.now() - this.reviewPauseAt
     this.reviewPauseAt = null
     for (const runtime of targets) {
-      if (!this.pendingRest(runtime)) messages.push({ memberId: runtime.member.id, text: handedBack(path), wake: true })
+      if (!this.pendingRest(runtime)) messages.push({ memberId: runtime.member.id, text: handedBack(path, result?.merged), wake: true })
     }
     this.outbox.push(...messages)
     this.save()
@@ -1338,7 +1353,8 @@ export class Team {
       playerCalls: this.playerCalls, workDir: this.options.workDir, members, messages: this.messages.slice(-60), log: this.logLines.slice(-80),
       phase: this.review.phase, round: this.review.round, reviewStepsLeft: this.reviewStepsLeft(), reviewRulesLeft: this.reviewRulesLeft(),
       lastReview: structuredClone(this.review.last), maxAwake: this.options.maxAwake, awake: this.awakeCount(),
-      reviewProgress: this.reviewProgress ? { ...this.reviewProgress } : null,
+      reviewProgress: this.running && this.reviewProgress ? { ...this.reviewProgress } : null,
+      reviewAborting: this.running && this.review.abortRequested === true,
       queue: this.queue.map(entry => ({ ...structuredClone(entry), active: this.isActive(entry) })),
     }
   }

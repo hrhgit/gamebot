@@ -1,7 +1,7 @@
 import { createHash, randomUUID } from 'node:crypto'
 import {
   copyFileSync, existsSync, lstatSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, realpathSync,
-  renameSync, rmSync, rmdirSync, unlinkSync, writeFileSync,
+  renameSync, rmSync, unlinkSync, writeFileSync,
 } from 'node:fs'
 import { dirname, isAbsolute, join, relative, resolve, sep } from 'node:path'
 import { fileURLToPath } from 'node:url'
@@ -18,11 +18,12 @@ export function readText(file: string): string {
   try { return readFileSync(file, 'utf8') } catch { return '' }
 }
 
-export function writeFile(file: string, text: string | Buffer): void {
+export function writeFile(file: string, text: string | Buffer, beforeRename?: () => void): void {
   mkdirSync(dirname(file), { recursive: true })
   const temp = `${file}.${randomUUID()}.tmp`
   try {
-    writeFileSync(temp, text, { flag: 'wx' })
+    writeFileSync(temp, text, { flag: 'wx', flush: true })
+    beforeRename?.()
     renameSync(temp, file)
   } finally {
     if (existsSync(temp)) unlinkSync(temp)
@@ -70,14 +71,15 @@ function excluded(path: string, name: string): boolean {
     || base === '.env' || base.startsWith('.env.') || /\.(?:key|pem|pfx|p12)$/.test(base)
 }
 
-export function inventory(root: string, exclude?: string): Manifest {
+export function inventory(root: string, includeExcluded = false): Manifest {
   const files: Array<[string, string]> = []
+  if (!lstatSync(root).isDirectory()) throw new Error('快照根目录不是普通目录')
   const actual = realpathSync(root)
   function visit(folder: string): void {
     for (const entry of readdirSync(join(actual, folder), { withFileTypes: true })) {
       const path = folder ? `${folder}/${entry.name}` : entry.name
       const absolute = join(actual, path)
-      if (absolute === exclude || excluded(path, entry.name)) continue
+      if (!includeExcluded && excluded(path, entry.name)) continue
       if (entry.isDirectory()) visit(path)
       else if (entry.isFile()) files.push([path, createHash('sha256').update(readFileSync(absolute)).digest('hex')])
       else throw new Error(`目录包含链接或特殊文件：${path}`)
@@ -98,28 +100,6 @@ export function copyFiles(from: string, to: string, files: Manifest): void {
     const dest = localFile(to, name)
     mkdirSync(dirname(dest), { recursive: true })
     copyFileSync(localFile(from, name), dest)
-  }
-}
-
-/** Replace only files in the approved diff. Remove empty directories only when necessary. */
-export function applyFiles(from: string, to: string, changes: readonly string[], target: Manifest): void {
-  for (const name of changes) if (!Object.hasOwn(target, name)) {
-    const path = localFile(to, name)
-    if (lstatSync(path, { throwIfNoEntry: false })?.isFile()) unlinkSync(path)
-  }
-  for (const name of changes) if (Object.hasOwn(target, name)) {
-    const path = localFile(to, name)
-    if (lstatSync(path, { throwIfNoEntry: false })?.isDirectory()) {
-      // A directory-to-file change can leave empty parents from the preceding deletions.
-      const removeEmpty = (dir: string) => {
-        for (const entry of readdirSync(dir, { withFileTypes: true })) {
-          if (entry.isDirectory()) removeEmpty(localFile(dir, entry.name))
-        }
-        rmdirSync(dir)
-      }
-      removeEmpty(path)
-    }
-    writeFile(path, readFileSync(localFile(from, name)))
   }
 }
 

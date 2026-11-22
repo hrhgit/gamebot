@@ -67,7 +67,7 @@ export async function frontier(round, assignment, kit) {
   for (const root of players(round)) {
     const session = readJSON(localFile(root, 'session.json'), null)
     const origin = session?.origin
-    if (!origin?.branchKey) continue
+    if (!origin?.branchKey || origin.released) continue
     try {
       if (origin.situationVersion === 3) {
         assigned[origin.branchKey] ??= origin
@@ -121,9 +121,24 @@ export async function frontier(round, assignment, kit) {
 }
 
 await cli(import.meta.url, async argv => {
-  const usage = 'frontier.mjs --round <轮目录> [--assign <局面标识> <名字>] [--kit <目录>]'
-  const args = argsFor(argv, { round: 1, assign: 2, kit: 1 }, 0, 0, usage)
+  const usage = 'frontier.mjs --round <轮目录> [--assign <局面标识> <名字> | --release <名字>] [--kit <目录>]'
+  const args = argsFor(argv, { round: 1, assign: 2, release: 1, kit: 1 }, 0, 0, usage)
   const round = outputDirectory(resolve(requireOption(args.round, 'round', usage)))
+  if (args.release) {
+    if (args.assign || !/^p\d+$/.test(args.release)) throw new Error('请指定一个可退回的试玩者')
+    await withLock(round, '.frontier.lock', () => {
+      const file = localFile(round, `players/${args.release}/session.json`)
+      const session = readJSON(file, null)
+      if (session?.origin?.branch && !session.origin.released) {
+        session.origin.released = true
+        writeJSON(file, session)
+      }
+      const assigned = localFile(round, 'assigned.json')
+      const previous = readJSON(assigned, {})
+      writeJSON(assigned, Object.fromEntries(Object.entries(previous).filter(([, origin]) => origin.player !== args.release)))
+    })
+    return
+  }
   const result = args.assign
     ? await withLock(round, '.frontier.lock', () => frontier(round, args.assign, args.kit))
     : await frontier(round, undefined, args.kit)

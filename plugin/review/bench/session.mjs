@@ -97,6 +97,7 @@ export function recordStep(context, option, result, command) {
     locations: result.locations, seen: result.seen, completed: result.completed,
   })
   session.forcedDice ||= Boolean(result.forced)
+  if (command !== 'do') delete session.lastAction
   if (command === 'do') session.interactions++
   context.state = result.state
   context.positionDirty = true

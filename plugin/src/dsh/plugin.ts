@@ -12,9 +12,9 @@ import { registerHttp } from './http.ts'
 import { mountTeam } from './team_host.ts'
 import type { MountedTeam } from './team_host.ts'
 import { createReviewRunner } from '../review/runner.ts'
-import { DEFAULT_REVIEW_OPTIONS } from '../review/types.ts'
+import { abortable, DEFAULT_REVIEW_OPTIONS } from '../review/types.ts'
 import { sandboxedChecks } from './check_runner.ts'
-import { createReviewHost } from './review_host.ts'
+import { createReviewHost, grantReviewWorkspace } from './review_host.ts'
 
 export const name = 'dsh-gamebot-growth'
 export const inject = ['webServer', 'connection', 'llm', 'agents', 'sessions', 'sessionController', 'workspaceRegistry', 'tools', 'systemPrompt']
@@ -50,6 +50,8 @@ export const Config = z.object({
   reviewParallel: z.natural().min(1).default(DEFAULT_REVIEW_OPTIONS.reviewParallel).description('同时运行的试玩会话上限'),
   reviewMaxPlayers: z.natural().min(1).default(DEFAULT_REVIEW_OPTIONS.reviewMaxPlayers).description('一轮累计派发的试玩会话上限'),
   reviewMaxHours: z.number().min(0).default(DEFAULT_REVIEW_OPTIONS.reviewMaxHours).description('一轮试玩的时间上限，单位为小时'),
+  reviewFixMinutes: z.number().min(0).default(DEFAULT_REVIEW_OPTIONS.reviewFixMinutes).description('修复及补交的累计分钟上限'),
+  reviewStopSeconds: z.number().min(0).default(DEFAULT_REVIEW_OPTIONS.reviewStopSeconds).description('等待审查会话停止的秒数上限'),
   reviewPlayerBudget: z.natural().min(1).default(DEFAULT_REVIEW_OPTIONS.reviewPlayerBudget).description('一个试玩会话的互动预算'),
   reviewFixer: reviewModel().default(DEFAULT_REVIEW_OPTIONS.reviewFixer).description('修复者的模型'),
   reviewPlayer: reviewModel().default(DEFAULT_REVIEW_OPTIONS.reviewPlayer).description('试玩者的模型'),
@@ -134,21 +136,31 @@ export async function apply(ctx: Context, config: Config): Promise<void> {
     }]
     const reviewOptions = {
       reviewParallel: config.reviewParallel, reviewMaxPlayers: config.reviewMaxPlayers, reviewMaxHours: config.reviewMaxHours,
+      reviewFixMinutes: config.reviewFixMinutes, reviewStopSeconds: config.reviewStopSeconds,
       reviewPlayerBudget: config.reviewPlayerBudget, reviewFixer: config.reviewFixer, reviewPlayer: config.reviewPlayer,
     }
     const check = sandboxedChecks(ctx)
     const run = sandboxedChecks(ctx, [], { outputLimit: 256 * 1024 })
     const review = createReviewRunner(reviewOptions, {
-      host: createReviewHost(ctx, reviewOptions, agentPool, config.fallbackRestMinutes * 60_000, teamDir),
+      host: createReviewHost(ctx, reviewOptions, agentPool, config.fallbackRestMinutes * 60_000, teamDir, config.hiddenTools),
+      prepareWorkspace: grantReviewWorkspace,
       check, run,
       selftest: (args, cwd, reports, signal) =>
         sandboxedChecks(ctx, [], { workspaceRoot: reports, outputLimit: 256 * 1024 })(args, cwd, 60_000, signal, false),
-      privateLabels: async () => [
-        config.provider, config.agentProvider, config.agentModel, config.glmModel, config.hy4Model,
-        ...[...agentPool, ...(config.branchReviewer ? [config.branchReviewer] : []),
+      privateLabels: async () => {
+        const routes = [...agentPool, reviewOptions.reviewFixer, reviewOptions.reviewPlayer,
+          { provider: config.provider, model: config.glmModel }, { provider: config.provider, model: config.hy4Model },
+          ...(config.branchReviewer ? [config.branchReviewer] : []),
           ...((await mounted?.readModels().catch(() => undefined))?.models ?? [])]
-          .flatMap(model => [model.provider, model.model]),
-      ],
+        const providers = new Set([config.provider, config.agentProvider, ...routes.map(route => route.provider)])
+        const names = await Promise.allSettled(routes.map(route => {
+          const deadline = AbortSignal.timeout(10_000)
+          return abortable(ctx.llm.resolveModelInfo(route.provider, route.model, deadline), deadline)
+        }))
+        return [...providers, config.agentModel, ...routes.map(route => route.model),
+          ...ctx.llm.listProviders().filter(item => providers.has(item.id)).map(item => item.name),
+          ...names.flatMap(result => result.status === 'fulfilled' ? [result.value.name] : [])]
+      },
     })
     mounted = await mountTeam(ctx, {
       provider: config.provider, agentPool, agentEffort,
@@ -174,6 +186,9 @@ export async function apply(ctx: Context, config: Config): Promise<void> {
   if (mounted) {
     const { team } = mounted
     ctx.logger.info('gamebot team ready: %s members, working in %s', team.status().members.length, team.options.workDir)
-    if (config.autoStart || team.shouldResume) { void team.start(); ctx.logger.info('gamebot team: started automatically') }
+    if ((config.autoStart || team.shouldResume) && team.status().reason !== '合并出错，等待主人处理') {
+      void team.start()
+      ctx.logger.info('gamebot team: started automatically')
+    }
   }
 }

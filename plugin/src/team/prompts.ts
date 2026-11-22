@@ -47,8 +47,8 @@ export function resumed(): string {
 
 export const settling = () => `${SYSTEM_TAG}队伍要暂停一会儿。把正在改的文件收到能跑的状态就结束这一轮，不要开新的事。`
 
-export const handedBack = (path?: string) => path
-  ? `${SYSTEM_TAG}队伍重新开始运转了。${path} 里有一轮试玩记下的问题和已经改掉的地方，先读它，再接着做。`
+export const handedBack = (path?: string, merged = false) => path
+  ? `${SYSTEM_TAG}队伍重新开始运转了。${path} 里有一轮试玩记下的问题${merged ? '和已经改掉的地方' : ''}，先读它，再接着做。`
   : resumed()
 
 export const branchWake = (issues: string) => `${SYSTEM_TAG}你写的那条支线有几处要处理，见下。处理完再用 team_rest 交出来。\n\n${issues}`
@@ -167,33 +167,25 @@ export function digestPrompt(id: string, previous: string, lines: readonly Line[
   ].join('\n')
 }
 
-export function branchReviewerPrompt(benchDir: string, branch: BranchSubmission): string {
+// Hand-written; keep it short. The bench is reached through the branch_bench tools, so its path is not named.
+export function branchReviewerPrompt(_benchDir: string, branch: BranchSubmission): string {
   return [
-    '你要检查一个文字冒险游戏里的一条支线。',
+    '你要检查一个中文文字冒险游戏里的一条支线：走不走得完，是不是一段完整的事，够不够丰富。',
     '',
-    `游戏在当前目录的 \`world/\` 里，是一份副本，只读，不要改里面任何文件。用审查台来玩：在 \`player/\` 目录里运行 \`node ${benchDir}/bench.mjs …\`，用法见 \`${benchDir}/README.md\`。先运行 \`bench start --world ../world\` 开一局。`,
+    '用审查台玩：用 branch_bench 运行它，args 填命令和参数；用法用 branch_bench_help 看，读“审查员”一节。开局：`bench start --world ../world`。可以用 `expand` 先看一个动作的各种结果，用 `do … --want` 指定掷骰结果，用 `go`、`find` 赶路。',
     '',
     '这条支线：',
     '',
     `- 玩家怎么碰上它：${branch.entry}`,
-    `- 去向：${branch.destination}`,
-    ...(branch.destination === '独立' ? [] : [`- ${branch.impact}`]),
+    `- 去向：${branch.destination}${branch.destination === '独立' || !branch.impact ? '' : `（${branch.impact}）`}`,
     `- 涉及：${branch.involves}`,
     '',
-    '像玩家一样实际走这条支线：从开局赶到入口，把它走到头；再换不同的做法、不同的掷骰结果多走几遍。然后判断三件事：',
+    '从开局赶到入口，把它走到头，再换几种做法和掷骰结果走，至少走一次失败的。然后判断：',
     '',
-    '1. 走得完：从入口能走到这条支线自己的收场，中途不会卡住走不下去。',
-    '2. 完整：有起因、有中间的经过、有它自己的收场。上面写的去向确实发生了：写了影响主线的，要接着走到主线受影响的那一处，亲眼看到影响；写了通向结局的，要走到那个结局。',
-    '3. 丰富：中间不止一步；有岔路，或不同做法有不同的结果；不是同一句话反复出现。',
+    '1. 走得完：能走到它自己的收场，失败了也能接着走。',
+    '2. 完整：有起因、经过、收场；写了影响主线的，要走到主线那一处亲眼看到；写了通向结局的，要走到那个结局。',
+    '3. 丰富：不止一步，有岔路或不同做法有不同结果。',
     '',
-    '只凭你实际走到、看到的东西下结论。没走到的地方写“没走到”，不要猜。',
-    '',
-    '最后在当前目录写一个 `verdict.json`：',
-    '',
-    '```json',
-    '{ "pass": true, "walkable": true, "complete": true, "rich": true, "notes": "…" }',
-    '```',
-    '',
-    '三项都成立 `pass` 才是 true。`notes` 用中文写给这条支线的作者看：哪一项不成立、在哪一步、你看到了什么、缺什么。成立的也用一两句话说明你走了哪些路。不要提这段说明本身，也不要给出修改后的文字。写完这个文件就结束。',
+    '只凭实际走到的下结论，没走到的说没走到。用 branch_verdict 交结论，意见写给这条支线的作者：哪里不成立、在哪一步、看到了什么。',
   ].join('\n')
 }

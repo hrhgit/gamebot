@@ -1,6 +1,6 @@
 # 审查组的提示词（亲手稿）
 
-插件发给审查组智能体的全部文字。`〈〉` 里的由插件填。C 块续修回来后，按实际的工具名和命令核对，再替换进 `plugin/src/review/prompts.ts` 和 `plugin/src/team/prompts.ts`（支线临时审查）。
+插件发给审查组智能体的全部文字。`〈〉` 里的由插件填。2026-11-22 已按实际的工具名和命令替换进 `plugin/src/review/prompts.ts` 和 `plugin/src/team/prompts.ts`（支线临时审查）：试玩者用 `review_node` 运行审查台、`review_read` 读说明、`review_write` 写 `stuck.md`；支线临时审查用 `branch_bench`、`branch_bench_help`、`branch_verdict`。`done.json` 的那句由插件接在每条收尾消息后面。
 
 写法：只说目标、真正要紧的地方和必须照做的格式（插件要读的文件、要用的命令），其余交给它自己判断。不罗列检查清单，不重复叮嘱。
 

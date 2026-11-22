@@ -125,11 +125,11 @@ export function agree(context, issue, details) {
   return id
 }
 
-export function branchNote(context, entry, reason, result, automatic = false) {
+export function branchNote(context, entry, reason, result, automatic = false, group) {
   const id = shortId('B')
   const snapshot = writeSnapshot(context, id)
   const record = {
-    id, reason, automatic, snapshot, world: context.session.world, kit: context.engine.kit,
+    id, reason, automatic, group, snapshot, world: context.session.world, kit: context.engine.kit,
     forcedDice: context.session.forcedDice, place: site(context),
     option: entry.option, want: entry.want, rollAt: entry.rollAt,
     result: resultRecord(context.engine, context.state, result),

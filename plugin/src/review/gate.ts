@@ -1,13 +1,14 @@
-import { existsSync, mkdirSync, unlinkSync } from 'node:fs'
+import { copyFileSync, existsSync, mkdirSync, unlinkSync } from 'node:fs'
 import { join } from 'node:path'
 import { baseArgs, baseResult, enforcedBase, type CheckProcess, type RunCheckProcess } from '../team/checks.ts'
-import { BENCH_DIR, copyFiles, differences, inventory, localFile, readJSON, readText, removeDeadLock, scratch, writeJSON, type Manifest } from './files.ts'
+import { BENCH_DIR, copyFiles, differences, inventory, localFile, readJSON, removeDeadLock, scratch, writeJSON, type Manifest } from './files.ts'
 
 export interface CheckRow { name: string; baseItem?: string; ok: boolean; output: string }
 export interface Verification { id: string; title?: string; status: string; reason?: string }
+export interface FixedIssue { id: string; summary?: string; files?: string[] }
 export interface GateIssue { message: string; files: string[] }
 interface GuardReport {
-  text: { changed: Array<{ file: string }>; added: Array<{ file: string }> }
+  text: { changed: Array<{ file: string }>; added: Array<{ file: string }>; unpaired?: Array<{ file: string }> }
   generation: { differences: Array<{ file: string }> }
 }
 
@@ -18,6 +19,8 @@ export function processOutput(result: CheckProcess): string {
 
 export const succeeded = (result: CheckProcess): boolean => result.code === 0 && !result.timedOut && !result.truncated
 const benchCommand = (script: string) => join(BENCH_DIR, script + '.mjs')
+const authorCheck = (file: string) => /^checks\/[^/]+\.mjs$/.test(file) && file !== 'checks/base.mjs'
+const protectedFile = /^(?:direction\.md|records|data\/light)(?:\/|$)/i
 
 export class ReviewGate {
   readonly dir: string
@@ -28,6 +31,7 @@ export class ReviewGate {
   readonly check: RunCheckProcess
   readonly run: RunCheckProcess
   readonly signal: AbortSignal
+  readonly editNotes: string[] = []
 
   constructor(
     dir: string, reports: string, play: string, fix: string,
@@ -44,7 +48,10 @@ export class ReviewGate {
   }
 
   async compare(): Promise<CheckRow[]> {
-    const base = enforcedBase(this.teamDir)
+    const path = 'checks/base.mjs'
+    const beforeHash = inventory(this.play)[path]
+    const afterHash = inventory(this.fix)[path]
+    const base = afterHash && beforeHash !== afterHash ? localFile(this.fix, path) : enforcedBase(this.teamDir)
     const [before, after] = await Promise.all([this.checks(this.play, base), this.checks(this.fix, base)])
     writeJSON(join(this.reports, 'checks-play.json'), before)
     writeJSON(join(this.reports, 'checks-fix.json'), after)
@@ -53,45 +60,68 @@ export class ReviewGate {
       const entry = next.get(row.baseItem ?? row.name)
       return row.ok && !entry?.ok ? [entry ?? { ...row, ok: false, output: '检查被删除或没有返回这一项' }] : []
     })
-    // An invalid report cannot establish that the existing checks still pass.
+    if (!before[0]?.ok) regressions.unshift({ name: '没能取得基准', ok: false, output: before[0]?.output ?? '' })
     regressions.push(...after.filter(entry => entry.name === '基础检查执行' && !entry.ok && !regressions.includes(entry)))
     return regressions
   }
 
   private async checks(source: string, script: string): Promise<CheckRow[]> {
+    const files = inventory(source)
+    let rows: CheckRow[]
     const temporary = scratch(this.reports)
     try {
-      const files = inventory(source)
       copyFiles(source, temporary.dir, files)
       const base = await this.check(baseArgs(script, temporary.dir), temporary.dir, 130_000, this.signal, true)
       this.signal.throwIfAborted()
       const parsed = baseResult(base)
-      const rows: CheckRow[] = parsed ? [
+      rows = parsed ? [
         { name: '基础检查执行', ok: true, output: '' },
         ...parsed.checks.map(item => ({ name: `基础检查 ${item.name}（${item.title}）`, baseItem: item.name, ok: item.ok, output: item.problems.join('\n') })),
       ] : [{ name: '基础检查执行', ok: false, output: processOutput(base) || '没有返回基础检查结果' }]
-      for (const name of Object.keys(files).filter(name => /^checks\/[^/]+\.mjs$/.test(name) && name !== 'checks/base.mjs').sort()) {
-        const result = await this.check([localFile(temporary.dir, name)], temporary.dir, 60_000, this.signal, false)
-        this.signal.throwIfAborted()
-        rows.push({ name, ok: succeeded(result), output: processOutput(result) })
-      }
-      return rows
     } finally {
       temporary.remove()
     }
+    for (const name of Object.keys(files).filter(authorCheck).sort()) rows.push(await this.author(source, files, name))
+    return rows
+  }
+
+  private async author(source: string, files: Manifest, name: string, original?: string): Promise<CheckRow> {
+    const temporary = scratch(this.reports)
+    try {
+      copyFiles(source, temporary.dir, files)
+      const file = localFile(temporary.dir, name)
+      if (original) copyFileSync(original, file)
+      const result = await this.check([file], temporary.dir, 60_000, this.signal, false)
+      this.signal.throwIfAborted()
+      return { name, ok: result.code === 0 && !result.timedOut, output: processOutput(result) }
+    } finally { temporary.remove() }
   }
 
   async guard(before: Manifest, after: Manifest): Promise<GateIssue[]> {
     const changed = differences(before, after)
     const problems: GateIssue[] = []
-    const forbidden = changed.filter(file => file.toLowerCase() === 'direction.md' || file.toLowerCase().startsWith('records/'))
+    const forbidden = changed.filter(file => protectedFile.test(file))
     if (existsSync(localFile(this.fix, 'data/light'))) forbidden.push('data/light')
     if (forbidden.length) problems.push({ message: '修改越界', files: forbidden })
-    const feedback = readText(localFile(this.dir, 'sol/feedback.md'))
-    const rationale = feedback.match(/^#{1,6}\s+.*合并时动到你们的地方[^\n]*\n([\s\S]*?)(?=^#{1,6}\s|(?![\s\S]))/m)?.[1] ?? ''
-    const undocumented = changed.filter(file => file.startsWith('checks/') && !file.startsWith('checks/kit/')
-      && file !== 'checks/base.mjs' && !rationale.includes(file))
-    if (undocumented.length) problems.push({ message: '作者检查的改动缺少说明', files: undocumented })
+    const explanation = readJSON<unknown>(localFile(this.dir, 'sol/check-edits.json'))
+    const rationale = new Map<string, string>()
+    if (Array.isArray(explanation)) for (const row of explanation) {
+      if (typeof row?.file === 'string' && typeof row.why === 'string' && row.why.trim()) rationale.set(row.file, row.why.trim())
+    }
+    const originalChecks: CheckRow[] = []
+    for (const file of changed.filter(file => file.startsWith('checks/'))) {
+      if (authorCheck(file)) {
+        const old = before[file] && after[file] ? await this.author(this.fix, after, file, localFile(this.play, file)) : undefined
+        if (old) originalChecks.push(old)
+        if (!old || old.ok || !rationale.has(file)) {
+          problems.push({ message: '作者检查的改动未证实为修复所需或缺少说明', files: [file] })
+        }
+      }
+      const why = rationale.get(file)
+      if (why) this.editNotes.push(`${file} · ${why}`)
+      else if (file === 'checks/base.mjs' || file.startsWith('checks/kit/')) this.editNotes.push(`${file} · 改动未附说明`)
+    }
+    writeJSON(join(this.reports, 'checks-original-on-fix.json'), originalChecks)
     if (before['checks/base.mjs'] !== after['checks/base.mjs'] && !after['checks/base.mjs'] && before['checks/base.mjs']) {
       problems.push({ message: '基础检查被删除', files: ['checks/base.mjs'] })
     }
@@ -127,32 +157,19 @@ export class ReviewGate {
         files: report?.generation.differences.map(row => row.file) ?? [],
       })
       const text = [...report?.text.changed ?? [], ...report?.text.added ?? []].map(row => row.file)
-      if (text.length) problems.push({ message: '作者原文有改动', files: [...new Set(text)] })
+      if (text.length) problems.push({ message: '玩家可见文字有改动', files: [...new Set(text)] })
+      for (const file of new Set((report?.text.unpaired ?? []).map(row => row.file))) this.editNotes.push(`${file} · 未能逐句对比`)
     } finally {
       generated.remove()
-    }
-    if (after['checks/base.mjs'] && before['checks/base.mjs'] !== after['checks/base.mjs']) {
-      const temporary = scratch(this.reports)
-      try {
-        copyFiles(this.fix, temporary.dir, after)
-        const result = await this.check(baseArgs(localFile(temporary.dir, 'checks/base.mjs'), temporary.dir), temporary.dir, 130_000, this.signal, true)
-        this.signal.throwIfAborted()
-        const candidate = baseResult(result)
-        const previous = readJSON<CheckRow[]>(join(this.reports, 'checks-play.json')) ?? []
-        const candidatePasses = new Set(candidate?.checks.filter(row => row.ok).map(row => row.name))
-        if (!candidate || previous.some(row => row.ok && row.baseItem && !candidatePasses.has(row.baseItem))) {
-          problems.push({ message: '新的基础检查无法运行或结果变差', files: ['checks/base.mjs'] })
-        }
-      } finally { temporary.remove() }
     }
     return problems
   }
 
-  async verify(): Promise<{ problems: GateIssue[]; unverified: Verification[] }> {
+  async verify(): Promise<{ problems: GateIssue[]; unverified: Verification[]; verified: FixedIssue[] }> {
     const fixedPath = localFile(this.dir, 'sol/fixed.json')
-    const claims = readJSON<Array<{ id: string; files?: string[] }>>(fixedPath)
+    const claims = readJSON<FixedIssue[]>(fixedPath)
     if ((!claims && existsSync(fixedPath)) || (claims && (!Array.isArray(claims) || claims.some(row => typeof row?.id !== 'string')))) {
-      return { problems: [{ message: 'fixed.json 格式无效', files: ['sol/fixed.json'] }], unverified: [] }
+      return { problems: [{ message: 'fixed.json 格式无效', files: ['sol/fixed.json'] }], unverified: [], verified: [] }
     }
     removeDeadLock(this.reports, '.verify.lock')
     const result = await this.run([benchCommand('verify'), '--round', this.dir, '--world', this.fix, '--out', this.reports],
@@ -161,11 +178,13 @@ export class ReviewGate {
     const source = readJSON<{ issues: Verification[] }>(localFile(this.reports, 'verify.json'))
     const problems: GateIssue[] = []
     const unverified: Verification[] = []
+    const verified: FixedIssue[] = []
     if (!succeeded(result) || !Array.isArray(source?.issues)) {
       problems.push({ message: '无法生成问题对照报告', files: [] })
-      return { problems, unverified }
+      return { problems, unverified, verified }
     }
-    for (const { id, files } of claims ?? []) {
+    for (const claim of new Map((claims ?? []).map(row => [row.id, row])).values()) {
+      const { id, files } = claim
       const row = source.issues.find(item => item.id === id)
       if (row?.status === '相同') problems.push({
         message: `标为已修的问题 ${id} 重做结果相同`,
@@ -173,8 +192,8 @@ export class ReviewGate {
       })
       else if (row?.status !== '反馈或状态不同' && row?.status !== '仅菜单或骰点不同') {
         unverified.push(row?.status === '无法对比' ? row : { id, status: '无法对比', reason: '没有对应的对照结果' })
-      }
+      } else verified.push(claim)
     }
-    return { problems, unverified }
+    return { problems, unverified, verified }
   }
 }

@@ -340,6 +340,7 @@ async function main(argv) {
     for (const example of base.tries_example) {
       const world = structuredClone(base.world_example)
       Object.assign(world.numbers, example.numbers)
+      world.facts.push(...(example.facts ?? []))
       world.memory[example.trigger.self] = [...(world.memory[example.trigger.self] ?? []), ...(example.memory ?? [])]
       const result = choose(base.rules_example, example.trigger, world, grammar)
       const ok = (result?.id ?? null) === example.expect

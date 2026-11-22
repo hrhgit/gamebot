@@ -49,7 +49,7 @@ const describe = (error: unknown): string => {
   return String(error)
 }
 
-const PRIVATE_TOOLS = [
+export const PRIVATE_TOOLS = [
   'list_subagent_models', 'session_search', 'session_event_search', 'session_trace', 'session_event_trace',
   'session_event_read', 'cordis_inspect_list', 'cordis_inspect_query',
 ]

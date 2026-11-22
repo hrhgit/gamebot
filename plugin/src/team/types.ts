@@ -72,6 +72,10 @@ export interface ReviewRequest {
 export interface ReviewResult {
   feedbackPath?: string
   merged: boolean
+  mergeError?: string[]
+  notStarted?: boolean
+  triageMissing?: string[]
+  warnings?: string[]
   gate: { passed: boolean; reasons: string[]; files?: string[] }
   branchIssues: Record<string, string>
 }
@@ -197,6 +201,7 @@ export interface TeamStatus {
   phase: TeamPhase; round: number; reviewStepsLeft: number | null; reviewRulesLeft: number | null
   lastReview: ReviewOutcome | null
   reviewProgress: ReviewProgress | null
+  reviewAborting: boolean
   maxAwake: number; awake: number
   queue: Array<TeamQueueEntry & { active: boolean }>
 }

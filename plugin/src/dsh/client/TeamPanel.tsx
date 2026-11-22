@@ -183,7 +183,7 @@ export function TeamPanel() {
       <div style={styles.head}>
         <h2 style={{ ...styles.section, margin: 0 }}>{PHASE[state.phase]}{state.round > 0 && ` · 第 ${state.round} 轮`}</h2>
         <button style={styles.small} disabled={busy || !state.running || state.phase !== 'generating'} onClick={() => void act('review')}>现在审查</button>
-        {canAbort && <button style={styles.small} disabled={busy || !state.running} onClick={() => void act('review/abort')}>中止这一轮审查</button>}
+        {canAbort && <button style={styles.small} disabled={busy || !state.running || state.reviewAborting} onClick={() => void act('review/abort')}>{state.reviewAborting ? '正在中止' : '中止这一轮审查'}</button>}
       </div>
       {state.phase === 'generating' && <div style={styles.dim}>
         离下一轮审查{state.reviewStepsLeft === null ? ' · 按步数触发已关闭' : ` · 还差 ${state.reviewStepsLeft} 步`}
@@ -194,7 +194,10 @@ export function TeamPanel() {
         {progress.detail && <div>{progress.detail}</div>}
       </div>}
       {previous && <div style={{ ...styles.dim, marginTop: 6 }}>
-        第 {previous.round} 轮 · {previous.aborted ? '已中止' : previous.result?.gate.passed ? '关口通过' : '关口未通过'}
+        第 {previous.round} 轮 · {previous.result?.mergeError ? '合并出错' : previous.aborted ? '已中止' : previous.result?.notStarted ? '没开始试玩' : previous.result?.gate.passed ? '关口通过' : '关口未通过'}
+        {previous.result?.mergeError?.map(row => <div key={row}>{row}</div>)}
+        {!!previous.result?.warnings?.length && <div>未确认停止 {previous.result.warnings.join('、')}</div>}
+        {!!previous.result?.triageMissing?.length && <div>未交处置结论 {previous.result.triageMissing.join('、')}</div>}
         {previous.error && <div>{previous.error}</div>}
         {!!previous.result?.gate.reasons.length && <ul style={{ margin: '4px 0' }}>{previous.result.gate.reasons.map((reason, index) => <li key={index}>{reason}</li>)}</ul>}
         {!!previous.result?.gate.files?.length && <div style={{ overflowWrap: 'anywhere' }}>涉及文件 {previous.result.gate.files.join('、')}</div>}
