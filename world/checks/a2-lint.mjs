@@ -228,7 +228,78 @@ for (const [, ids] of groups) {
   warn(`这 ${ids.length} 条规则挂在同一个触发上、条件条数也一样多，谁先生效看文件顺序（确认一下是不是想要的）${same}：${ids.join('、')}`)
 }
 
-// ---- 4. 引擎认不出的条件写法 ----
+// ---- 3b. 同一个触发下谁赢：按引擎的真实分数排，不按“条件条数”猜 ----
+// 引擎的分数（`engine/rules.mjs:250`）：own×1000000 + specificity×1000 + 条件数。
+// `specificity` 是从 `when` 的写法算的（fixed − vars）——**`when` 里点名一个人/一样东西值 1000，
+// 而加一条条件只值 1。** 所以“给回声加一条条件”和“让竞争者让位”不是一个量级。
+{
+  const specificityOf = rule => {
+    const text = rule.when?.heard ?? rule.when?.saw ?? ''
+    if (typeof text !== 'string' || !text) return 0
+    let fixed = 0
+    let vars = 0
+    for (const token of text.match(/\$[A-Za-z_][A-Za-z0-9_]*|[A-Za-z_][A-Za-z0-9_]*:[A-Za-z_][A-Za-z0-9_]*|\?/g) ?? []) {
+      if (token.startsWith('$')) vars++
+      else fixed++
+    }
+    return fixed - vars
+  }
+  const isOwn = rule => typeof rule.who === 'string' && /^(char|loc|item):/.test(rule.who)
+  const scoreOf = rule => (isOwn(rule) ? 1000000 : 0) + specificityOf(rule) * 1000 + (rule.if ?? []).length
+  // “锁”：它自己设的那个事实，也正是它 if 里用 `not` 要求的那个——说过一次就不再成立，会自己让位。
+  const lockOf = rule => {
+    const negated = new Set()
+    for (const condition of rule.if ?? []) {
+      const text = condition?.fact
+      if (typeof text === 'string' && /^not /.test(text)) negated.add(text.replace(/^not /, '').split('(')[0])
+    }
+    for (const effect of rule.then ?? []) {
+      const value = effect?.now ?? effect?.set
+      if (typeof value === 'string' && negated.has(value.split('(')[0])) return true
+    }
+    return false
+  }
+  const groups = new Map()
+  const allRules = parts.rules ?? []
+  allRules.forEach((rule, order) => {
+    const when = JSON.stringify(rule.when ?? {})
+    if (!when || when === '{}') return
+    const key = `${rule.who}|${when}`
+    if (!groups.has(key)) groups.set(key, [])
+    groups.get(key).push({ rule, order, score: scoreOf(rule), conditions: (rule.if ?? []).length, lock: lockOf(rule) })
+  })
+  let permanent = 0
+  for (const [, members] of groups) {
+    if (members.length < 2) continue
+    const sorted = [...members].sort((left, right) => right.score - left.score || left.order - right.order)
+    const top = sorted[0]
+    // 只有一种够硬：第一名是“0 条件 + 没有锁”——它永远成立、永远不让位，后面的人只会等。
+    if (top.conditions !== 0 || top.lock) continue
+    permanent += 1
+    const tail = sorted.slice(1, 4).map(item => `${item.rule.id}（${item.score}）`).join('、')
+    warn(`${top.rule.who} 的同一个触发被一条永不失效的规则占着：${top.rule.id}（${top.score}，0 条条件、没有锁）`
+      + `——排在后面的只能等它不成立，而它永远成立：${tail}${sorted.length > 4 ? `…共 ${sorted.length} 条` : ''}`)
+  }
+  // “排第几”：同触发、同 who、分数不低于它、**而且还有锁没解**的规则有几条——
+  // 一条规则要等到前面那些各说一次，才轮得到它。
+  const queueReport = []
+  for (const [key, members] of groups) {
+    if (members.length < 2) continue
+    for (const member of members) {
+      const ahead = members.filter(other => other !== member
+        && other.score >= member.score
+        && (other.score > member.score || other.order < member.order)
+        && !other.lock)
+      if (ahead.length >= 3) {
+        queueReport.push(`${member.rule.id}（${member.score}）前面还排着 ${ahead.length} 条没有锁的：${ahead.slice(0, 3).map(item => item.rule.id).join('、')}…`)
+      }
+    }
+  }
+  // 排队情况只报数、不当提醒：46 条里大部分是正常的闲聊规则，而“排第几”是给人查的工具，不是缺陷。
+  if (queueReport.length) console.log(`  · 同一个触发下排在第 4 位之后的规则：${queueReport.length} 条（要等前面那些各说一次才轮到——${queueReport[0]}）`)
+  if (permanent === 0) console.log(`  · 同一个触发被“0 条件 + 没有锁”的规则占着的：0 处`)
+}
+
 const KNOWN_CONDITIONS = [
   /拿着$/, /拿着武器$/, /没锁$/, /锁着$/, /关着$/, /开着$/, /在打盹$/, /不在别人手上$/, /是值钱的东西$/, /是.*的钥匙$/,
 ]
@@ -275,6 +346,50 @@ for (const [id, place] of Object.entries(world.data.locations ?? {})) {
 // ---- 5. 数据字段的写法（写错了不会报错，只会悄悄不生效） ----
 const DESC_KEYS = new Set(['first', 'after', 'history', 'night', 'night_default'])
 
+// ---- 在 A 地把本来在 B 的东西设到手上 ----
+// 有的动作是“生产”（捧水、从灰里找信）——那不算；**有的是“挪”**，而挪的地方对不上，
+// 就等于“能把别处的东西拿过来”。渡口那个例子里，女巫锅里的人骨能被“从泥里抽出来”抽回手上。
+{
+  const flagged = []
+  for (const [name, action] of Object.entries(parts.behaviors?.actions ?? {})) {
+    const needs = JSON.stringify(action.needs ?? [])
+    const where = /"at\(player, ([a-z_:0-9]+)\)"/.exec(needs)?.[1] ?? null
+    if (!where) continue
+    for (const plan of Object.values(action.outcomes ?? {})) {
+      for (const change of plan?.changes ?? []) {
+        if (change?.set !== 'holder') continue
+        const target = String(change.of ?? '')
+        const thing = world.things.get(target)
+        if (!thing || thing.kind !== 'item' || !thing.at || thing.at === where) continue
+        if (needs.includes(target)) continue
+        const line = `${name} 在${world.name(where)}把${world.name(target)}（本来在${world.name(thing.at)}）设到手上`
+        if (!flagged.includes(line)) flagged.push(line)
+      }
+    }
+  }
+  if (flagged.length) {
+    warn(`在别处把东西设到手上的动作：${flagged.length} 处（${flagged.slice(0, 3).join('；')}）`
+      + '——是“生产”（捧水、从灰里找信）就没事；是“挪”的话，那样东西可能从别处被拿过来')
+  }
+}
+
+// ---- 支线有没有“起因 / 经过 / 收场” ----
+// 新 DIRECTION：“支线：至少是一段完整的剧情，有起因、经过、收场。”
+// 设计稿在 `content/story.json` 的 side_quests 里；这里是进度表，不是判决书。
+{
+  let story = null
+  try { story = JSON.parse(readFileSync('content/story.json', 'utf8')) } catch { story = null }
+  if (story?.side_quests?.length) {
+    const thin = story.side_quests.filter(quest => {
+      const beats = quest.beats ?? {}
+      return !(beats['起因'] && beats['经过'] && beats['收场'])
+    })
+    if (thin.length) {
+      warn(`支线还没有起因/经过/收场：${thin.length}/${story.side_quests.length} 条（${thin.map(quest => quest.id).join('、')}）——新 DIRECTION 要“一段完整的剧情”`)
+    }
+  }
+}
+
 // ---- 兜底模板里把 `unknown` 当名字用：必须盖一句人话 ----
 // `{answer: holder($thing, unknown)}` 渲染出来是“半截蜡烛在不知道手上”——通顺、荒谬、检查抓不到。
 // 这类模板可以留着（变量还得从原来的模式里绑），**但必须有 text 盖住它**。
@@ -309,6 +424,45 @@ const DESC_KEYS = new Set(['first', 'after', 'history', 'night', 'night_default'
   }
   if (found.length) {
     warn(`失败/勉强档里直接指了方向的句子：${found.length} 条（${found.slice(0, 6).join('、')}）——是故意的就没事；不是的话，把方向换成感觉`)
+  }
+}
+
+// ---- 玩家会原样看见的 Markdown：星号、井号、反引号 ----
+// 游戏不渲染 Markdown。文本里的 `**强调**` 会连着星号一起念给玩家听（复核里已经撞过一次）。
+{
+  const markup = /\*\*|^#{1,6}\s|`/m
+  const hits = []
+  for (const [name, action] of Object.entries(parts.behaviors?.actions ?? {})) {
+    for (const [outcome, plan] of Object.entries(action.outcomes ?? {})) {
+      if (markup.test(String(plan?.text ?? ''))) hits.push(`${name}/${outcome}`)
+    }
+    if (markup.test(String(action.text ?? ''))) hits.push(`${name}.text`)
+  }
+  for (const [trait, definition] of Object.entries(parts.behaviors?.traits ?? {})) {
+    for (const entry of definition.menu ?? []) if (markup.test(String(entry.text ?? ''))) hits.push(`${trait}「${entry.label ?? '?'}」`)
+  }
+  if (hits.length) warn(`玩家会看到 Markdown 记号（` + '`**`' + ` 之类）的文本：${hits.length} 处（${hits.slice(0, 6).join('、')}）——游戏不渲染 Markdown，星号会连着字一起念出来`)
+}
+
+// ---- 引擎不认的键：写在数据里，引擎看都不看 ----
+// 这一族已经撞过三次：`{move}` 写过但没人读、动作上的 `shown_when` 写过但没人读、
+// 还有更早的 `kind: "act"`。它们都不报错——只是安静地不生效。
+{
+  const ACTION_KEYS = new Set(['meaning', 'needs', 'changes', 'event', 'check', 'outcomes', 'shown_when', 'show', 'text', 'free', 'crossings'])
+  const ENTRY_KEYS = new Set(['label', 'does', 'opens', 'then', 'shown_when', 'requires_text'])
+  const STRATEGY_KEYS = new Set(['check', 'does', 'event', 'label', 'opens', 'outcomes', 'pick_trait', 'shown_when', 'then'])
+  const scan = (where, node, known) => {
+    for (const key of Object.keys(node ?? {})) {
+      if (known.has(key)) continue
+      warn(`${where} 上有引擎不认的键「${key}」——它不会生效（会不会是拼错了，或者该写在别的层？）`)
+    }
+  }
+  for (const [name, action] of Object.entries(parts.behaviors?.actions ?? {})) scan(`动作 ${name}`, action, ACTION_KEYS)
+  for (const [trait, definition] of Object.entries(parts.behaviors?.traits ?? {})) {
+    for (const entry of definition?.menu ?? []) scan(`性质 ${trait} 的菜单项「${entry.label ?? '?'}」`, entry, ENTRY_KEYS)
+  }
+  for (const [foe, list] of Object.entries(parts.behaviors?.encounters ?? {})) {
+    for (const strategy of list ?? []) scan(`${foe} 的对付办法「${strategy.label ?? '?'}」`, strategy, STRATEGY_KEYS)
   }
 }
 

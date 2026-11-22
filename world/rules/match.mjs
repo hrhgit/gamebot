@@ -335,10 +335,19 @@ export function check(rules, grammar, behaviors) {
 // ---- 命令行 ----
 
 async function main(argv) {
-  const { readFileSync } = await import('node:fs')
+  const { readFileSync, readdirSync } = await import('node:fs')
   const json = url => JSON.parse(readFileSync(url, 'utf8'))
   const grammar = json(new URL('../grammar/base.json', import.meta.url))
-  const behaviors = json(new URL('../behaviors/base.json', import.meta.url))
+  // **把所有 behaviors/*.json 的 actions 合起来**：只读 base.json 时，
+  // `world_props.json` 里定义的 `pay_off`、`heave_rubble` 这些会被当成“不存在的事”，
+  // 于是 `rules --check` 报假阳（规则明明用的是一个真有的事）。
+  const behaviorsBase = json(new URL('../behaviors/base.json', import.meta.url))
+  const behaviorsDir = new URL('../behaviors/', import.meta.url)
+  const mergedActions = { ...(behaviorsBase.actions ?? {}) }
+  for (const name of readdirSync(behaviorsDir).filter(file => file.endsWith('.json'))) {
+    try { Object.assign(mergedActions, json(new URL(name, behaviorsDir)).actions ?? {}) } catch { /* 读不了就跳过 */ }
+  }
+  const behaviors = { ...behaviorsBase, actions: mergedActions }
   const base = json(new URL('./base.json', import.meta.url))
 
   if (argv[0] === '--check') {

@@ -54,6 +54,93 @@ if (orphans.length) {
   console.log(`其中 ${orphans.length} 个自己有出口——它们不是死角，是没人能走进来的路。`)
 }
 
+
+
+// **地图按区块做**（新 DIRECTION）：一个区块里的地方，本来就该连成一片。
+// 一个区块裂成两半，说明要么少一条路，要么那一格挂错了区块。
+{
+  const placeData = JSON.parse(readFileSync(new URL('../data/world/10_locations.json', import.meta.url), 'utf8')).locations ?? {}
+  const byArea = new Map()
+  for (const [id, place] of Object.entries(placeData)) {
+    const area = place.area ?? '(没有区)'
+    if (!byArea.has(area)) byArea.set(area, [])
+    byArea.get(area).push(id)
+  }
+  const split = []
+  for (const [area, cells] of byArea) {
+    const inside = new Set(cells)
+    const seen = new Set()
+    const groups = []
+    for (const cell of cells) {
+      if (seen.has(cell)) continue
+      const queue = [cell]
+      seen.add(cell)
+      const group = []
+      while (queue.length) {
+        const now = queue.shift()
+        group.push(now)
+        for (const exit of Object.values(placeData[now]?.exits ?? {})) {
+          const next = typeof exit === 'string' ? exit : exit?.to
+          if (!inside.has(next) || seen.has(next)) continue
+          seen.add(next)
+          queue.push(next)
+        }
+      }
+      groups.push(group)
+    }
+    if (groups.length > 1) split.push({ area, groups })
+  }
+  console.log(`\n区块：${byArea.size} 个；裂成两半以上的：${split.length} 个`)
+  for (const item of split.slice(0, 6)) {
+    const sizes = item.groups.map(group => group.length).join(' + ')
+    const sample = item.groups.slice(1).flat().slice(0, 3).map(id => placeData[id]?.name ?? id).join('、')
+    console.log(`  · ${item.area}：${sizes}（孤立的是 ${sample}）`)
+  }
+}
+
+// **关口靠什么**：新 DIRECTION 说关口是"掷骰、东西、交情、知不知道"的回报。
+// 一道门的条件分四类数出来——**某一类变成 0，说明我们从来没绕着它设计过。**
+{
+  const placeData = JSON.parse(readFileSync(new URL('../data/world/10_locations.json', import.meta.url), 'utf8')).locations ?? {}
+  const kinds = { 东西: 0, 知不知道: 0, 交情: 0, 做过的事: 0 }
+  const bump = fact => {
+    const spelled = String(fact ?? '')
+    if (spelled.startsWith('holder(')) return (kinds.东西 += 1)
+    if (spelled.startsWith('knows(')) return (kinds.知不知道 += 1)
+    if (spelled.startsWith('likes(')) return (kinds.交情 += 1)
+    return (kinds.做过的事 += 1)
+  }
+  for (const place of Object.values(placeData)) {
+    for (const exit of Object.values(place.exits ?? {})) {
+      if (typeof exit !== 'object' || !exit.gate) continue
+      const list = Array.isArray(exit.gate.any) ? exit.gate.any : [exit.gate]
+      for (const condition of list) if (condition) bump(condition.fact)
+    }
+  }
+  console.log(`关口靠什么：东西 ${kinds.东西} ｜ 知不知道 ${kinds.知不知道} ｜ 交情 ${kinds.交情} ｜ 做过的事 ${kinds.做过的事}`)
+  const missing = Object.entries(kinds).filter(([, count]) => count === 0).map(([name]) => name)
+  if (missing.length) console.log(`  （这四类里一道都没有的：${missing.join('、')}——**不是错，是从来没绕着它设计过**）`)
+}
+// 每道门有几条过法：**新 DIRECTION 要的是"不能卡死、要有失败的路线"**。
+// 一条过法的门不一定是错（等天黑、等某个事实，都能再试），所以要人看一眼——这里是报告。
+{
+  const gates = []
+  // 用数据文件里的地方（`game.world.places` 是数组，`Object.entries` 会给出下标）
+  const placeData = JSON.parse(readFileSync(new URL('../data/world/10_locations.json', import.meta.url), 'utf8')).locations ?? {}
+  for (const [id, place] of Object.entries(placeData)) {
+    for (const [direction, exit] of Object.entries(place.exits ?? {})) {
+      if (typeof exit !== 'object' || !exit.gate) continue
+      const ways = Array.isArray(exit.gate.any) ? exit.gate.any.length : 1
+      gates.push({ id, direction, ways, gate: exit.gate })
+    }
+  }
+  const narrow = gates.filter(gate => gate.ways < 2)
+  console.log(`\n门：${gates.length} 道；只有一条过法的：${narrow.length} 道（看一眼：卡住了还有没有别的路）`)
+  for (const gate of narrow.slice(0, 10)) {
+    const label = placeData[gate.id]?.name ?? gate.id
+    console.log(`  · ${label} 往${gate.direction}：${JSON.stringify(gate.gate).slice(0, 70)}`)
+  }
+}
 // 会走的人，和“按位置找他”的地方——
 // 一个角色如果有 wander，那么任何按 `at(char:X, ...)` 断言他的规则/闸门/主线，
 // 都会在一天里的某些时辰不成立。**这不是判错，是让人看一眼**：

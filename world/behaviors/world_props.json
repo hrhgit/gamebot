@@ -65,7 +65,9 @@
         {
           "label": "点着",
           "does": "light",
-          "shown_when": { "fact": "not lit($target)" }
+          "shown_when": {
+            "fact": "not lit($target)"
+          }
         },
         {
           "label": "打量",
@@ -528,12 +530,112 @@
           "does": "heave_rubble"
         }
       ]
+    },
+    "anvil": {
+      "meaning": "一块砧子。站在这儿能做的事：自己敲一道箍",
+      "menu": [
+        {
+          "label": "自己敲一道箍",
+          "does": "hammer_band"
+        }
+      ]
+    },
+    "shore": {
+      "meaning": "水边",
+      "menu": []
+    },
+    "lake_shallow": {
+      "meaning": "水浅，能伸手够到",
+      "menu": [
+        {
+          "label": "伸手捧一捧水",
+          "does": "scoop_water"
+        }
+      ]
+    },
+    "ash_pile": {
+      "meaning": "一堆烧过的东西",
+      "menu": [
+        {
+          "label": "拨开灰看看",
+          "does": "sift_the_ash"
+        }
+      ]
+    },
+    "ditch_mud": {
+      "meaning": "一层泡过的泥",
+      "menu": [
+        {
+          "label": "把里面那截骨头抽出来",
+          "does": "pull_the_bone"
+        }
+      ]
+    },
+    "old_goods": {
+      "meaning": "一堆旧货",
+      "menu": [
+        {
+          "label": "跟罗普讲讲这块铁",
+          "does": "haggle_iron"
+        }
+      ]
+    },
+    "paper_stack": {
+      "meaning": "一叠纸",
+      "menu": [
+        {
+          "label": "一张一张挑",
+          "does": "pick_the_paper"
+        }
+      ]
+    },
+    "tally_stone": {
+      "meaning": "一块刻满横杠的石头",
+      "menu": [
+        {
+          "label": "把它抱起来",
+          "does": "heave_the_tally_stone"
+        }
+      ]
+    },
+    "bargain_steps": {
+      "meaning": "水底下这道石阶，是当年照着规矩修下去的那一道",
+      "menu": [
+        {
+          "label": "照着规矩做",
+          "does": "do_the_bargain_human",
+          "shown_when": {
+            "fact": "holder(item:human_bone, player)"
+          }
+        },
+        {
+          "label": "照着规矩做",
+          "does": "do_the_bargain_plain",
+          "shown_when": {
+            "fact": "holder(item:bone, player)"
+          }
+        },
+        {
+          "label": "照着规矩做",
+          "does": "do_the_bargain_whistle",
+          "shown_when": {
+            "fact": "holder(item:bone_whistle, player)"
+          }
+        }
+      ]
     }
   },
   "actions": {
     "pay_off": {
       "meaning": "付了钱",
-      "changes": [{ "add": "held", "of": "item:coin", "to": "$target", "by": 3 }],
+      "changes": [
+        {
+          "add": "held",
+          "of": "item:coin",
+          "to": "$target",
+          "by": 3
+        }
+      ],
       "event": "$actor: pay_off(to=$target)"
     },
     "read": {
@@ -544,8 +646,18 @@
     },
     "eat": {
       "meaning": "吃掉",
-      "needs": [{ "fact": "holder($target, $actor)" }],
-      "changes": [{ "add": "held", "of": "$target", "by": -1 }],
+      "needs": [
+        {
+          "fact": "holder($target, $actor)"
+        }
+      ],
+      "changes": [
+        {
+          "add": "held",
+          "of": "$target",
+          "by": -1
+        }
+      ],
       "event": "$actor: eat(thing=$target)"
     },
     "drink": {
@@ -556,8 +668,18 @@
     },
     "light": {
       "meaning": "点着",
-      "needs": [{ "fact": "not lit($target)" }],
-      "changes": [{ "set": "lit", "of": "$target", "to": true }],
+      "needs": [
+        {
+          "fact": "not lit($target)"
+        }
+      ],
+      "changes": [
+        {
+          "set": "lit",
+          "of": "$target",
+          "to": true
+        }
+      ],
       "event": "$actor: light(on=$target)"
     },
     "weigh": {
@@ -582,7 +704,8 @@
       "meaning": "安静下来听",
       "needs": [],
       "changes": [],
-      "event": "$actor: listen(on=$target)"
+      "event": "$actor: listen(on=$target)",
+      "show": "$target.text"
     },
     "sniff": {
       "meaning": "闻一闻",
@@ -651,11 +774,27 @@
     },
     "place_candle": {
       "meaning": "点一支蜡烛放在这里",
-      "needs": [{ "fact": "holder(item:candle, $actor)" }],
+      "needs": [
+        {
+          "fact": "holder(item:candle, $actor)"
+        }
+      ],
       "changes": [
-        { "set": "holder", "of": "item:candle", "to": null },
-        { "set": "at", "of": "item:candle", "to": "$target" },
-        { "set": "lit", "of": "item:candle", "to": true }
+        {
+          "set": "holder",
+          "of": "item:candle",
+          "to": null
+        },
+        {
+          "set": "at",
+          "of": "item:candle",
+          "to": "$target"
+        },
+        {
+          "set": "lit",
+          "of": "item:candle",
+          "to": true
+        }
       ],
       "event": "$actor: place_candle(on=$target)",
       "show": "你把蜡烛点上，立在石面的一角。火苗很稳，一点风都没有。"
@@ -880,8 +1019,16 @@
         "success": {
           "text": "你松开绳头，把桨插进水里。河水推着船往下走，你花了很久才横过河心——但你过去了。",
           "changes": [
-            { "set": "at", "of": "$actor", "to": "$destination" },
-            { "set": "at", "of": "$target", "to": "$destination" },
+            {
+              "set": "at",
+              "of": "$actor",
+              "to": "$destination"
+            },
+            {
+              "set": "at",
+              "of": "$target",
+              "to": "$destination"
+            },
             {
               "now": "rowed_across(player)"
             },
@@ -890,19 +1037,33 @@
               "of": "player",
               "by": 1,
               "once": "rowed_a_boat"
+            },
+            {
+              "now": "likes(char:ferryman, player)"
             }
           ]
         },
         "partial": {
           "text": "你划过去了，船头撞在岸石上响了一声。回头看，格里姆站在栈桥上看着你，没有说话。",
           "changes": [
-            { "set": "at", "of": "$actor", "to": "$destination" },
-            { "set": "at", "of": "$target", "to": "$destination" },
+            {
+              "set": "at",
+              "of": "$actor",
+              "to": "$destination"
+            },
+            {
+              "set": "at",
+              "of": "$target",
+              "to": "$destination"
+            },
             {
               "now": "rowed_across(player)"
             },
             {
               "now": "ferryman_saw_you_take_the_boat(player)"
+            },
+            {
+              "now": "likes(char:ferryman, player)"
             }
           ]
         },
@@ -928,6 +1089,12 @@
           {
             "when": {
               "fact": "knows_the_deepest_strokes(player)"
+            },
+            "add": 3
+          },
+          {
+            "when": {
+              "fact": "lost_the_strokes(player)"
             },
             "add": 2
           }
@@ -960,7 +1127,7 @@
           "text": "刻痕太浅了。你看得眼睛发酸，只摸清一件事——它是有顺序的，从上往下，一道一个人。手指比眼睛有用。",
           "changes": [
             {
-              "now": "knows_the_deepest_strokes(player)"
+              "now": "lost_the_strokes(player)"
             }
           ]
         }
@@ -1007,6 +1174,16 @@
             }
           ]
         }
+      },
+      "shown_when": {
+        "all": [
+          {
+            "fact": "not queen_had_you_watched(player)"
+          },
+          {
+            "fact": "not queen_lets_you_in(player)"
+          }
+        ]
       }
     },
     "wade": {
@@ -1030,7 +1207,11 @@
         "success": {
           "text": "水到腰，底下的石头滑。你一步一步挪，找着每一块能踩住的。等你踏上干地，腿已经不是自己的了。",
           "changes": [
-            { "set": "at", "of": "$actor", "to": "loc:lake_island" },
+            {
+              "set": "at",
+              "of": "$actor",
+              "to": "loc:lake_island"
+            },
             {
               "now": "waded_to_island(player)"
             },
@@ -1043,9 +1224,13 @@
           ]
         },
         "partial": {
-          "text": "你蹚过去了，可是在最后一步踩空了，整个人湿到胸口。**水面上有一点动静**，像是有什么翻了个身。",
+          "text": "你蹚过去了，可是在最后一步踩空了，整个人湿到胸口。水面上有一点动静，像是有什么翻了个身。",
           "changes": [
-            { "set": "at", "of": "$actor", "to": "loc:lake_island" },
+            {
+              "set": "at",
+              "of": "$actor",
+              "to": "loc:lake_island"
+            },
             {
               "now": "waded_to_island(player)"
             },
@@ -1099,6 +1284,9 @@
           "changes": [
             {
               "now": "castle_gate_passed(player)"
+            },
+            {
+              "now": "likes(char:ferryman, player)"
             }
           ]
         },
@@ -1110,11 +1298,14 @@
             },
             {
               "now": "seen_by_guards(player)"
+            },
+            {
+              "now": "likes(char:ferryman, player)"
             }
           ]
         },
         "failure": {
-          "text": "他盯着你看了很久，最后把横杆推开。\"……行吧。\"（他没有让开身体。）\"进去。**但别让我在里头看见你第二次。**\"",
+          "text": "他盯着你看了很久，最后把横杆推开。\"……行吧。\"（他没有让开身体。）\"进去。但别让我在里头看见你第二次。\"",
           "changes": [
             {
               "now": "castle_gate_passed(player)"
@@ -1204,6 +1395,9 @@
               "of": "player",
               "by": 1,
               "once": "talked_the_ferryman"
+            },
+            {
+              "now": "likes(char:ferryman, player)"
             }
           ]
         },
@@ -1215,6 +1409,9 @@
             },
             {
               "now": "owes_ferryman(player)"
+            },
+            {
+              "now": "likes(char:ferryman, player)"
             }
           ]
         },
@@ -1247,7 +1444,7 @@
       },
       "outcomes": {
         "success": {
-          "text": "四个时辰，四次封楼。你把它们按顺序排下来看——每一次都在天亮前一个时辰，而每一次的前一夜，寝宫的水声都被人记过一笔。**他知道自己什么时候会睡。**",
+          "text": "四个时辰，四次封楼。你把它们按顺序排下来看——每一次都在天亮前一个时辰，而每一次的前一夜，寝宫的水声都被人记过一笔。他知道自己什么时候会睡。",
           "changes": [
             {
               "now": "knows(player, secret:kings_sleep)"
@@ -1266,10 +1463,13 @@
           ]
         },
         "failure": {
-          "text": "字太潦草，时辰挤在一起。你只看出一件事：**每一次封楼都在天亮之前**，而这个规律本身就够怪了。",
+          "text": "字太潦草，时辰挤在一起。你只看出一件事：每一次封楼都在天亮之前，而这个规律本身就够怪了。",
           "changes": [
             {
               "now": "saw_the_pattern(player)"
+            },
+            {
+              "now": "noticed_you_copying(player)"
             }
           ]
         }
@@ -1294,7 +1494,7 @@
       },
       "outcomes": {
         "success": {
-          "text": "她把豆子放下，看了你很久。\"……好。我告诉你一句：**拿东西换来的，就得拿东西换回去。**剩下的你自己想。\"",
+          "text": "她把豆子放下，看了你很久。\"……好。我告诉你一句：拿东西换来的，就得拿东西换回去。剩下的你自己想。\"",
           "changes": [
             {
               "now": "knows(player, secret:ritual_cure)"
@@ -1302,7 +1502,7 @@
           ]
         },
         "partial": {
-          "text": "她笑了一下。\"一句。\"（她伸出一根手指。）\"**还得是对的那样。**剩下两样，你拿东西来换。\"",
+          "text": "她笑了一下。\"一句。\"（她伸出一根手指。）\"还得是对的那样。剩下两样，你拿东西来换。\"",
           "changes": [
             {
               "now": "knows(player, secret:ritual_cure)"
@@ -1313,7 +1513,7 @@
           ]
         },
         "failure": {
-          "text": "她连头都没抬。\"你先替我办件事。\"（她把一只空碗推到门口。）你站着没走。过了一会儿她叹了口气：**\"……拿东西换来的，得拿东西换回去。这一句白给你。\"**",
+          "text": "她连头都没抬。\"你先替我办件事。\"（她把一只空碗推到门口。）你站着没走。过了一会儿她叹了口气：\"……拿东西换来的，得拿东西换回去。这一句白给你。\"",
           "changes": [
             {
               "now": "knows(player, secret:ritual_cure)"
@@ -1430,6 +1630,512 @@
           ]
         }
       }
+    },
+    "hammer_band": {
+      "meaning": "自己把那片铁锭边料敲成一道箍",
+      "needs": [
+        {
+          "fact": "at(player, loc:forge)"
+        }
+      ],
+      "changes": [],
+      "event": "$actor: hammer_band()",
+      "check": {
+        "attribute": "strength",
+        "difficulty": 8,
+        "bonus": [
+          {
+            "when": {
+              "fact": "band_cracked(player)"
+            },
+            "add": 2
+          },
+          {
+            "when": {
+              "fact": "smith_finished_it_for_you(player)"
+            },
+            "add": 1
+          }
+        ]
+      },
+      "outcomes": {
+        "success": {
+          "text": "你把它夹在砧子边上，一下一下敲。（第三下敲偏了，第四下才找着那个弯。）等它合上口的时候，你的虎口发麻，而它真的是一道箍。",
+          "changes": [
+            {
+              "set": "holder",
+              "of": "item:iron_band",
+              "to": "player"
+            }
+          ]
+        },
+        "partial": {
+          "text": "你敲成了，但箍的内圈不太圆。（阿尔玛接过去看了一眼，什么也没说，拿锤子轻轻敲了两下。）「这样能用。」",
+          "changes": [
+            {
+              "set": "holder",
+              "of": "item:iron_band",
+              "to": "player"
+            },
+            {
+              "now": "smith_finished_it_for_you(player)"
+            }
+          ]
+        },
+        "failure": {
+          "text": "敲到一半，边料从中间裂开了。（阿尔玛把两半捡起来看了看。）「这块废了。」（她从砧子底下又抽出一片。）「还有一块。不过你得先替我把风箱拉半天。」",
+          "changes": [
+            {
+              "now": "band_cracked(player)"
+            }
+          ]
+        }
+      }
+    },
+    "scoop_water": {
+      "meaning": "伸手从湖里捧一捧水",
+      "needs": [
+        {
+          "fact": "at(player, loc:lake_shingle)"
+        }
+      ],
+      "shown_when": {
+        "fact": "not holder(item:lake_water, player)"
+      },
+      "changes": [],
+      "event": "$actor: scoop_water()",
+      "check": {
+        "attribute": "agility",
+        "difficulty": 8,
+        "bonus": [
+          {
+            "when": {
+              "fact": "spilled_the_lake_water(player)"
+            },
+            "add": 2
+          }
+        ]
+      },
+      "outcomes": {
+        "success": {
+          "text": "你把两只手合起来，慢慢沉下去。（水很凉，凉到手腕。）抬起来的时候，掌心里那一捧晃得厉害，一滴没漏。",
+          "changes": [
+            {
+              "set": "holder",
+              "of": "item:lake_water",
+              "to": "player"
+            }
+          ]
+        },
+        "partial": {
+          "text": "你捧起来的时候手指没合严，走两步就漏了一半。（剩下的还够。）",
+          "changes": [
+            {
+              "set": "holder",
+              "of": "item:lake_water",
+              "to": "player"
+            },
+            {
+              "now": "spilled_the_lake_water(player)"
+            }
+          ]
+        },
+        "failure": {
+          "text": "水从指缝里漏光了。（你蹲在那儿看了一会儿自己的手。）身后不远有水声——不是湖的声音，是积下来的。",
+          "changes": [
+            {
+              "now": "spilled_the_lake_water(player)"
+            }
+          ]
+        }
+      }
+    },
+    "sift_the_ash": {
+      "meaning": "把灰拨开，找里面还没烧透的东西",
+      "needs": [
+        {
+          "fact": "at(player, loc:south_lane_mid)"
+        }
+      ],
+      "shown_when": {
+        "fact": "not holder(item:burnt_letter, player)"
+      },
+      "changes": [],
+      "event": "$actor: sift_the_ash()",
+      "check": {
+        "attribute": "wits",
+        "difficulty": 8,
+        "bonus": [
+          {
+            "when": {
+              "fact": "ash_on_your_hands(player)"
+            },
+            "add": 2
+          }
+        ]
+      },
+      "outcomes": {
+        "success": {
+          "text": "你不着急，先看灰的颜色。（烧得最慢的地方在边上，那里还有半张纸没散。）你把它捏起来——脆的，但还看得出字。",
+          "changes": [
+            {
+              "set": "holder",
+              "of": "item:burnt_letter",
+              "to": "player"
+            }
+          ]
+        },
+        "partial": {
+          "text": "你拨得太急，纸角碎了。（剩下那半张只剩几行，可你要的可能就在那几行里。）",
+          "changes": [
+            {
+              "set": "holder",
+              "of": "item:burnt_letter",
+              "to": "player"
+            },
+            {
+              "now": "ash_on_your_hands(player)"
+            }
+          ]
+        },
+        "failure": {
+          "text": "你手一碰，整堆灰塌下去，剩下的都成了粉末。（风一吹就散了。）你把手在裤子上擦了擦——指缝里全是黑的。",
+          "changes": [
+            {
+              "now": "ash_on_your_hands(player)"
+            }
+          ]
+        }
+      }
+    },
+    "pull_the_bone": {
+      "meaning": "伸手把泥里的那截骨头抽出来（**它还在泥里的时候**）",
+      "needs": [
+        {
+          "fact": "at(player, loc:barrow_trench)"
+        }
+      ],
+      "shown_when": {
+        "all": [
+          {
+            "fact": "not holder(item:human_bone, player)"
+          },
+          {
+            "fact": "at(item:human_bone, loc:barrow_below)"
+          }
+        ]
+      },
+      "changes": [],
+      "event": "$actor: pull_the_bone()",
+      "check": {
+        "attribute": "strength",
+        "difficulty": 8,
+        "bonus": [
+          {
+            "when": {
+              "fact": "bone_slipped(player)"
+            },
+            "add": 2
+          }
+        ]
+      },
+      "outcomes": {
+        "success": {
+          "text": "你蹲下去，两只手扣住那截骨头，先左右晃松，再往上提。（泥吸得很紧，响声像拔一个塞子。）它出来了，比你短。",
+          "changes": [
+            {
+              "set": "holder",
+              "of": "item:human_bone",
+              "to": "player"
+            }
+          ]
+        },
+        "partial": {
+          "text": "它断在里面一半。（你手上这截够用吗？大概够。女巫没说要整根。）",
+          "changes": [
+            {
+              "set": "holder",
+              "of": "item:human_bone",
+              "to": "player"
+            },
+            {
+              "now": "bone_slipped(player)"
+            }
+          ]
+        },
+        "failure": {
+          "text": "你一使劲，它从中间断了，剩下那半截更深地陷进泥里。（你的手也陷进去半寸——凉的，不是泥的凉。）",
+          "changes": [
+            {
+              "now": "bone_slipped(player)"
+            }
+          ]
+        }
+      }
+    },
+    "haggle_iron": {
+      "meaning": "跟罗普讲价——那块铁锭他要得不低",
+      "needs": [
+        {
+          "fact": "at(player, loc:market_east)"
+        }
+      ],
+      "shown_when": {
+        "fact": "not holder(item:iron_ingot, player)"
+      },
+      "changes": [],
+      "event": "$actor: haggle_iron()",
+      "check": {
+        "attribute": "charm",
+        "difficulty": 9,
+        "bonus": [
+          {
+            "when": {
+              "fact": "roup_likes_you(player)"
+            },
+            "add": 2
+          },
+          {
+            "when": {
+              "fact": "roup_price_went_up(player)"
+            },
+            "add": 1
+          }
+        ]
+      },
+      "outcomes": {
+        "success": {
+          "text": "你没跟他讲这块铁值多少，你跟他讲这个村子缺什么。（他听完，把铁锭推过来。）「拿去吧。别跟人说我白给。」",
+          "changes": [
+            {
+              "set": "holder",
+              "of": "item:iron_ingot",
+              "to": "player"
+            }
+          ]
+        },
+        "partial": {
+          "text": "他让了一半。（他把铁锭放在柜上，手还按着。）先欠着。你哪天有剩的，记得往我这儿送一趟。",
+          "changes": [
+            {
+              "set": "holder",
+              "of": "item:iron_ingot",
+              "to": "player"
+            },
+            {
+              "now": "roup_likes_you(player)"
+            }
+          ]
+        },
+        "failure": {
+          "text": "他笑了一下，把铁锭往里收了收。（他报了个比刚才更高的价。）你看，这东西现在更值钱了。",
+          "changes": [
+            {
+              "now": "roup_price_went_up(player)"
+            }
+          ]
+        }
+      }
+    },
+    "pick_the_paper": {
+      "meaning": "在教堂那一叠纸里挑一张还能用的",
+      "needs": [
+        {
+          "fact": "at(player, loc:cathedral)"
+        }
+      ],
+      "shown_when": {
+        "fact": "not holder(item:blank_paper, player)"
+      },
+      "changes": [],
+      "event": "$actor: pick_the_paper()",
+      "check": {
+        "attribute": "wits",
+        "difficulty": 8,
+        "bonus": [
+          {
+            "when": {
+              "fact": "checked_the_paper(player)"
+            },
+            "add": 2
+          }
+        ]
+      },
+      "outcomes": {
+        "success": {
+          "text": "你一张一张摸过去。（潮的、脆的、边上有洞的，一张一张放下。）最下面那一叠有张是干的，纸边还有一圈淡淡的水印。",
+          "changes": [
+            {
+              "set": "holder",
+              "of": "item:blank_paper",
+              "to": "player"
+            }
+          ]
+        },
+        "partial": {
+          "text": "你抽出来的时候它沾了一点潮气。（勉强能用——写上去会洇。）",
+          "changes": [
+            {
+              "set": "holder",
+              "of": "item:blank_paper",
+              "to": "player"
+            },
+            {
+              "now": "checked_the_paper(player)"
+            }
+          ]
+        },
+        "failure": {
+          "text": "你挑了一张看着干的，抽出来才发现背面洇过。（那一面写不了字。）你放回去，又从头翻——翻过的顺序全乱了。",
+          "changes": [
+            {
+              "now": "checked_the_paper(player)"
+            }
+          ]
+        }
+      }
+    },
+    "heave_the_tally_stone": {
+      "meaning": "把那块记数石抱起来",
+      "needs": [
+        {
+          "fact": "at(player, loc:barrow_graves)"
+        }
+      ],
+      "shown_when": {
+        "fact": "not holder(item:tally_stone, player)"
+      },
+      "changes": [],
+      "event": "$actor: heave_the_tally_stone()",
+      "check": {
+        "attribute": "strength",
+        "difficulty": 9,
+        "bonus": [
+          {
+            "when": {
+              "fact": "stone_would_not_lift(player)"
+            },
+            "add": 2
+          }
+        ]
+      },
+      "outcomes": {
+        "success": {
+          "text": "你蹲下去，把它贴住胸口，先跪起来，再站起来。（石头比看上去沉，但它是圆边的，抱得住。）",
+          "changes": [
+            {
+              "set": "holder",
+              "of": "item:tally_stone",
+              "to": "player"
+            }
+          ]
+        },
+        "partial": {
+          "text": "你抱起来了，走了三四步，手一软，它磕在你膝盖上。（换个姿势还能抱。）",
+          "changes": [
+            {
+              "set": "holder",
+              "of": "item:tally_stone",
+              "to": "player"
+            },
+            {
+              "now": "stone_would_not_lift(player)"
+            }
+          ]
+        },
+        "failure": {
+          "text": "它比你估计的重。（你抱到一半，它在手里滑了一下，落回去。）这一下你摸清了它哪一头沉。",
+          "changes": [
+            {
+              "now": "stone_would_not_lift(player)"
+            }
+          ]
+        }
+      }
+    },
+    "do_the_bargain_human": {
+      "meaning": "照着女巫说的规矩做——把人骨放在水下石阶上",
+      "needs": [
+        {
+          "fact": "at(player, loc:lake_steps)"
+        },
+        {
+          "fact": "holder(item:human_bone, player)"
+        }
+      ],
+      "changes": [
+        {
+          "now": "ending(story:main, ending:the_bargain_cancelled)"
+        },
+        {
+          "set": "holder",
+          "of": "item:human_bone",
+          "to": null
+        },
+        {
+          "set": "at",
+          "of": "item:human_bone",
+          "to": "loc:lake_steps"
+        }
+      ],
+      "event": "$actor: do_the_bargain_human()",
+      "show": "你把一块骨头放在水底下第一级石阶上，照着女巫说的念了一遍。（水没有动。）"
+    },
+    "do_the_bargain_plain": {
+      "meaning": "照着女巫说的规矩做——把骨头放在水下石阶上",
+      "needs": [
+        {
+          "fact": "at(player, loc:lake_steps)"
+        },
+        {
+          "fact": "holder(item:bone, player)"
+        }
+      ],
+      "changes": [
+        {
+          "now": "ending(story:main, ending:the_bargain_cancelled)"
+        },
+        {
+          "set": "holder",
+          "of": "item:bone",
+          "to": null
+        },
+        {
+          "set": "at",
+          "of": "item:bone",
+          "to": "loc:lake_steps"
+        }
+      ],
+      "event": "$actor: do_the_bargain_plain()",
+      "show": "你把一块骨头放在水底下第一级石阶上，照着女巫说的念了一遍。（水没有动。）"
+    },
+    "do_the_bargain_whistle": {
+      "meaning": "照着女巫说的规矩做——把骨哨放在水下石阶上",
+      "needs": [
+        {
+          "fact": "at(player, loc:lake_steps)"
+        },
+        {
+          "fact": "holder(item:bone_whistle, player)"
+        }
+      ],
+      "changes": [
+        {
+          "now": "ending(story:main, ending:the_bargain_cancelled)"
+        },
+        {
+          "set": "holder",
+          "of": "item:bone_whistle",
+          "to": null
+        },
+        {
+          "set": "at",
+          "of": "item:bone_whistle",
+          "to": "loc:lake_steps"
+        }
+      ],
+      "event": "$actor: do_the_bargain_whistle()",
+      "show": "你把一块骨头放在水底下第一级石阶上，照着女巫说的念了一遍。（水没有动。）"
     }
   }
 }

@@ -149,7 +149,9 @@ if (!audience.length) {
   // 引擎自己会写的事实（种子、走路、时间、记忆锁……）。新增引擎事实时把它加到这里。
   const engineFacts = new Set(['at', 'holder', 'open', 'locked', 'blocking', 'dozing', 'asleep', 'is', 'wants', 'feels',
     'likes', 'knows', 'key', 'stage', 'ending', 'night', 'day', 'hour', 'met', 'been', 'told_news', 'visited',
-    'health', 'looked', 'greeted', 'heard', 'awaits', 'follows'])
+    'health', 'looked', 'greeted', 'heard', 'awaits', 'follows',
+    // a2 加的：读完一样东西，世界记一笔 `read(player, item:X)`——**读过是一种状态，不只是一句话**
+    'read'])
   const set = new Set(engineFacts)
   for (const rule of rules) {
     for (const effect of rule.then ?? []) {

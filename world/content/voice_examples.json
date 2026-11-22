@@ -192,7 +192,7 @@
         },
         {
           "shape": "问知不知道某件事",
-          "says": "我告诉你，告示上写的不是真的。我认得字。",
+          "says": "我告诉你，告示上写的不是真的。我不认得字，可我知道。",
           "line": "{answer: knows(char:child_ti, secret:village_notice_lies)}"
         },
         {
@@ -259,11 +259,6 @@
           "shape": "被问起某个人（王后）",
           "says": "她是个好女人。她比谁都知道得早，所以她比谁都安静。",
           "line": "{tell: likes(char:old_priest, char:queen)}"
-        },
-        {
-          "shape": "被请求（说出真相）",
-          "says": "孩子……有些话一旦说出来，说的人就再也回不去了。你确定你要听？",
-          "line": "{refuse: player: take(thing=item:candle)}"
         },
         {
           "shape": "被招呼",

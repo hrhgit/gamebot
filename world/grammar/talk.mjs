@@ -57,7 +57,8 @@ const unique = list => {
 //
 // 附近的人/东西/地方排在前面；附近凑不齐 3 个，就从 view.wider（整个世界的同类）里补，
 // 说话时提到远处的人和地方本来就合理（“国王在城堡里”）。最多 MAX_WORDS 个，免得菜单太长。
-const MAX_WORDS = 30
+// 世界长大了：33 个 role 已经装不下在 30 里，而"来意"那三个正好排在最后被切掉。
+const MAX_WORDS = 40
 
 export function buildPools(view, listener) {
   const wider = view.wider ?? {}
@@ -156,7 +157,11 @@ export function buildPools(view, listener) {
     const cold = all.filter(word => !factTerms.has(word.id))
     return [...hot, ...cold].slice(0, MAX_WORDS)
   }
-  const roles = wordPool('role', role)
+  // **来意那几个词永远端出来**：它们是“你是谁”的答案，不该取决于对面那个人知道多少。
+  const coreRoles = (TALK.core_roles ?? [])
+    .map(id => ({ id, name: explicitName(id) ?? role.find(word => word.id === id)?.name }))
+    .filter(item => item.name)
+  const roles = [...coreRoles, ...wordPool('role', role).filter(word => !coreRoles.some(core => core.id === word.id))].slice(0, MAX_WORDS)
   const insultRoles = role.filter(word => ['role:coward', 'role:liar', 'role:thief'].includes(word.id))
     .map(word => ({ id: word.id, name: explicitName(word.id) ?? word.name }))
   const moods = wordPool('mood', mood)

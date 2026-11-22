@@ -224,7 +224,7 @@
         "charm": 3
       },
       "voice": "想到什么说什么，一句没说完就跳到下一件。喜欢用'我告诉你'开头。",
-      "greeting": "你是新来的吧？我一眼就看出来了。",
+      "greeting": "你是新来的吧？我一眼就看出来了。（她看了看你靴子上的土。）你先别急着走——那根旗杆上的旗，昨天晚上被人摘了。村里的大人都不说这件事。",
       "fears": [
         "dread:nothing_at_all"
       ]
@@ -246,7 +246,8 @@
       "persona": "二十一年前那场仗，我在荒丘上。打完了才知道，我们打的那一仗，是为了让一个人去湖边跪一夜。那年我二十二，现在四十三，腿没了，别的也没剩下。我见过那个东西——在静湖边上，白色的，站着，不动。我到现在也不敢说那是个人。",
       "is": [
         "role:soldier",
-        "role:drunk"
+        "role:drunk",
+        "role:seeker"
       ],
       "wants": [
         "item:wine",
@@ -355,7 +356,8 @@
         "charm": 0
       },
       "voice": "不能说话。用动作和叫声回应。",
-      "greeting": ""
+      "greeting": "",
+      "text": "它呼吸的声音很浅，很匀。你听的时候它也停下了——它在听你。"
     },
     {
       "id": "char:bridge_troll",
@@ -394,7 +396,9 @@
       },
       "voice": "说得很大声，句子很短。喜欢重复自己的话，觉得别人没听清。",
       "greeting": "站住。桥是我的。",
-      "greeting_when": { "fact": "blocking($target)" },
+      "greeting_when": {
+        "fact": "blocking($target)"
+      },
       "fears": [
         "dread:bridge_collapse"
       ]
@@ -789,7 +793,8 @@
       "greeting": "（水面上的暗处停住了，正对着你。）",
       "fears": [
         "dread:nothing_at_all"
-      ]
+      ],
+      "text": "听不见话。耳朵里像灌了水，很冷。但你知道它在——像有人在很远的地方，咽了一口。"
     },
     {
       "id": "char:ghost_soldier",
@@ -834,7 +839,8 @@
       "greeting": "口令。（他抬起头，眼睛是空的。）",
       "fears": [
         "dread:forgotten"
-      ]
+      ],
+      "text": "他数数的声音没有停：八、九、十。数到第八的时候他会顿一下，像忘了后面是什么，然后才接着数。数到二十一，又从头开始。"
     },
     {
       "id": "char:kitchen_girl",
@@ -1331,7 +1337,8 @@
       "greeting": "你看见我爹了吗？他在屋里，他不出来。",
       "fears": [
         "dread:father_stays"
-      ]
+      ],
+      "text": "水声。很轻的一层，像有人在很远的地方趟水。她嘴里念着一个名字，念到一半就停了，过一会儿又从头念。"
     },
     {
       "id": "char:iron_monger",
@@ -1650,7 +1657,8 @@
       "persona": "我从王城来，走了两天两夜，没有换马。我带的不是信，是一句话：城堡顶层封了第四回，这次连总管的人也不许上。我知道这话说出来我就回不去了。我走了这么远，是因为总得有个人在还听得见的地方说出来。",
       "is": [
         "role:king_courier",
-        "role:traveler"
+        "role:traveler",
+        "role:messenger"
       ],
       "wants": [
         "mood:safety",
@@ -2040,7 +2048,8 @@
       "persona": "我娘家在上游，隔着两个渡口。我嫁到这边来的时候，是从上游坐船下来的，坐了一整天。这三年我每年回去一趟，今年是第四趟了。船停了，我还是来。坐着等和在家等不一样，坐着等至少看得见水。",
       "is": [
         "role:waiting_woman",
-        "role:mother"
+        "role:mother",
+        "role:kinsman"
       ],
       "wants": [
         "item:coin",

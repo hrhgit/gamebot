@@ -178,6 +178,31 @@ for (const [name, action] of Object.entries(parts.behaviors?.actions ?? {})) {
   }
 }
 
+// 谁设了哪个事实（闸门的每一种过法最好都说得出是谁给的）。
+const setters = new Map()
+const noteSetter = (predicate, source, written) => {
+  const list = setters.get(predicate) ?? []
+  list.push({ by: source, written: String(written) })
+  setters.set(predicate, list)
+}
+for (const [name, action] of Object.entries(parts.behaviors?.actions ?? {})) {
+  for (const plan of Object.values(action?.outcomes ?? {})) {
+    for (const change of plan?.changes ?? []) {
+      const value = change?.now ?? change?.set
+      if (typeof value === 'string' && !value.startsWith('not ')) noteSetter(value.split('(')[0], name, value)
+    }
+  }
+}
+for (const file of ruleFiles) {
+  const json = JSON.parse(readFileSync(`rules/${file}`, 'utf8'))
+  for (const rule of (Array.isArray(json) ? json : json.rules ?? [])) {
+    for (const effect of rule.then ?? []) {
+      const value = effect?.now ?? effect?.set
+      if (typeof value === 'string' && !value.startsWith('not ')) noteSetter(value.split('(')[0], `规则 ${rule.id ?? file}`, value)
+    }
+  }
+}
+
 const gateReport = []
 // 一个地方还有没有别的入口：有的话，这道门只有一种过法也没关系——玩家绕得过去。
 const otherEntrances = new Map()
@@ -213,16 +238,41 @@ for (const place of world.places ?? []) {
           + '而那个地方也没有别的入口——主人要“同一个关口有几种过法”，这道门现在是一条独木桥')
       }
     }
-    gateReport.push({ place: place.name ?? place.id, direction, ways: named.map(item => item.fact), movers, aboutWorld })
+    gateReport.push({
+      place: place.name ?? place.id, direction, ways: named.map(item => item.fact), movers, aboutWorld,
+      producers: named.map(item => {
+        const literal = item.fact.match(/[a-z_]+:[a-z_0-9]+/)?.[0] ?? null
+        const all = setters.get(item.fact.split('(')[0]) ?? []
+        // 写法里是变量的（`knows($who, $secret)`）匹配不上具体 id——**那不能算“没人设”，那是“看不出来”**。
+        // 宁可漏报，不要假阳：这一列要是把对的判成死的，下一个去查它的人会白花半天。
+        const variableOnly = all.filter(setter => !/[a-z_]+:[a-z_0-9]+/.test(setter.written))
+        const matching = literal ? all.filter(setter => setter.written.includes(literal)) : all
+        return { fact: item.fact, by: [...new Set(matching.map(setter => setter.by))], variableOnly: variableOnly.length }
+      }),
+    })
   }
 }
 if (gateReport.length) {
   console.log('一道门有几种过法：' + gateReport.length + ' 处带闸门的出口')
   for (const gate of gateReport) {
+    // 每个条件后面跟“谁设的”，最多列三个——这张表是给人看的，不是账单。
+    const producerText = gate.producers?.length
+      ? `［${gate.producers.map(item => {
+        const names = item.by.length > 3 ? [...item.by.slice(0, 3), `等 ${item.by.length} 个`] : item.by
+        // holder / at / open / locked 这些是引擎自带的动作设的（拿起、放下、开、锁），不是哪条内容规则。
+        const engineOwned = /^(holder|at|open|locked|been|visits|lit|night)$/.test(item.fact.split('(')[0])
+        const maybe = !names.length && (item.variableOnly ?? 0) > 0
+        const who = names.length ? names.join('/')
+          : engineOwned ? '引擎自带的动作'
+          : maybe ? `看不出来（${variableOnly.length} 条用变量写的规则可能设了它）`
+          : '没人设'
+        return `${item.fact}←${who}`
+      }).join('；')}］`
+      : ''
     const moverText = gate.movers?.length ? ` + 动作 ${gate.movers.join('、')}` : ''
     const ways = gate.aboutWorld
       ? '等时辰'
-      : `${gate.ways.length} 种闸门（${gate.ways.map(fact => fact.slice(0, 24)).join(' / ')}）${moverText}`
+      : `${gate.ways.length} 种闸门${producerText}${moverText}`
     console.log(`  ${gate.place} 往${gate.direction}：${ways}`)
   }
 }

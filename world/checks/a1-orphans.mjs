@@ -7,7 +7,7 @@
 // 判据：生成出来的规则，它的 id 里带着“层 + 人”，**这个人在这层数据里必须还有话**。
 //
 //   node checks/a1-orphans.mjs
-import { readFileSync } from 'node:fs'
+import { readFileSync, readdirSync } from 'node:fs'
 
 const examples = JSON.parse(readFileSync(new URL('../content/voice_examples.json', import.meta.url), 'utf8'))
 const characters = JSON.parse(readFileSync(new URL('../data/world/20_characters.json', import.meta.url), 'utf8')).characters ?? {}
@@ -67,6 +67,91 @@ for (const rule of rules) {
   orphans.push({ id, why: `${layerKey} 层里已经没有 char:${short} 的话了` })
 }
 
+
+// **自给自足的规则**：它要求一个事实存在，而那个事实只有它自己在设。
+// 这种规则**永远不会响**——除非别的规则也设同一个事实。
+//
+// 形状：`if: [{fact: "X"}]` + `then: [{now: "X"}]`，而全库没有别人设 X。
+{
+  const rulesAll = [
+    ...JSON.parse(readFileSync(new URL('../rules/characters.json', import.meta.url), 'utf8')).rules,
+    ...JSON.parse(readFileSync(new URL('../rules/talk_fallback.json', import.meta.url), 'utf8')).rules,
+  ]
+  const settersOf = new Map()
+  for (const rule of rulesAll) {
+    for (const effect of rule.then ?? []) {
+      if (typeof effect.now !== 'string') continue
+      const name = /([a-z_]+)\s*\(/.exec(effect.now)?.[1]
+      if (!name) continue
+      const list = settersOf.get(name) ?? []
+      list.push(rule.id)
+      settersOf.set(name, list)
+    }
+  }
+  for (const name of readdirSync(new URL('../behaviors', import.meta.url)).filter(file => file.endsWith('.json'))) {
+    const data = JSON.parse(readFileSync(new URL(`../behaviors/${name}`, import.meta.url), 'utf8'))
+    const walk = node => {
+      if (Array.isArray(node)) return node.forEach(walk)
+      if (!node || typeof node !== 'object') return
+      if (typeof node.now === 'string') {
+        const key = /([a-z_]+)\s*\(/.exec(node.now)?.[1]
+        if (key) settersOf.set(key, [...(settersOf.get(key) ?? []), `行为:${name}`])
+      }
+      if (typeof node.set === 'string') settersOf.set(node.set, [...(settersOf.get(node.set) ?? []), `行为:${name}`])
+      for (const value of Object.values(node)) walk(value)
+    }
+    walk(data)
+  }
+  const selfFed = []
+  for (const rule of rulesAll) {
+    for (const condition of rule.if ?? []) {
+      const spelled = String(condition.fact ?? '')
+      if (!spelled || spelled.startsWith('not ')) continue
+      const name = /([a-z_]+)\s*\(/.exec(spelled)?.[1]
+      if (!name) continue
+      const setters = settersOf.get(name) ?? []
+      if (!setters.length) continue
+      if (setters.every(id => id === rule.id)) selfFed.push({ id: rule.id, fact: name })
+    }
+  }
+  console.log(`\n自给自足的规则：${selfFed.length} 条（要求的事实只有它自己在设，永远不会响）`)
+  if (selfFed.length) {
+    for (const item of selfFed.slice(0, 8)) console.log(`  · ${item.id}（要的 ${item.fact} 只有它自己设）`)
+  }
+}
+
+// **他永远到不了那个地方**：规则要 A 看见 B 被读/被拿/被动，而 B 摆在一个 A 永远不会去的地方。
+// 这种规则不会响——**而它看起来和正常规则一模一样**（我刚在旧年志上踩过）。
+//
+// 判据：`saw: "$who: xxx(on=item:Y)"` 里 Y 的 `at`，不在 A 的 `at` ∪ `wander` 里。
+{
+  const itemsDoc = JSON.parse(readFileSync(new URL('../data/world/30_items.json', import.meta.url), 'utf8')).items ?? {}
+  const charsDoc = JSON.parse(readFileSync(new URL('../data/world/20_characters.json', import.meta.url), 'utf8')).characters ?? {}
+  const placesOf = id => {
+    const person = charsDoc[id]
+    if (!person) return null
+    const list = new Set([person.at, ...(Array.isArray(person.wander) ? person.wander : [])].filter(Boolean))
+    return list
+  }
+  const stranded = []
+  for (const rule of rules) {
+    const saw = String(rule.when?.saw ?? '')
+    const target = /on=(item:[a-z_]+)/.exec(saw)?.[1]
+    if (!target) continue
+    const itemAt = itemsDoc[target]?.at
+    if (!itemAt) continue // 有持有人的不算（它会跟着人走）
+    const places = placesOf(rule.who)
+    if (!places) continue // 不是人（东西/地方）就没有“去不去得了”这回事
+    if (places.has(itemAt)) continue
+    stranded.push({ id: rule.id, who: rule.who, target, itemAt })
+  }
+  console.log(`\n他永远到不了那个地方：${stranded.length} 条（saw 等的事，那个人一辈子碰不到）`)
+  if (stranded.length) {
+    for (const item of stranded.slice(0, 8)) {
+      console.log(`  · ${item.id}：${item.who} 不在 ${item.target} 所在的 ${item.itemAt}`)
+    }
+  }
+}
 // 走不到的兜底：**有这条规则，但今天没有任何人会触发它**
 // （这个触发上，每个 trait:person 的人都已经有自己的规则了）。
 // 不算错——留着是给以后新加的人兜底——但要说出来，不然下一个人会以为它是活的。

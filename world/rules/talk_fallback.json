@@ -173,7 +173,7 @@
           "to": "$speaker"
         }
       ],
-      "meaning": "（**今天没有人会走到这一条**：每个人自己都有同触发的规则；留着是给以后新加的人兜底）｜哪天它真的走得到，补这半句：（他摇头。）这个不行。"
+      "meaning": "被请求任何事，而这个人没有自己的回答：摇头拒绝。（**这条现在走得到了**——有 15 个人会走到它，因为他们的“被请求”收窄成了具体的事。）"
     },
     {
       "id": "ask_is_yes",
@@ -917,7 +917,11 @@
       "when": {
         "saw": "$who: force(on=$thing, result=outcome:success)"
       },
-      "if": [{ "fact": "open($thing)" }],
+      "if": [
+        {
+          "fact": "open($thing)"
+        }
+      ],
       "then": [
         {
           "say": "{ask frown: open($thing)}",
@@ -1005,8 +1009,15 @@
     {
       "id": "ask_open_fears_unknown",
       "who": "trait:person",
-      "when": { "heard": "{ask: fears($who, ?)}" },
-      "then": [{ "say": "{answer: fears($who, unknown)}", "text": "这我说不上来。" }]
+      "when": {
+        "heard": "{ask: fears($who, ?)}"
+      },
+      "then": [
+        {
+          "say": "{answer: fears($who, unknown)}",
+          "text": "这我说不上来。"
+        }
+      ]
     }
   ]
 }

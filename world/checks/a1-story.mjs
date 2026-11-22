@@ -9,6 +9,7 @@
 //
 //   node checks/a1-story.mjs
 
+import { readFileSync } from 'node:fs'
 import { createGame } from '../engine/game.mjs'
 import { PLAYER, setValueFact, whereIs } from '../engine/model.mjs'
 
@@ -294,6 +295,32 @@ say('—— 另一局：走到西关界碑 ——')
   }
 }
 
+// ---- 5.5 第五个结局：从一条支线走到的（知道规矩 + 一根骨头 → 水下石阶）----
+say('—— 另一局：把旧约断了 ——')
+{
+  state = game.newGame(11)
+  {
+    // 走到这一步的前提是支线：女巫说了规矩、手里有一根骨头。
+    // 这里把这两件事直接放上（其余四段结局的走法也是这样：只验“接上了没有”）。
+    const fresh = game.get(state)
+    fresh.facts.push('knows(player, secret:contract_terms)')
+    fresh.facts.push('holder(item:bone, player)')
+    fresh.ui = { mode: 'walk' }
+    state = game.add(fresh)
+  }
+  teleport('loc:lake_steps')
+  const ritual = choices().choices.find(choice => String(choice.label).includes('照着规矩做'))
+  if (!ritual) problems.push('静湖·水下石阶：知道规矩又拿着骨头，菜单里却没有「照着规矩做」')
+  else {
+    pick(ritual.id)
+    const facts = game.get(state).facts
+    const reachedEnding = facts.includes('stage(story:main, stage:ending)')
+    say(`断了旧约之后：ending(the_bargain_cancelled) 有没有 ${facts.includes('ending(story:main, ending:the_bargain_cancelled)')}，主线进到“了结”这一段 ${reachedEnding}，骨头留在石阶上 ${facts.includes('at(item:bone, loc:lake_steps)')}`)
+    if (!facts.includes('ending(story:main, ending:the_bargain_cancelled)')) problems.push('照着规矩做完了，但没有触发 ending:the_bargain_cancelled')
+    if (!reachedEnding) problems.push('断约的结局设上了，但主线阶段没有进到 ending')
+    if (facts.includes('holder(item:bone, player)')) problems.push('骨头放下了，但 holder(item:bone, player) 还在')
+  }
+}
 // ---- 6. 另外两种结局：王印换主、把真相卖给总管 ----
 for (const [ending, setup] of [
   ['new_ruler', { target: 'char:steward', item: 'item:royal_seal' }],
@@ -492,6 +519,71 @@ say('—— 另一局：那半张信换来的床 ——')
   }
 }
 
+// ---- 3.06 站着 60 拍：世界会动，而主线那道门不会自己开 ----
+// `road` → `castle` 的条件是 `been(player, loc:city_gate_*)`——**玩家得自己走到城里**。
+// 所以站着等永远停在 road：**世界自己在动，而主线那道门是玩家推开的。**
+say('—— 站着 60 拍 ——')
+{
+  state = game.newGame(1)
+  const before = new Set(game.get(state).facts)
+  let beats = 0
+  for (let i = 0; i < 60; i++) {
+    const wait = choices().choices.find(choice => String(choice.id).startsWith('wait'))
+    if (!wait) break
+    pick(wait.id)
+    beats++
+  }
+  const after = new Set(game.get(state).facts)
+  const stageNow = [...after].find(fact => fact.startsWith('stage(story:main,')) ?? '(没有阶段)'
+  const fresh = [...after].filter(fact => !before.has(fact))
+  say(`${beats} 拍没动：${stageNow}；新事实 ${fresh.length} 条`)
+  if (!fresh.length) problems.push('站着 60 拍，世界一点也没变')
+  if (!stageNow.includes('stage:road')) problems.push(`站着 60 拍把主线推到了 ${stageNow}——主线那道门不该自己开`)
+}
+
+// **结局写好了但没有接到路上**：`content/story.json` 里写了这个结局，
+// 而 `story/base.json` 里没有一条阶段会因为它的 `ending(...)` 往前走。
+//
+// 形状就是第五个结局接进来时那种：**内容写了、`arrive_text` 也有人认，
+// 而阶段那一头没写——于是它永远只是数据。**
+{
+  const design = JSON.parse(readFileSync(new URL('../content/story.json', import.meta.url), 'utf8'))
+  const story = JSON.parse(readFileSync(new URL('../story/base.json', import.meta.url), 'utf8'))
+  const reachable = new Set()
+  for (const stage of story.stages ?? []) {
+    for (const condition of stage.next_when ?? []) {
+      const spelled = String(condition.fact ?? '')
+      const found = /ending\(story:main,\s*(ending:[a-z_]+)\)/.exec(spelled)
+      if (found) reachable.add(found[1])
+    }
+  }
+  const orphanEndings = (design.endings ?? []).map(ending => ending.id).filter(id => !reachable.has(id))
+  console.log(`\n结局写好了但没有接到路上：${orphanEndings.length} 条（定义了，而阶段不会因为它往前走）`)
+  for (const id of orphanEndings) console.log(`  · ${id}`)
+}
+// ---- 3.05 世界不等玩家 ----
+// 新 DIRECTION：**主线自己在发生**。玩家什么都不做，站在开局那一格光等，
+// 消息该自己传开、该有人自己到——以前这件事靠 `idle` 把人往回拉，现在靠世界钟。
+say('—— 什么都不做，站着等 ——')
+{
+  state = game.newGame(1)
+  const before = new Set(game.get(state).facts)
+  let beats = 0
+  for (let i = 0; i < 30; i++) {
+    const wait = choices().choices.find(choice => String(choice.id).startsWith('wait'))
+    if (!wait) break
+    pick(wait.id)
+    beats++
+  }
+  const after = new Set(game.get(state).facts)
+  const stageNow = [...after].find(fact => fact.startsWith('stage(story:main,')) ?? '(没有阶段)'
+  const fresh = [...after].filter(fact => !before.has(fact) && !fact.startsWith('at('))
+  say(`${beats} 拍没动：${stageNow}；新事实 ${fresh.length} 条`)
+  if (!fresh.length) problems.push('站着不动 30 拍，世界一点也没变——主线没有在自己发生')
+  if (stageNow === 'stage(story:main, stage:rumor)') {
+    problems.push('站着不动 30 拍还停在 rumor——消息没有自己传开')
+  }
+}
 // ---- 3.6 重复做同一件事只涨一次 ----
 // a2 给动作的 add 加了 once；这条验它真的只生效一次（不然“蹚五次水，腿就神了”）。
 say('—— 同一件事做两次 ——')

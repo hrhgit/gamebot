@@ -39,8 +39,13 @@ const GROWABLE = ['strength', 'agility', 'wits', 'charm']
 
 // ---------- 一个会走路的玩家 ----------
 
+// **一颗种子通过不等于这一类通过**（a1 说的）：整份走查默认用写死的几颗种子，
+// 而骰子只在那些种子上被试过。设 `A2_PLAY_SHIFT=3` 就让所有场景一起错位 3 颗，
+// 用来回答“这些路线是真的通，还是这几颗骰子给的运气”。
+const SEED_SHIFT = Number(process.env.A2_PLAY_SHIFT ?? 0)
+
 function makeRun(seed) {
-  let state = game.newGame(seed)
+  let state = game.newGame(seed + SEED_SHIFT)
   const stats = () => {
     const numbers = game.get(state).numbers
     const snapshot = {}
@@ -91,13 +96,15 @@ function makeRun(seed) {
       roll.retry = Boolean(previous && previous.choice === roll.choice && previous.at === roll.at)
       walked.rolls.push(roll)
     }
-    // 属性涨了没有；涨了必须有一句话（括号里那句，掷骰那行不算）。
+    // 属性涨了没有；涨了必须说一句话——而且必须是**那一句**，不是“随便一句括号”。
+    // （以前这里用“有一个不是掷骰的括号”就算说过了，于是“（天黑了。）”能替成长作证。）
     const after = stats()
-    const parens = text.split('\n').map(line => line.trim()).filter(line => /^（.*）$/.test(line))
     for (const key of [...GROWABLE, 'health']) {
       const delta = (after[key] ?? 0) - (before[key] ?? 0)
       if (!delta) continue
-      walked.growth.push({ stage: stageIds[stagesBefore] ?? '?', attribute: key, delta, noticed: parens.some(line => !/掷出/.test(line)) })
+      const expected = game.growthLines({ ...after, [key]: before[key] }, after)
+      const noticed = expected.length ? expected.every(line => text.includes(line)) : true
+      walked.growth.push({ stage: stageIds[stagesBefore] ?? '?', attribute: key, delta, noticed })
     }
     return answer
   }
@@ -781,6 +788,79 @@ function scenarioWallClimb() {
 
 // ---------- 跑 ----------
 
+// ---- 场景 9：第五个结局 —— 照着规矩做，把契约断了 ----
+// 正规的路（a1 定的）：女巫（给骨头 → 知道规矩）→ 路上捡一根骨头 → 水下石阶「照着规矩做」→ ending。
+// 以前只有一条绕路（回旧壕把锅里那根再“抽”回来），那条已经被 a1 堵上了——所以这里走的是正规那条。
+function scenarioCancelTheBargain() {
+  note('=== 九、把契约断了（第五个结局）===')
+  const run = makeRun(6)
+  const { facts, stage, name } = run
+  // 1. 旧壕：把里面那截骨头抽出来（这一格的动作会自己被试）
+  if (!run.walkTo('loc:barrow_trench')) { problem('场景九：走不到荒丘·旧壕'); return }
+  let tries = 0
+  while (!facts().includes('holder(item:human_bone, player)') && tries < 8) {
+    const action = run.choices().choices.find(choice => String(choice.label).includes('抽'))
+    if (!action) break
+    run.choose(action.id)
+    tries += 1
+    const cancel = run.choices().choices.find(choice => choice.kind === 'cancel')
+    if (cancel) run.choose(cancel.id)
+  }
+  note(`人骨到手：${facts().includes('holder(item:human_bone, player)')}（试了 ${tries} 次）`)
+  if (!facts().includes('holder(item:human_bone, player)')) { problem('场景九：抽不出人骨'); return }
+
+  // 2. 女巫：把骨头给她 → 知道规矩
+  const witch = world.things.get('char:witch')
+  if (!witch?.at || !run.walkTo(witch.at)) { problem('场景九：走不到女巫那儿'); return }
+  if (!run.openThing('char:witch')) { problem('场景九：看不到女巫'); return }
+  const give = run.choices().choices.find(choice => choice.label === '给东西')
+  if (!give) { problem('场景九：女巫的菜单里没有“给东西”'); return }
+  run.choose(give.id)
+  const boneChoice = run.choices().choices.find(choice => String(choice.label).includes('人骨'))
+  if (!boneChoice) { problem('场景九：给不了人骨'); leaveAll(run); return }
+  run.choose(boneChoice.id)
+  leaveAll(run)
+  note(`知道规矩：${facts().includes('knows(player, secret:contract_terms)')}`)
+  if (!facts().includes('knows(player, secret:contract_terms)')) { problem('场景九：给了骨头，还是不知道规矩'); return }
+
+  // 3. 路上捡一根普通骨头（骨哨本来只是坟头上一件可拿的东西，这条让它有用）
+  const plainBone = world.things.get('item:bone')
+  if (!plainBone?.at || !run.walkTo(plainBone.at)) { problem('场景九：走不到那根骨头那儿'); return }
+  if (!run.actOn('item:bone', '拿起', '捡那根骨头')) { problem('场景九：捡不起那根骨头'); return }
+  note(`普通骨头到手：${facts().includes('holder(item:bone, player)')}`)
+  if (!facts().includes('holder(item:bone, player)')) { problem('场景九：捡不起那根骨头'); return }
+
+  // 4. 水下石阶：照着规矩做
+  if (!run.walkTo('loc:lake_east_shore')) { problem('场景九：走不到静湖·东岸'); return }
+  const south = run.choices().choices.find(choice => choice.id === 'move:south')
+  if (!south) { problem('场景九：东岸没有往南的路'); return }
+  run.choose(south.id)
+  if (run.here() !== 'loc:lake_steps') { problem(`场景九：往南走到了 ${name(run.here())}，不是水下石阶`); return }
+  leaveAll(run)
+  const doIt = run.choices().choices.find(choice => String(choice.label).includes('照着规矩'))
+  if (!doIt) { problem('场景九：拿着骨头、知道规矩，「照着规矩做」还是没有出现'); return }
+  const answer = run.choose(doIt.id)
+  note(String(answer?.text ?? '').split('\n')[0].slice(0, 50))
+  note(`结局：${facts().filter(fact => fact.startsWith('ending(')).join('、') || '（没有）'}`)
+  if (!facts().includes('ending(story:main, ending:the_bargain_cancelled)')) {
+    problem('场景九：照着规矩做完了，没有触发 the_bargain_cancelled')
+    return
+  }
+  if (stage() !== 'ending') problem(`场景九：契约断了，阶段还是 ${stage()}`)
+  recordEndingLine(run, '断约')
+}
+
+// 把菜单一层层退回到走路
+function leaveAll(run) {
+  for (let guard = 0; guard < 6; guard++) {
+    if (run.choices().mode === 'walk') return
+    const cancel = run.choices().choices.find(choice => choice.kind === 'cancel')
+    if (!cancel) return
+    run.choose(cancel.id)
+  }
+}
+
+
 scenarioMainLine()
 scenarioWalkedAway()
 scenarioRingLeftBehind()
@@ -789,6 +869,7 @@ scenarioSecretKept()
 scenarioPersuade()
 scenarioAlternativeCause()
 scenarioWallClimb()
+scenarioCancelTheBargain()
 checkEndingLinesAreDifferent()
 
 // 结论先打出来：跑挂了不用把输出翻到底才知道。
@@ -796,7 +877,7 @@ if (problems.length) {
   console.log(`不瞬移走一遍：${problems.length} 个问题。`)
   for (const text of problems.slice(0, 20)) console.log(`- ${text}`)
 } else {
-  console.log(`不瞬移走一遍：主线 + 四个结局都走得通。（走了 ${walked.ticks} 拍、说了 ${walked.said} 句话、跨过 ${walked.stages} 段主线）`)
+  console.log(`不瞬移走一遍：主线 + 五个结局都走得通。（走了 ${walked.ticks} 拍、说了 ${walked.said} 句话、跨过 ${walked.stages} 段主线）`)
 }
 for (const text of warnings) console.log(`· ${text}`)
 console.log('—— 走过的路 ——')

@@ -14,23 +14,29 @@ node play.mjs --scene      → 只打印当前场景和选项（脚本、试玩�
 ```
 
 `node api.mjs` 是给检查用的出口：一行一个 JSON 请求，一行一个 JSON 回答（格式见 `checks/README.md`）。
+它回答五种请求：开一局（`new`）、看现在能选什么（`choices`）、选一项（`choose`）、列规则（`rules`）、
+**要一份地图（`map`）**——每个地方带所属的区，每条路带方向和怎么过去（`walk` 走过去 / `action` 靠动作过去）。
+共用检查工具在 `checks/kit/`（用法见 `checks/kit/README.md`）。
 
 自己跑一遍检查：`node checks/a2-play.mjs`（**不瞬移，把整局当玩家走一遍**）、
 `node checks/a2-drive.mjs`（重放、说话、规则）、`node checks/a2-fuzz.mjs`（三个种子各乱按 400 下）、
 `node checks/a2-web.mjs`（用假 DOM 跑网页那套代码，加 `--dump` 能把这台机器上看不见的那一屏打出来）、
 `node checks/a2-stats.mjs`（数值：三档文案齐不齐、每种属性有没有涨的路、成功率表）、
+`node checks/a2-outcomes.mjs`（**每一道判定的三档**：都掷得出来吗、三档之后世界是不是真的不一样、三档各自有没有后果）、
+`node checks/a1-worst.mjs`（**最差玩法**：只走路、不说话、不拿东西，能不能走到一个结局、中途会不会卡死）、
 `node checks/a1-props.mjs`（东西完不完整：能读的有没有字、能拿的有没有描写、每样有没有名字）、
 `node checks/a1-rewards.mjs`（支线奖励有没有人跟进：拿到的东西，有没有人因为它说别的话）、
 `node checks/a1-orphans.mjs`（孤儿规则：数据里那句删了、规则还挂着，永远不会被触发）、
 `node checks/a1-facts.mjs`（设了但没人读的事实：世界记了一笔账、账本没人翻）、
 `node checks/a1-map.mjs`（地图：从开局走得到几个地方，有没有“自己有出口却没人走进来”的段）、
-`node checks/a2-lint.mjs`（内容里“写了但不会发生”的东西）、
+`node checks/a2-lint.mjs`（内容里“写了但不会发生”的东西：不认的键、点不到的动作、抢同一个触发的规则、兜底把 unknown 当名字、支线有没有起因/经过/收场）、
 `node checks/a1-stats.mjs`（数值：带判定的动作、一次随机走里的成长、四种属性有没有各自的活路）、
 `node checks/a1-layers.mjs`（口吻数据里写了但没有任何规则会说的句子）、
 `node checks/a1-text.mjs`（玩家看到的文字里有没有生 id、没填的模板、兜底词）。
 
 走路的时候能做的事：四个方向的走、面对跟前的人或东西（F）、**站一会儿（算一拍，时间会往前走）**、
 手上拿着东西时还有一项「你手上（N 件）」——点开是手上的每一样，可以打量、放下、交给别人。
+（**那个 N 是接口**：环境的基础检查读它，拿它和清单里每叠的数量之和比——改标签之前先看 `checks/base.mjs`。）
 
 ## 目录
 
@@ -100,19 +106,23 @@ node play.mjs --scene      → 只打印当前场景和选项（脚本、试玩�
 ```
 node checks/base.mjs        基础检查：api.mjs 的协议、重放、说话的空与回答、规则（受限环境里可能开不了子进程）
 node checks/a1-say.mjs      每个角色 × 每种说法，回答必须有区别（静态断言七道）
-node checks/a1-story.mjs    主线七段 + 四个结局 + 夜路 + 王后门路 + 支线奖励链
+node checks/a1-quests.mjs   支线能不能收场 + 办完之后回声会不会响
+node checks/a1-slots.mjs    说话的空够不够：每句至少 3 个空、每空至少 3 个选项
+node checks/a1-story.mjs    主线七段 + 五个结局 + 夜路 + 王后门路 + 支线奖励链
 node checks/a1-layers.mjs   口吻数据里写的每一句，规则里真的接住了吗
 node checks/a1-text.mjs     玩家看到的字：生 id、没填的模板、连续标点、没翻译的谓词
-node checks/a2-play.mjs     **不瞬移**把整局当玩家走一遍：主线 + 四个结局
+node checks/a2-play.mjs     **不瞬移**把整局当玩家走一遍：主线 + 五个结局（外加翻墙、御医记录、断约三条支路）
+                            换骰子再跑一遍：`A2_PLAY_SHIFT=4 node checks/a2-play.mjs`（0–5 都验过）
 node checks/a2-drive.mjs    引擎：重放、说话的空、回答是否不同、人称、菜单栈、快照、网页打包
 node checks/a2-fuzz.mjs     三个种子各连点 400 下（偏着对话和打架），查崩溃、不确定性和文字硬伤
 node checks/a2-web.mjs      用假 DOM 把网页那套代码跑一遍（`--dump` 打印那一屏）
-node checks/a2-lint.mjs     内容自检：菜单指向不存在的动作、办法挂在点不到的东西上、两条规则抢同一个触发、条件写错
+node checks/a2-lint.mjs     内容自检：写了但不会发生的东西（不认的键、点不到的动作、抢同一触发、Markdown 会露出来、支线完整度）
 node checks/a1-stats.mjs   数值：带判定的动作、一次随机走里的成长、四种属性有没有各自的活路
 node checks/a1-map.mjs     地图：从开局走得到几个地方、有没有“自己有出口却没人走进来”的段
 node checks/a1-facts.mjs   设了但没人读的事实；`once` 名字有没有重名
 node checks/a1-orphans.mjs 孤儿规则：数据里那句删了、规则还挂着，永远不会被触发
 node checks/a1-rewards.mjs 支线奖励有没有人跟进：拿到的东西，有没有人因为它说别的话
+node checks/a1-worst.mjs   最差玩法：只走路、不说话、不拿东西，能不能走到一个结局（三个种子都跑）
 node checks/a1-props.mjs   东西完不完整：能读的有没有字、能拿的有没有描写、每样有没有名字
 node checks/world.mjs       世界数据自检（坐标、出口、事实、秘密的 holders 和实际 knows 是否一致）
 node build/bundle.mjs       改完数据之后重新打包网页用的 world-data.js

@@ -256,6 +256,12 @@
               "fact": "door_weakened(player)"
             },
             "add": 2
+          },
+          {
+            "when": {
+              "fact": "door_would_not_budge(player)"
+            },
+            "add": 1
           }
         ]
       },
@@ -290,12 +296,15 @@
           ]
         },
         "failure": {
-          "text": "门纹丝不动，肩膀撞得生疼。",
+          "text": "门纹丝不动，肩膀撞得生疼。（撞到第三下你才看出来：这扇门是往里开的，你在往外顶。）",
           "changes": [
             {
               "add": "health",
               "of": "$actor",
               "by": -1
+            },
+            {
+              "now": "door_would_not_budge(player)"
             }
           ]
         }

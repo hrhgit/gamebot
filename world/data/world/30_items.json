@@ -9,6 +9,7 @@
       ],
       "desc": "几枚磨得看不清人脸的铜币，边上打了孔，大概被人串着使过。",
       "holder": "player",
+      "text": "孔是后来打的，得用锥子。打孔的人手很稳——这不是谁自己串着玩的。",
       "count": 3
     },
     "item:bread": {
@@ -27,7 +28,8 @@
         "tool"
       ],
       "desc": "一支浸过油的木桨，桨叶裂了一道缝，用麻绳缠着。",
-      "at": "loc:wharf"
+      "at": "loc:wharf",
+      "text": "桨柄上有一道裂，缝里塞过东西，又抠出来了。（塞过什么，看这个坑的形状，是一块铁。）"
     },
     "item:oar_chest": {
       "name": "船桨箱",
@@ -72,7 +74,8 @@
     "item:bowl_of_stew": {
       "name": "一碗炖菜",
       "traits": [
-        "food"
+        "food",
+        "portable"
       ],
       "desc": "汤是棕色的，里面有几块根菜和一点咸肉。还行。",
       "at": "loc:inn"
@@ -102,7 +105,8 @@
         "weapon"
       ],
       "desc": "短刃，刀背有锯，刀柄缠着鹿皮。握着很顺手。",
-      "at": "loc:pinewood_camp"
+      "at": "loc:pinewood_camp",
+      "text": "刀刃上有几个很小的豁口，大小一样。（是削什么东西削出来的，不是砍的。）"
     },
     "item:burnt_letter": {
       "name": "烧了一半的信",
@@ -111,7 +115,7 @@
         "readable"
       ],
       "desc": "半张信纸，边上是焦的。还能读出几行字。",
-      "at": "loc:south_lane_mid",
+      "at": "loc:chapel_altar",
       "text": "「……玛尔塔，我跟着他们过了桥，桥上有东西，他们没等。如果你收到这封，就当我没说过。别去问巴托，他……」\n后面全烧没了。"
     },
     "item:fishing_net": {
@@ -121,7 +125,8 @@
         "tool"
       ],
       "desc": "一张补到一半的网，网上还插着一根骨针。网眼里卡着几片鳞。",
-      "at": "loc:fisher_hut"
+      "at": "loc:fisher_hut",
+      "text": "网眼大小不齐，有几处是后来补的，用的线比原来的粗。（补的人手生。）"
     },
     "item:dried_herb": {
       "name": "干草药",
@@ -131,7 +136,8 @@
         "medicine"
       ],
       "desc": "一束扎好的干草，闻着苦。标签上写着『静心』。",
-      "at": "loc:herb_market"
+      "at": "loc:herb_market",
+      "text": "苦味里有一点凉。标签上的「静心」两个字是后来贴上去的，底下的字被刮掉了。"
     },
     "item:silver_ring": {
       "name": "银戒指",
@@ -140,7 +146,8 @@
         "valuable"
       ],
       "desc": "一枚素银戒指，内壁刻着一个名字，磨得只剩下前两个字：『埃德』。",
-      "at": "loc:lake_keeper_hut"
+      "at": "loc:lake_keeper_hut",
+      "text": "内圈刻着字，磨得快没了。数到第三下才认出来是个「埃」。"
     },
     "item:witch_salt": {
       "name": "巫婆的盐",
@@ -149,7 +156,8 @@
         "herb"
       ],
       "desc": "一小袋灰白的粗盐，里面有黑色的颗粒。捏在手里会发热。",
-      "at": "loc:witch_hut"
+      "at": "loc:witch_hut",
+      "text": "盐里有细的灰。不是脏——是拌进去的，拌得很匀。"
     },
     "item:iron_ingot": {
       "name": "一块铁锭",
@@ -177,7 +185,7 @@
         "drink"
       ],
       "desc": "一皮囊水，很清，一点味道都没有，也不像别的水那样会晃。",
-      "at": "loc:lake_shingle"
+      "at": "loc:lake_island"
     },
     "item:royal_seal": {
       "name": "王印",
@@ -187,7 +195,8 @@
         "money"
       ],
       "desc": "一枚小小的金印，刻着王国的纹样。押在纸上，一个字就能调动一个城。它压在一只翻倒的印盒下面，盒里垫着一层灰——很久没有人动过它了。",
-      "at": "loc:night_room"
+      "at": "loc:night_room",
+      "text": "印上的纹样是后来改过的：底下那层能看出另一只手的形状。"
     },
     "item:bone": {
       "name": "一根骨头",
@@ -261,7 +270,8 @@
         "grave"
       ],
       "desc": "一段小臂骨，半截还埋在土里。雨水把上面的泥冲掉了，露出很干净的骨头——太干净了，不像在土里待了二十年。",
-      "at": "loc:barrow_trench"
+      "at": "loc:barrow_below",
+      "text": "骨头上有牙印。不是野兽的——是人的，而且不多，只有几处。"
     },
     "item:bone_whistle": {
       "name": "骨哨",
@@ -270,7 +280,8 @@
         "tool"
       ],
       "desc": "一截钻了孔的骨头，吹起来只有气声。吹久了，后颈会发凉。",
-      "at": "loc:barrow_top"
+      "at": "loc:barrow_top",
+      "text": "吹口那一头被磨得很亮。有人天天在吹，而不是偶尔。"
     },
     "item:wet_ribbon": {
       "name": "湿的发带",
@@ -288,7 +299,8 @@
         "weapon"
       ],
       "desc": "一把用了很多年的铲子，刃口被土磨得圆钝。握着的时候手心会出汗。",
-      "at": "loc:barrow_below"
+      "at": "loc:barrow_below",
+      "text": "铲刃没开过，边上还有铸的时候留下的毛刺。（它从来没挖过土。）"
     },
     "item:tax_ledger": {
       "name": "税簿",
@@ -317,7 +329,8 @@
         "tool"
       ],
       "desc": "长长一卷麻绳，够从塔顶垂到二层。绳上打过几个结，都是会的打法。",
-      "at": "loc:castle_stables"
+      "at": "loc:castle_stables",
+      "text": "绳头打了三个结，第三个是死结。（打的人打到一半改了主意。）"
     },
     "item:apple": {
       "name": "一个酸苹果",
@@ -420,7 +433,8 @@
         "weapon"
       ],
       "desc": "一只锈成一片的铁矛头，杆子早烂了。刃上有一道很深的缺口。",
-      "at": "loc:cave_hall"
+      "at": "loc:cave_hall",
+      "text": "断口是新的。断在矛头根部的那一圈，是被人从里面别断的。"
     },
     "item:cave_pot": {
       "name": "洞里的陶罐",
@@ -604,7 +618,8 @@
         "herb"
       ],
       "desc": "挂在礼拜堂门后的一束草，是驱虫用的。闻着有一点发苦的甜味。",
-      "at": "loc:chapel"
+      "at": "loc:chapel",
+      "text": "扎得很紧，扎法跟别的草不一样——这一束是给人带走的，不是挂着晾的。"
     },
     "item:wreck_lantern": {
       "name": "船舱里的灯",
@@ -675,7 +690,8 @@
         "tool"
       ],
       "desc": "阿尔玛打的最后一把握手。刃口有一道细纹，是收火收急了留下的。握在手里比看着重。",
-      "holder": "char:smith"
+      "holder": "char:smith",
+      "text": "刀背上有几道敲打的痕。阿尔玛打刀的时候，会在最后一道上停一下。"
     },
     "item:inn_bed": {
       "name": "后堂那张床",

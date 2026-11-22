@@ -96,6 +96,8 @@ for (const c of people.characters) {
   if (c.attributes) one.attributes = c.attributes
   if (c.persona) one.persona = c.persona
   if (c.greeting) one.greeting = c.greeting
+  // text: 这个人身上"听得出什么"（listen 用 $target.text）。少了这一行，写了等于没写。
+  if (c.text) one.text = c.text
   if (c.greeting_when !== undefined) one.greeting_when = c.greeting_when
   // active: true 的角色不管玩家在哪，每拍都跑自己的规则（引擎认这个字段）
   if (c.active) one.active = true
@@ -157,6 +159,36 @@ for (const [id, it] of Object.entries(itemsOut)) {
 
 const unique = [...new Set(facts)]
 
+// ---- 字段自检：写了，但送到引擎了吗？ ----
+// 今天丢过两次：traits（地方自己的动作）、text（listen 念的那句话）。
+// 两次都是「content 里写了 → build 没送 → 引擎里没有」，而两头各自的检查都是绿的：
+//   content 这边验的是"写的东西对不对"，data 那边验的是"拿到的对不对"，**中间这一步没人看**。
+// 所以这里拿一份清单两边比——不能靠记，得写下来。
+const MUST_PASS = {
+  places: ['traits', 'desc', 'wait'],
+  characters: ['traits', 'text', 'active', 'wander', 'greeting', 'attributes'],
+  items: ['traits', 'text', 'fixed', 'desc', 'state'],
+}
+const lost = []
+const compare = (kind, sourceList, builtMap) => {
+  for (const entry of sourceList) {
+    const built = builtMap[entry.id]
+    if (!built) continue
+    for (const field of MUST_PASS[kind]) {
+      // "有"的判据必须和上面生成时的判据一模一样：空数组、空字符串都算没有。
+      // 否则这条自检会报一堆假阳（第一次跑就报了 3 条空值），然后就没人看了。
+      const value = entry[field]
+      const present = Array.isArray(value)
+        ? value.length > 0
+        : value !== undefined && value !== null && value !== ''
+      if (present && built[field] === undefined) lost.push(`${kind}: ${entry.id} 的 ${field}`)
+    }
+  }
+}
+compare('places', places.places, locations)
+compare('characters', people.characters, characters)
+compare('items', items.items, itemsOut)
+
 const written = [
   write('05_intro.json', { intro: places.intro, intro_note: places.start_after_intro }),
   write('10_locations.json', { start: 'loc:village_road_fork', locations }),
@@ -167,3 +199,8 @@ const written = [
 ]
 for (const line of written) console.log(line)
 console.log(`地点 ${Object.keys(locations).length} 个，角色 ${Object.keys(characters).length} 个，东西 ${Object.keys(itemsOut).length} 件，事实 ${unique.length} 条。`)
+if (lost.length) {
+  console.log(`\n写了但没送到引擎的字段：${lost.length} 处`)
+  for (const item of lost) console.log(`  · ${item}`)
+  process.exitCode = 1
+}

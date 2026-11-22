@@ -99,6 +99,7 @@ function play(game, seed, steps, startAt) {
   // 掷骰子、掉血、挡路这几条路一整局都压不到。
   if (startAt) setValueFact(game.get(state), 'at', 'player', startAt)
   const trace = []
+  const walked = new Set()
   const stages = new Set()
   let spoke = 0
   let finished = 0
@@ -162,10 +163,11 @@ function play(game, seed, steps, startAt) {
     stages.add(current.stage)
     const health = current.numbers['health(player)']
     if (typeof health === 'number' && health < 0) problem(`seed ${seed} 第 ${i} 步生命变成 ${health}`)
+    walked.add(whereIs(game.get(result.state), 'player'))
     trace.push({ choice: choice.id, text: result.text, said: result.said, replies: result.replies })
     state = result.state
   }
-  return { trace, stages, spoke, finished, fights }
+  return { trace, stages, spoke, finished, fights, places: walked }
 }
 
 const gameA = await createGame()
@@ -175,6 +177,7 @@ let totalSteps = 0
 let totalSpoke = 0
 let totalFights = 0
 const stages = new Set()
+const places = new Set()
 for (const seed of [1, 2, 3]) {
   // 有一局从桥南、有一局从狼窝边上开始：不然随机漫步几乎走不到敌人那儿，
   // 掷骰子、掉血、挡路这几条路一整局都压不到。
@@ -185,6 +188,7 @@ for (const seed of [1, 2, 3]) {
   totalSpoke += first.spoke
   totalFights += first.fights
   for (const stage of first.stages) stages.add(stage)
+  for (const place of first.places ?? []) places.add(place)
   if (first.trace.length !== second.trace.length) problem(`seed ${seed}：两遍走的步数不一样（${first.trace.length} / ${second.trace.length}）`)
   for (let i = 0; i < Math.min(first.trace.length, second.trace.length); i++) {
     const a = first.trace[i]
@@ -193,7 +197,10 @@ for (const seed of [1, 2, 3]) {
   }
 }
 
-console.log(`三个种子各 400 下：共 ${totalSteps} 步，说了 ${totalSpoke} 句话，掷了 ${totalFights} 次骰子，走到过的阶段：${[...stages].join('、') || '无'}。`)
+console.log(`三个种子各 400 下：共 ${totalSteps} 步，走过 ${places.size} 个不同的地方，说了 ${totalSpoke} 句话，掷了 ${totalFights} 次骰子，走到过的阶段：${[...stages].join('、') || '无'}。`)
+// “没有发现问题”只有在真的去过一些地方之后才有资格成立——
+// 一个在原地打转的随机游走也能跑满 1200 步、什么都不报。
+if (places.size < 10) problem(`随机游走只走到了 ${places.size} 个地方——这局其实在原地打转，“没有发现问题”不算数`)
 for (const text of problems) console.log(`- ${text}`)
 console.log(problems.length ? `${problems.length} 个问题。` : '没有发现问题。')
 process.exitCode = problems.length ? 1 : 0

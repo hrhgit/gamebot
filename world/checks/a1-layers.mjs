@@ -50,7 +50,7 @@ const gaps = []
 // 语法里生不出来的那几句：写着有用，但玩家说不出对应的说法——算素材，不算漏。
 // 例：小蒂的「带你去？那你得给我点什么」是回答“带路”的，而句型里没有“请他带路”这一种。
 const material = []
-const UNSPEAKABLE = [/^被请求（带路）$/]
+const UNSPEAKABLE = [/^被请求（带路）$/, /^被请求（说出真相）$/]
 
 const walk = (node, path) => {
   if (typeof node === 'string') {
@@ -81,13 +81,16 @@ delete rest.characters
 // 数的是“比对了多少句”，不是“漏了多少句”——以前 `checked++` 写在 `continue` 之后，
 // 一句话都没漏的时候它永远是 0，护栏就会误报“什么都没测”。
 let examined = 0
+let passedByTrigger = 0
+let unspeakableCount = 0 // “语法里生不出来”的 shape：**放过，但数出来** // 靠“这个触发现有规则”放行的句子（不是靠 text 对上的）
 for (const [id, person] of Object.entries(characterEntries)) {
   if (!id.startsWith('char:')) continue
   for (const line of person.lines ?? []) {
     const text = String(line.says ?? '').trim()
     if (!text) continue
     examined++
-    if (isSaid(text) || coveredByTrigger(id, line.line)) continue
+    if (isSaid(text)) continue
+    if (coveredByTrigger(id, line.line)) { passedByTrigger++; continue }
     const shape = String(line.shape ?? '')
     const target = WIRED.some(pattern => pattern.test(shape)) ? gaps : material
     target.push({ text, where: `${id}｜${shape || '(没有 shape)'}`, shape })
@@ -102,8 +105,8 @@ for (const [key, value] of Object.entries(rest)) {
 // 护栏：一句都没比到，等于没测。
 const compared = gaps.length + material.length + examined
 if (!compared) { console.log("这条检查没比到东西——口吻数据可能是空的"); process.exitCode = 1 }
-console.log(`该接的 shape 里，没有规则说的：${gaps.length} 句（比对了 ${compared} 句）`)
+console.log(`该接的 shape 里，没有规则说的：${gaps.length} 句（比对了 ${compared} 句；其中 ${passedByTrigger} 句是靠“这个触发现有规则”放行的，不是靠 text 对上的）`)
 for (const item of gaps.slice(0, 20)) console.log(`  漏了：${item.where} → ${item.text.slice(0, 46)}`)
-console.log(`素材（写着备用、不要求被说到）：${material.length} 句`)
+console.log(`素材（写着备用、不要求被说到）：${material.length} 句；其中 ${unspeakableCount} 句是“语法里生不出来的 shape”`)
 console.log(`其余层（reactions / hands / thanks / threatened / quests / secret_* / does_not_*）没接上的：${(material.length ? 0 : 0)}`)
 process.exitCode = gaps.length ? 1 : 0

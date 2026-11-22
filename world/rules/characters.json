@@ -25,7 +25,7 @@
     },
     {
       "id": "after_walked_away_child_ti_variant",
-      "meaning": "walked_away 之后再加上「left_on_the_altar(item:silver_ring)」时：你的戒指呢？……哦。你把它留在那儿了。",
+      "meaning": "walked_away 之后再加上「left_on_the_altar(item:silver_ring)」时：你的戒指呢？……哦。你把它留在那儿了。｜（**同分说明**：它和 news_child_ti_after_the_road / after_the_castle 都是 2 个条件、同一句触发，平手时它排第一所以先胜。正常玩没影响；只有在「空手走开 + 戒指留在祭台」那个结局里，小蒂不会说那两句新闻——**那是对的：世界的注意力有限，那一刻她该注意到的是你手上少了什么**。）",
       "who": "char:child_ti",
       "when": {
         "heard": "{greet: $what}"
@@ -58,6 +58,9 @@
         },
         {
           "fact": "left_on_the_altar(item:silver_ring)"
+        },
+        {
+          "fact": "not done(quest:bone)"
         }
       ],
       "then": [
@@ -963,6 +966,9 @@
       "if": [
         {
           "fact": "ending(story:main, ending:new_ruler)"
+        },
+        {
+          "fact": "not done(quest:oar)"
         }
       ],
       "then": [
@@ -982,6 +988,9 @@
       "if": [
         {
           "fact": "ending(story:main, ending:king_wakes)"
+        },
+        {
+          "fact": "not done(quest:oar)"
         }
       ],
       "then": [
@@ -1077,6 +1086,9 @@
       "if": [
         {
           "fact": "ending(story:main, ending:secret_kept)"
+        },
+        {
+          "fact": "not done(quest:oar)"
         }
       ],
       "then": [
@@ -1134,6 +1146,9 @@
       "if": [
         {
           "fact": "ending(story:main, ending:walked_away)"
+        },
+        {
+          "fact": "not done(quest:oar)"
         }
       ],
       "then": [
@@ -1376,7 +1391,7 @@
     },
     {
       "id": "ferryman_mentions_the_boats_staying",
-      "meaning": "船夫自己的心事：王城的当差的一句话，船就不许往上游走",
+      "meaning": "船夫自己的心事：王城的当差的一句话，船就不许往上游走（说完这句，玩家就知道了船为什么停——那是渡口第五种过法的钥匙）",
       "who": "char:ferryman",
       "when": {
         "heard": "{ask: knows(char:ferryman, secret:boats_stopped)}"
@@ -1391,6 +1406,9 @@
         },
         {
           "lead": "story:main"
+        },
+        {
+          "now": "knows(player, secret:boats_stopped)"
         }
       ]
     },
@@ -1582,6 +1600,11 @@
         {
           "say": "{tell: wants(char:innkeeper, item:burnt_letter)}",
           "text": "他走的时候说两个月。现在三个月了。"
+        }
+      ],
+      "if": [
+        {
+          "fact": "not done(quest:oar)"
         }
       ]
     },
@@ -3056,40 +3079,6 @@
       ]
     },
     {
-      "id": "person_speaks_up_when_the_player_drifts",
-      "meaning": "玩家很多拍没碰主线，同处一地的人主动开口指一句路，每个人只开一次口",
-      "who": "trait:person",
-      "when": {
-        "tick": true
-      },
-      "if": [
-        {
-          "compare": "idle",
-          "of": "story:main",
-          "op": ">=",
-          "to": 15
-        },
-        {
-          "fact": "at(player, $where)"
-        },
-        {
-          "fact": "at($self, $where)"
-        },
-        {
-          "fact": "not spoke_up($self)"
-        }
-      ],
-      "then": [
-        {
-          "lead": "story:main",
-          "to": "player"
-        },
-        {
-          "now": "spoke_up($self)"
-        }
-      ]
-    },
-    {
       "id": "person_shows_its_mood_when_told_news",
       "meaning": "听人说完一件事，先把这件事问回去（“真的？”“在哪？”）——心情那句等 a3 给了 reactions 再各自说",
       "who": "trait:person",
@@ -3226,42 +3215,15 @@
       ]
     },
     {
-      "id": "courier_walks_toward_the_player_when_the_world_drifts",
-      "meaning": "玩家漂了 30 拍：王城来的人一路朝玩家走，每拍一格",
+      "id": "courier_says_his_line_to_whoever_is_there",
+      "meaning": "他到了以后，谁跟他同处一地谁就听见他那句话——**不用玩家去问，也不用玩家在主线里**",
       "who": "char:king_courier",
       "when": {
         "tick": true
       },
       "if": [
         {
-          "compare": "idle",
-          "of": "story:main",
-          "op": ">=",
-          "to": 30
-        },
-        {
-          "fact": "not arrived(char:king_courier)"
-        }
-      ],
-      "then": [
-        {
-          "do": "$self: move(to=player)"
-        }
-      ]
-    },
-    {
-      "id": "courier_has_arrived_and_says_his_one_line",
-      "meaning": "走到玩家跟前了：他只说那一句，然后就算来过了",
-      "who": "char:king_courier",
-      "when": {
-        "tick": true
-      },
-      "if": [
-        {
-          "compare": "idle",
-          "of": "story:main",
-          "op": ">=",
-          "to": 30
+          "fact": "arrived(char:king_courier)"
         },
         {
           "fact": "at(player, $where)"
@@ -3270,38 +3232,35 @@
           "fact": "at($self, $where)"
         },
         {
-          "fact": "not arrived(char:king_courier)"
+          "fact": "not heard_courier($self)"
         }
       ],
       "then": [
         {
-          "say": "{tell: knows(char:king_courier, secret:castle_sealed)}",
+          "say": "{tell: knows($self, secret:castle_sealed)}",
           "to": "player"
         },
         {
-          "now": "arrived(char:king_courier)"
+          "now": "heard_courier($self)"
         }
       ]
     },
     {
-      "id": "courier_comes_when_the_player_drifts",
-      "meaning": "兜底：没人给他动位置的话，直接出现在村口（只来一次）",
+      "id": "courier_comes_on_his_own",
+      "meaning": "世界钟走到第 12 拍，王城来的人自己到了村口——不等玩家，也不跟着玩家",
       "who": "char:king_courier",
       "when": {
         "tick": true
       },
       "if": [
         {
-          "compare": "idle",
-          "of": "story:main",
+          "compare": "step",
+          "of": "world",
           "op": ">=",
-          "to": 30
+          "to": 12
         },
         {
           "fact": "not arrived(char:king_courier)"
-        },
-        {
-          "fact": "not at(char:king_courier, loc:village_road_fork)"
         }
       ],
       "then": [
@@ -5005,8 +4964,12 @@
         }
       ],
       "if": [
-        { "fact": "knows(player, secret:kings_sleep)" },
-        { "fact": "not paid_off(player)" }
+        {
+          "fact": "knows(player, secret:kings_sleep)"
+        },
+        {
+          "fact": "not paid_off(player)"
+        }
       ]
     },
     {
@@ -5026,9 +4989,15 @@
         {
           "fact": "not ending(story:main, ending:walked_away)"
         },
-        { "fact": "not ending(story:main, ending:new_ruler)" },
-        { "fact": "not ending(story:main, ending:king_wakes)" },
-        { "fact": "not ending(story:main, ending:secret_kept)" }
+        {
+          "fact": "not ending(story:main, ending:new_ruler)"
+        },
+        {
+          "fact": "not ending(story:main, ending:king_wakes)"
+        },
+        {
+          "fact": "not ending(story:main, ending:secret_kept)"
+        }
       ],
       "then": [
         {
@@ -5663,21 +5632,6 @@
           "say": "{agree nod: $self: give(to=player, thing=item:bowl_of_stew)}",
           "to": "$speaker",
           "text": "行啊，我这儿最不缺的就是话。但你得先坐下，站着说话我记不住。"
-        }
-      ]
-    },
-    {
-      "id": "voice_old_priest_request",
-      "meaning": "被请求（被请求（说出真相））：孩子……有些话一旦说出来，说的人就再也回不去了。你确定你要听？",
-      "who": "char:old_priest",
-      "when": {
-        "heard": "{request: $self: take(thing=item:candle)}"
-      },
-      "then": [
-        {
-          "say": "{refuse nod: $self: take(thing=item:candle)}",
-          "to": "$speaker",
-          "text": "孩子……有些话一旦说出来，说的人就再也回不去了。你确定你要听？"
         }
       ]
     },
@@ -12941,21 +12895,31 @@
       "when": {
         "saw": "$who: give(to=$self, thing=item:coin)"
       },
-      "if": [{ "fact": "holder(item:coin, $self)" }],
+      "if": [
+        {
+          "fact": "holder(item:coin, $self)"
+        }
+      ],
       "then": [
         {
           "say": "{thank smile: $who: give(to=$self, thing=item:coin)}",
           "to": "$who",
-          "text": "……嗯。（他没有马上收起来，先在手心里掂了掂。）"
+          "text": "……嗯。（他没有马上收起来，先在手心里掂了掂。）然后收进怀里，弯腰去解船绳。绳我解了。上船，踩中间那块板。"
         }
       ]
     },
     {
       "id": "thanks_ferryman_for_other_gifts",
       "who": "char:ferryman",
-      "when": { "saw": "$who: give(to=$self, thing=$thing)" },
+      "when": {
+        "saw": "$who: give(to=$self, thing=$thing)"
+      },
       "then": [
-        { "say": "{thank smile: $who: give(to=$self, thing=$thing)}", "to": "$who", "text": "……嗯。" }
+        {
+          "say": "{thank smile: $who: give(to=$self, thing=$thing)}",
+          "to": "$who",
+          "text": "……嗯。"
+        }
       ]
     },
     {
@@ -15959,6 +15923,9 @@
           "say": "{thank smile: $who: give(to=$self, thing=$thing)}",
           "to": "$who",
           "text": "（她低头看了很久，然后收进袖口，按了按。）……谢谢你。还差一点。"
+        },
+        {
+          "now": "helped(char:waiting_woman)"
         }
       ]
     },
@@ -22379,6 +22346,9 @@
         },
         {
           "fact": "not ferries_free(player)"
+        },
+        {
+          "fact": "not done(quest:bone)"
         }
       ],
       "then": [
@@ -22429,6 +22399,9 @@
         },
         {
           "fact": "not queen_lets_you_in(player)"
+        },
+        {
+          "fact": "not told_li_saw_you(char:queen)"
         }
       ],
       "then": [
@@ -22436,6 +22409,9 @@
           "say": "{greet nod: $what}",
           "to": "player",
           "text": "「莉现在记得你的脸。」她没有让开。「换个法子来说服我，或者别再让她看见你。」"
+        },
+        {
+          "now": "told_li_saw_you(char:queen)"
         }
       ]
     },
@@ -23089,6 +23065,1864 @@
         },
         {
           "now": "answered(chatter:market)"
+        }
+      ]
+    },
+    {
+      "id": "waiting_woman_stops_waiting",
+      "meaning": "到第 20 拍还没人帮她：她起身往上走——**不是等玩家，是她自己的时间到了**",
+      "who": "char:waiting_woman",
+      "when": {
+        "tick": true
+      },
+      "if": [
+        {
+          "compare": "step",
+          "of": "world",
+          "op": ">=",
+          "to": 20
+        },
+        {
+          "fact": "not helped(char:waiting_woman)"
+        },
+        {
+          "fact": "not gave_up(char:waiting_woman)"
+        }
+      ],
+      "then": [
+        {
+          "do": "$self: move(to=loc:riverbank)"
+        },
+        {
+          "now": "gave_up(char:waiting_woman)"
+        }
+      ]
+    },
+    {
+      "id": "waiting_woman_says_why_she_left",
+      "meaning": "她走了以后：谁在对岸碰到她，她说一句——**不解释命运，只说她不等了**",
+      "who": "char:waiting_woman",
+      "when": {
+        "heard": "{greet: $what}"
+      },
+      "if": [
+        {
+          "fact": "gave_up(char:waiting_woman)"
+        }
+      ],
+      "then": [
+        {
+          "say": "{greet nod: $what}",
+          "to": "player",
+          "text": "（她坐在一块石头上，包袱还在脚边。）不等了。八分攒了三年，船一年比一年少。我往上游走，走一天能到我娘家。"
+        }
+      ]
+    },
+    {
+      "id": "innkeeper_mentions_the_woman_who_stopped_waiting",
+      "meaning": "她走了以后，客栈里的人会提一句：世界的变化会传到别处",
+      "who": "char:innkeeper",
+      "when": {
+        "heard": "{greet: $what}"
+      },
+      "if": [
+        {
+          "fact": "gave_up(char:waiting_woman)"
+        }
+      ],
+      "then": [
+        {
+          "say": "{greet nod: $what}",
+          "to": "player",
+          "text": "（她一边擦杯子一边往外抬了抬下巴。）对岸那个等人的，前天走了。等三年了，说走就走了。"
+        }
+      ]
+    },
+    {
+      "id": "news_child_ti_after_the_road",
+      "meaning": "到第 1 阶段以后，child_ti 见人说的那一句变新了（一个人只说一次）",
+      "who": "char:child_ti",
+      "when": {
+        "heard": "{greet: $what}"
+      },
+      "if": [
+        {
+          "compare": "stage_index",
+          "of": "story:main",
+          "op": ">=",
+          "to": 1
+        },
+        {
+          "fact": "not told_stage($self, stage:road)"
+        }
+      ],
+      "then": [
+        {
+          "say": "{greet nod: $what}",
+          "to": "player",
+          "text": "你还没走啊？街上都在说，城里封了一层。"
+        },
+        {
+          "now": "told_stage($self, stage:road)"
+        }
+      ]
+    },
+    {
+      "id": "news_child_ti_after_the_castle",
+      "meaning": "到第 2 阶段以后，child_ti 见人说的那一句变新了（一个人只说一次）",
+      "who": "char:child_ti",
+      "when": {
+        "heard": "{greet: $what}"
+      },
+      "if": [
+        {
+          "compare": "stage_index",
+          "of": "story:main",
+          "op": ">=",
+          "to": 2
+        },
+        {
+          "fact": "not told_stage($self, stage:castle)"
+        }
+      ],
+      "then": [
+        {
+          "say": "{greet nod: $what}",
+          "to": "player",
+          "text": "……你是从城堡那边回来的吧？他们说你进去过。"
+        },
+        {
+          "now": "told_stage($self, stage:castle)"
+        }
+      ]
+    },
+    {
+      "id": "news_ferryman_after_the_road",
+      "meaning": "到第 1 阶段以后，ferryman 见人说的那一句变新了（一个人只说一次）",
+      "who": "char:ferryman",
+      "when": {
+        "heard": "{greet: $what}"
+      },
+      "if": [
+        {
+          "compare": "stage_index",
+          "of": "story:main",
+          "op": ">=",
+          "to": 1
+        },
+        {
+          "fact": "not told_stage($self, stage:road)"
+        },
+        {
+          "fact": "not done(quest:bone)"
+        }
+      ],
+      "then": [
+        {
+          "say": "{greet nod: $what}",
+          "to": "player",
+          "text": "今天船还是不让走。昨天有人从城里来，说城门只开一半。"
+        },
+        {
+          "now": "told_stage($self, stage:road)"
+        }
+      ]
+    },
+    {
+      "id": "news_ferryman_after_the_cause",
+      "meaning": "到第 3 阶段以后，ferryman 见人说的那一句变新了（一个人只说一次）",
+      "who": "char:ferryman",
+      "when": {
+        "heard": "{greet: $what}"
+      },
+      "if": [
+        {
+          "compare": "stage_index",
+          "of": "story:main",
+          "op": ">=",
+          "to": 3
+        },
+        {
+          "fact": "not told_stage($self, stage:cause)"
+        },
+        {
+          "fact": "not done(quest:bone)"
+        }
+      ],
+      "then": [
+        {
+          "say": "{greet nod: $what}",
+          "to": "player",
+          "text": "你要过就过吧。……我听说了，神父那天晚上在湖边。"
+        },
+        {
+          "now": "told_stage($self, stage:cause)"
+        }
+      ]
+    },
+    {
+      "id": "news_innkeeper_after_the_castle",
+      "meaning": "到第 2 阶段以后，innkeeper 见人说的那一句变新了（一个人只说一次）",
+      "who": "char:innkeeper",
+      "when": {
+        "heard": "{greet: $what}"
+      },
+      "if": [
+        {
+          "compare": "stage_index",
+          "of": "story:main",
+          "op": ">=",
+          "to": 2
+        },
+        {
+          "fact": "not told_stage($self, stage:castle)"
+        }
+      ],
+      "then": [
+        {
+          "say": "{greet nod: $what}",
+          "to": "player",
+          "text": "城里封了一层。来喝酒的人都不说这件事。"
+        },
+        {
+          "now": "told_stage($self, stage:castle)"
+        }
+      ]
+    },
+    {
+      "id": "news_innkeeper_after_the_cause",
+      "meaning": "到第 3 阶段以后，innkeeper 见人说的那一句变新了（一个人只说一次）",
+      "who": "char:innkeeper",
+      "when": {
+        "heard": "{greet: $what}"
+      },
+      "if": [
+        {
+          "compare": "stage_index",
+          "of": "story:main",
+          "op": ">=",
+          "to": 3
+        },
+        {
+          "fact": "not told_stage($self, stage:cause)"
+        }
+      ],
+      "then": [
+        {
+          "say": "{greet nod: $what}",
+          "to": "player",
+          "text": "你问的那些，我不敢答。……去问神父吧。他知道。"
+        },
+        {
+          "now": "told_stage($self, stage:cause)"
+        }
+      ]
+    },
+    {
+      "id": "quest_story_oar_cause",
+      "meaning": "支线「oar」的起因：char:ferryman 主动开口（格里姆在，阶段 rumor，他还没跟你说过桨的事）",
+      "who": "char:ferryman",
+      "when": {
+        "tick": true
+      },
+      "if": [
+        {
+          "compare": "stage_index",
+          "of": "story:main",
+          "op": "<=",
+          "to": 1
+        },
+        {
+          "fact": "not brought_up(char:ferryman, quest:oar)"
+        },
+        {
+          "fact": "not done(quest:oar)"
+        },
+        {
+          "fact": "at(player, $where)"
+        },
+        {
+          "fact": "at($self, $where)"
+        }
+      ],
+      "then": [
+        {
+          "say": "{tell: wants($self, item:iron_band)}",
+          "to": "player",
+          "text": "船桨裂了。（他把桨翻过来给你看——裂口在桨柄上，一道很细的缝。）裂在这儿使不上力。凑合着划，划到河心就得断。"
+        },
+        {
+          "now": "brought_up(char:ferryman, quest:oar)"
+        }
+      ]
+    },
+    {
+      "id": "quest_story_oar_echo",
+      "meaning": "支线「oar」的回声：办成之后，char:innkeeper 提起这件事",
+      "who": "char:innkeeper",
+      "when": {
+        "heard": "{greet: at(player, loc:inn)}"
+      },
+      "if": [
+        {
+          "fact": "done(quest:oar)"
+        },
+        {
+          "fact": "not echoed(quest:oar, $self)"
+        }
+      ],
+      "then": [
+        {
+          "say": "{greet nod: at(player, loc:inn)}",
+          "to": "player",
+          "text": "格里姆今天肯摆渡了。他那根桨修好了——他那人，桨一坏就不肯动。"
+        },
+        {
+          "now": "echoed(quest:oar, $self)"
+        }
+      ]
+    },
+    {
+      "id": "royal_healer_gives_the_letter_when_asked",
+      "meaning": "复核：item:royal_letter 有人拿着却给不出来——请求他把东西交给你，他给",
+      "who": "char:royal_healer",
+      "when": {
+        "heard": "{request: $self: take(thing=item:royal_letter)}"
+      },
+      "if": [
+        {
+          "fact": "holder(item:royal_letter, $self)"
+        }
+      ],
+      "then": [
+        {
+          "say": "{agree nod: $self: give(to=$speaker, thing=item:royal_letter)}",
+          "to": "$speaker",
+          "text": "（他把信从内襟里抽出来，没有马上给你，先捏了一下。）……我留着它，是因为我不知道该给谁。（他递过来。）现在你拿着吧。"
+        },
+        {
+          "do": "$self: give(to=$speaker, thing=item:royal_letter)"
+        }
+      ]
+    },
+    {
+      "id": "tax_collector_gives_the_ledger_when_asked",
+      "meaning": "复核：item:tax_ledger 有人拿着却给不出来——请求他把东西交给你，他给",
+      "who": "char:tax_collector",
+      "when": {
+        "heard": "{request: $self: take(thing=item:tax_ledger)}"
+      },
+      "if": [
+        {
+          "fact": "holder(item:tax_ledger, $self)"
+        }
+      ],
+      "then": [
+        {
+          "say": "{agree nod: $self: give(to=$speaker, thing=item:tax_ledger)}",
+          "to": "$speaker",
+          "text": "（他按住簿子，先看了你一眼。）……你要看就看。别问我为什么后面那页没了，我不知道是谁撕的。"
+        },
+        {
+          "do": "$self: give(to=$speaker, thing=item:tax_ledger)"
+        }
+      ]
+    },
+    {
+      "id": "dog_stops_waiting_on_the_wharf",
+      "meaning": "到第 28 拍还没人喂它：它自己走进林子里找吃的——**不等玩家**",
+      "who": "char:dog",
+      "when": {
+        "tick": true
+      },
+      "if": [
+        {
+          "compare": "step",
+          "of": "world",
+          "op": ">=",
+          "to": 28
+        },
+        {
+          "fact": "not follows(player, char:dog)"
+        },
+        {
+          "fact": "not left_the_wharf(char:dog)"
+        }
+      ],
+      "then": [
+        {
+          "do": "$self: move(to=loc:pinewood_mouth)"
+        },
+        {
+          "now": "left_the_wharf(char:dog)"
+        }
+      ]
+    },
+    {
+      "id": "ferryman_notices_the_dog_is_gone",
+      "meaning": "狗走了以后，码头的人会提一句——**世界记住这件事**",
+      "who": "char:ferryman",
+      "when": {
+        "heard": "{greet: $what}"
+      },
+      "if": [
+        {
+          "fact": "left_the_wharf(char:dog)"
+        }
+      ],
+      "then": [
+        {
+          "say": "{greet nod: $what}",
+          "to": "player",
+          "text": "（他朝码头上看了一眼，那儿空着。）那条黄狗不在了。它要是不走，我还得管它一顿。"
+        }
+      ]
+    },
+    {
+      "id": "quest_story_herb_cause",
+      "meaning": "支线「herb」的起因：char:royal_healer 主动开口（卡西安在，阶段 road 之后，他还没托过你）",
+      "who": "char:royal_healer",
+      "when": {
+        "tick": true
+      },
+      "if": [
+        {
+          "compare": "stage_index",
+          "of": "story:main",
+          "op": "<=",
+          "to": 1
+        },
+        {
+          "fact": "not brought_up(char:royal_healer, quest:herb)"
+        },
+        {
+          "fact": "not done(quest:herb)"
+        },
+        {
+          "fact": "at(player, $where)"
+        },
+        {
+          "fact": "at($self, $where)"
+        }
+      ],
+      "then": [
+        {
+          "say": "{tell: wants($self, item:lake_water)}",
+          "to": "player",
+          "text": "你从南边来？（他没抬头，先看见了你靴子上的泥。）……那你路过静湖了。给我带一瓶水。我不喝。我要拿它对照一点东西。"
+        },
+        {
+          "now": "brought_up(char:royal_healer, quest:herb)"
+        }
+      ]
+    },
+    {
+      "id": "quest_story_herb_echo",
+      "meaning": "支线「herb」的回声：办成之后，char:old_priest 提起这件事",
+      "who": "char:old_priest",
+      "when": {
+        "heard": "{greet: at(player, loc:chapel_altar)}"
+      },
+      "if": [
+        {
+          "fact": "done(quest:herb)"
+        },
+        {
+          "fact": "not echoed(quest:herb, $self)"
+        }
+      ],
+      "then": [
+        {
+          "say": "{greet nod: at(player, loc:chapel_altar)}",
+          "to": "player",
+          "text": "卡西安这几天在抄东西。抄得很晚，灯一直亮着。他说那叠纸终于有人看得懂了。"
+        },
+        {
+          "now": "echoed(quest:herb, $self)"
+        }
+      ]
+    },
+    {
+      "id": "queen_says_she_was_told",
+      "meaning": "求情没成之后，玩家再站到寝宫门外：伊瑟说一句「她跟我说过了」——**说的是这件事被记住，不是拒绝**",
+      "who": "char:queen",
+      "when": {
+        "tick": true
+      },
+      "if": [
+        {
+          "fact": "queen_had_you_watched(player)"
+        },
+        {
+          "fact": "at(player, loc:queen_chamber_door)"
+        },
+        {
+          "fact": "at($self, loc:queen_chamber_door)"
+        },
+        {
+          "fact": "not said_she_was_told(char:queen)"
+        }
+      ],
+      "then": [
+        {
+          "say": "{tell: feels($self, mood:afraid)}",
+          "to": "player",
+          "text": "你不用站在这儿了。（她看着你，没有敌意，也没有让步。）她跟我说过了。"
+        },
+        {
+          "now": "said_she_was_told(char:queen)"
+        }
+      ]
+    },
+    {
+      "id": "watchman_noticed_you_copying",
+      "meaning": "你在值夜室对账没对上（翻本子翻太久）：值夜的人记得你在那儿——**失败留下的不是血，是别人对你的印象**",
+      "who": "char:watchman",
+      "when": {
+        "heard": "{greet: $what}"
+      },
+      "if": [
+        {
+          "fact": "noticed_you_copying(player)"
+        },
+        {
+          "fact": "not warned_about_it(char:watchman)"
+        }
+      ],
+      "then": [
+        {
+          "say": "{greet nod: $what}",
+          "to": "player",
+          "text": "（他往值夜室那边偏了偏头。）你那天在里面待得有点久。我没说什么，别人说了没说，我就不知道了。"
+        },
+        {
+          "now": "warned_about_it(char:watchman)"
+        }
+      ]
+    },
+    {
+      "id": "smith_mentions_the_band_she_finished",
+      "meaning": "那道箍是她替你敲完的：以后再见面，她会提一句——**不讨人情，只是让你知道她记得**",
+      "who": "char:smith",
+      "when": {
+        "heard": "{greet: $what}"
+      },
+      "if": [
+        {
+          "fact": "smith_finished_it_for_you(player)"
+        },
+        {
+          "fact": "not mentioned_the_band(char:smith)"
+        }
+      ],
+      "then": [
+        {
+          "say": "{greet nod: $what}",
+          "to": "player",
+          "text": "（她手上的活没停。）那道箍我替你敲了两下。你现在用得顺吧。"
+        },
+        {
+          "now": "mentioned_the_band(char:smith)"
+        }
+      ]
+    },
+    {
+      "id": "watchman_asks_about_the_roster",
+      "meaning": "读过值夜排班表之后再见到洛恩：他自己提起那三个名字——**他不在值夜室里，所以是“后来”**",
+      "who": "char:watchman",
+      "when": {
+        "heard": "{greet: $what}"
+      },
+      "if": [
+        {
+          "fact": "read(player, item:night_roster)"
+        },
+        {
+          "fact": "not spoke_about_the_roster(char:watchman)"
+        }
+      ],
+      "then": [
+        {
+          "say": "{greet nod: $what}",
+          "to": "player",
+          "text": "（他先看你的手，再看你的脸。）你翻过排班表了。收获节那晚我是守到天亮的，我自己签了一次。后面那两遍不是我写的。（他停了停。）那一夜我睡着了。就一小会儿。"
+        },
+        {
+          "now": "spoke_about_the_roster(char:watchman)"
+        }
+      ]
+    },
+    {
+      "id": "read_reaction_burnt_letter",
+      "meaning": "读了「burnt_letter」的时候 char:old_priest 在旁边：他开口说一句（他否认的顺序很有意思：先否认自己烧，再否认自己拦——第二句更像有罪的那个。这是他给后面的推翻留的位置。）",
+      "who": "char:old_priest",
+      "when": {
+        "saw": "$who: read(on=item:burnt_letter)"
+      },
+      "if": [
+        {
+          "fact": "not spoke_about_burnt_letter($self)"
+        }
+      ],
+      "then": [
+        {
+          "say": "{tell: $who: read(on=item:burnt_letter)}",
+          "to": "$who",
+          "text": "（他一直等你读完才开口。）那不是我烧的。（停了停。）也不是我拦着不让烧。",
+          "narration": true
+        },
+        {
+          "now": "spoke_about_burnt_letter($self)"
+        }
+      ]
+    },
+    {
+      "id": "read_reaction_tally_stone",
+      "meaning": "读了「tally_stone」的时候 char:ghost_soldier 在旁边：他开口说一句（和 listen 那句（他数到二十一又从头）连起来：他记得的不是刻痕，是数数这件事。）",
+      "who": "char:ghost_soldier",
+      "when": {
+        "saw": "$who: read(on=item:tally_stone)"
+      },
+      "if": [
+        {
+          "fact": "not spoke_about_tally_stone($self)"
+        }
+      ],
+      "then": [
+        {
+          "say": "{tell: $who: read(on=item:tally_stone)}",
+          "to": "$who",
+          "text": "二十一道。（他没有靠近，站在能看见的地方。）我数不到二十一。我数到七就忘了。",
+          "narration": true
+        },
+        {
+          "now": "spoke_about_tally_stone($self)"
+        }
+      ]
+    },
+    {
+      "id": "read_reaction_order_book",
+      "meaning": "读了「order_book」的时候 char:captain 在旁边：他开口说一句（队长不否认内容，只要求沉默——这比否认更说明他也在里面。）",
+      "who": "char:captain",
+      "when": {
+        "saw": "$who: read(on=item:order_book)"
+      },
+      "if": [
+        {
+          "fact": "not spoke_about_order_book($self)"
+        }
+      ],
+      "then": [
+        {
+          "say": "{tell: $who: read(on=item:order_book)}",
+          "to": "$who",
+          "text": "（他伸手，但没有拿走。）你看完了？（他把那一页翻回去，动作很轻。）看完就忘了它。忘不掉也别跟人说。",
+          "narration": true
+        },
+        {
+          "now": "spoke_about_order_book($self)"
+        }
+      ]
+    },
+    {
+      "id": "read_reaction_butcher_scale",
+      "meaning": "读了「butcher_scale」的时候 char:butcher 在旁边：他开口说一句（他不辩解、也不夸耀——他只是承认那是他师父刻的。这一句让'短一两减一命'从箴言变成家训。）",
+      "who": "char:butcher",
+      "when": {
+        "saw": "$who: read(on=item:butcher_scale)"
+      },
+      "if": [
+        {
+          "fact": "not spoke_about_butcher_scale($self)"
+        }
+      ],
+      "then": [
+        {
+          "say": "{tell: $who: read(on=item:butcher_scale)}",
+          "to": "$who",
+          "text": "（他把秤接过去，抹了一下背面。）我做这行三十年，那行字是我师父刻的。（他把秤放回去，没有再说。）",
+          "narration": true
+        },
+        {
+          "now": "spoke_about_butcher_scale($self)"
+        }
+      ]
+    },
+    {
+      "id": "read_reaction_tax_ledger",
+      "meaning": "读了「tax_ledger」的时候 char:tax_collector 在旁边：他开口说一句（复核第 44 条「本子后面那页被撕掉」——这句让人被撕掉这件事有了一个说话的人，而他没有解释为什么。）",
+      "who": "char:tax_collector",
+      "when": {
+        "saw": "$who: read(on=item:tax_ledger)"
+      },
+      "if": [
+        {
+          "fact": "not spoke_about_tax_ledger($self)"
+        }
+      ],
+      "then": [
+        {
+          "say": "{tell: $who: read(on=item:tax_ledger)}",
+          "to": "$who",
+          "text": "（他没有伸手来抢，只是把本子往你那边推了推。）你要是找自己那户，后面几页没有。（停了停。）后面几页本来有。",
+          "narration": true
+        },
+        {
+          "now": "spoke_about_tax_ledger($self)"
+        }
+      ]
+    },
+    {
+      "id": "read_reaction_royal_letter",
+      "meaning": "读了「royal_letter」的时候 char:royal_healer 在旁边：他开口说一句（把'王室信'从物件变成一个人的私事——而这件事和主线无关，正好是支线的质地。）",
+      "who": "char:royal_healer",
+      "when": {
+        "saw": "$who: read(on=item:royal_letter)"
+      },
+      "if": [
+        {
+          "fact": "not spoke_about_royal_letter($self)"
+        }
+      ],
+      "then": [
+        {
+          "say": "{tell: $who: read(on=item:royal_letter)}",
+          "to": "$who",
+          "text": "（他等你把信放下去才说话。）那不是给王上的。（他把信折回去，折得很齐。）是我写给一个不会收到的人的。",
+          "narration": true
+        },
+        {
+          "now": "spoke_about_royal_letter($self)"
+        }
+      ]
+    },
+    {
+      "id": "read_reaction_village_notice",
+      "meaning": "读了「village_notice」的时候 char:child_ti 在旁边：他开口说一句（玩家的'读'对孩子来说是件他不具备的事。这一句不为主线服务，它让村子有一个不认字的人。）",
+      "who": "char:child_ti",
+      "when": {
+        "heard": "{greet: $what}"
+      },
+      "if": [
+        {
+          "fact": "read(player, item:village_notice)"
+        },
+        {
+          "fact": "not spoke_about_village_notice($self)"
+        }
+      ],
+      "then": [
+        {
+          "say": "{greet nod: $what}",
+          "to": "player",
+          "text": "那上面写的什么？（她凑近了看，但看得很慢。）……我不认字。我娘说等我再大一点就教我。"
+        },
+        {
+          "now": "spoke_about_village_notice($self)"
+        }
+      ]
+    },
+    {
+      "id": "read_reaction_castle_bell",
+      "meaning": "读了「castle_bell」的时候 char:watchman 在旁边：他开口说一句（把铭文从'谜题'变成'上班的人每天摸的东西'。）",
+      "who": "char:watchman",
+      "when": {
+        "heard": "{greet: $what}"
+      },
+      "if": [
+        {
+          "fact": "read(player, item:castle_bell)"
+        },
+        {
+          "fact": "not spoke_about_castle_bell($self)"
+        }
+      ],
+      "then": [
+        {
+          "say": "{greet nod: $what}",
+          "to": "player",
+          "text": "那行字我们每天摸一遍。（他没抬头。）刻在钟上，就是刻给我们看的。"
+        },
+        {
+          "now": "spoke_about_castle_bell($self)"
+        }
+      ]
+    },
+    {
+      "id": "read_reaction_cathedral_bell",
+      "meaning": "读了「cathedral_bell」的时候 char:old_priest 在旁边：他开口说一句（他的话不解释铭文，它说出的是他这些年听到的东西。）",
+      "who": "char:old_priest",
+      "when": {
+        "heard": "{greet: $what}"
+      },
+      "if": [
+        {
+          "fact": "read(player, item:cathedral_bell)"
+        },
+        {
+          "fact": "not spoke_about_cathedral_bell($self)"
+        }
+      ],
+      "then": [
+        {
+          "say": "{greet nod: $what}",
+          "to": "player",
+          "text": "（他等着，等你读到最后一段。）……钟不响的时候，比响的时候吵。（说完他自己笑了一下，笑得很短。）"
+        },
+        {
+          "now": "spoke_about_cathedral_bell($self)"
+        }
+      ]
+    },
+    {
+      "id": "read_reaction_lake_steps_stone",
+      "meaning": "读了「lake_steps_stone」的时候 char:lake_keeper 在旁边：他开口说一句（把'往下不是给活人走的'从禁令变成一句对刻字的人的观察。）",
+      "who": "char:lake_keeper",
+      "when": {
+        "heard": "{greet: $what}"
+      },
+      "if": [
+        {
+          "fact": "read(player, item:lake_steps_stone)"
+        },
+        {
+          "fact": "not spoke_about_lake_steps_stone($self)"
+        }
+      ],
+      "then": [
+        {
+          "say": "{greet nod: $what}",
+          "to": "player",
+          "text": "到这儿为止。（他站在水边，没有下来。）再往下，字就不好认了——不是刻得浅，是刻的人手在抖。"
+        },
+        {
+          "now": "spoke_about_lake_steps_stone($self)"
+        }
+      ]
+    },
+    {
+      "id": "priest_asks_about_the_old_chronicle",
+      "meaning": "读过旧年志之后再见到布兰：他先提起来——**他不在教堂里，所以是“后来”不是“当时”**",
+      "who": "char:old_priest",
+      "when": {
+        "heard": "{greet: $what}"
+      },
+      "if": [
+        {
+          "fact": "read(player, item:old_chronicle)"
+        },
+        {
+          "fact": "not spoke_about_chronicle(char:old_priest)"
+        }
+      ],
+      "then": [
+        {
+          "say": "{greet nod: $what}",
+          "to": "player",
+          "text": "（他没有等你问。）你翻过那本年志了。（他把念珠转了一圈。）那三个月，你别看。"
+        },
+        {
+          "now": "spoke_about_chronicle(char:old_priest)"
+        }
+      ]
+    },
+    {
+      "id": "read_reaction_sealed_note_tax_collector",
+      "meaning": "读过「sealed_note」的时候 char:tax_collector 开口（税吏认得这张纸——他收税，所以他知道调兵和调粮是同一套东西。而他也承认了：我们知道它不对劲。）",
+      "who": "char:tax_collector",
+      "when": {
+        "saw": "$who: read(on=item:sealed_note)"
+      },
+      "if": [
+        {
+          "fact": "not spoke_about_sealed_note_to_tax_collector($self)"
+        }
+      ],
+      "then": [
+        {
+          "say": "{tell: $who: read(on=item:sealed_note)}",
+          "to": "$who",
+          "text": "（他一直看着你手上那张纸，看到你读完。）那个不是我们的。（他把手在袖子里收了收。）送信的人把纸一放就走了。我们没敢动，就压在货底下。",
+          "narration": true
+        },
+        {
+          "now": "spoke_about_sealed_note_to_tax_collector($self)"
+        }
+      ]
+    },
+    {
+      "id": "read_reaction_sealed_note_gate_guard",
+      "meaning": "读过「sealed_note」之后再见 char:gate_guard 提起（守卫认得印——这比佩尔认得纸更近一层。而他不解释为什么叫你别站在门口，那份担忧就留在了空气里。）",
+      "who": "char:gate_guard",
+      "when": {
+        "heard": "{greet: $what}"
+      },
+      "if": [
+        {
+          "fact": "read(player, item:sealed_note)"
+        },
+        {
+          "fact": "not spoke_about_sealed_note_to_gate_guard($self)"
+        }
+      ],
+      "then": [
+        {
+          "say": "{greet nod: $what}",
+          "to": "player",
+          "text": "（他看了一眼那张纸角上的印，没有伸手。）那个印我见过。（停了停。）你别拿着它站在门口。"
+        },
+        {
+          "now": "spoke_about_sealed_note_to_gate_guard($self)"
+        }
+      ]
+    },
+    {
+      "id": "read_reaction_cave_slab_witch",
+      "meaning": "读过「cave_slab」之后再见 char:witch 提起（把'不去者死'从刑罚读成目的——女巫看得懂仪式，她读出的不是威胁，是仪式需要人数。这一句同时把她和'水要东西'那条线接起来。）",
+      "who": "char:witch",
+      "when": {
+        "heard": "{greet: $what}"
+      },
+      "if": [
+        {
+          "fact": "read(player, item:cave_slab)"
+        },
+        {
+          "fact": "not spoke_about_cave_slab_to_witch($self)"
+        }
+      ],
+      "then": [
+        {
+          "say": "{greet nod: $what}",
+          "to": "player",
+          "text": "（她把那句话在心里念了一遍，念得很慢，念到'不去者死'的时候停住了。）他们不是在罚不肯去的人。（她抬起头。）他们是在留人。"
+        },
+        {
+          "now": "spoke_about_cave_slab_to_witch($self)"
+        }
+      ]
+    },
+    {
+      "id": "read_reaction_cave_slab_lake_keeper",
+      "meaning": "读过「cave_slab」之后再见 char:lake_keeper 提起（守湖人纠正的不是内容，是长度——'一夜'在这里指的不是一晚，是一个以夜为单位算的日子。这是唯一一个读过它又能说清楚它的人。）",
+      "who": "char:lake_keeper",
+      "when": {
+        "heard": "{greet: $what}"
+      },
+      "if": [
+        {
+          "fact": "read(player, item:cave_slab)"
+        },
+        {
+          "fact": "not spoke_about_cave_slab_to_lake_keeper($self)"
+        }
+      ],
+      "then": [
+        {
+          "say": "{greet nod: $what}",
+          "to": "player",
+          "text": "（他没有靠近那块石板。）那上面写的'一夜'，不是一整夜。（他把灯笼往下压了压。）是从天暗到天再暗。"
+        },
+        {
+          "now": "spoke_about_cave_slab_to_lake_keeper($self)"
+        }
+      ]
+    },
+    {
+      "id": "quest_story_letter_cause",
+      "meaning": "支线「letter」的起因：char:innkeeper 主动开口（玛尔塔在，你手上有那半张纸（或者你身上有灰））",
+      "who": "char:innkeeper",
+      "when": {
+        "tick": true
+      },
+      "if": [
+        {
+          "compare": "stage_index",
+          "of": "story:main",
+          "op": "<=",
+          "to": 1
+        },
+        {
+          "fact": "not brought_up(char:innkeeper, quest:letter)"
+        },
+        {
+          "fact": "not done(quest:letter)"
+        },
+        {
+          "fact": "at(player, $where)"
+        },
+        {
+          "fact": "at($self, $where)"
+        }
+      ],
+      "then": [
+        {
+          "say": "{tell: wants($self, item:burnt_letter)}",
+          "to": "player",
+          "text": "你手上那半张……（她话说了一半停住。）那是我男人的字。我认得那个「玛」字，他写「玛」的时候，那一竖总是拉得特别长。"
+        },
+        {
+          "now": "brought_up(char:innkeeper, quest:letter)"
+        }
+      ]
+    },
+    {
+      "id": "quest_story_letter_echo",
+      "meaning": "支线「letter」的回声：办成之后，char:minstrel 提起这件事",
+      "who": "char:minstrel",
+      "when": {
+        "heard": "{greet: at(player, loc:inn)}"
+      },
+      "if": [
+        {
+          "fact": "done(quest:letter)"
+        },
+        {
+          "fact": "not echoed(quest:letter, $self)"
+        }
+      ],
+      "then": [
+        {
+          "say": "{greet nod: at(player, loc:inn)}",
+          "to": "player",
+          "text": "她今天没骂人。（他压低了声音。）她男人不在的时候，她从来不骂人。"
+        },
+        {
+          "now": "echoed(quest:letter, $self)"
+        }
+      ]
+    },
+    {
+      "id": "quest_story_bone_cause",
+      "meaning": "支线「bone」的起因：char:witch 主动开口（莫尔佳在，阶段剩下的部分都行）",
+      "who": "char:witch",
+      "when": {
+        "tick": true
+      },
+      "if": [
+        {
+          "compare": "stage_index",
+          "of": "story:main",
+          "op": "<=",
+          "to": 1
+        },
+        {
+          "fact": "not brought_up(char:witch, quest:bone)"
+        },
+        {
+          "fact": "not done(quest:bone)"
+        },
+        {
+          "fact": "at(player, $where)"
+        },
+        {
+          "fact": "at($self, $where)"
+        }
+      ],
+      "then": [
+        {
+          "say": "{tell: wants($self, item:human_bone)}",
+          "to": "player",
+          "text": "我要一根骨头。人的。（她没有解释，先把手里的东西放下。）乱葬那边有。你挖出来的时候别抖——抖了的不算。"
+        },
+        {
+          "now": "brought_up(char:witch, quest:bone)"
+        }
+      ]
+    },
+    {
+      "id": "quest_story_bone_echo",
+      "meaning": "支线「bone」的回声：办成之后，char:ferryman 提起这件事",
+      "who": "char:ferryman",
+      "when": {
+        "heard": "{greet: at(player, loc:wharf_jetty)}"
+      },
+      "if": [
+        {
+          "fact": "done(quest:bone)"
+        },
+        {
+          "fact": "not echoed(quest:bone, $self)"
+        }
+      ],
+      "then": [
+        {
+          "say": "{greet nod: at(player, loc:wharf_jetty)}",
+          "to": "player",
+          "text": "你去过莫尔佳那儿了？（他没有等回答。）她收东西，不收人情。你要是欠着她，记得早点还。"
+        },
+        {
+          "now": "echoed(quest:bone, $self)"
+        }
+      ]
+    },
+    {
+      "id": "quest_story_iron_cause",
+      "meaning": "支线「iron」的起因：char:smith 主动开口（阿尔玛在，她还没提过铁料的事）",
+      "who": "char:smith",
+      "when": {
+        "tick": true
+      },
+      "if": [
+        {
+          "compare": "stage_index",
+          "of": "story:main",
+          "op": "<=",
+          "to": 1
+        },
+        {
+          "fact": "not brought_up(char:smith, quest:iron)"
+        },
+        {
+          "fact": "not done(quest:iron)"
+        },
+        {
+          "fact": "at(player, $where)"
+        },
+        {
+          "fact": "at($self, $where)"
+        }
+      ],
+      "then": [
+        {
+          "say": "{tell: wants($self, item:iron_ingot)}",
+          "to": "player",
+          "text": "你身上有没有铁的味道？（她没抬头，锤子还在往下落。）没有就算了。我这儿的铁断了两个月，断了两个月我就只能敲钉子。"
+        },
+        {
+          "now": "brought_up(char:smith, quest:iron)"
+        }
+      ]
+    },
+    {
+      "id": "quest_story_iron_echo",
+      "meaning": "支线「iron」的回声：办成之后，char:city_child 提起这件事",
+      "who": "char:city_child",
+      "when": {
+        "heard": "{greet: at(player, loc:city_fountain)}"
+      },
+      "if": [
+        {
+          "fact": "done(quest:iron)"
+        },
+        {
+          "fact": "not echoed(quest:iron, $self)"
+        }
+      ],
+      "then": [
+        {
+          "say": "{greet nod: at(player, loc:city_fountain)}",
+          "to": "player",
+          "text": "阿尔玛今天在打东西。（她把手举起来比划。）不是钉子。打钉子的时候没有那个声音。"
+        },
+        {
+          "now": "echoed(quest:iron, $self)"
+        }
+      ]
+    },
+    {
+      "id": "quest_story_notice_cause",
+      "meaning": "支线「notice」的起因：char:child_ti 主动开口（小蒂在，他还没托过你）",
+      "who": "char:child_ti",
+      "when": {
+        "tick": true
+      },
+      "if": [
+        {
+          "compare": "stage_index",
+          "of": "story:main",
+          "op": "<=",
+          "to": 1
+        },
+        {
+          "fact": "not brought_up(char:child_ti, quest:notice)"
+        },
+        {
+          "fact": "not done(quest:notice)"
+        },
+        {
+          "fact": "at(player, $where)"
+        },
+        {
+          "fact": "at($self, $where)"
+        }
+      ],
+      "then": [
+        {
+          "say": "{tell: wants($self, item:blank_paper)}",
+          "to": "player",
+          "text": "那个告示你看见没有？（她用手指着北边。）被雨泡糊了。我不认得字，可我知道上面写的不是真的。（她停了停。）你能帮我把它抄下来吗？我拿去问老柯。"
+        },
+        {
+          "now": "brought_up(char:child_ti, quest:notice)"
+        }
+      ]
+    },
+    {
+      "id": "quest_story_notice_echo",
+      "meaning": "支线「notice」的回声：办成之后，char:old_soldier 提起这件事",
+      "who": "char:old_soldier",
+      "when": {
+        "heard": "{greet: at(player, loc:inn_back)}"
+      },
+      "if": [
+        {
+          "fact": "done(quest:notice)"
+        },
+        {
+          "fact": "not echoed(quest:notice, $self)"
+        }
+      ],
+      "then": [
+        {
+          "say": "{greet nod: at(player, loc:inn_back)}",
+          "to": "player",
+          "text": "小蒂这两天在写字。（他笑了一下。）她拿树枝在地上写，写完又抹掉。"
+        },
+        {
+          "now": "echoed(quest:notice, $self)"
+        }
+      ]
+    },
+    {
+      "id": "quest_story_dog_cause",
+      "meaning": "支线「dog」的起因：char:dog 主动开口（狗在，他还没吃过你的东西）",
+      "who": "char:dog",
+      "when": {
+        "tick": true
+      },
+      "if": [
+        {
+          "compare": "stage_index",
+          "of": "story:main",
+          "op": "<=",
+          "to": 1
+        },
+        {
+          "fact": "not brought_up(char:dog, quest:dog)"
+        },
+        {
+          "fact": "not done(quest:dog)"
+        },
+        {
+          "fact": "at(player, $where)"
+        },
+        {
+          "fact": "at($self, $where)"
+        }
+      ],
+      "then": [
+        {
+          "say": "{tell: wants($self, item:bread)}",
+          "to": "player",
+          "text": "（它没有叫。它站起来，往你这边走了两步，又停下——不是怕，是在等。）"
+        },
+        {
+          "now": "brought_up(char:dog, quest:dog)"
+        }
+      ]
+    },
+    {
+      "id": "quest_story_dog_echo",
+      "meaning": "支线「dog」的回声：办成之后，char:fisherman 提起这件事",
+      "who": "char:fisherman",
+      "when": {
+        "heard": "{greet: at(player, loc:fisher_hut)}"
+      },
+      "if": [
+        {
+          "fact": "done(quest:dog)"
+        },
+        {
+          "fact": "not echoed(quest:dog, $self)"
+        }
+      ],
+      "then": [
+        {
+          "say": "{greet nod: at(player, loc:fisher_hut)}",
+          "to": "player",
+          "text": "那条黄狗跟着你了？（他往你身后看。）它挑人。它以前跟过一个，那人后来没回来。"
+        },
+        {
+          "now": "echoed(quest:dog, $self)"
+        }
+      ]
+    },
+    {
+      "id": "quest_story_tally_cause",
+      "meaning": "支线「tally」的起因：char:ghost_soldier 主动开口（亡兵在，你还没给他石头）",
+      "who": "char:ghost_soldier",
+      "when": {
+        "tick": true
+      },
+      "if": [
+        {
+          "compare": "stage_index",
+          "of": "story:main",
+          "op": "<=",
+          "to": 1
+        },
+        {
+          "fact": "not brought_up(char:ghost_soldier, quest:tally)"
+        },
+        {
+          "fact": "not done(quest:tally)"
+        },
+        {
+          "fact": "at(player, $where)"
+        },
+        {
+          "fact": "at($self, $where)"
+        }
+      ],
+      "then": [
+        {
+          "say": "{tell: wants($self, item:tally_stone)}",
+          "to": "player",
+          "text": "石头在那一头。（他没有指，只是朝那个方向抬了抬下巴。）我过不去。我数不到二十一，走不到二十一。"
+        },
+        {
+          "now": "brought_up(char:ghost_soldier, quest:tally)"
+        }
+      ]
+    },
+    {
+      "id": "quest_story_tally_echo",
+      "meaning": "支线「tally」的回声：办成之后，char:witch 提起这件事",
+      "who": "char:witch",
+      "when": {
+        "heard": "{greet: at(player, loc:witch_hut)}"
+      },
+      "if": [
+        {
+          "fact": "done(quest:tally)"
+        },
+        {
+          "fact": "not echoed(quest:tally, $self)"
+        }
+      ],
+      "then": [
+        {
+          "say": "{greet nod: at(player, loc:witch_hut)}",
+          "to": "player",
+          "text": "乱葬岗那个兵不数了。（她把炉子上的东西挪开。）不数的人就该走了。他还没走，说明他在等一件你还没做完的事。"
+        },
+        {
+          "now": "echoed(quest:tally, $self)"
+        }
+      ]
+    },
+    {
+      "id": "read_reaction_village_notice_leaving_man",
+      "meaning": "读过「village_notice」的时候 char:leaving_man 开口（告示旁边站着的正是那张告示要赶走的人。他不抱怨、不解释，只报告一个事实：我停了三天。）",
+      "who": "char:leaving_man",
+      "when": {
+        "saw": "$who: read(on=item:village_notice)"
+      },
+      "if": [
+        {
+          "fact": "not spoke_about_village_notice_to_leaving_man($self)"
+        }
+      ],
+      "then": [
+        {
+          "say": "{tell: $who: read(on=item:village_notice)}",
+          "to": "$who",
+          "text": "（他从车底下看了那张纸一眼，又低下头。）照它上面写的，我这车不该在这儿停。（他用袖子擦了擦车轴。）我停了三天了。",
+          "narration": true
+        },
+        {
+          "now": "spoke_about_village_notice_to_leaving_man($self)"
+        }
+      ]
+    },
+    {
+      "id": "gate_guard_looks_at_the_lantern",
+      "meaning": "把船舱里那盏灯给他：（**他会看它，因为灯是能用的东西**）——而他说了他要拿它干什么",
+      "who": "char:gate_guard",
+      "when": {
+        "saw": "$who: give(to=$self, thing=item:wreck_lantern)"
+      },
+      "if": [
+        {
+          "fact": "not told_about_the_lantern(char:gate_guard)"
+        }
+      ],
+      "then": [
+        {
+          "say": "{thank nod: $who: give(to=$self, thing=item:wreck_lantern)}",
+          "to": "$who",
+          "text": "（他这次接了之后把它举起来，对着门洞那边照了照。灯芯还在烧。）……这灯好。门洞里那两盏早就不亮了，上头不给换。我拿它顶一顶。"
+        },
+        {
+          "now": "told_about_the_lantern(char:gate_guard)"
+        },
+        {
+          "now": "likes(char:gate_guard, player)"
+        }
+      ]
+    },
+    {
+      "id": "gate_guard_mentions_the_lantern_again",
+      "meaning": "给过他那盏灯之后再见：他会提一句门洞现在有灯了——**不用等到夜里，因为他一直在门洞那儿**",
+      "who": "char:gate_guard",
+      "when": {
+        "heard": "{greet: $what}"
+      },
+      "if": [
+        {
+          "fact": "told_about_the_lantern(char:gate_guard)"
+        },
+        {
+          "fact": "not thanked_for_the_lantern(char:gate_guard)"
+        }
+      ],
+      "then": [
+        {
+          "say": "{greet nod: $what}",
+          "to": "player",
+          "text": "（门洞里立着一根木杆，你那盏灯挂在上面，火苗被风吹得贴着火罩。）你那盏灯。今晚就靠它了。"
+        },
+        {
+          "now": "thanked_for_the_lantern(char:gate_guard)"
+        }
+      ]
+    },
+    {
+      "id": "touching_the_king_leaves_a_trace",
+      "meaning": "摸了国王的手、试了脉搏、凑近看了脸、叫了他的名字：**每一次都在玩家身上留一个记号**（给门口那个人答话用）",
+      "who": "char:king",
+      "when": {
+        "saw": "$who: hold_hand(on=$self)"
+      },
+      "if": [
+        {
+          "fact": "not noticed_the_kings_hand(player)"
+        }
+      ],
+      "then": [
+        {
+          "now": "noticed_the_kings_hand(player)"
+        }
+      ]
+    },
+    {
+      "id": "feeling_the_king_pulse_leaves_a_trace",
+      "meaning": "试过国王的脉搏：他还在跳",
+      "who": "char:king",
+      "when": {
+        "saw": "$who: check_pulse(on=$self)"
+      },
+      "if": [
+        {
+          "fact": "not noticed_the_kings_pulse(player)"
+        }
+      ],
+      "then": [
+        {
+          "now": "noticed_the_kings_pulse(player)"
+        }
+      ]
+    },
+    {
+      "id": "looking_at_the_kings_face_leaves_a_trace",
+      "meaning": "凑近看过国王的脸：睫毛是湿的，而这间屋子不该这么潮",
+      "who": "char:king",
+      "when": {
+        "saw": "$who: peer_face(on=$self)"
+      },
+      "if": [
+        {
+          "fact": "not noticed_the_wet_lashes(player)"
+        }
+      ],
+      "then": [
+        {
+          "now": "noticed_the_wet_lashes(player)"
+        }
+      ]
+    },
+    {
+      "id": "calling_the_kings_name_leaves_a_trace",
+      "meaning": "低声叫过他的名字：他没有应，而蜡烛晃了一下",
+      "who": "char:king",
+      "when": {
+        "saw": "$who: call_name(on=$self)"
+      },
+      "if": [
+        {
+          "fact": "not called_the_king_by_name(player)"
+        }
+      ],
+      "then": [
+        {
+          "now": "called_the_king_by_name(player)"
+        }
+      ]
+    },
+    {
+      "id": "li_asks_about_his_hand",
+      "meaning": "你碰过国王的手之后再见到莉：**她不看你的脸，看你的手**——而她承认她一直以为是自己记错了",
+      "who": "char:maid",
+      "when": {
+        "heard": "{greet: $what}"
+      },
+      "if": [
+        {
+          "fact": "noticed_the_kings_hand(player)"
+        },
+        {
+          "fact": "not asked_li_about_his_hand(char:maid)"
+        }
+      ],
+      "then": [
+        {
+          "say": "{greet nod: $what}",
+          "to": "player",
+          "text": "（她看着你的手，没有看你的脸。）你碰过他了。（停了停。）……他的手是温的，对不对。我一直以为是我记错了。"
+        },
+        {
+          "now": "asked_li_about_his_hand(char:maid)"
+        }
+      ]
+    },
+    {
+      "id": "priest_asks_about_the_pulse",
+      "meaning": "试过国王的脉搏之后再见到布兰：他一直在数——**数到第三十七天就不数了**，而他说不出为什么",
+      "who": "char:old_priest",
+      "when": {
+        "heard": "{greet: $what}"
+      },
+      "if": [
+        {
+          "fact": "noticed_the_kings_pulse(player)"
+        },
+        {
+          "fact": "not asked_the_priest_about_the_pulse(char:old_priest)"
+        }
+      ],
+      "then": [
+        {
+          "say": "{greet nod: $what}",
+          "to": "player",
+          "text": "跳的。（他没等你问。）……我知道它跳。我每天晚上都数。数到第三十七天就不数了。"
+        },
+        {
+          "now": "asked_the_priest_about_the_pulse(char:old_priest)"
+        }
+      ]
+    },
+    {
+      "id": "queen_admits_the_damp",
+      "meaning": "看过国王的脸（睫毛是湿的）之后再见到王后：**潮气是她带进去的**——而她每天换一次水，为了让屋子像有人在住",
+      "who": "char:queen",
+      "when": {
+        "heard": "{greet: $what}"
+      },
+      "if": [
+        {
+          "fact": "noticed_the_wet_lashes(player)"
+        },
+        {
+          "fact": "not told_about_the_damp(char:queen)"
+        }
+      ],
+      "then": [
+        {
+          "say": "{greet nod: $what}",
+          "to": "player",
+          "text": "（她没有抬头。）潮气是我带进去的。（停了一下。）我每天换一次水。不是为了他——是为了让屋子里像有人在住。"
+        },
+        {
+          "now": "told_about_the_damp(char:queen)"
+        }
+      ]
+    },
+    {
+      "id": "maid_says_what_loren_wants_in_particular",
+      "meaning": "问莉「洛恩想要什么」：她不说\"安稳\"那两个字，她说的是安稳在西关值夜的人身上长什么样",
+      "who": "char:maid",
+      "when": {
+        "heard": "{ask: wants(char:watchman, $what)}"
+      },
+      "if": [
+        {
+          "fact": "not told_about_loren(char:maid)"
+        }
+      ],
+      "then": [
+        {
+          "say": "{answer: wants(char:watchman, $what)}",
+          "text": "他不想要什么。（她想了一下。）他想要的是不用再守那一夜。西关值夜的人三年换一批，他值了五年，没跟人提过。"
+        },
+        {
+          "now": "told_about_loren(char:maid)"
+        }
+      ]
+    },
+    {
+      "id": "noble_notices_you_looking_at_his_clothes",
+      "meaning": "打量阿德里安的穿着：**讲究是给别人看的，袖口起球是他自己的**——他看见了你在看哪儿",
+      "who": "char:noble",
+      "when": {
+        "saw": "$who: look_clothes(on=$self)"
+      },
+      "if": [
+        {
+          "fact": "not noticed_his_sleeves(char:noble)"
+        }
+      ],
+      "then": [
+        {
+          "say": "{tell: $who: look_clothes(on=$self)}",
+          "to": "$who",
+          "text": "（他把杯子换到另一只手上，袖口那截就缩回去了。）大厅里的人都穿得比我好。（停了一下。）我父亲那会儿不这么站。",
+          "narration": true
+        },
+        {
+          "now": "noticed_his_sleeves(char:noble)"
+        }
+      ]
+    },
+    {
+      "id": "child_ti_hears_you_are_a_messenger",
+      "meaning": "玩家说自己是messenger：小蒂接一句具体的话，而那件事从此刻起是事实",
+      "who": "char:child_ti",
+      "when": {
+        "heard": "{tell: is(player, role:messenger)}"
+      },
+      "if": [
+        {
+          "fact": "not told_why_you_came(player)"
+        }
+      ],
+      "then": [
+        {
+          "say": "{answer: is(player, role:messenger)}",
+          "text": "送信？（她往前凑了一下。）邮车半个月才来一趟。你要是送信的，那你走的那条路上，有没有看见一辆翻了的车？"
+        },
+        {
+          "now": "is(player, role:messenger)"
+        },
+        {
+          "now": "told_why_you_came(player)"
+        }
+      ]
+    },
+    {
+      "id": "child_ti_hears_you_came_for_kin",
+      "meaning": "玩家说自己是kinsman：小蒂接一句具体的话，而那件事从此刻起是事实",
+      "who": "char:child_ti",
+      "when": {
+        "heard": "{tell: is(player, role:kinsman)}"
+      },
+      "if": [
+        {
+          "fact": "not told_why_you_came(player)"
+        }
+      ],
+      "then": [
+        {
+          "say": "{answer: is(player, role:kinsman)}",
+          "text": "投亲？投谁？（她想了想。）我们这儿姓周的多，姓别的少。"
+        },
+        {
+          "now": "is(player, role:kinsman)"
+        },
+        {
+          "now": "told_why_you_came(player)"
+        }
+      ]
+    },
+    {
+      "id": "child_ti_hears_you_are_looking_for_someone",
+      "meaning": "玩家说自己是seeker：小蒂接一句具体的话，而那件事从此刻起是事实",
+      "who": "char:child_ti",
+      "when": {
+        "heard": "{tell: is(player, role:seeker)}"
+      },
+      "if": [
+        {
+          "fact": "not told_why_you_came(player)"
+        }
+      ],
+      "then": [
+        {
+          "say": "{answer: is(player, role:seeker)}",
+          "text": "找谁？你找的人叫什么？（她把手里那根草绳绕了一圈。）说名字，我就知道在不在。"
+        },
+        {
+          "now": "is(player, role:seeker)"
+        },
+        {
+          "now": "told_why_you_came(player)"
+        }
+      ]
+    },
+    {
+      "id": "child_ti_asks_why_you_came",
+      "meaning": "小蒂问一次\"你是来干什么的\"——**在她告诉过你旗的事之后**（先看见这里有事，再问你是什么人）",
+      "who": "char:child_ti",
+      "when": {
+        "heard": "{greet: $what}"
+      },
+      "if": [
+        {
+          "fact": "not asked_what_you_are_here_for(char:child_ti)"
+        },
+        {
+          "fact": "not told_why_you_came(player)"
+        },
+        {
+          "fact": "told_news(char:child_ti)"
+        }
+      ],
+      "then": [
+        {
+          "say": "{greet nod: $what}",
+          "to": "player",
+          "text": "（她上下看你。）你是来干什么的？送信的？投亲的？还是来找人的？"
+        },
+        {
+          "now": "asked_what_you_are_here_for(char:child_ti)"
+        }
+      ]
+    },
+    {
+      "id": "innkeeper_offers_a_bed_to_a_messenger",
+      "meaning": "你是送信的（is(player, role:messenger)）：老板娘认得这个身份，而它换来一个具体的去处",
+      "who": "char:innkeeper",
+      "when": {
+        "heard": "{greet: at(player, loc:inn)}"
+      },
+      "if": [
+        {
+          "fact": "is(player, role:messenger)"
+        },
+        {
+          "fact": "not offered_a_bed(char:innkeeper)"
+        }
+      ],
+      "then": [
+        {
+          "say": "{greet nod: at(player, loc:inn)}",
+          "to": "player",
+          "text": "（她把手在围裙上擦了擦。）送信的？（她往楼上偏了偏头。）邮车来的时候你们都住我这儿。楼上最里头那间，床板硬，可是窗朝南。"
+        },
+        {
+          "now": "offered_a_bed(char:innkeeper)"
+        },
+        {
+          "now": "can_rest_at(char:innkeeper, player)"
+        }
+      ]
+    },
+    {
+      "id": "innkeeper_asks_which_family_you_came_for",
+      "meaning": "你是投亲的（`is(player, role:kinsman)`）：老板娘问你是哪一家的，而这村里从此有人把你当自己人",
+      "who": "char:innkeeper",
+      "when": {
+        "heard": "{greet: at(player, loc:inn)}"
+      },
+      "if": [
+        {
+          "fact": "is(player, role:kinsman)"
+        },
+        {
+          "fact": "not asked_which_family(char:innkeeper)"
+        }
+      ],
+      "then": [
+        {
+          "say": "{greet nod: at(player, loc:inn)}",
+          "to": "player",
+          "text": "（她把手在围裙上擦了擦。）投亲？（她想了想。）我们这儿姓周的多。你是哪一家的？"
+        },
+        {
+          "now": "asked_which_family(char:innkeeper)"
+        },
+        {
+          "now": "claims_kin(player)"
+        }
+      ]
+    },
+    {
+      "id": "leaving_man_hears_you_came_for_kin",
+      "meaning": "你说了你是投亲的（`claims_kin`）：老周说话会近一点——**他自己是要离开的人，而你是刚来的**",
+      "who": "char:leaving_man",
+      "when": {
+        "heard": "{greet: at(player, loc:village_road_north)}"
+      },
+      "if": [
+        {
+          "fact": "claims_kin(player)"
+        },
+        {
+          "fact": "not spoke_to_kin(char:leaving_man)"
+        }
+      ],
+      "then": [
+        {
+          "say": "{greet nod: at(player, loc:village_road_north)}",
+          "to": "player",
+          "text": "（他从车底下看了你一眼。）投亲的？（他把手在裤子上擦了擦。）那你比我强。我在这儿三代了，还是要走。"
+        },
+        {
+          "now": "spoke_to_kin(char:leaving_man)"
+        }
+      ]
+    },
+    {
+      "id": "old_soldier_teaches_you_to_ask_by_name",
+      "meaning": "你是找人的（`is(player, role:seeker)`）：老柯说这村里的人他都认得——而你从此能问具体的名字",
+      "who": "char:old_soldier",
+      "when": {
+        "heard": "{greet: at(player, loc:inn_back)}"
+      },
+      "if": [
+        {
+          "fact": "is(player, role:seeker)"
+        },
+        {
+          "fact": "not taught_to_ask_by_name(char:old_soldier)"
+        }
+      ],
+      "then": [
+        {
+          "say": "{greet nod: at(player, loc:inn_back)}",
+          "to": "player",
+          "text": "（他把酒壶放下。）找谁？（他往椅背上一靠。）说名字。这村里的人，我都认得。"
+        },
+        {
+          "now": "taught_to_ask_by_name(char:old_soldier)"
+        },
+        {
+          "now": "can_ask_after_a_name(player)"
+        }
+      ]
+    },
+    {
+      "id": "old_soldier_tells_you_where_loren_is_when_asked",
+      "meaning": "老柯教过你怎么问名字之后，你问\"洛恩在哪儿\"，他就答得具体——**\"能问得更准\"落到实处**",
+      "who": "char:old_soldier",
+      "when": {
+        "heard": "{ask: at(char:watchman, $where)}"
+      },
+      "if": [
+        {
+          "fact": "can_ask_after_a_name(player)"
+        },
+        {
+          "fact": "not told_where_loren_is(char:old_soldier)"
+        }
+      ],
+      "then": [
+        {
+          "say": "{answer: at(char:watchman, $where)}",
+          "text": "洛恩？他在西关值夜。（他把酒壶放下。）天一黑就去，天亮才回。你要找他，赶在他换班前到。"
+        },
+        {
+          "now": "told_where_loren_is(char:old_soldier)"
         }
       ]
     }

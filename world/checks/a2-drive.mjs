@@ -21,7 +21,7 @@ process.on('unhandledRejection', error => {
 import { isDeepStrictEqual } from 'node:util'
 import { createGame } from '../engine/game.mjs'
 import { choose, compileRules, indexFacts } from '../engine/rules.mjs'
-import { addFact, setValueFact } from '../engine/model.mjs'
+import { addFact, setValueFact, whereIs } from '../engine/model.mjs'
 
 const problems = []
 const warnings = []
@@ -593,6 +593,111 @@ function longGameStaysBounded(game) {
   console.log(`长局 1200 拍：快照 ${first.bytes} → ${last.bytes} 字节、事实 ${first.facts} → ${last.facts}、记忆 ${first.memory} → ${last.memory}`)
 }
 
+
+// ---- 地图请求说的是不是真话（协议见 records/base-checks.md 第 7 项）----
+// 基础检查只看格式和方向一致性；“这张地图和世界对不对得上”没有别人看，所以在这里看。
+// 一条谎话的例子：某个出口没列进去（玩家走得到、地图上没有），或者列了一条不存在的路。
+function mapIsTruthful(game) {
+  const map = game.handle({ op: 'map' })
+  if (!map || map.error) { problem('map', 'map 请求没有回答或答错了：' + (map?.error ?? '空')); return }
+  const ids = new Set(map.places.map(place => place.id))
+  if (!ids.has(map.start)) problem('map', `start ${map.start} 不在地图上`)
+  const real = new Set(game.world.places.map(place => place.id))
+  const missing = [...real].filter(id => !ids.has(id))
+  const extra = [...ids].filter(id => !real.has(id))
+  if (missing.length) problem('map', `地图上少了 ${missing.length} 个地方（${missing.slice(0, 3).join('、')}）`)
+  if (extra.length) problem('map', `地图上多了 ${extra.length} 个不存在的地方（${extra.slice(0, 3).join('、')}）`)
+  for (const place of map.places) if (!place.area) problem('map', `${place.id} 没有区（area）`)
+  for (const way of map.ways) {
+    if (!ids.has(way.from) || !ids.has(way.to)) problem('map', `一条路的两头不在地图上：${way.from} → ${way.to}`)
+    if (!way.dir) problem('map', `${way.from} → ${way.to} 没有方向`)
+    if (!['walk', 'action'].includes(way.how)) problem('map', `${way.from} → ${way.to} 的 how 是 ${way.how}`)
+  }
+  // 世界的每一条出口都得在地图上
+  const walkWays = new Set(map.ways.filter(way => way.how === 'walk').map(way => `${way.from}|${way.to}|${way.dir}`))
+  for (const place of game.world.places) {
+    for (const [dir, raw] of Object.entries(place.exits ?? {})) {
+      const to = typeof raw === 'string' ? raw : raw?.to
+      if (!to || !real.has(to)) continue
+      if (!walkWays.has(`${place.id}|${to}|${dir}`)) problem('map', `世界里有出口 ${place.id} 往${dir}→${to}，地图上没有`)
+    }
+  }
+  // 靠动作过去的路也得在（翻墙那种）
+  const actionWays = new Set(map.ways.filter(way => way.how === 'action').map(way => `${way.from}|${way.to}`))
+  for (const [name, action] of Object.entries(game.world.behaviors.actions ?? {})) {
+    const targets = new Set()
+    for (const plan of Object.values(action?.outcomes ?? {})) {
+      for (const change of plan?.changes ?? []) if (typeof change?.move === 'string' && real.has(change.move)) targets.add(change.move)
+    }
+    if (!targets.size) continue
+    for (const place of game.world.places) {
+      const hasAction = (place.traits ?? []).some(trait => (game.world.behaviors.traits?.[trait]?.menu ?? []).some(entry => entry.does === name))
+      if (!hasAction) continue
+      for (const to of targets) if (!actionWays.has(`${place.id}|${to}`)) problem('map', `${place.id} 能做「${name}」把自己挪到 ${to}，地图上没有这条路`)
+    }
+  }
+  coverage['地图'] = map.ways.length
+}
+
+
+// ---- 玩家什么都不做，世界自己也会发生（新 DIRECTION 要的那一条）----
+// “不再把玩家拉回主线，让主线的故事自己在发生：不等玩家，人们在议论，消息在变。”
+// 那就得能回答一个问题：站在岔口什么都不做，120 拍之后，世界有没有变？
+// 这里比的是事实的增减、人的走动和主线的阶段——不看文字（文字是 a1-text 的事）。
+function worldHappensOnItsOwn(game) {
+  let state = game.newGame(1)
+  const before = new Set(game.get(state).facts)
+  const stageBefore = game.get(state).stage
+  const positionsBefore = new Map(game.world.people.map(person => [person.id, whereIs(game.get(state), person.id)]))
+  for (let tick = 0; tick < 120; tick++) {
+    const answer = game.handle({ op: 'choose', state, choice: 'wait' })
+    if (!answer || answer.error) { problem('世界自己发生', `等待第 ${tick} 拍出错：${answer?.error ?? '没有回答'}`); return }
+    state = answer.state
+  }
+  const after = new Set(game.get(state).facts)
+  const added = [...after].filter(fact => !before.has(fact))
+  const removed = [...before].filter(fact => !after.has(fact))
+  const stageAfter = game.get(state).stage
+  const moved = game.world.people.filter(person => whereIs(game.get(state), person.id) !== positionsBefore.get(person.id))
+  coverage['等 120 拍'] = added.length + removed.length + moved.length
+  if (!added.length && !removed.length) problem('世界自己发生', '玩家等着的时候，世界一条事实都没变——世界在等玩家动')
+  if (!moved.length) problem('世界自己发生', '玩家等着的时候，没有一个人走动——世界是静止的布景')
+  if (stageAfter === stageBefore) {
+    console.log(`· 玩家等着的时候主线停在 ${stageBefore}——新 DIRECTION 要“主线自己往前走”，如果这是故意的就没问题`)
+  }
+  console.log(`等 120 拍：新事实 ${added.length}、消失 ${removed.length}、走动的人 ${moved.length}、主线 ${stageBefore} → ${stageAfter}`)
+}
+
+
+// ---- 读过一样东西，世界要记住（`read(player, item)`）----
+// “读过了”是玩家身上的一种状态。没有它，“你后来再见他、他提起你读过”做不了——
+// 当时不在场的人永远不知道。这里把每样写着字的都读一遍，看那个事实有没有落。
+function readingLeavesATrace(game) {
+  const items = [...game.world.things.values()].filter(thing =>
+    thing.kind === 'item' && typeof thing.text === 'string' && thing.text.trim() && thing.at)
+  let checked = 0
+  for (const item of items.slice(0, 12)) {
+    const state = game.newGame(1)
+    const current = game.get(state)
+    setValueFact(current, 'at', 'player', item.at)
+    game.add(current)
+    let live = state
+    const choices = () => game.handle({ op: 'choices', state: live }).choices
+    const pick = id => { const answer = game.handle({ op: 'choose', state: live, choice: id }); if (!answer || answer.error) return null; live = answer.state; return answer }
+    const open = choices().find(choice => choice.id === `open:${item.id}`)
+    if (!open) continue
+    pick(open.id)
+    const read = choices().find(choice => /读|字/.test(String(choice.label)))
+    if (!read) { pick(choices().find(choice => choice.kind === 'cancel')?.id); continue }
+    pick(read.id)
+    checked += 1
+    if (!game.get(live).facts.includes(`read(player, ${item.id})`)) {
+      problem('读', `读了${game.world.name(item.id)}，世界没记住（少了 read(player, ${item.id})）——当时不在场的人永远不会知道`)
+    }
+  }
+  coverage['读过的东西'] = checked
+}
+
 // ---- 跑 ----
 
 const gameA = await createGame()
@@ -608,6 +713,9 @@ ownWantsAreAskable(gameA)
 ownFearsAreAskable(gameA)
 readableItemsAreWitnessed(gameA)
 longGameStaysBounded(gameA)
+mapIsTruthful(gameA)
+worldHappensOnItsOwn(gameA)
+readingLeavesATrace(gameA)
 noDuplicateMenuActions(gameA)
 oldStatesStayPut(gameA)
 specialTermInDo(gameA)

@@ -214,6 +214,10 @@ export class Game {
     // 随时能看自己：属性涨了得有个地方看，不能只写在提示里。
     choices.push({ id: 'measure', label: '看看自己', kind: 'move' })
     // 手上有东西的时候才出现：点开是手上的每一样（打量 / 放下）。
+    // 标签上必须带件数：**环境的基础检查（`checks/base.mjs`「物品数量与转交」）就读这一行的数字**，
+    // 拿它和点开之后的清单对。曾经我为了听玩家的话把它改成光秃秃的「你手上」，
+    // 基础检查立刻红了一整片「你手上的数量与清单 4 件不一致」——**这不是我的接口，不能动。**
+    // 玩家那边「哪四件」的疑惑，靠点进去看见清单来回答，不靠删掉数字。
     const holding = heldBy(state, PLAYER)
     if (holding.length) {
       // 数“件”而不是“样”：三枚铜币是三个。
@@ -389,6 +393,10 @@ export class Game {
         // 已经拿在手上的东西，菜单里不该再有“拿起”。
         if (entry.does === 'take' && heldBy(state, PLAYER).includes(target)) continue
         if (entry.shown_when !== undefined && !this.meets(state, entry.shown_when, { actor: PLAYER, target })) continue
+        // 菜单项可以带条件；**被它调用的那个动作也可以**——写内容的人自然会把“这件事现在不能做了”
+        // 挂在动作上（比如求王后：她让人看着你之后，这条路就关了）。不认它，那条条件就是白写。
+        const called = entry.does ? this.world.behaviors.actions?.[entry.does] : null
+        if (called?.shown_when !== undefined && !this.meets(state, called.shown_when, { actor: PLAYER, target })) continue
         const key = `${entry.label}|${entry.does ?? entry.opens}`
         if (seen.has(key)) continue
         seen.add(key)
@@ -927,6 +935,13 @@ export class Game {
       setValueFact(state, 'at', target, null)
     } else {
       this.applyChanges(state, plan.changes ?? [], vars)
+    }
+
+    // 读过一样东西，世界要记住：“读过了”是玩家身上的一种状态，不只是那一拍里的一句话。
+    // 没有它，“你后来再见他、他提起你读过”这类设计就做不了——当时不在场的人永远不知道。
+    // 失败的那一档不算读过（没看成就是没看成）。
+    if (target && outcome !== 'failure' && /^read/.test(name) && this.world.things.get(target)?.kind === 'item') {
+      addFact(state, `read(${PLAYER}, ${target})`)
     }
 
     if (definition.event) {
@@ -1803,7 +1818,73 @@ export class Game {
       return this.choose(state, request.choice)
     }
     if (op === 'rules') return { rules: this.rulesList() }
+    if (op === 'map') return this.mapView()
     throw new Error(`不认识的请求 ${JSON.stringify(request)}`)
+  }
+
+  /**
+   * 地图：给检查看的那一份（协议见 records/base-checks.md）。
+   * - `places`：所有地方，带 `area`（区）。
+   * - `ways`：所有路，**眼下不通的也列**（闸门是路上的条件，不是路的缺席）；
+   *   靠动作过去的（翻墙、被抬走）算 `how: "action"`，方向词不用东南西北。
+   */
+  mapView() {
+    const places = this.world.places.map(place => ({
+      id: place.id,
+      name: place.name,
+      area: place.area ?? '',
+    }))
+    const known = new Set(places.map(place => place.id))
+    const ways = []
+    for (const place of this.world.places) {
+      for (const [dir, raw] of Object.entries(place.exits ?? {})) {
+        const to = typeof raw === 'string' ? raw : raw?.to
+        if (!to || !known.has(to)) continue
+        ways.push({ from: place.id, to, dir, how: 'walk' })
+      }
+    }
+    // 靠动作过去的路：先看这个动作挂在哪些地方的性质上，再看它能把人挪到哪儿。
+    const whereCanDo = new Map()
+    for (const place of this.world.places) {
+      for (const trait of place.traits ?? []) {
+        for (const entry of this.world.behaviors.traits?.[trait]?.menu ?? []) {
+          if (!entry?.does) continue
+          const list = whereCanDo.get(entry.does) ?? []
+          list.push(place.id)
+          whereCanDo.set(entry.does, list)
+        }
+      }
+    }
+    for (const [name, action] of Object.entries(this.world.behaviors.actions ?? {})) {
+      const froms = whereCanDo.get(name)
+      if (!froms?.length) continue
+      const targets = new Set()
+      for (const plan of Object.values(action?.outcomes ?? {})) {
+        for (const change of plan?.changes ?? []) {
+          if (typeof change?.move === 'string' && known.has(change.move)) targets.add(change.move)
+        }
+      }
+      for (const from of froms) {
+        for (const to of targets) ways.push({ from, to, dir: 'up', how: 'action' })
+      }
+    }
+    // 方向对不上的路：跨区的长路两头都写成了同一个方向（比如两岸之间那条）。
+    // 地图上标 `bend`——“这条路不按方位走”——基础检查就不会拿它去比方位和先后。
+    const opposite = { north: 'south', south: 'north', east: 'west', west: 'east' }
+    const byEdge = new Map(ways.map(way => [`${way.from}|${way.to}`, way]))
+    for (const way of ways) {
+      if (way.how !== 'walk' || !opposite[way.dir]) continue
+      const back = byEdge.get(`${way.to}|${way.from}`)
+      if (!back || back.how !== 'walk') continue
+      if (back.dir === opposite[way.dir]) continue
+      way.bend = true
+      back.bend = true
+    }
+    return {
+      start: this.world.data?.start ?? this.world.places[0]?.id,
+      places,
+      ways,
+    }
   }
 
   builtinTalk(request) {

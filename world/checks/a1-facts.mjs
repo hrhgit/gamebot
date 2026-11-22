@@ -22,7 +22,9 @@ for (const file of readdirSync(new URL('../behaviors', import.meta.url)).filter(
 const story = JSON.parse(readFileSync(new URL('../story/base.json', import.meta.url), 'utf8'))
 
 // 引擎每一拍自己会写的事实，永远“有人设”，不算
-const ENGINE = new Set(['at', 'holder', 'open', 'locked', 'blocking', 'asleep', 'is', 'wants', 'feels', 'likes',
+// `drop` / `heading` / `fight` 是**动作事件**（`saw: "$who: drop(...)"`），不是事实——
+// 引擎不会把它们写进 facts，所以“没人设”是对的，列在这里免得每次都要人去核一遍。
+const ENGINE = new Set(['drop', 'heading', 'fight','at', 'holder', 'open', 'locked', 'blocking', 'asleep', 'is', 'wants', 'feels', 'likes',
   'knows', 'key', 'stage', 'ending', 'night', 'day', 'hour', 'met', 'been', 'visited', 'health', 'follows',
   'looked', 'greeted', 'dozing', 'told_news', 'awaits', 'heard', 'left_behind', 'spoke_up', 'paid_off', 'reminded'])
 
@@ -64,9 +66,28 @@ for (const rule of rules) {
 for (const [file, data] of behaviors) {
   for (const [name, action] of Object.entries(data.actions ?? {})) {
     for (const [kind, outcome] of Object.entries(action.outcomes ?? {})) {
-      for (const change of outcome.changes ?? []) if (typeof change.now === 'string') note(predicateOf(change.now), `${file}:${name}/${kind}`, change.now)
+      for (const change of outcome.changes ?? []) {
+        if (typeof change.now === 'string') note(predicateOf(change.now), `${file}:${name}/${kind}`, change.now)
+        // **`{set: "lit", of: "$target", to: true}` 等于设了 `lit($target)`**——
+        // 只认 `now` 的话，“点着、放下、打开”这一整类事实会被看成没人设。
+        if (typeof change.set === 'string') note(change.set, `${file}:${name}/${kind}`, change.set)
+      }
     }
-    for (const change of action.changes ?? []) if (typeof change.now === 'string') note(predicateOf(change.now), `${file}:${name}`, change.now)
+    for (const change of action.changes ?? []) {
+      if (typeof change.now === 'string') note(predicateOf(change.now), `${file}:${name}`, change.now)
+      if (typeof change.set === 'string') note(change.set, `${file}:${name}`, change.set)
+    }
+  }
+  // **遭遇战的对策也会设事实**（`outcomes.failure.changes[].now`）：
+  // 狼扑过一次设 `wolf_charged(player)`，而只扫 actions 的话会把它当成“没人设”。
+  for (const [who, list] of Object.entries(data.encounters ?? {})) {
+    for (const strategy of Array.isArray(list) ? list : []) {
+      for (const [kind, outcome] of Object.entries(strategy.outcomes ?? {})) {
+        for (const change of outcome.changes ?? []) {
+          if (typeof change.now === 'string') note(predicateOf(change.now), `${file}:${who}/${strategy.does ?? strategy.label}/${kind}`, change.now)
+        }
+      }
+    }
   }
 }
 
@@ -112,13 +133,8 @@ for (const [file, data] of behaviors) {
   walk(data, file)
 }
 
-// 粗一点的兜底：**行为文件里只要出现过 `谓词(`，就算有人读**。
-// 结构化的那种（`bonus[].when.fact`、`needs`、`shown_when`）上面已经扫过了；
-// 这一层是给“以后有人把条件写成别的形状”留的——宁可漏报，不要假阳。
-for (const [file, data] of behaviors) {
-  const raw = JSON.stringify(data)
-  for (const match of raw.matchAll(/"([a-z_]+)\(/g)) read(match[1], `${file}（原文）`)
-}
+// （原来这里有个“行为文件里出现过 `谓词(` 就算读过”的粗兜底——它把 `now`/`set` 里的名字也当成读，
+//  于是“设了但没人读”这一类整条失效。结构化的那层已经扫过 `fact` / `shown_when` / `needs` 了。）
 
 // 世界数据里的闸门
 const walkWorld = (node, path) => {
@@ -214,7 +230,7 @@ for (const stage of story.stages ?? []) {
   }
 }
 
-// ---- 比 ----
+
 // 结局之后才有的事实不算“没人读”：那一局已经结束了。
 const AFTER_ENDING = new Set(['=paid_off(player)'])
 const dead = []
@@ -250,6 +266,76 @@ const actionNames = new Set()
 for (const data of behaviors.values()) for (const name of Object.keys(data.actions ?? {})) actionNames.add(name)
 const unset = [...readers.keys()].filter(name => !name.startsWith('=') && !setters.has(name) && !ENGINE.has(name) && !actionNames.has(name))
 if (unset.length) console.log(`\n读了但没人设的：${unset.length} 种（${unset.join('、')}）`)
+
+
+// **看了没留下**：观察类的动作（打量、试脉搏、摸手、叫名字…）世界里一点痕迹也不留。
+//
+// 复核里的样子：「我先摸脉、叫名字、触碰手、凑近看脸」，**四句都写得很好，而四句都没有落点**——
+// 因为那些动作的 `changes` 是空的。**没有痕迹，就没有"后续场景响应这些发现"这回事。**
+//
+// 不是每个观察都该留痕（看一眼墙确实什么都不该发生），所以只报个数：
+// 但**对人**的那几个（`peer_face`、`check_pulse`、`hold_hand`、`call_name`、`pet`）空着，值得看一眼。
+{
+  const OBSERVE = ['look', 'read', 'listen', 'sniff', 'weigh', 'count', 'pet', 'peer_face', 'check_pulse', 'call_name', 'hold_hand']
+  const aboutPeople = new Set(['pet', 'peer_face', 'check_pulse', 'call_name', 'hold_hand'])
+  const silent = []
+  for (const name of OBSERVE) {
+    const action = behaviors.get('world_props.json')?.actions?.[name]
+    if (!action) continue
+    if ((action.changes ?? []).length) continue
+    silent.push({ name, aboutPeople: aboutPeople.has(name) })
+  }
+  // **动作本身不留痕迹，不等于世界不知道**——`saw` 规则也能接住它（a3 说的那条线）。
+  // 所以下面只报"动作没有 changes，而且也没有一条 saw 规则接着它"的那些。
+  const wired = new Set()
+  for (const rule of rules) {
+    const saw = String(rule.when?.saw ?? '')
+    const name = /: ([a-z_]+)\(/.exec(saw)?.[1]
+    if (name) wired.add(name)
+  }
+  for (const name of wired) silent.splice(0, silent.length, ...silent.filter(item => item.name !== name))
+  const people = silent.filter(item => item.aboutPeople)
+  console.log(`\n看了没留下：观察动作 ${silent.length} 个里，关于人的 ${people.length} 个（${people.map(item => item.name).join('、') || '没有'}）`)
+}
+// “设了没人读”现在必须为零：多出来的就是一条只记账、不改变任何事的代价。
+process.exitCode = dead.length ? 1 : 0
+
+// **闸门里的死条件**：一道门的某一条过法，全库没有一处让它成真。
+//
+// a2 抓到的样子：渡口那道门有一条 `knows(player, secret:boats_stopped)`，
+// 而“船为什么停”这句话早就写在规则里了，只是没人把“玩家知道了”记下来。
+// 这种条件玩家一辈子撞不上——因为它本来就不在那儿。
+{
+  const worldText = readdirSync(new URL('../data/world', import.meta.url))
+    .filter(name => name.endsWith('.json'))
+    .map(name => readFileSync(new URL(`../data/world/${name}`, import.meta.url), 'utf8'))
+    .join('\n')
+  const placeDoc = JSON.parse(readFileSync(new URL('../data/world/10_locations.json', import.meta.url), 'utf8')).locations ?? {}
+  const gateConditions = []
+  for (const [id, place] of Object.entries(placeDoc)) {
+    for (const [direction, exit] of Object.entries(place.exits ?? {})) {
+      if (typeof exit !== 'object' || !exit.gate) continue
+      const list = Array.isArray(exit.gate.any) ? exit.gate.any : [exit.gate]
+      for (const condition of list) {
+        const spelled = String(condition?.fact ?? '')
+        const hasSlot = /[$?]/.test(spelled)
+        if (!spelled || hasSlot) continue
+        gateConditions.push({ place: id, direction, spelled })
+      }
+    }
+  }
+  const deadGates = []
+  for (const gate of gateConditions) {
+    const name = /([a-z_]+)\s*\(/.exec(gate.spelled)?.[1]
+    if (!name) continue
+    if (setters.has(gate.spelled)) continue
+    if (setters.has(name)) continue
+    if (worldText.includes(gate.spelled)) continue
+    deadGates.push(gate)
+  }
+  console.log(`\n闸门里的死条件：${deadGates.length} 条（写了这条过法，而全库没有一处让它成真）`)
+  for (const gate of deadGates.slice(0, 8)) console.log(`  · ${gate.place} 往${gate.direction}：${gate.spelled}`)
+}
 
 // “设了没人读”现在必须为零：多出来的就是一条只记账、不改变任何事的代价。
 process.exitCode = dead.length ? 1 : 0

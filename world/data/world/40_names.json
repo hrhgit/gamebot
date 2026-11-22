@@ -254,6 +254,9 @@
     "secret:well_dry": "村里的井三年没见底过，今年见底了",
     "dread:being_noticed": "被人注意到",
     "secret:gate_unwatched": "东门没人看着",
-    "secret:leaving_today": "老周今天要搬走"
+    "secret:leaving_today": "老周今天要搬走",
+    "role:messenger": "送信的",
+    "role:kinsman": "投亲的",
+    "role:seeker": "找人的"
   }
 }
