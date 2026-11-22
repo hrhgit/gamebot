@@ -370,7 +370,7 @@ A 和 B 改的文件不重叠，可以同时做；C 在 A、B 之后。每一块
 - 不再要求每样东西都往主线靠；去掉“离开主线久了就拉玩家回来”的做法（`story/base.json` 的 `pull` 和配套规则要跟着改），换成让主线的故事自己在发生。
 - 世界的变化也来自玩家没做什么。
 
-种子这边还没跟上的：`plugin/seed/story/base.json` 的 `pull`、`plugin/seed/rules/base.json` 里的示例规则 `person_speaks_up_when_player_drifts`、`test/rules_seed.test.ts` 里对应的断言，下一次交给实现方时一起改。
+种子这边已跟上（2026-11-22 C 块续修）：`pull` 改成主线自己在发生，示例规则换成王城告示，测试同步。2026-11-22 试跑通过后重启了队伍，第一条消息已按上面几条发出。
 
 ## 10. 上线前的试跑
 
