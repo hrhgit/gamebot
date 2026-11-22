@@ -11,10 +11,18 @@
 import { readFileSync, readdirSync } from 'node:fs'
 import { createGame } from '../engine/game.mjs'
 
-const rules = [
-  ...JSON.parse(readFileSync(new URL('../rules/characters.json', import.meta.url), 'utf8')).rules,
-  ...JSON.parse(readFileSync(new URL('../rules/talk_fallback.json', import.meta.url), 'utf8')).rules,
-]
+// 规则来源要**和引擎一样**：扫 `rules/*.json`（`base.json` 除外，它是示例）。
+// 以前这里硬写 characters + talk_fallback 两个文件，可是支线现在都写成新文件
+// （`branch_deserter.json`、`branch_lake.json`、`branch_ledger.json`）——
+// 新文件里设的事实，只要有规则在同一个新文件里读，这条检查也判「没人读」，
+// 红得冤枉（a3 撞过一次，b2 的 11 条也是这么来的）。引擎怎么载，这里就怎么载。
+const ruleFiles = readdirSync(new URL('../rules', import.meta.url))
+  .filter(name => name.endsWith('.json') && name !== 'base.json')
+  .sort()
+const rules = ruleFiles.flatMap(name => {
+  const loaded = JSON.parse(readFileSync(new URL(`../rules/${name}`, import.meta.url), 'utf8'))
+  return Array.isArray(loaded) ? loaded : (loaded.rules ?? [])
+})
 const behaviors = new Map()
 for (const file of readdirSync(new URL('../behaviors', import.meta.url)).filter(name => name.endsWith('.json'))) {
   behaviors.set(file, JSON.parse(readFileSync(new URL(`../behaviors/${file}`, import.meta.url), 'utf8')))

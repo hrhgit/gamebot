@@ -289,6 +289,47 @@ if (!audience.length) {
   }
 }
 
+// 静态查第十一道：两个人的开场白不能一字不差。
+// 每个人有自己的处境；同一句话从两个人嘴里出来，玩家立刻知道这是"模板"。
+// 只查"无条件、专门写给某个人"的打招呼回应——有条件的那几句各说各的事，重复了也正常。
+{
+  const openings = new Map()
+  for (const rule of rules) {
+    if (!/^char:/.test(String(rule.who ?? ''))) continue
+    if (rule.when?.heard !== '{greet: $what}') continue
+    if ((rule.if ?? []).length) continue
+    for (const effect of rule.then ?? []) {
+      const text = typeof effect.text === 'string' ? effect.text.trim() : ''
+      if (text.length < 8) continue
+      if (!openings.has(text)) openings.set(text, new Set())
+      openings.get(text).add(rule.who)
+    }
+  }
+  for (const [text, who] of openings) {
+    if (who.size < 2) continue
+    report(`两个人的开场白一字不差（${[...who].join('、')}）：「${text.slice(0, 30)}」——两个人不该共用同一句开场`)
+  }
+}
+
+// 静态查第十二道：第一次见面不能说成第 N 次。
+// 「你一次一次站在这儿」写在无条件的第一句话里，玩家第一次来就会听见——
+// 错不在文笔，在**这句话假设了一段还没发生的经历**。
+// 判据只认得几个说法（又一次 / 一次一次 / 又来了 / 你又），宁可漏，不要误报；
+// 带 `if` 的那些本来就各说各的状态（比如"走开之后再回来"），不查。
+{
+  const HISTORY = /又一次|一次一次|又来了|你又(?!不)/
+  for (const rule of rules) {
+    if (!/^char:/.test(String(rule.who ?? ''))) continue
+    if (rule.when?.heard !== '{greet: $what}') continue
+    if ((rule.if ?? []).length) continue
+    for (const effect of rule.then ?? []) {
+      if (typeof effect.text !== 'string') continue
+      if (!HISTORY.test(effect.text)) continue
+      report(`规则 ${rule.id}（${rule.who}）第一次见面就说成了第 N 次：「${effect.text.slice(0, 36)}」——要么去掉这个说法，要么给它加一个"真的来过"的条件`)
+    }
+  }
+}
+
 // 静态查第十道：原话里不能有 Markdown 记号。
 // 玩家看到的是纯文本——`**重点**` 会原样显示成星号，而写的人以为自己在强调。
 {

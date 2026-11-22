@@ -1,0 +1,173 @@
+{
+  "about": "支线「数到二十一」的动作：荒丘·乱葬这一格上能做的事。b6 写的。",
+  "note": "这里重写了 `tally_stone` 这个 trait（原样搬回「把它抱起来」那一项）。为什么敢重写：`traits` 是按名字整体覆盖的，而这个 trait 全库只有 `loc:barrow_graves` 一个地方用（`content/places.json` 里搜过）。以后谁在原处改这个 trait，会把我这几项冲掉——所以这里把原来的那一项一字不差抄回来了。",
+  "traits": {
+    "tally_stone": {
+      "meaning": "一块刻满横杠的石头。站在这儿能做的事：把它抱起来、陪他数、刻完最后一道",
+      "menu": [
+        {
+          "label": "把它抱起来",
+          "does": "heave_the_tally_stone"
+        },
+        {
+          "label": "在他旁边蹲下来数",
+          "does": "count_beside_him",
+          "shown_when": {
+            "fact": "not counted_to_twentyone(char:ghost_soldier)"
+          }
+        },
+        {
+          "label": "问他最后那一道",
+          "does": "ask_about_the_last_mark",
+          "shown_when": {
+            "fact": "not knows_third_company_count(player)"
+          }
+        },
+        {
+          "label": "照着最后一道再刻一遍",
+          "does": "finish_the_mark",
+          "shown_when": {
+            "all": [
+              { "fact": "knows_third_company_count(player)" },
+              { "fact": "not you_finished_his_mark(player)" },
+              { "fact": "not counted_to_twentyone(char:ghost_soldier)" }
+            ]
+          }
+        },
+        {
+          "label": "把刻完的石头递给他",
+          "does": "give_back_the_finished_stone",
+          "shown_when": {
+            "all": [
+              { "fact": "you_finished_his_mark(player)" },
+              { "fact": "not counted_to_twentyone(char:ghost_soldier)" }
+            ]
+          }
+        },
+        {
+          "label": "把刻完的石头收进怀里",
+          "does": "keep_the_finished_stone",
+          "shown_when": {
+            "all": [
+              { "fact": "you_finished_his_mark(player)" },
+              { "fact": "not kept_the_mark(player)" },
+              { "fact": "not counted_to_twentyone(char:ghost_soldier)" }
+            ]
+          }
+        }
+      ]
+    }
+  },
+  "actions": {
+    "count_beside_him": {
+      "meaning": "蹲在他旁边，跟着他一起数石头上那些横杠；他数到七会停，你得接着往下数",
+      "shown_when": {
+        "fact": "not counted_to_twentyone(char:ghost_soldier)"
+      },
+      "needs": [],
+      "changes": [],
+      "event": "$actor: count_beside_him(at=$target)",
+      "outcomes": {
+        "success": {
+          "text": "你蹲下去，他把手指按在第一道横杠上。他数得很慢，数到七停住——你接了一句，他才接着往下数。八，九，十。（他抬头看你，像刚发现你还在。）……十。我数到十了。",
+          "changes": [
+            { "now": "counted_with_him(player)" },
+            { "now": "counted_with_him_twice(player)" }
+          ]
+        },
+        "partial": {
+          "text": "你蹲下去。他数到七就停了，这一次你没有接——他在等你，你不知道该不该替他数。（过了很久，他自己又从头开始。一，二，三。）",
+          "changes": [
+            { "now": "counted_with_him(player)" }
+          ]
+        },
+        "failure": {
+          "text": "你蹲下去的时候碰动了脚边的土。他抬起头，眼睛空了一下。「口令。」——他忘了刚才数到哪儿，也忘了你是来干什么的。",
+          "changes": []
+        }
+      }
+    },
+    "ask_about_the_last_mark": {
+      "meaning": "问他石头上最后那一小道为什么只刻了一半",
+      "needs": [],
+      "changes": [],
+      "event": "$actor: ask_about_the_last_mark(on=$target)",
+      "text": "（他把石头翻过来，指腹在那道浅浅的下面停了一下。）「这一道不是我刻的。」（停了很久。）「我数到二十就停。第二十一个不是我数的——我数不下去。」（他没有说为什么。）"
+    },
+    "finish_the_mark": {
+      "meaning": "照着最后那一道的样子，把它刻完",
+      "needs": [],
+      "changes": [],
+      "event": "$actor: finish_the_mark(on=$target)",
+      "check": {
+        "attribute": "strength",
+        "difficulty": 8,
+        "bonus": [
+          {
+            "when": { "fact": "the_mark_would_not_bite(player)" },
+            "add": 2
+          },
+          {
+            "when": { "fact": "holder(item:hunting_knife, $actor)" },
+            "add": 3
+          },
+          {
+            "when": { "fact": "holder(item:short_blade, $actor)" },
+            "add": 3
+          },
+          {
+            "when": { "fact": "holder(item:human_bone, $actor)" },
+            "add": 1
+          },
+          {
+            "when": { "fact": "counted_with_him_twice(player)" },
+            "add": 1
+          }
+        ]
+      },
+      "outcomes": {
+        "success": {
+          "text": "你找了块尖的东西，顺着那道刻了一半的痕往下划。石头很硬，划到一半手腕发酸——最后那一下崩了一小片石屑。二十一道，都对着光了。（他一直看着你的手，没有出声。）",
+          "changes": [
+            { "now": "you_finished_his_mark(player)" }
+          ]
+        },
+        "partial": {
+          "text": "你划下去，手一滑，痕歪了，划到旁边那道上去。石头没有崩，可那一道现在看着像两道。（他伸手摸了一下，什么也没说。）",
+          "changes": [
+            { "now": "you_finished_his_mark(player)" },
+            { "now": "the_mark_came_out_crooked(player)" }
+          ]
+        },
+        "failure": {
+          "text": "你用指甲、用石头的边、用掌根压着磨——石头一点都没动。指甲翻了，指尖上起了一道白印。（他低头看了看你的手，又看回石头。）",
+          "changes": [
+            { "now": "the_mark_would_not_bite(player)" }
+          ]
+        }
+      }
+    },
+    "give_back_the_finished_stone": {
+      "meaning": "把刻完的石头递还给他",
+      "needs": [
+        { "fact": "you_finished_his_mark(player)" }
+      ],
+      "changes": [
+        { "now": "counted_to_twentyone(char:ghost_soldier)" }
+      ],
+      "event": "$actor: give(to=$target, thing=item:tally_stone)",
+      "text": "（你把石头递过去。）他把手指按到最后那一道上，按了很久，然后从头开始数——一，二，三……（数到二十的时候他停了一下，接着数了第二十一道。）「二十一。」（他把石头放回原处。）「行了。有人在岗上了。」"
+    },
+    "keep_the_finished_stone": {
+      "meaning": "把刻完的石头收进怀里，不还给他",
+      "needs": [
+        { "fact": "you_finished_his_mark(player)" }
+      ],
+      "changes": [
+        { "now": "kept_the_mark(player)" }
+      ],
+      "event": "$actor: take(on=item:tally_stone)",
+      "text": "（你把石头揣进怀里。石头是凉的，那道新刻的痕硌着掌心。）他伸手摸了个空，摸到你袖子边，停了一下，又收回去。（他没有问你要。）"
+    }
+  }
+}

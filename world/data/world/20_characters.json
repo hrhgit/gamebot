@@ -270,13 +270,14 @@
         "loc:inn_back",
         "loc:inn"
       ],
-      "wanderEvery": 9
+      "wanderEvery": 23
     },
     "char:watchman": {
       "name": "洛恩",
       "title": "城堡守卫",
       "traits": [
-        "person"
+        "person",
+        "watch_post"
       ],
       "at": "loc:castle_outer",
       "desc": "一个瘦下来的年轻人，盔甲不太合身，手上的矛握得很紧，眼睛不看你。",
@@ -354,7 +355,7 @@
         "person"
       ],
       "at": "loc:bridge_mid",
-      "desc": "一个比门还高的巨魔，脸上有一层石头似的东西。它坐在桥中央，把桥堵得只剩一条边。",
+      "desc": "一个比门还高的巨魔，脸上有一层石头似的东西。它坐着不动的时候，很难分清哪一段是它、哪一段是桥栏。",
       "voice": "说得很大声，句子很短。喜欢重复自己的话，觉得别人没听清。",
       "is": [
         "role:troll",
@@ -404,7 +405,7 @@
       ],
       "wants": [
         "mood:silence",
-        "mood:husband"
+        "char:king"
       ],
       "feels": [
         "mood:afraid",
@@ -447,7 +448,7 @@
         "role:regent_hopeful"
       ],
       "wants": [
-        "mood:regent",
+        "role:regent",
         "item:royal_seal"
       ],
       "feels": [
@@ -491,7 +492,7 @@
       ],
       "wants": [
         "item:lake_water",
-        "mood:truth"
+        "secret:kings_sleep"
       ],
       "feels": [
         "mood:obsessed",
@@ -523,7 +524,8 @@
       "name": "洛德",
       "title": "守卫队长",
       "traits": [
-        "person"
+        "person",
+        "captain_post"
       ],
       "at": "loc:castle_outer",
       "desc": "一个宽肩的男人，铠甲擦得很亮，站在外庭正中，像一根插在那里的桩子。",
@@ -1245,8 +1247,7 @@
       "name": "湿衣服的女孩",
       "title": "站在石滩上的女孩",
       "traits": [
-        "person",
-        "spirit"
+        "person"
       ],
       "at": "loc:lake_shingle",
       "desc": "一个穿湿衣服的女孩，站在石滩上一动不动。水从她的裙角滴下来，可她不像是从水里出来的。",
@@ -1409,7 +1410,8 @@
       "name": "妮",
       "title": "卖花的女孩",
       "traits": [
-        "person"
+        "person",
+        "flower_seller"
       ],
       "at": "loc:city_fountain",
       "desc": "一个十七八岁的姑娘，篮子里插着几枝过了时候的花。她的手指是冷的。",
@@ -1452,10 +1454,11 @@
       "name": "沃",
       "title": "林子里住了二十一年的人",
       "traits": [
-        "person"
+        "person",
+        "deserter_at_bay"
       ],
       "at": "loc:pinewood_hollow",
-      "desc": "一个胡子遮住半张脸的男人，身上的衣服是自己缝的。他看你的眼神像在看一条会咬人的狗。",
+      "desc": "一个胡子遮住半张脸的男人，身上的衣服是自己缝的，针脚很大，线是拆旧衣服拆下来的。他看你的眼神像在看一条会咬人的狗。",
       "voice": "说话像很久没跟人说过。句子断在半路，然后从头再来一次。",
       "is": [
         "role:deserter",
@@ -1488,13 +1491,15 @@
         "charm": 1
       },
       "persona": "二十一年前我是那七个人里的一个。我们从王的帐篷里出来，谁都没说话。后来他们一个个都不在了，死的不明不白。我跑进林子，一直住到现在。洞里有块石板，是我刻的。我刻的时候想，总得有人记得。可是我把最后一行凿断了，因为我怕。",
-      "greeting": "别过来。（他没有站起来。）"
+      "greeting": "别过来。（他没有站起来。）",
+      "active": true
     },
     "char:minstrel": {
       "name": "洛可",
       "title": "弹唱的",
       "traits": [
-        "person"
+        "person",
+        "singer"
       ],
       "at": "loc:inn",
       "desc": "一个穿着别人衣服的年轻人，怀里抱着一把调不准的琴。他的手指一直在动，哪怕没有在弹。",
@@ -1914,7 +1919,8 @@
       "name": "一个抱着孩子的人",
       "title": "在药市等了一天的人",
       "traits": [
-        "person"
+        "person",
+        "mother_at_the_stall"
       ],
       "at": "loc:herb_market",
       "desc": "一个抱着孩子的女人，蹲在药摊的墙角。孩子睡着了，脸很红。她一直在数手里的铜板，数完再数一遍。",
@@ -1948,7 +1954,8 @@
         "charm": 2
       },
       "persona": "我从早上就蹲在这儿。御医天天来这条街，翻一样的摊子，翻完就走。我想问他一句，可他走得太快。孩子已经烧了四天。我这三枚铜板，买不起他摊子上任何一样东西。",
-      "greeting": "小声点。……你要买药吗？你先买，我等。"
+      "greeting": "小声点。……你要买药吗？你先买，我等。",
+      "active": true
     },
     "char:waiting_woman": {
       "name": "一个在岸边等着的人",

@@ -1,0 +1,47 @@
+{
+  "about": "「戒指在谁手上」这句，三个人各自认领自己的位置（a1-230）。兜底 ask_holder_* 会照搬问题（『在我手上』『不在我手上』），听不出各人和那枚戒指有什么关系；这三条用 $self 把问题接住，让每个人说的都是自己的事。",
+  "rules": [
+    {
+      "id": "witch_disowns_the_ring",
+      "meaning": "巫婆不认戒指：她收的是别的东西，戒指是水收的",
+      "who": "char:witch",
+      "when": {
+        "heard": "{ask: holder(item:silver_ring, $self)}"
+      },
+      "then": [
+        {
+          "say": "{answer: not holder(item:silver_ring, $self)}",
+          "text": "不在我这儿。我要的不是那个。水收走的东西，我不伸手——伸了手，它就要我还。"
+        }
+      ]
+    },
+    {
+      "id": "lost_traveler_disowns_the_ring",
+      "meaning": "走丢的人连自己的一只鞋都丢了，戒指不在他这儿",
+      "who": "char:lost_traveler",
+      "when": {
+        "heard": "{ask: holder(item:silver_ring, $self)}"
+      },
+      "then": [
+        {
+          "say": "{answer: not holder(item:silver_ring, $self)}",
+          "text": "戒指？（他把手摊开，手心里全是泥。）我连另一只鞋都不知道丢在哪儿了。这地方的东西，捡到了也不该带在身上。"
+        }
+      ]
+    },
+    {
+      "id": "frog_says_where_the_ring_is_not",
+      "meaning": "青蛙说戒指在亮的地方，谁拿了谁就欠着",
+      "who": "char:swamp_frog",
+      "when": {
+        "heard": "{ask: holder(item:silver_ring, $self)}"
+      },
+      "then": [
+        {
+          "say": "{answer: not holder(item:silver_ring, $self)}",
+          "text": "呱。不在泥里。在亮的地方，亮的地方不是我的地方。（它的下巴鼓了一下。）谁拿，谁欠。"
+        }
+      ]
+    }
+  ]
+}

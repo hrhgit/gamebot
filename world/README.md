@@ -23,6 +23,8 @@ node play.mjs --scene      → 只打印当前场景和选项（脚本、试玩�
 `node checks/a2-web.mjs`（用假 DOM 跑网页那套代码，加 `--dump` 能把这台机器上看不见的那一屏打出来）、
 `node checks/a2-stats.mjs`（数值：三档文案齐不齐、每种属性有没有涨的路、成功率表）、
 `node checks/a2-outcomes.mjs`（**每一道判定的三档**：都掷得出来吗、三档之后世界是不是真的不一样、三档各自有没有后果）、
+`node checks/a2-lake.mjs`（**支线「石滩上的名字」**：说给她听 / 带她走 / 不管她 三种收场 + 一条失败路线，都从开局走一遍）、
+`node checks/a2-voice.mjs`（**动作有没有反应**：把玩家放到每个地方、点开每样东西真做一遍，反馈只有「你摸了摸狗」这种复述动作的列出来）、
 `node checks/a1-worst.mjs`（**最差玩法**：只走路、不说话、不拿东西，能不能走到一个结局、中途会不会卡死）、
 `node checks/a1-props.mjs`（东西完不完整：能读的有没有字、能拿的有没有描写、每样有没有名字）、
 `node checks/a1-rewards.mjs`（支线奖励有没有人跟进：拿到的东西，有没有人因为它说别的话）、
@@ -107,6 +109,9 @@ node play.mjs --scene      → 只打印当前场景和选项（脚本、试玩�
 node checks/base.mjs        基础检查：api.mjs 的协议、重放、说话的空与回答、规则（受限环境里可能开不了子进程）
 node checks/a1-say.mjs      每个角色 × 每种说法，回答必须有区别（静态断言七道）
 node checks/a1-quests.mjs   支线能不能收场 + 办完之后回声会不会响
+node checks/b3-ledger.mjs   支线「一页账」：三个入口、四种收场（保田/卖田/拖到开春/不管）+ 回声
+node checks/b2-deserter.mjs 支线「一个逃兵该不该回去」：交出去 / 藏起来 / 不管 / 劝他回去 / 把搜林的人骗走，五种走法各走一遍
+node checks/b4-queen.mjs    支线「她每天叠的那件外袍」：替她瞒 / 让她说出去 / 你替她担，三个入口三种收场各走一遍
 node checks/a1-slots.mjs    说话的空够不够：每句至少 3 个空、每空至少 3 个选项
 node checks/a1-story.mjs    主线七段 + 五个结局 + 夜路 + 王后门路 + 支线奖励链
 node checks/a1-layers.mjs   口吻数据里写的每一句，规则里真的接住了吗
@@ -117,6 +122,13 @@ node checks/a2-drive.mjs    引擎：重放、说话的空、回答是否不同�
 node checks/a2-fuzz.mjs     三个种子各连点 400 下（偏着对话和打架），查崩溃、不确定性和文字硬伤
 node checks/a2-web.mjs      用假 DOM 把网页那套代码跑一遍（`--dump` 打印那一屏）
 node checks/a2-lint.mjs     内容自检：写了但不会发生的东西（不认的键、点不到的动作、抢同一触发、Markdown 会露出来、支线完整度）
+node checks/a2-voice.mjs    通用完成句清单：把玩家放到每个地方、点开每样东西，看反馈是不是只有「你摸了摸狗」这一句
+                            （`--all` 打全部；只在某个主线阶段才有反应的行不算）
+node checks/a2-lake.mjs     静湖支线「石滩上的名字」：三种收场（说给她听 / 带她走 / 没人管她）和一条失败路线都能走到
+node checks/a1-tiers.mjs    判定的三档要真的不同：失败档不能把成功档该给的东西全给了
+node checks/a1-noluck.mjs   每颗骰子都取失败档：从 road 到 castle 到 cause 到某个结局，还走得下去吗
+node checks/a2-lake.mjs     支线「石滩上的名字」：说给她听 / 带她走 / 不管她 三种收场 + 一条失败路线，都从开局走一遍
+                            （名字、发带、戒指、平石的窝四样互相对上，才走得通）
 node checks/a1-stats.mjs   数值：带判定的动作、一次随机走里的成长、四种属性有没有各自的活路
 node checks/a1-map.mjs     地图：从开局走得到几个地方、有没有“自己有出口却没人走进来”的段
 node checks/a1-facts.mjs   设了但没人读的事实；`once` 名字有没有重名

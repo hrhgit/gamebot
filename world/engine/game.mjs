@@ -233,6 +233,8 @@ export class Game {
     return {
       mode: 'talk',
       slot: { index: result.slot.index, name: result.slot.name },
+      // 协议必须把词给全：`checks/base.mjs` 的走查路线是**按 id 点**的，它不会翻页，
+      // 少一个 id 就红一片。一屏放不下时怎么翻，是网页显示层的事（`web/app.mjs`）。
       choices: [...result.choices.map(choice => ({ id: choice.id, label: choice.label, kind: 'word' })), CANCEL],
     }
   }
@@ -904,8 +906,13 @@ export class Game {
         if (name === 'open' && hasFact(state, `locked(${target})`)) {
           return { text: `${this.world.name(target)}还锁着。`, events: [], blocked: true }
         }
-        const what = typeof need === 'string' ? need.replace(/\$(\w+)/g, (_, key) => this.world.name(vars[key])) : '条件'
-        return { text: `还不行：${what}。`, events: [], blocked: true }
+        // **别把 needs 的表达式念给玩家听。** 以前这里是「还不行：佩尔 拿着 税簿。」——
+        // 玩家读到的是内部关系，不是眼前的事。能说人话的说人话，说不出的就只说到"不行"。
+        // 内容想给一句自己的话，写 `blocked_text`（可以带 $target 这类变量）。
+        const custom = definition.blocked_text
+        if (custom) return { text: this.expandText(state, custom, vars) || '现在还不行。', events: [], blocked: true }
+        const human = this.humanNeed(need, vars)
+        return { text: human ?? '现在还不行。', events: [], blocked: true }
       }
     }
 
@@ -956,9 +963,12 @@ export class Game {
     //   3. 不改世界的事（读、看、闻、掂这类）：把东西的描写说出来
     //   4. 都还没有：按动作名给一句（“你拿起了铁锤。”），绝不能是一片空白
     const show = plan.show ?? definition.show
-    if (show) {
-      const shown = this.expandText(state, show, vars)
-      if (shown) lines.push(shown)
+    // `show` 展开成空串时要**接着往下落**：东西没有那段字，不等于这一拍没有话说。
+    // 内容那边会给共用动作写 `"show": "$target.text"`——有字就显示，没字退到兜底句。
+    // 停在空上，玩家就得到“什么都发生了、什么都没看见”；而兜底句里至少还有对象名。
+    const shown = show ? this.expandText(state, show, vars) : ''
+    if (shown) {
+      lines.push(shown)
     } else if (plan.text) {
       lines.push(interpolate(plan.text, vars, this.world))
     } else if (OBSERVE_ACTIONS.has(name) && this.describeTarget(state, name, target, lines)) {
@@ -1091,6 +1101,33 @@ export class Game {
     if (!body) return false
     lines.push(body)
     return true
+  }
+
+  /**
+   * 一条 unmet need 的人话版本。**把条件反过来念**：需要「他拿着」，没满足就是「他手上没有」。
+   * 只说能确定的那几种，剩下的返回 null（调用方给一句笼统的）。
+   * 判据：这句话要能在不知道规则表的情况下被玩家理解，而且不泄漏谓词。
+   */
+  humanNeed(need, vars = {}) {
+    const positive = need?.fact ?? need
+    if (typeof positive !== 'string') return null
+    const fill = text => String(text).replace(/\$(\w+)/g, (_, key) => this.world.name(vars[key]) ?? key).trim()
+    const text = fill(positive)
+    const shapes = [
+      [/^(\S+) 拿着 (\S+)$/, m => `${m[1]}手上没有${m[2]}`],
+      [/^(\S+) 不在别人手上$/, m => `${m[1]}现在在别人手上`],
+      [/^(\S+) 没锁$/, m => `${m[1]}锁着`],
+      [/^(\S+) 锁着$/, m => `${m[1]}没有锁`],
+      [/^(\S+) 是 (\S+) 的钥匙$/, m => `${m[1]}不是${m[2]}的钥匙`],
+      [/^holder\(([^,]+), player\)$/, m => `你手上没有${m[1]}`],
+      [/^holder\(([^,]+), ([^)]+)\)$/, m => `${m[2]}手上没有${m[1]}`],
+      [/^at\(player, (loc:[^)]+)\)$/, m => `得先去${this.world.name(m[1])}`],
+    ]
+    for (const [pattern, say] of shapes) {
+      const match = pattern.exec(text)
+      if (match) return `${say(match).trim()}。`
+    }
+    return null
   }
 
   /** 一件事做完了，至少给玩家一句话：你拿起了铁锤。/ 格里姆把铜币给了你。 */
@@ -1364,6 +1401,9 @@ export class Game {
     // 只接一层（接到话的人再引出的话不再往下传），否则两个角色会一直互相回。
     const pending = []
     const reacted = new Set()
+    // 这一拍**真的对玩家开了口**的人（不是"规则响了"，是"说出了字"）。
+    // 只有他们才在 wanderStep 里被留住：一个每拍都在悄悄设标记的人不该被冻在原地。
+    const spoke = new Set()
     const context = { here, lines, replies, remember, listeners, pending, depth: 0 }
 
     for (const self of order) {
@@ -1382,9 +1422,13 @@ export class Game {
       }
       if (!reaction) continue
       reacted.add(self)
+      const linesBefore = lines.length
+      const repliesBefore = replies.length
       for (const effect of reaction.then) {
         this.takeEffect(state, effect, self, context)
       }
+      // 真的说出了字，才算「这一拍他在跟我说话」
+      if (lines.length > linesBefore || replies.length > repliesBefore) spoke.add(self)
       world.facts = state.facts
       world.numbers = state.numbers
     }
@@ -1397,10 +1441,13 @@ export class Game {
       const reaction = chooseRule(this.compiled.rules, job.self, job.trigger, world, this.world.grammar, this.factsIndexFor(state))
       if (!reaction) continue
       reacted.add(job.self)
+      const linesBefore = lines.length
+      const repliesBefore = replies.length
       chained++
       for (const effect of reaction.then) {
         this.takeEffect(state, effect, job.self, { ...context, depth: 1 })
       }
+      if (lines.length > linesBefore || replies.length > repliesBefore) spoke.add(job.self)
       world.facts = state.facts
       world.numbers = state.numbers
     }
@@ -1408,7 +1455,7 @@ export class Game {
     // 说的话必须有人接：没人接就补一句（内容相关，保证不同的话有不同的回答）。
     if (said) this.reflect(state, said, listener, present, replies, remember)
 
-    const moved = this.wanderStep(state, present, lines, remember)
+    const moved = this.wanderStep(state, present, lines, remember, this.engagedThisTick(state, { events, said, listener, touched, spoke }))
     this.closeStaleUi(state, lines, moved)
 
     const stageNote = this.storyStep(state, { events, saidLines: replies.map(reply => reply.sentence) })
@@ -1602,11 +1649,20 @@ export class Game {
    * 每这么多拍就换到下一站。完全是按拍数算的，所以能重放。
    * 只在玩家看得见的地方说一句“谁走了 / 谁来了”。
    */
-  wanderStep(state, present, lines, remember) {
+  /**
+   * 这一拍谁走开、谁走过来。
+   *
+   * `engaged` 是**这一拍跟玩家打过交道的人**：你跟他说话、给他东西、他的规则刚对你开过口。
+   * 这些人这一拍不走——下一拍可以走。
+   * 为什么：不然会出现「他说完邀请，同一拍就走开了」，玩家看得见的那句话接不住。
+   * **文案补不了这件事**：能补一句“他说完就走”，补不了“我想应他一声”这个动作。
+   */
+  wanderStep(state, present, lines, remember, engaged = new Set()) {
     const here = whereIs(state, PLAYER)
     const moved = new Set()
     for (const person of this.world.people) {
       if (person.id === PLAYER) continue
+      if (engaged.has(person.id)) continue
       const stops = person.wander
       if (!Array.isArray(stops) || stops.length < 2) continue
       const every = Number(person.wanderEvery ?? 6) || 6
@@ -1623,6 +1679,23 @@ export class Game {
       else if (destination === here) lines.push(`${person.name}走了过来。`)
     }
     return moved
+  }
+
+  /** 这一拍跟玩家打过交道的人：说话的对象、给东西/被作用的人、刚开过口的规则主角。 */
+  engagedThisTick(state, { events = [], said = null, listener = null, touched = null, spoke = new Set() } = {}) {
+    const engaged = new Set()
+    const add = id => {
+      const who = typeof id === 'string' ? id.trim() : ''
+      if (who && who !== PLAYER && this.world.isCharacter(who)) engaged.add(who)
+    }
+    if (said) add(listener)
+    add(touched)
+    for (const event of events) {
+      const match = /\bto=([^,)\s]+)/.exec(String(event))
+      if (match) add(match[1])
+    }
+    for (const self of spoke) add(self)
+    return engaged
   }
 
   /**

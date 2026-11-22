@@ -106,6 +106,7 @@ body {
 #choices button:hover { border-color: var(--gold); background: #262119; }
 #choices button .key { color: var(--dim); margin-right: 6px; font-size: 0.8rem; }
 #choices button.cancel { color: var(--dim); }
+#choices button.more { color: var(--gold); border-style: dashed; }
 
 #hint {
   margin-top: 16px;

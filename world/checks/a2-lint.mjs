@@ -796,13 +796,66 @@ for (const [id, item] of Object.entries(world.data.items ?? {})) {
   if (readme) {
     const listed = new Set([...readme.matchAll(/checks\/([\w-]+\.mjs)/g)].map(match => match[1]))
     const actual = readdirSync('checks').filter(name => name.endsWith('.mjs'))
+    // 分身的检查（`b1-`、`b2-`…）是**临时的**：写支线时跟着长、合进来之前会改名或消失，
+    // 逼它们同步 README 只会让人每轮删一次。合进主线之后再补说明（这里只提醒一次）。
+    const forkCheck = name => /^b\d+-/.test(name)
     for (const name of actual) {
-      if (!listed.has(name)) problem(`说明：checks/${name} 存在，但 README 的检查列表里没有它`)
+      if (listed.has(name)) continue
+      if (forkCheck(name)) { warn(`分身的检查 checks/${name} 还没写进 README（合进来时补上）`); continue }
+      problem(`说明：checks/${name} 存在，但 README 的检查列表里没有它`)
     }
     for (const name of listed) {
       if (!actual.includes(name)) problem(`说明：README 的检查列表里写着 checks/${name}，但文件不存在`)
     }
   }
+}
+
+// ---- 14. 无上限的计时器：同一拍、同一个人只有一条规则生效 ----
+// a3 报的形状（a3-213）：`wal_keeps_counting_the_days` 每拍给 `wal_watch` 加一，
+// 而 `the_men_come_for_him` 也在等 `wal_watch >= 8`——两条都是这个人的 tick 规则。
+// 计时那条如果**没有「到几就停」的上限**，它就一直是候选里分最高的一条，等它到数的那条永远轮不到。
+// 判据：**一条 tick 规则同时读和写同一个计数、且没有 `< N` / `<= N` 的上限，而同一个人的另一条规则在等这个计数**。
+{
+  const all = parts.rules ?? []
+  const ticked = all.filter(rule => rule.when?.tick === true)
+  const counterOf = rule => {
+    const names = new Set()
+    for (const condition of rule.if ?? []) {
+      if (typeof condition?.compare === 'string') names.add(condition.compare)
+      const fact = typeof condition?.fact === 'string' ? /^([A-Za-z_][\w]*)\(/.exec(condition.fact) : null
+      if (fact) names.add(fact[1])
+    }
+    return names
+  }
+  const increases = rule => (rule.then ?? [])
+    .flatMap(effect => [effect?.add].flat())
+    .filter(value => typeof value === 'string')
+  const hasCeiling = (rule, name) => (rule.if ?? []).some(condition =>
+    condition?.compare === name && ['<', '<='].includes(condition.op))
+  const waiters = new Map()
+  for (const rule of all) {
+    for (const condition of rule.if ?? []) {
+      if (typeof condition?.compare !== 'string' || typeof condition.to !== 'number') continue
+      if (!['>', '>='].includes(condition.op)) continue
+      const list = waiters.get(condition.compare) ?? []
+      list.push(rule.id)
+      waiters.set(condition.compare, list)
+    }
+  }
+  const suspects = []
+  for (const rule of ticked) {
+    const reads = counterOf(rule)
+    for (const name of increases(rule)) {
+      if (!reads.has(name) || hasCeiling(rule, name)) continue
+      const waiting = waiters.get(name) ?? []
+      if (waiting.length) suspects.push({ rule, name, waiting })
+    }
+  }
+  for (const { rule, name, waiting } of suspects) {
+    warn(`计时器没有上限：${rule.id} 每一拍给 ${name} 加一，但没有「到几就停」的条件；同时有 ${waiting.length} 条规则在等 ${name} 到某个数（${waiting.slice(0, 3).join('、')}）——同一拍同一个人只有一条规则生效，等它到数的那条可能永远轮不到。给计时器加一个上限（${name} < N）`)
+  }
+  if (!ticked.length) warn('没有扫到任何 tick 规则——如果确实一条都没有，这一条可以删了')
+  else if (!suspects.length) console.log(`计时器：${ticked.length} 条 tick 规则，没有「读写同一个计数、又没有上限」的。`)
 }
 
 console.log(`内容自检：${Object.keys(world.data.locations ?? {}).length} 个地方、${Object.keys(world.data.characters ?? {}).length} 个角色、${Object.keys(world.data.items ?? {}).length} 件东西、${(parts.rules ?? []).length} 条规则、${Object.keys(encounters).length} 组敌人办法。`)

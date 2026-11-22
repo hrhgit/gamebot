@@ -1641,7 +1641,7 @@
     },
     {
       "id": "child_ti_says_the_notice_lies",
-      "meaning": "小蒂认得字，告示上的话她不信",
+      "meaning": "小蒂认得字，告示上的话她不信——三句之间要有因果：缓税写了两年 → 小字只剩『王上』 → 王上睡着以后就没换过新告示",
       "who": "char:child_ti",
       "when": {
         "heard": "{ask: knows(char:child_ti, secret:village_notice_lies)}"
@@ -1649,11 +1649,11 @@
       "then": [
         {
           "say": "{answer: knows(char:child_ti, secret:village_notice_lies)}",
-          "text": "我告诉你，告示上写的不是真的。我认得字。"
+          "text": "我告诉你，告示上写的不是真的。我认得字——上面写缓税，缓到明年开春。（她把手指在裙子上擦了擦。）去年那张也这么写的。"
         },
         {
           "say": "{tell: asleep(char:king)}",
-          "text": "告示上写的不是真的。我认得字。"
+          "text": "（她想了想。）后面还有一行小字，叫雨泡没了。我只认出『王上』两个字。王上睡着了，一个多月了——他睡着以后，村里就没换过新告示。"
         },
         {
           "lead": "story:main"
@@ -1893,7 +1893,7 @@
       "then": [
         {
           "say": "{answer: knows(char:royal_healer, secret:missing_records)}",
-          "text": "我知道他不是病。脉、息、温、色，三十七天一模一样。还有，大旱那一年的年志缺了三个月。"
+          "text": "我知道他不是病。（他把手在膝上按了按，像在数。）三十七天，脉没变过一下。……大旱那一年，年志缺了三个月。"
         },
         {
           "say": "{tell: wants(char:royal_healer, item:lake_water)}"
@@ -1954,7 +1954,7 @@
       "then": [
         {
           "say": "{answer: knows(char:caravan_master, secret:road_closed)}",
-          "text": "知道——不，我是说，我听说过这个人。你知道，跑货的人什么话最不好说？真话。我什么都没答应他。"
+          "text": "路？路我知道。官面上说没封，实际上没人敢走——走的都是不要命的，或者不要钱的。（他敲了敲杯子。）你想知道往北怎么走，得让我看见一样能开路引的东西。"
         },
         {
           "say": "{tell: wants(char:caravan_master, item:royal_seal)}"
@@ -2310,7 +2310,7 @@
       },
       "then": [
         {
-          "say": "{answer: knows(char:swamp_frog, secret:swamp_frog)}",
+          "say": "{answer nod: is(char:swamp_frog, role:frog)}",
           "text": "泥说，这几天泥在唱。呱。泥唱歌的时候，人要做决定。"
         },
         {
@@ -2970,7 +2970,7 @@
           "text": "我知道他睡下之前跟我说了什么。我只跟一个人说过，现在不会跟第二个说。"
         },
         {
-          "say": "{tell: wants(char:queen, mood:husband)}"
+          "say": "{tell: feels(char:queen, mood:lonely)}"
         }
       ]
     },
@@ -2992,7 +2992,7 @@
       "then": [
         {
           "say": "{answer: knows(char:royal_healer, secret:missing_records)}",
-          "text": "我知道他不是病。脉、息、温、色，三十七天一模一样。还有，大旱那一年的年志缺了三个月。"
+          "text": "我知道他不是病。（他把手在膝上按了按，像在数。）三十七天，脉没变过一下。……大旱那一年，年志缺了三个月。"
         },
         {
           "say": "{tell: is(char:royal_healer, role:searcher)}"
@@ -3001,7 +3001,7 @@
     },
     {
       "id": "witch_names_the_price_at_the_cause",
-      "meaning": "查原因阶段：女巫只肯说一句免费的，剩下的要拿东西换",
+      "meaning": "查原因阶段：问她怎么解，她只肯说一句免费的（要还的那件得是它认得的），剩下的要拿东西换——注意这条**不给**解法，给解法的另一条在文件末尾（她派的活办完之后）。",
       "who": "char:witch",
       "when": {
         "heard": "{ask: knows(char:witch, secret:ritual_cure)}"
@@ -3017,7 +3017,7 @@
       "then": [
         {
           "say": "{answer grin: knows(char:witch, secret:ritual_cure)}",
-          "text": "那条船啊。前天夜里沉的，人自己上来的，三个，往北走了。灯是他们留的——留着，就还有人回来取。"
+          "text": "「换回去的东西，得是它认得的那一件。」（她说完就停了，看着你，像在等你自己往下接。）「剩下两样，你拿东西来换：银的，或者骨头里那截。」"
         },
         {
           "say": "{tell: wants(char:witch, item:silver_ring)}"
@@ -3915,7 +3915,7 @@
         },
         {
           "say": "{tell: asleep(char:king)}",
-          "text": "我唱一首歌给你听吧。歌里那个睡着的人，就是王上。"
+          "text": "（他停下拨弦，手还按在弦上。）……这段我唱不完。歌里那个睡着的人，就是王上。"
         },
         {
           "now": "told_news($self)"
@@ -4125,7 +4125,7 @@
     },
     {
       "id": "greet_city_child_in_own_words",
-      "meaning": "被人打招呼时的回应：你看见我爹了吗？",
+      "meaning": "被人打招呼时的回应：他把铜板换到另一只手，问你要不要扔一个——这是他自己的事，不是那女孩的事。",
       "who": "char:city_child",
       "when": {
         "heard": "{greet: $what}"
@@ -4133,7 +4133,7 @@
       "then": [
         {
           "say": "{greet nod: $what}",
-          "text": "你看见我爹了吗？"
+          "text": "你往喷泉里扔过铜板吗？（他把一直攥着的那只手换到另一只手里。）扔进去就能许愿。我许的是城门别关那么早——我爹每天回来都赶不上。"
         }
       ]
     },
@@ -4762,7 +4762,7 @@
       "then": [
         {
           "say": "{answer grin: knows(char:witch, secret:lake_bargain)}",
-          "text": "那条船啊。前天夜里沉的，人自己上来的，三个，往北走了。灯是他们留的——留着，就还有人回来取。"
+          "text": "「换回去的东西，得是它认得的那一件。」（她说完就停了，看着你，像在等你自己往下接。）「剩下两样，你拿东西来换：银的，或者骨头里那截。」"
         },
         {
           "now": "knows(player, secret:kings_sleep)"
@@ -6828,7 +6828,7 @@
         {
           "say": "{tell: asleep(char:king)}",
           "to": "player",
-          "text": "我唱一首歌给你听吧。歌里那个睡着的人，就是王上。"
+          "text": "（他停下拨弦，手还按在弦上。）……这段我唱不完。歌里那个睡着的人，就是王上。"
         },
         {
           "now": "told_news($self)"
@@ -7144,7 +7144,7 @@
       "then": [
         {
           "say": "{answer nod: knows($self, $secret)}",
-          "text": "我知道他不是病。脉、息、温、色，三十七天一模一样。还有，大旱那一年的年志缺了三个月。"
+          "text": "我知道他不是病。（他把手在膝上按了按，像在数。）三十七天，脉没变过一下。……大旱那一年，年志缺了三个月。"
         }
       ],
       "if": [
@@ -7239,7 +7239,7 @@
       "then": [
         {
           "say": "{answer nod: knows($self, $secret)}",
-          "text": "那条船啊。前天夜里沉的，人自己上来的，三个，往北走了。灯是他们留的——留着，就还有人回来取。"
+          "text": "「换回去的东西，得是它认得的那一件。」（她说完就停了，看着你，像在等你自己往下接。）「剩下两样，你拿东西来换：银的，或者骨头里那截。」"
         }
       ],
       "if": [
@@ -13200,7 +13200,7 @@
     },
     {
       "id": "thanks_herb_woman_in_own_words",
-      "meaning": "收到东西时怎么道谢：一，收了。二，我还欠你一句话。三，你记得来讨。",
+      "meaning": "收到东西时怎么道谢：她当场把那句话还掉——欠着的话她不打算留到明天。",
       "who": "char:herb_woman",
       "when": {
         "saw": "$who: give(to=$self, thing=$thing)"
@@ -13209,7 +13209,7 @@
         {
           "say": "{thank smile: $who: give(to=$self, thing=$thing)}",
           "to": "$who",
-          "text": "一，收了。二，我还欠你一句话。三，你记得来讨。"
+          "text": "一，收了。二，我还欠你一句话。三，现在就说——你这枚钱买不起药，买得起一句：别在雨里走夜路，你这身子经不住。（她把草捆好，塞进你手里。）"
         }
       ]
     },
@@ -13434,7 +13434,7 @@
         {
           "say": "{thank smile: $who: give(to=$self, thing=$thing)}",
           "to": "$who",
-          "text": "我给你唱一段！——不不不，不用谢，我早就想唱了。"
+          "text": "我给你唱一段！——不不不，不用谢，我早就想唱了。（他把琴往腿上挪了挪，唱了四句：王跪湖边，雨落三天；城里人撑着伞来看，看他们的王跪在水边。）"
         }
       ]
     },
@@ -16165,7 +16165,7 @@
     },
     {
       "id": "thanks_leaving_man_in_own_words",
-      "meaning": "收到东西时怎么道谢：（他把铜板在手上掂了掂，然后塞进贴身的那个口袋。）路上用。谢谢你。",
+      "meaning": "收到东西时怎么道谢（不管是什么）：他先放在车板上看两秒，再用油布盖住——这样不管递来的是铁锭还是面包都说得通。",
       "who": "char:leaving_man",
       "when": {
         "saw": "$who: give(to=$self, thing=$thing)"
@@ -16174,7 +16174,22 @@
         {
           "say": "{thank smile: $who: give(to=$self, thing=$thing)}",
           "to": "$who",
-          "text": "（他把铜板在手上掂了掂，然后塞进贴身的那个口袋。）路上用。谢谢你。"
+          "text": "（他先把东西放在车板上，看了两秒，再用油布盖住一角。）……路上用得上。谢谢你。"
+        }
+      ]
+    },
+    {
+      "id": "thanks_leaving_man_counts_the_coins",
+      "meaning": "收铜板才掂一掂：钱是路上一样一样要花出去的，他会当着你的面数。",
+      "who": "char:leaving_man",
+      "when": {
+        "saw": "$who: give(to=$self, thing=item:coin)"
+      },
+      "then": [
+        {
+          "say": "{thank smile: $who: give(to=$self, thing=item:coin)}",
+          "to": "$who",
+          "text": "（他把铜板在手上掂了掂，然后塞进贴身的那个口袋，按了按。）路上用。谢谢你。"
         }
       ]
     },
@@ -22514,7 +22529,7 @@
         {
           "say": "{tell: wants(char:witch, item:silver_ring)}",
           "to": "player",
-          "text": "那条船啊。前天夜里沉的，人自己上来的，三个，往北走了。灯是他们留的——留着，就还有人回来取。"
+          "text": "「换回去的东西，得是它认得的那一件。」（她说完就停了，看着你，像在等你自己往下接。）「剩下两样，你拿东西来换：银的，或者骨头里那截。」"
         }
       ]
     },
@@ -22537,7 +22552,7 @@
         {
           "say": "{answer nod: knows(char:witch, secret:ritual_cure)}",
           "to": "player",
-          "text": "那条船啊。前天夜里沉的，人自己上来的，三个，往北走了。灯是他们留的——留着，就还有人回来取。"
+          "text": "「换回去的东西，得是它认得的那一件。」（她说完就停了，看着你，像在等你自己往下接。）「剩下两样，你拿东西来换：银的，或者骨头里那截。」"
         }
       ]
     },
@@ -22619,7 +22634,7 @@
     },
     {
       "id": "thanks_dog_in_own_words",
-      "meaning": "收到东西时怎么道谢：（它把鼻子伸进水里，喝得很急，喝完了把水甩得到处都是，尾巴摇了一下。）",
+      "meaning": "收到东西时怎么道谢（不管是什么）：闻一闻，拱正，退回原处趴下——这样递铜币、递骨头都不会变成喝水。喝水另有一条。",
       "who": "char:dog",
       "when": {
         "saw": "$who: give(to=$self, thing=$thing)"
@@ -22628,7 +22643,38 @@
         {
           "say": "{thank smile: $who: give(to=$self, thing=$thing)}",
           "to": "$who",
+          "text": "（它凑过来闻了闻，用鼻子把东西拱正，然后退回原来的地方趴下，下巴搁在前爪上。）"
+        }
+      ]
+    },
+    {
+      "id": "thanks_dog_when_it_is_water",
+      "meaning": "只有水才让它喝：鼻子伸进去，喝急了，甩得到处都是。",
+      "who": "char:dog",
+      "when": {
+        "saw": "$who: give(to=$self, thing=item:lake_water)"
+      },
+      "then": [
+        {
+          "say": "{thank smile: $who: give(to=$self, thing=item:lake_water)}",
+          "to": "$who",
           "text": "（它把鼻子伸进水里，喝得很急，喝完了把水甩得到处都是，尾巴摇了一下。）"
+        }
+      ]
+    },
+    {
+      "id": "dog_lets_you_touch_the_ear",
+      "meaning": "摸它时它不躲，把头往手上顶一下——缺了半边的耳朵是它身上唯一一处旧伤，摸得到。",
+      "who": "char:dog",
+      "when": {
+        "saw": "$who: pet(on=$self)"
+      },
+      "then": [
+        {
+          "say": "{tell nod: $who: pet(on=$self)}",
+          "to": "$who",
+          "text": "（渡口的狗没躲。你蹲下去，手伸到它鼻子前面，它闻过才让你碰——摸到那只缺了半边的耳朵，剩下那截是硬的，像一小块旧皮子。它把头往你手上顶了一下。）",
+          "narration": true
         }
       ]
     },
@@ -23798,7 +23844,7 @@
     },
     {
       "id": "read_reaction_village_notice",
-      "meaning": "读了「village_notice」的时候 char:child_ti 在旁边：他开口说一句（玩家的'读'对孩子来说是件他不具备的事。这一句不为主线服务，它让村子有一个不认字的人。）",
+      "meaning": "读了「village_notice」的时候 char:child_ti 在旁边：她认得字，念得出前半句，后半句是纸糊掉了，不是她不认——这句把她推到\"要一张能抄的干纸\"上。",
       "who": "char:child_ti",
       "when": {
         "heard": "{greet: $what}"
@@ -23815,7 +23861,7 @@
         {
           "say": "{greet nod: $what}",
           "to": "player",
-          "text": "那上面写的什么？（她凑近了看，但看得很慢。）……我不认字。我娘说等我再大一点就教我。"
+          "text": "那上面写的什么？（她凑近去看，看得很慢，一个字一个字地念。）……缓税。缓至来年开春。（她抬起头。）后面就糊了。我认得字，是它糊了——不是我认不出，是它没了。"
         },
         {
           "now": "spoke_about_village_notice($self)"
@@ -24251,7 +24297,7 @@
         {
           "say": "{tell: wants($self, item:blank_paper)}",
           "to": "player",
-          "text": "那个告示你看见没有？（她用手指着北边。）被雨泡糊了。我不认得字，可我知道上面写的不是真的。（她停了停。）你能帮我把它抄下来吗？我拿去问老柯。"
+          "text": "那个告示你看见没有？（她用手指着北边。）被雨泡糊了——前头几个字我认得，后面就没了。（她停了停。）你能帮我抄一份下来吗？我拿一张新的，去问老柯那后面写的是什么。"
         },
         {
           "now": "brought_up(char:child_ti, quest:notice)"
@@ -24923,6 +24969,135 @@
         },
         {
           "now": "told_where_loren_is(char:old_soldier)"
+        }
+      ]
+    },
+    {
+      "id": "the_frog_lets_you_touch_it",
+      "meaning": "摸那只大到不像话的青蛙：它不躲，皮是湿的，摸完往旁边挪半寸，像是让出一点地方。",
+      "who": "char:swamp_frog",
+      "when": {
+        "saw": "$who: pet(on=$self)"
+      },
+      "then": [
+        {
+          "say": "{tell nod: $who: pet(on=$self)}",
+          "to": "$who",
+          "text": "（老呱没有躲。它的皮是湿的，凉得像一块刚从水里提上来的布。它鼓了一下下巴，往旁边挪了半寸——不是躲，是让出一点地方。）",
+          "narration": true
+        }
+      ]
+    },
+    {
+      "id": "queen_who_read_the_book_gets_a_different_question",
+      "meaning": "她给你看过队长那本子之后，下次见你不再问「你来做什么」——她开始试探你到底看懂了多少。",
+      "who": "char:queen",
+      "when": {
+        "heard": "{greet: $what}"
+      },
+      "if": [
+        {
+          "fact": "queen_read_the_book(player)"
+        },
+        {
+          "fact": "not queen_lets_you_in(player)"
+        }
+      ],
+      "then": [
+        {
+          "say": "{greet nod: $what}",
+          "to": "player",
+          "text": "（她把手里那串钥匙换了个手。）本子上那一天，是他自己写的。你也看见了。（她没有接着往下说，只是看着你。）"
+        }
+      ]
+    },
+    {
+      "id": "steward_watches_you_sit_on_the_throne",
+      "meaning": "玩家在大厅里坐上王座：总管不拦，他把话说明白——坐一下不要紧，坐久了要有人问凭什么。",
+      "who": "char:steward",
+      "when": {
+        "saw": "$who: sit_on(on=item:castle_throne)"
+      },
+      "then": [
+        {
+          "say": "{tell: $who: sit_on(on=item:castle_throne)}",
+          "to": "$who",
+          "text": "（总管停了半拍才把话接上。）那张椅子现在没有人坐。（他没有看椅子，看的是你。）坐一下不要紧。坐久了，就会有人来问你凭的是什么。",
+          "narration": true
+        }
+      ]
+    },
+    {
+      "id": "adrian_watches_you_sit_on_the_throne",
+      "meaning": "等了三个星期的那个人看见你坐上去了：他连摸都没摸过。",
+      "who": "char:noble",
+      "when": {
+        "saw": "$who: sit_on(on=item:castle_throne)"
+      },
+      "then": [
+        {
+          "say": "{tell: $who: sit_on(on=item:castle_throne)}",
+          "to": "$who",
+          "text": "（等消息的那个人直起腰来，看了椅子一眼，又看你。）……你坐得上。（他把手放回膝上。）我在这儿等了三周，没敢坐。",
+          "narration": true
+        }
+      ]
+    },
+    {
+      "id": "witch_pays_her_debt_after_the_task_is_done",
+      "meaning": "她派的活办完了，她就不再要价——那一句她欠着，当着你的面说全。这条不掷骰：让它成为『求她先开口』失败之后的那条路。",
+      "who": "char:witch",
+      "when": {
+        "heard": "{ask: knows(char:witch, secret:ritual_cure)}"
+      },
+      "if": [
+        {
+          "fact": "witch_set_you_a_task(player)"
+        },
+        {
+          "fact": "done(quest:bone)"
+        },
+        {
+          "fact": "not knows(player, secret:ritual_cure)"
+        }
+      ],
+      "then": [
+        {
+          "say": "{answer: knows(char:witch, secret:ritual_cure)}",
+          "text": "（她看了看你带来的骨头，没有让你放下。）骨头你留着，那不是给我的。（她把碗收了，才接着说。）——那就两句：拿东西换来的，得拿东西换回去；换回去的，得是它认得的那一件。（她转过身去。）别的我不能替你想。"
+        },
+        {
+          "now": "knows(player, secret:ritual_cure)"
+        }
+      ]
+    },
+    {
+      "id": "witch_recognises_her_own_salt",
+      "meaning": "把从她屋里拿的盐递回去：她认得出，不道谢，只说明这盐该怎么用。",
+      "who": "char:witch",
+      "when": {
+        "saw": "$who: give(to=$self, thing=item:witch_salt)"
+      },
+      "then": [
+        {
+          "say": "{thank nod: $who: give(to=$self, thing=item:witch_salt)}",
+          "to": "$who",
+          "text": "（她接过去，捏了一点在指头上，搓了搓，闻了一下。）我的盐。（她把盐倒回罐里。）这东西不压邪，是让人睡着的——你撒在自己门口，撒一条线，线别断。断了的那格，就是它进来的地方。"
+        }
+      ]
+    },
+    {
+      "id": "fisherman_recognises_his_own_net",
+      "meaning": "把老塞正补着的网还回去：他认得出，说的是这张网上的破口，不是道谢。",
+      "who": "char:fisherman",
+      "when": {
+        "saw": "$who: give(to=$self, thing=item:fishing_net)"
+      },
+      "then": [
+        {
+          "say": "{thank nod: $who: give(to=$self, thing=item:fishing_net)}",
+          "to": "$who",
+          "text": "（他没有马上接，先看了一眼网结。）这张是我在补的。（他接过去，把网摊在膝上，手指顺着破口摸过去。）你看这个口子——不是鱼咬的。鱼咬是斜的。这个是直的，像什么东西从底下往上顶。（他把针穿进去。）"
         }
       ]
     }

@@ -441,12 +441,55 @@
         }
       ]
     },
+    "flower_seller": {
+      "meaning": "篮子里剩最后一枝花的人。手里有铜板就买得下它",
+      "menu": [
+        {
+          "label": "买下那一枝花",
+          "does": "buy_the_last_flower",
+          "shown_when": {
+            "fact": "holder(item:coin, $actor)"
+          }
+        }
+      ]
+    },
+    "queen_door": {
+      "meaning": "一道有人守着的门。门本身能点：摸一摸、往缝里看",
+      "menu": [
+        {
+          "label": "摸一摸门",
+          "does": "touch_the_door"
+        },
+        {
+          "label": "往门缝里看",
+          "does": "peer_through_the_door"
+        }
+      ]
+    },
     "royal_person": {
       "meaning": "有身份的人，站在一道门前面。看得出累，也看得出不肯让",
       "menu": [
         {
           "label": "请求她让开",
           "does": "beg_queen"
+        },
+        {
+          "label": "摊开手给她看",
+          "does": "open_hands"
+        },
+        {
+          "label": "把王印给她看",
+          "does": "show_the_seal",
+          "shown_when": {
+            "fact": "holder(item:royal_seal, $actor)"
+          }
+        },
+        {
+          "label": "把那本子给她看",
+          "does": "show_the_book",
+          "shown_when": {
+            "fact": "holder(item:order_book, $actor)"
+          }
         }
       ]
     },
@@ -523,11 +566,14 @@
       ]
     },
     "collapsed_passage": {
-      "meaning": "一段塌下来的石头。站在这儿能做的事：搬开它",
+      "meaning": "一段塌下来的石头。站在这儿能做的事：搬开它（搬开以后这个选项就没了，路已经通了）",
       "menu": [
         {
           "label": "搬开那块石头",
-          "does": "heave_rubble"
+          "does": "heave_rubble",
+          "shown_when": {
+            "fact": "not cleared_the_rubble(player)"
+          }
         }
       ]
     },
@@ -668,6 +714,7 @@
     },
     "light": {
       "meaning": "点着",
+      "text": "你点着了它。火苗先小后大，晃了两下才站稳；离得最近的那一小块地方，忽然都看得清了。",
       "needs": [
         {
           "fact": "not lit($target)"
@@ -716,24 +763,28 @@
     },
     "peer_face": {
       "meaning": "凑近看睡着的那个人的脸",
+      "text": "你凑近看他的脸。睫毛是湿的，像刚哭过；眼皮下面的眼球在动，很慢，动一下停很久。（他呼出来的气吹到蜡烛上，火苗跟着歪了一下。）",
       "needs": [],
       "changes": [],
       "event": "$actor: peer_face(on=$target)"
     },
     "check_pulse": {
       "meaning": "试睡着的那个人的脉搏",
+      "text": "你伸手试他的脉搏。慢，但稳——一下一下，间隔长得能数。手腕是温的，指头按下去会慢慢弹回来。",
       "needs": [],
       "changes": [],
       "event": "$actor: check_pulse(on=$target)"
     },
     "call_name": {
       "meaning": "低声叫他的名字",
+      "text": "你低声叫了一声他的名字。房间里没有别人应。（他眼皮底下的眼睛动了一下，像是听见了，又像是没有。）",
       "needs": [],
       "changes": [],
       "event": "$actor: call_name(on=$target)"
     },
     "hold_hand": {
       "meaning": "把手放在他手上",
+      "text": "你把手放在他手上。他的手比你的温，指尖有一点潮；你握了一会儿，他的手没有动，温度也没有变。",
       "needs": [],
       "changes": [],
       "event": "$actor: hold_hand(on=$target)"
@@ -756,10 +807,12 @@
       "meaning": "朝里面喊一声",
       "needs": [],
       "changes": [],
-      "event": "$actor: shout_in(on=$target)"
+      "event": "$actor: shout_in(on=$target)",
+      "text": "你朝井里喊了一声。声音掉下去，撞到底，再上来——回来的时候短了一截，像被人掐掉了后半句。"
     },
     "kneel": {
       "meaning": "跪下来",
+      "show": "$target.text",
       "free": true,
       "needs": [],
       "changes": [],
@@ -767,6 +820,7 @@
     },
     "touch_stone": {
       "meaning": "摸一摸石面",
+      "show": "$target.text",
       "free": true,
       "needs": [],
       "changes": [],
@@ -801,6 +855,7 @@
     },
     "ring_bell": {
       "meaning": "敲一下钟",
+      "text": "钟响了一声。声音撞在墙上又回来，回来的比出去的慢半拍；响完之后，耳朵里还剩一点嗡嗡。",
       "needs": [],
       "changes": [],
       "event": "$actor: ring_bell(on=$target)"
@@ -815,6 +870,7 @@
     },
     "touch_bell": {
       "meaning": "摸一摸钟口",
+      "text": "钟口内侧磨得发亮，是一层层手摸出来的。摸到一处凹下去的小坑，像被什么东西砸过。",
       "free": true,
       "needs": [],
       "changes": [],
@@ -836,6 +892,7 @@
     },
     "stand_by": {
       "meaning": "站一会儿",
+      "show": "$target.text",
       "needs": [],
       "changes": [],
       "event": "$actor: stand_by(near=$target)"
@@ -858,24 +915,28 @@
     },
     "look_fire": {
       "meaning": "看炉膛里烧的是什么",
+      "show": "$target.text",
       "needs": [],
       "changes": [],
       "event": "$actor: look_fire(at=$target)"
     },
     "look_face": {
       "meaning": "看稻草人的脸",
+      "text": "帽檐压得很低。脸是一块布扎的，布上画了两只眼睛，一只大一只小——画的人大概是照着谁画的，画到第二只就没了耐心。",
       "needs": [],
       "changes": [],
       "event": "$actor: look_face(on=$target)"
     },
     "check_sleeve": {
       "meaning": "翻稻草人的袖子",
+      "text": "这只袖子比另一只长一截，里面塞的是新草，硬得扎手；旧的发黑，还堵在袖口。是最近才补的。",
       "needs": [],
       "changes": [],
       "event": "$actor: check_sleeve(on=$target)"
     },
     "take_hat": {
       "meaning": "把帽子摘下来看看",
+      "text": "帽子底下是空的。草扎的脖子支着一根木棍，棍头上缠着布条——不缠，草就往下滑。",
       "needs": [],
       "changes": [],
       "event": "$actor: take_hat(from=$target)"
@@ -911,10 +972,12 @@
       "meaning": "翻一翻摊子",
       "needs": [],
       "changes": [],
-      "event": "$actor: search_stall(at=$target)"
+      "event": "$actor: search_stall(at=$target)",
+      "text": "你把面上的东西拨开，翻到底下。底下那层是干的，也没有灰——最近有人翻过，翻完没把东西放回原位。"
     },
     "look_under": {
       "meaning": "看看摊子下面",
+      "show": "$target.text",
       "needs": [],
       "changes": [],
       "event": "$actor: look_under(on=$target)"
@@ -927,12 +990,14 @@
     },
     "sit_on": {
       "meaning": "坐上去试试",
+      "text": "你坐下去。座面比看上去凉，也比看上去硬；你坐着的时候，它没有动。",
       "needs": [],
       "changes": [],
       "event": "$actor: sit_on(on=$target)"
     },
     "touch_arm": {
       "meaning": "摸一摸扶手",
+      "text": "扶手上两处漆磨得最亮，正好是两只手放的位置。",
       "needs": [],
       "changes": [],
       "event": "$actor: touch_arm(on=$target)"
@@ -947,18 +1012,21 @@
     },
     "look_out": {
       "meaning": "往窗外看",
+      "show": "$target.text",
       "needs": [],
       "changes": [],
       "event": "$actor: look_out(from=$target)"
     },
     "open_window": {
       "meaning": "把窗户推开",
+      "text": "窗户推开了。风从缝里灌进来，把离得最近的那一样东西吹得动了一下。",
       "needs": [],
       "changes": [],
       "event": "$actor: open_window(on=$target)"
     },
     "look_sill": {
       "meaning": "看窗台上有什么",
+      "text": "窗台上有灰，灰被擦掉一小块——是有人常把手撑在这儿往外看。",
       "needs": [],
       "changes": [],
       "event": "$actor: look_sill(on=$target)"
@@ -1133,6 +1201,88 @@
         }
       }
     },
+    "buy_the_last_flower": {
+      "meaning": "用一枚铜板买下她篮子里最后一枝花",
+      "needs": [
+        {
+          "fact": "holder(item:coin, $actor)"
+        },
+        {
+          "fact": "holder(item:last_flower, $target)"
+        }
+      ],
+      "changes": [
+        {
+          "set": "holder",
+          "of": "item:coin",
+          "to": "$target"
+        },
+        {
+          "set": "holder",
+          "of": "item:last_flower",
+          "to": "$actor"
+        }
+      ],
+      "event": "$target: give(to=$actor, thing=item:last_flower)",
+      "text": "（她把花递过来之前，先看了一眼铜板，才收进围裙口袋。）「今天最后一枝了。」（她用手指把花瓣上那点水弹掉。）「你要是往城墙那边走，别插在包上——那边风大，一枝花撑不住。」"
+    },
+    "touch_the_door": {
+      "meaning": "摸门上那道勒痕和把手",
+      "needs": [],
+      "changes": [],
+      "event": "$actor: touch_the_door(on=$target)",
+      "text": "你把手放在门板上。铜是凉的，被擦过的地方滑，没擦到的地方糙。门框外侧那道旧划痕正好在手指能摸到的高度——有人拿刀尖在这儿试过，一下，两下，没成。"
+    },
+    "peer_through_the_door": {
+      "meaning": "凑到门缝上看里面",
+      "needs": [],
+      "changes": [],
+      "event": "$actor: peer_through_the_door(on=$target)",
+      "text": "你把眼睛贴到门缝上。里面只有一线光，光里没有东西在动。等你看得眼睛发酸，那线光忽然暗了一下——有人在门后走过，没有停。"
+    },
+    "open_hands": {
+      "meaning": "把手摊开给她看——她要问的就是这个",
+      "needs": [],
+      "changes": [
+        {
+          "now": "queen_knows_you_carry_nothing(player)"
+        }
+      ],
+      "event": "$actor: open_hands(to=$target)",
+      "text": "（你把两只手摊开，掌心朝上。）王后低头看了一眼——看的是你的手，不是你的脸。「空着手。」她说。（她没让开，肩膀倒是松了一点。）"
+    },
+    "show_the_seal": {
+      "meaning": "把王印递给她（这条路通到现有的那个结局，不是新开一条）",
+      "needs": [
+        {
+          "fact": "holder(item:royal_seal, $actor)"
+        }
+      ],
+      "changes": [
+        {
+          "set": "holder",
+          "of": "item:royal_seal",
+          "to": "$target"
+        }
+      ],
+      "event": "$actor: give(to=$target, thing=item:royal_seal)",
+      "text": "（你把王印递过去，手没有收回来。）她接过去，翻过来看底下那一面，看了很久。（然后她把印握在手里，往后退了半步，让开半扇门。）"
+    },
+    "show_the_book": {
+      "meaning": "把队长的本子给她看——她没有要，看完就还给你",
+      "needs": [
+        {
+          "fact": "holder(item:order_book, $actor)"
+        }
+      ],
+      "changes": [
+        {
+          "now": "queen_read_the_book(player)"
+        }
+      ],
+      "event": "$actor: show(to=$target, thing=item:order_book)",
+      "text": "（你把那个本子递过去。）……她翻了几页，翻得很慢，翻到某一页停住，用指甲在那一行划了一下。「这是他写给你的。」她把本子合上，还给你——没有拿。"
+    },
     "beg_queen": {
       "meaning": "当面请求王后让开这道门",
       "needs": [],
@@ -1141,7 +1291,14 @@
       "check": {
         "attribute": "charm",
         "difficulty": 9,
-        "bonus": []
+        "bonus": [
+          {
+            "when": {
+              "fact": "queen_knows_you_carry_nothing(player)"
+            },
+            "add": 1
+          }
+        ]
       },
       "outcomes": {
         "success": {
@@ -1305,7 +1462,7 @@
           ]
         },
         "failure": {
-          "text": "他盯着你看了很久，最后把横杆推开。\"……行吧。\"（他没有让开身体。）\"进去。但别让我在里头看见你第二次。\"",
+          "text": "他盯着你看了很久，最后把横杆推开，自己往旁边挪了半步。\"……行吧。\"（他没有看你，眼睛落回门洞里。）\"进去。但别让我在里头看见你第二次。\"",
           "changes": [
             {
               "now": "castle_gate_passed(player)"
@@ -1416,7 +1573,7 @@
           ]
         },
         "failure": {
-          "text": "他没有抬头。\"船不是白坐的。\"（他把手伸出来，掌心朝上。）",
+          "text": "他没有抬头。\"船不是白坐的。\"（他把手伸出来，掌心朝上。）\"硬币。一枚就够——放到我手里，我就解绳。\"",
           "changes": [
             {
               "now": "asked_and_refused(player)"
@@ -1513,11 +1670,8 @@
           ]
         },
         "failure": {
-          "text": "她连头都没抬。\"你先替我办件事。\"（她把一只空碗推到门口。）你站着没走。过了一会儿她叹了口气：\"……拿东西换来的，得拿东西换回去。这一句白给你。\"",
+          "text": "她连头都没抬。\"你先替我办件事。\"（她把一只空碗推到门口，碗底朝下。）你站着没走。她终于抬眼，看的是那只碗，不是你：\"碗端回来的时候，我再跟你说第一句。现在说，你也不懂。\"",
           "changes": [
-            {
-              "now": "knows(player, secret:ritual_cure)"
-            },
             {
               "now": "witch_set_you_a_task(player)"
             }
@@ -1544,7 +1698,7 @@
       },
       "outcomes": {
         "success": {
-          "text": "你在他旁边跪下来，没有先开口。（他侧过脸看了你一眼，又转回去。）……过了很久，他把手从膝上放下来。「你想问的那件事，」他说，「我不知道该从哪儿说起。你问吧。」",
+          "text": "你在他旁边跪下来，没有先开口。（他侧过脸看了你一眼，又转回去。）……过了很久，他把手从膝上放下来。「你想问的那件事，」他说，「我不知道该从哪儿说起。你问吧。」\n（你问：王上是怎么睡着的。）「我送他到水边。他跪下，我在他后面三步远的地方站着。水里有东西上来跟他说话——我听不见，只看见他的肩在抖。后来他自己站起来，走回岸上，一句话也没说，就再没醒过。那天下雨，一直下到今天。」（他把手放回膝上。）「我没有拦。我那时候以为，拦了会更糟。」",
           "changes": [
             {
               "now": "priest_told_you(player)"
@@ -1555,13 +1709,10 @@
           ]
         },
         "partial": {
-          "text": "他说到一半，忽然不说了。（他抬手按了按眼睛，按了很久。）「我记得的只有一半。」（他没有看你。）「另一半你得问别人。我那时候不在里头。」",
+          "text": "他说到一半，忽然不说了。（他抬手按了按眼睛，按了很久。）「我送他到水边。回来的时候，是我一个人。」（他没有看你。）「后面的事我没看着——那天夜里还有一个人跟着，穿的是宫里人的衣裳，站在比我更靠水的地方。你去问那天在岸上的人。」（他停了停，又补一句，声音低下去。）「别去问巴托。」",
           "changes": [
             {
               "now": "priest_told_you(player)"
-            },
-            {
-              "now": "knows(player, secret:kings_sleep)"
             },
             {
               "now": "priest_hesitates(player)"
@@ -1569,13 +1720,13 @@
           ]
         },
         "failure": {
-          "text": "他摇了摇头，往旁边挪了挪，给你让出一块地方。（很久。久到你的膝盖发麻，久到你以为他不打算开口了。）他先站起来，扶了一下祭台，然后才转向你：「坐下说。跪着说不完。」",
+          "text": "他摇了摇头，往旁边挪了挪，给你让出一块地方。（很久。久到你的膝盖发麻，久到你以为他打算开口了。）他先站起来，扶了一下祭台，然后才转向你：「坐下说。」（他坐下了，没有再说下去。）「跪着说不完。」",
           "changes": [
             {
               "now": "priest_told_you(player)"
             },
             {
-              "now": "knows(player, secret:kings_sleep)"
+              "now": "priest_hesitates(player)"
             },
             {
               "now": "priest_prays_for_you(player)"

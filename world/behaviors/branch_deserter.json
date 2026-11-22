@@ -1,0 +1,941 @@
+{
+  "about": "「一个逃兵该不该回去」——沃与洛德这条支线的动作。",
+  "note": [
+    "动作都挂在人/地方的性质上（deserters_camp、deserter_at_bay、captain_post、watch_post），",
+    "所以菜单里出现的永远是眼前这一格能做的事：不会把二十年的旧事塞进一句『问谁知道这件内情』的四十个名字里。",
+    "失败的那一档一定留下别的东西读（知识、别人的态度、位置），不留下『再掷一次』。",
+    "对话走 rules/branch_deserter.json。"
+  ],
+  "traits": {
+    "deserters_camp": {
+      "meaning": "他在洼地住了二十一年的那点家当：一只木碗，一小袋盐，一截刻过字的木头",
+      "menu": [
+        {
+          "label": "翻一翻压在石头底下那些东西",
+          "does": "search_the_hollow"
+        },
+        {
+          "label": "看那截木头上的刻字",
+          "does": "read_the_wood"
+        }
+      ]
+    },
+    "deserter_at_bay": {
+      "meaning": "黑松林里躲了二十一年的人。站在他跟前能做的事",
+      "menu": [
+        {
+          "label": "把吃的放在他脚边",
+          "does": "leave_food_with_him"
+        },
+        {
+          "label": "在离他三步的地方坐下来",
+          "does": "sit_near_the_fire"
+        },
+        {
+          "label": "递给他一根削好的木棍",
+          "does": "hand_him_a_stick"
+        },
+        {
+          "label": "叫出他的名字",
+          "does": "call_his_name"
+        },
+        {
+          "label": "把洞里那七道刻痕说给他听",
+          "does": "name_the_carving"
+        },
+        {
+          "label": "告诉他城里有人在找他",
+          "does": "warn_him"
+        },
+        {
+          "label": "把这一页纸递给他看",
+          "does": "show_the_roster_page"
+        },
+        {
+          "label": "问他手上那截木头是怎么回事",
+          "does": "ask_about_the_stick"
+        },
+        {
+          "label": "问他为什么怕我",
+          "does": "ask_why_he_is_afraid"
+        },
+        {
+          "label": "叫他先躲一躲",
+          "does": "tell_him_to_hide"
+        },
+        {
+          "label": "劝他自己回去",
+          "does": "urge_him_to_return"
+        },
+        {
+          "label": "在他旁边坐下，什么也不说",
+          "does": "sit_beside_him_in_the_yard"
+        },
+        {
+          "label": "问他在荆丛那边住不住得惯",
+          "does": "ask_about_the_thicket"
+        },
+        {
+          "label": "问他台阶上坐多久了",
+          "does": "ask_how_long_he_has_been_sitting"
+        },
+        {
+          "label": "看他手上那道绳痕",
+          "does": "look_at_the_rope_mark"
+        }
+      ]
+    },
+    "captain_post": {
+      "meaning": "守卫队长站在外庭正中。能在他这儿办的事",
+      "menu": [
+        {
+          "label": "问他名册上被划掉的那一行",
+          "does": "ask_the_captain_about_the_roster"
+        },
+        {
+          "label": "说林子里住着一个人",
+          "does": "tell_him_there_is_a_man"
+        },
+        {
+          "label": "把洼地指给他",
+          "does": "bring_the_guards_to_him"
+        },
+        {
+          "label": "把他的人指到别处去",
+          "does": "send_the_guards_the_wrong_way"
+        },
+        {
+          "label": "问他为什么把我记下来",
+          "does": "ask_the_captain_why_he_wrote_you_down"
+        },
+        {
+          "label": "请他替你在门口说一句话",
+          "does": "ask_the_captain_to_speak_for_you"
+        }
+      ]
+    },
+    "watch_post": {
+      "meaning": "值夜的年轻人。他心里压着一件不该说的事",
+      "menu": [
+        {
+          "label": "问老兵念过的那份名册",
+          "does": "ask_watchman_about_the_roster"
+        }
+      ]
+    },
+    "note_of_passage": {
+      "meaning": "护卫队长写的三行字。站在王后门口的时候，这张纸是有用的",
+      "menu": [
+        {
+          "label": "把纸条交给门口那个人",
+          "does": "hand_the_note_to_the_door"
+        }
+      ]
+    }
+  },
+  "actions": {
+    "hand_the_note_to_the_door": {
+      "meaning": "在寝宫门口把洛德写的三行字交给守门的人（**这张纸要真的在手上**）",
+      "shown_when": {
+        "all": [
+          {
+            "fact": "at(player, loc:queen_chamber_door)"
+          },
+          {
+            "fact": "holder(item:captain_note, player)"
+          },
+          {
+            "fact": "not queen_lets_you_in(player)"
+          }
+        ]
+      },
+      "changes": [
+        {
+          "now": "queen_lets_you_in(player)"
+        }
+      ],
+      "text": "门口那个人把纸展开，先看签名，再看你，然后把纸折回去，替他抬起了门闩。\n门里没有人拦你。你要是见过她站在这里的样子，就知道这一步空出来不容易。",
+      "event": "$actor: hand_the_note_to_the_door()"
+    },
+    "leave_food_with_him": {
+      "meaning": "把手上那块黑面包放在他脚边，不问他要不要（**这是另一种开口的办法**）",
+      "shown_when": {
+        "all": [
+          {
+            "fact": "holder(item:bread, player)"
+          },
+          {
+            "fact": "not fed_the_deserter(player)"
+          }
+        ]
+      },
+      "changes": [
+        {
+          "set": "holder",
+          "of": "item:bread",
+          "to": "char:deserter"
+        },
+        {
+          "now": "fed_the_deserter(player)"
+        }
+      ],
+      "text": "你把面包放在他脚边的干地方，退了半步。\n他先看面包，再看你，看了有三回，才伸手拿起来。他没有马上吃，把面包翻过来看背面，闻了闻，然后咬了一小口，嚼得很慢。\n「你从官道上下来的。」他说。「官道上的面包比这个白。」",
+      "event": "$actor: leave_food_with_him(on=$target)"
+    },
+    "hand_him_a_stick": {
+      "meaning": "挨过他一次闭门羹之后：削一根木棍递过去，不说话（**坐下来没成，这是另一条**）",
+      "shown_when": {
+        "all": [
+          {
+            "fact": "wals_clammed(player)"
+          },
+          {
+            "fact": "not wals_trusts(player)"
+          },
+          {
+            "fact": "not wal_settled(player)"
+          }
+        ]
+      },
+      "changes": [
+        {
+          "now": "wals_trusts(player)"
+        }
+      ],
+      "text": "你没有坐下，也没有开口。你从地上捡了一根松枝，用随身的小刀削，削到一半递过去。\n他看了那根松枝很久。接的时候他没有碰你的手。\n「削得太粗。」他说，然后把自己的小刀从鞘里抽出来，从头削了一遍——削得极细。\n削完，他把刀收回鞘里。「上一回也是我先把人赶走的。」",
+      "event": "$actor: hand_him_a_stick(on=$target)"
+    },
+    "ask_about_the_stick": {
+      "meaning": "问那截被摸得发亮的木头是怎么回事（**只有你摸不出字的时候才会问这个**）",
+      "shown_when": {
+        "all": [
+          {
+            "fact": "the_wood_worn_smooth(player)"
+          },
+          {
+            "fact": "not wals_trusts(player)"
+          }
+        ]
+      },
+      "changes": [],
+      "text": "「这截木头我看了很久，看不出上面刻的什么。」\n他伸手，你把木头还给他。他摸了摸名字那一段，摸法跟刚才你的摸法不一样——他是横着摸的，一下一下，像在数。\n「刻过。」他说。「摸多了就看不出来了。你要是天天摸一样东西，你就再也看不见它本来的样子。」",
+      "event": "$actor: ask_about_the_stick(on=$target)"
+    },
+    "ask_why_he_is_afraid": {
+      "meaning": "问他为什么一直把背对着树（**勉强坐下来之后才有的这一问**）",
+      "shown_when": {
+        "all": [
+          {
+            "fact": "wals_afraid_of_you(player)"
+          },
+          {
+            "fact": "not wal_settled(player)"
+          }
+        ]
+      },
+      "changes": [],
+      "text": "「你怕我。」你说。\n他没有否认。他往火里看了一眼，火早就低了。\n「你身上有城里的味儿。」他说。「不是说你坏。是说你在那里面站过，坐过，喝过他们的水。你回去的时候，你会想起来的。」",
+      "event": "$actor: ask_why_he_is_afraid(on=$target)"
+    },
+    "sit_beside_him_in_the_yard": {
+      "meaning": "交出去之后：在他旁边坐下，什么也不说",
+      "shown_when": {
+        "all": [
+          {
+            "fact": "wal_handed_over(player)"
+          }
+        ]
+      },
+      "changes": [],
+      "text": "你在离他不远的地方坐下。外庭的石头是冷的，比洼地的土冷。\n他把身子往墙那边挪了挪，让出一块地方——不是给你让的，是不想挨着。\n过了很久他说：「他们没打我。」然后又过了很久：「你也不用坐着。」",
+      "event": "$actor: sit_beside_him_in_the_yard(on=$target)"
+    },
+    "ask_about_the_thicket": {
+      "meaning": "藏起来之后：问他荆丛那边住不住得惯",
+      "shown_when": {
+        "all": [
+          {
+            "fact": "wal_hidden(player)"
+          }
+        ]
+      },
+      "changes": [],
+      "text": "「荆丛那边有干地。」他说。「就是离水近。夜里能听见水在底下走。」\n「比这儿强。」他说完自己愣了一下——他在这儿住了二十一年，说的是「比这儿强」。",
+      "event": "$actor: ask_about_the_thicket(on=$target)"
+    },
+    "ask_how_long_he_has_been_sitting": {
+      "meaning": "他自己回来之后：问他台阶上坐多久了",
+      "shown_when": {
+        "all": [
+          {
+            "fact": "wal_went_back(player)"
+          }
+        ]
+      },
+      "changes": [],
+      "text": "「今天早上。」他说。「我在门口站了很久才有人问我是谁。」\n「我说我叫沃。他说名册上没有这个名字——名册上那一行划掉了。」他抬起眼看你。「我说我知道。我就是来让你们把它改回来的。」",
+      "event": "$actor: ask_how_long_he_has_been_sitting(on=$target)"
+    },
+    "look_at_the_rope_mark": {
+      "meaning": "洛德的人自己把他带回来之后：那道绳痕",
+      "shown_when": {
+        "all": [
+          {
+            "fact": "at(char:deserter, loc:castle_outer)"
+          },
+          {
+            "fact": "not wal_handed_over(player)"
+          },
+          {
+            "fact": "not wal_went_back(player)"
+          }
+        ]
+      },
+      "changes": [],
+      "text": "他手腕上有一道浅浅的勒痕，红的，还没转成青。绳子只勒了半路，进城之前就解了。\n「他们解绳子的时候说了一句『对不住』。」他说。「我二十一年没听过这三个字。」",
+      "event": "$actor: look_at_the_rope_mark(on=$target)"
+    },
+    "ask_the_captain_why_he_wrote_you_down": {
+      "meaning": "他记下了你说的哪一句：当面问出来",
+      "shown_when": {
+        "all": [
+          {
+            "fact": "captain_suspects(player)"
+          }
+        ]
+      },
+      "changes": [],
+      "text": "他没有装听不懂。\n「你说林口那边有烟火。」他说。「你没有去过林口。林口这半个月没有过火——那里太湿，生不着。」\n他把本子合上。「我记的不是你的名字。我记的是你说过的话，和日子。有一天会有人来查，我不想说不清。」",
+      "event": "$actor: ask_the_captain_why_he_wrote_you_down(on=$target)"
+    },
+    "search_the_hollow": {
+      "meaning": "把洼地石头底下压着的东西一件一件翻出来（**看过一次就够了**）",
+      "shown_when": {
+        "fact": "not found_his_things(player)"
+      },
+      "changes": [
+        {
+          "now": "found_his_things(player)"
+        }
+      ],
+      "text": "石头底下压着一只木碗，碗沿被嘴唇磨得发亮，碗底有一道自己补过的裂缝。旁边一小袋盐，袋口是拿一根白头发扎的。再往里压着一截木头，两指宽，刻过字，又被摸得发亮。",
+      "event": "$actor: search_the_hollow()"
+    },
+    "read_the_wood": {
+      "meaning": "把那截木头上的刀口对着光看（**要有那截木头才行**：先翻过石头底下）",
+      "shown_when": {
+        "all": [
+          {
+            "fact": "found_his_things(player)"
+          },
+          {
+            "fact": "not knows_his_name(player)"
+          }
+        ]
+      },
+      "changes": [],
+      "event": "$actor: read_the_wood()",
+      "check": {
+        "attribute": "wits",
+        "difficulty": 8,
+        "bonus": [
+          {
+            "when": {
+              "fact": "knows(player, secret:seven_witnesses)"
+            },
+            "add": 2
+          },
+          {
+            "when": {
+              "fact": "been(player, loc:cave_deep)"
+            },
+            "add": 1
+          }
+        ]
+      },
+      "outcomes": {
+        "success": {
+          "text": "你顺着刀口看。上面横着刻的是营号，下面是一个名字——最后一笔刻到一半停住了，那一半被刮平，又在旁边重刻了一遍，写全了。刻的人怕过，后来又改了主意。",
+          "changes": [
+            {
+              "now": "knows_his_name(player)"
+            }
+          ]
+        },
+        "partial": {
+          "text": "营号看得清：第三营。名字被手摸平了，只剩一横，横的末端往上挑——这个字是从上面起笔的。",
+          "changes": [
+            {
+              "now": "knows_his_unit(player)"
+            }
+          ]
+        },
+        "failure": {
+          "text": "木头比你想的旧。你摸不出笔画，只摸到一处反复按过的凹，指甲盖那么大，就在名字的位置上。（他大概每天按一下。）",
+          "changes": [
+            {
+              "now": "knows_his_unit(player)"
+            },
+            {
+              "now": "the_wood_worn_smooth(player)"
+            }
+          ]
+        }
+      }
+    },
+    "sit_near_the_fire": {
+      "meaning": "在离他三步的地方坐下，不说话，等他先开口（**坐一次**）",
+      "shown_when": {
+        "all": [
+          {
+            "fact": "not wals_trusts(player)"
+          },
+          {
+            "fact": "not wal_settled(player)"
+          }
+        ]
+      },
+      "changes": [],
+      "event": "$actor: sit_near_the_fire(on=$target,  result=$outcome)",
+      "check": {
+        "attribute": "charm",
+        "difficulty": 8,
+        "bonus": [
+          {
+            "when": {
+              "fact": "fed_the_deserter(player)"
+            },
+            "add": 3
+          },
+          {
+            "when": {
+              "fact": "knows(player, secret:seven_witnesses)"
+            },
+            "add": 2
+          },
+          {
+            "when": {
+              "fact": "found_his_things(player)"
+            },
+            "add": 1
+          }
+        ]
+      },
+      "outcomes": {
+        "success": {
+          "text": "你坐下了，没有再问。他把木棍放下，过了很久才开口。「前年冬天有人在这儿站过。穿城里的靴子，站到天黑才走。」他停了一下。「他没进来。他知道我在。」",
+          "changes": [
+            {
+              "now": "wals_trusts(player)"
+            }
+          ]
+        },
+        "partial": {
+          "text": "他让你坐下了，但一直没把背对着你。他说了三件事：林子里有几处水不能喝，狼在哪个坡上叫，还有——「城里的靴子来过。」说完他就看着你，等你解释。",
+          "changes": [
+            {
+              "now": "wals_trusts(player)"
+            },
+            {
+              "now": "wals_afraid_of_you(player)"
+            }
+          ]
+        },
+        "failure": {
+          "text": "你还没坐稳他就站起来了，退到两棵树后面去，木棍横在身前。他不赶你走，也不说话，就那么站着，直到你受不了，自己走开。",
+          "changes": [
+            {
+              "now": "wals_clammed(player)"
+            }
+          ]
+        }
+      }
+    },
+    "call_his_name": {
+      "meaning": "把那截木头上刻的名字念出来（**读出名字才做得成**）",
+      "shown_when": {
+        "all": [
+          {
+            "fact": "knows_his_name(player)"
+          },
+          {
+            "fact": "not wals_trusts(player)"
+          },
+          {
+            "fact": "not wal_settled(player)"
+          }
+        ]
+      },
+      "changes": [
+        {
+          "now": "wals_trusts(player)"
+        }
+      ],
+      "text": "「沃。」你说。\n他手里的木棍停在半路。（他没有立刻抬头，先把手在裤子上擦了一下。）\n「谁告诉你的。」他说。「没人知道这个名字了。」",
+      "event": "$actor: call_his_name(on=$target)"
+    },
+    "name_the_carving": {
+      "meaning": "跟他说洞里那七道刻痕：最后一个刻到一半就断了（**要认得过那七道刻痕**）",
+      "shown_when": {
+        "all": [
+          {
+            "fact": "knows(player, secret:seven_witnesses)"
+          },
+          {
+            "fact": "not wals_trusts(player)"
+          },
+          {
+            "fact": "not wal_settled(player)"
+          }
+        ]
+      },
+      "changes": [
+        {
+          "now": "wals_trusts(player)"
+        },
+        {
+          "now": "named_the_carving(player)"
+        }
+      ],
+      "text": "「七个。」你说。「一个一个往下排，最后那一道刻到一半就断了。」\n他这次抬起头看你，眼睛在胡子里，看不全。\n「你进过那个洞。」他说。「二十一年，你是头一个从那洞里认出来的人。」他把木棍放下了。",
+      "event": "$actor: name_the_carving(on=$target)"
+    },
+    "warn_him": {
+      "meaning": "把城里有人在找他这件事说给他（**要先听洛德开过口**）",
+      "shown_when": {
+        "all": [
+          {
+            "fact": "captain_told_about_the_roster(player)"
+          },
+          {
+            "fact": "not warned_the_deserter(player)"
+          },
+          {
+            "fact": "not wal_settled(player)"
+          }
+        ]
+      },
+      "changes": [
+        {
+          "now": "warned_the_deserter(player)"
+        },
+        {
+          "now": "someone_is_looking(player)"
+        }
+      ],
+      "text": "他听完，把碗里的水倒在地上，站起来跺了两下脚，像在试地面硬不硬。\n「他们来的时候先站在林口喊。」他说。「喊一回是搜，喊两回是抓。喊完不进来，就是等你自己出去。」\n「你为什么告诉我这些。」他没有等你答，又坐下去，把木棍拿起来接着削。",
+      "event": "$actor: warn_him(on=$target)"
+    },
+    "show_the_roster_page": {
+      "meaning": "把洛德抄的那一页名册递给他看（**纸上要写着他的名字被划掉了**）",
+      "shown_when": {
+        "all": [
+          {
+            "fact": "holder(item:roster_page, player)"
+          },
+          {
+            "fact": "wals_trusts(player)"
+          },
+          {
+            "fact": "not wals_saw_his_name(player)"
+          },
+          {
+            "fact": "not wal_settled(player)"
+          }
+        ]
+      },
+      "changes": [
+        {
+          "now": "wals_saw_his_name(player)"
+        }
+      ],
+      "text": "他看那一页看了很久，别人用手指着，他用眼睛找。找到第七行的时候手指停在纸上不动了。\n划掉名字的是两道，划得很重，纸都划破了。底下还有一行小字：已殁。\n「他们给我记成死了。」他把纸还给你，手很稳。「可我还在。这一点他们一直没弄对。」",
+      "event": "$actor: show_the_roster_page(on=$target)"
+    },
+    "tell_him_to_hide": {
+      "meaning": "叫他收拾东西挪个地方（**他得先信你**）",
+      "shown_when": {
+        "all": [
+          {
+            "fact": "wals_trusts(player)"
+          },
+          {
+            "fact": "not wal_settled(player)"
+          }
+        ]
+      },
+      "changes": [],
+      "event": "$actor: tell_him_to_hide(on=$target,  result=$outcome)",
+      "check": {
+        "attribute": "wits",
+        "difficulty": 8,
+        "bonus": [
+          {
+            "when": {
+              "fact": "warned_the_deserter(player)"
+            },
+            "add": 2
+          },
+          {
+            "when": {
+              "fact": "named_the_carving(player)"
+            },
+            "add": 1
+          },
+          {
+            "when": {
+              "fact": "hide_refused(player)"
+            },
+            "add": 1
+          },
+          {
+            "when": {
+              "fact": "search_party_sent(player)"
+            },
+            "add": 2
+          }
+        ]
+      },
+      "outcomes": {
+        "success": {
+          "text": "他没问搬到哪儿去，只把碗和盐袋塞进怀里，木头塞在腰上。走之前他把火踩灭，又把灰扒开，让底下的土露出来。「荆丛那边有干地。」他说。（他走在前面，不回头。）",
+          "changes": [
+            {
+              "move": "loc:pinewood_thicket",
+              "of": "char:deserter"
+            },
+            {
+              "now": "wal_hidden(player)"
+            },
+            {
+              "now": "wal_settled(player)"
+            }
+          ]
+        },
+        "partial": {
+          "text": "他跟你走了，走到一半才想起来碗还在石头底下。他犹豫了一下，说算了。（后来你在洼地看见那只碗还摆在那儿，碗底朝上。）",
+          "changes": [
+            {
+              "move": "loc:pinewood_thicket",
+              "of": "char:deserter"
+            },
+            {
+              "now": "wal_hidden(player)"
+            },
+            {
+              "now": "wal_settled(player)"
+            },
+            {
+              "now": "captain_suspects(player)"
+            }
+          ]
+        },
+        "failure": {
+          "text": "他摇头，坐回去。「挪到哪儿都一样。」他说。「我在这块地上活得比在外面久。」（他把木棍捡起来，接着削。）",
+          "changes": [
+            {
+              "now": "hide_refused(player)"
+            }
+          ]
+        }
+      }
+    },
+    "urge_him_to_return": {
+      "meaning": "劝他自己走回城里去（**最难的一条：要读过名字，要见过名册上那一行，还要他信你**）",
+      "shown_when": {
+        "all": [
+          {
+            "fact": "wals_saw_his_name(player)"
+          },
+          {
+            "fact": "wals_trusts(player)"
+          },
+          {
+            "fact": "not wal_settled(player)"
+          }
+        ]
+      },
+      "changes": [],
+      "event": "$actor: urge_him_to_return(on=$target,  result=$outcome)",
+      "check": {
+        "attribute": "charm",
+        "difficulty": 9,
+        "bonus": [
+          {
+            "when": {
+              "fact": "named_the_carving(player)"
+            },
+            "add": 2
+          },
+          {
+            "when": {
+              "fact": "knows_his_unit(player)"
+            },
+            "add": 1
+          },
+          {
+            "when": {
+              "fact": "fed_the_deserter(player)"
+            },
+            "add": 1
+          },
+          {
+            "when": {
+              "fact": "deserter_urged_once(player)"
+            },
+            "add": 1
+          }
+        ]
+      },
+      "outcomes": {
+        "success": {
+          "text": "你说：纸上写着你死了，你已经死了二十年，这一次他们弄错了，你有一次机会去把它改过来。\n他听完没有马上答。他把碗里的水喝完，把碗放下，站起来的时候手在发抖，走路却很稳。\n「碗我留在石头下面。」他说。「你要是路过，替我盖上一块石头。」（他往林子外面走，走到林口没有回头。）",
+          "changes": [
+            {
+              "move": "loc:castle_outer",
+              "of": "char:deserter"
+            },
+            {
+              "now": "wal_went_back(player)"
+            },
+            {
+              "now": "wal_settled(player)"
+            },
+            {
+              "add": "charm",
+              "of": "player",
+              "by": 1,
+              "once": "talked_a_man_out_of_the_woods"
+            }
+          ]
+        },
+        "partial": {
+          "text": "他站起来，往林外走了二十来步，站住了。他站在林口的亮处，那地方他二十一年没站过，光照在他脸上，他先抬手挡了一下。\n然后他转身回来，坐下，什么也没说。（他自己知道自己走到哪儿为止。）",
+          "changes": [
+            {
+              "move": "loc:pinewood_mouth",
+              "of": "char:deserter"
+            },
+            {
+              "now": "deserter_urged_once(player)"
+            }
+          ]
+        },
+        "failure": {
+          "text": "「我回去说什么？」他说。「说我二十一年在这儿数狼叫？说我记得他们每一个人的脸，可我不敢说他们是怎么死的？」\n他把碗往里推了推。「我这条命是捡回来的。捡回来的东西不好拿出去用。」",
+          "changes": [
+            {
+              "now": "deserter_urged_once(player)"
+            }
+          ]
+        }
+      }
+    },
+    "ask_the_captain_about_the_roster": {
+      "meaning": "问队长名册上被划掉的那一行（**得先听说过那份名册，或者林子里那个人的事**）",
+      "shown_when": {
+        "all": [
+          {
+            "not": {
+              "fact": "captain_told_about_the_roster(player)"
+            }
+          },
+          {
+            "any": [
+              {
+                "fact": "heard_of_the_roster(player)"
+              },
+              {
+                "fact": "wals_trusts(player)"
+              }
+            ]
+          }
+        ]
+      },
+      "changes": [
+        {
+          "now": "captain_told_about_the_roster(player)"
+        }
+      ],
+      "text": "他没有立刻答。他把腰上的本子解下来，翻到夹着一页纸的地方，抽出来，对折着，没有完全展开。\n「第三营的名册抄件。」他说。「二十一年前那一页，第七行划了两道。」\n「我在外庭站了六年，每年冬天都往北边那几片林子里派人。」他把本子合上。「你在林子里见过人吗。」",
+      "event": "$actor: ask_the_captain_about_the_roster(on=$target)"
+    },
+    "tell_him_there_is_a_man": {
+      "meaning": "告诉队长林子里住着一个活人（**要真的见过他，并且他真的跟你说了话**）",
+      "shown_when": {
+        "all": [
+          {
+            "fact": "wals_trusts(player)"
+          },
+          {
+            "fact": "captain_told_about_the_roster(player)"
+          },
+          {
+            "fact": "not captain_asked_the_question(player)"
+          },
+          {
+            "fact": "not at(char:deserter, loc:castle_outer)"
+          }
+        ]
+      },
+      "changes": [
+        {
+          "now": "captain_asked_the_question(player)"
+        },
+        {
+          "now": "someone_is_looking(player)"
+        }
+      ],
+      "text": "他听完没有立刻动。他把那页纸（你手里那页）看了一眼，像是在核对你还拿着它。\n「在哪儿。」他说。\n他朝门口偏了一下头，北门那边有两个人的影子动了一下，站直了。",
+      "event": "$actor: tell_him_there_is_a_man(on=$target)"
+    },
+    "bring_the_guards_to_him": {
+      "meaning": "把洼地指给他（**交出去**：这一步之后他人就不在林子里了）",
+      "shown_when": {
+        "all": [
+          {
+            "fact": "someone_is_looking(player)"
+          },
+          {
+            "fact": "captain_asked_the_question(player)"
+          },
+          {
+            "fact": "not at(char:deserter, loc:castle_outer)"
+          },
+          {
+            "fact": "not wal_settled(player)"
+          }
+        ]
+      },
+      "changes": [
+        {
+          "move": "loc:castle_outer",
+          "of": "char:deserter"
+        },
+        {
+          "now": "wal_handed_over(player)"
+        },
+        {
+          "now": "wal_settled(player)"
+        },
+        {
+          "now": "captain_vouches(player)"
+        }
+      ],
+      "text": "你说了。他没问第二遍，也没有问你怎么知道。他叫了两个人，让他们从北门出去，自己站着没动，矛立在脚边。\n过了半个时辰，那两个人回来了，中间夹着一个人。\n沃先看见的是你。\n他没有跑——他大概早就知道跑不掉。他把木棍放下，站起来，把手在裤子上擦了一下。你要是跟他说过话，就知道这是他紧张时的动作。\n「我就知道。」他说。他没有看你。",
+      "event": "$actor: bring_the_guards_to_him(on=$target)"
+    },
+    "send_the_guards_the_wrong_way": {
+      "meaning": "把他的人指到别处去（**他不傻；这一步要掷**）",
+      "shown_when": {
+        "all": [
+          {
+            "fact": "captain_asked_the_question(player)"
+          },
+          {
+            "fact": "not at(char:deserter, loc:castle_outer)"
+          },
+          {
+            "fact": "not wal_settled(player)"
+          },
+          {
+            "fact": "not captain_got_a_wrong_lead(player)"
+          }
+        ]
+      },
+      "changes": [],
+      "event": "$actor: send_the_guards_the_wrong_way(on=$target,  result=$outcome)",
+      "check": {
+        "attribute": "charm",
+        "difficulty": 8,
+        "bonus": [
+          {
+            "when": {
+              "fact": "been(player, loc:pinewood_mouth)"
+            },
+            "add": 2
+          },
+          {
+            "when": {
+              "fact": "fed_the_deserter(player)"
+            },
+            "add": 1
+          }
+        ]
+      },
+      "outcomes": {
+        "success": {
+          "text": "你说林口那边有烟火，前几天夜里看见的，还说了个很像的方位。他听完把自己记的一条划掉，改成林口。\n「那地方的人不能惊。」他说。「我让人慢慢围。」\n两个先出外庭的人在你身边过，没有看你。",
+          "changes": [
+            {
+              "now": "captain_got_a_wrong_lead(player)"
+            },
+            {
+              "now": "warded_off_the_search(player)"
+            }
+          ]
+        },
+        "partial": {
+          "text": "你说了林口。他记下了，写完抬起头看你，看了有一会儿。\n「林口离大路只有一里。」他说。「你要骗我，也该编个远一点的。」（他还是派人去了林口——只是不再让你知道结果。）",
+          "changes": [
+            {
+              "now": "captain_got_a_wrong_lead(player)"
+            },
+            {
+              "now": "warded_off_the_search(player)"
+            },
+            {
+              "now": "captain_suspects(player)"
+            }
+          ]
+        },
+        "failure": {
+          "text": "你没说完他就打断你。\n「你刚才说的是『林子里有个活人』。」他说。「现在你说的是林口。这两句话隔得太短了。」\n他叫来两个人，让他们从林口进、往深处搜，一个一个地方过。他自己没有动，站在原地看着你。",
+          "changes": [
+            {
+              "now": "captain_suspects(player)"
+            },
+            {
+              "now": "search_party_sent(player)"
+            },
+            {
+              "move": "loc:pinewood_deep",
+              "of": "char:deserter"
+            }
+          ]
+        }
+      }
+    },
+    "ask_the_captain_to_speak_for_you": {
+      "meaning": "请他替你向王后门口的人说一句话（**这是他欠你的方式：只有你真的办成过他那件事，他才肯**）",
+      "shown_when": {
+        "all": [
+          {
+            "fact": "captain_vouches(player)"
+          },
+          {
+            "fact": "not holder(item:captain_note, player)"
+          }
+        ]
+      },
+      "changes": [],
+      "text": "他把矛立在墙边，走开了一会儿。回来的时候手里有三行字，写在从本子上撕下来的一角纸上，签了名。\n「你上去的时候把这张给门口那个人。别给王后看。」他说。「她看一眼就知道上面写的是什么，然后她就会知道我为什么写。」",
+      "event": "$actor: ask_the_captain_to_speak_for_you(on=$target)"
+    },
+    "ask_watchman_about_the_roster": {
+      "meaning": "问值夜的洛恩，老兵们念过的那份名册上有什么（**这一句是这条线的另一个开头**）",
+      "shown_when": {
+        "not": {
+          "fact": "heard_of_the_roster(player)"
+        }
+      },
+      "changes": [
+        {
+          "now": "heard_of_the_roster(player)"
+        }
+      ],
+      "text": "他先往两边看了一眼，说话的时候头是偏着的，像在听别的方向。\n「老兵喝多了会念名册。」他说。「念到第三营就停，一页念不完。」他咽了一下。「那一页第七行划了两道。有人说那个人还活着，在北边的林子里。」\n「队长每年冬天都往那边派人。」他说。「没人带回来过东西。」",
+      "event": "$actor: ask_watchman_about_the_roster(on=$target)"
+    }
+  }
+}

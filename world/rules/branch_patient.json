@@ -1,0 +1,623 @@
+{
+  "about": "支线「药市的一天」——抱着孩子的人（char:patient）/ 御医卡西安（char:royal_healer）/ 药婆苔丝（char:herb_woman）。起因（孩子烧了四天、三枚铜板）、经过（谁说了算、药从哪儿来）、收场（好了 / 只挨过今晚 / 她抱着孩子走了）。只写规则，不动 characters.json。",
+  "rules": [
+    {
+      "id": "patient_shows_you_the_child",
+      "meaning": "掀开布看一眼：她终于开口，把具体的事说出来（四天、三枚、御医走得快），玩家从此知道药不够",
+      "who": "char:patient",
+      "when": {
+        "saw": "$who: look_at_the_child(on=$self)"
+      },
+      "then": [
+        {
+          "say": "{tell: feels($self, mood:worried)}",
+          "to": "$who",
+          "text": "四天了。昨天夜里他烧得说胡话，叫的是他爹的名字。（她把布重新盖上，盖得很轻。）这儿的秤我看了，抓一副要七枚，他们不收零的。我这三枚铜板，买不起这街上任何一样东西。御医天天从这儿过——他走得快。"
+        },
+        {
+          "now": "knows(player, secret:herb_running_out)"
+        },
+        {
+          "now": "saw_the_childs_face(player)"
+        }
+      ]
+    },
+    {
+      "id": "patient_takes_the_coins_and_comes_back_empty_handed",
+      "meaning": "直接给她铜板：她收下，去问过价，回来说没买到——玩家的善意落空，而且她数钱给你看",
+      "who": "char:patient",
+      "when": {
+        "saw": "$who: give(to=$self, thing=item:coin)"
+      },
+      "if": [
+        {
+          "fact": "not the_mother_has_the_herb(player)"
+        }
+      ],
+      "then": [
+        {
+          "say": "{thank smile: $who: give(to=$self, thing=item:coin)}",
+          "to": "$who",
+          "text": "……谢谢您。我这就去问。（她去了很久。回来的时候手里还是那几枚，一枚也没有少。）他们说零的不卖。三枚，连一副的边角都不够。"
+        },
+        {
+          "now": "the_mother_tried_to_buy(player)"
+        }
+      ]
+    },
+    {
+      "id": "patient_cannot_use_iron",
+      "meaning": "给她铁锭：她说这东西不能退烧，让玩家拿回去，不要白花",
+      "who": "char:patient",
+      "when": {
+        "saw": "$who: give(to=$self, thing=item:iron_ingot)"
+      },
+      "if": [
+        {
+          "fact": "not the_mother_has_the_herb(player)"
+        }
+      ],
+      "then": [
+        {
+          "say": "{tell: feels($self, mood:worried)}",
+          "to": "$who",
+          "text": "（她把那块铁捧在手里，翻过来看。）这个……这个不能吃。（她又把它递回来，手很稳。）谢谢您。您把它卖了，比给我有用。"
+        }
+      ]
+    },
+    {
+      "id": "patient_the_errand_arrives_while_you_are_away",
+      "meaning": "苔丝答应送来的药到了：跑腿的人找到墙角——玩家不用在场，世界自己把这件事往前推",
+      "who": "char:patient",
+      "when": {
+        "tick": true
+      },
+      "if": [
+        {
+          "fact": "taesi_took_the_errand(player)"
+        },
+        {
+          "fact": "not the_mother_has_the_herb(player)"
+        }
+      ],
+      "then": [
+        {
+          "say": "{tell: feels($self, mood:hopeful)}",
+          "to": "player",
+          "narration": true,
+          "text": "街口来了个孩子，把一个纸包塞给她，话都没说就跑了。（她打开看了看，先闻，再舔了一下指尖。）……是药。"
+        },
+        {
+          "now": "the_mother_has_the_herb(player)"
+        }
+      ]
+    },
+    {
+      "id": "patient_the_fever_breaks_in_the_night",
+      "meaning": "药吃下去以后的第一夜：烧退了，汗把布湿透",
+      "who": "char:patient",
+      "when": {
+        "tick": true
+      },
+      "if": [
+        {
+          "fact": "the_mother_has_the_herb(player)"
+        },
+        {
+          "fact": "not child_fever_broke(player)"
+        }
+      ],
+      "then": [
+        {
+          "say": "{tell: feels($self, mood:exhausted)}",
+          "to": "player",
+          "narration": true,
+          "text": "（她守着墙角，一夜没换地方。天快亮的时候，孩子的额头终于凉下去了，脸也不红了，是白的。）……出汗了。他出汗了。（她把自己的袖子卷起来给他擦。）"
+        },
+        {
+          "now": "child_fever_broke(player)"
+        }
+      ]
+    },
+    {
+      "id": "patient_the_child_wakes_up_hungry",
+      "meaning": "收场一：孩子醒了，要吃东西——她第一句话是问玩家饿不饿",
+      "who": "char:patient",
+      "when": {
+        "tick": true
+      },
+      "if": [
+        {
+          "fact": "child_fever_broke(player)"
+        },
+        {
+          "fact": "not half_a_dose(player)"
+        },
+        {
+          "fact": "not child_recovered(player)"
+        }
+      ],
+      "then": [
+        {
+          "say": "{tell: feels($self, mood:release)}",
+          "to": "player",
+          "narration": true,
+          "text": "（孩子醒了，第一声是饿。她没有奶，掰了半个冷馒头泡水，一点一点喂。）……好了。（她抬头看你，眼睛是红的，声音是稳的。）他叫小豆。您饿不饿？我这儿还有半个。"
+        },
+        {
+          "now": "child_recovered(player)"
+        }
+      ]
+    },
+    {
+      "id": "patient_the_child_lives_but_will_cough_all_winter",
+      "meaning": "收场二（只弄到一把药末）：烧退了，可孩子落下咳嗽——救了一半，不是没救",
+      "who": "char:patient",
+      "when": {
+        "tick": true
+      },
+      "if": [
+        {
+          "fact": "child_fever_broke(player)"
+        },
+        {
+          "fact": "half_a_dose(player)"
+        },
+        {
+          "fact": "not child_barely_lives(player)"
+        }
+      ],
+      "then": [
+        {
+          "say": "{tell: feels($self, mood:exhausted)}",
+          "to": "player",
+          "narration": true,
+          "text": "（烧退了，可孩子咳。咳得不高，一下一下的，像嗓子里有根小刺。）那把药末顶到这儿了。（她把孩子抱直了一点。）这个冬天他要这么咳着过。熬得过去，就长一岁。"
+        },
+        {
+          "now": "child_barely_lives(player)"
+        }
+      ]
+    },
+    {
+      "id": "patient_counts_the_days_you_do_not_come",
+      "meaning": "带上限的计时器：玩家看过孩子以后，日子开始过；到第六天之前一直数",
+      "who": "char:patient",
+      "when": {
+        "tick": true
+      },
+      "if": [
+        {
+          "compare": "market_days",
+          "of": "player",
+          "op": "<",
+          "to": 10
+        },
+        {
+          "fact": "saw_the_childs_face(player)"
+        },
+        {
+          "fact": "not at(player, loc:herb_market)"
+        },
+        {
+          "fact": "not taesi_took_the_errand(player)"
+        },
+        {
+          "fact": "not the_mother_has_the_herb(player)"
+        },
+        {
+          "fact": "not the_mother_moved_on(player)"
+        }
+      ],
+      "then": [
+        {
+          "add": "market_days",
+          "of": "player",
+          "by": 1
+        }
+      ]
+    },
+    {
+      "id": "patient_takes_the_child_and_leaves_the_corner",
+      "meaning": "收场三：六天过去，谁也没把药带来——墙角空了。她抱着孩子去了教堂巷，不是死路，是另一个地方",
+      "who": "char:patient",
+      "when": {
+        "tick": true
+      },
+      "if": [
+        {
+          "compare": "market_days",
+          "of": "player",
+          "op": ">=",
+          "to": 10
+        },
+        {
+          "fact": "not the_mother_has_the_herb(player)"
+        },
+        {
+          "fact": "not child_recovered(player)"
+        },
+        {
+          "fact": "not child_barely_lives(player)"
+        }
+      ],
+      "then": [
+        {
+          "say": "{tell: feels($self, mood:exhausted)}",
+          "to": "player",
+          "narration": true,
+          "text": "（墙角空了。地上留着一块被压平的布，还有几枚摊开的铜板，像走得太急，忘了收。）"
+        },
+        {
+          "do": "$self: move(to=loc:cathedral_lane)"
+        },
+        {
+          "now": "the_mother_moved_on(player)"
+        }
+      ]
+    },
+    {
+      "id": "patient_says_the_coins_did_not_buy_anything",
+      "meaning": "她试过用玩家给的钱去买药、没买到：她把这枚钱的下落说出来——玩家的付出不是沉默的",
+      "who": "char:patient",
+      "when": {
+        "heard": "{greet: $what}"
+      },
+      "if": [
+        {
+          "fact": "the_mother_tried_to_buy(player)"
+        },
+        {
+          "fact": "not the_mother_has_the_herb(player)"
+        },
+        {
+          "fact": "not the_mother_moved_on(player)"
+        }
+      ],
+      "then": [
+        {
+          "say": "{greet nod: $what}",
+          "text": "（她把那几枚铜板摊在膝盖上，一枚一枚摆开。）您的钱在这儿，一枚没少。这街上没人卖零的。（她想了一下，把它们收进袖子。）我先收着。等凑够了再买——要是等得到。"
+        }
+      ]
+    },
+    {
+      "id": "patient_in_the_lane_when_you_come_after",
+      "meaning": "收场三的重逢：她抱着孩子在教堂巷坐着；她没有问你那天为什么没回来",
+      "who": "char:patient",
+      "when": {
+        "heard": "{greet: $what}"
+      },
+      "if": [
+        {
+          "fact": "the_mother_moved_on(player)"
+        },
+        {
+          "fact": "at($self, loc:cathedral_lane)"
+        },
+        {
+          "fact": "not met_her_in_the_lane(player)"
+        }
+      ],
+      "then": [
+        {
+          "say": "{greet nod: $what}",
+          "text": "（她坐在教堂巷的台阶上，孩子用布裹着，只露一只脚。）您也来这儿。（她没有问你那天为什么没回来。）神父说，教堂里有不生病的屋子。我不信，可这儿风小。"
+        },
+        {
+          "now": "met_her_in_the_lane(player)"
+        }
+      ]
+    },
+    {
+      "id": "patient_says_the_children_of_this_street",
+      "meaning": "孩子好了以后，她在墙角对你说一句不是道谢的话（回声一）",
+      "who": "char:patient",
+      "when": {
+        "heard": "{greet: $what}"
+      },
+      "if": [
+        {
+          "fact": "child_recovered(player)"
+        },
+        {
+          "fact": "not mother_thanked_you(player)"
+        }
+      ],
+      "then": [
+        {
+          "say": "{greet nod: $what}",
+          "text": "这条街上今年冬天死了两个孩子。您别记住我，记住这个：药是买得到的，钱是攒不出来的。"
+        },
+        {
+          "now": "mother_thanked_you(player)"
+        }
+      ]
+    },
+    {
+      "id": "herb_woman_takes_your_coins_for_the_child",
+      "meaning": "苔丝收下铜板，答应把药配好送过去——她知道药市那个孩子；她说的价钱是实价",
+      "who": "char:herb_woman",
+      "when": {
+        "saw": "$who: give(to=$self, thing=item:coin)"
+      },
+      "if": [
+        {
+          "fact": "knows(player, secret:herb_running_out)"
+        },
+        {
+          "fact": "not taesi_took_the_errand(player)"
+        },
+        {
+          "fact": "not the_mother_has_the_herb(player)"
+        }
+      ],
+      "then": [
+        {
+          "say": "{tell: feels($self, mood:knowing)}",
+          "to": "$who",
+          "text": "一，铜板我收了。二，上秤称过——一副要七枚，你给的是半副。三，半副也能退烧，只是退了以后会咳。（她把药沫倒在纸上，包成一个很小的包。）你别管我怎么送过去。"
+        },
+        {
+          "now": "taesi_took_the_errand(player)"
+        },
+        {
+          "now": "half_a_dose(player)"
+        }
+      ]
+    },
+    {
+      "id": "herb_woman_takes_the_ring_for_the_child",
+      "meaning": "把银戒指给她（静湖那枚）：她不问来历，给孩子配了最好的一副药，当天就送到",
+      "who": "char:herb_woman",
+      "when": {
+        "saw": "$who: give(to=$self, thing=item:silver_ring)"
+      },
+      "if": [
+        {
+          "fact": "not taesi_gave_the_good_herb(player)"
+        },
+        {
+          "fact": "not the_mother_has_the_herb(player)"
+        }
+      ],
+      "then": [
+        {
+          "say": "{thank smile: $who: give(to=$self, thing=item:silver_ring)}",
+          "to": "$who",
+          "text": "（她把戒指放在掌心掂了掂，没有看内壁的字。）一，成色够。二，这枚够一副整的，还找您两枚。三，孩子今晚就不烧了。（她转身去配药，一边配一边说：）戒指这种东西，送出去就别想着赎。"
+        },
+        {
+          "now": "taesi_gave_the_good_herb(player)"
+        },
+        {
+          "now": "the_mother_has_the_herb(player)"
+        }
+      ]
+    },
+    {
+      "id": "herb_woman_gives_a_pinch_when_you_tell_her_where_the_child_is",
+      "meaning": "钱不够的时候：告诉她孩子在药市墙角，她给一把药末——不要钱，但也只够挨过今晚（失败也有路的那条）",
+      "who": "char:herb_woman",
+      "when": {
+        "heard": "{tell: at(char:patient, loc:herb_market)}"
+      },
+      "if": [
+        {
+          "fact": "not taesi_took_the_errand(player)"
+        },
+        {
+          "fact": "not taesi_gave_the_good_herb(player)"
+        },
+        {
+          "fact": "not the_mother_has_the_herb(player)"
+        }
+      ],
+      "then": [
+        {
+          "say": "{tell: feels($self, mood:knowing)}",
+          "text": "（她往药市那边看了一眼，手上没停。）一，药市的墙角。二，我知道那个位子，前两天也有人蹲在那儿。三，你把这个拿去——不是一副，是一把。（她把一撮碎末倒在掌心，倒得很少。）够挨过今晚。明天呢？明天你再来，或者别来。"
+        },
+        {
+          "now": "the_mother_has_the_herb(player)"
+        },
+        {
+          "now": "half_a_dose(player)"
+        }
+      ]
+    },
+    {
+      "id": "herb_woman_cannot_take_iron",
+      "meaning": "给她铁锭：她要的是钱和银，铁她不当药资——不卡死，只是这条路走不通",
+      "who": "char:herb_woman",
+      "when": {
+        "saw": "$who: give(to=$self, thing=item:iron_ingot)"
+      },
+      "if": [
+        {
+          "fact": "not the_mother_has_the_herb(player)"
+        }
+      ],
+      "then": [
+        {
+          "say": "{tell: feels($self, mood:knowing)}",
+          "to": "$who",
+          "text": "一，铁我收不了，我不是打铁的。二，你要真想付，银的、铜的，或者替我跑一趟腿。三，别把铁往药摊上放，压秤。"
+        }
+      ]
+    },
+    {
+      "id": "herb_woman_hears_the_child_pulled_through",
+      "meaning": "回声（收场一）：孩子好了，她在自己的摊子上说一句（不评价玩家）",
+      "who": "char:herb_woman",
+      "when": {
+        "tick": true
+      },
+      "if": [
+        {
+          "fact": "child_recovered(player)"
+        },
+        {
+          "fact": "at(player, loc:market_west)"
+        },
+        {
+          "fact": "not taesi_heard_the_child_pulled_through(player)"
+        }
+      ],
+      "then": [
+        {
+          "say": "{tell: feels($self, mood:knowing)}",
+          "to": "player",
+          "narration": true,
+          "text": "（她一边理药一边说，像在念方子。）一，药市那个孩子醒了。二，醒得越早，咳得越久。三，这跟药没关系，跟他爹的肺有关系。"
+        },
+        {
+          "now": "taesi_heard_the_child_pulled_through(player)"
+        }
+      ]
+    },
+    {
+      "id": "herb_woman_says_what_the_pinch_could_not_do",
+      "meaning": "回声（收场二）：她听说孩子还在咳，说一句她自己的判断",
+      "who": "char:herb_woman",
+      "when": {
+        "tick": true
+      },
+      "if": [
+        {
+          "fact": "child_barely_lives(player)"
+        },
+        {
+          "fact": "at(player, loc:market_west)"
+        },
+        {
+          "fact": "not taesi_heard_the_cough(player)"
+        }
+      ],
+      "then": [
+        {
+          "say": "{tell: feels($self, mood:knowing)}",
+          "to": "player",
+          "narration": true,
+          "text": "（她把一味药放回去，又拿出来。）那把药末只够压住火，压不住底子。（她抬眼看你。）明年这时候，他还在这儿咳，你就知道我没骗你。"
+        },
+        {
+          "now": "taesi_heard_the_cough(player)"
+        }
+      ]
+    },
+    {
+      "id": "healer_kneels_over_the_child_before_the_street_notices",
+      "meaning": "判定的成功档：他把孩子接过去，看完，把药给了——这是他的专业，也是他的软处；从此他记你的情",
+      "who": "char:royal_healer",
+      "when": {
+        "saw": "$who: bring_the_child_over(on=$self, result=outcome:success)"
+      },
+      "then": [
+        {
+          "say": "{answer nod: feels($self, mood:tired)}",
+          "to": "$who",
+          "text": "（他本来已经走过去了。他回来，蹲下，一只手托住孩子的后颈，另一只去数脉。数到一半他停了，抬头看你。）烧了几天？……四天。肺里已经有声音了。（他把一小瓶东西和一张方子塞进你手里，声音很快，像在报账：）一天三次，温水。别给他盖太厚。现在就走，别在这条街上煎。"
+        },
+        {
+          "now": "healer_said_he_would_remember(player)"
+        }
+      ]
+    },
+    {
+      "id": "healer_gives_a_measure_and_asks_you_to_forget_it",
+      "meaning": "判定的勉强档：他给了药，但要你替他瞒——他怕的不是病人，是位置",
+      "who": "char:royal_healer",
+      "when": {
+        "saw": "$who: bring_the_child_over(on=$self, result=outcome:partial)"
+      },
+      "then": [
+        {
+          "say": "{answer nod: feels($self, mood:obsessed)}",
+          "to": "$who",
+          "text": "（他把纸包按回你手心，按得很紧。）我没在这儿看过病人。（他直起身，理了理袖子。）你要是说出去，我就得先跟总管解释我为什么在药市留这么久——我解释不了，我还有事要查。（走了两步，他停住。）一天三次。别用铁锅煎。"
+        }
+      ]
+    },
+    {
+      "id": "healer_walks_past_the_child",
+      "meaning": "判定的失败档：他让开了。这不是死路——药市还有别人，但这一档要真的发生",
+      "who": "char:royal_healer",
+      "when": {
+        "saw": "$who: bring_the_child_over(on=$self, result=outcome:failure)"
+      },
+      "then": [
+        {
+          "say": "{answer nod: feels($self, mood:obsessed)}",
+          "to": "$who",
+          "text": "（他侧过身，让开了半步。不是撞开，是让开——他连脚步都没乱。）药市里有三个大夫，你去问他们。（他没有回头。）我要找的东西不在这条街上。"
+        }
+      ]
+    },
+    {
+      "id": "healer_mentions_the_child_he_saved",
+      "meaning": "回声（收场一）：他再遇见你时提一句孩子，用的是他自己的口径",
+      "who": "char:royal_healer",
+      "when": {
+        "tick": true
+      },
+      "if": [
+        {
+          "fact": "child_recovered(player)"
+        },
+        {
+          "fact": "healer_said_he_would_remember(player)"
+        },
+        {
+          "fact": "at(player, $where)"
+        },
+        {
+          "fact": "at($self, $where)"
+        },
+        {
+          "fact": "not healer_spoke_of_the_child(player)"
+        }
+      ],
+      "then": [
+        {
+          "say": "{tell: feels($self, mood:tired)}",
+          "to": "player",
+          "text": "（他停下来，像是想起来一件事。）药市那个孩子，肺里那点声音应该退了。退了就没事了。（他点点头，又往前走。）方子留着。以后用得着。"
+        },
+        {
+          "now": "healer_spoke_of_the_child(player)"
+        }
+      ]
+    },
+    {
+      "id": "healer_notices_the_empty_corner",
+      "meaning": "回声（收场三）：墙角空了，他注意到了；他没有去找",
+      "who": "char:royal_healer",
+      "when": {
+        "tick": true
+      },
+      "if": [
+        {
+          "fact": "the_mother_moved_on(player)"
+        },
+        {
+          "fact": "at(player, loc:herb_market)"
+        },
+        {
+          "fact": "not healer_noticed_the_empty_corner(player)"
+        }
+      ],
+      "then": [
+        {
+          "say": "{tell: feels($self, mood:obsessed)}",
+          "to": "player",
+          "narration": true,
+          "text": "（他经过那个墙角，脚步慢了半拍。）前两天这儿蹲着一个人。（他看了看地上那块压平的布。）现在不在了。"
+        },
+        {
+          "now": "healer_noticed_the_empty_corner(player)"
+        }
+      ]
+    }
+  ]
+}

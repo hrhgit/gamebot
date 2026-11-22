@@ -1,0 +1,144 @@
+// b2 的探针：不走地图，直接把玩家放到某个地方、塞几个事实，然后说一句「我到了这儿」，
+// 看世界里谁接住了这句话、回了什么。
+//
+// 回声这种东西在菜单里看不出来（菜单是句型，不是回答），只有真的说出口才知道规则有没有被挑中。
+//
+//   node tools/b2-probe.mjs
+import { createGame } from '../engine/game.mjs'
+
+const game = await createGame()
+
+function stateAt(place, facts) {
+  const id = game.newGame(1)
+  const state = game.get(id)
+  // 先把原来的位置去掉，再放新的——`whereIs` 拿的是第一条 `at(player, …)`。
+  state.facts = state.facts.filter(fact => !/^at\(player, /.test(fact))
+  state.facts.unshift(`at(player, ${place})`)
+  for (const fact of facts) state.facts.push(fact)
+  return id
+}
+
+function say(listener, place, facts, path = ['t:greet', 'p:greet.where'], want) {
+  let state = stateAt(place, facts)
+  const log = []
+  for (const choice of [`open:${listener}`, 'm:0', ...path]) {
+    const answer = game.handle({ op: 'choose', state, choice })
+    if (answer.error) return { log: [`✗ ${choice}: ${answer.error}`], state }
+    state = answer.state
+    if (answer.replies?.length) log.push(answer.replies.map(reply => reply.text ?? reply.sentence).join(' / '))
+  }
+  // 后面剩下的空：挑第一个能选的（规则接的是句型，填什么词不影响谁接住）。
+  // `want` 给了就优先挑标签里带它的那一个——「问哪一件内情」得挑到具体那一件，不能挑成通配。
+  for (let depth = 0; depth < 3; depth++) {
+    const options = game.handle({ op: 'choices', state }).choices ?? []
+    const usable = options.filter(option => !String(option.id).startsWith('cancel'))
+    const needle = Array.isArray(want) ? want[depth] : want
+    const pick = (needle ? usable.find(option => String(option.label).includes(needle)) : null) ?? usable[0]
+    if (!pick) return { log: [...log, '（没有可选的了）'], state }
+    const answer = game.handle({ op: 'choose', state, choice: pick.id })
+    state = answer.state
+    log.push(`（我说：${pick.label}）`)
+    if (answer.text) log.push((answer.text ?? '').trim())
+    if (answer.replies?.length) log.push('回复：' + answer.replies.map(reply => reply.text ?? reply.sentence).join(' / '))
+    if (answer.replies?.length) break
+  }
+  return { log, state }
+}
+
+const cases = [
+  {
+    name: '沃 · 被你威胁过（先前的信任也没了）',
+    listener: 'char:deserter',
+    place: 'loc:pinewood_hollow',
+    facts: [],
+    path: ['t:threaten', 'p:threaten.fight'],
+  },
+  {
+    name: '沃 · 喂过面包、还没让他开口',
+    listener: 'char:deserter',
+    place: 'loc:pinewood_hollow',
+    facts: ['fed_the_deserter(player)'],
+  },
+  {
+    name: '沃 · 坐下来过（信了你）',
+    listener: 'char:deserter',
+    place: 'loc:pinewood_hollow',
+    facts: ['fed_the_deserter(player)', 'wals_trusts(player)'],
+  },
+  {
+    name: '沃 · 喂过面包就再没回来（他没走，只是不等了）',
+    listener: 'char:deserter',
+    place: 'loc:pinewood_hollow',
+    facts: ['fed_the_deserter(player)', 'wals_clammed(player)', 'he_closed_up_after_you_left(player)'],
+  },
+  {
+    name: '洛德 · 交出去之后',
+    listener: 'char:captain',
+    place: 'loc:castle_outer',
+    facts: ['wal_settled(player)', 'wal_handed_over(player)', 'captain_asked_the_question(player)', 'captain_vouches(player)'],
+  },
+  {
+    name: '洛德 · 藏起来之后（他知道有人在林子里）',
+    listener: 'char:captain',
+    place: 'loc:castle_outer',
+    facts: ['wal_settled(player)', 'wal_hidden(player)', 'captain_asked_the_question(player)'],
+  },
+  {
+    name: '洛德 · 什么都没做，他的人自己找到他',
+    listener: 'char:captain',
+    place: 'loc:castle_outer',
+    facts: ['wal_settled(player)', 'at(char:deserter, loc:castle_outer)', 'captain_asked_the_question(player)'],
+  },
+  {
+    name: '洛德 · 被骗之后盯着你',
+    listener: 'char:captain',
+    place: 'loc:castle_outer',
+    facts: ['captain_suspects(player)', 'captain_got_a_wrong_lead(player)'],
+  },
+  {
+    name: '洛恩 · 交出去之后的回声',
+    listener: 'char:watchman',
+    place: 'loc:castle_outer',
+    facts: ['wal_settled(player)', 'wal_handed_over(player)'],
+  },
+  {
+    name: '阿尔玛 · 门口有些日子没有柴了（藏起来、没跟洛德报过）',
+    listener: 'char:smith',
+    place: 'loc:forge',
+    facts: ['wal_settled(player)', 'wal_hidden(player)'],
+    path: ['t:ask', 'p:ask.know'],
+    want: ['阿尔玛', '搬走'],
+  },
+  {
+    name: '阿尔玛 · 有人来问过林子里的事（问城堡封了；跟洛德报过）',
+    listener: 'char:smith',
+    place: 'loc:forge',
+    facts: ['wal_settled(player)', 'wal_hidden(player)', 'captain_asked_the_question(player)'],
+    path: ['t:ask', 'p:ask.know'],
+    want: ['阿尔玛', '封'],
+  },
+  {
+    name: '沃 · 在外庭，被交出来之后',
+    listener: 'char:deserter',
+    place: 'loc:castle_outer',
+    facts: ['wal_settled(player)', 'wal_handed_over(player)', 'at(char:deserter, loc:castle_outer)'],
+  },
+  {
+    name: '沃 · 林口那边喊了两回（被骗过的搜林）',
+    listener: 'char:deserter',
+    place: 'loc:pinewood_hollow',
+    facts: ['warded_off_the_search(player)', 'captain_got_a_wrong_lead(player)'],
+  },
+  {
+    name: '沃 · 他自己走回来之后',
+    listener: 'char:deserter',
+    place: 'loc:castle_outer',
+    facts: ['wal_settled(player)', 'wal_went_back(player)', 'at(char:deserter, loc:castle_outer)'],
+  },
+]
+
+for (const one of cases) {
+  const { log } = say(one.listener, one.place, one.facts, one.path, one.want)
+  console.log(`\n=== ${one.name}`)
+  for (const line of log) console.log(line)
+}

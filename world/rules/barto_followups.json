@@ -1,0 +1,46 @@
+{
+  "about": "巴托的两句后续（a1-231）。review 第 64 行：问失踪商队他逐字否认、转头要铜币；给了铜币只说『喜欢跟痛快人做买卖』，没说这枚钱换到了什么；再问仍逐字否认、仍要铜币；改问商路，前半句一字不差、末尾却要王印。这里补两件：第二遍问和第一遍不一样；铜板付过之后，他真给一句。",
+  "rules": [
+    {
+      "id": "caravan_master_stops_answering_the_second_time",
+      "meaning": "同一件事问第二遍：他不重复那套否认，直接收口",
+      "who": "char:caravan_master",
+      "when": {
+        "heard": "{ask: knows(char:caravan_master, secret:caravan_lost)}"
+      },
+      "if": [
+        {
+          "remembers": "{ask: knows(char:caravan_master, secret:caravan_lost)}",
+          "earlier": true
+        }
+      ],
+      "then": [
+        {
+          "say": "{answer: not knows(char:caravan_master, secret:caravan_lost)}",
+          "text": "（他没接话，把杯子转了半圈，转到杯口朝着自己。）问第二遍了。第二遍我是不答的——不是不认，是不答。"
+        }
+      ]
+    },
+    {
+      "id": "caravan_master_takes_the_coin_and_says_one_line",
+      "meaning": "先问过商队、再递一枚铜板：他收下，真给一句",
+      "who": "char:caravan_master",
+      "when": {
+        "saw": "$who: give(to=$self, thing=item:coin)"
+      },
+      "if": [
+        {
+          "remembers": "{ask: knows(char:caravan_master, secret:caravan_lost)}",
+          "earlier": true
+        }
+      ],
+      "then": [
+        {
+          "say": "{thank nod: $who: give(to=$self, thing=item:coin)}",
+          "to": "$who",
+          "text": "（他把铜板在桌面上立起来，又放倒，压住。）行。他们过了桥，往北去了，三个人，回来的是空车。这句值一枚，多的我不说。"
+        }
+      ]
+    }
+  ]
+}

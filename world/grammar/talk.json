@@ -1,16 +1,42 @@
 {
   "about": "说话时能说什么：每种句型下有哪些句子、每个空里能选哪些词。talk.mjs 按这里的模板和世界视图生成菜单。句子最后还是一句 {句型: 内容}，能被 parse.mjs 解析。",
   "player": "player",
+  "pronouns": {
+    "about": "第三称。只用在这里维护，不改 content/people.json——那里是 a3 的文件。不在表里的默认「他」，it 表里的用「它」。",
+    "default": "他",
+    "she": [
+      "char:smith",
+      "char:innkeeper",
+      "char:child_ti",
+      "char:queen",
+      "char:kitchen_girl",
+      "char:witch",
+      "char:lake_girl",
+      "char:flower_girl",
+      "char:maid",
+      "char:butcher",
+      "char:patient",
+      "char:waiting_woman",
+      "char:herb_woman"
+    ],
+    "it": [
+      "char:grey_wolf",
+      "char:bridge_troll",
+      "char:lake_spirit",
+      "char:dog",
+      "char:swamp_frog"
+    ]
+  },
   "type_labels": {
     "tell": "说一下",
     "ask": "问一问",
-    "request": "请他做件事",
+    "request": "请{ta}做件事",
     "promise": "许诺",
     "thank": "道谢",
     "greet": "打招呼",
     "farewell": "告辞",
     "praise": "夸奖",
-    "insult": "骂他",
+    "insult": "骂{ta}",
     "threaten": "威胁",
     "apologize": "道歉",
     "propose": "提议",
@@ -417,7 +443,7 @@
         "person",
         "secret"
       ],
-      "label": "说他知不知情"
+      "label": "说{ta}知不知情"
     },
     {
       "id": "tell.hold",
@@ -479,12 +505,11 @@
     {
       "id": "tell.i_gave",
       "type": "tell",
-      "content": "player: give(to={1}, thing={2})",
+      "content": "player: give(to={s}, thing={1})",
       "terms": [
-        "person",
         "holding"
       ],
-      "label": "说你把什么给了谁"
+      "label": "说你给过他东西"
     },
     {
       "id": "tell.looked",
@@ -913,7 +938,7 @@
       "terms": [
         "you"
       ],
-      "label": "说要跟他动手"
+      "label": "说要跟{ta}动手"
     },
     {
       "id": "threaten.force",
@@ -995,7 +1020,7 @@
         "person",
         "dread"
       ],
-      "label": "戳他怕的事",
+      "label": "戳{ta}怕的事",
       "blanks": {
         "2": {
           "label": "什么"
@@ -1010,7 +1035,7 @@
         "person",
         "insultRole"
       ],
-      "label": "说他是什么德性"
+      "label": "说{ta}是什么德性"
     },
     {
       "id": "insult.c",
@@ -1020,7 +1045,7 @@
         "person",
         "person"
       ],
-      "label": "说他不待见谁",
+      "label": "说{ta}不待见谁",
       "blanks": {
         "2": {
           "label": "谁"
@@ -1034,7 +1059,7 @@
       "terms": [
         "holding"
       ],
-      "label": "提议给他一样东西"
+      "label": "提议给{ta}一样东西"
     },
     {
       "id": "propose.b",

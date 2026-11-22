@@ -252,6 +252,11 @@ export function makeRenderer(world) {
     if (type === 'tell' && speakerId === 'player') {
       const isFact = sentence.content?.kind === 'fact'
       if (isFact) return `${who}${emote}跟${listener ?? '人'}说${body}。`
+      // 玩家主语的事件，body 本身已经是「你把铜币给了玛尔塔」开头——再拼一个「把」
+      // 就变成「你把你把铜币给了玛尔塔的事跟玛尔塔说了」。review 里那句就是这么来的。
+      if (typeof body === 'string' && body.startsWith('你')) {
+        return `${body}的事${listener ? `跟${listener}说了` : '说了'}。`
+      }
       return `${who}${emote}把${body}的事${listener ? `跟${listener}说了` : '说了'}。`
     }
     switch (type) {

@@ -416,7 +416,7 @@
         },
         {
           "who": "char:steward",
-          "line": "{tell: wants(char:steward, mood:regent)}",
+          "line": "{tell: wants(char:steward, role:regent)}",
           "means": "总管想当摄政。"
         },
         {

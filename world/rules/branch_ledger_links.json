@@ -1,0 +1,62 @@
+{
+  "about": "支线「一页账」牵到主线的三处（a1-243）。b3 把支线写完之后把「让主线读它」留给了下一轮——主人这轮明确说「支线要真的牵动主线，不要为了不碰主线把支线写小」。这里接三处，都只改人物在什么情况下说什么，不改阶段门槛、不改结局条件。",
+  "rules": [
+    {
+      "id": "steward_remembers_who_stamped_the_village_fields",
+      "meaning": "柳渡的田被押住了：总管认得那个印是谁押的，从此对玩家客气而冷",
+      "who": "char:steward",
+      "when": {
+        "heard": "{greet: $what}"
+      },
+      "if": [
+        {
+          "fact": "tax_ledger_kept_the_fields(player)"
+        }
+      ],
+      "then": [
+        {
+          "say": "{greet nod: $what}",
+          "text": "柳渡的账，你替他们押了印。（他把手里那卷没展开的东西转了半圈，转到背面朝上。）印是真的。所以我不问它是怎么来的——我只记住是谁押的。"
+        }
+      ]
+    },
+    {
+      "id": "steward_counts_the_fields_he_now_holds",
+      "meaning": "柳渡的田归到总管名下：他把这件事当成已经到手的账",
+      "who": "char:steward",
+      "when": {
+        "heard": "{greet: $what}"
+      },
+      "if": [
+        {
+          "fact": "fields_taken(char:steward)"
+        }
+      ],
+      "then": [
+        {
+          "say": "{greet smile: $what}",
+          "text": "柳渡的田，今年记在我名下。（他没有笑，只是把话放慢了一点。）村子保住了——你回去告诉他们，该谢的人是我。"
+        }
+      ]
+    },
+    {
+      "id": "leaving_man_stays_because_the_fields_are_kept",
+      "meaning": "柳渡的田押住了，老周把车拉回了院里",
+      "who": "char:leaving_man",
+      "when": {
+        "heard": "{greet: $what}"
+      },
+      "if": [
+        {
+          "fact": "tax_ledger_kept_the_fields(player)"
+        }
+      ],
+      "then": [
+        {
+          "say": "{greet nod: $what}",
+          "text": "车我不走了。（他用脚踢了踢车轴。）地里有人来量过，量到一半又走了——拿着绳子的人最会看风向。明年开春要是还有人量，我再搬。"
+        }
+      ]
+    }
+  ]
+}

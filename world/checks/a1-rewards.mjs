@@ -60,25 +60,52 @@ process.exitCode = loners.length ? 1 : 0
 // **拿不到的东西**：东西定义了、玩家却永远到不了它手上。
 //   · 它有一个 `at`（摆在某个地方）；或者
 //   · 有人一开始就拿着（`at` 在谁身上 / `holds`）；或者
-//   · 有一条规则/动作会把它给出去（`give(to=...)` 里出现它的名字）。
-// 三样都没有，它就是"写在数据里、谁也不会遇见"的东西。
+//   · 有一条规则/动作把它**给**出去（`give(to=...)`），或者把 holder 设到玩家身上。
+//
+// 「给」和「设 holder」都算到得了；但只有「给」会让在场的人**记住这件事**
+// （`saw: give(...)` 的规则才有得接）。所以第二种单独列一句提醒，不算错——
+// 这是 a3 修「最后一枝花」时踩出来的：holder 全对，检查却判「永远拿不到」，因为它只认 give。
 {
   const itemDoc = JSON.parse(readFileSync(new URL('../data/world/30_items.json', import.meta.url), 'utf8')).items ?? {}
   const allText = []
+  const behaviors = []
   for (const name of readdirSync(new URL('../behaviors', import.meta.url)).filter(file => file.endsWith('.json'))) {
-    allText.push(readFileSync(new URL(`../behaviors/${name}`, import.meta.url), 'utf8'))
+    const raw = readFileSync(new URL(`../behaviors/${name}`, import.meta.url), 'utf8')
+    allText.push(raw)
+    try {
+      const doc = JSON.parse(raw)
+      for (const [action, body] of Object.entries(doc.actions ?? {})) behaviors.push({ name: `${name}:${action}`, body })
+    } catch { /* 读不动就算了，它自己会在别处报 */ }
   }
-  for (const name of ['characters.json', 'talk_fallback.json']) {
+  // 规则来源和引擎一样：扫 `rules/*.json`（`base.json` 除外）。
+  // 以前硬写 characters + talk_fallback，支线规则写在 `branch_*.json` 里时，
+  // 它把东西「给出去」的那一句检查看不见，于是报「拿不到」——**不是世界错，是检查只读了半个世界**。
+  for (const name of readdirSync(new URL('../rules', import.meta.url)).filter(file => file.endsWith('.json') && file !== 'base.json').sort()) {
     try { allText.push(readFileSync(new URL(`../rules/${name}`, import.meta.url), 'utf8')) } catch { /* 没有就跳过 */ }
   }
   const corpus = allText.join('\n')
+  const escape = id => id.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
   const unreachable = []
+  const holderOnly = []
   for (const [id, item] of Object.entries(itemDoc)) {
     if (item.at) continue
-    // 出现在任何 give / set holder 的写法里，就算有人给
-    const given = new RegExp(`give\\([^)]*${id.replace(/[.*+?^${}()|[\\]\\]/g, '\\$&')}[^)]*\\)`).test(corpus)
+    const key = escape(id)
+    const given = new RegExp(`give\\([^)]*${key}[^)]*\\)`).test(corpus)
     if (given) continue
+    // 没有 give，但有一处把它的 holder 设到玩家身上（规则里的 now，或动作 changes 里的 set holder）
+    const setToPlayer = new RegExp(`holder\\(${key},\\s*player\\)`).test(corpus)
+    const viaAction = behaviors.some(({ body }) => {
+      const text = JSON.stringify(body)
+      if (!text.includes(id)) return false
+      return /"set"\s*:\s*"holder"/.test(text) || /holder\(/.test(text)
+    })
+    if (setToPlayer || viaAction) { holderOnly.push(`${item.name ?? id}（${id}）`); continue }
     unreachable.push(`${item.name ?? id}（${id}）`)
+  }
+  if (holderOnly.length) {
+    console.log(`\n不是「给」到手的：${holderOnly.length} 样（世界状态对，但没有一次 give——在场的人不会记得，` +
+      `"saw: give(...)" 那些规则也接不到；能改成 give 就改成 give）`)
+    for (const line of holderOnly.slice(0, 10)) console.log(`  · ${line}`)
   }
   if (unreachable.length) {
     console.log(`\n拿不到的东西：${unreachable.length} 样（写在世界里，但玩家永远到不了手上）`)

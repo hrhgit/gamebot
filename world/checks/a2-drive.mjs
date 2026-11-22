@@ -383,6 +383,9 @@ function everySentenceTypeRenders(game) {
     if (/[a-z_]{2,}\(/.test(text)) problem('句型', `${type.label} 露了谓词：${line}`)
     if (/\$\w+|undefined|\[object/.test(text)) problem('句型', `${type.label} 没渲染好：${line}`)
     if (/那个地方|那样东西|那个了断/.test(text)) problem('句型', `${type.label} 用了兜底词：${line}`)
+    // 说“一件做过的事”：正文已经是「你把…」，外层再拼一次「把」就成了「你把你把…」。
+    if (/你把你把/.test(text)) problem('句型', `${type.label} 把一件事说了两遍「把」：${line}`)
+    if (/(把[^。，]{0,8}给了[^。]{0,6})的事.*\1/.test(text)) problem('句型', `${type.label} 同一件事重复了：${line}`)
   }
 }
 
@@ -698,6 +701,50 @@ function readingLeavesATrace(game) {
   coverage['读过的东西'] = checked
 }
 
+// ---- 同一拍里，跟玩家说着话的人不能走开（review 第 20、111 行）----
+// 洛可刚开口就说要走、老柯刚请你坐下就起身：那两句话玩家接不住。
+// 判据：一个人在这一拍**真的说出一句话**，这一拍就不能再「走开了」；下一拍可以。
+// 不靠碰运气：把 `step` 直接推到「他这一拍该挪窝」的每一个点，各等一拍；
+//   说话与走开同拍 = 红（乙）；这些拍里他确实会走 = 走动没被挡死（甲）。
+// 只有乙，一个把所有 NPC 冻住的世界也能过；只有甲，那个 bug 就还在。
+function nobodyLeavesWhileTalking(game) {
+  const spots = [
+    { who: 'char:minstrel', at: 'loc:inn' },
+    { who: 'char:old_soldier', at: 'loc:inn_back' },
+  ]
+  let spoken = 0
+  let walked = 0
+  for (const spot of spots) {
+    const person = game.world.things.get(spot.who)
+    const stops = person?.wander ?? []
+    if (!person || !stops.length) continue
+    const every = Number(person.wanderEvery ?? 6) || 6
+    const name = person.name ?? game.world.name(spot.who)
+    for (let k = 1; k <= stops.length * 2; k++) {
+      const targetStep = k * every
+      const live = game.get(game.newGame(1))
+      setValueFact(live, 'at', 'player', spot.at)
+      setValueFact(live, 'at', spot.who, spot.at)
+      live.step = targetStep - 1
+      const answer = game.handle({ op: 'choose', state: game.add(live), choice: 'wait' })
+      if (!answer || answer.error) { problem('说走就', `step ${targetStep} 等待出错：${answer?.error ?? '没有回答'}`); continue }
+      const text = String(answer.text ?? '')
+      const line = `${name}：`
+      const spoke = text.includes(line)
+      const moved = new RegExp(`${name}(走开了|走了过来)`).test(text) ||
+        !game.get(answer.state).facts.includes(`at(${spot.who}, ${spot.at})`)
+      if (spoke) spoken += 1
+      if (moved) walked += 1
+      if (spoke && moved) {
+        problem('说走就', `${name} 在 step ${targetStep} 这一拍说了话又走开——玩家接不住（${text.split('\n').filter(Boolean).filter(item => item.includes(name)).join(' / ').slice(0, 90)}）`)
+      }
+    }
+  }
+  coverage['说走就'] = spoken + walked
+  if (!spoken) problem('说走就', '客栈里那两个人一句话都没说——这条检查没测到“说着话”的那一面')
+  if (!walked) problem('说走就', '这些该走的拍里他们一步都没走——走动被挡死了')
+}
+
 // ---- 跑 ----
 
 const gameA = await createGame()
@@ -715,6 +762,7 @@ readableItemsAreWitnessed(gameA)
 longGameStaysBounded(gameA)
 mapIsTruthful(gameA)
 worldHappensOnItsOwn(gameA)
+nobodyLeavesWhileTalking(gameA)
 readingLeavesATrace(gameA)
 noDuplicateMenuActions(gameA)
 oldStatesStayPut(gameA)
@@ -730,3 +778,4 @@ for (const text of problems.slice(0, 40)) console.log(`- ${text}`)
 if (problems.length > 40) console.log(`另有 ${problems.length - 40} 条`)
 console.log(problems.length ? `${problems.length} 个问题。` : '没有发现问题。')
 process.exitCode = problems.length ? 1 : 0
+

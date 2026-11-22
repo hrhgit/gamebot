@@ -471,8 +471,49 @@ function scenarioMainLine() {
       run.speak(['t:ask', 'p:ask.know', `w0:${teacher.id}`, 'w1:secret:ritual_cure'], '问怎么解')
       run.leaveMenu()
     }
+    // 问不出来就求她：**失败档不收解法了**（她只派活），成功或勉强才教。
+    // 这条走查以前是靠“求她”的失败档白拿解法的，失败档收紧之后才露出来——不是世界坏了，是走查把运气当成了路。
+    for (let attempt = 0; attempt < 3 && !facts().includes('knows(player, secret:ritual_cure)'); attempt++) {
+      if (!run.openThing(teacher.id)) break
+      const beg = run.choices().choices.find(choice => String(choice.label).includes('求她先开口'))
+      if (!beg) break
+      const answer = run.choose(beg.id)
+      const roll = String(answer?.text ?? '').split('\n').find(line => line.includes('难度')) ?? '（没有掷骰）'
+      note(`  求她先开口：${roll.replace(/[（）]/g, '')}`)
+      run.leaveMenu()
+    }
+    // 运气用完了就走她把活派下来的那条：挖出旧壕里那截人骨、交给她、再问一次。
+    // `witch_pays_her_debt_after_the_task_is_done` 不掷骰——这是「失败也有路」在那道关口的样子。
+    if (!facts().includes('knows(player, secret:ritual_cure)') && facts().includes('witch_set_you_a_task(player)')) {
+      note('  她派了活：去旧壕把那截骨头挖出来')
+      if (run.walkTo('loc:barrow_trench')) {
+        for (let tries = 0; tries < 8 && !facts().includes('holder(item:human_bone, player)'); tries++) {
+          const action = run.choices().choices.find(choice => String(choice.label).includes('抽'))
+          if (!action) break
+          run.choose(action.id)
+          const cancel = run.choices().choices.find(choice => choice.kind === 'cancel')
+          if (cancel) run.choose(cancel.id)
+        }
+        note(`  人骨到手：${facts().includes('holder(item:human_bone, player)')}`)
+      }
+      if (facts().includes('holder(item:human_bone, player)') && run.walkTo(teacher.at)) {
+        if (run.openThing(teacher.id)) {
+          const give = run.choices().choices.find(choice => String(choice.label).includes('给东西'))
+          if (give) {
+            run.choose(give.id)
+            const bone = run.choices().choices.find(choice => String(choice.label).includes('人骨'))
+            if (bone) run.choose(bone.id)
+          }
+          run.leaveMenu()
+        }
+        if (run.openThing(teacher.id)) {
+          run.speak(['t:ask', 'p:ask.know', `w0:${teacher.id}`, 'w1:secret:ritual_cure'], '活办完了再问怎么解')
+          run.leaveMenu()
+        }
+      }
+    }
     note(`知道解法：${facts().includes('knows(player, secret:ritual_cure)')}，阶段 ${stage()}`)
-    if (!facts().includes('knows(player, secret:ritual_cure)')) problem(`问过${name(teacher.id)}，还是不知道怎么解`)
+    if (!facts().includes('knows(player, secret:ritual_cure)')) problem(`问过${name(teacher.id)}、求过、也办完她的活，还是不知道怎么解`)
   }
 
   note('—— 说破 ——')

@@ -1,0 +1,20 @@
+{
+  "about": "莫尔佳回答「沉船」那件事（a1-244）。原来这条话说在 `witch_names_the_price_at_the_cause` 里，可那条规则的触发是「怎么解约」——问解法却答沉船（review 第 108 行那一类错位）。a3 把那条的台词改回解法之后，`content/voice_examples.json` 里「问知不知道某件事（沉船）」这个形状就没有规则接了（a1-layers 报的孤儿）。这里把沉船的话放回它该在的触发上。",
+  "rules": [
+    {
+      "id": "witch_knows_who_came_off_the_wreck",
+      "meaning": "问她沉船那件事：她见过从水里上来的人",
+      "who": "char:witch",
+      "when": {
+        "heard": "{ask: knows(char:witch, secret:wreck_crew)}"
+      },
+      "then": [
+        {
+          "say": "{answer: knows(char:witch, secret:wreck_crew)}",
+          "to": "$speaker",
+          "text": "那条船啊。前天夜里沉的，人自己上来的，三个，往北走了。灯是他们留的——留着，就还有人回来取。"
+        }
+      ]
+    }
+  ]
+}

@@ -109,6 +109,40 @@ try {
   // 按一串数字和 Esc，模拟玩家乱点
   for (const key of ['1', '2', '3', '4', 'Escape', '5', 'f', '1']) press(key)
 
+  // ---- 一屏放不下时网页这一层要分页 ----
+  // 引擎的 `choices` 是给全的（基础检查按 id 点路），所以“一屏放几行”只能在这里做。
+  // 找一个词特别多的空：小蒂 → 说话 → 问一问 → 问谁知道这件内情（四十几个词）。
+  press('n')
+  const clickLabel = wanted => {
+    const found = buttons().find(button => labelOf(button).includes(wanted))
+    if (!found) return false
+    click(found)
+    return true
+  }
+  let opened = false
+  for (let round = 0; round < 30 && !opened; round++) {
+    if (!clickLabel('小蒂')) { press('ArrowDown'); continue }
+    opened = true
+  }
+  if (!opened) problem('重开一局之后点不到小蒂：网页的开局和引擎的对不上')
+  else if (!clickLabel('说话')) problem('小蒂的菜单里没有“说话”')
+  else if (!clickLabel('问一问')) problem('进去之后没有“问一问”这种句型')
+  else if (!clickLabel('问谁知道这件内情')) problem('没有“问谁知道这件内情”这个说法')
+  else {
+    const pager = () => buttons().find(button => /换一批（第/.test(labelOf(button)))
+    const labelNow = () => buttons().map(labelOf).join('｜')
+    if (!pager()) problem('四十几个词的空没有出现“换一批”：网页会一次糊一堵墙')
+    else {
+      const shown = buttons().filter(button => !/换一批（第|取消/.test(labelOf(button)))
+      if (shown.length > 9) problem(`一屏放了 ${shown.length} 个词，比 9 多`)
+      const before = labelNow()
+      click(pager())
+      if (!/换一批（第 2\//.test(labelOf(pager() ?? new Element()))) problem('点了“换一批”，页码没变')
+      if (labelNow() === before) problem('点了“换一批”，这一屏一个字没变')
+      if (!/取消/.test(labelOf(buttons().at(-1) ?? new Element()))) problem('翻页之后“取消”不在最后一项')
+    }
+  }
+
   if (log.children.length < 3) problem('玩了几十步，日志还是只有几行')
   if (log.children.length > 200) problem(`日志没有裁剪，已经有 ${log.children.length} 行`)
 } catch (error) {

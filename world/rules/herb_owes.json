@@ -1,0 +1,53 @@
+{
+  "about": "苔丝欠的那句话（a1-235）。review 第 114 行：她收钱后说『我还欠你一句话，你记得来讨』，可隔天回来没有对应的话，也不知道要在什么情境下开口。这里把它做成一条真的账：给过东西 → 她记下欠着 → 再见面时她自己开口还。还完就不再提，不重复。",
+  "rules": [
+    {
+      "id": "herb_woman_puts_the_sentence_on_the_tab",
+      "meaning": "收到东西：她记下自己欠一句话（和原来的道谢同一句，多一个账）",
+      "who": "char:herb_woman",
+      "when": {
+        "saw": "$who: give(to=$self, thing=$thing)"
+      },
+      "if": [
+        {
+          "fact": "not owes_a_sentence(char:herb_woman)"
+        }
+      ],
+      "then": [
+        {
+          "say": "{thank smile: $who: give(to=$self, thing=$thing)}",
+          "to": "$who",
+          "text": "一，收了。二，我还欠你一句话。三，你记得来讨。"
+        },
+        {
+          "now": "owes_a_sentence(char:herb_woman)"
+        }
+      ]
+    },
+    {
+      "id": "herb_woman_pays_what_she_owes",
+      "meaning": "再见面：她把欠的那句话还了，还完就不再提",
+      "who": "char:herb_woman",
+      "when": {
+        "heard": "{greet: $what}"
+      },
+      "if": [
+        {
+          "fact": "owes_a_sentence(char:herb_woman)"
+        },
+        {
+          "fact": "not paid_sentence(char:herb_woman)"
+        }
+      ],
+      "then": [
+        {
+          "say": "{greet nod: $what}",
+          "text": "（她把干草放下，手指在围裙上擦了擦。）来了。我欠你一句：你要找的不是叫醒他的法子——是让他不必再跪的那句话。（她低头继续分草。）说完了，不欠了。"
+        },
+        {
+          "now": "paid_sentence(char:herb_woman)"
+        }
+      ]
+    }
+  ]
+}

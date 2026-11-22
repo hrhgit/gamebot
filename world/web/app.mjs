@@ -27,6 +27,12 @@ const DIRECTION_CN = { north: '北', east: '东', south: '南', west: '西', up:
 const STAGE_CN = { rumor: '村里在传国王的事', road: '在去王城的路上', castle: '王城里', cause: '在查国王为什么不醒', ending: '有了了断' }
 
 let choices = []
+// 一屏最多放几行。说话时空里的词可能四十几个——那是世界的规模，不能一次全糊在屏幕上。
+// 翻页只在**这里**做：引擎的 `choices` 一直是全的，环境的基础检查是按 id 点路的，货被截掉它会红。
+const PAGE_WORDS = 9
+let page = 0
+let shown = []
+let lastSlot = ''
 
 function line(text, cls = '') {
   if (!text) return
@@ -80,13 +86,17 @@ function draw() {
 
   const answer = game.handle({ op: 'choices', state: stateId })
   choices = answer.choices
+  const slot = answer.mode === 'talk' ? `${answer.slot.index}:${answer.slot.name}` : ''
+  if (slot !== lastSlot) { lastSlot = slot; page = 0 }
+  shown = pageOf(answer, choices)
   promptEl.textContent = answer.mode === 'talk'
     ? `（在说一句话：现在填「${answer.slot.name}」）`
     : answer.mode === 'menu' ? '（菜单）' : ''
   choicesEl.replaceChildren()
-  choices.forEach((choice, index) => {
+  shown.forEach((choice, index) => {
     const button = document.createElement('button')
     if (choice.kind === 'cancel') button.className = 'cancel'
+    else if (choice.kind === 'more') button.className = 'more'
     const key = document.createElement('span')
     key.className = 'key'
     key.textContent = index < 9 ? String(index + 1) : ''
@@ -97,7 +107,24 @@ function draw() {
   })
 }
 
+/**
+ * 这一屏显示哪几行。只给世界层（第 2 个空起，词来自人和东西）翻页。
+ * 第 0、1 层是句型和说法，长短由 `grammar/talk.json` 定，十几项一屏放得下。
+ */
+function pageOf(answer, all) {
+  const words = all.filter(choice => choice.kind !== 'cancel')
+  const cancel = all.filter(choice => choice.kind === 'cancel')
+  if (answer.mode !== 'talk' || (answer.slot?.index ?? 0) < 2 || words.length <= PAGE_WORDS) return all
+  const pages = Math.ceil(words.length / PAGE_WORDS)
+  const at = ((page % pages) + pages) % pages
+  const slice = words.slice(at * PAGE_WORDS, at * PAGE_WORDS + PAGE_WORDS)
+  return [...slice, { id: '__more', kind: 'more', label: `换一批（第 ${at + 1}/${pages} 批）` }, ...cancel]
+}
+
 function take(choiceId) {
+  // 换一批只翻这一屏：不花时间，也不进引擎。
+  if (choiceId === '__more') { page += 1; draw(); return }
+  page = 0
   const result = game.handle({ op: 'choose', state: stateId, choice: choiceId })
   if (result.error) { line(`出错：${result.error}`, 'meta'); return }
   stateId = result.state
@@ -121,7 +148,7 @@ document.addEventListener('keydown', event => {
   if (event.metaKey || event.ctrlKey || event.altKey) return
   const key = event.key
   if (key >= '1' && key <= '9') {
-    const choice = choices[Number(key) - 1]
+    const choice = shown[Number(key) - 1]
     if (choice) { event.preventDefault(); take(choice.id) }
     return
   }

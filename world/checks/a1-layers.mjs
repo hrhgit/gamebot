@@ -10,12 +10,19 @@
 //     写的时候就没打算让它必被说到，只打印不判错。
 //
 //   node checks/a1-layers.mjs
-import { readFileSync } from 'node:fs'
+import { readFileSync, readdirSync } from 'node:fs'
 
 const examples = JSON.parse(readFileSync(new URL('../content/voice_examples.json', import.meta.url), 'utf8'))
-const characters = JSON.parse(readFileSync(new URL('../rules/characters.json', import.meta.url), 'utf8')).rules
-const fallback = JSON.parse(readFileSync(new URL('../rules/talk_fallback.json', import.meta.url), 'utf8')).rules
-const rules = [...characters, ...fallback]
+// 规则来源和引擎一样：扫 `rules/*.json`（`base.json` 除外）。
+// 以前硬写 characters + talk_fallback，支线（`branch_*.json`）和手写的补充规则（`witch_wreck.json` 等）
+// 里接住的 shape 它看不见，于是把已经有人接的话报成"没有规则说"。
+const rules = readdirSync(new URL('../rules', import.meta.url))
+  .filter(name => name.endsWith('.json') && name !== 'base.json')
+  .sort()
+  .flatMap(name => {
+    const loaded = JSON.parse(readFileSync(new URL(`../rules/${name}`, import.meta.url), 'utf8'))
+    return Array.isArray(loaded) ? loaded : (loaded.rules ?? [])
+  })
 
 const texts = new Set()
 const bodies = []
