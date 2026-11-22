@@ -407,8 +407,10 @@ class Round {
       this.notifyIssues()
       await this.tickFixer(false, signal)
       for (const row of this.state.players.filter(activePlayer)) await this.tickPlayer(row, signal)
-      if (this.state.players.length >= this.options.reviewMaxPlayers) { this.state.end = '达到派发上限'; break }
-      while (this.state.players.filter(activePlayer).length < this.options.reviewParallel) {
+      // The dispatch cap stops new sessions; the ones already running finish their trips.
+      const capped = () => this.state.players.length >= this.options.reviewMaxPlayers
+      if (capped() && !this.state.players.some(activePlayer)) { this.state.end = '达到派发上限'; break }
+      while (!capped() && this.state.players.filter(activePlayer).length < this.options.reviewParallel) {
         signal.throwIfAborted()
         const seed = this.state.seeds.shift() ?? this.state.retries.shift()
         const next = seed ?? this.nextBranch()
@@ -421,9 +423,8 @@ class Round {
         this.save()
         await this.tickPlayer(row, signal, true)
         if (next.kind === 'branch' && row.phase === 'working') this.state.frontier = this.state.frontier.filter(line => !line.startsWith(`${next.id} ·`))
-        if (this.state.players.length >= this.options.reviewMaxPlayers) { this.state.end = '达到派发上限'; break }
       }
-      if (!this.state.end && !this.state.players.some(activePlayer) && !this.state.seeds.length && !this.state.retries.length && !this.nextBranch()) {
+      if (!this.state.end && !capped() && !this.state.players.some(activePlayer) && !this.state.seeds.length && !this.state.retries.length && !this.nextBranch()) {
         this.state.end = '清单已空'
       }
       this.save()

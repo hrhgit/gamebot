@@ -220,15 +220,36 @@ test('review launches the first cohort, limits concurrency, assigns frontier and
 })
 
 test('review stops at the player and time caps and reports unassigned branches', async t => {
-  const cases = [{ reviewMaxPlayers: 1 }, { reviewParallel: 1, reviewMaxHours: 0.0002 }]
-  for (const options of cases) {
-    const f = fixture(t, options)
+  {
+    // The player cap stops new sessions; the one already running finishes its trip instead of being stopped.
+    const f = fixture(t, { reviewMaxPlayers: 1 })
+    f.frontier.push('Fabc · 河边 · 没派出的路')
+    f.host.onSend = spec => {
+      if (spec.role !== 'player') return undefined
+      // Still working when the cap is reached; the trip ends a little later.
+      setTimeout(() => {
+        writeJSON(join(spec.dir, 'session.json'), { interactions: 60 })
+        writeFile(join(spec.dir, 'summary.md'), '走完了。')
+        const slot = [...f.host.sessions.values()].find(row => row.spec === spec)!
+        slot.status = { status: 'idle' }
+      }, 300)
+      return { status: 'working' }
+    }
+    const result = await f.start()
+    assert.deepEqual(f.host.created, ['sol', 'p01'])
+    const state = readJSON<{ end: string; players: { name: string; phase: string }[] }>(join(f.dir, 'state.json'))
+    assert.equal(state?.end, '达到派发上限')
+    assert.equal(state?.players.find(row => row.name === 'p01')?.phase, 'done')
+    assert.match(f.document(result.feedbackPath), /没走到的地方[\s\S]*没派出的路/)
+  }
+  {
+    const f = fixture(t, { reviewParallel: 1, reviewMaxHours: 0.0002 })
     f.frontier.push('Fabc · 河边 · 没派出的路')
     f.host.onSend = spec => spec.role === 'player' ? { status: 'working' } : undefined
     const result = await f.start()
     assert.deepEqual(f.host.created, ['sol', 'p01'])
     assert.ok(f.host.stopped.includes('p01:2'))
-    assert.equal(readJSON<{ end: string }>(join(f.dir, 'state.json'))?.end, 'reviewMaxPlayers' in options ? '达到派发上限' : '达到时间上限')
+    assert.equal(readJSON<{ end: string }>(join(f.dir, 'state.json'))?.end, '达到时间上限')
     assert.match(f.document(result.feedbackPath), /没走到的地方[\s\S]*没派出的路/)
   }
 })
