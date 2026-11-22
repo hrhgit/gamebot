@@ -183,12 +183,12 @@ export function buildPools(view, listener) {
   for (const fact of view.facts ?? []) {
     for (const match of fact.matchAll(/[a-z_]+:[a-z_0-9]+/g)) factTerms.add(match[0])
   }
-  const wordPool = (prefix, fallback) => {
+  const wordPool = (prefix, fallback, excluded = []) => {
     const fromWorld = Object.entries(view.names ?? {})
       .filter(([id]) => id.startsWith(`${prefix}:`))
       .map(([id]) => ({ id, name: explicitName(id) }))
       .filter(item => item.name)
-    const all = unique([...fromWorld, ...fallback.map(entry)])
+    const all = unique([...fromWorld, ...fallback.map(entry)]).filter(word => !excluded.includes(word.id))
     const hot = all.filter(word => factTerms.has(word.id))
     const cold = all.filter(word => !factTerms.has(word.id))
     return [...hot, ...cold].slice(0, MAX_WORDS)
@@ -200,7 +200,7 @@ export function buildPools(view, listener) {
   const roles = [...coreRoles, ...wordPool('role', role).filter(word => !coreRoles.some(core => core.id === word.id))].slice(0, MAX_WORDS)
   const insultRoles = role.filter(word => ['role:coward', 'role:liar', 'role:thief'].includes(word.id))
     .map(word => ({ id: word.id, name: explicitName(word.id) ?? word.name }))
-  const moods = wordPool('mood', mood)
+  const moods = wordPool('mood', mood, TALK.non_emotional_wants)
   const secrets = wordPool('secret', secret)
   // 怕的是“事”，不是心情：单独一类 dread（a3 的词表）
   // 怕也一样：他自己怕的那几条排前面——不然“你怕这个吗”永远问不出口（玩家猜到了也确认不了）。

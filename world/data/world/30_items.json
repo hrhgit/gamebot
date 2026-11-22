@@ -219,6 +219,7 @@
       "state": {
         "open": false,
         "locked": true,
+        "unlockedAtNight": true,
         "key": "item:rusty_key"
       },
       "fixed": true

@@ -27,18 +27,33 @@ const rules = [
     meaning: '上次他把你挡回去，这次他第一句就是要钱',
     who: 'char:ferryman',
     when: { heard: '{greet: $what}' },
-    if: [{ fact: 'asked_and_refused(player)' }, { fact: 'not ferries_free(player)' }],
+    if: [
+      { fact: 'asked_and_refused(player)' },
+      { fact: 'not ferries_free(player)' },
+      { fact: 'not done(quest:bone)' },
+    ],
     then: [
       { say: '{greet nod: $what}', to: 'player', text: '他没有回礼。「钱带来了？」' },
     ],
   },
-  // 3. 王后说过“再等一等”：下一次求她，她真的让开半步
+  // 3. 第一次勉强时记下约定，下一次求她时放行。
+  {
+    id: 'queen_remembers_the_first_plea',
+    meaning: '第一次求情勉强时记下再听一次的约定',
+    who: 'char:queen',
+    when: { saw: 'player: beg_queen(on=$self, result=outcome:partial)' },
+    if: [{ fact: 'not queen_will_hear_you_again(player)' }],
+    then: [{ now: 'queen_will_hear_you_again(player)' }],
+  },
   {
     id: 'queen_gives_way_the_second_time',
     meaning: '上次她说“再等一等”，这次她让开了',
     who: 'char:queen',
     when: { saw: 'player: beg_queen(on=$self)' },
-    if: [{ fact: 'queen_will_hear_you_again(player)' }, { fact: 'not queen_lets_you_in(player)' }],
+    if: [
+      { fact: 'queen_will_hear_you_again(player)' },
+      { fact: 'not queen_lets_you_in(player)' },
+    ],
     then: [
       { say: '{tell: queen_lets_you_in($self)}', to: 'player', narration: true, text: '她听完，没有再让你等。「进来吧。」她侧身让开半步。' },
       { now: 'queen_lets_you_in(player)' },
@@ -50,9 +65,14 @@ const rules = [
     meaning: '上次她叫了莉，这次她提醒你别再让她看见',
     who: 'char:queen',
     when: { heard: '{greet: $what}' },
-    if: [{ fact: 'queen_had_you_watched(player)' }, { fact: 'not queen_lets_you_in(player)' }],
+    if: [
+      { fact: 'queen_had_you_watched(player)' },
+      { fact: 'not queen_lets_you_in(player)' },
+      { fact: 'not told_li_saw_you(char:queen)' },
+    ],
     then: [
       { say: '{greet nod: $what}', to: 'player', text: '「莉现在记得你的脸。」她没有让开。「换个法子来说服我，或者别再让她看见你。」' },
+      { now: 'told_li_saw_you(char:queen)' },
     ],
   },
   // 5. 下水被湖底察觉：守湖人提前知道

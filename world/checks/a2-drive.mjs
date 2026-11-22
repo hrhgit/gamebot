@@ -679,6 +679,7 @@ function readingLeavesATrace(game) {
   const items = [...game.world.things.values()].filter(thing =>
     thing.kind === 'item' && typeof thing.text === 'string' && thing.text.trim() && thing.at)
   let checked = 0
+  let compared = 0
   for (const item of items.slice(0, 12)) {
     const state = game.newGame(1)
     const current = game.get(state)
@@ -692,6 +693,14 @@ function readingLeavesATrace(game) {
     pick(open.id)
     const read = choices().find(choice => /读|字/.test(String(choice.label)))
     if (!read) { pick(choices().find(choice => choice.kind === 'cancel')?.id); continue }
+    const look = choices().find(choice => choice.label === '打量')
+    if (look && game.world.hasTrait(item.id, 'readable')) {
+      compared += 1
+      const looked = chooseOf(game, live, look.id)
+      if (!looked?.state || looked.error || looked.text.includes(item.text) || game.get(looked.state).facts.includes(`read(player, ${item.id})`)) {
+        problem('读与打量', `打量${game.world.name(item.id)}时读到了正文`)
+      }
+    }
     pick(read.id)
     checked += 1
     if (!game.get(live).facts.includes(`read(player, ${item.id})`)) {
@@ -699,6 +708,8 @@ function readingLeavesATrace(game) {
     }
   }
   coverage['读过的东西'] = checked
+  coverage['区分阅读与打量的物品'] = compared
+  if (!compared) problem('读与打量', '没有找到同时能读和能打量的物品')
 }
 
 // ---- 同一拍里，跟玩家说着话的人不能走开（review 第 20、111 行）----

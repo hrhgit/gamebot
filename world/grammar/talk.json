@@ -1,6 +1,17 @@
 {
   "about": "说话时能说什么：每种句型下有哪些句子、每个空里能选哪些词。talk.mjs 按这里的模板和世界视图生成菜单。句子最后还是一句 {句型: 内容}，能被 parse.mjs 解析。",
   "player": "player",
+  "non_emotional_wants": [
+    "mood:silence",
+    "mood:husband",
+    "mood:regent",
+    "mood:truth",
+    "mood:order",
+    "mood:safety",
+    "mood:forgiveness",
+    "mood:answer",
+    "mood:escape"
+  ],
   "pronouns": {
     "about": "第三称。只用在这里维护，不改 content/people.json——那里是 a3 的文件。不在表里的默认「他」，it 表里的用「它」。",
     "default": "他",

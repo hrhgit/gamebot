@@ -7,8 +7,8 @@ import { resolve } from 'node:path'
 import { createInterface } from 'node:readline'
 import { isDeepStrictEqual, parseArgs } from 'node:util'
 
-const names = ['api', 'grammar', 'replay', 'talk_slots', 'talk_replies', 'rules']
-const titles = ['出口', '沟通语法', '能重放', '说话时的空和选项', '不同的话有不同的回答', '规则']
+const names = ['api', 'grammar', 'replay', 'talk_slots', 'talk_replies', 'rules', 'map', 'kit']
+const titles = ['出口', '沟通语法', '能重放', '说话时的空和选项', '不同的话有不同的回答', '规则', '地图', '检查工具']
 const checks = Object.fromEntries(names.map((name, i) => [name, { name, title: titles[i], ok: true, problems: [], total: 0 }]))
 const interactionChecks = {
   menu_flow: '菜单入口、选项与取消',
@@ -24,10 +24,11 @@ for (const [name, title] of Object.entries(interactionChecks)) {
   names.push(name)
   checks[name] = { name, title, ok: true, problems: [], total: 0, seen: 0 }
 }
-const rules = { count: 0, counted: 0 }
+const rules = { count: null, counted: null }
 const at = new Date().toISOString()
 const deadline = Date.now() + 120_000
 const unavailable = '没法检查：api.mjs 不可用'
+const missingMap = 'api.mjs 还不回答 map 请求（格式见 records/base-checks.md）'
 const lineLimit = 512 * 1024
 const problem = (name, text) => {
   const check = checks[name]
@@ -86,19 +87,19 @@ function validate(op, answer) {
 // checker owns its children directly, with the same JSON-lines checks.
 function broker() {
   const children = new Map()
-  let grammar
+  const checks = new Map()
   const send = frame => process.stderr.write(`GAMEBOT_CHECK ${JSON.stringify(frame)}\n`)
   const input = createInterface({ input: process.stdin, crlfDelay: Infinity })
   input.on('line', line => {
     const frame = JSON.parse(line)
-    if (frame.type === 'grammar') { grammar?.(frame); return }
+    if (checks.has(frame.type)) { checks.get(frame.type)(frame); return }
     const child = children.get(frame.id)
     if (frame.type === 'data') child?.data(frame.text)
     if (frame.type === 'end') child?.end(frame.reason)
   })
   input.on('close', () => {
     for (const child of children.values()) child.end('检查进程的通信已关闭')
-    grammar?.({ ok: false, text: '检查进程的通信已关闭' })
+    for (const finish of checks.values()) finish({ ok: false, text: '检查进程的通信已关闭' })
   })
   return {
     api(id, data, end) {
@@ -109,8 +110,8 @@ function broker() {
         close() { children.delete(id); send({ type: 'close', id }) },
       }
     },
-    grammar(ms) {
-      return new Promise(resolve => { grammar = resolve; send({ type: 'grammar', ms }) })
+    check(type, ms) {
+      return new Promise(resolve => { checks.set(type, resolve); send({ type, ms }) })
     },
     close() { input.close(); process.stdin.pause() },
   }
@@ -130,10 +131,12 @@ function local(world) {
         close() { child.stdin.end(); child.stdout.destroy(); child.kill() },
       }
     },
-    grammar(ms) {
+    check(type, ms) {
       return new Promise(resolve => {
         const signal = AbortSignal.timeout(ms)
-        const child = launch('grammar/parse.mjs', ['--examples'], ['ignore', 'pipe', 'pipe'], signal)
+        const child = type === 'kit'
+          ? launch('checks/kit/selftest.mjs', [], ['ignore', 'pipe', 'pipe'], signal)
+          : launch('grammar/parse.mjs', ['--examples'], ['ignore', 'pipe', 'pipe'], signal)
         let text = ''
         const keep = chunk => { text = (text + chunk).slice(-4000) }
         child.stdout.setEncoding('utf8').on('data', keep)
@@ -141,9 +144,9 @@ function local(world) {
         child.on('error', error => {
           child.stdout.destroy()
           child.stderr.destroy()
-          resolve({ ok: false, text: signal.aborted ? '沟通语法检查超时' : `无法运行解析器（${error.code ?? '启动失败'}）` })
+          resolve({ ok: false, text: signal.aborted ? '检查运行超时' : `无法运行检查（${error.code ?? '启动失败'}）` })
         })
-        child.on('close', code => resolve({ ok: code === 0, text: text || `解析器退出码 ${code ?? '无'}` }))
+        child.on('close', code => resolve({ ok: code === 0, text: text || `检查退出码 ${code ?? '无'}` }))
       })
     },
     close() {},
@@ -154,23 +157,26 @@ function connect(transport, id, timeout, seed, select) {
   let buffer = ''
   let pending
   let failed = false
-  const fail = reason => {
+  const fail = (reason, badAnswer = false) => {
     if (failed) return
     failed = true
-    problem('api', reason)
-    pending?.finish(new Error(unavailable))
+    if (pending?.op === 'map') pending.finish(new Error(badAnswer ? reason : missingMap))
+    else {
+      problem('api', reason)
+      pending?.finish(new Error(unavailable))
+    }
   }
   const child = transport.api(id, chunk => {
     if (failed) return
     buffer += chunk
     const end = buffer.indexOf('\n')
-    if ((end < 0 ? buffer.length : end) > lineLimit) { fail('api.mjs 的回答超过单行长度限制'); return }
+    if ((end < 0 ? buffer.length : end) > lineLimit) { fail('api.mjs 的回答超过单行长度限制', true); return }
     if (end < 0) return
-    if (!pending || end + 1 < buffer.length) { fail('api.mjs 必须按请求逐行回答，每次只回答一行'); return }
+    if (!pending || end + 1 < buffer.length) { fail('api.mjs 必须按请求逐行回答，每次只回答一行', true); return }
     const line = buffer.slice(0, end)
     buffer = ''
     let value
-    try { value = JSON.parse(line) } catch { fail(`${pending.op} 的回答不是合法的单行 JSON`); return }
+    try { value = JSON.parse(line) } catch { fail(`${pending.op} 的回答不是合法的单行 JSON`, true); return }
     pending.finish(undefined, value)
   }, fail)
   async function ask(op, args) {
@@ -187,6 +193,7 @@ function connect(transport, id, timeout, seed, select) {
       } }
       child.write(`${JSON.stringify({ op, ...args })}\n`)
     })
+    if (op === 'map') return value
     try { return validate(op, value) } catch (error) {
       problem('api', `${op}：${detail(error)}`)
       throw new Error(unavailable)
@@ -197,7 +204,100 @@ function connect(transport, id, timeout, seed, select) {
     choices: state => ask('choices', { state }),
     choose(state, choice) { select(); return ask('choose', { state, choice }) },
     rules: () => ask('rules'),
+    map: () => ask('map'),
     close() { failed = true; child.close() },
+  }
+}
+
+const opposite = { north: 'south', south: 'north', east: 'west', west: 'east' }
+const directionName = { north: '北', south: '南', east: '东', west: '西' }
+const nonempty = value => string(value) && value.trim() !== ''
+const pairKey = (a, b) => JSON.stringify(a < b ? [a, b] : [b, a])
+
+async function checkMap(api) {
+  const answer = await api.map()
+  if (object(answer) && 'error' in answer) throw new Error(missingMap)
+  if (!object(answer) || !nonempty(answer.start) || !Array.isArray(answer.places) || !Array.isArray(answer.ways)) {
+    throw new Error('map 的回答需要包含起点 start、地方数组 places 和道路数组 ways')
+  }
+  const places = new Map()
+  for (const place of answer.places) {
+    if (!object(place) || !nonempty(place.id) || !nonempty(place.name) || !nonempty(place.area)) {
+      throw new Error('map 的每个地方都要有编号 id、中文名 name 和所属区 area')
+    }
+    if (places.has(place.id)) throw new Error(`map 的地方编号重复：${place.id}`)
+    const { id, name, area } = place
+    places.set(id, name === area || name.startsWith(`${area}·`) ? name : `${area}·${name}`)
+  }
+  if (!places.has(answer.start)) throw new Error(`map 的起点 ${answer.start} 不在 places 里`)
+
+  const straight = new Map()
+  const north = new Map()
+  const east = new Map()
+  for (const way of answer.ways) {
+    if (!object(way) || !nonempty(way.from) || !nonempty(way.to) || !nonempty(way.dir)
+      || !['walk', 'action'].includes(way.how) || ('bend' in way && typeof way.bend !== 'boolean')) {
+      throw new Error('map 的每条路都要有 from、to、dir 和 how（walk 或 action），bend 如果写了须为布尔值')
+    }
+    const { from, to, dir } = way
+    if (!places.has(from) || !places.has(to)) throw new Error(`map 的道路 ${from} → ${to} 有一端不在 places 里`)
+    if (way.how !== 'walk' || way.bend || !Object.hasOwn(opposite, dir)) continue
+    if (!straight.has(from)) straight.set(from, new Map())
+    if (!straight.get(from).has(to)) straight.get(from).set(to, new Set())
+    straight.get(from).get(to).add(dir)
+    // A southbound edge makes the same order claim as a northbound edge in reverse.
+    const graph = dir === 'north' || dir === 'south' ? north : east
+    const [before, after] = dir === 'north' || dir === 'east' ? [from, to] : [to, from]
+    if (!graph.has(before)) graph.set(before, new Set())
+    graph.get(before).add(after)
+  }
+
+  const paired = new Set()
+  for (const [from, neighbours] of straight) {
+    for (const [to, directions] of neighbours) {
+      const reverse = straight.get(to)?.get(from)
+      // Handle each unordered pair once. Self-loops are covered by the order check.
+      if (from >= to || !reverse) continue
+      paired.add(pairKey(from, to))
+      if ([...directions].some(dir => reverse.has(opposite[dir]))) continue
+      const dir = [...directions].sort()[0]
+      const back = [...reverse].sort()[0]
+      problem('map', `${places.get(from)} 往${directionName[dir]}到 ${places.get(to)}，${places.get(to)} 往${directionName[back]}又回到 ${places.get(from)}`)
+    }
+  }
+  checkMapOrder(north, '南北', places, paired)
+  checkMapOrder(east, '东西', places, paired)
+}
+
+function checkMapOrder(graph, axis, places, paired) {
+  const seen = new Set()
+  const active = new Map()
+  const stack = []
+  const push = id => {
+    seen.add(id)
+    active.set(id, stack.length)
+    stack.push({ id, neighbours: (graph.get(id) ?? new Set()).values() })
+  }
+  for (const id of graph.keys()) {
+    if (seen.has(id)) continue
+    push(id)
+    while (stack.length) {
+      const top = stack.at(-1)
+      const { value: next, done } = top.neighbours.next()
+      if (done) {
+        active.delete(top.id)
+        stack.pop()
+      } else if (!seen.has(next)) push(next)
+      else if (active.has(next)) {
+        const begin = active.get(next)
+        const count = stack.length - begin
+        // The reverse-road rule above already decides whether this pair is contradictory.
+        if (count === 2 && paired.has(pairKey(next, top.id))) continue
+        const route = stack.slice(begin, begin + 5).map(entry => places.get(entry.id))
+        route.push(count > 5 ? '…' : places.get(next))
+        problem('map', `${axis}先后绕回原地：${route.join(' → ')}`)
+      }
+    }
   }
 }
 
@@ -420,13 +520,19 @@ async function sampleHeldActions(api, state) {
   }
 }
 
-async function sampleDialogue(api, state, listener) {
-  const facing = await selectOption(api, state, listener)
-  const speech = await selectOption(api, facing.state, '说话')
-  const types = words(await api.choices(speech.state))
+async function sampleDialogue(api, route, listener) {
+  async function startSpeech() {
+    const state = await walkTo(api, route)
+    const facing = await selectOption(api, state, listener)
+    return selectOption(api, facing.state, '说话')
+  }
+  const first = await startSpeech()
+  const types = words(await api.choices(first.state))
     .filter(choice => ['t:ask', 't:threaten', 't:insult', 't:promise', 't:request', 't:bargain'].includes(choice.id))
   let forceChoices = 0
+  // A wide dialogue branch can evict earlier snapshots from the API state cache.
   for (const type of types) {
+    const speech = await startSpeech()
     const entered = await api.choose(speech.state, type.id)
     const templates = words(await api.choices(entered.state)).slice(0, 9)
     for (const template of templates) {
@@ -464,6 +570,7 @@ async function sampleDialogue(api, state, listener) {
     }
   }
   if (forceChoices === 0) problem('dialogue', '没有观察到可选的撞开目标')
+  const speech = await startSpeech()
   const ask = await selectOption(api, speech.state, 't:ask')
   const fear = await selectOption(api, ask.state, 'p:ask.fear')
   const subject = await selectOption(api, fear.state, 'w0:player')
@@ -607,8 +714,8 @@ async function interactions(api) {
   for (const state of rooms) await attempt('menu_flow', () => sampleObjects(api, state))
   for (const state of [root, chapel]) await attempt('inventory', () => sampleGifts(api, state))
   await attempt('inventory', () => sampleHeldActions(api, root))
-  await attempt('dialogue', () => sampleDialogue(api, root, 'open:char:child_ti'))
-  await attempt('dialogue', () => sampleDialogue(api, chapel, 'open:char:old_priest'))
+  await attempt('dialogue', () => sampleDialogue(api, [], 'open:char:child_ti'))
+  await attempt('dialogue', () => sampleDialogue(api, chapelRoute, 'open:char:old_priest'))
   await attempt('clock_text', () => sampleClock(api))
   await attempt('crossing', () => sampleCrossing(api))
   await attempt('retreat', async () => {
@@ -622,16 +729,24 @@ async function interactions(api) {
 
 async function run(world, seed, budget, timeout, transport) {
   const grammar = attempt('grammar', async () => {
-    const result = await transport.grammar(Math.max(1, deadline - Date.now()))
+    const result = await transport.check('grammar', Math.max(1, deadline - Date.now()))
     if (!result.ok) {
       const lines = result.text.trimEnd().split(/\r?\n/).slice(-5).filter(Boolean)
       for (const line of lines.length ? lines : ['沟通语法检查失败']) problem('grammar', line)
     }
   })
+  const kit = attempt('kit', async () => {
+    if (!existsSync(resolve(world, 'checks/kit/selftest.mjs'))) {
+      problem('kit', '还没有 checks/kit（它是什么、要提供什么，见 records/base-checks.md）')
+      return
+    }
+    const result = await transport.check('kit', Math.max(1, deadline - Date.now()))
+    if (!result.ok) for (const line of result.text.trim().split(/\r?\n/)) problem('kit', line || '检查工具自测失败')
+  })
   try {
     if (!existsSync(resolve(world, 'api.mjs'))) {
       problem('api', '工作目录根上没有 api.mjs')
-      for (const name of ['replay', 'talk_slots', 'talk_replies', 'rules']) problem(name, unavailable)
+      for (const name of ['replay', 'talk_slots', 'talk_replies', 'rules', 'map']) problem(name, unavailable)
       return
     }
     let used = 0
@@ -644,9 +759,11 @@ async function run(world, seed, budget, timeout, transport) {
     try {
       await attempt('rules', async () => {
         const { rules: listed } = await api.rules()
+        rules.count = 0
+        rules.counted = 0
         let examples = new Set()
         try {
-          const base = JSON.parse(readFileSync(new URL('../rules/base.json', import.meta.url), 'utf8'))
+          const base = JSON.parse(readFileSync(values['example-rules'] ?? new URL('../rules/base.json', import.meta.url), 'utf8'))
           examples = new Set(base.rules_example.map(rule => rule.id))
         } catch { /* A standalone copy may not have the example rules. */ }
         for (const rule of listed) {
@@ -664,12 +781,15 @@ async function run(world, seed, budget, timeout, transport) {
       }
       await attempt('menu_flow', () => interactions(api))
     } finally { api.close() }
-  } finally { await grammar; transport.close() }
+    const mapApi = connect(transport, 2, timeout, seed, select)
+    try { await attempt('map', () => checkMap(mapApi)) } finally { mapApi.close() }
+  } finally { await Promise.all([grammar, kit]); transport.close() }
 }
 
 const { values } = parseArgs({ options: {
   world: { type: 'string', default: '.' }, json: { type: 'boolean' }, seed: { type: 'string', default: '1' },
   budget: { type: 'string', default: '3000' }, timeout: { type: 'string', default: '10000' },
+  'example-rules': { type: 'string' },
 } })
 const [seed, budget, timeout] = [values.seed, values.budget, values.timeout].map(Number)
 if (![seed, budget, timeout].every(Number.isSafeInteger) || budget < 1 || timeout < 1
@@ -691,6 +811,6 @@ if (![seed, budget, timeout].every(Number.isSafeInteger) || budget < 1 || timeou
       for (const text of check.problems) console.log(`  - ${text}`)
       if (check.total > check.problems.length) console.log(`  另有 ${check.total - check.problems.length} 条问题`)
     }
-    console.log(`规则条数：${rules.count}`)
+    console.log(`规则条数：${rules.count ?? '未取得'}`)
   }
 }

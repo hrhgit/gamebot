@@ -18878,6 +18878,9 @@
           "to": "$who",
           "narration": true,
           "text": "凑近了才看见：他的睫毛是湿的。这间屋子没有这么潮。"
+        },
+        {
+          "now": "noticed_the_wet_lashes(player)"
         }
       ]
     },
@@ -18894,6 +18897,9 @@
           "to": "$who",
           "narration": true,
           "text": "脉在跳，很慢，很稳，像有人在很远的地方敲一下鼓。"
+        },
+        {
+          "now": "noticed_the_kings_pulse(player)"
         }
       ]
     },
@@ -18910,6 +18916,9 @@
           "to": "$who",
           "narration": true,
           "text": "你叫了一声。他没有动。但屋里的蜡烛晃了一下。"
+        },
+        {
+          "now": "called_the_king_by_name(player)"
         }
       ]
     },
@@ -18926,6 +18935,9 @@
           "to": "$who",
           "narration": true,
           "text": "他的手是温的。你没想到是温的。"
+        },
+        {
+          "now": "noticed_the_kings_hand(player)"
         }
       ]
     },
@@ -22855,9 +22867,14 @@
       "meaning": "背景音（loc:inn）：那不是果核。……算了。今天弦有点松。",
       "who": "char:minstrel",
       "when": {
-        "tick": true
+        "heard": "{tell: at(char:innkeeper, loc:inn)}"
       },
       "if": [
+        {
+          "remembers": "{tell: at(char:innkeeper, loc:inn)}",
+          "by": "char:innkeeper",
+          "earlier": false
+        },
         {
           "fact": "chattered(chatter:inn)"
         },
@@ -22916,9 +22933,14 @@
       "meaning": "背景音（loc:castle_outer）：变了就变了。站好。",
       "who": "char:captain",
       "when": {
-        "tick": true
+        "heard": "{tell: at(char:watchman, loc:castle_outer)}"
       },
       "if": [
+        {
+          "remembers": "{tell: at(char:watchman, loc:castle_outer)}",
+          "by": "char:watchman",
+          "earlier": false
+        },
         {
           "fact": "chattered(chatter:gate)"
         },
@@ -22977,9 +22999,14 @@
       "meaning": "背景音（loc:city_inn）：喂了。它嫌草不好，踢了我一下。",
       "who": "char:tavern_boy",
       "when": {
-        "tick": true
+        "heard": "{tell: at(char:caravan_master, loc:city_inn)}"
       },
       "if": [
+        {
+          "remembers": "{tell: at(char:caravan_master, loc:city_inn)}",
+          "by": "char:caravan_master",
+          "earlier": false
+        },
         {
           "fact": "chattered(chatter:stable)"
         },
@@ -23032,9 +23059,14 @@
       "meaning": "背景音（loc:city_fountain）：还剩一枝。你别老站我旁边，人家以为你是我哥。",
       "who": "char:flower_girl",
       "when": {
-        "tick": true
+        "heard": "{tell: at(char:city_child, loc:city_fountain)}"
       },
       "if": [
+        {
+          "remembers": "{tell: at(char:city_child, loc:city_fountain)}",
+          "by": "char:city_child",
+          "earlier": false
+        },
         {
           "fact": "chattered(chatter:fountain)"
         },
@@ -23093,9 +23125,14 @@
       "meaning": "背景音（loc:market_east）：那你站这儿干什么。",
       "who": "char:iron_monger",
       "when": {
-        "tick": true
+        "heard": "{tell: at(char:tax_collector, loc:market_east)}"
       },
       "if": [
+        {
+          "remembers": "{tell: at(char:tax_collector, loc:market_east)}",
+          "by": "char:tax_collector",
+          "earlier": false
+        },
         {
           "fact": "chattered(chatter:market)"
         },
@@ -23593,14 +23630,11 @@
       "meaning": "求情没成之后，玩家再站到寝宫门外：伊瑟说一句「她跟我说过了」——**说的是这件事被记住，不是拒绝**",
       "who": "char:queen",
       "when": {
-        "tick": true
+        "saw": "player: move(to=loc:queen_chamber_door)"
       },
       "if": [
         {
           "fact": "queen_had_you_watched(player)"
-        },
-        {
-          "fact": "at(player, loc:queen_chamber_door)"
         },
         {
           "fact": "at($self, loc:queen_chamber_door)"
@@ -24095,6 +24129,9 @@
           "fact": "not done(quest:letter)"
         },
         {
+          "fact": "holder(item:burnt_letter, player)"
+        },
+        {
           "fact": "at(player, $where)"
         },
         {
@@ -24531,78 +24568,6 @@
         },
         {
           "now": "thanked_for_the_lantern(char:gate_guard)"
-        }
-      ]
-    },
-    {
-      "id": "touching_the_king_leaves_a_trace",
-      "meaning": "摸了国王的手、试了脉搏、凑近看了脸、叫了他的名字：**每一次都在玩家身上留一个记号**（给门口那个人答话用）",
-      "who": "char:king",
-      "when": {
-        "saw": "$who: hold_hand(on=$self)"
-      },
-      "if": [
-        {
-          "fact": "not noticed_the_kings_hand(player)"
-        }
-      ],
-      "then": [
-        {
-          "now": "noticed_the_kings_hand(player)"
-        }
-      ]
-    },
-    {
-      "id": "feeling_the_king_pulse_leaves_a_trace",
-      "meaning": "试过国王的脉搏：他还在跳",
-      "who": "char:king",
-      "when": {
-        "saw": "$who: check_pulse(on=$self)"
-      },
-      "if": [
-        {
-          "fact": "not noticed_the_kings_pulse(player)"
-        }
-      ],
-      "then": [
-        {
-          "now": "noticed_the_kings_pulse(player)"
-        }
-      ]
-    },
-    {
-      "id": "looking_at_the_kings_face_leaves_a_trace",
-      "meaning": "凑近看过国王的脸：睫毛是湿的，而这间屋子不该这么潮",
-      "who": "char:king",
-      "when": {
-        "saw": "$who: peer_face(on=$self)"
-      },
-      "if": [
-        {
-          "fact": "not noticed_the_wet_lashes(player)"
-        }
-      ],
-      "then": [
-        {
-          "now": "noticed_the_wet_lashes(player)"
-        }
-      ]
-    },
-    {
-      "id": "calling_the_kings_name_leaves_a_trace",
-      "meaning": "低声叫过他的名字：他没有应，而蜡烛晃了一下",
-      "who": "char:king",
-      "when": {
-        "saw": "$who: call_name(on=$self)"
-      },
-      "if": [
-        {
-          "fact": "not called_the_king_by_name(player)"
-        }
-      ],
-      "then": [
-        {
-          "now": "called_the_king_by_name(player)"
         }
       ]
     },
@@ -25098,6 +25063,24 @@
           "say": "{thank nod: $who: give(to=$self, thing=item:fishing_net)}",
           "to": "$who",
           "text": "（他没有马上接，先看了一眼网结。）这张是我在补的。（他接过去，把网摊在膝上，手指顺着破口摸过去。）你看这个口子——不是鱼咬的。鱼咬是斜的。这个是直的，像什么东西从底下往上顶。（他把针穿进去。）"
+        }
+      ]
+    },
+    {
+      "id": "queen_remembers_the_first_plea",
+      "meaning": "第一次求情勉强时记下再听一次的约定",
+      "who": "char:queen",
+      "when": {
+        "saw": "player: beg_queen(on=$self, result=outcome:partial)"
+      },
+      "if": [
+        {
+          "fact": "not queen_will_hear_you_again(player)"
+        }
+      ],
+      "then": [
+        {
+          "now": "queen_will_hear_you_again(player)"
         }
       ]
     }

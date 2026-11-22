@@ -57,16 +57,15 @@ chatter.exchanges?.forEach((exchange, index) => {
     ],
   })
 
-  // 第二句：接得上，只在下一拍（`answered` 锁住，不会反复）
+  // 第二句在听到指定角色的开场白时接上。
+  const opening = `{tell: at(${first.who}, ${where})}`
   rules.push({
     id: `chatter_${index}_answers`,
     meaning: `背景音（${where}）：${second.say}`,
     who: second.who,
-    when: { tick: true },
-    // 接话只认 chattered —— **不再按位置断言**：
-    // 那条事实本身的意思就是“刚才这两个人在一起”，再断言一次位置，
-    // 会把“会走的人”变成一条永远为真的报告（而永远为真的报告会被读成不用看）。
+    when: { heard: opening },
     if: [
+      { remembers: opening, by: first.who, earlier: false },
       { fact: `chattered(${key})` },
       { fact: `not answered(${key})` },
     ],

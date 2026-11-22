@@ -56,6 +56,7 @@ for (const p of places.places) {
   }
   const loc = { name: p.name, kind: p.kind, area: p.area, x: p.x, y: p.y, desc: p.desc }
   if (p.afterFirstNight !== undefined) loc.afterFirstNight = p.afterFirstNight
+  if (p.nightDescWhen) loc.nightDescWhen = p.nightDescWhen
   // traits: 这一格自己能做的事（蹚过去、爬上去……）进走路菜单。少了这一行，写了等于没写。
   if (p.traits?.length) loc.traits = p.traits
   // wait: 玩家在“在这儿站一会儿”时看到的一拍。没有就退回默认那句。
@@ -165,7 +166,7 @@ const unique = [...new Set(facts)]
 //   content 这边验的是"写的东西对不对"，data 那边验的是"拿到的对不对"，**中间这一步没人看**。
 // 所以这里拿一份清单两边比——不能靠记，得写下来。
 const MUST_PASS = {
-  places: ['traits', 'desc', 'wait'],
+  places: ['traits', 'desc', 'wait', 'nightDescWhen'],
   characters: ['traits', 'text', 'active', 'wander', 'greeting', 'attributes'],
   items: ['traits', 'text', 'fixed', 'desc', 'state'],
 }

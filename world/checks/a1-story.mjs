@@ -192,10 +192,13 @@ else {
   const answer = plead ? pick(plead.id) : null
   if (!plead) problems.push('神父那儿没有「请他开口」')
   if (answer?.text) say(`请他开口：${String(answer.text).split('\n').filter(Boolean).slice(-2).join(' / ')}`)
+  if (game.get(state).facts.includes('priest_hesitates(player)') && known('secret:kings_sleep')) {
+    problems.push('神父只说了一半，追问前却已经知道了完整原因')
+  }
   // 他开口之后，再问他湖边的旧约——这时那条坦白规则才成立（也才有“想通了”的成长）
   startTalking('char:old_priest')
-  speak(['t:ask', 'p:ask.know', 'w0:char:old_priest', 'w1:secret:lake_bargain'], '求他开口之后再问旧约')
-  say(`神父回话：${(answer?.replies ?? []).map(reply => reply.sentence).join(' / ') || '（没有）'}`)
+  const reply = speak(['t:ask', 'p:ask.know', 'w0:char:old_priest', 'w1:secret:lake_bargain'], '求他开口之后再问旧约')
+  say(`神父回话：${(reply?.replies ?? []).map(item => item.sentence).join(' / ') || '（没有）'}`)
   say(`问过神父之后，玩家知道了真相：${known('secret:kings_sleep')}，阶段：${game.get(state).stage}`)
   if (!known('secret:kings_sleep')) problems.push('神父说了旧约，但玩家没有“知道国王为什么不醒”')
   // 现在“问出原因”只到查原因（method）这一段；还要去问女巫“怎么解”，才进 ring。
@@ -404,6 +407,20 @@ say('—— 另一局：等天黑走进塔梯 ——')
   say(`白天往北：${(step?.text ?? '').split('\n').filter(Boolean).join(' / ') || '（没反应）'}；还在原地 ${still}`)
     if (!still) problems.push('白天就能从厨房门上塔梯，夜里那道 gate 没起作用')
   }
+  const trySideDoor = () => {
+    const door = choices().choices.find(choice => choice.id === 'open:item:lock')
+    if (!door) { problems.push('厨房门外找不到城堡侧门'); return null }
+    pick(door.id)
+    const open = choices().choices.find(choice => choice.label === '打开')
+    if (!open) { problems.push('城堡侧门没有「打开」'); pick('cancel'); return null }
+    const answer = pick(open.id)
+    pick('cancel')
+    return answer
+  }
+  const daytimeDoor = trySideDoor()
+  if (daytimeDoor && (daytimeDoor.step || game.get(state).facts.includes('open(item:lock)'))) {
+    problems.push('白天无钥匙也打开了城堡侧门')
+  }
   let waited = 0
   while (!game.get(state).facts.includes('night(world)') && waited < 30) {
     const wait = choices().choices.find(choice => choice.label.includes('站一会儿') || choice.id.startsWith('wait'))
@@ -412,6 +429,11 @@ say('—— 另一局：等天黑走进塔梯 ——')
     waited++
   }
   say(`站了 ${waited} 拍，夜了吗：${game.get(state).facts.includes('night(world)')}`)
+  const nighttimeDoor = trySideDoor()
+  if (!nighttimeDoor?.step || !game.get(state).facts.includes('open(item:lock)')) {
+    problems.push('入夜后还是无钥匙打不开城堡侧门')
+  }
+  say(`城堡侧门开门尝试 2 次：${daytimeDoor?.text ?? ''} / ${nighttimeDoor?.text ?? ''}`)
   const nightNorth = choices().choices.find(choice => choice.id === 'move:north')
   if (!nightNorth) problems.push('天黑了厨房门还是没有往北的出口')
   else {

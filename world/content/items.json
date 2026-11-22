@@ -243,6 +243,7 @@
       "state": {
         "open": false,
         "locked": true,
+        "unlockedAtNight": true,
         "key": "item:rusty_key"
       },
       "desc": "一扇藏在厨房后面的小铁门，从外面看着像墙的一部分。"

@@ -342,7 +342,7 @@ export class Game {
         choices.push({ id: idOf('m', index), label: entry.label, kind: 'pick' })
       })
     } else if (frame.kind === 'pick') {
-      for (const id of this.heldChoices(state, frame.pick_trait)) {
+      for (const id of this.heldChoices(state, frame)) {
         const label = frame.then === 'give' ? this.giftLabel(id) : this.heldLabel(state, id)
         choices.push({ id: idOf('pick', id), label, kind: 'pick' })
       }
@@ -390,7 +390,7 @@ export class Game {
     for (const trait of thing.traits ?? []) {
       for (const entry of this.world.behaviors.traits?.[trait]?.menu ?? []) {
         if (asleep && entry.then === 'give') continue
-        if (entry.opens === 'pick_held_item' && heldBy(state, PLAYER).length === 0) continue
+        if (entry.opens === 'pick_held_item' && !this.heldChoices(state, { ...entry, target }).length) continue
         if (entry.requires_text && !(typeof thing.text === 'string' && thing.text.trim())) continue
         // 已经拿在手上的东西，菜单里不该再有“拿起”。
         if (entry.does === 'take' && heldBy(state, PLAYER).includes(target)) continue
@@ -422,12 +422,15 @@ export class Game {
   strategiesFor(state, target) {
     const list = this.world.behaviors.encounters?.[target] ?? []
     return list.filter(strategy =>
-      (!(strategy.opens === 'pick_held_item' || strategy.then) || this.heldChoices(state, strategy.pick_trait).length > 0) &&
+      (!(strategy.opens === 'pick_held_item' || strategy.then) ||
+        this.heldChoices(state, { ...strategy, target, then: strategy.then ?? strategy.does }).length > 0) &&
       (strategy.shown_when === undefined || this.meets(state, strategy.shown_when, { actor: PLAYER, target })))
   }
 
-  heldChoices(state, trait) {
-    return heldBy(state, PLAYER).filter(id => !trait || this.world.hasTrait(id, trait))
+  heldChoices(state, { pick_trait: trait, then, target }) {
+    return heldBy(state, PLAYER).filter(id =>
+      (!trait || this.world.hasTrait(id, trait)) &&
+      (then !== 'unlock' || hasFact(state, `key(${id}, ${target})`)))
   }
 
   // ---------- 选一项 ----------
@@ -494,7 +497,7 @@ export class Game {
       }
       if (frame.kind === 'pick') {
         const picked = choiceId.slice(5)
-        if (!choiceId.startsWith('pick:') || !this.heldChoices(state, frame.pick_trait).includes(picked)) return note('这个选项没了。')
+        if (!choiceId.startsWith('pick:') || !this.heldChoices(state, frame).includes(picked)) return note('这个选项没了。')
         // 选完了就回到上一层菜单，不然会一直停在那张“用哪一样”的列表上。
         ui.frames.pop()
         return this.runThing(state, ui, frame, frame.then, frame.target, picked)
@@ -595,6 +598,14 @@ export class Game {
     const cached = this.__factsIndex
     if (cached && cached.facts === state.facts && cached.count === state.facts.length) return cached.index
     const index = indexFacts(state.facts, this.world.grammar)
+    const locks = index.get('locked')
+    if (locks) {
+      // 对话规则和门的动作都按眼下的锁况判断。
+      index.set('locked', locks.filter(fact => {
+        const target = fact.content.terms[0]?.id
+        return !target || this.isLocked(state, target)
+      }))
+    }
     this.__factsIndex = { facts: state.facts, count: state.facts.length, index }
     return index
   }
@@ -728,9 +739,9 @@ export class Game {
       return note('你想说什么？')
     }
     if (entry.opens === 'pick_held_item') {
-      ui.frames.push({ kind: 'pick', target, then: entry.then })
-      const held = heldBy(state, PLAYER)
-      return note(held.length ? '用哪一样？' : '你手上什么也没有。')
+      const frame = { kind: 'pick', target, then: entry.then, pick_trait: entry.pick_trait }
+      ui.frames.push(frame)
+      return note(this.heldChoices(state, frame).length ? '用哪一样？' : '你手上什么也没有。')
     }
     if (entry.opens === 'list_contents' || entry.opens === 'contents') {
       if (!this.contentsOf(state, target).length) return note('里面是空的。')
@@ -787,8 +798,9 @@ export class Game {
 
   takeStrategy(state, ui, target, strategy) {
     if (strategy.opens === 'pick_held_item' || strategy.then) {
-      ui.frames.push({ kind: 'pick', target, then: strategy.then ?? strategy.does, pick_trait: strategy.pick_trait })
-      return note(heldBy(state, PLAYER).length ? '用哪一样？' : '你手上什么也没有。')
+      const frame = { kind: 'pick', target, then: strategy.then ?? strategy.does, pick_trait: strategy.pick_trait }
+      ui.frames.push(frame)
+      return note(this.heldChoices(state, frame).length ? '用哪一样？' : '你手上什么也没有。')
     }
     return this.performStrategy(state, ui, target, strategy)
   }
@@ -903,7 +915,7 @@ export class Game {
 
     for (const need of definition.needs ?? []) {
       if (!this.meets(state, need, vars)) {
-        if (name === 'open' && hasFact(state, `locked(${target})`)) {
+        if (name === 'open' && this.isLocked(state, target)) {
           return { text: `${this.world.name(target)}还锁着。`, events: [], blocked: true }
         }
         // **别把 needs 的表达式念给玩家听。** 以前这里是「还不行：佩尔 拿着 税簿。」——
@@ -1081,6 +1093,14 @@ export class Game {
     const thing = this.world.things.get(target)
     if (!thing) return false
     const reading = String(name).startsWith('read') && thing.text
+    // 打量可读物只显示外观。正文由阅读动作显示并留下记录。
+    if (name === 'look' && this.world.hasTrait(target, 'readable')) {
+      const description = descOf(state, thing)
+      if (!description) return false
+      ;(state.described ??= {})[target] = true
+      lines.push(description)
+      return true
+    }
     // 打开过这个人的菜单、已经把 desc 报给玩家了：再“打量”就别重复同一段，
     // 只给新的那一层（手边的活、上面的字）。
     const described = (state.described ??= {})
@@ -1294,6 +1314,12 @@ export class Game {
     return value.replace(/\$(\w+)/g, (_, key) => (vars[key] === undefined ? '' : String(vars[key])))
   }
 
+  isLocked(state, target) {
+    const lock = this.world.things.get(target)?.state
+    if (lock?.unlockedAtNight && (hasFact(state, 'night(world)') || hasFact(state, `open(${target})`))) return false
+    return hasFact(state, `locked(${target})`)
+  }
+
   /** 条件：结构化的 {fact}、{compare}，或者 behaviors 里的中文字串。 */
   meets(state, condition, vars) {
     if (typeof condition === 'object' && condition !== null) {
@@ -1306,7 +1332,8 @@ export class Game {
         let text = this.substitute(condition.fact, vars)
         const negative = text.startsWith('not ')
         if (negative) text = text.slice(4)
-        const has = hasFact(state, text)
+        const lock = /^locked\(([^)]+)\)$/.exec(text)
+        const has = lock ? this.isLocked(state, lock[1]) : hasFact(state, text)
         return negative ? !has : has
       }
       if (condition.compare !== undefined) {
@@ -1323,8 +1350,8 @@ export class Game {
     const picked = vars.picked
     if (/^\S+ 拿着(?: \S+)?$/.test(text)) return heldBy(state, actor).includes(text.split(' ')[2] ?? picked ?? target)
     if (/拿着武器$/.test(text)) return heldBy(state, actor).some(id => this.world.hasTrait(id, 'weapon'))
-    if (/没锁$/.test(text)) return !hasFact(state, `locked(${target})`)
-    if (/锁着$/.test(text)) return hasFact(state, `locked(${target})`)
+    if (/没锁$/.test(text)) return !this.isLocked(state, target)
+    if (/锁着$/.test(text)) return this.isLocked(state, target)
     if (/关着$/.test(text)) return !hasFact(state, `open(${target})`)
     if (/开着$/.test(text)) return hasFact(state, `open(${target})`)
     if (/在打盹$/.test(text)) return hasFact(state, `dozing(${target})`)
@@ -1387,7 +1414,8 @@ export class Game {
       order.splice(order.indexOf(listener), 1)
       order.unshift(listener)
     }
-    // 标了 active 的人不在玩家跟前也每拍看一次自己的规则（“有人专门来找你”靠这个）。
+    const witnesses = new Set([...order, here])
+    // 标了 active 的人在远处仍会处理定时规则。目击反应只在现场触发。
     for (const person of this.world.people) {
       if (person.id === PLAYER || !person.active) continue
       if (order.includes(person.id)) continue
@@ -1411,7 +1439,7 @@ export class Game {
       if (said && self === listener) {
         reaction = chooseRule(this.compiled.rules, self, { kind: 'heard', by: said.by, line: said.line }, world, this.world.grammar, this.factsIndexFor(state))
       }
-      if (!reaction) {
+      if (!reaction && witnesses.has(self)) {
         for (const event of events) {
           reaction = chooseRule(this.compiled.rules, self, { kind: 'saw', event }, world, this.world.grammar, this.factsIndexFor(state))
           if (reaction) break

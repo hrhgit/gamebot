@@ -273,7 +273,7 @@ export function descOf(state, thing) {
   // 夜不是另一种访问次数，是另一种光，所以它排在 first/after/history 之前。
   if (hasFact(state, 'night(world)')) {
     const nightText = text(desc.night)
-    if (nightText) return nightText
+    if (nightText && (!thing.nightDescWhen || hasFact(state, thing.nightDescWhen))) return nightText
     // 这一格没写夜景：给一句兜底，让它承认自己黑，而不是假装没黑。
     // 只对“地方”生效——人和东西该是什么样还是什么样（半夜打量一个人，不会变成一片黑）。
     if (thing.kind === 'loc') return text(desc.night_default) || NIGHT_FALLBACK

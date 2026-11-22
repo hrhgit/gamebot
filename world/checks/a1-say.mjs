@@ -258,7 +258,9 @@ if (!audience.length) {
     const heard = rule.when?.heard
     if (typeof heard !== 'string') continue
     for (const condition of rule.if ?? []) {
-      if (condition.remembers === undefined || condition.earlier) continue
+      if (condition.remembers === undefined || condition.earlier === true) continue
+      // 明确允许当拍记忆时，可用记忆查开场白的说话人。
+      if (condition.earlier === false && typeof condition.by === 'string') continue
       if (String(condition.remembers).trim() !== heard.trim()) continue
       report(`规则 ${rule.id} 用 remembers 判断“之前听过同样一句”，但 remembers 会算上这一拍（加 "earlier": true，或者改用事实锁）`)
     }

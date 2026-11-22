@@ -46,6 +46,7 @@ for (const quest of design.side_quests ?? []) {
         { compare: 'stage_index', of: 'story:main', op: '<=', to: 1 },
         { fact: `not brought_up(${causeWho}, quest:${name})` },
         { fact: `not ${done}` },
+        ...(cause.requires_item ? [{ fact: `holder(${needs}, player)` }] : []),
         { fact: 'at(player, $where)' },
         { fact: 'at($self, $where)' },
       ],

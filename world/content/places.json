@@ -1521,6 +1521,7 @@
         "history": "这个渡口比柳渡那个早。早先两岸的人都从这边上船，后来水位退了，船靠不了，才在柳渡那边重新开的。旧木桩还立着，没有人拔。",
         "night": "对岸的柳渡只剩几点油灯，隔得远，像沉在水里。等船的那个人还坐在包袱上——你没有看见她，是她先说了话。"
       },
+      "nightDescWhen": "at(char:waiting_woman, loc:east_bank_wharf)",
       "links": {
         "west": {
           "to": "loc:wharf_jetty",
