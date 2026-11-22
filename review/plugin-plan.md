@@ -76,6 +76,7 @@
 - 不进队伍名单：成员的 `team_list` 看不到它们，它们也没有 `team_` 工具。
 - 模型由配置给：`reviewFixer` 默认 `magpie-responses` 的 `codex/gpt-6.2-sol`，`reviewPlayer` 默认 `magpie-responses` 的 `codex/gpt-6-luna`。额度用完时沿用现有的休息和重试办法。
 - 试玩者只通过审查台的命令接触游戏（第 4 节）。
+- 修复者用和生成组成员基本一致的通用工具（命令行、读写、搜索），权限档 workspace-write，工作区是轮目录；冻结的 `play/` 靠校验清单保护，进关口前核对，被改过就不合并（2026-11-21 定）。
 
 ### 一轮怎么走
 
