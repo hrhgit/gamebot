@@ -17,6 +17,8 @@ import type { ModelRoute, PoolModel } from '../team/pool.ts'
 import { PoolFile } from '../team/pool_file.ts'
 import { sandboxedChecks } from './check_runner.ts'
 import { runBranchReviewer } from './branch_reviewer.ts'
+import { compactMember } from './member_compaction.ts'
+import { cleanupPlaytest, runPlaytestPlayer } from './playtest_player.ts'
 
 export interface TeamHostConfig {
   /** The dsh provider of the digest and player models. */
@@ -145,7 +147,7 @@ export async function mountTeam(ctx: Context, config: TeamHostConfig, options: T
     for (const member of disposed ? [] : roster) {
       const agent = live.get(member.session)
       const route = target(member.id)
-      if (agent?.status === 'idle' && route) select(agent, member.id, route)
+      if (agent?.status === 'idle' && route && !team.isCompacting(member.session)) select(agent, member.id, route)
     }
     if (!disposed && extra) {
       const route = target(extra.id)
@@ -226,6 +228,14 @@ export async function mountTeam(ctx: Context, config: TeamHostConfig, options: T
       parameters: { prompt: { type: 'string', required: true, description: TOOL_TEXT.playerPrompt }, samples: { type: 'number', description: TOOL_TEXT.playerSamples(options.maxSamples) } }, output: text,
       async execute(args, exec) { return team.player(args.prompt, args.samples, exec.signal) },
     }))
+    agent.ctx.tools.register(defineTool({
+      name: 'team_playtest', description: TOOL_TEXT.playtest, output: text,
+      parameters: {
+        focus: { type: 'string', description: TOOL_TEXT.playtestFocus },
+        players: { type: 'number', description: TOOL_TEXT.playtestPlayers(options.maxPlaytestPlayers) },
+      },
+      async execute({ focus, players }) { return team.playtest(id, focus, players) },
+    }))
     if (parent) agent.ctx.tools.register(defineTool({
       name: 'team_rest', description: TOOL_TEXT.rest,
       parameters: {
@@ -285,6 +295,12 @@ export async function mountTeam(ctx: Context, config: TeamHostConfig, options: T
       const route = request.model ?? pool.available()[0]
       if (!route) throw new Error('branch reviewer model unavailable')
       await runBranchReviewer(ctx, request, route, config.agentEffort, fallback)
+    },
+    playtest: request => runPlaytestPlayer(ctx, request, options.reviewPlayer, config.agentEffort),
+    cleanupPlaytest: dir => cleanupPlaytest(ctx, dir),
+    async compact(member, signal) {
+      const agent = await resolve(member.session)
+      await compactMember(ctx, agent, signal)
     },
     async revive(member) {
       try {

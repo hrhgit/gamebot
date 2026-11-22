@@ -53,6 +53,14 @@ export interface BranchReviewRequest {
   signal: AbortSignal
 }
 
+export interface PlaytestRequest {
+  dir: string
+  benchDir: string
+  worldDir: string
+  prompt: string
+  signal: AbortSignal
+}
+
 export type TeamQueueEntry =
   | { kind: 'branchReview'; memberId: string; submission: BranchSubmission; failures: number }
   | { kind: 'wake'; memberId: string; messages: string[]; owner?: boolean }
@@ -65,6 +73,7 @@ export interface ReviewRequest {
   teamDir: string
   branches: readonly BranchRecord[]
   baseline: CheckSummary | null
+  archive?: { steps: number; log(text: string): void }
   signal: AbortSignal
   progress?(value: ReviewProgress): void
 }
@@ -98,6 +107,12 @@ export interface TeamHost {
   fork?(parent: Member, child: Member, signal: AbortSignal): Promise<string>
   /** Start a fresh scoped agent and wait for it to stop, including on cancellation. */
   reviewBranch?(request: BranchReviewRequest): Promise<void>
+  /** Play a snapshot and settle after all writes stop, including on cancellation. */
+  playtest?(request: PlaytestRequest): Promise<void>
+  /** Release any player workspaces left behind for this attempt before removing its files. */
+  cleanupPlaytest?(attemptDir: string): Promise<void>
+  /** Compact an idle member through the host's native context maintenance. */
+  compact?(member: Member, signal: AbortSignal): Promise<void>
   /** Makes the agent live again after a restart; false when its conversation no longer exists. */
   revive(member: Member): Promise<boolean>
   /** Puts a message in front of the agent: before its next step when it is working, as a new turn when it is not. */
@@ -153,9 +168,17 @@ export interface TeamOptions extends ReviewOptions {
   keepLines: number
   /** Upper bound on independent samples in one call of the player tool. */
   maxSamples: number
+  maxPlaytestPlayers: number
+  playtestParallel: number
+  playtestMinutes: number
+  playtestPerHour: number
+  compactOnReview: boolean
+  compactOnRest: boolean
+  compactMinutes: number
   reviewEverySteps: number
   reviewEveryRules: number
   reviewSettleMinutes: number
+  reviewCommit: boolean
   maxAwake: number
   branchReviewMinutes: number
   branchReviewer?: PoolModel
@@ -165,7 +188,9 @@ export const DEFAULT_TEAM_OPTIONS: Omit<TeamOptions, 'dir' | 'workDir'> = {
   ...DEFAULT_REVIEW_OPTIONS,
   initialAgents: 3, waitMaxMinutes: 40, maxSteps: 0, checkEverySteps: 100, maxRules: 0, lightEveryRules: 0, maxHours: 0, stallMinutes: 0,
   nudgeSeconds: 15, nudgeMaxSeconds: 1200, digestChars: 6000, keepLines: 8, maxSamples: 8,
-  reviewEverySteps: 2000, reviewEveryRules: 500, reviewSettleMinutes: 15, maxAwake: 10, branchReviewMinutes: 30,
+  maxPlaytestPlayers: 3, playtestParallel: 6, playtestMinutes: 25, playtestPerHour: 6,
+  compactOnReview: true, compactOnRest: true, compactMinutes: 10,
+  reviewEverySteps: 2000, reviewEveryRules: 500, reviewSettleMinutes: 15, reviewCommit: true, maxAwake: 10, branchReviewMinutes: 30,
 }
 
 /** One thing an agent did or received, cut down to a line. */
@@ -195,6 +220,7 @@ export interface MemberView {
 
 export interface TeamStatus {
   running: boolean; reason: string | null; steps: number; maxSteps: number; playerCalls: number; workDir: string
+  playtestsInProgress: number; playtestPlayers: number
   startedAt: string | null; maxHours: number; stallMinutes: number
   checks: CheckSummary | null; checking: boolean; checkError: string | null; maxRules: number
   members: MemberView[]; messages: Message[]; log: string[]

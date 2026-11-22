@@ -388,7 +388,7 @@ test('the charter, tool text and member results keep routing details private', a
   team.note(detail)
   team.onError('s-a1', detail)
   models.player = async () => { throw new Error(detail) }
-  const toolText = Object.values(TOOL_TEXT).map(text => typeof text === 'function' ? text(8) : text)
+  const toolText = Object.values(TOOL_TEXT).map(text => typeof text === 'function' ? text(8, 1) : text)
   const visible = [
     charter('a1'), ...toolText, ...host.to('a1'), team.list('a1'), await team.look('a2', 'a1'),
     await team.player('场景', 1, new AbortController().signal),

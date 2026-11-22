@@ -19,11 +19,18 @@ export function cleanSubmission(input: BranchSubmission): BranchSubmission | und
   return { entry, destination, involves, ...(destination !== '独立' ? { impact } : {}) }
 }
 
-/** Copy regular files only. Directory links must not lead back into the live game or state. */
 export async function prepareBranchReview(dir: string, workDir: string, teamDir: string, signal: AbortSignal): Promise<void> {
+  await mkdir(dir)
+  await copyWorldSnapshot(dir, workDir, teamDir, signal)
+  signal.throwIfAborted()
+  await mkdir(join(dir, 'player'))
+}
+
+/** Copy regular files only. Directory links must not lead back into the live game or state. */
+export async function copyWorldSnapshot(dir: string, workDir: string, teamDir: string, signal: AbortSignal): Promise<string> {
   const root = await realpath(workDir)
   const state = await realpath(teamDir)
-  await mkdir(dir)
+  if (root === state) throw new Error('world and team state share a directory')
   const destination = await realpath(dir)
   const world = join(destination, 'world')
   const absent = (error: unknown) => (error as NodeJS.ErrnoException).code === 'ENOENT'
@@ -61,6 +68,7 @@ export async function prepareBranchReview(dir: string, workDir: string, teamDir:
   for (let attempt = 1; attempt <= 3; attempt++) {
     signal.throwIfAborted()
     const before = await fingerprint()
+    const capturedAt = new Date().toISOString()
     await mkdir(world)
     await visit('', async (path, isDirectory) => {
       const target = join(world, path)
@@ -75,14 +83,13 @@ export async function prepareBranchReview(dir: string, workDir: string, teamDir:
         consistent: before === after,
         ...(before !== after ? { note: '复制期间工作目录仍有变化，保留最后一次副本。' } : {}),
       }, null, 2))
-      break
+      return capturedAt
     }
     const target = await realpath(world)
     if (target !== world || dirname(target) !== destination) throw new Error('branch snapshot is outside the attempt directory')
     await rm(target, { recursive: true })
   }
-  signal.throwIfAborted()
-  await mkdir(join(destination, 'player'))
+  throw new Error('world snapshot could not be copied')
 }
 
 export async function readVerdict(dir: string): Promise<BranchVerdict> {

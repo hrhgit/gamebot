@@ -7,10 +7,11 @@ import { TeamChecks, summarizeChecks, workFingerprint, type CheckSummary, type R
 import {
   BRANCH_TEXT, DIGEST_SYSTEM, SYSTEM_TAG, branchLabel, branchReviewerPrompt, branchTellReceipt, branchWake, checksNotice, digestPrompt,
   forkNotice, forkOpening, forkStarted, fromPeer, handedBack, lightNotice, listRow, nudge, opening,
-  recordsNotice, restFailed, restPendingLabel, restRecovered, restingLabel, resumed, settling,
+  recordsNotice, restFailed, restPendingLabel, restRecovered, restingLabel, resumed, settling, TOOL_TEXT,
 } from './prompts.ts'
+import { TeamPlaytests } from './playtests.ts'
 import { Records } from './records.ts'
-import type { ReviewProgress } from '../review/types.ts'
+import { abortable, type ReviewProgress } from '../review/types.ts'
 import type {
   BranchRecord, BranchSubmission, BranchVerdict, Digest, Line, Member, MemberView, Message, ReviewOutcome,
   ReviewRunner, TeamHost, TeamModels, TeamOptions, TeamPhase, TeamQueueEntry, TeamStatus,
@@ -50,6 +51,7 @@ interface ReviewState {
   baseline: CheckSummary | null
   last: ReviewOutcome | null
   abortRequested?: boolean
+  compacted?: string[]
   stopAtRules?: number
 }
 
@@ -140,6 +142,8 @@ export class Team {
   private readonly branchRuns = new Map<RestJob, AbortController>()
   private nextBranch = 1
   private readonly forksInFlight = new Set<AbortController>()
+  private readonly restCompactions = new Set<string>()
+  private readonly compactions = new Map<string, Promise<void>>()
   private disposing = false
 
   readonly options: TeamOptions
@@ -147,6 +151,7 @@ export class Team {
   private readonly models: TeamModels
   private readonly reviewRunner: ReviewRunner | undefined
   private readonly checks: TeamChecks | undefined
+  private readonly playtests: TeamPlaytests
   readonly records: Records
 
   constructor(
@@ -157,6 +162,8 @@ export class Team {
     this.host = host
     this.models = models
     this.reviewRunner = reviewRunner
+    this.playtests = new TeamPlaytests(options, host, (id, text) => { if (this.generating) this.tell('试玩', id, text) },
+      text => this.log(text))
     mkdirSync(options.dir, { recursive: true })
     this.records = new Records(options.workDir, options.dir)
     if (runCheckProcess) this.checks = new TeamChecks(options, runCheckProcess)
@@ -345,6 +352,8 @@ export class Team {
   }
 
   private async begin(run: number): Promise<void> {
+    await this.playtests.recover()
+    if (!this.current(run)) return
     if (this.live().length === 0) {
       const created: Runtime[] = []
       for (let index = 0; index < Math.min(this.options.initialAgents, this.options.maxAwake); index++) {
@@ -552,6 +561,8 @@ export class Team {
   }
 
   private pauseReview(): void {
+    this.playtests.cancel()
+    this.restCompactions.clear()
     clearTimeout(this.settleTimer)
     this.settleTimer = undefined
     for (const call of this.restCalls.values()) call.finish(BRANCH_TEXT.interrupted)
@@ -596,8 +607,10 @@ export class Team {
       return false
     }
     this.review.phase = 'settling'
+    this.playtests.cancel()
     this.reviewProgress = null
     this.review.round++
+    this.review.compacted = []
     this.review.baseline = null
     this.review.abortRequested = false
     this.review.deadline = Date.now() + this.options.reviewSettleMinutes * 60_000
@@ -698,15 +711,21 @@ export class Team {
       this.reviewAbort = abort
       if (this.review.abortRequested) abort.abort()
       const outcome: ReviewOutcome = { round: this.review.round }
+      const compacting = this.options.compactOnReview && !abort.signal.aborted
+        ? Promise.all(this.live().filter(({ member }) => !member.parent && !this.review.compacted?.includes(member.id))
+          .map(runtime => this.compact(runtime, { round: outcome.round, signal: abort.signal })))
+        : undefined
       try {
         outcome.result = await this.reviewRunner!({
           round: this.review.round, workDir: this.options.workDir, teamDir: this.options.dir,
           branches: structuredClone(this.branches()), baseline: this.review.baseline, signal: abort.signal,
+          archive: this.options.reviewCommit ? { steps: this.steps, log: text => this.log(text) } : undefined,
           progress: value => { if (this.current(run) && this.review.phase === 'reviewing') this.reviewProgress = value },
         })
       } catch (error) {
         if (!abort.signal.aborted) outcome.error = error instanceof Error ? error.message : String(error)
       } finally {
+        await compacting
         this.reviewAbort = undefined
       }
       if (!this.current(run)) return
@@ -788,6 +807,11 @@ export class Team {
         }
         try {
           const wake = entry.wake && this.review.stopAtRules === undefined
+          if (wake && this.isCompacting(runtime.member.session)) {
+            deferred.add(entry.memberId)
+            index++
+            continue
+          }
           if (this.host.sendDurable) await this.host.sendDurable(runtime.member, entry.text, wake, signal)
           else if (wake) this.host.deliver(runtime.member, entry.text)
           else this.host.note(runtime.member, entry.text)
@@ -836,6 +860,7 @@ export class Team {
     clearTimeout(runtime.timer)
     runtime.timer = undefined
     if (state === 'working') return
+    this.compactResting(runtime)
     runtime.emptyTurns = runtime.worked ? 0 : runtime.emptyTurns + 1
     runtime.worked = false
     void this.fold(runtime, false)
@@ -848,7 +873,7 @@ export class Team {
   canStep(session: string): boolean {
     const runtime = this.bySession.get(session)
     if (!runtime) return true
-    if (this.resting(runtime) || this.review.stopAtRules !== undefined) return false
+    if (this.resting(runtime) || this.isCompacting(session) || this.review.stopAtRules !== undefined) return false
     if (this.review.phase === 'settling') return this.running && this.settlingMembers.has(runtime.member.id)
     return this.review.phase === 'generating' && !this.pendingRest(runtime)
   }
@@ -857,12 +882,55 @@ export class Team {
   onOwnerMessage(session: string): void {
     const runtime = this.bySession.get(session)
     if (!runtime || !this.resting(runtime)) return
-    if (this.generating && !this.starting && this.review.stopAtRules === undefined
+    if (this.generating && !this.starting && !this.isCompacting(session) && this.review.stopAtRules === undefined
       && !this.queue.some(entry => !this.isActive(entry)) && this.awakeCount() < this.options.maxAwake) {
       this.markWoken(runtime)
       return
     }
     this.enqueueWake(runtime, undefined, true)
+  }
+
+  isCompacting(session: string): boolean {
+    return this.restCompactions.has(session) || this.compactions.has(session)
+  }
+
+  private compact(runtime: Runtime, review?: { round: number; signal: AbortSignal }): Promise<void> {
+    if (!this.host.compact || !this.running) return Promise.resolve()
+    const member = runtime.member
+    const existing = this.compactions.get(member.session)
+    if (existing) return existing
+    const run = this.runId
+    const timeout = new AbortController()
+    const timer = setTimeout(() => timeout.abort(), Math.min(this.options.compactMinutes * 60_000, 2 ** 31 - 1))
+    const signal = AbortSignal.any([this.runAbort.signal, timeout.signal, ...(review ? [review.signal] : [])])
+    const job = Promise.resolve().then(async () => {
+      signal.throwIfAborted()
+      await abortable(this.host.compact!(member, signal), signal)
+      signal.throwIfAborted()
+      if (review && this.current(run) && this.review.round === review.round && this.review.phase === 'reviewing') {
+        (this.review.compacted ??= []).push(member.id)
+        this.save()
+      }
+    }).catch(error => {
+      if (timeout.signal.aborted) this.log(`context compaction timed out for ${member.id}`)
+      else if (signal.aborted) this.log(`context compaction cancelled for ${member.id}`)
+      else this.log(`context compaction failed for ${member.id}: ${String(error)}`)
+    }).finally(() => {
+      clearTimeout(timer)
+      this.compactions.delete(member.session)
+    })
+    this.compactions.set(member.session, job)
+    return job
+  }
+
+  private compactResting(runtime: Runtime): void {
+    const { session } = runtime.member
+    if (!this.restCompactions.has(session) || this.host.state(runtime.member) !== 'idle') return
+    this.restCompactions.delete(session)
+    void this.compact(runtime).then(() => {
+      this.drainQueue()
+      this.advanceReview()
+    })
   }
 
   /** A member is about to ask its model for the next step. */
@@ -1106,7 +1174,8 @@ export class Team {
   private drainQueue(): void {
     if (!this.generating || this.starting) return
     while (this.review.stopAtRules === undefined && this.awakeCount() < this.options.maxAwake) {
-      const entry = this.queue.find(item => !this.isActive(item))
+      const entry = this.queue.find(item => !this.isActive(item) &&
+        (item.kind !== 'wake' || !this.isCompacting(this.members.get(item.memberId)?.member.session ?? '')))
       if (!entry) break
       const runtime = this.find(entry.memberId)
       if (!runtime) {
@@ -1196,7 +1265,9 @@ export class Team {
     if (!call) this.outbox.push({ memberId: job.memberId, text: restRecovered(response), wake: !this.resting(runtime) })
     this.save()
     this.writeBranches()
+    if (verdict?.pass && this.options.compactOnRest && this.host.compact) this.restCompactions.add(runtime.member.session)
     call?.finish(response)
+    this.compactResting(runtime)
   }
 
   /** The roster, as the asking member reads it. */
@@ -1330,6 +1401,14 @@ export class Team {
     return count === 1 ? texts[0]! : texts.map((text, index) => `【第 ${index + 1} 次】\n${text}`).join('\n\n')
   }
 
+  playtest(by: string, focus?: string, players?: number): string {
+    if (!this.running || this.review.stopAtRules !== undefined) return TOOL_TEXT.playtestStopped
+    if (!this.generating) return TOOL_TEXT.playtestReviewing
+    const runtime = this.find(by)
+    if (!runtime || !this.host.playtest) return BRANCH_TEXT.unavailable
+    return this.playtests.dispatch(runtime.member.id, focus, players)
+  }
+
   // ---- for the panel ----
 
   status(): TeamStatus {
@@ -1351,6 +1430,7 @@ export class Team {
       startedAt: this.runStartedAt === null ? null : new Date(this.runStartedAt).toISOString(), maxHours: this.options.maxHours, stallMinutes: this.options.stallMinutes,
       checks: this.checks?.summary ?? null, checking: this.checks?.running ?? false, checkError: this.checks?.error ?? null, maxRules: this.options.maxRules,
       playerCalls: this.playerCalls, workDir: this.options.workDir, members, messages: this.messages.slice(-60), log: this.logLines.slice(-80),
+      playtestsInProgress: this.playtests.inProgress, playtestPlayers: this.playtests.players,
       phase: this.review.phase, round: this.review.round, reviewStepsLeft: this.reviewStepsLeft(), reviewRulesLeft: this.reviewRulesLeft(),
       lastReview: structuredClone(this.review.last), maxAwake: this.options.maxAwake, awake: this.awakeCount(),
       reviewProgress: this.running && this.reviewProgress ? { ...this.reviewProgress } : null,

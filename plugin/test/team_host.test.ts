@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict'
-import { existsSync, mkdtempSync, readFileSync, realpathSync, rmSync, writeFileSync } from 'node:fs'
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, realpathSync, rmSync, writeFileSync } from 'node:fs'
 import type { IncomingMessage, ServerResponse } from 'node:http'
 import { tmpdir } from 'node:os'
 import { basename, dirname, join } from 'node:path'
@@ -9,12 +9,14 @@ import { Context } from '@deepseek-ai/cordis'
 import { agentEvents, installModelSelection } from '@deepseek-ai/dsh-agent'
 import type { Agent, ModelSelection } from '@deepseek-ai/dsh-agent'
 import { createUserMessage } from '@deepseek-ai/dsh-llm'
-import type { UserMessage } from '@deepseek-ai/dsh-llm'
-import type { SessionEvent } from '@deepseek-ai/dsh-session'
+import type { GenerateOptions, StreamChunk, UserMessage } from '@deepseek-ai/dsh-llm'
+import { SessionId, type SessionEvent } from '@deepseek-ai/dsh-session'
 import type { ToolDefinition, ToolRunContext } from '@deepseek-ai/dsh-tools'
 import { registerHttp } from '../src/dsh/http.ts'
 import type { WebServerLike } from '../src/dsh/http.ts'
 import { mountTeam } from '../src/dsh/team_host.ts'
+import { compactMember } from '../src/dsh/member_compaction.ts'
+import { cleanupPlaytest, runPlaytestPlayer } from '../src/dsh/playtest_player.ts'
 import { DEFAULT_TEAM_OPTIONS } from '../src/team/index.ts'
 
 test('team model edits leave a running request alone, and the next admitted step hides the route notice', async t => {
@@ -234,7 +236,9 @@ test('dsh adapter forks at the current event, isolates the temporary reviewer an
   assert.deepEqual(forkArgs, { sessionId: 'a1-session', atSeq: 17 })
   const fork = agents.get('b1-session')!
   assert.ok(agents.get('a1-session')!.tools.includes('team_fork'))
+  assert.ok(agents.get('a1-session')!.tools.includes('team_playtest'))
   assert.ok(fork.tools.includes('team_rest'))
+  assert.ok(fork.tools.includes('team_playtest'))
   assert.ok(!fork.tools.includes('team_fork'))
   const signal = new AbortController().signal
   assert.match(await team.rest('b1', { entry: '去渡口', destination: '独立', involves: '船夫' }, signal), /走过了/)
@@ -254,4 +258,224 @@ test('dsh adapter forks at the current event, isolates the temporary reviewer an
   assert.equal(team.status().members.find(member => member.id === 'b1')!.resting, true)
   assert.equal((await step('主人直接交代一件事')).kind, 'enter')
   assert.equal(team.status().members.find(member => member.id === 'b1')!.resting, false)
+})
+
+for (const stuckAt of [undefined, 0, 2]) test(
+  stuckAt === undefined ? 'member playtest uses a sandbox and releases the workspace after reporting'
+    : `member playtest accepts a stuck report at step ${stuckAt}`,
+  async t => {
+  const root = mkdtempSync(join(realpathSync(tmpdir()), 'gamebot-bench-player-'))
+  t.after(() => {
+    const target = realpathSync(root)
+    assert.equal(dirname(target), realpathSync(tmpdir()))
+    assert.match(basename(target), /^gamebot-bench-player-/)
+    rmSync(target, { recursive: true, force: true })
+  })
+  const events = new Context()
+  const dir = join(root, 'players', '1')
+  const playerDir = join(dir, 'player')
+  const worldDir = join(root, 'world')
+  const benchDir = join(root, 'bench')
+  mkdirSync(playerDir, { recursive: true })
+  mkdirSync(worldDir)
+  mkdirSync(benchDir)
+  writeFileSync(join(benchDir, 'README.md'), '审查台')
+  const tools = new Map<string, ToolDefinition>()
+  const sessionFile = join(playerDir, 'session.json')
+  const model = DEFAULT_TEAM_OPTIONS.reviewPlayer
+  const guardCheck: string[] = []
+  let selected: ModelSelection | undefined
+  let confined = false
+  const session = { header: { id: 'pt-session' }, append() {} }
+  const retired: string[] = []
+  const agent = {
+    id: session.header.id, session,
+    ctx: { on: events.on, tools: {
+      restrict: (mask: unknown) => assert.deepEqual(mask, { allow: [] }),
+      register: (definition: ToolDefinition) => { tools.set(definition.name, definition); return () => {} },
+      guard: (check: (request: { name: string }) => string | undefined) => {
+        assert.equal(check({ name: 'branch_bench' }), undefined)
+        for (const name of ['write', 'pwsh', 'branch_verdict', 'team_playtest']) guardCheck.push(check({ name }) ?? '')
+        return () => {}
+      },
+    } },
+    model: { select: (route: ModelSelection) => { selected = route } },
+    steer() {
+      void play().then(() => {
+        agentEvents(events, agent).emit('agent/status', { status: 'idle' })
+      }, error => {
+        const dispatch = agentEvents(events, agent)
+        dispatch.emit('agent/error', { turn: 1, step: 1, error })
+        dispatch.emit('agent/status', { status: 'idle' })
+      })
+    },
+  } as unknown as Agent
+  async function play() {
+    const exec = { signal: t.signal } as ToolRunContext
+    const input = { text: '把旧铃交给了船夫。' }
+    assert.equal(await tools.get('branch_bench_help')!.execute({}, exec), '审查台')
+    await tools.get('branch_bench')!.execute({ args: ['start', '--world', 'other', '--mode', 'inspect'] }, exec)
+    const report = tools.get('playtest_report')!
+    if (stuckAt !== 0) writeFileSync(sessionFile, JSON.stringify({ steps: [{}, {}] }))
+    assert.match(String(await report.execute(input, exec)), /三步/)
+    assert.match(String(await report.execute({ text: ' ', stuck: true }, exec)), /不能为空/)
+    assert.equal(existsSync(join(dir, 'report.md')), false)
+    if (stuckAt === undefined) writeFileSync(sessionFile, JSON.stringify({ steps: [{}, {}, {}] }))
+    assert.match(String(await report.execute(stuckAt === undefined ? input : { ...input, stuck: true }, exec)), /已写入/)
+    assert.equal((await agentEvents(events, agent).waterfall('agent/pre-step', {
+      turn: 1, step: 1, signal: t.signal, messages: [], modelSelection: selected!,
+    }, async () => ({ kind: 'enter', messages: [] }))).kind, 'reject')
+    events.emit('session/event', agent.session, {
+      seq: 1, type: 'assistant/message', time: Date.now(),
+      data: { message: { content: [{ type: 'text', text: '我已经走到了渡口。' }] } },
+    } as unknown as SessionEvent)
+  }
+  const sandbox = {
+    async confine(argv: string[], options: unknown) {
+      confined = true
+      assert.deepEqual(options, { mode: 'workspace-write', workspaceRoot: playerDir })
+      assert.deepEqual(argv, [process.execPath, '--permission', `--allow-fs-read=${playerDir}`,
+        `--allow-fs-read=${worldDir}`, `--allow-fs-read=${benchDir}`, `--allow-fs-write=${playerDir}`,
+        join(benchDir, 'bench.mjs'), 'start', '--world', worldDir, '--mode', 'experience'])
+      return { argv: ['sandbox', ...argv] }
+    },
+  }
+  const subprocess = { spawn(spec: { argv: string[]; cwd: string }) {
+    assert.equal(spec.cwd, playerDir)
+    assert.equal(spec.argv[0], 'sandbox')
+    return { done: Promise.resolve({ exitCode: 0 }), collected: {}, terminate() {}, async waitForExit() {} }
+  } }
+  const ctx = {
+    on: events.on, get: (name: string) => name === 'sandbox' ? sandbox : subprocess,
+    workspaceRegistry: {
+      async create() { return { id: 'workspace', sessionIds: [] } },
+      async archiveSession(id: string, options: unknown) {
+        assert.deepEqual(options, { stopActivity: true })
+        assert.ok(existsSync(join(dir, 'transcript.txt')))
+        retired.push(id)
+      },
+      async delete(id: string) { retired.push(id); return true },
+    },
+    sessionController: { async create() { return { sessionId: session.header.id } }, async resolveAgent() { return { agent } } },
+  } as unknown as Context
+  await runPlaytestPlayer(ctx, { dir, benchDir, worldDir, signal: t.signal, prompt: '试玩' }, model, 'medium')
+  assert.equal(confined, true)
+  assert.deepEqual([...tools.keys()], ['branch_bench_help', 'branch_bench', 'playtest_report'])
+  assert.equal(guardCheck.every(Boolean), true)
+  assert.deepEqual(selected, { provider: model.provider, model: model.model, reasoningEffort: model.effort })
+  assert.deepEqual(retired, [session.header.id, 'workspace'])
+  assert.equal(readFileSync(join(dir, 'report.md'), 'utf8'),
+    (stuckAt === undefined ? '' : `玩家在第 ${stuckAt} 步就走不下去了。\n\n`) + '把旧铃交给了船夫。')
+  assert.match(readFileSync(join(dir, 'transcript.txt'), 'utf8'), /我已经走到了渡口/)
+})
+
+test('playtest archives the session and unregisters the workspace when cancelled during session creation', async () => {
+  const abort = new AbortController()
+  const retired: string[] = []
+  const ctx = {
+    workspaceRegistry: {
+      async create() { return { id: 'workspace', sessionIds: [] } },
+      async archiveSession(id: string, options: unknown) {
+        assert.deepEqual(options, { stopActivity: true })
+        retired.push(id)
+      },
+      async delete(id: string) { retired.push(id); return true },
+    },
+    sessionController: {
+      async create() { abort.abort(); return { sessionId: 'created-session' } },
+      async resolveAgent() { throw new Error('must not resolve a cancelled player') },
+    },
+  } as unknown as Context
+  const request = { dir: 'unused', worldDir: 'unused', benchDir: 'unused', prompt: '试玩', signal: abort.signal }
+  await assert.rejects(runPlaytestPlayer(ctx, request, DEFAULT_TEAM_OPTIONS.reviewPlayer, 'medium'), { name: 'AbortError' })
+  assert.deepEqual(retired, ['created-session', 'workspace'])
+})
+
+test('playtest recovery releases only player workspaces belonging to the removed attempt', async () => {
+  const root = join(tmpdir(), 'playtest-path-fixture')
+  const attempt = join(root, 'pt-1')
+  const workspaces = [
+    { id: 'p1', path: join(attempt, 'players', '1'), sessionIds: ['s1'] },
+    { id: 'p2', path: join(attempt, 'players', '2'), sessionIds: [] },
+    { id: 'p10', path: join(root, 'pt-10', 'players', '1'), sessionIds: ['s10'] },
+    { id: 'world', path: join(attempt, 'world'), sessionIds: ['ordinary'] },
+  ]
+  const retired: string[] = []
+  const ctx = { workspaceRegistry: {
+    list: () => workspaces,
+    async archiveSession(id: string) { retired.push(id) },
+    async delete(id: string) { retired.push(id); return true },
+  } } as unknown as Context
+  await cleanupPlaytest(ctx, attempt)
+  assert.deepEqual(retired, ['s1', 'p1', 'p2'])
+})
+
+test('member compaction calls the native service only when it will use the current route', async t => {
+  const route = { provider: 'test', model: 'current' }
+  let latest = route
+  const agent = {
+    model: { current: () => route },
+    session: { requestHeader: () => ({ config: latest }) },
+  } as unknown as Agent
+  const called: Agent[] = []
+  const service = {
+    config: { summarizationProvider: '', summarizationModel: '' },
+    async compactNow(member: Agent, signal: AbortSignal) {
+      assert.equal(signal, t.signal)
+      called.push(member)
+    },
+  }
+  const ctx = { get: (key: string) => key === 'compaction' ? service : undefined, on: () => () => {} } as unknown as Context
+  await compactMember(ctx, agent, t.signal)
+  assert.deepEqual(called, [agent])
+  latest = { ...route, model: 'previous' }
+  await assert.rejects(compactMember(ctx, agent, t.signal), /different route/)
+  latest = route
+  service.config.summarizationProvider = 'other'
+  service.config.summarizationModel = 'summary'
+  await assert.rejects(compactMember(ctx, agent, t.signal), /different route/)
+  assert.deepEqual(called, [agent])
+})
+
+test('aborting a native compaction releases maintenance without waiting for a stuck model stream', async () => {
+  const route = { provider: 'test', model: 'current' }
+  const sessionId = SessionId('fixture-session')
+  const agent = {
+    model: { current: () => route },
+    session: { id: sessionId, requestHeader: () => ({ config: route }) },
+  } as unknown as Agent
+  type Listener = (options: GenerateOptions, next: () => AsyncIterable<StreamChunk>) => AsyncIterable<StreamChunk>
+  let listener: Listener | undefined
+  const started = Promise.withResolvers<void>()
+  let closeRequested = false
+  let idle = false
+  const stuck: AsyncIterable<StreamChunk> = {
+    [Symbol.asyncIterator]: () => ({
+      next() { started.resolve(); return new Promise(() => {}) },
+      return() { closeRequested = true; return new Promise(() => {}) },
+    }),
+  }
+  const ctx = {
+    on(name: string, callback: Listener) {
+      assert.equal(name, 'llm/stream')
+      listener = callback
+      return () => { listener = undefined }
+    },
+    get: () => ({
+      async compactNow(_agent: Agent, signal: AbortSignal) {
+        const request: GenerateOptions = { ...route, messages: [], sessionId, purpose: 'compaction', signal }
+        assert.equal(listener!({ ...request, purpose: undefined }, () => stuck), stuck)
+        try { for await (const _chunk of listener!(request, () => stuck)) {} }
+        finally { idle = true }
+      },
+    }),
+  } as unknown as Context
+  const abort = new AbortController()
+  const compacting = compactMember(ctx, agent, abort.signal)
+  await started.promise
+  abort.abort()
+  await assert.rejects(compacting, { name: 'AbortError' })
+  assert.equal(idle, true)
+  assert.equal(closeRequested, true)
+  assert.equal(listener, undefined)
 })

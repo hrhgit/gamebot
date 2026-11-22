@@ -5,6 +5,7 @@ import { performance } from 'node:perf_hooks'
 import { setTimeout as wait } from 'node:timers/promises'
 import type { CheckProcess, RunCheckProcess } from '../team/checks.ts'
 import type { ReviewRequest, ReviewResult, ReviewRunner } from '../team/types.ts'
+import { archiveReview } from './archive.ts'
 import { feedback, issues } from './feedback.ts'
 import { BENCH_DIR, copyFiles, differences, inside, inventory, localFile, readJSON, readText, removeDeadLock, writeFile, writeJSON, type Manifest } from './files.ts'
 import { executeMerge, planMerge, publishNew, recoverMerge, type MergeJournal } from './merge.ts'
@@ -202,6 +203,8 @@ class Round {
 
   private async prepare(): Promise<ReviewResult | undefined> {
     this.save()
+    await archiveReview(this.request)
+    this.signal.throwIfAborted()
     const manifest = inventory(this.request.workDir)
     // On restart, a half-created copy is disposable. Only remove these verified local roots.
     for (const path of [this.play, this.fix]) this.resetCopy(this.dir, path)

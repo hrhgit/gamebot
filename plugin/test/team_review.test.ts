@@ -33,6 +33,7 @@ class Host implements TeamHost {
   states = new Map<string, MemberState>()
   review: (request: BranchReviewRequest) => Promise<void> = async request => { finish(request) }
   sendDurable?: TeamHost['sendDurable']
+  compact?: TeamHost['compact']
   async create(id: string) { return `session-${id}` }
   async revive() { return true }
   async fork(parent: Member, child: Member, _signal: AbortSignal) {
@@ -116,9 +117,151 @@ test('branch reviewer configuration is optional and supports a provider, model a
   assert.deepEqual(defaults.reviewPlayer, { provider: 'magpie-responses', model: 'codex/gpt-6-luna', effort: 'high' })
   assert.equal(defaults.maxAwake, 10)
   assert.equal(defaults.branchReviewMinutes, 30)
+  assert.deepEqual([defaults.maxPlaytestPlayers, defaults.playtestParallel, defaults.playtestMinutes, defaults.playtestPerHour], [3, 6, 25, 6])
+  assert.equal(defaults.compactOnReview, true)
+  assert.equal(defaults.compactOnRest, true)
+  assert.equal(defaults.compactMinutes, 10)
+  assert.equal(defaults.reviewCommit, true)
   const route = { provider: 'fixture', model: 'playtester', effort: 'medium' }
   assert.deepEqual(Config({ ...base, branchReviewer: route }).branchReviewer, route)
   assert.throws(() => Config({ ...base, branchReviewer: { model: 'playtester' } }), /branchReviewer/)
+})
+
+test('entering reviewing starts one native compaction per main member and defers handback', async t => {
+  const f = fixture(t)
+  const host = new Host()
+  const calls: string[] = []
+  const reviewStarted = Promise.withResolvers<void>()
+  const compacted = Promise.withResolvers<void>()
+  host.compact = async (member, signal) => {
+    calls.push(member.id)
+    if (member.id === 'a2') throw new Error('compaction fixture failure')
+    await Promise.race([compacted.promise, hold(signal).catch(() => {})])
+  }
+  const { team } = f.start(async () => { reviewStarted.resolve(); return outcome }, host)
+  await team.start()
+  await team.fork('a1', '渡口')
+  host.states.set('a1', 'working')
+  try {
+    assert.equal(team.requestReview(), true)
+    assert.deepEqual(calls, [])
+    assert.equal(team.status().phase, 'settling')
+    host.states.set('a1', 'idle')
+    team.onState('session-a1', 'idle')
+    await reviewStarted.promise
+    await until(() => calls.length === 3)
+    assert.deepEqual(calls.sort(), ['a1', 'a2', 'a3'])
+    assert.equal(team.status().phase, 'reviewing')
+    assert.equal(team.canStep('session-a1'), false)
+    assert.equal(host.heard('a1').some(text => text.includes('重新开始运转')), false)
+  } finally { compacted.resolve() }
+  await until(() => team.status().phase === 'generating')
+  assert.equal(team.status().lastReview?.result?.gate.passed, false)
+  assert.match(team.status().log.join('\n'), /context compaction failed for a2.*fixture failure/)
+  assert.equal(calls.length, 3)
+})
+
+for (const end of ['timeout', 'abort', 'stop'] as const) {
+  test(`review compaction releases handback on ${end} even if the host never settles`, async t => {
+    const host = new Host()
+    const calls: AbortSignal[] = []
+    host.compact = async (_member, signal) => {
+      calls.push(signal)
+      if (calls.length === 1) await new Promise<void>(() => {})
+    }
+    const { team } = fixture(t, { initialAgents: 1, compactMinutes: end === 'timeout' ? 0.001 : 10 })
+      .start(async () => outcome, host)
+    await team.start()
+    assert.equal(team.requestReview(), true)
+    await until(() => calls.length === 1)
+    if (end === 'abort') {
+      assert.equal(team.status().phase, 'reviewing')
+      assert.equal(team.abortReview(), true)
+    }
+    if (end === 'stop') {
+      team.stop()
+      await team.start()
+    }
+    await until(() => team.status().phase === 'generating')
+    assert.equal(calls[0]!.aborted, true)
+    assert.equal(team.isCompacting('session-a1'), false)
+    assert.equal(team.canStep('session-a1'), true)
+    assert.match(team.status().log.join('\n'), end === 'timeout' ? /compaction timed out for a1/ : /compaction cancelled for a1/)
+    if (end === 'abort') assert.equal(team.status().lastReview?.aborted, true)
+    assert.equal(calls.length, end === 'stop' ? 2 : 1)
+  })
+}
+
+test('resuming reviewing retries only main members without a saved compaction for the round', async t => {
+  const f = fixture(t)
+  const host = new Host()
+  const originalCalls: string[] = []
+  host.compact = async (member, signal) => {
+    originalCalls.push(member.id)
+    if (member.id !== 'a1') await hold(signal)
+  }
+  const original = f.start(async request => { await hold(request.signal); return outcome }, host)
+  await original.team.start()
+  assert.equal(original.team.requestReview(), true)
+  await until(() => originalCalls.length === 3 && f.saved().review.compacted?.length === 1)
+  assert.deepEqual(f.saved().review.compacted, ['a1'])
+  const restartedHost = new Host()
+  const resumedCalls: string[] = []
+  restartedHost.compact = async member => { resumedCalls.push(member.id) }
+  const resumed = f.start(async () => outcome, restartedHost)
+  assert.equal(resumed.team.status().phase, 'reviewing')
+  await resumed.team.start()
+  await until(() => resumed.team.status().phase === 'generating')
+  assert.deepEqual(resumedCalls.sort(), ['a2', 'a3'])
+  assert.deepEqual(f.saved().review.compacted.sort(), ['a1', 'a2', 'a3'])
+  assert.equal(resumed.team.requestReview(), true)
+  await until(() => resumed.team.status().phase === 'generating')
+  assert.deepEqual(resumedCalls.slice(2).sort(), ['a1', 'a2', 'a3'])
+})
+
+test('passing team_rest waits for the fork to become idle, compacts once and then allows a queued wake', async t => {
+  const host = new Host()
+  const calls: string[] = []
+  const compacted = Promise.withResolvers<void>()
+  host.compact = async member => {
+    calls.push(member.id)
+    await compacted.promise
+  }
+  const { team } = fixture(t).start(undefined, host)
+  await team.start()
+  await team.fork('a1', '渡口')
+  assert.match(await team.rest('a1', submission, signal()), /只有分身/)
+  host.states.set('b1', 'working')
+  try {
+    assert.match(await team.rest('b1', submission, signal()), /走过了/)
+    assert.deepEqual(calls, [])
+    assert.equal(member(team, 'b1').resting, true)
+    assert.equal(team.canStep('session-b1'), false)
+    team.tell('a1', 'b1', '请再看看渡口。')
+    host.states.set('b1', 'idle')
+    team.onState('session-b1', 'idle')
+    await until(() => calls.length === 1)
+    assert.deepEqual(calls, ['b1'])
+    team.onState('session-b1', 'idle')
+    assert.equal(host.heard('b1').some(text => text.includes('请再看看渡口')), false)
+  } finally { compacted.resolve() }
+  await until(() => host.heard('b1').some(text => text.includes('请再看看渡口')))
+  assert.deepEqual(calls, ['b1'])
+})
+
+test('compaction options disable review and rest independently', async t => {
+  for (const [compactOnReview, compactOnRest] of [[true, false], [false, true], [false, false]]) {
+    const host = new Host()
+    const calls: string[] = []
+    host.compact = async member => { calls.push(member.id) }
+    const { team } = fixture(t, { initialAgents: 1, compactOnReview, compactOnRest }).start(async () => outcome, host)
+    await team.start()
+    await team.fork('a1', '渡口')
+    await team.rest('b1', submission, signal())
+    assert.equal(team.requestReview(), true)
+    await until(() => team.status().phase === 'generating' && !team.isCompacting('session-b1'))
+    assert.deepEqual(calls, [...(compactOnRest ? ['b1'] : []), ...(compactOnReview ? ['a1'] : [])])
+  }
 })
 
 test('team step threshold starts settling and waits for every working member', async t => {

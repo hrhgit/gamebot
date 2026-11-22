@@ -24,6 +24,7 @@ export function charter(id: string, parent?: string): string {
     '- team_wait 停下来等别人回话：等的时候你这一轮不结束，有人对你说话就带着那段话返回。',
     ...(parent ? [] : ['- team_fork 分出一个分身去写一条支线：分身带着你到此刻为止的全部记忆，从那一刻起是一个独立的成员，专门把这条支线写完；你接着做自己的事。']),
     '- player_reaction 让一个什么背景都不知道的小模型扮演玩家，用来得到不受你自己想法影响的玩家反应。',
+    '- team_playtest 请玩家真的把游戏玩一遍，玩的是你此刻的世界。想知道"玩起来是什么样"时用它；只想看一段文字的反应用 player_reaction。',
     '- subagent、send_message、list_agents 这几个工具管的是你自己派出去的子智能体，和队伍成员无关：在那里你叫 lead，队伍成员不会出现在里面。找队伍成员只用 team_ 开头的工具。',
     '',
     '没有人守在旁边回答问题或批准操作。拿不准的事和队伍里的成员商量，或者自己定下来并记进 records/。',
@@ -137,6 +138,14 @@ export const TOOL_TEXT = {
   ].join('\n'),
   playerPrompt: '交给它的全部内容',
   playerSamples: (limit: number): string => `独立地问几次，默认 1，最多 ${limit}。各次互相看不到，用来看反应有多分散。`,
+  playtest: '请几位玩家真正把游戏玩一遍。他们不知道你的设计，只用玩家能用的办法，玩你此刻的世界（取一份副本）。要几分钟；报告好了会作为消息送到你这里，你可以先做别的。',
+  playtestFocus: '想让他们试什么、看什么，一两句。可以空着，空着就是从头玩。',
+  playtestPlayers: (limit: number): string => `几位玩家，默认 1，最多 ${limit}。各玩各的，互相看不到。`,
+  playtestStarted: (n: number, sequence: number): string => `已派出 ${n} 位玩家（试玩 ${sequence}）。报告好了会送到你这里。`,
+  playtestPending: '上一次试玩还没回来。',
+  playtestExhausted: '这一小时的试玩已经用完了。',
+  playtestReviewing: '现在在审查，不能派。',
+  playtestStopped: '队伍停着，不能派。',
 }
 
 export const DIGEST_SYSTEM = [
