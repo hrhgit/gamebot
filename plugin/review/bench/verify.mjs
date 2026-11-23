@@ -1,4 +1,6 @@
 // 用另一份世界执行同一快照上的同一动作。
+import { existsSync } from 'node:fs'
+import { join } from 'node:path'
 import { isDeepStrictEqual as equal } from 'node:util'
 import { diffText, repeatComparable, resultRecord } from './actions.mjs'
 import { openWorld } from './kit-loader.mjs'
@@ -26,7 +28,9 @@ function diceOnlyText(before, after) {
 }
 
 export async function verify(round, world, kit, out = round) {
-  const engine = await openWorld(world, { kit })
+  const play = join(round, 'play')
+  const frozenKit = kit ?? (existsSync(play) ? join(play, 'checks', 'kit') : undefined)
+  const engine = await openWorld(world, { kit: frozenKit })
   const sources = new Map([[engine.root, Promise.resolve(engine)]])
   const issues = roundRecords(round, 'issues.jsonl').filter(({ entry }) => entry.kind === 'issue')
   const rows = []
@@ -40,7 +44,7 @@ export async function verify(round, world, kit, out = round) {
       if (!entry.option) throw new Error('现场记录未指向具体选项，无法执行同一步')
       if (!entry.option.identity) {
         if (!entry.world) throw new Error('旧记录缺少原游戏目录，请在原版重新保存现场')
-        if (!sources.has(entry.world)) sources.set(entry.world, openWorld(entry.world, { kit: entry.kit }))
+        if (!sources.has(entry.world)) sources.set(entry.world, openWorld(entry.world, { kit: frozenKit ?? entry.kit }))
         snapshot = (await sources.get(entry.world)).restore(snapshot)
       }
       const state = engine.restore(snapshot)

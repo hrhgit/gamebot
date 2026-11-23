@@ -7,9 +7,10 @@ import { fileURLToPath } from 'node:url'
 import { test } from 'node:test'
 import { grantReviewWorkspace } from '../src/dsh/review_host.ts'
 import { BENCH_DIR, copyFiles, inventory, readJSON, readText, writeFile, writeJSON } from '../src/review/files.ts'
+import { ReviewGate } from '../src/review/gate.ts'
 import { createReviewRunner } from '../src/review/runner.ts'
 import { DEFAULT_REVIEW_OPTIONS, type ReviewHost, type ReviewSession } from '../src/review/types.ts'
-import type { RunCheckProcess } from '../src/team/checks.ts'
+import { baseResult, type RunCheckProcess } from '../src/team/checks.ts'
 
 const source = resolve(process.env.GAMEBOT_REVIEW_MERGE
   ?? fileURLToPath(new URL('../../review/r1/merge', import.meta.url)))
@@ -21,6 +22,48 @@ const run: RunCheckProcess = (args, cwd, timeout, signal) => new Promise((done, 
     done({ code: error ? typeof error.code === 'number' ? error.code : null : 0, stdout, stderr,
       timedOut: Boolean(error?.killed), truncated: error?.code === 'ERR_CHILD_PROCESS_STDIO_MAXBUFFER' })
   })
+})
+
+// Real material stays read-only. Only the scratch worlds and reports are writable.
+const historicalRound = process.env.GAMEBOT_REVIEW_R1
+test('r1 original author checks, generation and visible text against the historical gate', {
+  skip: !historicalRound && '通过 GAMEBOT_REVIEW_R1 指定已归档的轮目录', timeout: 600_000,
+}, async t => {
+  const dir = realpathSync(historicalRound!)
+  const play = join(dir, 'play')
+  const fix = join(dir, 'fix')
+  const parent = realpathSync(tmpdir())
+  const reports = mkdtempSync(join(parent, 'gamebot-r1-gate-'))
+  t.after(() => {
+    assert.equal(dirname(realpathSync(reports)), parent)
+    assert.match(basename(reports), /^gamebot-r1-gate-/)
+    rmSync(reports, { recursive: true })
+  })
+  const gate = new ReviewGate(dir, reports, play, fix, dirname(dirname(dir)), run, run, t.signal)
+  const before = inventory(play)
+  const after = inventory(fix)
+  const old = readJSON<{ issues: Array<{ message: string; files: string[] }> }>(join(dir, 'reports/gate.json'))!
+  assert.equal(old.issues.length, 4)
+  const guarded = await gate.guard(before, after)
+  const checks = await gate.compare(before, after)
+  const report = readJSON<{ generation: { consistent: boolean; differences: unknown[]; baseline: { differences: unknown[] } };
+    text: { changed: unknown[]; added: unknown[] } }>(join(reports, 'guard.json'))!
+  const originals = readJSON<Array<{ name: string; ok: boolean }>>(join(reports, 'checks-original-on-fix.json'))!
+  const revised = readJSON<Array<{ name: string; ok: boolean }>>(join(reports, 'checks-revised.json'))!
+  console.log(JSON.stringify({ old: old.issues, guard: guarded, checks: checks.map(({ message, files }) => ({ message, files })),
+    generation: report.generation.differences, baseline: report.generation.baseline.differences,
+    text: [report.text.changed.length, report.text.added.length],
+    authors: originals.map(row => [row.name, row.ok, revised.find(check => check.name === row.name)?.ok]) }))
+  assert.deepEqual(guarded, [])
+  assert.ok(report.generation.consistent)
+  assert.deepEqual([report.text.changed.length, report.text.added.length], [0, 0])
+  for (const file of ['checks/a1-story.mjs', 'checks/a2-drive.mjs']) {
+    assert.ok(originals.find(row => row.name === file)?.ok)
+    assert.ok(revised.find(row => row.name === file)?.ok)
+  }
+  assert.deepEqual(checks.filter(row => row.files.some(file => file !== 'checks/base.mjs')), [])
+  assert.deepEqual(inventory(play), before)
+  assert.deepEqual(inventory(fix), after)
 })
 
 for (const realFix of [false, true]) test(realFix
@@ -44,10 +87,14 @@ for (const realFix of [false, true]) test(realFix
   const gameBase = join(workDir, baseCheck)
   if (realFix) writeFile(gameBase, readText(fileURLToPath(new URL('../seed/checks/base.mjs', import.meta.url))))
   let revisedBaseRuns = 0
+  let revisedFailures: string[] = []
   const check: RunCheckProcess = async (args, cwd, timeout, signal, base) => {
     if (base && readText(args[0]!).includes('review-fixture-base-executed')) {
       const outcome = await run(args, cwd, timeout, signal, base)
       assert.match(outcome.stderr, /review-fixture-base-executed/)
+      const parsed = baseResult(outcome)
+      assert.ok(parsed, outcome.stderr)
+      revisedFailures = parsed.checks.filter(row => !row.ok).map(row => `修订版基础检查 ${row.name}（${row.title}）未通过`)
       revisedBaseRuns++
       return outcome
     }
@@ -121,7 +168,9 @@ for (const realFix of [false, true]) test(realFix
     turn: () => ({ status: 'idle' }),
     async stop() {},
   }
-  const runner = createReviewRunner(DEFAULT_REVIEW_OPTIONS, { host, check, pollMs: 1,
+  // The scripted fixer submits one version. Its revised checker can expose
+  // existing defects in this historical game. Exercise advisory merge here.
+  const runner = createReviewRunner({ ...DEFAULT_REVIEW_OPTIONS, reviewGateRetries: 0 }, { host, check, pollMs: 1,
     ...(realFix && { prepareWorkspace: grantReviewWorkspace }),
   })
   const result = await runner({
@@ -165,7 +214,7 @@ for (const realFix of [false, true]) test(realFix
         const row = value as { generation: unknown; text: unknown; files: unknown }
         return { generation: row.generation, text: row.text, files: row.files }
       }
-      if (file === 'generation.json') return (value as Array<{ file: string; code: number }>).map(({ file, code }) => ({ file, code }))
+      if (file === 'generation.json') return value
       if (file === 'gate.json') return result.gate
       return value ?? readText(path).trim().split(/\r?\n/).slice(0, 4).join('\n')
     }
@@ -180,7 +229,8 @@ for (const realFix of [false, true]) test(realFix
     console.log('reports 摘要\n' + JSON.stringify(list(reports), null, 2))
     console.log('反馈文档全文\n' + feedback)
   }
-  assert.equal(result.gate.passed, true, JSON.stringify({ gate: result.gate,
+  assert.deepEqual(result.gate.reasons, revisedFailures)
+  assert.equal(result.gate.passed, revisedFailures.length === 0, JSON.stringify({ gate: result.gate,
     failures: readJSON<{ fixer: { error?: string }; players: Array<{ name: string; error?: string }> }>(join(dir, 'state.json'))?.players.filter(row => row.error),
     fixer: readJSON<{ fixer: { error?: string } }>(join(dir, 'state.json'))?.fixer.error }))
   assert.equal(result.merged, true)
@@ -190,7 +240,8 @@ for (const realFix of [false, true]) test(realFix
     assert.match(readText(join(reports, 'verify.json')), /反馈或状态不同/)
     assert.match(feedback, /## 已经改掉的逻辑问题[\s\S]*改为增加两格/)
     assert.doesNotMatch(feedback, /## 没能核实[\s\S]*等待计数和反馈/)
-    assert.equal(revisedBaseRuns, 2)
+    assert.equal(revisedBaseRuns, 1)
+    for (const reason of revisedFailures) assert.ok(feedback.includes(reason), feedback)
     assert.equal(readText(join(teamDir, baseCheck)), readText(join(dir, 'fix', baseCheck)))
   } else {
     assert.equal(readText(join(workDir, 'tools/review-fixture.mjs')), 'export const reviewed = true\n')

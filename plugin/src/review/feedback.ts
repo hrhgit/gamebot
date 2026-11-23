@@ -1,12 +1,14 @@
-import { join } from 'node:path'
-import { localFile, readJSON, readText, writeJSON } from './files.ts'
-import type { FixedIssue, Verification } from './gate.ts'
+import { copyFileSync, existsSync, mkdirSync, renameSync } from 'node:fs'
+import { dirname, join } from 'node:path'
+import { localFile, readJSON, readText, scratch, writeJSON } from './files.ts'
+import { issueLine, type FixedIssue, type GateIssue, type Verification } from './gate.ts'
 
 export interface Issue {
   id: string
   kind: 'issue' | 'same' | 'good'
   title?: string
   details?: string
+  snapshot?: string
   recent?: Array<{ label?: string } | string>
   place?: { name?: string }
   option?: { targetName?: string; label?: string }
@@ -20,6 +22,36 @@ export function issues(dir: string, names: readonly string[], file = 'issues.jso
       return typeof entry?.id === 'string' ? [{ name, entry }] : []
     } catch { return [] } // Ignore an incomplete append.
   }))
+}
+
+// Publish both the issue logs and the snapshots they reference in one rename.
+export function freezeRecords(dir: string, names: string[], destination: string): void {
+  if (existsSync(destination)) return
+  mkdirSync(dirname(destination), { recursive: true })
+  const stage = scratch(dirname(destination))
+  try {
+    const frozen = join(stage.dir, 'records')
+    mkdirSync(join(frozen, 'players'), { recursive: true })
+    for (const name of names) {
+      const source = localFile(dir, `players/${name}`)
+      const target = localFile(frozen, `players/${name}`)
+      mkdirSync(target, { recursive: true })
+      for (const file of ['issues.jsonl', 'good.jsonl']) {
+        const log = localFile(source, file)
+        if (existsSync(log)) copyFileSync(log, localFile(target, file))
+      }
+      const snapshots = new Set(issues(frozen, [name]).map(({ entry }) => entry.snapshot))
+      for (const file of snapshots) {
+        if (typeof file !== 'string' || !file) continue
+        const snapshot = localFile(source, file)
+        if (!existsSync(snapshot)) continue
+        const copy = localFile(target, file)
+        mkdirSync(dirname(copy), { recursive: true })
+        copyFileSync(snapshot, copy)
+      }
+    }
+    renameSync(frozen, destination)
+  } finally { stage.remove() }
 }
 
 function formatIssues(rows: Issue[]): string {
@@ -65,18 +97,21 @@ export interface FeedbackInput {
   names: string[]
   branches: string[]
   privateLabels: string[]
-  passed: boolean
-  useDraft: boolean
+  recordsDir: string
+  merged: boolean
+  unresolved?: GateIssue[]
+  omitted?: string[]
   missing: string[]
   pending: string[]
   unverified: Verification[]
+  frontierWarnings?: string[]
   verified?: FixedIssue[]
   editNotes?: string[]
   kitProblem?: string
 }
 
 export function feedback(input: FeedbackInput): { text: string; branchIssues: Record<string, string> } {
-  const { dir, names, privateLabels, passed, useDraft, missing, pending, unverified } = input
+  const { dir, recordsDir, names, privateLabels, merged, missing, pending, unverified } = input
   const audit: Array<{ from: string; to: string; count: number }> = []
   function cleanse(value: string): string {
     const replace = (match: RegExp, to: string) => {
@@ -97,27 +132,31 @@ export function feedback(input: FeedbackInput): { text: string; branchIssues: Re
     replace(/合并关口|过关口|关口(?:未过|结果|检查|失败|未通过|没通过|没过|未能通过|未能完成)|通过关口/g, '这一轮')
     return value
   }
-  const draft = useDraft ? readText(localFile(dir, 'sol/feedback.md')).trim() : ''
+  const unchecked = [...(merged ? unverified : []), ...(input.frontierWarnings ?? []).map((reason, index) =>
+    ({ id: `分支 ${index + 1}`, title: undefined, status: '无法对比', reason }))]
+  const draft = merged ? readText(localFile(dir, 'sol/feedback.md')).trim() : ''
   const sections = draft ? draftSections(draft) : [
-    '# 试玩记录', '', '## 试玩看到的问题', '', formatIssues(issues(dir, names).map(row => row.entry)),
-    '', '## 写得好的地方', '', formatIssues(issues(dir, names, 'good.jsonl').map(row => row.entry)),
+    '# 试玩记录', '', '## 试玩看到的问题', '', formatIssues(issues(recordsDir, names).map(row => row.entry)),
+    '', '## 写得好的地方', '', formatIssues(issues(recordsDir, names, 'good.jsonl').map(row => row.entry)),
   ].join('\n')
   const text = cleanse(input.kitProblem !== undefined ? [
     '这一轮没法试玩：`checks/kit` 不能用', input.kitProblem,
   ].filter(Boolean).join('\n\n') + '\n' : [
-    ...(!passed ? ['这一轮的修改没有合进来，下面只有试玩记下的问题。', ''] : []),
+    ...(!merged ? ['这一轮的修改没有合进来，下面只有试玩记下的问题。', ''] : []),
     sections, '',
-    ...(passed ? [
+    ...(merged ? [
       '## 已经改掉的逻辑问题', '',
       ...(input.verified?.length ? input.verified.map(row => `- ${row.id} · ${row.summary || '重做结果已有变化。'}`) : ['无已核实的修改。']), '',
       '## 合并时动到你们的地方', '',
       ...(input.editNotes?.length ? input.editNotes.map(row => `- ${row}`) : ['无。']), '',
     ] : []),
+    ...(merged && input.unresolved?.length ? ['## 合并时仍未解决的问题', '', ...input.unresolved.map(issueLine), ''] : []),
+    ...(input.omitted?.length ? ['## 未合并的越界文件', '', ...input.omitted.map(file => `- ${file}`), ''] : []),
     ...(missing.length ? ['## 可能卡死', '', '以下是在玩家判定一律失败的设定下、在搜索范围内没找到的结果，不等于一定走不到。', '', ...missing.map(line => `- ${line}`), ''] : []),
     ...(pending.length ? ['## 没走到的地方', '', ...pending.map(line => `- ${line}`), ''] : []),
-    ...(unverified.length ? ['## 没能核实', '', ...unverified.map(row => `- ${row.title ?? row.id}：${row.reason ?? row.status}`), ''] : []),
+    ...(unchecked.length ? ['## 没能核实', '', ...unchecked.map(row => `- ${row.title ?? row.id}：${row.reason ?? row.status}`), ''] : []),
   ].join('\n'))
-  const raw = useDraft ? readJSON<unknown>(localFile(dir, 'sol/branch-issues.json')) : undefined
+  const raw = merged ? readJSON<unknown>(localFile(dir, 'sol/branch-issues.json')) : undefined
   const branchIssues = raw && typeof raw === 'object' && !Array.isArray(raw) && Object.values(raw).every(value => typeof value === 'string')
     ? Object.fromEntries(Object.entries(raw).filter(([id, value]) => input.branches.includes(id) && typeof value === 'string' && value.trim())
       .map(([id, value]) => [id, cleanse(value as string)])) : {}

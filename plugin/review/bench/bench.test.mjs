@@ -666,9 +666,9 @@ testWorlds('换到 fix 或 merge 后旧编号失效，并保护游戏路径和�
 testWorlds('guard 在 fix 和 merge 的临时副本发现旧产物和越界文件', ({ directory, temp }) => {
   const copy = join(temp, 'stale-world')
   cpSync(directory, copy, { recursive: true })
-  const stale = 'data/world/99_stale.json'
+  const handwritten = 'data/world/99_manual.json'
   const generated = 'data/world/10_locations.json'
-  writeJSON(join(copy, stale), { names: { 'loc:capital': '旧的地名' } })
+  writeJSON(join(copy, handwritten), { names: { 'loc:capital': '旧的地名' } })
   const locations = readJSON(join(copy, generated))
   locations.locations['loc:village_road_fork'].afterFirstNight = '这是直接写入运行时数据的原文。'
   writeJSON(join(copy, generated), locations)
@@ -680,13 +680,15 @@ testWorlds('guard 在 fix 和 merge 的临时副本发现旧产物和越界文�
   assert.equal(failed.status, 1)
   assert.match(failed.stdout, /生成一致性有差异/)
   const report = readJSON(join(root, 'guard.json'))
-  assert.deepEqual(report.generation.differences, [{ file: generated, change: '修改' }, { file: stale, change: '删除' }])
+  // The new handwritten part feeds the bundle. Only the generated locations and the stale bundle mismatch.
+  assert.deepEqual(report.generation.differences, [{ file: generated, change: '修改' }, { file: 'web/world-data.js', change: '修改' }])
+  assert.ok(report.files.some(row => row.file === handwritten && row.change === '新增'))
   assert.ok(report.files.some(row => row.file === 'checks/unused.json' && row.outsideLogicScope))
   assert.ok(report.files.some(row => row.file === 'content/voice_examples.json'))
   assert.ok(report.text.unpaired.some(row => row.file === 'content/voice_examples.json'))
   assert.ok(report.text.added.every(row => row.after !== '这句只用作创作样例。'))
   assert.ok(report.text.added.some(row => row.file === generated && row.after === '这是直接写入运行时数据的原文。'))
-  assert.equal(readJSON(join(copy, stale)).names['loc:capital'], '旧的地名')
+  assert.equal(readJSON(join(copy, handwritten)).names['loc:capital'], '旧的地名')
   writeFileSync(join(copy, 'content', 'items.json'), '{')
   const brokenOut = join(temp, 'broken-build-report')
   const broken = run(brokenOut, 'guard', '--base', directory, '--world', copy)

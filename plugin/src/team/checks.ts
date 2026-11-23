@@ -27,6 +27,7 @@ interface BaseCheck {
   title: string
   ok: boolean
   problems: string[]
+  problemItems?: string[]
   total: number
 }
 
@@ -106,6 +107,7 @@ export function baseResult(process: CheckProcess): BaseResult | null {
     if (names.size !== result.checks.length || !requiredChecks.every(name => names.has(name))
       || !result.checks.every(check => typeof check.name === 'string' && check.name.length > 0
       && typeof check.ok === 'boolean' && typeof check.title === 'string' && Number.isSafeInteger(check.total)
+      && (check.problemItems === undefined || (Array.isArray(check.problemItems) && check.problemItems.every(text => typeof text === 'string')))
       && Array.isArray(check.problems) && check.problems.every(text => typeof text === 'string'))) return null
     const { count, counted } = result.rules
     if (count === null && counted === null) return result
@@ -138,8 +140,9 @@ function markdown(result: CheckResult): string {
   if (result.baseError) lines.push(result.baseError)
   for (const check of result.base?.checks ?? []) {
     lines.push(`### ${check.ok ? '通过' : '未通过'} · ${check.title}`, '')
-    for (const problem of check.problems) lines.push(`- ${problem}`)
-    if (check.total > check.problems.length) lines.push(`- 另有 ${check.total - check.problems.length} 条问题`)
+    const shown = check.problems.slice(0, 20)
+    for (const problem of shown) lines.push(`- ${problem.length > 1000 ? problem.slice(0, 1000) + '…' : problem}`)
+    if (check.total > shown.length) lines.push(`- 另有 ${check.total - shown.length} 条问题`)
     if (!check.ok) lines.push('')
   }
   lines.push(`规则条数：${result.base?.rules.count ?? '未取得'}`, '', '## 成员的检查', '')

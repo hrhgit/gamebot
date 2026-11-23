@@ -11,7 +11,7 @@ import {
 } from './prompts.ts'
 import { TeamPlaytests } from './playtests.ts'
 import { Records } from './records.ts'
-import { abortable, type ReviewProgress } from '../review/types.ts'
+import { abortable, REVIEW_CANCELLED, type ReviewProgress } from '../review/types.ts'
 import type {
   BranchRecord, BranchSubmission, BranchVerdict, Digest, Line, Member, MemberView, Message, ReviewOutcome,
   ReviewRunner, TeamHost, TeamModels, TeamOptions, TeamPhase, TeamQueueEntry, TeamStatus,
@@ -640,7 +640,7 @@ export class Team {
       this.checks?.cancel()
     }
     this.save()
-    this.reviewAbort?.abort()
+    this.reviewAbort?.abort(REVIEW_CANCELLED)
     this.advanceReview()
     return true
   }
@@ -709,7 +709,7 @@ export class Team {
     if (this.review.phase === 'reviewing') {
       const abort = new AbortController()
       this.reviewAbort = abort
-      if (this.review.abortRequested) abort.abort()
+      if (this.review.abortRequested) abort.abort(REVIEW_CANCELLED)
       const outcome: ReviewOutcome = { round: this.review.round }
       const compacting = this.options.compactOnReview && !abort.signal.aborted
         ? Promise.all(this.live().filter(({ member }) => !member.parent && !this.review.compacted?.includes(member.id))
@@ -731,8 +731,10 @@ export class Team {
       if (!this.current(run)) return
       if (outcome.result?.mergeError) {
         this.review.last = outcome
-        this.review.phase = 'generating'
-        this.review.abortRequested = false
+        if (!outcome.result.rollbackPending) {
+          this.review.phase = 'generating'
+          this.review.abortRequested = false
+        }
         this.reviewProgress = null
         this.resetReviewCounts(null)
         this.stop('合并出错，等待主人处理')
@@ -740,7 +742,7 @@ export class Team {
       }
       if (this.review.abortRequested) {
         if (!outcome.result?.merged) {
-          if (outcome.result?.gate.reasons[0] !== '中止') delete outcome.result
+          if (!outcome.result?.feedbackPath && outcome.result?.gate.reasons[0] !== '中止') delete outcome.result
           outcome.aborted = true
         }
         this.review.abortRequested = false

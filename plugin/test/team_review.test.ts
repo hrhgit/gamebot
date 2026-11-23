@@ -5,6 +5,7 @@ import { basename, dirname, join } from 'node:path'
 import { test, type TestContext } from 'node:test'
 import type { IncomingMessage, ServerResponse } from 'node:http'
 import { setTimeout as sleep } from 'node:timers/promises'
+import { REVIEW_CANCELLED } from '../src/review/types.ts'
 import { Config } from '../src/dsh/plugin.ts'
 import { registerHttp, type WebServerLike } from '../src/dsh/http.ts'
 import { DEFAULT_TEAM_OPTIONS, Team, charter } from '../src/team/index.ts'
@@ -1030,4 +1031,44 @@ test('capacity refuses forks and runs restored branch reviews and wake requests 
   assert.match(resumed.host.heard('b1').at(-1)!, /请回来看一下旧铃/)
   assert.equal(member(resumed.team, 'b2').resting, true)
   assert.equal(member(resumed.team, 'b3').resting, true)
+})
+
+test('starting the team after a locked rollback resumes the same round and hands back its existing feedback', async t => {
+  const f = fixture(t)
+  const rounds: number[] = []
+  const result = { ...outcome, feedbackPath: 'records/review-locked-r1.md' }
+  const runner: ReviewRunner = async ({ round }) => {
+    rounds.push(round)
+    return rounds.length === 1 ? { ...result, mergeError: ['EPERM'], rollbackPending: true } : result
+  }
+  const first = f.start(runner)
+  await first.team.start()
+  first.team.requestReview()
+  await until(() => !first.team.isRunning)
+  assert.equal(first.team.status().phase, 'reviewing')
+  assert.equal(first.team.status().lastReview?.result?.feedbackPath, result.feedbackPath)
+  const next = f.start(runner)
+  await next.team.start()
+  await until(() => next.team.status().phase === 'generating')
+  assert.deepEqual(rounds, [1, 1])
+  assert.match(next.host.heard('a1').at(-1)!, /records\/review-locked-r1\.md/)
+})
+
+test('owner abort delivers the unmerged playtest feedback in the team handback', async t => {
+  const f = fixture(t)
+  let entered = false
+  const { team, host } = f.start(async ({ signal }) => {
+    entered = true
+    await new Promise<void>(resolve => signal.addEventListener('abort', () => resolve(), { once: true }))
+    assert.equal(signal.reason, REVIEW_CANCELLED)
+    return { ...outcome, gate: { passed: false, reasons: ['中止'] }, feedbackPath: 'records/review-frozen-r1.md' }
+  })
+  await team.start()
+  team.requestReview()
+  await until(() => entered)
+  team.abortReview()
+  await until(() => team.status().phase === 'generating')
+  assert.equal(team.status().lastReview?.aborted, true)
+  assert.equal(team.status().lastReview?.result?.feedbackPath, 'records/review-frozen-r1.md')
+  assert.match(host.heard('a1').at(-1)!, /records\/review-frozen-r1\.md/)
 })

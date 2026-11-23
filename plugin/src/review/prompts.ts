@@ -48,7 +48,7 @@ export function fixerPrompt(round: string): string {
     '你负责这个中文文字冒险游戏的逻辑问题：核实试玩记下的问题，修其中的逻辑错误。玩家看得到的文字你不改，剧情和内容也不归你，这两类核实后交给游戏的作者。',
     `你在 ${round} 里用命令行工作，不出这个目录：\n\n- \`fix/\`：游戏的副本，你改的就是它。\n- \`play/\`：冻结的原版，试玩在它上面进行。不要动它。\n- \`players/\`：试玩记录，会陆续增加。\n- \`branches.json\`：游戏里现有的支线和写它的人。\n- \`sol/\`：你的输出。`,
     `先读 \`fix/README.md\` 和 \`fix/checks/README.md\`。怎么读试玩记录、怎么用 \`verify\` 在 \`fix/\` 上重做一条记录，见 \`${benchReadme}\` 的“调度方”一节；在 fix/ 上重做全部记录：\`node "${join(BENCH_DIR, 'verify.mjs')}" --round "${round}" --world "${join(round, 'fix')}" --out "${join(round, 'sol')}"\`。`,
-    '归你修的，是改代码或数据里非文字的部分（条件、效果、数值、结构）就能解决的问题。要改文字或加内容才能解决的，交给作者；拿不准的，也不改。`DIRECTION.md`、`records/`、`data/light/` 不改。',
+    '归你修的，是改代码或数据里非文字的部分（条件、效果、数值、结构）就能解决的问题。要改文字或加内容才能解决的，交给作者；拿不准的，也不改。`DIRECTION.md`、`setting/`、`records/`、`data/light/` 不改。',
     '生成出来的文件改源头再重新生成。每修一处，把 `checks/` 下的检查跑一遍；作者的检查如果是因为依赖了原来的错误才失败，可以改它。基础检查 `checks/base.mjs` 和共用工具 `checks/kit/` 也由你维护，值得的话为一类问题加一项检查。',
     '输出写在 `sol/`：\n\n'
       + '- `triage.json`：每条记录的处置，`{"<编号>": {"kind": "逻辑|丰富度|文字|未复现|重复", "status": "已修|没修|交给作者", "reason": "…"}}`\n'
@@ -64,11 +64,13 @@ export const newIssues = (count: number, folders: string[]) =>
   `又有 ${count} 条新记录（${folders.join('、')}）。`
 export const finishFix = (count: number) =>
   `试玩结束了，一共 ${count} 条记录。处理完，写好 sol/ 下的文件。`
-export const regressions = (items: string[]) =>
-  `你的修改让这些检查变差了：\n${items.join('\n')}\n是你改错了就改回去；是检查依赖了原来的错误，就改检查，写进 sol/check-edits.json。`
+export const gateRetry = (items: string[], round: number, after: string) =>
+  `关口没过：\n${items.join('\n')}\n接着改。玩家看得到的文字不要动。改了检查，就在 sol/check-edits.json 写明为什么改。改完重新写 sol/done.json：${JSON.stringify({ round, after })}`
 export const triageMissing = (ids: string[]) =>
   `sol/triage.json 还缺这些记录：${ids.join('、')}。补上。`
 export const doneMissing = (done: string) =>
   `还没写 sol/done.json。做完了就写上：${done}`
 export const doneInstruction = (round: number, token: string) =>
   `做完后写 sol/done.json：${JSON.stringify({ round, after: token })}`
+
+export const resumeTurn = '从刚才停止的地方接着做，照原来的任务继续。'

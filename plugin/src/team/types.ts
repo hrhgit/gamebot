@@ -82,6 +82,7 @@ export interface ReviewResult {
   feedbackPath?: string
   merged: boolean
   mergeError?: string[]
+  rollbackPending?: boolean
   notStarted?: boolean
   triageMissing?: string[]
   warnings?: string[]

@@ -6,6 +6,7 @@ export interface ReviewOptions {
   reviewMaxHours: number
   reviewPlayerBudget: number
   reviewFixMinutes: number
+  reviewGateRetries: number
   reviewStopSeconds: number
   reviewFixer: PoolModel
   reviewPlayer: PoolModel
@@ -17,6 +18,7 @@ export const DEFAULT_REVIEW_OPTIONS: ReviewOptions = {
   reviewMaxHours: 2,
   reviewPlayerBudget: 60,
   reviewFixMinutes: 90,
+  reviewGateRetries: 3,
   reviewStopSeconds: 60,
   reviewFixer: { provider: 'magpie-responses', model: 'codex/gpt-6.2-sol', effort: 'high' },
   reviewPlayer: { provider: 'magpie-responses', model: 'codex/gpt-6-luna', effort: 'high' },
@@ -35,15 +37,17 @@ export interface ReviewSession {
   roundSignal?: AbortSignal
 }
 
-export type Turn = ({ status: 'working' | 'idle' } | { status: 'failed'; error: string }) & { activity?: number }
+export type Turn = ({ status: 'working' } | { status: 'idle'; interrupted?: boolean } | { status: 'failed'; error: string }) & { activity?: number }
+
+export const REVIEW_CANCELLED = Symbol('owner cancelled review')
 
 export interface ReviewHost {
   hasModel(model: PoolModel): Promise<boolean>
   create(spec: ReviewSession, signal: AbortSignal): Promise<string>
   restore(id: string, spec: ReviewSession, signal: AbortSignal): Promise<boolean>
-  send(id: string, text: string, signal: AbortSignal): Promise<void>
-  turn(id: string): Turn
-  stop(id: string): Promise<void>
+  send(id: string, text: string, signal: AbortSignal, recovering?: boolean): Promise<void>
+  turn(id: string, observeOnly?: boolean): Turn
+  stop(id: string): Promise<void | Extract<Turn, { status: 'failed' }>>
 }
 
 export interface ReviewProgress {

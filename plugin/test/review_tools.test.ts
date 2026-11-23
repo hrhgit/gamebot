@@ -97,3 +97,72 @@ test('the fixer uses ordinary workspace-write tools with the same hidden tools a
   assert.ok(!events.includes('sandbox/mode'))
   await host.stop(id)
 })
+
+test('review host reconciles gate retries with accepted inbox events even after the message has been consumed', async t => {
+  const team = join(tmpdir(), 'gamebot-review-inbox-test')
+  const roundDir = join(team, 'review/r1')
+  const spec: ReviewSession = { role: 'fixer', name: 'sol', roundDir, dir: join(roundDir, 'fix'), model: DEFAULT_REVIEW_OPTIONS.reviewFixer }
+  type Item = { content: { type: 'text'; text: string }[] }
+  const events: { type: string; data: { target: string; start: number; inserted: Item[]; removedCount?: number } }[] = []
+  let sent = 0
+  let flushes = 0
+  const agent = { id: 'session-test', status: 'idle', session: { header: { cwd: roundDir }, append() {} },
+    model: { select() {} }, ctx: { on() {}, tools: { restrict() { return () => {} } } },
+    cancel() {}, async whenIdle() {}, steer(message: Item) {
+      sent++
+      events.push({ type: 'agent/inbox/spliced', data: { target: 'next-step', start: 0, inserted: [message] } })
+    } }
+  const ctx = { on() {}, effect() {}, get: (name: string) => name === 'permissionPresets' ? { set() {} } : undefined,
+    sessionQuery: { async readSession() { return { events, inheritedEventCount: 0 } } },
+    sessions: { async flush() { flushes++; return true } }, llm: { async resolveModelInfo() { return {} } },
+    sessionController: { async resolveAgent() { return { agent } } },
+  } as unknown as Context
+  async function deliver(text: string, recovering: boolean) {
+    const host = createReviewHost(ctx, DEFAULT_REVIEW_OPTIONS, [], 100, team)
+    assert.equal(await host.restore(agent.id, spec, t.signal), true)
+    await host.send(agent.id, text, t.signal, recovering)
+    await host.stop(agent.id)
+  }
+  const first = '关口没过：\n改完重新写 sol/done.json：{"round":1,"after":"a"}'
+  await deliver(first, false)
+  await deliver(first, true)
+  assert.equal(sent, 1)
+  events.push({ type: 'agent/inbox/spliced', data: { target: 'next-step', start: 0, removedCount: 1, inserted: [] } })
+  await deliver(first, true)
+  assert.equal(sent, 1)
+  await deliver(first.replace('"a"', '"b"'), true)
+  assert.equal(sent, 2)
+  assert.equal(flushes, 4)
+})
+
+test('restored fixer distinguishes interrupted, completed and failed dsh turns before any new message', async t => {
+  const team = join(tmpdir(), 'gamebot-review-turn-result')
+  const roundDir = join(team, 'review/r1')
+  const spec: ReviewSession = { role: 'fixer', name: 'sol', roundDir, dir: join(roundDir, 'fix'), model: DEFAULT_REVIEW_OPTIONS.reviewFixer }
+  const agent = { id: 'session-reminder', status: 'idle', session: { header: { cwd: roundDir }, append() {} }, model: { select() {} },
+    ctx: { on() {}, tools: { restrict() { return () => {} } } }, steer() {}, cancel() {}, async whenIdle() {} }
+  for (const kind of ['interrupted', 'aborted', 'completed', 'error']) {
+    const ctx = { on() {}, effect() {}, get: (name: string) => name === 'permissionPresets' ? { set() {} } : undefined,
+      llm: { async resolveModelInfo() { return {} } }, sessions: { async flush() { return true } },
+      sessionController: { async resolveAgent() { return { agent } } },
+      sessionQuery: { async readSession() { return { inheritedEventCount: 0, events: [
+        { type: 'turn/start', data: { turn: 2 } }, { type: 'step/start', data: { turn: 2, step: 1 } },
+        { type: 'turn/end', data: { turn: 2, reason: { kind, error: { message: 'failed on disk' } } } },
+      ] } } },
+    } as unknown as Context
+    const host = createReviewHost(ctx, DEFAULT_REVIEW_OPTIONS, [], 100, team)
+    assert.equal(await host.restore(agent.id, spec, t.signal), true)
+    const observed = host.turn(agent.id)
+    if (kind === 'error') {
+      assert.equal(observed.status, 'failed')
+      assert.ok(observed.status === 'failed' && observed.error.includes('failed on disk'))
+    } else {
+      assert.equal(observed.status, 'idle')
+      assert.equal(observed.status === 'idle' && observed.interrupted, kind !== 'completed')
+      await host.send(agent.id, 'continue', t.signal)
+      const next = host.turn(agent.id)
+      assert.ok(next.status === 'idle' && !next.interrupted)
+    }
+    await host.stop(agent.id)
+  }
+})

@@ -11,6 +11,7 @@ import { basename, join, resolve } from 'node:path'
 import { setTimeout as wait } from 'node:timers/promises'
 import { BENCH_DIR, KIT_DIR, localFile, readJSON, readText, removeDeadLock, writeFile } from '../review/files.ts'
 import { processOutput } from '../review/gate.ts'
+import { resumeTurn } from '../review/prompts.ts'
 import { abortable, type ReviewHost, type ReviewOptions, type ReviewSession, type Turn } from '../review/types.ts'
 import { BLOCKED, EXHAUSTED } from '../team/fallback.ts'
 import { ModelPool, modelKey, type PoolModel } from '../team/pool.ts'
@@ -37,6 +38,8 @@ interface Live {
   route?: PoolModel
   error?: { message: string; kind?: 'quota' | 'blocked' }
   retry?: Promise<void>
+  interrupted?: boolean
+  endedWithError?: string
   controller: AbortController
   signal: AbortSignal
   cleanup(): void
@@ -47,7 +50,6 @@ const output = {
   render: (_args: unknown, text: string) => [{ type: 'text' as const, text }],
 } as const
 const message = (text: string) => createUserMessage({ content: [{ type: 'text', text }], source: { kind: 'user' } })
-const retryMessage = '从刚才停止的地方接着做，照原来的任务继续。'
 const errorMessage = (error: unknown) =>
   typeof error === 'object' && error !== null && 'message' in error ? String(error.message) : String(error)
 
@@ -224,9 +226,17 @@ export function createReviewHost(
     if (pending && !pending.signal.aborted) install(id, agent, pending.spec, pending.signal)
   })
 
-  ctx.on('session/event', session => {
+  ctx.on('session/event', (session, event) => {
     const slot = live.get(String(session.header.id))
-    if (slot) slot.last = Date.now()
+    if (!slot) return
+    slot.last = Date.now()
+    if (event.type === 'turn/start') delete slot.endedWithError
+    if (event.type === 'turn/end') {
+      const { reason } = event.data
+      slot.endedWithError = reason.kind === 'error' ? errorMessage(reason.error) : undefined
+      slot.interrupted = reason.kind === 'aborted' || reason.kind === 'interrupted'
+      if (reason.kind === 'error') slot.error ??= reviewFailure(reason.error)
+    }
   })
   ctx.on('agent/error', ({ agent, error }) => {
     const slot = live.get(String(agent.id))
@@ -294,38 +304,65 @@ export function createReviewHost(
         signal.throwIfAborted()
         if ('error' in resolved || resolve(resolved.agent.session.header.cwd ?? '') !== resolve(spec.roundDir)) return false
         install(id, resolved.agent, spec, signal)
+        if (spec.role === 'fixer' && resolved.agent.status === 'idle') {
+          const history = await abortable(ctx.sessionQuery.readSession(SessionId(id)), signal)
+          const events = history.events.slice(history.inheritedEventCount)
+          const last = events.findLast(event => event.type === 'turn/end' || event.type === 'turn/start'
+            || event.type === 'user/message' || (event.type === 'agent/inbox/spliced' && (event.data.inserted.length > 0 || event.data.outcome === 'canceled')))
+          const slot = live.get(id)!
+          const reason = last?.type === 'turn/end' ? last.data.reason : undefined
+          slot.interrupted = !!last && (!reason || reason.kind === 'interrupted' || reason.kind === 'aborted')
+          if (reason?.kind === 'error') slot.error ??= reviewFailure(reason.error)
+        }
         return true
       } finally { opening.delete(id) }
     },
-    async send(id, text, signal) {
+    async send(id, text, signal, recovering) {
       const slot = live.get(id)
       if (!slot) throw new Error('会话已消失')
       const combined = AbortSignal.any([slot.signal, signal])
       if (slot.retry) await abortable(slot.retry, combined)
+      if (recovering) {
+        // The done token identifies this particular request, even after inbox consumption.
+        const history = await abortable(ctx.sessionQuery.readSession(SessionId(id)), combined)
+        const accepted = history.events.slice(history.inheritedEventCount).some(event => {
+          const messages = event.type === 'agent/inbox/spliced' ? event.data.inserted : event.type === 'user/message' ? [event.data] : []
+          return messages.some(item => item.content.length === 1 && item.content[0]?.type === 'text' && item.content[0].text === text)
+        })
+        if (accepted) {
+          if (!await abortable(ctx.sessions.flush(slot.agent.session), combined)) throw new Error('审查会话收件箱未确认落盘')
+          return
+        }
+      }
       if (slot.agent.status === 'idle') await pick(slot, combined)
       combined.throwIfAborted()
       delete slot.error
+      delete slot.endedWithError
+      delete slot.interrupted
       slot.last = Date.now()
       slot.agent.steer(message(text))
       if (!await abortable(ctx.sessions.flush(slot.agent.session), combined)) throw new Error('审查会话收件箱未确认落盘')
       if (existsSync(retryFile(slot))) unlinkSync(retryFile(slot))
     },
-    turn(id): Turn {
+    turn(id, observeOnly = false): Turn {
       const slot = live.get(id)
       if (!slot) return { status: 'failed', error: '找不到会话' }
-      if (slot.retry || slot.agent.status === 'running') return { status: 'working', activity: slot.retry ? Date.now() : slot.last }
       const failure = slot.error
-      if (!failure) return { status: 'idle', activity: slot.last }
+      if (observeOnly && failure && !slot.retry) return { status: 'failed', error: failure.message, activity: slot.last }
+      if (slot.retry || slot.agent.status === 'running') return { status: 'working', activity: slot.retry ? Date.now() : slot.last }
+      if (!failure) return { status: 'idle', activity: slot.last, interrupted: slot.interrupted }
       const route = slot.route ?? slot.spec.model
       if (failure.kind) {
         if (failure.kind === 'blocked') pool.block(route, '提供方拒绝请求')
         else pool.rest(route)
         const file = retryFile(slot)
-        writeFile(file, retryMessage)
+        writeFile(file, resumeTurn)
         slot.retry = pick(slot, slot.signal).then(async () => {
           slot.signal.throwIfAborted()
           delete slot.error
-          slot.agent.steer(message(retryMessage))
+          delete slot.endedWithError
+          delete slot.interrupted
+          slot.agent.steer(message(resumeTurn))
           if (!await abortable(ctx.sessions.flush(slot.agent.session), slot.signal)) throw new Error('重试消息未确认落盘')
           unlinkSync(file)
         }).catch(() => { slot.error = { message: '当前没有可继续这一会话的模型' } }).finally(() => { delete slot.retry })
@@ -350,6 +387,7 @@ export function createReviewHost(
       await abortable(slot.agent.whenIdle(), timeout)
       slot.cleanup()
       if (live.get(id) === slot) live.delete(id)
+      if (slot.endedWithError !== undefined) return { status: 'failed', error: slot.endedWithError }
     },
   }
 }

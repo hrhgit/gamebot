@@ -8,6 +8,9 @@ import { fileURLToPath } from 'node:url'
 import { promisify } from 'node:util'
 import { test, type TestContext } from 'node:test'
 import type { Context } from '@deepseek-ai/cordis'
+import { ReviewGate } from '../src/review/gate.ts'
+import { writeFile, writeJSON } from '../src/review/files.ts'
+import { TeamChecks } from '../src/team/checks.ts'
 import { sandboxedChecks } from '../src/dsh/check_runner.ts'
 import type { RunCheckProcess } from '../src/team/checks.ts'
 import { DEFAULT_TEAM_OPTIONS, Team, type TeamHost } from '../src/team/index.ts'
@@ -36,7 +39,7 @@ function world(t: TestContext) {
 }
 
 function api(cwd: string, config: {
-  slots?: number; words?: number; sameReply?: boolean; random?: boolean; badRule?: boolean; output?: string
+  slots?: number; words?: number; sameReply?: boolean; random?: boolean; badRule?: boolean; ruleProblems?: string[]; output?: string
   mapMissing?: boolean; map?: unknown
   brokenNew?: boolean; rulesUnavailable?: boolean
 } = {}) {
@@ -463,4 +466,65 @@ test('sandbox adapter confines the checker, all API processes, the grammar and m
   assert.match((await run(['member.mjs'], cwd, 8000, signal, false)).stdout, /成员检查/)
   assert.deepEqual(wrapped.map(argv => argv[1]).sort(), [base, 'api.mjs', 'api.mjs', 'api.mjs', 'grammar/parse.mjs', 'checks/kit/selftest.mjs', 'member.mjs'].sort())
   await assert.rejects(sandboxedChecks({ get: () => undefined } as unknown as Context)([base], cwd, 8000, signal, true), /沙箱服务不可用/)
+})
+
+test('base JSON compares every problem past twenty, while the CLI and team report keep their original limit', async t => {
+  const { cwd: play, dir } = world(t)
+  const root = join(play, '..')
+  const fix = join(root, 'fix')
+  const reports = join(root, 'reports')
+  mkdirSync(reports)
+  const original = Array.from({ length: 26 }, (_, index) => 'broken exit ' + String(index + 1).padStart(2, '0'))
+  writeFile(join(play, 'checks/kit/selftest.mjs'), [
+    "import { readFileSync } from 'node:fs'",
+    "console.log(JSON.parse(readFileSync('kit-errors.json')).join('\\n'))",
+    'process.exitCode = 1',
+  ].join('\n'))
+  writeJSON(join(play, 'kit-errors.json'), original)
+  cpSync(play, fix, { recursive: true })
+  const { checks } = await inspect(play)
+  assert.deepEqual(checks.kit.problems, original)
+  const { stdout } = await execute(process.execPath, [base, '--world', play])
+  assert.match(stdout, /broken exit 20/)
+  assert.doesNotMatch(stdout, /broken exit 21/)
+  assert.match(stdout, /另有 6 条问题/)
+  const run: RunCheckProcess = async (args, cwd) => {
+    const { stdout, stderr } = await execute(process.execPath, args, { cwd })
+    return { code: 0, stdout, stderr, timedOut: false, truncated: false }
+  }
+  const compare = () => new ReviewGate(root, reports, play, fix, dir, run, run, t.signal, base).compare()
+  writeJSON(join(fix, 'kit-errors.json'), [...original].reverse())
+  assert.deepEqual(await compare(), [])
+  writeJSON(join(fix, 'kit-errors.json'), [...original.slice(0, -1), 'new broken exit'])
+  const issues = await compare()
+  assert.deepEqual(issues.map(row => row.output), ['new broken exit'])
+  mkdirSync(dir, { recursive: true })
+  const team = new TeamChecks({ ...DEFAULT_TEAM_OPTIONS, dir, workDir: play }, run)
+  await team.run(true, () => true, () => true)
+  const markdown = readFileSync(join(play, 'records/checks.md'), 'utf8')
+  assert.match(markdown, /broken exit 20/)
+  assert.doesNotMatch(markdown, /broken exit 21/)
+  assert.match(markdown, /另有 6 条问题/)
+})
+
+test('resolving one problem in a rule preserves the other item and reports only newly introduced diagnostics', async t => {
+  const { cwd: play, dir } = world(t)
+  const root = join(play, '..'), fix = join(root, 'fix'), reports = join(root, 'reports')
+  mkdirSync(reports)
+  api(play, { ruleProblems: ['缺少条件', '旧问题；包括细节'] })
+  cpSync(play, fix, { recursive: true })
+  const parsed = await inspect(play)
+  assert.deepEqual(parsed.checks.rules.problemItems, ['test_rule：缺少条件', 'test_rule：旧问题；包括细节'])
+  const { stdout } = await execute(process.execPath, [base, '--world', play])
+  assert.match(stdout, /test_rule：缺少条件；旧问题；包括细节/)
+  const run: RunCheckProcess = async (args, cwd) => {
+    const { stdout, stderr } = await execute(process.execPath, args, { cwd })
+    return { code: 0, stdout, stderr, timedOut: false, truncated: false }
+  }
+  const compare = () => new ReviewGate(root, reports, play, fix, dir, run, run, t.signal, base).compare()
+  api(fix, { ruleProblems: ['旧问题；包括细节'] })
+  assert.deepEqual(await compare(), [])
+  api(fix, { ruleProblems: ['旧问题；包括细节', '新问题；保持一条'] })
+  const issues = await compare()
+  assert.deepEqual(issues.map(row => row.entries), [['test_rule：新问题；保持一条']])
 })

@@ -1,4 +1,4 @@
-// JSON result: { ok, at (ISO), checks: [{ name, title, ok, problems (up to 20), total }],
+// JSON result: { ok, at (ISO), checks: [{ name, title, ok, problems, total }],
 // rules: { count (without problems), counted (also excludes bundled example ids) } }.
 // New checks also report seen, the number of observations made.
 import { spawn } from 'node:child_process'
@@ -30,11 +30,18 @@ const deadline = Date.now() + 120_000
 const unavailable = '没法检查：api.mjs 不可用'
 const missingMap = 'api.mjs 还不回答 map 请求（格式见 records/base-checks.md）'
 const lineLimit = 512 * 1024
-const problem = (name, text) => {
+const problem = (name, text, items) => {
   const check = checks[name]
   check.ok = false
   check.total++
-  if (check.problems.length < 20) check.problems.push(text.length > 1000 ? `${text.slice(0, 1000)}…` : text)
+  if (values.json) {
+    check.problems.push(text)
+    if (name === 'rules') {
+      check.problemItems ??= []
+      for (const item of items ?? [text]) check.problemItems.push(item)
+    }
+  }
+  else if (check.problems.length < 20) check.problems.push(text.length > 1000 ? `${text.slice(0, 1000)}…` : text)
 }
 const detail = error => error instanceof Error ? error.message : String(error)
 const attempt = async (name, run) => {
@@ -760,7 +767,11 @@ async function run(world, seed, budget, timeout, transport) {
           examples = new Set(base.rules_example.map(rule => rule.id))
         } catch { /* A standalone copy may not have the example rules. */ }
         for (const rule of listed) {
-          if (rule.problems.length) problem('rules', `${rule.id}：${rule.problems.join('；').slice(0, 1000)}`)
+          if (rule.problems.length) {
+            const detail = rule.problems.join('；')
+            problem('rules', `${rule.id}：${values.json ? detail : detail.slice(0, 1000)}`,
+              values.json ? rule.problems.map(item => `${rule.id}：${item}`) : undefined)
+          }
           else { rules.count++; if (!examples.has(rule.id)) rules.counted++ }
         }
       })

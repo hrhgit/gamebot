@@ -16,7 +16,7 @@ const directions = { north: [0, -1], south: [0, 1], east: [1, 0], west: [-1, 0] 
 const rules = [
   { id: 'ferryman_gives_oar_when_paid', problems: [] },
   { id: 'new_rule', problems: [] },
-  { id: 'test_rule', problems: config.badRule ? ['缺少条件'] : [] },
+  { id: 'test_rule', problems: config.ruleProblems ?? (config.badRule ? ['缺少条件'] : []) },
 ]
 const defaultMap = {
   start: 'loc:a',

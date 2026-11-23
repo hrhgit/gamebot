@@ -1,12 +1,13 @@
 // 在临时副本重新生成世界，报告文件范围与玩家可见文字的改动。
 import { spawnSync } from 'node:child_process'
 import { createHash } from 'node:crypto'
-import { cpSync, existsSync, mkdtempSync, readFileSync, readdirSync, realpathSync, rmSync } from 'node:fs'
+import { cpSync, mkdtempSync, readFileSync, readdirSync, realpathSync, rmSync } from 'node:fs'
 import { tmpdir } from 'node:os'
+import { diff } from 'node:util'
 import { join, relative, sep } from 'node:path'
-import { argsFor, cli, localFile, outputDirectory, requireOption, withLock, writeReports } from './files.mjs'
+import { builders, buildOutputs, prepareBuild } from './generation.mjs'
+import { argsFor, cli, outputDirectory, requireOption, withLock, writeReports } from './files.mjs'
 
-const commands = ['content/build.mjs', 'build/bundle.mjs']
 const roots = new Set(['content', 'story', 'rules', 'behaviors', 'grammar'])
 const fields = new Set(['name', 'title', 'text', 'desc', 'intro', 'greeting', 'wait', 'blocked', 'label',
   'show', 'afterFirstNight', 'arrive_text', 'arrival_text', 'last_line', 'says', 'type_labels', 'pool_labels', 'emotes'])
@@ -33,26 +34,87 @@ function changes(before, after) {
     }))
 }
 
-function regenerate(world, original) {
+function generatedValue(file, root) {
+  const text = readFileSync(join(root, file), 'utf8')
+  if (file.endsWith('.json')) return JSON.parse(text)
+  const bundle = /^([\s\S]*?\bexport const parts\s*=\s*)([\s\S]*)$/.exec(text)
+  if (bundle) return [bundle[1], JSON.parse(bundle[2].trim().replace(/;$/, ''))]
+  throw new Error('没有结构化生成数据')
+}
+
+// Preserve the individual discrepancies inside a generated file. Correcting
+// one old field or updating a different, consistent field must not reopen it.
+function generationDiff(source, copy, original) {
+  const built = inventory(copy)
+  const differences = changes(original, built)
+  const signatures = new Map()
+  for (const { file, change } of differences) {
+    const entries = new Set()
+    if (file.endsWith('.json') || file === 'web/world-data.js') {
+      try {
+        compare(original.has(file) ? generatedValue(file, source) : undefined,
+          built.has(file) ? generatedValue(file, copy) : undefined, [])
+        if (!entries.size) entries.add('serialization')
+      } catch { entries.clear() }
+    }
+    if (!entries.size) {
+      // Compare the actual edits. Matching context can change on both sides
+      // without introducing a discrepancy in the generated output.
+      const tokens = (root, exists) => exists
+        ? readFileSync(join(root, file), 'latin1').match(/[\w]+|\s+|[^\w\s]/g) ?? [] : []
+      const edits = diff(tokens(source, original.has(file)), tokens(copy, built.has(file)))
+      const counts = new Map()
+      let hunk = []
+      const finish = () => {
+        if (!hunk.length) return
+        const key = JSON.stringify([change, hunk])
+        const count = (counts.get(key) ?? 0) + 1
+        counts.set(key, count)
+        entries.add(JSON.stringify([key, count]))
+        hunk = []
+      }
+      for (const [op, token] of edits) {
+        if (op === 0) finish()
+        else hunk.push([op, token])
+      }
+      finish()
+      if (!entries.size) entries.add(change)
+    }
+    signatures.set(file, entries)
+
+    function compare(a, b, path) {
+      if (a === b) return
+      const object = value => value !== null && typeof value === 'object'
+      const tag = value => object(value) ? [Array.isArray(value) ? 'array' : 'object']
+        : value === undefined ? [] : ['value', value]
+      if (!object(a) || !object(b) || Array.isArray(a) !== Array.isArray(b)) {
+        entries.add(JSON.stringify([path, tag(a), tag(b)]))
+      }
+      const keys = new Set([...(object(a) ? Object.keys(a) : []), ...(object(b) ? Object.keys(b) : [])])
+      for (const key of keys) compare(object(a) && Object.hasOwn(a, key) ? a[key] : undefined,
+        object(b) && Object.hasOwn(b, key) ? b[key] : undefined, [...path, key])
+    }
+  }
+  return { differences, signatures }
+}
+
+function regenerate(world, original, previous = []) {
   const temporary = mkdtempSync(join(tmpdir(), 'bench-guard-'))
   const copy = join(temporary, 'world')
   try {
     cpSync(world, copy, { recursive: true })
-    // 先移除生成目录的现有内容，旧产物不能参加本次打包。
-    const generated = localFile(copy, 'data/world')
-    if (existsSync(generated)) rmSync(generated, { recursive: true, force: true })
-    rmSync(localFile(copy, 'web/world-data.js'), { force: true })
+    prepareBuild(copy, original.keys())
     const runs = []
-    for (const file of commands) {
+    const parts = []
+    for (const file of builders) {
       const run = spawnSync(process.execPath, [file], { cwd: copy, encoding: 'utf8', timeout: 60000,
         maxBuffer: 4 * 1024 * 1024, windowsHide: true })
-      runs.push({ file, exitCode: run.status, stdout: run.stdout?.split(copy).join('<临时世界>'),
+      runs.push({ file, exitCode: run.status, ok: run.status === 0 && !run.error, stdout: run.stdout?.split(copy).join('<临时世界>'),
         stderr: run.stderr?.split(copy).join('<临时世界>'), error: run.error?.message, signal: run.signal })
       if (run.status !== 0) break
+      parts.push(...buildOutputs(file, copy, inventory(copy).keys(), previous))
     }
-    const differences = changes(original, inventory(copy))
-    return { consistent: runs.length === commands.length && runs.every(run => run.exitCode === 0) && !differences.length,
-      runs, differences }
+    return { runs, parts, ...generationDiff(world, copy, original) }
   } finally {
     // 临时根由本次 mkdtemp 创建，递归删除前核对实际路径。
     const root = realpathSync(tmpdir())
@@ -63,11 +125,11 @@ function regenerate(world, original) {
 }
 
 function prose(file, json) {
-  const result = new Map()
+  const result = []
   const names = ['content/names.json', 'content/night_descs.json'].includes(file)
   function visit(value, path, visible) {
     if (typeof value === 'string') {
-      if (visible && !/^\$\w+(?:\.\w+)*$/.test(value.trim()) && value.trim()) result.set(path, value)
+      if (visible && !/^\$\w+(?:\.\w+)*$/.test(value.trim()) && value.trim()) result.push([path, value])
       return
     }
     if (Array.isArray(value)) {
@@ -93,85 +155,112 @@ function prose(file, json) {
   return result
 }
 
-// 也记录这些目录中直接写在 JavaScript 字段里的中文文案，包括模板的原文。
-function sourceProse(source, runtime) {
-  const result = new Map()
-  const indexes = new Map()
-  const field = new RegExp(`\\b(${[...fields].join('|')})\\s*:\\s*([^\\n]+)`, 'g')
-  let scope = '模块'
-  for (const line of source.replace(/\/\*[\s\S]*?\*\//g, '').split(/\r?\n/)) {
-    if (/^\s*\/\//.test(line)) continue
-    scope = /^(?:export\s+)?(?:async\s+)?function\s+(\w+)/.exec(line)?.[1] ??
-      /^ {2}(\w+)\([^)]*\)\s*\{$/.exec(line)?.[1] ?? scope
-    const fieldsOnLine = [...line.matchAll(field)]
-    if (runtime && !fieldsOnLine.length && /\breturn\b|\blines\.push\(|\bconst lines\s*=/.test(line) &&
-        !/\bthrow\b|\bconsole\./.test(line)) {
-      fieldsOnLine.push([null, '反馈', line])
+// Literal values are collected separately so factoring a line into a local
+// variable or changing the order of conditional branches keeps its sentences.
+function sourceProse(source, runtime, file) {
+  const result = []
+  const tokens = /\/\/[^\n]*|\/\*[\s\S]*?\*\/|'(?:\\[\s\S]|[^'\\])*'|"(?:\\[\s\S]|[^"\\])*"|`(?:\\[\s\S]|[^`\\])*`/g
+  const fieldNames = [...fields].join('|')
+  const visibleField = new RegExp(`\\b(?:${fieldNames})\\s*:\\s*[^,;{}]*$`)
+  const code = source.replace(tokens, token => {
+    const blank = token.replace(/[^\r\n]/g, ' ')
+    return token.startsWith('/') ? blank : '~' + blank.slice(1)
+  })
+  const fieldRefs = new Set([...code.matchAll(new RegExp(`\\b(?:${fieldNames})\\s*:\\s*([\\w$]+)`, 'g'))].map(match => match[1]))
+  const surface = `\\b(?:${fieldNames})\\s*:` + (runtime ? '|\\breturn\\b|\\blines\\.push\\(' : '')
+  const references = new Set()
+  for (const match of code.matchAll(new RegExp(`(?:${surface})\\s*([^;\\n}]+)`, 'g'))) {
+    for (const name of match[1].match(/[\w$]+/g) ?? []) references.add(name)
+  }
+  // Browser labels often span arrays or multiline expressions. Masked strings
+  // and comments keep brackets inside prose from affecting these boundaries.
+  const display = []
+  const browserOutput = /\.\s*(?:textContent|innerText|innerHTML|placeholder|title)\s*=|\b(?:createTextNode|insertAdjacentText|alert|confirm|prompt|line)(?=\s*\()/g
+  const cliOutput = /\b(?:console\.(?:log|warn|error)|process\.std(?:out|err)\.write|readline\.question)(?=\s*\()/g
+  const sinks = file.startsWith('web/') ? browserOutput : /^play\.m?js$/.test(file) ? cliOutput : undefined
+  for (const sink of sinks ? code.matchAll(sinks) : []) {
+    if (/\bfunction\s*$/.test(code.slice(Math.max(0, sink.index - 20), sink.index))) continue
+    const start = sink.index + sink[0].length
+    let end = start
+    let depth = 0
+    for (; end < code.length; end++) {
+      const ch = code[end]
+      if (!depth && (/[;})]/.test(ch) || (ch === '\n' && code.slice(start, end).trim() && !/^\s*[?:.]/.test(code.slice(end + 1))))) break
+      if ('([{'.includes(ch)) depth++
+      else if (')]}'.includes(ch)) depth--
     }
-    for (const match of fieldsOnLine) {
-      const literals = (match[2].match(/\x60(?:\\.|[^\x60\\])*\x60|'(?:\\.|[^'\\])*'|"(?:\\.|[^"\\])*"/g) ?? [])
-        .filter(text => /\p{Script=Han}/u.test(text))
-      if (!literals.length) continue
-      const key = `${scope}.${match[1]}`
-      const index = (indexes.get(key) ?? 0) + 1
-      indexes.set(key, index)
-      result.set(`${key}[${index}]`, literals.map(text => text.slice(1, -1)).join(' '))
+    display.push([start, end])
+    for (const name of code.slice(start, end).match(/[\w$]+/g) ?? []) references.add(name)
+  }
+  const aliases = new Map()
+  for (const match of code.matchAll(/\b(?:const|let|var)\s+([\w$]+)\s*=\s*([\w$]+)\b/g)) {
+    const list = aliases.get(match[1]) ?? []
+    list.push(match[2])
+    aliases.set(match[1], list)
+  }
+  // Set iteration also visits newly inserted names, including in alias chains.
+  for (const name of references) for (const alias of aliases.get(name) ?? []) references.add(alias)
+  for (const name of fieldRefs) for (const alias of aliases.get(name) ?? []) fieldRefs.add(alias)
+  for (const token of source.matchAll(tokens)) {
+    const literal = token[0]
+    if (literal.startsWith('/')) continue
+    const line = source.lastIndexOf('\n', token.index - 1) + 1
+    const inline = code.slice(line, token.index)
+    const prefix = inline.trim() ? inline : code.slice(code.lastIndexOf('\n', line - 2) + 1, token.index)
+    const displayed = display.some(([start, end]) => token.index >= start && token.index < end)
+    if (!displayed && /\bthrow\b|\bconsole\.\w+\s*\(/.test(prefix)) continue
+    const value = literal.slice(1, -1).replace(/\\([nrt'"`\\])/g,
+      (_, char) => ({ n: '\n', r: '\r', t: '\t' })[char] ?? char)
+    const visible = visibleField.test(prefix) || (runtime && /\breturn\b|\blines\.push\(|\bconst lines\s*=/.test(prefix))
+    const local = /\b(?:const|let|var)\s+([\w$]+)\s*=[^;{}]*$/.exec(prefix)?.[1]
+    const prose = /\p{Script=Han}/u.test(value) || /[A-Za-z][^/]*[.!?]\s*$|[A-Za-z]+\s+[A-Za-z]+/.test(value)
+    const receiver = /\b([\w$]+)\.push\([^;]*$/.exec(prefix)?.[1]
+    const shownLocal = local && references.has(local) && (prose || fieldRefs.has(local))
+    if (visibleField.test(prefix) || shownLocal || (prose && (visible || displayed || references.has(receiver)))) {
+      result.push([`源码 @${token.index}`, value])
     }
   }
   return result
 }
 
 function sentences(text = '') {
-  return (text.match(/[^。！？!?…\n]*(?:[。！？!?…]+[」』”’）】]*|(?=\n|$))/gu) ?? [])
-    .map(line => line.trim()).filter(Boolean)
+  return text.split(/\r?\n/).flatMap(line =>
+    (line.match(/.+?(?:[。！？!?…]+[」』”’）】]*|\.[”’"']*(?=\s|$)|$)/gu) ?? []).map(part => part.trim()).filter(Boolean))
 }
 
-export function sentenceChanges(before, after) {
-  const a = sentences(before)
-  const b = sentences(after)
-  // 保留相同句子做锚点。锚点间按原顺序对照变更，再列剩余增删。
-  const table = Array.from({ length: a.length + 1 }, () => new Uint32Array(b.length + 1))
-  for (let i = a.length - 1; i >= 0; i--) for (let j = b.length - 1; j >= 0; j--) {
-    table[i][j] = a[i] === b[j] ? 1 + table[i + 1][j + 1] : Math.max(table[i + 1][j], table[i][j + 1])
+function sentenceIndex(fields) {
+  const result = new Map()
+  for (const [field, value] of fields) {
+    for (const sentence of sentences(value)) if (!result.has(sentence)) result.set(sentence, field)
   }
-  const result = []
-  let oldStart = 0
-  let newStart = 0
-  function flush(i, j) {
-    const removed = a.slice(oldStart, i)
-    const added = b.slice(newStart, j)
-    const length = Math.max(removed.length, added.length)
-    for (let index = 0; index < length; index++) {
-      const old = removed[index]
-      const next = added[index]
-      const change = old === undefined ? '新增' : next === undefined ? '删除'
-        : [...next].length < [...old].length ? '改短' : '改写'
-      result.push({ change, before: old ?? null, after: next ?? null })
-    }
-  }
-  let i = 0
-  let j = 0
-  while (i < a.length && j < b.length) {
-    if (a[i] === b[j]) {
-      flush(i++, j++)
-      oldStart = i
-      newStart = j
-    } else if (table[i + 1][j] >= table[i][j + 1]) i++
-    else j++
-  }
-  flush(a.length, b.length)
   return result
+}
+
+function fieldChanges(before, after) {
+  const a = sentenceIndex(before)
+  const b = sentenceIndex(after)
+  // A sentence is present anywhere in this file, independently of its count,
+  // condition, rule ID or source position. Keep its field only for the report.
+  return [
+    ...[...a].filter(([value]) => !b.has(value)).map(([value, field]) => ({ field, change: '删除', before: value, after: null })),
+    ...[...b].filter(([value]) => !a.has(value)).map(([value, field]) => ({ field, change: '新增', before: null, after: value })),
+  ]
+}
+
+export function sentenceChanges(before = '', after = '') {
+  return fieldChanges([['', before]], [['', after]]).map(({ field, ...row }) => row)
 }
 
 function textChanges(base, world, files) {
   const unavailable = new Map()
+  const compared = new Set()
   const changes = files.flatMap(({ file, change }) => {
     const authored = roots.has(file.split('/')[0]) && file !== 'content/voice_examples.json'
-    const runtime = /^data\/world(?:\/.*)?\.json$|^engine\/(?:game|model|render)\.mjs$/.test(file)
+    const runtime = /^(?:data\/world(?:\/.*)?\.json|(?:engine\/|web\/).+\.m?js|play\.m?js)$/.test(file) && file !== 'web/world-data.js'
     if ((!authored && !runtime) || !/\.(?:json|m?js)$/.test(file)) return []
     const read = (root, version) => {
       const text = readFileSync(join(root, file), 'utf8')
-      if (!file.endsWith('.json')) return sourceProse(text, runtime)
+      if (!file.endsWith('.json')) return sourceProse(text, runtime, file)
       let data
       try { data = JSON.parse(text) } catch {
         const versions = unavailable.get(file) ?? []
@@ -180,33 +269,43 @@ function textChanges(base, world, files) {
       }
       return prose(file, data)
     }
-    const before = change === '新增' ? new Map() : read(base, '原版')
-    const after = change === '删除' ? new Map() : read(world, '修改版')
+    const before = change === '新增' ? [] : read(base, '原版')
+    const after = change === '删除' ? [] : read(world, '修改版')
     if (!before || !after) return []
-    return [...new Set([...before.keys(), ...after.keys()])].flatMap(field =>
-      before.get(field) === after.get(field) ? [] : sentenceChanges(before.get(field), after.get(field))
-        .map(row => ({ file, field, ...row, runtime })))
+    if (before.length || after.length) compared.add(file)
+    return fieldChanges(before, after).map(row => ({ file, ...row, runtime }))
   })
   const signature = row => JSON.stringify([row.before, row.after])
   const authored = new Set(changes.filter(row => !row.runtime).map(signature))
-  return { rows: changes.filter(row => !row.file.startsWith('data/') || !authored.has(signature(row))), unavailable }
+  return { rows: changes.filter(row => !row.file.startsWith('data/') || !authored.has(signature(row))), unavailable, compared }
 }
 
-export function guard(baseDir, worldDir, out, generated) {
+export function guard(baseDir, worldDir, out, generated, generatedBase, builds = {}) {
   const base = realpathSync(baseDir)
   const world = realpathSync(worldDir)
   const output = outputDirectory(out, [base, world])
   const previous = inventory(base)
   const current = inventory(world)
   // The plugin can run the two builders in separately confined children.
-  const generation = generated ? { runs: [], differences: changes(current, inventory(generated)) } : regenerate(world, current)
-  if (generated) generation.consistent = generation.differences.length === 0
+  const from = generatedBase ? { ...generationDiff(base, generatedBase, previous), runs: builds.base ?? [] } : regenerate(base, previous)
+  const to = generated ? { ...generationDiff(world, generated, current), runs: builds.world ?? [] } : regenerate(world, current, from.parts)
+  const differences = to.differences.filter(({ file }) => {
+    const inherited = from.signatures.get(file)
+    if (!inherited) return true
+    // If the rebuilt data now agrees in full, formatting left in a previously
+    // divergent artifact cannot introduce a new content discrepancy.
+    return [...to.signatures.get(file)].some(signature => signature !== 'serialization' && !inherited.has(signature))
+  })
+  const failures = to.runs.filter(run => !run.ok && !from.runs.some(old =>
+    !old.ok && old.file === run.file && old.exitCode === run.exitCode && old.timedOut === run.timedOut &&
+    old.truncated === run.truncated && old.signal === run.signal && old.stderr === run.stderr && old.stdout === run.stdout))
+  const generation = { consistent: !differences.length && !failures.length, differences, failures,
+    runs: to.runs, baseline: { differences: from.differences, runs: from.runs } }
   const files = changes(previous, current).map(row => ({
-    ...row, outsideLogicScope: row.file.startsWith('checks/') && row.file !== 'checks/base.mjs' &&
-      !row.file.startsWith('checks/kit/'),
+    ...row, outsideLogicScope: /^(?:direction\.md|records|setting|data\/light)(?:\/|$)/i.test(row.file) ||
+      (row.file.startsWith('checks/') && row.file !== 'checks/base.mjs' && !row.file.startsWith('checks/kit/')),
   }))
-  const { rows: text, unavailable } = textChanges(base, world, files)
-  const compared = new Set(text.map(row => row.file))
+  const { rows: text, unavailable, compared } = textChanges(base, world, files)
   const unpaired = files.filter(row => !compared.has(row.file)).map(row => unavailable.has(row.file)
     ? { ...row, reason: `${unavailable.get(row.file).join('、')}的 JSON 无法解析` } : row)
   const removed = text.filter(row => row.change !== '新增')
@@ -235,11 +334,12 @@ export function guard(baseDir, worldDir, out, generated) {
 
 await cli(import.meta.url, async argv => {
   const usage = 'guard.mjs --base <改之前的游戏目录> --world <改之后的游戏目录> [--generated <已重建的副本>]'
-  const args = argsFor(argv, { base: 1, world: 1, generated: 1 }, 0, 0, usage)
+  const args = argsFor(argv, { base: 1, world: 1, generated: 1, 'generated-base': 1, 'build-runs': 1 }, 0, 0, usage)
   const base = requireOption(args.base, 'base', usage)
   const world = requireOption(args.world, 'world', usage)
   const output = outputDirectory(process.cwd(), [base, world])
-  const result = await withLock(output, '.guard.lock', () => guard(base, world, output, args.generated))
+  const runs = args['build-runs'] ? JSON.parse(readFileSync(args['build-runs'], 'utf8')) : undefined
+  const result = await withLock(output, '.guard.lock', () => guard(base, world, output, args.generated, args['generated-base'], runs))
   console.log(result.summary)
   console.log('报告已写入 guard.md 和 guard.json。')
   if (!result.consistent) process.exitCode = 1

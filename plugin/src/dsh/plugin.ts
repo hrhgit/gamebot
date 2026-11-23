@@ -52,6 +52,7 @@ export const Config = z.object({
   reviewMaxPlayers: z.natural().min(1).default(DEFAULT_REVIEW_OPTIONS.reviewMaxPlayers).description('一轮累计派发的试玩会话上限'),
   reviewMaxHours: z.number().min(0).default(DEFAULT_REVIEW_OPTIONS.reviewMaxHours).description('一轮试玩的时间上限，单位为小时'),
   reviewFixMinutes: z.number().min(0).default(DEFAULT_REVIEW_OPTIONS.reviewFixMinutes).description('修复及补交的累计分钟上限'),
+  reviewGateRetries: z.natural().default(DEFAULT_REVIEW_OPTIONS.reviewGateRetries).description('关口发现问题后最多退回重做的次数'),
   reviewStopSeconds: z.number().min(0).default(DEFAULT_REVIEW_OPTIONS.reviewStopSeconds).description('等待审查会话停止的秒数上限'),
   reviewPlayerBudget: z.natural().min(1).default(DEFAULT_REVIEW_OPTIONS.reviewPlayerBudget).description('一个试玩会话的互动预算'),
   reviewFixer: reviewModel().default(DEFAULT_REVIEW_OPTIONS.reviewFixer).description('修复者的模型'),
@@ -145,6 +146,7 @@ export async function apply(ctx: Context, config: Config): Promise<void> {
     const reviewOptions = {
       reviewParallel: config.reviewParallel, reviewMaxPlayers: config.reviewMaxPlayers, reviewMaxHours: config.reviewMaxHours,
       reviewFixMinutes: config.reviewFixMinutes, reviewStopSeconds: config.reviewStopSeconds,
+      reviewGateRetries: config.reviewGateRetries,
       reviewPlayerBudget: config.reviewPlayerBudget, reviewFixer: config.reviewFixer, reviewPlayer: config.reviewPlayer,
     }
     const check = sandboxedChecks(ctx)
