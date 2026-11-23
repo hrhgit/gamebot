@@ -91,7 +91,7 @@ export const BRANCH_TEXT = {
 export const BRANCH_DESTINATIONS = ['独立', '以后影响主线', '直接通向结局'] as const
 
 export function nudge(): string {
-  return `${SYSTEM_TAG}你停下来有一会儿了，队伍还在运转。看看现在最值得做的是什么，接着做。如果确实在等别人回话，用 team_wait 等。`
+  return `${SYSTEM_TAG}你停下来有一会儿了，队伍还在运转。看看现在最值得做的是什么，接着做；或者看看能不能让世界更丰富。如果确实在等别人回话，用 team_wait 等。`
 }
 
 export function recordsNotice(text: string): string {
