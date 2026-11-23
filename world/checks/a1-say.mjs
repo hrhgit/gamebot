@@ -332,6 +332,43 @@ if (!audience.length) {
   }
 }
 
+// 静态查第十三道：旁白不能替玩家打光（b2 的判据）。
+// 「她的手在第七行停住了」「她没有说它上面有什么不对」——写的是"她注意到了什么"，
+// 玩家读到的却是"这里有重点"。旁白只写他做了什么，不写他注意到了什么；
+// 光要玩家自己打，不然线索就不是找到的，是被指给的。
+{
+  const SPOTLIGHT = /注意到|意识到|看出来|发现(了)?(什么|哪里|哪儿|不对)|不对劲|像在提醒|像在提(示|醒)|没(有)?说(出|它|这|那)?(什么|哪里|哪儿|不对|问题)|第[一二三四五六七八九十0-9]+行/
+  for (const rule of rules) {
+    for (const effect of rule.then ?? []) {
+      if (effect.narration !== true) continue
+      if (typeof effect.text !== 'string') continue
+      if (!SPOTLIGHT.test(effect.text)) continue
+      report(`规则 ${rule.id} 的旁白替玩家打了光：「${effect.text.slice(0, 40)}」——只写他做了什么，不写他注意到了什么`)
+    }
+  }
+}
+
+// 静态查第十四道：旁白不能替玩家说话（b2 的第四格）。
+// 「你说：『纸上写着你死了……』」「你把那几样一样一样说给他听」——玩家的话被旁白折叠成一句总结，
+// 他能感觉到"这不是我说的"。话要落在能点的选项上；旁白只写动作和眼前的东西。
+{
+  const PLAYER_SPEAKS = /你说[:：]|说给.{0,8}听|你告诉[他她]/
+  for (const rule of rules) {
+    for (const effect of rule.then ?? []) {
+      if (typeof effect.text !== 'string') continue
+      if (!PLAYER_SPEAKS.test(effect.text)) continue
+      report(`规则 ${rule.id} 的旁白替玩家说了话：「${effect.text.slice(0, 40)}」——话要落在能点的选项上`)
+    }
+  }
+  for (const [id, action] of Object.entries(all.behaviors?.actions ?? {})) {
+    for (const [tier, outcome] of Object.entries(action.outcomes ?? {})) {
+      if (typeof outcome.text !== 'string') continue
+      if (!PLAYER_SPEAKS.test(outcome.text)) continue
+      report(`动作 ${id}/${tier} 的旁白替玩家说了话：「${outcome.text.slice(0, 40)}」——话要落在能点的选项上`)
+    }
+  }
+}
+
 // 静态查第十道：原话里不能有 Markdown 记号。
 // 玩家看到的是纯文本——`**重点**` 会原样显示成星号，而写的人以为自己在强调。
 {

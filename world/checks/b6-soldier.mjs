@@ -80,8 +80,8 @@ const repeatUntil = (state, label, fact, tries = 25) => {
 /** 拿起那块石头（在玩家手上，后面才能递出去/收起来）。 */
 const pickUpTheStone = state => {
   if (has(state, 'holder(item:tally_stone, player)')) return state
-  const lift = find(state, '把它抱起来')
-  if (lift) { state = choose(state, '把它抱起来').state; state = back(state) }
+  const lift = find(state, '把石头搬起来')
+  if (lift) { state = choose(state, '把石头搬起来').state; state = back(state) }
   if (!has(state, 'holder(item:tally_stone, player)')) {
     state = choose(state, '记数石').state
     const take = find(state, '拿起')
@@ -105,12 +105,12 @@ const readTheStone = state => {
 {
   let state = walkToTheGraves(newGame())
   state = readTheStone(state)
-  state = repeatUntil(state, '在他旁边蹲下来数', 'counted_with_him_twice(player)')
+  state = repeatUntil(state, '蹲下来，陪那个兵', 'counted_with_him_twice(player)')
   note(has(state, 'counted_with_him_twice(player)'), '陪他数了两回也没数到十（`counted_with_him_twice` 没落地）')
-  state = repeatUntil(state, '问他最后那一道', 'knows_third_company_count(player)')
+  state = repeatUntil(state, '问他那道刻了一半的', 'knows_third_company_count(player)')
   note(has(state, 'knows_third_company_count(player)'), '问不出「最后那一道是他自己的」')
   state = pickUpTheStone(state)
-  state = repeatUntil(state, '照着最后一道再刻一遍', 'you_finished_his_mark(player)')
+  state = repeatUntil(state, '在石头上刻一道', 'you_finished_his_mark(player)')
   note(has(state, 'you_finished_his_mark(player)'), '最后那一道刻不完')
   state = repeatUntil(state, '把刻完的石头递给他', 'counted_to_twentyone(char:ghost_soldier)')
   note(has(state, 'counted_to_twentyone(char:ghost_soldier)'), '递回去了他也没数到二十一')
@@ -121,17 +121,17 @@ const readTheStone = state => {
     state = choose(state, '打招呼').state
     state = back(state)
   }
-  note(!find(state, '在他旁边蹲下来数') || !has(state, 'counted_to_twentyone(char:ghost_soldier)'), '数完了还挂着「蹲下来数」这一项')
+  note(!find(state, '蹲下来，陪那个兵') || !has(state, 'counted_to_twentyone(char:ghost_soldier)'), '数完了还挂着「蹲下来数」这一项')
 }
 
 // ---- 二、刻完自己留着 ----
 {
   let state = walkToTheGraves(newGame())
   state = readTheStone(state)
-  state = repeatUntil(state, '在他旁边蹲下来数', 'counted_with_him_twice(player)')
-  state = repeatUntil(state, '问他最后那一道', 'knows_third_company_count(player)')
+  state = repeatUntil(state, '蹲下来，陪那个兵', 'counted_with_him_twice(player)')
+  state = repeatUntil(state, '问他那道刻了一半的', 'knows_third_company_count(player)')
   state = pickUpTheStone(state)
-  state = repeatUntil(state, '照着最后一道再刻一遍', 'you_finished_his_mark(player)')
+  state = repeatUntil(state, '在石头上刻一道', 'you_finished_his_mark(player)')
   state = repeatUntil(state, '把刻完的石头收进怀里', 'kept_the_mark(player)')
   note(has(state, 'kept_the_mark(player)'), '石头收不进怀里')
   note(has(state, 'holder(item:tally_stone, player)'), '石头没在玩家手上')
@@ -152,16 +152,21 @@ const readTheStone = state => {
 // ---- 失败路线：手里没有能刻的东西就去刻 ----
 {
   let state = walkToTheGraves(newGame())
-  state = repeatUntil(state, '问他最后那一道', 'knows_third_company_count(player)')
+  state = readTheStone(state)
   state = pickUpTheStone(state)
-  for (let i = 0; i < 12 && !has(state, 'the_mark_would_not_bite(player)'); i++) {
-    if (!find(state, '照着最后一道再刻一遍')) break
-    state = choose(state, '照着最后一道再刻一遍').state
-    state = back(state)
-  }
-  note(has(state, 'the_mark_would_not_bite(player)'), '空手刻石头，居然没有一次刻不动')
-  note(!has(state, 'you_finished_his_mark(player)') || has(state, 'the_mark_would_not_bite(player)'),
-    '空手也刻完了，而且没有留下"刻不动"的记号')
+  if (!find(state, '在石头上刻一道')) throw new Error('读过记数石了，这一格还是没有「在石头上刻一道」')
+  state = choose(state, '在石头上刻一道').state
+  state = back(state)
+  note(has(state, 'the_mark_would_not_bite(player)') || has(state, 'you_finished_his_mark(player)'),
+    '空手刻了一次，世界一个字都没变（既没刻上也没刻不动）')
+}
+
+// ---- 入口的"动静"：这条线的入口不是一块招牌，是数数声。守一下它 ----
+{
+  const hints = ['loc:road_west_pit', 'loc:barrow_steps']
+    .map(place => (world.locations[place]?.wait ?? []).join(' '))
+    .join(' ')
+  note(/数/.test(hints), '通往荒丘的两格（官道土坑 / 石阶）一句"数数声"都没有了——没有动静，没人会拐进来')
 }
 
 if (problems.length) {

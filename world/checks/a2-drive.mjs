@@ -756,6 +756,217 @@ function nobodyLeavesWhileTalking(game) {
   if (!walked) problem('说走就', '这些该走的拍里他们一步都没走——走动被挡死了')
 }
 
+// ---- needs 不满足时的兜底句子不能念 id（b6 撞到「你手上没有item:tally_stone。」）----
+// 玩家看不懂 id；这不是“文风”，是漏了 `world.name()`。这里直接调 humanNeed，几种形状各来一条。
+function needFallbackNeverShowsIds(game) {
+  const item = game.world.items.find(thing => String(thing.id).startsWith('item:'))
+  const person = game.world.people[0]
+  const place = game.world.places[0]
+  if (!item || !person || !place) { problem('需要的兜底', '世界太小，找不到东西/人/地方来试'); return }
+  const samples = [
+    { fact: `holder(${item.id}, player)` },
+    { fact: `holder(${item.id}, ${person.id})` },
+    { fact: `at(player, ${place.id})` },
+    { fact: `at(${item.id}, ${place.id})` },
+    { fact: `locked(${item.id})` },
+    'player 拿着 面包',
+  ]
+  let checked = 0
+  for (const need of samples) {
+    const text = game.humanNeed(need, {})
+    if (!text) continue
+    checked += 1
+    if (/(?:item|char|loc):[a-z_0-9]+/.test(text)) problem('需要的兜底', `这句话把 id 念给玩家了：「${text}」`)
+    if (String(text).length > 32) problem('需要的兜底', `这句兜底太长，不像人话：「${text}」`)
+  }
+  coverage['需要的兜底'] = checked
+  if (checked < 4) problem('需要的兜底', `只测到 ${checked} 种需要——这条检查没走到东西`)
+}
+
+// ---- 玩家看到的字里不许出现内部 id（b6 撞到「你手上没有item:tally_stone。」的同族问题）----
+// 走一圈，沿路打开人和东西的菜单、看/读一下，把每一段玩家能看到的字都扫一遍。
+// 判据只有一条：`(item|char|loc|secret|fact|trait|story|ending):xxx` 不该出现在屏幕上。
+function noInternalIdsOnScreen(game) {
+  const ID = /(?:item|char|loc|secret|fact|trait|story|ending):[a-z0-9_]+/
+  const seen = []
+  const watch = text => { if (text && ID.test(String(text))) seen.push(String(text).slice(0, 120)) }
+  let state = game.handle({ op: 'new', seed: 4 }).state
+  const order = ['往北走', '往西走', '往西走', '往北走', '往南走', '往东走', '往东走', '往南走']
+  let opened = 0
+  for (let round = 0; round < 3; round++) {
+    for (const label of order) {
+      const choices = game.handle({ op: 'choices', state }).choices
+      const move = choices.find(choice => String(choice.label) === label)
+      if (!move) continue
+      const walked = game.handle({ op: 'choose', state, choice: move.id })
+      state = walked.state
+      watch(walked.text)
+      // 到了就打开这一格的人 / 东西，看一眼。
+      const here = game.handle({ op: 'choices', state }).choices
+        .filter(choice => String(choice.id).startsWith('open:')).slice(0, 3)
+      for (const target of here) {
+        const menu = game.handle({ op: 'choose', state, choice: target.id })
+        state = menu.state
+        watch(menu.text)
+        const look = game.handle({ op: 'choices', state }).choices
+          .find(choice => /打量|看看|读/.test(String(choice.label)))
+        if (look) {
+          const looked = game.handle({ op: 'choose', state, choice: look.id })
+          state = looked.state
+          watch(looked.text)
+          opened += 1
+        }
+        const back = game.handle({ op: 'choices', state }).choices.find(choice => String(choice.label) === '取消')
+        if (back) state = game.handle({ op: 'choose', state, choice: back.id }).state
+      }
+      // 屏幕上所有能按的字也要扫（标签里同样可能漏 id）。
+      for (const choice of game.handle({ op: 'choices', state }).choices) watch(choice.label)
+    }
+  }
+  coverage['屏幕上的 id'] = opened
+  if (opened < 4) problem('屏幕上的 id', `只看了 ${opened} 处——这条检查没走到东西`)
+  if (seen.length) problem('屏幕上的 id', `玩家看到了内部 id：${seen[0]}`)
+}
+
+// ---- 传错的选项 id 要能认出来（b6 两次、b2 一次把 label 当 id 传）----
+// `a3-play` 收的是 id（`open:item:x` / `place:N`），传中文 label 进去，引擎回「这个选项现在没用了。」
+// ——看起来像世界坏了。引擎现在给这种答案打 `error: 'unknown-choice'`，工具和检查就能分清
+// “世界拒绝了我”和“我把参数传错了”。
+function unknownChoicesSaySo(game) {
+  const state = game.handle({ op: 'new', seed: 3 }).state
+  const list = game.handle({ op: 'choices', state }).choices
+  const real = list.find(choice => choice.label === '往北走')
+  if (!real) { problem('传错的选项', '开局没有「往北走」'); return }
+  const good = game.handle({ op: 'choose', state, choice: real.id })
+  if (good.error) problem('传错的选项', `真 id 也被标成 ${good.error} 了——这个标记不能用`)
+  const label = game.handle({ op: 'choose', state, choice: '往北走' })
+  if (label.error !== 'unknown-choice') problem('传错的选项', `把 label 当 id 传，没被标出来（error=${label.error}）——工具会以为世界坏了`)
+  coverage['传错的选项'] = 2
+}
+
+// ---- 走路那一步不许夹台词（review 第 2 轮：赶路时混进不在场的人的话 / 上一条的残留）----
+// 判据（a3 定的）：移动反馈只该有这一格、这条路、这个世界——别人**说的字**留到下一拍，
+// 旁白/动作（他抬头看了一眼）可以留下。走四十步，出现「某人的名字：「……」」就是红。
+function movingDoesNotCarrySpeech(game) {
+  let state = game.handle({ op: 'new', seed: 5 }).state
+  const order = ['往北走', '往西走', '往西走', '往北走', '往南走', '往东走', '往东走', '往南走']
+  let steps = 0
+  const offenders = []
+  for (let round = 0; round < 8; round++) {
+    for (const label of order) {
+      const choices = game.handle({ op: 'choices', state }).choices
+      const move = choices.find(choice => String(choice.label) === label)
+      if (!move) continue
+      const answer = game.handle({ op: 'choose', state, choice: move.id })
+      if (!answer || answer.error) { problem('走路夹台词', `第 ${steps + 1} 步出错：${answer?.error ?? '没有回答'}`); return }
+      state = answer.state
+      steps += 1
+      const text = String(answer.text ?? '')
+      if (/：「/.test(text)) offenders.push(text.split('\n').find(line => /：\S*「/.test(line) || line.includes('：「')))
+    }
+  }
+  coverage['走路夹台词'] = steps
+  if (steps < 20) problem('走路夹台词', `只走了 ${steps} 步——这条检查没走到东西`)
+  if (offenders.length) {
+    problem('走路夹台词', `走路那一步里出现了 ${offenders.length} 次台词（例：${offenders[0].slice(0, 50)}）——讲话该留到下一拍`)
+  }
+}
+
+// ---- 重复观察不花时间（review 第 2 轮：「重复查看已读信息却消耗一小时」）----
+// 判据：同一处、同一个观察动作，**世界没有为它变**（和玩家/这一处有关的事实、数字都没动），
+// 第二遍就不该再吃掉一个时辰。第一遍必须照常走一拍——不然就是把观察变成了免费。
+// ---- 招呼迟到一拍，但不丢 ----
+// 走路那一步如果就念招呼，玩家会把「到了 + 他说话 + 你回应」读成同一拍，所以招呼压到下一拍。
+// **压可以，丢不行**：下一拍只要玩家动一下（哪怕只是站一会儿），在场的人必须开口。
+function greetingsArriveOneBeatLater(game) {
+  let state = game.handle({ op: 'new', seed: 3 }).state
+  const list = () => game.handle({ op: 'choices', state }).choices
+  const walk = label => {
+    const choice = list().find(item => String(item.label) === label)
+    if (!choice) return null
+    const answer = game.handle({ op: 'choose', state, choice: choice.id })
+    state = answer.state
+    return answer
+  }
+  for (const step of ['往北走', '往西走']) if (!walk(step)) return
+  const arrival = walk('往西走')
+  if (!arrival) return
+  if (String(arrival.text).split('\n').some(line => /：.*「/.test(line))) {
+    problem('招呼迟到一拍', '到达文字里就夹了台词——走路那一步不该有人说话')
+  }
+  const wait = list().find(item => String(item.label) === '在这儿站一会儿')
+  if (!wait) return
+  const stepped = game.handle({ op: 'choose', state, choice: wait.id })
+  state = stepped.state
+  coverage['招呼迟到一拍'] = 1
+  if (!String(stepped.text).split('\n').some(line => /：.*「/.test(line))) {
+    problem('招呼迟到一拍', '到了之后又站了一拍，还是没有一个人开口——招呼压丢了')
+  }
+}
+
+function repeatingAnObservationIsFree(game) {
+  let state = game.handle({ op: 'new', seed: 3 }).state
+  const list = () => game.handle({ op: 'choices', state }).choices
+  const step = () => game.get(state).step
+  const pick = label => {
+    const found = list().find(choice => String(choice.label) === label)
+    if (!found) { problem('重复观察', `菜单里没有「${label}」：${list().map(c => c.label).join(' / ')}`); return null }
+    return found
+  }
+  const choose = label => {
+    const choice = pick(label)
+    if (!choice) return null
+    const answer = game.handle({ op: 'choose', state, choice: choice.id })
+    state = answer.state
+    return answer
+  }
+  for (const direction of ['往北走', '往西走', '往西走']) if (!choose(direction)) return
+  if (!choose('村口的告示')) return
+  const before = step()
+  if (!choose('读上面的字')) return
+  if (step() === before) problem('重复观察', '第一次读告示就没花时间——那观察变成免费的了')
+  const readOnce = step()
+  if (!choose('读上面的字')) return
+  if (step() !== readOnce) problem('重复观察', '同一段字读第二遍又吃了一拍——review 第 2 轮点名的那件事')
+  if (!choose('打量')) return
+  const looked = step()
+  if (looked === readOnce) problem('重复观察', '第一次打量也没走一拍——第一次观察必须照常计时')
+  if (!choose('打量')) return
+  if (step() !== looked) problem('重复观察', '同一处打量第二遍又走了一拍')
+  coverage['重复观察'] = 4
+}
+
+// ---- 取消不该说「你把手收了回来」（review 第 2 轮）----
+// 「收回手」是给“正要递东西、又缩回来”写的；在“看完一样东西、退出菜单”里说它，
+// 玩家会以为自己做了一个动作。取消也不该吃时间。
+function cancellingSaysTheRightThing(game) {
+  let state = game.handle({ op: 'new', seed: 3 }).state
+  const list = () => game.handle({ op: 'choices', state }).choices
+  const choose = label => {
+    const choice = list().find(item => String(item.label) === label)
+    if (!choice) { problem('取消说了什么', `菜单里没有「${label}」`); return null }
+    const answer = game.handle({ op: 'choose', state, choice: choice.id })
+    state = answer.state
+    return answer
+  }
+  if (!choose('小蒂')) return
+  const stepBefore = game.get(state).step
+  const menuCancel = choose('取消')
+  if (!menuCancel) return
+  const text = String(menuCancel.text ?? '')
+  if (/把手收了回来/.test(text)) problem('取消说了什么', `退出人物菜单时说「${text}」——玩家没有伸手，会以为自己做了一个动作`)
+  if (game.get(state).step !== stepBefore) problem('取消说了什么', '取消退出菜单也吃了时间')
+  // 给东西那一层退出，才该是「收回手」。
+  if (!choose('小蒂')) return
+  if (!choose('给东西')) return
+  const handCancel = choose('取消')
+  if (!handCancel) return
+  if (!/把手收了回来/.test(String(handCancel.text ?? ''))) {
+    problem('取消说了什么', `从“给东西”那一层退出，该说收回手，实际是「${String(handCancel.text ?? '').slice(0, 40)}」`)
+  }
+  coverage['取消说了什么'] = 2
+}
+
 // ---- 跑 ----
 
 const gameA = await createGame()
@@ -774,6 +985,13 @@ longGameStaysBounded(gameA)
 mapIsTruthful(gameA)
 worldHappensOnItsOwn(gameA)
 nobodyLeavesWhileTalking(gameA)
+noInternalIdsOnScreen(gameA)
+unknownChoicesSaySo(gameA)
+needFallbackNeverShowsIds(gameA)
+movingDoesNotCarrySpeech(gameA)
+greetingsArriveOneBeatLater(gameA)
+repeatingAnObservationIsFree(gameA)
+cancellingSaysTheRightThing(gameA)
 readingLeavesATrace(gameA)
 noDuplicateMenuActions(gameA)
 oldStatesStayPut(gameA)
@@ -789,4 +1007,12 @@ for (const text of problems.slice(0, 40)) console.log(`- ${text}`)
 if (problems.length > 40) console.log(`另有 ${problems.length - 40} 条`)
 console.log(problems.length ? `${problems.length} 个问题。` : '没有发现问题。')
 process.exitCode = problems.length ? 1 : 0
+
+
+
+
+
+
+
+
 

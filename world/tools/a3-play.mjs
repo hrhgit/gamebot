@@ -67,7 +67,9 @@ function say(step, choice, answer) {
     return
   }
   if (answer.choices) {
-    console.log(`[${step}] ${choice}  → 可选：${answer.choices.map((c) => `${c.id}(${c.label})`).join(' / ')}`)
+    // 只打 id 和标签的对照，不再打「可选：」——那三个字是我工具的格式，不是玩家看到的界面；
+    // 之前拿它当游戏原话去喂 player_reaction，得出的"界面贴脸"有一半是在说我自己。
+    console.log(`[${step}] ${choice}  → ${answer.choices.map((c) => `${c.id}(${c.label})`).join(' / ')}`)
     return
   }
   console.log(`[${step}] ${choice}`)

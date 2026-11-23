@@ -18,7 +18,14 @@ try {
   process.exit(1)
 }
 
+const loadedAt = new Date().toISOString()
+
 const answer = request => {
+  // b6 报过：长跑进程会把启动那一刻的规则一直用下去，磁盘上改好了、回答还是旧的。
+  // `{"op":"rev"}` 就是给这种情况用的：问一句“你是什么时候把规则读进内存的”。
+  if (request?.op === 'rev') {
+    return { loadedAt, rules: game.handle({ op: 'rules' }).rules.length }
+  }
   try {
     return game.handle(request)
   } catch (error) {

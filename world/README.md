@@ -32,7 +32,7 @@ node play.mjs --scene      → 只打印当前场景和选项（脚本、试玩�
 `node checks/a1-facts.mjs`（设了但没人读的事实：世界记了一笔账、账本没人翻）、
 `node checks/a1-map.mjs`（地图：从开局走得到几个地方，有没有“自己有出口却没人走进来”的段）、
 `node checks/a2-lint.mjs`（内容里“写了但不会发生”的东西：不认的键、点不到的动作、抢同一个触发的规则、兜底把 unknown 当名字、支线有没有起因/经过/收场）、
-`node checks/a1-stats.mjs`（数值：带判定的动作、一次随机走里的成长、四种属性有没有各自的活路）、
+`node checks/a1-stats.mjs`（数值：带判定的动作、一次随机走里的成长、四种属性有没有各自的活路）、`node checks/a1-fixed.mjs`（清单，不判红：固定文字里"一直/永远/从来不"这类**关于人的断言**——`desc` 第一句 + `persona` 全句；主语是人、玩家又可能改变这件事的，改成"此刻"或交给规则）
 `node checks/a1-layers.mjs`（口吻数据里写了但没有任何规则会说的句子）、
 `node checks/a1-text.mjs`（玩家看到的文字里有没有生 id、没填的模板、兜底词）。
 

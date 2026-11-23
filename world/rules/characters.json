@@ -17739,7 +17739,7 @@
       "then": [
         {
           "say": "{tell wave: $what}",
-          "text": "你要走了？你看见我爹了吗？他在屋里，他不出来。"
+          "text": "你要走了？……他还在这屋子里。我叫他，他不出来。"
         }
       ]
     },
@@ -18492,8 +18492,8 @@
       },
       "then": [
         {
-          "say": "{answer: knows(char:child_ti, secret:night_walker)}",
-          "text": "我告诉你，告示上写的不是真的。我认得字。"
+          "say": "{answer nod: knows(char:child_ti, secret:night_walker)}",
+          "text": "我听见了！咔哧咔哧的，跟涨水一样，可河根本没那么涨。第二天我去看，沙上有一行赤脚的印子，往水里走，没有出来的。我跟娘说，娘说我把狗叫听成脚步声了。"
         }
       ]
     },
@@ -18534,8 +18534,8 @@
       },
       "then": [
         {
-          "say": "{answer: knows(char:bridge_troll, secret:bridge_toll)}",
-          "text": "过去了！车过去了！人没等！后面那个人喊！没人回头！"
+          "say": "{answer nod: knows(char:bridge_troll, secret:bridge_toll)}",
+          "text": "老事！很久以前！那时候桥上还有旗！后来没了！"
         }
       ]
     },
@@ -18618,8 +18618,8 @@
       },
       "then": [
         {
-          "say": "{answer: knows(char:leaving_man, secret:village_failing)}",
-          "text": "井见底了。我小时候我爹说，这井是他爷爷那辈挖的，从来没见底过。今年见底了。"
+          "say": "{answer nod: knows(char:leaving_man, secret:village_failing)}",
+          "text": "三年了。第一年说忍忍，第二年卖了牛，今年连种都不种了。"
         }
       ]
     },
@@ -18632,8 +18632,8 @@
       },
       "then": [
         {
-          "say": "{answer: knows(char:gate_guard, secret:gate_unwatched)}",
-          "text": "那一层封了。我们城门这边管不着，可送饭的从我们这儿过，回来的时候碗是空的，人不说话。"
+          "say": "{answer nod: knows(char:gate_guard, secret:gate_unwatched)}",
+          "text": "东门没人看着。这话我说了两回了——你想想为什么一个门没人看。"
         }
       ]
     },
@@ -18915,7 +18915,7 @@
           "say": "{tell: asleep($self)}",
           "to": "$who",
           "narration": true,
-          "text": "你叫了一声。他没有动。但屋里的蜡烛晃了一下。"
+          "text": "（他眼皮底下的眼睛动了一下，就没有再动。）屋里静得能听见自己的呼吸——比他这样一个睡着的房间该有的静，还要更静一点。"
         },
         {
           "now": "called_the_king_by_name(player)"
@@ -25110,6 +25110,79 @@
           "say": "{greet nod: $what}",
           "to": "player",
           "text": "（她听见了。她没有问你怎么知道那个名字。）……他睡着以后，没有人叫过他。（她把手放回门环上。）你是第一个。"
+        }
+      ]
+    },
+    {
+      "id": "priest_will_not_take_the_ring",
+      "meaning": "把银戒指给布兰：他不收，但说清这枚戒指押在哪儿——不是道谢，是把路指给你。",
+      "who": "char:old_priest",
+      "when": {
+        "saw": "$who: give(to=$self, thing=item:silver_ring)"
+      },
+      "then": [
+        {
+          "say": "{thank sigh: $who: give(to=$self, thing=item:silver_ring)}",
+          "to": "$who",
+          "text": "（他没有接。他把你的手推回来，推得很轻。）这枚不是给我的。它押在湖边——你从哪儿拿的，就送回哪儿去。送到了，你就知道它换的是什么。"
+        }
+      ]
+    },
+    {
+      "id": "beggar_promises_a_kowtow_for_the_coin",
+      "meaning": "给铜板：他答应磕一个（这句是承诺，兑现不在这里——后面会说清他做不到）",
+      "who": "char:beggar",
+      "when": {
+        "saw": "$who: give(to=$self, thing=item:coin)"
+      },
+      "then": [
+        {
+          "say": "{thank nod: $who: give(to=$self, thing=item:coin)}",
+          "to": "$who",
+          "text": "（他把铜板攥住，往怀里塞，塞了两回才塞进去。）您等一下——我给您磕一个。"
+        },
+        {
+          "now": "likes(char:beggar, player)"
+        }
+      ]
+    },
+    {
+      "id": "beggar_owes_the_kowtow_and_says_why",
+      "meaning": "收过钱之后再开口：那个头欠着，而且他解释得出为什么",
+      "who": "char:beggar",
+      "when": {
+        "heard": "{greet: $what}"
+      },
+      "if": [
+        {
+          "fact": "likes(char:beggar, player)"
+        }
+      ],
+      "then": [
+        {
+          "say": "{greet nod: $what}",
+          "to": "player",
+          "text": "（他没有站起来，先把手按在膝盖上，按了一下，才抬头。）我那个头……欠着。（他把手挪开。）跪下去容易，起来得有人扶。您别当真。……刚才说给您磕一个，我这条腿跪下去起不来。（他笑了一下，笑得很短。）您那枚钱就当买个响。"
+        }
+      ]
+    },
+    {
+      "id": "tim_reports_the_half_bow_at_the_gate",
+      "meaning": "提姆替城门口那个人把这件事说出来：弯到一半停住",
+      "who": "char:city_child",
+      "when": {
+        "heard": "{greet: $what}"
+      },
+      "if": [
+        {
+          "fact": "likes(char:beggar, player)"
+        }
+      ],
+      "then": [
+        {
+          "say": "{greet nod: $what}",
+          "to": "player",
+          "text": "（他把石子从左手倒到右手。）城门那个昨天想给人磕头——弯到一半就停在那儿了，后来是靠着墙才站起来的。"
         }
       ]
     }

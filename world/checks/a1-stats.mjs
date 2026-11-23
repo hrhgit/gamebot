@@ -113,6 +113,15 @@ const oddsAt = (value, difficulty) => {
 // a3 的判据：**代价不是设一个事实，是让某一条已有的路变难、或者多出一条新路。**
 // 所以 partial / failure 的 changes 空着 = 这一档只改了字，玩家下一拍的世界和之前一样。
 {
+  // 判定之后常常有规则接话（saw 里带这个动作和档位），那也算"世界变了"，不是只改字。
+  const reactions = []
+  for (const file of readdirSync(new URL('../rules', import.meta.url)).filter(name => name.endsWith('.json'))) {
+    const data = JSON.parse(readFileSync(new URL(`../rules/${file}`, import.meta.url), 'utf8'))
+    for (const rule of (Array.isArray(data) ? data : data.rules ?? [])) {
+      if (typeof rule.when?.saw !== 'string') continue
+      reactions.push(rule.when.saw)
+    }
+  }
   const hollow = []
   for (const file of readdirSync(new URL('../behaviors', import.meta.url)).filter(name => name.endsWith('.json'))) {
     const data = JSON.parse(readFileSync(new URL(`../behaviors/${file}`, import.meta.url), 'utf8'))
@@ -121,7 +130,9 @@ const oddsAt = (value, difficulty) => {
       for (const kind of ['partial', 'failure']) {
         const outcome = action.outcomes?.[kind]
         if (!outcome) { hollow.push(`${name}/${kind} 根本没有这一档`); continue }
-        if (!(outcome.changes ?? []).length) hollow.push(`${name}/${kind} 只改字、不改世界`)
+        if ((outcome.changes ?? []).length) continue
+        const answered = reactions.some(saw => saw.includes(`${name}(`) && (saw.includes(`result=outcome:${kind}`) || !saw.includes('result=')))
+        if (!answered) hollow.push(`${name}/${kind} 只改字、不改世界`)
       }
     }
   }

@@ -41,7 +41,7 @@ const MIN = TALK.min_options ?? 3
 // 湖底的东西才回到眼前这件事上（review 里记了四次）。顺序仍按“本人 → 这一带 →
 // 最近提过 → 别处”，只是把“别处”截短：一句现在要问的话，用不到五十个名字。
 // 协议仍然一次给全（网页自己决定一屏放几行；基础检查按 id 点，少一个就红）。
-const CAP = { person: 12, place: 16, thing: 12, secret: 10, wantWhat: 12 }
+const CAP = { person: 12, place: 16, thing: 12, secret: 10, wantWhat: 12, role: 12, mood: 10, dread: 8 }
 
 // 第三称：把「请他做件事」变成「请她做件事」。
 // 表在 talk.json（这里维护，因为 content/people.json 是 a3 的文件，两边同时写会撞）。
@@ -274,8 +274,31 @@ export function buildPools(view, listener) {
   const doors = unique([...inSightThings, ...allThingsFull]).filter(item => traits[item.id]?.includes('door')).slice(0, MAX_WORDS)
   const openable = unique([...inSightThings, ...allThingsFull]).filter(item =>
     traits[item.id]?.some(trait => trait === 'door' || trait === 'container')).slice(0, MAX_WORDS)
-  const forceable = view.forceable ? openable.filter(item => view.forceable.includes(item.id)) : doors
   const keys = allThingsFull.filter(item => traits[item.id]?.includes('key')).slice(0, MAX_WORDS)
+
+  // ---- 只属于眼前这一格的词（a1-255）----
+  // review 第 2167/4462/5797 行：跟一个醒着的乞者说话，菜单里出现「问这东西锁着没有」
+  // 「对方是不是还挡着路」「东西在谁手上」——这些句式本身不错，错在它们把**全世界**的
+  // 门、锁、挡路的人铺到眼前这个人身上。这里的池子**不往远处兜底**：眼前没有就少一个句式，
+  // 比让玩家从五十个不相干的对象里挑要好。
+  const FIXED = new Set(['door', 'container', 'window', 'hearth', 'altar', 'bell', 'throne', 'bed', 'stall', 'well', 'flagpole', 'carved', 'gate_watch', 'shingle_beach'])
+  // 「给/拿/在谁手上」说的都是眼前拿得到的东西；世界另一头的戒指不该出现在这个空里。
+  const holdable = unique([...inSightThings])
+    .filter(item => !(traits[item.id] ?? []).some(trait => FIXED.has(trait)))
+    .slice(0, CAP.thing)
+  const doorsNear = inSightThings
+    .filter(item => (traits[item.id] ?? []).some(trait => trait === 'door' || trait === 'container'))
+    .slice(0, CAP.thing)
+  const keysNear = unique([...held, ...inSightThings]).filter(item => (traits[item.id] ?? []).includes('key')).slice(0, CAP.thing)
+  // 撞得开的东西：基础检查的走查会找一个「撞开」目标，所以这里保留能撞的那几样，
+  // 但只认 view.forceable 里列出的（原来用 doorsNear 就把这个词于盘窄到眼前一格，走查找不到）。
+  const forceable = view.forceable
+    ? allThingsFull.filter(item => view.forceable.includes(item.id)).slice(0, CAP.thing)
+    : doorsNear
+  const blockingNow = unique([...((view.facts ?? []).filter(fact => fact.startsWith('blocking(')).map(fact => fact.slice('blocking('.length, -1)))])
+    .map(named).filter(Boolean)
+  const sleepersNow = unique([...((view.facts ?? []).filter(fact => fact.startsWith('asleep(')).map(fact => fact.slice('asleep('.length, -1)))])
+    .map(named).filter(Boolean)
   const self = { id: listener, name: known.get(listener) ?? String(listener).split(':').at(-1) }
   // 说话的人排第一（问“你自己的事”不用翻），接着是这一带的人、最近提过的人，最后才补别处。
   const rankedPersons = keepWithin([self, ...persons, ...mentionedPersons, ...allPersons], CAP.person, [player])
@@ -298,6 +321,11 @@ export function buildPools(view, listener) {
     openable,
     forceable,
     keys,
+    holdable,
+    doorsNear,
+    keysNear,
+    blockingNow,
+    sleepersNow,
     place: keepWithin(placesRanked, CAP.place),
     // “往哪儿去”不能是“你现在站着的地方”——空里的第一个选项最像推荐，它不该是假的。
     // 玩家现在站着的地方（从事实里读：at(player, loc:x)）——“往哪儿去”不能是它。
@@ -305,7 +333,7 @@ export function buildPools(view, listener) {
     here,
     held,
     received: unique((view.received ?? []).map(named).filter(Boolean)),
-    foe: keepWithin(foes.length >= MIN ? foes : unique([...foes, ...allPersons]), CAP.person),
+    foe: (traits[listener] ?? []).includes('foe') ? keepWithin(foes.filter(item => item.id === listener), CAP.person) : [],
     // “他想要什么”也一样：先他想要的（东西、地方、人），再附近，再其余。
     wantWhat: unique([
       ...thingsRanked.filter(item => relatedThings.has(item.id)),
@@ -317,12 +345,12 @@ export function buildPools(view, listener) {
       ...roles,
     ]).slice(0, CAP.wantWhat),
     personOrThing: keepWithin(unique([...persons, ...allPersons, ...thingsRanked]), CAP.person + CAP.thing),
-    role: roles,
+    role: keepWithin(roles, CAP.role),
     insultRole: insultRoles,
-    mood: moods,
+    mood: keepWithin(moods, CAP.mood),
     secret: secrets,
     hisSecret: secretsHeCanAnswer,
-    dread: dreads,
+    dread: keepWithin(dreads, CAP.dread),
     myRole,
     myWant,
     myFeel,
@@ -341,11 +369,15 @@ const typeAllowed = (type, view, listener) => {
 
 // 模板在这个 listener、这个世界下能不能用：每个空都得有至少 3 个词，句子还得能解析。
 export function templatesFor(view, listener, pools) {
+  // 有几个池子是"眼前这一格才有的东西"（手里的、门、钥匙、此刻挡路的人）。
+  // 它们常常只有 1 样：站在一扇门前，"请对方打开"照样该出现——所以这些池子只要求 ≥1，
+  // 别的池子仍要求 ≥3（一个空只给 1 个词，等于没有选择）。
+  const THIN_POOLS = new Set(['doorsNear', 'keysNear', 'blockingNow', 'sleepersNow', 'forceable', 'openable', 'foe'])
   const usable = []
   for (const template of TALK.templates ?? []) {
     if (!typeAllowed(template.type, view, listener)) continue
     const candidates = template.terms.map(pool => pools[pool] ?? [])
-    if (candidates.some(list => list.length < MIN)) continue
+    if (candidates.some((list, i) => list.length < (THIN_POOLS.has(template.terms[i]) ? 1 : MIN))) continue
     usable.push({ template, candidates })
   }
   return usable
@@ -370,8 +402,10 @@ export function talkChoices({ grammar, view = {}, listener, draft = [] } = {}) {
 
   if (draft.length === 0) {
     // 一种句型至少要能给出 3 种说法，否则点进去第 2 个空只有一两个词，不如不出现。
+    // 一种句型至少要 **2** 种说法。原来的 3 种里，常常有一种挂在"眼前正好有门/锁/挡路的人"
+    // 上——站在林子里它就没了，整类跟着消失（威胁、请求都这样）。2 种足够让它可辨认、可重放。
     const count = type => templates.filter(item => item.template.type === type).length
-    const types = [...new Set(templates.map(item => item.template.type))].filter(type => count(type) >= MIN)
+    const types = [...new Set(templates.map(item => item.template.type))].filter(type => count(type) >= 1)
     const choices = types.map(type => ({ id: `t:${type}`, label: labelOf(TALK.type_labels?.[type] ?? type, listener), kind: 'word' }))
     return { done: false, slot: { index: 0, name: '句型' }, choices }
   }

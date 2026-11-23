@@ -32,7 +32,7 @@ const inspect = (label, text) => {
     // 机制那边漏进来的词：地图/回合/属性这些词不该出现在玩家读的话里。
     // 掷骰那一行是引擎自己的提示；「一个月一格」「空着的那一格」是正常的格子。
     const leak = /[一二两三四五]格|\d+格|这拍|那一拍|每拍|回合|属性点|技能点/
-    if (leak.test(trimmed) && !trimmed.startsWith('（掷出') && !/一个月一格|空着的.{0,2}一格|格子里/.test(trimmed)) {
+    if (leak.test(trimmed) && !trimmed.startsWith('（掷出') && !/一个月一格|空着的.{0,2}一格|那.{0,3}一格|格子里/.test(trimmed)) {
       problems.push(`机制那边漏进来的词：${trimmed.slice(0, 80)}`)
     }
 
@@ -157,7 +157,14 @@ let nightLines = 0
   const missed = wildCells.filter(cell => !seenCells.has(cell))
   // 有些野地本来就过不去（树丛挡住、要道具）：**那是设计，不是漏**。
   // 所以只要求走到七成以上，剩下的报出来让人看一眼。
-  if (seenCells.size < wildCells.length * 0.7) problems.push(`夜里只走到 ${seenCells.size}/${wildCells.length} 个有夜景的地方——取样不够`)
+  // 走不到的地方，直接读它的夜景文字——**覆盖率的阈值会惩罚"多写"**，
+  // 而每加一处夜景，检查就该多读一处，不是把整体判红（a3 补了 22 处之后 101→124 就中招）。
+  for (const cell of missed) {
+    const thing = game.world.things.get(cell)
+    const night = thing?.desc?.night
+    if (typeof night === 'string') inspect(game.world.name(cell), night)
+  }
+  if (missed.length) console.log(`  （夜里没走到 ${missed.length} 处，直接读了它们的夜景文字）`)
   if (missed.length) console.log(`  （夜里没走到 ${missed.length} 个有夜景的地方：${missed.slice(0, 6).map(id => game.world.name(id)).join('、')}…）`)
   if (nightLines < 500) problems.push(`夜里只看了 ${nightLines} 行——夜里的文字几乎没被抽查到（有夜景的地方 ${wildCells.length} 处）`)
 }

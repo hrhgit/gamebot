@@ -17,7 +17,7 @@
       ],
       "then": [
         {
-          "say": "{answer: is($who, $role)}"
+          "say": "{answer nod: is($who, $role)}"
         },
         {
           "say": "{tell: at($who, $where)}"
@@ -188,7 +188,7 @@
       ],
       "then": [
         {
-          "say": "{answer: is($who, $role)}"
+          "say": "{answer nod: is($who, $role)}"
         }
       ]
     },
@@ -208,7 +208,7 @@
       ],
       "then": [
         {
-          "say": "{answer: not is($who, $role)}"
+          "say": "{answer frown: not is($who, $role)}"
         },
         {
           "say": "{tell: is($who, $other)}"
@@ -228,7 +228,7 @@
       ],
       "then": [
         {
-          "say": "{answer: not is($who, $role)}"
+          "say": "{answer frown: not is($who, $role)}"
         }
       ],
       "meaning": "兜底：确实不是，而且没有别的可说"
@@ -246,7 +246,7 @@
       ],
       "then": [
         {
-          "say": "{answer: at($who, $where)}"
+          "say": "{answer nod: at($who, $where)}"
         }
       ]
     },
@@ -266,7 +266,7 @@
       ],
       "then": [
         {
-          "say": "{answer: not at($who, $where)}"
+          "say": "{answer frown: not at($who, $where)}"
         },
         {
           "say": "{tell: at($who, $other)}"
@@ -286,7 +286,7 @@
       ],
       "then": [
         {
-          "say": "{answer: not at($who, $where)}"
+          "say": "{answer frown: not at($who, $where)}"
         }
       ],
       "meaning": "兜底：确实不是，而且没有别的可说"
@@ -304,7 +304,7 @@
       ],
       "then": [
         {
-          "say": "{answer: wants($who, $what)}"
+          "say": "{answer nod: wants($who, $what)}"
         }
       ]
     },
@@ -324,7 +324,7 @@
       ],
       "then": [
         {
-          "say": "{answer: not wants($who, $what)}"
+          "say": "{answer frown: not wants($who, $what)}"
         },
         {
           "say": "{tell: wants($who, $other)}"
@@ -344,7 +344,7 @@
       ],
       "then": [
         {
-          "say": "{answer: not wants($who, $what)}"
+          "say": "{answer frown: not wants($who, $what)}"
         }
       ],
       "meaning": "兜底：确实不是，而且没有别的可说"
@@ -362,7 +362,7 @@
       ],
       "then": [
         {
-          "say": "{answer: feels($who, $mood)}"
+          "say": "{answer nod: feels($who, $mood)}"
         }
       ]
     },
@@ -379,7 +379,7 @@
       ],
       "then": [
         {
-          "say": "{answer: not feels($who, $mood)}"
+          "say": "{answer frown: not feels($who, $mood)}"
         }
       ]
     },
@@ -396,7 +396,7 @@
       ],
       "then": [
         {
-          "say": "{answer: likes($who, $other)}"
+          "say": "{answer nod: likes($who, $other)}"
         }
       ]
     },
@@ -413,7 +413,7 @@
       ],
       "then": [
         {
-          "say": "{answer: not likes($who, $other)}"
+          "say": "{answer frown: not likes($who, $other)}"
         }
       ]
     },
@@ -430,7 +430,7 @@
       ],
       "then": [
         {
-          "say": "{answer: knows($who, $secret)}"
+          "say": "{answer nod: knows($who, $secret)}"
         }
       ]
     },
@@ -447,7 +447,7 @@
       ],
       "then": [
         {
-          "say": "{answer: not knows($who, $secret)}"
+          "say": "{answer frown: not knows($who, $secret)}"
         }
       ]
     },
@@ -468,7 +468,7 @@
       ],
       "then": [
         {
-          "say": "{answer: holder($thing, $who)}"
+          "say": "{answer nod: holder($thing, $who)}"
         }
       ]
     },
@@ -492,7 +492,7 @@
       ],
       "then": [
         {
-          "say": "{answer: not holder($thing, $who)}"
+          "say": "{answer frown: not holder($thing, $who)}"
         },
         {
           "say": "{tell: holder($thing, $other)}"
@@ -516,7 +516,7 @@
       ],
       "then": [
         {
-          "say": "{answer: not holder($thing, $who)}"
+          "say": "{answer frown: not holder($thing, $who)}"
         }
       ],
       "meaning": "兜底：确实不是，而且没有别的可说"
@@ -534,7 +534,7 @@
       ],
       "then": [
         {
-          "say": "{answer: locked($thing)}"
+          "say": "{answer nod: locked($thing)}"
         }
       ]
     },
@@ -551,7 +551,7 @@
       ],
       "then": [
         {
-          "say": "{answer: not locked($thing)}"
+          "say": "{answer frown: not locked($thing)}"
         }
       ]
     },
@@ -568,7 +568,7 @@
       ],
       "then": [
         {
-          "say": "{answer: open($thing)}"
+          "say": "{answer nod: open($thing)}"
         }
       ]
     },
@@ -585,7 +585,7 @@
       ],
       "then": [
         {
-          "say": "{answer: not open($thing)}"
+          "say": "{answer frown: not open($thing)}"
         }
       ]
     },
@@ -602,7 +602,7 @@
       ],
       "then": [
         {
-          "say": "{answer: asleep($who)}"
+          "say": "{answer nod: asleep($who)}"
         }
       ]
     },
@@ -619,7 +619,7 @@
       ],
       "then": [
         {
-          "say": "{answer: not asleep($who)}"
+          "say": "{answer frown: not asleep($who)}"
         }
       ]
     },
@@ -636,7 +636,7 @@
       ],
       "then": [
         {
-          "say": "{answer: blocking($who)}"
+          "say": "{answer nod: blocking($who)}"
         }
       ]
     },
@@ -653,7 +653,7 @@
       ],
       "then": [
         {
-          "say": "{answer: not blocking($who)}"
+          "say": "{answer frown: not blocking($who)}"
         }
       ]
     },
@@ -685,7 +685,7 @@
       },
       "then": [
         {
-          "say": "{answer: at($who, unknown)}",
+          "say": "{answer frown: at($who, unknown)}",
           "to": "$speaker",
           "text": "（他想了想。）这我说不上来。"
         }
@@ -716,7 +716,7 @@
       },
       "then": [
         {
-          "say": "{answer: wants($who, unknown)}",
+          "say": "{answer frown: wants($who, unknown)}",
           "to": "$speaker",
           "text": "他想要什么，我可不清楚。"
         }
@@ -747,7 +747,7 @@
       },
       "then": [
         {
-          "say": "{answer: feels($who, unknown)}",
+          "say": "{answer frown: feels($who, unknown)}",
           "to": "$speaker",
           "text": "他心里怎么想，我说不准。"
         }
@@ -784,7 +784,7 @@
       },
       "then": [
         {
-          "say": "{answer: is($who, unknown)}",
+          "say": "{answer frown: is($who, unknown)}",
           "to": "$speaker",
           "text": "他是干什么的，我还真说不上。"
         }
@@ -815,7 +815,7 @@
       },
       "then": [
         {
-          "say": "{answer: likes($who, unknown)}",
+          "say": "{answer frown: likes($who, unknown)}",
           "to": "$speaker",
           "text": "他喜欢什么，我没听人说过。"
         }
@@ -846,7 +846,7 @@
       },
       "then": [
         {
-          "say": "{answer: holder($thing, unknown)}",
+          "say": "{answer frown: holder($thing, unknown)}",
           "to": "$speaker",
           "text": "不知道在谁手上。（他想了想，还是摇头。）这一样我没听说过。"
         }
@@ -878,7 +878,7 @@
       },
       "then": [
         {
-          "say": "{answer: knows(unknown, $secret)}",
+          "say": "{answer frown: knows(unknown, $secret)}",
           "to": "$speaker",
           "text": "这事儿没人知道。（他把声音压低了。）问了也白问。"
         }
@@ -954,7 +954,7 @@
       },
       "then": [
         {
-          "say": "{answer: knows($who, unknown)}",
+          "say": "{answer frown: knows($who, unknown)}",
           "to": "$speaker",
           "text": "他知道什么，我不敢替他讲。"
         }
@@ -973,7 +973,7 @@
       ],
       "then": [
         {
-          "say": "{answer: fears($who, $fear)}"
+          "say": "{answer nod: fears($who, $fear)}"
         }
       ]
     },
@@ -985,7 +985,7 @@
       },
       "then": [
         {
-          "say": "{answer: not fears($who, $fear)}"
+          "say": "{answer frown: not fears($who, $fear)}"
         }
       ]
     },
@@ -1014,7 +1014,7 @@
       },
       "then": [
         {
-          "say": "{answer: fears($who, unknown)}",
+          "say": "{answer frown: fears($who, unknown)}",
           "text": "这我说不上来。"
         }
       ]

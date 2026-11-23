@@ -23,7 +23,7 @@
         {
           "say": "{greet nod: at($self, loc:lake_shingle)}",
           "to": "player",
-          "text": "（她没有回头，先说了话。）你看见我爹了吗？他在屋里，他不出来。",
+          "text": "（她没有回头，先说了话。）你从窗户底下过的时候，看见我爹了吗？他就在屋里。我叫他，他不出来。",
           "narration": true
         },
         {
@@ -945,8 +945,8 @@
     },
     {
       "id": "standing_on_the_east_shore_counts_as_waiting",
-      "meaning": "在东岸站过一拍：先记下\"等过\"，下一拍守湖人才会来（引擎不发 wait 事件，所以用两拍代替）",
-      "who": "char:lake_keeper",
+      "meaning": "在东岸站过一拍：先记下\"等过\"，下一拍守湖人才会来（引擎不发 wait 事件，所以用两拍代替；规则挂在地方上——他本人不在这儿）",
+      "who": "loc:lake_east_shore",
       "when": {
         "tick": true
       },
@@ -966,8 +966,8 @@
     },
     {
       "id": "the_keeper_comes_over_while_you_wait_on_the_east_shore",
-      "meaning": "等过一拍之后他自己过来领路：东岸那句\"要么自己下水、要么等守湖人过来\"是真的",
-      "who": "char:lake_keeper",
+      "meaning": "等过一拍之后他自己过来领路：东岸那句\"要么自己下水、要么等守湖人过来\"是真的（挂在地方上，他本来在小屋，人不在这一格）",
+      "who": "loc:lake_east_shore",
       "when": {
         "tick": true
       },
@@ -990,6 +990,29 @@
         },
         {
           "now": "keeper_led_you(player)"
+        }
+      ]
+    },
+    {
+      "id": "the_lake_says_what_is_still_owed_and_where_it_is",
+      "meaning": "问水里的东西想要什么：它把“还”落到具体的东西上，并说清那东西现在不在水底（在岸上那个人手里，不归他）",
+      "who": "char:lake_spirit",
+      "when": {
+        "heard": "{ask: wants(char:lake_spirit, item:silver_ring)}"
+      },
+      "if": [
+        {
+          "fact": "at($self, loc:lake_island)"
+        }
+      ],
+      "then": [
+        {
+          "say": "{answer: wants($self, item:silver_ring)}",
+          "to": "$speaker",
+          "text": "还。戒指。（水面静了一会儿。）不在水底了。在岸上那个人手里——他收了九年，不归他。你拿它来的那天，要搁在平石上，不是扔进水里。"
+        },
+        {
+          "now": "knows(player, secret:ring_below)"
         }
       ]
     },

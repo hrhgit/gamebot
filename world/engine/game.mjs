@@ -50,6 +50,9 @@ const STAT_TEXT = {
 
 const OBSERVE_ACTIONS = new Set(['look', 'read', 'listen', 'sniff', 'weigh', 'count', 'pet', 'peer_face', 'check_pulse', 'call_name', 'hold_hand'])
 
+// “没有这个选项”的那几句：答案是它们时，`choose` 会标 `error: 'unknown-choice'`。
+const STALE_CHOICE = /^(这个选项现在没用了。|这个选项没了。)$/
+
 /**
  * 复制一份状态。每个选择都要复制一次（旧的状态必须还能用），所以快慢直接影响手感：
  * 手写的这一版比 structuredClone 快三倍多（0.16ms → 0.05ms），因为状态里全是普通对象和数组。
@@ -439,8 +442,21 @@ export class Game {
     const next = clone(state)
     this.syncEnding(next)
     const result = this.apply(next, String(choiceId))
+    // 「又看了一遍，还是那些」：重复观察不花时间（review 第 2 轮：「重复查看已读信息却消耗一小时」）。
+    // 判据要严：同一句话、**事实和数字都没变**才算重复；记忆和时间不算（它们本来就该动）。
+    // 只要这一遍真的看见了新东西（事实变了、规则插了话、文字不同），照常走一拍。
+    if (result.repeat && sameWorld(state, next, result.touched)) {
+      const fresh = clone(state)
+      fresh.ui = next.ui
+      fresh.last = result.text
+      return { state: this.add(fresh), step: false, text: result.text }
+    }
     next.last = result.text
     const answer = { state: this.add(next), step: result.step, text: result.text }
+    // 「这个选项没了」不是世界在说话，是**调用方传了一个过时/不存在的选项 id**。
+    // 单独标出来，工具和检查才能分清“世界拒绝了我”和“我把参数传错了”——
+    // b6 两次、b2 一次，都是把 label 当 id 传，看到这句话以为闸门没生效。
+    if (!result.step && STALE_CHOICE.test(String(result.text ?? '').trim())) answer.error = 'unknown-choice'
     // 只有说出一整句话才有 said / replies；别的时候这两个键根本不出现。
     if (result.said !== undefined) {
       answer.said = result.said
@@ -534,8 +550,18 @@ export class Game {
       return note('你不再说了。')
     }
     if (ui.mode === 'menu') {
+      // 「你把手收了回来」本来是为“正要递东西、又收回手”写的（a2-10）。
+      // 可是在**看一样东西的菜单**里退出时也这么说，玩家会以为自己做了一个动作（review 第 2 轮）。
+      // 按菜单的种类给句子：递东西/拿在手上 → 收回手；其它 → 只是不看了。
+      const kind = lastFrame(ui)?.kind
       ui.frames.pop()
-      if (!ui.frames.length) { ui.mode = 'walk'; ui.frames = undefined; return note('你把手收了回来。') }
+      // 「给东西/用哪一样」这一层退出，才是真的“手收回来”（a2-10 的原意）。
+      if (kind === 'pick') return note('你把手收了回来。')
+      if (!ui.frames.length) {
+        ui.mode = 'walk'
+        ui.frames = undefined
+        return note(kind === 'holding' ? '你把手收了回来。' : '（你不再看了。）')
+      }
       return note('（回到上一层。）')
     }
     return note('')
@@ -646,25 +672,35 @@ export class Game {
     const others = thingsAt(state, to).filter(id => id !== PLAYER && this.world.isCharacter(id))
     const lines = [`你往${DIRECTION_LABEL[direction] ?? direction}走到了${target?.name ?? to}。`]
     const greetings = []
-    // 第一次见到一个人：他先开口招呼一句。招呼语只是引子，不进记忆、不触发规则。
+    // 第一次见到一个人：他先开口招呼一句。**这一句要留到下一拍**——
+    // 走路那一步只该出现这一格、这条路、这个世界，别人的话下一拍再说（a3 定的口径，review r2 的那三条）。
     let greeted = 0
     for (const id of others) {
       const person = this.world.things.get(id)
       if (!this.canGreet(state, id)) continue
       state.met[id] = true
       addFact(state, `met(${id})`)
-      if (greeted++ < 2) greetings.push(`${person.name}：「${person.greeting}」`)
+      if (greeted++ < 2) greetings.push(id)
+    }
+    if (greetings.length) {
+      // 已经压着别人的招呼时**接着排**，不要覆盖：连着走两格、两格都有人，
+      // 后一次到达会把前一个人的招呼冲掉，而 `met` 已经记了——那个人就再也不会招呼你。
+      const queued = state.pendingGreetings?.ids ?? []
+      state.pendingGreetings = {
+        ids: [...new Set([...queued, ...greetings])],
+        from: Math.min(state.pendingGreetings?.from ?? state.step, state.step),
+        skip: true,
+      }
     }
     if (others.length) {
       const people = others.filter(id => this.world.isPerson(id))
       const othersSide = others.filter(id => !this.world.isPerson(id))
-      if (people.length) lines.push(`这里有人：${people.map(id => this.world.name(id)).join('、')}。`)
+      if (people.length) lines.push(`${people.map(id => this.world.name(id)).join('、')}在这儿。`)
       if (othersSide.length) lines.push(`${people.length ? '旁边还有' : '这儿有'}：${othersSide.map(id => this.world.name(id)).join('、')}。`)
     }
     // “地上有”只列能拿走的东西；钉在这地方上的（井、王座、祭坛）不该像掉落物一样被列出来。
     const items = thingsAt(state, to).filter(id => id !== PLAYER && !this.world.isCharacter(id) && !this.world.things.get(id)?.fixed)
     if (items.length) lines.push(`地上有：${items.map(id => this.world.name(id)).join('、')}。`)
-    lines.push(...greetings)
     const out = this.advance(state, { events: [`${PLAYER}: move(to=${to})`] })
     lines[0] += descOf(state, target)
     lines.push(...out.lines)
@@ -793,7 +829,22 @@ export class Game {
       if (!stillHere) this.closeMenu(ui)
     }
     // 条件不够、根本没做成的事不算一拍。
-    return { step: !outcome.blocked, text: lines.join('\n'), replies: out.replies }
+    const text = lines.join('\n')
+    return { step: !outcome.blocked, text, replies: out.replies, touched: target ?? null,
+      repeat: this.noteObservation(state, name, target, text) }
+  }
+
+  /**
+   * 记下「这一处、这个动作」做过了。第二遍如果世界没为它变（`choose` 里比事实和数字），就不花时间。
+   * **不比文字**：第二遍本来就常常短一截（`described` 会把描写收起来），那不是新东西。
+   */
+  noteObservation(state, name, target, text) {
+    if (!target || !OBSERVE_ACTIONS.has(name)) return false
+    const seen = (state.seen ??= {})
+    const key = `${name}|${target}`
+    const repeat = key in seen
+    seen[key] = text
+    return repeat
   }
 
   takeStrategy(state, ui, target, strategy) {
@@ -1133,15 +1184,19 @@ export class Game {
     if (typeof positive !== 'string') return null
     const fill = text => String(text).replace(/\$(\w+)/g, (_, key) => this.world.name(vars[key]) ?? key).trim()
     const text = fill(positive)
+    // **id 不能出现在玩家眼前**（b6 撞到过「你手上没有item:tally_stone。」）：一律换成名字。
+    const name = key => this.world.name(String(key).trim())
     const shapes = [
       [/^(\S+) 拿着 (\S+)$/, m => `${m[1]}手上没有${m[2]}`],
       [/^(\S+) 不在别人手上$/, m => `${m[1]}现在在别人手上`],
       [/^(\S+) 没锁$/, m => `${m[1]}锁着`],
       [/^(\S+) 锁着$/, m => `${m[1]}没有锁`],
       [/^(\S+) 是 (\S+) 的钥匙$/, m => `${m[1]}不是${m[2]}的钥匙`],
-      [/^holder\(([^,]+), player\)$/, m => `你手上没有${m[1]}`],
-      [/^holder\(([^,]+), ([^)]+)\)$/, m => `${m[2]}手上没有${m[1]}`],
-      [/^at\(player, (loc:[^)]+)\)$/, m => `得先去${this.world.name(m[1])}`],
+      [/^holder\(([^,]+), player\)$/, m => `你手上没有${name(m[1])}`],
+      [/^holder\(([^,]+), ([^)]+)\)$/, m => `${name(m[2])}手上没有${name(m[1])}`],
+      [/^at\(player, (loc:[^)]+)\)$/, m => `得先去${name(m[1])}`],
+      [/^at\(([^,]+), (loc:[^)]+)\)$/, m => `${name(m[1])}不在${name(m[2])}`],
+      [/^locked\(([^)]+)\)$/, m => `${name(m[1])}锁着`],
     ]
     for (const [pattern, say] of shapes) {
       const match = pattern.exec(text)
@@ -1385,6 +1440,26 @@ export class Game {
       .filter(id => id !== PLAYER && this.world.isCharacter(id))
     const lines = []
     const replies = []
+    // 上一拍走进来时见到的人，这一拍才开口招呼——走路那一步只有“到了、看见谁、地上有什么”。
+    const moving = events.length === 1 && /^player: move\(/.test(String(events[0]))
+    const pendingGreeting = state.pendingGreetings
+    if (pendingGreeting?.ids?.length) {
+      if (pendingGreeting.skip) {
+        // 正在走的那一拍：不念。
+        delete pendingGreeting.skip
+      } else if (!moving && pendingGreeting.from < state.step) {
+        // 一次最多念两个人：连着走了三格，不能让三个人挤在同一拍里说话。
+        // 剩下的留着，下一拍再开口——**迟一拍，但不丢。**
+        const speaking = pendingGreeting.ids.slice(0, 2)
+        for (const id of speaking) {
+          const person = this.world.things.get(id)
+          if (person?.greeting) lines.push(`${person.name}：「${person.greeting}」`)
+        }
+        const rest = pendingGreeting.ids.slice(speaking.length)
+        if (rest.length) pendingGreeting.ids = rest
+        else delete state.pendingGreetings
+      }
+    }
     // 一拍的开始和结束各看一次自己的数：不管是动作、规则还是剧情让它涨的，玩家都得听到一声。
     const statsAtStart = this.playerStats(state)
 
@@ -1432,7 +1507,10 @@ export class Game {
     // 这一拍**真的对玩家开了口**的人（不是"规则响了"，是"说出了字"）。
     // 只有他们才在 wanderStep 里被留住：一个每拍都在悄悄设标记的人不该被冻在原地。
     const spoke = new Set()
-    const context = { here, lines, replies, remember, listeners, pending, depth: 0 }
+    // 这一拍是不是“玩家只走了一步”：走路那一步，屏幕只该出现这一格、这条路、这个世界。
+    // 别人说的**话**（有台词的 say）不进来——讲话是下一拍的事；旁白/动作（他抬头）可以进来。
+    const travelling = events.length === 1 && /^player: move\(/.test(String(events[0]))
+    const context = { here, lines, replies, remember, listeners, pending, depth: 0, travelling }
 
     for (const self of order) {
       let reaction = null
@@ -1528,8 +1606,9 @@ export class Game {
     const wasNight = hasFact(state, 'night(world)')
     const isNight = hour >= 20 || hour < 6
     setFlag(state, 'night', 'world', isNight)
-    if (isNight && !wasNight) return '天黑了。'
-    if (!isNight && wasNight) return '天亮了。'
+    // 天光变了要说一句，但别像状态栏播报：把它写进眼前的景里（review r2：三票都说「天黑了。」像界面）。
+    if (isNight && !wasNight) return '天黑下来了，远处只剩个形状。'
+    if (!isNight && wasNight) return '天亮了，石头和路又看得清了。'
     return null
   }
 
@@ -1548,6 +1627,9 @@ export class Game {
   takeEffect(state, effect, self, context) {
     const { lines, replies, remember, listeners } = context
     if (effect.kind === 'say') {
+      // 走路这一拍不插台词（review r2：赶路时夹进不在场的人的话、上一条规则的残留）。
+      // 旁白（narration）留着：「他抬头看了一眼」正是“有人注意到你进来了”。
+      if (context.travelling && !effect.narration) return
       // 结构化那句没填出来（比如引用了没有值的 $where），但规则带了口语/旁白：
       // 把看得见的那一句说出来，别让整条反应悄悄消失。
       if (effect.line === null || effect.line === undefined) {
@@ -1996,6 +2078,25 @@ export class Game {
 // ---------- 小工具 ----------
 
 const note = text => ({ step: false, text, replies: [] })
+
+/**
+ * 两份状态的“这一处”是不是一样：只比**和玩家、和这个东西有关**的事实，加上数字。
+ * 别的角色走来走去不在里面——他们动他们的，不该让“你又看了一眼”变成走一拍。
+ */
+function sameWorld(before, after, target) {
+  const matters = fact => fact.includes('player') || (target && (fact.includes(`, ${target})`) || fact.includes(`(${target},`)))
+  const pickFacts = state => state.facts.filter(matters)
+  const left = pickFacts(before)
+  const right = pickFacts(after)
+  if (left.length !== right.length) return false
+  for (let index = 0; index < left.length; index++) {
+    if (left[index] !== right[index]) return false
+  }
+  // 钟点、天数、拍数、多久没动——这些每一拍都会变，不算“世界变了”。
+  const TIME_NUMBER = /^(hour|day|step)\(world\)$|^idle\(/
+  const stable = state => Object.fromEntries(Object.entries(state.numbers ?? {}).filter(([key]) => !TIME_NUMBER.test(key)))
+  return JSON.stringify(stable(before)) === JSON.stringify(stable(after))
+}
 
 const RESULT_TEXT = { success: '成了', partial: '勉强', failure: '没成' }
 

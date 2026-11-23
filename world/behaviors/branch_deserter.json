@@ -24,7 +24,7 @@
       "meaning": "黑松林里躲了二十一年的人。站在他跟前能做的事",
       "menu": [
         {
-          "label": "把吃的放在他脚边",
+          "label": "把吃的放在他脚边，不看他",
           "does": "leave_food_with_him"
         },
         {
@@ -56,19 +56,23 @@
           "does": "count_the_marks_with_him"
         },
         {
-          "label": "问他手上那截木头是怎么回事",
+          "label": "「这截木头是什么？」",
           "does": "ask_about_the_stick"
         },
         {
-          "label": "问他为什么怕我",
+          "label": "「你怕我。」",
           "does": "ask_why_he_is_afraid"
+        },
+        {
+          "label": "「你还没说你在怕什么。」",
+          "does": "ask_why_again"
         },
         {
           "label": "叫他先躲一躲",
           "does": "tell_him_to_hide"
         },
         {
-          "label": "劝他自己回去",
+          "label": "「你那一行已经写着你死了。这一次他们弄错了。」",
           "does": "urge_him_to_return"
         },
         {
@@ -76,11 +80,11 @@
           "does": "sit_beside_him_in_the_yard"
         },
         {
-          "label": "问他在荆丛那边住不住得惯",
+          "label": "「荆丛那边住得惯吗？」",
           "does": "ask_about_the_thicket"
         },
         {
-          "label": "问他台阶上坐多久了",
+          "label": "「你在这儿坐多久了？」",
           "does": "ask_how_long_he_has_been_sitting"
         },
         {
@@ -93,7 +97,7 @@
       "meaning": "守卫队长站在外庭正中。能在他这儿办的事",
       "menu": [
         {
-          "label": "问他名册上被划掉的那一行",
+          "label": "「他们在念什么？」",
           "does": "ask_the_captain_about_the_roster"
         },
         {
@@ -109,7 +113,7 @@
           "does": "send_the_guards_the_wrong_way"
         },
         {
-          "label": "问他为什么把我记下来",
+          "label": "「你为什么把我记下来？」",
           "does": "ask_the_captain_why_he_wrote_you_down"
         },
         {
@@ -122,7 +126,7 @@
       "meaning": "值夜的年轻人。他心里压着一件不该说的事",
       "menu": [
         {
-          "label": "问老兵念过的那份名册",
+          "label": "「你在这儿站了多久了？」",
           "does": "ask_watchman_about_the_roster"
         }
       ]
@@ -158,7 +162,7 @@
           "now": "queen_lets_you_in(player)"
         }
       ],
-      "text": "门口那个人把纸展开，先看签名，再看你，然后把纸折回去，替他抬起了门闩。\n门里没有人拦你。你要是见过她站在这里的样子，就知道这一步空出来不容易。",
+      "text": "门口那个人把纸展开，先看签名，再看你，然后把纸折回去，替他抬起了门闩。\n门里没有人拦你。",
       "event": "$actor: hand_the_note_to_the_door()"
     },
     "leave_food_with_him": {
@@ -218,12 +222,45 @@
           },
           {
             "fact": "not wals_trusts(player)"
+          },
+          {
+            "fact": "not asked_about_the_stick(player)"
           }
         ]
       },
-      "changes": [],
-      "text": "「这截木头我看了很久，看不出上面刻的什么。」\n他伸手，你把木头还给他。他摸了摸名字那一段，摸法跟刚才你的摸法不一样——他是横着摸的，一下一下，像在数。\n「刻过。」他说。「摸多了就看不出来了。你要是天天摸一样东西，你就再也看不见它本来的样子。」",
+      "changes": [
+        {
+          "now": "asked_about_the_stick(player)"
+        }
+      ],
+      "text": "「这截木头我看了很久，看不出上面刻的什么。」\n他伸手，你把木头还给他。他摸了摸名字那一段，摸法跟刚才你的摸法不一样——他是横着摸的，一下一下。\n「刻过。」他说。「摸多了就看不出来了。你要是天天摸一样东西，你就再也看不见它本来的样子。」",
       "event": "$actor: ask_about_the_stick(on=$target)"
+    },
+    "ask_why_again": {
+      "meaning": "同一个问题问第二遍：他会察觉（**问过第一次才出现**）",
+      "shown_when": {
+        "all": [
+          {
+            "fact": "asked_why_hes_afraid(player)"
+          },
+          {
+            "fact": "wals_afraid_of_you(player)"
+          },
+          {
+            "fact": "not asked_why_twice(player)"
+          },
+          {
+            "fact": "not wal_settled(player)"
+          }
+        ]
+      },
+      "changes": [
+        {
+          "now": "asked_why_twice(player)"
+        }
+      ],
+      "text": "「你问过了。」他说。\n（他把你上回站的地方看了一眼，好像那儿还站着一个人。）\n「问第二遍的人，要么不信我，要么在探我到底怕到哪一步。」他把木棍横在膝上。「两样我都不喜欢。」",
+      "event": "$actor: ask_why_again(on=$target)"
     },
     "ask_why_he_is_afraid": {
       "meaning": "问他为什么一直把背对着树（**勉强坐下来之后才有的这一问**）",
@@ -234,10 +271,17 @@
           },
           {
             "fact": "not wal_settled(player)"
+          },
+          {
+            "fact": "not asked_why_hes_afraid(player)"
           }
         ]
       },
-      "changes": [],
+      "changes": [
+        {
+          "now": "asked_why_hes_afraid(player)"
+        }
+      ],
       "text": "「你怕我。」你说。\n他没有否认。他往火里看了一眼，火早就低了。\n「你身上有城里的味儿。」他说。「不是说你坏。是说你在那里面站过，坐过，喝过他们的水。你回去的时候，你会想起来的。」",
       "event": "$actor: ask_why_he_is_afraid(on=$target)"
     },
@@ -247,11 +291,18 @@
         "all": [
           {
             "fact": "wal_handed_over(player)"
+          },
+          {
+            "fact": "not sat_beside_him_in_the_yard(player)"
           }
         ]
       },
-      "changes": [],
-      "text": "你在离他不远的地方坐下。外庭的石头是冷的，比洼地的土冷。\n他把身子往墙那边挪了挪，让出一块地方——不是给你让的，是不想挨着。\n过了很久他说：「他们没打我。」然后又过了很久：「你也不用坐着。」",
+      "changes": [
+        {
+          "now": "sat_beside_him_in_the_yard(player)"
+        }
+      ],
+      "text": "你在离他不远的地方坐下。外庭的石头是冷的，比洼地的土冷。\n他把身子往墙那边挪了挪，让出一块地方。\n过了很久他说：「他们没打我。」然后又过了很久：「你也不用坐着。」",
       "event": "$actor: sit_beside_him_in_the_yard(on=$target)"
     },
     "ask_about_the_thicket": {
@@ -260,11 +311,18 @@
         "all": [
           {
             "fact": "wal_hidden(player)"
+          },
+          {
+            "fact": "not asked_about_the_thicket(player)"
           }
         ]
       },
-      "changes": [],
-      "text": "「荆丛那边有干地。」他说。「就是离水近。夜里能听见水在底下走。」\n「比这儿强。」他说完自己愣了一下——他在这儿住了二十一年，说的是「比这儿强」。",
+      "changes": [
+        {
+          "now": "asked_about_the_thicket(player)"
+        }
+      ],
+      "text": "「荆丛那边有干地。」他说。「就是离水近。夜里能听见水在底下走。」\n「比这儿强。」他说完自己愣了一下。",
       "event": "$actor: ask_about_the_thicket(on=$target)"
     },
     "ask_how_long_he_has_been_sitting": {
@@ -273,10 +331,17 @@
         "all": [
           {
             "fact": "wal_went_back(player)"
+          },
+          {
+            "fact": "not asked_how_long_hes_been_sitting(player)"
           }
         ]
       },
-      "changes": [],
+      "changes": [
+        {
+          "now": "asked_how_long_hes_been_sitting(player)"
+        }
+      ],
       "text": "「今天早上。」他说。「我在门口站了很久才有人问我是谁。」\n「我说我叫沃。他说名册上没有这个名字——名册上那一行划掉了。」他抬起眼看你。「我说我知道。我就是来让你们把它改回来的。」",
       "event": "$actor: ask_how_long_he_has_been_sitting(on=$target)"
     },
@@ -292,10 +357,17 @@
           },
           {
             "fact": "not wal_went_back(player)"
+          },
+          {
+            "fact": "not looked_at_the_rope_mark(player)"
           }
         ]
       },
-      "changes": [],
+      "changes": [
+        {
+          "now": "looked_at_the_rope_mark(player)"
+        }
+      ],
       "text": "他手腕上有一道浅浅的勒痕，红的，还没转成青。绳子只勒了半路，进城之前就解了。\n「他们解绳子的时候说了一句『对不住』。」他说。「我二十一年没听过这三个字。」",
       "event": "$actor: look_at_the_rope_mark(on=$target)"
     },
@@ -305,10 +377,17 @@
         "all": [
           {
             "fact": "captain_suspects(player)"
+          },
+          {
+            "fact": "not asked_the_captain_why(player)"
           }
         ]
       },
-      "changes": [],
+      "changes": [
+        {
+          "now": "asked_the_captain_why(player)"
+        }
+      ],
       "text": "他没有装听不懂。\n「你说林口那边有烟火。」他说。「你没有去过林口。林口这半个月没有过火——那里太湿，生不着。」\n他把本子合上。「我记的不是你的名字。我记的是你说过的话，和日子。有一天会有人来查，我不想说不清。」",
       "event": "$actor: ask_the_captain_why_he_wrote_you_down(on=$target)"
     },
@@ -359,7 +438,7 @@
       },
       "outcomes": {
         "success": {
-          "text": "你顺着刀口看。上面横着刻的是营号，下面是一个名字——最后一笔刻到一半停住了，那一半被刮平，又在旁边重刻了一遍，写全了。刻的人怕过，后来又改了主意。",
+          "text": "你顺着刀口看。上面横着刻的是营号，下面是一个名字——最后一笔刻到一半停住了，那一半被刮平，又在旁边重刻了一遍，写全了。",
           "changes": [
             {
               "now": "knows_his_name(player)"
@@ -367,7 +446,7 @@
           ]
         },
         "partial": {
-          "text": "营号看得清：第三营。名字被手摸平了，只剩一横，横的末端往上挑——这个字是从上面起笔的。",
+          "text": "营号看得清：第三营。名字被手摸平了，只剩一横，横的末端往上挑。",
           "changes": [
             {
               "now": "knows_his_unit(player)"
@@ -375,7 +454,7 @@
           ]
         },
         "failure": {
-          "text": "木头比你想的旧。你摸不出笔画，只摸到一处反复按过的凹，指甲盖那么大，就在名字的位置上。（他大概每天按一下。）",
+          "text": "木头比你想的旧。你摸不出笔画，只摸到一处反复按过的凹，指甲盖那么大，就在名字的位置上。（那一小块比别处亮。）",
           "changes": [
             {
               "now": "knows_his_unit(player)"
@@ -403,7 +482,7 @@
       "event": "$actor: sit_near_the_fire(on=$target,  result=$outcome)",
       "check": {
         "attribute": "charm",
-        "difficulty": 8,
+        "difficulty": 7,
         "bonus": [
           {
             "when": {
@@ -719,7 +798,7 @@
       },
       "outcomes": {
         "success": {
-          "text": "你说：纸上写着你死了，你已经死了二十年，这一次他们弄错了，你有一次机会去把它改过来。\n他听完没有马上答。他把碗里的水喝完，把碗放下，站起来的时候手在发抖，走路却很稳。\n「碗我留在石头下面。」他说。「你要是路过，替我盖上一块石头。」（他往林子外面走，走到林口没有回头。）",
+          "text": "（他听完没有马上答。他把碗里的水喝完，把碗放下，站起来的时候手在发抖。）\n「碗我留在石头下面。」他说。「你要是路过，替我盖上一块石头。」\n（他往林子外面走。）",
           "changes": [
             {
               "move": "loc:castle_outer",
@@ -764,23 +843,7 @@
     "ask_the_captain_about_the_roster": {
       "meaning": "问队长名册上被划掉的那一行（**得先听说过那份名册，或者林子里那个人的事**）",
       "shown_when": {
-        "all": [
-          {
-            "not": {
-              "fact": "captain_told_about_the_roster(player)"
-            }
-          },
-          {
-            "any": [
-              {
-                "fact": "heard_of_the_roster(player)"
-              },
-              {
-                "fact": "wals_trusts(player)"
-              }
-            ]
-          }
-        ]
+        "fact": "not captain_told_about_the_roster(player)"
       },
       "changes": [
         {
@@ -852,7 +915,7 @@
           "now": "captain_vouches(player)"
         }
       ],
-      "text": "你说了。他没问第二遍，也没有问你怎么知道。他叫了两个人，让他们从北门出去，自己站着没动，矛立在脚边。\n过了半个时辰，那两个人回来了，中间夹着一个人。\n沃先看见的是你。\n他没有跑——他大概早就知道跑不掉。他把木棍放下，站起来，把手在裤子上擦了一下。你要是跟他说过话，就知道这是他紧张时的动作。\n「我就知道。」他说。他没有看你。",
+      "text": "你说了。他没问第二遍，也没有问你怎么知道。他叫了两个人，让他们从北门出去，自己站着没动，矛立在脚边。\n过了半个时辰，那两个人回来了，中间夹着一个人。\n沃先看见的是你。\n他没有跑。他把木棍放下，站起来，把手在裤子上擦了一下。\n「我就知道。」他说。他没有看你。",
       "event": "$actor: bring_the_guards_to_him(on=$target)"
     },
     "send_the_guards_the_wrong_way": {
@@ -906,7 +969,7 @@
           ]
         },
         "partial": {
-          "text": "你说了林口。他记下了，写完抬起头看你，看了有一会儿。\n「林口离大路只有一里。」他说。「你要骗我，也该编个远一点的。」（他还是派人去了林口——只是不再让你知道结果。）",
+          "text": "你说了林口。他记下了，写完抬起头看你，看了有一会儿。\n「林口离大路只有一里。」他说。「你要骗我，也该编个远一点的。」（他还是派人去了林口。）",
           "changes": [
             {
               "now": "captain_got_a_wrong_lead(player)"

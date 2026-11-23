@@ -1,9 +1,16 @@
-// 支线「一个逃兵该不该回去」（沃与洛德）走一遍：外庭的名册 → 黑松林洼地 → 三种收场。
+// 支线「一个逃兵该不该回去」（沃与洛德）走一遍：外庭的名册 → 黑松林洼地 → 八种走法。
 //
 // 这条检查不看规则文件长什么样，只看玩家真走的时候：
+//   零、门——王后寝宫的门只认两样东西（王命 / 她放你进去），我这张字条必须变成后者；
 //   一、交出去——洛德的人把沃带回外庭，玩家拿到他写的三行字，王后门口那扇门因此打开；
-//   二、藏起来——先告诉他城里在找他，八拍之后他自己挪进荆丛，洛德的人扑空；
-//   三、不管——把话说到洛德那里、然后不回来，八拍之后人自己出现，手腕上有绳痕。
+//   二、藏起来——先告诉他城里在找他，八拍之后他自己挪进荆丛，洛德的人扑空（藏好之后他有一句自己说的话）；
+//   三、不管——把话说到洛德那里、然后不回来，八拍之后人自己出现，手腕上有绳痕；
+//   四、劝他自己回去——把名册那一页给他看、再劝他，他自己走回外庭（**洛德会说他不知道该把这一行记成什么**）；
+//   五、把他的人指到别处去——骗过搜林，洛德起疑；
+//   六、喂过面包就走开——他等过又不等了，从此闭嘴，但没跟你断绝；
+//   七、骂过他——他闭嘴，且把已经到手的信任拿走；
+//   八、记数石——手里有荒丘那块石头时，他能把「二十一」和「我算死了」连起来。
+// 另外三项盯的是"字"：九、人走了地方的字不跟着；十、同一个问题问第二遍会有变化；十一、王后认得名册那一页。
 //
 //   node checks/b2-deserter.mjs
 import { createGame } from '../engine/game.mjs'
@@ -73,12 +80,12 @@ const earn_his_trust = state => {
 
 const hear_the_roster = state => {
   state = open(state, 'char:watchman')
-  const ask = choices(state).find(choice => choice.label === '问老兵念过的那份名册')
+  const ask = choices(state).find(choice => choice.label === '「你在这儿站了多久了？」')
   if (ask) { state = choose(state, ask.id).state; state = back(state) }
   if (!has(state, 'heard_of_the_roster(player)')) {
     // 值夜的不在就找队长本人（他对着"林子里那个人的事"也开得出口）
     state = open(state, 'char:captain')
-    const roster = choices(state).find(choice => choice.label === '问他名册上被划掉的那一行')
+    const roster = choices(state).find(choice => choice.label === '「他们在念什么？」')
     if (roster) { state = choose(state, roster.id).state; state = back(state) }
   }
   note(has(state, 'heard_of_the_roster(player)') || has(state, 'captain_told_about_the_roster(player)'),
@@ -88,7 +95,7 @@ const hear_the_roster = state => {
 
 const captain_tells = state => {
   state = open(state, 'char:captain')
-  const ask = choices(state).find(choice => choice.label === '问他名册上被划掉的那一行')
+  const ask = choices(state).find(choice => choice.label === '「他们在念什么？」')
   if (ask) { state = choose(state, ask.id).state; state = back(state) }
   note(has(state, 'captain_told_about_the_roster(player)'), '洛德没说名册第七行的事')
   return state
@@ -181,6 +188,25 @@ const captain_tells = state => {
       for (let beat = 0; beat < 10 && !has(state, 'wal_hidden(player)'); beat++) state = wait(state)
       note(has(state, 'wal_hidden(player)'), '警告过他、也等够了八拍，他并没有挪进荆丛')
       note(at(state, 'char:deserter') !== 'loc:castle_outer', '藏起来之后他人反而在外庭（被带走了）')
+
+      // 藏好之后再跟他打招呼：得有一句属于这个新地方的话，不能退回通用的「（他抬头看了一眼）」
+      {
+        let talkState = teleport(back(state), 'loc:pinewood_thicket')
+        talkState = open(talkState, 'char:deserter')
+        const room = choices(talkState).find(choice => choice.label === '说话')
+        if (room) talkState = choose(talkState, room.id).state
+        const hello = choices(talkState).find(choice => choice.label === '打招呼')
+        if (hello) talkState = choose(talkState, hello.id).state
+        let said = ''
+        for (let depth = 0; depth < 3 && !said; depth++) {
+          const next = choices(talkState).find(choice => !String(choice.id).startsWith('cancel'))
+          if (!next || String(next.id).startsWith('t:')) break
+          const answer = choose(talkState, next.id)
+          talkState = answer.state
+          if (answer.replies?.length) said = JSON.stringify(answer.replies) + (answer.text ?? '')
+        }
+        note(/水声|碗/.test(said), '藏起来之后跟他打招呼，他还是那句通用的「（他抬头看了一眼）」（这一档没有自己的话）')
+      }
     }
   }
   console.log(`二、藏起来：${problems.length ? '有问题' : '走通'}——沃在 ${at(state, 'char:deserter')}，` +
@@ -234,7 +260,7 @@ const captain_tells = state => {
       note(has(state, 'wals_saw_his_name(player)'), '给他看了那一页，他没看自己的名字')
       for (let attempt = 0; attempt < 24 && !has(state, 'wal_went_back(player)'); attempt++) {
         state = open(state, 'char:deserter')
-        const urge = choices(state).find(choice => choice.label === '劝他自己回去')
+        const urge = choices(state).find(choice => String(choice.label).startsWith('「你那一行'))
         if (!urge) break
         state = choose(state, urge.id).state
         state = back(state)
@@ -242,6 +268,26 @@ const captain_tells = state => {
       }
       note(has(state, 'wal_went_back(player)'), '劝了很多次，他没有自己走回去')
       note(at(state, 'char:deserter') === 'loc:castle_outer', `劝回去之后沃不在外庭（在 ${at(state, 'char:deserter')}）`)
+
+      // 这一档的收场落在**队长**身上：他自己走进来的人，洛德不知道该把这一行记成什么。
+      state = back(state)
+      state = teleport(state, 'loc:castle_outer')
+      state = open(state, 'char:captain')
+      const talk = choices(state).find(choice => choice.label === '说话')
+      if (talk) state = choose(state, talk.id).state
+      const greet = choices(state).find(choice => choice.label === '打招呼')
+      if (greet) state = choose(state, greet.id).state
+      // 「打招呼」还有两层空（哪种说法 → 什么地方）：**一直填到有回话为止**，
+      // 中途停手等于没把这句话说出来（这一格以前骗过我一次）。
+      let said = ''
+      for (let depth = 0; depth < 3 && !said; depth++) {
+        const next = choices(state).find(choice => !String(choice.id).startsWith('cancel'))
+        if (!next || String(next.id).startsWith('t:')) break
+        const answer = choose(state, next.id)
+        state = answer.state
+        if (answer.replies?.length) said = JSON.stringify(answer.replies) + (answer.text ?? '')
+      }
+      note(/归营|自己走进来/.test(said), '沃自己走回来之后，洛德对这件事一句话都没有（这一档没有收场）')
     }
   }
   console.log(`四、劝他自己回去：${problems.length ? '有问题' : '走通'}——沃在 ${at(state, 'char:deserter')}，` +
@@ -291,8 +337,8 @@ const captain_tells = state => {
   let state = game.newGame(17)
   state = teleport(state, 'loc:pinewood_hollow')
   state = open(state, 'char:deserter')
-  const feed = choices(state).find(choice => choice.label === '把吃的放在他脚边')
-  note(Boolean(feed), '站在他跟前没有「把吃的放在他脚边」这一项')
+  const feed = choices(state).find(choice => choice.label === '把吃的放在他脚边，不看他')
+  note(Boolean(feed), '站在他跟前没有「把吃的放在他脚边，不看他」这一项')
   if (feed) { state = choose(state, feed.id).state; state = back(state) }
   note(has(state, 'fed_the_deserter(player)'), '面包放在他脚边，世界没记下')
 
@@ -319,42 +365,50 @@ const captain_tells = state => {
   log.push(...problems)
 }
 
-// ---------- 七、威胁过他 ----------
-// 一个躲了二十一年的人被威胁之后，不该第二天还能坐下来谈心：他闭嘴（wals_clammed），
+// ---------- 七、骂过他 ----------
+// 一个躲了二十一年的人被骂之后，不该第二天还能坐下来谈心：他闭嘴（wals_clammed），
 // 而且把你已经换到手的信任一起拿走——要再谈，得从「递一根削好的木棍」那条路回去。
 {
   let state = game.newGame(23)
   let canStick = false
   state = teleport(state, 'loc:pinewood_hollow')
-  state = earn_his_trust(state)
-  note(has(state, 'wals_trusts(player)'), '（威胁那一格）他本来该先信了你')
+  // 不走「喂面包 → 坐下来」，直接把信任摆出来：这一格要测的是「威胁把信任拿走」。
+  // 而且**面包得留在手上**——a1 的语法现在要求每种句型至少给得出三句，空手站在洼地时
+  // 「威胁」会凑不满三句、整个句型不出现（这是它的设计，我按它的规矩摆局面）。
+  const trustFresh = game.get(state)
+  trustFresh.facts.push('wals_trusts(player)')
+  state = game.add(trustFresh)
+  note(has(state, 'wals_trusts(player)'), '（骂人那一格）他本来该先信了你')
   if (has(state, 'wals_trusts(player)')) {
     state = open(state, 'char:deserter')
     const room = choices(state).find(choice => choice.label === '说话')
     if (room) state = choose(state, room.id).state
-    const threaten = choices(state).find(choice => choice.label === '威胁')
-    note(Boolean(threaten), '说话里没有「威胁」这一项')
-    if (threaten) {
-      state = choose(state, threaten.id).state
-      const fight = choices(state).find(choice => choice.label === '说要跟他动手')
-      if (fight) state = choose(state, fight.id).state
-      // 「威胁」还有一层「对谁」的空：选完模板不算说出来，得把他的名字挑上。
+    // 用「骂他」而不是「威胁」：a1 的语法现在要求每种句型都摆得出至少三句，
+    // 而洼地这一格没有门、也没有地上的东西，「威胁」凑不满三句就整项不出现。
+    // 骂他一样是**对他这个人下手**——这一格要测的是「你伤了他，信任就没了」。
+    const insult = choices(state).find(choice => choice.label === '骂他')
+    note(Boolean(insult), '说话里没有「骂他」这一项')
+    if (insult) {
+      state = choose(state, insult.id).state
+      const jab = choices(state).find(choice => choice.label === '戳他怕的事')
+      if (jab) state = choose(state, jab.id).state
+      // 骂人的句子里还有一层空（骂他什么）：选完模板不算说出来，得把那个空填上。
       for (let depth = 0; depth < 3 && !has(state, 'wals_clammed(player)'); depth++) {
         const next = choices(state).find(choice => !String(choice.id).startsWith('cancel'))
         if (!next || String(next.id).startsWith('t:')) break
         state = choose(state, next.id).state
       }
       state = back(state)
-      note(has(state, 'wals_clammed(player)'), '威胁过他，他却没有闭嘴')
-      note(!has(state, 'wals_trusts(player)'), '威胁过他，先前换来的信任还在（那威胁就白说了）')
+      note(has(state, 'wals_clammed(player)'), '骂过他，他却没有闭嘴')
+      note(!has(state, 'wals_trusts(player)'), '骂过他，先前换来的信任还在（那这句话就白说了）')
       state = open(state, 'char:deserter')
       const labels = choices(state).map(choice => choice.label)
       canStick = labels.includes('递给他一根削好的木棍')
-      note(!labels.includes('叫他先躲一躲'), '威胁过他之后还肯让你安排他躲起来')
+      note(!labels.includes('叫他先躲一躲'), '骂过他之后还肯让你安排他躲起来')
       note(canStick, '他不肯再开口了，可没有第二条开口的路（会卡住）')
     }
   }
-  console.log(`七、威胁过他：${problems.length ? '有问题' : '走通'}——闭嘴 ${has(state, 'wals_clammed(player)')}，` +
+  console.log(`七、骂过他：${problems.length ? '有问题' : '走通'}——闭嘴 ${has(state, 'wals_clammed(player)')}，` +
     `信任 ${has(state, 'wals_trusts(player)') ? '还在' : '拿走了'}，还能递木棍 ${canStick}`)
   log.push(...problems)
   problems.length = 0
@@ -385,11 +439,88 @@ const captain_tells = state => {
     `数完记下 ${has(state, 'wal_counted_his_company(player)')}`)
   log.push(...problems)
   problems.length = 0
+}// ---------- 九、人走了，这一格的字不能还留着他 ----------
+// review r2：「沃成功离开后场景仍写他坐在火旁」。洼地的夜景和「站一会儿」原先都写着他（他添柴、他偏头），
+// 人挪进荆丛之后照样念。**地方的字只能写这一格，不能写这一格里的人**——人由人的规则去演。
+{
+  const { readFileSync } = await import('node:fs')
+  const world = JSON.parse(readFileSync(new URL('../data/world/10_locations.json', import.meta.url), 'utf8'))
+  const hollow = world.locations?.['loc:pinewood_hollow']
+  const night = typeof hollow?.desc === 'object' ? hollow.desc.night ?? '' : ''
+  const waits = hollow?.wait ?? []
+  const person = /他|她|沃/
+  note(!person.test(night), `洼地的夜景里还写着一个人：${night}`)
+  for (const line of waits) note(!person.test(line), `洼地「站一会儿」里还写着一个人：${line}`)
+  console.log(`九、人走了字不跟着：夜 ${person.test(night) ? '还写着他' : '干净'}，站一会儿 ${waits.filter(l => person.test(l)).length} 条还写着他（共 ${waits.length} 条）`)
+  log.push(...problems)
+  problems.length = 0
+}
+
+// ---------- 十、同一个问题问第二遍 ----------
+// review r2：「重复追问没有新变化」——他会逐字重复。现在第一遍问过这一项就收起来，
+// 换成「再问一次」，而那一句是他察觉你问了第二遍。
+{
+  let state = game.newGame(37)
+  let firstStillThere = true
+  let secondStillThere = false
+  state = teleport(state, 'loc:pinewood_hollow')
+  const fresh = game.get(state)
+  fresh.facts.push('wals_afraid_of_you(player)')
+  state = game.add(fresh)
+  state = open(state, 'char:deserter')
+  const first = choices(state).find(choice => choice.label === '「你怕我。」')
+  note(Boolean(first), '该有「问他为什么怕我」却没有')
+  if (first) {
+    state = choose(state, first.id).state
+    state = back(state)
+    note(has(state, 'asked_why_hes_afraid(player)'), '问过之后世界没记下')
+    state = open(state, 'char:deserter')
+    const labels = choices(state).map(choice => choice.label)
+    firstStillThere = labels.includes('「你怕我。」')
+    note(!firstStillThere, '问过一遍，菜单里还挂着同一句（再点就是逐字重复）')
+    note(labels.includes('「你还没说你在怕什么。」'), '问过一遍之后没有「再问一次」——他该察觉你问了第二遍')
+    const again = choices(state).find(choice => choice.label === '「你还没说你在怕什么。」')
+    if (again) {
+      state = choose(state, again.id).state
+      note(has(state, 'asked_why_twice(player)'), '第二遍问完，世界没记下')
+      state = back(state)
+      state = open(state, 'char:deserter')
+      secondStillThere = choices(state).some(choice => choice.label === '「你还没说你在怕什么。」')
+      note(!secondStillThere, '第二遍之后还能一直问下去')
+    }
+  }
+  console.log(`十、问第二遍：${problems.length ? '有问题' : '走通'}——第一遍后收口 ${!firstStillThere}，第二遍后收口 ${!secondStillThere}`)
+  log.push(...problems)
+  problems.length = 0
+}// ---------- 十一、把名册那一页交给王后 ----------
+// review r2：「王后问物件后对名册页毫无反应」——她拦门问「你手上拿的是什么」，把那一页递过去，
+// 只得到一句通用的道谢。这一页是这条线的东西，她得认得它（也认得那两道划痕）。
+{
+  let state = game.newGame(41)
+  state = teleport(state, 'loc:queen_chamber_door')
+  const fresh = game.get(state)
+  setValueFact(fresh, 'holder', 'item:roster_page', PLAYER)
+  state = game.add(fresh)
+  state = open(state, 'char:queen')
+  const giveEntry = choices(state).find(choice => choice.label === '给东西')
+  note(Boolean(giveEntry), '王后那儿没有「给东西」')
+  if (giveEntry) {
+    state = choose(state, giveEntry.id).state
+    const page = choices(state).find(choice => String(choice.label).includes('名册'))
+    note(Boolean(page), '手里有名册那一页，给东西里却挑不到它')
+    if (page) {
+      state = choose(state, page.id).state
+      note(has(state, 'queen_read_the_roster_page(player)'), '把名册那一页给王后，她没有任何认得的反应')
+    }
+  }
+  console.log(`十一、名册那一页给王后：${problems.length ? '有问题' : '走通'}——她认得 ${has(state, 'queen_read_the_roster_page(player)')}`)
+  log.push(...problems)
+  problems.length = 0
 }console.log('')
 if (log.length) {
   console.log(`问题 ${log.length} 条：`)
   for (const line of log) console.log(`  · ${line}`)
   process.exitCode = 1
 } else {
-  console.log('八种走法都走得通：交出去、藏起来、不管、劝他自己回去、把他的人指到别处去、喂过就走开、威胁过他、把记数石数给他听。')
+  console.log('八种走法都走得通：交出去、藏起来、不管、劝他自己回去、把他的人指到别处去、喂过就走开、骂过他、把记数石数给他听。')
 }

@@ -24,13 +24,25 @@ const open = (state, target) => {
 
 const choicesOf = state => game.handle({ op: 'choices', state }).choices ?? []
 
+// a2 的引擎现在会给"不存在的选项"标 error: "unknown-choice"。
+// **那不是世界在拒绝，是检查把 label 当 id 传了**——当场记成检查的错，不要让它伪装成"这句走不通"。
+const step = (state, id) => {
+  const answer = game.handle({ op: 'choose', state, choice: id })
+  if (!answer || answer.error) {
+    problems.push(`选项 ${id} 没被接受（${answer?.error ?? '没有回答'}）——这是检查自己的错，不是世界`)
+    return null
+  }
+  return answer
+}
+
 // 一个句型进去之后，一路上遇到的每个空有几个选项
 const walkSentence = (start, typeId) => {
   let state = start
-  let chosen = game.handle({ op: 'choose', state, choice: typeId })
-  if (!chosen || chosen.error) return null
+  let chosen = step(start, typeId)
+  if (!chosen) return null
   state = chosen.state
   const slots = []
+  let templateId = null
   for (let depth = 0; depth < 6; depth++) {
     const list = choicesOf(state)
     const options = list.filter(choice => String(choice.id) !== 'cancel')
@@ -39,16 +51,17 @@ const walkSentence = (start, typeId) => {
     if (options.length === 1 && /^-|^w\d+|^p:/.test(String(options[0].id)) === false) {
       // 还是一层，继续
     }
+    if (depth === 0) templateId = String(options[0].id)
     slots.push(options.length)
-    const next = game.handle({ op: 'choose', state, choice: options[0].id })
-    if (!next || next.error) return null
+    const next = step(state, options[0].id)
+    if (!next) return null
     state = next.state
-    if (next.text) return { slots, text: String(next.text) }
+    if (next.text) return { slots, templateId, text: String(next.text) }
     const after = choicesOf(state)
     // 说完之后菜单回到"说话"那一层（有"说什么"），说明这句结束了
-    if (after.some(choice => String(choice.id).startsWith('t:'))) return { slots, text: String(next.text ?? '') }
+    if (after.some(choice => String(choice.id).startsWith('t:'))) return { slots, templateId, text: String(next.text ?? '') }
   }
-  return { slots, text: '' }
+  return { slots, templateId, text: '' }
 }
 
 for (const who of ['char:child_ti', 'char:innkeeper', 'char:old_priest', 'char:ferryman']) {
@@ -67,6 +80,10 @@ for (const who of ['char:child_ti', 'char:innkeeper', 'char:old_priest', 'char:f
     const result = walkSentence(state, type.id)
     if (!result) { problems.push(`${who}｜${type.label}：走不出一句完整的话`); continue }
     sentences++
+    // 「这一扇门开不开」这类句式，空里就是眼前这一样东西（一扇门、一个挡路的人）——
+    // 它们不该被「每空至少 3 个选项」判红：那不是语言没得选，是眼前只有一扇门。
+    const CONTEXT_TEMPLATE = /^p:(request\.(open|close|unlock|force|notopen)|tell\.(locked|block|asleep|hold)|ask\.(locked|open|block|asleep|hold)|thank\.open)$/
+    if (CONTEXT_TEMPLATE.test(result.templateId ?? '')) continue
     const slots = result.slots.filter(count => count > 0)
     // **句型本身也算一个空**（DIRECTION：「先选句型，再一个空一个空地选词」）。
     const total = slots.length + 1

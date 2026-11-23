@@ -20,13 +20,30 @@ process.on('unhandledRejection', error => {
   process.exit(2)
 })
 
-import { readFileSync, readdirSync } from 'node:fs'
+import { readFileSync, readdirSync, statSync } from 'node:fs'
 import { loadAll } from '../engine/load.mjs'
 import { makeWorld, exitList, createState, whereIs, PLAYER, descOf, addFact } from '../engine/model.mjs'
+
+// ---- 稿子正在写的那半秒：**不是世界坏了**（b2 报的：全库套件里这条会随机报 1 条或 4 条问题）----
+// 别人正在写 json 时，读到的可能是写了一半的稿子；解析失败就是“还没写完”，不是结论。
+// 判据：任何一份 json 读不出来 → 说清楚是哪一份、这次跳过，退出码 0。
+const DRAFTS = ['content', 'data/world', 'rules', 'behaviors', 'grammar', 'numbers', 'story']
+for (const directory of DRAFTS) {
+  let names = []
+  try { names = readdirSync(directory).filter(name => name.endsWith('.json')) } catch { continue }
+  for (const name of names) {
+    const file = `${directory}/${name}`
+    try { JSON.parse(readFileSync(file, 'utf8')) } catch (error) {
+      console.log(`稿子正在写（${file} 解析不了：${error.message.slice(0, 60)}）——这次跳过，不是世界坏了。`)
+      process.exit(0)
+    }
+  }
+}
 
 const parts = await loadAll()
 const world = makeWorld(parts)
 const problems = []
+let sawHintUsed = false
 const warnings = []
 const problem = text => { if (problems.length < 40) problems.push(text) }
 // 只是“可能撞车”的提醒，不算错：同一个 when 上挂了条件数一样多的规则，谁赢看文件顺序。
@@ -34,6 +51,26 @@ const warn = text => { if (warnings.length < 40) warnings.push(text) }
 
 const actions = world.behaviors.actions ?? {}
 const encounters = world.behaviors.encounters ?? {}
+
+// ---- 0. 稿子比世界新：`content/` 改了但没重建，检查读到的还是旧世界 ----
+// a1 报过一次假红：我的地名审计看到「南街×5」，可 a3 改完名、重建之后世界已经 0 处重名——
+// 我读到的旧快照。**content/ 是稿子，data/world/ 才是玩家看到的世界。**
+{
+  const newest = directory => {
+    try {
+      return readdirSync(directory, { withFileTypes: true })
+        .filter(entry => entry.isFile() && entry.name.endsWith('.json'))
+        .map(entry => statSync(`${directory}/${entry.name}`).mtimeMs)
+        .reduce((latest, value) => Math.max(latest, value), 0)
+    } catch { return 0 }
+  }
+  const draft = newest('content')
+  const built = newest('data/world')
+  if (draft > built) {
+    const behind = Math.round((draft - built) / 1000)
+    warn(`content/ 的稿子比 data/world/ 新 ${behind} 秒——先跑 node content/build.mjs，不然检查读的是旧世界（这一条本身是提醒，不是错）`)
+  }
+}
 
 // ---- 1. 菜单指向的动作 ----
 for (const [trait, definition] of Object.entries(world.behaviors.traits ?? {})) {
@@ -226,6 +263,11 @@ for (const [, ids] of groups) {
     ? `（其中 ${loose.join('、')} 跟同组的其它规则不互斥）`
     : ''
   warn(`这 ${ids.length} 条规则挂在同一个触发上、条件条数也一样多，谁先生效看文件顺序（确认一下是不是想要的）${same}：${ids.join('、')}`)
+  // b6 踩过的第二个台阶：把“当场反应”改成 `saw` 也救不了同分——`saw` 只匹配当前拍，
+  // 而同拍上条件更多的 `tick` 规则分数更高，会把它饿死。真正的解法是“一次性 tick 锁”。
+  if (ids.length && parts.rules?.some(rule => rule.when?.saw !== undefined)) {
+    sawHintUsed = true
+  }
 }
 
 // ---- 3b. 同一个触发下谁赢：按引擎的真实分数排，不按“条件条数”猜 ----
@@ -448,7 +490,7 @@ const DESC_KEYS = new Set(['first', 'after', 'history', 'night', 'night_default'
 // 这一族已经撞过三次：`{move}` 写过但没人读、动作上的 `shown_when` 写过但没人读、
 // 还有更早的 `kind: "act"`。它们都不报错——只是安静地不生效。
 {
-  const ACTION_KEYS = new Set(['meaning', 'needs', 'changes', 'event', 'check', 'outcomes', 'shown_when', 'show', 'text', 'free', 'crossings'])
+  const ACTION_KEYS = new Set(['meaning', 'needs', 'changes', 'event', 'check', 'outcomes', 'shown_when', 'show', 'text', 'free', 'crossings', 'blocked_text'])
   const ENTRY_KEYS = new Set(['label', 'does', 'opens', 'then', 'shown_when', 'requires_text'])
   const STRATEGY_KEYS = new Set(['check', 'does', 'event', 'label', 'opens', 'outcomes', 'pick_trait', 'shown_when', 'then'])
   const scan = (where, node, known) => {
@@ -856,6 +898,92 @@ for (const [id, item] of Object.entries(world.data.items ?? {})) {
   }
   if (!ticked.length) warn('没有扫到任何 tick 规则——如果确实一条都没有，这一条可以删了')
   else if (!suspects.length) console.log(`计时器：${ticked.length} 条 tick 规则，没有「读写同一个计数、又没有上限」的。`)
+}
+
+// ---- 15. 写成问句的菜单项：前提必须在场景里看得见（b2 的 player_reaction 三票） ----
+// 菜单项写成**动作**（撞开、付过桥费、坐下），玩家不会觉得假；
+// 写成一个**问题**就会——因为问题里藏着“你已经知道什么”。b2 的原话：
+// 「如果一句话需要玩家已经知道某件事才说得出口，那它就不是玩家的话，是作者的话。」
+// 机器判不了“前提看不看得见”，所以这里只**列出来**，让写的人自己对着场景看一遍。
+{
+  const list = []
+  for (const [trait, definition] of Object.entries(parts.behaviors?.traits ?? {})) {
+    for (const entry of definition.menu ?? []) {
+      if (typeof entry.label === 'string' && /[？?]/.test(entry.label)) list.push(`${trait}｜${entry.label}`)
+    }
+  }
+  if (list.length) {
+    console.log(`写成问句的菜单项 ${list.length} 个——每一个都得让玩家在场景里看得见/听得见它的前提：${list.slice(0, 8).join('、')}${list.length > 8 ? '……' : ''}`)
+  }
+}
+
+// ---- 16. 挂在东西/地方上、却用「他/她/它」的菜单项：先确认这一屏里看得见那个人 ----
+// b6 的荒丘被三个“玩家”同时指出的就是这形状（「把它抱起来」的“它”、“问他这些横杠”的“他”）。
+// 挂在人物 trait 上的菜单不用管（那个人就是这一屏的主体）；挂在东西/地方上的要自己确认。
+{
+  const where = new Map() // trait → 谁带着
+  for (const [id, thing] of Object.entries({ ...(world.data.items ?? {}), ...(world.data.locations ?? {}) })) {
+    for (const trait of thing.traits ?? []) {
+      const list = where.get(trait) ?? []
+      list.push(id)
+      where.set(trait, list)
+    }
+  }
+  const byCharacter = new Set()
+  for (const thing of Object.values(world.data.characters ?? {})) for (const trait of thing.traits ?? []) byCharacter.add(trait)
+  const list = []
+  for (const [trait, definition] of Object.entries(parts.behaviors?.traits ?? {})) {
+    if (byCharacter.has(trait)) continue
+    const pronouns = (definition.menu ?? []).map(entry => String(entry.label ?? '')).filter(label => /[他她它]/.test(label))
+    if (pronouns.length) list.push(`${trait}｜${pronouns.slice(0, 2).join('；')}`)
+  }
+  if (list.length) {
+    console.log(`挂在东西/地方上、却用代词的菜单项 ${list.length} 处——点之前确认那个“他/它”在玩家这一屏里出现：${list.slice(0, 6).join('、')}${list.length > 6 ? '……' : ''}`)
+  }
+}
+
+if (sawHintUsed) {
+  console.log('同分规则里有 saw：saw 只匹配当前拍，同一个角色同一拍只能有一条规则生效，条件更多的 tick 规则分数更高、会把 saw 饿死。当场反应用一次性 tick 锁，别靠 saw。')
+}
+// ---- 17. 地方的字里不许写“会走动的人”（a3 的 `audit-place-texts` 同一条判据）----
+// 人一离开，那段字就成了假话。要写“有人来过”，写**痕迹**（干的石板、压平的草、没倒的靴子）——
+// a3 的原话：**姿势会走，痕迹留下来。**
+{
+  const wanderers = Object.entries(world.data.characters ?? {}).filter(([, person]) => person.wander)
+  const hits = []
+  for (const [id, place] of Object.entries(world.data.locations ?? {})) {
+    // 只扫“此刻”的那几层：`first` / `then` / `night` / `text` / `wait`。
+    // **`history` 不算**——「玛尔塔的男人在的时候」是过去的事，人走了它也仍然是真的。
+    const desc = place.desc ?? {}
+    const text = JSON.stringify({
+      first: desc.first, then: desc.then, night: desc.night,
+      text: place.text, wait: place.wait,
+    })
+    for (const [, person] of wanderers) {
+      if (person.name && text.includes(person.name)) hits.push(`${place.name ?? id} 里写着「${person.name}」`)
+    }
+  }
+  if (hits.length) {
+    warn(`地方的字里写到了会走动的人 ${hits.length} 处（人一走，这段字就成假话）：${hits.slice(0, 4).join('；')}${hits.length > 4 ? '……' : ''}`)
+  }
+}
+
+// ---- 18. 决定文件的标题要能被索引认（`## <谁>-<序号> 标题`）----
+// 我自己踩过：在 `records/decisions/a2.md` 里写了一个日期标题，
+// 索引里就看不到它，别人也没法用编号引用。**记录没编号＝没写。**
+{
+  let names = []
+  try { names = readdirSync('records/decisions').filter(name => name.endsWith('.md')) } catch { names = [] }
+  for (const name of names) {
+    const writer = name.replace(/\.md$/, '')
+    let lines = []
+    try { lines = readFileSync(`records/decisions/${name}`, 'utf8').split('\n') } catch { continue }
+    const pattern = new RegExp(`^## ${writer}-\\d+ `)
+    for (const line of lines) {
+      if (!/^## /.test(line) || pattern.test(line)) continue
+      warn(`records/decisions/${name} 里有一个标题不是「## ${writer}-序号 标题」：${line.slice(0, 40)}——索引会漏掉它`)
+    }
+  }
 }
 
 console.log(`内容自检：${Object.keys(world.data.locations ?? {}).length} 个地方、${Object.keys(world.data.characters ?? {}).length} 个角色、${Object.keys(world.data.items ?? {}).length} 件东西、${(parts.rules ?? []).length} 条规则、${Object.keys(encounters).length} 组敌人办法。`)

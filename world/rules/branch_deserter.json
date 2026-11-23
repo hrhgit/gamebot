@@ -281,7 +281,7 @@
         {
           "say": "{greet nod: $what}",
           "to": "player",
-          "text": "（他认出你了。他把脸转开，转得很慢，像怕动作大了会惊着谁。）"
+          "text": "（他把脸转开，转得很慢。）"
         },
         {
           "say": "{tell: feels($self, mood:ashamed)}",
@@ -361,6 +361,40 @@
           "say": "{tell: is(char:captain, role:guard)}",
           "to": "player",
           "text": "这不是功劳。我记了六年，今天才算记完一行。"
+        }
+      ]
+    },
+    {
+      "id": "captain_when_he_walked_in_himself",
+      "meaning": "沃自己走进来之后：洛德面对一个不是被抓、是自己回来的人——他不知道该把这一行记成什么",
+      "who": "char:captain",
+      "when": {
+        "heard": "{greet: $what}"
+      },
+      "if": [
+        {
+          "fact": "wal_went_back(player)"
+        },
+        {
+          "fact": "not wal_handed_over(player)"
+        },
+        {
+          "fact": "not captain_vouches(player)"
+        },
+        {
+          "fact": "not wal_hidden(player)"
+        }
+      ],
+      "then": [
+        {
+          "say": "{greet nod: $what}",
+          "to": "player",
+          "text": "今年冬天不用派人了。他自己走进来的——从北门，白天，没有藏。（他把本子翻开，又合上。）名册上那一行我划了，可「归营」两个字不该是我写的。"
+        },
+        {
+          "say": "{tell: is(char:captain, role:guard)}",
+          "to": "player",
+          "text": "我在外庭站了六年，头一回不知道该把一件事记在哪一栏。"
         }
       ]
     },
@@ -633,6 +667,52 @@
       ]
     },
     {
+      "id": "queen_reads_the_roster_page",
+      "meaning": "把洛德抄的那一页名册交给王后：她认得这张纸，也认得那两道划痕和「已殁」不是一个人的手",
+      "who": "char:queen",
+      "when": {
+        "saw": "$who: give(to=$self, thing=item:roster_page)"
+      },
+      "if": [
+        {
+          "fact": "not queen_read_the_roster_page(player)"
+        }
+      ],
+      "then": [
+        {
+          "say": "{answer: $who: give(to=$self, thing=item:roster_page)}",
+          "to": "$who",
+          "text": "（她把那一页拿过去，看了一眼，折好，递回来。）\n「这一页你在哪儿拿的。」她说。\n「拿走。这间屋子里不留纸。」",
+          "narration": true
+        },
+        {
+          "now": "queen_read_the_roster_page(player)"
+        }
+      ]
+    },
+    {
+      "id": "queen_counts_the_two_papers",
+      "meaning": "她已经见过名册那一页，再听说玩家手上有队长写的字条：她把两张纸放在一起看",
+      "who": "char:queen",
+      "when": {
+        "heard": "{tell: holder(item:captain_note, player)}"
+      },
+      "if": [
+        {
+          "fact": "queen_read_the_roster_page(player)"
+        }
+      ],
+      "then": [
+        {
+          "say": "{answer: holder(item:captain_note, player)}",
+          "text": "（她没有伸手接。）两页纸。他这一辈子没给过别人纸。（她的手指在门环上停了一下。）他都写下来了。\n（她把门让开半步。）进去吧。看完了，把纸还给他。"
+        },
+        {
+          "now": "queen_lets_you_in(player)"
+        }
+      ]
+    },
+    {
       "id": "queen_reads_the_guard_captains_note",
       "meaning": "把洛德写的字条说给王后：她信的是字迹，不是你——门开了",
       "who": "char:queen",
@@ -676,8 +756,39 @@
       ]
     },
     {
+      "id": "wal_withdraws_after_an_insult",
+      "meaning": "被骂（骂他二十一年不敢出来）：他站起来又坐回去——闭嘴，并且把已经到手的信任拿走",
+      "who": "char:deserter",
+      "when": {
+        "heard": "{insult: $what}"
+      },
+      "if": [
+        {
+          "fact": "not wal_settled(player)"
+        }
+      ],
+      "then": [
+        {
+          "say": "{tell: $what}",
+          "to": "$speaker",
+          "text": "（他没有还嘴。他把木棍往地上一撑，站起来，又坐回去。）骂完了？"
+        },
+        {
+          "say": "{tell: feels($self, mood:ashamed)}",
+          "to": "$speaker",
+          "text": "你说的话，我二十一年里对着火说过。火不还嘴，你也不该还。"
+        },
+        {
+          "now": "wals_clammed($speaker)"
+        },
+        {
+          "now": "not wals_trusts($speaker)"
+        }
+      ]
+    },
+    {
       "id": "wal_withdraws_after_a_threat",
-      "meaning": "被威胁过：他退到火的那一边去，从此不再开口——要先递木棍才谈得下去（威胁会把你已经换来的信任也拿走）",
+      "meaning": "被威胁过（洼地这一格语法摆不出「威胁」，实际走的是「骂他」那条；这条留着给有门有东西的地方）：他退到火的那一边去，从此不再开口——要先递木棍才谈得下去",
       "who": "char:deserter",
       "when": {
         "heard": "{threaten: $what}"
@@ -826,6 +937,49 @@
         },
         {
           "now": "captain_told_you_about_the_empty_search(player)"
+        }
+      ]
+    },
+    {
+      "id": "wal_greets_you_from_the_thicket",
+      "meaning": "搬到荆丛之后（你自己挪过去的、碗留下了）：他先说的是那只碗",
+      "who": "char:deserter",
+      "when": {
+        "heard": "{greet: $what}"
+      },
+      "if": [
+        {
+          "fact": "wal_hidden(player)"
+        },
+        {
+          "fact": "captain_suspects(player)"
+        }
+      ],
+      "then": [
+        {
+          "say": "{greet nod: $what}",
+          "to": "player",
+          "text": "（他蹲在火边，火堆底下垫了一块平石头。）碗忘在石头底下了。（他没有站起来。）算了。那边没人会拿走它。"
+        }
+      ]
+    },
+    {
+      "id": "wal_greets_you_from_the_thicket_quietly",
+      "meaning": "搬到荆丛之后：他把火改了位置，说水声",
+      "who": "char:deserter",
+      "when": {
+        "heard": "{greet: $what}"
+      },
+      "if": [
+        {
+          "fact": "wal_hidden(player)"
+        }
+      ],
+      "then": [
+        {
+          "say": "{greet nod: $what}",
+          "to": "player",
+          "text": "（他把火往一块平石头上挪了挪，让烟贴着火走。）这儿的水声比那边近。（他听了一会儿。）夜里听着像有人在底下说话。听惯了就不像了。"
         }
       ]
     },

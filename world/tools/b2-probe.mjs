@@ -18,9 +18,28 @@ function stateAt(place, facts) {
   return id
 }
 
-function say(listener, place, facts, path = ['t:greet', 'p:greet.where'], want, label) {
+function say(listener, place, facts, path = ['t:greet', 'p:greet.where'], want, label, give) {
   let state = stateAt(place, facts)
   const log = []
+  // 有 give 就走「给东西」：打开 → 给东西 → 挑那一件。
+  if (give) {
+    const opened = game.handle({ op: 'choose', state, choice: `open:${listener}` })
+    state = opened.state
+    const giveEntry = (game.handle({ op: 'choices', state }).choices ?? []).find(choice => choice.label === '给东西')
+    if (!giveEntry) return { log: ['✗ 菜单里没有「给东西」'], state }
+    state = game.handle({ op: 'choose', state, choice: giveEntry.id }).state
+    const item = (game.handle({ op: 'choices', state }).choices ?? []).find(choice => String(choice.label).includes(give))
+    if (!item) return { log: [`✗ 手上没有「${give}」`], state }
+    const answer = game.handle({ op: 'choose', state, choice: item.id })
+    return { log: [(answer.text ?? '').trim()], state: answer.state }
+  }
+  // labels: true —— 只打开这个人、把菜单里有什么打出来（看第一屏长什么样）
+  if (label === '（只看菜单）') {
+    const opened = game.handle({ op: 'choose', state, choice: `open:${listener}` })
+    state = opened.state
+    const list = game.handle({ op: 'choices', state }).choices ?? []
+    return { log: [(opened.text ?? '').trim(), '（这是我自己的清单，不是游戏原文。真界面里这些是按钮。）' + list.map(one => one.label).join(' / ')], state }
+  }
   // 有 label 就只点那一项（菜单里的一项动作），不走说话。
   if (label) {
     const opened = game.handle({ op: 'choose', state, choice: `open:${listener}` })
@@ -55,6 +74,53 @@ function say(listener, place, facts, path = ['t:greet', 'p:greet.where'], want, 
 }
 
 const cases = [
+  {
+    name: '沃 · 搬到荆丛之后（碗留下了）',
+    listener: 'char:deserter',
+    place: 'loc:pinewood_thicket',
+    facts: ['wal_settled(player)', 'wal_hidden(player)', 'captain_suspects(player)', 'at(char:deserter, loc:pinewood_thicket)'],
+  },
+  {
+    name: '沃 · 搬到荆丛之后（安安静静）',
+    listener: 'char:deserter',
+    place: 'loc:pinewood_thicket',
+    facts: ['wal_settled(player)', 'wal_hidden(player)', 'at(char:deserter, loc:pinewood_thicket)'],
+  },
+  {
+    name: '洛德 · 沃自己走回来之后',
+    listener: 'char:captain',
+    place: 'loc:castle_outer',
+    facts: ['wal_settled(player)', 'wal_went_back(player)', 'at(char:deserter, loc:castle_outer)', 'captain_told_about_the_roster(player)'],
+  },
+  {
+    name: '洛德 · 玩家刚到外庭，打开他',
+    listener: 'char:captain',
+    place: 'loc:castle_outer',
+    facts: [],
+    label: '（只看菜单）',
+  },
+  {
+    name: '洛恩 · 玩家刚到外庭，打开他',
+    listener: 'char:watchman',
+    place: 'loc:castle_outer',
+    facts: [],
+    label: '（只看菜单）',
+  },
+  {
+    name: '王后 · 把名册那一页给她',
+    listener: 'char:queen',
+    place: 'loc:queen_chamber_door',
+    facts: ['holder(item:roster_page, player)'],
+    give: '名册',
+  },
+  {
+    name: '王后 · 她已经见过名册，再听说字条',
+    listener: 'char:queen',
+    place: 'loc:queen_chamber_door',
+    facts: ['holder(item:captain_note, player)', 'queen_read_the_roster_page(player)'],
+    path: ['t:tell', 'p:tell.hold'],
+    want: ['队长写的字条', '你'],
+  },
   {
     name: '沃 · 数记数石（手里有那块石头）',
     listener: 'char:deserter',
@@ -154,7 +220,7 @@ const cases = [
 ]
 
 for (const one of cases) {
-  const { log } = say(one.listener, one.place, one.facts, one.path, one.want, one.label)
+  const { log } = say(one.listener, one.place, one.facts, one.path, one.want, one.label, one.give)
   console.log(`\n=== ${one.name}`)
   for (const line of log) console.log(line)
 }

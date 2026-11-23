@@ -1,0 +1,1061 @@
+{
+  "about": "「谁知道……」要有名字（a1-255）。原来兜底只把问题改成陈述句（「我知道夜里在河边走的东西」），玩家拿不到任何可追的线索。这里每个秘密答出一个具体的人：他自己不知道，就说出一个知道的人。",
+  "rules": [
+    {
+      "id": "who_knows_barrow_battle_points_at_ghost_soldier",
+      "meaning": "被问“谁知道secret:barrow_battle”：答出一个具体的人名（一个没有名字的兵），不是把问题改成陈述句",
+      "who": "trait:person",
+      "when": {
+        "heard": "{ask: knows(?, $secret)}"
+      },
+      "if": [
+        {
+          "fact": "not knows($self, $secret)"
+        },
+        {
+          "fact": "knows(char:ghost_soldier, $secret)"
+        }
+      ],
+      "then": [
+        {
+          "say": "{tell: knows(char:ghost_soldier, $secret)}",
+          "to": "$speaker"
+        }
+      ]
+    },
+    {
+      "id": "who_knows_boats_stopped_points_at_ferryman",
+      "meaning": "被问“谁知道secret:boats_stopped”：答出一个具体的人名（格里姆），不是把问题改成陈述句",
+      "who": "trait:person",
+      "when": {
+        "heard": "{ask: knows(?, $secret)}"
+      },
+      "if": [
+        {
+          "fact": "not knows($self, $secret)"
+        },
+        {
+          "fact": "knows(char:ferryman, $secret)"
+        }
+      ],
+      "then": [
+        {
+          "say": "{tell: knows(char:ferryman, $secret)}",
+          "to": "$speaker"
+        }
+      ]
+    },
+    {
+      "id": "who_knows_border_counts_points_at_border_guard",
+      "meaning": "被问“谁知道secret:border_counts”：答出一个具体的人名（一个坐在界碑上的人），不是把问题改成陈述句",
+      "who": "trait:person",
+      "when": {
+        "heard": "{ask: knows(?, $secret)}"
+      },
+      "if": [
+        {
+          "fact": "not knows($self, $secret)"
+        },
+        {
+          "fact": "knows(char:border_guard, $secret)"
+        }
+      ],
+      "then": [
+        {
+          "say": "{tell: knows(char:border_guard, $secret)}",
+          "to": "$speaker"
+        }
+      ]
+    },
+    {
+      "id": "who_knows_bridge_toll_points_at_bridge_troll",
+      "meaning": "被问“谁知道secret:bridge_toll”：答出一个具体的人名（戈姆），不是把问题改成陈述句",
+      "who": "trait:person",
+      "when": {
+        "heard": "{ask: knows(?, $secret)}"
+      },
+      "if": [
+        {
+          "fact": "not knows($self, $secret)"
+        },
+        {
+          "fact": "knows(char:bridge_troll, $secret)"
+        }
+      ],
+      "then": [
+        {
+          "say": "{tell: knows(char:bridge_troll, $secret)}",
+          "to": "$speaker"
+        }
+      ]
+    },
+    {
+      "id": "who_knows_caravan_lost_points_at_caravan_master",
+      "meaning": "被问“谁知道secret:caravan_lost”：答出一个具体的人名（巴托），不是把问题改成陈述句",
+      "who": "trait:person",
+      "when": {
+        "heard": "{ask: knows(?, $secret)}"
+      },
+      "if": [
+        {
+          "fact": "not knows($self, $secret)"
+        },
+        {
+          "fact": "knows(char:caravan_master, $secret)"
+        }
+      ],
+      "then": [
+        {
+          "say": "{tell: knows(char:caravan_master, $secret)}",
+          "to": "$speaker"
+        }
+      ]
+    },
+    {
+      "id": "who_knows_castle_buys_meat_points_at_butcher",
+      "meaning": "被问“谁知道secret:castle_buys_meat”：答出一个具体的人名（格蕾塔），不是把问题改成陈述句",
+      "who": "trait:person",
+      "when": {
+        "heard": "{ask: knows(?, $secret)}"
+      },
+      "if": [
+        {
+          "fact": "not knows($self, $secret)"
+        },
+        {
+          "fact": "knows(char:butcher, $secret)"
+        }
+      ],
+      "then": [
+        {
+          "say": "{tell: knows(char:butcher, $secret)}",
+          "to": "$speaker"
+        }
+      ]
+    },
+    {
+      "id": "who_knows_castle_sealed_points_at_captain",
+      "meaning": "被问“谁知道secret:castle_sealed”：答出一个具体的人名（洛德），不是把问题改成陈述句",
+      "who": "trait:person",
+      "when": {
+        "heard": "{ask: knows(?, $secret)}"
+      },
+      "if": [
+        {
+          "fact": "not knows($self, $secret)"
+        },
+        {
+          "fact": "knows(char:captain, $secret)"
+        }
+      ],
+      "then": [
+        {
+          "say": "{tell: knows(char:captain, $secret)}",
+          "to": "$speaker"
+        }
+      ]
+    },
+    {
+      "id": "who_knows_children_game_points_at_city_child",
+      "meaning": "被问“谁知道secret:children_game”：答出一个具体的人名（提姆），不是把问题改成陈述句",
+      "who": "trait:person",
+      "when": {
+        "heard": "{ask: knows(?, $secret)}"
+      },
+      "if": [
+        {
+          "fact": "not knows($self, $secret)"
+        },
+        {
+          "fact": "knows(char:city_child, $secret)"
+        }
+      ],
+      "then": [
+        {
+          "say": "{tell: knows(char:city_child, $secret)}",
+          "to": "$speaker"
+        }
+      ]
+    },
+    {
+      "id": "who_knows_chronicle_gone_points_at_cathedral_monk",
+      "meaning": "被问“谁知道secret:chronicle_gone”：答出一个具体的人名（伊尔玛），不是把问题改成陈述句",
+      "who": "trait:person",
+      "when": {
+        "heard": "{ask: knows(?, $secret)}"
+      },
+      "if": [
+        {
+          "fact": "not knows($self, $secret)"
+        },
+        {
+          "fact": "knows(char:cathedral_monk, $secret)"
+        }
+      ],
+      "then": [
+        {
+          "say": "{tell: knows(char:cathedral_monk, $secret)}",
+          "to": "$speaker"
+        }
+      ]
+    },
+    {
+      "id": "who_knows_gate_curfew_points_at_beggar",
+      "meaning": "被问“谁知道secret:gate_curfew”：答出一个具体的人名（一个坐在城门口的人），不是把问题改成陈述句",
+      "who": "trait:person",
+      "when": {
+        "heard": "{ask: knows(?, $secret)}"
+      },
+      "if": [
+        {
+          "fact": "not knows($self, $secret)"
+        },
+        {
+          "fact": "knows(char:beggar, $secret)"
+        }
+      ],
+      "then": [
+        {
+          "say": "{tell: knows(char:beggar, $secret)}",
+          "to": "$speaker"
+        }
+      ]
+    },
+    {
+      "id": "who_knows_gate_unwatched_points_at_gate_guard",
+      "meaning": "被问“谁知道secret:gate_unwatched”：答出一个具体的人名（一个靠着门洞打盹的守卫），不是把问题改成陈述句",
+      "who": "trait:person",
+      "when": {
+        "heard": "{ask: knows(?, $secret)}"
+      },
+      "if": [
+        {
+          "fact": "not knows($self, $secret)"
+        },
+        {
+          "fact": "knows(char:gate_guard, $secret)"
+        }
+      ],
+      "then": [
+        {
+          "say": "{tell: knows(char:gate_guard, $secret)}",
+          "to": "$speaker"
+        }
+      ]
+    },
+    {
+      "id": "who_knows_grave_silence_points_at_grave_digger",
+      "meaning": "被问“谁知道secret:grave_silence”：答出一个具体的人名（哈克），不是把问题改成陈述句",
+      "who": "trait:person",
+      "when": {
+        "heard": "{ask: knows(?, $secret)}"
+      },
+      "if": [
+        {
+          "fact": "not knows($self, $secret)"
+        },
+        {
+          "fact": "knows(char:grave_digger, $secret)"
+        }
+      ],
+      "then": [
+        {
+          "say": "{tell: knows(char:grave_digger, $secret)}",
+          "to": "$speaker"
+        }
+      ]
+    },
+    {
+      "id": "who_knows_healer_walks_fast_points_at_patient",
+      "meaning": "被问“谁知道secret:healer_walks_fast”：答出一个具体的人名（一个抱着孩子的人），不是把问题改成陈述句",
+      "who": "trait:person",
+      "when": {
+        "heard": "{ask: knows(?, $secret)}"
+      },
+      "if": [
+        {
+          "fact": "not knows($self, $secret)"
+        },
+        {
+          "fact": "knows(char:patient, $secret)"
+        }
+      ],
+      "then": [
+        {
+          "say": "{tell: knows(char:patient, $secret)}",
+          "to": "$speaker"
+        }
+      ]
+    },
+    {
+      "id": "who_knows_herb_running_out_points_at_patient",
+      "meaning": "被问“谁知道secret:herb_running_out”：答出一个具体的人名（一个抱着孩子的人），不是把问题改成陈述句",
+      "who": "trait:person",
+      "when": {
+        "heard": "{ask: knows(?, $secret)}"
+      },
+      "if": [
+        {
+          "fact": "not knows($self, $secret)"
+        },
+        {
+          "fact": "knows(char:patient, $secret)"
+        }
+      ],
+      "then": [
+        {
+          "say": "{tell: knows(char:patient, $secret)}",
+          "to": "$speaker"
+        }
+      ]
+    },
+    {
+      "id": "who_knows_horses_cold_points_at_stable_hand",
+      "meaning": "被问“谁知道secret:horses_cold”：答出一个具体的人名（贝恩），不是把问题改成陈述句",
+      "who": "trait:person",
+      "when": {
+        "heard": "{ask: knows(?, $secret)}"
+      },
+      "if": [
+        {
+          "fact": "not knows($self, $secret)"
+        },
+        {
+          "fact": "knows(char:stable_hand, $secret)"
+        }
+      ],
+      "then": [
+        {
+          "say": "{tell: knows(char:stable_hand, $secret)}",
+          "to": "$speaker"
+        }
+      ]
+    },
+    {
+      "id": "who_knows_hunters_sight_points_at_hunter",
+      "meaning": "被问“谁知道secret:hunters_sight”：答出一个具体的人名（图恩），不是把问题改成陈述句",
+      "who": "trait:person",
+      "when": {
+        "heard": "{ask: knows(?, $secret)}"
+      },
+      "if": [
+        {
+          "fact": "not knows($self, $secret)"
+        },
+        {
+          "fact": "knows(char:hunter, $secret)"
+        }
+      ],
+      "then": [
+        {
+          "say": "{tell: knows(char:hunter, $secret)}",
+          "to": "$speaker"
+        }
+      ]
+    },
+    {
+      "id": "who_knows_keeper_gift_points_at_lake_girl",
+      "meaning": "被问“谁知道secret:keeper_gift”：答出一个具体的人名（湿衣服的女孩），不是把问题改成陈述句",
+      "who": "trait:person",
+      "when": {
+        "heard": "{ask: knows(?, $secret)}"
+      },
+      "if": [
+        {
+          "fact": "not knows($self, $secret)"
+        },
+        {
+          "fact": "knows(char:lake_girl, $secret)"
+        }
+      ],
+      "then": [
+        {
+          "say": "{tell: knows(char:lake_girl, $secret)}",
+          "to": "$speaker"
+        }
+      ]
+    },
+    {
+      "id": "who_knows_kings_last_words_points_at_king",
+      "meaning": "被问“谁知道secret:kings_last_words”：答出一个具体的人名（奥德里克），不是把问题改成陈述句",
+      "who": "trait:person",
+      "when": {
+        "heard": "{ask: knows(?, $secret)}"
+      },
+      "if": [
+        {
+          "fact": "not knows($self, $secret)"
+        },
+        {
+          "fact": "knows(char:king, $secret)"
+        }
+      ],
+      "then": [
+        {
+          "say": "{tell: knows(char:king, $secret)}",
+          "to": "$speaker"
+        }
+      ]
+    },
+    {
+      "id": "who_knows_kings_sleep_points_at_old_priest",
+      "meaning": "被问“谁知道secret:kings_sleep”：答出一个具体的人名（布兰），不是把问题改成陈述句",
+      "who": "trait:person",
+      "when": {
+        "heard": "{ask: knows(?, $secret)}"
+      },
+      "if": [
+        {
+          "fact": "not knows($self, $secret)"
+        },
+        {
+          "fact": "knows(char:old_priest, $secret)"
+        }
+      ],
+      "then": [
+        {
+          "say": "{tell: knows(char:old_priest, $secret)}",
+          "to": "$speaker"
+        }
+      ]
+    },
+    {
+      "id": "who_knows_kitchen_door_unlocked_points_at_kitchen_girl",
+      "meaning": "被问“谁知道secret:kitchen_door_unlocked”：答出一个具体的人名（蓟），不是把问题改成陈述句",
+      "who": "trait:person",
+      "when": {
+        "heard": "{ask: knows(?, $secret)}"
+      },
+      "if": [
+        {
+          "fact": "not knows($self, $secret)"
+        },
+        {
+          "fact": "knows(char:kitchen_girl, $secret)"
+        }
+      ],
+      "then": [
+        {
+          "say": "{tell: knows(char:kitchen_girl, $secret)}",
+          "to": "$speaker"
+        }
+      ]
+    },
+    {
+      "id": "who_knows_lake_bargain_points_at_ghost_soldier",
+      "meaning": "被问“谁知道secret:lake_bargain”：答出一个具体的人名（一个没有名字的兵），不是把问题改成陈述句",
+      "who": "trait:person",
+      "when": {
+        "heard": "{ask: knows(?, $secret)}"
+      },
+      "if": [
+        {
+          "fact": "not knows($self, $secret)"
+        },
+        {
+          "fact": "knows(char:ghost_soldier, $secret)"
+        }
+      ],
+      "then": [
+        {
+          "say": "{tell: knows(char:ghost_soldier, $secret)}",
+          "to": "$speaker"
+        }
+      ]
+    },
+    {
+      "id": "who_knows_leaving_today_points_at_innkeeper",
+      "meaning": "被问“谁知道secret:leaving_today”：答出一个具体的人名（玛尔塔），不是把问题改成陈述句",
+      "who": "trait:person",
+      "when": {
+        "heard": "{ask: knows(?, $secret)}"
+      },
+      "if": [
+        {
+          "fact": "not knows($self, $secret)"
+        },
+        {
+          "fact": "knows(char:innkeeper, $secret)"
+        }
+      ],
+      "then": [
+        {
+          "say": "{tell: knows(char:innkeeper, $secret)}",
+          "to": "$speaker"
+        }
+      ]
+    },
+    {
+      "id": "who_knows_missing_records_points_at_cathedral_monk",
+      "meaning": "被问“谁知道secret:missing_records”：答出一个具体的人名（伊尔玛），不是把问题改成陈述句",
+      "who": "trait:person",
+      "when": {
+        "heard": "{ask: knows(?, $secret)}"
+      },
+      "if": [
+        {
+          "fact": "not knows($self, $secret)"
+        },
+        {
+          "fact": "knows(char:cathedral_monk, $secret)"
+        }
+      ],
+      "then": [
+        {
+          "say": "{tell: knows(char:cathedral_monk, $secret)}",
+          "to": "$speaker"
+        }
+      ]
+    },
+    {
+      "id": "who_knows_night_walker_points_at_child_ti",
+      "meaning": "被问“谁知道secret:night_walker”：答出一个具体的人名（小蒂），不是把问题改成陈述句",
+      "who": "trait:person",
+      "when": {
+        "heard": "{ask: knows(?, $secret)}"
+      },
+      "if": [
+        {
+          "fact": "not knows($self, $secret)"
+        },
+        {
+          "fact": "knows(char:child_ti, $secret)"
+        }
+      ],
+      "then": [
+        {
+          "say": "{tell: knows(char:child_ti, $secret)}",
+          "to": "$speaker"
+        }
+      ]
+    },
+    {
+      "id": "who_knows_no_flowers_points_at_flower_girl",
+      "meaning": "被问“谁知道secret:no_flowers”：答出一个具体的人名（妮），不是把问题改成陈述句",
+      "who": "trait:person",
+      "when": {
+        "heard": "{ask: knows(?, $secret)}"
+      },
+      "if": [
+        {
+          "fact": "not knows($self, $secret)"
+        },
+        {
+          "fact": "knows(char:flower_girl, $secret)"
+        }
+      ],
+      "then": [
+        {
+          "say": "{tell: knows(char:flower_girl, $secret)}",
+          "to": "$speaker"
+        }
+      ]
+    },
+    {
+      "id": "who_knows_no_grain_stored_points_at_cooper",
+      "meaning": "被问“谁知道secret:no_grain_stored”：答出一个具体的人名（恩德），不是把问题改成陈述句",
+      "who": "trait:person",
+      "when": {
+        "heard": "{ask: knows(?, $secret)}"
+      },
+      "if": [
+        {
+          "fact": "not knows($self, $secret)"
+        },
+        {
+          "fact": "knows(char:cooper, $secret)"
+        }
+      ],
+      "then": [
+        {
+          "say": "{tell: knows(char:cooper, $secret)}",
+          "to": "$speaker"
+        }
+      ]
+    },
+    {
+      "id": "who_knows_old_song_points_at_minstrel",
+      "meaning": "被问“谁知道secret:old_song”：答出一个具体的人名（洛可），不是把问题改成陈述句",
+      "who": "trait:person",
+      "when": {
+        "heard": "{ask: knows(?, $secret)}"
+      },
+      "if": [
+        {
+          "fact": "not knows($self, $secret)"
+        },
+        {
+          "fact": "knows(char:minstrel, $secret)"
+        }
+      ],
+      "then": [
+        {
+          "say": "{tell: knows(char:minstrel, $secret)}",
+          "to": "$speaker"
+        }
+      ]
+    },
+    {
+      "id": "who_knows_order_book_points_at_captain",
+      "meaning": "被问“谁知道secret:order_book”：答出一个具体的人名（洛德），不是把问题改成陈述句",
+      "who": "trait:person",
+      "when": {
+        "heard": "{ask: knows(?, $secret)}"
+      },
+      "if": [
+        {
+          "fact": "not knows($self, $secret)"
+        },
+        {
+          "fact": "knows(char:captain, $secret)"
+        }
+      ],
+      "then": [
+        {
+          "say": "{tell: knows(char:captain, $secret)}",
+          "to": "$speaker"
+        }
+      ]
+    },
+    {
+      "id": "who_knows_priest_changed_points_at_pilgrim",
+      "meaning": "被问“谁知道secret:priest_changed”：答出一个具体的人名（一个跪着的人），不是把问题改成陈述句",
+      "who": "trait:person",
+      "when": {
+        "heard": "{ask: knows(?, $secret)}"
+      },
+      "if": [
+        {
+          "fact": "not knows($self, $secret)"
+        },
+        {
+          "fact": "knows(char:pilgrim, $secret)"
+        }
+      ],
+      "then": [
+        {
+          "say": "{tell: knows(char:pilgrim, $secret)}",
+          "to": "$speaker"
+        }
+      ]
+    },
+    {
+      "id": "who_knows_queen_grief_points_at_flower_girl",
+      "meaning": "被问“谁知道secret:queen_grief”：答出一个具体的人名（妮），不是把问题改成陈述句",
+      "who": "trait:person",
+      "when": {
+        "heard": "{ask: knows(?, $secret)}"
+      },
+      "if": [
+        {
+          "fact": "not knows($self, $secret)"
+        },
+        {
+          "fact": "knows(char:flower_girl, $secret)"
+        }
+      ],
+      "then": [
+        {
+          "say": "{tell: knows(char:flower_girl, $secret)}",
+          "to": "$speaker"
+        }
+      ]
+    },
+    {
+      "id": "who_knows_ring_below_points_at_lake_spirit",
+      "meaning": "被问“谁知道secret:ring_below”：答出一个具体的人名（水下的东西），不是把问题改成陈述句",
+      "who": "trait:person",
+      "when": {
+        "heard": "{ask: knows(?, $secret)}"
+      },
+      "if": [
+        {
+          "fact": "not knows($self, $secret)"
+        },
+        {
+          "fact": "knows(char:lake_spirit, $secret)"
+        }
+      ],
+      "then": [
+        {
+          "say": "{tell: knows(char:lake_spirit, $secret)}",
+          "to": "$speaker"
+        }
+      ]
+    },
+    {
+      "id": "who_knows_ritual_cure_points_at_herb_woman",
+      "meaning": "被问“谁知道secret:ritual_cure”：答出一个具体的人名（苔丝），不是把问题改成陈述句",
+      "who": "trait:person",
+      "when": {
+        "heard": "{ask: knows(?, $secret)}"
+      },
+      "if": [
+        {
+          "fact": "not knows($self, $secret)"
+        },
+        {
+          "fact": "knows(char:herb_woman, $secret)"
+        }
+      ],
+      "then": [
+        {
+          "say": "{tell: knows(char:herb_woman, $secret)}",
+          "to": "$speaker"
+        }
+      ]
+    },
+    {
+      "id": "who_knows_river_low_points_at_waiting_woman",
+      "meaning": "被问“谁知道secret:river_low”：答出一个具体的人名（一个在岸边等着的人），不是把问题改成陈述句",
+      "who": "trait:person",
+      "when": {
+        "heard": "{ask: knows(?, $secret)}"
+      },
+      "if": [
+        {
+          "fact": "not knows($self, $secret)"
+        },
+        {
+          "fact": "knows(char:waiting_woman, $secret)"
+        }
+      ],
+      "then": [
+        {
+          "say": "{tell: knows(char:waiting_woman, $secret)}",
+          "to": "$speaker"
+        }
+      ]
+    },
+    {
+      "id": "who_knows_river_things_points_at_fisherman",
+      "meaning": "被问“谁知道secret:river_things”：答出一个具体的人名（老塞），不是把问题改成陈述句",
+      "who": "trait:person",
+      "when": {
+        "heard": "{ask: knows(?, $secret)}"
+      },
+      "if": [
+        {
+          "fact": "not knows($self, $secret)"
+        },
+        {
+          "fact": "knows(char:fisherman, $secret)"
+        }
+      ],
+      "then": [
+        {
+          "say": "{tell: knows(char:fisherman, $secret)}",
+          "to": "$speaker"
+        }
+      ]
+    },
+    {
+      "id": "who_knows_road_closed_points_at_border_guard",
+      "meaning": "被问“谁知道secret:road_closed”：答出一个具体的人名（一个坐在界碑上的人），不是把问题改成陈述句",
+      "who": "trait:person",
+      "when": {
+        "heard": "{ask: knows(?, $secret)}"
+      },
+      "if": [
+        {
+          "fact": "not knows($self, $secret)"
+        },
+        {
+          "fact": "knows(char:border_guard, $secret)"
+        }
+      ],
+      "then": [
+        {
+          "say": "{tell: knows(char:border_guard, $secret)}",
+          "to": "$speaker"
+        }
+      ]
+    },
+    {
+      "id": "who_knows_sealed_letters_points_at_message_runner",
+      "meaning": "被问“谁知道secret:sealed_letters”：答出一个具体的人名（卡尔），不是把问题改成陈述句",
+      "who": "trait:person",
+      "when": {
+        "heard": "{ask: knows(?, $secret)}"
+      },
+      "if": [
+        {
+          "fact": "not knows($self, $secret)"
+        },
+        {
+          "fact": "knows(char:message_runner, $secret)"
+        }
+      ],
+      "then": [
+        {
+          "say": "{tell: knows(char:message_runner, $secret)}",
+          "to": "$speaker"
+        }
+      ]
+    },
+    {
+      "id": "who_knows_sealed_note_points_at_iron_monger",
+      "meaning": "被问“谁知道secret:sealed_note”：答出一个具体的人名（罗普），不是把问题改成陈述句",
+      "who": "trait:person",
+      "when": {
+        "heard": "{ask: knows(?, $secret)}"
+      },
+      "if": [
+        {
+          "fact": "not knows($self, $secret)"
+        },
+        {
+          "fact": "knows(char:iron_monger, $secret)"
+        }
+      ],
+      "then": [
+        {
+          "say": "{tell: knows(char:iron_monger, $secret)}",
+          "to": "$speaker"
+        }
+      ]
+    },
+    {
+      "id": "who_knows_seven_witnesses_points_at_deserter",
+      "meaning": "被问“谁知道secret:seven_witnesses”：答出一个具体的人名（沃），不是把问题改成陈述句",
+      "who": "trait:person",
+      "when": {
+        "heard": "{ask: knows(?, $secret)}"
+      },
+      "if": [
+        {
+          "fact": "not knows($self, $secret)"
+        },
+        {
+          "fact": "knows(char:deserter, $secret)"
+        }
+      ],
+      "then": [
+        {
+          "say": "{tell: knows(char:deserter, $secret)}",
+          "to": "$speaker"
+        }
+      ]
+    },
+    {
+      "id": "who_knows_steward_night_visits_points_at_kitchen_girl",
+      "meaning": "被问“谁知道secret:steward_night_visits”：答出一个具体的人名（蓟），不是把问题改成陈述句",
+      "who": "trait:person",
+      "when": {
+        "heard": "{ask: knows(?, $secret)}"
+      },
+      "if": [
+        {
+          "fact": "not knows($self, $secret)"
+        },
+        {
+          "fact": "knows(char:kitchen_girl, $secret)"
+        }
+      ],
+      "then": [
+        {
+          "say": "{tell: knows(char:kitchen_girl, $secret)}",
+          "to": "$speaker"
+        }
+      ]
+    },
+    {
+      "id": "who_knows_steward_regent_points_at_beggar",
+      "meaning": "被问“谁知道secret:steward_regent”：答出一个具体的人名（一个坐在城门口的人），不是把问题改成陈述句",
+      "who": "trait:person",
+      "when": {
+        "heard": "{ask: knows(?, $secret)}"
+      },
+      "if": [
+        {
+          "fact": "not knows($self, $secret)"
+        },
+        {
+          "fact": "knows(char:beggar, $secret)"
+        }
+      ],
+      "then": [
+        {
+          "say": "{tell: knows(char:beggar, $secret)}",
+          "to": "$speaker"
+        }
+      ]
+    },
+    {
+      "id": "who_knows_steward_watcher_points_at_tavern_boy",
+      "meaning": "被问“谁知道secret:steward_watcher”：答出一个具体的人名（奇普），不是把问题改成陈述句",
+      "who": "trait:person",
+      "when": {
+        "heard": "{ask: knows(?, $secret)}"
+      },
+      "if": [
+        {
+          "fact": "not knows($self, $secret)"
+        },
+        {
+          "fact": "knows(char:tavern_boy, $secret)"
+        }
+      ],
+      "then": [
+        {
+          "say": "{tell: knows(char:tavern_boy, $secret)}",
+          "to": "$speaker"
+        }
+      ]
+    },
+    {
+      "id": "who_knows_swamp_frog_points_at_swamp_frog",
+      "meaning": "被问“谁知道secret:swamp_frog”：答出一个具体的人名（老呱），不是把问题改成陈述句",
+      "who": "trait:person",
+      "when": {
+        "heard": "{ask: knows(?, $secret)}"
+      },
+      "if": [
+        {
+          "fact": "not knows($self, $secret)"
+        },
+        {
+          "fact": "knows(char:swamp_frog, $secret)"
+        }
+      ],
+      "then": [
+        {
+          "say": "{tell: knows(char:swamp_frog, $secret)}",
+          "to": "$speaker"
+        }
+      ]
+    },
+    {
+      "id": "who_knows_tax_ledger_points_at_cooper",
+      "meaning": "被问“谁知道secret:tax_ledger”：答出一个具体的人名（恩德），不是把问题改成陈述句",
+      "who": "trait:person",
+      "when": {
+        "heard": "{ask: knows(?, $secret)}"
+      },
+      "if": [
+        {
+          "fact": "not knows($self, $secret)"
+        },
+        {
+          "fact": "knows(char:cooper, $secret)"
+        }
+      ],
+      "then": [
+        {
+          "say": "{tell: knows(char:cooper, $secret)}",
+          "to": "$speaker"
+        }
+      ]
+    },
+    {
+      "id": "who_knows_village_failing_points_at_leaving_man",
+      "meaning": "被问“谁知道secret:village_failing”：答出一个具体的人名（老周），不是把问题改成陈述句",
+      "who": "trait:person",
+      "when": {
+        "heard": "{ask: knows(?, $secret)}"
+      },
+      "if": [
+        {
+          "fact": "not knows($self, $secret)"
+        },
+        {
+          "fact": "knows(char:leaving_man, $secret)"
+        }
+      ],
+      "then": [
+        {
+          "say": "{tell: knows(char:leaving_man, $secret)}",
+          "to": "$speaker"
+        }
+      ]
+    },
+    {
+      "id": "who_knows_village_notice_lies_points_at_child_ti",
+      "meaning": "被问“谁知道secret:village_notice_lies”：答出一个具体的人名（小蒂），不是把问题改成陈述句",
+      "who": "trait:person",
+      "when": {
+        "heard": "{ask: knows(?, $secret)}"
+      },
+      "if": [
+        {
+          "fact": "not knows($self, $secret)"
+        },
+        {
+          "fact": "knows(char:child_ti, $secret)"
+        }
+      ],
+      "then": [
+        {
+          "say": "{tell: knows(char:child_ti, $secret)}",
+          "to": "$speaker"
+        }
+      ]
+    },
+    {
+      "id": "who_knows_water_sound_points_at_watchman",
+      "meaning": "被问“谁知道secret:water_sound”：答出一个具体的人名（洛恩），不是把问题改成陈述句",
+      "who": "trait:person",
+      "when": {
+        "heard": "{ask: knows(?, $secret)}"
+      },
+      "if": [
+        {
+          "fact": "not knows($self, $secret)"
+        },
+        {
+          "fact": "knows(char:watchman, $secret)"
+        }
+      ],
+      "then": [
+        {
+          "say": "{tell: knows(char:watchman, $secret)}",
+          "to": "$speaker"
+        }
+      ]
+    },
+    {
+      "id": "who_knows_well_dry_points_at_leaving_man",
+      "meaning": "被问“谁知道secret:well_dry”：答出一个具体的人名（老周），不是把问题改成陈述句",
+      "who": "trait:person",
+      "when": {
+        "heard": "{ask: knows(?, $secret)}"
+      },
+      "if": [
+        {
+          "fact": "not knows($self, $secret)"
+        },
+        {
+          "fact": "knows(char:leaving_man, $secret)"
+        }
+      ],
+      "then": [
+        {
+          "say": "{tell: knows(char:leaving_man, $secret)}",
+          "to": "$speaker"
+        }
+      ]
+    },
+    {
+      "id": "who_knows_wreck_crew_points_at_witch",
+      "meaning": "被问“谁知道secret:wreck_crew”：答出一个具体的人名（莫尔佳），不是把问题改成陈述句",
+      "who": "trait:person",
+      "when": {
+        "heard": "{ask: knows(?, $secret)}"
+      },
+      "if": [
+        {
+          "fact": "not knows($self, $secret)"
+        },
+        {
+          "fact": "knows(char:witch, $secret)"
+        }
+      ],
+      "then": [
+        {
+          "say": "{tell: knows(char:witch, $secret)}",
+          "to": "$speaker"
+        }
+      ]
+    }
+  ]
+}

@@ -97,12 +97,12 @@
           "label": "用钥匙开锁",
           "opens": "pick_held_item",
           "then": "unlock",
-          "shown_when": "锁着"
+          "shown_when": { "fact": "locked($target)" }
         },
         {
           "label": "撞开",
           "does": "force",
-          "shown_when": "锁着"
+          "shown_when": { "fact": "locked($target)" }
         }
       ]
     },

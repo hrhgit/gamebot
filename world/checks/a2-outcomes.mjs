@@ -105,7 +105,18 @@ const skipped = []
 
 for (const [name, action] of checkedActions) {
   const { places, things } = carriersOf(name)
-  if (!places.length && !things.length) { problem(name, '这道判定没有挂在任何地方、任何东西上，检查走不到它'); continue }
+  if (!places.length && !things.length) {
+    // 分清两种「点不到」：菜单里根本没有它，还是**菜单有、但没有东西带着那个 trait**。
+    // 后者最常见（把动作挂在自己新起的 trait 上，却忘了给那件东西加这个 trait）——
+    // 报「没有挂在任何东西上」会让人以为是检查看不到，其实是世界里没人有这个菜单。
+    const traitNames = Object.entries(world.behaviors.traits ?? {})
+      .filter(([, definition]) => (definition.menu ?? []).some(entry => entry.does === name))
+      .map(([trait]) => trait)
+    problem(name, traitNames.length
+      ? `它挂在 trait「${traitNames.join('、')}」的菜单里，但世界里没有任何东西/地方带着这个 trait——这个菜单永远不会出现`
+      : '没有哪个 trait 的菜单里有它——这道判定永远点不到')
+    continue
+  }
 
   // 找一个走得到的落点：地方直接去；东西/人要去它所在的那一格再打开它。
   let spot = null
@@ -153,7 +164,19 @@ for (const [name, action] of checkedActions) {
   }
 
   const entry = game.choices(spot.state).choices.find(choice => choice.action === name)
-  if (!entry) { problem(name, `到了${spot.where}，菜单里却没有它`); continue }
+  if (!entry) {
+    // 到了跟前却没有它：要分清「被 shown_when 挡着」（知识/状态闸门，正常）和「菜单里根本没有」（真错）。
+    const gated = Object.values(world.behaviors.traits ?? {})
+      .flatMap(definition => definition.menu ?? [])
+      .some(item => item.does === name && item.shown_when !== undefined)
+    if (gated) {
+      skipped.push(name)
+      note(`${name}：到了${spot.where}，但它被 shown_when 挡着（要先知道/先办成别的事）——这一道这次没验`)
+      continue
+    }
+    problem(name, `到了${spot.where}，菜单里却没有它，而它也没有任何 shown_when——这个入口永远不会出现`)
+    continue
+  }
 
   const base = factSet(spot.state)
   const noise = noiseAt(spot.state)
