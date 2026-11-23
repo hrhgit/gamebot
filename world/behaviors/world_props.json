@@ -471,7 +471,24 @@
       "menu": [
         {
           "label": "请求她让开",
-          "does": "beg_queen"
+          "does": "beg_queen",
+          "shown_when": {
+            "fact": "not queen_will_hear_you_again($actor)"
+          }
+        },
+        {
+          "label": "提起她答应过的那一次",
+          "does": "beg_queen_again",
+          "shown_when": {
+            "all": [
+              {
+                "fact": "queen_will_hear_you_again($actor)"
+              },
+              {
+                "fact": "not queen_lets_you_in($actor)"
+              }
+            ]
+          }
         },
         {
           "label": "摊开手给她看",
@@ -1283,6 +1300,17 @@
       "event": "$actor: show(to=$target, thing=item:order_book)",
       "text": "（你把那个本子递过去。）……她翻了几页，翻得很慢，翻到某一页停住，用指甲在那一行划了一下。「这是他写给你的。」她把本子合上，还给你——没有拿。"
     },
+    "beg_queen_again": {
+      "meaning": "提起她上次答应过的那一次：她给过的话，她认",
+      "needs": [],
+      "changes": [
+        {
+          "now": "queen_lets_you_in(player)"
+        }
+      ],
+      "event": "$actor: beg_queen(on=$target, result=outcome:success)",
+      "text": "「上次我让你等。」（她把手从门环上拿开，侧身让开半步。）「进来吧。……别待太久。」"
+    },
     "beg_queen": {
       "meaning": "当面请求王后让开这道门",
       "needs": [],
@@ -1316,7 +1344,7 @@
           ]
         },
         "partial": {
-          "text": "她没有让开，但她听完了。\"我知道你不是来抢东西的。\"（她停了很久。）\"再等一等。等我一个人在的时候。\"",
+          "text": "她没有让开，但她听完了。\"我知道你不是来抢东西的。\"",
           "changes": []
         },
         "failure": {

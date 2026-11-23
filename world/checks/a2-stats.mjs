@@ -71,7 +71,15 @@ for (const [name, action] of checkActions) {
     if (!text) problem(`${name} 的 outcomes.${outcome} 没有 text——这一档什么也不说`)
     else outcomeLines++
     const changes = plan.changes ?? []
-    if (outcome !== 'success' && changes.length === 0) {
+    // 动作本身不写 changes，不等于世界没变：**接这条事件的规则可能改世界**
+    // （比如 beg_queen 的勉强不改 changes，但 `queen_remembers_the_first_plea` 记下了「她答应再谈一次」）。
+    // 判「只改字」要看整条路，不能只看 action.changes，否则会把人往「给动作硬塞一个 now」上逼。
+    const reacted = (parts.rules ?? []).some(rule => {
+      if (!String(JSON.stringify(rule.when ?? {})).includes(name)) return false
+      return (rule.then ?? []).some(effect =>
+        effect.now !== undefined || effect.add !== undefined || effect.do !== undefined || effect.set !== undefined)
+    })
+    if (outcome !== 'success' && changes.length === 0 && !reacted) {
       warn(`${name} 的 outcomes.${outcome} 只改字、不改世界——“成了但有代价”得真留下点什么`)
     }
   }

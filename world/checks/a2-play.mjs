@@ -747,6 +747,29 @@ function scenarioPersuade() {
     if (!/难度/.test(line)) { outcomes.silent += 1; problem(`场景六（种子 ${seed}）：请求她让开没有掷骰——这道闸门不是判定，是配文`); continue }
     const outcome = /成了/.test(line) ? 'pass' : /勉强/.test(line) ? 'partial' : 'fail'
     outcomes[outcome] += 1
+    // 勉强这一档：她答应「再谈一次」。**第二次不该再掷骰，也不该再播「再等一等」**——
+    // 修复合进来时这里出过「先说再等一等、再放行」的两句矛盾（主人点名的最后一条）。
+    if (outcome === 'partial') {
+      run.leaveMenu()
+      if (!run.openThing('char:queen')) problem(`场景六（种子 ${seed}）：勉强之后打不开王后`)
+      else {
+        const menu = run.choices().choices.map(choice => String(choice.label))
+        if (menu.some(label => label.includes('请求她让开'))) {
+          problem(`场景六（种子 ${seed}）：勉强之后还能再「请求她让开」——第二次还会再掷一次骰`)
+        }
+        const again = run.choices().choices.find(choice => String(choice.label).includes('提起她答应过'))
+        if (!again) problem(`场景六（种子 ${seed}）：勉强之后没有「提起她答应过的那一次」——再谈的入口不存在`)
+        else {
+          const second = run.choose(again.id)
+          const secondText = String(second?.text ?? '')
+          if (/难度/.test(secondText)) problem(`场景六（种子 ${seed}）：第二次求情还在掷骰——这次应该直接放行`)
+          if (/再等一等/.test(secondText)) problem(`场景六（种子 ${seed}）：第二次求情又播了「再等一等」——玩家会以为还要再等`)
+          if (!run.facts().includes('queen_lets_you_in(player)')) problem(`场景六（种子 ${seed}）：提起她答应过的那一次，门没有开`)
+          note(`种子 ${seed}：第二次提起那次约定 → ${/难度/.test(secondText) ? '又掷了骰' : '没掷骰'}，门${run.facts().includes('queen_lets_you_in(player)') ? '开了' : '没开'}`)
+        }
+      }
+      run.leaveMenu()
+    }
     const signature = run.facts()
       .filter(fact => /^(queen_lets_you_in|seen_by_guards|admitted_by_force|owes_a_favor|refused_at)/.test(fact))
       .sort().join('+') || '（什么也没变）'

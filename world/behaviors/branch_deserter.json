@@ -52,6 +52,10 @@
           "does": "show_the_roster_page"
         },
         {
+          "label": "把记数石上的横杠数给他听",
+          "does": "count_the_marks_with_him"
+        },
+        {
           "label": "问他手上那截木头是怎么回事",
           "does": "ask_about_the_stick"
         },
@@ -526,6 +530,26 @@
       "text": "他听完，把碗里的水倒在地上，站起来跺了两下脚，像在试地面硬不硬。\n「他们来的时候先站在林口喊。」他说。「喊一回是搜，喊两回是抓。喊完不进来，就是等你自己出去。」\n「你为什么告诉我这些。」他没有等你答，又坐下去，把木棍拿起来接着削。",
       "event": "$actor: warn_him(on=$target)"
     },
+    "count_the_marks_with_him": {
+      "meaning": "把荒丘那块记数石上的横杠数给他听（**手里要有那块石头**）——二十一道，最后一道只刻了一半",
+      "shown_when": {
+        "all": [
+          {
+            "fact": "holder(item:tally_stone, player)"
+          },
+          {
+            "fact": "not wal_settled(player)"
+          }
+        ]
+      },
+      "changes": [
+        {
+          "now": "wal_counted_his_company(player)"
+        }
+      ],
+      "text": "「二十一。」你说。「二十一道，最后那道只刻了一半。」\n（他没有立刻接话。他把石头接过去，翻过来，用指腹一行一行地数。数到二十，手指停住了。）\n「还差一个。」他把石头还给你。「他们数的时候把我算死了。」\n（他坐回去，眼睛看着火。）「二十二。」",
+      "event": "$actor: count_the_marks_with_him(on=$target)"
+    },
     "show_the_roster_page": {
       "meaning": "把洛德抄的那一页名册递给他看（**纸上要写着他的名字被划掉了**）",
       "shown_when": {
@@ -682,6 +706,12 @@
           {
             "when": {
               "fact": "deserter_urged_once(player)"
+            },
+            "add": 1
+          },
+          {
+            "when": {
+              "fact": "wal_counted_his_company(player)"
             },
             "add": 1
           }

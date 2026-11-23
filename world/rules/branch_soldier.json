@@ -1,0 +1,113 @@
+{
+  "about": "支线「数到二十一」：荒丘·乱葬那个没有名字的兵，和他数不完的二十一道横杠。b6 写的。",
+  "note": "只写规则，不改别人的文件。所有事实都被人读（a1-facts 会查）。周期性的那条（`his_count`）自带上限 `his_count < 7`，否则它会把同一拍里别的规则永久挡住（a2-lint 第 14 条）。",
+  "rules": [
+    {
+      "id": "him_counting_by_himself_when_you_just_watch",
+      "meaning": "世界自己在走：没人陪他数的时候，他自己数，数到七就停在那儿——这是这条线的「不管」那一档",
+      "who": "char:ghost_soldier",
+      "when": { "tick": true },
+      "if": [
+        { "compare": "his_count", "of": "$self", "op": "<", "to": 7 },
+        { "fact": "not counted_to_twentyone($self)" }
+      ],
+      "then": [
+        { "add": "his_count", "of": "$self", "by": 1 }
+      ]
+    },
+    {
+      "id": "him_stuck_at_seven_again",
+      "meaning": "他数到七，卡住，从头再来一次——只播一次，播完这个事实就在了",
+      "who": "char:ghost_soldier",
+      "when": { "tick": true },
+      "if": [
+        { "compare": "his_count", "of": "$self", "op": ">=", "to": 7 },
+        { "fact": "not he_forgets_at_seven($self)" },
+        { "fact": "not counted_to_twentyone($self)" },
+        { "fact": "at(player, loc:barrow_graves)" }
+      ],
+      "then": [
+        { "say": "{tell: feels($self, mood:confused)}", "to": "player", "text": "（他数到「七」就停了，手指按在第七道上，很久没有挪。然后他从头开始：一，二，三。）" },
+        { "now": "he_forgets_at_seven($self)" }
+      ]
+    },
+    {
+      "id": "saluting_you_when_the_count_is_finished",
+      "meaning": "数完二十一之后：他第一次在岗上站直了",
+      "who": "char:ghost_soldier",
+      "when": { "heard": "{greet: $what}" },
+      "if": [{ "fact": "counted_to_twentyone($self)" }],
+      "then": [
+        { "say": "{greet nod: $what}", "text": "二十一。（他站得比平时直。）数完了。换岗的人来不来都一样——我这一班站完了。" }
+      ]
+    },
+    {
+      "id": "asking_where_his_stone_went",
+      "meaning": "石头被玩家揣走了：他不讨，只问一句",
+      "who": "char:ghost_soldier",
+      "when": { "heard": "{greet: $what}" },
+      "if": [{ "fact": "kept_the_mark(player)" }],
+      "then": [
+        { "say": "{greet nod: $what}", "text": "（他伸手在你袖子那边摸了一下，摸到空的，手就停在半路。）石头呢。……在你那儿。行。（他没有再问。）" }
+      ]
+    },
+    {
+      "id": "saying_the_mark_came_out_crooked",
+      "meaning": "玩家把最后一道刻歪了：他摸得出来，并且替你想了个说法",
+      "who": "char:ghost_soldier",
+      "when": { "heard": "{greet: $what}" },
+      "if": [{ "fact": "the_mark_came_out_crooked(player)" }],
+      "then": [
+        { "say": "{greet nod: $what}", "text": "（他摸到那道刻歪的痕。）歪了。（他用指甲顺着歪的地方刮了一下。）歪了也算一个。人也不是排得整整齐齐的。" }
+      ]
+    },
+    {
+      "id": "he_lets_slip_that_the_last_mark_is_himself",
+      "meaning": "第二条知道「第二十一道是他自己」的路：陪他数过两回，他自己说漏",
+      "who": "char:ghost_soldier",
+      "when": { "heard": "{ask: knows(char:ghost_soldier, secret:barrow_battle)}" },
+      "if": [
+        { "fact": "counted_with_him_twice(player)" },
+        { "fact": "not knows_third_company_count(player)" }
+      ],
+      "then": [
+        { "say": "{answer nod: knows(char:ghost_soldier, secret:barrow_battle)}", "text": "二十一道。（他把手从石头上收回来。）第三营二十一个人。（停了很久。）最后那一道不是我刻的。……我数不到自己头上。" },
+        { "now": "knows_third_company_count(player)" }
+      ]
+    },
+    {
+      "id": "old_soldier_counts_the_third_company_for_you",
+      "meaning": "第一条知道的路：问老柯第三营有多少人——他会数给你，并且说出为什么最后一个不算",
+      "who": "char:old_soldier",
+      "when": { "heard": "{ask: knows(char:old_soldier, secret:barrow_battle)}" },
+      "if": [
+        { "fact": "asked_about_the_last_mark(player)" },
+        { "fact": "knows(player, secret:barrow_battle)" }
+      ],
+      "then": [
+        { "say": "{answer nod: knows(char:old_soldier, secret:barrow_battle)}", "text": "（他把杯子转了半圈。）这儿埋着二十一个，从坡脚排到坡顶。第三营二十二个——少一个，少的那个跑了，名册上写着「已殁」。（他伸出一根手指，又收回去。）那最后一道是留给他自己的。谁也不肯替自己刻完。" },
+        { "now": "knows_third_company_count(player)" }
+      ]
+    },
+    {
+      "id": "old_soldier_notices_the_counting_stopped",
+      "meaning": "回声：数完了，别处的人先察觉的是「声音没了」",
+      "who": "char:old_soldier",
+      "when": { "heard": "{greet: $what}" },
+      "if": [{ "fact": "counted_to_twentyone(char:ghost_soldier)" }],
+      "then": [
+        { "say": "{greet nod: $what}", "text": "（他没有先说酒。）荒丘那边这两天安静了。我耳朵里少个东西——有个数数声在那儿响了二十年，我说了没人信。你也听不见了吧？" }
+      ]
+    },
+    {
+      "id": "old_soldier_asks_about_the_new_mark",
+      "meaning": "回声：石头上的新痕被人认出来了",
+      "who": "char:old_soldier",
+      "when": { "heard": "{greet: $what}" },
+      "if": [{ "fact": "holder(item:tally_stone, player)" }],
+      "then": [
+        { "say": "{greet nod: $what}", "text": "（他看见你手里那块石头。）那上面的横杠，有一道是新的。（他凑近看了看，没有伸手。）这道刻得比别的都用力。刻的人手在抖。" }
+      ]
+    }
+  ]
+}

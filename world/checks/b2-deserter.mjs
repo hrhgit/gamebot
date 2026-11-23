@@ -358,11 +358,38 @@ const captain_tells = state => {
     `信任 ${has(state, 'wals_trusts(player)') ? '还在' : '拿走了'}，还能递木棍 ${canStick}`)
   log.push(...problems)
   problems.length = 0
+}// ---------- 八、把荒丘的记数石数给他听 ----------
+// 这条线跟荒丘（b6 的「数到二十一」）共用「第三营」：鬼兵数的是埋在荒丘的二十一个，
+// 而沃是第三营里跑掉的那一个——他不在石头上。手里有记数石时，他能把这句话说给你听。
+{
+  let state = game.newGame(29)
+  state = teleport(state, 'loc:pinewood_hollow')
+  const fresh = game.get(state)
+  setValueFact(fresh, 'holder', 'item:tally_stone', PLAYER)
+  state = game.add(fresh)
+  state = open(state, 'char:deserter')
+  const count = choices(state).find(choice => choice.label === '把记数石上的横杠数给他听')
+  note(Boolean(count), '手上有记数石，他那儿却没有「把记数石上的横杠数给他听」这一项')
+  if (count) {
+    state = choose(state, count.id).state
+    note(has(state, 'wal_counted_his_company(player)'), '数完记数石，世界没记下这件事')
+    state = back(state)
+    note(has(state, 'found_his_things(player)') === false, '（不该顺手设别的）')
+  }
+  // 手里没有石头的时候，这一项不该出现
+  let empty = teleport(game.newGame(31), 'loc:pinewood_hollow')
+  empty = open(empty, 'char:deserter')
+  note(!choices(empty).some(choice => choice.label === '把记数石上的横杠数给他听'),
+    '手里没有记数石，也出现了「把记数石上的横杠数给他听」')
+  console.log(`八、记数石：${problems.length ? '有问题' : '走通'}——有石头时能数 ${Boolean(count)}，` +
+    `数完记下 ${has(state, 'wal_counted_his_company(player)')}`)
+  log.push(...problems)
+  problems.length = 0
 }console.log('')
 if (log.length) {
   console.log(`问题 ${log.length} 条：`)
   for (const line of log) console.log(`  · ${line}`)
   process.exitCode = 1
 } else {
-  console.log('七种走法都走得通：交出去、藏起来、不管、劝他自己回去、把他的人指到别处去、喂过就走开、威胁过他。')
+  console.log('八种走法都走得通：交出去、藏起来、不管、劝他自己回去、把他的人指到别处去、喂过就走开、威胁过他、把记数石数给他听。')
 }

@@ -18,9 +18,18 @@ function stateAt(place, facts) {
   return id
 }
 
-function say(listener, place, facts, path = ['t:greet', 'p:greet.where'], want) {
+function say(listener, place, facts, path = ['t:greet', 'p:greet.where'], want, label) {
   let state = stateAt(place, facts)
   const log = []
+  // 有 label 就只点那一项（菜单里的一项动作），不走说话。
+  if (label) {
+    const opened = game.handle({ op: 'choose', state, choice: `open:${listener}` })
+    state = opened.state
+    const item = (game.handle({ op: 'choices', state }).choices ?? []).find(choice => choice.label === label)
+    if (!item) return { log: [`✗ 这一屏没有「${label}」：` + (game.handle({ op: 'choices', state }).choices ?? []).map(one => one.label).join(' | ')], state }
+    const answer = game.handle({ op: 'choose', state, choice: item.id })
+    return { log: [(answer.text ?? '').trim()], state: answer.state }
+  }
   for (const choice of [`open:${listener}`, 'm:0', ...path]) {
     const answer = game.handle({ op: 'choose', state, choice })
     if (answer.error) return { log: [`✗ ${choice}: ${answer.error}`], state }
@@ -46,6 +55,13 @@ function say(listener, place, facts, path = ['t:greet', 'p:greet.where'], want) 
 }
 
 const cases = [
+  {
+    name: '沃 · 数记数石（手里有那块石头）',
+    listener: 'char:deserter',
+    place: 'loc:pinewood_hollow',
+    facts: ['holder(item:tally_stone, player)'],
+    label: '把记数石上的横杠数给他听',
+  },
   {
     name: '沃 · 被你威胁过（先前的信任也没了）',
     listener: 'char:deserter',
@@ -138,7 +154,7 @@ const cases = [
 ]
 
 for (const one of cases) {
-  const { log } = say(one.listener, one.place, one.facts, one.path, one.want)
+  const { log } = say(one.listener, one.place, one.facts, one.path, one.want, one.label)
   console.log(`\n=== ${one.name}`)
   for (const line of log) console.log(line)
 }

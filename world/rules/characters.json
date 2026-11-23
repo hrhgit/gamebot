@@ -22406,7 +22406,7 @@
           "say": "{tell: queen_lets_you_in($self)}",
           "to": "player",
           "narration": true,
-          "text": "她听完，没有再让你等。「进来吧。」她侧身让开半步。"
+          "text": "她没有再让你等。「进来吧。」她侧身让开半步。"
         },
         {
           "now": "queen_lets_you_in(player)"
@@ -25080,7 +25080,36 @@
       ],
       "then": [
         {
+          "say": "{tell: at($self, loc:queen_chamber_door)}",
+          "to": "player",
+          "narration": true,
+          "text": "（她停了很久。）「再等一等。等我一个人在的时候。」"
+        },
+        {
           "now": "queen_will_hear_you_again(player)"
+        }
+      ]
+    },
+    {
+      "id": "queen_heard_you_call_his_name",
+      "meaning": "你当着她的面叫过王上的名字：她不问你怎么知道那个名字，只说一句——他睡着以后，没有人叫过他。",
+      "who": "char:queen",
+      "when": {
+        "heard": "{greet: $what}"
+      },
+      "if": [
+        {
+          "fact": "called_the_king_by_name(player)"
+        },
+        {
+          "fact": "not queen_lets_you_in(player)"
+        }
+      ],
+      "then": [
+        {
+          "say": "{greet nod: $what}",
+          "to": "player",
+          "text": "（她听见了。她没有问你怎么知道那个名字。）……他睡着以后，没有人叫过他。（她把手放回门环上。）你是第一个。"
         }
       ]
     }

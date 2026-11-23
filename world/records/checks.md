@@ -3,7 +3,7 @@
 
 基础检查的格式和用法见 [base-checks.md](base-checks.md)。
 
-检查时间（UTC） 2026-11-22T19:51:26.422Z
+检查时间（UTC） 2026-11-23T01:45:44.189Z
 
 ## 基础检查
 
@@ -39,7 +39,7 @@
 
 ### 通过 · 结局切换与可见结算
 
-规则条数：1515
+规则条数：1522
 
 ## 成员的检查
 
@@ -53,8 +53,10 @@
 
 once 名字：动作里 7 个、规则里 9 个。
   没有重名。
-设了的事实：514 种；读了的：594 种。
+设了的事实：538 种；读了的：626 种。
 没有“设了但没人读”的事实。
+
+读了但没人设的：1 种（the_mark_came_out_crooked）
 
 看了没留下：观察动作 4 个里，关于人的 0 个（没有）
 
@@ -114,7 +116,7 @@ once 名字：动作里 7 个、规则里 9 个。
   · 第二条（翻教堂后巷的墙）没用上；城外也就没有别的门了：王印在城堡里的值夜室，御医的好感要静湖的水
   · 到了 loc:castle_outer（银冠堡外庭）
 掷骰：请求王后让开 → failure（强制）
-  · 王后没让开（queen_had_you_watched(player)、said_she_was_told(char:queen)），走第二条：去外庭找队长要小本子（说话，不掷骰）
+  · 王后没让开（queen_had_you_watched(player)），走第二条：去外庭找队长要小本子（说话，不掷骰）
   · 本子到手（holder(item:order_book, player)）——这就是第二条路：不掷骰，靠一样东西
 [cause] 32 拍 loc:king_chamber
 —— cause ——
@@ -198,9 +200,9 @@ once 名字：动作里 7 个、规则里 9 个。
 
 ~~~
 
-### 通过 · a1-say.mjs
+### 未通过 · a1-say.mjs
 
-退出码：0
+退出码：1
 
 ~~~
 说法 136 句，规则接住 136 句。
@@ -252,7 +254,8 @@ once 名字：动作里 7 个、规则里 9 个。
   一个在岸边等着的人（char:waiting_woman）：person
   老周（char:leaving_man）：person
   一个靠着门洞打盹的守卫（char:gate_guard）：person
-没有发现问题。
+  问题：规则用 the_mark_came_out_crooked(...) 当条件，但没有任何规则或数据设过它（saying_the_mark_came_out_crooked）——这些条件永远不成立
+1 个问题。
 
 ~~~
 
@@ -274,6 +277,9 @@ once 名字：动作里 7 个、规则里 9 个。
 增长的写法：19 处
   涉及的数值：wits、charm、strength、agility、health
 
+三档里没留下东西的：1 处（这一档只改了字）
+  · beg_queen/partial 只改字、不改世界
+
 每种属性有几条涨的路：
   strength：3 条（规则 quest_iron_is_done、规则 quest_bone_is_done、force/success）
   agility：5 条（规则 quest_letter_is_done、row_boat/success、wade/success…）
@@ -281,14 +287,14 @@ once 名字：动作里 7 个、规则里 9 个。
   charm：5 条（规则 quest_oar_is_done、规则 quest_dog_is_done、urge_him_to_return/success…）
 
 平衡表（成 / 勉强 / 败；最后一列“过去”= 成+勉强）：
-  属性  难度 8  难度 9  难度 10
-  0    42%/ 31%/ 28%（过  72%）         28%/ 31%/ 42%（过  58%）         17%/ 25%/ 58%（过  42%）
-  1    58%/ 25%/ 17%（过  83%）         42%/ 31%/ 28%（过  72%）         28%/ 31%/ 42%（过  58%）
-  2    72%/ 19%/  8%（过  92%）         58%/ 25%/ 17%（过  83%）         42%/ 31%/ 28%（过  72%）
-  3    83%/ 14%/  3%（过  97%）         72%/ 19%/  8%（过  92%）         58%/ 25%/ 17%（过  83%）
-  4    92%/  8%/  0%（过 100%）         83%/ 14%/  3%（过  97%）         72%/ 19%/  8%（过  92%）
-  5    97%/  3%/  0%（过 100%）         92%/  8%/  0%（过 100%）         83%/ 14%/  3%（过  97%）
-世界里带判定的动作：25 个（strength、wits、charm、agility）
+  属性  难度 7  难度 8  难度 9  难度 10  难度 12
+  0    58%/ 25%/ 17%（过  83%）         42%/ 31%/ 28%（过  72%）         28%/ 31%/ 42%（过  58%）         17%/ 25%/ 58%（过  42%）          3%/ 14%/ 83%（过  17%）
+  1    72%/ 19%/  8%（过  92%）         58%/ 25%/ 17%（过  83%）         42%/ 31%/ 28%（过  72%）         28%/ 31%/ 42%（过  58%）          8%/ 19%/ 72%（过  28%）
+  2    83%/ 14%/  3%（过  97%）         72%/ 19%/  8%（过  92%）         58%/ 25%/ 17%（过  83%）         42%/ 31%/ 28%（过  72%）         17%/ 25%/ 58%（过  42%）
+  3    92%/  8%/  0%（过 100%）         83%/ 14%/  3%（过  97%）         72%/ 19%/  8%（过  92%）         58%/ 25%/ 17%（过  83%）         28%/ 31%/ 42%（过  58%）
+  4    97%/  3%/  0%（过 100%）         92%/  8%/  0%（过 100%）         83%/ 14%/  3%（过  97%）         72%/ 19%/  8%（过  92%）         42%/ 31%/ 28%（过  72%）
+  5   100%/  0%/  0%（过 100%）         97%/  3%/  0%（过 100%）         92%/  8%/  0%（过 100%）         83%/ 14%/  3%（过  97%）         58%/ 25%/ 17%（过  83%）
+世界里带判定的动作：28 个（strength、wits、charm、agility）
   force：strength 难度 10；属性 0 时成  17%，属性 5 时成  83%
   read_the_wood：wits 难度 8；属性 0 时成  42%，属性 5 时成  97%
   sit_near_the_fire：charm 难度 8；属性 0 时成  42%，属性 5 时成  97%
@@ -314,7 +320,10 @@ once 名字：动作里 7 个、规则里 9 个。
   haggle_iron：charm 难度 9；属性 0 时成  28%，属性 5 时成  92%
   pick_the_paper：wits 难度 8；属性 0 时成  42%，属性 5 时成  97%
   heave_the_tally_stone：strength 难度 9；属性 0 时成  28%，属性 5 时成  92%
-  难度范围：8–10
+  count_beside_him：wits 难度 7；属性 0 时成  58%，属性 5 时成 100%
+  ask_about_the_last_mark：charm 难度 12；属性 0 时成   3%，属性 5 时成  58%
+  finish_the_mark：strength 难度 12；属性 0 时成   3%，属性 5 时成  58%
+  难度范围：7–12
   按阶段变难的能力还没有关口用——所有关口的难度都是固定的
 
 一局（随机走 400 步，只用来抓乱值，量不出成长）：属性 {"strength":2,"agility":2,"wits":1,"charm":1} → {"strength":2,"agility":2,"wits":1,"charm":1}，成长 0 次
@@ -341,7 +350,7 @@ once 名字：动作里 7 个、规则里 9 个。
 打量过睡着的国王，阶段：cause
 —— 查原因 ——
 请他开口：他说到一半，忽然不说了。（他抬手按了按眼睛，按了很久。）「我送他到水边。回来的时候，是我一个人。」（他没有看你。）「后面的事我没看着——那天夜里还有一个人跟着，穿的是宫里人的衣裳，站在比我更靠水的地方。你去问那天在岸上的人。」（他停了停，又补一句，声音低下去。）「别去问巴托。」 / （掷出 7，难度 9：勉强）
-神父回话：（没有）
+神父回话：{answer sigh: knows(char:old_priest, secret:lake_bargain)} / {tell: wants(char:old_priest, item:silver_ring)} / {tell: feels(char:queen, mood:afraid)} / {tell: knows(player, secret:kings_sleep)}
 问过神父之后，玩家知道了真相：true，阶段：method
 —— 问怎么解 ——
 求她先开口：（掷出 9，难度 9：成了）
@@ -360,6 +369,8 @@ once 名字：动作里 7 个、规则里 9 个。
 —— 另一局：等天黑走进塔梯 ——
 白天往北：楼梯口站着个厨房的杂役，手里拿着一把菜刀在刮指甲。他抬眼看了你一下，没让开。；还在原地 true
 站了 12 拍，夜了吗：true
+城堡侧门开门尝试 2 次：城堡侧门还锁着。 / 你打开了城堡侧门。
+一个披斗篷的人走到了柳渡·岔口。
 天黑了再往北：到了 塔梯
 —— 另一局：王后的门（第二条路） ——
 没有本子、也没有人情，往北：还在原地 true
@@ -378,7 +389,7 @@ once 名字：动作里 7 个、规则里 9 个。
 划了 2 次船：敏捷 2 → 3
 —— 给东西时的道谢 ——
 给面包：（他把面包掰成两半，一半塞进自己嘴里，一半揣进怀里。）「上来吧。」他说。「今天风小。」
-走了 186 拍、记了 48 行。
+走了 192 拍、记了 49 行。
 一路上属性涨了 2 次：wits 1→2，agility 2→3
 主线这一段是通的。
 
@@ -390,7 +401,7 @@ once 名字：动作里 7 个、规则里 9 个。
 
 ~~~
   （夜里没走到 20 个有夜景的地方：黑松林·老树、黑松林·空地、黑松林·深处、黑松林·枯枝、黑松林·洼地、对岸·渡口…）
-看了 1902 行玩家看到的文字（3 个种子 × 400 步 + 一遍夜里 688 行 + 一遍定向巡游，19 个东西的菜单）。
+看了 1902 行玩家看到的文字（3 个种子 × 400 步 + 一遍夜里 685 行 + 一遍定向巡游，19 个东西的菜单）。
 没有发现问题。
 
 ~~~
@@ -400,7 +411,7 @@ once 名字：动作里 7 个、规则里 9 个。
 退出码：0
 
 ~~~
-带判定的动作里，会改世界的：25 个
+带判定的动作里，会改世界的：28 个
   每一档判定都改出了不同的世界。
 
 ~~~
@@ -424,7 +435,7 @@ once 名字：动作里 7 个、规则里 9 个。
 ~~~
 长局 1200 拍：快照 49663 → 59312 字节、事实 661 → 661、记忆 244 → 406
 等 120 拍：新事实 10、消失 6、走动的人 5、主线 rumor → road
-重放 41 步、说话入口 5 个、规则 1515 条、网页打包 ok；看过的：句型 11、问出内情 47、问出想要的 45、问出怕的 47、读物 2、长局抽样 3、地图 497、等 120 拍 21、说走就 8、读过的东西 3、菜单 116。
+重放 41 步、说话入口 5 个、规则 1522 条、网页打包 ok；看过的：句型 11、问出内情 47、问出想要的 45、问出怕的 47、读物 2、长局抽样 3、地图 497、等 120 拍 21、说走就 8、读过的东西 3、区分阅读与打量的物品 3、菜单 116。
 没有发现问题。
 
 ~~~
@@ -464,9 +475,7 @@ once 名字：动作里 7 个、规则里 9 个。
 退出码：0
 
 ~~~
-the_roster、read_reaction_castle_bell
-  · 这 2 条规则挂在同一个触发上、条件条数也一样多，谁先生效看文件顺序（确认一下是不是想要的）：wal_watches_whether_you_come_back、wal_keeps_counting_the_days
-  · 这 3 条规则挂在同一个触发上、条件条数也一样多，谁先生效看文件顺序（确认一下是不是想要的）：he_shuts_down_when_you_do_not_come_back、the_men_come_for_him、wal_counts_the_days_after_a_warning
+�是想要的）：he_shuts_down_when_you_do_not_come_back、the_men_come_for_him、wal_counts_the_days_after_a_warning
   · ⚠ 这 3 条同分规则里有的会改世界（do/now/add）、有的不会，谁先生效看文件顺序，可能有一半永远不生效：lake_keeper_denies_and_separates_the_two_years、lake_keeper_still_denies_when_asked_again、lake_keeper_says_her_name
   · 这 2 条规则挂在同一个触发上、条件条数也一样多，谁先生效看文件顺序（确认一下是不是想要的）：lake_keeper_after_she_rests、keeper_counts_what_the_lake_has_taken
   · 这 2 条规则挂在同一个触发上、条件条数也一样多，谁先生效看文件顺序（确认一下是不是想要的）：lake_keeper_after_she_leaves_with_you、keeper_hears_that_you_know_the_first_half
@@ -479,10 +488,11 @@ the_roster、read_reaction_castle_bell
   · 这 2 条规则挂在同一个触发上、条件条数也一样多，谁先生效看文件顺序（确认一下是不是想要的）：ledger_child_ti_hears_the_fields_were_saved、ledger_child_ti_hears_the_fields_were_sold
   · 这 2 条规则挂在同一个触发上、条件条数也一样多，谁先生效看文件顺序（确认一下是不是想要的）：ledger_steward_remembers_you_stopped_him、ledger_steward_is_pleased_you_sold_the_village
   · 这 2 条规则挂在同一个触发上、条件条数也一样多，谁先生效看文件顺序（确认一下是不是想要的）：herb_woman_hears_the_child_pulled_through、herb_woman_says_what_the_pinch_could_not_do
-  · ⚠ 这 8 条同分规则里有的会改世界（do/now/add）、有的不会，谁先生效看文件顺序，可能有一半永远不生效：branch_queen_notices_the_cloak、branch_queen_tells_the_night_by_the_roster、branch_queen_tells_the_night_by_the_candles、branch_queen_asks_why_you_want_in、branch_queen_waits_for_an_answer、branch_queen_goes_down_to_speak、queen_admits_the_damp、queen_who_read_the_book_gets_a_different_question
+  · ⚠ 这 9 条同分规则里有的会改世界（do/now/add）、有的不会，谁先生效看文件顺序，可能有一半永远不生效：branch_queen_notices_the_cloak、branch_queen_tells_the_night_by_the_roster、branch_queen_tells_the_night_by_the_candles、branch_queen_asks_why_you_want_in、branch_queen_waits_for_an_answer、branch_queen_goes_down_to_speak、queen_admits_the_damp、queen_who_read_the_book_gets_a_different_question、queen_heard_you_call_his_name
   · 这 2 条规则挂在同一个触发上、条件条数也一样多，谁先生效看文件顺序（确认一下是不是想要的）：branch_queen_tells_the_night_by_the_cloak、queen_remembers_that_li_saw_you
   · 这 2 条规则挂在同一个触发上、条件条数也一样多，谁先生效看文件顺序（确认一下是不是想要的）：branch_queen_maid_keeps_it_too、branch_queen_maid_sees_your_empty_hands
   · ⚠ 这 2 条同分规则里有的会改世界（do/now/add）、有的不会，谁先生效看文件顺序，可能有一半永远不生效：branch_queen_steward_asks_the_price_again、ending_the_steward_buys_silence
+  · 这 3 条规则挂在同一个触发上、条件条数也一样多，谁先生效看文件顺序（确认一下是不是想要的）：saluting_you_when_the_count_is_finished、asking_where_his_stone_went、saying_the_mark_came_out_crooked
   · ⚠ 这 6 条同分规则里有的会改世界（do/now/add）、有的不会，谁先生效看文件顺序，可能有一半永远不生效：after_new_ruler_innkeeper、after_king_wakes_innkeeper、after_secret_kept_innkeeper、after_walked_away_innkeeper、news_innkeeper_after_the_castle、news_innkeeper_after_the_cause
   · 这 2 条规则挂在同一个触发上、条件条数也一样多，谁先生效看文件顺序（确认一下是不是想要的）：innkeeper_asks_about_her_husband、innkeeper_mentions_the_woman_who_stopped_waiting
   · 这 3 条规则挂在同一个触发上、条件条数也一样多，谁先生效看文件顺序（确认一下是不是想要的）：person_shuns_someone_who_hit_it、person_remembers_a_gift_and_agrees、person_helps_people_it_likes
@@ -496,18 +506,20 @@ the_roster、read_reaction_castle_bell
   · 在别处把东西设到手上的动作：3 处（scoop_water 在静湖·石滩把静湖的水（本来在静湖·湖心岛）设到手上；sift_the_ash 在南街把烧了一半的信（本来在小礼拜堂·祭坛）设到手上；pull_the_bone 在荒丘·旧壕把一根人骨（本来在荒丘·坡下）设到手上）——是“生产”（捧水、从灰里找信）就没事；是“挪”的话，那样东西可能从别处被拿过来
   · 有 4 个地方的出口通到同名的地方，玩家那一行会重复同一个名字（是故意的就没事）：loc:south_lane_north（南街×2）；loc:chapel（南街×2）；loc:south_lane_w2（南街×3）；loc:south_lane_s（南街×2）
   · 分身的检查 checks/b5-patient.mjs 还没写进 README（合进来时补上）
-没有发现问题（34 条提醒）。
+  · 分身的检查 checks/b6-soldier.mjs 还没写进 README（合进来时补上）
+没有发现问题（36 条提醒）。
 
 ~~~
 
 输出已截断。
 
-### 通过 · a2-outcomes.mjs
+### 未通过 · a2-outcomes.mjs
 
-退出码：0
+退出码：1
 
 ~~~
-三档的世界后果：20 道判定，三档都留下不同的后果。（另有 5 道要先过别的关口才够得着，这次没验：read_the_wood、tell_him_to_hide、urge_him_to_return、send_the_guards_the_wrong_way、bring_the_child_over）
+三档的世界后果：1 个问题（验了 22 道判定）
+- finish_the_mark：到了荒丘·乱葬，菜单里却没有它
 force（被钉死的门）：成 / 勉强 / 没成
   成：open(item:sealed_door)、grew(player, once:forced_a_door)、力气=3
   勉强：door_weakened(player)
@@ -531,8 +543,8 @@ decipher（靠墙的石板，位置是摆出来的）：成 / 勉强 / 没成
   没成：lost_the_strokes(player)
 beg_queen（伊瑟，位置是摆出来的）：成 / 勉强 / 没成
   成：queen_lets_you_in(player)、grew(player, once:talked_the_queen)、嘴=2
-  勉强：queen_will_hear_you_again(player)、queen_lets_you_in(player)
-  没成：queen_had_you_watched(player)、said_she_was_told(char:queen)
+  勉强：queen_will_hear_you_again(player)
+  没成：queen_had_you_watched(player)
 wade（静湖·石滩）：成 / 勉强 / 没成
   成：at(player, loc:lake_island)、waded_to_island(player)、grew(player, once:water_legs)
   勉强：at(player, loc:lake_island)、waded_to_island(player)、lake_noticed_you(player)
@@ -594,6 +606,14 @@ heave_the_tally_stone（荒丘·乱葬）：成 / 勉强 / 没成
   成：holder(item:tally_stone, player)、-at(item:tally_stone, loc:barrow_graves)
   勉强：holder(item:tally_stone, player)、stone_would_not_lift(player)、-at(item:tally_stone, loc:barrow_graves)
   没成：stone_would_not_lift(player)
+count_beside_him（荒丘·乱葬）：成 / 勉强 / 没成
+  成：counted_with_him(player)、counted_with_him_twice(player)
+  勉强：counted_with_him(player)
+  没成：you_lost_count_yourself(player)
+ask_about_the_last_mark（荒丘·乱葬）：成 / 勉强 / 没成
+  成：asked_about_the_last_mark(player)、knows_third_company_count(player)
+  勉强：asked_about_the_last_mark(player)
+  没成：he_pulled_away(player)
 
 ~~~
 
@@ -602,8 +622,7 @@ heave_the_tally_stone（荒丘·乱葬）：成 / 勉强 / 没成
 退出码：0
 
 ~~~
-ept)
-结局 真相换钱：ending(story:main, ending:secret_kept)｜最后一句：你手上多了一袋钱，比来的时候重。这座城里没有一个人知道你今天做过什么。这就是你要的。
+��你要的。
 === 六、说服王后（不拿本子） ===
   （在埠头·栈桥试了「问他能不能带我过去」（掷出 6，难度 8：勉强））
   （在埠头·栈桥试了「问他能不能带我过去」（掷出 11，难度 8：成了））
@@ -614,11 +633,13 @@ ept)
   （在埠头·栈桥试了「问他能不能带我过去」（掷出 8，难度 8：成了））
   （在大教堂·门前试了「跟门房说一声」（掷出 12，难度 10：成了））
   （在大教堂·门前试了「跟门房说一声」（掷出 8，难度 10：勉强））
+种子 2：第二次提起那次约定 → 没掷骰，门开了
 种子 2：掷出 8，难度 9：勉强 → 进去了｜后果：queen_lets_you_in(player)+seen_by_guards(player)
   （在埠头·栈桥试了「问他能不能带我过去」（掷出 7，难度 8：勉强））
   （在埠头·栈桥试了「问他能不能带我过去」（掷出 5，难度 8：没成））
   （在大教堂·门前试了「跟门房说一声」（掷出 9，难度 10：勉强））
   （在大教堂·门前试了「跟门房说一声」（掷出 5，难度 10：没成））
+种子 3：第二次提起那次约定 → 没掷骰，门开了
 种子 3：掷出 7，难度 9：勉强 → 进去了｜后果：admitted_by_force(player)+queen_lets_you_in(player)+refused_at_gate(player)+seen_by_guards(player)
   （在埠头·栈桥试了「问他能不能带我过去」（掷出 9，难度 8：成了））
   （在埠头·栈桥试了「问他能不能带我过去」（掷出 5，难度 8：没成））
@@ -644,6 +665,7 @@ ept)
   （在埠头·栈桥试了「问他能不能带我过去」（掷出 8，难度 8：成了））
   （在大教堂·门前试了「跟门房说一声」（掷出 9，难度 10：勉强））
   （在大教堂·门前试了「跟门房说一声」（掷出 9，难度 10：勉强））
+种子 8：第二次提起那次约定 → 没掷骰，门开了
 种子 8：掷出 7，难度 9：勉强 → 进去了｜后果：queen_lets_you_in(player)+seen_by_guards(player)
 八颗种子：成 5、勉强 3、不成 0；后果 4 种
 === 七、不问神父：拿御医的记录 ===
@@ -698,7 +720,7 @@ ept)
 退出码：0
 
 ~~~
-只看一样属性的门：力量 5 道、敏捷 4 道、机智 6 道、魅力 10 道
+只看一样属性的门：力量 6 道、敏捷 4 道、机智 7 道、魅力 11 道
 一道门有几种过法：8 处带闸门的出口
   埠头·栈桥 往east：5 种闸门［holder(item:coin, char:ferryman)←引擎自带的动作；ferries_free(player)←ask_ferry/规则 quest_oar_is_done/规则 ferryman_watched_you_take_the_boat/等 4 个；rowed_across(player)←row_boat；knows(player, secret:boats_stopped)←规则 ferryman_mentions_the_boats_staying；likes(char:ferryman, player)←row_boat/talk_way_in/ask_ferry/等 4 个］
   静湖·石滩 往east：2 种闸门［waded_to_island(player)←wade；keeper_led_you(player)←wade/规则 the_keeper_comes_over_while_you_wait_on_the_east_shore］
@@ -708,15 +730,15 @@ ept)
   王后寝宫外 往north：2 种闸门［holder(item:order_book, player)←引擎自带的动作；queen_lets_you_in(player)←beg_queen/规则 queen_reads_the_guard_captains_note/规则 branch_queen_goes_down_to_speak/等 5 个］
   塔梯 往north：等时辰
   地洞·前厅 往east：1 种闸门［cleared_the_rubble(player)←heave_rubble］
-数值自检：4 项属性（0–5）、2d6、要掷骰的动作 25 个、三档文案 75 句
+数值自检：4 项属性（0–5）、2d6、要掷骰的动作 28 个、三档文案 84 句
 
 成功率（属性 → 难度）
-  属性  难度8  难度9  难度10
-  1     58%/25%/17%  42%/31%/28%  28%/31%/42%
-  2     72%/19%/8%  58%/25%/17%  42%/31%/28%
-  3     83%/14%/3%  72%/19%/8%  58%/25%/17%
-  4     92%/8%/0%  83%/14%/3%  72%/19%/8%
-  5     97%/3%/0%  92%/8%/0%  83%/14%/3%
+  属性  难度7  难度8  难度9  难度10  难度12
+  1     72%/19%/8%  58%/25%/17%  42%/31%/28%  28%/31%/42%  8%/19%/72%
+  2     83%/14%/3%  72%/19%/8%  58%/25%/17%  42%/31%/28%  17%/25%/58%
+  3     92%/8%/0%  83%/14%/3%  72%/19%/8%  58%/25%/17%  28%/31%/42%
+  4     97%/3%/0%  92%/8%/0%  83%/14%/3%  72%/19%/8%  42%/31%/28%
+  5     100%/0%/0%  97%/3%/0%  92%/8%/0%  83%/14%/3%  58%/25%/17%
   （成/勉强/不成）
   「力量」有 3 条增长来源，上限 5
   「敏捷」有 5 条增长来源，上限 5
@@ -732,7 +754,7 @@ ept)
 退出码：0
 
 ~~~
-扫了 167 个地方、116 个对象、251 个动作；只得到通用完成句的：20 处。
+扫了 167 个地方、116 个对象、253 个动作；只得到通用完成句的：20 处。
 
 take（19 处，例：你拿起了柳条扎的小人。）
   · 柳林·深处｜柳条扎的小人｜拿起
@@ -775,8 +797,9 @@ look（1 处，例：你看了看静湖的水。）
 五、把他的人指到别处去：走通——沃在 loc:pinewood_deep，挡住搜林 true，洛德起疑 true
 六、喂过面包就走开：走通——二十拍后沃在 loc:pinewood_hollow，记下「他等过又不等了」true，戒备了 true，没过河拆桥 true
 七、威胁过他：走通——闭嘴 true，信任 拿走了，还能递木棍 true
+八、记数石：走通——有石头时能数 true，数完记下 true
 
-七种走法都走得通：交出去、藏起来、不管、劝他自己回去、把他的人指到别处去、喂过就走开、威胁过他。
+八种走法都走得通：交出去、藏起来、不管、劝他自己回去、把他的人指到别处去、喂过就走开、威胁过他、把记数石数给他听。
 
 ~~~
 
@@ -820,6 +843,15 @@ look（1 处，例：你看了看静湖的水。）
 · 三：你走开、再回来，墙角空了——她抱着孩子去了教堂巷
 · 四：御医让开了，苔丝那条半副药仍然走到了收场
 三种收场与失败路线都走得通。
+
+~~~
+
+### 通过 · b6-soldier.mjs
+
+退出码：0
+
+~~~
+三种收场与失败路线都走得通：刻完还给他、刻完自己留着、不管；空手刻不动。
 
 ~~~
 
