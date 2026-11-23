@@ -66,6 +66,7 @@ interface BenchPlayer {
   prompt: string
   signal: AbortSignal
   title: string
+  prepare?(dir: string, signal: AbortSignal): Promise<void>
   readRoot?: string
   benchArgs?(args: string[]): string[]
   submitted?(): boolean
@@ -80,6 +81,7 @@ export async function runBenchPlayer(
 ): Promise<void> {
   const { dir, signal } = request
   signal.throwIfAborted()
+  await request.prepare?.(dir, signal)
   const workspace = await ctx.workspaceRegistry.create(dir, request.title)
   let sessionId: SessionId | undefined
   try {

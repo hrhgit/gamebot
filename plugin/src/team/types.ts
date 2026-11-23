@@ -51,6 +51,8 @@ export interface BranchReviewRequest {
   prompt: string
   model?: PoolModel
   signal: AbortSignal
+  /** Host hook run on `dir` before the player's workspace is created (Windows sandbox permissions). */
+  prepare?(dir: string, signal: AbortSignal): Promise<void>
 }
 
 export interface PlaytestRequest {
@@ -59,6 +61,7 @@ export interface PlaytestRequest {
   worldDir: string
   prompt: string
   signal: AbortSignal
+  prepare?(dir: string, signal: AbortSignal): Promise<void>
 }
 
 export type TeamQueueEntry =

@@ -17,6 +17,7 @@ import type { WebServerLike } from '../src/dsh/http.ts'
 import { mountTeam } from '../src/dsh/team_host.ts'
 import { compactMember } from '../src/dsh/member_compaction.ts'
 import { cleanupPlaytest, runPlaytestPlayer } from '../src/dsh/playtest_player.ts'
+import { runBranchReviewer } from '../src/dsh/branch_reviewer.ts'
 import { DEFAULT_TEAM_OPTIONS } from '../src/team/index.ts'
 
 test('team model edits leave a running request alone, and the next admitted step hides the route notice', async t => {
@@ -389,6 +390,27 @@ test('playtest archives the session and unregisters the workspace when cancelled
   const request = { dir: 'unused', worldDir: 'unused', benchDir: 'unused', prompt: '试玩', signal: abort.signal }
   await assert.rejects(runPlaytestPlayer(ctx, request, DEFAULT_TEAM_OPTIONS.reviewPlayer, 'medium'), { name: 'AbortError' })
   assert.deepEqual(retired, ['created-session', 'workspace'])
+})
+
+test('playtest and branch review players get the host permission hook before their workspace exists', async () => {
+  for (const kind of ['playtest', 'branch'] as const) {
+    const abort = new AbortController()
+    const steps: string[] = []
+    const ctx = {
+      workspaceRegistry: {
+        async create() { steps.push('workspace'); abort.abort(); return { id: 'workspace', sessionIds: [] } },
+        async archiveSession() {}, async delete() { return true },
+      },
+      sessionController: { async create() { throw new Error('a cancelled player must not open a session') } },
+    } as unknown as Context
+    const base = { dir: 'attempt', benchDir: 'unused', prompt: '试玩', signal: abort.signal,
+      async prepare(dir: string) { steps.push(`prepare ${dir}`) } }
+    const run = kind === 'playtest'
+      ? runPlaytestPlayer(ctx, { ...base, worldDir: 'unused' }, DEFAULT_TEAM_OPTIONS.reviewPlayer, 'medium')
+      : runBranchReviewer(ctx, base, DEFAULT_TEAM_OPTIONS.reviewPlayer, 'medium', { call: async () => {} } as never)
+    await assert.rejects(run, { name: 'AbortError' })
+    assert.deepEqual(steps, ['prepare attempt', 'workspace'], kind)
+  }
 })
 
 test('playtest recovery releases only player workspaces belonging to the removed attempt', async () => {

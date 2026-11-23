@@ -17,6 +17,7 @@ import type { ModelRoute, PoolModel } from '../team/pool.ts'
 import { PoolFile } from '../team/pool_file.ts'
 import { sandboxedChecks } from './check_runner.ts'
 import { runBranchReviewer } from './branch_reviewer.ts'
+import { grantReviewWorkspace } from './grant_workspace.ts'
 import { compactMember } from './member_compaction.ts'
 import { cleanupPlaytest, runPlaytestPlayer } from './playtest_player.ts'
 
@@ -294,9 +295,10 @@ export async function mountTeam(ctx: Context, config: TeamHostConfig, options: T
       request.signal.throwIfAborted()
       const route = request.model ?? pool.available()[0]
       if (!route) throw new Error('branch reviewer model unavailable')
-      await runBranchReviewer(ctx, request, route, config.agentEffort, fallback)
+      // These directories sit under team/, where the account only holds Modify; the sandbox needs full control.
+      await runBranchReviewer(ctx, { ...request, prepare: grantReviewWorkspace }, route, config.agentEffort, fallback)
     },
-    playtest: request => runPlaytestPlayer(ctx, request, options.reviewPlayer, config.agentEffort),
+    playtest: request => runPlaytestPlayer(ctx, { ...request, prepare: grantReviewWorkspace }, options.reviewPlayer, config.agentEffort),
     cleanupPlaytest: dir => cleanupPlaytest(ctx, dir),
     async compact(member, signal) {
       const agent = await resolve(member.session)
