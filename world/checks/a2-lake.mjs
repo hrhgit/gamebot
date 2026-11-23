@@ -1,10 +1,15 @@
-// 支线「石滩上的名字」：三种收场能不能真的走到，以及「什么都没做」的那一条会不会自己发生。
+// 支线「石滩上的名字」：四种收场能不能真的走到，以及「什么都没做」的那一条会不会自己发生。
 //
-// 四种走法，每种都从开局走：
+// 走法（每种都从开局走）：
 //   一、说给她听：问出九年前给出去的是什么 → 给面包 → 拿起发带 → 还给她 → 到平石前 → 回小屋问老鸦两次
 //   二、带她走：给面包 → 告辞说往客栈去 → 到客栈，她跟了进来
 //   三、不管她：见一面就走、回来、再走 —— 她自己走进水里，客栈里有人提起
 //   四、失败路线：当着他的面把戒指拿走 → 把铜币交给水里的东西（它不收）→ 仍然能走到收场一
+//   五、还回去：拿着戒指搁在平石上（名字还没有）→ 回小屋，他自己给出名字、第一次往水边走
+//       → 他到水线上叫出那一声，她当着他的面下去；浅湾里能看见她坐着
+//   六、先有名字、后还戒指：一样能走到他下来叫那一声
+//   七、三处原先没有下文的细节：问她爹喜不喜欢她、把发带交给他、把水下石阶读两遍
+//   八、在平石前跪第一次、第二次：各有各的话
 //
 // 退出码：0 全过；1 世界坏了；2 这条检查自己坏了。
 import { openGame } from './kit/index.mjs'
@@ -85,6 +90,40 @@ function askAboutTheGift(state, who, personLabel) {
     current = choose(current, step)
   }
   return current
+}
+
+/** 跟一个人打招呼（规则挂在「听到一句招呼」上，要把那句招呼说完）。 */
+function greet(state, who) {
+  let current = menuOf(state, who)
+  for (const step of ['说话', '打招呼', '说自己到了哪儿']) {
+    if (!current) return { state, text: '' }
+    current = choose(current, step)
+  }
+  if (!current) return { state, text: '' }
+  const word = game.choices(current).choices.find(choice => choice.id.startsWith('["word"'))
+  if (!word) {
+    problem(`跟 ${who} 打招呼时没有词可选：${game.choices(current).choices.map(choice => choice.label).join(' / ')}`)
+    return { state, text: '' }
+  }
+  const answer = game.select(current, word.id)
+  return { state: answer.state, text: String(answer.text ?? '') }
+}
+
+/** 问老鸦「对湿衣服的女孩的看法」（就是「你喜欢她吗」那一型）。 */
+function askLikes(state) {
+  let current = menuOf(state, 'char:lake_keeper')
+  for (const step of ['说话', '问一问', '问他对某样东西的看法', '老鸦']) {
+    if (!current) return { state, text: '' }
+    current = choose(current, step)
+  }
+  if (!current) return { state, text: '' }
+  const girl = game.choices(current).choices.find(choice => choice.label === '湿衣服的女孩')
+  if (!girl) {
+    problem('问他看法时选不到「湿衣服的女孩」')
+    return { state, text: '' }
+  }
+  const answer = game.select(current, girl.id)
+  return { state: answer.state, text: String(answer.text ?? '') }
 }
 
 // ---------- 一、说给她听 ----------
@@ -206,6 +245,117 @@ function askAboutTheGift(state, who, personLabel) {
   }
 }
 
+// ---------- 五、把戒指搁回平石：水里的东西要的那一样，真的能还 ----------
+{
+  let state = travel(game.start(1).state, 'loc:lake_shingle')
+  state = travel(state, 'loc:lake_keeper_hut')
+  state = choose(menuOf(state, 'item:silver_ring'), '拿起')
+  if (!has(state, 'holder(item:silver_ring, player)')) problem('五：戒指拿不起来')
+  state = travel(state, 'loc:lake_altar')
+  state = choose(menuOf(state, 'item:silver_ring'), '放下')
+  if (!has(state, 'ring_laid_on_the_stone(player)')) problem('五：把戒指搁在平石上，石头没有收')
+  else if (has(state, 'at(item:silver_ring, loc:lake_altar)')) problem('五：石头收了，戒指还躺在平石上')
+  else say('五：戒指搁在平石上，石头收了——它只多要一声名字。')
+
+  // 名字还没到：只还戒指，她不会自己走
+  const half = travel(state, 'loc:lake_shingle')
+  if (has(half, 'rests_in_the_water(char:lake_girl)')) problem('五：名字还没到手，她已经被打发了——石头不该替名字说话')
+  else say('五：只还了戒指、没有名字，她还站在石滩上。')
+
+  // 回小屋：他第一次自己把名字给出来，并且走得开
+  state = travel(state, 'loc:lake_keeper_hut')
+  const told = greet(state, 'char:lake_keeper')
+  state = told.state
+  if (!has(state, 'keeper_said_the_name(char:lake_keeper)')) problem('五：戒指还回去了，老鸦仍不肯说名字')
+  else if (!has(state, 'keeper_going_down(char:lake_keeper)')) problem('五：戒指还回去了，他还是走不到水边')
+  else say('五：老鸦说出「小禾」，第一次往水边走。')
+
+  state = travel(state, 'loc:lake_shingle')
+  if (!has(state, 'the_father_stood_at_the_water(player)')) problem('五：回到石滩，他没有下来叫那一声')
+  else if (!has(state, 'rests_in_the_water(char:lake_girl)')) problem('五：他叫了名字，她仍然站着')
+  else if (!has(state, 'at(char:lake_keeper, loc:lake_shingle)')) problem('五：叫完名字，他不在水线上')
+  else say('五：他自己走到水线，叫出「小禾」，她当着他的面下到齐腰的水里。')
+
+  // 收场之后：水线上的老鸦有自己的话
+  const waterSide = greet(state, 'char:lake_keeper')
+  state = waterSide.state
+  if (!/第九年/.test(waterSide.text)) problem(`五：在水线上跟他打招呼，他不说自己的话：${waterSide.text.slice(0, 80)}`)
+  else say('五：水线上的老鸦说「我数到第九年，就不用再数了」。')
+  // 石滩空下来（她走了之后的那一句，要再走一拍才有）
+  if (!has(state, 'saw_the_empty_beach(player)')) {
+    state = travel(state, 'loc:lake_north_shore')
+    state = travel(state, 'loc:lake_shingle')
+  }
+  if (!has(state, 'saw_the_empty_beach(player)')) problem('五：她下去之后，石滩没有空下来')
+  state = travel(state, 'loc:lake_shallows')
+  if (!has(state, 'saw_her_sitting_in_the_water(player)')) problem('五：浅湾里看不见她坐着')
+  else say('五：浅湾里能看见她坐在齐腰的水里——世界留下了一个找得到的人。')
+}
+
+// ---------- 六、先有名字、后还戒指：同一个收场，另一条顺序 ----------
+{
+  let state = travel(game.start(1).state, 'loc:lake_shingle')
+  state = askAboutTheGift(state, 'char:lake_girl', '湿衣服的女孩')
+  state = travel(state, 'loc:lake_altar')
+  state = travel(state, 'loc:lake_keeper_hut')
+  state = choose(menuOf(state, 'item:silver_ring'), '拿起')
+  state = askAboutTheGift(state, 'char:lake_keeper', '老鸦')
+  state = askAboutTheGift(state, 'char:lake_keeper', '老鸦')
+  if (!has(state, 'heard_the_name(player)')) problem('六：先问名字的那条路走不通')
+  else {
+    state = travel(state, 'loc:lake_altar')
+    state = choose(menuOf(state, 'item:silver_ring'), '放下')
+    state = travel(state, 'loc:lake_shingle')
+    if (!has(state, 'the_father_stood_at_the_water(player)')) problem('六：名字先有、戒指后还，他没有下来叫那一声')
+    else if (!has(state, 'rests_in_the_water(char:lake_girl)')) problem('六：他叫了名字，她仍然站着')
+    else say('六：名字先有、戒指后还，他一样走下来叫完那一声。')
+  }
+}
+
+// ---------- 七、原先没有下文的三处：喜不喜欢、发带、石阶上那行小字 ----------
+{
+  let state = travel(game.start(1).state, 'loc:lake_keeper_hut')
+  const first = askLikes(state)
+  state = first.state
+  if (!has(state, 'likes(char:lake_keeper, char:lake_girl)')) problem('七：问他喜不喜欢那个女孩，他不认')
+  else if (!/闺女/.test(first.text)) problem(`七：问他喜不喜欢那个女孩，答得不像他：${first.text.slice(0, 80)}`)
+  else say('七：问他喜不喜欢那个女孩，他认了——「她是我闺女」。')
+  const again = askLikes(state)
+  if (!/问过了/.test(again.text)) problem(`七：再问一遍，还是同一段话：${again.text.slice(0, 80)}`)
+  state = again.state
+
+  // 发带交给他：他认得那个字，也认得自己没给出去的后半个名字
+  state = travel(state, 'loc:lake_shingle')
+  state = choose(menuOf(state, 'item:wet_ribbon'), '拿起')
+  state = travel(state, 'loc:lake_keeper_hut')
+  state = choose(menuOf(state, 'char:lake_keeper'), '给东西')
+  state = choose(state, '湿的发带')
+  if (!has(state, 'keeper_held_the_ribbon(player)')) problem('七：把发带交给他，他没有看那个字')
+  else if (!has(state, 'holder(item:wet_ribbon, player)')) problem('七：他看完了没有把发带还回来')
+  else say('七：把发带交给他，他认得那个字，也认得自己没给出去的后半个名字。')
+
+  // 水下石阶读两遍，再回小屋
+  state = travel(state, 'loc:lake_steps')
+  state = choose(menuOf(state, 'item:lake_steps_stone'), '读上面的字')
+  state = choose(menuOf(state, 'item:lake_steps_stone'), '读上面的字')
+  if (!has(state, 'read_the_steps_twice(player)')) problem('七：水下石阶读不出第二遍的东西')
+  state = travel(state, 'loc:lake_keeper_hut')
+  const line = greet(state, 'char:lake_keeper')
+  if (!has(line.state, 'keeper_admitted_the_line(player)')) problem('七：那行划出来的小字，老鸦始终不认')
+  else say('七：他说出那行小字是自己划的——「她走下去的时候，还是活的」。')
+}
+
+// ---------- 八、在平石前跪下来：第二、第三次各有自己的话 ----------
+{
+  let state = travel(game.start(1).state, 'loc:lake_altar')
+  const kneel = (current) => choose(menuOf(current, 'item:lake_flat_stone'), '跪下来')
+  state = kneel(state)
+  if (!has(state, 'kneeled_at_the_flat_stone(player)')) problem('八：第一次在平石前跪下，世界没有记下')
+  const second = kneel(state)
+  if (!has(second, 'kneeled_twice_at_the_flat_stone(player)')) problem('八：第二次跪下，石头底下那一声没有出来')
+  else say('八：第一次跪进那个窝，第二次听见石头底下的声音——跪下不再只有同一句话。')
+}
+
 console.log('支线「石滩上的名字」：')
 for (const line of lines) console.log(`  · ${line}`)
 if (problems.length) {
@@ -213,5 +363,6 @@ if (problems.length) {
   for (const item of problems) console.log(`  · ${item}`)
   process.exitCode = 1
 } else {
-  console.log('\n三种收场与失败路线都走得通。')
+  console.log('\n四种收场、另一条顺序、三处旧细节与两次跪下，都走得通。')
 }
+

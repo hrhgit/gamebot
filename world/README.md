@@ -32,6 +32,27 @@ node play.mjs --scene      → 只打印当前场景和选项（脚本、试玩�
 `node checks/a1-facts.mjs`（设了但没人读的事实：世界记了一笔账、账本没人翻）、
 `node checks/a1-map.mjs`（地图：从开局走得到几个地方，有没有“自己有出口却没人走进来”的段）、
 `node checks/a2-lint.mjs`（内容里“写了但不会发生”的东西：不认的键、点不到的动作、抢同一个触发的规则、兜底把 unknown 当名字、支线有没有起因/经过/收场）、
+`node checks/a1-endings.mjs`（五个结局：每个都有人设、有人读、有结算文字；第五个「照着老规矩解约」真的走得通）
+`node checks/a1-watch.mjs`（洛恩：面包开口 → 说给总管/说给王后/拖着不管，三种去向都走一遍）
+`node checks/a1-paper.mjs`（洛恩那条线的后半段：总管要他按手印把水声说成「檐沟」——队长保下 / 王后保下 / 他自己按了 / 来晚了，四种走法都从开局走）
+`node checks/a1-noble.mjs`（支线「一张免赋的纸」：把总管要印 / 国王不会醒 / 一壶酒 / 什么都不做四种走法从开局走到收场）
+`node checks/a1-fisher.mjs`（小事件「那一网」：帮老塞拉网，拉上空网 / 拉滑了 / 网撕了 / 网没了之后听他讲这张网）
+`node checks/a1-chronicle.mjs`（「怎么解」的第三条路：从大教堂旧年志里读出那个字——不是祷，是还）
+`node checks/a1-hunter.mjs`（支线「林口那几头狼」：下套子 / 给火把 / 都不做 / 失败之后还有火把）
+`node checks/a1-digger.mjs`（支线「没人来领的那个人」：一块没名字的石头 / 丘顶那面被压平的草）
+`node checks/a1-ferryman.mjs`（支线「压在船板底下的钱」：船板底下的钱 / 那道新水痕）
+`node checks/a1-tim.mjs`（小事件「喷泉里那枚铜板」：帮他扔一枚、他替你许一个）
+`node checks/a1-second-eye.mjs`（第二眼：往下看三眼不同、看里面两眼不同——`$target.desc` 的第二层）
+`node checks/a1-runner.mjs`（小事件「一封往南的信」：面包 → 托付 → 马厩空着那一格 → 他走着送）
+`node checks/a1-flower.mjs`（小事件「最后一枝花」：铜板 → 花 → 铜板压着花）
+`node checks/a1-stable.mjs`（小事件「那一格一直空着」：马没了 → 不是北边 → 铺上干草）
+`node checks/a1-knot.mjs`（小线「桥栏上那个结」：桥栏的新结 → 老柯认得不是本地打法）
+`node checks/a1-kitchen.mjs`（小事件「数到三百」：小厨娘蓟数着总管站了多久）
+`node checks/a1-zhou.mjs`（「车是我借的」：他三天后自己赶车走了，村口只留两道车辙）
+`node checks/a1-chip.mjs`（小事件「最后那张桌子」：客栈伙计奇普说的那只永远满着的杯子）
+`node checks/a2-lantern.mjs`（**支线「舱口那盏灯」**：守着 / 拿走 / 不管 三种收场 + 一条失败路线，都从开局走一遍）
+`node checks/a1-heading.mjs`（洛德记下你要去的地方：说了要记、下次见面会核对）
+`node checks/a1-stations.mjs`（主线两站的凭据：每站至少三条路，每条拿得到、有人读）
 `node checks/a1-stats.mjs`（数值：带判定的动作、一次随机走里的成长、四种属性有没有各自的活路）、`node checks/a1-fixed.mjs`（清单，不判红：固定文字里"一直/永远/从来不"这类**关于人的断言**——`desc` 第一句 + `persona` 全句；主语是人、玩家又可能改变这件事的，改成"此刻"或交给规则）
 `node checks/a1-layers.mjs`（口吻数据里写了但没有任何规则会说的句子）、
 `node checks/a1-text.mjs`（玩家看到的文字里有没有生 id、没填的模板、兜底词）。
@@ -112,6 +133,11 @@ node checks/a1-quests.mjs   支线能不能收场 + 办完之后回声会不会�
 node checks/b3-ledger.mjs   支线「一页账」：三个入口、四种收场（保田/卖田/拖到开春/不管）+ 回声
 node checks/b2-deserter.mjs 支线「一个逃兵该不该回去」：交出去 / 藏起来 / 不管 / 劝他回去 / 把搜林的人骗走，五种走法各走一遍
 node checks/b4-queen.mjs    支线「她每天叠的那件外袍」：替她瞒 / 让她说出去 / 你替她担，三个入口三种收场各走一遍
+node checks/b5-patient.mjs  支线「药市的一天」：御医破例 / 苔丝赊半副 / 走开再回来，三种收场 + 一条失败路线
+node checks/b6-soldier.mjs  支线「数到二十一」：刻完还给他 / 刻完自己留着 / 不管，三种收场 + 空手刻不动
+node checks/a2-granary.mjs  支线「空仓」：揭发 / 替他遮 / 不管（铺子被钉、恩德按了手印）三种收场 + 一条失败路线
+node checks/a2-lost.mjs     支线「被留下的那个人」：带他回来 / 只把话带回来 / 沼泽把他收回去 + 一条失败路线
+node checks/a2-lantern.mjs  支线「舱口那盏灯」：守着 / 拿走 / 不管，三种收场 + 一条失败路线（拿走之后回头也守不成）
 node checks/a1-slots.mjs    说话的空够不够：每句至少 3 个空、每空至少 3 个选项
 node checks/a1-story.mjs    主线七段 + 五个结局 + 夜路 + 王后门路 + 支线奖励链
 node checks/a1-layers.mjs   口吻数据里写的每一句，规则里真的接住了吗
@@ -124,7 +150,6 @@ node checks/a2-web.mjs      用假 DOM 把网页那套代码跑一遍（`--dump`
 node checks/a2-lint.mjs     内容自检：写了但不会发生的东西（不认的键、点不到的动作、抢同一触发、Markdown 会露出来、支线完整度）
 node checks/a2-voice.mjs    通用完成句清单：把玩家放到每个地方、点开每样东西，看反馈是不是只有「你摸了摸狗」这一句
                             （`--all` 打全部；只在某个主线阶段才有反应的行不算）
-node checks/a2-lake.mjs     静湖支线「石滩上的名字」：三种收场（说给她听 / 带她走 / 没人管她）和一条失败路线都能走到
 node checks/a1-tiers.mjs    判定的三档要真的不同：失败档不能把成功档该给的东西全给了
 node checks/a1-noluck.mjs   每颗骰子都取失败档：从 road 到 castle 到 cause 到某个结局，还走得下去吗
 node checks/a2-lake.mjs     支线「石滩上的名字」：说给她听 / 带她走 / 不管她 三种收场 + 一条失败路线，都从开局走一遍

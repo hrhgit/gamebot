@@ -1,0 +1,163 @@
+{
+  "about": "老周（村道北口，赶着借来的车）那一句：玩家问他最近在担心什么，他会说清为什么非走不可——车是借的、明天要还；他娘埋在村西；这一走明年清明没人添土。",
+  "rules": [
+    {
+      "id": "zhou_tells_you_about_the_cart",
+      "meaning": "第一次跟他说话：车是借的，明天就得还；他今天必须走",
+      "who": "char:leaving_man",
+      "when": {
+        "heard": "{greet: $what}"
+      },
+      "if": [
+        {
+          "fact": "not zhou_told_you_about_the_cart(player)"
+        }
+      ],
+      "then": [
+        {
+          "say": "{greet sigh: $what}",
+          "to": "player",
+          "text": "（他一只手扶着车辕，像是在等它自己站稳。）车是我借的。明天就得还。（他往北边看了一眼。）我在这儿住了三十七年，东西都装上了。（他拍了拍车帮。）今天走。再不走，车就该来要了。"
+        },
+        {
+          "now": "zhou_told_you_about_the_cart(player)"
+        }
+      ]
+    },
+    {
+      "id": "zhou_says_why_he_has_to_go_now",
+      "meaning": "问到老周怕什么（走了回不来）：他说清自己为什么非走不可",
+      "who": "char:leaving_man",
+      "when": {
+        "heard": "{ask: fears($self, dread:never_coming_back)}"
+      },
+      "if": [
+        {
+          "fact": "not zhou_said_why_he_must_go(player)"
+        }
+      ],
+      "then": [
+        {
+          "say": "{answer sigh: fears($self, dread:never_coming_back)}",
+          "to": "player",
+          "text": "（他把车辕上的绳子又绕了一圈，绕完才说话。）车是我借的，明天就得还。（他往西边看了一眼。）我娘埋在村西边。这一走，明年清明没人替她添土——我兄弟在城里，三年没回来过。（他把手在衣襟上擦了擦。）所以这一趟，我怕回不去；可回不去也得回去。"
+        },
+        {
+          "now": "zhou_said_why_he_must_go(player)"
+        }
+      ]
+    },
+    {
+      "id": "zhou_the_days_count",
+      "meaning": "他数着日子：三天之内没再发生什么，他就走了",
+      "who": "char:leaving_man",
+      "when": {
+        "tick": true
+      },
+      "if": [
+        {
+          "fact": "zhou_told_you_about_the_cart(player)"
+        },
+        {
+          "compare": "zhou_days",
+          "of": "player",
+          "op": "<",
+          "to": 3
+        },
+        {
+          "fact": "not zhou_left_with_the_cart(player)"
+        }
+      ],
+      "then": [
+        {
+          "add": "zhou_days",
+          "of": "player",
+          "by": 1
+        }
+      ]
+    },
+    {
+      "id": "zhou_leaves_on_the_third_day",
+      "meaning": "第三天：他赶着车往北走了",
+      "who": "char:leaving_man",
+      "when": {
+        "tick": true
+      },
+      "if": [
+        {
+          "fact": "zhou_told_you_about_the_cart(player)"
+        },
+        {
+          "compare": "zhou_days",
+          "of": "player",
+          "op": ">=",
+          "to": 3
+        },
+        {
+          "fact": "not zhou_left_with_the_cart(player)"
+        }
+      ],
+      "then": [
+        {
+          "do": "$self: move(to=loc:road_2)"
+        },
+        {
+          "now": "zhou_left_with_the_cart(player)"
+        }
+      ]
+    },
+    {
+      "id": "the_north_road_shows_where_the_cart_went",
+      "meaning": "地方回声：板车不在了，地上留着两道车辙往北去",
+      "who": "loc:village_road_north",
+      "when": {
+        "saw": "player: wait(at=loc:village_road_north)"
+      },
+      "if": [
+        {
+          "fact": "zhou_left_with_the_cart(player)"
+        },
+        {
+          "fact": "not you_saw_the_wheel_ruts(player)"
+        }
+      ],
+      "then": [
+        {
+          "say": "{tell: at(player, loc:village_road_north)}",
+          "to": "player",
+          "narration": true,
+          "text": "（板车不在了。地上留着两道车辙，压得很深，往北去。）"
+        },
+        {
+          "now": "you_saw_the_wheel_ruts(player)"
+        }
+      ]
+    },
+    {
+      "id": "zhou_on_the_road_says_goodbye",
+      "meaning": "他在北边的路上歇脚：再见他，他把水囊递过来",
+      "who": "char:leaving_man",
+      "when": {
+        "heard": "{greet: $what}"
+      },
+      "if": [
+        {
+          "fact": "zhou_left_with_the_cart(player)"
+        },
+        {
+          "fact": "not said_goodbye_to_zhou(player)"
+        }
+      ],
+      "then": [
+        {
+          "say": "{greet nod: $what}",
+          "to": "player",
+          "text": "（车停在路边，他坐在车辕上歇脚，脚边摆着一只水囊。）你也往北？（他把水囊递过来。）喝一口。前面那段路没水，下一个井在道班房后头，压着块石板。（他往车上看了一眼。）东西还在。走慢点，就都在。"
+        },
+        {
+          "now": "said_goodbye_to_zhou(player)"
+        }
+      ]
+    }
+  ]
+}

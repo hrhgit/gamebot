@@ -49,6 +49,20 @@ export function compileRules(rules, grammar) {
     if (!list) map.set(key, list = [])
     list.push(entry)
   }
+  // `if` 里除了单条事实，还可以写「而且 / 或者 / 不是」：
+  // 引擎运行时（`meets`）一直认这三种，编译器以前不认——于是“要么他告诉过你，要么他说了一半”
+  // 这种最自然的话写进规则就直接被当成坏规则丢掉。这里让两层认同一套东西。
+  const compileCondition = condition => {
+    if (condition === null || typeof condition !== 'object') throw new Error(`不认识的条件 ${JSON.stringify(condition)}`)
+    if (condition.all !== undefined) return { kind: 'all', conditions: (condition.all ?? []).map(compileCondition) }
+    if (condition.any !== undefined) return { kind: 'any', branches: (condition.any ?? []).map(item => [compileCondition(item)]) }
+    if (condition.not !== undefined) return { kind: 'not', conditions: [compileCondition(condition.not)] }
+    if (condition.fact !== undefined) return { kind: 'fact', pattern: read(condition.fact, grammar) }
+    if (condition.remembers !== undefined) return { kind: 'remembers', pattern: read(condition.remembers, grammar), by: condition.by, earlier: condition.earlier === true }
+    if (condition.not_remembers !== undefined) return { kind: 'not_remembers', pattern: read(condition.not_remembers, grammar), by: condition.by, earlier: condition.earlier === true }
+    if (condition.compare !== undefined) return { kind: 'compare', name: condition.compare, of: condition.of, op: condition.op, to: condition.to }
+    throw new Error(`不认识的条件 ${JSON.stringify(condition)}`)
+  }
   for (const rule of rules) {
     try {
       const whenKind = rule.when?.heard !== undefined ? 'heard' : rule.when?.saw !== undefined ? 'saw' : rule.when?.tick !== undefined ? 'tick' : null
@@ -57,13 +71,7 @@ export function compileRules(rules, grammar) {
         id: rule.id, who: rule.who, whenKind, specificity: specificity(rule),
         heard: whenKind === 'heard' ? read(rule.when.heard, grammar) : null,
         saw: whenKind === 'saw' ? read(rule.when.saw, grammar) : null,
-        conditions: (rule.if ?? []).map(condition => {
-          if (condition.fact !== undefined) return { kind: 'fact', pattern: read(condition.fact, grammar) }
-          if (condition.remembers !== undefined) return { kind: 'remembers', pattern: read(condition.remembers, grammar), by: condition.by, earlier: condition.earlier === true }
-          if (condition.not_remembers !== undefined) return { kind: 'not_remembers', pattern: read(condition.not_remembers, grammar), by: condition.by, earlier: condition.earlier === true }
-          if (condition.compare !== undefined) return { kind: 'compare', name: condition.compare, of: condition.of, op: condition.op, to: condition.to }
-          throw new Error(`不认识的条件 ${JSON.stringify(condition)}`)
-        }),
+        conditions: (rule.if ?? []).map(compileCondition),
         then: (rule.then ?? []).map(effect => {
           if (effect.say !== undefined) return { kind: 'say', pattern: read(effect.say, grammar), to: effect.to, text: effect.text, narration: effect.narration, tense: effect.tense }
           if (effect.do !== undefined) return { kind: 'do', pattern: read(effect.do, grammar) }
@@ -170,6 +178,20 @@ function holds(conditions, bound, self, world, grammar, factsIndex) {
       const who = resolveText(condition.of, current)
       const value = world.numbers?.[`${condition.name}(${who})`] ?? 0
       if (!OPERATORS[condition.op]?.(value, condition.to)) return null
+    } else if (condition.kind === 'all') {
+      const next = holds(condition.conditions, current, self, world, grammar, factsIndex)
+      if (!next) return null
+      current = next
+    } else if (condition.kind === 'any') {
+      let next = null
+      for (const branch of condition.branches) {
+        next = holds(branch, current, self, world, grammar, factsIndex)
+        if (next) break
+      }
+      if (!next) return null
+      current = next
+    } else if (condition.kind === 'not') {
+      if (holds(condition.conditions, current, self, world, grammar, factsIndex)) return null
     }
   }
   return current

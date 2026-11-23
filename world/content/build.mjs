@@ -144,6 +144,7 @@ const facts = [
   'feels(char:king, mood:asleep)',
   'blocking(char:bridge_troll)',
   'blocking(char:grey_wolf)',
+  'lit(item:wreck_lantern)',
   'is(player, role:traveler)',
   'wants(player, loc:capital)',
   'feels(player, mood:tired)',

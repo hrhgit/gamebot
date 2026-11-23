@@ -200,6 +200,22 @@
         {
           "saw": "player: look(on=char:king)",
           "meaning": "玩家亲眼打量了睡着的国王"
+        },
+        {
+          "saw": "player: check_pulse(on=char:king)",
+          "meaning": "玩家试过他的脉搏"
+        },
+        {
+          "saw": "player: call_name(on=char:king)",
+          "meaning": "玩家低声叫过他的名字"
+        },
+        {
+          "saw": "player: listen(on=char:king)",
+          "meaning": "玩家安静下来听过他"
+        },
+        {
+          "saw": "player: hold_hand(on=char:king)",
+          "meaning": "玩家把手放在他手上"
         }
       ],
       "idle_about": [
@@ -297,10 +313,13 @@
         "char:lake_keeper",
         "char:deserter",
         "loc:witch_hut",
-        "loc:barrow_cave"
+        "loc:barrow_cave",
+        "char:cathedral_monk",
+        "loc:cathedral"
       ],
       "ways": [
-        "问女巫（她知道规矩）/ 从石板上认出来 / 问守湖人他守的是什么"
+        "问女巫（她知道规矩）/ 从石板上认出来 / 问守湖人他守的是什么",
+        "翻大教堂的旧年志：收获节那几页后面多出一行「王祷于静湖。归而雨」，底下有一句被人描过的边注——修士伊尔玛认得那个字。"
       ],
       "leads": [
         {
@@ -312,6 +331,11 @@
           "who": "char:deserter",
           "line": "{ask: knows(char:deserter, secret:seven_witnesses)}",
           "means": "地洞里那块石板是他刻的。"
+        },
+        {
+          "who": "char:cathedral_monk",
+          "line": "{tell: at(char:cathedral_monk, loc:cathedral)}",
+          "means": "大教堂里那位修士守着年志。他说先得知道王为什么睡着，才肯替你解那个字。"
         }
       ],
       "next_when": [
@@ -323,7 +347,8 @@
       "idle_about": [
         "char:witch",
         "char:lake_keeper",
-        "loc:barrow_cave"
+        "loc:barrow_cave",
+        "char:cathedral_monk"
       ],
       "arrive_when": {
         "fact": "knows(player, secret:kings_sleep)"

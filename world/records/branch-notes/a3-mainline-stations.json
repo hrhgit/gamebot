@@ -1,0 +1,128 @@
+[
+  {
+    "id": "credential",
+    "name": "凭据",
+    "where": "银冠堡、药市、王后寝宫门外、黑松林地洞",
+    "what": "国王不是病——你把几件事对上了。可这句话空口说出去，谁也不会信一个空着手的人：你得先有一件能摆到桌上的东西。御医手里那三十七天的记录、王后门里那一夜的原话、地洞石板上那七道刻痕，任一样都能让门口的人听你把话说完。",
+    "about": [
+      "char:royal_healer",
+      "char:queen",
+      "char:deserter",
+      "item:healer_notes",
+      "item:queen_cloak",
+      "item:cave_slab",
+      "loc:herb_market",
+      "loc:queen_chamber_door",
+      "loc:cave_deep"
+    ],
+    "ways": [
+      "把静湖的水带到药市给御医卡西安：他缺这一味药，水给了他，他就把那三十七天的记录摊开，让你自己看一天一页。",
+      "去王后寝宫门外：带上她每天叠的那件外袍，或者先读过值夜室的排班表，或者从莉那里听来蜡烛的事，她才肯说那一夜里她听见了什么。",
+      "去黑松林坡下的地洞：靠墙那块石板上刻着七个随王者的名字，最后一道凿断了；认得出这些刻痕，你手上就有别人没有的东西。"
+    ],
+    "leads": [
+      {
+        "who": "trait:person",
+        "line": "{tell: at(char:royal_healer, loc:herb_market)}",
+        "means": "御医卡西安天天在药市，手里那叠纸他谁都不给看。"
+      },
+      {
+        "who": "trait:person",
+        "line": "{tell: at(char:queen, loc:queen_chamber_door)}",
+        "means": "王后就在寝宫门外站着，那一夜她在门里，谁也不肯说。"
+      },
+      {
+        "who": "char:deserter",
+        "line": "{tell: at(item:cave_slab, loc:cave_deep)}",
+        "means": "坡下地洞深处靠墙有块石板，上面刻着七道名字。"
+      }
+    ],
+    "next_when": [
+      {
+        "fact": "read(player, item:healer_notes)",
+        "meaning": "玩家读过御医那三十七天的记录"
+      },
+      {
+        "fact": "queen_told_you_about_the_night(player)",
+        "meaning": "王后把那一夜说给了玩家听"
+      },
+      {
+        "fact": "knows(player, secret:seven_witnesses)",
+        "meaning": "玩家在地洞里认出了那七道刻痕"
+      }
+    ],
+    "idle_about": [
+      "char:royal_healer",
+      "char:queen",
+      "char:deserter",
+      "item:healer_notes",
+      "item:cave_slab"
+    ],
+    "arrive_when": {
+      "saw": "player: look(on=char:king)"
+    },
+    "arrive_text": "你把几件事对上了：他不是病。可这句话你没法空着手说出去——没有人会信一个什么都没有的人。"
+  },
+  {
+    "id": "witness",
+    "name": "名字",
+    "where": "银冠堡外庭、值夜室、大厅",
+    "what": "外庭的登记不是走过场。这道门不认人，只认纸上的一行字：要么有人把你的名字写下来，要么你手上有一张对得上的旧纸。名字落下了，你才进得去下一层。",
+    "about": [
+      "char:captain",
+      "char:steward",
+      "char:watchman",
+      "item:night_roster",
+      "item:order_book",
+      "loc:castle_outer",
+      "loc:night_room",
+      "loc:castle_hall"
+    ],
+    "ways": [
+      "在外庭跟洛德说一句你要往哪儿去：他翻开本子，把你的去向写下来，不问你为什么。",
+      "去值夜室读墙上那张排班表：洛恩的名字在上面写了三遍，第三遍是用指甲刻的；记住这个名字，门口就有人对得上。",
+      "把洛恩听见的水声说给大厅里的总管塞维尔：他当场把这件事记下来，也把你的名字写进他桌上那本册子。"
+    ],
+    "leads": [
+      {
+        "who": "trait:person",
+        "line": "{tell: at(char:captain, loc:castle_outer)}",
+        "means": "外庭的洛德有本子：谁往哪儿去，你说一句，他写一句。"
+      },
+      {
+        "who": "char:watchman",
+        "line": "{tell: at(item:night_roster, loc:night_room)}",
+        "means": "值夜室墙上那张排班表，我的名字在上面写了三遍。"
+      },
+      {
+        "who": "trait:person",
+        "line": "{tell: at(char:steward, loc:castle_hall)}",
+        "means": "总管在大厅，桌上那本册子记着谁进谁出。"
+      }
+    ],
+    "next_when": [
+      {
+        "fact": "captain_wrote_down_your_heading(player)",
+        "meaning": "洛德把玩家说的去向记进了本子"
+      },
+      {
+        "fact": "read(player, item:night_roster)",
+        "meaning": "玩家读过值夜室那张排班表"
+      },
+      {
+        "fact": "steward_wrote_down_your_name(player)",
+        "meaning": "塞维尔把玩家的名字写进了册子"
+      }
+    ],
+    "idle_about": [
+      "char:captain",
+      "char:steward",
+      "char:watchman",
+      "item:night_roster"
+    ],
+    "arrive_when": {
+      "fact": "knows(player, secret:kings_sleep)"
+    },
+    "arrive_text": "你在外庭站了一会儿才明白：这道门不认人，只认纸上的一行字。"
+  }
+]

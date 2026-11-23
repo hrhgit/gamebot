@@ -449,7 +449,9 @@ function scenarioMainLine() {
   if (run.walkTo('loc:king_chamber')) {
     const looked = run.actOn('char:king', '打量他', '打量国王')
     note(`打量过国王：${looked}，阶段 ${stage()}`)
-    if (!['cause', 'ending'].includes(stage())) problem(`打量国王之后阶段还是 ${stage()}`)
+    // 故事里的阶段链是 castle → credential → cause：打量国王只把玩家推进「凭据」，
+    // 还要再拿到三样凭据之一才进「查原因」。打量完就要求 cause 是这条断言以前写错了。
+    if (!['credential', 'cause', 'ending'].includes(stage())) problem(`打量国王之后阶段还是 ${stage()}`)
   } else problem('进不了国王寝宫')
 
   note('—— 查原因 ——')
@@ -461,6 +463,8 @@ function scenarioMainLine() {
     }
     note(`知道真相：${facts().includes('knows(player, secret:kings_sleep)')}，阶段 ${stage()}`)
     if (!facts().includes('knows(player, secret:kings_sleep)')) problem('问了神父，还是不知道国王为什么不醒')
+    // 凭据拿到之后阶段得往前走：一直停在 credential 说明主线自己的阶段链断了。
+    if (!['cause', 'method', 'witness', 'ending'].includes(stage())) problem(`拿到凭据、知道真相之后阶段还停在 ${stage()}`)
   }
 
   note('—— 学解法 ——')
@@ -681,6 +685,9 @@ function fetchOrderBook(run) {
 function scenarioNewRuler() {
   note('=== 四、把王印交给总管 ===')
   const run = makeRun(4)
+  // 塔梯往北那道门：夜里才开，或者手里有队长的小本子。白天走这条路就先去把本子要来
+  // （真实玩家还有“等到夜里”这条路；这里用本子，和场景五同一条走法）。
+  if (!fetchOrderBook(run)) return
   const seal = world.things.get('item:royal_seal')
   if (!seal?.at) { problem('场景四：找不到王印在哪'); return }
   if (!run.walkTo(seal.at)) { problem('场景四：走不到王印那儿'); return }

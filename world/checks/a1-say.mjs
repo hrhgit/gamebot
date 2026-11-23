@@ -167,6 +167,22 @@ if (!audience.length) {
     for (const file of readDir(new URL('../behaviors', import.meta.url))) {
       if (!file.endsWith('.json')) continue
       const data = JSON.parse(readFile(new URL(`../behaviors/${file}`, import.meta.url), 'utf8'))
+      // 遭遇里对着某个角色/东西做的那几项（`encounters: { "char:fisherman": [ … ] }`）也会改世界：
+      // 只扫 actions 会漏掉它们，然后把"我在遭遇里设过的事实"当成"没人设"报红。
+      for (const list of [...Object.values(data.encounters ?? {}), ...Object.values(data.encounters_example ?? {})]) {
+        for (const strategy of Array.isArray(list) ? list : []) {
+          for (const outcome of Object.values(strategy.outcomes ?? {})) {
+            for (const change of outcome.changes ?? []) {
+              const match = /^(?:not )?([a-z_]+)\(/.exec(String(change.now ?? ''))
+              if (match) set.add(match[1])
+            }
+          }
+          for (const change of strategy.changes ?? []) {
+            const match = /^(?:not )?([a-z_]+)\(/.exec(String(change.now ?? ''))
+            if (match) set.add(match[1])
+          }
+        }
+      }
       for (const action of Object.values(data.actions ?? {})) {
         for (const outcome of Object.values(action.outcomes ?? {})) {
           for (const change of outcome.changes ?? []) {
@@ -408,10 +424,15 @@ let listenerId = audience[0].id
 // 从某个 draft 出发，按 pick 决定每个空选什么，一直填到说完。
 function fill(draft, pick) {
   const steps = []
+  // 「怕的事」这一格只装这个人自己怕的那几条（试玩 18：以前全库都排进来，玩家得从一串
+  // 和他无关的选项里碰出真的那一条）。一个怕事的人只有 1–2 条是常见的、也是对的，
+  // 所以这一格不按"至少三个词"要求——**菜单项的前提要站得住，比选项多更重要**。
+  const THIN = new Set(['dread', '怕的事'])
   let answer = talkChoices({ grammar, view, listener: listenerId, draft })
   while (!answer.done) {
     steps.push({ draft: [...draft], choices: answer.choices, slot: answer.slot })
-    if (answer.choices.length < 3) report(`${listenerId} 的第 ${answer.slot.index + 1} 个空（${answer.slot.name}）只有 ${answer.choices.length} 个词`)
+    if (!THIN.has(answer.slot.name) && answer.choices.length < 3) report(`${listenerId} 的第 ${answer.slot.index + 1} 个空（${answer.slot.name}）只有 ${answer.choices.length} 个词`)
+    if (THIN.has(answer.slot.name) && answer.choices.length < 1) report(`${listenerId} 的第 ${answer.slot.index + 1} 个空（${answer.slot.name}）一个词都没有`)
     const choice = pick ? pick(answer, draft) : answer.choices[0]
     draft = [...draft, choice.id]
     answer = talkChoices({ grammar, view, listener: listenerId, draft })

@@ -213,7 +213,10 @@ export function buildPools(view, listener) {
     const name = explicitName(id) ?? dreadBase.find(word => word.id === id)?.name
     if (name && !hisFears.some(item => item.id === id)) hisFears.push({ id, name })
   }
-  const dreads = unique([...hisFears, ...dreadBase]).slice(0, MAX_WORDS)
+  // 问"你最近在担心什么"的时候，**只给这个人自己怕的那几条**：菜单项的前提要在场景里站得住。
+  // 以前把全库的 dread 都排在后面，玩家得从一串和他无关的选项里碰出真正的那一条（试玩 18）。
+  // 他一条 fears 都没有时才退回全库（否则这个问法会整个消失）。
+  const dreads = hisFears.length ? hisFears.slice(0, MAX_WORDS) : unique([...hisFears, ...dreadBase]).slice(0, MAX_WORDS)
   // 玩家知道的秘密一定要说得出口：哪怕名字表里还没给它写中文名（会露出 id 尾），
   // 也比他明明知道、却说不出来要好。名字齐了自然就用名字。
   const knownSecrets = []
@@ -305,6 +308,10 @@ export function buildPools(view, listener) {
   const pools = {
     // 说话的对象排第一：威胁这类话说的就是“你”，默认目标必须是他，不能是旁边随便一个人。
     you: rankedPersons,
+    // 「问他说不问别人」：这一格只装正在说话的那个人。
+    // 「问{ta}最近在担心什么」的第二格（怕的事）是按 listener 算的——第一个空要是能挑别人，
+    // 玩家挑了别人、怕的事却还是 listener 的，就是两件事（试玩 18 的"选项不贴合被问的人"）。
+    listener: rankedPersons.filter(item => item.id === listener).slice(0, 1),
     // listener 必须排第一：问“你怕什么 / 你是谁 / 你想要什么”时，第一个候选就得是他本人。
     // 以前他排在最后，人一多就被截掉了——那整层“问这个人自己的事”根本问不出来。
     person: rankedPersons,
@@ -349,6 +356,11 @@ export function buildPools(view, listener) {
     insultRole: insultRoles,
     mood: keepWithin(moods, CAP.mood),
     secret: secrets,
+    // 「问谁知道这件内情」：这一格只放**玩家自己已经知道的内情**。
+    // 以前它在玩家一件都不知道的时候退回到全库，于是点进去是一串和他毫无关系的话题
+    // （试玩 20 两个人都撞上了：本来想顺着旗子问，菜单却跳出"静湖畔的旧约""国王为什么不醒"）。
+    // 一件都不知道时这一格是空的，整句就消失——**问不出口比问错好**。
+    knownSecret: knownSecrets,
     hisSecret: secretsHeCanAnswer,
     dread: keepWithin(dreads, CAP.dread),
     myRole,
@@ -372,7 +384,8 @@ export function templatesFor(view, listener, pools) {
   // 有几个池子是"眼前这一格才有的东西"（手里的、门、钥匙、此刻挡路的人）。
   // 它们常常只有 1 样：站在一扇门前，"请对方打开"照样该出现——所以这些池子只要求 ≥1，
   // 别的池子仍要求 ≥3（一个空只给 1 个词，等于没有选择）。
-  const THIN_POOLS = new Set(['doorsNear', 'keysNear', 'blockingNow', 'sleepersNow', 'forceable', 'openable', 'foe'])
+  // dread 现在只装「这个人自己怕的那几条」，常常只有 1–2 条；不放进 thin，这个问法会整个消失。
+const THIN_POOLS = new Set(['doorsNear', 'keysNear', 'blockingNow', 'sleepersNow', 'forceable', 'openable', 'foe', 'dread', 'listener', 'knownSecret'])
   const usable = []
   for (const template of TALK.templates ?? []) {
     if (!typeAllowed(template.type, view, listener)) continue
@@ -509,7 +522,10 @@ async function selftest(argv) {
     if (answer.done) {
       sentences++
       try { parse(answer.said, grammar, { speaker: 'player', listener }) } catch (error) { problems.push(`不能解析：${answer.said}（${error.message}）`) }
-      if (draft.length < 3) problems.push(`空太少：${answer.said}（${draft.length} 个空）`)
+      // `terms: []` 的说法是故意一句话说完的（第 10 次试玩：玩家只想说「那我走了」），
+      // 它不该被“至少 3 个空”判红；这种说法只该有「句型 + 这一条」两下。
+      const template = TALK.templates.find(item => `p:${item.id}` === draft[1])
+      if (draft.length < 3 && (template?.terms?.length ?? 1) > 0) problems.push(`空太少：${answer.said}（${draft.length} 个空）`)
       return
     }
     const words = answer.choices

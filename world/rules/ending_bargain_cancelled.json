@@ -1,0 +1,147 @@
+{
+  "about": "第五个结局：不是把戒指交给水里的东西（那是 ending:king_wakes），而是在湖边的平石前照着老规矩自己把约解了——水退一级，旧约到此为止。story 里一直写着这个结局（ending:the_bargain_cancelled），但没有任何规则设过它，玩家走不到。这一组让它走得通，并给四个人回声。",
+  "rules": [
+    {
+      "id": "ending_the_bargain_is_cancelled_at_the_stone",
+      "meaning": "带着戒指、知道解约的规矩，在湖边的平石前把戒指放下：不喊也不许愿，约自己就了结了",
+      "who": "loc:lake_altar",
+      "when": {
+        "saw": "player: drop(thing=item:silver_ring)"
+      },
+      "if": [
+        {
+          "fact": "at(item:silver_ring, loc:lake_altar)"
+        },
+        {
+          "fact": "knows(player, secret:ritual_cure)"
+        },
+        {
+          "fact": "knows(player, secret:lake_bargain)"
+        },
+        {
+          "fact": "not ending(story:main, ending:king_wakes)"
+        },
+        {
+          "fact": "not ending(story:main, ending:the_bargain_cancelled)"
+        }
+      ],
+      "then": [
+        {
+          "say": "{tell: at(item:silver_ring, loc:lake_altar)}",
+          "to": "player",
+          "narration": true,
+          "text": "（你把戒指放在平石上，没有喊，也没有许愿。）石头底下响了一声，很长，像水退的时候从石缝里抽气。湖心那边没有再出声。"
+        },
+        {
+          "now": "not holder(item:silver_ring, player)"
+        },
+        {
+          "now": "ending(story:main, ending:the_bargain_cancelled)"
+        }
+      ]
+    },
+    {
+      "id": "after_the_bargain_lake_keeper",
+      "meaning": "旧约自己了结之后：老鸦第二天在浅水那边站着，水退了一级",
+      "who": "char:lake_keeper",
+      "when": {
+        "heard": "{greet: $what}"
+      },
+      "if": [
+        {
+          "fact": "ending(story:main, ending:the_bargain_cancelled)"
+        }
+      ],
+      "then": [
+        {
+          "say": "{greet nod: $what}",
+          "text": "水退了。你看那几级石阶——昨天只露三级，今天五级。（他没有往下说，也没有再看湖心。）九年前我给出去的时候，没人告诉我还能这样拿回来。"
+        }
+      ]
+    },
+    {
+      "id": "after_the_bargain_lake_spirit",
+      "meaning": "旧约自己了结之后：水里的东西不再应人，它说的话变成一句极短的",
+      "who": "char:lake_spirit",
+      "when": {
+        "heard": "{greet: $what}"
+      },
+      "if": [
+        {
+          "fact": "ending(story:main, ending:the_bargain_cancelled)"
+        }
+      ],
+      "then": [
+        {
+          "say": "{greet stare: $what}",
+          "text": "（水面很平，平得像一块盖上去的布。）……不要了。"
+        }
+      ]
+    },
+    {
+      "id": "after_the_bargain_old_priest",
+      "meaning": "旧约自己了结之后：布兰听说有人照着老规矩解了约，他的话不是赞叹，是认账",
+      "who": "char:old_priest",
+      "when": {
+        "heard": "{greet: $what}"
+      },
+      "if": [
+        {
+          "fact": "ending(story:main, ending:the_bargain_cancelled)"
+        }
+      ],
+      "then": [
+        {
+          "say": "{greet sigh: $what}",
+          "text": "解了。（他把手放在膝盖上。）当年我们求雨，是跪着求的；解约的规矩写在年志最后一页，谁也没读到最后。你是照着规矩做的？那就不是奇迹，是有人终于把该做的事做了。"
+        }
+      ]
+    },
+    {
+      "id": "after_the_bargain_ferryman",
+      "meaning": "旧约自己了结之后：摆渡人关心的是河，不是王国",
+      "who": "char:ferryman",
+      "when": {
+        "heard": "{greet: $what}"
+      },
+      "if": [
+        {
+          "fact": "ending(story:main, ending:the_bargain_cancelled)"
+        }
+      ],
+      "then": [
+        {
+          "say": "{greet nod: $what}",
+          "text": "湖那边水位下去了，河也跟着退。（他把缆绳往桩上又绕了一圈。）船能靠岸了。往后这买卖还能做几年，我说不好。"
+        }
+      ]
+    },
+    {
+      "id": "after_the_bargain_you_kneel_there_again",
+      "meaning": "旧约了结之后，再在平石前跪一次：水又退了一级——同一个动作，现在回你的东西不一样了",
+      "who": "loc:lake_altar",
+      "when": {
+        "saw": "player: kneel(before=item:lake_flat_stone)"
+      },
+      "if": [
+        {
+          "fact": "ending(story:main, ending:the_bargain_cancelled)"
+        },
+        {
+          "fact": "not kneeled_after_the_bargain(player)"
+        }
+      ],
+      "then": [
+        {
+          "say": "{tell: at(player, loc:lake_altar)}",
+          "to": "player",
+          "narration": true,
+          "text": "（你又跪了一次。石阶的第三级也露出来了，上面有水线，像画歪的一道。）"
+        },
+        {
+          "now": "kneeled_after_the_bargain(player)"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,157 @@
+{
+  "about": "卡尔（报信人，王城往南送信）那一小段：信是给谁的他不念，只管送到；可这封信本来该骑马送，马厩里空了一格，他跑了三天没人换马，也没人问他要路引——这不对劲。玩家给他面包，他会说出信是从城堡出来的；他托玩家北上看一眼马厩那一格是不是真的空了；玩家带回马厩那个人的话之后，他决定怎么走（走着送 / 先把信藏起来）。",
+  "rules": [
+    {
+      "id": "carl_tells_you_about_the_letter_and_the_horse",
+      "meaning": "第一次跟他说话：信该骑马送，马没了，也没人问路引——这不对劲",
+      "who": "char:message_runner",
+      "when": {
+        "heard": "{greet: $what}"
+      },
+      "if": [
+        {
+          "fact": "not carl_told_you_about_the_letter(player)"
+        }
+      ],
+      "then": [
+        {
+          "say": "{greet frown: $what}",
+          "to": "player",
+          "text": "（他把背上的布筒往上挪了挪。）我从王城来，往南送一封信。（他不念。）这封信本来该骑马送的。（他朝马厩那个方向抬了抬下巴。）马厩里空了一格，马夫说调去北边了。（停了一会儿。）我跑了三天，路上没人换马，也没人问我要路引。这不对劲。"
+        },
+        {
+          "now": "carl_told_you_about_the_letter(player)"
+        }
+      ]
+    },
+    {
+      "id": "carl_eats_your_bread_and_tells_the_rest",
+      "meaning": "给他面包：他吃了，说出信是从城堡出来的，还有托玩家去北边看一眼马厩",
+      "who": "char:message_runner",
+      "when": {
+        "saw": "$who: give(to=$self, thing=item:bread)"
+      },
+      "if": [
+        {
+          "fact": "carl_told_you_about_the_letter(player)"
+        },
+        {
+          "fact": "not carl_asked_you_about_the_stables(player)"
+        }
+      ],
+      "then": [
+        {
+          "say": "{thank nod: player: give(to=$self, thing=item:bread)}",
+          "to": "player",
+          "text": "（他先咬了一口，吃完才说话。）信是从城堡里递出来的。（他把手指上的渣擦掉。）不是哪家人的家书——家书不会封成那样，也不会派一个人跑。（他看了看自己的脚，又抬起头。）我要是能拐一趟，我自己就拐了。可我走的是南边。（停了一下。）你要是打北边过来——北边那个马厩，空着一格，是不是真的空了？空了我就得走着送。走着送，路上要过三夜。"
+        },
+        {
+          "now": "carl_asked_you_about_the_stables(player)"
+        }
+      ]
+    },
+    {
+      "id": "carl_he_hears_that_the_stall_was_really_empty",
+      "meaning": "玩家去马厩看过那一格、回来再见他：他决定走着送，把信缝进衣襟",
+      "who": "char:message_runner",
+      "when": {
+        "heard": "{greet: $what}"
+      },
+      "if": [
+        {
+          "fact": "carl_asked_you_about_the_stables(player)"
+        },
+        {
+          "fact": "you_saw_the_empty_stall(player)"
+        },
+        {
+          "fact": "not carl_heard_about_the_stalls(player)"
+        }
+      ],
+      "then": [
+        {
+          "say": "{greet sigh: $what}",
+          "to": "player",
+          "text": "（他看见你的脸就知道答案了。）空了。（他把布筒解下来，放在膝上。）我走着送。信缝在里襟里，布筒里塞一件旧衣。（他低头缝，针脚很密。）跑信的人不怕路远，怕的是路上没人拦——没人拦，说明上头已经知道这封信会到。"
+        },
+        {
+          "now": "carl_heard_about_the_stalls(player)"
+        },
+        {
+          "now": "carl_sewed_the_letter_into_his_coat(player)"
+        }
+      ]
+    },
+    {
+      "id": "carl_he_shows_you_the_seam_before_he_goes",
+      "meaning": "他把信缝好之后再见到他：他给你看那道缝，说他记得是谁让他问的",
+      "who": "char:message_runner",
+      "when": {
+        "heard": "{greet: $what}"
+      },
+      "if": [
+        {
+          "fact": "carl_sewed_the_letter_into_his_coat(player)"
+        }
+      ],
+      "then": [
+        {
+          "say": "{greet nod: $what}",
+          "to": "player",
+          "text": "（他把衣襟翻出来给你看：一道缝，线是新的。）缝好了。（他拍了拍那处。）我这一路上会记住：在北边，有个路过的人替我看了一眼马厩。（他背起空了一半的布筒。）往南的路我走过三回。这一回我走得快一点。"
+        }
+      ]
+    },
+    {
+      "id": "carl_the_inn_heard_a_runner_went_south_on_foot",
+      "meaning": "客栈回声：那个报信的早上走着往南去了（挂在客栈的\"站一会儿\"上，不抢玛尔塔的话）",
+      "who": "loc:inn",
+      "when": {
+        "saw": "player: wait(at=loc:inn)"
+      },
+      "if": [
+        {
+          "fact": "carl_heard_about_the_stalls(player)"
+        },
+        {
+          "fact": "not heard_about_the_runner(char:innkeeper)"
+        }
+      ],
+      "then": [
+        {
+          "say": "{tell: at(player, loc:inn)}",
+          "to": "player",
+          "narration": true,
+          "text": "（客栈里有人说：早上有个报信的从这儿过去，走着，没骑马。他在门口的碗里喝了一碗水，问南边路口天黑前能不能到。掌柜的说能。"
+        },
+        {
+          "now": "heard_about_the_runner(char:innkeeper)"
+        }
+      ]
+    },
+    {
+      "id": "stables_the_stall_that_is_empty",
+      "meaning": "马厩里空着一格：玩家站到那儿，看见柱子上挂着的笼头少了一副",
+      "who": "loc:castle_stables",
+      "when": {
+        "saw": "player: wait(at=loc:castle_stables)"
+      },
+      "if": [
+        {
+          "fact": "not you_saw_the_empty_stall(player)"
+        }
+      ],
+      "then": [
+        {
+          "say": "{tell: at(player, loc:castle_stables)}",
+          "to": "player",
+          "narration": true,
+          "text": "（马厩里没有马。那一格的柱子上还挂着一副笼头，旁边少了一副——钉子还在，只有干草压出的印子。）"
+        },
+        {
+          "now": "you_saw_the_empty_stall(player)"
+        }
+      ]
+    }
+  ]
+}

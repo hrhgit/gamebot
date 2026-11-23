@@ -1,0 +1,34 @@
+{
+  "about": "支线「舱口那盏灯」的动作：a2 写的。灯身上一个 lamp 性质，只给玩家一个明确的选择——「把灯罩扶正」。试玩里玩家想“守灯/添油”，但菜单里只有“打量 / 拿起”，没人猜到要再打量一次灯。",
+  "note": "lamp 性质是 a3 加在 content/items.json 的 item:wreck_lantern 上的。light 性质那份菜单（打量 / 点着）还在；点着因为开局种了 lit(item:wreck_lantern)，一直隐藏。",
+  "traits": {
+    "lamp": {
+      "meaning": "一盏有人照看的提灯。看过那只手之后，守灯的人可以把它扶正、把油罐挪到灯底下。",
+      "menu": [
+        {
+          "label": "把灯罩扶正",
+          "does": "tend_lamp",
+          "shown_when": {
+            "all": [
+              { "fact": "you_saw_who_comes_back(player)" },
+              { "fact": "not you_tended_the_lamp(player)" },
+              { "fact": "not the_oil_ran_out(player)" },
+              { "fact": "at(item:wreck_lantern, loc:swamp_wreck)" }
+            ]
+          }
+        }
+      ]
+    }
+  },
+  "actions": {
+    "tend_lamp": {
+      "meaning": "把灯罩扶正，把油罐挪到灯底下——守灯的那一下",
+      "needs": [],
+      "changes": [
+        { "set": "you_tended_the_lamp", "of": "$actor", "to": true }
+      ],
+      "event": "$actor: tend_lamp(on=$target)",
+      "text": "（你把灯罩扶正，把油罐往灯底下挪了挪，接住那一线漏下来的油。灯芯烧得更稳，舱口那一圈亮得比刚才宽了些。）"
+    }
+  }
+}

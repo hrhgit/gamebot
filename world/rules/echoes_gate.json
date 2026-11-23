@@ -1,0 +1,87 @@
+{
+  "about": "南门这边的两张嘴：①城门的乞丐两年来见过所有进出的人，听到「檐沟」那句传说他不信——他在门口听了两年风，从没听过寝宫里有水；②站在南门等的时候，能看见这个月的人是怎么走的（出城的比进城的多了，走的人都不回头）。两条都不评价玩家，只让主线的事在城门这边留点人声。",
+  "rules": [
+    {
+      "id": "echo_the_beggar_does_not_believe_the_gutter_story",
+      "meaning": "檐沟那句传说传到城门口：讨饭的人不信——他两年里听过所有进出城的人说话",
+      "who": "char:beggar",
+      "when": {
+        "heard": "{greet: $what}"
+      },
+      "if": [
+        {
+          "fact": "the_hall_records_the_gutter(player)"
+        },
+        {
+          "fact": "not heard_the_gutter_rumor_from_the_beggar(player)"
+        },
+        {
+          "fact": "at($self, loc:city_gate_south)"
+        }
+      ],
+      "then": [
+        {
+          "say": "{greet frown: $what}",
+          "to": "player",
+          "text": "（他把碗往膝上挪了挪。）城里现在传一句话，说寝宫里的水是檐沟漏的。（他往城门里看了一眼。）我在这门口坐了两年。两年里进出城的人说的每一句闲话都从我脚边过——檐沟漏的水能漏一个多月？（他把碗放下。）这话不是给听得懂的人听的。是给听不全的人听的。"
+        },
+        {
+          "now": "heard_the_gutter_rumor_from_the_beggar(player)"
+        }
+      ]
+    },
+    {
+      "id": "echo_at_the_south_gate_people_leave_without_looking_back",
+      "meaning": "地方回声：这个月出城的人比进城的多了，走的人都不回头",
+      "who": "loc:city_gate_south",
+      "when": {
+        "saw": "player: wait(at=loc:city_gate_south)"
+      },
+      "if": [
+        {
+          "fact": "not you_saw_them_leaving_the_city(player)"
+        }
+      ],
+      "then": [
+        {
+          "say": "{tell: at(player, loc:city_gate_south)}",
+          "to": "player",
+          "narration": true,
+          "text": "（又有一辆车出城。车上堆着箱笼，压得很低。赶车的人没有回头看城门；门口那个讨饭的也没有抬头——他见过太多这样的车。）"
+        },
+        {
+          "now": "you_saw_them_leaving_the_city(player)"
+        }
+      ]
+    },
+    {
+      "id": "echo_the_beggar_saw_who_came_to_the_gate_that_night",
+      "meaning": "洛恩自己按了手印之后：城门口的讨饭的说，那一夜有人走到门口站住、没出城",
+      "who": "char:beggar",
+      "when": {
+        "heard": "{greet: $what}"
+      },
+      "if": [
+        {
+          "fact": "loren_signed_the_paper(player)"
+        },
+        {
+          "fact": "at($self, loc:city_gate_south)"
+        },
+        {
+          "fact": "not heard_about_the_man_at_the_gate_that_night(player)"
+        }
+      ],
+      "then": [
+        {
+          "say": "{greet ponder: $what}",
+          "to": "player",
+          "text": "（他把碗往膝上挪了挪。）前几天夜里，北边过来一个人，走到这儿站住了，没出城。（他往城门里看了一眼。）站了很久。（他把碗重新摆好。）天亮之前回去了。这种人不问路。"
+        },
+        {
+          "now": "heard_about_the_man_at_the_gate_that_night(player)"
+        }
+      ]
+    }
+  ]
+}

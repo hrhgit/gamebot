@@ -1,0 +1,871 @@
+[
+  {
+    "id": "lantern_the_small_handprints",
+    "meaning": "第一眼打量那盏灯：不说结论，只给一个不对的地方——手印太小，油罐却满着",
+    "who": "item:wreck_lantern",
+    "when": { "saw": "player: look(on=$self)" },
+    "if": [ { "fact": "not you_saw_the_small_handprints(player)" } ],
+    "then": [
+      {
+        "say": "{tell: player: look(on=$self)}",
+        "to": "player",
+        "narration": true,
+        "text": "（印子太小了，不像搬船的人留下的。灯芯是新的，油罐也是满的——今天晚上，添油的人还会来。）"
+      },
+      { "now": "you_saw_the_small_handprints(player)" }
+    ]
+  },
+  {
+    "id": "lantern_someone_filled_it_tonight",
+    "meaning": "看过手印之后再打量一次：油是今晚添的——有人还回来",
+    "who": "item:wreck_lantern",
+    "when": { "saw": "player: look(on=$self)" },
+    "if": [
+      { "fact": "you_saw_the_small_handprints(player)" },
+      { "fact": "not you_noticed_the_oil_is_fresh(player)" }
+    ],
+    "then": [
+      {
+        "say": "{tell: player: look(on=$self)}",
+        "to": "player",
+        "narration": true,
+        "text": "（灯芯烧得很稳。油罐被人挪过，罐口新蹭了一圈泥——今天有人来过，不是昨天。）"
+      },
+      { "now": "you_noticed_the_oil_is_fresh(player)" }
+    ]
+  },
+  {
+    "id": "lantern_you_look_at_it_because_it_is_night",
+    "meaning": "没先打量灯、直接在夜里守：第一拍先让玩家看见灯罩上的手印（和打量灯同一条路），下一拍脚步才会来——不把两拍压成一拍",
+    "who": "loc:swamp_wreck",
+    "when": { "tick": true },
+    "if": [
+      { "fact": "at(player, loc:swamp_wreck)" },
+      {
+        "any": [
+          { "compare": "hour", "of": "world", "op": ">=", "to": 20 },
+          { "compare": "hour", "of": "world", "op": "<", "to": 6 }
+        ]
+      },
+      { "fact": "at(item:wreck_lantern, loc:swamp_wreck)" },
+      { "fact": "not you_saw_the_small_handprints(player)" }
+    ],
+    "then": [
+      {
+        "say": "{tell: player: wait(at=loc:swamp_wreck)}",
+        "to": "player",
+        "narration": true,
+        "text": "（夜里，灯还亮着。你凑近看了一眼灯罩——上面有几个很小的手印，像是有人两只手捧着它挪过位置。）"
+      },
+      { "now": "you_saw_the_small_handprints(player)" }
+    ]
+  },
+  {
+    "id": "lantern_someone_comes_back_at_night",
+    "meaning": "夜里留在沉船边等：脚步、灯晃一下——但不给脸，只给“有人”",
+    "who": "loc:swamp_wreck",
+    "when": { "tick": true },
+    "if": [
+      { "fact": "at(player, loc:swamp_wreck)" },
+      {
+        "any": [
+          { "compare": "hour", "of": "world", "op": ">=", "to": 20 },
+          { "compare": "hour", "of": "world", "op": "<", "to": 6 }
+        ]
+      },
+      { "fact": "you_saw_the_small_handprints(player)" },
+      { "fact": "not someone_came_back_to_the_lamp(player)" },
+      { "fact": "at(item:wreck_lantern, loc:swamp_wreck)" }
+    ],
+    "then": [
+      {
+        "say": "{tell: player: wait(at=loc:swamp_wreck)}",
+        "to": "player",
+        "narration": true,
+        "text": "（船那边有脚步，很轻，趟着水。舱口的灯晃了一下，又稳住。你绕到船头去看——没有人。灯底下的油罐被人挪了半尺。）"
+      },
+      { "now": "someone_came_back_to_the_lamp(player)" }
+    ]
+  },
+  {
+    "id": "lantern_the_hand_is_small",
+    "meaning": "第二夜再等：看见那只手——小得不像大人的。这一条把“谁”说出来，但不写名字",
+    "who": "loc:swamp_wreck",
+    "when": { "tick": true },
+    "if": [
+      { "fact": "at(player, loc:swamp_wreck)" },
+      {
+        "any": [
+          { "compare": "hour", "of": "world", "op": ">=", "to": 20 },
+          { "compare": "hour", "of": "world", "op": "<", "to": 6 }
+        ]
+      },
+      { "fact": "someone_came_back_to_the_lamp(player)" },
+      { "fact": "not you_saw_who_comes_back(player)" },
+      { "fact": "at(item:wreck_lantern, loc:swamp_wreck)" }
+    ],
+    "then": [
+      {
+        "say": "{tell: player: wait(at=loc:swamp_wreck)}",
+        "to": "player",
+        "narration": true,
+        "text": "（这一次你看清了。一只手从船沿下面伸上来，把灯罩扶正，又缩回去。手很小，手腕上有一道绳子勒过的红。他没有上来。水里有个声音在数数，数到七就停了。）"
+      },
+      { "now": "you_saw_who_comes_back(player)" }
+    ]
+  },
+  {
+    "id": "lantern_you_tend_it",
+    "meaning": "看过那只手之后还愿意伸手：把灯罩扶正、油罐挪到灯底下——这是“守着”的那一下，不是台词",
+    "who": "item:wreck_lantern",
+    "when": { "saw": "player: look(on=$self)" },
+    "if": [
+      { "fact": "you_saw_who_comes_back(player)" },
+      { "fact": "not you_tended_the_lamp(player)" },
+      { "fact": "not the_oil_ran_out(player)" },
+      { "fact": "at(item:wreck_lantern, loc:swamp_wreck)" }
+    ],
+    "then": [
+      {
+        "say": "{tell: player: look(on=$self)}",
+        "to": "player",
+        "narration": true,
+        "text": "（你把灯罩扶正，把油罐往灯底下挪了挪，接住那一线漏下来的油。灯芯烧得更稳，舱口那一圈亮得比刚才宽了些。）"
+      },
+      { "now": "you_tended_the_lamp(player)" }
+    ]
+  },
+  {
+    "id": "lantern_the_lamp_is_out",
+    "meaning": "油尽之后再打量：灯是真灭了——不是“还亮着”，也不是“又扶正了”",
+    "who": "item:wreck_lantern",
+    "when": { "saw": "player: look(on=$self)" },
+    "if": [
+      { "fact": "the_oil_ran_out(player)" },
+      { "fact": "at(item:wreck_lantern, loc:swamp_wreck)" },
+      { "fact": "not you_saw_the_lamp_gone_out(player)" }
+    ],
+    "then": [
+      {
+        "say": "{tell: player: look(on=$self)}",
+        "to": "player",
+        "narration": true,
+        "text": "（灯罩还是温的。油罐空了，灯芯矮在碗底，一碰就碎。舱口只剩水声。）"
+      },
+      { "now": "you_saw_the_lamp_gone_out(player)" }
+    ]
+  },
+  {
+    "id": "lantern_he_sits_on_the_edge",
+    "meaning": "守着的人看到的收场：孩子自己上来，坐在灯边上，说了一句他娘在哪儿，又下去",
+    "who": "loc:swamp_wreck",
+    "when": { "tick": true },
+    "if": [
+      { "fact": "at(player, loc:swamp_wreck)" },
+      {
+        "any": [
+          { "compare": "hour", "of": "world", "op": ">=", "to": 20 },
+          { "compare": "hour", "of": "world", "op": "<", "to": 6 }
+        ]
+      },
+      { "fact": "you_saw_who_comes_back(player)" },
+      { "fact": "you_tended_the_lamp(player)" },
+      { "fact": "at(item:wreck_lantern, loc:swamp_wreck)" },
+      { "fact": "not the_child_came_up(player)" }
+    ],
+    "then": [
+      {
+        "say": "{tell: player: wait(at=loc:swamp_wreck)}",
+        "to": "player",
+        "narration": true,
+        "text": "（他这一次没有只伸一只手。他从船沿下面爬上来，坐在舱口边上，背对着你，两条腿垂在水面上。他数了一遍灯芯，又数了一遍自己的手指，数到七就停了。\"我娘在渡口坐着。\"他说完，往水里滑下去，没有回头。）"
+      },
+      { "now": "the_child_came_up(player)" }
+    ]
+  },
+  {
+    "id": "lantern_you_take_it_after_he_came_up",
+    "meaning": "守到孩子上来之后又把灯拿走：他有了回来的路，你把它拿走了——第四种收场",
+    "who": "loc:swamp_wreck",
+    "when": { "saw": "player: take(thing=item:wreck_lantern)" },
+    "if": [
+      { "fact": "the_child_came_up(player)" },
+      { "fact": "you_saw_who_comes_back(player)" },
+      { "fact": "not you_took_the_wreck_lamp(player)" }
+    ],
+    "then": [
+      {
+        "say": "{tell: player: take(thing=item:wreck_lantern)}",
+        "to": "player",
+        "narration": true,
+        "text": "（灯在你手里。舱口黑下去的那一下，水里数数的声音停了。过了很久，船那边才传来一声很轻的响动，像有什么东西贴着船板滑回水里。他没有喊。）"
+      },
+      { "now": "you_took_the_wreck_lamp(player)" },
+      { "now": "the_wreck_has_been_dark_since(player)" },
+      { "now": "he_lost_the_light_you_kept(player)" }
+    ]
+  },
+  {
+    "id": "lantern_you_take_it_away",
+    "meaning": "把灯拿走：舱口黑掉，台阶上那句话就成立了——不是“你拿走了一件东西”，是“你把路灭了”",
+    "who": "loc:swamp_wreck",
+    "when": { "saw": "player: take(thing=item:wreck_lantern)" },
+    "if": [ { "fact": "not you_took_the_wreck_lamp(player)" } ],
+    "then": [
+      {
+        "say": "{tell: player: take(thing=item:wreck_lantern)}",
+        "to": "player",
+        "narration": true,
+        "text": "（灯在你手里。走了十几步你回头——舱口是黑的，黑得比刚才深。水声还在，别的声音没有了。灯芯还是新的。今晚，本来还会有人来添油。）"
+      },
+      { "now": "you_took_the_wreck_lamp(player)" },
+      { "now": "the_wreck_has_been_dark_since(player)" }
+    ]
+  },
+  {
+    "id": "lantern_the_hold_is_dark_when_you_come_back",
+    "meaning": "拿走之后再回来站一会儿：舱口一直黑着（世界不责怪，只陈述）",
+    "who": "loc:swamp_wreck",
+    "when": { "tick": true },
+    "if": [
+      { "fact": "at(player, loc:swamp_wreck)" },
+      { "fact": "the_wreck_has_been_dark_since(player)" },
+      { "fact": "not at(item:wreck_lantern, loc:swamp_wreck)" },
+      { "fact": "not you_came_back_to_the_dark_hold(player)" }
+    ],
+    "then": [
+      {
+        "say": "{tell: player: wait(at=loc:swamp_wreck)}",
+        "to": "player",
+        "narration": true,
+        "text": "（舱口一直黑着。你站到天快亮，也没有脚步过来。水一下一下打在船板上，和那一夜一样。）"
+      },
+      { "now": "you_came_back_to_the_dark_hold(player)" }
+    ]
+  },
+  {
+    "id": "lantern_someone_keeps_it_burning",
+    "meaning": "守下来之后再打量：油比昨天多，灯是有人管的——孩子上来了，灯也就有人添",
+    "who": "item:wreck_lantern",
+    "when": { "saw": "player: look(on=$self)" },
+    "if": [
+      { "fact": "the_child_came_up(player)" },
+      { "fact": "not someone_keeps_the_lamp_lit(player)" }
+    ],
+    "then": [
+      {
+        "say": "{tell: player: look(on=$self)}",
+        "to": "player",
+        "narration": true,
+        "text": "（灯还亮着。油罐里的油比你头一回看见时多了一层，罐口边上又有新的泥印。你没有添过油。）"
+      },
+      { "now": "someone_keeps_the_lamp_lit(player)" }
+    ]
+  },
+  {
+    "id": "lantern_the_counting_starts_over",
+    "meaning": "不管那一路的第一句：你没有伸手，水里的数数从头开始——让等待有东西可看，而不是空拍",
+    "who": "loc:swamp_wreck",
+    "when": { "tick": true },
+    "if": [
+      { "fact": "at(player, loc:swamp_wreck)" },
+      {
+        "any": [
+          { "compare": "hour", "of": "world", "op": ">=", "to": 20 },
+          { "compare": "hour", "of": "world", "op": "<", "to": 6 }
+        ]
+      },
+      { "fact": "you_saw_the_small_handprints(player)" },
+      { "fact": "you_saw_who_comes_back(player)" },
+      { "fact": "at(item:wreck_lantern, loc:swamp_wreck)" },
+      { "fact": "not you_tended_the_lamp(player)" },
+      { "fact": "not the_oil_ran_out(player)" },
+      { "fact": "not the_counting_started_over(player)" }
+    ],
+    "then": [
+      {
+        "say": "{tell: player: wait(at=loc:swamp_wreck)}",
+        "to": "player",
+        "narration": true,
+        "text": "（水里数数的声音又从头开始了。数到七，停下，像是在等什么，然后再数。灯芯抖了一下。）"
+      },
+      { "now": "the_counting_started_over(player)" }
+    ]
+  },
+  {
+    "id": "lantern_the_counting_thins_out",
+    "meaning": "不管那一路的第二句：油见底，数数的声音低下去——不是新事实，是让玩家看见灯在不行了",
+    "who": "loc:swamp_wreck",
+    "when": { "tick": true },
+    "if": [
+      { "fact": "at(player, loc:swamp_wreck)" },
+      {
+        "any": [
+          { "compare": "hour", "of": "world", "op": ">=", "to": 20 },
+          { "compare": "hour", "of": "world", "op": "<", "to": 6 }
+        ]
+      },
+      { "fact": "you_saw_the_small_handprints(player)" },
+      { "fact": "you_saw_who_comes_back(player)" },
+      { "fact": "at(item:wreck_lantern, loc:swamp_wreck)" },
+      { "fact": "not you_tended_the_lamp(player)" },
+      { "fact": "not the_oil_ran_out(player)" },
+      { "fact": "the_counting_started_over(player)" },
+      { "compare": "lantern_nights", "of": "player", "op": ">=", "to": 3 },
+      { "fact": "not the_counting_thinned_out(player)" }
+    ],
+    "then": [
+      {
+        "say": "{tell: player: wait(at=loc:swamp_wreck)}",
+        "to": "player",
+        "narration": true,
+        "text": "（数数的声音低下去了。油罐见了底，灯芯烧出一截黑。水面上的亮圈缩到船板边上，只够照亮舱口那一小块。）"
+      },
+      { "now": "the_counting_thinned_out(player)" }
+    ]
+  },
+  {
+    "id": "lantern_the_oil_is_going",
+    "meaning": "不管那一路的第三句：油快没了，灯芯开始烧黑——最后一段等待也有一点变化",
+    "who": "loc:swamp_wreck",
+    "when": { "tick": true },
+    "if": [
+      { "fact": "at(player, loc:swamp_wreck)" },
+      {
+        "any": [
+          { "compare": "hour", "of": "world", "op": ">=", "to": 20 },
+          { "compare": "hour", "of": "world", "op": "<", "to": 6 }
+        ]
+      },
+      { "fact": "you_saw_the_small_handprints(player)" },
+      { "fact": "you_saw_who_comes_back(player)" },
+      { "fact": "at(item:wreck_lantern, loc:swamp_wreck)" },
+      { "fact": "not you_tended_the_lamp(player)" },
+      { "fact": "not the_oil_ran_out(player)" },
+      { "compare": "lantern_nights", "of": "player", "op": ">=", "to": 6 },
+      { "fact": "not the_oil_is_going(player)" }
+    ],
+    "then": [
+      {
+        "say": "{tell: player: wait(at=loc:swamp_wreck)}",
+        "to": "player",
+        "narration": true,
+        "text": "（灯芯开始烧黑了。你凑近看，油罐里只剩一层底，晃一晃才漫上来。舱口那一圈亮缩到巴掌大。）"
+      },
+      { "now": "the_oil_is_going(player)" }
+    ]
+  },
+  {
+    "id": "lantern_he_comes_again",
+    "meaning": "守住的第二夜：他又上来，坐得久一点，留下一小截打了两个结的绳子——不给结论，只留一件看得见的东西",
+    "who": "loc:swamp_wreck",
+    "when": { "tick": true },
+    "if": [
+      { "fact": "at(player, loc:swamp_wreck)" },
+      {
+        "any": [
+          { "compare": "hour", "of": "world", "op": ">=", "to": 20 },
+          { "compare": "hour", "of": "world", "op": "<", "to": 6 }
+        ]
+      },
+      { "fact": "the_child_came_up(player)" },
+      { "fact": "at(item:wreck_lantern, loc:swamp_wreck)" },
+      { "fact": "not you_saw_him_again(player)" }
+    ],
+    "then": [
+      {
+        "say": "{tell: player: wait(at=loc:swamp_wreck)}",
+        "to": "player",
+        "narration": true,
+        "text": "（他又上来了。这一次他在灯边坐得久一点，把手里攥着的一小截绳子放在船板上，又下去了。绳子上打着两个结。）"
+      },
+      { "now": "you_saw_him_again(player)" }
+    ]
+  },
+  {
+    "id": "lantern_the_knotted_cord",
+    "meaning": "第二夜之后打量灯：灯底下多了一小截打了两个结的绳子——和渡口女人包袱上的结一样（不点明）",
+    "who": "item:wreck_lantern",
+    "when": { "saw": "player: look(on=$self)" },
+    "if": [
+      { "fact": "you_saw_him_again(player)" },
+      { "fact": "the_child_came_up(player)" },
+      { "fact": "not you_found_the_knotted_cord(player)" }
+    ],
+    "then": [
+      {
+        "say": "{tell: player: look(on=$self)}",
+        "to": "player",
+        "narration": true,
+        "text": "（灯底下多了一小截绳子，打了两个结，结在侧面。绳头磨得发白。你没有动它——它放在那儿，像是留给谁看的。）"
+      },
+      { "now": "you_found_the_knotted_cord(player)" }
+    ]
+  },
+  {
+    "id": "lantern_counts_the_nights",
+    "meaning": "没人管的灯会自己烧完：每拍加一，有上限（上限就是它的终止条件）；守下来的人不算这一档",
+    "who": "loc:swamp_wreck",
+    "when": { "tick": true },
+    "if": [
+      { "fact": "you_saw_the_small_handprints(player)" },
+      { "fact": "at(item:wreck_lantern, loc:swamp_wreck)" },
+      { "fact": "not you_tended_the_lamp(player)" },
+      { "compare": "lantern_nights", "of": "player", "op": "<", "to": 8 },
+      {
+        "any": [
+          { "compare": "hour", "of": "world", "op": ">=", "to": 20 },
+          { "compare": "hour", "of": "world", "op": "<", "to": 6 }
+        ]
+      }
+    ],
+    "then": [ { "add": "lantern_nights", "of": "player", "by": 1 } ]
+  },
+  {
+    "id": "lantern_the_oil_runs_out",
+    "meaning": "八拍之后油尽：没人添油，灯自己灭——世界自己往前走，不惩罚玩家",
+    "who": "loc:swamp_wreck",
+    "when": { "tick": true },
+    "if": [
+      { "fact": "at(item:wreck_lantern, loc:swamp_wreck)" },
+      { "fact": "not you_tended_the_lamp(player)" },
+      { "fact": "not the_oil_ran_out(player)" },
+      { "compare": "lantern_nights", "of": "player", "op": ">=", "to": 8 },
+      {
+        "any": [
+          { "compare": "hour", "of": "world", "op": ">=", "to": 20 },
+          { "compare": "hour", "of": "world", "op": "<", "to": 6 }
+        ]
+      }
+    ],
+    "then": [
+      {
+        "say": "{tell: player: wait(at=loc:swamp_wreck)}",
+        "to": "player",
+        "narration": true,
+        "text": "（船那边忽然亮了一下，比刚才亮，然后又暗下去。等你走到近处，灯芯已经矮到碗底了。油罐是空的。）"
+      },
+      { "now": "the_oil_ran_out(player)" }
+    ]
+  },
+  {
+    "id": "lantern_morja_says_it_was_left_for_someone",
+    "meaning": "问莫尔佳：她说这条船的事，但把“留给谁”留成一句不解释的话",
+    "who": "char:witch",
+    "when": { "heard": "{greet: $what}" },
+    "if": [ { "fact": "not morja_told_you_about_the_lamp(player)" } ],
+    "then": [
+      {
+        "say": "{greet ponder: $what}",
+        "to": "player",
+        "text": "（她把手里的豆子往盆里一推。）灯是我看着他们挂上去的。（她指了指东边。）三个人上岸，两个往北。第三个没走多远就回来了——他要等他娘。灯亮着，他就知道该往哪儿回。"
+      },
+      { "now": "morja_told_you_about_the_lamp(player)" }
+    ]
+  },
+  {
+    "id": "lantern_morja_knows_you_took_it",
+    "meaning": "拿走灯之后再见她：她不骂，只说一句“那是留给人的”",
+    "who": "char:witch",
+    "when": { "heard": "{greet: $what}" },
+    "if": [
+      { "fact": "you_took_the_wreck_lamp(player)" },
+      { "fact": "not he_lost_the_light_you_kept(player)" },
+      { "fact": "not morja_knows_you_took_the_lamp(player)" }
+    ],
+    "then": [
+      {
+        "say": "{greet stare: $what}",
+        "to": "player",
+        "text": "（她看了一眼你的手，没有问。）你拿了那盏灯。（她把盆端起来。）那盏灯不是给活人照路的，是给回来的人认地方的。你要是拿走了，就别再回去——回去也没有用。"
+      },
+      { "now": "morja_knows_you_took_the_lamp(player)" }
+    ]
+  },
+  {
+    "id": "lantern_the_woman_at_the_wharf_saw_the_boat",
+    "meaning": "渡口那个等船的女人：她看见过那条船，没点灯——这条把“船”接到她身上，不解释她等的是哪条",
+    "who": "char:waiting_woman",
+    "when": { "heard": "{greet: $what}" },
+    "if": [ { "fact": "not she_told_you_about_the_boat(player)" } ],
+    "then": [
+      {
+        "say": "{greet sigh: $what}",
+        "to": "player",
+        "text": "（她没有回头。）前天夜里，有一条船往上游去了。没点灯。（她把手往袖子里收了收。）我在这儿坐了三年，头一回看见有船不点灯。船上有人咳嗽，是小的那种咳。"
+      },
+      { "now": "she_told_you_about_the_boat(player)" }
+    ]
+  },
+  {
+    "id": "lantern_the_beggar_counted_them",
+    "meaning": "城门口的人：两个湿衣服的人进过城，没登记——这是“另外两个人”的下落，只有一半",
+    "who": "char:beggar",
+    "when": { "heard": "{greet: $what}" },
+    "if": [
+      { "fact": "she_told_you_about_the_boat(player)" },
+      { "fact": "not beggar_told_you_about_the_wet_men(player)" }
+    ],
+    "then": [
+      {
+        "say": "{greet sigh: $what}",
+        "to": "player",
+        "text": "（他把毯子往上提了提。）前天夜里有两个浑身湿的人进城。（他伸出两根手指，又收回去一根。）现在看是一个。另一个进去了就没出来——我数着呢。"
+      },
+      { "now": "beggar_told_you_about_the_wet_men(player)" }
+    ]
+  },
+  {
+    "id": "lantern_the_fisherman_found_a_small_boot",
+    "meaning": "跨线回声（渔夫老塞）：他捞上来的东西里有一只是小孩的鞋——他没扔，搁在船板底下。和 b8 枯树上的那只小鞋不是同一只",
+    "who": "char:fisherman",
+    "when": { "heard": "{greet: $what}" },
+    "if": [
+      { "fact": "the_child_came_up(player)" },
+      { "fact": "you_saw_who_comes_back(player)" },
+      { "fact": "not he_told_you_about_the_small_boot(player)" }
+    ],
+    "then": [
+      {
+        "say": "{greet sigh: $what}",
+        "to": "player",
+        "text": "（他把网放下，往东边看了一眼。）前些天我捞上来一只鞋。小孩的号，鞋底纳得很密，是有人一针一针缝的。（他看了看河。）我没扔。搁在船板底下了。"
+      },
+      { "now": "he_told_you_about_the_small_boot(player)" }
+    ]
+  },
+  {
+    "id": "lantern_the_lost_man_saw_the_light",
+    "meaning": "跨线回声（b8 的走丢的人）：他在沼泽里见过这盏灯，朝它走，它总在前面——他不认识那盏灯，也不知道谁在添油",
+    "who": "char:lost_traveler",
+    "when": { "heard": "{greet: $what}" },
+    "if": [
+      { "fact": "the_lost_man_came_back(player)" },
+      { "fact": "marta_saw_the_man_from_the_caravan(player)" },
+      { "fact": "not the_lost_man_told_about_the_light(player)" }
+    ],
+    "then": [
+      {
+        "say": "{greet sigh: $what}",
+        "to": "player",
+        "text": "（他捧着碗，没有喝。）我在沼泽里的时候，夜里看见过一点亮。我朝它走，它总在前面。后来我坐下不动，它就不见了。（他低头看了看碗。）原来它一直在那儿。"
+      },
+      { "now": "the_lost_man_told_about_the_light(player)" }
+    ]
+  },
+  {
+    "id": "lantern_the_innkeeper_heard_the_counting",
+    "meaning": "客栈的回声（第二处）：有人从沼泽那边回来说夜里有孩子数数——她没敢问是谁",
+    "who": "char:innkeeper",
+    "when": { "heard": "{greet: $what}" },
+    "if": [
+      { "fact": "the_child_came_up(player)" },
+      { "fact": "not marta_told_you_about_the_counting(player)" }
+    ],
+    "then": [
+      {
+        "say": "{greet sigh: $what}",
+        "to": "player",
+        "text": "（她一边擦桌子一边说，声音不高。）这两天有人从沼泽那边回来，说夜里有小孩子在数数，数到七就停。（她把抹布搭在肩上。）我没敢问。问了他也不会说。）"
+      },
+      { "now": "marta_told_you_about_the_counting(player)" }
+    ]
+  },
+  {
+    "id": "lantern_the_innkeeper_remembers_the_knocking",
+    "meaning": "客栈的回声：她也见过那两个湿衣服的人，但她没敢说哪个门子夜里不查",
+    "who": "char:innkeeper",
+    "when": { "heard": "{greet: $what}" },
+    "if": [
+      { "fact": "beggar_told_you_about_the_wet_men(player)" },
+      { "fact": "not marta_told_you_about_the_knocking(player)" }
+    ],
+    "then": [
+      {
+        "say": "{greet stare: $what}",
+        "to": "player",
+        "text": "（她一边擦桌子一边说，声音压得很低。）前天夜里有人敲后门，两个，浑身湿的。他们没进来，只问了一句话——城里哪个门子夜里不查。（她把抹布搭在肩上。）我告诉他们我不认识门子。我谁也不认识。"
+      },
+      { "now": "marta_told_you_about_the_knocking(player)" }
+    ]
+  },
+  {
+    "id": "lantern_morja_knows_what_taking_it_cost",
+    "meaning": "守到孩子上来之后又拿走：莫尔佳不骂，只说他会再摸回来、会更慢",
+    "who": "char:witch",
+    "when": { "heard": "{greet: $what}" },
+    "if": [
+      { "fact": "he_lost_the_light_you_kept(player)" },
+      { "fact": "not morja_knows_what_taking_it_cost(player)" }
+    ],
+    "then": [
+      {
+        "say": "{greet stare: $what}",
+        "to": "player",
+        "text": "（她看着你的手，没有问那盏灯。）他上来了，你看见了。那你还拿走它。（她把豆子倒回袋子里。）灯不是给他照路的，是给他认地方的。他会再摸回来，只是会更慢——你要有本事，就哪天把它放回去。"
+      },
+      { "now": "morja_knows_what_taking_it_cost(player)" }
+    ]
+  },
+  {
+    "id": "lantern_the_water_has_gone_quiet",
+    "meaning": "第四种收场之后：渡口的女人发现夜里没有数数的声音了——她不知道是你拿走的",
+    "who": "char:waiting_woman",
+    "when": { "heard": "{greet: $what}" },
+    "if": [
+      { "fact": "he_lost_the_light_you_kept(player)" },
+      { "fact": "not she_noticed_the_quiet(player)" }
+    ],
+    "then": [
+      {
+        "say": "{greet sigh: $what}",
+        "to": "player",
+        "text": "（她朝上游看了很久。）前两天夜里还有数数的声音，昨天夜里没有了。（她把手按在包袱上。）我坐着等到天亮，一声也没有。是我耳朵坏了，还是它走了？"
+      },
+      { "now": "she_noticed_the_quiet(player)" }
+    ]
+  },
+  {
+    "id": "lantern_she_says_what_she_waits_for",
+    "meaning": "孩子上来过之后到渡口：她不认也不否认“是不是孩子的娘”，只把话题推回“等”这件事（a3 写的口径：世界不替玩家把两个人合成一个）",
+    "who": "char:waiting_woman",
+    "when": { "tick": true },
+    "if": [
+      { "fact": "the_child_came_up(player)" },
+      { "fact": "not she_said_what_she_waits_for(player)" }
+    ],
+    "then": [
+      {
+        "say": "{tell: player: wait(at=loc:east_bank_wharf)}",
+        "to": "player",
+        "narration": true,
+        "text": "（她低头看了看自己那只包袱，把针从衣襟上取下来，又别回去。）「渡口夜里冷。谁坐在那儿都得裹着。」（她把包袱往身边挪了挪。）「我等船。等了三年。」"
+      },
+      { "now": "she_said_what_she_waits_for(player)" }
+    ]
+  },
+  {
+    "id": "lantern_she_heard_it_too",
+    "meaning": "不跟她打招呼、只是打量她：她也听见了数数——试玩 17 的玩家问她“你是谁”，这句就永远不响；打量是另一种问法",
+    "who": "char:waiting_woman",
+    "when": { "saw": "$who: look(on=$self)" },
+    "if": [
+      { "fact": "the_child_came_up(player)" },
+      { "fact": "you_saw_who_comes_back(player)" },
+      { "fact": "not she_heard_counting_on_the_water(player)" }
+    ],
+    "then": [
+      {
+        "say": "{tell: $who: look(on=$self)}",
+        "to": "player",
+        "text": "（她没有回头。她的手按在包袱上，拇指来回搓着绳头。）昨天夜里水上有数数的声音。数到七就停。我听见了。"
+      },
+      { "now": "she_heard_counting_on_the_water(player)" }
+    ]
+  },
+  {
+    "id": "lantern_the_wharf_is_empty_because_she_left",
+    "meaning": "渡口空着：她已经往上走了（她自己的时间到了，不是玩家迟到）——告诉她去了河滩，别让玩家对着空渡口找",
+    "who": "loc:east_bank_wharf",
+    "when": { "tick": true },
+    "if": [
+      { "fact": "at(player, loc:east_bank_wharf)" },
+      { "fact": "gave_up(char:waiting_woman)" },
+      { "fact": "you_found_the_knotted_cord(player)" },
+      { "fact": "not you_heard_where_she_went(player)" }
+    ],
+    "then": [
+      {
+        "say": "{tell: player: wait(at=loc:east_bank_wharf)}",
+        "to": "player",
+        "narration": true,
+        "text": "（渡口空着。包袱不在，石头上只剩一圈压过的印子。有人说她往上游走了，这会儿在河滩那边坐着。）"
+      },
+      { "now": "you_heard_where_she_went(player)" }
+    ]
+  },
+  {
+    "id": "lantern_she_recognises_the_knots",
+    "meaning": "把打了两个结的绳子说给渡口的女人听：她低头看自己的包袱——上面正是两个结。不点明。",
+    "who": "char:waiting_woman",
+    "when": { "heard": "{greet: $what}" },
+    "if": [
+      { "fact": "you_found_the_knotted_cord(player)" },
+      { "fact": "the_child_came_up(player)" },
+      { "fact": "not she_heard_about_the_knots(player)" }
+    ],
+    "then": [
+      {
+        "say": "{greet stare: $what}",
+        "to": "player",
+        "text": "（她低头看了看自己的包袱。包袱上是两个结，结在侧面。）……你说，那绳子上打了几个结？（她把手按在包袱上，没有等你答。）"
+      },
+      { "now": "she_heard_about_the_knots(player)" }
+    ]
+  },
+  {
+    "id": "lantern_the_woman_hears_him_counting",
+    "meaning": "渡口女人的回声：孩子上来过之后，她夜里听见水上有数数的声音——她等的不是那条船，但她也说不清",
+    "who": "char:waiting_woman",
+    "when": { "heard": "{greet: $what}" },
+    "if": [
+      { "fact": "the_child_came_up(player)" },
+      { "fact": "you_saw_who_comes_back(player)" },
+      { "fact": "not she_heard_counting_on_the_water(player)" }
+    ],
+    "then": [
+      {
+        "say": "{greet sigh: $what}",
+        "to": "player",
+        "text": "（她没有回头，声音比平常低。）这两天夜里，水上有很小的声音在数数。数到七就停。（她把手按在包袱上。）我没应。我怕一应，它就不数了。"
+      },
+      { "now": "she_heard_counting_on_the_water(player)" }
+    ]
+  },
+  {
+    "id": "lantern_morja_hears_the_light_went_out",
+    "meaning": "油尽之后问莫尔佳：她不骂人，只说“那他就找不着了”",
+    "who": "char:witch",
+    "when": { "heard": "{greet: $what}" },
+    "if": [
+      { "fact": "the_oil_ran_out(player)" },
+      { "fact": "not morja_knows_the_light_went_out(player)" }
+    ],
+    "then": [
+      {
+        "say": "{greet stare: $what}",
+        "to": "player",
+        "text": "（她停下手里的活。）灭了？（她把豆子一颗一颗捡回盆里。）那就找不着了。那盏灯不是照路的，是让人认得回来的那一点亮。（她没有抬头。）你站着看了它那么多天，也没给它添一口油。"
+      },
+      { "now": "morja_knows_the_light_went_out(player)" }
+    ]
+  },
+  {
+    "id": "lantern_morja_knows_he_came_up",
+    "meaning": "守下来之后问莫尔佳：她只说“他肯上来，是灯还亮着”",
+    "who": "char:witch",
+    "when": { "heard": "{greet: $what}" },
+    "if": [
+      { "fact": "the_child_came_up(player)" },
+      { "fact": "not morja_knows_he_came_up(player)" }
+    ],
+    "then": [
+      {
+        "say": "{greet ponder: $what}",
+        "to": "player",
+        "text": "（她往东边看了一眼。）他上来了。（她把盆推到一边。）灯还亮着，他就不怕。你要是哪天把灯挪了地方，他就又得从头摸回来。"
+      },
+      { "now": "morja_knows_he_came_up(player)" }
+    ]
+  },
+  {
+    "id": "lantern_you_put_it_back",
+    "meaning": "拿走之后又把灯放回舱口：东西可以还回去，做过的事不会被抹掉——留给下一个走到这里的人",
+    "who": "loc:swamp_wreck",
+    "when": { "saw": "player: drop(thing=item:wreck_lantern)" },
+    "if": [
+      { "fact": "he_lost_the_light_you_kept(player)" },
+      { "fact": "not you_put_the_lamp_back(player)" }
+    ],
+    "then": [
+      {
+        "say": "{tell: player: drop(thing=item:wreck_lantern)}",
+        "to": "player",
+        "narration": true,
+        "text": "（你把灯挂回舱口。火苗抖了很久，才又站稳。你在船边等到天亮，水里没有再数数。走的时候回头看了一眼——那一点亮还在，给下一个走到这里的人。）"
+      },
+      { "now": "you_put_the_lamp_back(player)" }
+    ]
+  },
+  {
+    "id": "lantern_morja_knows_you_put_it_back",
+    "meaning": "放回去之后再见莫尔佳：她说灯是给回来的人认地方的，他这一夜没认出来，下一个人会",
+    "who": "char:witch",
+    "when": { "heard": "{greet: $what}" },
+    "if": [
+      { "fact": "you_put_the_lamp_back(player)" },
+      { "fact": "the_child_came_up(player)" },
+      { "fact": "not morja_knows_you_put_it_back(player)" }
+    ],
+    "then": [
+      {
+        "say": "{greet ponder: $what}",
+        "to": "player",
+        "text": "（她往东边看了一眼。）放回去了？（她把盆端起来。）灯是给回来的人认地方的。他这一夜没认出来，下一个人会。"
+      },
+      { "now": "morja_knows_you_put_it_back(player)" }
+    ]
+  },
+  {
+    "id": "lantern_the_rumor_at_the_fork",
+    "meaning": "入口三（村里最稳的一条）：玩家在岔口做任何一件花时间的事，都会听见这句低声的传闻——不必先跟谁说话",
+    "who": "loc:village_road_fork",
+    "when": { "tick": true },
+    "if": [
+      { "fact": "at(player, loc:village_road_fork)" },
+      { "fact": "not you_heard_about_the_lamp_from_the_village(player)" }
+    ],
+    "then": [
+      {
+        "say": "{tell: player: wait(at=loc:village_road_fork)}",
+        "to": "player",
+        "narration": true,
+        "text": "（岔口有人低声说：南边沼泽里前几夜有灯。不是船上带的，是挂在船壳子上的，天亮才灭。从南野那条小路进去，走到脚底下发软的地方。说的人不肯多讲。）"
+      },
+      { "now": "you_heard_about_the_lamp_from_the_village(player)" }
+    ]
+  },
+  {
+    "id": "lantern_xiaodi_says_it_on_her_own",
+    "meaning": "入口二（村里，可靠那条）：玩家在岔口做任何一件花时间的事，小蒂都会自己提一句——现实里的玩家多半直接问她，不会先打招呼",
+    "who": "char:child_ti",
+    "when": { "tick": true },
+    "if": [
+      { "fact": "not you_heard_about_the_lamp_from_the_village(player)" },
+      { "fact": "not you_saw_the_small_handprints(player)" }
+    ],
+    "then": [
+      {
+        "say": "{tell: player: wait(at=loc:village_road_fork)}",
+        "to": "player",
+        "narration": true,
+        "text": "（小蒂跟了两步，声音压得很低。）南边沼泽里头，前几夜有灯。不是船上带的，是挂在船壳子上的，天亮才灭。（她往南边抬了抬下巴。）顺着南野那条小路走，走到脚底下发软的地方。"
+      },
+      { "now": "you_heard_about_the_lamp_from_the_village(player)" }
+    ]
+  },
+  {
+    "id": "lantern_xiaodi_knows_a_light_in_the_marsh",
+    "meaning": "入口一（村里）：小蒂是玩家开局就会碰到的人——她把“南边沼泽里有灯”说出来，不解释那是什么",
+    "who": "char:child_ti",
+    "when": { "heard": "{greet: $what}" },
+    "if": [
+      { "fact": "not you_heard_about_the_lamp_from_the_village(player)" },
+      { "fact": "not you_took_the_wreck_lamp(player)" },
+      { "fact": "not you_saw_the_small_handprints(player)" }
+    ],
+    "then": [
+      {
+        "say": "{greet ponder: $what}",
+        "to": "player",
+        "text": "（她把声音压得很低，往南边看了一眼。）沼泽里头，前几夜有灯。不是船上带的，是挂在船壳子上的，天亮才灭。（她用脚尖在地上划了一道。）顺着南野那条路一直走，走到脚底下发软的地方就是了。"
+      },
+      { "now": "you_heard_about_the_lamp_from_the_village(player)" }
+    ]
+  },
+  {
+    "id": "lantern_the_fisherman_saw_it_on_the_water",
+    "meaning": "入口二（河边）：老塞天天看河，他看见过那点光，也知道那不是给活人照路的",
+    "who": "char:fisherman",
+    "when": { "heard": "{greet: $what}" },
+    "if": [ { "fact": "not you_heard_about_the_lamp_from_the_water(player)" } ],
+    "then": [
+      {
+        "say": "{greet sigh: $what}",
+        "to": "player",
+        "text": "（他把网放下，往东边抬了抬下巴。）河上看得见。沼泽最里头，夜里有一点亮，天亮就没了，挂在一截船壳子上。（他压低声音。）那种光不是给活人照路的。你要去，天亮前回来。"
+      },
+      { "now": "you_heard_about_the_lamp_from_the_water(player)" }
+    ]
+  }
+]

@@ -379,9 +379,13 @@
       ],
       "then": [
         {
-          "say": "{answer frown: not feels($who, $mood)}"
+          "say": "{answer nod: not feels($who, $mood)}",
+          "to": "player",
+          "narration": true,
+          "text": "（他想了想，没有马上答。）说不上来。"
         }
-      ]
+      ],
+      "meaning": "问他心情而事实为假：不否认，岔开一句（narration 只给玩家看旁白，句子仍进记忆）"
     },
     {
       "id": "ask_likes_yes",
@@ -418,6 +422,34 @@
       ]
     },
     {
+      "id": "ask_knows_yes_i_know_it_too",
+      "who": "trait:person",
+      "when": {
+        "heard": "{ask: knows($who, $secret)}"
+      },
+      "if": [
+        {
+          "fact": "knows($who, $secret)"
+        },
+        {
+          "fact": "knows($self, $secret)"
+        },
+        {
+          "fact": "at($who, $where)"
+        }
+      ],
+      "then": [
+        {
+          "say": "{answer nod: knows($who, $secret)}",
+          "text": "（点头）知道。"
+        },
+        {
+          "lead": "story:main"
+        }
+      ],
+      "meaning": "被问「X 知不知道 Y」，而我自己也知道 Y：认一句「知道」，别把问题原样念回去，话头照样引到主线上。这条盖住的正是 `characters.json` 的 `person_who_knows_something_says_so` 说的那一句（「X 知道 Y」）——句子的谓词还在 `say` 里（replies 仍记事实），玩家看到的字换成 `text`。多出来的 `at($who, $where)` 有两个用处：问的人得是世上一个具体的人（`?` 没有 at 事实，所以「谁知道」那种问法不会走到这里），以及让这条比那条多一条条件、排在它前面。"
+    },
+    {
       "id": "ask_knows_yes",
       "who": "trait:person",
       "when": {
@@ -430,7 +462,8 @@
       ],
       "then": [
         {
-          "say": "{answer nod: knows($who, $secret)}"
+          "say": "{answer nod: knows($who, $secret)}",
+          "text": "（点头）知道。"
         }
       ]
     },
@@ -447,7 +480,8 @@
       ],
       "then": [
         {
-          "say": "{answer frown: not knows($who, $secret)}"
+          "say": "{answer frown: not knows($who, $secret)}",
+          "text": "（摇头）不知道。"
         }
       ]
     },
@@ -861,14 +895,15 @@
       },
       "if": [
         {
-          "fact": "knows($who, $secret)"
+          "fact": "knows($self, $secret)"
         }
       ],
       "then": [
         {
-          "say": "{tell: knows($who, $secret)}"
+          "say": "{tell: knows($self, $secret)}"
         }
-      ]
+      ],
+      "meaning": "被问「谁知道X」，而我自己就知道：答「我知道X」。**以前 if 写的是 `knows($who, $secret)`，而 `$who` 在 heard 里没绑**（问法是 `?`）——于是它去事实里捞「随便哪个知道的人」，谁先被捞到就念谁的名字：`secret:bridge_toll` 只由戈姆知道，于是老鸦也答「戈姆知道石桥的规矩」。指针文件把戈姆那条删干净了，这句话还是它说的（第 9 轮）。现在只认自己：自己不知道时，名字只能由 `who_knows_pointers.json` 里那些「是人」的指针给；没有就落到「这事儿没人知道」。"
     },
     {
       "id": "ask_open_who_knows_nobody",
@@ -978,16 +1013,54 @@
       ]
     },
     {
+      "id": "ask_fears_no_names_the_real_one",
+      "who": "trait:person",
+      "when": {
+        "heard": "{ask: fears($self, $fear)}"
+      },
+      "if": [
+        {
+          "fact": "fears($self, $actual)"
+        }
+      ],
+      "then": [
+        {
+          "say": "{answer frown: not fears($self, $fear)}",
+          "text": "（摇头）我怕的不是这个。"
+        },
+        {
+          "say": "{tell: fears($self, $actual)}"
+        }
+      ],
+      "meaning": "被问「你怕某件事吗」，而她确实有怕的事：先摇头否认这一件，再把自己真正怕的那一件说出来——不把问题念回去，还多给玩家一样东西。第 9 轮试玩：问玛尔塔「账上有一笔对不上」，她只答「我不怕账上有一笔对不上」。"
+    },
+    {
       "id": "ask_fears_no",
+      "who": "trait:person",
+      "when": {
+        "heard": "{ask: fears($self, $fear)}"
+      },
+      "then": [
+        {
+          "say": "{answer frown: not fears($self, $fear)}",
+          "text": "（摇头）我怕的不是这个。"
+        }
+      ],
+      "meaning": "被问「你怕某件事吗」，她确实不怕，也没有别的可说：摇头，不把问题原样念回去。"
+    },
+    {
+      "id": "ask_fears_no_about_another",
       "who": "trait:person",
       "when": {
         "heard": "{ask: fears($who, $fear)}"
       },
       "then": [
         {
-          "say": "{answer frown: not fears($who, $fear)}"
+          "say": "{answer frown: not fears($who, $fear)}",
+          "text": "（摇头）不是这个。"
         }
-      ]
+      ],
+      "meaning": "问的是别人的怕（$who 不是正在说话的人）：只否认，不把问题念回去。"
     },
     {
       "id": "ask_open_fears_found",

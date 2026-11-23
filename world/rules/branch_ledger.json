@@ -55,6 +55,32 @@
       ]
     },
     {
+      "id": "ledger_leaving_man_speaks_while_you_read_the_notice",
+      "meaning": "读界石上那张告示的那一拍，老周就在车边：他不解释文字，只报告自己停了三天。挂在这只读这个动作上，不等招呼——招呼那一拍他身上的新闻/问来意规则条件更多，读反应排不上",
+      "who": "char:leaving_man",
+      "when": {
+        "saw": "player: read(on=item:village_notice)"
+      },
+      "if": [
+        {
+          "fact": "at($self, loc:village_road_north)"
+        },
+        {
+          "fact": "not spoke_about_village_notice_to_leaving_man($self)"
+        }
+      ],
+      "then": [
+        {
+          "say": "{tell: at($self, loc:village_road_north)}",
+          "to": "player",
+          "text": "（他从车底下看了那张纸一眼，又低下头。）照它上面写的，我这车不该在这儿停。（他用袖子擦了擦车轴。）我停了三天了。"
+        },
+        {
+          "now": "spoke_about_village_notice_to_leaving_man($self)"
+        }
+      ]
+    },
+    {
       "id": "ledger_collector_denies_and_holds_on_to_the_book",
       "meaning": "第一次被问账，佩尔还是否认，但把本子往怀里收了收——这是玩家头一回看见那本子有分量",
       "who": "char:tax_collector",
@@ -214,6 +240,9 @@
         },
         {
           "fact": "not read(player, item:tax_ledger)"
+        },
+        {
+          "fact": "not tax_ledger_abandoned(player)"
         }
       ],
       "then": [
@@ -242,6 +271,9 @@
         },
         {
           "fact": "not saw_the_torn_page(player)"
+        },
+        {
+          "fact": "not tax_ledger_abandoned(player)"
         }
       ],
       "then": [
@@ -289,6 +321,9 @@
         },
         {
           "fact": "not tax_ledger_knows_the_ways(player)"
+        },
+        {
+          "fact": "not tax_ledger_abandoned(player)"
         }
       ],
       "then": [
@@ -369,6 +404,9 @@
         },
         {
           "fact": "not tax_ledger_sold_the_fields(player)"
+        },
+        {
+          "fact": "not tax_ledger_abandoned(player)"
         }
       ],
       "then": [
@@ -468,6 +506,9 @@
         },
         {
           "fact": "not tax_ledger_delayed(player)"
+        },
+        {
+          "fact": "not tax_ledger_abandoned(player)"
         }
       ],
       "then": [
@@ -483,7 +524,7 @@
     },
     {
       "id": "ledger_collector_gives_up_if_you_never_looked",
-      "meaning": "不管（还没看簿子）：玩家听过这件事、过了几天都没回来，佩尔自己收手",
+      "meaning": "不管（还没看簿子）：玩家听过这件事、过了几天都没回来，佩尔自己收手。这一条只把世界推进而不出声——佩尔标了 active，玩家不在市集时他照样在收摊，但不能隔着半张地图说话；玩家回到市集东头由 ledger_the_wrapped_book_is_at_the_stall 讲结果",
       "who": "char:tax_collector",
       "when": {
         "tick": true
@@ -522,11 +563,6 @@
       ],
       "then": [
         {
-          "say": "{tell: fears(char:tax_collector, dread:fields_lost)}",
-          "to": "player",
-          "text": "（他把本子用一块布包起来，绳结打了两道，然后坐下来，看着街。）今年不收了。谁问都说不收。（停了一下。）我在这儿等了三年，等的是上面一句话。等不到了。"
-        },
-        {
           "now": "tax_ledger_abandoned(player)"
         },
         {
@@ -536,7 +572,7 @@
     },
     {
       "id": "ledger_collector_gives_up_if_you_looked_and_left",
-      "meaning": "不管（看过簿子但没下文）：给了一天宽限，佩尔还是收手了",
+      "meaning": "不管（看过簿子但没下文）：给了一天宽限，佩尔还是收手了。同样不出声，只推世界",
       "who": "char:tax_collector",
       "when": {
         "tick": true
@@ -575,15 +611,37 @@
       ],
       "then": [
         {
-          "say": "{tell: fears(char:tax_collector, dread:fields_lost)}",
-          "to": "player",
-          "text": "（他把本子用一块布包起来，绳结打了两道，然后坐下来，看着街。）今年不收了。谁问都说不收。（停了一下。）我在这儿等了三年，等的是上面一句话。等不到了。"
-        },
-        {
           "now": "tax_ledger_abandoned(player)"
         },
         {
           "now": "fields_taken(char:steward)"
+        }
+      ]
+    },
+    {
+      "id": "ledger_the_wrapped_book_is_at_the_stall",
+      "meaning": "收手之后玩家回到市集东头：摊上的账簿不在了，脚边搁着一块布。收手是他自己做的，玩家只看见结果——话留给真的跟他打招呼的时候说",
+      "who": "loc:market_east",
+      "when": {
+        "tick": true
+      },
+      "if": [
+        {
+          "fact": "tax_ledger_abandoned(player)"
+        },
+        {
+          "fact": "not tax_ledger_saw_the_wrapped_book(player)"
+        }
+      ],
+      "then": [
+        {
+          "say": "{tell: at(player, loc:market_east)}",
+          "text": "（摊上那本厚簿子不在了。脚边搁着一块布，绳结打了两道，露出书脊的一角。他坐在摊后那条长凳上，没有招呼人，看着街口；有人过来问田的事，他抬手指了指城门的方向。）",
+          "to": "player",
+          "narration": true
+        },
+        {
+          "now": "tax_ledger_saw_the_wrapped_book(player)"
         }
       ]
     },
@@ -746,7 +804,7 @@
       "then": [
         {
           "say": "{greet: at(player, loc:market_east)}",
-          "text": "（布包放在脚边，绳子打了两道。）今年不收了。（他往街口看了一眼。）你要是还去柳渡，别跟他们说我在这儿。就说收账的死在路上了。"
+          "text": "（布包放在脚边，绳子打了两道。）今年不收了。（他往街口看了一眼。）我在这儿等了三年，等的是上面一句话。等不到了。（他把手在膝盖上按了按。）你要是还去柳渡，别跟他们说我在这儿。就说收账的死在路上了。"
         },
         {
           "now": "tax_ledger_thanked_you(char:tax_collector)"

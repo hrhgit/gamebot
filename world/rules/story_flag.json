@@ -1,0 +1,875 @@
+{
+  "about": "村口的旗：谁摘的、为什么摘、挂不挂回去。三件小事串成一条村里的线——它不解决主线，但它让村子有态度，而且玩家的选择留在世界里。",
+  "rules": [
+    {
+      "id": "flag_ti_saw_who_took_it_down",
+      "meaning": "打量小蒂，她已经知道旗的事被捅开了：说看见谁扛的梯子",
+      "who": "char:child_ti",
+      "when": {
+        "saw": "$who: look(on=$self)"
+      },
+      "if": [
+        {
+          "fact": "at($self, loc:village_road_fork)"
+        },
+        {
+          "fact": "not told_flag_witness($self)"
+        }
+      ],
+      "then": [
+        {
+          "say": "{tell: fears($self, char:steward)}",
+          "to": "player",
+          "text": "（她把声音压得很低。）谁摘的？恩德。天没亮，他扛着梯子往岔口走——我看见了。（她往箍桶铺那边瞟了一眼。）你别说是听我说的。"
+        },
+        {
+          "now": "told_flag_witness($self)"
+        },
+        {
+          "now": "knows(player, secret:flag_taken)"
+        }
+      ]
+    },
+    {
+      "id": "flag_cooper_admits_he_has_it",
+      "meaning": "恩德承认旗在他那儿，并说出为什么摘",
+      "who": "char:cooper",
+      "when": {
+        "saw": "$who: look(on=$self)"
+      },
+      "if": [
+        {
+          "fact": "at($self, loc:cooper)"
+        },
+        {
+          "fact": "knows(player, secret:flag_taken)"
+        },
+        {
+          "fact": "not told_flag_reason($self)"
+        }
+      ],
+      "then": [
+        {
+          "say": "{tell: fears($self, char:steward)}",
+          "to": "player",
+          "text": "（他把手里的桶箍放下，手在围裙上擦了两下。）旗在我这儿。……你别嚷嚷。挂着旗，全村就是替城里作了保。王上不出面，谁作保谁倒霉——我不替七十户人作保。"
+        },
+        {
+          "now": "told_flag_reason($self)"
+        }
+      ]
+    },
+    {
+      "id": "flag_marta_has_another_version",
+      "meaning": "玛尔塔说旗不是恩德自己要摘的：是城里来的人让他摘的",
+      "who": "char:innkeeper",
+      "when": {
+        "saw": "$who: look(on=$self)"
+      },
+      "if": [
+        {
+          "fact": "at($self, loc:inn)"
+        },
+        {
+          "fact": "knows(player, secret:flag_taken)"
+        },
+        {
+          "fact": "not told_flag_other_version($self)"
+        }
+      ],
+      "then": [
+        {
+          "say": "{tell: fears($self, char:steward)}",
+          "to": "player",
+          "text": "（她把手里的碗放下。）恩德？他那个人连梯子都扛不利索。（她压低声音。）是城里来的人让他摘的。他替人顶着——顶得还挺高兴，因为能跟人说“是我摘的”。"
+        },
+        {
+          "now": "told_flag_other_version($self)"
+        },
+        {
+          "now": "knows(player, secret:flag_other_version)"
+        }
+      ]
+    },
+    {
+      "id": "flag_ti_when_it_is_back_up",
+      "meaning": "旗挂回去之后，小蒂抬头看了",
+      "who": "char:child_ti",
+      "when": {
+        "saw": "$who: look(on=$self)"
+      },
+      "if": [
+        {
+          "fact": "at($self, loc:village_road_fork)"
+        },
+        {
+          "fact": "hoisted_the_flag(player)"
+        },
+        {
+          "fact": "not told_flag_relief($self)"
+        }
+      ],
+      "then": [
+        {
+          "say": "{tell: feels($self, mood:relieved)}",
+          "to": "player",
+          "text": "（她抬头看了一眼，很快又低下来。）旗回去了。（她踢了一下地上的石子。）我娘说别抬头看。我抬头了。"
+        },
+        {
+          "now": "told_flag_relief($self)"
+        }
+      ]
+    },
+    {
+      "id": "flag_cooper_after_it_is_back_up",
+      "meaning": "旗挂回去之后，恩德什么都不说，把桶箍敲紧一圈",
+      "who": "char:cooper",
+      "when": {
+        "saw": "$who: look(on=$self)"
+      },
+      "if": [
+        {
+          "fact": "at($self, loc:cooper)"
+        },
+        {
+          "fact": "hoisted_the_flag(player)"
+        },
+        {
+          "fact": "not told_flag_after($self)"
+        }
+      ],
+      "then": [
+        {
+          "say": "{tell: feels($self, mood:ashamed)}",
+          "to": "player",
+          "text": "（他往岔口那边看了一眼，没有抬头看杆顶。）……风大。（他把桶箍又敲紧了一圈，敲得很轻，怕它裂。）"
+        },
+        {
+          "now": "told_flag_after($self)"
+        }
+      ]
+    },
+    {
+      "id": "flag_marta_after_it_stays_bare",
+      "meaning": "杆子空着走了，玛尔塔只在收拾桌子时提一句",
+      "who": "char:innkeeper",
+      "when": {
+        "saw": "$who: look(on=$self)"
+      },
+      "if": [
+        {
+          "fact": "at($self, loc:inn)"
+        },
+        {
+          "fact": "left_the_pole_down(player)"
+        },
+        {
+          "fact": "not told_flag_bare($self)"
+        }
+      ],
+      "then": [
+        {
+          "say": "{tell: fears($self, char:steward)}",
+          "to": "player",
+          "text": "（她擦着桌子，没抬头。）杆子还空着。（抹布停了一下。）也好。风大，旗挂不住。"
+        },
+        {
+          "now": "told_flag_bare($self)"
+        }
+      ]
+    },
+    {
+      "id": "flag_leaving_man_waits_one_more_day",
+      "meaning": "旗挂回去了，老周决定再等一天",
+      "who": "char:leaving_man",
+      "when": {
+        "saw": "$who: look(on=$self)"
+      },
+      "if": [
+        {
+          "fact": "at($self, loc:village_road_north)"
+        },
+        {
+          "fact": "hoisted_the_flag(player)"
+        },
+        {
+          "fact": "not told_flag_wait($self)"
+        }
+      ],
+      "then": [
+        {
+          "say": "{tell: wants($self, mood:patience)}",
+          "to": "player",
+          "text": "（他把包袱往肩上提了提，又放下。）旗回去了。（他看着杆子。）那我再等一天。一天。"
+        },
+        {
+          "now": "told_flag_wait($self)"
+        }
+      ]
+    },
+    {
+      "id": "flag_cooper_names_the_man_from_the_city",
+      "meaning": "恩德说完理由，再打量他一次：他能说出那个人长什么样",
+      "who": "char:cooper",
+      "when": {
+        "saw": "$who: look(on=$self)"
+      },
+      "if": [
+        {
+          "fact": "at($self, loc:cooper)"
+        },
+        {
+          "fact": "told_flag_reason($self)"
+        },
+        {
+          "fact": "not told_flag_the_man($self)"
+        }
+      ],
+      "then": [
+        {
+          "say": "{tell: fears($self, char:steward)}",
+          "to": "player",
+          "text": "（他把手里的木片翻过来，用指甲刮上面的漆。）那人穿得挺体面，鞋上没有泥——一路骑过来的。（他压低声音。）他说他也是替人办事。办完就走，连水都没喝。"
+        },
+        {
+          "now": "told_flag_the_man($self)"
+        },
+        {
+          "now": "knows(player, secret:flag_the_man) "
+        }
+      ]
+    },
+    {
+      "id": "flag_marta_saw_the_cart",
+      "meaning": "玛尔塔说完另一个版本，再打量她一次：后院停过一辆车",
+      "who": "char:innkeeper",
+      "when": {
+        "saw": "$who: look(on=$self)"
+      },
+      "if": [
+        {
+          "fact": "at($self, loc:inn)"
+        },
+        {
+          "fact": "told_flag_other_version($self)"
+        },
+        {
+          "fact": "not told_flag_the_cart($self)"
+        }
+      ],
+      "then": [
+        {
+          "say": "{tell: fears($self, char:steward)}",
+          "to": "player",
+          "text": "（她往后面瞟了一眼。）那天夜里后院停过一辆车。车上的东西盖着布，压得很实。（她把抹布往肩上一搭。）我没去看。看了就得记住，记住了就得说。"
+        },
+        {
+          "now": "told_flag_the_cart($self)"
+        }
+      ]
+    },
+    {
+      "id": "flag_ti_asks_you_not_to_tell_her_mother",
+      "meaning": "旗挂回去之后，小蒂又说了一句：她怕她娘知道她抬头看过",
+      "who": "char:child_ti",
+      "when": {
+        "saw": "$who: look(on=$self)"
+      },
+      "if": [
+        {
+          "fact": "at($self, loc:village_road_fork)"
+        },
+        {
+          "fact": "told_flag_relief($self)"
+        },
+        {
+          "fact": "not told_flag_her_mother($self)"
+        }
+      ],
+      "then": [
+        {
+          "say": "{tell: fears($self, char:innkeeper)}",
+          "to": "player",
+          "text": "（她跟了两步，又停下。）你别跟我娘说我看过旗。（她低头踢土。）她说看的人会被记住。（停了停）被记住会怎么样？"
+        },
+        {
+          "now": "told_flag_her_mother($self)"
+        }
+      ]
+    },
+    {
+      "id": "zhou_says_he_goes_at_first_light",
+      "meaning": "第一次打量他：他把走的时候说清楚（这是这条线的钟开始走的地方）",
+      "who": "char:leaving_man",
+      "when": {
+        "saw": "$who: look(on=$self)"
+      },
+      "if": [
+        {
+          "fact": "at($self, loc:village_road_north)"
+        },
+        {
+          "fact": "not told_zhou_light($self)"
+        }
+      ],
+      "then": [
+        {
+          "say": "{tell: at($self, loc:village_road_north)}",
+          "to": "player",
+          "text": "（他直起腰，往院门那边抬了抬下巴。）天一亮就走。车明天得还，绳还得再捆一道。（他把脚边一小截绳子捡起来。）"
+        },
+        {
+          "now": "told_zhou_light($self)"
+        }
+      ]
+    },
+    {
+      "id": "zhou_waits_one_dawn_because_the_flag_is_back",
+      "meaning": "旗挂回去了：他说话的口气松了一点，答应多等一天（只一天）",
+      "who": "char:leaving_man",
+      "when": {
+        "tick": true
+      },
+      "if": [
+        {
+          "fact": "been(player, loc:village_road_north)"
+        },
+        {
+          "fact": "hoisted_the_flag(player)"
+        },
+        {
+          "fact": "not old_zhou_waited_a_dawn(player)"
+        },
+        {
+          "fact": "not old_zhou_left_the_village(player)"
+        },
+        {
+          "fact": "not old_zhou_stayed(player)"
+        },
+        {
+          "fact": "not tax_ledger_kept_the_fields(player)"
+        },
+        {
+          "compare": "hour",
+          "of": "world",
+          "op": "=",
+          "to": 5
+        }
+      ],
+      "then": [
+        {
+          "now": "old_zhou_waited_a_dawn(player)"
+        }
+      ]
+    },
+    {
+      "id": "zhou_leaves_the_dawn_after_waiting",
+      "meaning": "多等的那一天到了：他还是走了（旗能拖一天，拖不住一季）",
+      "who": "char:leaving_man",
+      "when": {
+        "tick": true
+      },
+      "if": [
+        {
+          "fact": "been(player, loc:village_road_north)"
+        },
+        {
+          "fact": "hoisted_the_flag(player)"
+        },
+        {
+          "fact": "old_zhou_waited_a_dawn(player)"
+        },
+        {
+          "fact": "not old_zhou_left_the_village(player)"
+        },
+        {
+          "fact": "not old_zhou_stayed(player)"
+        },
+        {
+          "fact": "not tax_ledger_kept_the_fields(player)"
+        },
+        {
+          "compare": "hour",
+          "of": "world",
+          "op": "=",
+          "to": 5
+        }
+      ],
+      "then": [
+        {
+          "do": "$self: move(to=loc:road_1)"
+        },
+        {
+          "now": "old_zhou_left_the_village(player)"
+        }
+      ]
+    },
+    {
+      "id": "zhou_leaves_with_the_pole_still_bare",
+      "meaning": "杆子空着：天一亮他就走了——没有人劝住他，也没有一块田留住他",
+      "who": "char:leaving_man",
+      "when": {
+        "tick": true
+      },
+      "if": [
+        {
+          "fact": "been(player, loc:village_road_north)"
+        },
+        {
+          "fact": "not hoisted_the_flag(player)"
+        },
+        {
+          "fact": "not old_zhou_left_the_village(player)"
+        },
+        {
+          "fact": "not old_zhou_stayed(player)"
+        },
+        {
+          "fact": "not tax_ledger_kept_the_fields(player)"
+        },
+        {
+          "compare": "hour",
+          "of": "world",
+          "op": "=",
+          "to": 5
+        }
+      ],
+      "then": [
+        {
+          "do": "$self: move(to=loc:road_1)"
+        },
+        {
+          "now": "old_zhou_left_the_village(player)"
+        }
+      ]
+    },
+    {
+      "id": "the_cart_is_gone_from_the_north_road",
+      "meaning": "走回来才看得见：车没了，只剩下车辙",
+      "who": "loc:village_road_north",
+      "when": {
+        "tick": true
+      },
+      "if": [
+        {
+          "fact": "old_zhou_left_the_village(player)"
+        },
+        {
+          "fact": "at(player, loc:village_road_north)"
+        },
+        {
+          "fact": "not you_saw_the_empty_north_road(player)"
+        }
+      ],
+      "then": [
+        {
+          "say": "{tell: at(player, loc:village_road_north)}",
+          "to": "player",
+          "narration": true,
+          "text": "（车不在了。地上还留着一道车辙，从院门口一直压到路口，压得很实。院门开着，里头空了。）"
+        },
+        {
+          "now": "you_saw_the_empty_north_road(player)"
+        }
+      ]
+    },
+    {
+      "id": "ti_says_the_leaving_man_took_the_pot",
+      "meaning": "小蒂的回声：她知道老周走了，也知道锅是借的",
+      "who": "char:child_ti",
+      "when": {
+        "saw": "$who: look(on=$self)"
+      },
+      "if": [
+        {
+          "fact": "old_zhou_left_the_village(player)"
+        },
+        {
+          "fact": "at($self, loc:village_road_fork)"
+        },
+        {
+          "fact": "not told_zhou_gone_ti($self)"
+        }
+      ],
+      "then": [
+        {
+          "say": "{tell: at($self, loc:village_road_fork)}",
+          "to": "player",
+          "text": "老周走了。（她往北边看了一眼。）锅也带走了。他说锅是借的，得还回去。"
+        },
+        {
+          "now": "told_zhou_gone_ti($self)"
+        }
+      ]
+    },
+    {
+      "id": "marta_says_he_paid_for_the_cart",
+      "meaning": "玛尔塔的回声：他临走前来还了车钱，还问了一句收田的人",
+      "who": "char:innkeeper",
+      "when": {
+        "heard": "{greet: $what}"
+      },
+      "if": [
+        {
+          "fact": "old_zhou_left_the_village(player)"
+        },
+        {
+          "fact": "not told_zhou_gone_marta($self)"
+        }
+      ],
+      "then": [
+        {
+          "say": "{greet: $what}",
+          "text": "他昨天来还车钱。（她把铜板数了一遍，又数一遍。）一个不多，一个不少。他还问，今年村里还有没有人来收。（她顿了一下。）我说不知道。"
+        },
+        {
+          "now": "told_zhou_gone_marta($self)"
+        }
+      ]
+    },
+    {
+      "id": "zhou_on_the_road_says_he_is_going_north",
+      "meaning": "官道上还遇得到他：他不是消失，是上路了",
+      "who": "char:leaving_man",
+      "when": {
+        "saw": "$who: look(on=$self)"
+      },
+      "if": [
+        {
+          "fact": "at($self, loc:road_1)"
+        },
+        {
+          "fact": "not told_zhou_north($self)"
+        }
+      ],
+      "then": [
+        {
+          "say": "{tell: at($self, loc:road_1)}",
+          "to": "player",
+          "text": "（车停在路边，他蹲在轮子旁边，手上有油。）往北。有个远亲，前年托人带过一封话。（他把手在裤子上擦了擦。）能不能住下，去了才知道。"
+        },
+        {
+          "now": "told_zhou_north($self)"
+        }
+      ]
+    },
+    {
+      "id": "flag_looking_up_at_the_empty_pole_is_knowing",
+      "meaning": "抬头看空杆子：小蒂说出旗是被摘的，这一眼就算知道了（挂旗的菜单跟着开）",
+      "who": "char:child_ti",
+      "when": {
+        "saw": "player: look_up(at=item:village_flagpole)"
+      },
+      "if": [
+        {
+          "fact": "not knows(player, secret:flag_taken)"
+        }
+      ],
+      "then": [
+        {
+          "say": "{tell: not open(item:village_notice)}",
+          "to": "player",
+          "text": "以前有旗的。收税的那天摘的，我看见了。（她也仰头看了一会儿。）杆上空了三天。"
+        },
+        {
+          "now": "knows(player, secret:flag_taken)"
+        }
+      ]
+    },
+    {
+      "id": "waiting_beside_the_loaded_cart",
+      "meaning": "车装好了、人还没走的时候，在他旁边站一会儿：他自己在等天亮",
+      "who": "loc:village_road_north",
+      "when": {
+        "tick": true
+      },
+      "if": [
+        {
+          "fact": "at(player, loc:village_road_north)"
+        },
+        {
+          "fact": "at(char:leaving_man, loc:village_road_north)"
+        },
+        {
+          "fact": "not waited_beside_the_cart(player)"
+        }
+      ],
+      "then": [
+        {
+          "say": "{tell: at(player, loc:village_road_north)}",
+          "to": "player",
+          "narration": true,
+          "text": "（老周把绳子又勒了一遍，往车边上退了两步，抬头看了看天，又蹲回去。）"
+        },
+        {
+          "now": "waited_beside_the_cart(player)"
+        }
+      ]
+    },
+    {
+      "id": "laoke_knows_what_a_full_axle_means",
+      "meaning": "老周走了之后，老柯在客栈里说一句——他认得\"给车轴上足了油\"是什么意思",
+      "who": "char:old_soldier",
+      "when": {
+        "saw": "$who: look(on=$self)"
+      },
+      "if": [
+        {
+          "fact": "old_zhou_left_the_village(player)"
+        },
+        {
+          "fact": "at($self, loc:inn)"
+        },
+        {
+          "fact": "not laoke_said_about_the_axle(player)"
+        }
+      ],
+      "then": [
+        {
+          "say": "{tell: at($self, loc:inn)}",
+          "to": "player",
+          "text": "（他把杯子往桌子里推了推。）走了？（他没等你答。）三十七年。我在这儿三十一年。（他抬了抬下巴，朝北边。）他走以前把车轴上足了油。上那么足，是要走远路。"
+        },
+        {
+          "now": "laoke_said_about_the_axle(player)"
+        }
+      ]
+    },
+    {
+      "id": "zhou_stopped_on_the_road_to_look_north",
+      "meaning": "在官道·南段遇见他：他没在赶路，他在看往北的路（回答\"他为什么停在这儿\"）",
+      "who": "loc:road_1",
+      "when": {
+        "tick": true
+      },
+      "if": [
+        {
+          "fact": "at(player, loc:road_1)"
+        },
+        {
+          "fact": "at(char:leaving_man, loc:road_1)"
+        },
+        {
+          "fact": "not you_saw_him_stop_on_the_road(player)"
+        }
+      ],
+      "then": [
+        {
+          "say": "{tell: at(player, loc:road_1)}",
+          "to": "player",
+          "narration": true,
+          "text": "（老周把车停在路边，没有赶。他站在车头前面，朝北看了一会儿，又低头把缰绳在手上绕了一圈——不是要走，是在记住这条路。）"
+        },
+        {
+          "now": "you_saw_him_stop_on_the_road(player)"
+        }
+      ]
+    },
+    {
+      "id": "cooper_says_the_man_came_back_for_the_pole",
+      "meaning": "旗挂回去之后、库珀说过那个城里人，再打量他：那人回来了，这回要拔杆子",
+      "who": "char:cooper",
+      "when": {
+        "saw": "$who: look(on=$self)"
+      },
+      "if": [
+        {
+          "fact": "at($self, loc:cooper)"
+        },
+        {
+          "fact": "hoisted_the_flag(player)"
+        },
+        {
+          "fact": "knows(player, secret:flag_the_man)"
+        },
+        {
+          "fact": "not the_man_asked_to_pull_the_pole(player)"
+        }
+      ],
+      "then": [
+        {
+          "say": "{tell: at($self, loc:cooper)}",
+          "to": "player",
+          "text": "（他把手里的桶箍放下，往岔口那边抬了抬下巴。）那人不光摘旗。他这回带了张纸来，要我把杆子拔了，说立在路口“碍事”。（他把声音压低。）纸上有印。你说，拔不拔？"
+        },
+        {
+          "now": "the_man_asked_to_pull_the_pole(player)"
+        }
+      ]
+    },
+    {
+      "id": "ti_asks_whether_the_pole_will_stay",
+      "meaning": "杆子顶住了之后，小蒂还是每天抬头看一次",
+      "who": "char:child_ti",
+      "when": {
+        "saw": "$who: look(on=$self)"
+      },
+      "if": [
+        {
+          "fact": "at($self, loc:village_road_fork)"
+        },
+        {
+          "fact": "the_pole_stays_up(player)"
+        },
+        {
+          "fact": "not told_pole_stays($self)"
+        }
+      ],
+      "then": [
+        {
+          "say": "{tell: at($self, loc:village_road_fork)}",
+          "to": "player",
+          "text": "杆子还在。（她抬头看了一眼，很快低下来。）那人还来吗？"
+        },
+        {
+          "now": "told_pole_stays($self)"
+        }
+      ]
+    },
+    {
+      "id": "ti_says_she_does_not_need_to_look_up",
+      "meaning": "杆子拔了之后，小蒂说以后不用抬头了",
+      "who": "char:child_ti",
+      "when": {
+        "saw": "$who: look(on=$self)"
+      },
+      "if": [
+        {
+          "fact": "at($self, loc:village_road_fork)"
+        },
+        {
+          "fact": "the_pole_comes_down(player)"
+        },
+        {
+          "fact": "not told_pole_down($self)"
+        }
+      ],
+      "then": [
+        {
+          "say": "{tell: at($self, loc:village_road_fork)}",
+          "to": "player",
+          "text": "杆子没了。（她往北看了看。）他说以后不用抬头看了。"
+        },
+        {
+          "now": "told_pole_down($self)"
+        }
+      ]
+    },
+    {
+      "id": "marta_notes_the_pole_is_gone",
+      "meaning": "杆子拔了之后，玛尔塔说以后车直接开到门口",
+      "who": "char:innkeeper",
+      "when": {
+        "saw": "$who: look(on=$self)"
+      },
+      "if": [
+        {
+          "fact": "at($self, loc:inn)"
+        },
+        {
+          "fact": "the_pole_comes_down(player)"
+        },
+        {
+          "fact": "not told_pole_gone_inn($self)"
+        }
+      ],
+      "then": [
+        {
+          "say": "{tell: at($self, loc:inn)}",
+          "to": "player",
+          "text": "杆子拔了。（她擦着桌子，没有抬头。）以后车来了，就直接开到门口。"
+        },
+        {
+          "now": "told_pole_gone_inn($self)"
+        }
+      ]
+    },
+    {
+      "id": "cooper_says_the_man_never_came_back",
+      "meaning": "杆子顶住之后，恩德说那人没再来——也可能来过，没进村",
+      "who": "char:cooper",
+      "when": {
+        "saw": "$who: look(on=$self)"
+      },
+      "if": [
+        {
+          "fact": "at($self, loc:cooper)"
+        },
+        {
+          "fact": "the_pole_stays_up(player)"
+        },
+        {
+          "fact": "not told_the_man_never_came($self)"
+        }
+      ],
+      "then": [
+        {
+          "say": "{tell: at($self, loc:cooper)}",
+          "to": "player",
+          "text": "（他手里的活没停。）他没来。（停了一下。）至少没上我这儿来。那人的鞋太干净，村里走两步谁都看得出来。"
+        },
+        {
+          "now": "told_the_man_never_came($self)"
+        }
+      ]
+    },
+    {
+      "id": "the_gate_guard_remembers_the_man_with_clean_shoes",
+      "meaning": "南门的守卫记得那个鞋上没泥的人（恩德那句\"走两步就看出来了\"在城门口有确证）",
+      "who": "char:gate_guard",
+      "when": {
+        "saw": "$who: look(on=$self)"
+      },
+      "if": [
+        {
+          "fact": "at($self, loc:city_gate_south)"
+        },
+        {
+          "fact": "the_man_asked_to_pull_the_pole(player)"
+        },
+        {
+          "fact": "not told_about_the_clean_shoes($self)"
+        }
+      ],
+      "then": [
+        {
+          "say": "{tell: at($self, loc:city_gate_south)}",
+          "to": "player",
+          "text": "（他往城外指了一下。）前两天有个人从北边来，鞋上没泥，拿了张纸问路口怎么走。（他把枪换了个肩。）我给他指了。"
+        },
+        {
+          "now": "told_about_the_clean_shoes($self)"
+        }
+      ]
+    },
+    {
+      "id": "ti_answers_who_took_the_flag",
+      "meaning": "在岔口问小蒂\"旗是谁摘的\"：她说是恩德，天没亮扛着梯子去的",
+      "who": "char:child_ti",
+      "when": {
+        "heard": "{ask: knows(char:child_ti, secret:flag_taken)}"
+      },
+      "if": [
+        {
+          "fact": "at($self, loc:village_road_fork)"
+        },
+        {
+          "fact": "not told_who_took_the_flag($self)"
+        }
+      ],
+      "then": [
+        {
+          "say": "{answer: knows(char:child_ti, secret:flag_taken)}",
+          "to": "player",
+          "text": "恩德。（她把手缩进袖子里。）天没亮，他扛着梯子往岔口走——他以为没人看见。（她往路口两头看了看。）你别说是听我说的。"
+        },
+        {
+          "now": "told_who_took_the_flag($self)"
+        },
+        {
+          "now": "knows(player, secret:flag_taken)"
+        }
+      ]
+    }
+  ]
+}

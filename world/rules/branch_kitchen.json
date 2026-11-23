@@ -1,0 +1,54 @@
+{
+  "about": "城堡小厨娘蓟：总管夜里从小门进来，在楼梯口站很久；她数过一回，数到三百他才走。给她一枚铜板，她会说那钱是攒着走的。",
+  "rules": [
+    {
+      "id": "the_kitchen_girl_counted_the_steward",
+      "meaning": "第一次跟她说话：总管夜里从那个小门进来，在楼梯口站很久——她数过，数到三百",
+      "who": "char:kitchen_girl",
+      "when": {
+        "heard": "{greet: $what}"
+      },
+      "if": [
+        {
+          "fact": "not the_kitchen_girl_told_you_about_the_stepping(player)"
+        }
+      ],
+      "then": [
+        {
+          "say": "{greet frown: $what}",
+          "to": "player",
+          "text": "（她把锅盖错开一条缝，热气冒出来。）总管夜里会来。（她往门口看了一眼。）一个人，从那个小门进来，在楼梯口站着。（她把勺子靠在锅边。）有一回我数了。数到三百，他才走。（她把声音放低。）我不是故意的——我数着数着就数到了三百。"
+        },
+        {
+          "now": "the_kitchen_girl_told_you_about_the_stepping(player)"
+        }
+      ]
+    },
+    {
+      "id": "the_kitchen_girl_is_saving_the_coin",
+      "meaning": "给她一枚铜板：她收在罐子里，是攒着走的",
+      "who": "char:kitchen_girl",
+      "when": {
+        "saw": "$who: give(to=$self, thing=item:coin)"
+      },
+      "if": [
+        {
+          "fact": "the_kitchen_girl_told_you_about_the_stepping(player)"
+        },
+        {
+          "fact": "not the_kitchen_girl_is_saving_to_leave(player)"
+        }
+      ],
+      "then": [
+        {
+          "say": "{thank nod: player: give(to=$self, thing=item:coin)}",
+          "to": "player",
+          "text": "（她接过去，没有放进围裙口袋，而是塞到灶台后面的一个罐子里。）这个我不花。（她把罐子推回原处。）攒着。（她低头看了看手。）攒够了，我就走。走到哪儿我也不知道——反正不是这座城。"
+        },
+        {
+          "now": "the_kitchen_girl_is_saving_to_leave(player)"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,60 @@
+{
+  "about": "洛德的许诺兑现一半：他的 greeting 说「你要往哪儿去、找谁，说一句，我记下来」。世界里本来就有「打招呼 → 说自己往哪儿去」这个说法（`heading(player, 地方)`），但他没有接话——玩家说了，屏幕没有显示他记下什么。这组规则让他真的记：说了去哪，他翻开本子写下来；下次再见他会提起。找谁这件事语法里没有，他没有许诺做不到的事（那句 greeting 是内容侧的事，交给 a3）。",
+  "rules": [
+    {
+      "id": "captain_writes_down_where_you_said_you_were_going",
+      "meaning": "跟洛德说自己要往哪儿去：他翻开本子记下来（这是他的本分，也是他 persona 里写着的）",
+      "who": "char:captain",
+      "when": {
+        "heard": "{greet: heading(player, $place)}"
+      },
+      "if": [
+        {
+          "fact": "at($self, loc:castle_outer)"
+        },
+        {
+          "fact": "not captain_wrote_down_your_heading(player)"
+        }
+      ],
+      "then": [
+        {
+          "say": "{tell nod: heading(player, $place)}",
+          "to": "player",
+          "text": "（他把本子翻开，笔尖在纸上按了一下。）记下了。（他没有问你为什么去。）别拐弯，别停。"
+        },
+        {
+          "now": "captain_wrote_down_your_heading(player)"
+        }
+      ]
+    },
+    {
+      "id": "captain_remembers_where_you_said_you_were_going",
+      "meaning": "他说过记下来：下次再见，他用自己的本子核对——记下来的东西要有人翻",
+      "who": "char:captain",
+      "when": {
+        "heard": "{greet: $what}"
+      },
+      "if": [
+        {
+          "fact": "captain_wrote_down_your_heading(player)"
+        },
+        {
+          "fact": "not captain_checked_back_with_you(player)"
+        },
+        {
+          "fact": "at($self, loc:castle_outer)"
+        }
+      ],
+      "then": [
+        {
+          "say": "{greet stare: $what}",
+          "to": "player",
+          "text": "（他先看了一眼本子，才看你。）上回你说要去哪儿，我记了。（他把本子合上。）去了没有，我不问。可要是有人问起，我这儿是有字的。"
+        },
+        {
+          "now": "captain_checked_back_with_you(player)"
+        }
+      ]
+    }
+  ]
+}

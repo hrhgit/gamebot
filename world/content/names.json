@@ -256,6 +256,7 @@
     "secret:leaving_today": "老周今天要搬走",
     "role:messenger": "送信的",
     "role:kinsman": "投亲的",
-    "role:seeker": "找人的"
+    "role:seeker": "找人的",
+    "secret:flag_taken": "旗是谁摘的"
   }
 }

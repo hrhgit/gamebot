@@ -117,6 +117,28 @@ function resolve(text, bound) {
 function conditions(rule, start, self, world, grammar) {
   let bound = start
   for (const condition of rule.if ?? []) {
+    // any / all / not：引擎的 meets 认这三种，这里也要认（否则 match 会把自己的世界判成坏规则）。
+    if (condition.any || condition.all || condition.not) {
+      const list = condition.not ? [condition.not] : (condition.any ?? condition.all)
+      if (!Array.isArray(list) || !list.length) return null
+      if (condition.any) {
+        let hit = null
+        for (const sub of list) {
+          hit = conditions({ if: [sub] }, bound, self, world, grammar)
+          if (hit) break
+        }
+        if (!hit) return null
+        bound = hit
+      } else if (condition.all) {
+        for (const sub of list) {
+          bound = conditions({ if: [sub] }, bound, self, world, grammar)
+          if (!bound) return null
+        }
+      } else if (conditions({ if: [condition.not] }, bound, self, world, grammar)) {
+        return null
+      }
+      continue
+    }
     if (condition.fact !== undefined) {
       const pattern = read(condition.fact, grammar)
       const positive = { ...pattern, negated: false }
@@ -291,6 +313,10 @@ export function check(rules, grammar, behaviors) {
         who('compare 的 of', condition.of)
         if (!OPERATORS[condition.op]) problem(`compare 的 op 要是 ${Object.keys(OPERATORS).join('、')} 中的一个`)
         if (typeof condition.to !== 'number') problem('compare 的 to 要是一个数')
+      } else if (condition.any || condition.all || condition.not) {
+        const list = condition.not ? [condition.not] : (condition.any ?? condition.all)
+        if (!Array.isArray(list) || !list.length) problem('any/all/not 里要有一组条件')
+        else for (const sub of list) if (!sub || typeof sub !== 'object') problem('any/all/not 里的每一项都要是一个条件对象')
       } else {
         problem(`不认识的条件 ${JSON.stringify(condition)}`)
       }

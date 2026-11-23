@@ -1,5 +1,5 @@
 {
-  "about": "「谁知道……」要有名字（a1-255）。原来兜底只把问题改成陈述句（「我知道夜里在河边走的东西」），玩家拿不到任何可追的线索。这里每个秘密答出一个具体的人：他自己不知道，就说出一个知道的人。",
+  "about": "「谁知道……」要有名字（a1-255）。原来兜底只把问题改成陈述句（「我知道夜里在河边走的东西」），玩家拿不到任何可追的线索。这里每个秘密答出一个具体的人：他自己不知道，就说出一个知道的人。**只给「是人、不是敌人」的目标**（`content/people.json` 里 traits 同时含 `person`、不含 `foe`）：第 9 轮里 `secret:bridge_toll` 只由戈姆（foe）知道，指针直接甩出一个玩家还没见过的怪名；那种秘密宁可落回兜底（「没人知道」／「我知道」），也不点名。睡着的人（没有 `person`）同样不指。",
   "rules": [
     {
       "id": "who_knows_barrow_battle_points_at_ghost_soldier",
@@ -63,28 +63,6 @@
       "then": [
         {
           "say": "{tell: knows(char:border_guard, $secret)}",
-          "to": "$speaker"
-        }
-      ]
-    },
-    {
-      "id": "who_knows_bridge_toll_points_at_bridge_troll",
-      "meaning": "被问“谁知道secret:bridge_toll”：答出一个具体的人名（戈姆），不是把问题改成陈述句",
-      "who": "trait:person",
-      "when": {
-        "heard": "{ask: knows(?, $secret)}"
-      },
-      "if": [
-        {
-          "fact": "not knows($self, $secret)"
-        },
-        {
-          "fact": "knows(char:bridge_troll, $secret)"
-        }
-      ],
-      "then": [
-        {
-          "say": "{tell: knows(char:bridge_troll, $secret)}",
           "to": "$speaker"
         }
       ]
@@ -371,28 +349,6 @@
       "then": [
         {
           "say": "{tell: knows(char:lake_girl, $secret)}",
-          "to": "$speaker"
-        }
-      ]
-    },
-    {
-      "id": "who_knows_kings_last_words_points_at_king",
-      "meaning": "被问“谁知道secret:kings_last_words”：答出一个具体的人名（奥德里克），不是把问题改成陈述句",
-      "who": "trait:person",
-      "when": {
-        "heard": "{ask: knows(?, $secret)}"
-      },
-      "if": [
-        {
-          "fact": "not knows($self, $secret)"
-        },
-        {
-          "fact": "knows(char:king, $secret)"
-        }
-      ],
-      "then": [
-        {
-          "say": "{tell: knows(char:king, $secret)}",
           "to": "$speaker"
         }
       ]

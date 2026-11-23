@@ -61,7 +61,7 @@
             "encounter": "goes_on"
           }
         },
-        "event": "$actor: scare_off(on=$target, with=item:torch, result=$outcome)"
+        "event": "$actor: scare_off(on=$target, with=item:torch)"
       },
       {
         "label": "扔点吃的引开它",
@@ -132,7 +132,7 @@
             "encounter": "goes_on"
           }
         },
-        "event": "$actor: lure_away(on=$target, with=$picked, result=$outcome)"
+        "event": "$actor: lure_away(on=$target, with=$picked)"
       },
       {
         "label": "硬打",
@@ -197,7 +197,7 @@
             "encounter": "goes_on"
           }
         },
-        "event": "$actor: fight(on=$target, result=$outcome)"
+        "event": "$actor: fight(on=$target)"
       },
       {
         "label": "不转身，慢慢退开",
@@ -246,7 +246,7 @@
             "encounter": "goes_on"
           }
         },
-        "event": "$actor: back_away(on=$target, result=$outcome)"
+        "event": "$actor: back_away(on=$target)"
       },
       {
         "label": "盯着它，等它先动",
@@ -292,7 +292,7 @@
             "encounter": "goes_on"
           }
         },
-        "event": "$actor: stare_down(on=$target, result=$outcome)",
+        "event": "$actor: stare_down(on=$target)",
         "shown_when": {
           "fact": "not wolf_charged(player)"
         }
@@ -350,13 +350,14 @@
             "encounter": "goes_on"
           }
         },
-        "event": "$actor: grapple(on=$target, result=$outcome)"
+        "event": "$actor: grapple(on=$target)"
       }
     ],
     "char:bridge_troll": [
       {
-        "label": "付过桥费",
+        "label": "付过桥费（一枚就够）",
         "opens": "pick_held_item",
+        "pick_trait": "money",
         "then": "pay_toll",
         "check": {
           "attribute": "charm",
@@ -408,7 +409,7 @@
             "encounter": "goes_on"
           }
         },
-        "event": "$actor: pay_toll(to=$target, thing=$picked, result=$outcome)"
+        "event": "$actor: pay_toll(to=$target, thing=$picked)"
       },
       {
         "label": "猜它的谜语",
@@ -446,7 +447,7 @@
             "encounter": "goes_on"
           }
         },
-        "event": "$actor: answer_riddle(on=$target, result=$outcome)"
+        "event": "$actor: answer_riddle(on=$target)"
       },
       {
         "label": "趁它打盹溜过去",
@@ -492,7 +493,7 @@
             "encounter": "goes_on"
           }
         },
-        "event": "$actor: sneak_past(on=$target, result=$outcome)"
+        "event": "$actor: sneak_past(on=$target)"
       },
       {
         "label": "跟它讲道理",
@@ -541,7 +542,7 @@
             "encounter": "goes_on"
           }
         },
-        "event": "$actor: talk_down(on=$target, result=$outcome)"
+        "event": "$actor: talk_down(on=$target)"
       },
       {
         "label": "硬闯",
@@ -601,7 +602,7 @@
             "encounter": "over"
           }
         },
-        "event": "$actor: fight(on=$target, result=$outcome)"
+        "event": "$actor: fight(on=$target)"
       }
     ],
     "char:lake_spirit": [
@@ -635,7 +636,7 @@
             "encounter": "over"
           }
         },
-        "event": "$actor: reach_in(on=$target, result=$outcome)"
+        "event": "$actor: reach_in(on=$target)"
       },
       {
         "label": "把那枚戒指还回去",
@@ -649,7 +650,7 @@
         },
         "outcomes": {
           "success": {
-            "text": "戒指落进水里，没有响声。水面上那块暗的地方散开了，像被风吹平的烟。湖面第一次起了波纹。",
+            "text": "你没有扔。你把戒指搁在水底那块平石上——祭台上那种石头，一直通到这儿。水没有把它卷走。那块暗的地方上来一点，覆住它，又退回去。湖面第一次起了波纹。",
             "changes": [
               {
                 "set": "holder",
@@ -665,7 +666,7 @@
             "encounter": "over"
           },
           "partial": {
-            "text": "戒指沉下去了，可水面没动。也许还缺一样东西，也许还差一个时辰。",
+            "text": "你把戒指放进水里，它落在那块平石边上，没有落准。水面没动。也许还缺一样东西，也许还差一个时辰。",
             "changes": [
               {
                 "set": "holder",
@@ -681,7 +682,7 @@
             "encounter": "goes_on"
           }
         },
-        "event": "$actor: give_back(to=$target, thing=item:silver_ring, result=$outcome)"
+        "event": "$actor: give_back(to=$target, thing=item:silver_ring)"
       }
     ]
   }

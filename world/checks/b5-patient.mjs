@@ -31,17 +31,19 @@ const facts = state => view(state).facts
 const has = (state, fact) => facts(state).includes(fact)
 const list = state => game.choices(state).choices
 
-/** 真走路：一直走到那个地方，路上遇到闸门就用「成功」那一档过去。 */
-function travel(state, place, budget = 400) {
+/** 真走路：一直走到那个地方，路上遇到闸门就用「成功」那一档过去。`out` 收集这一路上玩家读到的字。 */
+function travel(state, place, out = [], budget = 400) {
   let current = state
   for (let i = 0; i < budget; i++) {
     if (where(current) === place) return current
     const trip = game.go(current, place)
+    out.push(...(trip.lines ?? []))
     current = trip.state
     if (where(current) === place) return current
     if (trip.next) {
       const run = game.execute(current, trip.next, { want: 'success' })
       if (!run.state) return current
+      out.push(String(run.text ?? ''))
       current = run.state
       continue
     }
@@ -116,6 +118,9 @@ function leaveMenu(state) {
         const waited = wait(leaveMenu(state), 4)
         state = waited.state
         const text = waited.text
+        // 她身上是 active：人不在药市的时候，墙角那几句话一个字都不该传到集市西头。
+        const leaked = ['出汗了', '他叫小豆', '那把药末顶到这儿了', '把一个纸包塞给她'].find(part => text.includes(part))
+        if (leaked) problem(`玩家在集市西头，却收到了她在药市墙角说的话（active 漏声）：「${leaked}」`)
         if (!has(state, 'the_mother_has_the_herb(player)')) {
           problem(`半副药没有送到（玩家不在药市的时候也该送到）：${text.split('\n').slice(-2).join(' / ').slice(0, 80)}`)
         } else if (!has(state, 'child_fever_broke(player)')) {
@@ -173,8 +178,15 @@ function leaveMenu(state) {
       state = travel(state, 'loc:market_east')
       const waited = wait(state, 12)
       state = waited.state
-      state = travel(state, 'loc:herb_market')
-      if (!has(state, 'the_mother_moved_on(player)')) {
+      if (waited.text.includes('墙角空了')) problem('玩家还在市集东头，就收到了药市墙角的旁白（active 漏声）')
+      const back = []
+      state = travel(state, 'loc:herb_market', back)
+      const afterReturn = wait(state, 1)
+      state = afterReturn.state
+      const backText = [...back, afterReturn.text].join('\n')
+      if (!has(state, 'saw_the_empty_corner(player)') || !backText.includes('墙角空了')) {
+        problem(`回到药市没有看见空掉的那个墙角（玩家读到的最后两行：${backText.split('\n').slice(-2).join(' / ').slice(0, 90)}）`)
+      } else if (!has(state, 'the_mother_moved_on(player)')) {
         problem(`看过孩子、离开又等够之后，她还在原地——「没做什么也会有结果」这一档没有发生`)
       } else if (where(state) !== before) {
         problem('她走了，可是玩家被挪了地方（收场三不该动玩家）')

@@ -1,0 +1,241 @@
+{
+  "about": "老塞（灰水河上的渔夫）的那一网。他三十年从河里捞东西，捞上来的越来越怪：死鱼、布、一只靴子——靴子里还有脚。前些天捞上来一枚戒指，他扔回河里去了。玩家能帮他把网拉上来（力气活，三档各不相同）；拉空了，他反而松一口气。网要是撕了，那条河就把最后一样他能拿住的东西也拿走了——他会把那个戒指的事讲给你听，这是他嘴里唯一一次说河的事。",
+  "rules": [
+    {
+      "id": "fisher_after_you_pulled_the_empty_net",
+      "meaning": "帮他拉上来，网是空的：他反而放心，把绳头递给你看",
+      "who": "char:fisherman",
+      "when": {
+        "heard": "{greet: $what}"
+      },
+      "if": [
+        {
+          "fact": "pulled_the_net_for_the_old_man(player)"
+        },
+        {
+          "fact": "not fisher_said_the_net_was_empty(player)"
+        }
+      ],
+      "then": [
+        {
+          "say": "{greet nod: $what}",
+          "to": "player",
+          "text": "（他把空网摊在膝上，把水草一根一根摘下来。）今天空。（他抬头。）三十年，网里天天有东西，我天天盼着空。（他把网折起来。）你手心的印子还在吗？那是绳子的印，不是血——我认得。（他笑了一下。）下回拉网，还叫你。"
+        },
+        {
+          "now": "fisher_said_the_net_was_empty(player)"
+        }
+      ]
+    },
+    {
+      "id": "fisher_the_ring_he_threw_back",
+      "meaning": "拉过空网之后他愿意说真话：那枚戒指他没留，扔回河里去了",
+      "who": "char:fisherman",
+      "when": {
+        "heard": "{greet: $what}"
+      },
+      "if": [
+        {
+          "fact": "fisher_said_the_net_was_empty(player)"
+        },
+        {
+          "fact": "not fisher_told_you_about_the_ring(player)"
+        }
+      ],
+      "then": [
+        {
+          "say": "{greet frown: $what}",
+          "to": "player",
+          "text": "（他把声音压下去，眼睛还看着河。）前些天，网里上来一枚戒指。（他用拇指比了个圈。）银的，内壁上刻着字，磨得只剩半个。（他往河里弹了一下手指。）我扔回去了。这河里的东西，我不往家里带。（停了一会儿。）你要问我为什么，我也说不上来——就是觉得它在等谁。"
+        },
+        {
+          "now": "fisher_told_you_about_the_ring(player)"
+        },
+        {
+          "now": "knows(player, secret:river_things)"
+        }
+      ]
+    },
+    {
+      "id": "fisher_he_told_you_about_the_net_and_then_the_ring",
+      "meaning": "网没了之后听他说过这张网：他会自己把戒指的事接着说下去",
+      "who": "char:fisherman",
+      "when": {
+        "heard": "{greet: $what}"
+      },
+      "if": [
+        {
+          "fact": "you_heard_what_the_net_was_for(player)"
+        },
+        {
+          "fact": "not fisher_told_you_about_the_ring(player)"
+        }
+      ],
+      "then": [
+        {
+          "say": "{greet frown: $what}",
+          "to": "player",
+          "text": "（他把那个绳圈收进衣襟，没有站起来。）还有一件事我没说。（他看着河。）前些天网里上来一枚戒指，银的，内壁刻着字，磨得只剩半个。（他往水面弹了一下手指。）我扔回去了。这河里的东西，我不往家里带。（停了一会儿。）你要问为什么，我也说不上来——就是觉得它在等谁。"
+        },
+        {
+          "now": "fisher_told_you_about_the_ring(player)"
+        },
+        {
+          "now": "knows(player, secret:river_things)"
+        }
+      ]
+    },
+    {
+      "id": "fisher_after_the_net_slipped",
+      "meaning": "网没拉上来，滑回水里：他不怪你，说水底下有东西拽",
+      "who": "char:fisherman",
+      "when": {
+        "heard": "{greet: $what}"
+      },
+      "if": [
+        {
+          "fact": "the_net_slipped_from_your_hands(player)"
+        },
+        {
+          "fact": "not the_net_is_gone(char:fisherman)"
+        }
+      ],
+      "then": [
+        {
+          "say": "{greet sigh: $what}",
+          "to": "player",
+          "text": "（他摊开手掌，掌心有一道旧疤。）那不怪你。网在自己手里跑掉的时候，不是手滑。（他把手收回去。）水底下有东西拽。你要是不信，明天再来拉一回——我不拦着你，可我得站在后头看。"
+        }
+      ]
+    },
+    {
+      "id": "fisher_after_the_net_was_torn",
+      "meaning": "网撕了、顺水走了：他蹲在那儿不起来，但不怪玩家",
+      "who": "char:fisherman",
+      "when": {
+        "heard": "{greet: $what}"
+      },
+      "if": [
+        {
+          "fact": "the_net_is_gone(char:fisherman)"
+        }
+      ],
+      "then": [
+        {
+          "say": "{greet stare: $what}",
+          "to": "player",
+          "text": "（他还坐在那块石头上，手边空着——原来放网的地方只剩一道湿印。）网走了。（他抬起头，脸上没什么表情。）十一年。补的时候我数着结，一千多个。（停了很久。）你要是有话，现在说。我坐着，听得进去。"
+        }
+      ]
+    },
+    {
+      "id": "fisher_you_make_it_up_with_coin",
+      "meaning": "网撕了之后给他钱或吃的：他拿去买绳子，冬天之前织不完，但话活了",
+      "who": "char:fisherman",
+      "when": {
+        "saw": "$who: give(to=$self, thing=$thing)"
+      },
+      "if": [
+        {
+          "fact": "the_net_is_gone(char:fisherman)"
+        },
+        {
+          "fact": "not he_bought_rope_with_your_money(player)"
+        }
+      ],
+      "then": [
+        {
+          "say": "{thank nod: player: give(to=$self, thing=$thing)}",
+          "to": "player",
+          "text": "（他接过来，用手掌称了称，放进衣襟里。）我不跟你客气。（他站起来，往镇上那边看了一眼。）这点够买一卷绳子。网得重新织，冬天之前织不完——冬天河里也没有鱼。（他顿了一下。）这话说出来，我自己都笑了。"
+        },
+        {
+          "now": "he_bought_rope_with_your_money(player)"
+        }
+      ]
+    },
+    {
+      "id": "fisher_at_the_hut_with_the_net_drying",
+      "meaning": "帮他拉过网：小屋门口那根杆上晾着网",
+      "who": "loc:fisher_hut",
+      "when": {
+        "saw": "player: wait(at=loc:fisher_hut)"
+      },
+      "if": [
+        {
+          "fact": "pulled_the_net_for_the_old_man(player)"
+        },
+        {
+          "fact": "not the_net_is_gone(char:fisherman)"
+        },
+        {
+          "fact": "not you_saw_the_net_drying(player)"
+        }
+      ],
+      "then": [
+        {
+          "say": "{tell: at(item:fishing_net, loc:fisher_hut)}",
+          "to": "player",
+          "narration": true,
+          "text": "（小屋门口那根杆上晾着网，网眼里还夹着两根水草。风一吹，网动得很轻，像还挂在水里。）"
+        },
+        {
+          "now": "you_saw_the_net_drying(player)"
+        }
+      ]
+    },
+    {
+      "id": "fisher_at_the_hut_with_the_empty_hook",
+      "meaning": "网没了：那根杆空着，绳头挂在钩上",
+      "who": "loc:fisher_hut",
+      "when": {
+        "saw": "player: wait(at=loc:fisher_hut)"
+      },
+      "if": [
+        {
+          "fact": "the_net_is_gone(char:fisherman)"
+        },
+        {
+          "fact": "not you_saw_the_empty_hook(player)"
+        }
+      ],
+      "then": [
+        {
+          "say": "{tell: at(item:fishing_net, loc:fisher_hut)}",
+          "to": "player",
+          "narration": true,
+          "text": "（门口那根杆空着。钩子上挂着一段断绳，绳头是撕开的，还带着水。）"
+        },
+        {
+          "now": "you_saw_the_empty_hook(player)"
+        }
+      ]
+    },
+    {
+      "id": "fisher_the_innkeeper_heard_about_the_net",
+      "meaning": "玛尔塔回声：镇上知道有人帮河上那个老塞拉过网",
+      "who": "char:innkeeper",
+      "when": {
+        "heard": "{greet: $what}"
+      },
+      "if": [
+        {
+          "fact": "pulled_the_net_for_the_old_man(player)"
+        },
+        {
+          "fact": "not heard_about_the_fisher_net(char:innkeeper)"
+        }
+      ],
+      "then": [
+        {
+          "say": "{greet nod: $what}",
+          "to": "player",
+          "text": "（她一边擦杯子一边说。）河上那个老塞，昨天在小屋里跟人说起你。（她把杯子对着光看了看。）他说有人帮他把网拉上来了，还拉的是空的——他说这话的时候在笑。（她把杯子放下。）那人这些年没笑过几回。"
+        },
+        {
+          "now": "heard_about_the_fisher_net(char:innkeeper)"
+        }
+      ]
+    }
+  ]
+}

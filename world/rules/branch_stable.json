@@ -1,0 +1,166 @@
+{
+  "about": "城堡马夫贝恩：国王睡下那天夜里少了一匹马，总管说调去北边换防，可北边要马做什么；那一格他一直空着——放了就像承认它不回来了。玩家自己去看过那一格、又听过路上那个报信的「三天没人换马」，回来告诉他，他才把干草铺进去。",
+  "rules": [
+    {
+      "id": "bain_tells_you_about_the_empty_stall",
+      "meaning": "第一次跟他说话：少了一匹马、总管说调去北边、那一格他一直空着",
+      "who": "char:stable_hand",
+      "when": {
+        "heard": "{greet: $what}"
+      },
+      "if": [
+        {
+          "fact": "not bain_told_you_about_the_horse(player)"
+        }
+      ],
+      "then": [
+        {
+          "say": "{greet sigh: $what}",
+          "to": "player",
+          "text": "（他手里拿着刷子，一直在刷同一根柱子。）马厩里少了一匹。（他往里头抬了抬下巴。）王上睡下那天夜里，有人牵走了一匹。不是我。（他把刷子换了个手。）第二天总管说是调去北边换防了。北边要马做什么？（停了一下。）那一格我一直空着。谁也没往里放——放了，就像承认它不回来了。"
+        },
+        {
+          "now": "bain_told_you_about_the_horse(player)"
+        }
+      ]
+    },
+    {
+      "id": "bain_after_you_looked_at_the_empty_stall",
+      "meaning": "玩家看过那一格之后再来：草是后来扫的——有人回来过；他托玩家路上遇见赶马的问一句",
+      "who": "char:stable_hand",
+      "when": {
+        "heard": "{greet: $what}"
+      },
+      "if": [
+        {
+          "fact": "bain_told_you_about_the_horse(player)"
+        },
+        {
+          "fact": "you_saw_the_empty_stall(player)"
+        },
+        {
+          "fact": "not bain_asked_you_to_ask_about_the_horse(player)"
+        }
+      ],
+      "then": [
+        {
+          "say": "{greet ponder: $what}",
+          "to": "player",
+          "text": "（他看见你从那一格边上过来，就不刷了。）你去看了。（他把刷子搁下。）草是后来扫的。牵马的那天夜里，地上还是乱的；第二天早上我来看，扫得干干净净——扫的人不是我。（他压低声音。）这就说明有人回来过，回来看了一眼。（他把刷子捡起来，又放下。）你要是往南边路上走，遇见赶马的、跑信的，替我问一句：这几天还有没有换下来的马。"
+        },
+        {
+          "now": "bain_asked_you_to_ask_about_the_horse(player)"
+        }
+      ]
+    },
+    {
+      "id": "bain_hears_that_no_horses_were_left_to_change",
+      "meaning": "听过路上那个报信的（三天没人换马）回来：那不是北边——他把干草铺进空着的那一格",
+      "who": "char:stable_hand",
+      "when": {
+        "heard": "{greet: $what}"
+      },
+      "if": [
+        {
+          "fact": "bain_asked_you_to_ask_about_the_horse(player)"
+        },
+        {
+          "fact": "carl_told_you_about_the_letter(player)"
+        },
+        {
+          "fact": "not bain_filled_the_stall_with_hay(player)"
+        }
+      ],
+      "then": [
+        {
+          "say": "{greet stare: $what}",
+          "to": "player",
+          "text": "（你把路上那个报信的说的话告诉他。他听完，站了很久。）三天没换过马。（他把手里的刷子放回钉子上。）那就不是北边。整条道上都没马了，不是一匹调走了，是都没有了。（他弯下腰，抱起一捆干草，走到那一格前，铺开，用手背抹平。）放着吧。（他没有回头。）承认它不回来了，也比天天替它扫草强。"
+        },
+        {
+          "now": "bain_filled_the_stall_with_hay(player)"
+        }
+      ]
+    },
+    {
+      "id": "stables_the_straw_is_new_in_that_stall",
+      "meaning": "地方回声：那一格铺上了新干草",
+      "who": "loc:castle_stables",
+      "when": {
+        "saw": "player: wait(at=loc:castle_stables)"
+      },
+      "if": [
+        {
+          "fact": "bain_filled_the_stall_with_hay(player)"
+        },
+        {
+          "fact": "not you_saw_the_new_straw(player)"
+        }
+      ],
+      "then": [
+        {
+          "say": "{tell: at(player, loc:castle_stables)}",
+          "to": "player",
+          "narration": true,
+          "text": "（那一格里铺了新干草，铺得很平，四角都压住了。笼头还是少一副。）"
+        },
+        {
+          "now": "you_saw_the_new_straw(player)"
+        }
+      ]
+    },
+    {
+      "id": "captain_noticed_the_stall_was_filled",
+      "meaning": "队长回声：他来马厩看过——那一格铺上草了；他没问是谁让铺的",
+      "who": "char:captain",
+      "when": {
+        "heard": "{greet: $what}"
+      },
+      "if": [
+        {
+          "fact": "bain_filled_the_stall_with_hay(player)"
+        },
+        {
+          "fact": "not captain_noted_the_stall_was_filled(player)"
+        }
+      ],
+      "then": [
+        {
+          "say": "{greet ponder: $what}",
+          "to": "player",
+          "text": "（他翻着本子，翻到一半停下。）马厩那一格，铺上草了。（他把本子合上。）那一格空了半个月，我每天都从本子上看到它空着。（他看了你一眼，没有问。）铺上就铺上吧。草是要钱的，草不要命。"
+        },
+        {
+          "now": "captain_noted_the_stall_was_filled(player)"
+        }
+      ]
+    },
+    {
+      "id": "the_north_road_shows_the_horse_went_that_way",
+      "meaning": "听过马厩少了马之后，在官道望桥站一拍：泥里有一段马蹄印往北去，印子浅——马没驮东西",
+      "who": "loc:road_north",
+      "when": {
+        "saw": "player: wait(at=loc:road_north)"
+      },
+      "if": [
+        {
+          "fact": "bain_told_you_about_the_horse(player)"
+        },
+        {
+          "fact": "not you_saw_the_hoofprints(player)"
+        }
+      ],
+      "then": [
+        {
+          "say": "{tell: at(player, loc:road_north)}",
+          "to": "player",
+          "narration": true,
+          "text": "（路边的泥里有一段马蹄印，往北去了。印子很浅，蹄铁缺了一角——走过这段路的马没有驮东西。）"
+        },
+        {
+          "now": "you_saw_the_hoofprints(player)"
+        }
+      ]
+    }
+  ]
+}

@@ -30,9 +30,10 @@ for (const file of readdirSync(new URL('../behaviors', import.meta.url)).filter(
 const story = JSON.parse(readFileSync(new URL('../story/base.json', import.meta.url), 'utf8'))
 
 // 引擎每一拍自己会写的事实，永远“有人设”，不算
-// `drop` / `heading` / `fight` 是**动作事件**（`saw: "$who: drop(...)"`），不是事实——
-// 引擎不会把它们写进 facts，所以“没人设”是对的，列在这里免得每次都要人去核一遍。
-const ENGINE = new Set(['drop', 'heading', 'fight','at', 'holder', 'open', 'locked', 'blocking', 'asleep', 'is', 'wants', 'feels', 'likes',
+// `drop` / `heading` / `fight` / `wait` 是**动作事件**（`saw: "$who: drop(...)"`、`player: wait(at=loc:…)`），
+// 不是事实——引擎不会把它们写进 facts（`wait` 由 `engine/game.mjs` 在站一会儿时自己发），
+// 所以“没人设”是对的，列在这里免得每次都要人去核一遍。
+const ENGINE = new Set(['drop', 'heading', 'fight', 'wait', 'at', 'holder', 'open', 'locked', 'blocking', 'asleep', 'is', 'wants', 'feels', 'likes',
   'knows', 'key', 'stage', 'ending', 'night', 'day', 'hour', 'met', 'been', 'visited', 'health', 'follows',
   'looked', 'greeted', 'dozing', 'told_news', 'awaits', 'heard', 'left_behind', 'spoke_up', 'paid_off', 'reminded'])
 
@@ -93,7 +94,14 @@ for (const [file, data] of behaviors) {
       for (const [kind, outcome] of Object.entries(strategy.outcomes ?? {})) {
         for (const change of outcome.changes ?? []) {
           if (typeof change.now === 'string') note(predicateOf(change.now), `${file}:${who}/${strategy.does ?? strategy.label}/${kind}`, change.now)
+          if (typeof change.set === 'string') note(change.set, `${file}:${who}/${strategy.does ?? strategy.label}/${kind}`, change.set)
         }
+      }
+      // 没有 `check` 的对策把 `text`/`changes` 写在顶层（引擎只读顶层，不读 outcomes）——
+      // 只扫 outcomes 的话，这一整类“做了就会改世界”的动作会被当成没人设。
+      for (const change of strategy.changes ?? []) {
+        if (typeof change.now === 'string') note(predicateOf(change.now), `${file}:${who}/${strategy.does ?? strategy.label}`, change.now)
+        if (typeof change.set === 'string') note(change.set, `${file}:${who}/${strategy.does ?? strategy.label}`, change.set)
       }
     }
   }

@@ -1,0 +1,515 @@
+{
+  "about": "阿德里安的线「一张免赋的纸」。他在大厅那个角上站了三个星期，等的不是国王醒，是有人替他把一张免赋的纸签下来；他的封地在河边，今年一粒粮都没收上来。总管说等王印，王后说她不用印，队长的本子里没有这一项——三口门都试过。玩家能做的不是替他签（这世界里的签不是一句话能给的），而是把一件最主要的事告诉他：总管要那枚印自己用；或者国王不会醒了。他知道前者会走，知道后者会留下等印落到谁手里；给他酒，他会把纸交给你保管。玩家不管，八拍之后他自己走，谁都不来怪玩家。",
+  "rules": [
+    {
+      "id": "noble_the_paper_is_older_than_this_visit",
+      "meaning": "第一次跟他在大厅说话：他把那张免赋的纸从袖子里抽出来——边已经起毛了",
+      "who": "char:noble",
+      "when": {
+        "heard": "{greet: $what}"
+      },
+      "if": [
+        {
+          "fact": "not noble_showed_you_the_paper(player)"
+        },
+        {
+          "fact": "at($self, loc:castle_hall)"
+        }
+      ],
+      "then": [
+        {
+          "say": "{greet sigh: $what}",
+          "to": "player",
+          "text": "（他把酒杯换到左手，从袖子里抽出一张纸，摊开一半。）三个星期。（纸的边已经起了毛，折痕那儿快断了。）这是河边的田。今年一粒粮也没收上来。我要的不是钱，是一个名字——有人在这张纸上写一个字，我回去就不用把地押给粮商。（他把纸收回去。）这不算求你。你只是刚好站在这儿。"
+        },
+        {
+          "now": "noble_showed_you_the_paper(player)"
+        }
+      ]
+    },
+    {
+      "id": "noble_names_the_three_doors",
+      "meaning": "第二回跟他说话：三口门他都试过了，一口也没开",
+      "who": "char:noble",
+      "when": {
+        "heard": "{greet: $what}"
+      },
+      "if": [
+        {
+          "fact": "noble_showed_you_the_paper(player)"
+        },
+        {
+          "fact": "not noble_named_the_three_doors(player)"
+        },
+        {
+          "fact": "at($self, loc:castle_hall)"
+        }
+      ],
+      "then": [
+        {
+          "say": "{greet stare: $what}",
+          "to": "player",
+          "text": "（他没有回头，先看了一眼前面那道门。）总管说，等王印。（他把酒抿了一口。）王后说，她不用印。队长说，他本子上没有这一项。（他笑了一下，笑得很客气。）三口门。我都敲过。你要是认识什么叫得动的人，告诉我。你要是也不认识，就当我没说。"
+        },
+        {
+          "now": "noble_named_the_three_doors(player)"
+        }
+      ]
+    },
+    {
+      "id": "noble_you_tell_him_what_the_steward_wants",
+      "meaning": "把「总管要那枚印、他要当摄政」说给他：他等的不是纸了——他收拾东西走了，出南门",
+      "who": "char:noble",
+      "when": {
+        "heard": "{tell: knows(char:steward, secret:steward_regent)}"
+      },
+      "if": [
+        {
+          "fact": "noble_named_the_three_doors(player)"
+        },
+        {
+          "fact": "not noble_left_the_castle(player)"
+        },
+        {
+          "fact": "not noble_waits_for_the_seal(player)"
+        },
+        {
+          "fact": "not you_hold_the_nobles_paper(player)"
+        }
+      ],
+      "then": [
+        {
+          "say": "{tell frown: knows(char:steward, secret:steward_regent)}",
+          "to": "player",
+          "text": "（他把杯子放在窗台上，杯底和石头碰出一声。）他要那枚印自己用。（他开始收袖口，一下一下，收得很齐。）那我等的不是纸。（他看了那个角一眼，像在看别人站过的地方。）我在等一个人替我把话说出去，可他要的是把所有人的话都收进自己手里。（他往外走，走到门口停下。）谢谢你告诉我。真话比纸便宜。"
+        },
+        {
+          "now": "noble_left_the_castle(player)"
+        },
+        {
+          "do": "$self: move(to=loc:city_gate_south)"
+        }
+      ]
+    },
+    {
+      "id": "noble_you_tell_him_the_king_will_not_wake",
+      "meaning": "把「国王为什么不醒」说给他：他不走了——他要看着那枚印落到谁手里",
+      "who": "char:noble",
+      "when": {
+        "heard": "{tell: knows(char:queen, secret:kings_sleep)}"
+      },
+      "if": [
+        {
+          "fact": "noble_named_the_three_doors(player)"
+        },
+        {
+          "fact": "not noble_left_the_castle(player)"
+        },
+        {
+          "fact": "not noble_waits_for_the_seal(player)"
+        },
+        {
+          "fact": "not you_hold_the_nobles_paper(player)"
+        }
+      ],
+      "then": [
+        {
+          "say": "{tell stare: knows(char:queen, secret:kings_sleep)}",
+          "to": "player",
+          "text": "（他很久没有说话，杯子举到一半又放下。）他不会再醒了。（他回头看了一眼那道门。）那我等的就不是纸了。（他把那张纸叠好，放回袖子，坐了下来——三个星期以来第一次坐下。）印到谁手里，我就跟谁说话。我不会走。走了就等于我认了。"
+        },
+        {
+          "now": "noble_waits_for_the_seal(player)"
+        }
+      ]
+    },
+    {
+      "id": "noble_drinks_and_hands_you_the_paper",
+      "meaning": "给他酒：他把话喝完，把那张纸交给你保管——他手上空着，反倒像个人了",
+      "who": "char:noble",
+      "when": {
+        "saw": "player: give(to=$self, thing=item:wine)"
+      },
+      "if": [
+        {
+          "fact": "noble_showed_you_the_paper(player)"
+        },
+        {
+          "fact": "not noble_left_the_castle(player)"
+        },
+        {
+          "fact": "not you_hold_the_nobles_paper(player)"
+        }
+      ],
+      "then": [
+        {
+          "say": "{thank nod: player: give(to=$self, thing=item:wine)}",
+          "to": "player",
+          "text": "（他喝了一口，把杯子放下。）这城堡里的酒是温的。（他又喝了一口。）你替我拿着。（他把那张纸折成四折，递过来。）谁问起来，就说我这张纸在你那儿。（他把两只手摊开给你看。）我站在这儿，手上空着，反倒像个人。"
+        },
+        {
+          "now": "you_hold_the_nobles_paper(player)"
+        }
+      ]
+    },
+    {
+      "id": "noble_you_tell_him_too_early",
+      "meaning": "还没等他说完那三口门就把话端出来：他不接——你连他在等什么都没问",
+      "who": "char:noble",
+      "when": {
+        "heard": "{tell: knows(char:steward, secret:steward_regent)}"
+      },
+      "if": [
+        {
+          "fact": "not noble_named_the_three_doors(player)"
+        }
+      ],
+      "then": [
+        {
+          "say": "{tell frown: knows(char:steward, secret:steward_regent)}",
+          "to": "player",
+          "text": "（他把酒换到另一只手，看了你一会儿。）你连我这三个星期在等什么都没问。（他往门那边抬了抬下巴。）总管要什么，我知道得比你早。我要是不敢说，是因为我这张纸还在这只袖子里。（他把袖子抖了抖。）你先回去想清楚，你替谁来说话。"
+        }
+      ]
+    },
+    {
+      "id": "noble_the_days_count",
+      "meaning": "他一直站在那个角上：数着日子（只数到八，之后那条自己走的规则接手）",
+      "who": "char:noble",
+      "when": {
+        "tick": true
+      },
+      "if": [
+        {
+          "fact": "noble_showed_you_the_paper(player)"
+        },
+        {
+          "compare": "noble_waiting",
+          "of": "player",
+          "op": "<",
+          "to": 8
+        },
+        {
+          "fact": "not noble_left_the_castle(player)"
+        },
+        {
+          "fact": "not noble_waits_for_the_seal(player)"
+        },
+        {
+          "fact": "not you_hold_the_nobles_paper(player)"
+        }
+      ],
+      "then": [
+        {
+          "add": "noble_waiting",
+          "of": "player",
+          "by": 1
+        }
+      ]
+    },
+    {
+      "id": "noble_leaves_without_a_word",
+      "meaning": "八拍之后他自己走了：大厅那个角空着，杯子留在窗台上",
+      "who": "char:noble",
+      "when": {
+        "tick": true
+      },
+      "if": [
+        {
+          "fact": "noble_showed_you_the_paper(player)"
+        },
+        {
+          "compare": "noble_waiting",
+          "of": "player",
+          "op": ">=",
+          "to": 8
+        },
+        {
+          "fact": "not noble_left_the_castle(player)"
+        },
+        {
+          "fact": "not noble_waits_for_the_seal(player)"
+        },
+        {
+          "fact": "not you_hold_the_nobles_paper(player)"
+        }
+      ],
+      "then": [
+        {
+          "now": "noble_left_the_castle(player)"
+        },
+        {
+          "now": "noble_left_without_a_word(player)"
+        },
+        {
+          "do": "$self: move(to=loc:city_gate_south)"
+        }
+      ]
+    },
+    {
+      "id": "noble_says_why_he_is_still_here",
+      "meaning": "他选择留下等印之后再见他：他坐下了，说话慢了一点",
+      "who": "char:noble",
+      "when": {
+        "heard": "{greet: $what}"
+      },
+      "if": [
+        {
+          "fact": "noble_waits_for_the_seal(player)"
+        }
+      ],
+      "then": [
+        {
+          "say": "{greet nod: $what}",
+          "to": "player",
+          "text": "（他坐在这儿，靴子往前伸着——三个星期里他一直是站着的。）你也听说了。（他不问你怎么想。）印出来那天，谁先站出来，我就先跟谁说。站着不说话的人，到那天照样站着。"
+        }
+      ]
+    },
+    {
+      "id": "noble_asks_about_the_paper_in_your_sleeve",
+      "meaning": "纸在你手上之后再见他：他先问那张纸还在不在",
+      "who": "char:noble",
+      "when": {
+        "heard": "{greet: $what}"
+      },
+      "if": [
+        {
+          "fact": "you_hold_the_nobles_paper(player)"
+        }
+      ],
+      "then": [
+        {
+          "say": "{greet sigh: $what}",
+          "to": "player",
+          "text": "（他看见你就先看你的袖子。）那张纸还在你那儿？（他很快又摆手。）不用拿出来。（他看了看自己的手。）在这儿站着，手上不拿东西，说话就硬气一点——这话我以前不信。"
+        }
+      ]
+    },
+    {
+      "id": "noble_at_the_gate_says_who_he_waits_for_now",
+      "meaning": "他走了之后在南门碰上他：他等的还是同一件事，只是换了个地方等",
+      "who": "char:noble",
+      "when": {
+        "heard": "{greet: $what}"
+      },
+      "if": [
+        {
+          "fact": "noble_left_the_castle(player)"
+        }
+      ],
+      "then": [
+        {
+          "say": "{greet stare: $what}",
+          "to": "player",
+          "text": "（他站在南门里侧，脚边放着一只箱笼，箱笼上压着那张纸。）我还没走成。（他往路上看了一眼。）车得明天才有。站在这儿跟站在那个角上，是一样的——都是等一个名字。（停了一下。）不过在这儿，能听见城门什么时候开。"
+        }
+      ]
+    },
+    {
+      "id": "noble_sees_the_seal_in_your_hands",
+      "meaning": "他等了三个星期的那枚印，在你手里出现了：他先问你要拿它去哪儿",
+      "who": "char:noble",
+      "when": {
+        "heard": "{greet: $what}"
+      },
+      "if": [
+        {
+          "fact": "holder(item:royal_seal, player)"
+        },
+        {
+          "fact": "noble_named_the_three_doors(player)"
+        },
+        {
+          "fact": "at($self, loc:castle_hall)"
+        }
+      ],
+      "then": [
+        {
+          "say": "{greet gasp: $what}",
+          "to": "player",
+          "text": "（他手里的杯子停在半空。）那枚印。（他往前半步，又停住，脚像被什么钉住了。）你从哪儿拿的我不问。（他把杯子放下。）我只问你要拿它去哪儿——它到了别人手里，我这张纸就更没人签了。"
+        }
+      ]
+    },
+    {
+      "id": "noble_sees_the_seal_and_has_decided_to_stay",
+      "meaning": "他已经决定留下等印：印真出现了，他站起来",
+      "who": "char:noble",
+      "when": {
+        "heard": "{greet: $what}"
+      },
+      "if": [
+        {
+          "fact": "holder(item:royal_seal, player)"
+        },
+        {
+          "fact": "noble_named_the_three_doors(player)"
+        },
+        {
+          "fact": "noble_waits_for_the_seal(player)"
+        }
+      ],
+      "then": [
+        {
+          "say": "{greet stare: $what}",
+          "to": "player",
+          "text": "（他站起来了，比刚才高半个头。）你手里那个。（他不看你，看的是印。）我说过，印到谁手里我就跟谁说话。现在它在你手里。（停了一下。）那你说吧——你要拿它做什么。我听。"
+        }
+      ]
+    },
+    {
+      "id": "noble_sees_the_seal_and_your_sleeve_at_once",
+      "meaning": "纸在你身上、印在你手上：他笑了一下，说他这个人手上什么都不要",
+      "who": "char:noble",
+      "when": {
+        "heard": "{greet: $what}"
+      },
+      "if": [
+        {
+          "fact": "holder(item:royal_seal, player)"
+        },
+        {
+          "fact": "noble_named_the_three_doors(player)"
+        },
+        {
+          "fact": "you_hold_the_nobles_paper(player)"
+        }
+      ],
+      "then": [
+        {
+          "say": "{greet grin: $what}",
+          "to": "player",
+          "text": "（他先看你的袖子，再看你的手。）两样都在你身上。（他笑了一下，是这三个星期里第一次真的笑。）你替我拿着吧。（他往后退了半步，回到那个角上。）我这个人，手上什么都不要——要了就得拿它去换，换不来还得说是我自己的主意。"
+        }
+      ]
+    },
+    {
+      "id": "noble_at_the_gate_did_not_say_he_was_going",
+      "meaning": "他自己走的那一档：在南门碰上他，他把「没告别」这件事说出来",
+      "who": "char:noble",
+      "when": {
+        "heard": "{greet: $what}"
+      },
+      "if": [
+        {
+          "fact": "noble_left_the_castle(player)"
+        },
+        {
+          "fact": "noble_left_without_a_word(player)"
+        }
+      ],
+      "then": [
+        {
+          "say": "{greet sigh: $what}",
+          "to": "player",
+          "text": "（他站在南门里侧，箱笼已经绑上车了。）我走的时候没跟谁说。（他往门里看了一眼。）本来想等你过来。后来想，你要是问一句，我就走不成了。"
+        }
+      ]
+    },
+    {
+      "id": "captain_noted_the_noble_leaving",
+      "meaning": "洛德回声：大厅那个贵族出去了，他记了一笔",
+      "who": "char:captain",
+      "when": {
+        "heard": "{greet: $what}"
+      },
+      "if": [
+        {
+          "fact": "noble_left_the_castle(player)"
+        },
+        {
+          "fact": "not captain_noted_the_noble(player)"
+        }
+      ],
+      "then": [
+        {
+          "say": "{greet nod: $what}",
+          "to": "player",
+          "text": "（他翻了一页，指尖点在一行上。）大厅里那个贵族，昨天出去了。（他把这一行补完。）出门，未归。（他抬头。）他站了二十一天。我这儿有十几天他进出的时辰——他没问过我一回。"
+        },
+        {
+          "now": "captain_noted_the_noble(player)"
+        }
+      ]
+    },
+    {
+      "id": "captain_noted_the_noble_waiting",
+      "meaning": "洛德回声：他选择留下等印，洛德记下这种话兑现的少",
+      "who": "char:captain",
+      "when": {
+        "heard": "{greet: $what}"
+      },
+      "if": [
+        {
+          "fact": "noble_waits_for_the_seal(player)"
+        },
+        {
+          "fact": "not captain_noted_the_noble_waiting(player)"
+        }
+      ],
+      "then": [
+        {
+          "say": "{greet sigh: $what}",
+          "to": "player",
+          "text": "（他把本子合上。）那个贵族说他等到印出来那天。（他看着门外。）这种话我记了不少。（停了一下。）兑现的少。真到那天，第一个站出来的一般不是在角上站得最久的那个。"
+        },
+        {
+          "now": "captain_noted_the_noble_waiting(player)"
+        }
+      ]
+    },
+    {
+      "id": "captain_noted_the_paper_in_your_sleeve",
+      "meaning": "洛德回声：你袖子里那张纸，进出的簿子上没有它",
+      "who": "char:captain",
+      "when": {
+        "heard": "{greet: $what}"
+      },
+      "if": [
+        {
+          "fact": "you_hold_the_nobles_paper(player)"
+        },
+        {
+          "fact": "not captain_noted_your_paper(player)"
+        }
+      ],
+      "then": [
+        {
+          "say": "{greet stare: $what}",
+          "to": "player",
+          "text": "（他的眼睛在你袖子上停了一下。）你袖子里那张纸。（他翻开本子，又合上。）没有它进来的那一笔。我记东西，得有个时辰；没有时辰的东西，我不记。（他把本子夹回腋下。）可别让总管看见。他看得出哪张纸该在册子上。"
+        },
+        {
+          "now": "captain_noted_your_paper(player)"
+        }
+      ]
+    },
+    {
+      "id": "queen_sees_the_paper_in_your_sleeve",
+      "meaning": "王后回声：你拿着别人的纸——纸会把人拴住",
+      "who": "char:queen",
+      "when": {
+        "heard": "{greet: $what}"
+      },
+      "if": [
+        {
+          "fact": "you_hold_the_nobles_paper(player)"
+        },
+        {
+          "fact": "not queen_saw_your_paper(player)"
+        }
+      ],
+      "then": [
+        {
+          "say": "{greet sigh: $what}",
+          "to": "player",
+          "text": "（她看见你袖子里露出的那截纸边。）你替别人拿着纸。（她的手指在门环上停了停。）拿着纸的人，说的话就有人要挑字。（她退回门里半步。）小心——纸不重，拴住人倒是够的。"
+        },
+        {
+          "now": "queen_saw_your_paper(player)"
+        }
+      ]
+    }
+  ]
+}

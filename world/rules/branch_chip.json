@@ -1,0 +1,54 @@
+{
+  "about": "金鹿客栈的伙计奇普：最里面那张桌子这一个月都有人坐，是总管的人，一句话不说，只要一壶水，从早坐到晚；老板让他别看，他也没看。可他走了以后，那只杯子永远是满的。给他一枚铜板，他会说出那个人问过他的一句话。",
+  "rules": [
+    {
+      "id": "chip_tells_you_about_the_back_table",
+      "meaning": "第一次跟他说话：最里面那张桌子的人、一壶水、永远满着的杯子",
+      "who": "char:tavern_boy",
+      "when": {
+        "heard": "{greet: $what}"
+      },
+      "if": [
+        {
+          "fact": "not chip_told_you_about_the_back_table(player)"
+        }
+      ],
+      "then": [
+        {
+          "say": "{greet frown: $what}",
+          "to": "player",
+          "text": "（他把抹布搭在肩上，往最里面那张桌子看了一眼。）那张桌子，这一个月都有人坐。（他压低声音。）总管的一个人。一句话不说，只要一壶水，从早坐到晚。（他把抹布捏紧了。）老板让我别看他，我也没看。（停了一下。）可他走了以后，那只杯子永远是满的。"
+        },
+        {
+          "now": "chip_told_you_about_the_back_table(player)"
+        }
+      ]
+    },
+    {
+      "id": "chip_heard_what_the_man_asked",
+      "meaning": "给他一枚铜板：那个人只问过一句话——南边路口有没有人查",
+      "who": "char:tavern_boy",
+      "when": {
+        "saw": "$who: give(to=$self, thing=item:coin)"
+      },
+      "if": [
+        {
+          "fact": "chip_told_you_about_the_back_table(player)"
+        },
+        {
+          "fact": "not chip_told_you_what_the_man_asked(player)"
+        }
+      ],
+      "then": [
+        {
+          "say": "{thank nod: player: give(to=$self, thing=item:coin)}",
+          "to": "player",
+          "text": "（他把铜板收进围裙，收得很快。）他问过我一句话。（他往门口看了一眼。）南边路口有没有人查。（他咽了一口。）我说不知道。（他低下头擦桌子。）他没再问。第二天就不来了——杯子还满着。"
+        },
+        {
+          "now": "chip_told_you_what_the_man_asked(player)"
+        }
+      ]
+    }
+  ]
+}

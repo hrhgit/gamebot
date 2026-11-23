@@ -1,0 +1,66 @@
+{
+  "about": "喷泉池底的铜板：捞走一枚之后，广场上有人看见了。",
+  "rules": [
+    {
+      "id": "tim_sees_you_took_a_coin",
+      "meaning": "从喷泉里捞过铜板之后打量提姆：他不指责，只问一句",
+      "who": "char:city_child",
+      "when": {
+        "saw": "$who: look(on=$self)"
+      },
+      "if": [
+        {
+          "fact": "at($self, loc:city_fountain)"
+        },
+        {
+          "fact": "you_took_a_coin(player)"
+        },
+        {
+          "fact": "not told_about_the_coin($self)"
+        }
+      ],
+      "then": [
+        {
+          "say": "{tell: at($self, loc:city_fountain)}",
+          "to": "player",
+          "text": "你捞了池子里的钱。（他看了一眼你的手，又往水里看。）那是给谁的？"
+        },
+        {
+          "now": "told_about_the_coin($self)"
+        }
+      ]
+    },
+    {
+      "id": "tim_turns_the_coin_over",
+      "meaning": "捞过池里的铜板、又给过提姆一枚：他把铜板翻过来，看见磨圆的边",
+      "who": "char:city_child",
+      "when": {
+        "saw": "$who: look(on=$self)"
+      },
+      "if": [
+        {
+          "fact": "at($self, loc:city_fountain)"
+        },
+        {
+          "fact": "you_took_a_coin(player)"
+        },
+        {
+          "fact": "you_gave_tim_a_coin(player)"
+        },
+        {
+          "fact": "not told_about_the_worn_edge($self)"
+        }
+      ],
+      "then": [
+        {
+          "say": "{tell: at($self, loc:city_fountain)}",
+          "to": "player",
+          "text": "（他把铜板翻过来看了看。）这枚边上磨圆了。（他抬眼看你。）水里的？……（他没有把铜板还给你，也没有走开。）"
+        },
+        {
+          "now": "told_about_the_worn_edge($self)"
+        }
+      ]
+    }
+  ]
+}

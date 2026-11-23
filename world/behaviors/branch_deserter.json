@@ -17,6 +17,10 @@
         {
           "label": "看那截木头上的刻字",
           "does": "read_the_wood"
+        },
+        {
+          "label": "掀开石头，把那只碗拿出来",
+          "does": "cover_the_bowl"
         }
       ]
     },
@@ -50,6 +54,10 @@
         {
           "label": "把这一页纸递给他看",
           "does": "show_the_roster_page"
+        },
+        {
+          "label": "把那一页纸按在他面前",
+          "does": "press_the_page_on_him"
         },
         {
           "label": "把记数石上的横杠数给他听",
@@ -117,8 +125,16 @@
           "does": "ask_the_captain_why_he_wrote_you_down"
         },
         {
-          "label": "请他替你在门口说一句话",
+          "label": "「这一笔你打算怎么记？」",
+          "does": "ask_the_captain_how_he_ll_write_it"
+        },
+        {
+          "label": "请他写一张字条（给寝宫门口的人）",
           "does": "ask_the_captain_to_speak_for_you"
+        },
+        {
+          "label": "请他为走回来的那个人写一张字条",
+          "does": "ask_him_to_vouch_for_the_returned_man"
         }
       ]
     },
@@ -174,6 +190,9 @@
           },
           {
             "fact": "not fed_the_deserter(player)"
+          },
+          {
+            "fact": "not wal_settled(player)"
           }
         ]
       },
@@ -854,11 +873,18 @@
       "event": "$actor: ask_the_captain_about_the_roster(on=$target)"
     },
     "tell_him_there_is_a_man": {
-      "meaning": "告诉队长林子里住着一个活人（**要真的见过他，并且他真的跟你说了话**）",
+      "meaning": "把\"林子里住着一个人\"告诉队长（**去过洼地见过他就行**，不需要他信你——背叛不该以他的信任为前提）",
       "shown_when": {
         "all": [
           {
-            "fact": "wals_trusts(player)"
+            "any": [
+              {
+                "fact": "wals_trusts(player)"
+              },
+              {
+                "fact": "been(player, loc:pinewood_hollow)"
+              }
+            ]
           },
           {
             "fact": "captain_told_about_the_roster(player)"
@@ -1029,6 +1055,70 @@
       ],
       "text": "他先往两边看了一眼，说话的时候头是偏着的，像在听别的方向。\n「老兵喝多了会念名册。」他说。「念到第三营就停，一页念不完。」他咽了一下。「那一页第七行划了两道。有人说那个人还活着，在北边的林子里。」\n「队长每年冬天都往那边派人。」他说。「没人带回来过东西。」",
       "event": "$actor: ask_watchman_about_the_roster(on=$target)"
+    },
+    "press_the_page_on_him": {
+      "meaning": "手里有名册那一页、他还不信你：把纸按到他面前（**不需要信任**，比「递给他看」硬）",
+      "shown_when": {
+        "all": [
+          {
+            "fact": "holder(item:roster_page, player)"
+          },
+          {
+            "fact": "not wals_trusts(player)"
+          },
+          {
+            "fact": "not wals_saw_his_name(player)"
+          },
+          {
+            "fact": "not wal_settled(player)"
+          }
+        ]
+      },
+      "changes": [
+        {
+          "now": "wals_saw_his_name(player)"
+        }
+      ],
+      "text": "（他没接。你把纸按在他膝盖上。）\n（他低下头，看了很久。看到第七行的时候，手指停住了。）\n「这是我。」\n（他没有把纸还给你，也没有抬头。）「你从哪儿弄来的。」",
+      "event": "$actor: press_the_page_on_him(on=$target)"
+    },
+    "ask_the_captain_how_he_ll_write_it": {
+      "meaning": "沃自己走回来之后：问他打算把这一笔记成什么（原来只在打招呼里说，玩家常常听不到）",
+      "shown_when": {
+        "fact": "wal_went_back(player)"
+      },
+      "changes": [],
+      "text": "「今年冬天不用派人了。」他说。「他自己走进来的——从北门，白天，没有藏。」\n（他把本子翻开，又合上。）「名册上那一行我划了，可『归营』两个字不该是我写的。」\n「我在外庭站了六年，头一回不知道该把一件事记在哪一栏。」",
+      "event": "$actor: ask_the_captain_how_he_ll_write_it(on=$target)"
+    },
+    "ask_him_to_vouch_for_the_returned_man": {
+      "meaning": "沃自己走回来之后，请洛德在门口替这个人写一行字（④ 这条路原来拿不到字条）",
+      "shown_when": {
+        "all": [
+          {
+            "fact": "wal_went_back(player)"
+          },
+          {
+            "fact": "not holder(item:captain_note, player)"
+          }
+        ]
+      },
+      "changes": [],
+      "text": "「他走过来了。」洛德把本子合上。「自己走进来的，没有人押。（他看了你一会儿。）你要是上不去，我可以写一行字——就写在『此人办成了一件事』底下。」",
+      "event": "$actor: ask_him_to_vouch_for_the_returned_man(on=$target)"
+    },
+    "cover_the_bowl": {
+      "meaning": "他走后托付的那句话：把碗从石头底下拿出来，替他压上一块石头",
+      "shown_when": {
+        "fact": "wal_went_back(player)"
+      },
+      "changes": [
+        {
+          "now": "covered_the_bowl(player)"
+        }
+      ],
+      "text": "（碗还在。碗底贴着土，里面落了一层灰。）\n（你把它拿出来，倒扣在旁边那块扁石头上，再压了一块石头上去。压得很稳，风掀不动。）",
+      "event": "$actor: cover_the_bowl(at=$here)"
     }
   }
 }

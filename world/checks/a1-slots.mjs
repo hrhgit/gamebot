@@ -6,9 +6,20 @@
 // 做法：对着一个人选一个句型，然后一个空一个空地往下走（每个空都取第一个选项），
 // 数这一句话一共几个空、每个空有几个选项。
 //
+// **例外：`terms: []` 的说法。** 有些话就是一句话说完的（第 10 次试玩：玩家只想说「那我走了」，
+// 却被要求挑一个去向）。`grammar/talk.json` 里把这种说法的 terms 写成空数组，玩家点完句型、
+// 再点这一条就说完。这里的口径跟着改：它不该被算成“空不够”，而要验它**真的是一步说完**
+// （除了句型只多一个选项）且有字；别的说法仍按“至少 3 个空、每空至少 3 个选项”数。
+//
 //   node checks/a1-slots.mjs
+import { readFileSync } from 'node:fs'
 import { createGame } from '../engine/game.mjs'
 import { PLAYER, setValueFact, whereIs } from '../engine/model.mjs'
+
+const TALK = JSON.parse(readFileSync(new URL('../grammar/talk.json', import.meta.url), 'utf8'))
+const SLOT_FREE = new Set((TALK.templates ?? [])
+  .filter(template => (template.terms ?? []).length === 0)
+  .map(template => `p:${template.id}`))
 
 const game = await createGame()
 const problems = []
@@ -80,6 +91,12 @@ for (const who of ['char:child_ti', 'char:innkeeper', 'char:old_priest', 'char:f
     const result = walkSentence(state, type.id)
     if (!result) { problems.push(`${who}｜${type.label}：走不出一句完整的话`); continue }
     sentences++
+    // 一句话说完的说法：验它真的只多一步（不是悄悄又给了空），而且说出来的字不是空的。
+    if (SLOT_FREE.has(result.templateId ?? '')) {
+      if (result.slots.length !== 1) problems.push(`${who}｜${type.label}：${result.templateId} 说好不该有空，却走了 ${result.slots.length} 层`)
+      if (!result.text) problems.push(`${who}｜${type.label}：${result.templateId} 没有说出任何字`)
+      continue
+    }
     // 「这一扇门开不开」这类句式，空里就是眼前这一样东西（一扇门、一个挡路的人）——
     // 它们不该被「每空至少 3 个选项」判红：那不是语言没得选，是眼前只有一扇门。
     const CONTEXT_TEMPLATE = /^p:(request\.(open|close|unlock|force|notopen)|tell\.(locked|block|asleep|hold)|ask\.(locked|open|block|asleep|hold)|thank\.open)$/

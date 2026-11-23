@@ -10,7 +10,8 @@
     "mood:safety",
     "mood:forgiveness",
     "mood:answer",
-    "mood:escape"
+    "mood:escape",
+    "mood:leaving"
   ],
   "pronouns": {
     "about": "第三称。只用在这里维护，不改 content/people.json——那里是 a3 的文件。不在表里的默认「他」，it 表里的用「它」。",
@@ -156,7 +157,9 @@
     "forceable": "哪样能撞开的东西",
     "keys": "哪把钥匙",
     "insultRole": "什么德性",
-    "dread": "怕的事"
+    "dread": "怕的事",
+    "listener": "谁",
+    "knownSecret": "哪一件你知道的内情"
   },
   "vocab": {
     "about": "不来自世界的词。身份、心情这些是描述人的词，世界里有没有对应的事实由 rules/ 和世界内容决定；问的时候没有这样的事实，回答就是“不是”。",
@@ -342,6 +345,10 @@
       {
         "id": "mood:guilty",
         "name": "心虚"
+      },
+      {
+        "id": "mood:leaving",
+        "name": "走了"
       }
     ],
     "secret": [
@@ -553,7 +560,7 @@
       "content": "knows({1}, {2})",
       "terms": [
         "person",
-        "secret"
+        "knownSecret"
       ],
       "blanks": {
         "0": {
@@ -612,7 +619,7 @@
       "type": "ask",
       "content": "fears({1}, {2})",
       "terms": [
-        "person",
+        "listener",
         "dread"
       ],
       "label": "问{ta}最近在担心什么",
@@ -995,6 +1002,13 @@
         "personOrThing"
       ],
       "label": "为盯着看道歉"
+    },
+    {
+      "id": "farewell.leave",
+      "type": "farewell",
+      "content": "feels(player, mood:leaving)",
+      "terms": [],
+      "label": "说自己要走了"
     },
     {
       "id": "farewell.a",

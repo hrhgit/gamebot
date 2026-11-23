@@ -534,7 +534,7 @@
     },
     {
       "id": "captain_writes_a_note_for_the_door",
-      "meaning": "被请托之后：他把三行字写了，签好名，递给玩家——末了才松手",
+      "meaning": "队长写下那张字条：「此人办成了一件事」——它开的是王后守着的门（把纸递给伊瑟或莉）",
       "who": "char:captain",
       "when": {
         "saw": "$who: ask_the_captain_to_speak_for_you(on=$self)"
@@ -549,6 +549,30 @@
           "say": "{tell: holder(item:captain_note, $self)}",
           "to": "$who",
           "text": "（他把纸对折两次，递过来的时候手指按在签名上，按了一下才松。）别弄湿。",
+          "narration": true
+        },
+        {
+          "do": "$self: give(to=$who, thing=item:captain_note)"
+        }
+      ]
+    },
+    {
+      "id": "captain_writes_a_note_for_the_returned_man",
+      "meaning": "沃自己走回来之后：洛德也肯替他写一行字，不带任何\"欠你一次\"的意思",
+      "who": "char:captain",
+      "when": {
+        "saw": "$who: ask_him_to_vouch_for_the_returned_man(on=$self)"
+      },
+      "if": [
+        {
+          "fact": "holder(item:captain_note, $self)"
+        }
+      ],
+      "then": [
+        {
+          "say": "{tell: holder(item:captain_note, $self)}",
+          "to": "$who",
+          "text": "（他从本子上撕下一角，写了三行。写完把纸压平。）\n「你上去的时候把这张给门口那个人。」他说。「他看了一眼就知道是我写的。」",
           "narration": true
         },
         {
@@ -686,6 +710,9 @@
           "narration": true
         },
         {
+          "do": "$self: give(to=$who, thing=item:roster_page)"
+        },
+        {
           "now": "queen_read_the_roster_page(player)"
         }
       ]
@@ -714,15 +741,46 @@
     },
     {
       "id": "queen_reads_the_guard_captains_note",
-      "meaning": "把洛德写的字条说给王后：她信的是字迹，不是你——门开了",
+      "meaning": "把队长的字条递给王后：她认得自己队长的字，把门让开",
       "who": "char:queen",
       "when": {
-        "heard": "{tell: holder(item:captain_note, player)}"
+        "saw": "$who: give(to=$self, thing=item:captain_note)"
       },
+      "if": [
+        {
+          "fact": "not queen_lets_you_in(player)"
+        }
+      ],
       "then": [
         {
-          "say": "{answer: holder(item:captain_note, player)}",
-          "text": "护卫队长的字。他从来不写这种东西。（她把纸折回去，还给你。）他说你办成了他要办的事。我信他，不信你。进去吧，看完了自己出来。"
+          "say": "{answer: $who: give(to=$self, thing=item:captain_note)}",
+          "to": "$who",
+          "text": "（她把那张纸接过去，只看了一眼签名，没有看底下那行字。）\n「他写的。」她说。\n（她把纸折好，还给你，手按在门环上停了一会儿。）「他肯写这个，我就该让你进去。别待太久。」",
+          "narration": true
+        },
+        {
+          "now": "queen_lets_you_in(player)"
+        }
+      ]
+    },
+    {
+      "id": "maid_takes_the_note_to_the_queen",
+      "meaning": "把队长的字条递给莉：她拿进去，王后让门",
+      "who": "char:maid",
+      "when": {
+        "saw": "$who: give(to=$self, thing=item:captain_note)"
+      },
+      "if": [
+        {
+          "fact": "not queen_lets_you_in(player)"
+        }
+      ],
+      "then": [
+        {
+          "say": "{answer: $who: give(to=$self, thing=item:captain_note)}",
+          "to": "$who",
+          "text": "（莉把纸接过去，看了一眼签名，抬脚就往里走，走了两步又回头。）「在这儿等着。」\n（门里有人说了句什么。她回来的时候把门推开一条缝。）「王后说，进去吧。别待太久。」",
+          "narration": true
         },
         {
           "now": "queen_lets_you_in(player)"
@@ -1076,45 +1134,6 @@
       ]
     },
     {
-      "id": "he_moves_deeper_while_nobody_comes",
-      "meaning": "听说过名册，却一直没进林子：他到第四十拍自己挪到更深的地方",
-      "who": "char:deserter",
-      "when": {
-        "tick": true
-      },
-      "if": [
-        {
-          "fact": "heard_of_the_roster(player)"
-        },
-        {
-          "fact": "not wal_settled(player)"
-        },
-        {
-          "fact": "not captain_asked_the_question(player)"
-        },
-        {
-          "fact": "not moved_deeper(player)"
-        },
-        {
-          "fact": "not been(player, loc:pinewood_hollow)"
-        },
-        {
-          "compare": "step",
-          "of": "world",
-          "op": ">=",
-          "to": 40
-        }
-      ],
-      "then": [
-        {
-          "do": "$self: move(to=loc:pinewood_deep)"
-        },
-        {
-          "now": "moved_deeper(player)"
-        }
-      ]
-    },
-    {
       "id": "wal_keeps_counting_the_days",
       "meaning": "洛德要了地点之后，每过一拍他那边的季候就走一天（这个数只用来数「不管他多久」）",
       "who": "char:deserter",
@@ -1178,6 +1197,53 @@
           "add": "wal_watch",
           "of": "player",
           "by": 1
+        }
+      ]
+    },
+    {
+      "id": "hands_deserter_in_the_yard",
+      "meaning": "他站在外庭的时候：不再削木棍了（林子里那套打量文案在这里不对）",
+      "who": "char:deserter",
+      "when": {
+        "saw": "$who: look(on=$self)"
+      },
+      "if": [
+        {
+          "fact": "feels($self, $mood)"
+        },
+        {
+          "fact": "at(char:deserter, loc:castle_outer)"
+        }
+      ],
+      "then": [
+        {
+          "say": "{tell: feels($self, $mood)}",
+          "to": "$who",
+          "text": "（他坐在台阶边上，两只手放在膝盖上，手背上一道绳子勒过的红。他没有在削东西——那截木头不在他手上。）",
+          "narration": true
+        }
+      ]
+    },
+    {
+      "id": "wal_in_the_yard_after_the_bowl",
+      "meaning": "替他压过碗之后再在外庭打招呼：他知道你去了",
+      "who": "char:deserter",
+      "when": {
+        "heard": "{greet: $what}"
+      },
+      "if": [
+        {
+          "fact": "covered_the_bowl(player)"
+        },
+        {
+          "fact": "wal_went_back(player)"
+        }
+      ],
+      "then": [
+        {
+          "say": "{greet nod: $what}",
+          "to": "player",
+          "text": "（他抬头看你。）碗压上了？（你点头。）那就行了。风大，别让石头滚下去。"
         }
       ]
     }

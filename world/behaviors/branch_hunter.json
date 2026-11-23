@@ -1,0 +1,69 @@
+{
+  "about": "图恩（黑松林的猎人）那条线「林口那几头狼」。鹿往南跑了，兔子生了病，狼饿得敢到林口来；他说再饿几天，狼就进柳渡了。玩家能跟他在林口一起下套子（看得出狼从哪儿进——脑子活，难度 8），也可以给他火把让他自己夜里出去蹲。两件事只有一件能成：套子成了，狼少了几头；火把那一夜他看见林子边上有东西白的、不落地、往河那边去。都不做，八拍之后狼进了村。",
+  "traits": {
+    "trapper": {
+      "meaning": "在林子里过日子的人：能跟他一起干点什么",
+      "menu": [
+        {
+          "label": "跟他搭把手",
+          "opens": "strategies"
+        },
+        {
+          "label": "打量",
+          "does": "look"
+        }
+      ]
+    }
+  },
+  "encounters": {
+    "char:hunter": [
+      {
+        "label": "帮他在林口下套子",
+        "does": "set_snares",
+        "shown_when": {
+          "fact": "not snares_set_or_wolves_in_the_village(char:hunter)"
+        },
+        "check": {
+          "attribute": "wits",
+          "difficulty": 8
+        },
+        "outcomes": {
+          "success": {
+            "text": "你蹲下来看地上的印子：草压下去的方向、泥上那两点浅坑。（他从旁边看着，没说话。）你把套子下在他指的那两棵松中间——狼从这儿进来，脚会先落在这一小块上。他蹲下去看了看，把套子往左挪了半只脚：「这样它整只脚都得踩进来。」",
+            "changes": [
+              {
+                "now": "the_player_set_the_snares_with_him(player)"
+              },
+              {
+                "add": "wits",
+                "of": "$actor",
+                "by": 1,
+                "once": "set_a_snare"
+              }
+            ],
+            "encounter": "over"
+          },
+          "partial": {
+            "text": "你下的第一个套子太浅，他摇了一下头，把它拆了重下。（拆的时候他说：）「狼不笨。它踩空一回，整片林子它都不来了。」",
+            "changes": [
+              {
+                "now": "one_snare_had_to_be_redone(player)"
+              }
+            ],
+            "encounter": "goes_on"
+          },
+          "failure": {
+            "text": "你看错了印子。套子下在了鹿走的那条小路上。（他蹲下去看了很久，没说你什么，只把套子收起来：）「鹿踩了没事。可狼看见鹿踩过，它也学得会绕。」",
+            "changes": [
+              {
+                "now": "the_snares_went_in_the_wrong_place(player)"
+              }
+            ],
+            "encounter": "over"
+          }
+        },
+        "event": "$actor: set_snares(on=$target)"
+      }
+    ]
+  }
+}

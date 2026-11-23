@@ -31,7 +31,18 @@ function goTarget(engine, from, query, allowed, experience) {
     const adjacent = exact.filter(place => exits.has(place.id))
     if (adjacent.length === 1) return adjacent[0]
   }
-  return namedMatch(locations, query, experience ? '到过的地方' : '地图')
+  try {
+    return namedMatch(locations, query, experience ? '到过的地方' : '地图')
+  } catch (error) {
+    // 「找不到」和「你还没到过」是两件事：地图上有、只是没去过时，说清是后者，
+    // 否则玩家会去核对名字（试玩 9 玩家 2 就是这样被绕了一下）。
+    const elsewhere = engine.locations.find(place => place.name === query || place.id === query)
+    if (elsewhere) {
+      throw new Error(`「${elsewhere.name}」不在这局已经到过的地方里——赶路只能去去过的地方，`
+        + '没去过的那一格得自己从旁边的出口走过去')
+    }
+    throw error
+  }
 }
 
 export function navigate(engine, initial, command, query, { allowed, visibleOnly = false, displayed = [] } = {}) {

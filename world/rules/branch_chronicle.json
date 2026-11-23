@@ -1,0 +1,140 @@
+{
+  "about": "第三条“学解法”的路：不是问女巫，也不是问药婆，而是翻大教堂那本旧年志。收获节后面多出来的一行「王祷于静湖。归而雨」旁边，有一句被后人的手描过的边注——写的人不敢用那个字，只写了「祷」。玩家把这一页翻出来（要在年志上读到那一行），再去找修士伊尔玛；他只在玩家已经知道国王为什么睡着之后，才肯把那个字说出口：不是祷，是还。于是「怎么解」这一站多了一条从纸里来的路，和女巫、药婆那两条并不互斥。",
+  "rules": [
+    {
+      "id": "chronicle_the_prayer_in_the_margin",
+      "meaning": "在旧年志里读到那一行：收获节后面多出来的一句「王祷于静湖。归而雨」",
+      "who": "item:old_chronicle",
+      "when": {
+        "saw": "player: read(on=$self)"
+      },
+      "if": [
+        {
+          "fact": "not you_read_about_the_kings_prayer(player)"
+        }
+      ],
+      "then": [
+        {
+          "say": "{tell: at(player, loc:cathedral)}",
+          "to": "player",
+          "narration": true,
+          "text": "（你翻到收获节那几页。正经的年志写到「秋，雨少，麦薄」就断了，后面多出来一行，是另一种墨：「王祷于静湖。归而雨。」这一行底下还有一句，被后来的手描过一遍，像是要让人觉得它本来就该在那儿：「此事不入他年之例。」）"
+        },
+        {
+          "now": "you_read_about_the_kings_prayer(player)"
+        }
+      ]
+    },
+    {
+      "id": "chronicle_the_monk_will_not_explain_yet",
+      "meaning": "只翻到那一行、还不知道王为什么睡着：修士不肯把它说明白（给回头的路）",
+      "who": "char:cathedral_monk",
+      "when": {
+        "heard": "{greet: $what}"
+      },
+      "if": [
+        {
+          "fact": "you_read_about_the_kings_prayer(player)"
+        },
+        {
+          "fact": "not knows(player, secret:kings_sleep)"
+        },
+        {
+          "fact": "not monk_told_you_the_old_word(player)"
+        }
+      ],
+      "then": [
+        {
+          "say": "{greet frown: $what}",
+          "to": "player",
+          "text": "（他看见你手里的年志，手在封皮上停了一下。）那一行你看见了。（他把本子按回桌上。）那个字我不能替你解。你先得知道王为什么睡着——不然我说了，你只会去湖边做一个动作。（停了一会儿。）知道了再来。我在这儿，跑不了。"
+        }
+      ]
+    },
+    {
+      "id": "chronicle_the_monk_says_the_word_out_loud",
+      "meaning": "已经知道王为什么睡着、又翻到那一行：修士说出那个字——不是祷，是还",
+      "who": "char:cathedral_monk",
+      "when": {
+        "heard": "{greet: $what}"
+      },
+      "if": [
+        {
+          "fact": "you_read_about_the_kings_prayer(player)"
+        },
+        {
+          "fact": "knows(player, secret:kings_sleep)"
+        },
+        {
+          "fact": "not knows(player, secret:ritual_cure)"
+        }
+      ],
+      "then": [
+        {
+          "say": "{greet sigh: $what}",
+          "to": "player",
+          "text": "（他把年志翻到那一行，指尖压着「祷」字。）这个字是后人描上去的。（他把指尖挪开。）原来写的是「还」。（停了一会儿。）湖底下有东西在等一样东西。拿下去，换上来；它收了，约就算走过一段。（他合上书。）我不告诉你拿什么——那得你自己想。我告诉你的是：这一步不是求，是还。"
+        },
+        {
+          "now": "monk_told_you_the_old_word(player)"
+        },
+        {
+          "now": "knows(player, secret:ritual_cure)"
+        }
+      ]
+    },
+    {
+      "id": "chronicle_the_monk_after_you_know",
+      "meaning": "已经从纸里学到那一步之后再找修士：他只要一句保证",
+      "who": "char:cathedral_monk",
+      "when": {
+        "heard": "{greet: $what}"
+      },
+      "if": [
+        {
+          "fact": "monk_told_you_the_old_word(player)"
+        },
+        {
+          "fact": "not chronicle_the_monk_asked_you_to_keep_quiet(player)"
+        }
+      ],
+      "then": [
+        {
+          "say": "{greet stare: $what}",
+          "to": "player",
+          "text": "（他把年志收回柜子，锁上。）你要去做的那件事，一个字也不要写。（他把钥匙塞进袖子。）写下来就有人要照着做，照着做的人不会先问为什么。（他看了你一眼。）我没说出去过。你也别说是我说的。"
+        },
+        {
+          "now": "chronicle_the_monk_asked_you_to_keep_quiet(player)"
+        }
+      ]
+    },
+    {
+      "id": "chronicle_the_chronicle_stays_open",
+      "meaning": "大教堂回声：那一页留着没合上——谁翻过，看得出来",
+      "who": "loc:cathedral",
+      "when": {
+        "saw": "player: wait(at=loc:cathedral)"
+      },
+      "if": [
+        {
+          "fact": "you_read_about_the_kings_prayer(player)"
+        },
+        {
+          "fact": "not chronicle_you_saw_the_page_left_open(player)"
+        }
+      ],
+      "then": [
+        {
+          "say": "{tell: at(item:old_chronicle, loc:cathedral)}",
+          "to": "player",
+          "narration": true,
+          "text": "（柜子上的年志还摊在收获节那几页，没有人合上。边注那句的墨比正文亮一点——是后来描上去的。）"
+        },
+        {
+          "now": "chronicle_you_saw_the_page_left_open(player)"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,388 @@
+{
+  "about": "图恩（黑松林的猎人）那条线「林口那几头狼」。鹿往南跑了，兔子生了病，狼饿得敢到林口来。玩家能跟他在林口一起下套子（脑子活，难度 8），也可以给他火把让他夜里自己出去蹲。两件事只有一件能成：套子成了，狼少几头，村里安静一阵；火把那一夜他看见林子边上有东西白的、不落地、往河那边去（和「夜里的白东西」那条旧内情接上）。都不做，八拍之后狼进了柳渡。",
+  "rules": [
+    {
+      "id": "hunter_tells_you_about_the_wolves",
+      "meaning": "第一次跟他说话：鹿走了、兔子病了、狼饿到林口来了",
+      "who": "char:hunter",
+      "when": {
+        "heard": "{greet: $what}"
+      },
+      "if": [
+        {
+          "fact": "not hunter_told_you_about_the_wolves(player)"
+        },
+        {
+          "fact": "at($self, loc:pinewood_camp)"
+        }
+      ],
+      "then": [
+        {
+          "say": "{greet frown: $what}",
+          "to": "player",
+          "text": "（他没有回话，先把手里的弓弦又拉了一下。）今年不一样。（他朝林子那边抬了抬下巴。）鹿全往南跑了，兔子生着病，狼饿得敢到林口来。上个月我在夜里看见一头，站在这条路上看我——它没走，我也没动。（他把弓放下。）再饿几天，它们就进柳渡了。羊先没，然后是人家的狗。"
+        },
+        {
+          "now": "hunter_told_you_about_the_wolves(player)"
+        }
+      ]
+    },
+    {
+      "id": "hunter_you_give_him_a_torch",
+      "meaning": "给他一支火把：他夜里自己出去蹲，不让狼靠近林口",
+      "who": "char:hunter",
+      "when": {
+        "saw": "$who: give(to=$self, thing=item:torch)"
+      },
+      "if": [
+        {
+          "fact": "hunter_told_you_about_the_wolves(player)"
+        },
+        {
+          "fact": "not he_went_out_with_the_torch(player)"
+        },
+        {
+          "fact": "not a_wolf_was_caught(player)"
+        },
+        {
+          "fact": "not wolves_came_to_the_village(player)"
+        }
+      ],
+      "then": [
+        {
+          "say": "{thank nod: player: give(to=$self, thing=item:torch)}",
+          "to": "player",
+          "text": "（他接过来，在手里掂了掂，又凑近看了看火头。）这个够烧到后半夜。（他把火把插进腰带。）今夜我去林口蹲着。火在，狼就绕着走——它们不怕人，怕火。（他走了两步，回头。）你别跟来。你身上没有火。"
+        },
+        {
+          "now": "he_went_out_with_the_torch(player)"
+        }
+      ]
+    },
+    {
+      "id": "hunter_the_nights_count",
+      "meaning": "他这几夜在林口：数着日子（只数到八，之后哪一条先成，就由哪一条接手）",
+      "who": "char:hunter",
+      "when": {
+        "tick": true
+      },
+      "if": [
+        {
+          "fact": "hunter_told_you_about_the_wolves(player)"
+        },
+        {
+          "compare": "hunter_nights",
+          "of": "player",
+          "op": "<",
+          "to": 8
+        },
+        {
+          "fact": "not a_wolf_was_caught(player)"
+        },
+        {
+          "fact": "not wolves_came_to_the_village(player)"
+        },
+        {
+          "fact": "not hunter_came_back_from_the_wood_mouth(player)"
+        }
+      ],
+      "then": [
+        {
+          "add": "hunter_nights",
+          "of": "player",
+          "by": 1
+        }
+      ]
+    },
+    {
+      "id": "hunter_he_comes_back_from_the_wood_mouth",
+      "meaning": "火把那一路：两夜之后他从林口回来（狼没来，可他看见了别的）",
+      "who": "char:hunter",
+      "when": {
+        "tick": true
+      },
+      "if": [
+        {
+          "fact": "he_went_out_with_the_torch(player)"
+        },
+        {
+          "fact": "hunter_told_you_about_the_wolves(player)"
+        },
+        {
+          "compare": "hunter_nights",
+          "of": "player",
+          "op": ">=",
+          "to": 2
+        },
+        {
+          "fact": "at($self, loc:pinewood_camp)"
+        },
+        {
+          "fact": "not hunter_came_back_from_the_wood_mouth(player)"
+        },
+        {
+          "fact": "not wolves_came_to_the_village(player)"
+        }
+      ],
+      "then": [
+        {
+          "now": "hunter_came_back_from_the_wood_mouth(player)"
+        }
+      ]
+    },
+    {
+      "id": "hunter_the_snares_hold",
+      "meaning": "套子那一路：四夜之后，套住了一头",
+      "who": "char:hunter",
+      "when": {
+        "tick": true
+      },
+      "if": [
+        {
+          "fact": "the_player_set_the_snares_with_him(player)"
+        },
+        {
+          "fact": "hunter_told_you_about_the_wolves(player)"
+        },
+        {
+          "compare": "hunter_nights",
+          "of": "player",
+          "op": ">=",
+          "to": 4
+        },
+        {
+          "fact": "at($self, loc:pinewood_camp)"
+        },
+        {
+          "fact": "not a_wolf_was_caught(player)"
+        },
+        {
+          "fact": "not wolves_came_to_the_village(player)"
+        }
+      ],
+      "then": [
+        {
+          "now": "a_wolf_was_caught(player)"
+        },
+        {
+          "now": "snares_set_or_wolves_in_the_village(char:hunter)"
+        }
+      ]
+    },
+    {
+      "id": "hunter_the_wolves_come_to_the_village",
+      "meaning": "两样都不做：八夜之后狼进了柳渡",
+      "who": "char:hunter",
+      "when": {
+        "tick": true
+      },
+      "if": [
+        {
+          "fact": "hunter_told_you_about_the_wolves(player)"
+        },
+        {
+          "compare": "hunter_nights",
+          "of": "player",
+          "op": ">=",
+          "to": 8
+        },
+        {
+          "fact": "not he_went_out_with_the_torch(player)"
+        },
+        {
+          "fact": "not the_player_set_the_snares_with_him(player)"
+        },
+        {
+          "fact": "not wolves_came_to_the_village(player)"
+        }
+      ],
+      "then": [
+        {
+          "now": "wolves_came_to_the_village(player)"
+        },
+        {
+          "now": "snares_set_or_wolves_in_the_village(char:hunter)"
+        }
+      ]
+    },
+    {
+      "id": "hunter_he_tells_you_what_he_saw_at_the_wood_mouth",
+      "meaning": "火把那一路回来之后再见他：狼没来，白的东西来了",
+      "who": "char:hunter",
+      "when": {
+        "heard": "{greet: $what}"
+      },
+      "if": [
+        {
+          "fact": "hunter_came_back_from_the_wood_mouth(player)"
+        },
+        {
+          "fact": "not hunter_told_you_what_he_saw(player)"
+        }
+      ],
+      "then": [
+        {
+          "say": "{greet stare: $what}",
+          "to": "player",
+          "text": "（他眼下有青的，火把只剩一截黑木头。）后半夜狼没来。（他把那截火把放在地上。）来了别的东西。（他往河那边指了一下。）白的，在林口边上，站着——它的脚没落地。我看了一会儿，它往河边去了。（他抬起头。）我没跟。这一回我还是没跟。"
+        },
+        {
+          "now": "hunter_told_you_what_he_saw(player)"
+        }
+      ]
+    },
+    {
+      "id": "hunter_he_tells_you_the_wolves_are_one_fewer",
+      "meaning": "套住一头之后再见到他：他卖了半张狼皮，村里能安静一阵",
+      "who": "char:hunter",
+      "when": {
+        "heard": "{greet: $what}"
+      },
+      "if": [
+        {
+          "fact": "a_wolf_was_caught(player)"
+        },
+        {
+          "fact": "not hunter_told_you_about_the_wolf_caught(player)"
+        }
+      ],
+      "then": [
+        {
+          "say": "{greet nod: $what}",
+          "to": "player",
+          "text": "（他手上有一道新划的口子，用布条缠着。）套住了一头。（他从背篓里抽出一张半干的狼皮，抖了一下。）半张皮，剩下的卖不上价。我把它挂在村口了——不是吓狼，是让柳渡的人知道有人在林子这头管着。（他把皮收起来。）管不了多久。狼会数数。"
+        },
+        {
+          "now": "hunter_told_you_about_the_wolf_caught(player)"
+        }
+      ]
+    },
+    {
+      "id": "hunter_he_tells_you_the_wolves_got_into_the_village",
+      "meaning": "不管那一路：狼进了村，他不看你",
+      "who": "char:hunter",
+      "when": {
+        "heard": "{greet: $what}"
+      },
+      "if": [
+        {
+          "fact": "wolves_came_to_the_village(player)"
+        },
+        {
+          "fact": "not hunter_told_you_about_the_sheep(player)"
+        }
+      ],
+      "then": [
+        {
+          "say": "{greet sigh: $what}",
+          "to": "player",
+          "text": "（他坐在火堆边，弓横在膝上，没有擦。）昨夜村东头少了两只羊。（他盯着火。）我在林口等到后半夜。它们从别的地方进去了。（停了一会儿。）我说过再饿几天就进村。我说过，我在这儿等它们，可它们不走我等的这条路。"
+        },
+        {
+          "now": "hunter_told_you_about_the_sheep(player)"
+        }
+      ]
+    },
+    {
+      "id": "hunter_after_the_snare_had_to_be_redone",
+      "meaning": "同一个套子重下过：明天还能来（失败=还要一次）",
+      "who": "char:hunter",
+      "when": {
+        "heard": "{greet: $what}"
+      },
+      "if": [
+        {
+          "fact": "one_snare_had_to_be_redone(player)"
+        },
+        {
+          "fact": "not a_wolf_was_caught(player)"
+        }
+      ],
+      "then": [
+        {
+          "say": "{greet nod: $what}",
+          "to": "player",
+          "text": "（他把重新下好的那一个指给你看。）这一个下得对。（他站起来，往林子里看了一眼。）明天再来一趟。狼不差一夜，我们也不差。"
+        }
+      ]
+    },
+    {
+      "id": "hunter_after_the_snares_went_wrong",
+      "meaning": "套子下到了鹿道上：他收起来，但不关门——还有火把那条路",
+      "who": "char:hunter",
+      "when": {
+        "heard": "{greet: $what}"
+      },
+      "if": [
+        {
+          "fact": "the_snares_went_in_the_wrong_place(player)"
+        },
+        {
+          "fact": "not a_wolf_was_caught(player)"
+        },
+        {
+          "fact": "not wolves_came_to_the_village(player)"
+        }
+      ],
+      "then": [
+        {
+          "say": "{greet sigh: $what}",
+          "to": "player",
+          "text": "（他把收起来的那盘套子挂在树上。）鹿道上的，狼学得会绕。（他拍了一下手上的土。）你要是还有别的法子，就说。要是没有——你那有火把吗。火在，狼就绕着走。"
+        }
+      ]
+    },
+    {
+      "id": "hunter_the_innkeeper_heard_about_the_wolf",
+      "meaning": "玛尔塔回声：村口那半张狼皮",
+      "who": "char:innkeeper",
+      "when": {
+        "heard": "{greet: $what}"
+      },
+      "if": [
+        {
+          "fact": "a_wolf_was_caught(player)"
+        },
+        {
+          "fact": "not heard_about_the_wolf(char:innkeeper)"
+        }
+      ],
+      "then": [
+        {
+          "say": "{greet nod: $what}",
+          "to": "player",
+          "text": "（她把一摞碗往柜台里推。）村口那半张狼皮你看见了吧。（她把手在围裙上擦了一下。）林家那个说，有人帮他在林口看了印子，套子下得比他自己下的还准。（她笑。）他说这话的时候，脸上那道口子还没好。"
+        },
+        {
+          "now": "heard_about_the_wolf(char:innkeeper)"
+        }
+      ]
+    },
+    {
+      "id": "hunter_the_innkeeper_heard_about_the_sheep",
+      "meaning": "玛尔塔回声：村东头少了两只羊",
+      "who": "char:innkeeper",
+      "when": {
+        "heard": "{greet: $what}"
+      },
+      "if": [
+        {
+          "fact": "wolves_came_to_the_village(player)"
+        },
+        {
+          "fact": "not heard_about_the_sheep(char:innkeeper)"
+        }
+      ],
+      "then": [
+        {
+          "say": "{greet frown: $what}",
+          "to": "player",
+          "text": "（她把门闩往上一推，又试了一下。）昨夜村东头少了两只羊。（她压低声音。）天没亮的时候有人听见叫，没敢出去。（她把围裙解下来。）林子里那个猎人这些天一直在林口守着——狼没走那条路。"
+        },
+        {
+          "now": "heard_about_the_sheep(char:innkeeper)"
+        }
+      ]
+    }
+  ]
+}

@@ -1,4 +1,4 @@
-// 支线「一个逃兵该不该回去」（沃与洛德）走一遍：外庭的名册 → 黑松林洼地 → 八种走法。
+// 支线「一个逃兵该不该回去」（沃与洛德）走一遍：外庭的名册 → 黑松林洼地 → 八种走法 + 四项字和门。
 //
 // 这条检查不看规则文件长什么样，只看玩家真走的时候：
 //   零、门——王后寝宫的门只认两样东西（王命 / 她放你进去），我这张字条必须变成后者；
@@ -10,7 +10,7 @@
 //   六、喂过面包就走开——他等过又不等了，从此闭嘴，但没跟你断绝；
 //   七、骂过他——他闭嘴，且把已经到手的信任拿走；
 //   八、记数石——手里有荒丘那块石头时，他能把「二十一」和「我算死了」连起来。
-// 另外三项盯的是"字"：九、人走了地方的字不跟着；十、同一个问题问第二遍会有变化；十一、王后认得名册那一页。
+// 另外四项盯的是"字和门"：九、人走了地方的字不跟着；十、同一个问题问第二遍会有变化；十一、王后认得名册那一页（而且她说"递回来"，纸就得真回来）；\n// 十二、他还不信你时也能把那一页按到他面前（审查 r2：按说明的顺序走会卡住）+ 他挪走之后洼地留得下痕。
 //
 //   node checks/b2-deserter.mjs
 import { createGame } from '../engine/game.mjs'
@@ -42,6 +42,12 @@ const teleport = (state, place) => {
 }
 
 /** 打开一个对象；打不开就返回原状态（有的对象只在特定地方有菜单）。 */
+const openAt = (state, target) => {
+  for (let level = 0; level < 6 && choices(state).some(choice => choice.id === 'cancel'); level++) {
+    state = choose(state, 'cancel').state
+  }
+  return open(state, target)
+}
 const open = (state, target) => {
   try { return choose(state, `open:${target}`).state } catch (error) { throw new Error(`${target}：${error.message}`) }
 }
@@ -49,7 +55,13 @@ const back = state => {
   for (let i = 0; i < 4 && choices(state).some(choice => choice.id === 'cancel'); i++) state = choose(state, 'cancel').state
   return state
 }
-const wait = state => choose(state, 'wait').state
+const wait = state => {
+  // 等一拍是"站在一个地方"的动作：先把挂着的菜单退干净（不然没有 wait 这一项）
+  for (let level = 0; level < 6 && choices(state).some(choice => choice.id === 'cancel'); level++) {
+    state = choose(state, 'cancel').state
+  }
+  return choose(state, 'wait').state
+}
 
 /** 在离他三步的地方坐下来，直到他信你或者他闭门（闭门之后递木棍——这是另一条开口的路）。 */
 const earn_his_trust = state => {
@@ -84,7 +96,7 @@ const hear_the_roster = state => {
   if (ask) { state = choose(state, ask.id).state; state = back(state) }
   if (!has(state, 'heard_of_the_roster(player)')) {
     // 值夜的不在就找队长本人（他对着"林子里那个人的事"也开得出口）
-    state = open(state, 'char:captain')
+    state = openAt(state, 'char:captain')
     const roster = choices(state).find(choice => choice.label === '「他们在念什么？」')
     if (roster) { state = choose(state, roster.id).state; state = back(state) }
   }
@@ -94,7 +106,7 @@ const hear_the_roster = state => {
 }
 
 const captain_tells = state => {
-  state = open(state, 'char:captain')
+  state = openAt(state, 'char:captain')
   const ask = choices(state).find(choice => choice.label === '「他们在念什么？」')
   if (ask) { state = choose(state, ask.id).state; state = back(state) }
   note(has(state, 'captain_told_about_the_roster(player)'), '洛德没说名册第七行的事')
@@ -130,13 +142,17 @@ const captain_tells = state => {
     state = earn_his_trust(state)
     if (!problems.length) {
       state = teleport(state, 'loc:castle_outer')
-      state = open(state, 'char:captain')
+      state = openAt(state, 'char:captain')
       const tell = choices(state).find(choice => choice.label === '说林子里住着一个人')
       note(Boolean(tell), '洛德没有「说林子里住着一个人」这一项')
       if (tell) { state = choose(state, tell.id).state; state = back(state) }
       note(has(state, 'captain_asked_the_question(player)'), '告诉洛德之后他也没问林子里在哪儿')
 
-      state = open(state, 'char:captain')
+      // 说完之后先退干净（否则还挂在他的菜单里，再 open 会报"这一屏没有 open"）
+      for (let level = 0; level < 6 && choices(state).some(choice => choice.id === 'cancel'); level++) {
+        state = choose(state, 'cancel').state
+      }
+      state = openAt(state, 'char:captain')
       const point = choices(state).find(choice => choice.label === '把洼地指给他')
       note(Boolean(point), '洛德没有「把洼地指给他」这一项')
       if (point) { state = choose(state, point.id).state; state = back(state) }
@@ -144,8 +160,8 @@ const captain_tells = state => {
       note(at(state, 'char:deserter') === 'loc:castle_outer', `交出去之后沃不在外庭（现在在 ${at(state, 'char:deserter')}）`)
 
       // 他欠你一次：请他在门口替你说一句
-      state = open(state, 'char:captain')
-      const speak = choices(state).find(choice => choice.label === '请他替你在门口说一句话')
+      state = openAt(state, 'char:captain')
+      const speak = choices(state).find(choice => String(choice.label).startsWith('请他写一张字条'))
       note(Boolean(speak), '交出去之后洛德不肯替你说话（captain_vouches 没落）')
       if (speak) { state = choose(state, speak.id).state; state = back(state) }
       note(has(state, 'holder(item:captain_note, player)'), '洛德写了字，但纸没到玩家手上')
@@ -206,6 +222,10 @@ const captain_tells = state => {
           if (answer.replies?.length) said = JSON.stringify(answer.replies) + (answer.text ?? '')
         }
         note(/水声|碗/.test(said), '藏起来之后跟他打招呼，他还是那句通用的「（他抬头看了一眼）」（这一档没有自己的话）')
+        // 按钮上的字是一句承诺：他已经挪走了，「叫他先躲一躲」就不能还挂着——
+        // 按下去等于让他再挪一次，那是一段已经不成立的场面。
+        note(!choices(talkState).some(choice => choice.label === '叫他先躲一躲'),
+          '他已经藏好了，菜单里还挂着「叫他先躲一躲」')
       }
     }
   }
@@ -226,7 +246,7 @@ const captain_tells = state => {
     state = earn_his_trust(state)
     if (!problems.length) {
       state = teleport(state, 'loc:castle_outer')
-      state = open(state, 'char:captain')
+      state = openAt(state, 'char:captain')
       const tell = choices(state).find(choice => choice.label === '说林子里住着一个人')
       if (tell) { state = choose(state, tell.id).state; state = back(state) }
       // 把话说到这儿，然后走开：八拍之后他自己被带回来
@@ -272,7 +292,7 @@ const captain_tells = state => {
       // 这一档的收场落在**队长**身上：他自己走进来的人，洛德不知道该把这一行记成什么。
       state = back(state)
       state = teleport(state, 'loc:castle_outer')
-      state = open(state, 'char:captain')
+      state = openAt(state, 'char:captain')
       const talk = choices(state).find(choice => choice.label === '说话')
       if (talk) state = choose(state, talk.id).state
       const greet = choices(state).find(choice => choice.label === '打招呼')
@@ -288,6 +308,25 @@ const captain_tells = state => {
         if (answer.replies?.length) said = JSON.stringify(answer.replies) + (answer.text ?? '')
       }
       note(/归营|自己走进来/.test(said), '沃自己走回来之后，洛德对这件事一句话都没有（这一档没有收场）')
+
+      // ④ 这条路原来拿不到字条：门只认王命或王后放行，所以它必须也能弄到一张字条
+      state = openAt(state, 'char:captain')
+      const vouch = choices(state).find(choice => String(choice.label).startsWith('请他为走回来的那个人'))
+      note(Boolean(vouch), '④ 这条路走到头，洛德那儿没有「请他在门口替这个人写一行字」（到门口就只剩求王后一条路）')
+      if (vouch) {
+        state = choose(state, vouch.id).state
+        note(has(state, 'holder(item:captain_note, player)'), '④ 请洛德写字，纸没到玩家手上')
+        state = back(state)
+      }
+
+      // 他临走托付「替我盖上一块石头」：洼地得有这一手
+      state = teleport(state, 'loc:pinewood_hollow')
+      const bowl = choices(state).find(choice => choice.label === '掀开石头，把那只碗拿出来')
+      note(Boolean(bowl), '他托付了「替我盖上一块石头」，洼地却没有「掀开石头，把那只碗拿出来」')
+      if (bowl) {
+        state = choose(state, bowl.id).state
+        note(has(state, 'covered_the_bowl(player)'), '压了石头，世界没记下')
+      }
     }
   }
   console.log(`四、劝他自己回去：${problems.length ? '有问题' : '走通'}——沃在 ${at(state, 'char:deserter')}，` +
@@ -307,12 +346,12 @@ const captain_tells = state => {
     state = earn_his_trust(state)
     if (!problems.length) {
       state = teleport(state, 'loc:castle_outer')
-      state = open(state, 'char:captain')
+      state = openAt(state, 'char:captain')
       const tell = choices(state).find(choice => choice.label === '说林子里住着一个人')
       if (tell) { state = choose(state, tell.id).state; state = back(state) }
       let led = false
       for (let attempt = 0; attempt < 16 && !led; attempt++) {
-        state = open(state, 'char:captain')
+        state = openAt(state, 'char:captain')
         const wrong = choices(state).find(choice => choice.label === '把他的人指到别处去')
         if (!wrong) break
         state = choose(state, wrong.id).state
@@ -511,9 +550,81 @@ const captain_tells = state => {
     if (page) {
       state = choose(state, page.id).state
       note(has(state, 'queen_read_the_roster_page(player)'), '把名册那一页给王后，她没有任何认得的反应')
+      note(has(state, 'holder(item:roster_page, player)'), '她的字说「折好，递回来」，可纸留在了她手上（文本和物品流向相反）')
     }
   }
   console.log(`十一、名册那一页给王后：${problems.length ? '有问题' : '走通'}——她认得 ${has(state, 'queen_read_the_roster_page(player)')}`)
+  log.push(...problems)
+  problems.length = 0
+}
+
+// ---------- 十二、手上只有名册、他还不信你 —— 纸也按得下去 ----------
+// 审查 r2：说明写的顺序是「先递名册，再攒信任」，可「递给他看」本身要信任，玩家按说明走会卡住。
+// 现在有一条不需要信任的路：直接把那一页按到他面前。
+{
+  let state = game.newGame(43)
+  state = teleport(state, 'loc:pinewood_hollow')
+  const fresh = game.get(state)
+  setValueFact(fresh, 'holder', 'item:roster_page', PLAYER)
+  state = game.add(fresh)
+  state = open(state, 'char:deserter')
+  const press = choices(state).find(choice => choice.label === '把那一页纸按在他面前')
+  note(Boolean(press), '手里有名册、他还不信你，却没有「把那一页纸按在他面前」（玩家按说明走会卡住）')
+  // 有信任的时候不该还挂着这一项（那是"递给他看"那一档）
+  if (press) {
+    state = choose(state, press.id).state
+    note(has(state, 'wals_saw_his_name(player)'), '把纸按到他面前，世界没记下"他看见了那一行"')
+    state = back(state)
+  }
+  let trusting = game.newGame(47)
+  trusting = teleport(trusting, 'loc:pinewood_hollow')
+  const t2 = game.get(trusting)
+  setValueFact(t2, 'holder', 'item:roster_page', PLAYER)
+  t2.facts.push('wals_trusts(player)')
+  trusting = game.add(t2)
+  trusting = open(trusting, 'char:deserter')
+  note(!choices(trusting).some(choice => choice.label === '把那一页纸按在他面前'),
+    '他已经信你了，「把那一页纸按在他面前」还挂着（该换成「递给他看」）')
+
+  // 拿到名册之后不走路、过了很久再进林子：他**必须还在洼地**。
+  // （这条以前有一条「拖久了就挪到更深处」的规则，按世界绝对拍数算，守时走路的人也会撞上——
+  //  入口直接断。删了。这条断言守着"门不会再被关掉"。）
+  let late = game.newGame(53)
+  late = teleport(late, 'loc:pinewood_hollow')
+  const t3 = game.get(late)
+  t3.facts.push('heard_of_the_roster(player)')
+  late = game.add(t3)
+  for (let beat = 0; beat < 140; beat++) late = wait(late)
+  note(at(late, 'char:deserter') === 'loc:pinewood_hollow',
+    `拿到名册之后过了一百四十拍再去，他已经不在洼地了（在 ${at(late, 'char:deserter')}）——入口断掉`)
+  console.log(`十二、他不信你也能按纸：${problems.length ? '有问题' : '走通'}——按得下去 ${Boolean(press)}，` +
+    `拖一百四十拍他还在 ${at(late, 'char:deserter')}`)
+  log.push(...problems)
+  problems.length = 0
+}// ---------- 十三、把队长的字条递给王后（审查第 12 次：字条原来没有收件人） ----------
+// 王后寝宫门口只有伊瑟和莉，没有"门口的守卫"——玩家手里那张字条本来**递给谁都没用**。
+// 现在递给伊瑟或莉，他们认得队长的字，把门让开。
+{
+  for (const [who, why] of [['char:queen', '王后'], ['char:maid', '莉']]) {
+    let state = game.newGame(who === 'char:queen' ? 71 : 73)
+    state = teleport(state, 'loc:queen_chamber_door')
+    const fresh = game.get(state)
+    setValueFact(fresh, 'holder', 'item:captain_note', PLAYER)
+    state = game.add(fresh)
+    state = open(state, who)
+    const give = choices(state).find(choice => choice.label === '给东西')
+    note(Boolean(give), `${why}那儿没有「给东西」`)
+    if (give) {
+      state = choose(state, give.id).state
+      const paper = choices(state).find(choice => String(choice.label).includes('字条'))
+      note(Boolean(paper), `手里有字条，${why}那儿却挑不到它`)
+      if (paper) {
+        state = choose(state, paper.id).state
+        note(has(state, 'queen_lets_you_in(player)'), `把队长的字条递给${why}，门没开`)
+      }
+    }
+  }
+  console.log(`十三、字条的收件人：${problems.length ? '有问题' : '走通'}——递给王后/莉都能开门`)
   log.push(...problems)
   problems.length = 0
 }console.log('')

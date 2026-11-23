@@ -1,0 +1,179 @@
+{
+  "about": "哈克（荒丘这一带收尸的人）那条线「没人来领的那个人」。今年一个月收了四个，都是外来的；他从来不碰丘底下的旧骨头，前几天碰了一下，梦见有人在湖边跪着。玩家可以替他给那个没人来领的人买一块石头（刻不刻名字由他定），也可以把「老柯也知道湖边那件事」告诉他——他从此肯上丘去看一眼。收场各留一句话在世界上：一块没有名字的石头，或者山上一片被跪平的草。",
+  "rules": [
+    {
+      "id": "digger_tells_you_about_the_man_no_one_claims",
+      "meaning": "第一次跟他说话：今年收的人多，有一个到现在没人来领",
+      "who": "char:grave_digger",
+      "when": {
+        "heard": "{greet: $what}"
+      },
+      "if": [
+        {
+          "fact": "not digger_told_you_about_the_man(player)"
+        },
+        {
+          "fact": "at($self, loc:barrow_below)"
+        }
+      ],
+      "then": [
+        {
+          "say": "{greet sigh: $what}",
+          "to": "player",
+          "text": "（他把铲子插进土里，两只手搭在柄上。）今年一个月收了四个。都是外来的——没有名字，没有同伴，身上也没有能认人的东西。（他朝丘底下抬了抬下巴。）有一个还在那儿。我不埋他，等人来领。（停了一会儿。）来了三个星期了。"
+        },
+        {
+          "now": "digger_told_you_about_the_man(player)"
+        }
+      ]
+    },
+    {
+      "id": "digger_you_pay_for_the_stone",
+      "meaning": "给钱：他给那个人买一块石头——刻不刻名字由他定",
+      "who": "char:grave_digger",
+      "when": {
+        "saw": "$who: give(to=$self, thing=item:coin)"
+      },
+      "if": [
+        {
+          "fact": "digger_told_you_about_the_man(player)"
+        },
+        {
+          "fact": "not the_stranger_has_a_stone(player)"
+        }
+      ],
+      "then": [
+        {
+          "say": "{thank nod: player: give(to=$self, thing=item:coin)}",
+          "to": "player",
+          "text": "（他把钱在手里掂了一下，收进衣襟。）够一块石头。（他蹲下去，用铲尖在土上画了个方块。）我刻不出名字——没有名字可刻。（他把那块土抹平。）我就刻一道横。跟记数石上那种一样。往后谁问，我就说是这一个月里的一个。"
+        },
+        {
+          "now": "the_stranger_has_a_stone(player)"
+        }
+      ]
+    },
+    {
+      "id": "digger_you_tell_him_the_old_soldier_knows_the_lake",
+      "meaning": "把「老柯也知道湖边那件事」说给他：他不再怕那个梦，肯上丘去看一眼",
+      "who": "char:grave_digger",
+      "when": {
+        "heard": "{tell: knows(char:old_soldier, secret:lake_bargain)}"
+      },
+      "if": [
+        {
+          "fact": "digger_told_you_about_the_man(player)"
+        },
+        {
+          "fact": "not he_went_up_the_hill(player)"
+        }
+      ],
+      "then": [
+        {
+          "say": "{tell stare: knows(char:old_soldier, secret:lake_bargain)}",
+          "to": "player",
+          "text": "（他把铲子从土里拔出来，土从刃上掉下去。）老柯也知道？（他往丘上看了一眼。）那就不是我的梦了——是这个地方的事。（他把铲子夹在腋下。）我今夜上去。不是去碰那些骨头，是去看看那块地。人跪过的地方，草是不一样的。"
+        },
+        {
+          "now": "he_went_up_the_hill(player)"
+        }
+      ]
+    },
+    {
+      "id": "digger_after_the_man_has_a_stone",
+      "meaning": "买过石头之后再见他：那块没名字的石头立起来了",
+      "who": "char:grave_digger",
+      "when": {
+        "heard": "{greet: $what}"
+      },
+      "if": [
+        {
+          "fact": "the_stranger_has_a_stone(player)"
+        }
+      ],
+      "then": [
+        {
+          "say": "{greet nod: $what}",
+          "to": "player",
+          "text": "（那块石头已经立起来了，巴掌宽，立在丘脚那一排矮坟的尽头。）刻了一道横。（他把手上的土拍掉。）不刻名字，是怕刻错了——刻错了，往后有人来领，还得凿。（他看着那块石头。）凿掉一道横，比凿掉一个名字容易。"
+        }
+      ]
+    },
+    {
+      "id": "digger_after_he_went_up_the_hill",
+      "meaning": "上过丘之后再见他：草是平的，像有人跪过；他没敢多待",
+      "who": "char:grave_digger",
+      "when": {
+        "heard": "{greet: $what}"
+      },
+      "if": [
+        {
+          "fact": "he_went_up_the_hill(player)"
+        }
+      ],
+      "then": [
+        {
+          "say": "{greet stare: $what}",
+          "to": "player",
+          "text": "（他坐在坑边，靴子上有露水。）上去了。（他伸手比了一下。）丘顶往湖那边那一面，草是平的——不是踩的，是压的，压得很整齐，两个窝。（他把手放下来。）我站到天亮。风一过，草又立起来了。可我看见了。你要是不信，明早上来看。别碰那底下的。"
+        }
+      ]
+    },
+    {
+      "id": "barrow_the_grass_on_the_hill_is_flat",
+      "meaning": "地方回声：他上去过之后，丘顶那一面草被压得很整齐",
+      "who": "loc:barrow_top",
+      "when": {
+        "saw": "player: wait(at=loc:barrow_top)"
+      },
+      "if": [
+        {
+          "fact": "he_went_up_the_hill(player)"
+        },
+        {
+          "fact": "not you_saw_the_flat_grass_on_the_hill(player)"
+        }
+      ],
+      "then": [
+        {
+          "say": "{tell: at(player, loc:barrow_top)}",
+          "to": "player",
+          "narration": true,
+          "text": "（丘顶往湖那边那一面，草压得很整齐，两个窝，并排。风一过，草立起来一点，又慢慢伏回去。）"
+        },
+        {
+          "now": "you_saw_the_flat_grass_on_the_hill(player)"
+        }
+      ]
+    },
+    {
+      "id": "digger_the_old_soldier_heard_about_the_stone",
+      "meaning": "老柯回声：听说丘脚多了一块没名字的石头",
+      "who": "char:old_soldier",
+      "when": {
+        "heard": "{greet: $what}"
+      },
+      "if": [
+        {
+          "fact": "the_stranger_has_a_stone(player)"
+        },
+        {
+          "fact": "not heard_about_the_stone(char:old_soldier)"
+        },
+        {
+          "fact": "at($self, loc:inn_back)"
+        }
+      ],
+      "then": [
+        {
+          "say": "{greet sigh: $what}",
+          "to": "player",
+          "text": "（他把杯子放下。）丘脚多了一块石头，没名字，就一道横。（他用手指在桌上划了一道。）收尸的哈克立的？我认得他刻东西的手——他刻横的时候比别人刻名字还慢。（停了一会儿。）那道横底下是谁，他不说。他不说，我也不问。"
+        },
+        {
+          "now": "heard_about_the_stone(char:old_soldier)"
+        }
+      ]
+    }
+  ]
+}

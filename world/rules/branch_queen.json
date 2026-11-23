@@ -174,7 +174,7 @@
       "then": [
         {
           "say": "{greet nod: $what}",
-          "text": "（她还在等。门没有关严，留着一道缝。）答不出来，就别站着。想好了再来。"
+          "text": "（她还在等。门没有关严，留着一道缝。她的眼睛往门里偏了一下，又收回来。）答不出来，就别站着了。"
         }
       ]
     },
@@ -453,6 +453,396 @@
           "text": "（他看你的第一眼落在你手上。）那件袍子肩上磨破了。王上的东西，不该在别人的手里。（他没有伸手。）我说过我什么都没看见。今天也一样。"
         }
       ]
+    },
+    {
+      "id": "branch_queen_notices_the_cloak_when_asked",
+      "meaning": "第一站（问句入口）：玩家问「他最后一句话」时手里拿着外袍，她先认那件东西",
+      "who": "char:queen",
+      "when": {
+        "heard": "{ask: knows(char:queen, secret:kings_last_words)}"
+      },
+      "if": [
+        {
+          "fact": "holder(item:queen_cloak, player)"
+        },
+        {
+          "fact": "not queen_noticed_the_cloak(player)"
+        }
+      ],
+      "then": [
+        {
+          "say": "{answer: knows(char:queen, secret:kings_last_words)}",
+          "to": "$speaker",
+          "text": "（她的眼睛先落在你手上，再落到你脸上。）你问的是他的话。你手上拿的是他的东西。（她没有伸手。）你从哪儿拿的？"
+        },
+        {
+          "now": "queen_noticed_the_cloak(player)"
+        }
+      ]
+    },
+    {
+      "id": "branch_queen_tells_the_night_by_the_cloak_when_asked",
+      "meaning": "第二站（路一·问句）：拿着外袍来问，她把那一夜说出来",
+      "who": "char:queen",
+      "when": {
+        "heard": "{ask: knows(char:queen, secret:kings_last_words)}"
+      },
+      "if": [
+        {
+          "fact": "queen_noticed_the_cloak(player)"
+        },
+        {
+          "fact": "holder(item:queen_cloak, player)"
+        },
+        {
+          "fact": "not queen_told_you_about_the_night(player)"
+        }
+      ],
+      "then": [
+        {
+          "say": "{answer: knows(char:queen, secret:kings_last_words)}",
+          "to": "$speaker",
+          "text": "（她伸手，指尖在离那件袍子一寸的地方停住，又收回去。）那一夜他叫我把这件袍子叠好，说他要穿它走。我叠了。第二天他就不起来了。（她把声音放低。）我每天叠一次。叠着叠着，就叠了一个多月。"
+        },
+        {
+          "now": "queen_told_you_about_the_night(player)"
+        }
+      ]
+    },
+    {
+      "id": "branch_queen_tells_the_night_after_folding_it",
+      "meaning": "第二站（补充路）：外袍已经还到她手上，她叠着它把那一夜说出来",
+      "who": "char:queen",
+      "when": {
+        "heard": "{ask: knows(char:queen, secret:kings_last_words)}"
+      },
+      "if": [
+        {
+          "fact": "queen_noticed_the_cloak(player)"
+        },
+        {
+          "fact": "not holder(item:queen_cloak, player)"
+        },
+        {
+          "fact": "not queen_told_you_about_the_night(player)"
+        }
+      ],
+      "then": [
+        {
+          "say": "{answer: knows(char:queen, secret:kings_last_words)}",
+          "to": "$speaker",
+          "text": "（袍子已经回到椅子上。她一边说，一边把手放在那道折痕上。）那一夜他叫我把这件叠好，说他要穿它走。我叠了。第二天他就不起来了。"
+        },
+        {
+          "now": "queen_told_you_about_the_night(player)"
+        }
+      ]
+    },
+    {
+      "id": "branch_queen_tells_the_night_by_the_roster_when_asked",
+      "meaning": "第二站（路二·问句）：读过值夜室的排班表再来问",
+      "who": "char:queen",
+      "when": {
+        "heard": "{ask: knows(char:queen, secret:kings_last_words)}"
+      },
+      "if": [
+        {
+          "fact": "read(player, item:night_roster)"
+        },
+        {
+          "fact": "not queen_told_you_about_the_night(player)"
+        }
+      ],
+      "then": [
+        {
+          "say": "{answer: knows(char:queen, secret:kings_last_words)}",
+          "to": "$speaker",
+          "text": "（她没有问你看了什么。）那一格划掉的两个人，一个后来死了，一个再没回来。（她把手按在门环上又松开。）那一夜我只听见水声。这屋子没有水，我也没有开门。"
+        },
+        {
+          "now": "queen_told_you_about_the_night(player)"
+        }
+      ]
+    },
+    {
+      "id": "branch_queen_tells_the_night_by_the_candles_when_asked",
+      "meaning": "第二站（路三·问句）：知道蜡烛的事再来问",
+      "who": "char:queen",
+      "when": {
+        "heard": "{ask: knows(char:queen, secret:kings_last_words)}"
+      },
+      "if": [
+        {
+          "fact": "knows(player, secret:queen_grief)"
+        },
+        {
+          "fact": "not queen_told_you_about_the_night(player)"
+        }
+      ],
+      "then": [
+        {
+          "say": "{answer: knows(char:queen, secret:kings_last_words)}",
+          "to": "$speaker",
+          "text": "（她的下巴朝蜡烛那边动了一下。）她连这个都说了。（停了一会儿。）蜡烛不是给他点的。他不醒，屋里就一直是那个时辰；有一点光，我才知道又过了一夜。"
+        },
+        {
+          "now": "queen_told_you_about_the_night(player)"
+        }
+      ]
+    },
+    {
+      "id": "branch_queen_asks_why_you_want_in_when_asked",
+      "meaning": "第一站（问句入口）：什么也没带来问，她反问「你为什么要进去」",
+      "who": "char:queen",
+      "when": {
+        "heard": "{ask: knows(char:queen, secret:kings_last_words)}"
+      },
+      "if": [
+        {
+          "fact": "not queen_told_you_about_the_night(player)"
+        },
+        {
+          "fact": "not queen_asked_you_why(player)"
+        }
+      ],
+      "then": [
+        {
+          "say": "{answer: knows(char:queen, secret:kings_last_words)}",
+          "to": "$speaker",
+          "text": "（这次她没有把眼睛移回门上。）他的最后一句话，我连第一个人都没告诉。（她看着你。）你为什么要进去？"
+        },
+        {
+          "now": "queen_asked_you_why(player)"
+        }
+      ]
+    },
+    {
+      "id": "branch_queen_waits_for_an_answer_when_asked",
+      "meaning": "还没答她的问题：她在等（问句版）",
+      "who": "char:queen",
+      "when": {
+        "heard": "{ask: knows(char:queen, secret:kings_last_words)}"
+      },
+      "if": [
+        {
+          "fact": "queen_asked_you_why(player)"
+        },
+        {
+          "fact": "not queen_told_you_about_the_night(player)"
+        }
+      ],
+      "then": [
+        {
+          "say": "{answer: knows(char:queen, secret:kings_last_words)}",
+          "to": "$speaker",
+          "text": "（她还在等，门没有关严。答不出来，就别站在这儿了。（她的眼睛往门里偏了一下，又收回来。））"
+        }
+      ]
+    },
+    {
+      "id": "branch_queen_maid_answers_when_asked_about_her_feelings",
+      "meaning": "入口·莉（问心情）：她忍不住说出一夜一支蜡烛，玩家从此知道 queen_grief",
+      "who": "char:maid",
+      "when": {
+        "heard": "{ask: feels(char:queen, $mood)}"
+      },
+      "if": [
+        {
+          "fact": "not knows(player, secret:queen_grief)"
+        }
+      ],
+      "then": [
+        {
+          "say": "{answer: feels(char:queen, $mood)}",
+          "to": "$speaker",
+          "text": "我不敢替夫人说话。……我只能说，国王睡下那天晚上，夫人一夜没吹蜡烛。（她把托盘抱紧了一点。）从那以后，一夜一支，都是没有味道的。"
+        },
+        {
+          "now": "knows(player, secret:queen_grief)"
+        }
+      ]
+    },
+    {
+      "id": "branch_queen_maid_answers_when_asked_about_her_wants",
+      "meaning": "入口·莉（问想要什么）：同一件事的另一个说法",
+      "who": "char:maid",
+      "when": {
+        "heard": "{ask: wants(char:queen, $what)}"
+      },
+      "if": [
+        {
+          "fact": "not knows(player, secret:queen_grief)"
+        }
+      ],
+      "then": [
+        {
+          "say": "{answer: wants(char:queen, $what)}",
+          "to": "$speaker",
+          "text": "夫人什么都不要。（她压低声音。）她只要蜡烛。一夜一支，都是没有味道的——国王睡下那天晚上，她一夜没吹。"
+        },
+        {
+          "now": "knows(player, secret:queen_grief)"
+        }
+      ]
+    },
+    {
+      "id": "branch_queen_receives_the_cloak_before_she_speaks",
+      "meaning": "第一站（给东西入口）：还没说开就把外袍递过去，她接过去，先问从哪儿拿的",
+      "who": "char:queen",
+      "when": {
+        "saw": "$who: give(to=$self, thing=item:queen_cloak)"
+      },
+      "if": [
+        {
+          "fact": "not queen_told_you_about_the_night(player)"
+        },
+        {
+          "fact": "not queen_noticed_the_cloak(player)"
+        }
+      ],
+      "then": [
+        {
+          "say": "{thank nod: $who: give(to=$self, thing=item:queen_cloak)}",
+          "to": "$who",
+          "text": "（她接过去，没有道谢。她把袍子展开，看肩上的磨损，再叠回去，叠得比原来还整齐。）你从哪儿拿的？（她没有把袍子递回来。）"
+        },
+        {
+          "now": "queen_noticed_the_cloak(player)"
+        }
+      ]
+    },
+    {
+      "id": "branch_queen_goes_down_to_speak_when_asked",
+      "meaning": "收场二第二步（问句版）：她真的下楼去说，把门留给你",
+      "who": "char:queen",
+      "when": {
+        "heard": "{ask: knows(char:queen, secret:kings_last_words)}"
+      },
+      "if": [
+        {
+          "fact": "you_told_the_steward_the_queen_knows(player)"
+        },
+        {
+          "fact": "not queen_will_speak_in_the_hall(player)"
+        }
+      ],
+      "then": [
+        {
+          "say": "{answer: knows(char:queen, secret:kings_last_words)}",
+          "to": "$speaker",
+          "text": "（她把手从门环上拿开。）你去跟他说了。（她站直，理了一下袖子。）那就我去说。（她迈出门槛，停了一步。）这道门，你自己开。"
+        },
+        {
+          "now": "queen_will_speak_in_the_hall(player)"
+        },
+        {
+          "now": "queen_lets_you_in(player)"
+        },
+        {
+          "do": "$self: move(to=loc:castle_hall)"
+        }
+      ]
+    },
+    {
+      "id": "branch_queen_asks_where_it_went_when_asked",
+      "meaning": "你替她担之后，被问起那一夜：她先看你有没有把它带回来",
+      "who": "char:queen",
+      "when": {
+        "heard": "{ask: knows(char:queen, secret:kings_last_words)}"
+      },
+      "if": [
+        {
+          "fact": "you_took_her_burden(player)"
+        }
+      ],
+      "then": [
+        {
+          "say": "{answer: knows(char:queen, secret:kings_last_words)}",
+          "to": "$speaker",
+          "text": "（她先看你手上。）你把它带出去了。（停了一下。）藏好了吗？别让人看见——也别让我再看见它。"
+        }
+      ]
+    },
+
+    {
+      "id": "branch_queen_the_cloak_has_not_been_folded_since",
+      "meaning": "第四天以后再看外袍：还是叠着的，但这几天没人碰过它——世界自己走了一点，不用跟谁说话也看得见",
+      "who": "item:queen_cloak",
+      "when": {
+        "saw": "player: look(on=$self)"
+      },
+      "if": [
+        {
+          "compare": "day",
+          "of": "world",
+          "op": ">=",
+          "to": 4
+        },
+        {
+          "fact": "not holder(item:queen_cloak, player)"
+        },
+        {
+          "fact": "not queen_noticed_the_cloak(player)"
+        },
+        {
+          "fact": "not queen_told_you_about_the_night(player)"
+        },
+        {
+          "fact": "not queen_told_you_to_keep_it(player)"
+        },
+        {
+          "fact": "not you_took_her_burden(player)"
+        }
+      ],
+      "then": [
+        {
+          "say": "{tell: at($self, loc:queen_chamber)}",
+          "to": "player",
+          "narration": true,
+          "text": "（叠好的样子还在，是她前几天叠的。这几天没有人碰过它。）"
+        }
+      ]
+    },    {
+      "id": "branch_queen_no_one_kept_folding_it",
+      "meaning": "玩家好几天没开这条线（第四天以后）：莉说出那件外袍已经不叠了——玩家不介入，世界自己也会走一点",
+      "who": "char:maid",
+      "when": {
+        "heard": "{greet: $what}"
+      },
+      "if": [
+        {
+          "compare": "day",
+          "of": "world",
+          "op": ">=",
+          "to": 4
+        },
+        {
+          "fact": "not queen_told_you_about_the_night(player)"
+        },
+        {
+          "fact": "not queen_told_you_to_keep_it(player)"
+        },
+        {
+          "fact": "not you_took_her_burden(player)"
+        },
+        {
+          "fact": "not queen_stopped_folding(player)"
+        }
+      ],
+      "then": [
+        {
+          "say": "{greet nod: $what}",
+          "to": "$speaker",
+          "text": "（她把托盘换到另一只手上，往门里看了一眼。）夫人这几天没去碰那件外袍。叠好的样子还在椅子上，是她前几天叠的——现在她连看都不看。我就把门外的托盘擦两遍，总得有件事做着。"
+        },
+        {
+          "now": "queen_stopped_folding(player)"
+        }
+      ]
     }
   ]
 }
+
+
+
+

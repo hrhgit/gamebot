@@ -986,6 +986,112 @@ if (sawHintUsed) {
   }
 }
 
+// ---- 19. 门/动作的 blocked 文案里写下的「你可以……」，必须是玩家这一屏真能点的东西 ----
+// a3 的原话：**`blocked` 里写下的每一个“你可以……”，都必须是玩家这一屏真能点的东西。**
+// 东岸那条就写过「要么自己下水，要么等守湖人过来」，可东岸没有下水、守湖人也不会来——两句话都是空头支票。
+// 机器判不了“那个动作这一屏有没有”，所以这里只**列出来**，让写的人对着屏幕点一遍。
+{
+  const hits = []
+  for (const [id, place] of Object.entries(world.data.locations ?? {})) {
+    for (const [dir, exit] of Object.entries(place.exits ?? {})) {
+      const gate = typeof exit === 'object' ? exit?.gate : null
+      const text = typeof gate === 'string' ? gate : gate?.blocked_text ?? gate?.text ?? ''
+      if (/要么|你可以|你自己|等你/.test(String(text))) hits.push(`${place.name ?? id}（${dir}）：「${String(text).slice(0, 30)}…」`)
+    }
+  }
+  for (const [name, action] of Object.entries(parts.behaviors?.actions ?? {})) {
+    const text = action?.blocked_text
+    if (/要么|你可以|你自己/.test(String(text ?? ''))) hits.push(`动作 ${name}：「${String(text).slice(0, 30)}…」`)
+  }
+  if (hits.length) {
+    console.log(`门/动作的 blocked 文案里写了“你可以…”，共 ${hits.length} 处——去那一屏点一遍，确认那个动作真能点：${hits.slice(0, 5).join('；')}${hits.length > 5 ? '……' : ''}`)
+  }
+}
+
+// ---- 20. `after`/`then` 层里写下的“时间经过”，要和世界的时间对得上 ----
+// `after` 层是“第二次来”才显示的，可玩家可能两分钟前刚出去又进来。
+// 大厅那句「站了很久，杯里的酒已经温了」就是在这里露馅的（review r2 点过一次）。
+// 机器判不了“隔了多久”，所以这里只**列出来**，让写的人对一下那一层会不会在几分钟内触发。
+{
+  const list = []
+  for (const [id, place] of Object.entries(world.data.locations ?? {})) {
+    for (const layer of ['after', 'then']) {
+      const text = place.desc?.[layer]
+      if (typeof text !== 'string') continue
+      if (/很久|已经|上次|过了|一直/.test(text)) list.push(`${place.name ?? id}.${layer}`)
+    }
+  }
+  if (list.length) {
+    console.log(`\`after\`/\`then\` 层里写了“时间经过”的地方 ${list.length} 处——确认玩家两分钟前刚走又回来时，这些话还成立：${list.slice(0, 6).join('、')}${list.length > 6 ? '……' : ''}`)
+  }
+}
+
+// ---- 21. 没有人的地方，动作里却对「他/她」说话 ----
+// 第 7 次试玩：大教堂·门前「人 · 无」，菜单却有「跟门房说一声」，点了是「他听完，把横杆抬起来一半……」——
+// 玩家不知道在对谁说话。判据：**描述和台词里的每个动词，都得有对应的能力；没有能力，那句别出现。**
+// 这条只扫“这一格此刻没人”的地方（有人在场时「他」有指代），所以噪声很小。
+{
+  const peopleAt = new Map()
+  for (const person of Object.values(world.data.characters ?? {})) {
+    if (!person.at) continue
+    const list = peopleAt.get(person.at) ?? []
+    list.push(person.name)
+    peopleAt.set(person.at, list)
+  }
+  const hits = []
+  for (const [id, place] of Object.entries(world.data.locations ?? {})) {
+    if ((peopleAt.get(id) ?? []).length) continue
+    for (const trait of place.traits ?? []) {
+      for (const entry of parts.behaviors?.traits?.[trait]?.menu ?? []) {
+        const action = entry.does ? parts.behaviors.actions?.[entry.does] : null
+        const texts = [action?.text, ...Object.values(action?.outcomes ?? {}).map(plan => plan?.text)]
+          .filter(text => typeof text === 'string' && /[他她]/.test(text))
+        if (texts.length) hits.push(`${place.name ?? id}｜${entry.label}`)
+      }
+    }
+  }
+  if (hits.length) {
+    warn(`没有人的地方、动作里却对「他/她」说话 ${hits.length} 处（玩家会问“我在跟谁说话”）：${hits.slice(0, 4).join('、')}${hits.length > 4 ? '……' : ''}`)
+  }
+}
+
+// ---- 22. 同一个 tick owner 上，计数规则会把条件更少的“门槛规则”饿死 ----
+// a1 撞到的那一类：数日子 5 条条件、收割 4 条（compare >= N）——`tick` 每拍同一个人只出一条，
+// 条件多的计数永远赢，收割永远轮不到。判据只报“门槛条件更少、且计数器不是在门槛处停下”的。
+// 修法：给门槛规则加不变量（压过计数），或者把计数在门槛处截住（`< N` 对 `>= N` 就是交棒，不算）。
+{
+  const tickRules = (parts.rules ?? []).filter(rule => rule.when?.tick === true)
+  const byOwner = new Map()
+  for (const rule of tickRules) {
+    const list = byOwner.get(rule.who) ?? []
+    list.push(rule)
+    byOwner.set(rule.who, list)
+  }
+  const hits = []
+  for (const [owner, list] of byOwner) {
+    const counters = list.filter(rule => (rule.then ?? []).some(effect => effect?.add !== undefined))
+    if (!counters.length) continue
+    for (const rule of list) {
+      if ((rule.then ?? []).some(effect => effect?.add !== undefined)) continue
+      const gates = (rule.if ?? []).filter(cond => cond?.compare !== undefined && ['>', '>='].includes(String(cond.op)))
+      for (const gate of gates) {
+        for (const rival of counters) {
+          if (!(rival.if ?? []).some(cond => cond?.compare === gate.compare)) continue
+          const count = entry => (entry.if ?? []).length
+          if (count(rule) > count(rival)) continue
+          const cap = (rival.if ?? []).find(cond => cond?.compare === gate.compare && String(cond.op).includes('<'))
+          if (cap && Number(cap.to) === Number(gate.to)) continue
+          hits.push(`${rule.id}（${count(rule)} 条条件）在 ${owner} 的同一拍上会被 ${rival.id}（${count(rival)} 条条件）压住，门槛可能永远轮不到`)
+        }
+      }
+    }
+  }
+  if (hits.length) {
+    console.log(`\n同一拍上计数会把门槛饿死 ${hits.length} 处（提醒，不是错）：`)
+    for (const line of [...new Set(hits)].slice(0, 8)) console.log(`  · ${line}`)
+  }
+}
+
 console.log(`内容自检：${Object.keys(world.data.locations ?? {}).length} 个地方、${Object.keys(world.data.characters ?? {}).length} 个角色、${Object.keys(world.data.items ?? {}).length} 件东西、${(parts.rules ?? []).length} 条规则、${Object.keys(encounters).length} 组敌人办法。`)
 for (const text of problems) console.log(`- ${text}`)
 for (const text of warnings) console.log(`  · ${text}`)

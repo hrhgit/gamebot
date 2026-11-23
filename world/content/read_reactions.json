@@ -71,6 +71,22 @@
       "says": "到这儿为止。（他站在水边，没有下来。）再往下，字就不好认了——不是刻得浅，是刻的人手在抖。",
       "note": "把'往下不是给活人走的'从禁令变成一句对刻字的人的观察。",
       "when": "later"
+    },
+    {
+      "id": "read_reaction_village_notice_to_leaving_man",
+      "fact": "spoke_about_village_notice_to_leaving_man",
+      "item": "item:village_notice",
+      "who": "char:leaving_man",
+      "when": "reading",
+      "says": "（他朝告示那边抬了抬下巴。）照它上面写的，我这车不该在这儿停。（他看了看车。）我停了三天了。",
+      "note": "他本来就在村道北口，告示也在那儿——读的时候他就站在旁边，所以是 reading 不是 later。"
+    },
+    {
+      "item": "item:south_gate_notices",
+      "who": "char:beggar",
+      "says": "（他往门洞那边看了一眼，没有起身。）底下那张是我贴的。（他把碗往身边挪了挪。）寻人。找一个走了三年的人。（停了停。）三年里，问过的就我一个。",
+      "note": "被压在最底下那张告示有了一个贴它的人。他不解释内容，只说那是他贴的、问过的就他一个。",
+      "when": "reading"
     }
   ]
 }

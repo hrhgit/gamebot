@@ -75,6 +75,48 @@ function say(listener, place, facts, path = ['t:greet', 'p:greet.where'], want, 
 
 const cases = [
   {
+    name: '洛德 · 沃自己走回来之后（请他在门口写一行字）',
+    listener: 'char:captain',
+    place: 'loc:castle_outer',
+    facts: ['wal_settled(player)', 'wal_went_back(player)', 'at(char:deserter, loc:castle_outer)'],
+    label: '请他在门口替这个人写一行字',
+  },
+  {
+    name: '洼地 · 他走后（把碗拿出来压上石头）',
+    listener: 'char:deserter',
+    place: 'loc:pinewood_hollow',
+    facts: ['wal_went_back(player)'],
+    label: '（只看菜单）',
+  },
+  {
+    name: '外庭 · 打量站在院子里的他',
+    listener: 'char:captain',
+    place: 'loc:castle_outer',
+    facts: ['wal_settled(player)', 'wal_went_back(player)', 'at(char:deserter, loc:castle_outer)'],
+    label: '（只看菜单）',
+  },
+  {
+    name: '王后 · 把名册那一页给她（她该把纸还回来）',
+    listener: 'char:queen',
+    place: 'loc:queen_chamber_door',
+    facts: ['holder(item:roster_page, player)'],
+    give: '名册',
+  },
+  {
+    name: '沃 · 只有名册、他还不信你（把纸按在他面前）',
+    listener: 'char:deserter',
+    place: 'loc:pinewood_hollow',
+    facts: ['holder(item:roster_page, player)'],
+    label: '把那一页纸按在他面前',
+  },
+  {
+    name: '洛德 · 沃自己走回来之后（问他这一笔怎么记）',
+    listener: 'char:captain',
+    place: 'loc:castle_outer',
+    facts: ['wal_settled(player)', 'wal_went_back(player)', 'at(char:deserter, loc:castle_outer)'],
+    label: '「这一笔你打算怎么记？」',
+  },
+  {
     name: '沃 · 搬到荆丛之后（碗留下了）',
     listener: 'char:deserter',
     place: 'loc:pinewood_thicket',

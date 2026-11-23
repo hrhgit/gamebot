@@ -342,11 +342,15 @@ export class Game {
     const choices = []
     if (frame.kind === 'main') {
       this.menuEntries(state, target).forEach((entry, index) => {
-        choices.push({ id: idOf('m', index), label: entry.label, kind: 'pick' })
+        // 菜单项的 id 是**位置**（m:0、m:1），改一条菜单就全挪位；把动作名一起给出去，
+        // 检查就能按 'look'/'read' 这种稳定的名字找，不用背标签（标签会被人改）。
+        choices.push({ id: idOf('m', index), label: entry.label, kind: 'pick', action: entry.does ?? entry.then ?? entry.opens ?? null })
       })
     } else if (frame.kind === 'pick') {
       for (const id of this.heldChoices(state, frame)) {
-        const label = frame.then === 'give' ? this.giftLabel(id) : this.heldLabel(state, id)
+        // 递出去/用掉的是**一样**，不是整叠。以前这里对非 give 的挑选（付过桥费、上锁）
+        // 用的是「你手上」那种标签，玩家看到「铜币×2」就以为要给两枚，实际只扣一枚。
+        const label = this.giftLabel(id)
         choices.push({ id: idOf('pick', id), label, kind: 'pick' })
       }
     } else if (frame.kind === 'contents') {
@@ -449,6 +453,9 @@ export class Game {
       const fresh = clone(state)
       fresh.ui = next.ui
       fresh.last = result.text
+      // “看过第几眼”要留下：这一拍虽然不花时间（重复观察），眼睛确实看过了——
+      // 否则兜底句每眼都从第一遍算起，玩家会连看到同一句（a1 的试玩 18）。
+      if (next.eyeLooks) fresh.eyeLooks = { ...next.eyeLooks }
       return { state: this.add(fresh), step: false, text: result.text }
     }
     next.last = result.text
@@ -672,26 +679,19 @@ export class Game {
     const others = thingsAt(state, to).filter(id => id !== PLAYER && this.world.isCharacter(id))
     const lines = [`你往${DIRECTION_LABEL[direction] ?? direction}走到了${target?.name ?? to}。`]
     const greetings = []
-    // 第一次见到一个人：他先开口招呼一句。**这一句要留到下一拍**——
-    // 走路那一步只该出现这一格、这条路、这个世界，别人的话下一拍再说（a3 定的口径，review r2 的那三条）。
+    // 第一次见到一个人：他先开口招呼一句。
+    // 招呼语是**在场的人对“你走进来”的反应**（不是路上别人说的话）：就和到达放在同一拍，
+    // 不然它会被压到玩家下一个动作上，变成“我在看钥匙，铁匠突然跟我要打东西”（第 3 次试玩，真玩家报的）。
     let greeted = 0
     for (const id of others) {
       const person = this.world.things.get(id)
       if (!this.canGreet(state, id)) continue
       state.met[id] = true
       addFact(state, `met(${id})`)
-      if (greeted++ < 2) greetings.push(id)
+      if (greeted++ < 2 && person?.greeting) greetings.push(`${person.name}：「${person.greeting}」`)
     }
-    if (greetings.length) {
-      // 已经压着别人的招呼时**接着排**，不要覆盖：连着走两格、两格都有人，
-      // 后一次到达会把前一个人的招呼冲掉，而 `met` 已经记了——那个人就再也不会招呼你。
-      const queued = state.pendingGreetings?.ids ?? []
-      state.pendingGreetings = {
-        ids: [...new Set([...queued, ...greetings])],
-        from: Math.min(state.pendingGreetings?.from ?? state.step, state.step),
-        skip: true,
-      }
-    }
+    // 招呼语跟在场的人一起说，不另开一块：玩家读到的是“这里有人，他先开口了”。
+    for (const line of greetings) lines.push(line)
     if (others.length) {
       const people = others.filter(id => this.world.isPerson(id))
       const othersSide = others.filter(id => !this.world.isPerson(id))
@@ -722,6 +722,8 @@ export class Game {
     const indoors = ['room', 'hall', 'corridor', 'stairs', 'inn', 'church', 'chapel', 'cave'].includes(place?.placeKind)
     const lines = [WAIT_LINES[indoors && waitLine === 4 ? 2 : waitLine](place?.name ?? '这儿')]
     // 人是会注意到自己的：身上有伤、天黑了、旁边有人。站久了不能一直只有“站着”。
+    // 从这里往后的都是“填充句”（自我察觉 + 这一格的 wait）：如果这一拍有规则说了话，它们全让位。
+    const genericStart = lines.length
     if (local % 3 === 2) {
       const hurt = number(state, 'health(player)') <= 3
       const night = hasFact(state, 'night(world)')
@@ -739,11 +741,18 @@ export class Game {
     // 这个地方自己写了“站一会儿会看见什么”（data 里地方的 wait 字段）：
     // 第一次等的时候给，之后每三次再给一次——同一件小事连说十二遍就不是小事了。
     const here = place?.wait
+    const waitIndex = lines.length
     if (here && (local - 1) % 3 === 0) {
       if (typeof here === 'string' && here.trim()) lines.push(here.trim())
       else if (Array.isArray(here) && here.length) lines.push(String(here[(local - 1) / 3 % here.length]).trim())
     }
     const out = this.advance(state, { events: [`${PLAYER}: wait(at=${place?.id ?? ''})`] })
+    // 这一拍已经有人开口了（规则说了话），就别再插通用的“等一会儿看见的事”：
+    // 两句话抢同一拍，玩家读到的是“他说了，又好像没说”。判据是**这一拍有没有人说话**，
+    // 不是“这一格有没有人”——客栈、广场、大厅都有人，那些通用句仍然有用。
+    if (lines.length > genericStart && out.lines.length) {
+      lines.length = genericStart
+    }
     return {
       step: true,
       text: [...lines, ...out.lines].filter(Boolean).join('\n'),
@@ -782,7 +791,16 @@ export class Game {
       return note(this.heldChoices(state, frame).length ? '用哪一样？' : '你手上什么也没有。')
     }
     if (entry.opens === 'list_contents' || entry.opens === 'contents') {
-      if (!this.contentsOf(state, target).length) return note('里面是空的。')
+      const found = this.contentsOf(state, target)
+      if (!found.length) {
+        // 空容器不能永远只说同一句“里面是空的。”（a3 的试玩 14：井桶连点两次，两次一模一样）。
+        // 和 `$target.desc` 那条共用一套“第几眼”的判断：第一次空的，第二次用容器自己的 `text`，
+        // 第三遍起兜底。没有第二层就一直在“空的”和兜底之间换，别让玩家以为自己没点到。
+        const thing = this.world.things.get(target)
+        const desc = descOf(state, thing)
+        const layer = thing?.text && thing.text !== desc ? thing.text : ''
+        return note(this.secondEye(state, `contents|${target}`, '里面是空的。', layer, '里面还是空的。'))
+      }
       ui.frames.push({ kind: 'contents', target })
       return note('里面有什么？')
     }
@@ -808,10 +826,21 @@ export class Game {
     const from = whereIs(state, PLAYER)
     const statsBefore = this.playerStats(state)
     const outcome = this.executeAction(state, actor, name, { target, picked })
-    if (outcome.blocked || outcome.free) return note(outcome.text)
+    if (outcome.blocked) return note(outcome.text)
+    // 不花时间的动作（`free`：弯腰看一眼、跪下、摸一下石头）不算一“拍”，
+    // 但**地方和在场的人照样要能回应它**——以前这里直接 return，等于这类动作永远挂不上规则。
+    if (outcome.free) {
+      if (!outcome.events?.length && !outcome.touched) return note(outcome.text)
+      return this.runFree(state, outcome, name, target, from)
+    }
     const grewByAction = this.growthLines(statsBefore, this.playerStats(state))
     const arrival = this.actionArrival(state, from)
-    const out = this.advance(state, { events: outcome.events, from, touched: outcome.touched ?? target ?? null })
+    // 同一处、同一个观察动作做第二遍：重复的看不该替世界走钟（否则原地连点“打量”，
+    // 夜里的计数、脚步、油灯烧尽会跟着响一条又一条——a2-72）。
+    // 它仍然走一遍 `advance`：saw 规则照旧，只是 tick 规则不跑。
+    const repeatedObservation = Boolean(target) && OBSERVE_ACTIONS.has(name) &&
+      state.seen?.[`${name}|${target}`] !== undefined
+    const out = this.advance(state, { events: outcome.events, from, touched: outcome.touched ?? target ?? null, noClock: repeatedObservation })
     // 规则可以当场退还礼物。只在对方确实收下唯一的耐用品后清除这一项愿望。
     if (name === 'give' && Number(this.world.things.get(picked)?.count ?? 1) === 1 &&
         !this.world.hasTrait(picked, 'food') && !this.world.hasTrait(picked, 'drink') &&
@@ -838,13 +867,17 @@ export class Game {
 
   /**
    * 记下「这一处、这个动作」做过了。第二遍如果世界没为它变（`choose` 里比事实和数字），就不花时间。
-   * **不比文字**：第二遍本来就常常短一截（`described` 会把描写收起来），那不是新东西。
+   *
+   * 观察类（看/读/听…）**不比文字**：第二遍本来就常常短一截（`described` 会把描写收起来），那不是新东西。
+   * 其它动作（「看看下面」「翻一翻」这种内容自己写的看/翻）要比文字——文字一模一样才说明这一遍什么也没多给。
+   * 试玩里玩家连着点「看看下面」两遍、字完全相同，时辰却走了一小时，就是从这里漏出去的。
    */
   noteObservation(state, name, target, text) {
-    if (!target || !OBSERVE_ACTIONS.has(name)) return false
+    if (!target) return false
     const seen = (state.seen ??= {})
     const key = `${name}|${target}`
-    const repeat = key in seen
+    const previous = seen[key]
+    const repeat = previous !== undefined && (OBSERVE_ACTIONS.has(name) || previous === text)
     seen[key] = text
     return repeat
   }
@@ -864,7 +897,11 @@ export class Game {
     const healthBefore = number(state, 'health(player)')
     const statsBefore = this.playerStats(state)
     const outcome = this.executeAction(state, PLAYER, action, { target, picked, strategy })
-    if (outcome.blocked || outcome.free) return note(outcome.text)
+    if (outcome.blocked) return note(outcome.text)
+    if (outcome.free) {
+      if (!outcome.events?.length && !outcome.touched) return note(outcome.text)
+      return this.runFree(state, outcome, action, target, from)
+    }
     const statsAfterAction = this.playerStats(state)
     const grewByAction = this.growthLines({ ...statsBefore, health: statsAfterAction.health }, statsAfterAction)
     const arrival = this.actionArrival(state, from)
@@ -877,6 +914,22 @@ export class Game {
     lines.push(...out.lines)
     if (outcome.encounter === 'over' || arrival) this.closeMenu(ui)
     return { step: !outcome.blocked, text: lines.join('\n'), replies: out.replies }
+  }
+
+  /**
+   * 不花时间的动作也要走一遍“世界有没有看见”。
+   *
+   * `free` 以前等于“什么都不会发生”：动作文字照给，规则一条不跑、也不记账。
+   * 结果是跪在平石上、把手伸进水里、摸那块石头——这些玩家最想被回应一下的动作，
+   * 内容侧**无论怎么写都挂不上**（b1 试玩的「跪两次一模一样」就是这么来的）。
+   * 现在：规则照跑（谁都可以对这个动作说一句话、设一个事实），只是**不走一格钟**。
+   */
+  runFree(state, outcome, name, target, from) {
+    const out = this.advance(state, { events: outcome.events, from,
+      touched: outcome.touched ?? target ?? null, noClock: true })
+    const text = [outcome.text, ...out.lines].filter(Boolean).join('\n')
+    return { step: false, text, replies: out.replies, touched: target ?? null,
+      repeat: this.noteObservation(state, name, target, text) }
   }
 
   closeMenu(ui) {
@@ -1020,6 +1073,14 @@ export class Game {
       const text = this.fillEvent(definition.event, vars)
       if (text && !events.includes(text)) events.push(text)
     }
+    // 菜单里的动作（`does` 指过来）也能“把人挪走”：`changes` 里有 move，但动作没写 event。
+    // 以前这种移动**不发任何事件**——写规则的人用 `saw: "player: move(to=$self)"` 永远钩不到
+    // （b4 的“推门进去”就撞在这上面）。凡是动作让玩家换了地方、又没有自己的事件，
+    // 就补一条 move 事件：地方/在场的人能像走路一样看见“他进来了”。
+    if (!events.length && actor === PLAYER && name !== 'move' && vars.here) {
+      const moved = whereIs(state, PLAYER)
+      if (moved && moved !== vars.here) events.push(`${PLAYER}: move(to=${moved})`)
+    }
 
     const lines = []
     // 一件事做完要显出来的字，按顺序找：
@@ -1031,7 +1092,15 @@ export class Game {
     // `show` 展开成空串时要**接着往下落**：东西没有那段字，不等于这一拍没有话说。
     // 内容那边会给共用动作写 `"show": "$target.text"`——有字就显示，没字退到兜底句。
     // 停在空上，玩家就得到“什么都发生了、什么都没看见”；而兜底句里至少还有对象名。
-    const shown = show ? this.expandText(state, show, vars) : ''
+    // 另外 `show: "$target.desc"`（往下看、看里面）：第二遍给 `text`，第三遍起给兜底句，
+    // 不要再重复同一段（a3 的试玩 14：井桶连点两次，两次「里面是空的」）。
+    let shown = show ? this.expandText(state, show, vars) : ''
+    if (shown && String(show).trim() === '$target.desc' && this.__noEyeFix !== false) {
+      const thing = this.world.things.get(target)
+      const desc = descOf(state, thing)
+      const layer = thing?.text && thing.text !== desc ? thing.text : ''
+      shown = this.secondEye(state, `${name}|${target}`, shown, layer)
+    }
     if (shown) {
       lines.push(shown)
     } else if (plan.text) {
@@ -1039,7 +1108,10 @@ export class Game {
     } else if (OBSERVE_ACTIONS.has(name) && this.describeTarget(state, name, target, lines)) {
       // 看、读、闻、掂这类：把东西的描写说出来
     } else {
-      lines.push(...this.actionWords(name, vars, definition))
+      // 没有新的一层了：别每一眼都回一句一模一样的“你看了看X。”（a1 的试玩 18）。
+      // 按第几眼换一句，但**名字必须留着**——兜底句没有名字，基础检查就认不出看的是谁。
+      const flat = OBSERVE_ACTIONS.has(name) && target ? this.lookAgainLine(state, `${name}|${target}`, target) : null
+      lines.push(...(flat ? [flat] : this.actionWords(name, vars, definition)))
       if (OBSERVE_ACTIONS.has(name)) this.describeTarget(state, name, target, lines)
     }
     if (plan.roll) lines.push(`（掷出 ${plan.roll.total}，难度 ${plan.roll.difficulty}：${RESULT_TEXT[outcome]}）`)
@@ -1157,6 +1229,9 @@ export class Game {
     // 打开过这个人的菜单、已经把 desc 报给玩家了：再“打量”就别重复同一段，
     // 只给新的那一层（手边的活、上面的字）。
     const described = (state.described ??= {})
+    // 「上面的字/手边那层」只该报一次：同一处打量三遍，屏幕上是同一段话三遍，
+    // 玩家会以为世界没变（review 里重复观察那一类）。第一次报过就记下来。
+    const shownText = (state.textShown ??= {})
     // 菜单一打开就已经报过 desc 了：之后不管点哪个“打量/凑近看/试脉搏”，都只给新的那一层。
     // （以前只对 `look` 生效，所以国王那六格每点一格都把那张脸重印一遍。）
     const alreadyDescribed = described[target] === true
@@ -1166,8 +1241,10 @@ export class Game {
       parts.push(reading ? thing.text : description)
       const other = reading ? description : thing.text
       if (other && other !== parts[0]) parts.push(other)
-    } else if (thing.text && thing.text !== thing.desc) {
+      if (parts.includes(thing.text)) shownText[target] = true
+    } else if (thing.text && thing.text !== thing.desc && shownText[target] !== true) {
       parts.push(thing.text)
+      shownText[target] = true
     }
     const body = parts.filter(Boolean).join('\n')
     described[target] = true
@@ -1429,9 +1506,11 @@ export class Game {
    * 世界走一拍：玩家的事生效 → 在场的人记住 → 每个人按规则反应（最多一条）→ 没反应过的看 tick 规则。
    * 返回 { lines: [给玩家看的文字], replies: [{by, sentence}] }
    */
-  advance(state, { events = [], said = null, listener = null, touched = null, from = null } = {}) {
-    state.step += 1
-    const clockNote = this.clockStep(state)
+  advance(state, { events = [], said = null, listener = null, touched = null, from = null, noClock = false } = {}) {
+    // `noClock`：有些动作不花时间（`free`，比如弯下腰看一眼、跪下、摸一下石头）。
+    // 不花时间不等于世界看不见它——**地方和在场的人照样可以回应**，只是这一下不算一“拍”。
+    if (!noClock) state.step += 1
+    const clockNote = noClock ? null : this.clockStep(state)
     const here = whereIs(state, PLAYER)
     const present = this.presentCharacters(state, here)
     // 在场的所有角色（动物、灵体、睡着的人也算）：它们的规则照样要吃事件——
@@ -1525,7 +1604,10 @@ export class Game {
           if (reaction) break
         }
       }
-      if (!reaction) {
+      if (!reaction && !noClock) {
+        // `tick` 是“一拍过去了”。`free` 的动作不花时间，所以它不该替世界走钟：
+        // 否则站在原地连点几下“打量”，夜里的定时规则会一条接一条地响（a2-72）。
+        // 但事件（`saw`）和记忆照旧——世界看得见你弯下腰，只是时间没动。
         reaction = chooseRule(this.compiled.rules, self, { kind: 'tick' }, world, this.world.grammar, this.factsIndexFor(state))
       }
       if (!reaction) continue
@@ -1581,6 +1663,34 @@ export class Game {
     return { lines, replies, healthBeforeRecovery }
   }
 
+  /** 同一动作、同一样东西的第几眼：1 = 第一层（动态展开的那段），2 = 第二层（`text`），3+ = 兜底。
+   *  `show: "$target.desc"` 的动作（往下看、看里面）以前每一遍都是同一段——a3 试玩 14 里
+   *  井桶连点两次一字不差。这里按“动作 + 对象”记次数，换个对象重新算。 */
+  secondEye(state, key, first, second, fallback = '还是那样。') {
+    const seen = (state.eyeLooks ??= {})
+    const count = seen[key] ?? 0
+    seen[key] = count + 1
+    if (count === 0) return first
+    if (count === 1 && second) return second
+    return fallback
+  }
+
+  /** 同一处看到第几眼都没有新东西时的兜底句：按次数换一句，名字留在句子里。 */
+  lookAgainLine(state, key, target) {
+    const name = this.world.name(target)
+    const seen = (state.eyeLooks ??= {})
+    const count = (seen[key] ?? 0) + 1
+    seen[key] = count
+    if (count <= 1) return `你看了看${name}。`
+    const lines = [
+      `你多看了${name}一会儿。`,
+      `你没有从${name}身上看出更多。`,
+      `${name}还是那样。`,
+      `你把目光从${name}身上移开，又移回去。`,
+    ]
+    return lines[(count - 2) % lines.length]
+  }
+
   /**
    * 生命见底：不是游戏结束，是付出代价——昏过去，醒在起点，伤好一半。
    * 从不把人扔到远处、也不没收东西。
@@ -1626,6 +1736,16 @@ export class Game {
     return '夜里'
   }
 
+  /**
+   * 一句话前面要不要挂名字。
+   * 人在说话 → 「小蒂：「…」」；**地方/东西在“开口”**（规则挂在地方上，文本自己写了“他从对岸过来”）
+   * 就不能挂成「静湖·东岸：「…」」——那读起来像岸在说话（b1 的老鸦那条就是）。
+   */
+  speechLine(text, self) {
+    if (self && this.world.isCharacter(self)) return `${this.world.name(self)}：「${text}」`
+    return String(text)
+  }
+
   takeEffect(state, effect, self, context) {
     const { lines, replies, remember, listeners } = context
     if (effect.kind === 'say') {
@@ -1649,12 +1769,12 @@ export class Game {
         // 不套“谁：「…」”，因为那句话不是他说的，是给玩家看的描写。
         if (effect.text && effect.narration) lines.push(effect.text)
         else lines.push(effect.text
-          ? `${this.world.name(self)}：「${effect.text}」`
+          ? this.speechLine(effect.text, self)
           : this.render.sentenceText(this.render.readLine(effect.line), self, PLAYER, effect.tense))
       } else {
         if (effect.text && effect.narration) lines.push(effect.text)
         else lines.push(effect.text
-          ? `${this.world.name(self)}：「${effect.text}」`
+          ? this.speechLine(effect.text, self)
           : this.render.sentenceText(this.render.readLine(effect.line), self, to, effect.tense))
         // 说给在场的一个角色听：他可以当场接一句（只接一层）。
         if (!context.depth && this.world.isPerson(to) && context.pending) {
@@ -1819,12 +1939,15 @@ export class Game {
    * 不能因为他不在同一格就说他走开了（那会让“打输”看起来像“桥通了”）。
    */
   closeStaleUi(state, lines, moved) {
-    if (!moved?.size) return
     const ui = state.ui
     if (!ui?.frames?.length) return
-    const frame = ui.frames[ui.frames.length - 1]
-    const who = frame.kind === 'talk' ? frame.listener : frame.target
-    if (!who || !moved.has(who)) return
+    // 玩家正对着某个人（对象菜单或对话）：那个人在这一拍被规则挪走了
+    // （比如他说完那句话就下湖去），这一屏的「说话 / 给东西 / 打量」就全属于一个不在场的人——
+    // 房间出口不在这一层，玩家会锁死在这一屏（b1 的真玩家走查撞到过）。
+    // 判据不看 `moved`（那是走动，规则搬人的不在里面），只看**这一屏的主语还在不在玩家的地方**。
+    const root = ui.frames[0]
+    const who = root?.kind === 'talk' ? root.listener : root?.target
+    if (!who || !this.world.isCharacter(who)) return
     if (whereIs(state, who) === whereIs(state, PLAYER)) return
     ui.frames = undefined
     ui.mode = 'walk'
@@ -2089,7 +2212,11 @@ const note = text => ({ step: false, text, replies: [] })
  * 别的角色走来走去不在里面——他们动他们的，不该让“你又看了一眼”变成走一拍。
  */
 function sameWorld(before, after, target) {
-  const matters = fact => fact.includes('player') || (target && (fact.includes(`, ${target})`) || fact.includes(`(${target},`)))
+  // 跟玩家或**这一眼的对象**有关的事实变了，世界就变了——不能把这一拍丢掉。
+  // 以前只认 `, target)` / `(target,` 两种写法，于是 `hands_told(char:innkeeper)` 这种
+  // 单参数事实（正好是“打量了他之后落下的锁”）不算变化，重复观察那一拍被整拍丢弃：
+  // `now` 没落、同一条旁白每一眼都重播（a1 报的玛尔特 ×3）。
+  const matters = fact => fact.includes('player') || (target && fact.includes(target))
   const pickFacts = state => state.facts.filter(matters)
   const left = pickFacts(before)
   const right = pickFacts(after)
@@ -2143,3 +2270,5 @@ export async function createGame() {
   await game.useExternalTalk()
   return game
 }
+
+

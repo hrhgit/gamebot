@@ -111,7 +111,7 @@ try {
 
   // ---- 一屏放不下时网页这一层要分页 ----
   // 引擎的 `choices` 是给全的（基础检查按 id 点路），所以“一屏放几行”只能在这里做。
-  // 找一个词特别多的空：小蒂 → 说话 → 问一问 → 问谁知道这件内情（四十几个词）。
+  // 找一个词特别多的空：小蒂 → 说话 → 问一问 → 问某人在哪儿（一个人或地方的名单，四十几个词）。
   press('n')
   const clickLabel = wanted => {
     const found = buttons().find(button => labelOf(button).includes(wanted))
@@ -127,7 +127,10 @@ try {
   if (!opened) problem('重开一局之后点不到小蒂：网页的开局和引擎的对不上')
   else if (!clickLabel('说话')) problem('小蒂的菜单里没有“说话”')
   else if (!clickLabel('问一问')) problem('进去之后没有“问一问”这种句型')
-  else if (!clickLabel('问谁知道这件内情')) problem('没有“问谁知道这件内情”这个说法')
+  else if (!clickLabel('问某人在哪儿')) {
+    console.log('DEBUG buttons:', buttons().map(labelOf).join(' | '))
+    problem('没有“问某人在哪儿”这个说法')
+  }
   else {
     const pager = () => buttons().find(button => /换一批（第/.test(labelOf(button)))
     const labelNow = () => buttons().map(labelOf).join('｜')

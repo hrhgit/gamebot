@@ -332,14 +332,69 @@ const reachThePage = seed => {
   fresh.step = 5 * 24 - 8 + 20
   fresh.ui = { mode: 'walk' }
   state = game.add(fresh)
-  state = take(state, byId(state, 'wait')).state
-  state = take(state, byId(state, 'wait')).state
+  const first = take(state, byId(state, 'wait'))
+  state = first.state
+  const stayed = take(state, byId(state, 'wait'))
+  state = stayed.state
+  const seen = first.text + stayed.text
   check(has(state, 'tax_ledger_abandoned(player)'), '过了几天没人理，佩尔没有收手（世界没有自己走）')
   check(has(state, 'fields_taken(char:steward)'), '佩尔收手了，但世界里田的事没有下文')
+  check(/布|书脊|簿子不在/.test(seen), `他就当着玩家的面收手了，玩家却什么都没看见：${seen.replace(/\n/g, ' ').slice(-100)}`)
   log.push(['收场·不管', '第六天夜里，佩尔把簿子包起来了'])
 
   const echo = greet(state, 'char:iron_monger')
   check(/包起来|没有税吏/.test(echo.text), `收手之后罗普没有提这件事：${echo.text.slice(0, 80)}`)
+
+  // 收手之后他不会再翻开簿子：再问一次，掏出来的不该是那一页
+  const after = say(state, ['t:ask', 'p:ask.know', '佩尔', '税簿上的窟窿'], 'char:tax_collector')
+  check(/今年不收了|开春/.test(after.text), `收手之后再问账，他没说今年不收了：${after.text.slice(0, 100)}`)
+  check(!/这一页是我撕的/.test(after.text), '收手之后还把撕下来的那一页拿出来（前后对不上）')
+}
+
+// ---------------------------------------------------------------- 不管（玩家不在场）：世界自己走，回来才看见结果
+{
+  // 翻过簿子的人：走开，时间走到第六天，收手发生在玩家看不见的地方。
+  let state = reachThePage(3)
+  state = teleport(state, 'loc:village_road_north')
+  const fresh = game.get(state)
+  fresh.step = 5 * 24 - 8 + 20
+  fresh.ui = { mode: 'walk' }
+  state = game.add(fresh)
+  let away = ''
+  for (let i = 0; i < 3; i++) {
+    const step = take(state, byId(state, 'wait'))
+    state = step.state
+    away += step.text
+  }
+  check(has(state, 'tax_ledger_abandoned(player)'), '玩家不在市集东头，佩尔就没有收手（世界只给在场的人跑钟）')
+  check(has(state, 'fields_taken(char:steward)'), '玩家不在场时收手了，柳渡的田却没有跟着变')
+  check(!/布|今年不收了|等了三年/.test(away), `玩家在柳渡，却收到了市集东头佩尔的话：${away.replace(/\n/g, ' ').slice(-120)}`)
+
+  // 回到市集东头：只看见结果——簿子不见了，脚边一块布。
+  state = teleport(state, 'loc:market_east')
+  const back = take(state, byId(state, 'wait'))
+  state = back.state
+  check(/布|书脊|簿子不在/.test(back.text), `回到市集东头，摊上没有变化：${back.text.replace(/\n/g, ' ').slice(-120)}`)
+  check(has(state, 'tax_ledger_saw_the_wrapped_book(player)'), '看见了包起来的簿子，却没留下记录')
+  log.push(['收场·不管（不在场）', back.text.replace(/\n/g, ' ').slice(-80)])
+
+  // 没翻过簿子的人（从柳渡听来的）：宽限少一天，第五天就走。
+  let unseen = walk(game.handle({ op: 'new', seed: 3 }).state, ['north', 'west', 'west']).state
+  const notice = openTarget(unseen, 'item:village_notice')
+  unseen = take(notice.state, byLabel(notice.state, '读上面的字')).state
+  unseen = greet(unseen, 'char:leaving_man').state
+  check(has(unseen, 'heard_the_tax_ledger_story(player)'), '柳渡：读完告示跟老周说话，却没留下「听说了税这一摊事」')
+  unseen = teleport(unseen, 'loc:market_east')
+  unseen = say(unseen, ['t:ask', 'p:ask.know', '佩尔', '税簿上的窟窿'], 'char:tax_collector').state
+  check(has(unseen, 'tax_ledger_opened(player)') && !has(unseen, 'read(player, item:tax_ledger)'),
+    '柳渡那条入口没有走到「佩尔开了口、但玩家没翻簿子」')
+  unseen = teleport(unseen, 'loc:village_road_fork')
+  const fresh2 = game.get(unseen)
+  fresh2.step = 100
+  fresh2.ui = { mode: 'walk' }
+  unseen = game.add(fresh2)
+  unseen = take(unseen, byId(unseen, 'wait')).state
+  check(has(unseen, 'tax_ledger_abandoned(player)'), '没翻过簿子的人过了第五天，佩尔却没有走')
 }
 
 // ---------------------------------------------------------------- 总管那一头

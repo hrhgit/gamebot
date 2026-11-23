@@ -1,7 +1,20 @@
 # 支线：药市的一天（银冠城·药市）
 
-作者：b5（a2 的分身）。规则在 `rules/branch_patient.json`（22 条），动作与菜单在 `behaviors/branch_patient.json`，
+作者：b5（a2 的分身）。规则在 `rules/branch_patient.json`（29 条），动作与菜单在 `behaviors/branch_patient.json`，
 检查是 `checks/b5-patient.mjs`。人物只动了 `char:patient` 一条（`content/people.json` 里加了 `mother_at_the_stall` 这个 trait 和 `active: true`）。
+
+## 长度、走法、分段、收场后（代表走法）
+
+按 `story/支线的长度与形式.md` 的口径，两条走法长短不同，分别写：
+
+- **顺利那一趟：小事件。** 掀开布看一眼 → 当场拦住御医（判定成功）→ 他把药给了 → 过一夜孩子醒了。中间没有迫使玩家换办法的转折，起因和收场本身不计。
+- **受阻那一趟：短支线。** 拦御医被让开，求医变成筹药：去市集·西头找药婆苔丝，手里的东西决定换到多少——铜板是半副（退烧但落咳）、银戒指是整副（治好）、把孩子在哪儿告诉她能白得一把（只够挨过今晚）。**一次转折**：求医 → 筹药。
+- **不介入那一趟（不算长度，算回响）。** 看过孩子之后离开药市，她就从那时候开始数（只在玩家不在药市时数，10 拍），抱孩子去教堂巷；玩家回来只看见压平的布和几枚摊开的铜板，去教堂巷能遇见她一次。
+
+**形式：**
+- **路怎么走**：分岔后各自收场——「好了」「只挨过今晚」「她走了」三种收场互不汇合；其中「好了」有两条入口（拦住御医成功、或拿整副药），在收场处汇合。
+- **分几段发生**：顺利那一趟一次处理完；受阻那一趟连续多段（药市 → 市集·西头 → 等她送药的下一拍）；「她走了」那一档是间隔多段——**重启这一段的条件是：玩家离开药市，再过 10 拍，回到药市**。
+- **收场以后留下什么**：改变别的路（救下孩子设 `likes(char:royal_healer, player)`，大教堂·门前 往北的闸门读它）+ 日后有回响（御医提「肺里那点声音应该退了」、苔丝说醒得早咳得久、墙角空了御医慢半拍）。不介入见上一段。
 
 ## 一句话
 
@@ -47,6 +60,31 @@
 - 苔丝不收铁 → 铜板或戒指那条还在；铜板不够 → 告诉她孩子在哪儿，能拿到一把药末。
 - 直接给母亲钱 → 她买不到，但钱的事实会留下来，下一次说话有回声。
 
+## 出声的几件事：她在不在场，和玩家在不在场，是两件事（a1 扫出来的）
+
+她是 `active`（世界自己往前走），但那几件事里有的**出声**。a1 扫到 5 条 tick 规则既 `active` 又带 `say`，
+玩家站在城里任何一格都会收到她在药市墙角说的话。改法是把每条拆成两半，**落事实的那半不出声，出声的那半写死玩家在药市**：
+
+| 原来那一条 | 现在不出声的（世界自己走） | 现在出声的（玩家在药市） |
+| --- | --- | --- |
+| 苔丝送来的药到了 | `patient_the_errand_arrives_while_you_are_away` | `patient_you_are_there_when_the_medicine_arrives` |
+| 烧退的那一夜 | `patient_the_fever_breaks_in_the_night` | `patient_you_sit_with_her_the_night_the_fever_breaks` |
+| 孩子醒了（好了） | `patient_the_child_wakes_up_hungry` | `patient_the_child_wakes_up_while_you_stand_there` |
+| 孩子落咳（半副） | `patient_the_child_lives_but_will_cough_all_winter` | `patient_you_hear_the_cough_that_stays` |
+| 她抱孩子走了 | `patient_takes_the_child_and_leaves_the_corner`（只搬人、落事实） | `patient_the_corner_is_empty_when_you_come_back`（挂在 `loc:herb_market` 上，旁白不是她说的） |
+
+「墙角空了」那句**不能算她说的**——她人已经不在了。所以它挂在**地方**上（`who: loc:herb_market`），
+玩家回到药市才读到，读一次就锁（`saw_the_empty_corner`）。这是 b1 的 `loc:*` 写法教的：地方开口不加「某地：」的前缀。
+
+另外补了两处，不补的话「谁说给谁听」会对不上：
+
+- **半副药那一档的回声**：玩家走开时孩子落了咳，回来跟她打招呼，她会说「药市上的人说，咳过一个冬天，人还在。我算他还在」（`mother_told_you_about_the_cough`）。
+- **她走了以后，药路关掉**：苔丝那三条（铜板/戒指/告诉她孩子在哪儿）都加了 `not the_mother_moved_on(player)`——
+  人已经不在墙角了，再把药「送到墙角」是送给了空位子；这时玩家给苔丝钱，就是普通的买卖，不再接这条线。
+
+判据（这条检查里现在写死了）：**玩家不在药市的时候，等待读到的字里不能出现「出汗了」「他叫小豆」「那把药末顶到这儿了」「把一个纸包塞给她」；也不能出现「墙角空了」。**
+我把一段 say 临时塞回去跑过一次，它确实会红（exit 1），所以这条断言不是摆设。
+
 ## 连主线的那一根线（**请 a2 / a1 看一眼**）
 
 成功拦下御医那一档会设 `likes(char:royal_healer, player)`。这个事实**大教堂门前往北**那道闸门会读
@@ -58,19 +96,20 @@
 ## 动了哪些文件
 
 - 新增 `rules/branch_patient.json`、`behaviors/branch_patient.json`、`checks/b5-patient.mjs`、本文件、`records/journal/b5.md`、`records/decisions/b5.md`。
-- `content/people.json`：只动 `char:patient` 一条——`traits` 加 `mother_at_the_stall`，加 `"active": true`（她不在场时，那几件事也得发生）。
+- `content/people.json`：只动 `char:patient` 一条——`traits` 加 `mother_at_the_stall`，加 `"active": true`（她不在场时，那几件事也得发生；
+  出声的那几条另写了「玩家在药市」的条件，见上面那一节）。
 - 没有动 `rules/characters.json`、`grammar/**`、`engine/**`、`story/base.json`、`data/**`（`data/world` 是 build 生成的）。
 
 ## 跑过的检查（都是绿的）
 
 ```
-node checks/b5-patient.mjs   三种收场 + 失败路线都走得通（真走路进银冠城，不瞬移）
-node checks/a2-lint.mjs      0 个问题（34 条提醒）；计时器诊断：66 条 tick 规则，没有无上限的
-node checks/a1-say.mjs       0 个问题（它查“同一句话换个词，回答会不会一样”）
-node checks/a1-facts.mjs     没有「设了但没人读」的事实
-node checks/a2-drive.mjs     0 个问题（规则 1513 条）
+node checks/b5-patient.mjs   三种收场 + 失败路线都走得通（真走路进银冠城，不瞬移）；外加「走后收不到药市的话」「回来看见空墙角」两条断言
+node checks/a2-lint.mjs      0 个问题（40 条提醒）；计时器诊断：没有无上限的 tick 规则
+node checks/a1-say.mjs       0 个问题（规则接住 198 句说法）
+node checks/a1-facts.mjs     没有「设了但没人读」的事实；闸门里的死条件 0 条
+node checks/a2-drive.mjs     0 个问题（规则 1844 条）
+node checks/a2-play.mjs      0 个问题（走到结局 ending:the_bargain_cancelled 没被带红）
 node checks/a2-lake.mjs      没被带红
-node build/bundle.mjs        打包正常
 ```
 
 ## 和 LIGHT 对照过的两点
@@ -85,3 +124,7 @@ node build/bundle.mjs        打包正常
   如果要收紧，可以给这条路加一个「戒指不在手上」时的替代说法，或者干脆要求玩家先见过静湖那条线。
 - 收场三的重逢只有一句（`patient_in_the_lane_when_you_come_after`）：她在教堂巷的台阶上，说「您也来这儿」「神父说教堂里有不生病的屋子」。
   再往后没有第二段——她可以求玩家做一件事（比如帮她把孩子抱进教堂），也可以从此消失。现在这样是一个收得住的短尾。
+- **药市那间屋子的描写里还写着她**：`data/world/10_locations.json` 的 `loc:herb_market` description 有一句
+  「御医从街那头走过去，没有停。墙角那个抱孩子的人抬头看了一眼，又低下去。」她走了以后玩家再进药市，这句会跟空墙角打架。
+  不是我的文件（`data/**` 只能 build 生成，原文归 a1/a3），已说给 a1；建议换成不指人的一句，比如
+  「御医从街那头走过去，没有停。卖草药的把摊子上那杆秤挪了挪。」

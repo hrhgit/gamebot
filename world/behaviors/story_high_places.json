@@ -1,0 +1,60 @@
+{
+  "about": "城的两个高处：池底和城墙，都是\"看下去\"的地方。",
+  "traits": {
+    "coin_pool": {
+      "meaning": "沉了铜板的水池：没有人捞",
+      "menu": [
+        {
+          "label": "看池底的铜板",
+          "does": "look_at_the_coins"
+        },
+        {
+          "label": "伸手捞一枚",
+          "does": "fish_a_coin_out",
+          "shown_when": {
+            "fact": "not you_took_a_coin($actor)"
+          }
+        }
+      ]
+    },
+    "city_wall": {
+      "meaning": "城墙：往城外看",
+      "menu": [
+        {
+          "label": "贴着墙垛往外看",
+          "does": "look_out_from_the_wall"
+        }
+      ]
+    }
+  },
+  "actions": {
+    "look_at_the_coins": {
+      "meaning": "看池底积着的铜板",
+      "needs": [],
+      "changes": [],
+      "text": "（池底的铜板一层压一层，新的发亮，旧的发黑。有几枚立着，卡在石缝里；有的一边被水冲出来半截。）"
+    },
+    "look_out_from_the_wall": {
+      "meaning": "从城墙往城外看",
+      "needs": [],
+      "changes": [],
+      "text": "（你贴着墙垛往外看。）城外是一片田，田埂把田分成一条一条。风从外面过来，比城里冷。"
+    },
+    "fish_a_coin_out": {
+      "meaning": "从池底捞一枚铜板（没有人拦你）",
+      "needs": [],
+      "changes": [
+        {
+          "add": "held",
+          "of": "item:coin",
+          "to": "player",
+          "by": 1
+        },
+        {
+          "now": "you_took_a_coin(player)"
+        }
+      ],
+      "text": "（你把手伸进水里，捞起一枚。）铜板是凉的，边缘被水磨圆了。池底那一层没有动，只是缺了一个角。"
+    }
+  }
+}

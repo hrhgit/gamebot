@@ -27,11 +27,35 @@ const range = numbers.attribute_range ?? { min: 0, max: 5 }
 const { count, sides } = numbers.dice ?? { count: 2, sides: 6 }
 
 const checks = []
+// 「按阶段变难」：`check.difficulty` 可以写成 `{ default: 10, cause: 11 }`（键是 story 的阶段 id）。
+// 只把对象原样收进来的话，后面所有数值比较都会静默失效（对象和数字比，永远是 false）——
+// 所以这里把每一个阶段展开成一条，`name` 后面挂 `@阶段`，并且记下 `staged` 方便单独报。
+const stageOrder = JSON.parse(readFileSync(new URL('../story/base.json', import.meta.url), 'utf8')).stages.map(stage => stage.id)
+const staged = new Map()
 for (const file of readdirSync(new URL('../behaviors', import.meta.url)).filter(name => name.endsWith('.json'))) {
   const data = JSON.parse(readFileSync(new URL(`../behaviors/${file}`, import.meta.url), 'utf8'))
   for (const [name, action] of Object.entries(data.actions ?? {})) {
     if (!action.check) continue
-    checks.push({ file, name, attribute: action.check.attribute, difficulty: action.check.difficulty })
+    const raw = action.check.difficulty
+    if (raw && typeof raw === 'object') {
+      const ladder = {}
+      for (const [key, value] of Object.entries(raw)) {
+        if (key === 'default') continue
+        if (typeof value !== 'number') continue
+        if (!stageOrder.includes(key)) {
+          problems.push(`判定 ${name} 的难度按阶段写，但「${key}」不是 story 里的阶段名`)
+          continue
+        }
+        ladder[key] = value
+      }
+      staged.set(name, ladder)
+      checks.push({ file, name, attribute: action.check.attribute, difficulty: raw.default ?? 8, staged: true })
+      for (const [stage, value] of Object.entries(ladder)) {
+        checks.push({ file, name: `${name}@${stage}`, attribute: action.check.attribute, difficulty: value, staged: true, stage })
+      }
+      continue
+    }
+    checks.push({ file, name, attribute: action.check.attribute, difficulty: raw })
   }
 }
 
@@ -248,12 +272,25 @@ if (checks.length) {
   const easiest = Math.min(...checks.map(item => item.difficulty))
   console.log(`  难度范围：${easiest}–${hardest}`)
 }
-// 引擎支持“按阶段变难”（a2 做的），但有没有人用是另一件事
+// 「按阶段变难」不是装饰：DIRECTION 要的是"难度要升"。所以这里**不再只报个数**——
+// 一个都没有算问题；有一条是平的一样算问题（写了按阶段，可每一段的难度都相同）。
 {
-  const staged = checks.filter(item => typeof item.difficulty === 'object')
-  console.log(staged.length
-    ? `  按阶段变难的关口：${staged.length} 个（${staged.map(item => item.name).join('、')}）`
-    : '  按阶段变难的能力还没有关口用——所有关口的难度都是固定的')
+  if (staged.size === 0) {
+    problems.push('没有任何关口的难度随阶段上升：`check.difficulty` 可以写成 `{ default: 10, cause: 11 }`，但没人用')
+  } else {
+    const rising = []
+    const flat = []
+    for (const [name, ladder] of staged) {
+      const order = stageOrder.filter(stage => ladder[stage] !== undefined)
+      if (order.length < 2) { flat.push(name); continue }
+      const values = order.map(stage => ladder[stage])
+      if (values[values.length - 1] > values[0]) rising.push(`${name}（${order.map((stage, index) => `${stage} ${values[index]}`).join(' → ')}）`)
+      else flat.push(name)
+    }
+    console.log(`\n按阶段变难的关口：${staged.size} 个`)
+    for (const line of rising) console.log(`  · ${line}`)
+    if (flat.length) problems.push(`这些关口的难度"按阶段"写了，可从头到尾没有变难：${flat.join('、')}`)
+  }
 }
 
 // 随机漫步**量不出成长**：里程碑都挂在“做成一件事”上，随机走撞不到。

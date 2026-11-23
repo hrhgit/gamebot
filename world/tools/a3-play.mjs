@@ -66,6 +66,17 @@ function say(step, choice, answer) {
     console.log(`[${step}] ${choice}  ✗ ${answer.error}`)
     return
   }
+  // 引擎的 `choose` 回答里没有 `choices`：菜单要另问一次。
+  // 之前只认 `answer.choices`，所以「打开东西后的那一屏」只打描述、不打选项——
+  // 驱动不了，就被当成“世界缺这一层”。是工具欠的，不是世界欠的。
+  const following = !answer.choices && answer.state
+    ? (game.handle({ op: 'choices', state: answer.state }).choices ?? [])
+    : answer.choices
+  if (following) {
+    if (answer.text && !quiet) console.log(answer.text.split('\n').map((l) => `      ${l}`).join('\n'))
+    console.log(`[${step}] ${choice}  → ${following.map((c) => `${c.id}(${c.label})`).join(' / ')}`)
+    return
+  }
   if (answer.choices) {
     // 只打 id 和标签的对照，不再打「可选：」——那三个字是我工具的格式，不是玩家看到的界面；
     // 之前拿它当游戏原话去喂 player_reaction，得出的"界面贴脸"有一半是在说我自己。
@@ -123,9 +134,18 @@ for (const raw of plan) {
     continue
   }
 
-  const answer = game.handle({ op: 'choose', state, choice: raw })
+  // 参数可以是 id，也可以是**玩家看到的标签**（b6 两次、b2 一次都因为传标签被当成 unknown-choice）。
+  const options = (game.handle({ op: 'choices', state }).choices ?? [])
+  const picked = options.find((c) => c.id === raw) ?? options.find((c) => c.label === raw)
+  if (!picked) {
+    console.log(`[${step}] ${raw}  ✗ 这一屏没有它。现在的选项：${options.map((c) => c.label).join(' / ')}`)
+    continue
+  }
+  const answer = game.handle({ op: 'choose', state, choice: picked.id })
   say(step, raw, answer)
   if (answer.state) state = answer.state
   if (raw.startsWith('move:')) here = locFrom(answer.text) ?? here
 }
 console.log(`\n最终 state=${state}  位置=${here}`)
+
+
