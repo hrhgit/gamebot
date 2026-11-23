@@ -112,8 +112,10 @@ test('review host reconciles gate retries with accepted inbox events even after 
       sent++
       events.push({ type: 'agent/inbox/spliced', data: { target: 'next-step', start: 0, inserted: [message] } })
     } }
-  const ctx = { on() {}, effect() {}, get: (name: string) => name === 'permissionPresets' ? { set() {} } : undefined,
-    sessionQuery: { async readSession() { return { events, inheritedEventCount: 0 } } },
+  const query = { async readSession() { return { events, inheritedEventCount: 0 } } }
+  const ctx = { on() {}, effect() {}, get: (name: string) => name === 'permissionPresets' ? { set() {} } : name === 'sessionQuery' ? query : undefined,
+    // Real Cordis throws on a property read of a service the plugin did not declare in `inject`.
+    get sessionQuery(): never { throw new Error('cannot get property "sessionQuery" without inject') },
     sessions: { async flush() { flushes++; return true } }, llm: { async resolveModelInfo() { return {} } },
     sessionController: { async resolveAgent() { return { agent } } },
   } as unknown as Context
@@ -142,13 +144,14 @@ test('restored fixer distinguishes interrupted, completed and failed dsh turns b
   const agent = { id: 'session-reminder', status: 'idle', session: { header: { cwd: roundDir }, append() {} }, model: { select() {} },
     ctx: { on() {}, tools: { restrict() { return () => {} } } }, steer() {}, cancel() {}, async whenIdle() {} }
   for (const kind of ['interrupted', 'aborted', 'completed', 'error']) {
-    const ctx = { on() {}, effect() {}, get: (name: string) => name === 'permissionPresets' ? { set() {} } : undefined,
+    const query = { async readSession() { return { inheritedEventCount: 0, events: [
+      { type: 'turn/start', data: { turn: 2 } }, { type: 'step/start', data: { turn: 2, step: 1 } },
+      { type: 'turn/end', data: { turn: 2, reason: { kind, error: { message: 'failed on disk' } } } },
+    ] } } }
+    const ctx = { on() {}, effect() {}, get: (name: string) => name === 'permissionPresets' ? { set() {} } : name === 'sessionQuery' ? query : undefined,
       llm: { async resolveModelInfo() { return {} } }, sessions: { async flush() { return true } },
       sessionController: { async resolveAgent() { return { agent } } },
-      sessionQuery: { async readSession() { return { inheritedEventCount: 0, events: [
-        { type: 'turn/start', data: { turn: 2 } }, { type: 'step/start', data: { turn: 2, step: 1 } },
-        { type: 'turn/end', data: { turn: 2, reason: { kind, error: { message: 'failed on disk' } } } },
-      ] } } },
+      get sessionQuery(): never { throw new Error('cannot get property "sessionQuery" without inject') },
     } as unknown as Context
     const host = createReviewHost(ctx, DEFAULT_REVIEW_OPTIONS, [], 100, team)
     assert.equal(await host.restore(agent.id, spec, t.signal), true)

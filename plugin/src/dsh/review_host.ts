@@ -136,6 +136,13 @@ export function equipReviewTools(ctx: Context, agent: Agent, spec: ReviewSession
   return () => { for (const dispose of undo.reverse()) dispose() }
 }
 
+/** The plugin does not declare sessionQuery in `inject`, so a property read throws; ask for it by name. */
+function sessionQueryOf(ctx: Context) {
+  const query = ctx.get('sessionQuery')
+  if (!query) throw new Error('dsh sessionQuery 服务不可用')
+  return query
+}
+
 export function createReviewHost(
   ctx: Context, options: ReviewOptions, backup: PoolModel[], restMs: number, teamDir: string, hiddenTools: readonly string[] = [],
 ): ReviewHost {
@@ -305,7 +312,7 @@ export function createReviewHost(
         if ('error' in resolved || resolve(resolved.agent.session.header.cwd ?? '') !== resolve(spec.roundDir)) return false
         install(id, resolved.agent, spec, signal)
         if (spec.role === 'fixer' && resolved.agent.status === 'idle') {
-          const history = await abortable(ctx.sessionQuery.readSession(SessionId(id)), signal)
+          const history = await abortable(sessionQueryOf(ctx).readSession(SessionId(id)), signal)
           const events = history.events.slice(history.inheritedEventCount)
           const last = events.findLast(event => event.type === 'turn/end' || event.type === 'turn/start'
             || event.type === 'user/message' || (event.type === 'agent/inbox/spliced' && (event.data.inserted.length > 0 || event.data.outcome === 'canceled')))
@@ -324,7 +331,7 @@ export function createReviewHost(
       if (slot.retry) await abortable(slot.retry, combined)
       if (recovering) {
         // The done token identifies this particular request, even after inbox consumption.
-        const history = await abortable(ctx.sessionQuery.readSession(SessionId(id)), combined)
+        const history = await abortable(sessionQueryOf(ctx).readSession(SessionId(id)), combined)
         const accepted = history.events.slice(history.inheritedEventCount).some(event => {
           const messages = event.type === 'agent/inbox/spliced' ? event.data.inserted : event.type === 'user/message' ? [event.data] : []
           return messages.some(item => item.content.length === 1 && item.content[0]?.type === 'text' && item.content[0].text === text)
