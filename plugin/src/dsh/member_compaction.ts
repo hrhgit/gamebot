@@ -40,7 +40,9 @@ async function* interruptibleSummary(source: AsyncIterable<StreamChunk>, signal:
 
 export async function compactMember(ctx: Context, agent: Agent, signal: AbortSignal): Promise<void> {
   signal.throwIfAborted()
-  const compaction = ctx.get('compaction') as CompactionService | undefined
+  // dsh-web-app mounts compaction inside each agent preset, not on the host, so ask the member's own preset first.
+  const presets = ctx.get('agentPresets') as { serviceFor(agent: Agent, name: 'compaction'): CompactionService | undefined } | undefined
+  const compaction = presets?.serviceFor(agent, 'compaction') ?? ctx.get('compaction') as CompactionService | undefined
   if (!compaction?.compactNow) throw new Error('dsh compaction service unavailable')
   const current = agent.model.current()
   const latest = agent.session.requestHeader()?.config ?? agent.options

@@ -437,6 +437,21 @@ test('member compaction calls the native service only when it will use the curre
   assert.deepEqual(called, [agent])
 })
 
+test('member compaction uses the service mounted in the member preset when the host has none', async t => {
+  const route = { provider: 'test', model: 'current' }
+  const agent = { model: { current: () => route }, session: { requestHeader: () => ({ config: route }) } } as unknown as Agent
+  const called: Agent[] = []
+  const service = { async compactNow(member: Agent) { called.push(member) } }
+  const asked: unknown[] = []
+  const presets = { serviceFor: (member: Agent, name: string) => { asked.push([member, name]); return service } }
+  const ctx = { get: (key: string) => key === 'agentPresets' ? presets : undefined, on: () => () => {} } as unknown as Context
+  await compactMember(ctx, agent, t.signal)
+  assert.deepEqual(called, [agent])
+  assert.deepEqual(asked, [[agent, 'compaction']])
+  const bare = { get: () => undefined, on: () => () => {} } as unknown as Context
+  await assert.rejects(compactMember(bare, agent, t.signal), /compaction service unavailable/)
+})
+
 test('aborting a native compaction releases maintenance without waiting for a stuck model stream', async () => {
   const route = { provider: 'test', model: 'current' }
   const sessionId = SessionId('fixture-session')
@@ -461,7 +476,7 @@ test('aborting a native compaction releases maintenance without waiting for a st
       listener = callback
       return () => { listener = undefined }
     },
-    get: () => ({
+    get: (key: string) => key !== 'compaction' ? undefined : ({
       async compactNow(_agent: Agent, signal: AbortSignal) {
         const request: GenerateOptions = { ...route, messages: [], sessionId, purpose: 'compaction', signal }
         assert.equal(listener!({ ...request, purpose: undefined }, () => stuck), stuck)
