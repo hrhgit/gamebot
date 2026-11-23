@@ -727,7 +727,10 @@
         "charm": 1
       },
       "persona": "我守这片湖守了九年。我不是湖的人，我是湖和村子中间的那道墙。湖要东西，人不能给。所以我不睡觉，我数着。这九年它只要过一样东西，我给了。给完我就再也没能走开。",
-      "greeting": "别往那边走。那边不是路。"
+      "greeting": "别往那边走。那边不是路。",
+      "activeWhen": {
+        "fact": "at(char:lake_keeper, loc:lake_shingle)"
+      }
     },
     "char:lake_spirit": {
       "name": "水下的东西",
@@ -940,6 +943,7 @@
       "at": "loc:wharf",
       "desc": "一条掉毛的黄狗，趴在渡口晒太阳，一只耳朵缺了一半，见人就抬一下眼皮。",
       "voice": "不能说话。汪汪叫，或者用鼻子拱你的手。",
+      "descWhen": "at(char:dog, loc:wharf)",
       "is": [
         "role:dog"
       ],
@@ -1252,6 +1256,7 @@
       "at": "loc:lake_shingle",
       "desc": "一个穿湿衣服的女孩，站在石滩上一动不动。水从她的裙角滴下来，可她不像是从水里出来的。",
       "voice": "说得像小孩，句子很短，问句多。她不问现在，只问以前。",
+      "descWhen": "at(char:lake_girl, loc:lake_shingle)",
       "is": [
         "role:girl",
         "role:forgotten"

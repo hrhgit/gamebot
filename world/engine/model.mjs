@@ -258,6 +258,11 @@ const NIGHT_FALLBACK = '天黑着，看不清。近处的东西只剩个形状�
 
 export function descOf(state, thing) {
   if (!thing) return ''
+  if (typeof thing.descWhen === 'string' && thing.descWhen) {
+    const negated = thing.descWhen.startsWith('not ')
+    const fact = negated ? thing.descWhen.slice(4) : thing.descWhen
+    if (hasFact(state, fact) === negated) return ''
+  }
   const desc = thing.desc
   if (!desc) return ''
   // 只认字符串。字段写错了（`desc.first` 写成对象、或者 desc 写成别的形状）时

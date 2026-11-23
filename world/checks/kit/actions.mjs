@@ -27,6 +27,7 @@ function findChoice(engine, state, option, pathIndex, step) {
 function runPath(engine, initial, spec, { step, patches = [], legacyDice } = {}) {
   let state = initial
   const prefixes = []
+  const actionPrefixes = []
   const rolls = []
   const locations = new Set()
   const seen = new Set()
@@ -54,9 +55,12 @@ function runPath(engine, initial, spec, { step, patches = [], legacyDice } = {})
     unverifiedDice ||= result.unverifiedDice
     result.locations.forEach(location => locations.add(location))
     result.seen.forEach(person => seen.add(person))
-    if (!final && result.text) prefixes.push(result.text)
+    if (!final && result.text) {
+      prefixes.push(result.text)
+      if (choice.type !== 'cancel') actionPrefixes.push(result.text)
+    }
   }
-  return { ...result, option: actionSpec(selected), prefixes, voice, unknownVoice, rolls, completed, faintedNow,
+  return { ...result, option: actionSpec(selected), prefixes, actionPrefixes, voice, unknownVoice, rolls, completed, faintedNow,
     unverifiedDice, locations: [...locations], seen: [...seen],
     forced: legacyDice !== undefined || rolls.some(roll => roll.forced),
     unmatchedPatches: patches.filter(patch => !rolls.some(roll => roll.forced && sameRoll(roll, patch))) }

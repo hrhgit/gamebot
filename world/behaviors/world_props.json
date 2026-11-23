@@ -448,7 +448,10 @@
           "label": "买下那一枝花",
           "does": "buy_the_last_flower",
           "shown_when": {
-            "fact": "holder(item:coin, $actor)"
+            "all": [
+              { "fact": "holder(item:coin, $actor)" },
+              { "fact": "holder(item:last_flower, $target)" }
+            ]
           }
         }
       ]
@@ -1443,6 +1446,11 @@
               "now": "keeper_led_you(player)"
             },
             {
+              "set": "at",
+              "of": "char:lake_keeper",
+              "to": "loc:lake_shingle"
+            },
+            {
               "add": "agility",
               "of": "player",
               "by": 1,
@@ -1567,6 +1575,7 @@
     "ask_ferry": {
       "meaning": "开口请他渡你过去",
       "needs": [],
+      "shown_when": { "fact": "not ferries_free($actor)" },
       "changes": [],
       "event": "$actor: ask_ferry(on=$target)",
       "check": {

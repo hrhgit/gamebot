@@ -8,12 +8,17 @@
       "when": {
         "saw": "$who: ring_bell(on=item:cathedral_bell)"
       },
+      "if": [
+        { "fact": "not monk_heard_the_cathedral_bell($self)" },
+        { "not_remembers": "player: ring_bell(on=item:cathedral_bell)", "earlier": true }
+      ],
       "then": [
         {
           "say": "{answer: $who: ring_bell(on=item:cathedral_bell)}",
           "to": "$who",
           "text": "（他的笔停在纸面上，墨在纸上洇开一个点。他没有抬头。）……一个多月了。上一次响，是有人来报信的那天。你敲它，会有人听见的。"
-        }
+        },
+        { "now": "monk_heard_the_cathedral_bell($self)" }
       ]
     },
     {

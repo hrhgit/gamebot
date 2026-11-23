@@ -2646,6 +2646,24 @@
       ]
     },
     {
+      "id": "lake_keeper_gives_the_ring_back_when_asked",
+      "who": "char:lake_keeper",
+      "when": {
+        "heard": "{request: $self: give(to=$speaker, thing=item:silver_ring)}"
+      },
+      "if": [
+        { "fact": "holder(item:silver_ring, $self)" }
+      ],
+      "then": [
+        {
+          "say": "{agree nod: $self: give(to=$speaker, thing=item:silver_ring)}",
+          "to": "$speaker",
+          "text": "上回你帮过我。这回算我的。"
+        },
+        { "do": "$self: give(to=$speaker, thing=item:silver_ring)" }
+      ]
+    },
+    {
       "id": "person_helps_people_it_likes",
       "meaning": "喜欢这个人的人，被请求时会答应——关系深浅真的影响回话",
       "who": "trait:person",
@@ -8183,6 +8201,9 @@
       "if": [
         {
           "fact": "wants($self, $want)"
+        },
+        {
+          "fact": "holder(item:last_flower, $self)"
         }
       ]
     },
@@ -23072,6 +23093,9 @@
         },
         {
           "fact": "not answered(chatter:fountain)"
+        },
+        {
+          "fact": "holder(item:last_flower, $self)"
         }
       ],
       "then": [

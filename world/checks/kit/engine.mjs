@@ -162,7 +162,8 @@ export async function openWorld(directory, { testChanges } = {}) {
     const count = context.lines.length
     const result = effect(state, current, self, context)
     captureArrival(state)
-    if (trace && !current.narration && context.lines.length > count) {
+    const canSpeak = !world.isCharacter(self) || world.isPerson(self)
+    if (trace && canSpeak && !current.narration && context.lines.length > count) {
       if (current.kind === 'lead' || (current.kind === 'say' && current.line)) trace.voice = true
       else if (current.kind === 'say') trace.unknownVoice = true
     }
@@ -415,7 +416,7 @@ export async function openWorld(directory, { testChanges } = {}) {
       captureArrival(data)
       const encounter = data.ui?.frames?.find(entry => entry.kind === 'strategies')
       if (encounter && world.isCharacter(encounter.target)) current.seen.add(encounter.target)
-      const greeted = Object.keys(data.met ?? {}).some(id =>
+      const greeted = Object.keys(data.met ?? {}).filter(id =>
         data.met[id] && !state.met?.[id] && Boolean(world.things.get(id)?.greeting))
       const oldFrames = state.ui?.frames ?? []
       const sameFrame = (a, b) => a?.kind === b?.kind && a?.target === b?.target && a?.then === b?.then
@@ -426,8 +427,8 @@ export async function openWorld(directory, { testChanges } = {}) {
         text: result.text ?? '', advanced: result.step, rolls: current.rolls,
         unverifiedDice: Boolean(current.unverifiedDice || data.dice !== current.diceCursor),
         spoken: current.spoken, reply: current.reply, said: result.said,
-        voice: current.voice || greeted, unknownVoice: current.unknownVoice,
-        travelLines: choice.direction && !greeted ? current.turnLines : undefined,
+        voice: current.voice || greeted.some(world.isPerson), unknownVoice: current.unknownVoice,
+        travelLines: choice.direction && !greeted.length ? current.turnLines : undefined,
         completed: Boolean(current.completed || result.said), faintedNow: current.down,
         locations: [...current.locations].filter(id => locationIds.has(id)), seen: [...current.seen],
       }

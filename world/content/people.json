@@ -715,6 +715,7 @@
       "name": "老鸦",
       "title": "守湖人",
       "at": "loc:lake_keeper_hut",
+      "activeWhen": { "fact": "at(char:lake_keeper, loc:lake_shingle)" },
       "traits": [
         "person"
       ],
@@ -977,6 +978,7 @@
         "animal"
       ],
       "desc": "一条掉毛的黄狗，趴在渡口晒太阳，一只耳朵缺了一半，见人就抬一下眼皮。",
+      "descWhen": "at(char:dog, loc:wharf)",
       "persona": "我在这里等船。等了很多年了。有人会来，来了我就跟。不跟别人，只跟那个上船的人。",
       "is": [
         "role:dog"
@@ -1306,6 +1308,7 @@
         "person"
       ],
       "desc": "一个穿湿衣服的女孩，站在石滩上一动不动。水从她的裙角滴下来，可她不像是从水里出来的。",
+      "descWhen": "at(char:lake_girl, loc:lake_shingle)",
       "persona": "我等了九年。爹说不许往水里看，我就不看。可我喜欢水。那天我自己下去了，水很暖。后来我就一直站在这儿，看着爹在屋里数东西，数到天亮。他从来不看我。",
       "is": [
         "role:girl",

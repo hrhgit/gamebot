@@ -210,6 +210,17 @@
       ]
     },
     {
+      "id": "lake_girl_names_what_she_knows",
+      "who": "char:lake_girl",
+      "when": { "heard": "{ask: knows($self, ?)}" },
+      "if": [
+        { "fact": "knows($self, secret:keeper_gift)" }
+      ],
+      "then": [
+        { "say": "{tell: knows($self, secret:keeper_gift)}", "to": "$speaker" }
+      ]
+    },
+    {
       "id": "lake_girl_tells_what_her_father_gave",
       "meaning": "经过一：问「九年前守湖人给出去的东西」。她不绕弯——给出去的就是自己",
       "who": "char:lake_girl",
@@ -941,6 +952,19 @@
         {
           "do": "$self: give(to=$who, thing=item:bread)"
         }
+      ]
+    },
+    {
+      "id": "the_keeper_returns_after_escorting_at_the_shingle",
+      "who": "char:lake_keeper",
+      "when": { "tick": true },
+      "if": [
+        { "fact": "at($self, loc:lake_shingle)" },
+        { "fact": "not at(player, loc:lake_shingle)" },
+        { "fact": "keeper_led_you(player)" }
+      ],
+      "then": [
+        { "now": "at($self, loc:lake_keeper_hut)" }
       ]
     },
     {

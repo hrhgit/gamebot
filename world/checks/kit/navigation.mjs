@@ -23,6 +23,17 @@ export function route(engine, from, to, allowed) {
   return path.reverse()
 }
 
+function goTarget(engine, from, query, allowed, experience) {
+  const locations = engine.locations.filter(place => !allowed || allowed.has(place.id))
+  const exact = locations.filter(place => place.name === query)
+  if (exact.length > 1) {
+    const exits = new Set(engine.exits(from).map(exit => exit.id))
+    const adjacent = exact.filter(place => exits.has(place.id))
+    if (adjacent.length === 1) return adjacent[0]
+  }
+  return namedMatch(locations, query, experience ? '到过的地方' : '地图')
+}
+
 export function navigate(engine, initial, command, query, { allowed, visibleOnly = false, displayed = [] } = {}) {
   let state = initial
   const start = engine.view(state)
@@ -30,8 +41,7 @@ export function navigate(engine, initial, command, query, { allowed, visibleOnly
   const steps = []
   let next
   const target = command === 'go'
-    ? namedMatch(engine.locations.filter(place => !allowed || allowed.has(place.id)), query,
-      experience ? '到过的地方' : '地图')
+    ? goTarget(engine, start.location, query, allowed, experience)
     : namedMatch(experience ? [...start.people, ...(start.encounterTarget ? [start.encounterTarget] : [])]
       : engine.targets, query, experience ? '眼前的人' : '游戏的人和东西')
   const facing = view => command === 'find' && view.encounterTarget?.id === target.id
@@ -83,7 +93,7 @@ export function navigate(engine, initial, command, query, { allowed, visibleOnly
     steps.push({ option, result })
     state = result.state
     walked++
-    const feedback = [...result.prefixes, result.text].filter(Boolean).join('\n')
+    const feedback = [...result.actionPrefixes, result.text].filter(Boolean).join('\n')
     if (before.location === after.location) lines.push(feedback || '原地停下。')
     else if (!visited.has(after.location)) {
       const direct = choice && nextPath.at(-1) === choice && after.location === edge.id
@@ -91,7 +101,7 @@ export function navigate(engine, initial, command, query, { allowed, visibleOnly
       visited.add(after.location)
     } else {
       // 到访清单和描写由引擎拼接，只有回合反馈拥有独立的结构化边界。
-      const extra = result.travelLines ? [...result.prefixes, ...result.travelLines]
+      const extra = result.travelLines ? [...result.actionPrefixes, ...result.travelLines]
         : feedback ? [`完整反馈 · ${feedback}`] : []
       lines.push([`经过${after.place}。`, ...extra].join(' ').replace(/\s*\r?\n\s*/g, ' '))
     }

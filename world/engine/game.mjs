@@ -718,7 +718,9 @@ export class Game {
     const local = state.numbers[localKey]
     // 连着等十几次不能都说同一句：按“在这个地方等过几次”轮换说法，换个地方会重新从
     // 「你在X站了一会儿」开始。
-    const lines = [WAIT_LINES[(local - 1) % WAIT_LINES.length](place?.name ?? '这儿')]
+    const waitLine = (local - 1) % WAIT_LINES.length
+    const indoors = ['room', 'hall', 'corridor', 'stairs', 'inn', 'church', 'chapel', 'cave'].includes(place?.placeKind)
+    const lines = [WAIT_LINES[indoors && waitLine === 4 ? 2 : waitLine](place?.name ?? '这儿')]
     // 人是会注意到自己的：身上有伤、天黑了、旁边有人。站久了不能一直只有“站着”。
     if (local % 3 === 2) {
       const hurt = number(state, 'health(player)') <= 3
@@ -1492,9 +1494,9 @@ export class Game {
     const witnesses = new Set([...order, here])
     // 标了 active 的人在远处仍会处理定时规则。目击反应只在现场触发。
     for (const person of this.world.people) {
-      if (person.id === PLAYER || !person.active) continue
-      if (order.includes(person.id)) continue
-      order.push(person.id)
+      if (person.id === PLAYER || order.includes(person.id)) continue
+      const active = person.active || (person.activeWhen && this.meets(state, person.activeWhen, { actor: person.id }))
+      if (active) order.push(person.id)
     }
     // 玩家脚下的这一格也可以吃规则（`who: "loc:lake_altar"`）：玩家放下的一样东西、
     // 站在这儿等的一拍，都能挂到地方上，不必非得有个人在旁边看着。
@@ -1673,13 +1675,16 @@ export class Game {
       }
       const target = arg('to') ?? arg('on') ?? arg('target') ?? arg('at')
       const picked = arg('thing') ?? arg('with')
+      const from = node.name === 'move' ? whereIs(state, self) : undefined
       const outcome = this.executeAction(state, self, node.name, { target, picked })
       for (const event of outcome.events) {
         for (const who of new Set([...listeners, self])) remember(who, { step: state.step, saw: event })
         context.eventsForRules?.push(event)
       }
-      // 执行结果里已经带上了是谁做的（“格里姆拿起了铁锤。”），不用再补名字。
-      if (outcome.text) lines.push(outcome.text)
+      // 定时移动只在玩家在出发地或目的地时显示。
+      const here = whereIs(state, PLAYER)
+      const visible = node.name !== 'move' || from === here || whereIs(state, self) === here
+      if (outcome.text && visible) lines.push(outcome.text)
     } else if (effect.kind === 'now') {
       this.changeFact(state, effect.fact)
     } else if (effect.kind === 'add') {

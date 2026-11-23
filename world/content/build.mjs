@@ -91,6 +91,7 @@ const characters = {}
 for (const c of people.characters) {
   if (!locations[c.at]) throw new Error(`角色 ${c.id} 站在不存在的地点 ${c.at}`)
   const one = { name: c.name, title: c.title, traits: c.traits, at: c.at, desc: c.desc, voice: c.voice }
+  if (c.descWhen) one.descWhen = c.descWhen
   for (const key of ['is', 'wants', 'feels', 'fears', 'likes', 'hates', 'knows']) {
     if (Array.isArray(c[key]) && c[key].length) one[key] = c[key]
   }
@@ -102,6 +103,7 @@ for (const c of people.characters) {
   if (c.greeting_when !== undefined) one.greeting_when = c.greeting_when
   // active: true 的角色不管玩家在哪，每拍都跑自己的规则（引擎认这个字段）
   if (c.active) one.active = true
+  if (c.activeWhen) one.activeWhen = c.activeWhen
   // wander: 角色按拍数自己在几处地方之间换地方，村子看起来才有人
   if (Array.isArray(c.wander) && c.wander.length) {
     one.wander = c.wander
@@ -118,6 +120,7 @@ for (const it of items.items) {
   else if (it.holder) one.holder = it.holder
   else one.at = it.at
   if (it.state) one.state = it.state
+  if (it.descWhen) one.descWhen = it.descWhen
   if (it.text) one.text = it.text
   if (it.count > 1) one.count = it.count
   // fixed: 这地方的一部分（井、祭坛、王座、门……），不进"地上有"，但照样是 F 能开的目标
@@ -167,8 +170,8 @@ const unique = [...new Set(facts)]
 // 所以这里拿一份清单两边比——不能靠记，得写下来。
 const MUST_PASS = {
   places: ['traits', 'desc', 'wait', 'nightDescWhen'],
-  characters: ['traits', 'text', 'active', 'wander', 'greeting', 'attributes'],
-  items: ['traits', 'text', 'fixed', 'desc', 'state'],
+  characters: ['traits', 'text', 'active', 'activeWhen', 'wander', 'greeting', 'attributes', 'descWhen'],
+  items: ['traits', 'text', 'fixed', 'desc', 'descWhen', 'state'],
 }
 const lost = []
 const compare = (kind, sourceList, builtMap) => {
