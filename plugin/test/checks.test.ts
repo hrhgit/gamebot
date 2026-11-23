@@ -455,7 +455,9 @@ test('sandbox adapter confines the checker, all API processes, the grammar and m
         return [key, { readFrom: () => ({ text, lossy: false }) }]
       }))
       return { stdin: child.stdin, stdout: child.stdout, stderr: child.stderr, done, collected,
-        terminate: () => child.kill(), waitForExit: async () => { await done; return true } }
+        // The Windows job owner reports EPIPE once its pipe is gone; the runner must not let that escape a timer.
+        terminate: () => { child.kill(); throw Object.assign(new Error('write EPIPE'), { code: 'EPIPE' }) },
+        waitForExit: async () => { await done; return true } }
     } }
   } } as unknown as Context
   const signal = new AbortController().signal

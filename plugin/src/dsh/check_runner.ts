@@ -13,6 +13,10 @@ interface Subprocess {
   terminate(): void
   waitForExit(): Promise<boolean>
 }
+/** Terminating can throw EPIPE when the Windows job owner is already gone; an uncaught throw from a timer kills dsh. */
+function stop(child: { terminate(): void }): void {
+  try { child.terminate() } catch { /* The process is already gone or its job owner closed. */ }
+}
 type Stdio = {
   stdin: 'ignore' | 'pipe'
   stdout: 'pipe' | { maxBytes: number }
@@ -60,7 +64,7 @@ export function sandboxedChecks(
     if (!base) {
       const limit = settings.outputLimit ?? 8000
       const child = await launch(args, { stdin: 'ignore', stdout: collected(limit), stderr: collected(limit) })
-      try { return await outcome(child, timer) } finally { child.terminate(); await child.waitForExit() }
+      try { return await outcome(child, timer) } finally { stop(child); await child.waitForExit() }
     }
 
     // On Windows a restricted child cannot create the named pipes Node uses for
@@ -73,7 +77,7 @@ export function sandboxedChecks(
     // Give a responsive API and its ACL runner a chance to clean up on EOF.
     const close = (child: Subprocess) => {
       child.stdin?.end()
-      closing.set(child, setTimeout(() => child.terminate(), 2000))
+      closing.set(child, setTimeout(() => stop(child), 2000))
     }
     checker.stdin!.on('error', () => controller.abort())
     const send = (frame: object) => {
@@ -97,7 +101,7 @@ export function sandboxedChecks(
               const text = [result.stdout, result.stderr].filter(Boolean).join('\n')
               send({ type, ok: result.code === 0 && !result.timedOut && !result.truncated,
                 text: result.timedOut ? '检查运行超时' : text || `检查退出码 ${result.code ?? '无'}` })
-            } finally { child.terminate(); await child.waitForExit() }
+            } finally { stop(child); await child.waitForExit() }
           })().catch(() => send({ type, ok: false, text: '无法在工作目录沙箱内运行检查' })))
           continue
         }
@@ -110,19 +114,19 @@ export function sandboxedChecks(
             workers.set(id, child)
             const end = (reason: string) => { if (workers.delete(id)) send({ type: 'end', id, reason }) }
             let bytes = 0
-            child.stdin!.on('error', () => { end('无法向 api.mjs 写入请求'); child.terminate() })
+            child.stdin!.on('error', () => { end('无法向 api.mjs 写入请求'); stop(child) })
             child.stdout!.setEncoding('utf8').on('data', (text: string) => {
               if (!workers.has(id)) return
               bytes += Buffer.byteLength(text)
               if (bytes <= apiOutputLimit) send({ type: 'data', id, text })
-              else { end('api.mjs 输出超过长度限制'); child.terminate() }
+              else { end('api.mjs 输出超过长度限制'); stop(child) }
             })
             tasks.push(child.done.then(({ exitCode }) => {
               end(`api.mjs 已退出（退出码 ${exitCode ?? '无'}）`)
             }, () => end('无法在工作目录沙箱内运行 api.mjs')).finally(async () => {
               clearTimeout(closing.get(child))
               closing.delete(child)
-              child.terminate()
+              stop(child)
               await child.waitForExit()
             }))
           } catch { send({ type: 'end', id, reason: '无法在工作目录沙箱内运行 api.mjs' }) }
