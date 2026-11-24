@@ -29,9 +29,11 @@ const shapes = [
   { kind: 'where', heard: '{ask: at($self, ?)}', fact: 'at($self, $where)', say: '{answer @: at($self, $where)}', about: '被问“你在哪”，用自己的位置答' },
   { kind: 'wants', heard: '{ask: wants($self, ?)}', fact: 'wants($self, $want)', say: '{answer @: wants($self, $want)}', about: '被问“你想要什么”，说出自己真要的东西' },
   { kind: 'role', heard: '{ask: is($self, ?)}', fact: 'is($self, $role)', say: '{answer @: is($self, $role)}', about: '被问“你是谁”，报自己的身份' },
-  { kind: 'fear', heard: '{ask: fears($self, ?)}', fact: 'fears($self, $fear)', say: '{answer @: fears($self, $fear)}', about: '被问“你怕什么”，说出自己怕的事' },
+  // 怕什么这条会**说出一个凭据**（别的线可能拿它当"玩家听过了"）。所以它既落一个通用事实
+  // `heard_what_they_fear($self, $fear)`（任何线都能读），又拿它当一次性锁——同一件事问第二遍不再讲一遍。
+  { kind: 'fear', heard: '{ask: fears($self, ?)}', fact: 'fears($self, $fear)', say: '{answer @: fears($self, $fear)}', remind: 'heard_what_they_fear($self, $fear)', about: '被问“你怕什么”，说出自己怕的事（说一次，并记下他说过了）' },
   { kind: 'request', heard: '{request: $what}', fact: null, say: '{refuse @: $what}', about: '被玩家请求一件事：用自己的腔调挡回去或者应下来' },
-  { kind: 'know', heard: '{ask: knows($self, $secret)}', fact: 'knows($self, $secret)', say: '{answer @: knows($self, $secret)}', about: '被问“你知道那件事吗”：说出自己知道的那一块' },
+  { kind: 'know', heard: '{ask: knows($self, $secret)}', fact: 'knows($self, $secret)', say: '{answer @: knows($self, $secret)}', remind: 'knows(player, $secret)', about: '被问“你知道那件事吗”：说出自己知道的那一块（说出口就等于告诉了玩家）' },
 ]
 
 let added = 0
@@ -59,6 +61,12 @@ for (const [id, emote, name] of people) {
       then: [{ say: shape.say.replace('@', emote) }],
     }
     if (shape.fact) rule.if = [{ fact: shape.fact }]
+    // `remind`：这条答案说出了某个凭据，所以既要把"他说过了"记下来（任何线都能读），
+    // 也拿它当一次性锁——同一件事问第二遍不再讲一遍。别动 `when`：分数只看 when/if。
+    if (shape.remind) {
+      rule.if = [...(rule.if ?? []), { fact: `not ${shape.remind}` }]
+      rule.then.push({ now: shape.remind })
+    }
     // “被请求”这条只是兜底腔调。这个人要是已经有一条自己的、同触发的反应规则
     // （比如队长一律按制度挡回去），就别再生成一条同分的，否则谁先生效看文件顺序。
     // 这个人要是已经有一条**具体的**“被请求某件事”的规则（从数据里的 line 生成），

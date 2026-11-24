@@ -1,0 +1,122 @@
+{
+  "about": "南街那扇钉死的门口坐着的女人（安妮）：靴子是她儿子脱在这儿的，门是她自己钉的。她只肯说这几句，说完了就不再看你。",
+  "rules": [
+    {
+      "id": "anne_says_she_nailed_the_door_herself",
+      "meaning": "第一次跟她搭话：她说门是她钉的、靴子是谁的（只说一次）",
+      "who": "char:boot_keeper",
+      "when": {
+        "heard": "{greet: at(player, loc:south_lane_w1)}"
+      },
+      "if": [
+        {
+          "fact": "at($self, loc:south_lane_w1)"
+        },
+        {
+          "fact": "not anne_told_you_about_the_door($self)"
+        }
+      ],
+      "then": [
+        {
+          "say": "{tell: at(player, loc:south_lane_w1)}",
+          "to": "player",
+          "text": "（她没有站起来。）这靴子是我儿子的。他走那天脱在这儿，说做完工就回来。（她用手背碰了一下鞋跟，像在把土掸掉。）门是我钉的。屋里没人，东西会被人搬空。",
+          "narration": true
+        },
+        {
+          "now": "anne_told_you_about_the_door($self)"
+        }
+      ]
+    },
+    {
+      "id": "anne_asks_after_the_pie_man",
+      "meaning": "玩家去过银冠城之后再来：她只问一件事——南门里那个卖饼的还在不在",
+      "who": "char:boot_keeper",
+      "when": {
+        "heard": "{greet: at(player, loc:south_lane_w1)}"
+      },
+      "if": [
+        {
+          "fact": "at($self, loc:south_lane_w1)"
+        },
+        {
+          "fact": "been(player, loc:city_gate_south)"
+        },
+        {
+          "fact": "not anne_asked_about_the_pie_man($self)"
+        }
+      ],
+      "then": [
+        {
+          "say": "{tell: at(player, loc:south_lane_w1)}",
+          "to": "player",
+          "text": "（她这次先开口。）你从城里来？南门里头，靠墙那个烙饼的，还在不在？（她的手在膝上收紧了。）他儿子跟我儿子一块走的。",
+          "narration": true
+        },
+        {
+          "now": "anne_asked_about_the_pie_man($self)"
+        }
+      ]
+    },
+    {
+      "id": "anne_does_not_want_to_hear_about_the_king",
+      "meaning": "玩家把王上睡着的事说给她：她不接这件事，只问儿子",
+      "who": "char:boot_keeper",
+      "when": {
+        "heard": "{tell: knows(char:boot_keeper, secret:kings_sleep)}"
+      },
+      "if": [
+        {
+          "fact": "at($self, loc:south_lane_w1)"
+        },
+        {
+          "fact": "not anne_heard_about_the_king($self)"
+        }
+      ],
+      "then": [
+        {
+          "say": "{tell: at(player, loc:south_lane_w1)}",
+          "to": "player",
+          "text": "（她听完，很久没说话。）王上睡着了，跟做工的人有什么关系。（她把手放回膝上。）城里那些做活的，也都没回来。",
+          "narration": true
+        },
+        {
+          "now": "anne_heard_about_the_king($self)"
+        }
+      ]
+    },
+    {
+      "id": "anne_lets_you_sit_on_the_step",
+      "meaning": "在门口站得够久：她挪了半张凳子（只一次，不改世界）",
+      "who": "char:boot_keeper",
+      "when": {
+        "tick": true
+      },
+      "if": [
+        {
+          "fact": "at(player, $place)"
+        },
+        {
+          "fact": "at($self, $place)"
+        },
+        {
+          "fact": "anne_told_you_about_the_door($self)"
+        },
+        {
+          "fact": "not anne_made_room_for_you($self)"
+        }
+      ],
+      "then": [
+        {
+          "say": "{tell: at(player, loc:south_lane_w1)}",
+          "to": "player",
+          "text": "（她把小凳往边上挪了半尺，自己没动。）站着看也看不出什么。",
+          "narration": true
+        },
+        {
+          "now": "anne_made_room_for_you($self)"
+        }
+      ]
+    }
+  ]
+}

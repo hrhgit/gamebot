@@ -1,0 +1,65 @@
+{
+  "about": "井台上提着空桶等说法的艾达。她不是来传消息的，她是来打水的——绳子没了，水就打不上来。",
+  "rules": [
+    {
+      "id": "aida_asks_what_you_saw_on_the_hook",
+      "meaning": "玩家看过井绳断口之后：她问那截绳头是怎么回事",
+      "who": "char:well_fetcher",
+      "when": {
+        "heard": "{greet: at(player, loc:square_well)}"
+      },
+      "if": [
+        {
+          "fact": "at($self, loc:square_well)"
+        },
+        {
+          "fact": "you_looked_at_the_well_rope(player)"
+        },
+        {
+          "fact": "not aida_asked_about_the_cut($self)"
+        }
+      ],
+      "then": [
+        {
+          "say": "{tell: at(player, loc:square_well)}",
+          "to": "player",
+          "text": "（她看你伸手去摸那个钩子。）你也看了？（她把桶放下。）那截绳头……是断的，还是解下来的？你说一声，我好跟人说去。",
+          "narration": true
+        },
+        {
+          "now": "aida_asked_about_the_cut($self)"
+        }
+      ]
+    },
+    {
+      "id": "aida_sees_you_have_a_rope",
+      "meaning": "玩家手上有一卷麻绳：她开口要借",
+      "who": "char:well_fetcher",
+      "when": {
+        "heard": "{greet: at(player, loc:square_well)}"
+      },
+      "if": [
+        {
+          "fact": "at($self, loc:square_well)"
+        },
+        {
+          "fact": "holder(item:rope_coil, player)"
+        },
+        {
+          "fact": "not aida_asked_for_the_rope($self)"
+        }
+      ],
+      "then": [
+        {
+          "say": "{tell: at(player, loc:square_well)}",
+          "to": "player",
+          "text": "（她的眼睛先落到你手上，才抬起来看你的脸。）你手上那个……是绳子吧？（她往井口那边偏了偏头。）借我使一下，我把桶打上来就还你。",
+          "narration": true
+        },
+        {
+          "now": "aida_asked_for_the_rope($self)"
+        }
+      ]
+    }
+  ]
+}

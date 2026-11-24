@@ -216,7 +216,7 @@
     "dread:paper_void": "那张纸作废",
     "dread:not_enough_food": "人来了饭菜不够",
     "dread:the_lake_collects": "有一天湖来收她的东西",
-    "dread:it_counts_me": "它开始数自己",
+    "dread:it_counts_me": "它开始数我",
     "dread:forgotten": "没有人记得他的名字",
     "dread:another_war": "再来一场仗",
     "dread:being_found": "被人找到",
@@ -257,6 +257,7 @@
     "role:messenger": "送信的",
     "role:kinsman": "投亲的",
     "role:seeker": "找人的",
-    "secret:flag_taken": "旗是谁摘的"
+    "secret:flag_taken": "旗是谁摘的",
+    "secret:flag_other_version": "旗是谁让摘的"
   }
 }

@@ -33,7 +33,7 @@ function specificity(rule) {
   let vars = 0
   for (const token of text.match(/\$[A-Za-z_][A-Za-z0-9_]*|[A-Za-z_][A-Za-z0-9_]*:[A-Za-z_][A-Za-z0-9_]*|\?/g) ?? []) {
     if (token.startsWith('$')) vars++
-    else fixed++
+    else if (token !== '?') fixed++
   }
   return fixed - vars
 }
@@ -269,9 +269,16 @@ export function choose(compiled, self, trigger, world, grammar, factsIndex) {
     }
     bound = holds(rule.conditions, bound, self, world, grammar, factsIndex)
     if (!bound) continue
+    // 分数：自己的 + 具体度（只由 when 算）+ **if 的元素个数**。三件事要记住：
+    //   1. 同一个 when 上，`if` 多写一条就是往前挪一位——**它不是“更严”，它是“更前”**；
+    //      b7 在谷仓线上踩过：三条“推回话”各多写一条 if，把“不管收场之后该说的那句”饿死了。
+    //   2. 想表达“几件事同时成立”又不想抬分，用嵌套的 `{"all": [...]}`：引擎和 `match --check` 都认，
+    //      `if` 这里仍然只算一个元素。
+    //   3. `when` 里点名一个人/一样东西值 1000，等于 1000 条条件——加条件永远压不过点名（a2-103 记过）。
     const score = (own ? 1000000 : 0) + rule.specificity * 1000 + rule.conditions.length
     if (!best || score > best.score) best = { rule, bound, score }
   }
   if (!best) return null
   return { id: best.rule.id, then: reactions(best.rule.then, best.bound, trigger.kind === 'heard', grammar) }
 }
+

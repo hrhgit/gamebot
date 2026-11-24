@@ -1,0 +1,35 @@
+{
+  "about": "官道岔口那块里程石：过路的人在背面刻自己的名字。卡尔刻过。",
+  "rules": [
+    {
+      "id": "the_runner_reads_the_names_with_you",
+      "meaning": "在官道岔口读过那块里程石之后，再跟风口送信的卡尔说话：他认得那些名字是谁刻的",
+      "who": "char:message_runner",
+      "when": {
+        "heard": "{greet: at(player, loc:road_2)}"
+      },
+      "if": [
+        {
+          "fact": "read(player, item:road_marker)"
+        },
+        {
+          "fact": "at($self, loc:road_2)"
+        },
+        {
+          "fact": "not runner_spoke_about_the_stone($self)"
+        }
+      ],
+      "then": [
+        {
+          "say": "{tell: at(player, loc:road_2)}",
+          "to": "player",
+          "text": "（他把皮筒换到另一只手上。）岔口那块石头上，你也看了？（他往来的方向抬了抬下巴。）背面那些名字，一半是我这样的刻的。（他把袖口往下拉了一点，露出一道旧刻痕。）刻到一半的，是走到一半就回来了的。",
+          "narration": true
+        },
+        {
+          "now": "runner_spoke_about_the_stone($self)"
+        }
+      ]
+    }
+  ]
+}

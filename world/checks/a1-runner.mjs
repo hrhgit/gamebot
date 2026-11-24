@@ -30,11 +30,33 @@ const facts = state => game.view(state).facts
 const has = (state, fact) => facts(state).includes(fact)
 const menu = state => game.choices(state).choices.map(choice => String(choice.label))
 
+/** 眼前是一场遭遇（石桥上坐着戈姆这类）：按引擎给的遭遇菜单走一步。 */
+function passEncounter(state) {
+  const way = game.choices(state).choices.find(choice =>
+    /过桥|给它|猜它的谜语|跟它讲道理|趁它打盹|硬闯|划过去|带我过去/.test(String(choice.label)))
+  if (!way) return null
+  let run = game.select(state, way.id)
+  // 付过桥费这类要先从手上挑一样（「用哪一样？」），挑完才算走完这一步。
+  for (let i = 0; i < 3 && game.choices(run.state).mode !== 'walk'; i++) {
+    const pick = game.choices(run.state).choices.find(choice => choice.type === 'pick' || choice.type === 'take')
+    if (!pick) break
+    run = game.select(run.state, pick.id)
+  }
+  return run.state ?? null
+}
+
 function travel(state, place, budget = 800) {
-  let current = state
+  // 从菜单里出发走不动：`game.go` 只在走路那一屏给得出下一步，所以先退回走路。
+  let current = toWalk(state)
+  // 地图上走到跟前才发现过不去的口子（银冠堡厨房门上那把锁、被人挡住的桥心）。
+  // 找到一条就记下来，重新找路时绕开它——`go` 只认地图上的连通，不认闸门。
+  const shut = new Set()
+  const detour = () => new Set(game.locations.map(spot => spot.id).filter(id => !shut.has(id)))
+  let idle = 0
   for (let i = 0; i < budget; i++) {
     if (where(current) === place) return current
-    const trip = game.go(current, place)
+    const standing = where(current)
+    const trip = game.go(current, place, shut.size ? { allowed: detour() } : undefined)
     current = trip.state
     if (where(current) === place) return current
     if (trip.next) {
@@ -43,7 +65,27 @@ function travel(state, place, budget = 800) {
       current = run.state
       continue
     }
+    if (where(current) !== standing) { idle = 0; continue }
+    // 人没挪窝，三种情形分开处理。
+    // 一、迎面是一场遭遇：按遭遇菜单走一步（付钱、硬闯、讲理）。付了钱人也不挪窝，
+    //     但局面变了，所以这里只要求 state 变了，不要求地点变了。
+    if (game.view(current).encounterTarget) {
+      const passed = passEncounter(current)
+      if (passed) { current = passed; idle = 0; continue }
+    }
+    // 二、挡住的是地图上的一道口子（锁着的门）：记下来，重新找一条绕开它的路。
+    //     以前这里没有这一步，`go` 每次都还指那扇锁着的门，于是原地转到 800 步用完。
+    //     判断用 `go` 自己会走的第一条边（和它同一套 allowed）+ `exitReady`（闸门过不过得去）。
+    const plan = game.route(standing, place, shut.size ? detour() : undefined)
+    const edge = plan?.[0] && game.exits(standing).find(item => item.id === plan[0].id)
+    if (edge && !shut.has(edge.id) && !game.exitReady(current, edge.dir)) {
+      shut.add(edge.id)
+      idle = 0
+      continue
+    }
+    // 三、这一屏没有可走的路：停在这里，让调用者去问「为什么」。
     if (!trip.steps.length) return current
+    if (++idle > 4) return current
   }
   return current
 }

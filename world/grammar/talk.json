@@ -54,6 +54,7 @@
     "propose": "提议",
     "bargain": "还价"
   },
+  "not_askable_roles": ["role:girl", "role:forgotten"],
   "limits": {
     "about": "对着不同的人，能说哪些句型。有这个性质的人用它这一份，几个性质都对得上就用并集；没有列在这里的人用 default。限制之后每种句型仍然要能给出至少 3 句话（否则这一种就不出现在菜单里）。",
     "default": [
@@ -388,8 +389,8 @@
       "type": "tell",
       "content": "at({1}, {2})",
       "terms": [
-        "person",
-        "place"
+        "locationSubject",
+        "locationPlace"
       ],
       "label": "说某人/某样东西在哪"
     },
@@ -622,7 +623,7 @@
         "listener",
         "dread"
       ],
-      "label": "问{ta}最近在担心什么",
+      "label": "问{ta}怕不怕（最近在担心什么）",
       "blanks": {
         "1": {
           "label": "什么"
@@ -634,8 +635,8 @@
       "type": "ask",
       "content": "likes({1}, {2})",
       "terms": [
-        "person",
-        "personOrThing"
+        "listener",
+        "opinionTarget"
       ],
       "label": "问{ta}对某样东西的看法",
       "blanks": {
@@ -834,9 +835,9 @@
       "type": "promise",
       "content": "player: look(on={1})",
       "terms": [
-        "personOrThing"
+        "thing"
       ],
-      "label": "答应替对方看看"
+      "label": "答应替对方看看那样东西"
     },
     {
       "id": "promise.nottake",
@@ -963,7 +964,7 @@
       "type": "threaten",
       "content": "player: force(on={1})",
       "terms": [
-        "forceable"
+        "forceableHere"
       ],
       "label": "说我要硬来"
     },

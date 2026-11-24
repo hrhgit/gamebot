@@ -7,6 +7,9 @@
 | `probe-talk.mjs` | 走到某个人跟前、说完一句话，打印玩家看到的整段文字和对方的回话。`node tools/probe-talk.mjs char:ferryman`；加 `--teleport` 直接挪过去（世界大、路上有 gate 时用）。 |
 | `audit-directives.mjs` | 报告：系统叙述里有没有句子在替玩家指路（该是空的）；角色嘴上的那句单列，不算问题。 |
 | `audit-generic-lines.mjs` | 报告：**泛化的触发配专门的台词**（会红的报告，跑 `fix-request-voices.mjs` 修）。 |
+| `format-rules.mjs` | 把一份规则 json 按这套手写格式重排（条件一行一条、`when` 一行、短对象一行）：`node tools/format-rules.mjs rules/xxx.json`；加 `--check` 只看不写。**别用 `JSON.stringify(…, null, 2)` 整体重写规则文件**——那会把所有人的手写格式洗掉、diff 全部作废（我干过两次）。跑完会核对解析结果与原数据完全一致，不一致就拒绝写。 |
+| `audit-dead-scripts.mjs` | 报告：`tools/` 里哪些脚本**引用的东西已经不在世界里了**（`item:/char:/loc:/secret:…` 这些 id 收成一个集合，对每个脚本抓同样的形状，差集非空就是废件）。脚本现在跑起来只会报错，删之前人再看一眼是不是用法示例。 |
+| `audit-vacuous-assertions.mjs` | 报告：检查里那些「某句不该再出现」的正则，**那句话在世界里还找不找得到**。找不到 = 这条断言现在永远成立（空过）：要么它守的东西删了、要么字被改过、要么它本来就该“永远不出现”（bug 守卫，不是状态闸门）。 |
 | `transcript.mjs` | 一轮对话的完整记录（打招呼 → 问 → 请求 → 许诺），最后打印这个人的记忆和主线阶段。`node tools/transcript.mjs char:old_priest` |
 | `menu-snapshot.mjs` | 看某个人的说话菜单三层长什么样。`node tools/menu-snapshot.mjs char:smith` |
 | `debug-rule.mjs` | 为什么某句话不是我以为的那条规则接住的：打印选中的规则和相关事实。 |
@@ -43,6 +46,7 @@
 | `gen-secret-rules.mjs` | 从 `secret_tells` 生成“玩家把某个秘密说破”时对方的反应（条件要求玩家真的知道）。 |
 | `gen-quest-rules.mjs` | 从 `quests` 生成八条支线的“这件事了了”（正文记事实，`text` 是他的原话；**奖励在生成器里一条条写成结构**）。 |
 | `gen-ending-rules.mjs` | 从 `after_endings` 生成“某个结局之后这个人怎么说”（一种结局一条，只在那个 `ending(...)` 成立时触发，放文件最前面）。 |
+| `gen-once-guards.mjs` | 给“玩家看一眼就说一句”的规则（`saw: player|$who: look/look_up/look_clothes/read(...)`、而且一条条件都没有）加一次性锁：`not heard_it_once_<id>(player)` + `now heard_it_once_<id>(player)`。判据：**观察是重复的，观察带出来的结论不是。** 幂等，可以反复跑；`--dry` 只看。 |
 
 ## 改规则时的顺序
 
@@ -60,29 +64,41 @@
 
 
 
-这几个生成器都重写 `rules/characters.json` 里的对应条目，**顺序有讲究**，因为后面的会覆盖前面写的 `text`：
+这几个生成器都重写 `rules/characters.json` 里的对应条目，**顺序有讲究**，因为后面的会覆盖前面写的 `text`。
+**照这一段整段跑**（2026-11-23 补：原来漏了五个生成器，而且 `gen-secret-answer-rules` 排得太早——
+它写的 `text` 会被后面按 shape 找的生成器串掉，`a1-layers` 会红。谁补了生成器，就加进这段）：
 
 ```
 node tools/gen-voice-rules.mjs
 node tools/attach-voice-text.mjs
 node tools/fix-request-voices.mjs   # 把“被请求”的台词收窄到它真正对应的事
 node tools/gen-greet-rules.mjs
+node tools/gen-night-greet-rules.mjs # 夜里招呼：必须在 greet 之后（它清掉旧形状再写一遍）
+node tools/gen-hands-rules.mjs
 node tools/gen-reaction-rules.mjs
 node tools/gen-thanks-rules.mjs
 node tools/gen-threatened-rules.mjs
 node tools/gen-variant-rules.mjs
 node tools/gen-quest-rules.mjs
 node tools/gen-doesnotknow-rules.mjs
-node tools/gen-secret-answer-rules.mjs
 node tools/gen-secret-rules.mjs
 node tools/gen-farewell-rules.mjs
 node tools/gen-about-someone-rules.mjs
 node tools/gen-doesnotcare-rules.mjs
 node tools/gen-remaining-line-rules.mjs
+node tools/gen-inattention-rules.mjs # 「没人帮她」那条：给道谢规则补 setter
+node tools/gen-chatter-rules.mjs
+node tools/gen-dog-leaves.mjs
+node tools/gen-retrievable-items.mjs
+node tools/gen-news-by-stage.mjs
+node tools/gen-quest-story.mjs
 node tools/merge-secret-answers.mjs
 node tools/gen-want-answer-rules.mjs
+node tools/gen-secret-answer-rules.mjs # 放**最后**：它写的 text 最容易被别人按 shape 串掉
 node tools/gen-ending-rules.mjs
+node tools/gen-once-guards.mjs       # **最后一道**：给"看一眼就说一句"的规则加一次性锁（看第二眼不再重复同一句）
 node rules/match.mjs --check rules/characters.json
+node checks/a1-layers.mjs            # 唯一会发现“文本被换掉”的那条
 node checks/a1-say.mjs
 ```
 
@@ -92,3 +108,27 @@ node checks/a1-say.mjs
 
 规则里的 `say` 是结构化的一句话：进记忆、参与 `heard`/`saw` 匹配、进 `replies[].sentence`，基础检查比的也是它。
 `text` 只决定玩家看到的那一行字。所以“不同的话有不同的回答”由结构保证，腔调由 `text` 保证，两边互不干扰。
+
+## 一次性脚本（可以删，但删之前先核对世界）
+
+这个目录现在有 360 多个文件，绝大多数是**跑过一次就废**的临时脚本。按名字分两类：
+
+| 前缀 | 是什么 | 能不能删 |
+|---|---|---|
+| `gen-*`、`attach-*` | **生成器**：从 `content/` 生成规则。内容改了要重跑 | **不能删**，删了下次生成没人知道怎么生成 |
+| `a3-*`、`add-*`、`fix-*`、`probe-*`、`debug-*`、`tmp-*` | **一次性**：改一处内容/规则、或探一次结果，效果已经落进世界 | 效果确认落进世界之后可以删 |
+
+**删之前的三步核对**（缺一步都可能删掉还会被用的东西）：
+1. `node rules/match.mjs --check` 全绿；
+2. `node checks/world.mjs` 全绿；
+3. 它引用的东西还在——**已经被删掉的动作/事实，那个脚本就是废的**。
+   例：`add-tax-paper-*.mjs` / `fix-tax-paper-*.mjs` 引用 `read_the_tax_paper`，而这个动作在 a3 重构摊位菜单时已经没了，
+   那几个脚本现在跑起来只会报错。
+
+**不删也行，但别再加 undocumented 的散件**：加一个就往上面那张表里加一行，或者放进 `gen-*` 那条线。
+`tools/` 是大家共用的工作台，不是草稿纸堆。
+
+- `node tools/audit-dead-scripts.mjs`：扫 `tools/` 里引用“世界里已经不存在的 id”的脚本（a3 的写法，我做成了常设工具）。
+  把 `data/world`/`content`/`behaviors`/`rules`/`story` 里所有 `item:/char:/loc:/secret:/role:/mood:/dread:/story:/ending:`
+  形状的 id 收成一个集合（现在 599 个），再对每个脚本抓同样的形状，差集非空就是废件；**注释里的用法示例不算**（`char:y` 那种）。
+  现在全绿：工具目录里没有引用死 id 的脚本。

@@ -77,6 +77,128 @@
       ]
     },
     {
+      "id": "lost_the_shoe_on_the_tree_was_hung_for_people_to_see",
+      "meaning": "在枯树底下问他怕什么：他不再只是把“怕再看见那棵树”重复一遍——他抬手指树杈上那只孩子鞋，说这不是他那一队的东西，是这地方收过什么就挂出来给后头走过的人看。玩家看见了鞋，这一问才接得上",
+      "who": "char:lost_traveler",
+      "when": {
+        "heard": "{ask: fears(char:lost_traveler, dread:the_tree_again)}"
+      },
+      "if": [
+        {
+          "fact": "fears($self, $fear)"
+        },
+        {
+          "fact": "at(player, loc:swamp_dead_tree)"
+        },
+        {
+          "fact": "not he_told_you_about_the_shoe(player)"
+        }
+      ],
+      "then": [
+        {
+          "say": "{answer sigh: fears($self, $fear)}",
+          "to": "player",
+          "text": "（他没有马上答。他抬手指了指树杈。）你先看那个。（他把手放下来。）我来的时候它就挂着。头一夜我抬头，以为是谁家孩子爬上去睡着了，喊了一声，上头没人应。（他咽了一下。）我问过老何。老何说别去够——这地方收过什么，它自己会挂出来，挂给后头走过的人看。（他看你。）我怕的不是再看见它。（停了一会儿。）我怕的是哪天它旁边多挂一只，是我的。"
+        },
+        {
+          "now": "he_told_you_about_the_shoe(player)"
+        }
+      ]
+    },
+    {
+      "id": "lost_he_says_what_he_needs_besides_a_place_to_go",
+      "meaning": "问过树上的鞋之后再问他怕什么：这一次他说的不是怕，是缺什么——一只鞋，加一句“这回点数会数到我”。这句是带他出沼泽最稳的一块垫脚石",
+      "who": "char:lost_traveler",
+      "when": {
+        "heard": "{ask: fears(char:lost_traveler, dread:the_tree_again)}"
+      },
+      "if": [
+        {
+          "fact": "fears($self, $fear)"
+        },
+        {
+          "fact": "at(player, loc:swamp_dead_tree)"
+        },
+        {
+          "fact": "he_told_you_about_the_shoe(player)"
+        },
+        {
+          "fact": "not he_told_you_what_he_needs_to_leave(player)"
+        }
+      ],
+      "then": [
+        {
+          "say": "{answer sigh: fears($self, $fear)}",
+          "to": "player",
+          "text": "（他把那只鞋往脚上套了一下，又褪下来，摆在脚边。）你要带我走，我不拦你。（他捏着鞋帮。）可我这样到不了渡口。一只鞋，走一步陷半步。（他抬眼看你。）还有一句，比鞋要紧。（他说得很慢。）这回点数，会数到我吗。有人跟我说一句这个，我就起来走。"
+        },
+        {
+          "now": "he_told_you_what_he_needs_to_leave(player)"
+        }
+      ]
+    },
+    {
+      "id": "lost_there_is_nothing_more_he_can_say_about_the_tree",
+      "meaning": "树上的鞋和他缺什么都说完了：再问怕什么，他不重复，把话收住，只托玩家带一句出去",
+      "who": "char:lost_traveler",
+      "when": {
+        "heard": "{ask: fears(char:lost_traveler, dread:the_tree_again)}"
+      },
+      "if": [
+        {
+          "fact": "fears($self, $fear)"
+        },
+        {
+          "fact": "at(player, loc:swamp_dead_tree)"
+        },
+        {
+          "fact": "he_told_you_what_he_needs_to_leave(player)"
+        },
+        {
+          "fact": "not he_has_nothing_more_to_say_about_the_tree(player)"
+        }
+      ],
+      "then": [
+        {
+          "say": "{answer nod: fears($self, $fear)}",
+          "to": "player",
+          "text": "（他想了想，摇头。）没有了。树上的事我说过了，我缺什么也说过了。（他把鞋往里挪了挪，挪到腿底下。）你要带不走我，就替我到客栈说一声：这棵枯树底下还坐着一个活的。"
+        },
+        {
+          "now": "he_has_nothing_more_to_say_about_the_tree(player)"
+        }
+      ]
+    },
+    {
+      "id": "lost_at_the_inn_the_tree_cannot_reach_him",
+      "meaning": "带回来之后在客栈里问他怕什么：那句“怕再看见那棵树，也怕看不见它”到这儿才说得出口——因为这里没有那棵树。b8 补的：内容侧那条同义规则写的是 $fear 的“?”式，引擎不认，一直没响过",
+      "who": "char:lost_traveler",
+      "when": {
+        "heard": "{ask: fears(char:lost_traveler, dread:the_tree_again)}"
+      },
+      "if": [
+        {
+          "fact": "fears($self, $fear)"
+        },
+        {
+          "fact": "at(char:lost_traveler, loc:inn)"
+        },
+        {
+          "fact": "not he_said_the_short_fear_at_the_inn(player)"
+        }
+      ],
+      "then": [
+        {
+          "say": "{answer sigh: fears($self, $fear)}",
+          "to": "player",
+          "text": "（他看着那只鞋，没有抬头。）怕再看见那棵树。也怕看不见它——看不见，就说明我到了更远的地方。（他把椅子往桌子底下拖了一点。）在这儿它挂不着我。"
+        },
+        {
+          "now": "he_said_the_short_fear_at_the_inn(player)"
+        }
+      ]
+    },
+    {
       "id": "lost_he_will_not_leave_the_edge_of_the_swamp",
       "meaning": "他停在沼泽·边缘：认得路了，但坐着不动——再劝一次就能带出去",
       "who": "char:lost_traveler",
@@ -235,14 +357,20 @@
     },
     {
       "id": "lost_marta_closes_early",
-      "meaning": "她听过那一夜之后：她不哭，她关门——她要自己去城里问一句",
+      "meaning": "她听过那一夜之后：她不哭，她关门——她要自己去城里问一句。挂在客栈这一格的 tick 上，她当场就收杯子，不等玩家再去跟她打招呼",
       "who": "char:innkeeper",
       "when": {
-        "heard": "{greet: $what}"
+        "tick": true
       },
       "if": [
         {
           "fact": "marta_knows_bato_put_out_the_fire(player)"
+        },
+        {
+          "fact": "at(char:innkeeper, loc:inn)"
+        },
+        {
+          "fact": "at(player, loc:inn)"
         },
         {
           "fact": "not marta_went_to_find_barto(player)"
@@ -250,9 +378,10 @@
       ],
       "then": [
         {
-          "say": "{greet stare: $what}",
+          "say": "{tell: at(char:innkeeper, loc:inn)}",
           "to": "player",
-          "text": "（她把最后一张桌子上的杯子收走。）今天关门早。（她把围裙解下来，搭在椅背上。）我去一趟城里。不是去吵，我就想问一句：那夜压火，是谁点的头。"
+          "narration": true,
+          "text": "（她没有等你答。）还在，那就是还没到最坏的时候。（她把最后一张桌子上的杯子收走。）今天关门早。（她把围裙解下来，搭在椅背上。）我去一趟城里。不是去吵，我就想问一句：那夜压火，是谁点的头。（她走到门口，回头。）你要去，就从沼泽边缘往东走，走到一棵死树——别在那边过夜。"
         },
         {
           "now": "marta_went_to_find_barto(player)"
@@ -261,14 +390,20 @@
     },
     {
       "id": "lost_barto_has_nothing_to_say_to_marta",
-      "meaning": "玛尔塔去过城里之后再见巴托：他不否认，也不道歉，只说路不通",
+      "meaning": "玛尔塔去过城里之后再见巴托：他不否认，也不道歉，只说路不通。挂在金鹿客栈的 tick 上，玩家一进门就听见",
       "who": "char:caravan_master",
       "when": {
-        "heard": "{greet: $what}"
+        "tick": true
       },
       "if": [
         {
           "fact": "marta_knows_bato_put_out_the_fire(player)"
+        },
+        {
+          "fact": "at(player, loc:city_inn)"
+        },
+        {
+          "fact": "at(char:caravan_master, loc:city_inn)"
         },
         {
           "fact": "not bato_has_nothing_to_say_to_marta(player)"
@@ -276,8 +411,9 @@
       ],
       "then": [
         {
-          "say": "{greet stare: $what}",
+          "say": "{tell: at(char:caravan_master, loc:city_inn)}",
           "to": "player",
+          "narration": true,
           "text": "（他没有笑，先看你的鞋。）柳渡那位老板娘今天来过了。（他把酒杯推远。）她问的那句话，我答了：路上丢人，是常事。（他停了停。）你回去告诉她，路不通。今年不通。"
         },
         {
@@ -287,10 +423,10 @@
     },
     {
       "id": "lost_barto_does_not_count_him_as_lost",
-      "meaning": "告诉过巴托那个人还活着、人已经带出来了：他把这件事归到账上，不归到人上",
+      "meaning": "告诉过巴托那个人还活着、人已经带出来了：他把这件事归到账上，不归到人上。挂在金鹿客栈这一格的 tick 上——他进门就开口，不要求玩家再走一遍完整的“打招呼”（试玩：玩家进进出出几十次，招呼那一支一次没走到）",
       "who": "char:caravan_master",
       "when": {
-        "heard": "{greet: $what}"
+        "tick": true
       },
       "if": [
         {
@@ -300,14 +436,21 @@
           "fact": "the_lost_man_came_back(player)"
         },
         {
+          "fact": "at(player, loc:city_inn)"
+        },
+        {
+          "fact": "at(char:caravan_master, loc:city_inn)"
+        },
+        {
           "fact": "not bato_put_the_man_on_the_account(player)"
         }
       ],
       "then": [
         {
-          "say": "{greet nod: $what}",
+          "say": "{tell: at(char:caravan_master, loc:city_inn)}",
           "to": "player",
-          "text": "（他给自己倒了一杯，也给你倒了一杯，你不喝他也不管。）人已经弄出来了。（他把杯口转了半圈。）我记在账上了：人还在，鞋要重买。（他喝了一口。）这就算我对得起他了。"
+          "narration": true,
+          "text": "（他给你倒了半杯，你不喝他也不管。）听说了。人已经弄出来了。（他把杯口转了半圈。）我记在账上了：人还在，鞋要重买。（他喝了一口。）这就算我对得起他了。"
         },
         {
           "now": "bato_put_the_man_on_the_account(player)"
@@ -316,10 +459,10 @@
     },
     {
       "id": "lost_barto_will_not_send_anyone_into_the_swamp",
-      "meaning": "告诉过巴托那个人还活着、但人还在沼泽里：他只肯在账上记一笔，不肯派人去——这一句只在人没被带出来时成立",
+      "meaning": "告诉过巴托那个人还活着、但人还在沼泽里：他只肯在账上记一笔，不肯派人去——这一句只在人没被带出来时成立。同样挂在金鹿客栈的 tick 上，人一到就听见",
       "who": "char:caravan_master",
       "when": {
-        "heard": "{greet: $what}"
+        "tick": true
       },
       "if": [
         {
@@ -335,14 +478,18 @@
           "fact": "at(player, loc:city_inn)"
         },
         {
+          "fact": "at(char:caravan_master, loc:city_inn)"
+        },
+        {
           "fact": "not bato_put_the_man_on_the_account(player)"
         }
       ],
       "then": [
         {
-          "say": "{greet stare: $what}",
+          "say": "{tell: at(char:caravan_master, loc:city_inn)}",
           "to": "player",
-          "text": "（他没有抬头，把杯子转了半圈。）你别指望我派人去。（他抬起眼看你。）派一个人进沼泽，回来得换一双鞋。这笔账比人重。（他把手在桌上按了按。）我记着了，记在账上。"
+          "narration": true,
+          "text": "（他没有抬头，把杯子转了半圈。）你别指望我派人去。（他抬起眼看你。）派一个人进沼泽，回来得换一双鞋。这笔账比人重。（他把手在桌上按了按。）账上添一笔，我这边就算完了。"
         },
         {
           "now": "bato_put_the_man_on_the_account(player)"
@@ -377,7 +524,7 @@
     },
     {
       "id": "lost_the_ferryman_heard_about_the_man_from_the_swamp",
-      "meaning": "渡口回声：柳渡这边有人说起那个只有一只鞋的人。挂在渡口这一格上——格里姆开口的位置已经被好几条新闻规则占着，硬挤那条只会把别人的话顶掉",
+      "meaning": "渡口回声：格里姆听见别人说起那个只有一只鞋的人，自己把话说出来——原来写成「渡口这边有人在说」，是没有身体的说话人（a3 试玩 53），现在改成有身体的人说",
       "who": "loc:wharf_jetty",
       "when": {
         "tick": true
@@ -394,6 +541,9 @@
         },
         {
           "fact": "at(player, loc:wharf_jetty)"
+        },
+        {
+          "fact": "at(char:ferryman, loc:wharf_jetty)"
         }
       ],
       "then": [
@@ -401,7 +551,7 @@
           "say": "{tell: at(player, loc:wharf_jetty)}",
           "to": "player",
           "narration": true,
-          "text": "（渡口这边有人在说：客栈里多了个人，只有一只鞋，鞋底磨穿了。格里姆一边绕绳子一边听，没插话。）"
+          "text": "（格里姆蹲在栈桥边绕绳子，往客栈那边抬了抬下巴。）客栈里多了个人。（他把绳子在手上又绕了一圈。）只有一只鞋，鞋底磨穿了。（他停了一下，没往下说。）鞋底磨穿的人，走不了远路。"
         },
         {
           "now": "ferryman_heard_about_the_man_from_the_swamp(player)"
@@ -470,6 +620,75 @@
       ]
     },
     {
+      "id": "lost_marta_hears_the_swamp_kept_him",
+      "meaning": "人被沼泽留下之后：告诉过她那件事的人回到客栈，她先问一句，然后自己把话收住（试玩说“被留下”只有过路文本、没人开口；这一条给玛尔塔一个反应，不评价玩家）",
+      "who": "char:innkeeper",
+      "when": {
+        "tick": true
+      },
+      "if": [
+        {
+          "fact": "the_swamp_kept_the_lost_man(player)"
+        },
+        {
+          "fact": "marta_knows_bato_put_out_the_fire(player)"
+        },
+        {
+          "fact": "at(char:innkeeper, loc:inn)"
+        },
+        {
+          "fact": "at(player, loc:inn)"
+        },
+        {
+          "fact": "not marta_heard_the_swamp_kept_him(player)"
+        }
+      ],
+      "then": [
+        {
+          "say": "{tell: at(char:innkeeper, loc:inn)}",
+          "to": "player",
+          "narration": true,
+          "text": "（她把碗放在柜台上，没有往外推。）你从南边回来。（她拿抹布擦了一下柜台。）那边还有动静吗。（你没有答。她也就没有再问。）我男人那年，也没有人回来跟我说一句。"
+        },
+        {
+          "now": "marta_heard_the_swamp_kept_him(player)"
+        }
+      ]
+    },
+    {
+      "id": "lost_the_ferryman_heard_the_swamp_kept_him",
+      "meaning": "渡口回声（人被沼泽留下之后）：格里姆只当新闻说，不评价——沼泽收走了谁，他不替谁说一句好话（原来写成「渡口这边有人在说」，a3 在试玩 53 里报的没有身体的说话人）",
+      "who": "loc:wharf_jetty",
+      "when": {
+        "tick": true
+      },
+      "if": [
+        {
+          "fact": "the_swamp_kept_the_lost_man(player)"
+        },
+        {
+          "fact": "at(player, loc:wharf_jetty)"
+        },
+        {
+          "fact": "at(char:ferryman, loc:wharf_jetty)"
+        },
+        {
+          "fact": "not ferryman_heard_the_swamp_kept_him(player)"
+        }
+      ],
+      "then": [
+        {
+          "say": "{tell: at(player, loc:wharf_jetty)}",
+          "to": "player",
+          "narration": true,
+          "text": "（格里姆把船篙横在膝上，往沼泽那边看了一眼。）沼泽那边这几天没有出来的人。（停了一会儿。）前几天夜里喊过两声的那个，也没了。（他把船篙放下，没有再说什么。）"
+        },
+        {
+          "now": "ferryman_heard_the_swamp_kept_him(player)"
+        }
+      ]
+    },
+    {
       "id": "lost_barto_covers_the_half_sentence_he_let_slip",
       "meaning": "巴托漏了一句之后再跟他说话：他自己来圆场，越圆越像——「我刚才说了什么」",
       "who": "char:caravan_master",
@@ -503,7 +722,7 @@
     },
     {
       "id": "lost_someone_shouted_in_the_swamp_two_nights_ago",
-      "meaning": "入口引子：渡口有人在说沼泽那边前天夜里有人喊过——玩家本来就会站到渡口，这句把他指过去，不报名字、不提机制",
+      "meaning": "入口引子：格里姆在栈桥边说沼泽那边前天夜里有人喊过——有身体的人说，不报那个人的名字、不提机制（原来写成「渡口这边有人在说」，读者说那是个没有身体的说话人，a3 在试玩 53 里报的）",
       "who": "loc:wharf_jetty",
       "when": {
         "tick": true
@@ -516,6 +735,9 @@
           "fact": "at(player, loc:wharf_jetty)"
         },
         {
+          "fact": "at(char:ferryman, loc:wharf_jetty)"
+        },
+        {
           "fact": "not ferryman_said_someone_shouted(player)"
         }
       ],
@@ -524,7 +746,7 @@
           "say": "{tell: at(player, loc:wharf_jetty)}",
           "to": "player",
           "narration": true,
-          "text": "（渡口这边有人在说：沼泽那边前天夜里有人喊过两声。喊完就没有了。这几天没人往那边去。）"
+          "text": "（格里姆一边绕绳子，一边往沼泽那边抬了抬下巴。）沼泽那边前天夜里有人喊过两声。（他把绳子收紧。）喊完就没有了。这几天没人往那边去。"
         },
         {
           "now": "ferryman_said_someone_shouted(player)"
@@ -652,6 +874,207 @@
           "now": "not at(char:lost_traveler, loc:swamp_edge)"
         }
       ]
+    },
+    {
+      "id": "lost_the_hearth_was_never_out",
+      "meaning": "他被带回来、坐在客栈里：一个因为火被人踩灭而留下的人，挑了一张能看见火塘的桌子，只说“我们那夜的火也是这么大”。**他不说这塘火的事**——他不知道它一直没灭过（三个人盲读时把他读成玛尔塔的男人，第一句就是这个原因：他显得知道这家店的旧事）",
+      "who": "char:lost_traveler",
+      "when": {
+        "tick": true
+      },
+      "if": [
+        {
+          "fact": "the_lost_man_came_back(player)"
+        },
+        {
+          "fact": "at(player, loc:inn)"
+        },
+        {
+          "fact": "at(char:lost_traveler, loc:inn)"
+        },
+        {
+          "fact": "not the_lost_man_sat_by_the_hearth(player)"
+        }
+      ],
+      "then": [
+        {
+          "say": "{tell: at(char:lost_traveler, loc:inn)}",
+          "to": "player",
+          "narration": true,
+          "text": "（他挑了靠里那张能看见火塘的桌子，背对着门坐。塘里添了一根柴，火一下起来，他脸上亮了一瞬。）我们那夜的火，也是这么大。（他把碗放下，盯着塘里看。）后来就没了。"
+        },
+        {
+          "now": "the_lost_man_sat_by_the_hearth(player)"
+        }
+      ]
+    },
+    {
+      "id": "lost_marta_kept_that_fire_from_going_out",
+      "meaning": "同一间客栈里的回声：那塘火是玛尔塔自己看着的。她只说火，不说等谁——那个人还在沼泽里/已经在店里 她都这么说。**不要在这里加“她没看那个人”**：三个人盲读把那句读成“认出来了却不敢认”（16:30 试过一次，更糟）",
+      "who": "char:innkeeper",
+      "when": {
+        "tick": true
+      },
+      "if": [
+        {
+          "fact": "the_lost_man_sat_by_the_hearth(player)"
+        },
+        {
+          "fact": "at(player, loc:inn)"
+        },
+        {
+          "fact": "at(char:innkeeper, loc:inn)"
+        },
+        {
+          "fact": "not marta_said_why_the_fire_stayed_lit(player)"
+        }
+      ],
+      "then": [
+        {
+          "say": "{tell: at(char:innkeeper, loc:inn)}",
+          "to": "player",
+          "narration": true,
+          "text": "（玛尔塔从后头出来，把一根柴往塘里推了推。）这塘火没灭过。（她直起腰。）我男人跟着商队走的那天，我就没让它灭。（她把火钳挂回去。）灭了再点，就点不着了——得有人一直看着。"
+        },
+        {
+          "now": "marta_said_why_the_fire_stayed_lit(player)"
+        }
+      ]
+    },
+    {
+      "id": "lost_the_shoe_on_the_tree_was_hung_for_people_to_see_asked_plain",
+      "meaning": "同「树杈上那只鞋」。这一条兜住玩家点默认项（直接问「什么」）：那一句发出去的是 ?，点名词的写法匹配不上它。if 里点名 dread:the_tree_again 是因为怕的事只有这一件，不会打偏（when 里写死 char:lost_traveler：specificity 把 $self 算 −1、写死的人算 +1，所以比生成那条的 $self 版多整整 1000 分；只靠 if 条数只差两分，谁哪天给 voice_lost_traveler_fear 加一条条件就压回来了）",
+      "who": "char:lost_traveler",
+      "when": {
+        "heard": "{ask: fears(char:lost_traveler, ?)}"
+      },
+      "if": [
+        {
+          "fact": "fears($self, dread:the_tree_again)"
+        },
+        {
+          "fact": "fears($self, $fear)"
+        },
+        {
+          "fact": "at(player, loc:swamp_dead_tree)"
+        },
+        {
+          "fact": "not he_told_you_about_the_shoe(player)"
+        }
+      ],
+      "then": [
+        {
+          "say": "{answer sigh: fears($self, $fear)}",
+          "to": "player",
+          "text": "（他没有马上答。他抬手指了指树杈。）你先看那个。（他把手放下来。）我来的时候它就挂着。头一夜我抬头，以为是谁家孩子爬上去睡着了，喊了一声，上头没人应。（他咽了一下。）我问过老何。老何说别去够——这地方收过什么，它自己会挂出来，挂给后头走过的人看。（他看你。）我怕的不是再看见它。（停了一会儿。）我怕的是哪天它旁边多挂一只，是我的。"
+        },
+        {
+          "now": "he_told_you_about_the_shoe(player)"
+        }
+      ]
+    },
+    {
+      "id": "lost_he_says_what_he_needs_besides_a_place_to_go_asked_plain",
+      "meaning": "同「他还缺什么」。兜住默认问法（?），条件比生成的那条多，才压得住它（when 里写死 char:lost_traveler：specificity 把 $self 算 −1、写死的人算 +1，所以比生成那条的 $self 版多整整 1000 分；只靠 if 条数只差两分，谁哪天给 voice_lost_traveler_fear 加一条条件就压回来了）",
+      "who": "char:lost_traveler",
+      "when": {
+        "heard": "{ask: fears(char:lost_traveler, ?)}"
+      },
+      "if": [
+        {
+          "fact": "fears($self, dread:the_tree_again)"
+        },
+        {
+          "fact": "fears($self, $fear)"
+        },
+        {
+          "fact": "at(player, loc:swamp_dead_tree)"
+        },
+        {
+          "fact": "he_told_you_about_the_shoe(player)"
+        },
+        {
+          "fact": "not he_told_you_what_he_needs_to_leave(player)"
+        }
+      ],
+      "then": [
+        {
+          "say": "{answer sigh: fears($self, $fear)}",
+          "to": "player",
+          "text": "（他把那只鞋往脚上套了一下，又褪下来，摆在脚边。）你要带我走，我不拦你。（他捏着鞋帮。）可我这样到不了渡口。一只鞋，走一步陷半步。（他抬眼看你。）还有一句，比鞋要紧。（他说得很慢。）这回点数，会数到我吗。有人跟我说一句这个，我就起来走。"
+        },
+        {
+          "now": "he_told_you_what_he_needs_to_leave(player)"
+        }
+      ]
+    },
+    {
+      "id": "lost_there_is_nothing_more_he_can_say_about_the_tree_asked_plain",
+      "meaning": "同「树上的事没有可说的了」。兜住默认问法（?）：他不重复，把话收住，托玩家带一句出去（when 里写死 char:lost_traveler：specificity 把 $self 算 −1、写死的人算 +1，所以比生成那条的 $self 版多整整 1000 分；只靠 if 条数只差两分，谁哪天给 voice_lost_traveler_fear 加一条条件就压回来了）",
+      "who": "char:lost_traveler",
+      "when": {
+        "heard": "{ask: fears(char:lost_traveler, ?)}"
+      },
+      "if": [
+        {
+          "fact": "fears($self, dread:the_tree_again)"
+        },
+        {
+          "fact": "fears($self, $fear)"
+        },
+        {
+          "fact": "at(player, loc:swamp_dead_tree)"
+        },
+        {
+          "fact": "he_told_you_what_he_needs_to_leave(player)"
+        },
+        {
+          "fact": "not he_has_nothing_more_to_say_about_the_tree(player)"
+        }
+      ],
+      "then": [
+        {
+          "say": "{answer nod: fears($self, $fear)}",
+          "to": "player",
+          "text": "（他想了想，摇头。）没有了。树上的事我说过了，我缺什么也说过了。（他把鞋往里挪了挪，挪到腿底下。）你要带不走我，就替我到客栈说一声：这棵枯树底下还坐着一个活的。"
+        },
+        {
+          "now": "he_has_nothing_more_to_say_about_the_tree(player)"
+        }
+      ]
+    },
+    {
+      "id": "lost_at_the_inn_the_tree_cannot_reach_him_asked_plain",
+      "meaning": "同「客栈里那句短话」。兜住默认问法（?）：这一问到了客栈才说得出口——这里没有那棵树（when 里写死 char:lost_traveler：specificity 把 $self 算 −1、写死的人算 +1，所以比生成那条的 $self 版多整整 1000 分；只靠 if 条数只差两分，谁哪天给 voice_lost_traveler_fear 加一条条件就压回来了）",
+      "who": "char:lost_traveler",
+      "when": {
+        "heard": "{ask: fears(char:lost_traveler, ?)}"
+      },
+      "if": [
+        {
+          "fact": "fears($self, dread:the_tree_again)"
+        },
+        {
+          "fact": "fears($self, $fear)"
+        },
+        {
+          "fact": "at(char:lost_traveler, loc:inn)"
+        },
+        {
+          "fact": "not he_said_the_short_fear_at_the_inn(player)"
+        }
+      ],
+      "then": [
+        {
+          "say": "{answer sigh: fears($self, $fear)}",
+          "to": "player",
+          "text": "（他看着那只鞋，没有抬头。）怕再看见那棵树。也怕看不见它——看不见，就说明我到了更远的地方。（他把椅子往桌子底下拖了一点。）在这儿它挂不着我。"
+        },
+        {
+          "now": "he_said_the_short_fear_at_the_inn(player)"
+        }
+      ]
     }
   ]
 }
+

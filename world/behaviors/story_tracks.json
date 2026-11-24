@@ -1,0 +1,37 @@
+{
+  "about": "两处在描写里、玩家够不着的痕迹：松树上齐胸高的旧刀痕、旧车辙往林子去的那一道。",
+  "traits": {
+    "knife_marks_on_pines": {
+      "meaning": "黑松林·北那几棵树身上齐胸高的旧刀痕",
+      "menu": [
+        {
+          "label": "伸手比一比那些刀痕",
+          "does": "measure_the_knife_marks"
+        }
+      ]
+    },
+    "old_ruts_into_the_woods": {
+      "meaning": "路边·旧车辙上那道一直通到林子里的车辙",
+      "menu": [
+        {
+          "label": "顺着车辙往林子里看",
+          "does": "follow_the_old_ruts"
+        }
+      ]
+    }
+  },
+  "actions": {
+    "measure_the_knife_marks": {
+      "meaning": "把手放在刀痕上比一比高低",
+      "needs": [],
+      "changes": [],
+      "text": "（你把手按上去。刀痕正好齐胸。）一排树，一棵一棵都有，高矮都在同一个位置上。砍柴的刀口比这个高，也比这个深。"
+    },
+    "follow_the_old_ruts": {
+      "meaning": "站在车辙拐进林子的地方往里看",
+      "needs": [],
+      "changes": [],
+      "text": "（你站在草长回去的那段岔路头上，往里看。）辙沟被草填了一半，可深度还在；两根辙挨得比村里的车近。往里去二十来步，草又全长平了。"
+    }
+  }
+}

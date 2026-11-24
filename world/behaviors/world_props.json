@@ -187,6 +187,10 @@
       "meaning": "一口井。地方上的东西，不能搬走",
       "menu": [
         {
+          "label": "打一桶水",
+          "does": "draw_water"
+        },
+        {
           "label": "往下看",
           "does": "peer_down"
         },
@@ -427,10 +431,6 @@
         {
           "label": "看窗台上有什么",
           "does": "look_sill"
-        },
-        {
-          "label": "打量",
-          "does": "look"
         }
       ]
     },
@@ -496,8 +496,26 @@
       ]
     },
     "queen_door": {
-      "meaning": "一道有人守着的门。门本身能点：摸一摸、往缝里看",
+      "meaning": "一道有人守着的门。门本身能点：摸一摸、往缝里看、敲一敲",
       "menu": [
+        {
+          "label": "敲一敲门",
+          "does": "knock_on_the_queen_door",
+          "shown_when": {
+            "all": [
+              {
+                "not": {
+                  "fact": "queen_had_you_watched($actor)"
+                }
+              },
+              {
+                "not": {
+                  "fact": "queen_lets_you_in($actor)"
+                }
+              }
+            ]
+          }
+        },
         {
           "label": "摸一摸门",
           "does": "touch_the_door"
@@ -657,12 +675,116 @@
         {
           "label": "求她先开口",
           "does": "beg_witch"
+        },
+        {
+          "label": "往那只碗里放一撮盐",
+          "does": "put_salt_in_the_bowl",
+          "shown_when": {
+            "all": [
+              {
+                "fact": "holder(item:witch_salt, player)"
+              },
+              {
+                "fact": "holder(item:witch_bowl, player)"
+              },
+              {
+                "fact": "not the_bowl_holds_her_salt(player)"
+              }
+            ]
+          }
+        },
+        {
+          "label": "把碗端回去",
+          "does": "bring_the_bowl_back",
+          "shown_when": {
+            "all": [
+              {
+                "fact": "holder(item:witch_bowl, player)"
+              },
+              {
+                "fact": "the_bowl_holds_her_salt(player)"
+              }
+            ]
+          }
         }
       ]
     },
     "chapel_altar": {
       "meaning": "小教堂的祭台。神父在这儿跪着，站在这儿能做的事：请他开口",
       "menu": [
+        {
+          "label": "把村里这几天的事说给他听",
+          "does": "tell_the_priest_about_the_village",
+          "shown_when": {
+            "not": {
+              "fact": "knows($actor, secret:kings_sleep)"
+            }
+          }
+        },
+        {
+          "label": "问他那一夜还有谁",
+          "does": "ask_who_else_was_there",
+          "shown_when": {
+            "all": [
+              {
+                "fact": "knows($actor, secret:kings_sleep)"
+              },
+              {
+                "not": {
+                  "fact": "priest_named_the_other_one(player)"
+                }
+              }
+            ]
+          }
+        },
+        {
+          "label": "问祭坛下面那块布",
+          "does": "ask_about_the_cloth",
+          "shown_when": {
+            "all": [
+              {
+                "fact": "knows($actor, secret:kings_sleep)"
+              },
+              {
+                "not": {
+                  "fact": "priest_told_you_where_the_cloth_went(player)"
+                }
+              }
+            ]
+          }
+        },
+        {
+          "label": "问他往后打算怎么办",
+          "does": "ask_what_he_will_do",
+          "shown_when": {
+            "all": [
+              {
+                "fact": "knows($actor, secret:kings_sleep)"
+              },
+              {
+                "not": {
+                  "fact": "priest_said_he_will_stay(player)"
+                }
+              }
+            ]
+          }
+        },
+        {
+          "label": "问信里写的那座桥",
+          "does": "ask_about_the_bridge_he_read",
+          "shown_when": {
+            "all": [
+              {
+                "fact": "spoke_about_burnt_letter(char:old_priest)"
+              },
+              {
+                "not": {
+                  "fact": "priest_told_you_about_the_bridge(player)"
+                }
+              }
+            ]
+          }
+        },
         {
           "label": "请他开口",
           "does": "plead_priest",
@@ -674,7 +796,20 @@
           "label": "再问他一句",
           "does": "ask_the_priest_again",
           "shown_when": {
-            "fact": "knows($actor, secret:kings_sleep)"
+            "all": [
+              {
+                "fact": "knows($actor, secret:kings_sleep)"
+              },
+              {
+                "fact": "priest_named_the_other_one(player)"
+              },
+              {
+                "fact": "priest_told_you_where_the_cloth_went(player)"
+              },
+              {
+                "fact": "priest_said_he_will_stay(player)"
+              }
+            ]
           }
         },
         {
@@ -776,21 +911,21 @@
       "meaning": "水底下这道石阶，是当年照着规矩修下去的那一道",
       "menu": [
         {
-          "label": "照着规矩做",
+          "label": "照着规矩做，放人的骨头",
           "does": "do_the_bargain_human",
           "shown_when": {
             "fact": "holder(item:human_bone, player)"
           }
         },
         {
-          "label": "照着规矩做",
+          "label": "照着规矩做，放一根骨头",
           "does": "do_the_bargain_plain",
           "shown_when": {
             "fact": "holder(item:bone, player)"
           }
         },
         {
-          "label": "照着规矩做",
+          "label": "照着规矩做，放哨子",
           "does": "do_the_bargain_whistle",
           "shown_when": {
             "fact": "holder(item:bone_whistle, player)"
@@ -891,7 +1026,7 @@
     },
     "peer_face": {
       "meaning": "凑近看睡着的那个人的脸",
-      "text": "你凑近看他的脸。睫毛是湿的，像刚哭过；眼皮下面的眼球在动，很慢，动一下停很久。（他呼出来的气很轻，落到你手背上，是温的。）",
+      "text": "你凑近看他的脸。眼皮下面的眼球在动，很慢，动一下，停很久。（他呼出来的气很轻，落到你手背上，是温的。）",
       "needs": [],
       "changes": [],
       "event": "$actor: peer_face(on=$target)"
@@ -921,7 +1056,8 @@
       "meaning": "打一桶水",
       "needs": [],
       "changes": [],
-      "event": "$actor: draw_water(from=$target)"
+      "event": "$actor: draw_water(from=$target)",
+      "text": "（你伸手去够绳子。钩子上是空的，你摸到的只有铁。）没有绳子，桶下不去。（你把井桶提起来看了看——桶耳上那截绳头是磨断的，不是割的。）"
     },
     "peer_down": {
       "meaning": "往下看",
@@ -1084,10 +1220,11 @@
     },
     "look_up": {
       "meaning": "抬头看顶上",
+      "free": true,
       "needs": [],
       "changes": [],
       "event": "$actor: look_up(at=$target)",
-      "text": "顶上光着。杆尖上留着一小截绳头，是剪断的，不是解的。解绳子的人会解到底，剪的人不会。"
+      "text": "顶上光着。杆尖上留着一小截绳头，剪断的，断口发白。"
     },
     "kick_pole": {
       "meaning": "踢一脚",
@@ -1147,7 +1284,7 @@
     },
     "open_window": {
       "meaning": "把窗户推开",
-      "text": "窗户推开了。风从缝里灌进来，把离得最近的那一样东西吹得动了一下。",
+      "text": "窗户推开了。风从缝里灌进来，先碰到桌上那支蜡烛：火歪向一边，蜡油滴下来，落在已经积住的蜡泪上，凉得很快。",
       "needs": [],
       "changes": [],
       "event": "$actor: open_window(on=$target)"
@@ -1366,7 +1503,14 @@
       "needs": [],
       "changes": [],
       "event": "$actor: peer_through_the_door(on=$target)",
-      "text": "你把眼睛贴到门缝上。里面只有一线光，光里没有东西在动。等你看得眼睛发酸，那线光忽然暗了一下——有人在门后走过，没有停。"
+      "text": "你把眼睛贴到门缝上。里面只有一线光，光里没有东西在动。等你看得眼睛发酸，那线光里浮起一点灰，慢慢地落下去。"
+    },
+    "knock_on_the_queen_door": {
+      "meaning": "照字面敲一敲这道门",
+      "needs": [],
+      "changes": [],
+      "event": "$actor: knock(on=$target)",
+      "text": "（你抬手在门上敲了三下。她没有让开。）「谁？」——她问的时候看的是你的手，不是你的脸。（过了很久，她才把手从门环上挪开一点，又按回去。）"
     },
     "open_hands": {
       "meaning": "把手摊开给她看——她要问的就是这个",
@@ -1482,7 +1626,7 @@
       "meaning": "被赶开过一次之后再敲这道门（她记得你，所以更难；但门没有关死）",
       "needs": [],
       "changes": [],
-      "event": "$actor: beg_queen(on=$target, result=$outcome)",
+      "event": "$actor: beg_queen_after_the_warning(on=$target, result=$outcome)",
       "check": {
         "attribute": "charm",
         "difficulty": 11
@@ -1516,6 +1660,9 @@
           },
           {
             "fact": "not queen_lets_you_in(player)"
+          },
+          {
+            "fact": "not queen_will_hear_you_again(player)"
           }
         ]
       }
@@ -1649,7 +1796,7 @@
           ]
         },
         "failure": {
-          "text": "门洞里那个人盯着你看了很久，最后把横杆推开，往旁边挪了半步。\"……行吧。\"（说完，眼睛落回门洞深处。）\"进去。但别让我在里头看见你第二次。\"",
+          "text": "你说完，他没有回答。他往门洞里侧看了一眼，抬手把横杆推到底——不是让开，是不想再听你说第二遍。\n「进去。」他很轻地说。（他的手一直按在腰间那本册子上。你走过他身边的时候，听见册子的皮面被翻开。）",
           "changes": [
             {
               "now": "castle_gate_passed(player)"
@@ -1736,7 +1883,7 @@
       },
       "outcomes": {
         "success": {
-          "text": "他看了你一会儿，把绳头在手上绕了一圈，又松开。（你没有说得很漂亮，只是把为什么该去说清楚了。）\"上来吧。\"他说。\"今天我不收你的。\"",
+          "text": "他看了你一会儿，把绳头在手上绕了一圈，又松开。（你没有说得很漂亮，只是把为什么该去说清楚了。）\"上来吧。\"他说。\"今天这趟不收你的。\"（他弯腰解绳，一边解一边说：）\"只到对岸。往上游我不去——那不是钱的事，是有人打了招呼。\"",
           "changes": [
             {
               "now": "ferries_free(player)"
@@ -1753,7 +1900,7 @@
           ]
         },
         "partial": {
-          "text": "他让开了，但没有说不要钱。\"先上来。\"（船离岸之后他才说：）\"下次你帮我个忙。\"",
+          "text": "他让开了，但没有说不要钱。\"先上来。\"（船离岸之后他才说：）\"这趟钱我不收。下次你帮我做件事，两清。\"（他往上游看了一眼，没再说下去。）",
           "changes": [
             {
               "now": "ferries_free(player)"
@@ -1767,7 +1914,7 @@
           ]
         },
         "failure": {
-          "text": "他没有抬头。\"船不是白坐的。\"（他把手伸出来，掌心朝上。）\"硬币。一枚就够——放到我手里，我就解绳。\"",
+          "text": "他没有抬头。\"船不是白坐的。\"（他把手伸出来，掌心朝上。）\"硬币。一枚就够——放到我手里，我就解绳。\"（他顿了顿，把手往上游那边抬了一下。）\"往上是另一回事。那个给多少钱我都不去。\"",
           "changes": [
             {
               "now": "asked_and_refused(player)"
@@ -1826,6 +1973,33 @@
         }
       }
     },
+    "put_salt_in_the_bowl": {
+      "meaning": "把她的盐往那只碗里放一撮（碗底那圈白印就是盐留下的）",
+      "needs": [],
+      "changes": [
+        {
+          "now": "the_bowl_holds_her_salt(player)"
+        }
+      ],
+      "event": "$actor: put_salt_in_the_bowl(on=$target)",
+      "text": "（你把盐袋口捏松，往碗里倒了一撮。盐落下去的声音很轻。碗底那圈白印被盖住了，碗沿上的缺口正好卡住一撮，没洒出来。）"
+    },
+    "bring_the_bowl_back": {
+      "meaning": "把装了盐的碗端回去给她",
+      "needs": [],
+      "changes": [
+        {
+          "now": "knows(player, secret:ritual_cure)"
+        },
+        {
+          "set": "holder",
+          "of": "item:witch_bowl",
+          "to": "char:witch"
+        }
+      ],
+      "event": "$actor: bring_bowl_back(to=$target)",
+      "text": "（她伸手把碗接过去，用两根手指在碗底抹了一下，看指头。）\n「第一句：押下去的那样东西，得原样还回去。不是还给人，是还给那个地方。」（她把碗收进门里，另一个手已经把门按上了。）「湖。」她说，「岸边那块平石，上头两个窝。有人在那儿跪了半辈子，跪出来的窝比你脚还深。」（门关上了。）「东西搁在中间。」"
+    },
     "beg_witch": {
       "meaning": "在她报出价钱之前，先求她把规矩说一半",
       "needs": [],
@@ -1845,7 +2019,7 @@
       },
       "outcomes": {
         "success": {
-          "text": "她把豆子放下，看了你很久。\"……好。我告诉你一句：拿东西换来的，就得拿东西换回去。剩下的你自己想。\"",
+          "text": "她把豆子放下，看了你很久。\"……好。我告诉你一句：二十一年前有人拿东西换了一场雨。（她的手指伸出来，朝湖那边点了一下，又收回去。）那样东西现在还在。它要回的，是它被拿走的地方，不是谁的手里。剩下的你自己想。\"",
           "changes": [
             {
               "now": "knows(player, secret:ritual_cure)"
@@ -1864,7 +2038,7 @@
           ]
         },
         "failure": {
-          "text": "她连头都没抬。\"你先替我办件事。\"（她把一只空碗推到门口，碗底朝下。）你站着没走。她终于抬眼，看的是那只碗，不是你：\"碗端回来的时候，我再跟你说第一句。现在说，你也不懂。\"",
+          "text": "她连头都没抬。\"你先替我办件事。\"（她把一只空碗推到门口，碗底朝下。）你站着没走。她终于抬眼，看的是那只碗，不是你：\"碗端回来，我再开这个口。现在说，你也不懂。\"",
           "changes": [
             {
               "now": "witch_set_you_a_task(player)"
@@ -1873,12 +2047,67 @@
         }
       }
     },
+    "ask_who_else_was_there": {
+      "meaning": "问他那一夜岸上还有谁",
+      "needs": [],
+      "changes": [
+        {
+          "now": "priest_named_the_other_one(player)"
+        }
+      ],
+      "event": "$actor: ask_who_else(on=$target)",
+      "text": "（他把手从膝上抬起来，朝门那边指了一下，又放下。）那天岸上不止我一个。还有一个，穿的是宫里人的衣裳，站得比我更靠水。（他停了停。）脸我看不清。我那时候低着头。"
+    },
+    "ask_about_the_cloth": {
+      "meaning": "问祭坛下面那块布，和他动过的那块坑",
+      "needs": [],
+      "changes": [
+        {
+          "now": "priest_told_you_where_the_cloth_went(player)"
+        }
+      ],
+      "event": "$actor: ask_about_the_cloth(on=$target)",
+      "text": "「里面那件东西不是我放的，也不是我收的。」他说，「城里一年送下来一回，存在这儿。轮到我看的时候，布已经摊开了。」「布还在这儿。我每天叠它。」"
+    },
+    "ask_what_he_will_do": {
+      "meaning": "问他往后打算怎么办",
+      "needs": [],
+      "changes": [
+        {
+          "now": "priest_said_he_will_stay(player)"
+        }
+      ],
+      "event": "$actor: ask_what_he_will_do(on=$target)",
+      "text": "（他没有马上答。）「我不走。」他说，「这一层我跪着。走了，就没人跪了。」"
+    },
+    "ask_about_the_bridge_he_read": {
+      "meaning": "信里写着「过了桥」「桥上有东西」：问他那是什么",
+      "needs": [],
+      "changes": [
+        {
+          "now": "priest_told_you_about_the_bridge(player)"
+        }
+      ],
+      "event": "$actor: ask_about_bridge(on=$target)",
+      "text": "「桥上有什么，我不知道。」他把手按在膝盖上。「我只知道那封信不是头一封。这些年从这儿往北走、没回来的人，我替他们点过不止一支蜡烛。」（他往门那边看了一眼。）「巴托带着他们过的桥。人没回来，他没回头。你去桥下看——过桥的人不敢停的地方，桥底下有人停过。」"
+    },
+    "tell_the_priest_about_the_village": {
+      "meaning": "先把村里这几天的事说给他听，再看他怎么接",
+      "needs": [],
+      "changes": [
+        {
+          "now": "you_told_the_priest_about_the_village(player)"
+        }
+      ],
+      "event": "$actor: tell_about_village(on=$target)",
+      "text": "（你蹲下来，把村里这几天的事说给他听。他没有打断，一直等你说完。）「旗是王的东西。」他说，「摘旗的人不是在偷那块布。他是在等人发觉。」（他往门那边看了一眼，门是关着的。）「这村里的事，一件一件都连着上头。你要是打算接着问，」他把手放回膝盖上，「就问我。问得对，我才答得出来。」"
+    },
     "ask_the_priest_again": {
       "meaning": "已经知道了，再来找他：这次他不再讲一遍那一夜",
       "needs": [],
       "changes": [],
       "event": "$actor: ask_priest_again(on=$target)",
-      "text": "（他没有再讲一遍。他把手在膝上放了很久，才开口。）「你已经知道了。……那你回来，不是来问那一夜的。」（他抬眼看你。）「你要问别的，就问。我在这儿跪了二十一年，不怕人问。」"
+      "text": "（他没有再讲一遍。他把手在膝上放了很久，才开口。）「你已经知道了。……那你回来，不是来问那一夜的。」（他抬眼看你。）「别的事可以问。这一屋里的，哪一件都行。」"
     },
     "plead_priest": {
       "meaning": "求他把那一年的事说出来",
@@ -1899,7 +2128,7 @@
       },
       "outcomes": {
         "success": {
-          "text": "你在他旁边跪下来，没有先开口。（他侧过脸看了你一眼，又转回去。）……过了很久，他把手从膝上放下来。「你想问的那件事，」他说，「我不知道该从哪儿说起。你问吧。」\n（你问：王上是怎么睡着的。）「我送他到水边。他跪下，我在他后面三步远的地方站着。水里有东西上来跟他说话——我听不见，只看见他的肩在抖。后来他自己站起来，走回岸上，一句话也没说，就再没醒过。那天下雨，一直下到今天。」（他把手放回膝上。）「我没有拦。我那时候以为，拦了会更糟。」",
+          "text": "你在他旁边跪下来，没有先开口。（他侧过脸看了你一眼，又转回去。）……过了很久，他把手从膝上放下来。「你想问的那件事，」他说，「我不知道该从哪儿说起。你问吧。」\n（他没有等你问。）「我送他到水边。他跪下，我在他后面三步远的地方站着。水里有东西上来跟他说话——我听不见，只看见他的肩在抖。后来他自己站起来，走回岸上，一句话也没说，就再没醒过。那天下雨，一直下到今天。」（他把手放回膝上。）「我没有拦。我那时候以为，拦了会更糟。」",
           "changes": [
             {
               "now": "priest_told_you(player)"
@@ -2233,7 +2462,10 @@
         }
       ],
       "shown_when": {
-        "fact": "not holder(item:iron_ingot, player)"
+        "any": [
+          { "fact": "at(item:iron_ingot, loc:market_east)" },
+          { "fact": "holder(item:iron_ingot, char:iron_monger)" }
+        ]
       },
       "changes": [],
       "event": "$actor: haggle_iron()",
@@ -2280,8 +2512,13 @@
           ]
         },
         "failure": {
-          "text": "他笑了一下，把铁锭往里收了收。（他报了个比刚才更高的价。）你看，这东西现在更值钱了。",
+          "text": "他笑了一下，把铁锭往里收了收。（他报了个比刚才更高的价，报得很慢，一个字一个字，像念给你记。）你要，就按这个数来。",
           "changes": [
+            {
+              "set": "holder",
+              "of": "item:iron_ingot",
+              "to": "char:iron_monger"
+            },
             {
               "now": "roup_price_went_up(player)"
             }

@@ -489,12 +489,16 @@ function ownFearsAreAskable(game) {
     if (!say) continue
     step(say.id)
     step('t:ask')
-    if (!step('p:ask.fear')) continue
-    const who = localChoices().choices.find(choice => String(choice.id).endsWith(person.id))
-    if (who) step(who.id)
+    if (!step('p:ask.fear') || !step(`w0:${person.id}`)) {
+      problem('fear 候选', `${game.world.name(person.id)} 的开放恐惧问句选不到`)
+      continue
+    }
     const ids = localChoices().choices.map(choice => String(choice.id).replace(/^w\d+:/, ''))
-    const missing = fears.filter(item => !ids.includes(item))
+    const missing = fears.filter(item => item !== 'dread:nothing_at_all' && !ids.includes(item))
     if (missing.length) problem('fear 候选', `${game.world.name(person.id)} 自己怕的 ${missing.join('、')} 不在他的候选里（确认式的问题问不出来）`)
+    if (ids.includes('dread:nothing_at_all')) problem('fear 候选', `${game.world.name(person.id)} 把「什么都没有」列为害怕对象`)
+    const open = step('w1:?')
+    if (!open?.replies?.length) problem('fear 候选', `${game.world.name(person.id)} 的开放恐惧问句没有回复`)
   }
 }
 
@@ -1194,7 +1198,10 @@ function repeatingAnObservationIsFree(game) {
   if (!choose('read')) return
   if (step() === before) problem('重复观察', '第一次读告示就没花时间——那观察变成免费的了')
   const readOnce = step()
-  if (!choose('read')) return
+  const reread = choose('read')
+  if (!reread) return
+  const notice = game.world.things.get('item:village_notice')
+  if (!reread.text.includes(notice.text)) problem('重复观察', '第二次读告示没有显示告示原文')
   if (step() !== readOnce) problem('重复观察', '同一段字读第二遍又吃了一拍——review 第 2 轮点名的那件事')
   if (!choose('look')) return
   const looked = step()
@@ -1244,6 +1251,62 @@ function cancellingSaysTheRightThing(game) {
   coverage['取消说了什么'] = 2
 }
 
+function adjacentBlockerKeepsEncounter(game) {
+  const start = game.get(game.newGame(1))
+  setValueFact(start, 'at', 'player', 'loc:pinewood_old')
+  const approach = chooseOf(game, game.add(start), 'move:east')
+  let state = approach.state
+  let checked = 0
+  const strategies = game.world.behaviors.encounters['char:grey_wolf']
+  const label = action => strategies.find(strategy => strategy.does === action)?.label
+  for (const action of ['stare_down', 'grapple']) {
+    const choice = resolveChoice(choicesOf(game, state).choices, label(action))
+    if (!choice) {
+      problem('相邻遭遇', `挡路的灰狼没有给出 ${action}`)
+      break
+    }
+    const before = structuredClone(game.get(state))
+    before.dice = 1
+    const attempt = chooseOf(game, game.add(before), choice.id)
+    state = attempt.state
+    checked++
+    const menu = choicesOf(game, state)
+    if (!attempt.text.includes('没成') || attempt.text.includes('灰狼走开了。') ||
+        menu.mode !== 'menu' || !resolveChoice(menu.choices, label('grapple'))) {
+      problem('相邻遭遇', `${action} 的失败档没有让玩家继续面对灰狼`)
+    }
+  }
+  coverage['相邻遭遇失败'] = checked
+  if (checked !== 2) return
+
+  const retreat = resolveChoice(choicesOf(game, state).choices, label('back_away'))
+  if (!retreat) { problem('灰狼撤退', '灰狼扑过来后没有撤退选项'); return }
+  for (const [dice, result] of [[2, '成了'], [1, '勉强']]) {
+    const before = structuredClone(game.get(state))
+    before.dice = dice
+    const escaped = chooseOf(game, game.add(before), retreat.id)
+    const escapedState = game.get(escaped.state)
+    if (!escaped.text.includes(result) || escaped.text.includes('灰狼走开了。') ||
+        whereIs(escapedState, 'player') !== 'loc:pinewood_mouth' ||
+        escapedState.facts.includes('wolf_charged(player)')) {
+      problem('灰狼撤退', `${result}后应退回林口并结束本次扑击`)
+      continue
+    }
+
+    const returned = chooseOf(game, escaped.state, 'move:south')
+    const legacy = structuredClone(game.get(returned.state))
+    addFact(legacy, 'wolf_charged(player)')
+    for (const returnState of [returned.state, game.add(legacy)]) {
+      const retry = chooseOf(game, returnState, 'move:east')
+      const menu = choicesOf(game, retry.state)
+      if (whereIs(game.get(retry.state), 'player') !== 'loc:pinewood_old' ||
+          !resolveChoice(menu.choices, label('stare_down')) || resolveChoice(menu.choices, label('grapple'))) {
+        problem('灰狼撤退', `${result}后折返应重新对峙，旧存档也应清掉上一次扑击`)
+      }
+    }
+  }
+}
+
 // ---- 跑 ----
 
 const gameA = await createGame()
@@ -1277,6 +1340,7 @@ newsDoesNotDropInOnOtherActions(gameA)
 payingOneOfAStackTakesOne(gameA)
 greetingsArriveOneBeatLater(gameA)
 repeatingAnObservationIsFree(gameA)
+adjacentBlockerKeepsEncounter(gameA)
 cancellingSaysTheRightThing(gameA)
 readingLeavesATrace(gameA)
 noDuplicateMenuActions(gameA)

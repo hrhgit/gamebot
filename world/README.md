@@ -24,7 +24,9 @@ node play.mjs --scene      → 只打印当前场景和选项（脚本、试玩�
 `node checks/a2-stats.mjs`（数值：三档文案齐不齐、每种属性有没有涨的路、成功率表）、
 `node checks/a2-outcomes.mjs`（**每一道判定的三档**：都掷得出来吗、三档之后世界是不是真的不一样、三档各自有没有后果）、
 `node checks/a2-lake.mjs`（**支线「石滩上的名字」**：说给她听 / 带她走 / 不管她 三种收场 + 一条失败路线，都从开局走一遍）、
+`node checks/a2-roadside.mjs`（**「路上的事」**：12 个地方、17 段痕迹（官道南段／岔口／矮坡／南边小路各两段，白天与夜里/清早与傍晚；村道东头／广场东头／广场中央／官道南口各一段；井台与沼泽边缘两段回声；城里三处——城墙西段白天/夜里两种光、教堂门前夜里的蜡）按时辰出现、只说一次）、
 `node checks/a2-voice.mjs`（**动作有没有反应**：把玩家放到每个地方、点开每样东西真做一遍，反馈只有「你摸了摸狗」这种复述动作的列出来）、
+`node checks/a1-unread-items.mjs`（**物件没人读**：世界里放着一件东西、全库没有一处提到它——报告，不判错）、
 `node checks/a1-worst.mjs`（**最差玩法**：只走路、不说话、不拿东西，能不能走到一个结局、中途会不会卡死）、
 `node checks/a1-props.mjs`（东西完不完整：能读的有没有字、能拿的有没有描写、每样有没有名字）、
 `node checks/a1-rewards.mjs`（支线奖励有没有人跟进：拿到的东西，有没有人因为它说别的话）、
@@ -48,14 +50,26 @@ node play.mjs --scene      → 只打印当前场景和选项（脚本、试玩�
 `node checks/a1-stable.mjs`（小事件「那一格一直空着」：马没了 → 不是北边 → 铺上干草）
 `node checks/a1-knot.mjs`（小线「桥栏上那个结」：桥栏的新结 → 老柯认得不是本地打法）
 `node checks/a1-kitchen.mjs`（小事件「数到三百」：小厨娘蓟数着总管站了多久）
-`node checks/a1-zhou.mjs`（「车是我借的」：他三天后自己赶车走了，村口只留两道车辙）
+`node checks/a1-zhou.mjs`（「车是我借的」：他三天后自己赶车走了，村口只留两道车辙；村西那块碑读过之后他才说那是他娘的）
+`node checks/a1-sealed-door.mjs`（南街那扇钉死的门：门口的靴子、门板上的钉子，玛尔塔和老柯各说一半）
+`node checks/a1-inn-bed.mjs`（后堂那张床：床板上的道道停在三十七——老柯在数日子，和御医那本记录是一个数）
+`node checks/a1-know-pool.mjs`（知道得越多，说得出的不能越少：塞满 12 件内情之后，问贝恩/洛恩「知道什么」仍然 57 项、那件事还在里面）
+`node checks/a1-unread-items.mjs`（物件没人读：谁都没有看过、拿过、读过的那些东西——报告，不判错）
+`node checks/a1-ti-paper.mjs`（一张干纸：给小蒂 → 她描出告示上被雨泡糊的「本年缓，明春并征」→ 老柯把它讲明白）
 `node checks/a1-chip.mjs`（小事件「最后那张桌子」：客栈伙计奇普说的那只永远满着的杯子）
-`node checks/a2-lantern.mjs`（**支线「舱口那盏灯」**：守着 / 拿走 / 不管 三种收场 + 一条失败路线，都从开局走一遍）
+`node checks/a2-lantern.mjs`（**支线「舱口那盏灯」**：守着 / 拿走 / 不管 三种收场 + 一条失败路线，都从开局走一遍；**收场之后回来还能看见的几处**也在这条里断言）
 `node checks/a1-heading.mjs`（洛德记下你要去的地方：说了要记、下次见面会核对）
 `node checks/a1-stations.mjs`（主线两站的凭据：每站至少三条路，每条拿得到、有人读）
+`node checks/a1-carrying-news.mjs`（把村里的事讲给布兰听：嘴 +1 一次、三件凑齐脑子 +1 一次，同一件事讲第二遍不涨）、
+`node checks/a1-secret-price.mjs`（卖真相那条路的价：多知道一件，钱就不一样——三枚 vs 十二枚，钱真的进背包）、
+`node checks/a1-priest-bridge.mjs`（村里查到的被带到王上身上：失旗 → 布兰反问 → 城里让人摘的 → 他自己说出那一夜；不用掷骰的第二条路；9 段）
 `node checks/a1-stats.mjs`（数值：带判定的动作、一次随机走里的成长、四种属性有没有各自的活路）、`node checks/a1-fixed.mjs`（清单，不判红：固定文字里"一直/永远/从来不"这类**关于人的断言**——`desc` 第一句 + `persona` 全句；主语是人、玩家又可能改变这件事的，改成"此刻"或交给规则）
 `node checks/a1-layers.mjs`（口吻数据里写了但没有任何规则会说的句子）、
 `node checks/a1-text.mjs`（玩家看到的文字里有没有生 id、没填的模板、兜底词）。
+node checks/a1-brackets.mjs   玩家看到的每一段字里左括号与右括号必须一样多（试玩 47：旁白没关括号）
+node checks/a1-tell-where.mjs 说得出见过的东西（稻草人在西野）+ 去过的地方不会被词池截掉
+node checks/a1-bridge-toll.mjs 石桥买路钱（面对面那条路）：有选项 / 钱真的从手上扣 / 付完路真的开
+node checks/a1-bridge-walk.mjs 石桥买路钱（**照玩家的走法**：从前一格被挡住时付钱；不用瞬移）
 
 走路的时候能做的事：四个方向的走、面对跟前的人或东西（F）、**站一会儿（算一拍，时间会往前走）**、
 手上拿着东西时还有一项「你手上（N 件）」——点开是手上的每一样，可以打量、放下、交给别人。
@@ -135,11 +149,12 @@ node checks/b2-deserter.mjs 支线「一个逃兵该不该回去」：交出去 
 node checks/b4-queen.mjs    支线「她每天叠的那件外袍」：替她瞒 / 让她说出去 / 你替她担，三个入口三种收场各走一遍
 node checks/b5-patient.mjs  支线「药市的一天」：御医破例 / 苔丝赊半副 / 走开再回来，三种收场 + 一条失败路线
 node checks/b6-soldier.mjs  支线「数到二十一」：刻完还给他 / 刻完自己留着 / 不管，三种收场 + 空手刻不动
-node checks/a2-granary.mjs  支线「空仓」：揭发 / 替他遮 / 不管（铺子被钉、恩德按了手印）三种收场 + 一条失败路线
+node checks/a2-granary.mjs  支线「空仓」：揭发 / 替他遮 / 不管（铺子被钉、恩德按了手印）三种收场 + 一条失败路线 + 收印 / 揭发之后不接印 / 三样东西各问一句
 node checks/a2-lost.mjs     支线「被留下的那个人」：带他回来 / 只把话带回来 / 沼泽把他收回去 + 一条失败路线
-node checks/a2-lantern.mjs  支线「舱口那盏灯」：守着 / 拿走 / 不管，三种收场 + 一条失败路线（拿走之后回头也守不成）
+node checks/a2-lantern.mjs  支线「舱口那盏灯」：守着 / 拿走 / 不管，三种收场 + 一条失败路线（拿走之后回头也守不成）+ 收场之后回来能看见的几处
 node checks/a1-slots.mjs    说话的空够不够：每句至少 3 个空、每空至少 3 个选项
 node checks/a1-story.mjs    主线七段 + 五个结局 + 夜路 + 王后门路 + 支线奖励链
+node checks/a1-ways.mjs     DIRECTION 第 1 条：每一道门（story/base.json 的 next_when）由几处世界上的东西推开（独木桥/死门会红）
 node checks/a1-layers.mjs   口吻数据里写的每一句，规则里真的接住了吗
 node checks/a1-text.mjs     玩家看到的字：生 id、没填的模板、连续标点、没翻译的谓词
 node checks/a2-play.mjs     **不瞬移**把整局当玩家走一遍：主线 + 五个结局（外加翻墙、御医记录、断约三条支路）
@@ -153,6 +168,7 @@ node checks/a2-voice.mjs    通用完成句清单：把玩家放到每个地方�
 node checks/a1-tiers.mjs    判定的三档要真的不同：失败档不能把成功档该给的东西全给了
 node checks/a1-noluck.mjs   每颗骰子都取失败档：从 road 到 castle 到 cause 到某个结局，还走得下去吗
 node checks/a2-lake.mjs     支线「石滩上的名字」：说给她听 / 带她走 / 不管她 三种收场 + 一条失败路线，都从开局走一遍
+node checks/a2-roadside.mjs   「路上的事」：12 个地方、17 段痕迹（含两段回声与城里三处），都按时辰出现、只说一次
                             （名字、发带、戒指、平石的窝四样互相对上，才走得通）
 node checks/a1-stats.mjs   数值：带判定的动作、一次随机走里的成长、四种属性有没有各自的活路
 node checks/a1-map.mjs     地图：从开局走得到几个地方、有没有“自己有出口却没人走进来”的段
@@ -166,3 +182,4 @@ node build/bundle.mjs       改完数据之后重新打包网页用的 world-dat
 ```
 
 运行环境会定时跑基础检查和 `checks/` 下的检查，结果写进 `records/checks.md`。
+

@@ -256,6 +256,23 @@ export function number(state, key) {
 // 没写夜景的地方，天黑时读这一句。它是“这一格没写夜景”的通知，不是哪一格的内容。
 const NIGHT_FALLBACK = '天黑着，看不清。近处的东西只剩个形状。'
 
+/**
+ * 一样东西的**第二层**字（`text`）：只有第一次看不清、第二次才看清的那一段。
+ *
+ * 它和 `desc` 是同一件东西的两层，所以**同一道 `descWhen` 闸门要管两层**——
+ * 不然会出现“人被带走了，第一层'她不在湖边'已经不出，第二层还在说'湖边有水声'”（b1 报的）。
+ * 闸门关着的时候两层都是空，调用方退到名字/兜底句。
+ */
+export function textOf(state, thing) {
+  if (!thing || typeof thing.text !== 'string') return ''
+  if (typeof thing.descWhen === 'string' && thing.descWhen) {
+    const negated = thing.descWhen.startsWith('not ')
+    const fact = negated ? thing.descWhen.slice(4) : thing.descWhen
+    if (hasFact(state, fact) === negated) return ''
+  }
+  return thing.text
+}
+
 export function descOf(state, thing) {
   if (!thing) return ''
   if (typeof thing.descWhen === 'string' && thing.descWhen) {
@@ -274,6 +291,8 @@ export function descOf(state, thing) {
     return desc
   }
   if (typeof desc !== 'object') return ''
+  const hour = number(state, 'hour(world)')
+  if (hour >= 19 && hour <= 20 && text(desc.dusk)) return desc.dusk
   // 夜里：这一段要是写了 `night`，就用它——**天黑的时候，白天的一切都该让位**。
   // 夜不是另一种访问次数，是另一种光，所以它排在 first/after/history 之前。
   if (hasFact(state, 'night(world)')) {

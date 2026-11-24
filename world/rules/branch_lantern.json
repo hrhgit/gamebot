@@ -35,6 +35,26 @@
     ]
   },
   {
+    "id": "lantern_the_oil_comes_from_outside",
+    "meaning": "顺着油花看过舱底之后（a3 的 follow_the_sheen_down）再打量灯：油是有人从船壳外头带进来倒的，不是舱里漫上来的——添油的人得走到船边上才够得着罐口",
+    "who": "item:wreck_lantern",
+    "when": { "saw": "player: look(on=$self)" },
+    "if": [
+      { "fact": "you_saw_the_small_handprints(player)" },
+      { "fact": "followed_the_sheen(player)" },
+      { "fact": "not you_noticed_the_oil_is_fresh(player)" }
+    ],
+    "then": [
+      {
+        "say": "{tell: player: look(on=$self)}",
+        "to": "player",
+        "narration": true,
+        "text": "（灯芯烧得很稳。油罐被人挪过，罐口新蹭了一圈泥。你顺着舱底那层油花想过来了：油不是从舱里漫上来的，是有人从船壳外头带进来倒的——那个人得先走到船边上，才够得着这个罐口。）（今天有人来过，不是昨天。）"
+      },
+      { "now": "you_noticed_the_oil_is_fresh(player)" }
+    ]
+  },
+  {
     "id": "lantern_you_look_at_it_because_it_is_night",
     "meaning": "没先打量灯、直接在夜里守：第一拍先让玩家看见灯罩上的手印（和打量灯同一条路），下一拍脚步才会来——不把两拍压成一拍",
     "who": "loc:swamp_wreck",
@@ -112,27 +132,6 @@
         "text": "（这一次你看清了。一只手从船沿下面伸上来，把灯罩扶正，又缩回去。手很小，手腕上有一道绳子勒过的红。他没有上来。水里有个声音在数数，数到七就停了。）"
       },
       { "now": "you_saw_who_comes_back(player)" }
-    ]
-  },
-  {
-    "id": "lantern_you_tend_it",
-    "meaning": "看过那只手之后还愿意伸手：把灯罩扶正、油罐挪到灯底下——这是“守着”的那一下，不是台词",
-    "who": "item:wreck_lantern",
-    "when": { "saw": "player: look(on=$self)" },
-    "if": [
-      { "fact": "you_saw_who_comes_back(player)" },
-      { "fact": "not you_tended_the_lamp(player)" },
-      { "fact": "not the_oil_ran_out(player)" },
-      { "fact": "at(item:wreck_lantern, loc:swamp_wreck)" }
-    ],
-    "then": [
-      {
-        "say": "{tell: player: look(on=$self)}",
-        "to": "player",
-        "narration": true,
-        "text": "（你把灯罩扶正，把油罐往灯底下挪了挪，接住那一线漏下来的油。灯芯烧得更稳，舱口那一圈亮得比刚才宽了些。）"
-      },
-      { "now": "you_tended_the_lamp(player)" }
     ]
   },
   {
@@ -224,11 +223,11 @@
   },
   {
     "id": "lantern_the_hold_is_dark_when_you_come_back",
-    "meaning": "拿走之后再回来站一会儿：舱口一直黑着（世界不责怪，只陈述）",
+    "meaning": "拿走之后回来等到拂晓：舱口一直黑着",
     "who": "loc:swamp_wreck",
-    "when": { "tick": true },
+    "when": { "saw": "player: wait(at=loc:swamp_wreck)" },
     "if": [
-      { "fact": "at(player, loc:swamp_wreck)" },
+      { "compare": "hour", "of": "world", "op": "=", "to": 5 },
       { "fact": "the_wreck_has_been_dark_since(player)" },
       { "fact": "not at(item:wreck_lantern, loc:swamp_wreck)" },
       { "fact": "not you_came_back_to_the_dark_hold(player)" }
@@ -419,11 +418,13 @@
         ]
       }
     ],
-    "then": [ { "add": "lantern_nights", "of": "player", "by": 1 } ]
+    "then": [
+      { "add": "lantern_nights", "of": "player", "by": 1 }
+    ]
   },
   {
     "id": "lantern_the_oil_runs_out",
-    "meaning": "八拍之后油尽：没人添油，灯自己灭——世界自己往前走，不惩罚玩家",
+    "meaning": "第 8 夜之后油烧干了：忽然亮一下、又暗下去——地方规则只在玩家站在这一格时才跑，不必再判在场",
     "who": "loc:swamp_wreck",
     "when": { "tick": true },
     "if": [
@@ -477,7 +478,7 @@
       {
         "say": "{greet stare: $what}",
         "to": "player",
-        "text": "（她看了一眼你的手，没有问。）你拿了那盏灯。（她把盆端起来。）那盏灯不是给活人照路的，是给回来的人认地方的。你要是拿走了，就别再回去——回去也没有用。"
+        "text": "（她看了一眼你的手，没有问。）你拿了那盏灯。（她把盆端起来。）拿就拿吧。只是灯挪了地方，回来的人就得从头摸一遍——摸到天亮，摸不着，他就不数了。"
       },
       { "now": "morja_knows_you_took_the_lamp(player)" }
     ]
@@ -602,7 +603,7 @@
       {
         "say": "{greet stare: $what}",
         "to": "player",
-        "text": "（她看着你的手，没有问那盏灯。）他上来了，你看见了。那你还拿走它。（她把豆子倒回袋子里。）灯不是给他照路的，是给他认地方的。他会再摸回来，只是会更慢——你要有本事，就哪天把它放回去。"
+        "text": "（她看着你的手，没有问那盏灯。）他上来了，你看见了。那你还拿走它。（她把豆子倒回袋子里。）他会再摸回来，一次比一次慢。你要是改主意，就趁他还认得出那截船帮的时候放回去。"
       },
       { "now": "morja_knows_what_taking_it_cost(player)" }
     ]
@@ -631,6 +632,8 @@
     "who": "char:waiting_woman",
     "when": { "tick": true },
     "if": [
+      { "fact": "at(player, $place)" },
+      { "fact": "at($self, $place)" },
       { "fact": "the_child_came_up(player)" },
       { "fact": "not she_said_what_she_waits_for(player)" }
     ],
@@ -639,7 +642,7 @@
         "say": "{tell: player: wait(at=loc:east_bank_wharf)}",
         "to": "player",
         "narration": true,
-        "text": "（她低头看了看自己那只包袱，把针从衣襟上取下来，又别回去。）「渡口夜里冷。谁坐在那儿都得裹着。」（她把包袱往身边挪了挪。）「我等船。等了三年。」"
+        "text": "（她低头看了看自己那只包袱，把针从衣襟上取下来，又别回去。）夜里冷。坐着更冷——这条腿坐久了是木的。（她把包袱往身边挪了挪。）我等船。等了三年。"
       },
       { "now": "she_said_what_she_waits_for(player)" }
     ]
@@ -655,11 +658,7 @@
       { "fact": "not she_heard_counting_on_the_water(player)" }
     ],
     "then": [
-      {
-        "say": "{tell: $who: look(on=$self)}",
-        "to": "player",
-        "text": "（她没有回头。她的手按在包袱上，拇指来回搓着绳头。）昨天夜里水上有数数的声音。数到七就停。我听见了。"
-      },
+      { "say": "{tell: $who: look(on=$self)}", "to": "player", "text": "（她没有回头。她的手按在包袱上，拇指来回搓着绳头。）昨天夜里水上有数数的声音。数到七就停。我听见了。" },
       { "now": "she_heard_counting_on_the_water(player)" }
     ]
   },
@@ -679,7 +678,7 @@
         "say": "{tell: player: wait(at=loc:east_bank_wharf)}",
         "to": "player",
         "narration": true,
-        "text": "（渡口空着。包袱不在，石头上只剩一圈压过的印子。有人说她往上游走了，这会儿在河滩那边坐着。）"
+        "text": "（渡口空着。包袱不在，石头上只剩一圈压过的印子。昨儿在客栈有人说她往上游走了，这会儿在河滩那边坐着。）"
       },
       { "now": "you_heard_where_she_went(player)" }
     ]
@@ -695,11 +694,7 @@
       { "fact": "not she_heard_about_the_knots(player)" }
     ],
     "then": [
-      {
-        "say": "{greet stare: $what}",
-        "to": "player",
-        "text": "（她低头看了看自己的包袱。包袱上是两个结，结在侧面。）……你说，那绳子上打了几个结？（她把手按在包袱上，没有等你答。）"
-      },
+      { "say": "{greet stare: $what}", "to": "player", "text": "（她低头看了看自己的包袱。包袱上是两个结，结在侧面。）……你说，那绳子上打了几个结？（她把手按在包袱上，没有等你答。）" },
       { "now": "she_heard_about_the_knots(player)" }
     ]
   },
@@ -735,7 +730,7 @@
       {
         "say": "{greet stare: $what}",
         "to": "player",
-        "text": "（她停下手里的活。）灭了？（她把豆子一颗一颗捡回盆里。）那就找不着了。那盏灯不是照路的，是让人认得回来的那一点亮。（她没有抬头。）你站着看了它那么多天，也没给它添一口油。"
+        "text": "（她停下手里的活。）灭了？（她把豆子一颗一颗捡回盆里。）灯里的油是有数的。我这儿听不见它，可我知道——一勺一勺喂着，才亮那么多夜。喂的人不来了，它就烧干了。（她没有抬头。）"
       },
       { "now": "morja_knows_the_light_went_out(player)" }
     ]
@@ -750,11 +745,7 @@
       { "fact": "not morja_knows_he_came_up(player)" }
     ],
     "then": [
-      {
-        "say": "{greet ponder: $what}",
-        "to": "player",
-        "text": "（她往东边看了一眼。）他上来了。（她把盆推到一边。）灯还亮着，他就不怕。你要是哪天把灯挪了地方，他就又得从头摸回来。"
-      },
+      { "say": "{greet ponder: $what}", "to": "player", "text": "（她往东边看了一眼。）他上来了。（她把盆推到一边。）灯还亮着，他就不怕。你要是哪天把灯挪了地方，他就又得从头摸回来。" },
       { "now": "morja_knows_he_came_up(player)" }
     ]
   },
@@ -772,7 +763,7 @@
         "say": "{tell: player: drop(thing=item:wreck_lantern)}",
         "to": "player",
         "narration": true,
-        "text": "（你把灯挂回舱口。火苗抖了很久，才又站稳。你在船边等到天亮，水里没有再数数。走的时候回头看了一眼——那一点亮还在，给下一个走到这里的人。）"
+        "text": "（你把灯挂回舱口。火苗抖了很久，才又站稳。你在船边等到天亮，水里没有再数数。走的时候回头看了一眼——那一点亮还在。）"
       },
       { "now": "you_put_the_lamp_back(player)" }
     ]
@@ -788,11 +779,7 @@
       { "fact": "not morja_knows_you_put_it_back(player)" }
     ],
     "then": [
-      {
-        "say": "{greet ponder: $what}",
-        "to": "player",
-        "text": "（她往东边看了一眼。）放回去了？（她把盆端起来。）灯是给回来的人认地方的。他这一夜没认出来，下一个人会。"
-      },
+      { "say": "{greet ponder: $what}", "to": "player", "text": "（她往东边看了一眼。）放回去了？（她把盆端起来。）那你今晚别站太近。他认灯，不认人。" },
       { "now": "morja_knows_you_put_it_back(player)" }
     ]
   },
@@ -810,7 +797,7 @@
         "say": "{tell: player: wait(at=loc:village_road_fork)}",
         "to": "player",
         "narration": true,
-        "text": "（岔口有人低声说：南边沼泽里前几夜有灯。不是船上带的，是挂在船壳子上的，天亮才灭。从南野那条小路进去，走到脚底下发软的地方。说的人不肯多讲。）"
+        "text": "（昨儿夜里，三只鸦客栈里有人说起南边沼泽：前几夜有灯，不是船上带的，是挂在船壳子上的，天亮才灭。那人说到「从南野那条小路进去，走到脚底下发软的地方」就停了，再问就走了。）"
       },
       { "now": "you_heard_about_the_lamp_from_the_village(player)" }
     ]
@@ -821,6 +808,8 @@
     "who": "char:child_ti",
     "when": { "tick": true },
     "if": [
+      { "fact": "at(player, $place)" },
+      { "fact": "at($self, $place)" },
       { "fact": "not you_heard_about_the_lamp_from_the_village(player)" },
       { "fact": "not you_saw_the_small_handprints(player)" }
     ],
@@ -863,9 +852,52 @@
       {
         "say": "{greet sigh: $what}",
         "to": "player",
-        "text": "（他把网放下，往东边抬了抬下巴。）河上看得见。沼泽最里头，夜里有一点亮，天亮就没了，挂在一截船壳子上。（他压低声音。）那种光不是给活人照路的。你要去，天亮前回来。"
+        "text": "（他把网放下，往东边抬了抬下巴。）河上看得见。沼泽最里头，夜里有一点亮，天亮就没了，挂在一截船壳子上。（他压低声音。）打鱼的不会把灯挂在那儿——照不着水面，还白费油。你要去，天亮前回来。"
       },
       { "now": "you_heard_about_the_lamp_from_the_water(player)" }
+    ]
+  },
+  {
+    "id": "lantern_the_lamp_is_tended_again",
+    "meaning": "放回去之后夜里再来：灯还亮着，灯罩扶正、油罐挪回灯底下、罐口又有新泥——他上来过，没让你看见",
+    "who": "loc:swamp_wreck",
+    "when": { "tick": true },
+    "if": [
+      { "fact": "at(player, loc:swamp_wreck)" },
+      {
+        "any": [
+          { "compare": "hour", "of": "world", "op": ">=", "to": 20 },
+          { "compare": "hour", "of": "world", "op": "<", "to": 6 }
+        ]
+      },
+      { "fact": "you_put_the_lamp_back(player)" },
+      { "fact": "at(item:wreck_lantern, loc:swamp_wreck)" },
+      { "fact": "not you_came_back_to_a_lamp_that_someone_tends(player)" }
+    ],
+    "then": [
+      {
+        "say": "{tell: player: wait(at=loc:swamp_wreck)}",
+        "to": "player",
+        "narration": true,
+        "text": "（夜里再来，灯还亮着。灯罩扶正了，油罐挪回灯底下，罐口又蹭了新泥。他没有上来。）"
+      },
+      { "now": "you_came_back_to_a_lamp_that_someone_tends(player)" }
+    ]
+  },
+  {
+    "id": "lantern_she_sees_the_light_again",
+    "meaning": "放回去之后再遇到等船的女人：河上又有亮光了——她说得出是从哪天夜里开始的",
+    "who": "char:waiting_woman",
+    "when": { "tick": true },
+    "if": [
+      { "fact": "at(player, $place)" },
+      { "fact": "at($self, $place)" },
+      { "fact": "you_put_the_lamp_back(player)" },
+      { "fact": "not she_saw_the_light_again(player)" }
+    ],
+    "then": [
+      { "say": "{tell: at($self, $place)}", "to": "player", "text": "（她朝东边看了一眼。）河上又有亮光了。前天夜里开始的。" },
+      { "now": "she_saw_the_light_again(player)" }
     ]
   }
 ]

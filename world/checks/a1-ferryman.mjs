@@ -152,6 +152,60 @@ let wharf
   }
 }
 
+// ---------- 四、埠头那只船桨箱：桨是刚才被拿出去的，他把为什么说出来 ----------
+{
+  let state = travel(game.start(74).state, 'loc:wharf')
+  if (where(state) !== 'loc:wharf') problem(`五：走不到埠头，停在 ${where(state)}`)
+  else {
+    // 「看里面」是引擎的 show 动作，不发事件——所以这一拍挂在"在埠头站一会儿"上。
+    state = toWalk(choose(state, '在这儿站一会儿') ?? state)
+    if (!has(state, 'you_saw_the_oar_was_out(player)')) problem('五：在埠头站了一拍，没有看见桨被拿出去过')
+    else {
+      say('五、埠头那半箱湿绳：箱盖没盖严，绳上还滴水，箱底两道槽里积的是水——桨被拿出去过，就是刚才。')
+      let jetty = travel(state, 'loc:wharf_jetty')
+      const talk = greet(jetty)
+      if (!has(talk.state, 'ferryman_said_why_the_oar_is_out(char:ferryman)')) problem('五：把桨的事带到栈桥，他没有说为什么不挡')
+      else if (!String(talk.text ?? '').includes('塞铁')) problem(`五：他说了，却没提桨柄上那块塞过的铁：${String(talk.text ?? '').split('\n').slice(1).join(' ')}`)
+      else say('五、格里姆：桨是他拿出来的——船不让往上走，桨搁在箱里就是给人拿去用的，谁想过去夜里自己会来拿；桨柄那道裂是往里塞铁塞的，塞了又抠走。')
+    }
+  }
+}
+
+// ---------- 六、广场那口井的井绳：断口是割的 ----------
+{
+  let state = travel(game.start(76).state, 'loc:square_well')
+  if (where(state) !== 'loc:square_well') problem(`六：走不到井台，停在 ${where(state)}`)
+  else {
+    const well = pick(toWalk(state), '村里的井')
+    if (!well) problem('六：井台点不到那口井')
+    else {
+      let opened = game.select(state, well.id).state
+      const look = pick(opened, '打量')
+      if (!look) problem(`六：井不能打量：${menu(opened).join(' / ')}`)
+      else {
+        const answer = game.select(opened, look.id)
+        state = toWalk(answer.state)
+        if (!has(state, 'you_looked_at_the_well_rope(player)')) problem('六：打量那口井，世界没有记下井绳不见了')
+        else if (!String(answer.text ?? '').includes('割')) problem(`六：那一拍没写出断口是割的：${String(answer.text ?? '').split('\n').slice(1).join(' ')}`)
+        else {
+          say('六、广场·井台：井绳不见了，钩子上留着一指长的绳头——断口是割的，不是磨断的；石头缝里还有新麻屑。')
+          // 七、拿到渡口：他身上还有两条 tick 规则排在前面，所以等几拍
+          let jetty = travel(state, 'loc:wharf_jetty')
+          let heard = ''
+          for (let i = 0; i < 5; i++) {
+            const step = choose(toWalk(jetty), '在这儿站一会儿')
+            if (!step) break
+            jetty = step
+            if (has(jetty, 'ferryman_said_whose_rope_it_was(char:ferryman)')) { break }
+          }
+          if (!has(jetty, 'ferryman_said_whose_rope_it_was(char:ferryman)')) problem('七：到栈桥站了几拍，格里姆没认那根绳')
+          else say('七、格里姆：那种麻绳是他晾网的同一批，上个月少了一卷；断口那么齐是「一刀」——摘旗那天早上，桥头地上也有麻屑，他没拾。')
+        }
+      }
+    }
+  }
+}
+
 console.log(lines.join('\n'))
 console.log(problems.length ? `\n问题 ${problems.length} 条：` : '\n两条收场加一条地方回声都走得通：船板底下的钱 / 那道新水痕。')
 for (const text of problems) console.log(`  · ${text}`)

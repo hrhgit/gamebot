@@ -278,8 +278,18 @@ if (dead.length) {
 
 // 反过来：读了但没人设（和 a1-say 的第五道重复，这里只报个数）
 // 动作名（give/look/take…）出现在 `saw` 模式里，是**事件**不是事实，别算成“读了没人设”。
+// 还有一类同名不同物：`event` 里那个名字（`tell_about_village`）也是**事件**——
+// 动作叫 `tell_the_priest_about_the_village`，`event` 叫 `tell_about_village`，
+// 只按 actions 的 key 收会把它漏成"读了没人设"（a1-337）。
 const actionNames = new Set()
-for (const data of behaviors.values()) for (const name of Object.keys(data.actions ?? {})) actionNames.add(name)
+for (const data of behaviors.values()) {
+  for (const [name, action] of Object.entries(data.actions ?? {})) {
+    actionNames.add(name)
+    const event = String(action?.event ?? '')
+    const named = /^(?:[^:]+:\s*)?([a-z_]+)\(/.exec(event.trim())
+    if (named) actionNames.add(named[1])
+  }
+}
 const unset = [...readers.keys()].filter(name => !name.startsWith('=') && !setters.has(name) && !ENGINE.has(name) && !actionNames.has(name))
 if (unset.length) console.log(`\n读了但没人设的：${unset.length} 种（${unset.join('、')}）`)
 

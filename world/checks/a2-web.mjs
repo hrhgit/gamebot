@@ -68,6 +68,24 @@ try {
   if (!buttons().length) problem('开局没有任何选项')
   if (!text(elements.get('map')).trim()) problem('小地图是空的')
 
+  // ---- 顶栏那一格“主线”：名字要来自故事数据，不能是网页里手抄的一份 ----
+  // （以前手抄过一次 `STAGE_CN`，加了阶段就对不上：试玩 33 屏幕写「拿戒指」，玩家早该去还了。）
+  const { parts: bundled } = await import('../web/world-data.js')
+  const stageNames = (bundled.story?.stages ?? []).map(stage => stage.name).filter(Boolean)
+  const stepLabel = elements.get('step').textContent
+  if (!stepLabel.startsWith('主线：')) problem('顶栏没显示主线这一段：玩家不知道自己在办哪件事')
+  else if (stageNames.length && !stageNames.some(name => stepLabel.includes(name))) {
+    problem(`顶栏的主线名「${stepLabel}」不在 story/base.json 的阶段名里（${stageNames.join('、')}）`)
+  }
+  // 按 ? 要把这一段要做的事说出来
+  press('?')
+  if (!logText().includes('主线 ·')) problem('按 ? 没有把这一段的目标说出来')
+  else {
+    // 屏幕上给玩家看的话里不能出现“玩家/格/拍”这种做游戏的人才用的词。
+    const goalLine = logText().split('\n').filter(line => line.includes('主线 ·')).at(-1) ?? ''
+    if (/玩家|属性点|[0-9]拍|一格/.test(goalLine)) problem(`按 ? 出来的那句话里有机制词：${goalLine.slice(0, 80)}`)
+  }
+
   const first = logText()
 
   // 走一步：按方向键

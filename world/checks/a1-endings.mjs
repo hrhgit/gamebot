@@ -111,6 +111,53 @@ for (const id of wanted) {
     problems.push('旧约了结之后再跪一次，平石没有回应——同一个动作在不同状态下应该有不同的回话')
 }
 
+// 谁手上有印：新人掌权之后，两个人都说自己有印，原来是两条规则都只判 ending(new_ruler)。
+// 交王后之后总管不该说「王印在我这儿」；交总管之后王后不该说「我在文书上用了印」。
+{
+  const game3 = await createGame()
+  const choices3 = state => game3.handle({ op: 'choices', state }).choices ?? []
+  const pick = (state, matcher) => {
+    const choice = choices3(state).find(matcher)
+    return choice ? game3.handle({ op: 'choose', state, choice: choice.id }) : null
+  }
+  const greet3 = (state, who) => {
+    let answer = pick(state, choice => choice.id === `open:${who}`)
+    if (!answer) return { state, text: '' }
+    state = answer.state
+    for (const step of ['说话', 't:greet']) {
+      answer = pick(state, choice => choice.id === step || choice.label === step)
+      if (!answer) return { state, text: '' }
+      state = answer.state
+    }
+    const template = choices3(state).find(choice => String(choice.id).startsWith('p:'))
+    if (template) state = game3.handle({ op: 'choose', state, choice: template.id }).state
+    const word = choices3(state).find(choice => String(choice.id).startsWith('w0:') && choice.id !== 'w0:?')
+    answer = word ? game3.handle({ op: 'choose', state, choice: word.id }) : null
+    if (!answer) return { state, text: '' }
+    state = answer.state
+    for (let i = 0; i < 6 && choices3(state).some(choice => choice.id === 'cancel'); i++) {
+      state = game3.handle({ op: 'choose', state, choice: 'cancel' }).state
+    }
+    return { state, text: answer.text ?? '' }
+  }
+  const afterNewRuler = (seed, place, holder) => {
+    const started = game3.newGame(seed)
+    const fresh = game3.get(started)
+    setValueFact(fresh, 'at', PLAYER, place)
+    fresh.facts.push('ending(story:main, ending:new_ruler)')
+    if (holder) setValueFact(fresh, 'holder', 'item:royal_seal', holder)
+    fresh.ui = { mode: 'walk' }
+    return game3.add(fresh)
+  }
+  const toQueen = greet3(afterNewRuler(101, 'loc:castle_hall', 'char:queen'), 'char:steward')
+  if (/王印在我这儿/.test(toQueen.text)) problems.push('王印交给了王后，总管还在说「王印在我这儿」——两个人的收场都说印在自己手上')
+  if (!/印不在/.test(toQueen.text)) problems.push('王印不在总管手上时，他没有说印在哪儿——玩家读不出交接')
+  const toSteward = greet3(afterNewRuler(102, 'loc:castle_hall', 'char:steward'), 'char:steward')
+  if (!/王印在我这儿/.test(toSteward.text)) problems.push('王印交给了总管，他反而不说自己手上有印了')
+  const queenElsewhere = greet3(afterNewRuler(103, 'loc:queen_chamber_door', 'char:steward'), 'char:queen')
+  if (/我在文书上用了印/.test(queenElsewhere.text)) problems.push('王印交给了总管，王后还在说「我在文书上用了印」')
+}
+
 for (const problem of problems) console.log(`  问题：${problem}`)
 console.log(problems.length ? `${problems.length} 个问题。` : '没有发现问题。')
 process.exitCode = problems.length ? 1 : 0

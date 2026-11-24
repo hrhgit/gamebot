@@ -7,7 +7,7 @@
 // 和 greeting（第一次见面那句）、greet（被搭话时的短反应）分开用：那两句是“说话”，
 // 这句是“手在做什么”。
 //
-//   node tools/gen-hands-rules.mjs
+//   node tools/gen-hands-rules.mjs [char:id]
 
 import { readFileSync, writeFileSync } from 'node:fs'
 
@@ -16,24 +16,34 @@ const examples = JSON.parse(readFileSync(new URL('../content/voice_examples.json
 const hands = examples.hands ?? {}
 const path = new URL('../rules/characters.json', import.meta.url)
 const doc = JSON.parse(readFileSync(path, 'utf8'))
+const only = process.argv[2]
+if (only && !hands[only]) throw new Error(`找不到手边动作：${only}`)
+
+const handsAt = { 'char:city_child': 'loc:city_fountain' }
 
 let added = 0
 let updated = 0
 let skipped = 0
 for (const [id, person] of Object.entries(characters)) {
+  if (only && only !== id) continue
   const line = hands[id]
   if (!line || !(person.traits ?? []).includes('person')) { skipped++; continue }
   const short = id.split(':')[1]
+  const place = handsAt[id]
   const rule = {
     id: `hands_${short}_when_looked_at`,
     meaning: `被打量时手边在做什么：${line}`,
     who: id,
     when: { saw: '$who: look(on=$self)' },
-    if: [{ fact: 'feels($self, $mood)' }],
-    then: [{ say: '{tell: feels($self, $mood)}', to: '$who', text: line, narration: true }],
-  }
-  if (!doc.rules.some(item => JSON.stringify(item.then?.[0]?.say ?? '').includes('feels($self, $mood)'))) {
-    // 保底不成立也没关系：下面按各人有没有 feels 事实决定
+    if: [
+      { fact: 'feels($self, $mood)' },
+      { fact: 'not hands_told($self)' },
+      ...(place ? [{ fact: `at($self, ${place})` }] : []),
+    ],
+    then: [
+      { say: '{tell: feels($self, $mood)}', to: '$who', text: line, narration: true },
+      { now: 'hands_told($self)' },
+    ],
   }
   const index = doc.rules.findIndex(item => item.id === rule.id)
   if (index >= 0) { doc.rules[index] = rule; updated++ } else { doc.rules.push(rule); added++ }

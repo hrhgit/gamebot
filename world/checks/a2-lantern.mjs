@@ -25,6 +25,58 @@ process.on('unhandledRejection', error => {
   process.exitCode = 2
 })
 
+// ---- 说明和检查对得上吗（b1 的习惯：说明里那张表要能反向当检查的索引）----
+// 依据文件 `records/branch-notes/a2-lantern.md`：里面每个 `lantern_*` 规则名，都得
+//   ① 在 `rules/branch_lantern.json` 里真的存在（改名/删掉之后说明不会变成骗人的）；
+//   ② 在这条检查里被断言过（写进检查但有那条规则说明验的人走不到、反过来也一样）。
+// 这条判据来自 b1 的教训：**只活在说明里的变化，和只活在检查里的变化，在体感上都等于不存在。**
+{
+  const { readFileSync, readdirSync } = await import('node:fs')
+  const notePath = new URL('../records/branch-notes/a2-lantern.md', import.meta.url)
+  const rulesPath = new URL('../rules/branch_lantern.json', import.meta.url)
+  // 读自己这份源码：断言里点名规则、或者断言它落的那个事实，两种情况都算“验过”。
+  const source = readFileSync(new URL(import.meta.url), 'utf8')
+  const note = readFileSync(notePath, 'utf8')
+  const ruleIds = new Set(JSON.parse(readFileSync(rulesPath, 'utf8')).map(rule => rule.id))
+  const named = [...new Set([...note.matchAll(/`(lantern_[a-z0-9_]+)`/g)].map(match => match[1]))]
+  const rules = JSON.parse(readFileSync(rulesPath, 'utf8'))
+  for (const id of named) {
+    const rule = rules.find(item => item.id === id)
+    if (!rule) { problem(`说明里提到的 ${id} 在 rules/branch_lantern.json 里已经没有了（改了名还是删了？）`); continue }
+    // 断言的形式有两种：点名这条规则，或者断言它落的那个事实（检查里多半断言的是事实）。
+    const facts = (rule.then ?? []).map(effect => String(effect.now ?? '')).filter(Boolean).map(text => text.replace(/^not /, ''))
+    if (source.includes(id)) continue
+    if (facts.some(fact => source.includes(fact))) continue
+    problem(`说明里提到 ${id}，但这条检查既没点名它、也没断言它落的那些事实（${facts.join(' / ') || '它不落事实'}）——只写在说明里等于没人验`)
+  }
+  // 光断言“点名的都还在”是不够的：**表被整段删掉也是绿的**（b1 指出）。
+  // 所以再钉三件：那一节还在、四种收场都有行、点名的规则不少于 8 条。
+  // 这一节到下一个 `## ` 标题为止：说明后面还有别的表格（比如城里那三处），不能一起算进这张表。
+  const section = (note.split('## 收场之后回来看什么')[1] ?? '').split(/\r?\n## /)[0]
+  if (!section) problem('说明里没有「收场之后回来看什么」那一节——收场后的变化就没人能看见了')
+  else {
+    // 只认第一列是四种收场之一的行：旁边另起一张表不归这一节管（b1 的收紧果实）。
+    const endings = ['守着', '拿走', '不管', '放回去']
+    const rows = section.split('\n').map(line => line.trim())
+      .filter(line => line.startsWith('|') && line.endsWith('|'))
+      .filter(line => !/^\|[-: ]+\|/.test(line))
+      .filter(line => {
+        const first = line.split('|')[1] ?? ''
+        return endings.some(word => first.includes(word))
+      })
+    if (rows.length < 4) problem(`「收场之后回来看什么」只有 ${rows.length} 行（四种收场各该有一行）`)
+    // **按行判**，不按总量判：一行堆十个名字、别的行写「（待补）」，总数照样过（b1 的收紧）。
+    for (const row of rows) {
+      if (!/`lantern_[a-z0-9_]+`/.test(row)) problem(`说明的表格里有一行没写规则名：${row.slice(0, 60)}`)
+    }
+    for (const word of ['守着', '拿走', '不管', '放回去']) {
+      const named = rows.filter(row => row.includes(word) && /`lantern_[a-z0-9_]+`/.test(row))
+      if (!named.length) problem(`「${word}」那一行没有写规则名（或这个收场整行缺了）`)
+    }
+  }
+  if (named.length < 8) problem(`说明里只点名了 ${named.length} 条规则——少于此数说明那张表被删空过`)
+  say(`说明与检查：说明里点名 ${named.length} 条规则，都在规则文件和这条检查里`)
+}
 const game = await openGame()
 const where = state => game.view(state).location
 const hour = state => game.view(state).hour
@@ -190,7 +242,7 @@ const LAMP = 'item:wreck_lantern'
   let quiet = game.start(9).state
   quiet = waitOnce(quiet)
   if (!has(quiet, 'you_heard_about_the_lamp_from_the_village(player)')) problem('入口：在岔口等到一拍，也没听见南边沼泽有灯的说法')
-  else say('入口零：在岔口站了一会儿，听见有人低声说南边沼泽里有灯。')
+  else say('入口零：在岔口站了一会儿，听说昨儿夜里客栈有人讲南边沼泽有灯（有来源，不是没主语的传言）。')
 
   // 0b：小蒂与老塞各自的入口（刚开局就会碰到的人）。
   let state = game.start(5).state
@@ -200,7 +252,7 @@ const LAMP = 'item:wreck_lantern'
     state = talk(state, 'char:child_ti')
     state = talk(state, 'char:child_ti')
     if (!has(state, 'you_heard_about_the_lamp_from_the_village(player)')) problem('入口：跟小蒂说过话，没听见沼泽里那盏灯')
-    else say('入口一：小蒂（或路口的传闻）说南边沼泽里有灯，天亮才灭——顺着南野那条路走。')
+    else say('入口一：小蒂（或那个客栈里听来的说法）说南边沼泽里有灯，天亮才灭——顺着南野那条路走。')
   }
   state = findPerson(state, 'char:fisherman')
   if (!game.view(state).people.some(person => person.id === 'char:fisherman')) problem('入口：找不到渔夫老塞')
@@ -303,7 +355,7 @@ const LAMP = 'item:wreck_lantern'
       if (game.view(state).people.some(person => person.id === 'char:waiting_woman')) {
         state = waitOnce(state)
         if (!has(state, 'she_said_what_she_waits_for(player)')) problem('一：孩子上来过之后在渡口等一拍，她没说“我等船，等了三年”')
-        else say('一：她只说“渡口夜里冷……我等船。等了三年。”')
+        else say('一：她只说“夜里冷。坐着更冷……我等船。等了三年。”')
       }
     }
   }
@@ -323,16 +375,18 @@ const LAMP = 'item:wreck_lantern'
 
     state = travel(state, 'loc:swamp_float')
     state = travel(state, WRECK)
-    state = waitOnce(state)
-    if (!has(state, 'you_came_back_to_the_dark_hold(player)')) problem('二：走开再回来，舱口黑着这件事没有被说出来')
-    else say('二：舱口一直黑着，等不到脚步。')
+    const darkHold = 'you_came_back_to_the_dark_hold(player)'
+    if (has(state, darkHold)) problem('二：刚回到沉船就写成已经等到天快亮')
+    state = waitForFact(state, darkHold, 24)
+    if (!has(state, darkHold) || hour(state) !== 5) problem('二：回到沉船等到拂晓时没有看到舱口的回声')
+    else say('二：拂晓时舱口一直黑着，等不到脚步。')
 
     state = travel(state, 'loc:witch_hut')
     if (where(state) !== 'loc:witch_hut') problem('二：走不到巫婆屋')
     else {
       state = talk(state, 'char:witch')
       if (!has(state, 'morja_knows_you_took_the_lamp(player)')) problem('二：莫尔佳没看出灯被你拿走了')
-      else say('二：莫尔佳看了一眼你的手：那盏灯不是给活人照路的，是给回来的人认地方的。')
+      else say('二：莫尔佳看了一眼你的手：灯挪了地方，回来的人就得从头摸一遍。')
     }
   }
 }
@@ -371,7 +425,7 @@ const LAMP = 'item:wreck_lantern'
     else {
       state = talk(state, 'char:witch')
       if (!has(state, 'morja_knows_the_light_went_out(player)')) problem('三：灯灭了，莫尔佳那边没有一句话')
-      else say('三：莫尔佳说，灭了就找不着了；你站着看了那么多天，也没给它添一口油。')
+      else say('三：莫尔佳说，油是有数的，喂的人不来了就烧干了。')
     }
   }
 }
@@ -416,7 +470,9 @@ const LAMP = 'item:wreck_lantern'
     state = waitForFact(state, 'someone_came_back_to_the_lamp(player)', 30)
     state = waitForFact(state, 'you_saw_who_comes_back(player)', 30)
     if (!has(state, 'you_saw_who_comes_back(player)')) problem('五：没有等到那只手')
-    state = lookLamp(state, '五')
+    // 守灯要**真的伸手**（菜单里那一项）：以前这里靠“再打量一次”把灯扶正，
+    // 后来引擎那边查出来那是让玩家没选过的动作发生（打量 ≠ 伸手），那条规则已经删了。
+    state = tendLamp(state, '五')
     if (!has(state, 'you_tended_the_lamp(player)')) problem('五：守灯那一下没有被记下来')
     state = waitForFact(state, 'the_child_came_up(player)', 30)
     if (!has(state, 'the_child_came_up(player)')) problem('五：孩子没有上来，第四种收场走不到')
@@ -455,6 +511,19 @@ const LAMP = 'item:wreck_lantern'
       state = dropLamp(state, '五')
       if (!has(state, 'you_put_the_lamp_back(player)')) problem('五：把灯放回舱口，世界没有记下来')
       else say('五：你把灯挂回舱口——水里没有再数数，那一点亮留给下一个人。')
+      // 放回去之后**回来还得看得见**：夜里再来，灯被扶正、油罐挪回灯底下、罐口有新泥。
+      // 只写“收场那一拍”的话，玩家走开就看不见自己改了什么（b1 在湖线上踩过同一个坑）。
+      state = waitUntilNight(state)
+      state = waitOnce(state)
+      if (!has(state, 'you_came_back_to_a_lamp_that_someone_tends(player)')) problem('五：放回去之后夜里再来，舱口的灯没有任何变化')
+      else say('五：夜里再来，灯还亮着，灯罩扶正、油罐挪回灯底下，罐口又蹭了新泥。')
+      // 人也看得见：她要是还在（她会被时间带走），会说河上又有亮光了。
+      state = findPerson(state, 'char:waiting_woman')
+      if (game.view(state).people.some(person => person.id === 'char:waiting_woman')) {
+        state = waitOnce(state)
+        if (!has(state, 'she_saw_the_light_again(player)')) problem('五：她还在，却没有说河上又有亮光了')
+        else say('五：她说河上又有亮光了，前天夜里开始的。')
+      } else say('五：她已经不在渡口了，这一句这局没条件验。')
       state = findPerson(state, 'char:witch')
       if (game.view(state).people.some(person => person.id === 'char:witch')) {
         state = talk(state, 'char:witch')

@@ -457,7 +457,7 @@
       },
       "outcomes": {
         "success": {
-          "text": "你顺着刀口看。上面横着刻的是营号，下面是一个名字——最后一笔刻到一半停住了，那一半被刮平，又在旁边重刻了一遍，写全了。",
+          "text": "你顺着刀口看。上面横着刻的是营号：第三营。下面是一个名字：沃。最后一笔刻到一半停住了，那一半被刮平，又在旁边重刻了一遍——写全了。",
           "changes": [
             {
               "now": "knows_his_name(player)"
@@ -891,6 +891,9 @@
           },
           {
             "fact": "not captain_asked_the_question(player)"
+          },
+          {
+            "fact": "not wal_settled(player)"
           },
           {
             "fact": "not at(char:deserter, loc:castle_outer)"

@@ -1,0 +1,90 @@
+{
+  "about": "小礼拜堂门后那束晒干的草（`item:dry_herb_bundle`）一直没人接：扎法跟别的草不一样——**这一束是给人带走的，不是挂着晾的**。这条把它接到两个人身上：布兰知道是谁来讨的（一个说家里有虫的女人，他给了她一半、说好回来拿另一半，她没回来），这句话再往下指——**南街西头那扇钉死的门**（`item:sealed_door`）。先有讨药的人，才有钉死的门；这次不是谁死了，是有人没回来拿药。",
+  "rules": [
+    {
+      "id": "the_herb_bundle_was_tied_to_be_carried_away",
+      "meaning": "在小礼拜堂打量门后那束草：扎法和别的草不一样，草里夹着一小截红线——这一束是给人带走的，挂了很久没人来取",
+      "who": "loc:chapel",
+      "when": {
+        "saw": "player: look(on=item:dry_herb_bundle)"
+      },
+      "if": [
+        {
+          "fact": "not you_looked_at_the_herb_bundle(player)"
+        }
+      ],
+      "then": [
+        {
+          "say": "{tell: at(player, loc:chapel)}",
+          "to": "player",
+          "narration": true,
+          "text": "扎法和门后别的草不一样：别的是一把拧紧了挂上去，这一束是拦腰扎住、留出一截可以提着的——扎的人打算把它带走。\n（草里夹着一小截红线，被草压得发白。挂钩上的灰积了一层，草还是干的，一直没动过。）"
+        },
+        {
+          "now": "you_looked_at_the_herb_bundle(player)"
+        }
+      ]
+    },
+    {
+      "id": "the_priest_says_who_asked_for_the_herbs",
+      "meaning": "把门后那束草的事说给布兰听：他说有个女人来讨过驱虫的草，他给了一半，说好回来拿另一半——她没回来",
+      "who": "char:old_priest",
+      "when": {
+        "heard": "{greet: at(player, loc:chapel_altar)}"
+      },
+      "if": [
+        {
+          "fact": "at($self, loc:chapel_altar)"
+        },
+        {
+          "fact": "you_looked_at_the_herb_bundle(player)"
+        },
+        {
+          "fact": "not priest_said_who_asked_for_the_herbs($self)"
+        }
+      ],
+      "then": [
+        {
+          "say": "{greet sigh: at(player, loc:chapel_altar)}",
+          "to": "player",
+          "text": "（他往门那边看了一眼，没有起身。）那束是给人留的。\n（他把手放在膝上。）去年入秋，有个女人来讨驱虫的草，说屋里墙角生了虫，孩子身上起了疹。我给了她一半，让她先把屋子熏一遍；剩一半我扎好挂着，说好她回来拿。（他停了停。）她没回来。\n（他抬眼看你。）草干透了还能用。我给它夹了根红线，怕自己记岔了是哪一束。"
+        },
+        {
+          "now": "priest_said_who_asked_for_the_herbs($self)"
+        }
+      ]
+    },
+    {
+      "id": "old_soldier_puts_the_herbs_and_the_door_together",
+      "meaning": "既听过布兰说有人来讨草、又知道南街那扇钉死的门是谁家：老柯把两半对上——来讨草的就是那家的女人，门钉死那天她儿子在客栈门口坐着",
+      "who": "char:old_soldier",
+      "when": {
+        "heard": "{greet: at(player, loc:inn_back)}"
+      },
+      "if": [
+        {
+          "fact": "at($self, loc:inn_back)"
+        },
+        {
+          "fact": "priest_said_who_asked_for_the_herbs(char:old_priest)"
+        },
+        {
+          "fact": "martha_told_you_about_the_nailed_door(char:innkeeper)"
+        },
+        {
+          "fact": "not old_soldier_put_the_herbs_and_the_door_together($self)"
+        }
+      ],
+      "then": [
+        {
+          "say": "{greet stare: at(player, loc:inn_back)}",
+          "to": "player",
+          "text": "（他把杯子转了个方向，才开口。）你两边都问过了。\n（他往门那边偏了偏头。）来讨草的那个女人，住南街西头那家。门钉死那天，她儿子在我这门口坐着——从早上坐到天黑，我没敢给他倒水，倒了他就得说话。（他顿了顿。）他说了一句：药还没拿回来。\n（他把杯子放下。）那一半草还在礼拜堂门后挂着。我没告诉他。"
+        },
+        {
+          "now": "old_soldier_put_the_herbs_and_the_door_together($self)"
+        }
+      ]
+    }
+  ]
+}

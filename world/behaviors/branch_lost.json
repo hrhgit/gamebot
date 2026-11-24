@@ -69,7 +69,18 @@
           "shown_when": {
             "all": [
               { "fact": "he_told_you_his_night(player)" },
-              { "fact": "not bato_knew_and_did_nothing(player)" }
+              { "fact": "not bato_knew_and_did_nothing(player)" },
+              { "fact": "not the_swamp_kept_the_lost_man(player)" }
+            ]
+          }
+        },
+        {
+          "label": "说旧营那页货单的事",
+          "does": "barto_about_the_ledger_page",
+          "shown_when": {
+            "all": [
+              { "fact": "read(player, item:caravan_manifest)" },
+              { "fact": "not bato_answered_about_the_ledger_page(player)" }
             ]
           }
         }
@@ -154,7 +165,7 @@
       "text": "（他数了一会儿，手指在膝盖上点。）车把式、赶骡子的、还有一个跟队里做账的。（停了一下。）他们说过桥那一夜也少过一个。说那天夜里过桥，第二天清点，头儿说别回头。老何学头儿说话学得像——“丢人是常事。”（他学完自己先抖了一下。）"
     },
     "walk_him_out": {
-      "meaning": "带他出沼泽。他走得很慢，走到一半会犹豫——他怕走回去，又没人回头。",
+      "meaning": "带他出沼泽。他走得很慢，走到一半会犹豫——他怕走回去，又没人回头。问出过他缺什么（一只鞋、一句“这回点数会数到我”），这一步才踩得实。",
       "needs": [],
       "changes": [],
       "event": "$actor: walk_him_out(on=$target)",
@@ -169,6 +180,10 @@
           {
             "when": { "fact": "he_ate_your_bread(player)" },
             "add": 1
+          },
+          {
+            "when": { "fact": "he_told_you_what_he_needs_to_leave(player)" },
+            "add": 2
           },
           {
             "when": { "fact": "he_stopped_halfway(player)" },
@@ -255,6 +270,15 @@
       ],
       "event": "$actor: tell_barto_the_man_is_alive(on=$target)",
       "text": "（他没有抬头，先把杯子转了半圈。）活着啊。（他把杯子放下。）他手上有我的东西吗？没有？那就不是我的事。（他终于看了你一眼，笑得比刚才慢。）你告诉我是好心。我记着了。"
+    },
+    "barto_about_the_ledger_page": {
+      "meaning": "把商队旧营那页压在纸里的货单说给他听：那页纸是别人放的，他只在数自己的车——勾了几个就报几个",
+      "needs": [],
+      "changes": [
+        { "now": "bato_answered_about_the_ledger_page(player)" }
+      ],
+      "event": "$actor: barto_about_the_ledger_page(on=$target)",
+      "text": "（你把旧营火圈边那页纸上的字说给他听。他没有伸手，先把手摊开又合上。）那是给收货的人看的。（他用一根指头在桌上点了一下。）我的车八辆。勾了七个。（他把手收回去。）勾几个，收货的就按几个给钱。（他停了一下。）纸上写一行字，比在人面前说一句省事。收货的也这么想。"
     },
     "tell_marta_about_the_fire": {
       "meaning": "把商队那夜压了火的事告诉玛尔塔：她不哭，她先把围裙解下来",

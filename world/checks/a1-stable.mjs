@@ -32,9 +32,14 @@ const has = (state, fact) => facts(state).includes(fact)
 const menu = state => game.choices(state).choices.map(choice => String(choice.label))
 
 function travel(state, place, budget = 900) {
-  let current = state
+  let current = toWalk(state)
+  let previous = null
+  let stuckAt = null
+  let stuck = 0
   for (let i = 0; i < budget; i++) {
     if (where(current) === place) return current
+    if (where(current) === stuckAt) stuck += 1
+    else { stuckAt = where(current); stuck = 0 }
     const trip = game.go(current, place)
     current = trip.state
     if (where(current) === place) return current
@@ -44,7 +49,31 @@ function travel(state, place, budget = 900) {
       current = run.state
       continue
     }
-    if (!trip.steps.length) return current
+    // 地图路线算不出来或被关口挡住（石桥上的戈姆这类）：从眼前这一屏自己走一步。
+    // 先看有没有"过去"的动作（付买路钱、猜谜语、讲道理、趁它打盹），再退回普通出口。
+    if (!trip.steps.length || stuck >= 2) {
+      const list = game.choices(current).choices
+      const way = list.find(choice =>
+        /过桥|给它|猜它的谜语|跟它讲道理|趁它打盹|硬闯|划过去|带我过去|说一声|登记/.test(String(choice.label)))
+      const exits = list.filter(choice => String(choice.id).startsWith('["move"'))
+      let next = null
+      const attempts = way ? [way, ...exits] : exits
+      for (const choice of attempts) {
+        if (!way && previous && String(choice.id).includes(`"${previous}"`)) continue
+        for (const options of [{ want: 'success' }, undefined]) {
+          try {
+            const run = options ? game.select(current, choice.id, options) : game.select(current, choice.id)
+            if (run.state && where(run.state) !== where(current)) { next = run.state; break }
+          } catch { /* 换一档再试 */ }
+        }
+        if (next) break
+      }
+      if (!next) return current
+      previous = where(current)
+      current = next
+      stuck = 0
+      continue
+    }
   }
   return current
 }
@@ -159,6 +188,44 @@ let bain
           if (!has(captain.state, 'captain_noted_the_stall_was_filled(player)')) problem('七：那一格铺了草，队长没有注意到')
           else if (!captain.text.includes('空了半个月')) problem(`七：队长说的话对不上那一格：${captain.text.split('\n').slice(1).join(' ')}`)
           else say('七、队长翻着本子：“马厩那一格，铺上草了。……铺上就铺上吧。草是要钱的，草不要命。”')
+        }
+      }
+    }
+  }
+}
+
+// ---------- 八、那卷麻绳上的第三个结：马夫说自己不是他打的，渡口那个人承认是他 ----------
+{
+  let state = game.start(321).state
+  state = enterCastle(state, 'loc:castle_stables')
+  if (where(state) !== 'loc:castle_stables') problem(`八：走不到马厩，停在 ${where(state)}`)
+  else {
+    state = toWalk(state)
+    const rope = game.choices(state).choices.find(choice => String(choice.label).includes('麻绳'))
+    if (!rope) problem(`八：马厩里屏上没有那卷麻绳：${menu(state).join(' / ')}`)
+    else {
+      // 打开物件之后不能 toWalk：那会按「取消」把物件菜单关掉。
+      let current = game.select(state, rope.id).state
+      const look = game.choices(current).choices.find(choice => String(choice.label) === '打量')
+      if (!look) problem(`八：那卷绳打不开也打量不了：${menu(current).join(' / ')}`)
+      else {
+        const answer = game.select(current, look.id)
+        current = toWalk(answer.state)
+        if (!has(current, 'you_know_the_third_knot(player)')) problem('八：打量那卷绳，马夫没有开口说第三个结')
+        else if (!String(answer.text ?? '').includes('门框')) problem(`八：他说了结，却没说到拴在门框上：${String(answer.text ?? '').split('\n').slice(1).join(' ')}`)
+        else {
+          say('八、马厩里那卷绳：头两个结是马夫的（拴马、拖草），第三个不是——打的人手上有水，拴在门框上，不在槽那边。')
+          const bain = greet(current, '贝恩')
+          if (!has(bain.state, 'bain_said_who_tied_it(char:stable_hand)')) problem('八：知道了第三个结，他却没有说是谁')
+          else if (!bain.text.includes('名字')) problem(`八：他说了人，却没说"名字我知道，我不说"：${bain.text.split('\n').slice(1).join(' ')}`)
+          else {
+            say('八、再问他：半夜来的一个人，身上有河底的味儿，拴一夜就走——那一夜之后那一格就空了。名字他知道，不说。')
+            let ferry = travel(bain.state, 'loc:wharf_jetty')
+            const talk = greet(ferry, '格里姆')
+            if (!has(talk.state, 'ferryman_admitted_the_stable_knot(char:ferryman)')) problem('八：到渡口跟格里姆打招呼，他没有认那个结')
+            else if (!talk.text.includes('对岸') && !talk.text.includes('规矩')) problem(`八：他认了结，却没说出"收了钱就不看"：${talk.text.split('\n').slice(1).join(' ')}`)
+            else say('八、渡口：那个结是他打的。有人半夜给他钱，让他拴一样东西在那一格门框上，拴一夜。他没看是什么——收了钱就不看，这是规矩。')
+          }
         }
       }
     }

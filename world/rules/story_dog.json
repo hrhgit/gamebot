@@ -1,0 +1,62 @@
+{
+  "about": "渡口那条黄狗：喂过它，它记住你（回渡口它会先站起来）；递给它的东西它自己收着，不会凭空不见。",
+  "rules": [
+    {
+      "id": "the_dog_keeps_the_resin",
+      "meaning": "把松脂递给它：它不吃，用前爪压住收着——东西在它那儿，不在你背包里消失",
+      "who": "char:dog",
+      "when": {
+        "saw": "$who: give(to=$self, thing=item:pine_resin)"
+      },
+      "if": [
+        {
+          "fact": "not dog_kept_the_resin($self)"
+        }
+      ],
+      "then": [
+        {
+          "say": "{tell: $who: give(to=$self, thing=item:pine_resin)}",
+          "to": "$who",
+          "text": "（它没有吃。它用鼻子把松脂拱到两只前爪中间，趴下来压住，然后抬头看你。）",
+          "narration": true
+        },
+        {
+          "now": "dog_kept_the_resin($self)"
+        }
+      ]
+    },
+    {
+      "id": "the_dog_gets_up_when_you_come_back",
+      "meaning": "喂过它以后再回渡口：它先站起来，走到你脚边（只这一次，之后照旧趴着）",
+      "who": "char:dog",
+      "when": {
+        "tick": true
+      },
+      "if": [
+        {
+          "fact": "likes(char:dog, player)"
+        },
+        {
+          "fact": "at($self, loc:wharf)"
+        },
+        {
+          "fact": "at(player, loc:wharf)"
+        },
+        {
+          "fact": "not the_dog_got_up_for_you(player)"
+        }
+      ],
+      "then": [
+        {
+          "say": "{tell: at($self, loc:wharf)}",
+          "to": "player",
+          "text": "（黄狗从太阳地里站起来，走到你脚边，抬头看你。它没有叫。）",
+          "narration": true
+        },
+        {
+          "now": "the_dog_got_up_for_you(player)"
+        }
+      ]
+    }
+  ]
+}

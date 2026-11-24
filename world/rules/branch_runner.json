@@ -122,10 +122,50 @@
           "say": "{tell: at(player, loc:inn)}",
           "to": "player",
           "narration": true,
-          "text": "（客栈里有人说：早上有个报信的从这儿过去，走着，没骑马。他在门口的碗里喝了一碗水，问南边路口天黑前能不能到。掌柜的说能。"
+          "text": "（客栈里有人说：早上有个报信的从这儿过去，走着，没骑马。他在门口的碗里喝了一碗水，问南边路口天黑前能不能到。掌柜的说能。）"
         },
         {
           "now": "heard_about_the_runner(char:innkeeper)"
+        }
+      ]
+    },
+    {
+      "id": "carl_says_who_the_steward_is_and_where_he_heard_it",
+      "meaning": "问卡尔「塞维尔是什么身份」：他报的是路上听来的，说清是哪一趟、在哪儿听的，不装无所不知",
+      "who": "char:message_runner",
+      "when": {
+        "heard": "{ask: is(char:steward, ?)}"
+      },
+      "if": [
+        {
+          "fact": "is(char:steward, $role)"
+        }
+      ],
+      "then": [
+        {
+          "say": "{answer nod: is(char:steward, $role)}",
+          "to": "$speaker",
+          "text": "总管。（他往北边抬了抬下巴。）这话不是我打听来的——我这一趟的信是从城堡里递出来的，我在门洞底下等蜡封，听守门的那么叫了一声。（他把布筒往上挪了挪。）里头的事我不知道，也不敢问。"
+        }
+      ]
+    },
+    {
+      "id": "carl_says_where_the_steward_is_and_who_told_him",
+      "meaning": "问卡尔「塞维尔在哪儿」：他只说守门的顺口告诉他的那一点，明说没进去过",
+      "who": "char:message_runner",
+      "when": {
+        "heard": "{ask: at(char:steward, ?)}"
+      },
+      "if": [
+        {
+          "fact": "at(char:steward, $where)"
+        }
+      ],
+      "then": [
+        {
+          "say": "{tell: at(char:steward, $where)}",
+          "to": "$speaker",
+          "text": "（他先回头看了一眼来路。）在堡里，正厅。（他把布筒挪了挪。）这是守门的顺口说的：这些天他都在正厅，夜里才回自己那一院。里头什么样，我没进去过。"
         }
       ]
     },

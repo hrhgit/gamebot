@@ -1,0 +1,47 @@
+{
+  "about": "两处留在村外的旧痕迹：南野那根断了绳的木桩，西野南角那面被火烧过的墙。",
+  "traits": {
+    "broken_post": {
+      "meaning": "南野·断桩：陷在土里半截、系着一根断绳的木桩",
+      "menu": [
+        {
+          "label": "蹲下去看那根绳子",
+          "does": "look_at_the_broken_rope"
+        }
+      ]
+    },
+    "burnt_wall": {
+      "meaning": "西野·南角墙根那处被火烧过的痕迹",
+      "menu": [
+        {
+          "label": "把手按在那片黑上",
+          "does": "touch_the_burnt_wall"
+        },
+        {
+          "label": "试着挪开井上压着的石头",
+          "does": "try_to_move_the_stone_off_the_well"
+        }
+      ]
+    }
+  },
+  "actions": {
+    "look_at_the_broken_rope": {
+      "meaning": "蹲下去看断桩上那截绳子",
+      "needs": [],
+      "changes": [],
+      "text": "（你蹲下去。绳子是双股的，很粗——不是拴牲口的那种，是拉车用的。）断口上有一截麻丝朝外翻着，是拉直了才断的，不是割的。桩子底下的土翻过，翻得很新。"
+    },
+    "try_to_move_the_stone_off_the_well": {
+      "meaning": "试着把压住井口木板的那块石头挪开",
+      "needs": [],
+      "changes": [],
+      "text": "（你伸手去推那块石头。它比看上去沉，压得很稳，边上的土都没被蹭动过——不是随手搁上去的，是有人特意压的。木板从石头底下抽不出来。）"
+    },
+    "touch_the_burnt_wall": {
+      "meaning": "把手按在墙根那片烧黑的地方",
+      "needs": [],
+      "changes": [],
+      "text": "（你把手按上去。黑的地方是干净的，没有烟熏出来的黄边。）烧得很急，烧完就灭了——墙皮没起泡，砖也没裂。地上那一圈灰被扫过，扫成一小堆，堆在墙根。"
+    }
+  }
+}

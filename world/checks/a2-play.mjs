@@ -68,11 +68,14 @@ function makeRun(seed) {
     const before = stats()
     const answer = game.handle({ op: 'choose', state, choice: id })
     if (!answer || answer.error) {
-      problem(`选 ${id} 失败：${answer?.error ?? '没有回答'}`)
+      // 光说“unknown-choice”没法查：把**当场的菜单**一起打出来——是没恢复走路、还是那条出口现在不让人走。
+      const now = choices()
+      problem(`选 ${id} 失败：${answer?.error ?? '没有回答'}（在 ${name(here())}，菜单 ${now.mode}：${now.choices.map(choice => choice.label).join(' / ')}）`)
       return null
     }
     state = answer.state
     walked.ticks += 1
+    walked.last = state
     if (answer.said !== undefined) walked.said += 1
     const stagesAfter = stageIndexOf(state)
     if (stagesAfter > stagesBefore) walked.stages += stagesAfter - stagesBefore
@@ -383,7 +386,15 @@ function recordEndingLine(run, label) {
   note(`结局 ${label}：${ending}｜最后一句：${line.slice(0, 44)}`)
 }
 
-function checkEndingLinesAreDifferent() {
+function checkEndingLinesAreDifferent()
+
+// 走完整局，说话菜单不该有一次退回引擎自带的模块。
+// 退回是**静默降级**：菜单还在，只是词少了一半——看起来和“词池被截”一模一样
+// （a1 打错一个变量名，花了很久才意识到不是截断）。引擎现在会 `console.warn` 并计数，这里断言它是 0。
+{
+  const fellBack = Number(game.get(walked.last)?.talkFellBack ?? 0)
+  if (fellBack) problem(`说话菜单退回引擎自带的模块 ${fellBack} 次（外部说话模块抛错了，看引擎打的 [talk] 警告）`)
+} {
   const lines = [...endingLines.entries()].filter(([, line]) => line)
   const seen = new Map()
   for (const [label, line] of lines) {
@@ -477,8 +488,10 @@ function scenarioMainLine() {
     }
     // 问不出来就求她：**失败档不收解法了**（她只派活），成功或勉强才教。
     // 这条走查以前是靠“求她”的失败档白拿解法的，失败档收紧之后才露出来——不是世界坏了，是走查把运气当成了路。
+    // 「求她先开口」这一项挂在**她这一格**上（走路菜单里就看得见），不在她本人的菜单里：
+    // 以前这里先 openThing 再找，找不到就 break、菜单留在身上没退出来，后面所有 move 都变成 unknown-choice。
     for (let attempt = 0; attempt < 3 && !facts().includes('knows(player, secret:ritual_cure)'); attempt++) {
-      if (!run.openThing(teacher.id)) break
+      run.leaveMenu()
       const beg = run.choices().choices.find(choice => String(choice.label).includes('求她先开口'))
       if (!beg) break
       const answer = run.choose(beg.id)
@@ -486,6 +499,7 @@ function scenarioMainLine() {
       note(`  求她先开口：${roll.replace(/[（）]/g, '')}`)
       run.leaveMenu()
     }
+    run.leaveMenu()
     // 运气用完了就走她把活派下来的那条：挖出旧壕里那截人骨、交给她、再问一次。
     // `witch_pays_her_debt_after_the_task_is_done` 不掷骰——这是「失败也有路」在那道关口的样子。
     if (!facts().includes('knows(player, secret:ritual_cure)') && facts().includes('witch_set_you_a_task(player)')) {

@@ -119,6 +119,44 @@
       ]
     },
     {
+      "id": "wal_answers_what_they_call_him",
+      "meaning": "被问「你是逃兵？」：他不驳这个词，也不接这个词——他说的是那两行字和二十一年",
+      "who": "char:deserter",
+      "when": {
+        "heard": "{ask: is(char:deserter, role:deserter)}"
+      },
+      "if": [
+        {
+          "fact": "not wal_settled(player)"
+        }
+      ],
+      "then": [
+        {
+          "say": "{answer: is(char:deserter, role:deserter)}",
+          "text": "（他没有抬头。）「逃兵。」他说。「外头都这么叫。」（他把木棍削了一下，削下来的木屑掉进火里。）「我走的时候没想过要活这么久。」"
+        }
+      ]
+    },
+    {
+      "id": "wal_answers_what_the_few_of_them_are_called",
+      "meaning": "被问「你是见证人？」：他不认这个字——他没看见什么，他只是还没死",
+      "who": "char:deserter",
+      "when": {
+        "heard": "{ask: is(char:deserter, role:witness)}"
+      },
+      "if": [
+        {
+          "fact": "not wal_settled(player)"
+        }
+      ],
+      "then": [
+        {
+          "say": "{answer: is(char:deserter, role:witness)}",
+          "text": "（他把这两个字在嘴里过了一遍。）「见证人。」他说。「我没看见什么。我只是还没死。」（他往火里添了一根柴。）「七个人从王帐里出来。后来他们一个个不在了——我一个也没在跟前。」"
+        }
+      ]
+    },
+    {
       "id": "wal_greets_you_from_the_fire",
       "meaning": "他信你之后，你再来，他往火边挪，给你让出坐的地方",
       "who": "char:deserter",
@@ -504,7 +542,62 @@
           "now": "captain_vouches($speaker)"
         },
         {
+          "now": "not at(char:deserter, $where)"
+        },
+        {
           "now": "at(char:deserter, loc:castle_outer)"
+        }
+      ]
+    },
+    {
+      "id": "captain_has_closed_that_page",
+      "meaning": "藏起来那条已经收场之后，玩家还把沃在哪儿说给他：他不再往林子里派人——这一页写完了（他的人搜过林子那一档）",
+      "who": "char:captain",
+      "when": {
+        "heard": "{tell: at(char:deserter, $where)}"
+      },
+      "if": [
+        {
+          "fact": "at(char:deserter, $where)"
+        },
+        {
+          "fact": "wal_hidden(player)"
+        },
+        {
+          "fact": "captain_asked_the_question(player)"
+        }
+      ],
+      "then": [
+        {
+          "say": "{answer: at(char:deserter, $where)}",
+          "to": "$speaker",
+          "text": "（他把手按在腰上的本子上，没有翻。）「北边林子我的人翻了两遍。」他说。「火是冷的，碗还在，人不在。」（他把手放下。）「这一页我写完了。你要是知道他在哪儿，也不用再告诉我了。」"
+        }
+      ]
+    },
+    {
+      "id": "captain_will_not_send_anyone_this_winter",
+      "meaning": "藏起来那条已经收场之后（他没派人搜过）：玩家把沃在哪儿说给他，他决定今年冬天不往那片林子派人",
+      "who": "char:captain",
+      "when": {
+        "heard": "{tell: at(char:deserter, $where)}"
+      },
+      "if": [
+        {
+          "fact": "at(char:deserter, $where)"
+        },
+        {
+          "fact": "wal_hidden(player)"
+        },
+        {
+          "fact": "not captain_asked_the_question(player)"
+        }
+      ],
+      "then": [
+        {
+          "say": "{answer: at(char:deserter, $where)}",
+          "to": "$speaker",
+          "text": "（他没有去摸本子。）「今年冬天我不往那片林子派人。」他说。「六年了，派出去的比带回来的多。」（他看了你一会儿，把手里的矛往地上顿了顿。）「这件事到此为止。」"
         }
       ]
     },

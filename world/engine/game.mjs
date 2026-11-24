@@ -5,7 +5,7 @@
 
 import {
   makeWorld, createState, PLAYER, hasFact, addFact, removeFact, setValueFact, valueFact, setFlag,
-  whereIs, holderOf, thingsAt, heldBy, heldCount, number, scopeOf, exitList, descOf, arrive,
+  whereIs, holderOf, thingsAt, heldBy, heldCount, number, scopeOf, exitList, descOf, textOf, arrive,
 } from './model.mjs'
 import { makeRenderer } from './render.mjs'
 import { compileRules, choose as chooseRule, checkAll, indexFacts } from './rules.mjs'
@@ -245,12 +245,50 @@ export class Game {
   askTalk(listener, draft, state) {
     const request = { grammar: this.world.grammar, view: this.viewOf(state, listener), listener, draft }
     if (this.talkModule) {
-      try { return this.talkModule(request) } catch { /* 外部模块出错时退回自带的 */ }
+      try { return this.talkModule(request) } catch (error) {
+        // **退回要出声**：外部说话模块抛错时，以前是纯静默降级——菜单还在，只是词少了一半，
+        // 看起来和“词池被截”一模一样（a1 打错一个变量名，查了很久才意识到不是截断）。
+        // 所以：同一句话只警告一次（免得刷屏），并在状态上计数，检查可以断言它一直是 0。
+        const message = String(error?.message ?? error)
+        this.talkErrors ??= new Set()
+        if (!this.talkErrors.has(message)) {
+          this.talkErrors.add(message)
+          console.warn(`[talk] 外部说话模块出错，退回引擎自带的：${message}`)
+        }
+        state.talkFellBack = (state.talkFellBack ?? 0) + 1
+      }
     }
     return this.builtinTalk(request)
   }
 
   /** 说话的空：句型、谓词、每个词。名词的候选来自世界，但只给“这一带说得上”的。 */
+  /**
+   * 说话时能叫出名字的东西。
+   *
+   * 名字表（`data/names.json`）里只有人和地方——可玩家见过的东西也该叫得出来：
+   * “稻草人在西野”“那扇门在南街”。少了这一层，`{tell: at(item:X, loc:Y)}` 这类句型
+   * 的主语池里只有人名，玩家就没法把“看见的东西”说给别人听（a1 试玩 47 撞到的）。
+   *
+   * 收进来的是**你去过的地方上摆着的东西**（`been(player, 那一格)`），不整库——远处没见过的
+   * 东西不该突然叫得出名字。手上的东西也算（它就摆在你身上）。
+   */
+  namesInSight(state) {
+    const names = { ...(this.world.data.names ?? {}) }
+    const remember = id => {
+      if (names[id] !== undefined) return
+      names[id] = this.world.name(id)
+    }
+    for (const id of heldBy(state, PLAYER)) remember(id)
+    for (const fact of state.facts) {
+      if (typeof fact !== 'string') continue
+      const match = fact.match(/^at\((item:[a-z_0-9]+), (loc:[a-z_0-9]+)\)$/)
+      if (!match) continue
+      if (!hasFact(state, `been(player, ${match[2]})`)) continue
+      remember(match[1])
+    }
+    return names
+  }
+
   viewOf(state, listener) {
     const scope = scopeOf(state, this.world)
     const traits = {}
@@ -276,6 +314,7 @@ export class Game {
     const places = [...near.filter(item => item.id === scope.here), ...namedPlaces, ...near.filter(item => item.id !== scope.here)]
     return {
       persons: scope.persons.map(person),
+      met: Object.keys(state.met ?? {}).filter(id => state.met[id]),
       things: scope.items.map(item),
       places,
       here: thingsAt(state, scope.here).filter(id => id !== PLAYER),
@@ -288,7 +327,7 @@ export class Game {
         const prefix = `${listener}: give(to=player, thing=`
         return entry.saw?.startsWith(prefix) ? [entry.saw.slice(prefix.length, -1)] : []
       }),
-      names: this.world.data.names ?? {},
+      names: this.namesInSight(state),
       wider,
       facts: state.facts,
       // 说话模块能读到的数字：钟点、第几天、生命、阶段……（条件里 compare、候选里按时间排都要它）
@@ -459,6 +498,9 @@ export class Game {
       return { state: this.add(fresh), step: false, text: result.text }
     }
     next.last = result.text
+    // 这一拍有没有把「正在跟他说话的人」挪走：有就把菜单收掉（`settleMenu` 里写着为什么）。
+    const gone = this.settleMenu(next)
+    if (gone) result.text = [result.text, gone].filter(Boolean).join('\n')
     const answer = { state: this.add(next), step: result.step, text: result.text }
     // 「这个选项没了」不是世界在说话，是**调用方传了一个过时/不存在的选项 id**。
     // 单独标出来，工具和检查才能分清“世界拒绝了我”和“我把参数传错了”——
@@ -659,6 +701,8 @@ export class Game {
     const blocker = this.blockerAt(state, to)
     if (blocker) {
       const foe = this.world.things.get(blocker)
+      // 旧存档可能把上一次扑击留到了走路界面。重新碰面时从对峙开始。
+      if (blocker === 'char:grey_wolf') removeFact(state, `wolf_charged(${PLAYER})`)
       const strategies = this.strategiesFor(state, blocker)
       if (!strategies.length) {
         return note(exit.blocked ?? `往${DIRECTION_LABEL[direction] ?? direction}去${this.world.name(to)}的路被${foe?.name ?? blocker}挡住了。`)
@@ -701,7 +745,9 @@ export class Game {
     // “地上有”只列能拿走的东西；钉在这地方上的（井、王座、祭坛）不该像掉落物一样被列出来。
     const items = thingsAt(state, to).filter(id => id !== PLAYER && !this.world.isCharacter(id) && !this.world.things.get(id)?.fixed)
     if (items.length) lines.push(`地上有：${items.map(id => this.world.name(id)).join('、')}。`)
-    const out = this.advance(state, { events: [`${PLAYER}: move(to=${to})`] })
+    // 把「从哪儿来」也交给这一拍：`advance` 靠它把**刚被你留在身后**的人和东西算进这一拍，
+    // 所以「你走开时他在背后说一句」这种设计接得上（以前走路只发事件、不带 from，那种话永远没机会开口）。
+    const out = this.advance(state, { events: [`${PLAYER}: move(to=${to})`], from })
     lines[0] += descOf(state, target)
     lines.push(...out.lines)
     return { step: true, text: lines.filter(Boolean).join('\n'), replies: out.replies }
@@ -798,7 +844,7 @@ export class Game {
         // 第三遍起兜底。没有第二层就一直在“空的”和兜底之间换，别让玩家以为自己没点到。
         const thing = this.world.things.get(target)
         const desc = descOf(state, thing)
-        const layer = thing?.text && thing.text !== desc ? thing.text : ''
+        const layer = textOf(state, thing) && textOf(state, thing) !== desc ? textOf(state, thing) : ''
         return note(this.secondEye(state, `contents|${target}`, '里面是空的。', layer, '里面还是空的。'))
       }
       ui.frames.push({ kind: 'contents', target })
@@ -937,6 +983,39 @@ export class Game {
       ui.mode = 'walk'
       ui.frames = undefined
     }
+  }
+
+  /**
+   * 这一拍之后，还挂着的那一屏是不是已经对着空处了？
+   *
+   * 「说着话，那个人走了」会锁死界面：`heard` 反应里把人挪走（老鸦说完名字就往水边去、
+   * 巴托被轰出去、怪物撤退），玩家那一屏还挂着「说话 / 给东西 / 打量 / 取消」，
+   * 而人已经不在了——之后每一个操作都回「已离开当前场景」，退不出来（b1 撞到过）。
+   * 这里不猜“他为什么走”，只看**这一屏的对象还在不在你这儿**：不在就把菜单收掉，
+   * 并说一句人话，别让玩家对着空气点。
+   */
+  settleMenu(state) {
+    const ui = state.ui
+    if (!ui || (ui.mode !== 'menu' && ui.mode !== 'talk')) return null
+    const frame = lastFrame(ui)
+    const target = frame?.target ?? frame?.listener
+    if (!target || target === PLAYER) return null
+    // **挡路的那一场整条链都不算**：`strategies` 这一屏对着的是“挡在下一格的东西”（巨魔在桥那头、
+    // 狼在林口），它本来就不该和你同处一格。以前只放过 `strategies` 这一帧本身，
+    // 于是从这里往下点一层（`pick` 帧：用哪一样 / 用哪句话 / 硬闯用什么）——
+    // **它的 target 还是那个挡路的人，而那个人不在你这儿**——于是刚开出来的选钱物菜单
+    // 被这一层当场收掉，屏幕上只剩「用哪一样？」「戈姆走开了。」，铜币一枚没扣（a1 的试玩 48/50/51）。
+    // 所以：**栈里只要有一帧是 `strategies`，整条链都不收**。
+    if ((ui.frames ?? []).some(entry => entry.kind === 'strategies')) return null
+    if (frame.kind === 'strategies') return null
+    if (!this.world.things.has(target)) return null
+    const here = whereIs(state, PLAYER)
+    if (thingsAt(state, here).includes(target)) return null
+    if (heldBy(state, PLAYER).includes(target)) return null
+    // 东西被拿走、被人收走，和地方上的人走开是两回事，说法要分开。
+    const words = this.world.isCharacter(target) ? `${this.world.name(target)}走开了。` : `${this.world.name(target)}不在这儿了。`
+    this.closeMenu(ui)
+    return words
   }
 
   actionArrival(state, from) {
@@ -1202,6 +1281,9 @@ export class Game {
       if (!attribute) return this.world.name(String(id))
       const thing = this.world.things.get(String(id))
       if (attribute === 'desc') return descOf(state, thing)
+      // 第二层字（text）和 desc 是同一件东西的两层，同一道 descWhen 闸门管两层——
+      // 内容写 `"show": "$target.text"` 时也不能例外（b1 报的“人被带走还在说湖边的水声”）。
+      if (attribute === 'text') return textOf(state, thing)
       const value = thing?.[attribute]
       return typeof value === 'string' || typeof value === 'number' ? String(value) : ''
     })
@@ -1217,9 +1299,10 @@ export class Game {
     if (definition?.check || (definition?.changes ?? []).length) return false
     const thing = this.world.things.get(target)
     if (!thing) return false
-    const reading = String(name).startsWith('read') && thing.text
-    // 打量可读物只显示外观。正文由阅读动作显示并留下记录。
-    if (name === 'look' && this.world.hasTrait(target, 'readable')) {
+    const second = textOf(state, thing)
+    const reading = String(name).startsWith('read') && second
+    // 有专门的阅读或聆听动作时，打量只显示外观。
+    if (name === 'look' && ['readable', 'bell', 'spirit'].some(trait => thing.traits.includes(trait))) {
       const description = descOf(state, thing)
       if (!description) return false
       ;(state.described ??= {})[target] = true
@@ -1229,8 +1312,7 @@ export class Game {
     // 打开过这个人的菜单、已经把 desc 报给玩家了：再“打量”就别重复同一段，
     // 只给新的那一层（手边的活、上面的字）。
     const described = (state.described ??= {})
-    // 「上面的字/手边那层」只该报一次：同一处打量三遍，屏幕上是同一段话三遍，
-    // 玩家会以为世界没变（review 里重复观察那一类）。第一次报过就记下来。
+    // 打量时只补一次第二层。主动阅读时可以重看原文。
     const shownText = (state.textShown ??= {})
     // 菜单一打开就已经报过 desc 了：之后不管点哪个“打量/凑近看/试脉搏”，都只给新的那一层。
     // （以前只对 `look` 生效，所以国王那六格每点一格都把那张脸重印一遍。）
@@ -1242,7 +1324,7 @@ export class Game {
       const other = reading ? description : thing.text
       if (other && other !== parts[0]) parts.push(other)
       if (parts.includes(thing.text)) shownText[target] = true
-    } else if (thing.text && thing.text !== thing.desc && shownText[target] !== true) {
+    } else if (reading || (thing.text && thing.text !== thing.desc && shownText[target] !== true)) {
       parts.push(thing.text)
       shownText[target] = true
     }
@@ -1645,8 +1727,8 @@ export class Game {
     // 说的话必须有人接：没人接就补一句（内容相关，保证不同的话有不同的回答）。
     if (said) this.reflect(state, said, listener, present, replies, remember)
 
-    const moved = this.wanderStep(state, present, lines, remember, this.engagedThisTick(state, { events, said, listener, touched, spoke }))
-    this.closeStaleUi(state, lines, moved)
+    this.wanderStep(state, present, lines, remember, this.engagedThisTick(state, { events, said, listener, touched, spoke }))
+    this.closeStaleUi(state, lines)
 
     const stageNote = this.storyStep(state, { events, saidLines: replies.map(reply => reply.sentence) })
     if (stageNote) lines.push(stageNote)
@@ -1826,14 +1908,12 @@ export class Game {
     const stage = stages.find(item => item.id === state.stage) ?? stages[0]
     const traits = this.world.traits(self)
     const says = (state.saidLeads ??= {})
-    const candidates = (stage?.leads ?? []).filter(lead => lead.who === self || lead.who === 'trait:person' && traits.includes('person') || (lead.who?.startsWith('trait:') && traits.includes(lead.who.slice(6))))
-    if (!candidates.length) {
-      const fallback = stages.flatMap(item => item.leads ?? [])
-      const line = fallback[0]?.line ?? null
-      return line
-    }
+    const matches = (stage?.leads ?? []).filter(lead => lead.who === self || lead.who === 'trait:person' && traits.includes('person') || (lead.who?.startsWith('trait:') && traits.includes(lead.who.slice(6))))
+    const eligible = lead => lead.when === undefined || this.meets(state, lead.when, { actor: self })
+    if (!matches.length) return stages.flatMap(item => item.leads ?? []).find(eligible)?.line ?? null
+    const candidates = matches.filter(eligible)
     const fresh = candidates.find(lead => !says[`${self}|${lead.line}`])
-    const line = (fresh ?? candidates[0]).line
+    const line = (fresh ?? candidates[0])?.line ?? null
     if (fresh) says[`${self}|${line}`] = true
     return line
   }
@@ -1894,7 +1974,6 @@ export class Game {
    */
   wanderStep(state, present, lines, remember, engaged = new Set()) {
     const here = whereIs(state, PLAYER)
-    const moved = new Set()
     for (const person of this.world.people) {
       if (person.id === PLAYER) continue
       if (engaged.has(person.id)) continue
@@ -1906,14 +1985,12 @@ export class Game {
       const from = whereIs(state, person.id)
       if (!from || from === destination || !this.world.things.has(destination)) continue
       setValueFact(state, 'at', person.id, destination)
-      moved.add(person.id)
       const event = `${person.id}: move(to=${destination})`
       const witnesses = new Set([...present, ...this.presentCharacters(state, destination)])
       for (const who of witnesses) if (who !== person.id) remember(who, { step: state.step, saw: event })
       if (from === here) lines.push(`${person.name}走开了。`)
       else if (destination === here) lines.push(`${person.name}走了过来。`)
     }
-    return moved
   }
 
   /** 这一拍跟玩家打过交道的人：说话的对象、给东西/被作用的人、刚开过口的规则主角。 */
@@ -1933,22 +2010,22 @@ export class Game {
     return engaged
   }
 
-  /**
-   * 跟你说话的人、或者你正对着的那个人**真的走开了**，才把菜单收掉。
-   * 只有当这一拍确实有人挪了地方时才看这个——“挡在隔壁的巨魔”不在你跟前是正常的，
-   * 不能因为他不在同一格就说他走开了（那会让“打输”看起来像“桥通了”）。
-   */
-  closeStaleUi(state, lines, moved) {
+  /** 对话看同一格的对象。遭遇还需要检查挡住相邻出口的敌人。 */
+  closeStaleUi(state, lines) {
     const ui = state.ui
     if (!ui?.frames?.length) return
-    // 玩家正对着某个人（对象菜单或对话）：那个人在这一拍被规则挪走了
-    // （比如他说完那句话就下湖去），这一屏的「说话 / 给东西 / 打量」就全属于一个不在场的人——
-    // 房间出口不在这一层，玩家会锁死在这一屏（b1 的真玩家走查撞到过）。
-    // 判据不看 `moved`（那是走动，规则搬人的不在里面），只看**这一屏的主语还在不在玩家的地方**。
     const root = ui.frames[0]
-    const who = root?.kind === 'talk' ? root.listener : root?.target
+    const who = root.kind === 'talk' ? root.listener : root.target
     if (!who || !this.world.isCharacter(who)) return
-    if (whereIs(state, who) === whereIs(state, PLAYER)) return
+    const here = whereIs(state, PLAYER)
+    const target = whereIs(state, who)
+    if (root.kind === 'strategies') {
+      const exits = exitList(this.world.things.get(here))
+      const inReach = target && (target === here || exits.some(exit => exit.to === target))
+      if (!inReach || !hasFact(state, `blocking(${who})`)) this.closeMenu(ui)
+      return
+    }
+    if (hasFact(state, `at(${who}, ${here})`)) return
     ui.frames = undefined
     ui.mode = 'walk'
     const said = `${this.world.name(who)}走开了。`

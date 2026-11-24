@@ -1,6 +1,32 @@
 {
-  "about": "支线「石滩上的名字」：静湖石滩上那个湿衣服的女孩、守湖人老鸦、祭台上那两个跪出来的窝，和湖底那枚戒指。起因（她九年没被叫过名字）→ 经过（谁的、给出去的是什么、名字在谁嘴里）→ 三种收场（说给她听 / 带她走 / 不管她），外加一条走到底的收场四：把戒指搁回平石上，水里的东西收了，老鸦第一次走到水线，叫出那一声。只加规则，不改别人的文件；所有说的看的事件都用 behaviors/ 里已有的事。",
+  "about": "支线「石滩上的名字」：静湖石滩上那个湿衣服的女孩、守湖人老鸦、祭台上那两个跪出来的窝，和湖底那枚戒指。起因（她九年没被叫过名字）→ 经过（谁的、给出去的是什么、名字在谁嘴里）→ 收场一至四（说给她听 / 带她走 / 不管她 / 把戒指搁回平石上，水里的东西收了，老鸦第一次走到水线，叫出那一声）。戒指在谁手上、在哪儿、平石收没收、名字到没到，各有各的问话答案；把戒指交给水里的东西、老鸦或老柯，都会被当场指回平石。只加规则，不改别人的文件；所有说的看的事件都用 behaviors/ 里已有的事。",
   "rules": [
+    {
+      "id": "lake_girl_asks_if_you_saw_her_father",
+      "who": "loc:lake_shingle",
+      "when": {
+        "saw": "player: move(to=loc:lake_shingle)"
+      },
+      "if": [
+        {
+          "fact": "at(char:lake_girl, loc:lake_shingle)"
+        },
+        {
+          "fact": "been(player, loc:lake_keeper_hut)"
+        },
+        {
+          "fact": "not met(char:lake_girl)"
+        }
+      ],
+      "then": [
+        {
+          "say": "{greet nod: at(char:lake_girl, loc:lake_shingle)}",
+          "to": "player",
+          "text": "（她没有回头，先说了话。）你从窗户底下过的时候，看见我爹了吗？他就在水那边那间小屋里。我叫他，他不出来。",
+          "narration": true
+        }
+      ]
+    },
     {
       "id": "lake_girl_is_waiting_for_her_father",
       "meaning": "起因：玩家第一次站到石滩上，她自己开口。九年了，她等的不是玩家，是那个不肯出来的人",
@@ -17,24 +43,23 @@
         },
         {
           "fact": "not met_the_girl(player)"
+        },
+        {
+          "fact": "not met(char:lake_girl)"
         }
       ],
       "then": [
         {
-          "say": "{greet nod: at($self, loc:lake_shingle)}",
-          "to": "player",
-          "text": "（她没有回头，先说了话。）你从窗户底下过的时候，看见我爹了吗？他就在水那边那间小屋里。我叫他，他不出来。",
-          "narration": true
-        },
-        {
           "say": "{tell: wants($self, mood:rest)}",
           "to": "player",
-          "text": "爹给我起过一个名字。他叫过。后来就不叫了，一次也没有。我就站在这儿等他叫。"
+          "narration": true,
+          "text": "（她没有回头，先说了话。）我爹就在水那边那间小屋里。我叫他，他不出来。（过了一会儿，她终于转过身来。）爹给我起过一个名字。他叫过。后来就不叫了，一次也没有。我就站在这儿等他叫。"
         },
         {
           "say": "{tell: feels($self, mood:still)}",
           "to": "player",
-          "text": "我在这儿九年了。（她终于转过头来。）九年前那个冬天没下雪，湖一口也没冻——我走进水里的时候，水是暖的。你别记错了年头：湖边那笔旧账比我久，比这村子里的旗都久。"
+          "narration": true,
+          "text": "我在这儿九年了。九年前那个冬天没下雪，湖一口也没冻——我走进水里的时候，水是暖的。你别记错了年头：湖边那笔旧账比我久，比这村子里的旗都久。"
         },
         {
           "now": "met_the_girl(player)"
@@ -126,6 +151,9 @@
         },
         {
           "fact": "not rests_in_the_water(char:lake_girl)"
+        },
+        {
+          "fact": "not follows(player, char:lake_girl)"
         }
       ],
       "then": [
@@ -234,6 +262,9 @@
         },
         {
           "fact": "not rests_in_the_water(char:lake_girl)"
+        },
+        {
+          "fact": "not follows(player, char:lake_girl)"
         }
       ],
       "then": [
@@ -257,12 +288,20 @@
     {
       "id": "lake_girl_names_what_she_knows",
       "who": "char:lake_girl",
-      "when": { "heard": "{ask: knows($self, ?)}" },
+      "same_answer": true,
+      "when": {
+        "heard": "{ask: knows($self, $what)}"
+      },
       "if": [
-        { "fact": "knows($self, secret:keeper_gift)" }
+        {
+          "fact": "knows($self, secret:keeper_gift)"
+        }
       ],
       "then": [
-        { "say": "{tell: knows($self, secret:keeper_gift)}", "to": "$speaker" }
+        {
+          "say": "{tell: knows($self, secret:keeper_gift)}",
+          "to": "$speaker"
+        }
       ]
     },
     {
@@ -282,6 +321,11 @@
           "say": "{answer nod: knows($self, secret:keeper_gift)}",
           "to": "$speaker",
           "text": "知道。他给出去的是我。（她把两只手放在裙子两边，水从指头上滴下去。）那年湖要东西，谁都不肯给。他给了我。他没跟我说对不起。"
+        },
+        {
+          "say": "{tell: wants($self, mood:rest)}",
+          "to": "$speaker",
+          "text": "（她低下头看水，过了一会儿。）我的名字是两个字。一个字绣在带子上，我认得。另一个字……只有他叫得出来。他叫过，就一次。（她的手指动了动。）你问他去。别问我要。"
         },
         {
           "now": "knows(player, secret:keeper_gift)"
@@ -351,7 +395,7 @@
     },
     {
       "id": "lake_girl_takes_the_bread_and_splits_it",
-      "meaning": "给她面包：她不吃独食，掰一半还回来。这是她第一次有喜欢的人",
+      "meaning": "给她面包：她掰开，把大的那半留下——留给爹来叫她的那天；那一半收在她衣襟里，她走了以后才留在滩上（item:half_bread）",
       "who": "char:lake_girl",
       "when": {
         "saw": "$who: give(to=$self, thing=item:bread)"
@@ -360,13 +404,79 @@
         {
           "say": "{thank nod: $who: give(to=$self, thing=item:bread)}",
           "to": "$who",
-          "text": "（她接过去，没有先吃。她把面包掰成两半，把大的那一半递回来。）你吃。你也走了很久。（她自己那一半没有吃完。）"
+          "text": "（她接过去，没有先吃。她把面包掰成两半，把大的那一半用布角包好，塞进湿衣服的襟里。）这一半我留着。爹来叫我的时候吃。（她咬了一小口小的那一半，嚼得很慢。）你别站着看我吃。你走了很久了，坐下歇歇。"
         },
         {
           "now": "likes(char:lake_girl, player)"
         },
         {
           "now": "liked_the_girl(player)"
+        },
+        {
+          "now": "gave_the_girl_bread(player)"
+        }
+      ]
+    },
+    {
+      "id": "the_half_she_kept_is_left_on_the_shingle",
+      "meaning": "她收着的那半块没有带走：她走进水里以后，布角包着的东西留在她那个窝里——背包里终于有那半块（item:half_bread）",
+      "who": "loc:lake_shingle",
+      "when": {
+        "tick": true
+      },
+      "if": [
+        {
+          "fact": "at(player, loc:lake_shingle)"
+        },
+        {
+          "fact": "gave_the_girl_bread(player)"
+        },
+        {
+          "fact": "rests_in_the_water(char:lake_girl)"
+        },
+        {
+          "fact": "not at(item:half_bread, loc:lake_shingle)"
+        }
+      ],
+      "then": [
+        {
+          "say": "{tell: at(player, loc:lake_shingle)}",
+          "to": "player",
+          "narration": true,
+          "text": "（她那个窝里有一块用布角包着的东西。布角是湿的，里头没湿。是那半块面包——她到底没吃。）"
+        },
+        {
+          "now": "not holder(item:half_bread, loc:lake_shingle)"
+        },
+        {
+          "now": "at(item:half_bread, loc:lake_shingle)"
+        }
+      ]
+    },
+    {
+      "id": "the_half_she_kept_was_hers_to_give",
+      "meaning": "捡起那半块：断面上一道细盐，和她的手指印。这一句只在她走了以后、捡起来的那一拍说一次",
+      "who": "loc:lake_shingle",
+      "when": {
+        "saw": "$who: take(thing=item:half_bread)"
+      },
+      "if": [
+        {
+          "fact": "rests_in_the_water(char:lake_girl)"
+        },
+        {
+          "fact": "not took_the_half_she_kept(player)"
+        }
+      ],
+      "then": [
+        {
+          "say": "{tell: holder(item:half_bread, player)}",
+          "to": "player",
+          "narration": true,
+          "text": "（掰的那一面被手指捏过，捏出一个印子。断面上一层细盐，是湖底的水走了以后留下的。）"
+        },
+        {
+          "now": "took_the_half_she_kept(player)"
         }
       ]
     },
@@ -568,7 +678,7 @@
       "meaning": "收场二的后半：她真的跟到了客栈，站在门边，不敢进来。火是干的，她怕",
       "who": "char:lake_girl",
       "when": {
-        "heard": "{greet: at($self, loc:inn)}"
+        "heard": "{greet: at(player, loc:inn)}"
       },
       "if": [
         {
@@ -580,6 +690,42 @@
           "say": "{greet nod: at($self, loc:inn)}",
           "to": "$speaker",
           "text": "（她站在门里，不进门也不出门，衣服还在滴。）这儿有火。火是干的。（她往里看了一眼。）我在这儿等你。你要是回来，我就在这儿。"
+        }
+      ]
+    },
+    {
+      "id": "she_eats_the_half_she_kept_at_the_inn",
+      "meaning": "带她到客栈的那条路：她把布角里的那半块掰着吃了——她说留着等爹叫，可干的东西她吃得下",
+      "who": "char:lake_girl",
+      "when": {
+        "tick": true
+      },
+      "if": [
+        {
+          "fact": "at($self, loc:inn)"
+        },
+        {
+          "fact": "at(player, loc:inn)"
+        },
+        {
+          "fact": "follows(player, char:lake_girl)"
+        },
+        {
+          "fact": "gave_the_girl_bread(player)"
+        },
+        {
+          "fact": "not she_ate_the_half(char:lake_girl)"
+        }
+      ],
+      "then": [
+        {
+          "say": "{tell: at($self, loc:inn)}",
+          "to": "player",
+          "narration": true,
+          "text": "（她把布角解开，掰下一小块，放进嘴里，嚼得很慢。剩下的又包回去，按在襟口。）……这儿的东西是干的。干的我吃得下。（她没有再说话，眼睛看着门外的路。）"
+        },
+        {
+          "now": "she_ate_the_half(char:lake_girl)"
         }
       ]
     },
@@ -691,6 +837,32 @@
       ]
     },
     {
+      "id": "lake_keeper_will_not_say_the_name_twice",
+      "meaning": "名字说过以后再问：他不重复，只把人往水边推。没有这一条，第三次问会掉回「什么都不知道」的旧口径，跟他刚说过的话打架",
+      "who": "char:lake_keeper",
+      "when": {
+        "heard": "{ask: knows(char:lake_keeper, secret:keeper_gift)}"
+      },
+      "if": [
+        {
+          "fact": "keeper_said_the_name(char:lake_keeper)"
+        },
+        {
+          "fact": "at($self, loc:lake_keeper_hut)"
+        },
+        {
+          "fact": "not keeper_going_down(char:lake_keeper)"
+        }
+      ],
+      "then": [
+        {
+          "say": "{answer: knows($self, secret:keeper_gift)}",
+          "to": "$speaker",
+          "text": "（他没有再说那两个字，嘴动了一下，咽回去了。）说一遍就够了。（他把手按在膝盖上。）你要是还没到水边，就快些去。"
+        }
+      ]
+    },
+    {
       "id": "lake_keeper_tells_you_to_put_the_ring_down",
       "meaning": "你当着他的面拿起戒指：他连头都不回，只说放下。那是他九年里唯一没交出去的东西",
       "who": "char:lake_keeper",
@@ -763,6 +935,9 @@
           "fact": "she_left_with_you_alone(player)"
         },
         {
+          "fact": "not he_knows_where_she_is(char:lake_keeper)"
+        },
+        {
           "fact": "not rests_in_the_water(char:lake_girl)"
         }
       ],
@@ -771,6 +946,38 @@
           "say": "{greet nod: at(player, loc:lake_keeper_hut)}",
           "to": "$speaker",
           "text": "（他站在门口，往石滩那边看。）石滩空了。（他不问你去哪。）她走路有没有声音？……没有吧。她一直没有什么声音。"
+        }
+      ]
+    },
+    {
+      "id": "lake_keeper_asks_which_way_the_inn_door_opens",
+      "meaning": "他知道她在客栈以后，打招呼不再是「石滩空了」——他改问客栈的门朝哪边开，问完自己收住。原来那句里「他不问你去哪」到这时候是假的：是你亲口告诉他的，他知道了。",
+      "who": "char:lake_keeper",
+      "when": {
+        "heard": "{greet: at(player, loc:lake_keeper_hut)}"
+      },
+      "if": [
+        {
+          "fact": "she_left_with_you_alone(player)"
+        },
+        {
+          "fact": "not rests_in_the_water(char:lake_girl)"
+        },
+        {
+          "fact": "not went_into_the_water(char:lake_girl)"
+        },
+        {
+          "fact": "he_knows_where_she_is(char:lake_keeper)"
+        },
+        {
+          "fact": "at($self, loc:lake_keeper_hut)"
+        }
+      ],
+      "then": [
+        {
+          "say": "{greet nod: at($self, loc:lake_keeper_hut)}",
+          "to": "$speaker",
+          "text": "（他站在门口，这一次没有往石滩那边看。）客栈的门，朝哪边开？（他问得很慢，像在脑子里照着搭一间屋子。）朝北的话，风是从巷子那头灌进来的。（他等了一会儿，没等你答，自己点了点头。）……干的就行。朝哪儿开都行，只要地是干的。"
         }
       ]
     },
@@ -1005,14 +1212,30 @@
     {
       "id": "the_keeper_returns_after_escorting_at_the_shingle",
       "who": "char:lake_keeper",
-      "when": { "tick": true },
+      "when": {
+        "tick": true
+      },
       "if": [
-        { "fact": "at($self, loc:lake_shingle)" },
-        { "fact": "not at(player, loc:lake_shingle)" },
-        { "fact": "keeper_led_you(player)" }
+        {
+          "fact": "at($self, loc:lake_shingle)"
+        },
+        {
+          "fact": "not at(player, loc:lake_shingle)"
+        },
+        {
+          "fact": "keeper_led_you(player)"
+        },
+        {
+          "fact": "not the_father_stood_at_the_water(player)"
+        }
       ],
       "then": [
-        { "now": "at($self, loc:lake_keeper_hut)" }
+        {
+          "now": "not at($self, loc:lake_shingle)"
+        },
+        {
+          "now": "at($self, loc:lake_keeper_hut)"
+        }
       ]
     },
     {
@@ -1038,7 +1261,7 @@
     },
     {
       "id": "the_keeper_comes_over_while_you_wait_on_the_east_shore",
-      "meaning": "等过一拍之后他自己过来领路：东岸那句\"要么自己下水、要么等守湖人过来\"是真的（挂在地方上，他本来在小屋，人不在这一格）",
+      "meaning": "等过一拍之后他在小屋那边隔着水应一声：他走不到水边（给出去以后就走不开了），所以只指路，不过岸——东岸那句\"等守湖人过来\"等到的是一句话，不是一个人",
       "who": "loc:lake_east_shore",
       "when": {
         "tick": true
@@ -1052,13 +1275,17 @@
         },
         {
           "fact": "not keeper_led_you(player)"
+        },
+        {
+          "fact": "not keeper_going_down(char:lake_keeper)"
         }
       ],
       "then": [
         {
-          "say": "{tell: at($self, loc:lake_east_shore)}",
+          "say": "{tell: at(char:lake_keeper, loc:lake_keeper_hut)}",
           "to": "player",
-          "text": "（他从对岸踩着浅线过来，水只到他的膝盖。他没有伸手。）别自己下。跟我走——这一段我闭着眼都认得。"
+          "narration": true,
+          "text": "（小屋那边有人隔着水喊，被风削掉一半。）别就这么下——底下是深沟，踩不到底。往北，摸着水底那道旧绳走，绳子还绷着，水只到你膝盖。（停了很久。）我过不去。给出去以后，我过不去。"
         },
         {
           "now": "keeper_led_you(player)"
@@ -1067,7 +1294,7 @@
     },
     {
       "id": "the_lake_says_what_is_still_owed_and_where_it_is",
-      "meaning": "问水里的东西想要什么：它把“还”落到具体的东西上，并说清那东西现在不在水底（在岸上那个人手里，不归他）",
+      "meaning": "问水里的东西想要什么：它把“还”落到具体的东西上，并说清那东西现在不在水底（在岸上他那间屋子里，不归他）",
       "who": "char:lake_spirit",
       "when": {
         "heard": "{ask: wants(char:lake_spirit, item:silver_ring)}"
@@ -1075,13 +1302,26 @@
       "if": [
         {
           "fact": "at($self, loc:lake_island)"
+        },
+        {
+          "fact": "not ring_laid_on_the_stone(player)"
+        },
+        {
+          "any": [
+            {
+              "fact": "at(item:silver_ring, loc:lake_keeper_hut)"
+            },
+            {
+              "fact": "holder(item:silver_ring, char:lake_keeper)"
+            }
+          ]
         }
       ],
       "then": [
         {
           "say": "{answer: wants($self, item:silver_ring)}",
           "to": "$speaker",
-          "text": "还。戒指。（水面静了一会儿。）不在水底了。在岸上那个人手里——他收了九年，不归他。你拿它来的那天，要搁在平石上，不是扔进水里。"
+          "text": "还。戒指。（水面静了一会儿。）不在水底了。在岸上——他那间屋子里。他收了九年，不归他。你拿它来的那天，要搁在平石上，不是扔进水里。"
         },
         {
           "now": "knows(player, secret:ring_below)"
@@ -1089,22 +1329,53 @@
       ]
     },
     {
+      "id": "the_lake_cannot_give_a_ring_it_does_not_hold",
+      "who": "char:lake_spirit",
+      "when": {
+        "heard": "{request: $self: give(to=$speaker, thing=item:silver_ring)}"
+      },
+      "if": [
+        {
+          "fact": "not holder(item:silver_ring, $self)"
+        }
+      ],
+      "then": [
+        {
+          "say": "{refuse: $self: give(to=$speaker, thing=item:silver_ring)}"
+        }
+      ]
+    },
+    {
       "id": "the_lake_answers_what_it_wants_outright",
       "meaning": "直接问它「你想要什么」：不能只答一个「还」——把要还的东西说出来（这是 review 里「缺少对象」那条）",
       "who": "char:lake_spirit",
+      "same_answer": true,
       "when": {
-        "heard": "{ask: wants(char:lake_spirit, ?)}"
+        "heard": "{ask: wants(char:lake_spirit, $what)}"
       },
       "if": [
         {
           "fact": "at($self, loc:lake_island)"
+        },
+        {
+          "fact": "not ring_laid_on_the_stone(player)"
+        },
+        {
+          "any": [
+            {
+              "fact": "at(item:silver_ring, loc:lake_keeper_hut)"
+            },
+            {
+              "fact": "holder(item:silver_ring, char:lake_keeper)"
+            }
+          ]
         }
       ],
       "then": [
         {
           "say": "{answer nod: wants($self, item:silver_ring)}",
           "to": "$speaker",
-          "text": "还。戒指。（水面静了一会儿。）不是扔进水里。拿它来，搁在平石上。它现在不在水底——在岸上那个人手里。"
+          "text": "还。戒指。（水面静了一会儿。）不是扔进水里。拿它来，搁在平石上。它现在不在水底——在岸上他那间屋子里。"
         },
         {
           "now": "knows(player, secret:ring_below)"
@@ -1138,8 +1409,9 @@
       "id": "lake_girl_says_where_her_father_is",
       "meaning": "问她「守湖人在哪」：说出小屋在哪，并且第一次直说「他是我爹」——玩家追到这儿才知道她爹是谁",
       "who": "char:lake_girl",
+      "same_answer": true,
       "when": {
-        "heard": "{ask: at(char:lake_keeper, ?)}"
+        "heard": "{ask: at(char:lake_keeper, $what)}"
       },
       "if": [
         {
@@ -1197,6 +1469,36 @@
       ]
     },
     {
+      "id": "the_top_step_is_dry_now_that_the_ring_is_back",
+      "meaning": "戒指搁回平石以后再来石阶：水面低了一级，最上面那一级露出水面、是干的——玩家看得见自己改了什么",
+      "who": "loc:lake_steps",
+      "when": {
+        "tick": true
+      },
+      "if": [
+        {
+          "fact": "at(player, loc:lake_steps)"
+        },
+        {
+          "fact": "ring_laid_on_the_stone(player)"
+        },
+        {
+          "fact": "not saw_the_top_step_dry(player)"
+        }
+      ],
+      "then": [
+        {
+          "say": "{tell: at(player, loc:lake_steps)}",
+          "to": "player",
+          "narration": true,
+          "text": "（最上面那一级露出水来了——只让出一级，没多让。石面是干的，干得不匀，靠边留着一道水线，水停在那儿。你踩上去，石头是温的。下面还有台阶，一级压着一级，还在水里。）"
+        },
+        {
+          "now": "saw_the_top_step_dry(player)"
+        }
+      ]
+    },
+    {
       "id": "look_at_the_ribbon_and_see_the_word",
       "meaning": "打量那条发带（拿在手上或还在石头上）：绣的字能被看出来，跟名字连得上",
       "who": "item:wet_ribbon",
@@ -1209,6 +1511,14 @@
           "to": "$who",
           "text": "（发带上的水一直没干。）绣的是一个「禾」字，歪的，笔画有粗有细——不是绣花的手艺，是拿针当笔，一笔一笔描出来的。蓝线是从别的衣裳上拆的。",
           "narration": true
+        },
+        {
+          "now": "heard_it_once_look_at_the_ribbon_and_see_the_word(player)"
+        }
+      ],
+      "if": [
+        {
+          "fact": "not heard_it_once_look_at_the_ribbon_and_see_the_word(player)"
         }
       ]
     },
@@ -1225,6 +1535,9 @@
         },
         {
           "fact": "not she_let_you_keep_the_ribbon(char:lake_girl)"
+        },
+        {
+          "fact": "not rests_in_the_water(char:lake_girl)"
         }
       ],
       "then": [
@@ -1244,6 +1557,9 @@
       "if": [
         {
           "fact": "she_gave_the_ribbon_back(char:lake_girl)"
+        },
+        {
+          "fact": "not the_lake_has_the_ribbon(char:lake_spirit)"
         }
       ],
       "then": [
@@ -1263,12 +1579,90 @@
       "if": [
         {
           "fact": "she_let_you_keep_the_ribbon(char:lake_girl)"
+        },
+        {
+          "fact": "not the_lake_has_the_ribbon(char:lake_spirit)"
         }
       ],
       "then": [
         {
           "say": "{greet nod: at($self, loc:lake_shingle)}",
           "text": "（她看着你的手，没有要回去。）那条带子你先拿着。等你见着我爹，再给他看——他认得那个字。"
+        }
+      ]
+    },
+    {
+      "id": "she_sees_the_ribbon_has_gone_back_to_the_lake",
+      "meaning": "发带交给水里的东西以后，回到滩上跟她打招呼：她不问，但知道它回去了。她自己把带子交到你手上的那一条",
+      "who": "char:lake_girl",
+      "when": {
+        "heard": "{greet: at(player, loc:lake_shingle)}"
+      },
+      "if": [
+        {
+          "fact": "the_lake_has_the_ribbon(char:lake_spirit)"
+        },
+        {
+          "fact": "she_gave_the_ribbon_back(char:lake_girl)"
+        },
+        {
+          "fact": "at($self, loc:lake_shingle)"
+        }
+      ],
+      "then": [
+        {
+          "say": "{greet nod: at($self, loc:lake_shingle)}",
+          "text": "（她看着你的手，看得很久。）不在了。（她的声音没有变。）我说过别把它丢回水里。（过了一会儿。）……是我交到你手上的。（她把脸转回湖那边。）水里凉，可那是它来的地方。"
+        }
+      ]
+    },
+    {
+      "id": "she_sees_the_ribbon_has_gone_back_though_she_let_you_keep_it",
+      "meaning": "同上，但带子是她让你拿着的（没有叮嘱过别丢回水里）——她只认它不在了，不怪",
+      "who": "char:lake_girl",
+      "when": {
+        "heard": "{greet: at(player, loc:lake_shingle)}"
+      },
+      "if": [
+        {
+          "fact": "the_lake_has_the_ribbon(char:lake_spirit)"
+        },
+        {
+          "fact": "not she_gave_the_ribbon_back(char:lake_girl)"
+        },
+        {
+          "fact": "at($self, loc:lake_shingle)"
+        }
+      ],
+      "then": [
+        {
+          "say": "{greet nod: at($self, loc:lake_shingle)}",
+          "text": "（她看着你的手。）带子没了。（她没有问你去哪儿了。）我让你拿着，是让你给爹看的。（她把眼睛移开。）……它认得路。（她不再看你的手。）"
+        }
+      ]
+    },
+    {
+      "id": "the_keeper_feels_her_go_in_alone",
+      "meaning": "不管她的那条收场：她自己走进水里以后去小屋，老鸦知道今天湖没动手——是她自己走的。他问了玩家一句答不上来的话",
+      "who": "char:lake_keeper",
+      "when": {
+        "heard": "{greet: at(player, loc:lake_keeper_hut)}"
+      },
+      "if": [
+        {
+          "fact": "went_into_the_water(char:lake_girl)"
+        },
+        {
+          "fact": "not rests_in_the_water(char:lake_girl)"
+        },
+        {
+          "fact": "at($self, loc:lake_keeper_hut)"
+        }
+      ],
+      "then": [
+        {
+          "say": "{greet nod: at($self, loc:lake_keeper_hut)}",
+          "text": "（他坐在那块石头上，看着湖，没有回头。）今天湖里多了一样东西。（他等了一会儿。）不是它拿的。是她自己走进去的。（他终于转过身。）我数了九年，每天数它拿走多少。今天它没伸手——她自己走进去的。（他的声音哑了一下。）你走的时候，她还站在岸上吗？"
         }
       ]
     },
@@ -1282,6 +1676,9 @@
       "if": [
         {
           "fact": "the_lake_has_the_ribbon(char:lake_spirit)"
+        },
+        {
+          "fact": "not rests_in_the_water(char:lake_girl)"
         }
       ],
       "then": [
@@ -1431,6 +1828,9 @@
           "now": "holder(item:silver_ring, char:lake_spirit)"
         },
         {
+          "now": "not wants(char:lake_spirit, item:silver_ring)"
+        },
+        {
           "now": "not at(item:silver_ring, loc:lake_altar)"
         }
       ]
@@ -1473,6 +1873,9 @@
           "now": "holder(item:silver_ring, char:lake_spirit)"
         },
         {
+          "now": "not wants(char:lake_spirit, item:silver_ring)"
+        },
+        {
           "now": "not at(item:silver_ring, loc:lake_altar)"
         }
       ]
@@ -1510,6 +1913,9 @@
         },
         {
           "now": "holder(item:silver_ring, char:lake_spirit)"
+        },
+        {
+          "now": "not wants(char:lake_spirit, item:silver_ring)"
         },
         {
           "now": "not at(item:silver_ring, loc:lake_altar)"
@@ -1555,6 +1961,9 @@
         },
         {
           "fact": "at($self, loc:lake_keeper_hut)"
+        },
+        {
+          "fact": "at(player, loc:lake_keeper_hut)"
         }
       ],
       "then": [
@@ -1621,6 +2030,9 @@
         },
         {
           "now": "at(char:lake_girl, loc:lake_shallows)"
+        },
+        {
+          "now": "not at(char:lake_keeper, loc:lake_keeper_hut)"
         },
         {
           "now": "at(char:lake_keeper, loc:lake_shingle)"
@@ -1805,6 +2217,12 @@
         },
         {
           "fact": "not keeper_admitted_the_line(player)"
+        },
+        {
+          "fact": "at($self, loc:lake_keeper_hut)"
+        },
+        {
+          "fact": "at(player, loc:lake_keeper_hut)"
         }
       ],
       "then": [
@@ -1875,6 +2293,39 @@
       ]
     },
     {
+      "id": "the_shallows_the_second_time",
+      "meaning": "第二次去看她：她往前挪了一点，水绕着她走；她不问你去哪儿了",
+      "who": "loc:lake_shallows",
+      "when": {
+        "tick": true
+      },
+      "if": [
+        {
+          "fact": "at(player, loc:lake_shallows)"
+        },
+        {
+          "fact": "rests_in_the_water(char:lake_girl)"
+        },
+        {
+          "fact": "saw_her_sitting_in_the_water(player)"
+        },
+        {
+          "fact": "not visited_the_shallows_twice(player)"
+        }
+      ],
+      "then": [
+        {
+          "say": "{tell: at(player, loc:lake_shallows)}",
+          "to": "player",
+          "narration": true,
+          "text": "（这一回她坐得比上回靠里一点。头发散在水面上，是漂着的，随着水动，她自己不动。你走近，水面的圈没有乱。）……你还没走。（她没有回头。）"
+        },
+        {
+          "now": "visited_the_shallows_twice(player)"
+        }
+      ]
+    },
+    {
       "id": "the_birch_grove_holds_a_cut_cord",
       "meaning": "静湖边桦树林不是空的：一段割断的绳，绳头还打着结——有人在这儿系过东西，走得急",
       "who": "loc:lake_birch",
@@ -1900,8 +2351,788 @@
           "now": "saw_the_cut_cord(player)"
         }
       ]
+    },
+    {
+      "id": "lake_girl_says_what_she_thinks_of_the_ring",
+      "meaning": "被问「你喜欢那枚银戒指吗」：她不喜欢——那是她爹每天晚上掏出来看的东西，不是给她的",
+      "who": "char:lake_girl",
+      "when": {
+        "heard": "{ask: likes(char:lake_girl, item:silver_ring)}"
+      },
+      "if": [
+        {
+          "fact": "at($self, loc:lake_shingle)"
+        }
+      ],
+      "then": [
+        {
+          "say": "{answer: not likes($self, item:silver_ring)}",
+          "to": "$speaker",
+          "text": "那个？……不喜欢。（她看的是水，不是你的手。）爹每天晚上把它掏出来，放在膝盖上，看一会儿，再塞回去。他以为我睡了。……我没有睡过。"
+        }
+      ]
+    },
+    {
+      "id": "lake_girl_says_what_she_thinks_of_the_flat_stone",
+      "meaning": "被问「你喜欢那块平石吗」：她不喜欢——她爹每年去那儿跪一次，回来那天不说话",
+      "who": "char:lake_girl",
+      "when": {
+        "heard": "{ask: likes(char:lake_girl, item:lake_flat_stone)}"
+      },
+      "if": [
+        {
+          "fact": "at($self, loc:lake_shingle)"
+        }
+      ],
+      "then": [
+        {
+          "say": "{answer: not likes($self, item:lake_flat_stone)}",
+          "to": "$speaker",
+          "text": "那块石头。……不喜欢。爹每年去跪一次，天不亮就走，跪到亮透了才回来。回来那天他不说话。（她想了想。）他跪在那儿的时候，我不敢过去。"
+        }
+      ]
+    },
+    {
+      "id": "the_lake_says_the_ring_has_not_come_back_yet",
+      "meaning": "戒指还在玩家手上时问它「你想要银戒指」：它说还没还，并且当场说清搁在平石上（review：「平石没收」这一态不能只听见一个「还」）",
+      "who": "char:lake_spirit",
+      "when": {
+        "heard": "{ask: wants(char:lake_spirit, item:silver_ring)}"
+      },
+      "if": [
+        {
+          "fact": "at($self, loc:lake_island)"
+        },
+        {
+          "fact": "holder(item:silver_ring, player)"
+        },
+        {
+          "fact": "not ring_laid_on_the_stone(player)"
+        }
+      ],
+      "then": [
+        {
+          "say": "{answer: wants($self, item:silver_ring)}",
+          "to": "$speaker",
+          "text": "还。还没还。（水面动了一下，又平了。）拿来。搁在平石上。不是扔进水里。"
+        },
+        {
+          "now": "knows(player, secret:ring_below)"
+        }
+      ]
+    },
+    {
+      "id": "the_lake_says_a_ring_on_the_ground_does_not_count",
+      "meaning": "戒指被丢在别处地上（石滩、岛上、路上）时问它：地上的不算还，得拿到平石上",
+      "who": "char:lake_spirit",
+      "when": {
+        "heard": "{ask: wants(char:lake_spirit, item:silver_ring)}"
+      },
+      "if": [
+        {
+          "fact": "at($self, loc:lake_island)"
+        },
+        {
+          "fact": "not ring_laid_on_the_stone(player)"
+        },
+        {
+          "fact": "not holder(item:silver_ring, player)"
+        },
+        {
+          "fact": "not at(item:silver_ring, loc:lake_keeper_hut)"
+        },
+        {
+          "fact": "not holder(item:silver_ring, char:lake_keeper)"
+        },
+        {
+          "fact": "not at(item:silver_ring, loc:lake_altar)"
+        }
+      ],
+      "then": [
+        {
+          "say": "{answer: wants($self, item:silver_ring)}",
+          "to": "$speaker",
+          "text": "还。……它躺在地上，不算还。拿到祭台那块平石上，搁下去。水会收。"
+        }
+      ]
+    },
+    {
+      "id": "the_lake_asks_for_the_name_after_the_stone_took_the_ring",
+      "meaning": "平石已经收了戒指、名字还没有到手：它说下一步要的是名字，不是再来一枚戒指",
+      "who": "char:lake_spirit",
+      "when": {
+        "heard": "{ask: wants(char:lake_spirit, item:silver_ring)}"
+      },
+      "if": [
+        {
+          "fact": "at($self, loc:lake_island)"
+        },
+        {
+          "fact": "ring_laid_on_the_stone(player)"
+        },
+        {
+          "fact": "not heard_the_name(player)"
+        },
+        {
+          "fact": "not rests_in_the_water(char:lake_girl)"
+        }
+      ],
+      "then": [
+        {
+          "say": "{answer: wants($self, item:silver_ring)}",
+          "to": "$speaker",
+          "text": "收了。（水面低下去一点。）……名字。还差一声名字。岸上那个人欠的。去问他要。他走不到水边。你走得。"
+        }
+      ]
+    },
+    {
+      "id": "the_lake_says_the_name_is_already_in_your_mouth",
+      "meaning": "平石收了、名字也到手了：它不再要东西，只说把名字带到石滩去",
+      "who": "char:lake_spirit",
+      "when": {
+        "heard": "{ask: wants(char:lake_spirit, item:silver_ring)}"
+      },
+      "if": [
+        {
+          "fact": "at($self, loc:lake_island)"
+        },
+        {
+          "fact": "ring_laid_on_the_stone(player)"
+        },
+        {
+          "fact": "heard_the_name(player)"
+        },
+        {
+          "fact": "not rests_in_the_water(char:lake_girl)"
+        }
+      ],
+      "then": [
+        {
+          "say": "{answer: wants($self, item:silver_ring)}",
+          "to": "$speaker",
+          "text": "名有了。（它没有再说别的。水面很平。）她还站在石滩上等。"
+        }
+      ]
+    },
+    {
+      "id": "the_lake_says_nothing_is_left_owed",
+      "meaning": "她已经歇进水里之后，再问它要什么：它什么都不要了",
+      "who": "char:lake_spirit",
+      "when": {
+        "heard": "{ask: wants(char:lake_spirit, item:silver_ring)}"
+      },
+      "if": [
+        {
+          "fact": "at($self, loc:lake_island)"
+        },
+        {
+          "fact": "rests_in_the_water(char:lake_girl)"
+        }
+      ],
+      "then": [
+        {
+          "say": "{answer: wants($self, item:silver_ring)}",
+          "to": "$speaker",
+          "text": "不要了。……平了。"
+        }
+      ]
+    },
+    {
+      "id": "the_lake_says_the_ring_is_in_your_hand_when_asked_outright",
+      "meaning": "开放式问「你想要什么」、戒指在玩家手上：它说还没还，并且当场说清搁在平石上（默认问法也得听见这一句）",
+      "who": "char:lake_spirit",
+      "same_answer": true,
+      "when": {
+        "heard": "{ask: wants(char:lake_spirit, $what)}"
+      },
+      "if": [
+        {
+          "fact": "at($self, loc:lake_island)"
+        },
+        {
+          "fact": "holder(item:silver_ring, player)"
+        },
+        {
+          "fact": "not ring_laid_on_the_stone(player)"
+        }
+      ],
+      "then": [
+        {
+          "say": "{answer nod: wants($self, item:silver_ring)}",
+          "to": "$speaker",
+          "text": "还。还没还。（水面动了一下，又平了。）拿来。搁在平石上。不是扔进水里。"
+        }
+      ]
+    },
+    {
+      "id": "the_lake_says_a_ring_on_the_ground_when_asked_outright",
+      "meaning": "开放式问「你想要什么」、戒指被丢在别处地上：地上的不算还，得拿到平石上（默认问法也得听见这一句）",
+      "who": "char:lake_spirit",
+      "same_answer": true,
+      "when": {
+        "heard": "{ask: wants(char:lake_spirit, $what)}"
+      },
+      "if": [
+        {
+          "fact": "at($self, loc:lake_island)"
+        },
+        {
+          "fact": "not ring_laid_on_the_stone(player)"
+        },
+        {
+          "fact": "not holder(item:silver_ring, player)"
+        },
+        {
+          "fact": "not at(item:silver_ring, loc:lake_keeper_hut)"
+        },
+        {
+          "fact": "not holder(item:silver_ring, char:lake_keeper)"
+        },
+        {
+          "fact": "not at(item:silver_ring, loc:lake_altar)"
+        }
+      ],
+      "then": [
+        {
+          "say": "{answer nod: wants($self, item:silver_ring)}",
+          "to": "$speaker",
+          "text": "还。……它躺在地上，不算还。拿到祭台那块平石上，搁下去。水会收。"
+        }
+      ]
+    },
+    {
+      "id": "the_lake_asks_for_the_name_when_asked_outright",
+      "meaning": "开放式问「你想要什么」、平石收了戒指而名字还没到：它说还差一声名字",
+      "who": "char:lake_spirit",
+      "same_answer": true,
+      "when": {
+        "heard": "{ask: wants(char:lake_spirit, $what)}"
+      },
+      "if": [
+        {
+          "fact": "at($self, loc:lake_island)"
+        },
+        {
+          "fact": "ring_laid_on_the_stone(player)"
+        },
+        {
+          "fact": "not heard_the_name(player)"
+        },
+        {
+          "fact": "not rests_in_the_water(char:lake_girl)"
+        }
+      ],
+      "then": [
+        {
+          "say": "{answer nod: wants($self, item:silver_ring)}",
+          "to": "$speaker",
+          "text": "还差一声名字。岸上那个人欠的。去问他要。"
+        }
+      ]
+    },
+    {
+      "id": "the_lake_says_the_name_is_in_your_mouth_when_asked_outright",
+      "meaning": "开放式问「你想要什么」、平石收了、名字也到手了：它说没有别的了，只剩把名字带过去",
+      "who": "char:lake_spirit",
+      "same_answer": true,
+      "when": {
+        "heard": "{ask: wants(char:lake_spirit, $what)}"
+      },
+      "if": [
+        {
+          "fact": "at($self, loc:lake_island)"
+        },
+        {
+          "fact": "ring_laid_on_the_stone(player)"
+        },
+        {
+          "fact": "heard_the_name(player)"
+        },
+        {
+          "fact": "not rests_in_the_water(char:lake_girl)"
+        }
+      ],
+      "then": [
+        {
+          "say": "{answer nod: wants($self, item:silver_ring)}",
+          "to": "$speaker",
+          "text": "名有了。……她还站在石滩上等。"
+        }
+      ]
+    },
+    {
+      "id": "the_lake_has_nothing_left_when_asked_outright",
+      "meaning": "开放式问「你想要什么」、她已经歇进水里：什么都不要了",
+      "who": "char:lake_spirit",
+      "same_answer": true,
+      "when": {
+        "heard": "{ask: wants(char:lake_spirit, $what)}"
+      },
+      "if": [
+        {
+          "fact": "at($self, loc:lake_island)"
+        },
+        {
+          "fact": "rests_in_the_water(char:lake_girl)"
+        }
+      ],
+      "then": [
+        {
+          "say": "{answer nod: wants($self, item:silver_ring)}",
+          "to": "$speaker",
+          "text": "不要了。平了。"
+        }
+      ]
+    },
+    {
+      "id": "the_lake_refuses_the_ring_and_points_at_the_flat_stone",
+      "meaning": "直接把戒指交给水里的东西：它不接，并且当场说清该搁在平石上——玩家不能只收到一句「要的是知道怎么换回来的人」",
+      "who": "char:lake_spirit",
+      "when": {
+        "saw": "$who: give(to=$self, thing=item:silver_ring)"
+      },
+      "if": [
+        {
+          "fact": "not knows(player, secret:ritual_cure)"
+        },
+        {
+          "fact": "not ring_laid_on_the_stone(player)"
+        }
+      ],
+      "then": [
+        {
+          "say": "{refuse: $self: give(to=$who, thing=item:silver_ring)}",
+          "to": "$who",
+          "text": "水底没有接。（戒指还在你手里。）……不是给我。湖边上，祭台那块平石——两个窝，搁在两个窝中间。不是扔进水里。"
+        },
+        {
+          "now": "not holder(item:silver_ring, char:lake_spirit)"
+        },
+        {
+          "now": "holder(item:silver_ring, player)"
+        }
+      ]
+    },
+    {
+      "id": "keeper_will_not_take_the_ring_back",
+      "meaning": "把戒指交给老鸦：他不接，并且说清这不算归还——归还的去处是平石",
+      "who": "char:lake_keeper",
+      "when": {
+        "saw": "$who: give(to=$self, thing=item:silver_ring)"
+      },
+      "if": [
+        {
+          "fact": "not keeper_handed_the_ring_back(player)"
+        }
+      ],
+      "then": [
+        {
+          "say": "{refuse: $self: give(to=$who, thing=item:silver_ring)}",
+          "to": "$who",
+          "text": "（他没有伸手，往后退了半步。）不是给我。（他看了湖一眼。）我收了它九年，它不是我的。拿回祭台去，搁在那两个窝中间。别扔——扔了不算。"
+        },
+        {
+          "do": "$self: give(to=$who, thing=item:silver_ring)"
+        },
+        {
+          "now": "keeper_handed_the_ring_back(player)"
+        }
+      ]
+    },
+    {
+      "id": "keeper_repeats_where_the_ring_must_go",
+      "meaning": "再给他一次：不再解释，只把去处再说一遍，戒指仍旧退回来",
+      "who": "char:lake_keeper",
+      "when": {
+        "saw": "$who: give(to=$self, thing=item:silver_ring)"
+      },
+      "if": [
+        {
+          "fact": "keeper_handed_the_ring_back(player)"
+        }
+      ],
+      "then": [
+        {
+          "say": "{refuse nod: $self: give(to=$who, thing=item:silver_ring)}",
+          "to": "$who",
+          "text": "（他摇头，把戒指推回你手里。）平石。不是我的屋。"
+        },
+        {
+          "do": "$self: give(to=$who, thing=item:silver_ring)"
+        }
+      ]
+    },
+    {
+      "id": "old_soldier_recognizes_the_ring_and_sends_it_back_to_the_stone",
+      "meaning": "把银戒指给老柯：他认得（二十一年前那个夜里往湖边去的人手上有一枚），不接，把人指回平石——客栈里也有一个知道这东西的人",
+      "who": "char:old_soldier",
+      "when": {
+        "saw": "$who: give(to=$self, thing=item:silver_ring)"
+      },
+      "if": [
+        {
+          "fact": "not old_soldier_saw_the_ring(player)"
+        }
+      ],
+      "then": [
+        {
+          "say": "{refuse: $self: give(to=$who, thing=item:silver_ring)}",
+          "to": "$who",
+          "text": "（他把杯子放下，看了很久，才伸指头碰了一下，没有拿。）……这个。我见过。（他把手收回去。）二十一年前，那个夜里往湖边走的人，手上有一枚这样的。……你拿它回来做什么？（他自己接下去。）拿回湖边。搁在祭台那块平石上。别给我——我这条腿走不到那儿，也管不着。"
+        },
+        {
+          "do": "$self: give(to=$who, thing=item:silver_ring)"
+        },
+        {
+          "now": "old_soldier_saw_the_ring(player)"
+        }
+      ]
+    },
+    {
+      "id": "old_soldier_repeats_himself_about_the_ring",
+      "meaning": "再给老柯一次：他摆手，把同一句话说短",
+      "who": "char:old_soldier",
+      "when": {
+        "saw": "$who: give(to=$self, thing=item:silver_ring)"
+      },
+      "if": [
+        {
+          "fact": "old_soldier_saw_the_ring(player)"
+        }
+      ],
+      "then": [
+        {
+          "say": "{refuse nod: $self: give(to=$who, thing=item:silver_ring)}",
+          "to": "$who",
+          "text": "（他摆摆手。）拿回湖边的石头上去。放我这儿，跟扔在路上一样。"
+        },
+        {
+          "do": "$self: give(to=$who, thing=item:silver_ring)"
+        }
+      ]
+    },
+    {
+      "id": "the_keeper_who_gave_the_name_can_walk_out_to_the_water",
+      "meaning": "戒指还回去了、名字也给了：他走得开水边了——这时在东岸等一拍，他真的过岸来领路，人也进这一格",
+      "who": "loc:lake_east_shore",
+      "when": {
+        "tick": true
+      },
+      "if": [
+        {
+          "fact": "at(player, loc:lake_east_shore)"
+        },
+        {
+          "fact": "waited_on_the_east_shore(player)"
+        },
+        {
+          "fact": "not keeper_led_you(player)"
+        },
+        {
+          "fact": "keeper_going_down(char:lake_keeper)"
+        },
+        {
+          "fact": "at(char:lake_keeper, loc:lake_keeper_hut)"
+        }
+      ],
+      "then": [
+        {
+          "say": "{tell: at($self, loc:lake_east_shore)}",
+          "to": "player",
+          "narration": true,
+          "text": "（他从对岸踩着浅线过来，水只到膝盖。他走得很慢，每一块石头都要先用脚试一下。）……九年了。这段路我闭着眼走过，后来就闭着眼也走不过来了。（他站在你旁边，裤脚滴水。）跟我走。"
+        },
+        {
+          "now": "not at(char:lake_keeper, loc:lake_keeper_hut)"
+        },
+        {
+          "now": "at(char:lake_keeper, loc:lake_east_shore)"
+        },
+        {
+          "now": "keeper_led_you(player)"
+        }
+      ]
+    },
+    {
+      "id": "the_keeper_watches_you_onto_the_island_and_turns_back",
+      "meaning": "他送你上岛之后自己回小屋：不跟着上岛，也不在东岸挡着后面的路",
+      "who": "loc:lake_island",
+      "when": {
+        "tick": true
+      },
+      "if": [
+        {
+          "fact": "at(player, loc:lake_island)"
+        },
+        {
+          "fact": "at(char:lake_keeper, loc:lake_east_shore)"
+        },
+        {
+          "fact": "keeper_led_you(player)"
+        },
+        {
+          "fact": "not saw_the_keeper_turn_back(player)"
+        }
+      ],
+      "then": [
+        {
+          "say": "{tell: at(player, loc:lake_island)}",
+          "to": "player",
+          "narration": true,
+          "text": "（老鸦没有跟上来。他站在对岸，看你的脚落到岛上，才转身往回走。裤脚的水在草上拖出一道。）"
+        },
+        {
+          "now": "not at(char:lake_keeper, loc:lake_east_shore)"
+        },
+        {
+          "now": "at(char:lake_keeper, loc:lake_keeper_hut)"
+        },
+        {
+          "now": "saw_the_keeper_turn_back(player)"
+        }
+      ]
+    },
+    {
+      "id": "the_island_says_where_the_ring_has_to_go",
+      "meaning": "带着戒指站在湖心岛上：岛上的石头搁不住东西——指回祭台那块干的平石（试玩 33 玩家在岛上找石头找不到）",
+      "who": "loc:lake_island",
+      "when": {
+        "tick": true
+      },
+      "if": [
+        {
+          "fact": "at(player, loc:lake_island)"
+        },
+        {
+          "fact": "holder(item:silver_ring, player)"
+        },
+        {
+          "fact": "not ring_laid_on_the_stone(player)"
+        },
+        {
+          "fact": "not told_where_the_ring_goes(player)"
+        }
+      ],
+      "then": [
+        {
+          "say": "{tell: at(player, loc:lake_island)}",
+          "to": "player",
+          "narration": true,
+          "text": "（湖心这一圈石头围着的旱地是实的，石头底下没有缝——搁不住东西。水底那道石阶从这里下去，通到岸边祭台底下：那上头有一块干的平石，两个窝。）"
+        },
+        {
+          "now": "told_where_the_ring_goes(player)"
+        }
+      ]
+    },
+    {
+      "id": "the_flat_stone_says_it_can_hold_it",
+      "meaning": "手上还拿着戒指站到平石前：石面是干的，搁得住——把「归还」这件事落到看得见的地方",
+      "who": "loc:lake_altar",
+      "when": {
+        "tick": true
+      },
+      "if": [
+        {
+          "fact": "at(player, loc:lake_altar)"
+        },
+        {
+          "fact": "holder(item:silver_ring, player)"
+        },
+        {
+          "fact": "not ring_laid_on_the_stone(player)"
+        },
+        {
+          "fact": "not saw_the_flat_stone_can_hold_it(player)"
+        }
+      ],
+      "then": [
+        {
+          "say": "{tell: at(player, loc:lake_altar)}",
+          "to": "player",
+          "narration": true,
+          "text": "（平石就在你脚边。石面是干的，两个窝里各积着一点水。这块石头搁得住东西。）"
+        },
+        {
+          "now": "saw_the_flat_stone_can_hold_it(player)"
+        }
+      ]
+    },
+    {
+      "id": "the_water_gives_the_bargain_back_where_you_can_see_it",
+      "meaning": "戒指交给水里的东西、旧约了结的那一拍：玩家看得见因果——水退一级、水底那条线通回城堡，不是一句话跳到「国王醒了」",
+      "who": "loc:lake_island",
+      "when": {
+        "saw": "player: give(to=char:lake_spirit, thing=item:silver_ring)"
+      },
+      "if": [
+        {
+          "fact": "at(player, loc:lake_island)"
+        },
+        {
+          "fact": "knows(player, secret:ritual_cure)"
+        },
+        {
+          "fact": "ending(story:main, ending:king_wakes)"
+        },
+        {
+          "fact": "not saw_the_water_give_back(player)"
+        }
+      ],
+      "then": [
+        {
+          "say": "{tell: at(player, loc:lake_island)}",
+          "to": "player",
+          "narration": true,
+          "text": "（暗处沉下去的时候，水面跟着低了一级。湖心围成一圈的石头露出来半圈，石头上有一道一道的水线，像谁一层一层画的。）水底那道石阶往下去了，通到看不见的地方，露出来的石头是干的。……账平了。（很远的地方，城堡那一头，天压下来了。）"
+        },
+        {
+          "now": "saw_the_water_give_back(player)"
+        }
+      ]
+    },
+    {
+      "id": "look_at_her_at_the_inn",
+      "meaning": "带她到客栈以后打量她：火离她三步远，她把手抬到一半又放下；头发还在滴水，她一次也没擦",
+      "who": "char:lake_girl",
+      "when": {
+        "saw": "$who: look(on=$self)"
+      },
+      "if": [
+        {
+          "fact": "at($self, loc:inn)"
+        },
+        {
+          "fact": "not looked_at_her_at_the_inn(player)"
+        }
+      ],
+      "then": [
+        {
+          "say": "{tell: at($self, loc:inn)}",
+          "to": "$who",
+          "narration": true,
+          "text": "（火离她三步远。她把一只手往火那边抬了抬，抬到一半又放下，像是怕火也会湿。头发还在滴水，滴在门槛上。她一次也没去擦。）"
+        },
+        {
+          "now": "looked_at_her_at_the_inn(player)"
+        }
+      ]
+    },
+    {
+      "id": "she_says_what_she_wants_at_the_inn",
+      "meaning": "在客栈问她想要什么：她要的不是面包了——要干的头发，还要你回去看看他屋里有没有火",
+      "who": "char:lake_girl",
+      "when": {
+        "heard": "{ask: wants(char:lake_girl, $what)}"
+      },
+      "if": [
+        {
+          "fact": "at($self, loc:inn)"
+        },
+        {
+          "fact": "not asked_her_at_the_inn(player)"
+        }
+      ],
+      "then": [
+        {
+          "say": "{answer: wants($self, $what)}",
+          "to": "$speaker",
+          "text": "（她想了想，摇了头。）现在不饿。……我想把头发弄干。（她抬手碰了一下头发，又放下。）你回去的时候，能不能看看他屋里有没有火？他夜里不点灯。"
+        },
+        {
+          "now": "asked_her_at_the_inn(player)"
+        }
+      ]
+    },
+    {
+      "id": "marta_wipes_the_floor_around_the_dripping_girl",
+      "meaning": "带她到客栈以后在客栈站一会儿：老板娘看见了，没问，只把一块布扔在孩子脚边——她管地，不管来历",
+      "who": "loc:inn",
+      "when": {
+        "saw": "player: wait(at=loc:inn)"
+      },
+      "if": [
+        {
+          "fact": "at(char:lake_girl, loc:inn)"
+        },
+        {
+          "fact": "not marta_put_a_cloth_at_her_feet(player)"
+        }
+      ],
+      "then": [
+        {
+          "say": "{tell: at(char:lake_girl, loc:inn)}",
+          "to": "player",
+          "narration": true,
+          "text": "（老板娘从账上抬起眼，看了一会儿门口那个还在滴水的人，弯腰捡起一块布，扔在她脚边。眼睛又回到账上。）水别往里头带，我这儿的地是干的。（她翻了一页。）坐门边。那儿是砖。"
+        },
+        {
+          "now": "marta_put_a_cloth_at_her_feet(player)"
+        }
+      ]
+    },
+    {
+      "id": "she_asks_about_the_fire_you_went_to_check",
+      "meaning": "在客栈她让你回去看他屋里有没有火：你再跟她说话，她自己把答案说出来——她要的不是火，是有人去看了一眼",
+      "who": "char:lake_girl",
+      "when": {
+        "heard": "{greet: at(player, loc:inn)}"
+      },
+      "if": [
+        {
+          "fact": "at($self, loc:inn)"
+        },
+        {
+          "fact": "asked_her_at_the_inn(player)"
+        },
+        {
+          "fact": "been(player, loc:lake_keeper_hut)"
+        },
+        {
+          "fact": "not told_her_about_the_fire(player)"
+        }
+      ],
+      "then": [
+        {
+          "say": "{greet nod: at($self, loc:inn)}",
+          "to": "$speaker",
+          "text": "（她把头发拢了一下，先看你的手，再看你的脸。）……他屋里，有火吗？（问完自己摇了摇头。）不用说了。他不点。他夜里从来不点。（她把湿的头发又拢了一下。）我就是想有个人去看一眼。"
+        },
+        {
+          "now": "told_her_about_the_fire(player)"
+        }
+      ]
+    },
+    {
+      "id": "the_keeper_hears_where_she_is",
+      "meaning": "带她走以后，玩家回到小屋亲口告诉他她在哪儿——他第一次知道她的落脚处；他那句「别坐门边」正好和客栈里老板娘那句撞上。",
+      "who": "char:lake_keeper",
+      "when": {
+        "heard": "{tell: at(char:lake_girl, loc:inn)}"
+      },
+      "if": [
+        {
+          "fact": "at(player, loc:lake_keeper_hut)"
+        },
+        {
+          "fact": "not rests_in_the_water(char:lake_girl)"
+        },
+        {
+          "fact": "not went_into_the_water(char:lake_girl)"
+        },
+        {
+          "fact": "not he_knows_where_she_is(char:lake_keeper)"
+        }
+      ],
+      "then": [
+        {
+          "say": "{answer: at(char:lake_girl, loc:inn)}",
+          "text": "（他没回头。搭在门框上的那只手停了一下，才慢慢收回去。）客栈。（他念这个词的时候，像是在念一个很远的地方。）那儿的地是干的。（停了一拍。）别让她坐门边——门边漏风。（他说完就把手放下了。）"
+        },
+        {
+          "now": "he_knows_where_she_is(char:lake_keeper)"
+        }
+      ]
     }
   ]
 }
-
-

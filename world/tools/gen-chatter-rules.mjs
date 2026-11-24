@@ -46,6 +46,9 @@ chatter.exchanges?.forEach((exchange, index) => {
     if: [
       { fact: `at($self, ${where})` },
       { fact: `at(${second.who}, ${where})` },
+      // 玩家得在场：不然他会在礼拜堂里听见客栈/外庭的闲话（试玩 36 玩家 1 撞到的
+      //「洛恩：风向变了」插进小礼拜堂，就是这一条没写 `at(player, …)`）。
+      { fact: `at(player, ${where})` },
       ...(wanders(first.who) || wanders(second.who)
         ? []
         : [{ compare: 'hour', of: 'world', op: '=', to: HOURS_BY_PLACE[where] ?? 12 }]),

@@ -212,6 +212,29 @@
       ]
     },
     {
+      "id": "fisher_you_already_know_who_knows",
+      "meaning": "把湿袖子交给他、也听过教堂里那个人认的针脚之后，再问他「谁知道」：他不把玩家指回去，而是说出玩家自己已经知道的那一层，并说他拿这截袖子去问谁",
+      "who": "char:fisherman",
+      "when": {
+        "heard": "{ask: knows(?, $secret)}"
+      },
+      "if": [
+        {
+          "fact": "holder(item:torn_sleeve, $self)"
+        },
+        {
+          "fact": "priest_held_the_sleeve(char:old_priest)"
+        }
+      ],
+      "then": [
+        {
+          "say": "{tell: knows(player, $secret)}",
+          "to": "$speaker",
+          "text": "（他把那截袖子摊在膝上，用手背把布上的水抹开。）问谁？你比我清楚——教堂里那个老头子认的是针脚，你手上这截就是他看过的。（他把袖子折起来，收进衣襟。）我拿着它去渡口问一声。上游下来的东西，摆渡的认得比我们多。"
+        }
+      ]
+    },
+    {
       "id": "fisher_the_innkeeper_heard_about_the_net",
       "meaning": "玛尔塔回声：镇上知道有人帮河上那个老塞拉过网",
       "who": "char:innkeeper",

@@ -20,6 +20,9 @@
         },
         {
           "now": "heard_the_meat_from_the_butcher(player)"
+        },
+        {
+          "now": "knows(player, secret:castle_buys_meat)"
         }
       ]
     },
@@ -42,6 +45,9 @@
         },
         {
           "now": "heard_the_barrels_from_the_cooper(player)"
+        },
+        {
+          "now": "knows(player, secret:no_grain_stored)"
         }
       ]
     },
@@ -64,6 +70,9 @@
         },
         {
           "now": "heard_the_stall_from_the_stable_hand(player)"
+        },
+        {
+          "now": "knows(player, secret:horses_cold)"
         }
       ]
     },
@@ -88,7 +97,7 @@
       "then": [
         {
           "say": "{answer: knows(char:steward, secret:chronicle_gone)}",
-          "text": "（他没有立刻回答。他把手上那卷纸翻过来，又翻回去，最后摊开一角，用两根手指压着。）你先看这个。（纸上是一列一列的字，最上面那一栏写着一个字：满。）三年，都是这一个字。笔是我的。（他把纸卷收进袖子里，收得很慢。）数目是每年秋天我报一次，教堂照抄——你要问的不是我，是那个抄字的，他手上的抄本比我这一卷厚。（他停了停，把手放在袖子上。）你要么去问那个人，要么把这卷从我这儿拿走。两样我都不拦。"
+          "text": "（他没有立刻回答。他把手上那卷纸翻过来，又翻回去，最后摊开一角，用两根手指压着。）你先看这个。（纸上是一列一列的字，最上面那一栏写着一个字：满。）三年，都是这一个字。笔是我的。（他把纸卷收进袖子里，收得很慢。）数目是每年秋天我报一次，教堂照抄——你要问的不是我，是那个抄字的，他手上的抄本比我这一卷厚。（他停了停，把手放在袖子上。）你要么去问那个人；要么当着我的面应我一句——应什么都行，这卷就归你拿着。两样我都不拦。"
         },
         {
           "now": "steward_admitted_the_roll(player)"
@@ -98,6 +107,9 @@
         },
         {
           "now": "the_steward_says_the_numbers_were_copied_out(player)"
+        },
+        {
+          "now": "knows(player, secret:chronicle_gone)"
         }
       ]
     },
@@ -122,7 +134,7 @@
       "then": [
         {
           "say": "{answer: knows(char:steward, secret:chronicle_gone)}",
-          "text": "（他听完，把手里的笔放平，放得很正。）马厩和肉，是两件事。（他顿了顿。）本来是两件事。（他把那卷纸摊开一角，两根手指压住。）你看这一栏写着什么。（一列一列的字，最上面只有一个字：满。）三年。笔是我的。（他把纸卷收进袖子。）数目是秋天我报的，教堂照抄。（他抬眼看你。）去问那个抄字的，或者把这卷从我这儿拿走。你挑一样。"
+          "text": "（他听完，把手里的笔放平，放得很正。）马厩和肉，是两件事。（他顿了顿。）本来是两件事。（他把那卷纸摊开一角，两根手指压住。）你看这一栏写着什么。（一列一列的字，最上面只有一个字：满。）三年。笔是我的。（他把纸卷收进袖子。）数目是秋天我报的，教堂照抄。（他抬眼看你。）去问那个抄字的；或者当着我的面应一句——应什么都行，这卷就归你拿着。你挑一样。"
         },
         {
           "now": "steward_admitted_the_roll(player)"
@@ -132,6 +144,9 @@
         },
         {
           "now": "the_steward_says_the_numbers_were_copied_out(player)"
+        },
+        {
+          "now": "knows(player, secret:chronicle_gone)"
         }
       ]
     },
@@ -156,7 +171,7 @@
       "then": [
         {
           "say": "{answer: knows(char:steward, secret:chronicle_gone)}",
-          "text": "（他先往门那边看了一眼，才把那卷纸摊开。）一匹马，一只桶。（他一个字一个字地说。）这两样凑到一起，比我这一卷纸上所有的字都重。（他把纸推到你面前一寸。）你自己看。（最上面一栏只有一个字：满。）数目是每年秋天我报一次，教堂照抄。（他把纸卷收回去。）你去问那个抄字的，或者把这卷拿走。"
+          "text": "（他先往门那边看了一眼，才把那卷纸摊开。）一匹马，一只桶。（他一个字一个字地说。）这两样凑到一起，比我这一卷纸上所有的字都重。（他把纸推到你面前一寸。）你自己看。（最上面一栏只有一个字：满。）数目是每年秋天我报一次，教堂照抄。（他把纸卷收回去。）你去问那个抄字的；或者当着我的面应一句——应什么都行，这卷就归你拿着。"
         },
         {
           "now": "steward_admitted_the_roll(player)"
@@ -166,6 +181,69 @@
         },
         {
           "now": "the_steward_says_the_numbers_were_copied_out(player)"
+        },
+        {
+          "now": "knows(player, secret:chronicle_gone)"
+        }
+      ]
+    },
+    {
+      "id": "granary_steward_sends_you_out_with_nothing",
+      "meaning": "手上一样对不上都没有就来问年志：他不否认，也不解释，让你先跑一趟城里",
+      "who": "char:steward",
+      "when": {
+        "heard": "{ask: knows(char:steward, secret:chronicle_gone)}"
+      },
+      "if": [
+        {
+          "all": [
+            {
+              "fact": "not heard_the_meat_from_the_butcher(player)"
+            },
+            {
+              "fact": "not heard_the_barrels_from_the_cooper(player)"
+            },
+            {
+              "fact": "not heard_the_stall_from_the_stable_hand(player)"
+            }
+          ]
+        }
+      ],
+      "then": [
+        {
+          "say": "{answer: knows(char:steward, secret:chronicle_gone)}",
+          "text": "（他没有去碰袖子里的纸卷。）三页纸。（他终于看你。）会问这句话的人，一年有那么几个。问完了，手上还是空的，都是这么走的。（他把椅子往后挪了半寸。）凭据。手上没有凭据，这三页我一个字也不念。（他终于看你。）城里的账不止一本——卖肉的、箍桶的、喂马的，各有一本。你去问，别来问我。"
+        },
+        {
+          "now": "the_steward_told_you_to_find_evidence(player)"
+        }
+      ]
+    },
+    {
+      "id": "granary_steward_will_not_say_it_again_while_your_hands_are_empty",
+      "meaning": "空着手问第二遍：他不给新话，也不重复上一段——把话收在一句上「你走出这栋房子，回来的时候手上带一句话」",
+      "who": "char:steward",
+      "when": {
+        "heard": "{ask: knows(char:steward, secret:chronicle_gone)}"
+      },
+      "if": [
+        {
+          "fact": "the_steward_told_you_to_find_evidence(player)"
+        },
+        {
+          "fact": "not heard_the_meat_from_the_butcher(player)"
+        },
+        {
+          "fact": "not heard_the_barrels_from_the_cooper(player)"
+        },
+        {
+          "fact": "not heard_the_stall_from_the_stable_hand(player)"
+        }
+      ],
+      "then": [
+        {
+          "say": "{answer: knows(char:steward, secret:chronicle_gone)}",
+          "text": "（他没有抬头。）第二遍了。（他把笔搁下。）话我没有新的——卖肉的、箍桶的、喂马的，各有一本。你走出这栋房子，回来的时候手上带一句话，我才好开口。"
         }
       ]
     },
@@ -178,16 +256,19 @@
       },
       "if": [
         {
-          "fact": "not heard_the_barrels_from_the_cooper(player)"
+          "fact": "heard_the_meat_from_the_butcher(player)"
         },
         {
-          "fact": "not steward_admitted_the_roll(player)"
+          "fact": "not heard_the_barrels_from_the_cooper(player)"
         }
       ],
       "then": [
         {
           "say": "{answer: knows(char:steward, secret:chronicle_gone)}",
-          "text": "（他把纸卷翻过来压住，压得很正。）那三页跟你没关系。（他把桌上的笔摆正。）你要说的是账。只有一件事，我不接。"
+          "text": "（他把纸卷翻过来压住，压得很正。）那三页跟你没关系。（他把桌上的笔摆正。）你要说的是账。账不是我一个人说得清的——箍桶的、喂马的，各有一本。（他终于看你。）你把两本都拿到手，再来问我这三页。"
+        },
+        {
+          "now": "the_steward_asked_about_you(player)"
         }
       ]
     },
@@ -200,16 +281,19 @@
       },
       "if": [
         {
-          "fact": "not heard_the_meat_from_the_butcher(player)"
+          "fact": "heard_the_barrels_from_the_cooper(player)"
         },
         {
-          "fact": "not steward_admitted_the_roll(player)"
+          "fact": "not heard_the_meat_from_the_butcher(player)"
         }
       ],
       "then": [
         {
           "say": "{answer: knows(char:steward, secret:chronicle_gone)}",
-          "text": "（他没有抬头。）桶匠一年来一次，都是秋天。（他终于看你。）你要问的是年志，还是桶？（他把手按在纸卷上。）只会说话的人我不接。你有别的东西吗？"
+          "text": "（他没有抬头。）桶匠一年来一次，都是秋天。（他终于看你。）你要问的是年志，还是桶？（他把手按在纸卷上。）只会说话的人我不接。（他抬了抬下巴朝窗外。）肉铺的钩子、马厩的格子，也都有数。你凑得出第二样，再来。"
+        },
+        {
+          "now": "the_steward_asked_about_you(player)"
         }
       ]
     },
@@ -222,16 +306,19 @@
       },
       "if": [
         {
-          "fact": "not heard_the_meat_from_the_butcher(player)"
+          "fact": "heard_the_stall_from_the_stable_hand(player)"
         },
         {
-          "fact": "not steward_admitted_the_roll(player)"
+          "fact": "not heard_the_meat_from_the_butcher(player)"
         }
       ],
       "then": [
         {
           "say": "{answer: knows(char:steward, secret:chronicle_gone)}",
-          "text": "（他听完，笑了一下，很短。）一匹马。（他用手指在桌面上按了按。）马的事有马厩的册子，不归我念给你听。（他把纸卷挪开半寸，像挪开一件碍事的东西。）年志也一样。"
+          "text": "（他听完，笑了一下，很短。）一匹马。（他用手指在桌面上按了按。）马的事有马厩的册子，不归我念给你听。（他把纸卷挪开半寸，像挪开一件碍事的东西。）年志也一样。你要凑，就凑两样——肉铺的钩子、箍桶的桶口，都算。"
+        },
+        {
+          "now": "the_steward_asked_about_you(player)"
         }
       ]
     },
@@ -379,7 +466,7 @@
     },
     {
       "id": "granary_the_steward_puts_the_roll_in_your_hands",
-      "meaning": "收场二·替他遮：看过那一卷之后，不管玩家许的是什么，他都能听成「你会替我拿着」——把三年账推进你怀里",
+      "meaning": "收场二·替他遮：看过那一卷之后，玩家应他一句「替你看着某样东西」（a1 的许诺模板现在只收「那样东西」），他照样听成「你会替我拿着」——把三年账推进你怀里",
       "who": "char:steward",
       "when": {
         "heard": "{promise: $what}"
@@ -433,6 +520,48 @@
           "of": "world",
           "op": ">=",
           "to": 20
+        }
+      ],
+      "then": [
+        {
+          "say": "{tell: at(player, loc:cooper)}",
+          "text": "（铺子的门从外头钉上了，钉子上压着一条纸，纸上只写着一个日子。窗子里还亮着灯。空桶还排在墙根底下，箍得很紧。）……隔壁的人站在自己门口，看见你，往铺子里指了一下，摇了摇头。（他没有说话，也不需要说话。）",
+          "to": "player",
+          "narration": true
+        },
+        {
+          "now": "cooper_took_the_blame(player)"
+        },
+        {
+          "now": "the_granary_owed_its_due(char:cooper)"
+        }
+      ]
+    },
+    {
+      "id": "granary_the_cooper_has_signed_the_page_before_dawn",
+      "meaning": "收场三·不管的另一半：从城堡走回城南会跨过午夜，天没亮到铺子也一样看见门被钉上（引擎的规则里写不了 night(world)，后半夜只能单独一条）",
+      "who": "loc:cooper",
+      "when": {
+        "tick": true
+      },
+      "if": [
+        {
+          "fact": "heard_the_barrels_from_the_cooper(player)"
+        },
+        {
+          "fact": "not cooper_took_the_blame(player)"
+        },
+        {
+          "fact": "not the_granary_is_public(player)"
+        },
+        {
+          "fact": "not steward_owes_you_over_granary(player)"
+        },
+        {
+          "compare": "hour",
+          "of": "world",
+          "op": "<",
+          "to": 6
         }
       ],
       "then": [
@@ -626,9 +755,12 @@
       "meaning": "回声·不管那一档之后：屠夫说出被钉上门的是谁，也说出她没有替他说一句话",
       "who": "char:butcher",
       "when": {
-        "heard": "{ask: fears(char:butcher, dread:serving_them)}"
+        "heard": "{ask: fears(char:butcher, ?)}"
       },
       "if": [
+        {
+          "fact": "fears(char:butcher, dread:serving_them)"
+        },
         {
           "fact": "the_granary_owed_its_due(char:cooper)"
         },
@@ -648,9 +780,12 @@
       "meaning": "回声·看过那一卷之后、还没决定怎么办：王后从你脸上看出你看过东西了",
       "who": "char:queen",
       "when": {
-        "heard": "{ask: wants(char:queen, mood:silence)}"
+        "heard": "{ask: wants(char:queen, ?)}"
       },
       "if": [
+        {
+          "fact": "wants(char:queen, mood:silence)"
+        },
         {
           "fact": "you_saw_three_years_of_full(player)"
         },
@@ -673,9 +808,12 @@
       "meaning": "问他「最近在担心什么」→「账上有一笔对不上」：不说那句话本身，说出哪一年、哪一笔、查下来先问谁（原来这里是通用兜底，把问句原样念回来——第 23 轮试玩报的）",
       "who": "char:steward",
       "when": {
-        "heard": "{ask: fears($self, dread:loose_ends)}"
+        "heard": "{ask: fears($self, ?)}"
       },
       "if": [
+        {
+          "fact": "fears($self, dread:loose_ends)"
+        },
         {
           "fact": "not steward_told_you_which_year_is_short(player)"
         },
@@ -690,6 +828,9 @@
         },
         {
           "now": "steward_told_you_which_year_is_short(player)"
+        },
+        {
+          "now": "heard_what_they_fear($self, dread:loose_ends)"
         }
       ]
     },
@@ -698,9 +839,12 @@
       "meaning": "再问一次同一件事：他不重复上一段，只把两条路摆出来（翻旧的／把这卷拿走）",
       "who": "char:steward",
       "when": {
-        "heard": "{ask: fears($self, dread:loose_ends)}"
+        "heard": "{ask: fears($self, ?)}"
       },
       "if": [
+        {
+          "fact": "fears($self, dread:loose_ends)"
+        },
         {
           "fact": "steward_told_you_which_year_is_short(player)"
         },
@@ -720,9 +864,15 @@
       "meaning": "揭发之后再问他怕什么：那件事已经落在纸上，他不怕问了（原来这里会退回通用兜底，把问句念回来）",
       "who": "char:steward",
       "when": {
-        "heard": "{ask: fears($self, dread:loose_ends)}"
+        "heard": "{ask: fears($self, ?)}"
       },
       "if": [
+        {
+          "fact": "fears($self, dread:loose_ends)"
+        },
+        {
+          "fact": "steward_lost_the_hall(char:steward)"
+        },
         {
           "fact": "the_granary_is_public(player)"
         }
@@ -731,6 +881,276 @@
         {
           "say": "{answer nod: fears($self, dread:loose_ends)}",
           "text": "（他看了你一会儿，笑了一下，很短。）这会儿你问我怕什么。（他把空着的手摊开，又收回去。）我怕的东西已经落在纸上了。落在纸上的东西，不怕人问。"
+        }
+      ]
+    },
+    {
+      "id": "granary_the_steward_who_lost_the_hall_will_not_take_the_seal",
+      "meaning": "揭发之后再把王印递给他：他已经被架空，收了也压不住人，把印推回来（支线的代价落到主线上：少一个能落印的人；王后那条原路还在）",
+      "who": "char:steward",
+      "when": {
+        "saw": "$who: give(to=$self, thing=item:royal_seal)"
+      },
+      "if": [
+        {
+          "fact": "steward_lost_the_hall(char:steward)"
+        }
+      ],
+      "then": [
+        {
+          "say": "{refuse: $self: give(to=$who, thing=item:royal_seal)}",
+          "to": "$who",
+          "text": "（他没有伸手。他看了看印，又看了看自己桌上那块空出来的地方。）印是真的。可我今天不在厅里办事了。（他把印往你这边推了推。）这枚印压下去，压出来的也只是一个名字。（他终于看你。）你去找还站着的那个人。"
+        },
+        {
+          "do": "$self: give(to=$who, thing=item:royal_seal)"
+        }
+      ]
+    },
+    {
+      "id": "granary_the_steward_puts_the_seal_to_work",
+      "meaning": "收印的承接：印是真的、三年的签名终于有了印、第一件用印的事是开南门换落款、王上还在楼上睡（review r3 第 47 行「手里印章如何变成新权力」；和 ending_the_seal_reaches_the_steward 同一个触发，只多一条 not ending，所以先响、再落同一个结局）",
+      "who": "char:steward",
+      "when": {
+        "saw": "$who: give(to=$self, thing=item:royal_seal)"
+      },
+      "if": [
+        {
+          "fact": "not ending(story:main, ending:new_ruler)"
+        }
+      ],
+      "then": [
+        {
+          "say": "{agree: $self: take(thing=item:royal_seal)}",
+          "to": "$who",
+          "narration": true,
+          "text": "他把印接过去，翻过来看背面，又翻回去。看够了，才放在桌上，用两根手指按住。门边那个人把杯子放下了，站得比刚才直。"
+        },
+        {
+          "say": "{tell: wants(char:steward, role:regent)}",
+          "to": "$who",
+          "text": "印是真的。（他把声音放低了，低到只有你听得见。）这三年，这城里每一张要人命的纸，下面都是我的字，上面什么都没有。今天起，上面有了。（他直起身，朝门口那边说。）南门今天就开。路引照旧，落款换人。（他这才转回来，看你。）王上还在楼上睡。这印我替他管着；他醒了，我还他。剩下的事，从今天起归我。"
+        },
+        {
+          "now": "ending(story:main, ending:new_ruler)"
+        }
+      ]
+    },
+    {
+      "id": "granary_steward_says_the_roll_is_no_longer_in_his_sleeve",
+      "meaning": "收场二·遮之后：再问年志那三页，他不摊纸了——那卷在玩家怀里，他要说的是这件事从此只有一个人知道",
+      "who": "char:steward",
+      "when": {
+        "heard": "{ask: knows(char:steward, secret:chronicle_gone)}"
+      },
+      "if": [
+        {
+          "fact": "steward_owes_you_over_granary(player)"
+        },
+        {
+          "fact": "steward_admitted_the_roll(player)"
+        },
+        {
+          "fact": "not the_granary_is_public(player)"
+        }
+      ],
+      "then": [
+        {
+          "say": "{answer: knows(char:steward, secret:chronicle_gone)}",
+          "text": "（他的手指在袖口外面按了按，那里是平的。）这一卷不在我这儿了。（他把手放回桌上。）你要问的那三页，我照样答：字是我签的，数目是我报的，抄本在教堂。（他停了停，声音低下去。）我把它给你，不是因为它轻。它在我这儿，就还在我这儿；它在你那儿，就只有你一个人知道它在哪儿。（他把笔摆正。）问吧。问完了，别让它出这栋房子。"
+        }
+      ]
+    },
+    {
+      "id": "granary_the_cooper_recognizes_the_roll_in_your_sleeve",
+      "meaning": "收场二·遮之后的回声：带着那一卷再回箍桶铺问，恩德从卷法上认出它，不伸手，也不让在铺子里打开",
+      "who": "char:cooper",
+      "when": {
+        "heard": "{ask: knows(char:cooper, secret:no_grain_stored)}"
+      },
+      "if": [
+        {
+          "fact": "you_hold_his_three_years(player)"
+        },
+        {
+          "fact": "heard_the_barrels_from_the_cooper(player)"
+        },
+        {
+          "fact": "not the_granary_is_public(player)"
+        }
+      ],
+      "then": [
+        {
+          "say": "{answer: knows(char:cooper, secret:no_grain_stored)}",
+          "text": "（他手里那块木片停在半空，眼睛落在你袖子鼓起来的那一块。）你袖子里这个卷法……（他没有伸手。）每年秋天他拿来给我看的时候，就是这个卷法。我给他箍一只新桶，桶口拿这种纸包一层，包得严，水汽进不去。（他把木片收进袖子。）他没让你打开看？（停了很久。）你也别在我这儿打开。我这铺子小，装不下那种东西。"
+        }
+      ]
+    },
+    {
+      "id": "granary_the_cathedral_copy_will_stay_short",
+      "meaning": "收场二·遮之后的回声：带着那一卷去大教堂问年志，修士认出它是原本——原本不回来，教堂这一份就一直缺那三个月",
+      "who": "char:cathedral_monk",
+      "when": {
+        "heard": "{ask: knows(char:cathedral_monk, secret:missing_records)}"
+      },
+      "if": [
+        {
+          "fact": "you_hold_his_three_years(player)"
+        },
+        {
+          "fact": "the_steward_says_the_numbers_were_copied_out(player)"
+        },
+        {
+          "fact": "not the_granary_is_public(player)"
+        }
+      ],
+      "then": [
+        {
+          "say": "{answer: knows(char:cathedral_monk, secret:missing_records)}",
+          "text": "（他先看你的手，再看你袖口露出来的那一角。）那种卷子不该出城堡。（他没有接过去。）教堂这一份是抄的。抄本上缺三个月，缺的那三个月，本来该拿原本补。（他往架子上看了一眼。）你手上那一卷要是原本——那教堂这边，就永远是缺的。"
+        }
+      ]
+    },
+    {
+      "id": "granary_the_noble_says_the_steward_has_been_asking_about_you",
+      "meaning": "回声·被总管推回来之后：大厅里问阿德里安「总管想要什么」（进城堡之后），他说出总管今天已经问过你是什么人——站一那一步失败会留下痕迹",
+      "who": "char:noble",
+      "when": {
+        "heard": "{ask: wants(char:steward, $what)}"
+      },
+      "if": [
+        {
+          "fact": "the_steward_asked_about_you(player)"
+        },
+        {
+          "fact": "not the_granary_is_public(player)"
+        }
+      ],
+      "then": [
+        {
+          "say": "{answer: wants(char:steward, $what)}",
+          "text": "（他先往你身后看了一眼，才看你。）总管今天问过我，你是什么人。（他把杯子换到另一只手里。）我说不知道。我不知道才怪——你看人的样子，像在找东西。（他抬了抬下巴，朝塞维尔那边。）你要找的东西，值不值得我替你瞒一句，看你拿什么来换。"
+        }
+      ]
+    },
+    {
+      "id": "granary_the_butcher_says_it_when_she_is_asked_what_she_fears",
+      "meaning": "从「你最近在担心什么」问到格蕾塔：她说的就是城堡照样要肉这件事——听过了就算第二处对不上（fear 那条本来就是同一句话，世界以前听完不认）",
+      "who": "char:butcher",
+      "when": {
+        "heard": "{ask: fears(char:butcher, ?)}"
+      },
+      "if": [
+        {
+          "fact": "fears(char:butcher, dread:serving_them)"
+        },
+        {
+          "fact": "not the_granary_is_public(player)"
+        },
+        {
+          "fact": "not heard_the_meat_from_the_butcher(player)"
+        }
+      ],
+      "then": [
+        {
+          "say": "{answer: fears(char:butcher, dread:serving_them)}",
+          "text": "（她把刀放下，第一次没去磨。）怕。我怕往后还是这么送。（她朝空钩子那边抬了抬下巴。）城堡照样每天要肉，一天三扇，一分不少——他们封着楼，吃的一点没减。你说这怪不怪。"
+        },
+        {
+          "now": "heard_the_meat_from_the_butcher(player)"
+        },
+        {
+          "now": "heard_what_they_fear($self, dread:serving_them)"
+        }
+      ]
+    },
+    {
+      "id": "granary_the_cooper_says_it_when_he_is_asked_what_he_fears",
+      "meaning": "从「你最近在担心什么」问到恩德：他说的就是没人存粮——听过了就算第二处对不上（fear 那条本来就是同一句话，世界以前听完不认）",
+      "who": "char:cooper",
+      "when": {
+        "heard": "{ask: fears(char:cooper, ?)}"
+      },
+      "if": [
+        {
+          "fact": "fears(char:cooper, dread:nothing_to_hold)"
+        },
+        {
+          "fact": "not the_granary_is_public(player)"
+        },
+        {
+          "fact": "not heard_the_barrels_from_the_cooper(player)"
+        }
+      ],
+      "then": [
+        {
+          "say": "{answer: fears(char:cooper, dread:nothing_to_hold)}",
+          "text": "（他把木片收进袖子里。）怕没人存粮。（他朝墙根那排空桶看了一眼。）桶这东西，看着是装水的，其实是装日子的。没日子可装，还要桶做什么。（他把一只桶扶正。）我这铺子，今年只接了三单。"
+        },
+        {
+          "now": "heard_the_barrels_from_the_cooper(player)"
+        },
+        {
+          "now": "heard_what_they_fear($self, dread:nothing_to_hold)"
+        }
+      ]
+    },
+    {
+      "id": "granary_the_noble_notices_the_steward_answered_a_dangerous_question",
+      "meaning": "回声·听过总管怕什么之后：在大厅问阿德里安他自己怕什么，他把话扯到总管身上——那句话这栋房子里没人问过第二遍（读 a1 的 heard_what_they_fear；世界的记性在别处有一张嘴）",
+      "who": "char:noble",
+      "when": {
+        "heard": "{ask: fears(char:noble, ?)}"
+      },
+      "if": [
+        {
+          "fact": "fears(char:noble, dread:paper_void)"
+        },
+        {
+          "fact": "heard_what_they_fear(char:steward, dread:loose_ends)"
+        },
+        {
+          "fact": "not the_granary_is_public(player)"
+        }
+      ],
+      "then": [
+        {
+          "say": "{answer nod: fears($self, dread:paper_void)}",
+          "text": "（他把杯子换了只手。）我怕什么。我怕我等的那张纸，签了也没人认。（他朝塞维尔那边抬了抬下巴。）你问过他怕什么——他跟你说了。（他把声音放低。）我在这儿站了三个星期，问他要一张纸，他连头都没抬。那句话，这栋房子里没人问过第二遍。"
+        }
+      ]
+    },
+    {
+      "id": "granary_the_maid_carries_it_in",
+      "meaning": "揭发·第三条入口：门里那位不出来，莉说「跟我说也一样的」——看过那一卷之后把事告诉她，她真的进去，王后真的去大厅（门口那句话不是空话）",
+      "who": "char:maid",
+      "when": {
+        "heard": "{tell: $what}"
+      },
+      "if": [
+        {
+          "fact": "you_saw_three_years_of_full(player)"
+        },
+        {
+          "fact": "not the_granary_is_public(player)"
+        }
+      ],
+      "then": [
+        {
+          "say": "{tell: $what}",
+          "text": "（她听完了，没有问第二遍。她把手里那只空托盘换到另一只手上。）夫人说过：谁提这件事，就叫她。（她朝门里看了一眼。）你在大厅等着。（她推门进去，门没有关严。）"
+        },
+        {
+          "now": "the_granary_is_public(player)"
+        },
+        {
+          "now": "steward_lost_the_hall(char:steward)"
+        },
+        {
+          "now": "city_learns_the_granary_is_empty(player)"
+        },
+        {
+          "now": "at(char:queen, loc:castle_hall)"
         }
       ]
     }

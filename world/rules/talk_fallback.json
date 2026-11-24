@@ -658,23 +658,6 @@
       ]
     },
     {
-      "id": "ask_blocking_yes",
-      "who": "trait:person",
-      "when": {
-        "heard": "{ask: blocking($who)}"
-      },
-      "if": [
-        {
-          "fact": "blocking($who)"
-        }
-      ],
-      "then": [
-        {
-          "say": "{answer nod: blocking($who)}"
-        }
-      ]
-    },
-    {
       "id": "ask_blocking_no",
       "who": "trait:person",
       "when": {

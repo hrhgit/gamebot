@@ -1,0 +1,58 @@
+{
+  "about": "西野麦田里那个稻草人（`item:scarecrow`）一直没人接：**衣服是真的**（袖口绣着一圈看不出颜色的线），脸是一块白布，上面有炭画的两道眉——画的人对着谁画的。它和村西那块碑（`item:mothers_grave`）隔着两片田。这条把它接给老周：他娘的衣服穿在稻草人身上，鸟就不落到她那边。**他不说这是孝顺，他只说鸟。**\n\n（条件里写了 `zhou_told_you_about_the_cart`：老周身上还有「车是我借的」等几条 greet，我这条分数更高，不加这条就会把那些顶掉——a1-346 那条判据。）",
+  "rules": [
+    {
+      "id": "the_scarecrow_is_wearing_real_clothes",
+      "meaning": "在西野麦田打量那个稻草人：衣服是真的，袖口有一圈绣线，白布脸上有两道炭画的眉——画的人比着自己画的",
+      "who": "loc:west_field_wheat",
+      "when": {
+        "saw": "player: look(on=item:scarecrow)"
+      },
+      "if": [
+        {
+          "fact": "not you_looked_at_the_scarecrow(player)"
+        }
+      ],
+      "then": [
+        {
+          "say": "{tell: at(player, loc:west_field_wheat)}",
+          "to": "player",
+          "narration": true,
+          "text": "（衣服是真的，不是麻袋改的：袖口缝过，针脚细，边上还留着一圈绣线，颜色洗得看不出来了。）\n（袖子里的草扎得不紧，肩膀塌着，像一个人在那儿坐久了。白布脸上有两道眉，是炭画的——一边高一边低，画的人是对着谁的脸画的。）"
+        },
+        {
+          "now": "you_looked_at_the_scarecrow(player)"
+        }
+      ]
+    },
+    {
+      "id": "zhou_says_whose_clothes_the_scarecrow_wears",
+      "meaning": "看过那个稻草人之后跟老周说话：他说衣服是他娘的——穿在稻草人身上，鸟就不落到村西那边去",
+      "who": "char:leaving_man",
+      "when": {
+        "heard": "{greet: $what}"
+      },
+      "if": [
+        {
+          "fact": "zhou_told_you_about_the_cart(player)"
+        },
+        {
+          "fact": "you_looked_at_the_scarecrow(player)"
+        },
+        {
+          "fact": "not zhou_said_whose_clothes_the_scarecrow_wears($self)"
+        }
+      ],
+      "then": [
+        {
+          "say": "{greet sigh: $what}",
+          "to": "player",
+          "text": "（他往西边看了一眼，很快又收回来。）麦田里那个……衣服是我娘的。\n（他把车辕上的绳子松开一点，又绕回去。）她走那年，我把她的衣裳穿在稻草人身上，立在靠村西那头。鸟就不往那边落——它们怕人形。（他停了停。）我娘活着的时候最嫌麻雀。（他笑了一下，笑得很短。）\n（他把绳子绕完。）我这一走，稻草人还在。衣裳经不了几年雨。"
+        },
+        {
+          "now": "zhou_said_whose_clothes_the_scarecrow_wears($self)"
+        }
+      ]
+    }
+  ]
+}

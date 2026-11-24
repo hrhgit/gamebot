@@ -24,7 +24,13 @@ const promptEl = el('prompt')
 
 const DIRECTIONS = { ArrowUp: 'north', ArrowDown: 'south', ArrowLeft: 'west', ArrowRight: 'east' }
 const DIRECTION_CN = { north: '北', east: '东', south: '南', west: '西', up: '上', down: '下' }
-const STAGE_CN = { rumor: '村里在传国王的事', road: '在去王城的路上', castle: '王城里', cause: '在查国王为什么不醒', ending: '有了了断' }
+
+/** 现在这一段主线叫什么。**名字和那句“要做什么”都在 `story/base.json` 里**——
+ * 以前这里手抄了一份 `STAGE_CN`，加了阶段就对不上（试玩 33：屏幕写「拿戒指」，玩家已经该去还了）。 */
+function stageOf(state) {
+  const stages = game.world.story?.stages ?? []
+  return stages.find(item => item.id === state.stage) ?? stages[0] ?? null
+}
 
 let choices = []
 // 一屏最多放几行。说话时空里的词可能四十几个——那是世界的规模，不能一次全糊在屏幕上。
@@ -63,7 +69,9 @@ function sceneOf() {
 function draw() {
   const { state, place, exits, people, others, things } = sceneOf()
   el('place').textContent = place?.name ?? '哪里'
-  el('step').textContent = ''
+  // 主线这一段叫什么，一直摆在地方名后面：玩家走到哪儿都知道自己在办哪件事。
+  const stage = stageOf(state)
+  el('step').textContent = state.ending ? '主线：了结' : stage ? `主线：${stage.name}` : ''
   const held = heldBy(state, PLAYER).map(id => game.heldLabel(state, id))
   el('status').textContent = [
     `生命 ${state.numbers['health(player)'] ?? 10}`,
@@ -121,6 +129,20 @@ function pageOf(answer, all) {
   return [...slice, { id: '__more', kind: 'more', label: `换一批（第 ${at + 1}/${pages} 批）` }, ...cancel]
 }
 
+/** 按 `?` 把这一段要做的事说一遍。名字一直看得见，目标不用一直占着屏幕——
+ * 一个动作之后想不起来要干什么，按一下就回来。
+ *
+ * `what` 有几段还是“写给做游戏的人看”的口吻（“玩家在村子里……”）。屏幕是给玩家看的，
+ * 这种就先只说名字；等那句改成第二人称，这里会自动显示，不用再改代码。 */
+function showGoal() {
+  const state = game.get(stateId)
+  const stage = stageOf(state)
+  if (!stage) return
+  const what = String(stage.what ?? '').trim()
+  const speakable = what && !/玩家|设计|这一幕|应当/.test(what)
+  line(`主线 · ${stage.name}${speakable ? `：${what}` : ''}`, 'meta')
+}
+
 function take(choiceId) {
   // 换一批只翻这一屏：不花时间，也不进引擎。
   if (choiceId === '__more') { page += 1; draw(); return }
@@ -163,6 +185,7 @@ document.addEventListener('keydown', event => {
     return
   }
   if (key === 'n' || key === 'N') { event.preventDefault(); restart(seed + 1); return }
+  if (key === '?' || key === '？') { event.preventDefault(); showGoal(); return }
   const direction = DIRECTIONS[key]
   if (direction) {
     const move = choices.find(choice => choice.id === `move:${direction}`)

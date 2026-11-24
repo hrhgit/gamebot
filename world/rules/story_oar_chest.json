@@ -1,0 +1,58 @@
+{
+  "about": "埠头那两只箱子（`item:oar_chest` 船桨箱 / `item:oar` 船桨）都一直没人接。船桨箱里塞的是湿绳子、箱底两道深槽是桨磨出来的——**桨不在里头**；那支桨单独躺在埠头上，桨柄上有一道裂，缝里塞过东西又抠出来了（形状是一块铁）。这条接成两个人的话：箱子和桨自己说出「刚才有人动过」，格里姆说出为什么（船不许往上走，桨留着就是给人拿去用的）和那道裂是怎么来的。",
+  "rules": [
+    {
+      "id": "the_oar_was_taken_out_of_the_chest_tonight",
+      "meaning": "在埠头站一会儿：船桨箱的盖子没盖严、湿绳子还滴水、箱底两道槽里是水——桨被拿出去过，就是刚才（「看里面」是引擎的 show 动作，不发事件，所以挂地方）",
+      "who": "loc:wharf",
+      "when": {
+        "saw": "player: wait(at=loc:wharf)"
+      },
+      "if": [
+        {
+          "fact": "not you_saw_the_oar_was_out(player)"
+        }
+      ],
+      "then": [
+        {
+          "say": "{tell: at(player, loc:wharf)}",
+          "to": "player",
+          "narration": true,
+          "text": "（箱盖没有盖严，边上搭着一截绳子。里面塞着半箱湿绳，绳上还挂着水珠，一滴一滴落回箱底。）\n（箱底那两道槽里积的不是灰，是水——槽口是湿的。桨被拿出去过，就是刚才；那支桨此刻不在箱里。）"
+        },
+        {
+          "now": "you_saw_the_oar_was_out(player)"
+        }
+      ]
+    },
+    {
+      "id": "ferryman_says_why_the_oar_is_out",
+      "meaning": "把桨箱的事带到栈桥：格里姆说桨是他拿出来的（船不许往上走，桨留着就是给人拿去用的），还说桨柄上那道裂是他塞的铁又抠走的",
+      "who": "char:ferryman",
+      "when": {
+        "heard": "{greet: at(player, loc:wharf_jetty)}"
+      },
+      "if": [
+        {
+          "fact": "you_saw_the_oar_was_out(player)"
+        },
+        {
+          "fact": "at($self, loc:wharf_jetty)"
+        },
+        {
+          "fact": "not ferryman_said_why_the_oar_is_out($self)"
+        }
+      ],
+      "then": [
+        {
+          "say": "{greet shrug: at(player, loc:wharf_jetty)}",
+          "to": "player",
+          "text": "（他没有回头，手里那截绳头换了个手。）桨是我拿出来的。\n（他往上游抬了抬下巴。）船不让往上走了。桨搁在箱里，就是给人拿去用的——谁想过去，夜里自己会来拿。（他把绳子绕了一圈。）我懒得挡。\n（他顿了顿。）桨柄上那道裂？那是往里塞铁塞的。塞了又抠走。（他笑了一下，笑得很短。）抠得掉铁，抠不掉那个坑。"
+        },
+        {
+          "now": "ferryman_said_why_the_oar_is_out($self)"
+        }
+      ]
+    }
+  ]
+}

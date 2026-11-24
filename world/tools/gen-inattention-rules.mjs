@@ -24,8 +24,11 @@ if (chars.characters['char:waiting_woman']) {
 }
 
 // 2) "你给过她东西"→ 她算被帮过（原来的道谢那条加一个 now）
+//    判"加过没有"只看 `then`：`if` 里本来就有一条 `not helped(...)`（第 3 步加的），
+//    拿整条规则的字符串去 includes，会被自己那条条件骗过去，于是永远不再补 setter（a1-324）。
 const thanks = doc.rules.find(rule => rule.id === 'thanks_waiting_woman_in_own_words')
-if (thanks && !JSON.stringify(thanks).includes('helped(')) {
+const alreadySets = JSON.stringify(thanks?.then ?? []).includes('helped(')
+if (thanks && !alreadySets) {
   thanks.then.push({ now: 'helped(char:waiting_woman)' })
 }
 

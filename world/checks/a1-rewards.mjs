@@ -89,6 +89,10 @@ process.exitCode = loners.length ? 1 : 0
   const holderOnly = []
   for (const [id, item] of Object.entries(itemDoc)) {
     if (item.at) continue
+    // **开局就在手上的**不算"到不了"：`holder: player` 的东西（比如那块一直揣着的旧石头）
+    // 一开局就在 `inventory` 里。a2 核过：`game.start(1).inventory` 里就有 `item:home_stone`。
+    // 注意 `holder` 和 `at` 不是一回事：`thingsAt()` 只读 `at`，`holder: loc:X` 不会出现在"地上有"。
+    if (/^(char:)?player$/.test(String(item.holder ?? '').trim())) continue
     const key = escape(id)
     const given = new RegExp(`give\\([^)]*${key}[^)]*\\)`).test(corpus)
     if (given) continue

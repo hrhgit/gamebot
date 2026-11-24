@@ -1,0 +1,49 @@
+{
+  "about": "新人掌权之后，谁手上有印（review-2026-11-23-r3 第 46 行的后续，b7 / b4 都报了同一件事）。`rules/characters.json` 里 `after_new_ruler_queen` 和 `after_new_ruler_steward` 两条都只判 `ending(story:main, ending:new_ruler)`，没判印在谁手上——所以王印交给王后以后，总管照样说「王印在我这儿」；交给总管以后，王后照样说「我在文书上用了印」。两个人的收场都落了结局，两条收场里又都说印在自己手上，玩家读到的就是矛盾。这里**不动那两条**（它们的句子是对的，只是在错的时候也说），只补两条条件更多的规则把它们压住：印不在自己手上时，说印不在。条件多一条，分就高一分，所以这两条会先接住。",
+  "rules": [
+    {
+      "id": "queen_does_not_hold_the_seal_after_the_new_ruler",
+      "meaning": "新人掌权之后，印不在王后手上：她说印不在她这儿，也不打算去要回来",
+      "who": "char:queen",
+      "when": {
+        "heard": "{greet: $what}"
+      },
+      "if": [
+        {
+          "fact": "ending(story:main, ending:new_ruler)"
+        },
+        {
+          "fact": "not holder(item:royal_seal, char:queen)"
+        }
+      ],
+      "then": [
+        {
+          "say": "{greet sigh: $what}",
+          "text": "（她把手在袖子里收了一下，才想起来那里是空的。）印不在我这儿。（停了停。）我也不打算去要回来。这一个月我看够了——谁拿它去办事，都一样。"
+        }
+      ]
+    },
+    {
+      "id": "steward_does_not_hold_the_seal_after_the_new_ruler",
+      "meaning": "新人掌权之后，印不在总管手上：他说他现在批的东西得等人盖了才算，人还站在这屋里",
+      "who": "char:steward",
+      "when": {
+        "heard": "{greet: $what}"
+      },
+      "if": [
+        {
+          "fact": "ending(story:main, ending:new_ruler)"
+        },
+        {
+          "fact": "not holder(item:royal_seal, char:steward)"
+        }
+      ],
+      "then": [
+        {
+          "say": "{greet nod: $what}",
+          "text": "（他把桌上那叠纸理了理，理齐了，又放下。）印不在我这儿。我现在批的东西，得等人盖了才算。（他抬眼看你，笑了一下。）你看，这屋里我照样站着。"
+        }
+      ]
+    }
+  ]
+}

@@ -24,20 +24,33 @@ const choices = () => game.handle({ op: 'choices', state })
 
 let steps = 0
 // 一路上的属性变化（a3 要的那个数：一条真线走下来涨了几次）
+// 记的时候带上**在哪一段**：主线的成长点被某条替代路线绕过去，会被"别的段落也涨了一次"盖住，
+// 只看总数就会假绿（a3 指出的：数对了不等于主线那几处还在）。
 const growths = []
+let section = '主线'
+const inMain = () => growths.filter(item => item.section === '主线').length
 const attrs = () => {
   const numbers = game.get(state).numbers ?? {}
   return Object.fromEntries(['strength', 'agility', 'wits', 'charm'].map(name => [name, numbers[`${name}(player)`] ?? 0]))
 }
 let lastAttrs = attrs()
+/**
+ * 换一局（story 里会用不同种子重开）：明确重取基线。
+ * 以前这里是拿 `step <= 1` 去猜“是不是新开的一局”，结果新一局的**第一拍**要是正好涨了属性，
+ * 那一次会被当成“重取基线”吞掉——「划了两次船，敏捷 2→3」就是这么从账上掉下去的（世界没变）。
+ */
+const restart = seed => {
+  state = game.newGame(seed)
+  lastAttrs = attrs()
+  // 第一次开的那一局是主线（第 1~4 段走的就是它）；之后每次 restart 都是另开一局的旁证，
+  // 它们的成长照样记，但不该顶替主线那几次。
+  section = '别的段落'
+}
 const noteGrowth = () => {
-  // 换了一局（story 里会用不同种子重开）就重新取基线，不然会记成“属性掉了”。
-  // 新开一局（step 回到 0/1）就重新取基线；同一局里 state 每一拍都换 id，不能拿它判。
-  if (game.get(state).step <= 1) { lastAttrs = attrs(); return }
   const now = attrs()
   for (const [name, value] of Object.entries(now)) {
     if (value === lastAttrs[name]) continue
-    growths.push(`${name} ${lastAttrs[name]}→${value}`)
+    growths.push({ section, text: `${name} ${lastAttrs[name]}→${value}` })
   }
   lastAttrs = now
 }
@@ -271,7 +284,7 @@ say('—— 了结 ——')
 // ---- 5. 另一局：什么都不知道就往西走（走开那种结局）----
 say('—— 另一局：走到西关界碑 ——')
 {
-  state = game.newGame(9)
+  restart(9)
   // 找一条真正走进去的路：界碑的邻居，然后从那儿往界碑走一格（走一格才算一拍，tick 才会跑）
   const target = 'loc:west_boundary'
   let approach = null
@@ -301,7 +314,7 @@ say('—— 另一局：走到西关界碑 ——')
 // ---- 5.5 第五个结局：从一条支线走到的（知道规矩 + 一根骨头 → 水下石阶）----
 say('—— 另一局：把旧约断了 ——')
 {
-  state = game.newGame(11)
+  restart(11)
   {
     // 走到这一步的前提是支线：女巫说了规矩、手里有一根骨头。
     // 这里把这两件事直接放上（其余四段结局的走法也是这样：只验“接上了没有”）。
@@ -330,7 +343,7 @@ for (const [ending, setup] of [
   ['secret_kept', null],
 ]) {
   say(`—— 另一局：${ending} ——`)
-  state = game.newGame(11)
+  restart(11)
   if (setup) {
     // 真路：王印在世界的某个地方（塔顶/夜里的屋子），玩家得自己走到那儿拿起来，不是直接塞进手里。
     const sealAt = whereIs(game.get(state), setup.item)
@@ -395,7 +408,7 @@ for (const [ending, setup] of [
 // ---- 7. 夜路：白天厨房门过不去，站到天黑就能上塔梯 ----
 say('—— 另一局：等天黑走进塔梯 ——')
 {
-  state = game.newGame(13)
+  restart(13)
   teleport('loc:castle_kitchen_door')
   const daylightNorth = choices().choices.find(choice => choice.id === 'move:north')
   const before = choices().mode
@@ -448,7 +461,7 @@ say('—— 另一局：等天黑走进塔梯 ——')
 // ---- 8. 第二条门路：把真相说破给王后，她自己让开 ----
 say('—— 另一局：王后的门（第二条路） ——')
 {
-  state = game.newGame(17)
+  restart(17)
   teleport('loc:queen_chamber_door')
   const blockedNorth = choices().choices.find(choice => choice.id === 'move:north')
   if (!blockedNorth) problems.push('王后门前没有往北的出口')
@@ -482,7 +495,7 @@ say('—— 另一局：王后的门（第二条路） ——')
 // ---- 9. 支线的奖励要真的能用：捡起烧了一半的信 → 给玛尔塔 → 后堂的床出现“睡一觉” ----
 say('—— 另一局：那半张信换来的床 ——')
 {
-  state = game.newGame(19)
+  restart(19)
   const letterAt = whereIs(game.get(state), 'item:burnt_letter')
   if (!letterAt) problems.push('世界里找不到那半张烧了的信')
   else {
@@ -546,7 +559,7 @@ say('—— 另一局：那半张信换来的床 ——')
 // 所以站着等永远停在 road：**世界自己在动，而主线那道门是玩家推开的。**
 say('—— 站着 60 拍 ——')
 {
-  state = game.newGame(1)
+  restart(1)
   const before = new Set(game.get(state).facts)
   let beats = 0
   for (let i = 0; i < 60; i++) {
@@ -588,7 +601,7 @@ say('—— 站着 60 拍 ——')
 // 消息该自己传开、该有人自己到——以前这件事靠 `idle` 把人往回拉，现在靠世界钟。
 say('—— 什么都不做，站着等 ——')
 {
-  state = game.newGame(1)
+  restart(1)
   const before = new Set(game.get(state).facts)
   let beats = 0
   for (let i = 0; i < 30; i++) {
@@ -610,7 +623,7 @@ say('—— 什么都不做，站着等 ——')
 // a2 给动作的 add 加了 once；这条验它真的只生效一次（不然“蹚五次水，腿就神了”）。
 say('—— 同一件事做两次 ——')
 {
-  state = game.newGame(2)
+  restart(2)
   const boatAt = whereIs(game.get(state), 'item:ferry_boat')
   if (!boatAt) problems.push('世界里找不到渡船')
   else {
@@ -642,7 +655,7 @@ say('—— 同一件事做两次 ——')
 // 这条只有真给一次才看得见——静态读文本，每一句都语法通顺。
 say('—— 给东西时的道谢 ——')
 {
-  state = game.newGame(23)
+  restart(23)
   teleport(whereIs(game.get(state), 'char:ferryman'))
   const opened = choices().choices.find(choice => choice.id === 'open:char:ferryman')
   const gift = opened ? (pick(opened.id), choices().choices.find(choice => /给东西/.test(choice.label))) : null
@@ -668,11 +681,14 @@ for (const line of log) console.log(line)
 for (const problem of problems.slice(0, 10)) console.log(`  断点：${problem}`)
 // 每次都把“验了多少”打出来：错数字比错结论容易看出来。
 console.log(`走了 ${steps} 拍、记了 ${log.length} 行。`)
-console.log(growths.length ? `一路上属性涨了 ${growths.length} 次：${growths.join('，')}` : '一路上属性一次都没涨。')
+console.log(growths.length ? `一路上属性涨了 ${growths.length} 次（主线 ${inMain()} 次）：${growths.map(item => item.text).join('，')}` : '一路上属性一次都没涨。')
 // 下限：今天真线是 2 次。**掉下去就是“某条路被关掉、挂在它身上的成长也没了”**——
 // 那种消失不会让任何单条检查变红，只有这个数会掉。
+// 但只看总数会被别的段落盖住（划船那一拍也涨），所以**主线这一段自己至少要有一次**：
+// 主线的成长点要是被某条替代路线绕过去了，总数照样够，那是假绿（a3 指出）。
 const GROWTH_FLOOR = 2
 if (!growths.length) problems.push('走完一整条主线，属性一次都没涨')
 else if (growths.length < GROWTH_FLOOR) problems.push(`一路上属性只涨了 ${growths.length} 次，比下限 ${GROWTH_FLOOR} 少——有成长点跟着某条路一起消失了`)
+if (growths.length && !inMain()) problems.push('这一趟的成长全在别的段落里，主线这一段一次都没涨——主线的成长点被某条替代路线绕过去了')
 console.log(problems.length ? `${problems.length} 个断点。` : '主线这一段是通的。')
 process.exitCode = problems.length ? 1 : 0

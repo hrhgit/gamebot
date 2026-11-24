@@ -1,0 +1,58 @@
+{
+  "about": "柳林深处那个柳条小人：是小蒂自己扎的，她丢在那儿，不敢去拿。",
+  "rules": [
+    {
+      "id": "ti_sees_the_doll_in_your_hand",
+      "meaning": "手上拿着柳条小人再跟小蒂说话：她忽然不说话",
+      "who": "char:child_ti",
+      "when": {
+        "heard": "{greet: at(player, loc:village_road_fork)}"
+      },
+      "if": [
+        {
+          "fact": "holder(item:willow_doll, player)"
+        },
+        {
+          "fact": "not ti_asked_about_the_doll($self)"
+        }
+      ],
+      "then": [
+        {
+          "say": "{tell: at(player, loc:village_road_fork)}",
+          "to": "player",
+          "text": "（她看见你手上那个柳条小人，忽然不说话了。）……你从哪儿弄的。（她把手往身后藏了一下。）"
+        },
+        {
+          "now": "ti_asked_about_the_doll($self)"
+        }
+      ]
+    },
+    {
+      "id": "ti_takes_the_doll_back",
+      "meaning": "把柳条小人给小蒂：她先否认，再接过去（那是她自己扎的）",
+      "who": "char:child_ti",
+      "when": {
+        "saw": "$who: give(to=$self, thing=item:willow_doll)"
+      },
+      "if": [
+        {
+          "fact": "not ti_got_the_doll_back($self)"
+        }
+      ],
+      "then": [
+        {
+          "say": "{thank: $who: give(to=$self, thing=item:willow_doll)}",
+          "to": "$who",
+          "text": "（她看着那个小人，没有伸手。）柳林里不能去。我娘拿柳条抽过我。（过了一会儿，她把手伸出来，指尖捏住小人，慢慢收进袖子里。）胳膊是我扎歪的。你别跟人说。",
+          "narration": true
+        },
+        {
+          "now": "ti_got_the_doll_back($self)"
+        },
+        {
+          "now": "likes(char:child_ti, player)"
+        }
+      ]
+    }
+  ]
+}

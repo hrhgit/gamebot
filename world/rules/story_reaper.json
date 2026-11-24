@@ -1,0 +1,117 @@
+{
+  "about": "北野田埂上割麦的伊沃：收成不够种子，他还是割；村里人走了，他留下。说的都是地，不说的都是人。",
+  "rules": [
+    {
+      "id": "ivo_says_what_he_is_afraid_of",
+      "meaning": "问他怕什么：他说怕地归到别人名下（只一次）",
+      "who": "char:reaper",
+      "when": {
+        "heard": "{ask: fears($self, $fear)}"
+      },
+      "if": [
+        {
+          "fact": "at($self, loc:north_field_ridge)"
+        },
+        {
+          "fact": "not ivo_said_what_he_fears($self)"
+        }
+      ],
+      "then": [
+        {
+          "say": "{answer nod: fears($self, $fear)}",
+          "text": "（他把镰刀在手里转了个方向。）地要是归到别人名下，我这个人就没处搁了。（他往地里看了一眼。）种子借的是别人的。"
+        },
+        {
+          "now": "ivo_said_what_he_fears($self)"
+        }
+      ]
+    },
+    {
+      "id": "ivo_asks_whether_the_city_has_work",
+      "meaning": "玩家去过城里之后：他问城里有没有活可干，问完又自己把话收回去",
+      "who": "char:reaper",
+      "when": {
+        "heard": "{greet: at(player, loc:north_field_ridge)}"
+      },
+      "if": [
+        {
+          "fact": "at($self, loc:north_field_ridge)"
+        },
+        {
+          "fact": "been(player, loc:city_gate_south)"
+        },
+        {
+          "fact": "not ivo_asked_about_the_city($self)"
+        }
+      ],
+      "then": [
+        {
+          "say": "{tell: at(player, loc:north_field_ridge)}",
+          "to": "player",
+          "text": "（他这次没等你开口。）城里……（他停了一下，把镰刀换到另一只手上。）城里现在还有活干吗？（问完自己摆了摆手。）算了。你别说，说了我心里就长草。",
+          "narration": true
+        },
+        {
+          "now": "ivo_asked_about_the_city($self)"
+        }
+      ]
+    },
+    {
+      "id": "ivo_does_not_believe_the_king_matters",
+      "meaning": "把王上睡着的事说给他：他只关心雨",
+      "who": "char:reaper",
+      "when": {
+        "heard": "{tell: knows(char:reaper, secret:kings_sleep)}"
+      },
+      "if": [
+        {
+          "fact": "at($self, loc:north_field_ridge)"
+        },
+        {
+          "fact": "not ivo_heard_about_the_king($self)"
+        }
+      ],
+      "then": [
+        {
+          "say": "{tell: at(player, loc:north_field_ridge)}",
+          "to": "player",
+          "text": "（他听完，拿镰刀背在鞋底上刮了两下泥。）王上睡不睡，我这一垄都得割。（他抬起头看了看天。）我就要一场雨。下不下，跟他睡不睡有关系吗？",
+          "narration": true
+        },
+        {
+          "now": "ivo_heard_about_the_king($self)"
+        }
+      ]
+    },
+    {
+      "id": "ivo_keeps_cutting_while_you_stand_there",
+      "meaning": "在田埂上站得够久：他不说话，只是割（只一次，不占时辰）",
+      "who": "char:reaper",
+      "when": {
+        "tick": true
+      },
+      "if": [
+        {
+          "fact": "at(player, $place)"
+        },
+        {
+          "fact": "at($self, $place)"
+        },
+        {
+          "fact": "not ivo_kept_cutting_for_you($self)"
+        }
+      ],
+      "then": [
+        {
+          "say": "{tell: at(player, $place)}",
+          "to": "player",
+          "text": "（他没有再看你。镰刀一下一下，割下来的麦子他一把一把接在左手里，接满了才放下。）",
+          "narration": true
+        },
+        {
+          "now": "ivo_kept_cutting_for_you($self)"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,455 @@
+[
+  {
+    "id": "roadside_the_grass_was_flattened",
+    "meaning": "官道·南段（白天）：路边一段草被压平，旁边三个指印——有人在这儿躺过，又撑着起来走了。只写痕迹，不写可以拿的东西",
+    "who": "loc:road_1",
+    "when": { "tick": true },
+    "if": [
+      { "fact": "at(player, loc:road_1)" },
+      { "compare": "hour", "of": "world", "op": ">=", "to": 8 },
+      { "compare": "hour", "of": "world", "op": "<", "to": 18 },
+      { "fact": "not you_saw_the_flattened_grass(player)" }
+    ],
+    "then": [
+      {
+        "say": "{tell: player: wait(at=loc:road_1)}",
+        "to": "player",
+        "narration": true,
+        "text": "（路边有一段草是平的，形状像一个人躺过。紧挨着草的地方有几处压陷，像有人按着地面撑起来。草还没直回去。）"
+      },
+      { "now": "you_saw_the_flattened_grass(player)" }
+    ]
+  },
+  {
+    "id": "roadside_ash_by_the_road_after_dark",
+    "meaning": "官道·南段（夜里）：路边一小堆烧过的灰，灰里还有半截没烧完的柴——有人在这儿烤过火，走了没多久",
+    "who": "loc:road_1",
+    "when": { "tick": true },
+    "if": [
+      { "fact": "at(player, loc:road_1)" },
+      {
+        "any": [
+          { "compare": "hour", "of": "world", "op": ">=", "to": 20 },
+          { "compare": "hour", "of": "world", "op": "<", "to": 6 }
+        ]
+      },
+      { "fact": "not you_saw_the_small_fire_by_the_road(player)" }
+    ],
+    "then": [
+      {
+        "say": "{tell: player: wait(at=loc:road_1)}",
+        "to": "player",
+        "narration": true,
+        "text": "（路边有一小堆灰，是有人在这儿烧过火。灰是干的，手指伸进去，底下还有一点温。半截柴没烧完，摸上去一头已经焦了。）"
+      },
+      { "now": "you_saw_the_small_fire_by_the_road(player)" }
+    ]
+  },
+  {
+    "id": "roadside_a_track_turns_into_the_grass",
+    "meaning": "官道·岔口（白天）：一条车辙拐进草里，草被压倒又自己立起来了——时候不短了，走的人没回来过",
+    "who": "loc:road_fork",
+    "when": { "tick": true },
+    "if": [
+      { "fact": "at(player, loc:road_fork)" },
+      { "compare": "hour", "of": "world", "op": ">=", "to": 6 },
+      { "compare": "hour", "of": "world", "op": "<", "to": 20 },
+      { "fact": "not you_saw_the_track_that_turns_away(player)" }
+    ],
+    "then": [
+      {
+        "say": "{tell: player: wait(at=loc:road_fork)}",
+        "to": "player",
+        "narration": true,
+        "text": "（岔口往东的路边，有一道车辙拐进草里。草被压倒过，又自己立起来了一半——不是这几天的事。走进去的那辆车，没有退出来。）"
+      },
+      { "now": "you_saw_the_track_that_turns_away(player)" }
+    ]
+  },
+  {
+    "id": "roadside_the_wheat_parts_like_something_went_through",
+    "meaning": "南野·矮坡（白天）：坡上的麦子一片压一片，像有东西从里面走过去——走到边上才看清是一道旧车辙",
+    "who": "loc:south_field_n4",
+    "when": { "tick": true },
+    "if": [
+      { "fact": "at(player, loc:south_field_n4)" },
+      { "compare": "hour", "of": "world", "op": ">=", "to": 6 },
+      { "compare": "hour", "of": "world", "op": "<", "to": 18 },
+      { "fact": "not you_saw_the_wheat_part(player)" }
+    ],
+    "then": [
+      {
+        "say": "{tell: player: wait(at=loc:south_field_n4)}",
+        "to": "player",
+        "narration": true,
+        "text": "（坡上的麦子一片压着一片，像有东西从里面走过去。走到边上才看清：是两道车辙，很旧了，早被麦子盖住了一半。）"
+      },
+      { "now": "you_saw_the_wheat_part(player)" }
+    ]
+  },
+  {
+    "id": "roadside_the_fork_has_two_sounds",
+    "meaning": "官道·岔口（夜里）：岔口没有灯，风从两条路中间穿过去，带回来两边的声音——北边有车轴响，南边只有水",
+    "who": "loc:road_fork",
+    "when": { "tick": true },
+    "if": [
+      { "fact": "at(player, loc:road_fork)" },
+      {
+        "any": [
+          { "compare": "hour", "of": "world", "op": ">=", "to": 20 },
+          { "compare": "hour", "of": "world", "op": "<", "to": 6 }
+        ]
+      },
+      { "fact": "not you_stood_where_the_road_splits_at_night(player)" }
+    ],
+    "then": [
+      {
+        "say": "{tell: player: wait(at=loc:road_fork)}",
+        "to": "player",
+        "narration": true,
+        "text": "（岔口没有灯。风从两条路中间穿过去，把两边的声音带回来：北边有车轴在响，很远，一下一下；南边什么也没有，只有水。）"
+      },
+      { "now": "you_stood_where_the_road_splits_at_night(player)" }
+    ]
+  },
+  {
+    "id": "roadside_the_reeds_were_cut_and_left",
+    "meaning": "南边小路（傍晚）：路边的苇子被割过一茬，断口还是新的；割的人没带走，捆好堆在一边",
+    "who": "loc:south_track_north",
+    "when": { "tick": true },
+    "if": [
+      { "fact": "at(player, loc:south_track_north)" },
+      { "compare": "hour", "of": "world", "op": ">=", "to": 16 },
+      { "fact": "not you_saw_the_cut_reeds(player)" }
+    ],
+    "then": [
+      {
+        "say": "{tell: player: wait(at=loc:south_track_north)}",
+        "to": "player",
+        "narration": true,
+        "text": "（路边的苇子被割过一茬，断口还是青的。割下来的一捆捆堆在路沿，捆得整整齐齐，没有人来拿。）"
+      },
+      { "now": "you_saw_the_cut_reeds(player)" }
+    ]
+  },
+  {
+    "id": "roadside_the_village_lights_below",
+    "meaning": "南野·矮坡（入夜）：从坡上看下去，村里只亮着三四盏灯，井台那边有人打水，桶绳响了很久",
+    "who": "loc:south_field_n4",
+    "when": { "tick": true },
+    "if": [
+      { "fact": "at(player, loc:south_field_n4)" },
+      { "compare": "hour", "of": "world", "op": ">=", "to": 19 },
+      { "fact": "not you_saw_the_village_from_the_slope_at_night(player)" }
+    ],
+    "then": [
+      {
+        "say": "{tell: player: wait(at=loc:south_field_n4)}",
+        "to": "player",
+        "narration": true,
+        "text": "（坡上看下去，村里只亮着三四盏灯。井台那边有人打水，桶绳放下去又收上来，响了很久。风把麦子压下去，又抬起来。）"
+      },
+      { "now": "you_saw_the_village_from_the_slope_at_night(player)" }
+    ]
+  },
+  {
+    "id": "roadside_the_well_was_used_before_light",
+    "meaning": "回声（南野·矮坡那一夜之后）：广场·井台清早的泥上有一圈新脚印，桶搁在石头上，绳还挂着水——打水的人没有把桶收回去",
+    "who": "loc:square_well",
+    "when": { "tick": true },
+    "if": [
+      { "fact": "at(player, loc:square_well)" },
+      { "fact": "you_saw_the_village_from_the_slope_at_night(player)" },
+      { "compare": "hour", "of": "world", "op": "<", "to": 10 },
+      { "fact": "not you_found_the_bucket_out_of_place(player)" }
+    ],
+    "then": [
+      {
+        "say": "{tell: player: wait(at=loc:square_well)}",
+        "to": "player",
+        "narration": true,
+        "text": "（井台边的泥上一圈新脚印，是光着脚踩的。桶搁在石头上，绳还挂着水，一滴一滴往下掉。打水的人没有把桶收回去。）"
+      },
+      { "now": "you_found_the_bucket_out_of_place(player)" }
+    ]
+  },
+  {
+    "id": "roadside_bare_footprints_in_the_dew",
+    "meaning": "南边小路（清早）：草上全是露水，被趟出一条路来；脚印是赤脚的，很小，一直往前",
+    "who": "loc:south_track_north",
+    "when": { "tick": true },
+    "if": [
+      { "fact": "at(player, loc:south_track_north)" },
+      { "compare": "hour", "of": "world", "op": "<", "to": 10 },
+      { "fact": "not you_saw_the_small_bare_feet_on_the_track(player)" }
+    ],
+    "then": [
+      {
+        "say": "{tell: player: wait(at=loc:south_track_north)}",
+        "to": "player",
+        "narration": true,
+        "text": "（草上全是露水，中间被趟出一条路来，是刚趟的。脚印是赤脚的，很小，一步一步往前，没有回头。）"
+      },
+      { "now": "you_saw_the_small_bare_feet_on_the_track(player)" }
+    ]
+  },
+  {
+    "id": "roadside_the_bare_tracks_end_in_the_water",
+    "meaning": "回声（南边小路那串赤脚印）：沼泽·边缘的草往前，印子进了水就没了——不说那是什么，只让玩家自己认",
+    "who": "loc:swamp_edge",
+    "when": { "tick": true },
+    "if": [
+      { "fact": "at(player, loc:swamp_edge)" },
+      { "fact": "you_saw_the_small_bare_feet_on_the_track(player)" },
+      { "fact": "not you_followed_the_bare_tracks_to_the_water(player)" }
+    ],
+    "then": [
+      {
+        "say": "{tell: player: wait(at=loc:swamp_edge)}",
+        "to": "player",
+        "narration": true,
+        "text": "（那几个赤脚的印子还在，一直往前。再往前草就矮了，印子到水边上就没了——水面上什么也没有。）"
+      },
+      { "now": "you_followed_the_bare_tracks_to_the_water(player)" }
+    ]
+  },
+  {
+    "id": "roadside_a_new_rut_on_the_village_lane",
+    "meaning": "村道·东头（白天）：地上一道新压出来的车辙往南去，辙里落着几根麦秸，还没被踩碎",
+    "who": "loc:village_road_mid",
+    "when": { "tick": true },
+    "if": [
+      { "fact": "at(player, loc:village_road_mid)" },
+      { "compare": "hour", "of": "world", "op": ">=", "to": 8 },
+      { "compare": "hour", "of": "world", "op": "<", "to": 18 },
+      { "fact": "not you_saw_the_fresh_rut_on_the_lane(player)" }
+    ],
+    "then": [
+      {
+        "say": "{tell: player: wait(at=loc:village_road_mid)}",
+        "to": "player",
+        "narration": true,
+        "text": "（村道东头的地上有一道新压出来的车辙，往南去。辙里落着几根麦秸，还没被踩碎。）"
+      },
+      { "now": "you_saw_the_fresh_rut_on_the_lane(player)" }
+    ]
+  },
+  {
+    "id": "roadside_baskets_against_the_wall",
+    "meaning": "广场·东头（傍晚）：墙根堆着三只空筐，筐底朝上；墙上有一道炭画的高度，到人腰高",
+    "who": "loc:square_east",
+    "when": { "tick": true },
+    "if": [
+      { "fact": "at(player, loc:square_east)" },
+      { "compare": "hour", "of": "world", "op": ">=", "to": 17 },
+      { "fact": "not you_saw_the_baskets_against_the_wall(player)" }
+    ],
+    "then": [
+      {
+        "say": "{tell: player: wait(at=loc:square_east)}",
+        "to": "player",
+        "narration": true,
+        "text": "（墙根堆着三只空筐，筐底朝上，筐沿磨得发亮。墙上有一道炭画的高度，到人腰高，旁边还有一道矮的。）"
+      },
+      { "now": "you_saw_the_baskets_against_the_wall(player)" }
+    ]
+  },
+  {
+    "id": "roadside_the_road_mouth_before_the_sun",
+    "meaning": "官道·南口（清早）：路口的泥是软的，车辙、马蹄印和一行脚印都往北去；草被踩出一条窄道",
+    "who": "loc:road_south_end",
+    "when": { "tick": true },
+    "if": [
+      { "fact": "at(player, loc:road_south_end)" },
+      { "compare": "hour", "of": "world", "op": "<", "to": 10 },
+      { "fact": "not you_saw_the_road_mouth_at_first_light(player)" }
+    ],
+    "then": [
+      {
+        "say": "{tell: player: wait(at=loc:road_south_end)}",
+        "to": "player",
+        "narration": true,
+        "text": "（路口的泥还是软的：车辙、马蹄印和一行人的脚印，都朝着北边去。路边的草被踩出一条窄道来。）"
+      },
+      { "now": "you_saw_the_road_mouth_at_first_light(player)" }
+    ]
+  },
+  {
+    "id": "roadside_a_voice_across_the_square",
+    "meaning": "广场·中央（夜里）：广场中间没有灯；远处有人说话，声音从两条街外飘过来，说到一半就停了",
+    "who": "loc:square_center",
+    "when": { "tick": true },
+    "if": [
+      { "fact": "at(player, loc:square_center)" },
+      {
+        "any": [
+          { "compare": "hour", "of": "world", "op": ">=", "to": 20 },
+          { "compare": "hour", "of": "world", "op": "<", "to": 6 }
+        ]
+      },
+      { "fact": "not you_heard_a_voice_across_the_square(player)" }
+    ],
+    "then": [
+      {
+        "say": "{tell: player: wait(at=loc:square_center)}",
+        "to": "player",
+        "narration": true,
+        "text": "（广场中间没有灯。远处有人在说话，声音从两条街外飘过来，听不清说的是什么——说到一半就停了。）"
+      },
+      { "now": "you_heard_a_voice_across_the_square(player)" }
+    ]
+  },
+  {
+    "id": "cityside_the_wall_foot_was_swept_halfway",
+    "meaning": "城墙·西段（夜里）：墙根一道扫过的痕扫到一半停了，扫出来的灰堆在边上，被风吹散了一半",
+    "who": "loc:city_wall_west",
+    "when": { "tick": true },
+    "if": [
+      { "fact": "at(player, loc:city_wall_west)" },
+      {
+        "any": [
+          { "compare": "hour", "of": "world", "op": ">=", "to": 20 },
+          { "compare": "hour", "of": "world", "op": "<", "to": 6 }
+        ]
+      },
+      { "fact": "not you_saw_the_swept_wall_foot(player)" }
+    ],
+    "then": [
+      {
+        "say": "{tell: player: wait(at=loc:city_wall_west)}",
+        "to": "player",
+        "narration": true,
+        "text": "（墙根有一道扫过的痕，扫到一半停了。扫出来的灰堆在边上，风把它吹散了一半。堆里有一只鞋印，很浅。）"
+      },
+      { "now": "you_saw_the_swept_wall_foot(player)" }
+    ]
+  },
+  {
+    "id": "cityside_the_swept_wall_foot_by_daylight",
+    "meaning": "城墙·西段（白天）：同一道扫痕在白天看得清——扫到一半停了，灰堆里有一只很浅的鞋印",
+    "who": "loc:city_wall_west",
+    "when": { "tick": true },
+    "if": [
+      { "fact": "at(player, loc:city_wall_west)" },
+      { "compare": "hour", "of": "world", "op": ">=", "to": 8 },
+      { "compare": "hour", "of": "world", "op": "<", "to": 18 },
+      { "fact": "not you_saw_the_swept_wall_foot_by_daylight(player)" }
+    ],
+    "then": [
+      {
+        "say": "{tell: player: wait(at=loc:city_wall_west)}",
+        "to": "player",
+        "narration": true,
+        "text": "（白天看得清：那道扫痕扫到一半就停了。灰堆还在边上，里头有一只很浅的鞋印，脚尖朝着墙。）"
+      },
+      { "now": "you_saw_the_swept_wall_foot_by_daylight(player)" }
+    ]
+  },
+  {
+    "id": "cityside_the_wax_under_the_cathedral_steps",
+    "meaning": "大教堂·门前（夜里）：台阶下有一小堆踩碎的蜡，一片蜡纸被风吹到墙根、卡在缝里",
+    "who": "loc:cathedral_front",
+    "when": { "tick": true },
+    "if": [
+      { "fact": "at(player, loc:cathedral_front)" },
+      {
+        "any": [
+          { "compare": "hour", "of": "world", "op": ">=", "to": 20 },
+          { "compare": "hour", "of": "world", "op": "<", "to": 6 }
+        ]
+      },
+      { "fact": "not you_saw_the_wax_under_the_cathedral_steps(player)" }
+    ],
+    "then": [
+      {
+        "say": "{tell: player: wait(at=loc:cathedral_front)}",
+        "to": "player",
+        "narration": true,
+        "text": "（台阶下有一小堆踩碎的蜡。风把一片蜡纸吹到墙根，卡在那儿的缝里，一半黑一半白。）"
+      },
+      { "now": "you_saw_the_wax_under_the_cathedral_steps(player)" }
+    ]
+  },
+  {
+    "id": "roadside_the_lowest_doorsill_is_worn",
+    "meaning": "南街·南段（白天）：最靠南那家的门槛上有一道浅浅的坐痕，磨得发亮",
+    "who": "loc:south_lane_s",
+    "when": { "tick": true },
+    "if": [
+      { "fact": "at(player, loc:south_lane_s)" },
+      { "compare": "hour", "of": "world", "op": ">=", "to": 8 },
+      { "compare": "hour", "of": "world", "op": "<", "to": 18 },
+      { "fact": "not you_saw_the_worn_doorsill(player)" }
+    ],
+    "then": [
+      {
+        "say": "{tell: player: wait(at=loc:south_lane_s)}",
+        "to": "player",
+        "narration": true,
+        "text": "（南街南段的门槛都低。最靠南那一家，门槛上有一道浅浅的坐痕，磨得发亮。）"
+      },
+      { "now": "you_saw_the_worn_doorsill(player)" }
+    ]
+  },
+  {
+    "id": "roadside_a_narrow_path_through_the_grass",
+    "meaning": "南野·草响（白天）：草里一条被踩出来的窄道，两头都通向别处，不往田里去",
+    "who": "loc:south_field_s5",
+    "when": { "tick": true },
+    "if": [
+      { "fact": "at(player, loc:south_field_s5)" },
+      { "compare": "hour", "of": "world", "op": "<", "to": 18 },
+      { "fact": "not you_saw_the_narrow_path_through_the_grass(player)" }
+    ],
+    "then": [
+      {
+        "say": "{tell: player: wait(at=loc:south_field_s5)}",
+        "to": "player",
+        "narration": true,
+        "text": "（风过的时候只有草响。草里有一条踩出来的窄道，两头都通向别处——不是往田里去的。）"
+      },
+      { "now": "you_saw_the_narrow_path_through_the_grass(player)" }
+    ]
+  },
+  {
+    "id": "roadside_a_round_pressed_place_in_the_sand",
+    "meaning": "南野·白沙（傍晚以后）：沙上一圈被压平的地方，中间凹下去，像放过一只很重的罐子，放过一夜",
+    "who": "loc:south_field_s6",
+    "when": { "tick": true },
+    "if": [
+      { "fact": "at(player, loc:south_field_s6)" },
+      { "compare": "hour", "of": "world", "op": ">=", "to": 16 },
+      { "fact": "not you_saw_the_pressed_place_in_the_sand(player)" }
+    ],
+    "then": [
+      {
+        "say": "{tell: player: wait(at=loc:south_field_s6)}",
+        "to": "player",
+        "narration": true,
+        "text": "（白沙面上有一圈压平了的地方，中间凹下去，像放过一只很重的罐子——放了一夜。）"
+      },
+      { "now": "you_saw_the_pressed_place_in_the_sand(player)" }
+    ]
+  },
+  {
+    "id": "roadside_two_shoes_pointing_at_the_water",
+    "meaning": "河滩·下游（白天）：岸边浅坑里泡着两只不一样的鞋，一只大一只小，都朝着水",
+    "who": "loc:riverbank_down",
+    "when": { "tick": true },
+    "if": [
+      { "fact": "at(player, loc:riverbank_down)" },
+      { "compare": "hour", "of": "world", "op": ">=", "to": 8 },
+      { "compare": "hour", "of": "world", "op": "<", "to": 18 },
+      { "fact": "not you_saw_the_two_shoes_at_the_water(player)" }
+    ],
+    "then": [
+      {
+        "say": "{tell: player: wait(at=loc:riverbank_down)}",
+        "to": "player",
+        "narration": true,
+        "text": "（下游的岸边有个浅坑，坑里泡着两只不一样的鞋——一只大一只小，都朝着水。）"
+      },
+      { "now": "you_saw_the_two_shoes_at_the_water(player)" }
+    ]
+  }
+]

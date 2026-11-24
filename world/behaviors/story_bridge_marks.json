@@ -1,0 +1,37 @@
+{
+  "about": "石桥上那道拖痕，和桥下浅滩那串大脚印——那封信写的「桥上有东西」，这两处是它落在实物上的样子。",
+  "traits": {
+    "bridge_drag_mark": {
+      "meaning": "石桥南段桥面上那道拖痕",
+      "menu": [
+        {
+          "label": "顺着那道拖痕看",
+          "does": "follow_the_drag_mark"
+        }
+      ]
+    },
+    "bridge_footprints": {
+      "meaning": "桥下浅滩上那串很大的脚印",
+      "menu": [
+        {
+          "label": "蹲下去比一比那脚印",
+          "does": "measure_the_footprints"
+        }
+      ]
+    }
+  },
+  "actions": {
+    "follow_the_drag_mark": {
+      "meaning": "顺着桥面上那道拖痕走到桥头",
+      "needs": [],
+      "changes": [],
+      "text": "（你顺着那道痕往南走。桥板上一路是干的，只有痕里发暗。）痕到桥头就断了，断得很齐。断的地方有两道抓痕，指甲抠进木头里，朝上。"
+    },
+    "measure_the_footprints": {
+      "meaning": "蹲下去把自己的脚比在那串脚印旁边",
+      "needs": [],
+      "changes": [],
+      "text": "（你把脚放过去。脚印比你的长出一半多，五个趾头都分得开，趾头和脚跟一样清楚。）脚印从水里上来，走到滩上，就在这儿没有了。滩上干的，底下也没有陷下去的地方。"
+    }
+  }
+}

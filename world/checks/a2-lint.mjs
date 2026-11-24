@@ -94,6 +94,27 @@ function hasStrategy(name) {
   return Object.values(encounters).some(list => Array.isArray(list) && list.some(item => item.does === name || item.then === name))
 }
 
+// ---- 1b. 同一件东西上两个选项叫同一个名字：玩家看不出该点哪个 ----
+// review r3 第 44 行「王后寝宫已把重复的窗外观察合为一项」就是这个。引擎按 `名字|动作` 去重，
+// 名字一样、动作不一样的两条会**都显示出来**——菜单里就出现两个一模一样的「打量」，点了效果不同。
+// 水底石阶那三条「照着规矩做」是现成的例子（手里同时有骨头和骨哨时同屏两个）。
+for (const [id] of world.things) {
+  const seen = new Set()
+  const byLabel = new Map()
+  for (const trait of world.traits(id)) {
+    for (const entry of world.behaviors.traits?.[trait]?.menu ?? []) {
+      const key = `${entry.label}|${entry.does ?? entry.opens ?? entry.then}`
+      if (seen.has(key)) continue
+      seen.add(key)
+      if (!byLabel.has(entry.label)) byLabel.set(entry.label, [])
+      byLabel.get(entry.label).push(entry.does ?? entry.opens ?? entry.then ?? '?')
+    }
+  }
+  for (const [label, kinds] of byLabel) {
+    if (kinds.length > 1) problem(`「${label}」这个名字在同一件东西上出现了 ${kinds.length} 次（${world.name(id)} / ${kinds.join(' / ')}），玩家看不出该点哪个`)
+  }
+}
+
 // ---- 2. 敌人的办法挂在谁身上 ----
 for (const [id, list] of Object.entries(encounters)) {
   if (!world.things.has(id)) { problem(`encounters 里的「${id}」不是世界里有的东西`); continue }
@@ -118,7 +139,8 @@ for (const rule of parts.rules ?? []) {
   let vars = 0
   for (const token of String(text).match(/\$[A-Za-z_][A-Za-z0-9_]*|[A-Za-z_][A-Za-z0-9_]*:[A-Za-z_][A-Za-z0-9_]*|\?/g) ?? []) {
     if (token.startsWith('$')) vars++
-    else fixed++
+    // `?` 引擎算 0（不加不减）：它不是“写死的词”，见 engine/rules.mjs 的 specificity。
+    else if (token !== '?') fixed++
   }
   const key = `${rule.who}|${text}|${fixed - vars}|${(rule.if ?? []).length}`
   const list = groups.get(key) ?? []
@@ -256,13 +278,20 @@ for (const [, ids] of groups) {
   const gates = rules.map(stageGate)
   if (gates.some(Boolean) && gates.some(value => !value)) continue
   if (effects.some(Boolean) && effects.some(value => !value)) {
-    warn(`⚠ 这 ${ids.length} 条同分规则里有的会改世界（do/now/add）、有的不会，谁先生效看文件顺序，可能有一半永远不生效：${ids.join('、')}`)
+    // 修法别靠调顺序（下一次编辑就打乱）：给“该赢的那条”补一条**真的成立**的条件，
+    // 或者用 {@link at} 把在场钉住（b1 在湖线就是这么修的：老鸦讲那行小字加了第三条条件）。
+    warn(`⚠ 这 ${ids.length} 条同分规则里有的会改世界（do/now/add）、有的不会，谁先生效看文件顺序，可能有一半永远不生效：${ids.join('、')}`
+      + '。该赢的那条（一次性的、要落事实的）排在会重复的同类后面就会被永远挡住——别调顺序，给它补一条真实成立的条件（比如 at($self, 那一格)）')
     continue
   }
   const same = loose.length && loose.length < rules.length
     ? `（其中 ${loose.join('、')} 跟同组的其它规则不互斥）`
     : ''
-  warn(`这 ${ids.length} 条规则挂在同一个触发上、条件条数也一样多，谁先生效看文件顺序（确认一下是不是想要的）${same}：${ids.join('、')}`)
+  // 都“一样”的时候（都是改世界的、或都是一次性的）顺序就真的决定谁先——**两条一次性也会互相挡**：
+  // b1 在湖线上撞到过（戒指回平石后他给名字 / 他讲那行划掉的字，两条都一次性、同分，看文件顺序）。
+  // 所以这种分组不是“确认一下就行”，检查里要断言**每一件都出得来**，不是一件出来就算过。
+  warn(`这 ${ids.length} 条规则挂在同一个触发上、条件条数也一样多，谁先生效看文件顺序（确认一下是不是想要的）${same}：${ids.join('、')}`
+    + '。都是同一类（都改世界 / 都是一次性）时，顺序就真决定谁先——**两条一次性也会互相挡**，检查里要断言每一件都出得来')
   // b6 踩过的第二个台阶：把“当场反应”改成 `saw` 也救不了同分——`saw` 只匹配当前拍，
   // 而同拍上条件更多的 `tick` 规则分数更高，会把它饿死。真正的解法是“一次性 tick 锁”。
   if (ids.length && parts.rules?.some(rule => rule.when?.saw !== undefined)) {
@@ -270,7 +299,162 @@ for (const [, ids] of groups) {
   }
 }
 
+// 下面这些 `3x` 小节**按加入先后排列，编号不等于顺序**——每节都自己打印结论和分母，
+// 所以顺序只影响读代码的人，不影响结果。新增一节就往下接一个字母，别插进中间重排（重排过一次，风险不值）。
+// ---- 3m. 作者写了「怕什么／想要什么」的答案，玩家点默认选项却听不到（b3 实测的） ----
+// b3 在 `castle_hall` 问塞维尔「你怕不怕」，菜单第一项是「直接问「什么」」——玩家第一眼看到、也会点的就是它。
+// 可这一项发出去的是 `?`，而 `when` 里点死具体词（`{ask: fears($self, dread:loose_ends)}`）或用了 `$var` 的规则
+// **匹配不上 `?`**（`?` 在 `when` 里算 0、`$var` 算 −1；点死具体词赢不了默认那一问——见 rules/README）。
+// 于是那些句子一直藏在默认选项后面：作者以为写了，玩家点第一项听不到。
+// **注意 `$var` 是能接住 `?` 的**（a1 那天纠正的方向反过来；b1 在湖心岛逐态验过）——只有点死具体词才真的匹配不上。
+//
+// 判据（纯结构，**只看支线文件**）：同一个 `who` + 同一问（fears / wants）上，支线里有点死具体词或 `$var` 的规则，
+// **却没有一条支线自己的 `?` 版** → 报。
+//
+// **别把 `characters.json` 生成的 `voice_*_fear/wants` 算成“有 ? 版”**——我第一版就是那样，
+// 于是全库 159 条答案全都“有 ? 版”，一条都不报：生成层那条 `?` 只说通用那句，作者写的那段仍然听不到。
+{
+  const answers = new Map() // 键 = who|kind → { specific: [], question: [] }
+  const files = readdirSync(new URL('../rules/', import.meta.url)).filter(name => /^branch_/.test(name) && name.endsWith('.json'))
+  for (const name of files) {
+    const data = JSON.parse(readFileSync(new URL(`../rules/${name}`, import.meta.url), 'utf8'))
+    for (const rule of (Array.isArray(data) ? data : (data.rules ?? []))) {
+      const heard = String(rule.when?.heard ?? '')
+      const match = heard.match(/^\{ask: (fears|wants)\((.+)\)\}$/)
+      if (!match) continue
+      if (typeof rule.who !== 'string' || !rule.who.startsWith('char:')) continue
+      const key = `${rule.who}|${match[1]}`
+      if (!answers.has(key)) answers.set(key, { specific: [], question: [] })
+      const entry = answers.get(key)
+      const arg = match[2].trim()
+      // **`?` 和 `$变量` 都能接住默认那一问**（b1 在湖心岛逐态验过：`$var` 绑得住 `?`，
+      // 而且 `when` 里写死 `char:X` 比生成物的 `$self` 多 1000 分）。
+      // `$var` 的 −1 是**分数**，不是“匹配不上”。所以两种都算“有兜底”。
+      if (/\?\s*$/.test(arg) || /\$[a-z_]+\s*$/.test(arg)) entry.question.push(rule.id)
+      // 只有“点死了一个带冒号的词”（`dread:loose_ends`、`item:silver_ring`）才会在玩家点「什么」时匹配不上。
+      else if (/\b[a-z_]+:[a-z_0-9]+/.test(arg)) entry.specific.push(rule.id)
+    }
+  }
+  const total = [...answers.values()].reduce((sum, entry) => sum + entry.specific.length + entry.question.length, 0)
+  const missing = []
+  for (const [key, entry] of answers) {
+    if (!entry.specific.length) continue
+    if (entry.question.length) continue
+    missing.push(`${key.split('|')[0]}（${entry.specific.slice(0, 3).join('、')}${entry.specific.length > 3 ? '…' : ''}）`)
+  }
+  if (!total) console.log('  · 3m 没扫到任何支线的 {ask: fears/wants} 答案——这个判据眼下是空的，别当成“都照顾到了”')
+  else if (missing.length) console.log(`  · 3m（入池=${total} 条支线怕/想要答案）：${missing.length} 个人只有点死词的版本、支线里没有 ? 版，玩家点默认「什么」听不到——${missing.slice(0, 6).join('；')}${missing.length > 6 ? '…' : ''}`)
+  else console.log(`  · 3m：${total} 条支线怕/想要答案里，点死具体词的都有支线自己的 ? 版`)
+}
+
+// ---- 3l. 生成的问答不读状态：`voice_*_fear` / `_wants` 有没有人按处境改口（b3 的第三类） ----
+// b3 的现场：`rules/characters.json` 生成的 `voice_<角色>_fear/wants` 只读角色原来的 `fears`/`wants`，
+// **不读世界**——佩尔在保田/卖田之后还会说「怕开春这些田归到别人名下」。
+// 这不是哪个作者写错，而是生成层不读状态，所以它不会出现在任何分支的检查里。
+//
+// 判据（b3 的建议，**纯结构、不做语义判断**）：
+// 「这个角色的 fear/wants 那一问，有没有一条**条件更多的规则**？」
+//   有 → 作者已经按处境改过口；
+//   没有 → 一定还是开局那句。
+// 分母 = 有 `voice_*_fear` / `_wants` 的角色数。只列前几个名字 + 总数，当提醒用。
+{
+  const base = new Map() // 角色 → { kind, conditions }
+  for (const rule of parts.rules ?? []) {
+    if (typeof rule.id !== 'string' || !/^voice_.*_(fear|wants)$/.test(rule.id)) continue
+    if (typeof rule.who !== 'string' || !rule.who.startsWith('char:')) continue
+    const kind = rule.id.endsWith('_fear') ? 'fear' : 'wants'
+    base.set(`${rule.who}|${kind}`, { who: rule.who, kind, conditions: (rule.if ?? []).length })
+  }
+  const covered = new Set()
+  for (const rule of parts.rules ?? []) {
+    if (typeof rule.who !== 'string' || !rule.who.startsWith('char:')) continue
+    const heard = String(rule.when?.heard ?? '')
+    const kind = /\{ask: fears\(/.test(heard) ? 'fear' : /\{ask: wants\(/.test(heard) ? 'wants' : null
+    if (!kind) continue
+    const entry = base.get(`${rule.who}|${kind}`)
+    if (!entry) continue
+    if ((rule.if ?? []).length > entry.conditions) covered.add(`${entry.who}|${entry.kind}`)
+  }
+  // 只报“支线真的在这人身上落过账”的那些：全库 47 个有 fear/wants 的人里，多数支线没碰过，
+  // 报全 46 个等于没说。**收窄的判据是结构性的**：他的某个 `char:` 出现在 branch 文件落的某个事实里。
+  const touched = new Set()
+  for (const name of readdirSync(new URL('../rules/', import.meta.url)).filter(entry => /^branch_/.test(entry) && entry.endsWith('.json'))) {
+    const data = JSON.parse(readFileSync(new URL(`../rules/${name}`, import.meta.url), 'utf8'))
+    for (const rule of (Array.isArray(data) ? data : (data.rules ?? []))) {
+      for (const effect of rule.then ?? []) {
+        const value = String(effect.now ?? effect.set ?? effect.add ?? '')
+        for (const match of value.matchAll(/(char:[a-z_0-9]+)/g)) touched.add(match[1])
+      }
+    }
+  }
+  const missing = [...base.entries()]
+    .filter(([key, entry]) => !covered.has(key) && touched.has(entry.who))
+    .map(([, entry]) => entry.who)
+  const unique = [...new Set(missing)]
+  if (!base.size) console.log('  · 3l 没扫到任何 `voice_*_fear/wants`——这个判据眼下是空的，别当成“都改过了”')
+  else if (unique.length) {
+    // **这是一份“该去看一眼”的名单，不是问题数**（b3 拆过 15 个：10 个处境真变、5 个只是记账）。
+    // 它已知会多报（`heard_about_*`/`spoke_about_*` 这种加法事实被当成“他变了”）
+    // 和漏报（真变化落在 `player`/`$speaker` 上的，比如洛德“他给你作保”、玛尔塔“她知道巴托压了火”）。
+    // 所以：**列出全部名字**，别加前缀过滤——`keeper_admitted(char:lake_keeper)` 名字像记账、其实是态度真变了。
+    console.log(`  · 3l（待人工核的名单，不是问题数）：支线落过带 char: 事实的角色里，${unique.length} 个的 fear/wants 还是开局那句——${unique.join('、')}`)
+    console.log('     已知多报：heard_about_*/spoke_about_* 这类“谁知道什么”的加法事实；已知漏报：变化落在 player/$speaker 上的（“他给你作保”“她知道他压了火”）')
+  }
+  else console.log('  · 3l：支线碰过的角色，fear/wants 都按处境改过了')
+}
+
+// ---- 3n. 说话的人自己在不在场（b8 的三处修复倒出来的判据；**提醒，不判错**） ----
+// 3d 管的是“玩家在不在”，这一节管它的另一半：**把一句话归给一个人，有没有条件保证那个人在场**。
+// 两类：
+//   ① `who: char:X` + `tick` + 有台词，`if` 里既没有 `at(char:X, …)` 也没有 `at($self, …)`；
+//   ② `who: loc:Y` + `tick` + 台词里出现「某人的名字：「」或「某人说」，`if` 里没有 `at(char:那个人, …)`。
+// **两类都只能是提醒**（b8 定的，理由和“红 = 玩家还能不能到”一致：少一条 `at` 不会断路，
+// 只会让声音从别处飘过来），而且反例合法：「他走了 / 他不在店里了」这种旁白本来就不该钉 `at($self)`，
+// 纯风景的 `loc` tick 也不该有 `at(char:…)`。所以措辞写成问句，别写成判决——被当判决看，改的人会去凑条件。
+{
+  const names = new Map()
+  for (const name of readdirSync(new URL('../data/world/', import.meta.url)).filter(entry => entry.endsWith('.json'))) {
+    const data = JSON.parse(readFileSync(new URL(`../data/world/${name}`, import.meta.url), 'utf8'))
+    for (const [id, person] of Object.entries(data.characters ?? {})) if (person?.name) names.set(person.name, id)
+  }
+  let charPool = 0
+  let locPool = 0
+  const loose = []
+  const attributed = []
+  for (const rule of parts.rules ?? []) {
+    if (!rule.when?.tick) continue
+    if (!(rule.then ?? []).some(effect => effect?.say !== undefined)) continue
+    const text = (rule.then ?? []).map(effect => String(effect?.text ?? '')).join(' ')
+    const conditions = JSON.stringify(rule.if ?? [])
+    if (typeof rule.who === 'string' && rule.who.startsWith('char:')) {
+      charPool += 1
+      // **看 `say` 归给谁，不看 `who` 是谁**（b8 的收紧）：`who` 只说明“这条规则是谁的时钟”，
+      // 不说明“这句话是谁说的”。`{tell: at(player, …)}`/`{tell: at(loc:…)}` 是玩家/这一格的旁白，不用钉他在场；
+      // 只有 `{tell: at($self, …)}` / `{tell: at(char:X, …)}` 这种“话从他这儿出”才要 `at` 条件。
+      const addressed = (rule.then ?? [])
+        .filter(effect => effect?.say !== undefined)
+        .map(effect => String(effect.say ?? ''))
+        .join(' ')
+      const hisLine = addressed.includes('$self') || /at\(char:[a-z_0-9]+/.test(addressed)
+      if (!hisLine) continue
+      if (!conditions.includes(`at(${rule.who},`) && !conditions.includes('at($self,')) loose.push(rule.id)
+    } else if (typeof rule.who === 'string' && rule.who.startsWith('loc:')) {
+      locPool += 1
+      const speaker = [...names.entries()].find(([personName]) => text.includes(`${personName}：「`) || text.includes(`${personName}说`))
+      if (speaker && !conditions.includes(`at(${speaker[1]},`)) attributed.push(`${rule.id}（文字里有「${speaker[0]}」）`)
+    }
+  }
+  if (loose.length) console.log(`  · 3n①：${charPool} 条「人 tick 着说话」的规则里，${loose.length} 条没钉自己在本格——要不要加「at(char:X, loc:…)」？${loose.slice(0, 5).join('、')}${loose.length > 5 ? '…' : ''}`)
+  if (attributed.length) console.log(`  · 3n②：${locPool} 条「地方 tick 着说话」的规则里，${attributed.length} 条台词点了一个人的名、条件却没钉他在场——要不要加「at(char:X, …)」？${attributed.slice(0, 5).join('；')}`)
+  if (!charPool && !locPool) console.log('  · 3n 没扫到任何「tick + 台词」的规则——这个判据眼下是空的，别当成“都钉住了”')
+}
+
 // ---- 3b. 同一个触发下谁赢：按引擎的真实分数排，不按“条件条数”猜 ----
+// **同分是算出来的，不是“看起来差不多”**（a1 的判据）：具体度 = 写死的词数 − 变量数，`?` 算 0。
+// 所以「两条都点名了一个人」不等于同分——总数相等才同分；而**写变量一定更不具体**（每个 −1），
+// 反过来说：**想让自己输给更具体的手写规则时，用变量就是“让路”的工具**。
+// 这一节的分组和 3c 的相等判断都按这个算；以前把 `?` 当成 fixed 算，带 `?` 的规则在我这儿分数偏高，
+// 同分判断是错的（全库 255 条规则带 `?`，所以那不是小事）。
 // 引擎的分数（`engine/rules.mjs:250`）：own×1000000 + specificity×1000 + 条件数。
 // `specificity` 是从 `when` 的写法算的（fixed − vars）——**`when` 里点名一个人/一样东西值 1000，
 // 而加一条条件只值 1。** 所以“给回声加一条条件”和“让竞争者让位”不是一个量级。
@@ -282,7 +466,9 @@ for (const [, ids] of groups) {
     let vars = 0
     for (const token of text.match(/\$[A-Za-z_][A-Za-z0-9_]*|[A-Za-z_][A-Za-z0-9_]*:[A-Za-z_][A-Za-z0-9_]*|\?/g) ?? []) {
       if (token.startsWith('$')) vars++
-      else fixed++
+      // `?` 是“任何词”：引擎算它 **0**（不加不减），不是“写死的词”。
+      // 这里以前把它算成 fixed，于是带 `?` 的规则在我这儿分数偏高，同分判断全错（a1 提醒的）。
+      else if (token !== '?') fixed++
     }
     return fixed - vars
   }
@@ -342,6 +528,291 @@ for (const [, ids] of groups) {
   if (permanent === 0) console.log(`  · 同一个触发被“0 条件 + 没有锁”的规则占着的：0 处`)
 }
 
+// ---- 3i. 入口钥匙挂在一个“会移动的人”身上（a3 的纠正之后重写的判据） ----
+// 我先给错过一个判据：以为“小蒂不在场时会有一条兜底 `saw` 规则救场”——不会。
+// **`saw`/`heard` 规则只对在场的人跑**，所以“某个人不在时会怎样”这件事，兜底规则救不了。
+// 真正的风险形状是：**出口/菜单的钥匙由某个人设，而那条规则又要求这个人在某个地方**——
+// 这个人一旦被别的支线挪走，钥匙就再也拿不到（除非还有别的来源）。
+{
+  const movable = new Set()
+  for (const rule of parts.rules ?? []) {
+    for (const effect of rule.then ?? []) {
+      const value = String(effect.now ?? effect.set ?? '')
+      const at = value.match(/^at\((char:[a-z0-9_]+),/)
+      if (at) movable.add(at[1])
+      if (/^move\(/.test(value) && String(rule.who).startsWith('char:')) movable.add(rule.who)
+    }
+  }
+  // 钥匙从“出口的 gate”里取：`parts.places` 是不存在的键（loadAll 给的是 `parts.data.locations`），
+  // 我第一版就是那样写的——它静默地扫到 0 条，然后这一节永远不响。
+  const keys = new Set()
+  for (const place of Object.values(parts.data?.locations ?? {})) {
+    for (const raw of Object.values(place.exits ?? {})) {
+      if (!raw || typeof raw === 'string') continue
+      const text = typeof raw.gate === 'string' ? raw.gate : JSON.stringify(raw.gate ?? {})
+      for (const part of text.match(/[a-z_]+(?:_player)?\(/g) ?? []) keys.add(part.replace(/\($/, ''))
+    }
+  }
+  // **扫不到东西要说出来**：取法一改就会静默成 0，而 0 读起来像“没有风险”。
+  if (!keys.size) console.log('  · 3i 没扫到任何出口钥匙——这个判据眼下是空的，别当成“没有风险”')
+  const risky = []
+  for (const rule of parts.rules ?? []) {
+    if (!movable.has(rule.who)) continue
+    const setsKey = (rule.then ?? []).some(effect => keys.has(String(effect.now ?? effect.set ?? '').replace(/\(.*$/, '')))
+    if (!setsKey) continue
+    const pinned = JSON.stringify(rule.if ?? []).includes('at($self, loc:')
+    if (pinned) risky.push(`${rule.id}（${rule.who} 会走，钥匙又要求他站在那一格）`)
+  }
+  if (risky.length) {
+    console.log('  · ⚠ 出口钥匙挂在“会移动的人 + 要求他在某格”上：' + risky.length + ' 条（' + risky.slice(0, 4).join('、') + '）')
+  }
+}
+
+// ---- 3h. “台词说了凭据，事实没落”：全库的失记体检（b7 的第四类） ----
+// b7 的试玩 45 撞到：玩家问格蕾塔「你最近在担心什么」，她答的是肉铺那条凭据的内容，
+// 可那句话是 `voice_butcher_fear` 说的、不落任何事实；于是玩家问年志时听到的还是“空手”那条推回话。
+// 这类规则毫不违规——3c/3e/3f 抓不到，`a1-facts` 也抓不到（连设都没设）。**只能靠“玩家听到的话”和“世界记下的事”对一遍。**
+//
+// 判据（按 b7 的建议，词表自动跟着内容长）：
+//   1. 一条 `heard`/`saw` 规则，`then` 里只有台词（没有 now/add/do/set/lead）；
+//   2. 台词 ≥ 30 字；
+//   3. 台词和**某条 secret 的人话标签**有 ≥5 个字的公共片段（标签取自 `content/names.json`）；
+//   4. 那条 secret 不是它自己 `when` 里问的那条（问 A 得到 B 才是失记；答自己问的那条是正常回答）；
+//   5. 同一个 `who` + 同一个 `when` 上已经有“会记账”的规则接住了 → 跳过（旧规则不用删，只要有人接住）。
+// 只列、不判错：绝大多数答案本来就只是说话，要不要记账是内容侧的判断。
+{
+  let labels = []
+  try {
+    const names = JSON.parse(readFileSync(new URL('../content/names.json', import.meta.url), 'utf8'))?.names ?? {}
+    labels = Object.entries(names)
+      .filter(([key, value]) => key.startsWith('secret:') && typeof value === 'string' && value.length >= 5)
+      .map(([key, value]) => ({ id: key, label: value, grams: new Set(Array.from({ length: value.length - 4 }, (_, i) => value.slice(i, i + 5))) }))
+  } catch { /* 没有 names.json 就跳过这一节 */ }
+  const effectsOf = rule => (rule.then ?? []).filter(effect => effect && (effect.now !== undefined || effect.add !== undefined || effect.do !== undefined || effect.set !== undefined || effect.lead !== undefined))
+  const transcript = rule => (rule.then ?? []).map(effect => String(effect?.text ?? '')).join(' ')
+  const triggerText = rule => String(rule.when?.heard ?? rule.when?.saw ?? '')
+  const covered = new Map()
+  for (const rule of parts.rules ?? []) {
+    if (!effectsOf(rule).length) continue
+    const key = `${rule.who}|${JSON.stringify(rule.when ?? {})}`
+    covered.set(key, true)
+  }
+  const suspicious = []
+  for (const rule of parts.rules ?? []) {
+    const trigger = triggerText(rule)
+    if (!trigger) continue
+    if (effectsOf(rule).length) continue
+    const said = transcript(rule)
+    if (said.length < 30) continue
+    const own = new Set([...trigger.matchAll(/(secret:[a-z_0-9]+)/g)].map(match => match[1]))
+    const grams = new Set(Array.from({ length: Math.max(1, said.length - 4) }, (_, i) => said.slice(i, i + 5)))
+    const hit = labels.find(entry => !own.has(entry.id) && [...entry.grams].some(gram => grams.has(gram)))
+    if (!hit) continue
+    // 被更强的规则接住时**要确认那条强规则也记了账**：强规则抢了回答、却没落通用事实，这个洞会静默消失
+    // （b7 踩过：塞维尔的“怕什么”被谷仓那条高分规则接住，a1 给 47 条 fear 加的 `now` 永远轮不到）。
+    // 判据：接住它的那些规则里，有没有一条在效果里点到这条 secret（或者点到同名事实）。
+    const key = `${rule.who}|${JSON.stringify(rule.when ?? {})}`
+    if (covered.has(key)) {
+      const recorded = (parts.rules ?? []).some(other => other !== rule && other.who === rule.who
+        && JSON.stringify(other.when ?? {}) === JSON.stringify(rule.when ?? {})
+        && (other.then ?? []).some(effect => effect && String(effect.now ?? effect.set ?? effect.add ?? effect.do ?? '').includes(hit.id)))
+      if (recorded) continue
+      suspicious.push(`${rule.id}（说的像「${hit.label}」，但接住它的那条没记这件事）`)
+      continue
+    }
+    suspicious.push(`${rule.id}（说的像「${hit.label}」）`)
+  }
+  if (suspicious.length) {
+    console.log('  · 台词提到某条线索、却没记下“玩家听过”：' + suspicious.length + ' 条（' + suspicious.slice(0, 5).join('、') + (suspicious.length > 5 ? '…' : '') + '）')
+  }
+}
+
+// ---- 3g. 「第二次点没有第二层」：只吐一句、不改世界，也没有闸门的菜单动作 ----
+// 这一条 review 挑过好几次（「反复探身进舱口仍会描述同一截梯子」「祭坛暗格查空后复查还是空」）。
+// 引擎对**重复观察**已经不收时间（同一句话 + 世界没变 → 这一拍不算数），但**字还是一样**。
+// b1 的判据把这三种情况分清了，这条只抓最坏的那一种：
+//   · 能用状态关掉的（菜单项有 `shown_when`）→ 不算问题；
+//   · 改世界的（有 changes/check/outcomes）→ 每次结果本来就该不同；
+//   · **既没有第二层、也没有闸门**（动作只吐一句台词、不给事实，菜单项也没有 `shown_when`）→ 列出来。
+// 只列、不判错：要不要第二层是内容侧的判断。
+{
+  const gated = new Set()
+  for (const definition of Object.values(world.behaviors.traits ?? {})) {
+    for (const entry of definition.menu ?? []) {
+      if (entry.does && entry.shown_when !== undefined) gated.add(entry.does)
+    }
+  }
+  const dry = []
+  for (const [name, action] of Object.entries(actions)) {
+    if (!action?.text) continue
+    if ((action.changes ?? []).length) continue
+    if (action.check || action.outcomes || action.encounter || action.free) continue
+    if (gated.has(name)) continue
+    dry.push(name)
+  }
+  if (dry.length) {
+    console.log('  · 「第二次点没有第二层」的菜单动作：' + dry.length + ' 个（只吐一句台词、不给事实、菜单项也没有 shown_when：' + dry.slice(0, 6).join('、') + (dry.length > 6 ? '…' : '') + '）')
+  }
+}
+
+// ---- 3f. `saw` 等的那件事，全库没人发 ----
+// 一条 `saw: "$who: plead_priest(on=?)"` 靠的是 behaviors 里某个动作的 `event` 或引擎自己发的事件名。
+// 名字拼错一个字母（或者动作改名了），规则就静默死掉，而 `match --check` 只查语法、不查有没有人发。
+{
+  const emitted = new Set(['move', 'wait', 'look', 'read', 'listen', 'smell', 'weigh', 'push', 'pull', 'climb',
+    'open', 'close', 'give', 'drop', 'take', 'pet', 'search', 'use', 'hit', 'hug', 'steal', 'wear', 'eat', 'drink',
+    'count', 'measure_self', 'knock', 'rest'])
+  for (const [name, action] of Object.entries(actions)) {
+    emitted.add(name)
+    const match = /:\s*([a-z_][a-z0-9_]*)\(/.exec(String(action?.event ?? ''))
+    if (match) emitted.add(match[1])
+  }
+  const missing = []
+  for (const rule of parts.rules ?? []) {
+    const pattern = typeof rule.saw === 'string' ? rule.saw : ''
+    const match = /^[$A-Za-z_][^:]*:\s*([a-z_][a-z0-9_]*)\(/.exec(pattern)
+    if (!match) continue
+    if (emitted.has(match[1])) continue
+    missing.push(rule.id + '（' + match[1] + '）')
+  }
+  for (const text of missing.slice(0, 5)) problem(text + ' 的 saw 等的那件事，behaviors 和引擎里都没有人发——这条永远不响')
+  if (missing.length > 5) problem('……同类还有 ' + (missing.length - 5) + ' 条（saw 等的事没人发）')
+  if (!missing.length) console.log('  · saw 等的事都有人发：0 条死规则')
+}
+
+// ---- 3e. 菜单动作的 event 里 `on=$self` 永远匹配不上：$target 是“这一格/这一样东西”，不是“那个人” ----
+// 一条地方上的菜单动作（trait 挂 `loc:…`），它的 `event` 里 `$target` 展开的是**这一格**：
+// 「把村里这几天的事说给他听」发出的是 `player: tell_about_village(on=loc:chapel_altar)`。
+// 谁要是写了 `who: char:old_priest` + `saw: "$who: tell_about_village(on=$self)"`，那条**永远不响**——
+// $self 是神父，on= 是祭坛。a1 在试玩 36 后撞到过，以为是引擎没发 event（其实发了）。
+// 判据：动作的 event 用了 `$target`、而它的所有菜单入口都挂在地方上 → `on=$self`/`at=$self` 的 saw 规则是死的。
+{
+  const owners = new Map() // 动作名 → 挂了它的东西的 kind
+  for (const [name, action] of Object.entries(actions)) {
+    if (!action?.event || !/\$target/.test(String(action.event))) continue
+    owners.set(name, new Set())
+  }
+  for (const thing of world.things.values()) {
+    for (const trait of world.traits(thing.id)) {
+      for (const entry of world.behaviors.traits?.[trait]?.menu ?? []) {
+        if (!entry.does || !owners.has(entry.does)) continue
+        owners.get(entry.does).add(thing.kind)
+      }
+    }
+  }
+  const placeOnly = new Set([...owners.entries()].filter(([, kinds]) => kinds.size && !kinds.has('char') && !kinds.has('item')).map(([name]) => name))
+  const dead = []
+  for (const rule of parts.rules ?? []) {
+    const pattern = typeof rule.saw === 'string' ? rule.saw : ''
+    const match = /^\$[A-Za-z_][A-Za-z0-9_]*:\s*([a-z_][a-z0-9_]*)\(/.exec(pattern)
+    if (!match) continue
+    if (!/(?:on|at)=\$self\b/.test(pattern)) continue
+    if (!placeOnly.has(match[1])) continue
+    dead.push(rule.id)
+  }
+  for (const id of dead.slice(0, 5)) {
+    problem(id + ' 的 saw 写成「on=$self」，可它等的那个动作只挂在地方上——event 里的 on= 是那一格（比如 loc:chapel_altar），不是这个人，这条永远不响')
+  }
+  if (dead.length > 5) problem('……同类还有 ' + (dead.length - 5) + ' 条（saw 用 on=$self，等的是地方动作）')
+  if (!dead.length) console.log('  · saw 里用 on=$self 等“地方动作”的死规则：0 条')
+}
+
+// ---- 3d. 别人「在场说的话」，规则却没要求玩家在场 ----
+// 一条挂在人物身上的 tick 规则里，`say` 是**这个人开口**——玩家不在他跟前就不该听见。
+// 试玩 36 撞到的就是这一类：玩家在小礼拜堂请布兰开口，屏幕上插进一句
+// 「洛恩：风向变了。洛德：变了就变了。站好。」（那两句属于银冠堡·外庭的背景音，21:00 一到就念，
+// 不看玩家在哪儿）。判据很窄，只抓最容易错的那种：`who: char:…` + `when: {tick:true}` + `then` 里有 `say`，
+// 而 `if` 和 `when` 里一条 `at(player, …)` 都没有。
+{
+  const stray = []
+  for (const rule of parts.rules ?? []) {
+    if (!rule.when?.tick) continue
+    if (typeof rule.who !== 'string' || !/^char:/.test(rule.who)) continue
+    if (!(rule.then ?? []).some(effect => effect?.say !== undefined)) continue
+    const conditions = JSON.stringify(rule.if ?? []) + JSON.stringify(rule.when ?? {})
+    if (/at\(player,/.test(conditions)) continue
+    stray.push(rule.id)
+  }
+  for (const id of stray.slice(0, 6)) problem(id + ' 是“人开口”的 tick 规则，却没有要求玩家在场——玩家在别处也会听见（加 {fact: at(player, $place)} + {fact: at($self, $place)}：同一个 $place 会被绑定，人和玩家必须同处一格）')
+  if (stray.length > 6) problem('……同类还有 ' + (stray.length - 6) + ' 条（tick + say + 没要求玩家在场）')
+  if (!stray.length) console.log('  · 人开口的 tick 规则都要求了玩家在场：0 条漏')
+
+  // “地方开口”的 tick 规则不用查在场：引擎每拍都把玩家脚下的这一格塞进 order
+  // （engine/game.mjs:1584），所以 `who: loc:…` 的规则本来就只有站在那儿才跑。
+  // 真正要查的是 `who: char:…` + 那个人标了 active——active 的人**在远处也会跑定时规则**（同处 1577–1580 行）。
+}
+
+// ---- 3c. 条件被“整块包含”的规则：前面那条永不失效 → 后面那条一个字也说不到 ----
+// 比 3b 硬：3b 说的是“谁先赢看文件顺序”，这里说的是**后一条根本没有机会**。
+// 判据：同 who、同触发、同分、前一条的条件是后一条条件的子集（后一条成立时前一条一定也成立），
+// 而前一条**没有锁**（不是说完一次就自己让位的那种）——那后一条永远轮不到。
+// 注意“子集”只说事实字符串完全一样的那种；条件写法不同（`any` 包着、比较式）不算，宁可漏报。
+{
+  const specificity = rule => {
+    const text = rule.when?.heard ?? rule.when?.saw ?? ''
+    if (typeof text !== 'string' || !text) return 0
+    let fixed = 0
+    let vars = 0
+    for (const token of text.match(/\$[A-Za-z_][A-Za-z0-9_]*|[A-Za-z_][A-Za-z0-9_]*:[A-Za-z_][A-Za-z0-9_]*|\?/g) ?? []) {
+      if (token.startsWith('$')) vars++
+      // `?` 是“任何词”：引擎算它 **0**（不加不减），不是“写死的词”。
+      // 这里以前把它算成 fixed，于是带 `?` 的规则在我这儿分数偏高，同分判断全错（a1 提醒的）。
+      else if (token !== '?') fixed++
+    }
+    return fixed - vars
+  }
+  const scoreOf = rule => (typeof rule.who === 'string' && /^(char|loc|item):/.test(rule.who) ? 1000000 : 0)
+    + specificity(rule) * 1000 + (rule.if ?? []).length
+  const oneShot = rule => {
+    const negated = new Set()
+    for (const condition of rule.if ?? []) {
+      const text = condition?.fact
+      if (typeof text === 'string' && /^not /.test(text)) negated.add(text.replace(/^not /, '').split('(')[0])
+    }
+    return (rule.then ?? []).some(effect => {
+      const value = effect?.now ?? effect?.set
+      return typeof value === 'string' && negated.has(value.split('(')[0])
+    })
+  }
+  const triggerKey = rule => JSON.stringify(Object.entries(rule.when ?? {}).sort(([left], [right]) => left.localeCompare(right)))
+  const byTrigger = new Map()
+  for (const rule of parts.rules ?? []) {
+    const key = `${rule.who}|${triggerKey(rule)}`
+    if (!byTrigger.has(key)) byTrigger.set(key, [])
+    byTrigger.get(key).push(rule)
+  }
+  const buried = []
+  const duplicates = []
+  for (const [, list] of byTrigger) {
+    if (list.length < 2) continue
+    for (let i = 0; i < list.length; i++) {
+      for (let j = i + 1; j < list.length; j++) {
+        const first = list[i]
+        const second = list[j]
+        if (scoreOf(first) !== scoreOf(second)) continue
+        if (oneShot(first)) continue // 说完一次就让位，后面那条只是等一拍，不是永远等
+        const firstConditions = new Set((first.if ?? []).map(condition => JSON.stringify(condition)))
+        const secondConditions = (second.if ?? []).map(condition => JSON.stringify(condition))
+        if (!secondConditions.length) continue
+        const covered = secondConditions.every(condition => firstConditions.has(condition))
+        if (!covered) continue
+        // 两样要分开报：**说的不是同一句话**的是真错（少了一个能区分的条件）；
+        // 说的一模一样的是重复规则（删一条就行，不伤人）。
+        const sameWords = JSON.stringify(first.then) === JSON.stringify(second.then)
+        if (sameWords) duplicates.push(`${second.id} 与 ${first.id} 同触发、同条件、同一句话`)
+        else buried.push(`${second.id} 的条件全在 ${first.id} 里、同分又排在后面，而 ${first.id} 没有锁——它说的那句话永远轮不到`)
+      }
+    }
+  }
+  for (const text of buried.slice(0, 6)) problem(text)
+  if (buried.length > 6) problem(`……同类还有 ${buried.length - 6} 条（条件被前一条整块包含、前一条永不失效）`)
+  if (duplicates.length) {
+    // 只报数、不当缺陷：同一句话的重复规则不伤人（删一条即可），而且提醒只留 40 条，这里单独打出来才不会被挤掉。
+    console.log(`  · 同触发、同条件、同一句话的重复规则：${duplicates.length} 对（删一条即可——${duplicates.slice(0, 3).map(text => text.split(' 与 ')[0]).join('、')}${duplicates.length > 3 ? '…' : ''}）`)
+  }
+  if (!buried.length && !duplicates.length) console.log('  · 条件被前一条整块包含、永远轮不到的规则：0 条')
+}
+
 const KNOWN_CONDITIONS = [
   /拿着$/, /拿着武器$/, /没锁$/, /锁着$/, /关着$/, /开着$/, /在打盹$/, /不在别人手上$/, /是值钱的东西$/, /是.*的钥匙$/,
 ]
@@ -386,7 +857,27 @@ for (const [id, place] of Object.entries(world.data.locations ?? {})) {
 }
 
 // ---- 5. 数据字段的写法（写错了不会报错，只会悄悄不生效） ----
-const DESC_KEYS = new Set(['first', 'after', 'history', 'night', 'night_default'])
+const DESC_KEYS = new Set(['first', 'after', 'history', 'dusk', 'night', 'night_default'])
+
+// ---- 4b. `say` 那个对象里再塞 now/do/add：台词出来了，世界没变 ----
+// engine/rules.mjs 编 `then` 的时候，一条对象只认一种效果，看见 `say` 就 return 了；
+// 同一个对象里跟着的 `now`/`do`/`add` 会被**悄悄丢掉**，`rules/match.mjs --check` 也看不出来。
+// 表现是：话说得好好的，事实没设上，后面的规则永远等不到它——b8 报的正是这种“静默丢东西”。
+// 要两样都要，就写成 `then` 里两条对象。
+{
+  const lost = []
+  for (const rule of parts.rules ?? []) {
+    for (const effect of rule.then ?? []) {
+      if (!effect || typeof effect !== 'object') continue
+      if (effect.say === undefined) continue
+      const also = ['now', 'do', 'add', 'lead'].filter(key => effect[key] !== undefined)
+      if (also.length) lost.push(`${rule.id}（say 里还夹着 ${also.join('/')}）`)
+    }
+  }
+  if (lost.length) {
+    problem(`\`say\` 的对象里夹了别的效果、会被引擎丢掉（拆成两条）：${lost.slice(0, 5).join('；')}${lost.length > 5 ? `……共 ${lost.length} 条` : ''}`)
+  }
+}
 
 // ---- 在 A 地把本来在 B 的东西设到手上 ----
 // 有的动作是“生产”（捧水、从灰里找信）——那不算；**有的是“挪”**，而挪的地方对不上，
@@ -614,9 +1105,13 @@ const DESC_KEYS = new Set(['first', 'after', 'history', 'night', 'night_default'
   addFact(nightState, 'night(world)')
   // 先用一个假的地方空跑一遍：**这段检查只在有 desc.night 的时候才真的跑**，
   // 而“只在有数据时才跑”的检查等于没被验过——缺 import 这种事会一直潜伏到数据回来那天。
-  const probe = { id: 'loc:__night_probe__', desc: { first: '白天', night: '夜里', after: '白天' } }
-  if (descOf(nightState, probe) !== '夜里') problem('desc.night 的读取没接上（夜里读到的不是 night）')
-  if (descOf(dayState, probe) !== '白天') problem('desc.night 影响到了白天')
+  const probe = { id: 'loc:__night_probe__', desc: { first: '白天', dusk: '傍晚', night: '夜里', after: '白天' } }
+  nightState.numbers['hour(world)'] = 4
+  if (descOf(nightState, probe) !== '夜里') problem('凌晨应该读取 desc.night')
+  nightState.numbers['hour(world)'] = 20
+  if (descOf(nightState, probe) !== '傍晚') problem('入夜交界应该读取 desc.dusk')
+  nightState.numbers['hour(world)'] = 4
+  if (descOf(dayState, probe) !== '白天') problem('夜景或暮景影响到了白天')
   for (const place of world.places) {
     const desc = place.desc
     if (!desc || typeof desc !== 'object' || desc.night === undefined) continue
@@ -1090,6 +1585,102 @@ if (sawHintUsed) {
     console.log(`\n同一拍上计数会把门槛饿死 ${hits.length} 处（提醒，不是错）：`)
     for (const line of [...new Set(hits)].slice(0, 8)) console.log(`  · ${line}`)
   }
+}
+
+// ---- 3j. 同一个角色/东西，被两条支线当成两种状态（b3 的候选诊断） ----
+// b3 的现场：b7 的谷仓线落 `steward_lost_the_hall(char:steward)`（总管被架空），
+// 而账线的「卖田」还挂在同一个 `char:steward` 上——于是「被架空的总管照样代管柳渡的田」。
+// 静态能查的是一个更窄的形状：**两个 branch 文件都对同一个实体落了“状态事实”**，
+// 而两边都没有 `not 对方的那个事实`——那就会叠加成一句读得通、但世界不成立的话。
+// “听说过”类（`heard_*`/`told_*`/`echo`）是加法的，不算冲突。
+{
+  const additive = /^(heard|told|echo|saw|knows|you_|met)/
+  const files = readdirSync(new URL('../rules/', import.meta.url)).filter(name => /^branch_/.test(name) && name.endsWith('.json'))
+  const written = new Map() // 实体 → Map(文件 → Set(状态事实))
+  const guardedFacts = new Set() // 被某条规则用 `not X` 关过的事实名
+  for (const name of files) {
+    const data = JSON.parse(readFileSync(new URL(`../rules/${name}`, import.meta.url), 'utf8'))
+    const list = Array.isArray(data) ? data : (data.rules ?? [])
+    for (const rule of list) {
+      for (const effect of rule.then ?? []) {
+        const value = String(effect.now ?? effect.set ?? effect.add ?? '')
+        const match = value.match(/^([a-z_0-9]+)\((char|item):([a-z_0-9]+)/)
+        if (!match) continue
+        const [, fact, kind, id] = match
+        if (additive.test(fact)) continue
+        const entity = `${kind}:${id}`
+        if (!written.has(entity)) written.set(entity, new Map())
+        const perFile = written.get(entity)
+        if (!perFile.has(name)) perFile.set(name, new Set())
+        perFile.get(name).add(fact)
+      }
+      for (const match of JSON.stringify(rule.if ?? []).matchAll(/not ([a-z_0-9]+)\(/g)) guardedFacts.add(match[1])
+    }
+  }
+  if (!files.length) console.log('  · 3j 没扫到任何 \`rules/branch_*.json\`——这个判据眼下是空的，别当成“没有冲突”')
+  else {
+    const clashes = []
+    for (const [entity, perFile] of written) {
+      if (perFile.size < 2) continue
+      const facts = [...new Set([...perFile.values()].flatMap(set => [...set]))]
+      for (let i = 0; i < facts.length; i++) {
+        for (let j = i + 1; j < facts.length; j++) {
+          if (guardedFacts.has(facts[i]) || guardedFacts.has(facts[j])) continue
+          const owners = [...perFile.entries()].filter(([, set]) => set.has(facts[i]) || set.has(facts[j]))
+          clashes.push(`${entity}：${facts[i]} 与 ${facts[j]}（${owners.map(([file]) => file).join(' / ')}）`)
+        }
+      }
+    }
+    // 分母要写清**入池门槛**：3j 是“被两条以上支线落过”（≥2 个文件）才入池。
+    const shared = [...written.values()].filter(perFile => perFile.size >= 2).length
+    if (clashes.length) {
+      console.log('  · ⚠ 3j（入池=被 ≥2 个 branch 文件落过状态事实）：' + shared + ' 个入池，其中 ' + clashes.length + ' 处冲突（两边都没写 not）：' + clashes.slice(0, 4).join('；'))
+    } else {
+      if (shared) console.log('  · 3j（入池=被 ≥2 个 branch 文件落过状态事实）：' + shared + ' 个入池，0 处冲突（都写了 not）')
+    }
+  }
+}
+
+// ---- 3k. 位置类：会被搬走的人，有没有别的文件用 `tick` 规则却不看他在哪儿（b3 的补充） ----
+// 和 3j 同族但不合并：状态冲突补 `not 那个事实`，位置冲突补 `at`——并成一条就说不清“补哪个”。
+// 判据：收集所有 `now: at(char:X, loc:Y)`（谁被搬过）；对每个被搬的实体，找**别的文件**里
+// `who: 那个人` + `when: tick` + `if` 里没有 `at(那个人, …)` 的规则——那种规则会在他被搬走之后照旧开口。
+// **必须打分母**：被搬过的实体有几个、其中几个有这样的规则。
+{
+  const byFile = new Map() // 文件 → 规则列表
+  for (const name of readdirSync(new URL('../rules/', import.meta.url)).filter(n => n.endsWith('.json'))) {
+    const data = JSON.parse(readFileSync(new URL(`../rules/${name}`, import.meta.url), 'utf8'))
+    byFile.set(name, Array.isArray(data) ? data : (data.rules ?? []))
+  }
+  const moved = new Map() // 实体 → Set(搬它的文件)
+  for (const [name, list] of byFile) {
+    for (const rule of list) {
+      for (const effect of rule.then ?? []) {
+        const value = String(effect.now ?? effect.set ?? '')
+        const match = value.match(/^at\(((?:char|item):[a-z_0-9]+), /)
+        if (!match) continue
+        if (!moved.has(match[1])) moved.set(match[1], new Set())
+        moved.get(match[1]).add(name)
+      }
+    }
+  }
+  const risky = []
+  for (const [entity, movers] of moved) {
+    for (const [name, list] of byFile) {
+      if (movers.has(name)) continue
+      for (const rule of list) {
+        if (rule.who !== entity) continue
+        if (!rule.when?.tick) continue
+        if (JSON.stringify(rule.if ?? []).includes(`at(${entity},`)) continue
+        risky.push(`${rule.id}（${name}，${entity} 会被 ${[...movers].join('/')} 搬走）`)
+      }
+    }
+  }
+  // 分母同样写清**入池门槛**：3k 是“被任何一处 at() 搬过”（≥1 处）就入池，跨文件只是判据条件。
+  const summary = `${moved.size} 个入池（≥1 处 at() 搬过），其中 ${risky.length} 个有跨文件的 tick 规则没看位置`
+  if (!moved.size) console.log('  · 3k 没扫到任何被 at() 搬过的实体——这个判据眼下是空的，别当成“没有位置问题”')
+  else if (risky.length) console.log('  · ⚠ ' + summary + '：' + risky.slice(0, 4).join('；'))
+  else console.log('  · 3k：' + summary + '（现在是空的洞，不是不存在）')
 }
 
 console.log(`内容自检：${Object.keys(world.data.locations ?? {}).length} 个地方、${Object.keys(world.data.characters ?? {}).length} 个角色、${Object.keys(world.data.items ?? {}).length} 件东西、${(parts.rules ?? []).length} 条规则、${Object.keys(encounters).length} 组敌人办法。`)

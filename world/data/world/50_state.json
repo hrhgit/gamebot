@@ -91,6 +91,7 @@
     "knows(char:lost_traveler, secret:night_walker)",
     "knows(char:cooper, secret:no_grain_stored)",
     "knows(char:cooper, secret:tax_ledger)",
+    "knows(char:cooper, secret:flag_other_version)",
     "knows(char:butcher, secret:castle_buys_meat)",
     "knows(char:butcher, secret:road_closed)",
     "knows(char:border_guard, secret:border_counts)",

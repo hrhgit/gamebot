@@ -627,7 +627,127 @@ const captain_tells = state => {
   console.log(`十三、字条的收件人：${problems.length ? '有问题' : '走通'}——递给王后/莉都能开门`)
   log.push(...problems)
   problems.length = 0
-}console.log('')
+}
+
+// ---------- 十四、木刻成功档要把名字念出来（审查 r3） ----------
+// 以前成功档只写"名字那一笔被刮平、又重刻了一遍，写全了"，世界记下"他知道这个名字"，
+// 可菜单下一步是「叫出他的名字」——屏幕上从头到尾没出现过那个名字。
+{
+  let state = game.newGame(77)
+  state = teleport(state, 'loc:pinewood_hollow')
+  const fresh = game.get(state)
+  fresh.numbers['wits(player)'] = 20
+  state = game.add(fresh)
+  const search = choices(state).find(choice => choice.label === '翻一翻压在石头底下那些东西')
+  note(Boolean(search), '洼地没有「翻一翻压在石头底下那些东西」')
+  let read = ''
+  if (search) {
+    state = choose(state, search.id).state
+    state = back(state)
+    const wood = choices(state).find(choice => choice.label === '看那截木头上的刻字')
+    note(Boolean(wood), '翻过石头底下之后没有「看那截木头上的刻字」')
+    if (wood) {
+      const answer = choose(state, wood.id)
+      read = String(answer.text ?? '').replace(/\n/g, ' ')
+      state = back(answer.state)
+      note(has(state, 'knows_his_name(player)'), '看了木头上的刻字，世界没记下"他知道这个名字"')
+      note(read.includes('沃'), `木刻的成功档没把名字念给玩家看：${read}`)
+    }
+  }
+  console.log(`十四、木刻上的名字：${problems.length ? '有问题' : '走通'}——记下名字 ${has(state, 'knows_his_name(player)')}`)
+  log.push(...problems)
+  problems.length = 0
+}
+
+// ---------- 十五、藏起来之后，洛德那一页不再翻（审查 r3） ----------
+// 「藏起来」收场之后（他自己挪进荆丛，碗留在洼地），洛德还能「听说林子里有人」、再问一句「在哪儿」——
+// 支线已经收场，这一步该关掉；玩家就算把荆丛说给他，他也不该再派一次人。
+{
+  let state = game.newGame(83)
+  const say = (state, idOrLabel) => {
+    const list = choices(state)
+    const found = list.find(choice => choice.id === idOrLabel) ?? list.find(choice => choice.label === idOrLabel)
+    return found ? choose(state, found.id) : null
+  }
+  state = teleport(state, 'loc:castle_outer')
+  state = open(state, 'char:captain')
+  const roster = choices(state).find(choice => choice.label === '「他们在念什么？」')
+  note(Boolean(roster), '外庭的洛德没有「他们在念什么？」')
+  if (roster) { state = choose(state, roster.id).state; state = back(state) }
+  state = teleport(state, 'loc:pinewood_hollow')
+  state = open(state, 'char:deserter')
+  const warn = choices(state).find(choice => choice.label === '告诉他城里有人在找他')
+  note(Boolean(warn), '洼地没有「告诉他城里有人在找他」')
+  if (warn) { state = choose(state, warn.id).state; state = back(state) }
+  for (let beat = 0; beat < 10; beat++) state = wait(state)
+  note(has(state, 'wal_hidden(player)'), '警告过他、又过了十拍，他还没挪进荆丛')
+  note(at(state, 'char:deserter') === 'loc:pinewood_thicket', `他挪到的地方不是荆丛（在 ${at(state, 'char:deserter')}）`)
+  state = teleport(state, 'loc:castle_outer')
+  // 玩家见过他、也走过荆丛——这两样本来是"能报地点"的前提
+  const fresh = game.get(state)
+  fresh.met = fresh.met ?? {}
+  fresh.met['char:captain'] = true
+  fresh.met['char:deserter'] = true
+  fresh.facts.push('been(player, loc:pinewood_thicket)')
+  state = game.add(fresh)
+  state = open(state, 'char:captain')
+  const yard = choices(state).map(choice => choice.label)
+  note(!yard.includes('说林子里住着一个人'), '已经把他藏起来了，洛德那儿还挂着「说林子里住着一个人」（他会再问「在哪儿」）')
+  note(!yard.includes('把洼地指给他'), '已经把他藏起来了，洛德那儿还挂着「把洼地指给他」')
+  let spoke = say(state, '说话')
+  if (spoke) spoke = say(spoke.state, 't:tell')
+  if (spoke) spoke = say(spoke.state, 'p:tell.where')
+  if (spoke) spoke = say(spoke.state, '沃')
+  if (spoke) spoke = say(spoke.state, '黑松林·荆丛')
+  note(Boolean(spoke), '「沃在荆丛」这句说不到洛德那儿（见过的沃 / 走过的荆丛这两格缺了）')
+  if (spoke) {
+    state = spoke.state
+    note(at(state, 'char:deserter') === 'loc:pinewood_thicket', '把荆丛说给洛德之后他人被带走了——藏起来这条收场被重新打开')
+    note(!has(state, 'captain_asked_the_question(player)'), '把荆丛说给洛德之后他又记下"林子里有人"，像是要重新派人')
+  }
+  console.log(`十五、藏起来之后洛德：${problems.length ? '有问题' : '走通'}——收场后不再「听说林子里有人」，荆丛也带不走他`)
+  log.push(...problems)
+  problems.length = 0
+}
+
+// ---------- 十六、问沃身份时，先给的是他自己的身份（审查 r3） ----------
+// 以前身份词按名字表顺序端上来：问沃，第一屏是「送信的 / 投亲的 / 找人的 / 摆渡的 …」，
+// 他自己的「逃兵」「见证人」在表尾，被截掉了——问他的身份，能选的第一个是别的人、别的事。
+{
+  let state = game.newGame(89)
+  const say = (state, idOrLabel) => {
+    const list = choices(state)
+    const found = list.find(choice => choice.id === idOrLabel) ?? list.find(choice => choice.label === idOrLabel)
+    return found ? choose(state, found.id) : null
+  }
+  state = teleport(state, 'loc:pinewood_hollow')
+  state = open(state, 'char:deserter')
+  let spoke = say(state, '说话')
+  if (spoke) spoke = say(spoke.state, 't:ask')
+  if (spoke) spoke = say(spoke.state, 'p:ask.role')
+  if (spoke) spoke = say(spoke.state, '沃')
+  note(Boolean(spoke), '问沃身份这条路走不通（说话 → 问一问 → 问某人是什么身份）')
+  let roles = []
+  if (spoke) {
+    roles = choices(spoke.state).map(choice => choice.label)
+    note(roles.slice(0, 2).includes('逃兵'), `问沃身份，身份那一栏前两个不是他自己的：${roles.slice(0, 6).join(' / ')}`)
+    note(roles.includes('见证人'), '问沃身份，身份那一栏里没有「见证人」')
+    // 问得出口，还得是他自己的回答——不是「（点头）回答：我是逃兵」那种机械复述
+    const deserter = choices(spoke.state).find(choice => choice.label === '逃兵')
+    if (deserter) {
+      const answer = choose(spoke.state, deserter.id)
+      const text = String(answer.text ?? '')
+      note((answer.replies ?? []).length > 0, '问「你是逃兵」，他一句话也没说')
+      note(text.includes('我走的时候'), `问「你是逃兵」，他没有用自己的话说这件事：${text.replace(/\n/g, ' ').slice(0, 60)}`)
+      state = answer.state
+    }
+  }
+  console.log(`十六、问沃身份：${problems.length ? '有问题' : '走通'}——前几个是 ${roles.slice(0, 4).join(' / ')}`)
+  log.push(...problems)
+  problems.length = 0
+}
+
+console.log('')
 if (log.length) {
   console.log(`问题 ${log.length} 条：`)
   for (const line of log) console.log(`  · ${line}`)

@@ -671,9 +671,9 @@
           "line": "{answer: knows(char:kitchen_girl, secret:steward_night_visits)}"
         },
         {
-          "shape": "被请求（让我从这儿上去）",
-          "says": "这道门夜里不锁——我什么都没说啊。你白天别来，白天有人守着。",
-          "line": "{tell: not locked(item:lock)}"
+          "shape": "问那扇门夜里锁不锁",
+          "says": "（她往楼梯口那边看了一眼。）夜里不锁——我什么都没说啊。你白天别来，白天有人守着。",
+          "line": "{ask: locked(item:lock)}"
         },
         {
           "shape": "被招呼",
@@ -1927,7 +1927,7 @@
         },
         {
           "shape": "被招呼",
-          "says": "（她没有回头。）船今天不来了。",
+          "says": "（她没有回头。）你今天来得早。船还是没来。",
           "line": "{greet: at(player, ?)}"
         },
         {
@@ -2024,6 +2024,126 @@
           "shape": "告辞",
           "says": "（他眼睛又闭上了。）走好。别在南门站太久。",
           "line": "{tell: is(char:gate_guard, role:guard)}"
+        }
+      ]
+    },
+    "char:boot_keeper": {
+      "voice": "话短，声音不高，句尾往下沉。一说到「他走那天」就停一下，说的时候不看人。",
+      "lines": [
+        {
+          "shape": "问在哪",
+          "says": "门口。我坐这儿。",
+          "line": "{answer: at(player, ?)}"
+        },
+        {
+          "shape": "问想要什么",
+          "says": "不要东西。你要是肯，就在这儿站一会儿。",
+          "line": "{answer: wants(player, ?)}"
+        },
+        {
+          "shape": "问是什么身份",
+          "says": "我住这儿。这屋子是我家的。",
+          "line": "{answer: is(player, ?)}"
+        },
+        {
+          "shape": "问怕什么",
+          "says": "怕有一天没人记得他叫什么。",
+          "line": "{answer: fears(player, ?)}"
+        },
+        {
+          "shape": "告辞",
+          "says": "嗯。走你的。",
+          "line": "{tell: is(player, ?)}"
+        }
+      ]
+    },
+    "char:reaper": {
+      "voice": "话短，爱说收成、说天气。一说到村里人走了，就低头接着割，把话截在半句。",
+      "lines": [
+        {
+          "shape": "问在哪",
+          "says": "田埂上。这一垄割完就换那边。",
+          "line": "{answer: at(player, ?)}"
+        },
+        {
+          "shape": "问想要什么",
+          "says": "吃的。别的没用。",
+          "line": "{answer: wants(player, ?)}"
+        },
+        {
+          "shape": "问是什么身份",
+          "says": "种地的。我爹也是。",
+          "line": "{answer: is(player, ?)}"
+        },
+        {
+          "shape": "问怕什么",
+          "says": "地要是归到别人名下，我这个人就没处搁了。",
+          "line": "{answer: fears(player, ?)}"
+        },
+        {
+          "shape": "告辞",
+          "says": "嗯。走西边那条，草浅。",
+          "line": "{tell: is(player, ?)}"
+        }
+      ]
+    },
+    "char:gleaner": {
+      "voice": "说话小声，挑东西的时候不看人。问到她家里的事，她只说「还有一口人」。",
+      "lines": [
+        {
+          "shape": "问在哪",
+          "says": "这儿。集散了才有得挑。",
+          "line": "{answer: at(player, ?)}"
+        },
+        {
+          "shape": "问想要什么",
+          "says": "能放得住的。面、豆子。",
+          "line": "{answer: wants(player, ?)}"
+        },
+        {
+          "shape": "问是什么身份",
+          "says": "住南街。就我一个人出来挑。",
+          "line": "{answer: is(player, ?)}"
+        },
+        {
+          "shape": "问怕什么",
+          "says": "怕哪天筐是空的。",
+          "line": "{answer: fears(player, ?)}"
+        },
+        {
+          "shape": "告辞",
+          "says": "嗯。慢走。",
+          "line": "{tell: is(player, ?)}"
+        }
+      ]
+    },
+    "char:well_fetcher": {
+      "voice": "说话直，一句一句问。问不到答案就自己接一句「那就算了」。",
+      "lines": [
+        {
+          "shape": "问在哪",
+          "says": "井台上。我在这儿等。",
+          "line": "{answer: at(player, ?)}"
+        },
+        {
+          "shape": "问想要什么",
+          "says": "一根绳子。就一根，能把桶放下去就行。",
+          "line": "{answer: wants(player, ?)}"
+        },
+        {
+          "shape": "问是什么身份",
+          "says": "来打水的。家里等着用。",
+          "line": "{answer: is(player, ?)}"
+        },
+        {
+          "shape": "问怕什么",
+          "says": "怕今天又白来一趟。",
+          "line": "{answer: fears(player, ?)}"
+        },
+        {
+          "shape": "告辞",
+          "says": "嗯。你要是见着绳子，回来说一声。",
+          "line": "{tell: is(player, ?)}"
         }
       ]
     }
@@ -2265,6 +2385,26 @@
       "true_but_more": "嗯。……你别说这个。",
       "false": "不对。我在这儿两年，我知道。",
       "does_not_care": "（他没反应。眼睛始终没睁开。）"
+    },
+    "char:boot_keeper": {
+      "true_but_more": "……嗯。（她的手指在膝盖上按了一下。）那门是我钉的。钉子是从他工具箱里拿的。",
+      "false": "不是这样。（她把手放回膝盖上。）你不是从这条街上听来的吧。",
+      "does_not_care": "（她没接话，眼睛盯着门前那块地。）"
+    },
+    "char:reaper": {
+      "true_but_more": "（他把镰刀换到另一只手上。）对。今年连种子都是借的。",
+      "false": "不对。（他弯下腰，接着割。）你听谁说的。",
+      "does_not_care": "（他直起腰，往手上啐了一口，接着割。）"
+    },
+    "char:gleaner": {
+      "true_but_more": "（她手上的动作停了一下。）……嗯。筐里剩的，都在这儿了。",
+      "false": "不是。（她把菜叶放下。）这个我没听说过。",
+      "does_not_care": "（她低下头，接着挑。）"
+    },
+    "char:well_fetcher": {
+      "true_but_more": "（她抬起头。）……嗯。你还知道什么？一并说了吧。",
+      "false": "不是。（她把桶提起来又放下。）街上不是这么说的。",
+      "does_not_care": "（她看着井口，没有回头。）"
     }
   },
   "hands": {
@@ -2316,7 +2456,11 @@
     "char:patient": "她把孩子往上颠了颠。孩子没醒。",
     "char:waiting_woman": "她在数包袱上的结。数完一遍，把结解开，再系上。",
     "char:leaving_man": "他在给车轴上油。上完了用手转一圈车轮，听那声音。",
-    "char:gate_guard": "他把枪往墙边挪了挪，又挪回去。这个动作他大概做了一整天。"
+    "char:gate_guard": "他把枪往墙边挪了挪，又挪回去。这个动作他大概做了一整天。",
+    "char:boot_keeper": "她把手掌在围裙上按了按，又搭回膝盖上，掌心还是朝下。",
+    "char:reaper": "他把镰刀横过来，用大拇指试了试刃，试完又翻个面。",
+    "char:gleaner": "她把袋口的两边往里折了一道，压实，再折一道。",
+    "char:well_fetcher": "她提着桶沿转了小半圈，桶底在石头上刮了一下。"
   },
   "after_endings": {
     "about": "四种结局之后，每个人会怎么说。story/base.json 的四种结局是：king_wakes（戒指还回去，国王醒，雨停）、new_ruler（王印换了手，国王继续睡，雨继续下）、secret_kept（玩家把秘密卖了个价钱，事被压下去）、walked_away（玩家从界碑走了，王国自己往下走）。",
@@ -2474,7 +2618,11 @@
     "char:waiting_woman": "（她低头看了很久，然后收进袖口，按了按。）……谢谢你。还差一点。",
     "char:leaving_man": "（他先把东西放在车板上，看了两秒，再用油布盖住一角。）……路上用得上。谢谢你。",
     "char:gate_guard": "（他接了，没看，直接塞进怀里。）……换班的时候我请你喝一口。",
-    "char:dog": "（它凑过来闻了闻，用鼻子把东西拱正，然后退回原来的地方趴下，下巴搁在前爪上。）"
+    "char:dog": "（它凑过来闻了闻，用鼻子把东西拱正，然后退回原来的地方趴下，下巴搁在前爪上。）",
+    "char:boot_keeper": "（她接过去，没看，先塞进袖子里。）……嗯。",
+    "char:reaper": "（他把东西接过去，往怀里一塞。）留着。天黑前我还得割两垄。",
+    "char:gleaner": "（她接过去，放进袋子里，和菜分开。）……这个留着晚上吃。",
+    "char:well_fetcher": "（她接过去，掂了掂。）……谢了。（她还在看井口。）"
   },
   "threatened": {
     "about": "被玩家威胁（{threaten: ...}）或被骂（{insult: ...}）时，这个人第一句回什么。人是被威胁的时候最不像平时的自己，所以这一层和 characters 里同一类问法的答案差别最大。",
@@ -2525,7 +2673,11 @@
     "char:patient": "（她把孩子往怀里按紧，退到墙角。）别……孩子在睡。",
     "char:waiting_woman": "（她把包袱抱紧，往后退了一步。）我什么都没有。包袱里是给我娘的。",
     "char:leaving_man": "（他站起来，手上还拿着油布。）我没什么可抢的。车是借的，你抢走我也得还。",
-    "char:gate_guard": "（他睁开眼了。枪还靠在墙上，他没去拿。）你要打就打。我这个月的饷还没发。"
+    "char:gate_guard": "（他睁开眼了。枪还靠在墙上，他没去拿。）你要打就打。我这个月的饷还没发。",
+    "char:boot_keeper": "你敢碰那两只靴子，我就去敲全村的门。",
+    "char:reaper": "你吓不着我。我连今年的种子都没有。",
+    "char:gleaner": "（她站起来，把袋子抱在怀里，退了两步。）你要什么，拿了就走。",
+    "char:well_fetcher": "你冲我厉害有什么用。绳子又不是我拿的。"
   },
   "after_variants": {
     "about": "同一种结局、同一个事实之外的额外条件下，这个人会说的话。生成的规则要比通用的 after_<结局>_<人> 条件更多，才会优先命中。",
@@ -2589,16 +2741,16 @@
     "quest:herb": {
       "who": "char:royal_healer",
       "needs": "item:lake_water",
-      "says": "（他把瓶子举到眼前看，看了很久，没打开。）……你要这个干什么，我不问。（他从怀里掏出那一叠纸。）三十七天，一天一页。拿去吧，我抄一份留着。",
+      "says": "（他从袖子里摸出一个小瓶子，拔开塞子，把水倒进去，举到眼前看，看了很久，没打开。）……你要这个干什么，我不问。（他把瓶子塞回袖子，从怀里掏出那一叠纸。）三十七天，一天一页。拿去吧，我抄一份留着。",
       "reward": "give(to=player, thing=item:healer_notes)",
       "reveals": "御医三十七天的记录"
     },
     "quest:dog": {
       "who": "char:dog",
       "needs": "item:bread",
-      "says": "（黄狗把面包叼到一边，几口吃完，然后站起来，抖了抖毛，跟在你后面三步远的地方。）",
-      "reward": "狗跟着玩家走（它没有规则，这句只是旁白）",
-      "reveals": "有狗在，狼会先叫一声（民间说法）"
+      "says": "（黄狗把面包叼到一边，几口吃完，然后站起来，抖了抖毛，跟着你走了几步。它跟得不远——只跟到林子那一带；出了林子，它就在原地等。）",
+      "reward": "它在黑松林这一带跟着你，出了林子就不跟",
+      "reveals": "这条狗的性子：它只跟到林子那一带"
     }
   },
   "secret_tells": {

@@ -161,6 +161,14 @@ if (!audience.length) {
     }
   }
   // 行为里设的事实也算（动作的 outcomes 会改世界：`rowed_across(player)`、`ferryman_saw_you_take_the_boat(player)`）。
+  // `changes` 里合法的设事实写法有两种：`{now: "X(args)"}` 和 `{set: "X", of: "...", to: ...}`（引擎两样都认，
+  // `set` 还能设布尔和数值）。只认 `now` 会把「用 set 设的事实」当成没人设，报成红（a2 指出的）。
+  const addSetter = change => {
+    const named = /^(?:not )?([a-z_]+)\(/.exec(String(change.now ?? ''))
+    if (named) { set.add(named[1]); return }
+    const plain = String(change.set ?? '')
+    if (/^[a-z_]+$/.test(plain)) set.add(plain)
+  }
   try {
     const readDir = (await import('node:fs')).readdirSync
     const readFile = (await import('node:fs')).readFileSync
@@ -173,26 +181,22 @@ if (!audience.length) {
         for (const strategy of Array.isArray(list) ? list : []) {
           for (const outcome of Object.values(strategy.outcomes ?? {})) {
             for (const change of outcome.changes ?? []) {
-              const match = /^(?:not )?([a-z_]+)\(/.exec(String(change.now ?? ''))
-              if (match) set.add(match[1])
+              addSetter(change)
             }
           }
           for (const change of strategy.changes ?? []) {
-            const match = /^(?:not )?([a-z_]+)\(/.exec(String(change.now ?? ''))
-            if (match) set.add(match[1])
+            addSetter(change)
           }
         }
       }
       for (const action of Object.values(data.actions ?? {})) {
         for (const outcome of Object.values(action.outcomes ?? {})) {
           for (const change of outcome.changes ?? []) {
-            const match = /^(?:not )?([a-z_]+)\(/.exec(String(change.now ?? ''))
-            if (match) set.add(match[1])
+            addSetter(change)
           }
         }
         for (const change of action.changes ?? []) {
-          const match = /^(?:not )?([a-z_]+)\(/.exec(String(change.now ?? ''))
-          if (match) set.add(match[1])
+          addSetter(change)
         }
       }
     }
@@ -447,10 +451,11 @@ function hear(line) {
   // 那样这个检查验证的就不是玩家真正遇到的那套匹配。
   const view = worldView(state, traits)
   const result = chooseCompiled(compiled, listenerId, { kind: 'heard', by: PLAYER, line }, view, grammar, indexFacts(state.facts, grammar))
-  return (result?.then ?? [])
+  const text = (result?.then ?? [])
     .filter(effect => effect.kind === 'say')
     .map(effect => `${effect.to ?? listenerId}：${effect.line}`)
     .join('；')
+  return { text, id: result?.id ?? null }
 }
 
 const FULL = process.argv.includes('--all')
@@ -491,7 +496,7 @@ for (const personId of sample) {
         report(`说出来的句子解析不了：${baseline.said}（${error.message}）`)
       }
       const baseReply = hear(baseline.said)
-      if (baseReply) answered++
+      if (baseReply.text) answered++
       else unhandled++
 
       // 每个空换一个词，回话必须和基准句不一样。
@@ -502,8 +507,13 @@ for (const personId of sample) {
           const alternate = fill(start, (answer, draft) => (draft.length === step.draft.length ? option : answer.choices[0]))
           if (alternate.said === baseline.said) continue
           const reply = hear(alternate.said)
-          if (baseReply && reply === baseReply) {
-            report(`第 ${step.slot.index + 1} 个空（${step.slot.name}）换词后回话一样：\n      「${baseline.said}」\n      「${alternate.said}」\n      都是 ${baseReply}`)
+          // `?` 是「随便哪个词」：这类规则（`{ask: at($self, ?)}`）本来就不看玩家问的是哪个词，
+          // 它回答的是世界的事实（「我在铁匠铺」），问对问错都是这一句——那是回答，不是复述。
+          // 真正要抓的是**写了变量、回话却没用上**（静态那一道已经抓了）。
+          const answering = rules.find(item => item.id === baseReply.id)
+          const wildcarded = /\?/.test(String(answering?.when?.heard ?? ''))
+          if (baseReply.text && reply.text === baseReply.text && !wildcarded) {
+            report(`第 ${step.slot.index + 1} 个空（${step.slot.name}）换词后回话一样：\n      「${baseline.said}」\n      「${alternate.said}」\n      都是 ${baseReply.text}`)
           }
         }
       }

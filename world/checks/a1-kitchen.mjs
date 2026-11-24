@@ -117,6 +117,35 @@ let talked
   }
 }
 
+// ---------- 三、厨房那口大锅：烧干过一回 ----------
+{
+  let state = enterCastle(game.start(95).state, 'loc:castle_kitchen')
+  if (where(state) !== 'loc:castle_kitchen') problem(`三：走不到城堡厨房，停在 ${where(state)}`)
+  else {
+    state = toWalk(state)
+    const pot = game.choices(state).choices.find(choice => String(choice.label) === '厨房的大锅')
+    if (!pot) problem(`三：厨房里点不到那口锅：${menu(state).join(' / ')}`)
+    else {
+      const opened = game.select(state, pot.id).state
+      const look = game.choices(opened).choices.find(choice => String(choice.label) === '打量')
+      if (!look) problem(`三：锅不能打量：${menu(opened).join(' / ')}`)
+      else {
+        const answer = game.select(opened, look.id)
+        state = toWalk(answer.state)
+        if (!has(state, 'you_looked_at_the_kitchen_pot(player)')) problem('三：打量那口锅，世界没有记下')
+        else if (!String(answer.text ?? '').includes('烧干')) problem(`三：那一拍没写出锅底那层糊：${String(answer.text ?? '').split('\n').slice(1).join(' ')}`)
+        else {
+          say('三、城堡厨房那口锅：锅沿缺口磨圆了，锅底那层黑是烧干过留下的；锅里的汤是清的，只有根菜。')
+          const talk = greet(state, '蓟')
+          if (!has(talk.state, 'thistle_said_when_the_pot_boiled_dry(char:kitchen_girl)')) problem('四：看过锅再去问她，她没说锅烧干过')
+          else if (!talk.text.includes('没有东西下锅')) problem(`四：她说了，却没说到「那阵子没有东西下锅」：${talk.text.split('\n').slice(1).join(' ')}`)
+          else say('四、蓟：锅比她大；它烧干过一回——不是没人添水，是那阵子没有东西下锅。她一夜添了七回水：「清汤也能熬，只要别让它空着烧。」')
+        }
+      }
+    }
+  }
+}
+
 console.log(lines.join('\n'))
 console.log(problems.length ? `\n问题 ${problems.length} 条：` : '\n两句话都走到了：数到三百那些人 / 攒着走的钱。')
 for (const text of problems) console.log(`  · ${text}`)

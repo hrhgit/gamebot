@@ -214,6 +214,9 @@
                 "set": "at",
                 "of": "$actor",
                 "to": "loc:pinewood_mouth"
+              },
+              {
+                "now": "not wolf_charged(player)"
               }
             ],
             "encounter": "over"
@@ -225,6 +228,9 @@
                 "set": "at",
                 "of": "$actor",
                 "to": "loc:pinewood_mouth"
+              },
+              {
+                "now": "not wolf_charged(player)"
               },
               {
                 "add": "health",
@@ -356,6 +362,16 @@
     "char:bridge_troll": [
       {
         "label": "付过桥费（一枚就够）",
+        "shown_when": {
+          "any": [
+            {
+              "fact": "holder(item:coin, $actor)"
+            },
+            {
+              "fact": "holder(item:royal_seal, $actor)"
+            }
+          ]
+        },
         "opens": "pick_held_item",
         "pick_trait": "money",
         "then": "pay_toll",
@@ -420,7 +436,7 @@
         },
         "outcomes": {
           "success": {
-            "text": "它把谜推给你：「什么东西早上四条腿，中午两条腿，晚上三条腿？」——你说了那个字。（它的嘴张了很久，最后发出一声很长的『嗯』，往旁边挪了挪。）它不喜欢这个结果。",
+            "text": "它把谜推给你：「什么东西早上四条腿，中午两条腿，晚上三条腿？」——「人。」你说。\n（它把嘴张大，又合上，发出很闷的一声。）「……规矩。」它说，「答上来的，就得让。」（它往旁边挪了挪，眼睛没离开你。）「过吧。」",
             "changes": [
               {
                 "set": "blocking",
@@ -431,7 +447,7 @@
             "encounter": "over"
           },
           "partial": {
-            "text": "它出的谜是：「什么东西早上四条腿，中午两条腿，晚上三条腿？」——你答了，它挠了挠下巴：「不算。再来一个。」（它显然很享受，你显然不。）",
+            "text": "它把谜推给你：「什么东西早上四条腿，中午两条腿，晚上三条腿？」——「会走路的东西。」你说。（它挠了挠下巴。）「不算。再来一个。」（它显然很享受，你显然不。）",
             "changes": [],
             "encounter": "goes_on"
           },

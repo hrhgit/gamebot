@@ -2,6 +2,58 @@
   "about": "村口的旗：谁摘的、为什么摘、挂不挂回去。三件小事串成一条村里的线——它不解决主线，但它让村子有态度，而且玩家的选择留在世界里。",
   "rules": [
     {
+      "id": "ti_speaks_once_when_you_look_up_at_the_pole",
+      "meaning": "仰头看那根没旗的旗杆，小蒂第一次主动开口（带动作，只一次）",
+      "who": "char:child_ti",
+      "when": {
+        "saw": "player: look_up(at=item:village_flagpole)"
+      },
+      "if": [
+        {
+          "fact": "at($self, loc:village_road_fork)"
+        },
+        {
+          "fact": "not ti_told_you_about_the_pole($self)"
+        }
+      ],
+      "then": [
+        {
+          "say": "{tell: not open(item:village_notice)}",
+          "text": "以前有旗的。收税的那天摘的，我看见了。（她也仰起头，看了一会儿。）杆上空了三天。",
+          "to": "player"
+        },
+        {
+          "now": "ti_told_you_about_the_pole($self)"
+        },
+        {
+          "now": "knows(player, secret:flag_taken)"
+        }
+      ]
+    },
+    {
+      "id": "ti_stops_saying_it_about_the_pole",
+      "meaning": "再仰头看旗杆：她不再重复那句话，只是跟着看（只这一句，不占时辰）",
+      "who": "char:child_ti",
+      "when": {
+        "saw": "player: look_up(at=item:village_flagpole)"
+      },
+      "if": [
+        {
+          "fact": "at($self, loc:village_road_fork)"
+        },
+        {
+          "fact": "ti_told_you_about_the_pole($self)"
+        }
+      ],
+      "then": [
+        {
+          "say": "{tell: not open(item:village_notice)}",
+          "text": "（她也仰起头，跟着看了一会儿，没有再说。）",
+          "to": "player"
+        }
+      ]
+    },
+    {
       "id": "flag_ti_saw_who_took_it_down",
       "meaning": "打量小蒂，她已经知道旗的事被捅开了：说看见谁扛的梯子",
       "who": "char:child_ti",

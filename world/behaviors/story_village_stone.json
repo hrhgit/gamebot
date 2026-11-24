@@ -1,0 +1,27 @@
+{
+  "about": "柳渡广场正中间那块晒过麦子、也议过事的石板。站上去不会有人拦，但有人会走开——这个村子的事就是这么定的。",
+  "traits": {
+    "village_stone": {
+      "meaning": "广场正中那块被踩亮的石板：村里议事情就是站在这上面说，不同意的走开",
+      "menu": [
+        {
+          "label": "在石板上站一会儿",
+          "does": "stand_on_the_village_stone"
+        }
+      ]
+    }
+  },
+  "actions": {
+    "stand_on_the_village_stone": {
+      "meaning": "走到正中间那块石板上站住，看有没有人走开",
+      "needs": [],
+      "changes": [
+        {
+          "now": "stood_on_the_village_stone(player)"
+        }
+      ],
+      "event": "$actor: stand_on_stone(at=$target)",
+      "text": "（你走到正中间那块石板上站住。石面比旁边的凉，磨得发亮，脚底下一圈碎麦壳。）\n街口有人停下来，往这边看了一眼。你站着没动，他也没有过来——绕开走了，走得不快。\n（没有人跟你说话。石板上的麦壳被踩得更碎。）"
+    }
+  }
+}

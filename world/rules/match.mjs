@@ -33,6 +33,10 @@ const toTerm = (text, grammar) => parseContent(`x(${text})`, grammar, { variable
 // ---- 对得上吗 ----
 
 function matchTerm(pattern, actual, bound) {
+  // `?` 是「任何一个词」。语法层把它读成 special，原来拿 '?' 去跟实际词比相等，
+  // 于是 when 里写了 `?` 的规则**一条都不会响**（全库 255 条，条件里 0 条，
+  // 所以这只影响"接住哪一句话"，不影响条件求值）。见 a1-322。
+  if (pattern.kind === 'special' && pattern.word === '?') return true
   if (pattern.kind !== 'var') return termText(pattern) === termText(actual)
   const had = bound[pattern.name]
   if (had === undefined) { bound[pattern.name] = actual; return true }
@@ -185,6 +189,8 @@ function reaction(effect, bound, grammar, heard) {
 // 规则的模式有多具体：写死的词越多、变量越少，越具体。
 // {ask: knows(char:smith, ?)}（写死了人，剩一个 ?）比 {ask: knows($who, $secret)}（两个变量）具体，
 // 所以前者先接住。不然“问谁知道”这种泛泛的规则会抢走“问某个具体的人”的规则。
+// `?` 是通配（见 matchTerm）：它一个词都不写死，所以**不算具体度**（既不像写死的词那样加分，
+// 也不像变量那样扣分）。这样三层顺序才对：写死具体词的 > 写死了人、留一个 `?` 的 > 全是变量的（a1-322）。
 function specificity(rule) {
   const text = rule.when?.heard ?? rule.when?.saw ?? ''
   if (typeof text !== 'string' || !text) return 0
@@ -193,7 +199,7 @@ function specificity(rule) {
   const tokens = text.match(/\$[A-Za-z_][A-Za-z0-9_]*|[A-Za-z_][A-Za-z0-9_]*:[A-Za-z_][A-Za-z0-9_]*|\?/g) ?? []
   for (const token of tokens) {
     if (token.startsWith('$')) vars++
-    else fixed++
+    else if (token !== '?') fixed++
   }
   return fixed - vars
 }
@@ -418,3 +424,4 @@ if (invoked) {
     process.exitCode = 1
   }
 }
+

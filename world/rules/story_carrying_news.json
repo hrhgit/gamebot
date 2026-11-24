@@ -1,0 +1,93 @@
+{
+  "about": "「把村里的事带给别人」也算长进（试玩 36：三位玩家都说「走了几个小时，力气2 手快2 脑子1 嘴1，一次都没变」——开局村子那一段一个成长点都没有）。a3 定的规矩收窄成这里能实现的样子：**一次看得见的嘴 +1**（第一次把村里的事讲给人听）、**一次脑子 +1**（三件事都查明白了、又说给人听过）；同一件事讲第二遍不涨。\n\n**为什么只有祭台那一个动作**：语法里能把村里的事带给人的说法只有 `{tell: knows(某人, secret:X)}`（「某人知道某事」），而 `secret:flag_taken` / `secret:flag_other_version` 不在任何 NPC 的 `knows` 里，所以它们**根本不在可选的词表里**（实测：41 个可说的内情里没有这两条）。想用「讲给三个不同的人听」来涨脑子，得先有那个动作（a3 的内容层），或者把这两条内情挂到某个人的 `knows` 上。这里先落能做到的那一半：**在祭台把村里的事说给他听**。\n\n触发是那个动作自己的 `event`。注意 `on=` 展开的是**这一格**（祭坛），不是神父——动作挂在地方的 `chapel_altar` 性质上，所以写 `on=?`（`?` 匹配任何词）再靠 `at(player, $place)` + `at($self, $place)` 把「人和你同处一格」钉住（a2 查出来的，a1-333）。\n\n判据来源：`{tell: knows(...)}` 那条路走不通还有一个更硬的原因——**`who` 写死是 +10⁶**，任何 NPC 对这句话有自己的回话规则时，`who: trait:person` 的通用规则永远排在后面，抢不到那一拍。所以这类「玩家做了某事要有回报」的规则，必须挂在**那件事自己的事件**上，不能挂在「跟谁都算」的通用触发上。",
+  "rules": [
+    {
+      "id": "carrying_news_charm_once",
+      "meaning": "第一次把村里的事讲给人听：嘴 +1，而且他自己听得出来这次讲清楚了",
+      "who": "char:old_priest",
+      "when": {
+        "saw": "$who: tell_about_village(on=?)"
+      },
+      "if": [
+        {
+          "fact": "at(player, $place)"
+        },
+        {
+          "fact": "at($self, $place)"
+        },
+        {
+          "fact": "not grew(player, once:carried_village_news)"
+        }
+      ],
+      "then": [
+        {
+          "add": "charm",
+          "of": "player",
+          "by": 1
+        },
+        {
+          "now": "grew(player, once:carried_village_news)"
+        },
+        {
+          "say": "{tell nod: at($self, loc:chapel_altar)}",
+          "to": "player",
+          "narration": true,
+          "text": "（你说话的时候，他把手里的念珠放下了，一直听到你说完，中间没有插话。别人说这些的时候，他总要问一句「谁说的」。）"
+        }
+      ]
+    },
+    {
+      "id": "carrying_news_wits_when_all_three_are_clear",
+      "meaning": "村里三件事都查明白了，又亲口说出去过：脑子 +1（奖励的是「凑齐并且说得出」，不是「点够了」）",
+      "who": "char:old_priest",
+      "when": {
+        "saw": "$who: tell_about_village(on=?)"
+      },
+      "if": [
+        {
+          "fact": "at(player, $place)"
+        },
+        {
+          "fact": "at($self, $place)"
+        },
+        {
+          "fact": "knows(player, secret:flag_taken)"
+        },
+        {
+          "fact": "knows(player, secret:village_notice_lies)"
+        },
+        {
+          "fact": "knows(player, secret:flag_other_version)"
+        },
+        {
+          "fact": "not grew(player, once:carried_all_three)"
+        }
+      ],
+      "then": [
+        {
+          "add": "charm",
+          "of": "player",
+          "by": 1,
+          "once": "carried_village_news"
+        },
+        {
+          "add": "wits",
+          "of": "player",
+          "by": 1
+        },
+        {
+          "now": "grew(player, once:carried_village_news)"
+        },
+        {
+          "now": "grew(player, once:carried_all_three)"
+        },
+        {
+          "say": "{tell nod: at($self, loc:chapel_altar)}",
+          "to": "player",
+          "narration": true,
+          "text": "（你说到第三件的时候，他没有再问，先点了头。三件事在他那儿，是同一件事。）"
+        }
+      ]
+    }
+  ]
+}

@@ -34,7 +34,7 @@ const has = (state, fact) => facts(state).includes(fact)
 const menu = state => game.choices(state).choices.map(choice => String(choice.label))
 
 function travel(state, place, budget = 600) {
-  let current = state
+  let current = toWalk(state)
   for (let i = 0; i < budget; i++) {
     if (where(current) === place) return current
     const trip = game.go(current, place)
@@ -45,6 +45,20 @@ function travel(state, place, budget = 600) {
       if (!run.state) return current
       current = run.state
       continue
+    }
+    // 有些关口是"一个动作"，地图边上没有 next：门房、翻墙、桥上的戈姆、摆渡。
+    // 停在这一屏时从眼前的选项里挑一条，按成功走；挑不到就当没路。
+    const way = game.choices(current).choices.find(choice =>
+      /跟门房说一声|翻墙过去|过桥|给它|猜它的谜语|跟它讲道理|趁它打盹|硬闯|划过去|带我过去/.test(String(choice.label)))
+    if (way) {
+      let next = null
+      for (const options of [undefined, { want: 'success' }]) {
+        try {
+          const run = options ? game.select(current, way.id, options) : game.select(current, way.id)
+          if (run.state && where(run.state) !== where(current)) { next = run.state; break }
+        } catch { /* 换一档 */ }
+      }
+      if (next) { current = next; continue }
     }
     if (!trip.steps.length) return current
   }
@@ -67,8 +81,8 @@ function choose(state, wanted, note = '') {
 
 function toWalk(state) {
   let current = state
-  for (let i = 0; i < 10 && game.choices(current).mode !== 'walk'; i++) current = choose(current, '取消')
-  return current
+  for (let i = 0; i < 10 && current && game.choices(current).mode !== 'walk'; i++) current = choose(current, '取消') ?? current
+  return current ?? state
 }
 
 function firstWord(state) {
@@ -78,9 +92,30 @@ function firstWord(state) {
   })
 }
 
+/** 会走动的人（阿德里安会离席）：按他此刻在哪一格找过去，别按开场那一格。 */
+function openPerson(state, id) {
+  const fact = facts(state).find(item => String(item).startsWith(`at(${id}, `))
+  const place = fact ? String(fact).slice(`at(${id}, `.length).replace(')', '') : null
+  let current = toWalk(state)
+  if (place && where(current) !== place) current = travel(current, place)
+  try {
+    return game.objectMenu(current, id).state
+  } catch {
+    // 打不开就说清是在哪儿打不开（别把检查本身弄崩，那是 exit 2 的来源）
+    problem(`打不开 ${id}：他应当在 ${place ?? '(位置不知道)'}，玩家在 ${where(current)}，这一屏：${menu(current).join(' / ')}`)
+    return current
+  }
+}
+
 function greet(state, who) {
-  let current = game.objectMenu(state, who).state
-  for (const step of ['说话', '打招呼', '说自己到了哪儿']) current = choose(current, step)
+  // 先退回走路那一屏：objectMenu 在对话/菜单里打不开（「当前打不开这个对象，请先看这一屏」）。
+  let current = openPerson(state, who)
+  if (!current) return { state: toWalk(state), text: '' }
+  for (const step of ['说话', '打招呼', '说自己到了哪儿']) {
+    if (!current) return { state: toWalk(state), text: '' }
+    current = choose(current, step)
+  }
+  if (!current) return { state: toWalk(state), text: '' }
   const word = firstWord(current)
   if (!word) {
     problem(`跟 ${who} 打招呼时没有词可选：${menu(current).join(' / ')}`)
@@ -92,7 +127,7 @@ function greet(state, who) {
 
 /** 把「某人知不知道某件事」说给阿德里安听 */
 function tellKnow(state, about, secret) {
-  let current = game.objectMenu(state, 'char:noble').state
+  let current = openPerson(state, 'char:noble')
   current = choose(current, '说话')
   current = choose(current, '说一下')
   const template = game.choices(current).choices.find(choice => String(choice.label ?? '').endsWith('知不知情'))
@@ -175,7 +210,7 @@ let base
     if (!has(state, 'holder(item:wine, player)')) problem('三：酒拿不起来')
     state = reachHall(state)
     state = greet(state, 'char:noble').state
-    state = game.objectMenu(state, 'char:noble').state
+    state = openPerson(state, 'char:noble')
     state = choose(state, '给东西')
     const given = state ? choose(state, '一壶酒') : null
     state = given ? toWalk(given) : state
@@ -189,8 +224,10 @@ let base
 // 所以他身上那个计数器必须在他不在场的时候也走（`active`）。
 {
   let state = structuredClone(base)
-  state = travel(state, 'loc:castle_outer')
-  if (where(state) !== 'loc:castle_outer') problem('四：走不到外庭')
+  // 等的地方放在城堡外（教堂后巷）：外庭往里那一圈只有厨房侧门通，`route` 会把人从那儿带进去卡住。
+  // 这一段要验的是"玩家不在大厅"，在外庭还是后巷都一样。
+  state = travel(state, 'loc:cathedral_lane')
+  if (where(state) !== 'loc:cathedral_lane') problem('四：走不到教堂后巷')
   for (let i = 0; i < 11; i++) {
     if (game.choices(state).mode !== 'walk') state = toWalk(state)
     state = choose(state, 'wait')
@@ -200,7 +237,7 @@ let base
   else {
     if (!has(state, 'noble_left_without_a_word(player)')) problem('四：他自己走了，可世界没有记下"他一句话也没留"')
     if (!has(state, 'at(char:noble, loc:city_gate_south)')) problem('四：人还在大厅')
-    if (!has(state, 'at(player, loc:castle_outer)')) problem('四：玩家被挪走了（这一段里他该待在别处）')
+    if (!has(state, 'at(player, loc:cathedral_lane)')) problem('四：玩家被挪走了（这一段里他该待在别处）')
     const gate = travel(state, 'loc:city_gate_south')
     const spoken = greet(gate, 'char:noble')
     if (spoken.text && !spoken.text.includes('没跟谁')) problem(`四：在南门碰上他，他没有说出自己没告别：${spoken.text.split('\n').slice(1).join(' ')}`)

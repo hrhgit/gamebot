@@ -155,7 +155,12 @@ export function makeRenderer(world) {
         }
         case 'take': return verb(`拿起了${thing}`, `拿走${thing}`, `拿起${thing}`)
         case 'drop': return verb(`放下了${thing}`, `会放下${thing}`, `放下${thing}`)
-        case 'look': return verb(`打量了${argOf(node, 'on', ctx)}`, `会打量${argOf(node, 'on', ctx)}`, `打量${argOf(node, 'on', ctx)}`)
+        // 许诺/答应里说“我会打量你”像选错了动作（b7 的试玩 39：玩家连试两次就放弃了那条真路）。
+    // 未来形和请求形都换成“去看看”：许诺“我会去看看排班表”、请求“你去看看排班表”，
+    // 叙述已经发生的事仍然是“打量了……”（mood 只在这三处用，改不到别的地方）。
+    // **不要写“替你”**：那句被人复述时主语会从“我”翻成“你”，写死的代词不跟着翻，
+    // 就成了「阿德里安问你：你会替你去看看排班表？」（a1 报的）。能不写代词就不写。
+    case 'look': return verb(`打量了${argOf(node, 'on', ctx)}`, `会去看一眼${argOf(node, 'on', ctx)}`, `去看一眼${argOf(node, 'on', ctx)}`)
         case 'open': return verb(`打开了${argOf(node, 'on', ctx)}`, `会打开${argOf(node, 'on', ctx)}`, `打开${argOf(node, 'on', ctx)}`)
         case 'close': return verb(`关上了${argOf(node, 'on', ctx)}`, `会关上${argOf(node, 'on', ctx)}`, `关上${argOf(node, 'on', ctx)}`)
         case 'unlock': return verb(`用${argOf(node, 'with', ctx)}开了${argOf(node, 'on', ctx)}的锁`, `用${argOf(node, 'with', ctx)}开${argOf(node, 'on', ctx)}的锁`, `用${argOf(node, 'with', ctx)}开${argOf(node, 'on', ctx)}的锁`)

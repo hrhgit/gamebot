@@ -221,6 +221,30 @@
           "now": "heard_about_zhou_leaving(char:old_soldier)"
         }
       ]
+    },
+    {
+      "id": "the_board_at_the_east_end_was_nailed_twice",
+      "meaning": "广场·东头站一会儿：那张旧木板上的纸印子有好几层，钉子却是新的——钉的时候木板还是干的，现在钉子周围裂了一圈（review 第 7 行：玩家想检查它时没有可用动作）",
+      "who": "loc:square_east",
+      "when": {
+        "saw": "player: wait(at=loc:square_east)"
+      },
+      "if": [
+        {
+          "fact": "not you_looked_at_the_board_at_the_east_end(player)"
+        }
+      ],
+      "then": [
+        {
+          "say": "{tell: at(player, loc:square_east)}",
+          "to": "player",
+          "narration": true,
+          "text": "（那张木板上的纸印子不止一层：最底下一层是方的，上面压着一层圆的，像是盖过什么东西，后来被撕走了。钉子是新的——钉的时候木板还是干的，现在每根钉子周围都裂了一圈细纹。有人在这一年里头重新钉过它。）"
+        },
+        {
+          "now": "you_looked_at_the_board_at_the_east_end(player)"
+        }
+      ]
     }
   ]
 }

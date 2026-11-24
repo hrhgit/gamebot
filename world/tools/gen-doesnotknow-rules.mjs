@@ -25,8 +25,16 @@ for (const [id, line] of Object.entries(layer)) {
     meaning: `被问到自己不知道的事：${line}`,
     who: id,
     when: { heard: '{ask: knows($self, $secret)}' },
-    if: [{ fact: 'not knows($self, $secret)' }],
-    then: [{ say: '{answer: not knows($self, $secret)}', text: line }],
+    // 第二遍：同一个人被连问几件事，别每次都回同一句。`answered_off_limits` 就是那把锁，
+    // 由这里**落下**——`does_not_know_*_again` 那 47 条读它。改这段记得两半一起改。
+    if: [
+      { fact: 'not knows($self, $secret)' },
+      { fact: 'not answered_off_limits($self)' },
+    ],
+    then: [
+      { say: '{answer: not knows($self, $secret)}', text: line },
+      { now: 'answered_off_limits($self)' },
+    ],
   }
   const index = doc.rules.findIndex(item => item.id === rule.id)
   if (index >= 0) { doc.rules[index] = rule; updated++ } else { doc.rules.push(rule); added++ }

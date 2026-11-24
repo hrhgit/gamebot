@@ -1,0 +1,84 @@
+{
+  "about": "「南街·钉死的门」那件东西（`item:sealed_door`）一直有描述、没人接：钉子是从外头钉的、钉法不是木匠的手、门缝里塞的布是从一件衣服上撕的。门口还放着两只没倒的靴子。这条把它接成一件两个人的事：**站一会儿**看见细节（靴子是进去之前脱的、钉帽都往右斜），**玛尔塔**知道那间住的是谁（一个接生的女人），**老柯**看得懂那几颗钉子（站在原地、隔着门板敲，手在抖）。两半合起来，玩家自己明白发生了什么——没有人替他说结论。",
+  "rules": [
+    {
+      "id": "the_boots_were_taken_off_before_going_in",
+      "meaning": "在南街·钉死的门站一会儿：靴子是进去之前脱的（鞋跟朝外、鞋头朝门），钉子是弯着腰钉的（钉帽都往右斜）",
+      "who": "loc:south_lane_w1",
+      "when": {
+        "saw": "player: wait(at=loc:south_lane_w1)"
+      },
+      "if": [
+        {
+          "fact": "not you_looked_at_the_sealed_door(player)"
+        }
+      ],
+      "then": [
+        {
+          "say": "{tell: at(player, loc:south_lane_w1)}",
+          "to": "player",
+          "narration": true,
+          "text": "（两只靴子并排放在门槛外，鞋跟朝街这头，鞋头冲着门——是进去之前脱下来摆好的，不是有人踢掉的。鞋里是干的。）\n（门板上那几颗钉子钉得不高，都往右斜；钉帽有一圈新的撬痕似的亮边。钉的人弯着腰，站在门外，一颗一颗往里送。）"
+        },
+        {
+          "now": "you_looked_at_the_sealed_door(player)"
+        }
+      ]
+    },
+    {
+      "id": "martha_knows_who_lived_behind_that_door",
+      "meaning": "玛尔塔知道那间住的是谁：一个接生的女人；钉门的是她儿子，钉完在门口坐了三天",
+      "who": "char:innkeeper",
+      "when": {
+        "heard": "{greet: at(player, loc:inn)}"
+      },
+      "if": [
+        {
+          "fact": "you_looked_at_the_sealed_door(player)"
+        },
+        {
+          "fact": "not martha_told_you_about_the_nailed_door($self)"
+        }
+      ],
+      "then": [
+        {
+          "say": "{greet sigh: at(player, loc:inn)}",
+          "to": "player",
+          "text": "（她把抹布搭在肩上，往南边看了一眼。）西头那间。住的是个接生的女人，村里一半的孩子是她接的。姓什么……你问我也没用，我们都叫她一声“婶”。\n（她把手停在桌沿上。）钉门的是她儿子。从外头钉的。钉完他没走，在门口坐了三天——那两只靴子就是他摆的。（她顿了顿。）里头的门闩是谁搭上的，我不敢想。"
+        },
+        {
+          "now": "martha_told_you_about_the_nailed_door($self)"
+        }
+      ]
+    },
+    {
+      "id": "old_soldier_reads_the_nails",
+      "meaning": "老柯看得懂那几颗钉子：不是木匠钉的——站着、隔着门板敲、手在抖",
+      "who": "char:old_soldier",
+      "when": {
+        "heard": "{greet: at(player, loc:inn_back)}"
+      },
+      "if": [
+        {
+          "fact": "martha_told_you_about_the_nailed_door(char:innkeeper)"
+        },
+        {
+          "fact": "not old_soldier_read_the_nails($self)"
+        },
+        {
+          "fact": "at($self, loc:inn_back)"
+        }
+      ],
+      "then": [
+        {
+          "say": "{greet ponder: at(player, loc:inn_back)}",
+          "to": "player",
+          "text": "（他把杯子放下，用指节在桌面敲了两下。）那几颗钉子不是木匠钉的。木匠钉门板，人站在门里头，钉子走直线。\n（他又敲了一下，这回敲歪了。）那几颗是斜的，还是往同一个方向斜——是一个人站在门外，隔着门板往里敲，敲一下，手停一停。（他把手收回去。）不是怕吵到屋里。是怕屋里听见他停了。"
+        },
+        {
+          "now": "old_soldier_read_the_nails($self)"
+        }
+      ]
+    }
+  ]
+}

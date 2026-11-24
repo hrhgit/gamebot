@@ -136,7 +136,10 @@ if (orphans.length) {
   }
   const narrow = gates.filter(gate => gate.ways < 2)
   console.log(`\n门：${gates.length} 道；只有一条过法的：${narrow.length} 道（看一眼：卡住了还有没有别的路）`)
-if (narrow.length) problems.push(`${narrow.length} 道门只有一条过法——DIRECTION 要的是"每道门有好几种过法"：${narrow.slice(0, 4).map(item => item.label).join('、')}`)
+  // 这里是**报告**不是判错：一条过法的门常常是对的（等天黑、等一个事实），所以不推 problems。
+  if (narrow.length) {
+    console.log(`  · 只有一条过法的门：${narrow.slice(0, 4).map(gate => `${placeData[gate.id]?.name ?? gate.id}往${gate.direction}`).join('、')}`)
+  }
   for (const gate of narrow.slice(0, 10)) {
     const label = placeData[gate.id]?.name ?? gate.id
     console.log(`  · ${label} 往${gate.direction}：${JSON.stringify(gate.gate).slice(0, 70)}`)

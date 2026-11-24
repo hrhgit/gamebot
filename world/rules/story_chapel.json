@@ -1,0 +1,59 @@
+{
+  "about": "小礼拜堂祭坛底下那个暗格，和布兰看见的两样东西：半截湿袖子、还有那封信里写的桥。",
+  "rules": [
+    {
+      "id": "the_priest_saw_you_open_the_hatch",
+      "meaning": "玩家掀开暗格看过之后，布兰开口——他叠的那块布被摊开过，他没有报",
+      "who": "char:old_priest",
+      "when": {
+        "saw": "$who: look(on=item:chapel_hatch)"
+      },
+      "if": [
+        {
+          "fact": "at($self, loc:chapel_altar)"
+        },
+        {
+          "fact": "not priest_spoke_about_the_hatch($self)"
+        }
+      ],
+      "then": [
+        {
+          "say": "{tell: $who: look(on=item:chapel_hatch)}",
+          "to": "$who",
+          "text": "（他抬起眼，看的是那块布。）那是包圣器用的。我叠的。（他把手放回膝盖上。）三天前我进来的时候，布已经摊开了。（停了停。）我没报。",
+          "narration": true
+        },
+        {
+          "now": "priest_spoke_about_the_hatch($self)"
+        }
+      ]
+    },
+    {
+      "id": "the_priest_holds_the_wet_sleeve",
+      "meaning": "把半截湿袖子给布兰：他不认得人，认得针脚——不是村里的，是男人缝的，上游来的人穿这种",
+      "who": "char:old_priest",
+      "when": {
+        "saw": "$who: give(to=$self, thing=item:torn_sleeve)"
+      },
+      "if": [
+        {
+          "fact": "at($self, loc:chapel_altar)"
+        },
+        {
+          "fact": "not priest_held_the_sleeve($self)"
+        }
+      ],
+      "then": [
+        {
+          "say": "{tell: $who: give(to=$self, thing=item:torn_sleeve)}",
+          "to": "$who",
+          "text": "（他没有接，只把手放在上面按了按。）这个针脚不是我们这儿的。（他把袖子翻过来，看那道缝。）缝这个的是个男人。手上有劲，线拉得太紧，布都皱起来了。（他抬起眼看你，像要问什么，最后没问。）",
+          "narration": true
+        },
+        {
+          "now": "priest_held_the_sleeve($self)"
+        }
+      ]
+    }
+  ]
+}

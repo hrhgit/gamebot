@@ -74,7 +74,9 @@ const unique = list => {
 // 附近的人/东西/地方排在前面；附近凑不齐 3 个，就从 view.wider（整个世界的同类）里补，
 // 说话时提到远处的人和地方本来就合理（“国王在城堡里”）。最多 MAX_WORDS 个，免得菜单太长。
 // 世界长大了：33 个 role 已经装不下在 30 里，而"来意"那三个正好排在最后被切掉。
-const MAX_WORDS = 40
+// **协议层不截词**：菜单该多长由网页那层分页决定（`web/app.mjs` 9 个一批）。
+// 以前这里是 40，等于"玩家说不出的话被砍在协议里"，而网页再分一次页——同一件事被砍两遍。
+const MAX_WORDS = Number.POSITIVE_INFINITY
 
 export function buildPools(view, listener) {
   const wider = view.wider ?? {}
@@ -95,7 +97,10 @@ export function buildPools(view, listener) {
     const value = view.names?.[id]
     return typeof value === 'string' ? value : value?.name
   }
-  const role = TALK.vocab?.role ?? []
+  // 有些身份词是**名词**，塞进「你是{role}？」就成了「你是女孩？」——玩家早就知道答案，问出来像系统犯傻。
+  // `talk.json` 的 `not_askable_roles` 列的就是这些。
+  const notAskable = new Set(TALK.not_askable_roles ?? [])
+  const role = (TALK.vocab?.role ?? []).filter(item => !notAskable.has(item.id))
   const mood = TALK.vocab?.mood ?? []
   const secret = TALK.vocab?.secret ?? []
 
@@ -197,7 +202,23 @@ export function buildPools(view, listener) {
   const coreRoles = (TALK.core_roles ?? [])
     .map(id => ({ id, name: explicitName(id) ?? role.find(word => word.id === id)?.name }))
     .filter(item => item.name)
-  const roles = [...coreRoles, ...wordPool('role', role).filter(word => !coreRoles.some(core => core.id === word.id))].slice(0, MAX_WORDS)
+  // 问“这个人是什么身份”时，第一个该是他自己的身份。
+  // 身份词有一百多个，端到菜单上的只有 MAX_WORDS 个；以前按名字表的顺序切，
+  // 沃自己的「逃兵」「见证人」在表尾，被前面那九十来个（还有世界里谁正好对上的「摆渡的」）挤掉了——
+  // 于是问他的身份，能选的第一个是「灰狼是不是摆渡的」。先放他自己的，再放来意，再放其余。
+  const hisRoles = []
+  for (const fact of view.facts ?? []) {
+    const match = /^is\(([^,()]+),\s*(role:[a-z_0-9]+)\)$/.exec(fact)
+    if (!match || match[1].trim() !== String(listener)) continue
+    const id = match[2]
+    const name = explicitName(id) ?? role.find(word => word.id === id)?.name
+    if (name && !hisRoles.some(one => one.id === id)) hisRoles.push({ id, name })
+  }
+  const roles = [
+    ...hisRoles,
+    ...coreRoles.filter(word => !hisRoles.some(one => one.id === word.id)),
+    ...wordPool('role', role).filter(word => !hisRoles.some(one => one.id === word.id) && !coreRoles.some(core => core.id === word.id)),
+  ].slice(0, MAX_WORDS)
   const insultRoles = role.filter(word => ['role:coward', 'role:liar', 'role:thief'].includes(word.id))
     .map(word => ({ id: word.id, name: explicitName(word.id) ?? word.name }))
   const moods = wordPool('mood', mood, TALK.non_emotional_wants)
@@ -216,7 +237,9 @@ export function buildPools(view, listener) {
   // 问"你最近在担心什么"的时候，**只给这个人自己怕的那几条**：菜单项的前提要在场景里站得住。
   // 以前把全库的 dread 都排在后面，玩家得从一串和他无关的选项里碰出真正的那一条（试玩 18）。
   // 他一条 fears 都没有时才退回全库（否则这个问法会整个消失）。
-  const dreads = hisFears.length ? hisFears.slice(0, MAX_WORDS) : unique([...hisFears, ...dreadBase]).slice(0, MAX_WORDS)
+  // “什么都没有”是没有具体对象的标记。保留事实供角色回答开放问句用。
+  const dreads = (hisFears.length ? hisFears : dreadBase)
+    .filter(word => word.id !== 'dread:nothing_at_all').slice(0, MAX_WORDS)
   // 玩家知道的秘密一定要说得出口：哪怕名字表里还没给它写中文名（会露出 id 尾），
   // 也比他明明知道、却说不出来要好。名字齐了自然就用名字。
   const knownSecrets = []
@@ -239,10 +262,16 @@ export function buildPools(view, listener) {
   }
   if (knownSecrets.length) {
     const rest = secrets.filter(word => !knownSecrets.some(item => item.id === word.id))
-    secrets.splice(0, secrets.length, ...unique([...knownSecrets, ...rest]).slice(0, CAP.secret))
+    // 已知的排前面，但**不能把"还不知道的"挤没**，也不能因为"知道了一件事"就把整张表从 40 个字缩到 10 个
+    // （b7 实测：同一条「说她知不知情」，洛恩那边 38 个、贝恩这边只剩 10 个，「马厩里空着的那一格」永远在第 24 位）。
+    // 所以只重排、不缩表：已知的排前一半，其余的紧跟，剩下的已知的补在后面，长度跟没重排时一样。
+    const head = knownSecrets.slice(0, Math.max(1, Math.floor(CAP.secret / 2)))
+    const tail = knownSecrets.slice(head.length)
+    secrets.splice(0, secrets.length, ...unique([...head, ...rest, ...tail]).slice(0, MAX_WORDS))
   }
-  // 问的那一套：他说得出 / 玩家说得出 / 其余
-  const secretsHeCanAnswer = unique([...heKnows, ...knownSecrets, ...secrets]).slice(0, CAP.secret)
+  // 问的那一套：他说得出 / 玩家说得出 / 其余。这里同样不缩到 CAP.secret——
+  // 菜单本来就按 MAX_WORDS 截，缩到 10 只会让"问不出的内情"变多。
+  const secretsHeCanAnswer = unique([...heKnows, ...knownSecrets, ...secrets]).slice(0, MAX_WORDS)
 
   // 关于玩家自己的词：只能选玩家真有的。玩家自称“我是摆渡的”而世界没这条事实，是让玩家说假话——
   // 所以 greet 里那几类要是凑不够 3 个，模板自动消失（说话时说自己到哪儿了）。
@@ -298,12 +327,36 @@ export function buildPools(view, listener) {
   const forceable = view.forceable
     ? allThingsFull.filter(item => view.forceable.includes(item.id)).slice(0, CAP.thing)
     : doorsNear
+  const forceableHere = view.forceable
+    ? inSightThings.filter(item => view.forceable.includes(item.id)).slice(0, CAP.thing)
+    : doorsNear
   const blockingNow = unique([...((view.facts ?? []).filter(fact => fact.startsWith('blocking(')).map(fact => fact.slice('blocking('.length, -1)))])
     .map(named).filter(Boolean)
   const sleepersNow = unique([...((view.facts ?? []).filter(fact => fact.startsWith('asleep(')).map(fact => fact.slice('asleep('.length, -1)))])
     .map(named).filter(Boolean)
   const self = { id: listener, name: known.get(listener) ?? String(listener).split(':').at(-1) }
   // 说话的人排第一（问“你自己的事”不用翻），接着是这一带的人、最近提过的人，最后才补别处。
+
+  // 「说某人/某样东西在哪」——东西也要能说（试玩 47/48 两位玩家最想要的那件事）。
+  const beenPlaces = new Set((view.facts ?? []).flatMap(fact => {
+    const match = /^been\(player, (loc:[a-z_0-9]+)\)$/.exec(fact)
+    return match ? [match[1]] : []
+  }))
+  const fixedThingsYouHaveSeen = [];
+  {
+    const added = new Set()
+    for (const fact of view.facts ?? []) {
+      const match = /^at\((item:[a-z_0-9]+), (loc:[a-z_0-9]+)\)$/.exec(fact)
+      if (!match) continue
+      const [, id, place] = match
+      if (!beenPlaces.has(place) || added.has(id)) continue
+      if ((traits[id] ?? []).includes('portable')) continue
+      const name = explicitName(id)
+      if (!name) continue
+      added.add(id)
+      fixedThingsYouHaveSeen.push({ id, name })
+    }
+  }
   const rankedPersons = keepWithin([self, ...persons, ...mentionedPersons, ...allPersons], CAP.person, [player])
   const pools = {
     // 说话的对象排第一：威胁这类话说的就是“你”，默认目标必须是他，不能是旁边随便一个人。
@@ -315,6 +368,11 @@ export function buildPools(view, listener) {
     // listener 必须排第一：问“你怕什么 / 你是谁 / 你想要什么”时，第一个候选就得是他本人。
     // 以前他排在最后，人一多就被截掉了——那整层“问这个人自己的事”根本问不出来。
     person: rankedPersons,
+    locationSubject: unique([...rankedPersons, ...(view.met ?? []).map(named).filter(Boolean), ...fixedThingsYouHaveSeen]),
+    locationPlace: keepWithin(placesRanked, CAP.place, (view.facts ?? []).flatMap(fact => {
+      const match = /^been\(player, (loc:[a-z_0-9]+)\)$/.exec(fact)
+      return match ? [named(match[1])] : []
+    })),
     otherPerson: keepWithin(unique([...allPersons, player]).filter(item => item.id !== listener), CAP.person),
     thing: keepWithin(thingsRanked, CAP.thing),
     // “我把 X 给你”这类句子，X 必须是**手上拿着的**。
@@ -327,6 +385,7 @@ export function buildPools(view, listener) {
     doors,
     openable,
     forceable,
+    forceableHere,
     keys,
     holdable,
     doorsNear,
@@ -336,7 +395,17 @@ export function buildPools(view, listener) {
     place: keepWithin(placesRanked, CAP.place),
     // “往哪儿去”不能是“你现在站着的地方”——空里的第一个选项最像推荐，它不该是假的。
     // 玩家现在站着的地方（从事实里读：at(player, loc:x)）——“往哪儿去”不能是它。
-    elsewhere: keepWithin(placesRanked.filter(item => item.id !== currentPlace), CAP.place),
+    // 「我要去 X」——**玩家去过的地方必须都在**。`CAP.place` 是协议层的截断（16），
+    // 而世界有 167 个地方：玩家探索一趟之后，「三只鸦客栈」就被挤出前 16，说不出口了
+    // （b1 的试玩 49 撞到的）。must 传"去过的"，剩下的按远近补。
+    elsewhere: keepWithin(placesRanked.filter(item => item.id !== currentPlace), CAP.place,
+      (view.facts ?? []).flatMap(fact => {
+        const match = /^been\(player, (loc:[a-z_0-9]+)\)$/.exec(fact)
+        if (!match) return []
+        const known = [...places, ...(wider.places ?? []).map(entry)].find(item => item.id === match[1])
+        const name = known?.name ?? explicitName(match[1])
+        return name ? [{ id: match[1], name }] : []
+      })),
     here,
     held,
     received: unique((view.received ?? []).map(named).filter(Boolean)),
@@ -352,6 +421,10 @@ export function buildPools(view, listener) {
       ...roles,
     ]).slice(0, CAP.wantWhat),
     personOrThing: keepWithin(unique([...persons, ...allPersons, ...thingsRanked]), CAP.person + CAP.thing),
+    opinionTarget: unique([
+      ...keepWithin([...inSightThings, ...thingsRanked], CAP.thing),
+      ...keepWithin(allPersons, CAP.person),
+    ]),
     role: keepWithin(roles, CAP.role),
     insultRole: insultRoles,
     mood: keepWithin(moods, CAP.mood),
@@ -385,12 +458,16 @@ export function templatesFor(view, listener, pools) {
   // 它们常常只有 1 样：站在一扇门前，"请对方打开"照样该出现——所以这些池子只要求 ≥1，
   // 别的池子仍要求 ≥3（一个空只给 1 个词，等于没有选择）。
   // dread 现在只装「这个人自己怕的那几条」，常常只有 1–2 条；不放进 thin，这个问法会整个消失。
-const THIN_POOLS = new Set(['doorsNear', 'keysNear', 'blockingNow', 'sleepersNow', 'forceable', 'openable', 'foe', 'dread', 'listener', 'knownSecret'])
+  const THIN_POOLS = new Set(['doorsNear', 'keysNear', 'blockingNow', 'sleepersNow', 'forceable', 'forceableHere', 'openable', 'foe', 'dread', 'listener', 'knownSecret'])
   const usable = []
   for (const template of TALK.templates ?? []) {
     if (!typeAllowed(template.type, view, listener)) continue
     const candidates = template.terms.map(pool => pools[pool] ?? [])
-    if (candidates.some((list, i) => list.length < (THIN_POOLS.has(template.terms[i]) ? 1 : MIN))) continue
+    if (candidates.some((list, i) => {
+      const pool = template.terms[i]
+      if (pool === 'dread' && template.blanks?.[i]) return false
+      return list.length < (THIN_POOLS.has(pool) ? 1 : MIN)
+    })) continue
     usable.push({ template, candidates })
   }
   return usable
@@ -438,11 +515,20 @@ export function talkChoices({ grammar, view = {}, listener, draft = [] } = {}) {
 
   if (position < template.terms.length) {
     const pool = template.terms[position]
-    const choices = candidates[position].map(word => ({ id: `w${position}:${word.id}`, label: word.name, kind: 'word' }))
+    // 同一句里已经选过的词不再给（同一类词才会重名）。
+    // 不然「说他最近在担心什么」→ 先选玛尔塔，第二个空里还有玛尔塔，玩家一点就拼出
+    // 「玛尔塔怕玛尔塔」——句子合法、意思全丢（试玩 36 玩家 1 撞到的）。
+    const used = new Set(draft.slice(2).map(id => String(id).replace(/^w\d+:/, '')).filter(id => id !== '?'))
+    const open = candidates[position].filter(word => !used.has(word.id))
+    const choices = open.map(word => ({ id: `w${position}:${word.id}`, label: word.name, kind: 'word' }))
     // 开放问句：这个空多一个特殊的 “?”，比如 {ask: at(char:smith, ?)} 是“阿尔玛在哪？”
     const blank = template.blanks?.[String(position)]
     if (blank) choices.unshift({ id: `w${position}:?`, label: `直接问「${blank.label ?? '什么'}」`, kind: 'word' })
-    return { done: false, slot: { index: draft.length, name: TALK.pool_labels?.[pool] ?? '词' }, choices }
+    const labelPool = {
+      forceableHere: 'forceable', opinionTarget: 'personOrThing',
+      locationSubject: 'person', locationPlace: 'place',
+    }[pool] ?? pool
+    return { done: false, slot: { index: draft.length, name: TALK.pool_labels?.[labelPool] ?? '词' }, choices }
   }
 
   const chosen = draft.slice(2).map((id, i) => {

@@ -1,0 +1,340 @@
+{
+  "about": "把村里的调查带到王上身上（review-2026-11-23-r3 第 12、54 行）。原来的路只有一条：在祭台跪下来求他开口（魅力判定 9），成功以后他替你问「王上是怎么睡着的」——玩家在村里查了失旗、读了残信，走到这儿却插不上一句话，那两件事跟他要说的那件事像是两个题目。a3 在祭台上加了一个动作「把村里这几天的事说给他听」（behaviors/world_props.json，落 `you_told_the_priest_about_the_village(player)`），但没有人接它；这里接住：**你先开口，他才问。** 顺序是——把村里的事说给他听 → 他反问「旗是谁摘的」并说清旗是全村替城里担的那一个月 → 你查出是城里来的人让摘的 → 再回来，他把两件事接成一件：让恩德摘旗的那只手，和那天夜里站在水边的那只，是同一只。判定那条路（求他开口）仍然是快的，不用查村子；这条路慢，但不用掷骰。读过残信的人在同一档多一段：信是王上写的，那夜水边还有宫里人的衣裳。",
+  "rules": [
+    {
+      "id": "priest_leaves_a_seat_for_what_you_heard",
+      "meaning": "你手里已经有村里的消息、还没说给他听：他不问，只把旁边那块地方空出来，让你自己开口（试玩 36：三个玩家都没找到祭台上那个动作）",
+      "who": "char:old_priest",
+      "when": {
+        "heard": "{greet: $what}"
+      },
+      "if": [
+        {
+          "fact": "at($self, loc:chapel_altar)"
+        },
+        {
+          "any": [
+            {
+              "fact": "knows(player, secret:flag_taken)"
+            },
+            {
+              "fact": "knows(player, secret:village_notice_lies)"
+            },
+            {
+              "fact": "spoke_about_burnt_letter($self)"
+            }
+          ]
+        },
+        {
+          "fact": "not you_told_the_priest_about_the_village(player)"
+        },
+        {
+          "fact": "not knows(player, secret:kings_sleep)"
+        },
+        {
+          "fact": "not priest_invited_you(player)"
+        }
+      ],
+      "then": [
+        {
+          "say": "{greet nod: $what}",
+          "to": "player",
+          "text": "（他没有先开口，把膝盖上那块布往旁边挪了挪，空出一块地方。）你要是有话——不是祷告的话，坐下说也一样。\n（他看了一眼门。）这一个月村里的事，我一件都没听全。谁家的事我都听不见，只听见有人半夜从门前走过去。"
+        },
+        {
+          "now": "priest_invited_you(player)"
+        }
+      ]
+    },
+    {
+      "id": "priest_leaves_a_seat_when_you_ask_him_anything",
+      "meaning": "同上，但挂在「问他一件事」上（b7 实测：`{greet: $what}` 要玩家真的打招呼、还要说自己到了哪儿才会成立，只点「说话」不进来；所以给发现留两条路）",
+      "who": "char:old_priest",
+      "when": {
+        "heard": "{ask: $what}"
+      },
+      "if": [
+        {
+          "fact": "at($self, loc:chapel_altar)"
+        },
+        {
+          "any": [
+            {
+              "fact": "knows(player, secret:flag_taken)"
+            },
+            {
+              "fact": "knows(player, secret:village_notice_lies)"
+            },
+            {
+              "fact": "spoke_about_burnt_letter($self)"
+            }
+          ]
+        },
+        {
+          "fact": "not you_told_the_priest_about_the_village(player)"
+        },
+        {
+          "fact": "not knows(player, secret:kings_sleep)"
+        },
+        {
+          "fact": "not priest_invited_you(player)"
+        }
+      ],
+      "then": [
+        {
+          "say": "{answer nod: $what}",
+          "to": "player",
+          "text": "（他先答了你问的那一句——答得很短，像知道你要问的不止这个。）然后他把膝盖上那块布往旁边挪了挪，空出一块地方。\n你要是有话——不是祷告的话，坐下说也一样。这一个月村里的事，我一件都没听全。"
+        },
+        {
+          "now": "priest_invited_you(player)"
+        }
+      ]
+    },
+    {
+      "id": "priest_asks_who_took_the_flag_down",
+      "meaning": "你把村里的事说给他听了，也知道旗在恩德那儿：他不问国王，先问旗——因为旗是这个村子替城里担的那一个月",
+      "who": "char:old_priest",
+      "when": {
+        "heard": "{greet: $what}"
+      },
+      "if": [
+        {
+          "fact": "at($self, loc:chapel_altar)"
+        },
+        {
+          "fact": "you_told_the_priest_about_the_village(player)"
+        },
+        {
+          "fact": "knows(player, secret:flag_taken)"
+        },
+        {
+          "fact": "not knows(player, secret:kings_sleep)"
+        },
+        {
+          "fact": "not knows(player, secret:flag_other_version)"
+        },
+        {
+          "fact": "not priest_asked_about_the_flag(player)"
+        }
+      ],
+      "then": [
+        {
+          "say": "{greet frown: $what}",
+          "to": "player",
+          "text": "（你走近，他就把头抬起来了——他还记得你蹲下来说的那几句。）旗的事，你说到一半就停了。（他抬起一点眼睛。）谁摘的？\n（他等你答，然后才往下说。）我不是替那根旗问的。旗挂在那儿，是全村替城里担着这一个月——谁先把它摘了，谁就是先说「我们不担了」。\n（他停了停。）摘的人要是自己怕，那只是一个人怕。要是有人让他摘的——你回来跟我说这一句。我人一直跪在这儿。"
+        },
+        {
+          "now": "priest_asked_about_the_flag(player)"
+        }
+      ]
+    },
+    {
+      "id": "priest_asks_again_whether_anyone_put_the_flag_down",
+      "meaning": "他问过旗是谁摘的，你还没查回来：再见他只是催一句，并把话说明到「一个人怕自己摘，一群人怕就有人来教他怎么摘」——一次，不啰嗦",
+      "who": "char:old_priest",
+      "when": {
+        "heard": "{greet: $what}"
+      },
+      "if": [
+        {
+          "fact": "at($self, loc:chapel_altar)"
+        },
+        {
+          "fact": "you_told_the_priest_about_the_village(player)"
+        },
+        {
+          "fact": "priest_asked_about_the_flag(player)"
+        },
+        {
+          "fact": "not knows(player, secret:flag_other_version)"
+        },
+        {
+          "fact": "not knows(player, secret:kings_sleep)"
+        },
+        {
+          "fact": "not priest_waited_for_the_answer($self)"
+        }
+      ],
+      "then": [
+        {
+          "say": "{greet ponder: $what}",
+          "to": "player",
+          "text": "（他没有再问那个名字。）上回我让你问的那一句，问出来了吗？（他把手在膝上摊开，又合上。）我这二十一年看下来，一个人怕，他自己去摘；一群人怕，就有人来教他怎么摘。\n（他抬眼看你。）去问问那个摘旗的人，那几天跟谁说过话。"
+        },
+        {
+          "now": "priest_waited_for_the_answer($self)"
+        }
+      ]
+    },
+    {
+      "id": "priest_says_the_castle_moved_first",
+      "meaning": "你查出旗是城里来的人让摘的，再回来：他不再等，把那一夜说出来（不用掷骰）——两条路走到同一个事实，但这条路是被村子推开的",
+      "who": "char:old_priest",
+      "when": {
+        "heard": "{greet: $what}"
+      },
+      "if": [
+        {
+          "fact": "at($self, loc:chapel_altar)"
+        },
+        {
+          "fact": "you_told_the_priest_about_the_village(player)"
+        },
+        { "fact": "knows(player, secret:flag_other_version)"
+        },
+        {
+          "fact": "not knows(player, secret:kings_sleep)"
+        }
+      ],
+      "then": [
+        {
+          "say": "{greet sigh: $what}",
+          "to": "player",
+          "text": "（他把手里那块布叠起来，放在膝上，才开口。）城里来的人让他摘的。\n（他说完这句，先看你的脸，不是看你的手。）那个人是空着手来的，还是手里拿着东西？（他等了一下。）……不管拿着什么，那就不是恩德怕，是城里怕。\n（他把手放回膝上。）那我这儿就没有什么可瞒的了。\n收获节那天，是我送他到水边的。他跪下去，我在他后面三步远站着。水里有东西上来跟他说话——我听不见，只看见他的肩在抖。后来他自己站起来，走回岸上，一句话也没说，就再没醒过。那天下雨，一直下到今天。\n（他没有低头。）让恩德摘旗的那个人，跟那天夜里站在水边的那个人——我不敢说是一个。可我看着，是同一路的人。（他把手按在膝上。）你要再往下问，别在城堡里问。那儿的门都有耳朵。"
+        },
+        {
+          "now": "knows(player, secret:kings_sleep)"
+        },
+        {
+          "now": "priest_told_you_because_the_village_spoke_first(player)"
+        }
+      ]
+    },
+    {
+      "id": "priest_lays_the_letter_beside_the_flag",
+      "meaning": "同一件事，但玩家读过那半张残信：他多说一段——信是王上写的，收信的人叫玛尔塔，那天夜里水边还有一个穿宫里衣裳的人",
+      "who": "char:old_priest",
+      "when": {
+        "heard": "{greet: $what}"
+      },
+      "if": [
+        {
+          "fact": "at($self, loc:chapel_altar)"
+        },
+        {
+          "fact": "you_told_the_priest_about_the_village(player)"
+        },
+        { "fact": "knows(player, secret:flag_other_version)"
+        },
+        {
+          "fact": "spoke_about_burnt_letter($self)"
+        },
+        {
+          "fact": "not knows(player, secret:kings_sleep)"
+        }
+      ],
+      "then": [
+        {
+          "say": "{greet sigh: $what}",
+          "to": "player",
+          "text": "（他把手里那块布叠起来，放在膝上，又把那半张信的位置在心里摆了一下。）城里来的人让他摘的。\n（他说完这句，先看你的脸，不是看你的手。）那就不是恩德怕，是城里怕。\n（他把手放回膝上。）那我这儿就没有什么可瞒的了。收获节那天，是我送他到水边的。他跪下去，我在他后面三步远站着。水里有东西上来跟他说话——我听不见，只看见他的肩在抖。后来他自己站起来，走回岸上，一句话也没说，就再没醒过。\n（他抬眼看你。）你刚才读的那半张，是他写的。写完交给谁，我不知道。我知道的是，那天夜里还有一个人站在比我更靠水的地方，穿的是宫里人的衣裳。\n（停了一下。）我一辈子只做过两件不吭声的事：一件是在水边站着没拦，一件是让那个写信的人在我这儿写了半个晚上。你现在两件都知道了。"
+        },
+        {
+          "now": "knows(player, secret:kings_sleep)"
+        },
+        {
+          "now": "priest_told_you_because_the_village_spoke_first(player)"
+        }
+      ]
+    },
+    {
+      "id": "priest_says_nothing_new_about_the_village",
+      "meaning": "你把村里的事说给他听了，但手上没有旗、也没有那一夜：他不谈村子，只说他自己一直跪着——留一句方向，不催",
+      "who": "char:old_priest",
+      "when": {
+        "heard": "{greet: $what}"
+      },
+      "if": [
+        {
+          "fact": "at($self, loc:chapel_altar)"
+        },
+        {
+          "fact": "you_told_the_priest_about_the_village(player)"
+        },
+        {
+          "fact": "not knows(player, secret:flag_taken)"
+        },
+        {
+          "fact": "not knows(player, secret:kings_sleep)"
+        },
+        {
+          "fact": "not told_the_priest_he_was_right($self)"
+        }
+      ],
+      "then": [
+        {
+          "say": "{greet nod: $what}",
+          "to": "player",
+          "text": "（他看了你一会儿，没有站起来。）你说的这些，我记下了。（他把手在膝上放了放。）旗是谁摘的，你问过吗？\n（他往门口那边偏了偏头。）先去问这个。别的，你问了我也不答。"
+        },
+        {
+          "now": "told_the_priest_he_was_right($self)"
+        }
+      ]
+    },
+    {
+      "id": "priest_names_the_cut_of_the_sleeve",
+      "meaning": "把格里姆说的那句（给钱的人袖口有一道线）说给布兰：他认得那种裁法——是内廷的；并说出穿这种衣裳的人不会自己走到河边",
+      "who": "char:old_priest",
+      "when": {
+        "heard": "{tell: knows(char:ferryman, secret:boats_stopped)}"
+      },
+      "if": [
+        {
+          "fact": "at($self, loc:chapel_altar)"
+        },
+        {
+          "fact": "you_know_the_sleeve_had_a_line(player)"
+        },
+        {
+          "fact": "priest_told_you_because_the_village_spoke_first(player)"
+        }
+      ],
+      "then": [
+        {
+          "say": "{tell ponder: knows(char:ferryman, secret:boats_stopped)}",
+          "to": "player",
+          "text": "（他没有马上接话。）袖口那道线缝在里头——宫里的裁法，外人看着跟平常衣裳没两样。（他把手按回膝上。）穿那种衣裳的是办差的，不是主子。办差的人手会抖。"
+        }
+      ]
+    },
+    {
+      "id": "old_soldier_saw_the_priest_stand_in_the_doorway",
+      "meaning": "回声（客栈·后堂）：布兰这一个月没出过门，今天站在门槛上，一只脚在外头——不评价玩家",
+      "who": "char:old_soldier",
+      "when": {
+        "heard": "{greet: $what}"
+      },
+      "if": [
+        {
+          "any": [
+            {
+              "fact": "at($self, loc:inn)"
+            },
+            {
+              "fact": "at($self, loc:inn_back)"
+            }
+          ]
+        },
+        {
+          "fact": "priest_told_you_because_the_village_spoke_first(player)"
+        },
+        {
+          "fact": "not old_soldier_spoke_about_the_priest_in_the_doorway($self)"
+        }
+      ],
+      "then": [
+        {
+          "say": "{greet ponder: $what}",
+          "to": "player",
+          "text": "（他把杯子在桌上转了半圈。）布兰？他这一个月没出过礼拜堂的门。（他往窗外看了一眼。）今早我看见他站在门槛上，一只脚在外头，站了一会儿，又进去了。\n（他把杯子放下。）他年轻的时候也这么站。那时候他站完就走。"
+        },
+        {
+          "now": "old_soldier_spoke_about_the_priest_in_the_doorway($self)"
+        }
+      ]
+    }
+  ]
+}
+

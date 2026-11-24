@@ -25,8 +25,37 @@
       ]
     },
     {
+      "id": "zhou_says_why_he_has_to_go_now_when_asked_generally",
+      "meaning": "问「你怕什么」不点名（菜单第一项就是这一档）：同一层意思也要接得上——原来只有点名那条，默认问法听到的是生成的那句",
+      "who": "char:leaving_man",
+      "when": {
+        "heard": "{ask: fears($self, ?)}"
+      },
+      "if": [
+        {
+          "fact": "fears($self, dread:never_coming_back)"
+        },
+        {
+          "fact": "not zhou_said_why_he_must_go(player)"
+        },
+        {
+          "fact": "at(player, $place)"
+        }
+      ],
+      "then": [
+        {
+          "say": "{answer sigh: fears($self, dread:never_coming_back)}",
+          "to": "player",
+          "text": "（他把车辕上的绳子又绕了一圈。）车是我借的，明天就得还。（他往西边看了一眼。）我娘埋在村西边。这一走，明年清明没人替她添土。\n（他把手在衣襟上擦了擦。）怕什么？怕回不去。可回不去，也得回去。"
+        },
+        {
+          "now": "zhou_said_why_he_must_go(player)"
+        }
+      ]
+    },
+    {
       "id": "zhou_says_why_he_has_to_go_now",
-      "meaning": "问到老周怕什么（走了回不来）：他说清自己为什么非走不可",
+      "meaning": "问到老周怕什么（点名「走了就回不来」）：他说清自己为什么非走不可（点名那条更具体，玩家真点名时它赢）",
       "who": "char:leaving_man",
       "when": {
         "heard": "{ask: fears($self, dread:never_coming_back)}"
@@ -130,6 +159,77 @@
         },
         {
           "now": "you_saw_the_wheel_ruts(player)"
+        }
+      ]
+    },
+    {
+      "id": "the_grave_stone_is_read_once",
+      "meaning": "读过村西那块碑：世界记一笔「他看过这块碑了」——老周那边接的就是这一笔（碑不在可说的词表里，没法靠「告诉他」触发）",
+      "who": "item:mothers_grave",
+      "when": {
+        "saw": "player: read(on=$self)"
+      },
+      "if": [
+        {
+          "fact": "not you_read_the_grave(player)"
+        }
+      ],
+      "then": [
+        {
+          "now": "you_read_the_grave(player)"
+        }
+      ]
+    },
+    {
+      "id": "zhou_hears_you_went_out_to_the_grave",
+      "meaning": "玩家自己走到村西尽头、读过那块碑，再去找他：他说出碑是自己从矮墙上拆的、「周」刻得深是因为刻的时候手抖了，并托玩家路过时替她压一把草（碑不是「说得出」的东西——它不在可说的词表里，所以用「读过了」这个事实来触发）",
+      "who": "char:leaving_man",
+      "when": {
+        "heard": "{greet: $what}"
+      },
+      "if": [
+        {
+          "fact": "you_read_the_grave(player)"
+        },
+        {
+          "fact": "not zhou_heard_you_went_to_the_grave($self)"
+        }
+      ],
+      "then": [
+        {
+          "say": "{greet stare: $what}",
+          "to": "player",
+          "text": "（他把绳子从肩上放下来，放到一半停了。）西野那块碑——石头是我从矮墙上拆的，缺口我留着朝西，因为她一辈子没往东去过。\n（他把手在衣襟上擦了擦。）字也是我自己刻的。刻到最后一个，手抖了，所以那个「周」比别的深。\n（他抬眼看你。）你要是哪天路过，替她压一把草。不用多，一把就行。"
+        },
+        {
+          "now": "zhou_heard_you_went_to_the_grave($self)"
+        }
+      ]
+    },
+    {
+      "id": "the_grave_loses_its_keeper",
+      "meaning": "老周走之后再去村西尽头：碑前那束草还是他压的那一束，被风吹散了，没有人再来换",
+      "who": "loc:west_field_end",
+      "when": {
+        "saw": "player: wait(at=loc:west_field_end)"
+      },
+      "if": [
+        {
+          "fact": "zhou_left_with_the_cart(player)"
+        },
+        {
+          "fact": "not you_saw_the_grave_without_its_keeper(player)"
+        }
+      ],
+      "then": [
+        {
+          "say": "{tell: at(player, loc:west_field_end)}",
+          "to": "player",
+          "narration": true,
+          "text": "（碑前那束草还是他压的那一束，风把它吹散了一半，石头边上散着一小撮。没有人来换。碑上那个「周」在阴处，比旁边几个字深。）"
+        },
+        {
+          "now": "you_saw_the_grave_without_its_keeper(player)"
         }
       ]
     },

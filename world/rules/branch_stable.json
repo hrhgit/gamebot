@@ -25,6 +25,61 @@
       ]
     },
     {
+      "id": "bain_says_the_third_knot_is_not_his",
+      "meaning": "在马厩里打量那卷麻绳：贝恩说头两个结是他的（拴马、拖草），第三个不是——打这个结的人手上带水，他在这儿拴过东西，不在槽那边",
+      "who": "char:stable_hand",
+      "when": {
+        "saw": "$who: look(on=item:rope_coil)"
+      },
+      "if": [
+        {
+          "fact": "at($self, loc:castle_stables)"
+        },
+        {
+          "fact": "not you_know_the_third_knot(player)"
+        }
+      ],
+      "then": [
+        {
+          "say": "{tell: $who: look(on=item:rope_coil)}",
+          "to": "$who",
+          "narration": true,
+          "text": "（他伸手把那卷绳拿过去，翻了两下。）头两个结是我打的——拴马一个，拖草一个。（他把绳子转过来，指着第三个。）这个不是我。\n（他用拇指搓了搓那个结。）打这个结的人手上有水，绳子勒出来的印是湿的。他在这儿拴过东西，可不在槽那边——拴在门框上。"
+        },
+        {
+          "now": "you_know_the_third_knot(player)"
+        }
+      ]
+    },
+    {
+      "id": "bain_saw_whose_hand_tied_that_knot",
+      "meaning": "已经知道第三个结不是他的：他说那是谁——一个划船的人，半夜来的，拴完就走。他知道名字，但不说",
+      "who": "char:stable_hand",
+      "when": {
+        "heard": "{greet: $what}"
+      },
+      "if": [
+        {
+          "fact": "at($self, loc:castle_stables)"
+        },
+        {
+          "fact": "you_know_the_third_knot(player)"
+        },
+        {
+          "fact": "not bain_said_who_tied_it($self)"
+        }
+      ],
+      "then": [
+        {
+          "say": "{greet frown: $what}",
+          "to": "player",
+          "text": "（他往门口看了一眼，才开口。）半夜来的，一个人，身上有河底的味儿。他说他借个地方拴一下东西，拴完就松手，一夜就解。\n（他把手指在围裙上擦了擦。）那一夜之后，那一格就空了。（他停了停。）名字我知道。我不说——你也不要去问河边那个人，他会以为是我说的。"
+        },
+        {
+          "now": "bain_said_who_tied_it($self)"
+        }
+      ]
+    },    {
       "id": "bain_after_you_looked_at_the_empty_stall",
       "meaning": "玩家看过那一格之后再来：草是后来扫的——有人回来过；他托玩家路上遇见赶马的问一句",
       "who": "char:stable_hand",

@@ -49,12 +49,25 @@ for (const [id, person] of Object.entries(examples.characters ?? {})) {
       heard = trigger.replace(/^\{(refuse|agree):\s*player:/, (m, kind) => kind === 'agree' ? '{request: $self:' : '{request: $self:')
       reply = trigger.replace(/^\{(refuse|agree):\s*player:/, '{$1: $self:')
     }
+    // `?` 只能出现在 tell/ask/request 这些“有空可填”的句型里；greet / farewell / thank
+    // 是“你先开口”的那一下，解析器直接拒（`句型 greet 里不能用"?"`）。
+    // 数据里有人抄了 `{greet: at(player, ?)}`，生成出来就是四条死规则——这里统一换成变量。
+    if (/^\{(greet|farewell|thank)\b/.test(heard) && heard.includes('?')) {
+      heard = heard.replace(/at\(\s*player\s*,\s*\?\s*\)/g, 'at(player, $place)').replace(/\?/g, '$what')
+    }
     const rule = {
       id: `line_${id.split(':')[1]}_${kind}_${slug ? '' : 'x'}${Math.abs(hash(says)) % 1000}`,
       meaning: `${shape}：${says}`,
       who: id,
       when: { heard },
       then: [{ say: reply, text: says }],
+    }
+    // 「问知不知道某件事」的回答里要是把那条内情说出来了，世界就得认这个账——
+    // 否则玩家听过、又拿它去问别人时会被当成空手（a1-345 那条判据）。
+    const told = kind === 'know' ? /\{ask: knows\(char:[a-z_]+,\s*(secret:[a-z_]+)\)\}/.exec(heard) : null
+    if (told) {
+      rule.if = [{ fact: `not knows(player, ${told[1]})` }]
+      rule.then.push({ now: `knows(player, ${told[1]})` })
     }
     // 注意：要先算出真正的触发句（把 {answer:…} 翻成 {ask:…}）再去判“有人占了吗”，
     // 否则拿原始 trigger 去比，永远比不中——补出来的规则和手写那条同触发同条件数，后一条必死。

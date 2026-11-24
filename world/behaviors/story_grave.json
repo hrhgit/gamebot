@@ -1,0 +1,27 @@
+{
+  "about": "西野尽头的坟：老周他娘的坟。去过之后，衣摆上会沾着那种干草。",
+  "traits": {
+    "mothers_grave": {
+      "meaning": "西野尽头土里的一块石头，刻着姓和一个日子",
+      "menu": [
+        {
+          "label": "在坟前站一会儿",
+          "does": "stand_at_the_graveside"
+        }
+      ]
+    }
+  },
+  "actions": {
+    "stand_at_the_graveside": {
+      "meaning": "在坟前站一会儿，看碑前压着的那束干草",
+      "needs": [],
+      "changes": [
+        {
+          "now": "stood_at_the_graveside(player)"
+        }
+      ],
+      "event": "$actor: stand_at_grave(at=$target)",
+      "text": "（你在碑前站住。风从墙外面刮过来，草倒向西边。）\n碑前的土是新的，上面压着一束干草——不是这季节的草，是去年收下来、一直搁在屋里的那种。压得很整齐，压的人伸手按过，按出一小块平。\n（你退开的时候，衣摆上沾了两根。）"
+    }
+  }
+}

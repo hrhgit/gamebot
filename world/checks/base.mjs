@@ -573,10 +573,9 @@ async function sampleDialogue(api, route, listener) {
   const speech = await startSpeech()
   const ask = await selectOption(api, speech.state, 't:ask')
   const fear = await selectOption(api, ask.state, 'p:ask.fear')
-  const subject = await selectOption(api, fear.state, 'w0:player')
+  const subject = await selectOption(api, fear.state, `w0:${listener.slice('open:'.length)}`)
   const open = await selectOption(api, subject.state, 'w1:?')
-  observe('dialogue', open.text.split('\n').slice(1).some(line => /回答|「.*」/.test(line)),
-    '开放问句问了一个没有记录的事实，听不到回答')
+  observe('dialogue', open.replies?.length > 0, '开放恐惧问句没有收到回答')
   if (words(await api.choices(speech.state)).some(choice => choice.id === 't:thank')) {
     const thanks = await selectOption(api, speech.state, 't:thank')
     observe('dialogue', !words(await api.choices(thanks.state)).some(choice => choice.id === 'p:thank.give'),

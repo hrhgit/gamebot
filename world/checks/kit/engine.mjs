@@ -210,6 +210,8 @@ export async function openWorld(directory, { testChanges } = {}) {
         [label, number(state, `${key}(player)`)])),
       time: state.step, day: number(state, 'day(world)') || 1, hour: number(state, 'hour(world)'),
       stage: state.stage, stageName: stage?.name ?? stage?.title ?? state.stage,
+      // 说话菜单退回自带模块的次数：>0 说明“世界还活着、只是词变少了”，检查要能看见。
+      talkFellBack: state.talkFellBack ?? 0,
       memory: state.memory ?? {},
       ending: state.ending ?? state.facts.find(fact => fact.startsWith('ending(story:main, ending:'))
         ?.slice('ending(story:main, ending:'.length, -1) ?? null, facts: state.facts,

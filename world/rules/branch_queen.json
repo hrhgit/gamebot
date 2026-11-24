@@ -78,6 +78,9 @@
         },
         {
           "now": "queen_told_you_about_the_night(player)"
+        },
+        {
+          "now": "knows(player, secret:kings_last_words)"
         }
       ]
     },
@@ -103,6 +106,9 @@
         },
         {
           "now": "queen_told_you_about_the_night(player)"
+        },
+        {
+          "now": "knows(player, secret:kings_last_words)"
         }
       ]
     },
@@ -128,6 +134,9 @@
         },
         {
           "now": "queen_told_you_about_the_night(player)"
+        },
+        {
+          "now": "knows(player, secret:kings_last_words)"
         }
       ]
     },
@@ -217,6 +226,9 @@
         },
         {
           "fact": "not queen_told_you_to_keep_it(player)"
+        },
+        {
+          "fact": "not holder(item:queen_cloak, player)"
         }
       ],
       "then": [
@@ -227,6 +239,32 @@
         },
         {
           "now": "queen_told_you_to_keep_it(player)"
+        }
+      ]
+    },
+    {
+      "id": "branch_queen_will_not_take_that_promise_while_you_hold_it",
+      "meaning": "收场一（拿着袍子许诺的错位）：它已经在你手上，这句「不拿走」她不能收——先把东西放回去（review r3 试玩记下的第 2 条）",
+      "who": "char:queen",
+      "when": {
+        "heard": "{promise: not $speaker: take(thing=item:queen_cloak)}"
+      },
+      "if": [
+        {
+          "fact": "queen_told_you_about_the_night(player)"
+        },
+        {
+          "fact": "not queen_told_you_to_keep_it(player)"
+        },
+        {
+          "fact": "holder(item:queen_cloak, player)"
+        }
+      ],
+      "then": [
+        {
+          "say": "{tell: holder(item:queen_cloak, $speaker)}",
+          "to": "$speaker",
+          "text": "（她看着你手上那件袍子，没有点头。）它在你手上。（她把手放回门环上。）等它在椅子上，你再说这句话。"
         }
       ]
     },
@@ -417,6 +455,29 @@
       ]
     },
     {
+      "id": "branch_queen_maid_will_not_hold_the_cloak",
+      "meaning": "把外袍交给莉：她不敢接，双手缩回去（review 第 4 条：原来只走通用答谢）",
+      "who": "char:maid",
+      "when": {
+        "saw": "$who: give(to=$self, thing=item:queen_cloak)"
+      },
+      "if": [
+        {
+          "fact": "not queen_told_you_to_keep_it(player)"
+        }
+      ],
+      "then": [
+        {
+          "do": "$self: give(to=$who, thing=item:queen_cloak)"
+        },
+        {
+          "say": "{refuse: $self: take(thing=item:queen_cloak)}",
+          "to": "$who",
+          "text": "（她把两只手背到身后，没有接。）这个我不敢拿。（她往门口看了一眼，声音低下去。）她在门口站着呢。要给她，你自己给；要藏着，别让我看见。"
+        }
+      ]
+    },
+    {
       "id": "branch_queen_maid_sees_your_empty_hands",
       "meaning": "你替她担之后，莉看出来你把东西带走了",
       "who": "char:maid",
@@ -481,6 +542,64 @@
       ]
     },
     {
+      "id": "branch_queen_takes_it_back_when_you_hand_it_over",
+      "meaning": "她问「你从哪儿拿的」之后，把袍子递回去就是回答（review：递回去原来没有反应，只能把同一句再问一遍）",
+      "who": "char:queen",
+      "when": {
+        "saw": "$who: give(to=$self, thing=item:queen_cloak)"
+      },
+      "if": [
+        {
+          "fact": "queen_noticed_the_cloak(player)"
+        },
+        {
+          "fact": "not queen_told_you_about_the_night(player)"
+        }
+      ],
+      "then": [
+        {
+          "say": "{thank nod: $who: give(to=$self, thing=item:queen_cloak)}",
+          "to": "$who",
+          "text": "（她接过去，展开，看见肩上磨破的那一处。她用手指按了按。）从这儿拿的。除了这张椅子，它没在别处放过。（她把袍子叠回去，压在膝上。）那一夜他叫我把这件叠好，说他要穿它走。我叠了。第二天他就不起来了。"
+        },
+        {
+          "now": "queen_told_you_about_the_night(player)"
+        },
+        {
+          "now": "knows(player, secret:kings_last_words)"
+        }
+      ]
+    },
+    {
+      "id": "branch_queen_reads_the_answer_off_your_hands",
+      "meaning": "她问「你从哪儿拿的」之后，玩家说「在我手上/在谁手上」也算回答（review：这句原来落进「她没在听」）",
+      "who": "char:queen",
+      "when": {
+        "heard": "{tell: holder(item:queen_cloak, $who)}"
+      },
+      "if": [
+        {
+          "fact": "queen_noticed_the_cloak(player)"
+        },
+        {
+          "fact": "not queen_told_you_about_the_night(player)"
+        }
+      ],
+      "then": [
+        {
+          "say": "{answer: holder(item:queen_cloak, $who)}",
+          "to": "$speaker",
+          "text": "（她低头看你抱着的那一件。）在我椅子上。（她这才抬眼看你。）它在我椅子上放了一个多月，谁都没去动它。（她的声音低下去。）那一夜他叫我把这件叠好，说他要穿它走。我叠了。第二天他就不起来了。"
+        },
+        {
+          "now": "queen_told_you_about_the_night(player)"
+        },
+        {
+          "now": "knows(player, secret:kings_last_words)"
+        }
+      ]
+    },
+    {
       "id": "branch_queen_tells_the_night_by_the_cloak_when_asked",
       "meaning": "第二站（路一·问句）：拿着外袍来问，她把那一夜说出来",
       "who": "char:queen",
@@ -506,6 +625,9 @@
         },
         {
           "now": "queen_told_you_about_the_night(player)"
+        },
+        {
+          "now": "knows(player, secret:kings_last_words)"
         }
       ]
     },
@@ -535,6 +657,9 @@
         },
         {
           "now": "queen_told_you_about_the_night(player)"
+        },
+        {
+          "now": "knows(player, secret:kings_last_words)"
         }
       ]
     },
@@ -561,6 +686,9 @@
         },
         {
           "now": "queen_told_you_about_the_night(player)"
+        },
+        {
+          "now": "knows(player, secret:kings_last_words)"
         }
       ]
     },
@@ -587,6 +715,9 @@
         },
         {
           "now": "queen_told_you_about_the_night(player)"
+        },
+        {
+          "now": "knows(player, secret:kings_last_words)"
         }
       ]
     },
@@ -802,7 +933,38 @@
           "text": "（叠好的样子还在，是她前几天叠的。这几天没有人碰过它。）"
         }
       ]
-    },    {
+    },
+    {
+      "id": "branch_queen_the_chapel_keeps_where_she_knelt",
+      "meaning": "回声不留在原地：听过那一夜之后，城堡小教堂那两行跪过的印子自己会说话——不是评价玩家，是另一个地方还留着那件事",
+      "who": "loc:castle_chapel",
+      "when": {
+        "tick": true
+      },
+      "if": [
+        {
+          "fact": "at(player, loc:castle_chapel)"
+        },
+        {
+          "fact": "queen_told_you_about_the_night(player)"
+        },
+        {
+          "fact": "not you_read_the_kneeling_place(player)"
+        }
+      ],
+      "then": [
+        {
+          "say": "{tell: at($self, loc:castle_chapel)}",
+          "to": "player",
+          "narration": true,
+          "text": "（石台前面那两行跪过的印子，一行比另一行深。深的那一行旁边有一小片蜡，干净得像是被人用手擦过。）"
+        },
+        {
+          "now": "you_read_the_kneeling_place(player)"
+        }
+      ]
+    },
+    {
       "id": "branch_queen_no_one_kept_folding_it",
       "meaning": "玩家好几天没开这条线（第四天以后）：莉说出那件外袍已经不叠了——玩家不介入，世界自己也会走一点",
       "who": "char:maid",
@@ -839,9 +1001,288 @@
           "now": "queen_stopped_folding(player)"
         }
       ]
+    },
+    {
+      "id": "branch_queen_maid_points_up_the_tower_stair",
+      "meaning": "被挡回来的人要有一条不用她让路的路（试玩 34：玩家在门外跟伊瑟说了上百次话也没找到塔顶那条）；莉借着放托盘压低声音指一下塔梯",
+      "who": "char:maid",
+      "when": {
+        "heard": "{greet: $what}"
+      },
+      "if": [
+        {
+          "fact": "queen_had_you_watched(player)"
+        },
+        {
+          "fact": "not queen_lets_you_in(player)"
+        },
+        {
+          "fact": "not the_queen_opened_her_door(player)"
+        },
+        {
+          "fact": "not maid_told_you_about_the_stair(player)"
+        },
+        {
+          "fact": "at(char:queen, loc:queen_chamber_door)"
+        }
+      ],
+      "then": [
+        {
+          "say": "{greet nod: $what}",
+          "to": "$speaker",
+          "text": "（她端着托盘走近，借着放下的时候把声音压得很低。）塔梯上去是塔顶。塔顶上头那道门……通着夫人的屋子。（她直起身，退开半步，声音恢复成平常的那样。）我没跟您说什么。"
+        },
+        {
+          "now": "maid_told_you_about_the_stair(player)"
+        }
+      ]
+    },
+    {
+      "id": "branch_queen_hears_he_still_sleeps",
+      "meaning": "告诉她「奥德里克还睡着」（review r3 第 43 行）：她是他的妻子，这句她会听，不能再给「没在听」",
+      "who": "char:queen",
+      "when": {
+        "heard": "{tell: asleep(char:king)}"
+      },
+      "then": [
+        {
+          "say": "{tell: asleep(char:king)}",
+          "to": "$speaker",
+          "text": "（她把手从门环上拿开，过了好一会儿才放回去。）我知道。（她没有看你。）他睡着以后，这屋子里连风都停了。"
+        }
+      ]
+    },
+    {
+      "id": "branch_queen_hears_he_still_sleeps_after_the_granary",
+      "meaning": "她已经听你说过「他还睡着」，而你又在下面看见过那三年：这句话她能接得住，也留了一句不在这条走廊里说的余地（与 b7 的粮仓线对接，不替它开门）",
+      "who": "char:queen",
+      "when": {
+        "heard": "{tell: asleep(char:king)}"
+      },
+      "if": [
+        {
+          "fact": "you_saw_three_years_of_full(player)"
+        }
+      ],
+      "then": [
+        {
+          "say": "{tell: asleep(char:king)}",
+          "to": "$speaker",
+          "text": "（她把手从门环上拿开，过了好一会儿才放回去。）我知道。（她没有看你。）他睡着以后，这屋子里连风都停了。（她往走廊那头看了一眼，声音压得更低。）你在下面看见的那些，别在这条走廊里说。这走廊不隔音。"
+        }
+      ]
+    },
+    {
+      "id": "branch_queen_says_he_still_sleeps",
+      "meaning": "问她「他是不是还睡着」：不是点头复述，给她自己的说法（review r3 第 43 行）",
+      "who": "char:queen",
+      "when": {
+        "heard": "{ask: asleep(char:king)}"
+      },
+      "then": [
+        {
+          "say": "{answer: asleep(char:king)}",
+          "to": "$speaker",
+          "text": "（她点了一下头，很轻，像怕碰着什么。）睡着。没醒过。（她把手放回门环上。）你要是进去看，别出声。"
+        }
+      ]
+    },
+    {
+      "id": "branch_queen_says_which_door_is_open",
+      "meaning": "她让开之后那一步要落地（review r3 第 45 行）：往里是她的屋子（门菜单里「推门进去」），往北那道门她仍挡着",
+      "who": "loc:queen_chamber_door",
+      "when": {
+        "tick": true
+      },
+      "if": [
+        {
+          "fact": "at(player, loc:queen_chamber_door)"
+        },
+        {
+          "fact": "queen_lets_you_in(player)"
+        },
+        {
+          "fact": "at(char:queen, loc:queen_chamber_door)"
+        },
+        {
+          "fact": "not you_were_told_which_door(player)"
+        }
+      ],
+      "then": [
+        {
+          "say": "{tell: at(char:queen, loc:queen_chamber_door)}",
+          "to": "player",
+          "narration": true,
+          "text": "（门让开一道缝。往里是她的屋子——推开这道门就是；往北那一道，她的手还按在门环上。）"
+        },
+        {
+          "now": "you_were_told_which_door(player)"
+        }
+      ]
+    },
+    {
+      "id": "branch_queen_the_robe_is_here",
+      "meaning": "进屋那一拍接住外袍/窗台（review r3 第 45 行）：她没跟进来，能看的就是这两样",
+      "who": "loc:queen_chamber",
+      "when": {
+        "saw": "player: move(to=$self)"
+      },
+      "if": [
+        {
+          "fact": "at(char:queen, loc:queen_chamber_door)"
+        },
+        {
+          "fact": "not queen_noticed_the_cloak(player)"
+        },
+        {
+          "fact": "not you_stood_in_her_room(player)"
+        }
+      ],
+      "then": [
+        {
+          "say": "{tell: at(char:queen, loc:queen_chamber_door)}",
+          "to": "player",
+          "narration": true,
+          "text": "（门外传来她的声音：「看一眼就出来。」椅子上那件外袍叠着，窗台上排着一排烧完的蜡烛。）"
+        },
+        {
+          "now": "you_stood_in_her_room(player)"
+        }
+      ]
+    },
+    {
+      "id": "branch_queen_takes_the_seal_and_uses_it",
+      "meaning": "王印到王后手上（review r3 第 46 行）：先写清谁拿印、谁认它、权力怎么换手、昏睡那件事怎么收，再落结局；触发条件与 characters.json 那条相同",
+      "who": "char:queen",
+      "when": {
+        "saw": "$who: give(to=$self, thing=item:royal_seal)"
+      },
+      "if": [
+        {
+          "fact": "not ending(story:main, ending:new_ruler)"
+        }
+      ],
+      "then": [
+        {
+          "say": "{agree: $self: take(thing=item:royal_seal)}",
+          "to": "$who",
+          "text": "（她接过去，没有立刻收起来；把印翻过来看背面，拇指在印底一道浅痕上停住。）这道痕不是他刻的。（她这才抬眼看你。）印在他手上的时候，盖下去的每一样东西他都看过。"
+        },
+        {
+          "say": "{tell: asleep(char:king)}",
+          "to": "$who",
+          "narration": true,
+          "text": "（她走回门边，把印按在矮桌上，朝走廊里说：「去把队长叫来。北边那一层，今天就解开。」走廊尽头有人应了，脚步往下走。她回过头。）城门今天就开——路引明天再发，税吏回来，商路也回来。这件事从今天起我来扛。谁再问起他为什么睡，就说他还在睡；别的，我来答。（她把印收进袖子。）"
+        },
+        {
+          "now": "queen_lets_you_in(player)"
+        },
+        {
+          "now": "ending(story:main, ending:new_ruler)"
+        }
+      ]
+    },
+    {
+      "id": "branch_queen_the_courier_hears_she_came_down",
+      "meaning": "回声（不在城堡里）：从王城来的人只带了一句「顶层封了第四回」——玩家告诉他王后在大厅，他那句话就废了一半",
+      "who": "char:king_courier",
+      "when": { "heard": "{tell: at(char:queen, loc:castle_hall)}" },
+      "if": [
+        { "fact": "queen_will_speak_in_the_hall(player)" },
+        { "fact": "at(char:queen, loc:castle_hall)" },
+        { "fact": "not the_courier_knows_she_came_down(player)" }
+      ],
+      "then": [
+        {
+          "say": "{tell: at(char:queen, loc:castle_hall)}",
+          "to": "$speaker",
+          "text": "（他把那句话咽了回去，先问：）大厅？不是顶层？（他往北边看了一眼。）我走了两天两夜，就为了说「封了第四回」。（他停了一下，手指在袖口上掐着。）……她现在在大厅里。（他自己摇了摇头。）那这句话就不该由我说了。（他抬起眼看你。）你上去的时候，要是她问起王城那边的人，你就说：有个披斗篷的还站在岔口，把这句话背了四天，一个字没忘。"
+        },
+        { "now": "the_courier_knows_she_came_down(player)" }
+      ]
+    },
+    {
+      "id": "branch_queen_the_courier_recognises_the_cloak",
+      "meaning": "回声：「你替她担」之后，那件外袍在城外被一个从王城来的人认出来——他不问你怎么带出来的",
+      "who": "char:king_courier",
+      "when": { "heard": "{greet: $what}" },
+      "if": [
+        { "fact": "you_took_her_burden(player)" },
+        { "fact": "holder(item:queen_cloak, player)" },
+        { "fact": "not ending(story:main, ending:new_ruler)" },
+        { "fact": "not the_courier_saw_the_cloak(player)" }
+      ],
+      "then": [
+        {
+          "say": "{greet nod: $what}",
+          "to": "$speaker",
+          "text": "（他先看你的手，再看你抱着的那一件。）这件不是你的。（他往旁边让开半步。）里头那个袖口绣着小王冠——王城那边缝衣裳都这么缝，一针压一针。（他把声音压低。）我不问你怎么带出来的。我只想知道：它是被人拿出来的，还是被送出来的？（他摇头。）别答。这种话我带到下一个岔口，就变成另一件东西了。"
+        },
+        { "now": "the_courier_saw_the_cloak(player)" }
+      ]
+    },
+    {
+      "id": "branch_queen_the_courier_is_still_waiting",
+      "meaning": "世界自己走：玩家一直没碰这条线，那个从王城来的人还站在岔口，日子一天天过去——他答的仍是「封过四回」，但第四回已经卡在他出门那天（不用玩家做任何事）",
+      "who": "char:king_courier",
+      "when": { "heard": "{ask: knows(char:king_courier, secret:castle_sealed)}" },
+      "if": [
+        { "compare": "day", "of": "world", "op": ">=", "to": 5 },
+        { "fact": "not queen_told_you_about_the_night(player)" },
+        { "fact": "not you_took_her_burden(player)" },
+        { "fact": "not ending(story:main, ending:new_ruler)" },
+        { "fact": "not the_courier_is_still_waiting(player)" }
+      ],
+      "then": [
+        {
+          "say": "{answer: knows(char:king_courier, secret:castle_sealed)}",
+          "to": "$speaker",
+          "text": "（他把斗篷上的灰拍掉，又拍了一下。）封过四回。每一回我都记着时辰。（他往北边看了一眼。）我出门的时候，他们正在封第四回；我走到这个岔口，站了五天，第四回还没解。（不等你答。）再站两天，我连回去的路引都得当掉。"
+        },
+        { "now": "the_courier_is_still_waiting(player)" }
+      ]
+    },
+    {
+      "id": "branch_queen_the_courier_carries_another_sentence",
+      "meaning": "交王印之后：从王城来的人把那句背了四天的「封了第四回」换掉——这个结局在城外也有人读",
+      "who": "char:king_courier",
+      "when": { "heard": "{greet: $what}" },
+      "if": [
+        { "fact": "ending(story:main, ending:new_ruler)" },
+        { "fact": "queen_lets_you_in(player)" },
+        { "fact": "not the_courier_carries_another_sentence(player)" }
+      ],
+      "then": [
+        {
+          "say": "{greet nod: $what}",
+          "to": "$speaker",
+          "text": "（今天他先没有说那句话。他看你的靴子，看了很久。）你去过那一层了。（不是问。他把帽子摘下来，第一次露出整张脸。）封了四回——他把四根手指一根一根收回去。第四回我在这儿说了四天，没人接。（他把帽子捏在手里。）那我这句话没用了。我得带另一句回去：「门是她开的。」就这样写。他们要驳，自己来问。"
+        },
+        { "now": "the_courier_carries_another_sentence(player)" }
+      ]
+    },
+    {
+      "id": "branch_queen_the_courier_hears_he_still_sleeps",
+      "meaning": "回声：听过那一夜之后，把「王上还睡着」告诉从王城来的人——他带走另一句话，而且不问消息来路",
+      "who": "char:king_courier",
+      "when": { "heard": "{tell: asleep(char:king)}" },
+      "if": [
+        { "fact": "queen_told_you_about_the_night(player)" },
+        { "fact": "not you_told_the_courier_he_still_sleeps(player)" }
+      ],
+      "then": [
+        {
+          "say": "{tell: asleep(char:king)}",
+          "to": "$speaker",
+          "text": "（他听完，很久没有动。然后他把帽子往上推了一点。）还睡着。（他说得很轻，像在誊一遍。）这句话比「封了第四回」重。（他看你。）是你自己看出来的，还是里头有人告诉你的？（不等你答。）不管你是从哪儿知道的，我不说是你。（他把帽子压回去。）我这种人，能替人挡一句是一句。"
+        },
+        { "now": "you_told_the_courier_he_still_sleeps(player)" }
+      ]
     }
   ]
 }
+
+
 
 
 
