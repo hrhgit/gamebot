@@ -1025,6 +1025,9 @@
           "fact": "at(player, loc:market_west)"
         },
         {
+          "fact": "at($self, loc:market_west)"
+        },
+        {
           "fact": "not taesi_heard_the_child_pulled_through(player)"
         }
       ],
@@ -1053,6 +1056,9 @@
         },
         {
           "fact": "at(player, loc:market_west)"
+        },
+        {
+          "fact": "at($self, loc:market_west)"
         },
         {
           "fact": "not taesi_heard_the_cough(player)"
@@ -1166,6 +1172,9 @@
         },
         {
           "fact": "at(player, loc:herb_market)"
+        },
+        {
+          "fact": "at($self, loc:herb_market)"
         },
         {
           "fact": "not healer_noticed_the_empty_corner(player)"

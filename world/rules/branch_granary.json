@@ -1153,6 +1153,41 @@
           "now": "at(char:queen, loc:castle_hall)"
         }
       ]
+    },
+    {
+      "id": "granary_the_maid_answers_the_door_when_you_have_seen_the_page",
+      "meaning": "揭发·敲门那条入口：看过那一卷之后去敲王后的门（玩家最自然的动作，试玩 51 就是这么做的），莉隔着门看见你的脸，把那件事接过去、带你到大厅——门口那句「跟我说也一样」在敲门的动作上也成立",
+      "who": "char:maid",
+      "when": {
+        "saw": "player: knock(on=item:queen_door)"
+      },
+      "if": [
+        {
+          "fact": "you_saw_three_years_of_full(player)"
+        },
+        {
+          "fact": "not the_granary_is_public(player)"
+        }
+      ],
+      "then": [
+        {
+          "say": "{greet: at(player, loc:queen_chamber_door)}",
+          "to": "player",
+          "text": "（门里那句「谁？」还没落地，莉先从门边转过身来。）（她看见你的脸，把手里那只托盘换到另一只手上。）夫人，是我。（她压低声音，朝你说。）你是为那三页来的。（她朝门里看了一眼。）夫人说过：谁提这件事，就叫她。（她推门进去，门没有关严。）你在大厅等着。"
+        },
+        {
+          "now": "the_granary_is_public(player)"
+        },
+        {
+          "now": "steward_lost_the_hall(char:steward)"
+        },
+        {
+          "now": "city_learns_the_granary_is_empty(player)"
+        },
+        {
+          "now": "at(char:queen, loc:castle_hall)"
+        }
+      ]
     }
   ]
 }
