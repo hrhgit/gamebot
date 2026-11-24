@@ -37,10 +37,13 @@ export function lineOf(event: unknown, shorten = true): Line | undefined {
       return source === undefined || source === 'user' ? line('heard', display(textOf(data.content), 400)) : undefined
     }
     case 'assistant/message': return line('said', display(textOf(isObject(data.message) ? data.message.content : undefined), 700))
+    case 'tool/ptc-dispatch-start':
     case 'tool/call': {
+      if (data.name === 'run_code') return undefined
       const name = typeof data.name === 'string' ? data.name : '?'
       return line('call', `${name} ${display(typeof data.arguments === 'string' ? data.arguments : JSON.stringify(data.arguments ?? ''), 260)}`, name)
     }
+    case 'tool/ptc-dispatch': return line('result', display(textOf(data.content), 200))
     case 'tool/result': return line('result', display(textOf(isObject(data.message) ? data.message.content : undefined), 200))
     case 'turn/end': {
       const reason = isObject(data.reason) ? String(data.reason.kind ?? data.reason.type ?? JSON.stringify(data.reason)) : String(data.reason ?? '')

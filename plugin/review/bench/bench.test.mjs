@@ -1,11 +1,12 @@
 import assert from 'node:assert/strict'
-import { spawnSync } from 'node:child_process'
-import { cpSync, existsSync, mkdtempSync, mkdirSync, readFileSync, readdirSync, realpathSync, rmSync, symlinkSync, writeFileSync } from 'node:fs'
+import { spawn, spawnSync } from 'node:child_process'
+import { cpSync, existsSync, mkdtempSync, mkdirSync, readFileSync, readdirSync, realpathSync, renameSync, rmSync, symlinkSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { basename, dirname, join, relative, resolve, sep } from 'node:path'
-import { fileURLToPath } from 'node:url'
+import { createInterface } from 'node:readline'
+import { fileURLToPath, pathToFileURL } from 'node:url'
 import { after, before, test } from 'node:test'
-import { alternatives, execute, groupResults, makeRow, resultRecord, situation } from './actions.mjs'
+import { alternatives, branchEffect, execute, groupResults, makeRow, resultRecord, situation } from './actions.mjs'
 import { openWorld } from './kit-loader.mjs'
 import { actionSpec } from '../kit/index.mjs'
 import { installKit } from '../kit-install.mjs'
@@ -46,6 +47,41 @@ function run(cwd, entry, ...args) {
   })
 }
 const call = (cwd, ...args) => ok(run(cwd, 'bench', ...args))
+
+function serve(cwd, nodeFlags = [], limit = 64 * 1024, engineLimit = 32) {
+  const child = spawn(process.execPath, [...nodeFlags, join(bench, 'serve.mjs'), String(limit), String(engineLimit)], {
+    cwd, windowsHide: true, stdio: ['pipe', 'pipe', 'pipe'],
+  })
+  let stderr = ''
+  child.stderr.setEncoding('utf8').on('data', chunk => { stderr += chunk })
+  const wire = createInterface({ input: child.stdout, crlfDelay: Infinity })
+  const lines = wire[Symbol.asyncIterator]()
+  const done = new Promise((resolve, reject) => {
+    child.on('error', reject)
+    child.once('close', code => resolve(code))
+  })
+  let id = 0
+  async function request(cwd, frame) {
+    child.stdin.write(JSON.stringify({ id: ++id, cwd, ...frame }) + '\n')
+    const line = await lines.next()
+    assert.equal(line.done, false, stderr)
+    const { id: returned, ...result } = JSON.parse(line.value)
+    assert.equal(returned, id)
+    return result
+  }
+  return {
+    run: (cwd, ...args) => request(cwd, { args }),
+    drop: cwd => request(cwd, { type: 'drop' }),
+    async close({ kill = false } = {}) {
+      if (kill) child.kill()
+      else child.stdin.end()
+      const code = await done
+      assert.equal(stderr, '')
+      if (!kill) assert.equal(code, 0)
+    },
+  }
+}
+
 function ok(result) {
   assert.equal(result.status, 0, String(result.error ?? result.stderr))
   assert.equal(result.stderr, '')
@@ -111,6 +147,208 @@ after(() => {
   rmSync(actual, { recursive: true, force: true })
 })
 
+testWorlds('常驻协议与逐条 CLI 输出一致，支持相对路径、换目录和杀掉后从磁盘继续', async ({ directory, engine, temp }) => {
+  const cliDir = join(temp, 'serve-cli')
+  const player = join(temp, 'serve-player')
+  const other = join(temp, 'serve-other')
+  const snapshot = join(temp, 'serve-start.json')
+  for (const dir of [cliDir, player, other]) mkdirSync(dir)
+  writeJSON(snapshot, engine.start(1).state)
+  const flags = ['--permission', ...[temp, directory, bench].map(dir => `--allow-fs-read=${dir}`),
+    `--allow-fs-write=${player}`, `--allow-fs-write=${other}`]
+  let worker = serve(other, flags)
+  // Screen IDs are random in both entry points, while the index and all text must match.
+  const screen = text => text.replace(/^  [a-f0-9]{8}(-[a-z0-9]+  )/gm, '  <screen>$1')
+  async function compare(args, workerArgs = args, cwd = player, cliCwd = cliDir) {
+    const cli = run(cliCwd, 'bench', ...args)
+    assert.ifError(cli.error)
+    const result = await worker.run(cwd, ...workerArgs)
+    assert.deepEqual({ ...result, stdout: screen(result.stdout) },
+      { code: cli.status, stdout: screen(cli.stdout), stderr: cli.stderr })
+    return [cli.stdout, result.stdout]
+  }
+  try {
+    const [first, second] = await compare(['start', '--world', relative(player, directory),
+      '--from', relative(player, snapshot), '--mode', 'experience'])
+    await compare(['scene'], ['scene'], other, other)
+    await compare(['scene'])
+    await worker.close({ kill: true })
+    worker = serve(other, flags)
+    await compare(['scene'])
+    await compare(['do', optionIn(first, '小蒂')], ['do', optionIn(second, '小蒂')])
+    assert.deepEqual(readJSON(join(player, 'checkpoints', '1.json')), readJSON(join(cliDir, 'checkpoints', '1.json')))
+    await compare(['note', 'done', '已经走过一遍。'])
+    await compare(['do', 'bad-id'])
+    await compare(['scene'])
+    assert.equal(readFileSync(join(player, 'summary.md'), 'utf8'), '已经走过一遍。\n')
+  } finally { await worker.close() }
+}, [play])
+
+testWorlds('常驻路径检查在一条命令内复用目录解析，并在下条命令重新拒绝联接', async ({ directory, temp }) => {
+  const home = join(temp, 'serve-paths')
+  const player = join(home, 'player')
+  const moved = join(temp, 'serve-paths-moved')
+  const calls = join(temp, 'serve-native-paths.jsonl')
+  mkdirSync(player, { recursive: true })
+  const preload = `
+    import fs from 'node:fs'
+    import { syncBuiltinESMExports } from 'node:module'
+    import { resolve } from 'node:path'
+    const realpath = fs.realpathSync
+    fs.realpathSync = Object.assign((path, ...args) => {
+      if (resolve(path) === ${JSON.stringify(player)}) fs.appendFileSync(${JSON.stringify(calls)}, '"player"\\n')
+      return realpath(path, ...args)
+    }, { native: realpath.native })
+    syncBuiltinESMExports()
+  `
+  const worker = serve(home, ['--import', 'data:text/javascript;base64,' + Buffer.from(preload).toString('base64')])
+  try {
+    const first = await worker.run(player, 'start', '--world', directory, '--mode', 'experience')
+    assert.equal(first.code, 0, first.stderr)
+    assert.deepEqual(readLines(calls), ['player'])
+    const second = await worker.run(player, 'scene')
+    assert.equal(second.code, 0, second.stderr)
+    assert.deepEqual(readLines(calls), ['player', 'player'])
+    renameSync(player, moved)
+    const saved = readFileSync(join(moved, 'session.json'), 'utf8')
+    symlinkSync(moved, player, 'junction')
+    const refused = await worker.run(player, 'scene')
+    assert.equal(refused.code, 1)
+    assert.match(refused.stderr, /符号链接|目录联接/)
+    assert.equal(readFileSync(join(moved, 'session.json'), 'utf8'), saved)
+    // 直接运行时，当前目录本身是联接仍照旧可用。
+    call(player, 'scene')
+  } finally { await worker.close() }
+}, [play])
+
+testWorlds('常驻协议按目录隔离引擎，支持丢弃和 LRU，并在每条命令后恢复启动目录', async ({ directory, temp }) => {
+  const [a, b, c, home] = ['serve-a', 'serve-b', 'serve-c', 'serve-home'].map(name => join(temp, name))
+  const kit = join(temp, 'serve-kit')
+  for (const dir of [a, b, c, home, kit]) mkdirSync(dir)
+  const cwdLog = join(temp, 'serve-cwd.jsonl')
+  const preload = `
+    import { appendFileSync } from 'node:fs'
+    const chdir = process.chdir
+    process.chdir = dir => {
+      chdir(dir)
+      appendFileSync(${JSON.stringify(cwdLog)}, JSON.stringify(process.cwd()) + '\\n')
+    }
+  `
+  writeFileSync(join(kit, 'selftest.mjs'), '')
+  writeFileSync(join(kit, 'index.mjs'), `
+    import { write, writeSync } from 'node:fs'
+    import { openGame as open } from ${JSON.stringify(new URL('../kit/index.mjs', import.meta.url).href)}
+    console.log('加载检查工具')
+    export async function openGame(world) {
+      console.log('打开游戏')
+      writeSync(1, '直接写输出\\n')
+      await new Promise((resolve, reject) =>
+        write(2, '直接写错误\\n', error => error ? reject(error) : resolve()))
+      console.warn('检查提示')
+      process.stderr.write('界'.repeat(9000))
+      process.stderr.write('\\n输出末尾\\n')
+      const engine = await open(world)
+      let restored = 0
+      return { ...engine, restore(snapshot) {
+        console.log('恢复 ' + ++restored)
+        return engine.restore(snapshot)
+      } }
+    }
+  `)
+  const worker = serve(home, ['--import', 'data:text/javascript;base64,' + Buffer.from(preload).toString('base64')], 4096, 2)
+  const assertHome = () => assert.equal(readLines(cwdLog).at(-1), realpathSync(home))
+  const start = async (dir, seed) => {
+    const result = await worker.run(dir, 'start', '--world', directory, '--kit', '../serve-kit',
+      '--mode', 'experience', '--seed', String(seed))
+    assertHome()
+    assert.equal(result.code, 0)
+    assert.match(result.stdout, new RegExp('会话开始 · experience · 种子 ' + seed))
+    assert.equal(readJSON(join(dir, 'session.json')).seed, seed)
+    return result
+  }
+  const scene = async (dir, restores, reopened = false) => {
+    const result = await worker.run(dir, 'scene')
+    assertHome()
+    assert.equal(result.code, 0)
+    assert.match(result.stdout, new RegExp((reopened ? '^打开游戏\\n直接写输出\\n' : '^') + '恢复 ' + restores + '\\n地点'))
+    assert.equal(result.truncated, reopened ? true : undefined)
+    return result.stdout.slice(result.stdout.indexOf('地点'))
+  }
+  try {
+    const first = await start(a, 1)
+    assert.match(first.stdout, /^加载检查工具\n打开游戏\n直接写输出\n会话开始/)
+    assert.match(first.stderr, /^界+\n输出末尾\n$/)
+    assert.ok(Buffer.byteLength(first.stderr) <= 4096)
+    assert.equal(first.truncated, true)
+    assert.match((await start(b, 2)).stdout, /^打开游戏\n/)
+    const aScene = await scene(a, 1)
+    const bScene = await scene(b, 1)
+    assert.equal(await scene(a, 2), aScene)
+    await start(c, 3)
+    assert.equal(await scene(a, 3), aScene)
+    assert.equal(await scene(b, 1, true), bScene)
+    const moved = join(temp, 'serve-a-removed')
+    renameSync(a, moved)
+    assert.deepEqual(await worker.drop(a), { code: 0, stdout: '', stderr: '' })
+    renameSync(moved, a)
+    assertHome()
+    assert.equal(await scene(a, 1, true), aScene)
+    assert.equal((await worker.run(a, 'invalid')).code, 1)
+    assertHome()
+  } finally { await worker.close() }
+}, [play])
+
+testWorlds('检查工具的 stdin 只返回 EOF，stdout 截断后保留末尾的选项', ({ directory, temp }) => {
+  const cwd = join(temp, 'serve-stdin')
+  const kit = join(temp, 'serve-stdin-kit')
+  mkdirSync(cwd)
+  mkdirSync(kit)
+  writeFileSync(join(kit, 'selftest.mjs'), '')
+  writeFileSync(join(kit, 'index.mjs'), `
+    import assert from 'node:assert/strict'
+    import { read, readFileSync, readSync } from 'node:fs'
+    import { stdin } from 'node:process'
+    import { openGame as open } from ${JSON.stringify(pathToFileURL(join(directory, 'checks/kit/index.mjs')).href)}
+    export async function openGame(world) {
+      for (const input of [process.stdin, stdin]) {
+        assert.equal(globalThis.isProtocolInput(input), false)
+        for await (const chunk of input) assert.fail('unexpected stdin: ' + chunk)
+      }
+      const bytes = Buffer.alloc(32)
+      assert.equal(readSync(0, bytes), 0)
+      assert.equal(readFileSync(0, 'utf8'), '')
+      await new Promise((resolve, reject) => read(0, bytes, (error, count) =>
+        error ? reject(error) : (assert.equal(count, 0), resolve())))
+      process.stdout.write(Buffer.from('开头不能保留\\n' + '字'.repeat(4096)))
+      process.stdout.write('尾部仍然可见\\n')
+      return open(world)
+    }
+  `)
+  const preload = `
+    const input = process.stdin
+    globalThis.isProtocolInput = stream => stream === input
+  `
+  const input = [
+    { id: 1, cwd, args: ['start', '--world', directory, '--kit', kit, '--mode', 'experience'] },
+    { id: 2, cwd, args: ['scene'] },
+  ].map(frame => JSON.stringify(frame) + '\n').join('')
+  const output = spawnSync(process.execPath, [
+    '--permission', ...[temp, directory, bench].map(dir => `--allow-fs-read=${dir}`), `--allow-fs-write=${cwd}`,
+    '--import', 'data:text/javascript;base64,' + Buffer.from(preload).toString('base64'),
+    join(bench, 'serve.mjs'), '4096',
+  ], { cwd, input, encoding: 'utf8', timeout: 15_000, windowsHide: true })
+  const [started, scene] = ok(output).trim().split(/\r?\n/).map(line => JSON.parse(line))
+  assert.equal(started.id, 1)
+  assert.equal(started.code, 0, started.stderr)
+  assert.equal(started.truncated, true)
+  assert.ok(Buffer.byteLength(started.stdout) <= 4096)
+  assert.doesNotMatch(started.stdout, /开头不能保留|\ufffd/u)
+  assert.match(started.stdout, /尾部仍然可见\n会话开始/)
+  assert.equal(scene.id, 2)
+  assert.equal(scene.code, 0, scene.stderr)
+  assert.equal(optionIn(started.stdout, '小蒂'), optionIn(scene.stdout, '小蒂'))
+}, [play])
+
 testWorlds('三个版本的持物子菜单和半句对话快照可原样载入和继续', async ({ engine: original, directory, temp }) => {
   const fresh = await openWorld(directory)
   const picked = wolfPick(original)
@@ -136,7 +374,6 @@ testWorlds('三个版本的三种指定骰子结果都写入会话并原样重�
     call(root, 'do', optionIn(screen, '硬闯'), '--want', want)
     const session = readJSON(join(root, 'session.json'))
     assert.equal(session.forcedDice, true)
-    assert.equal(session.interactions, 1)
     const [step] = session.steps
     assert.equal(step.forced, true)
     const roll = step.rolls.find(roll => roll.player)
@@ -218,18 +455,17 @@ testWorlds('三个版本的 go 首次被戈姆拦下，重复 find 不再尝试�
   const root = join(temp, 'blocked')
   call(root, 'start', '--world', directory, '--from', source)
   const arrived = call(root, 'go', '石桥·中段')
-  assert.match(arrived, /停下（被拦住、进入遭遇）。走了 1 步，过了 0 拍/)
+  assert.match(arrived, /停下（被拦住、进入遭遇）。过了 0 拍/)
   assert.match(arrived, /硬闯/)
   assert.match(arrived, /遭遇 · 戈姆（挡路）/)
   const session = readJSON(join(root, 'session.json'))
-  assert.equal(session.interactions, 0)
   assert.equal(session.steps.length, 1)
   assert.equal(session.steps[0].rolls.length, 0)
   assert.equal(session.steps[0].from, session.steps[0].to)
   const checkpoint = join(root, 'checkpoints', '1.json')
   const saved = readJSON(checkpoint)
   const found = call(root, 'find', '戈姆')
-  assert.match(found, /已在「戈姆」面前.*走了 0 步，过了 0 拍/)
+  assert.match(found, /已在「戈姆」面前.*过了 0 拍/)
   assert.equal(optionIn(found, '硬闯'), optionIn(arrived, '硬闯'))
   assert.deepEqual(readJSON(join(root, 'session.json')).steps, session.steps)
   assert.deepEqual(readJSON(checkpoint), saved)
@@ -247,7 +483,7 @@ testWorlds('三个版本的旧编号失效和体验模式限制', ({ directory, 
   const stale = run(root, 'bench', 'do', id)
   assert.equal(stale.status, 1)
   assert.match(stale.stderr, /已失效.*先用 scene/)
-  assert.equal(readJSON(join(root, 'session.json')).interactions, 1)
+  assert.equal(readJSON(join(root, 'session.json')).steps.length, 1)
 })
 
 testWorlds('三个版本的遭遇可展开全菜单或一个短编号，保留原快照', ({ directory, encounter, temp }) => {
@@ -256,6 +492,8 @@ testWorlds('三个版本的遭遇可展开全菜单或一个短编号，保留�
   writeJSON(source, encounter)
   const screen = call(root, 'start', '--world', directory, '--from', source)
   const hard = optionIn(screen, '硬闯')
+  const failed = optionIn(screen, '硬闯 · 失败')
+  assert.match(screen, /猜它的谜语 · 成功 \d/)
   const all = call(root, 'expand')
   assert.match(all, /展开 · 戈姆的遭遇菜单/)
   assert.match(all, /付过桥费 \/ .*铜币/)
@@ -268,13 +506,13 @@ testWorlds('三个版本的遭遇可展开全菜单或一个短编号，保留�
   assert.doesNotMatch(one, /猜它的谜语|付过桥费/)
   assert.deepEqual(readJSON(join(root, 'checkpoints', '0.json')), readJSON(source))
   assert.equal(readJSON(join(root, 'session.json')).steps.length, 0)
-  call(root, 'do', optionIn(one, '硬闯 · 失败'))
+  call(root, 'do', failed)
   assert.match(run(root, 'bench', 'expand', hard).stderr, /已失效/)
 })
 
 testWorlds('三个版本都保留第 25 步快照，缺少最新快照时续放', ({ engine, option, temp }) => {
   const root = join(temp, 'checkpoints')
-  const { context } = initSession(root, engine, { mode: 'inspect', board: { skipped: [], delivered: [] } })
+  const { context } = initSession(root, engine, { mode: 'inspect' })
   saveSession(context)
   for (let i = 0; i < 28; i++) {
     const selected = option(context.state, '看看自己')
@@ -310,82 +548,197 @@ testWorlds('verify 报出 play 与 fix、merge 的文字差异和无法载入的
   assert.match(unavailable.reason, /快照格式/)
 }, [fix, merge], [play])
 
-testWorlds('三个版本的黑板增量、查重和附议', ({ directory, temp }) => {
+testWorlds('三个版本的审查员只记自己的问题，看不到别人的', ({ directory, temp }) => {
   const round = join(temp, 'board')
   const alpha = join(round, 'players', 'alpha')
   const beta = join(round, 'players', 'beta')
-  const late = join(round, 'players', 'late')
-  mkdirSync(round)
-  appendLine(join(round, 'confirmed.jsonl'), { id: 'confirmed-1', title: '已确认的例子', place: '柳渡' })
   const intro = call(alpha, 'start', '--world', directory)
-  assert.match(intro, /已确认问题[\s\S]*已确认的例子/)
   const betaIntro = call(beta, 'start', '--world', directory)
-  const betaWait = optionIn(betaIntro, '在这儿站一会儿')
-  call(alpha, 'note', 'issue', optionIn(intro, '在这儿站一会儿'), '同类问题示例', '开局反馈')
+  call(alpha, 'note', 'issue', optionIn(intro, '在这儿站一会儿'), '同一处问题', '开局反馈')
   const [issue] = readLines(join(alpha, 'issues.jsonl'))
-  call(late, 'start', '--world', directory)
-  assert.doesNotMatch(call(late, 'scene'), /黑板新增/)
-  call(late, 'note', 'same', issue.id)
-  assert.equal(readLines(join(late, 'issues.jsonl'))[0].shownOnBoard, false)
-  assert.match(call(beta, 'scene'), new RegExp(`黑板新增[\\s\\S]*${issue.id}`))
-  assert.doesNotMatch(call(beta, 'scene'), /黑板新增/)
-  const duplicate = run(beta, 'bench', 'note', 'issue', betaWait, '新标题', '同动作')
-  assert.equal(duplicate.status, 1)
-  assert.match(duplicate.stderr, /note same/)
-  call(beta, 'note', 'same', issue.id, '我也看到了')
-  assert.equal(readLines(join(beta, 'issues.jsonl'))[0].shownOnBoard, true)
-  call(beta, 'note', 'issue', betaWait, '另一情况', '条件不同', '--new')
-  assert.equal(readLines(join(beta, 'issues.jsonl')).length, 2)
+  assert.doesNotMatch(call(beta, 'scene'), new RegExp(issue.id))
+  call(beta, 'note', 'issue', optionIn(betaIntro, '在这儿站一会儿'), '同一处问题', '同一个动作')
+  assert.equal(readLines(join(beta, 'issues.jsonl')).length, 1)
+  assert.match(run(beta, 'bench', 'note', 'same', issue.id).stderr, /记录命令不认识/)
+  assert.equal(run(beta, 'bench', 'note', 'issue', 'here', '标题', '详情', '--new').status, 1)
 })
 
-testWorlds('三个版本的戈姆硬闯结果各占一项，按标识派发，覆盖区分走过与展开', ({ directory, engine, encounter, option, temp }) => {
-  const round = join(temp, 'frontier')
-  const root = join(round, 'players', 'reviewer')
-  const source = join(temp, 'encounter.json')
+testWorlds('石桥的其他过法自动分档，只派发真分叉', ({ directory, encounter, temp }) => {
+  const round = join(temp, 'bridge-forks')
+  const root = join(round, 'players', 'p01')
+  const source = join(temp, 'bridge-forks.json')
   writeJSON(source, encounter)
   const screen = call(root, 'start', '--world', directory, '--from', source)
-  const expanded = call(root, 'expand', '戈姆')
-  const failed = optionIn(expanded, '硬闯 · 失败')
-  call(root, 'note', 'branch', failed, '测试失败后的台词')
-  call(root, 'note', 'branch', failed, '同一结果')
-  call(root, 'do', optionIn(screen, '硬闯'), '--want', 'failure')
-  assert.equal(readLines(join(root, 'branches.jsonl')).filter(row => row.automatic).length, 2)
-  const [registered] = readLines(join(root, 'branches.jsonl'))
+  const output = call(root, 'do', optionIn(screen, '付过桥费 / 铜币×3 · 成功'))
+  const branches = readLines(join(root, 'branches.jsonl'))
+  assert.equal(branches.length, 5)
+  assert.ok(branches.every(row => row.group.id === branches[0].group.id && row.group.outcome === 'success' &&
+    row.group.option === '付过桥费 / 铜币×3'))
+  const retry = branches.find(row => row.kind === 'dice')
+  assert.equal(retry.want, 'partial')
+  assert.equal(retry.fork, 'retry')
+  assert.match(output, /其他走法 · 付过桥费 \/ 铜币×3 · 勉强 · 还能再选原来那项\r?\n/)
+  const facts = branches.find(row => row.option.label === '硬闯')
+  assert.equal(facts.fork, 'facts')
+  assert.ok(facts.echo.length > 0)
+  const differences = [...facts.facts.added, ...facts.facts.removed]
+  assert.ok(differences.length > 0 && differences.every(fact => !fact.startsWith('at(char:')))
+  const fork = branches.find(row => row.option.label === '付过桥费 / 一块黑面包')
+  assert.equal(fork.kind, 'closed')
+  assert.equal(fork.fork, 'options')
+  assert.equal(fork.want, undefined)
+  assert.ok(existsSync(join(root, fork.snapshot)))
+  assert.ok(branches.filter(row => row !== fork).every(row => row.snapshot === undefined))
+  assert.deepEqual(readdirSync(join(root, 'snapshots')), [basename(fork.snapshot)])
+  assert.match(output, new RegExp(`之后能做的事不同 · 自动登记分支 ${fork.id}`))
+  const queue = ok(run(round, 'frontier', '--round', round))
+  assert.match(queue, /^待派 1 个局面/m)
+  assert.match(queue, new RegExp(fork.id))
+  assert.doesNotMatch(queue, new RegExp(`${retry.id}|${facts.id}`))
+  const other = join(round, 'players', 'p02')
+  const otherScreen = call(other, 'start', '--world', directory, '--from', source)
+  call(other, 'do', optionIn(otherScreen, '付过桥费 / 一块黑面包（自然掷骰）'))
+  assert.doesNotMatch(ok(run(round, 'frontier', '--round', round)), new RegExp(fork.id))
+  const manual = run(root, 'bench', 'note', 'branch', 'unused', '手动登记')
+  assert.equal(manual.status, 1)
+  assert.match(manual.stderr, /记录命令不认识/)
+  assert.doesNotMatch(manual.stderr, /branch/)
+})
+
+testWorlds('在石桥选物子菜单落子，也登记上一级消失的过法', ({ directory, encounter, temp }) => {
+  const root = join(temp, 'bridge-submenu')
+  const source = join(temp, 'bridge-submenu.json')
+  writeJSON(source, encounter)
+  call(root, 'start', '--world', directory, '--from', source)
+  const refs = readJSON(join(root, 'session.json')).screen.refs
+  const [pay] = Object.entries(refs).find(([, ref]) => ref.option.path.length === 1 && ref.option.label === '付过桥费')
+  const submenu = call(root, 'do', pay)
+  call(root, 'do', optionIn(submenu, '铜币×3 · 成功'))
+  const branches = readLines(join(root, 'branches.jsonl'))
+  const hard = branches.find(row => row.kind === 'closed' && row.option.label === '硬闯')
+  assert.equal(hard.group.option, '铜币×3')
+  assert.deepEqual(hard.option.path.map(choice => choice.label), ['取消', '硬闯'])
+}, [play])
+
+testWorlds('同一步同后果的分档分别记录，走过一种仍可派另一种', ({ directory, encounter, temp }) => {
+  const round = join(temp, 'bridge-same-effect')
+  const source = join(temp, 'bridge-same-effect.json')
+  writeJSON(source, encounter)
+  function cross(name, outcome) {
+    const root = join(round, 'players', name)
+    const screen = call(root, 'start', '--world', directory, '--from', source)
+    call(root, 'do', optionIn(screen, `付过桥费 / 一块黑面包 · ${outcome}`))
+    return root
+  }
+  const root = cross('p01', '成功')
+  const rows = readLines(join(root, 'branches.jsonl')).filter(row => row.kind === 'dice')
+  assert.deepEqual(rows.map(row => row.want), ['failure', 'partial'])
+  assert.ok(rows.every(row => row.fork === 'options'))
+  assert.deepEqual(...rows.map(row => branchEffect(row.result.diff)))
+  const walked = cross('p02', '失败')
+  assert.deepEqual(readJSON(join(walked, 'session.json')).steps[0].effect, branchEffect(rows[0].result.diff))
+  const queue = ok(run(round, 'frontier', '--round', round))
+  assert.doesNotMatch(queue, new RegExp(rows[0].id))
+  assert.match(queue, new RegExp(rows[1].id))
+}, [play])
+
+testWorlds('事实回应试演抛错时仍提交实际动作，留下的快照都有记录', ({ directory, engine, encounter, option, temp }) => {
+  const root = join(temp, 'probe-error')
+  const source = join(temp, 'probe-error.json')
+  const kit = join(temp, 'probe-kit')
+  writeJSON(source, encounter)
+  mkdirSync(kit)
+  const alternate = execute(engine, encounter, option(encounter, '硬闯'))
+  writeFileSync(join(kit, 'selftest.mjs'), '')
+  writeFileSync(join(kit, 'index.mjs'), `
+    import { openGame as open } from ${JSON.stringify(new URL('../kit/index.mjs', import.meta.url).href)}
+    export async function openGame(world) {
+      const engine = await open(world)
+      return { ...engine, execute(state, ...args) {
+        if (engine.proof(state) === ${JSON.stringify(engine.proof(alternate.state))}) throw new Error('注入回应试演异常')
+        return engine.execute(state, ...args)
+      } }
+    }
+  `)
+  const screen = call(root, 'start', '--world', directory, '--from', source, '--kit', kit)
+  const id = optionIn(screen, '付过桥费 / 铜币×3 · 成功')
+  const ref = readJSON(join(root, 'session.json')).screen.refs[id]
+  const actual = execute(engine, encounter, ref.option, { want: ref.want, rollAt: ref.rollAt })
+  const output = call(root, 'do', id)
+  assert.ok(output.includes(actual.text))
+  const [step] = readJSON(join(root, 'session.json')).steps
+  assert.equal(step.proof, engine.proof(actual.state))
+  const rows = readLines(join(root, 'branches.jsonl'))
+  assert.ok(rows.some(row => row.kind === 'closed' && row.fork === 'options'))
+  assert.ok(rows.every(row => row.option.label !== '硬闯'))
+  assert.deepEqual(readdirSync(join(root, 'snapshots')), rows.flatMap(row => row.snapshot ? [basename(row.snapshot)] : []).sort())
+}, [play])
+
+testWorlds('石桥按关口结果跨会话去重，排除走过的结果并说明派发来历', ({ directory, engine, encounter, temp }) => {
+  const round = join(temp, 'frontier')
+  const source = join(temp, 'encounter.json')
+  writeJSON(source, encounter)
+  const hurt = structuredClone(encounter)
+  hurt.data.numbers['health(player)'] = 9
+  const secondSource = join(temp, 'encounter-hurt.json')
+  writeJSON(secondSource, hurt)
+  function cross(name, want, from = source) {
+    const root = join(round, 'players', name)
+    const screen = call(root, 'start', '--world', directory, '--from', from)
+    call(root, 'do', optionIn(screen, '硬闯'), '--want', want)
+    return root
+  }
+  const root = cross('p01', 'failure')
+  const other = cross('p02', 'failure', secondSource)
+  const registered = readLines(join(root, 'branches.jsonl')).find(row => row.kind === 'dice' && row.want === 'success')
+  const otherLog = join(other, 'branches.jsonl')
+  const otherRows = readLines(otherLog)
+  const second = otherRows.find(row => row.kind === 'dice' && row.want === 'success')
+  assert.equal(registered.fork, 'place')
+  assert.equal(second.fork, 'place')
+  const healthAtSuccess = (state, row) => engine.view(execute(engine, state, row.option, { recorded: row.result }).state).health
+  assert.notEqual(healthAtSuccess(encounter, registered), healthAtSuccess(hurt, second))
+  const legacy = otherRows.find(row => row.kind === 'dice' && row.want === 'partial')
+  delete legacy.fork
+  delete legacy.kind
+  writeFileSync(otherLog, otherRows.map(row => JSON.stringify(row)).join('\n') + '\n')
   appendLine(join(root, 'branches.jsonl'), { ...registered, id: '错配登记',
     result: { ...registered.result, text: '与真实反馈无关' } })
   appendLine(join(root, 'branches.jsonl'), { ...registered, id: '菜单错配',
     result: { ...registered.result, menu: { ...registered.result.menu, choices: [] } } })
   const queue = ok(run(round, 'frontier', '--round', round))
+  ok(run(round, 'frontier', '--round', round, '--report'))
+  assert.equal(readFileSync(join(round, 'reports/frontier.txt'), 'utf8').trim(), queue.trim())
   assert.match(queue, /^待派 3 个局面/m)
   assert.match(queue, /和登记时不一致（2 项）\n错配登记 · 硬闯\n菜单错配 · 硬闯/)
-  assert.match(queue, /^F[\da-f]{16}.*失败.*2 条同局面记录/m)
-  const success = /^\s*(F[\da-f]{16}).*桥头·北岸.*硬闯 · 成功.*生命 10/m.exec(queue)?.[1]
-  const partial = /^\s*(F[\da-f]{16}).*桥头·北岸.*硬闯 · 勉强.*生命 7/m.exec(queue)?.[1]
+  const success = /^(F[\da-f]{16}).*桥头·北岸.*硬闯 · 成功.*2 条同关口结果/m.exec(queue)?.[1]
+  const partial = /^(F[\da-f]{16}).*桥头·北岸.*硬闯 · 勉强.*2 条同关口结果/m.exec(queue)?.[1]
   assert.ok(success && partial && success !== partial)
   assert.equal(run(round, 'frontier', '--round', round, '--assign', '1', 'wrong').status, 1)
-  const newBranch = initSession(join(round, 'players', 'extra'), engine, { mode: 'inspect', state: encounter }).context
-  const otherAction = option(encounter, '跟它讲道理')
-  branchNote(newBranch, { option: otherAction, want: 'failure' }, '列出局面后才新增的失败',
-    execute(engine, encounter, otherAction, { want: 'failure' }))
-  appendLine(join(round, 'confirmed.jsonl'), { id: 'confirmed-2', title: '派发前的确认' })
+  cross('p03', 'success')
+  assert.doesNotMatch(ok(run(round, 'frontier', '--round', round)), new RegExp(success))
+  assert.equal(run(round, 'frontier', '--round', round, '--assign', success, 'already-walked').status, 3)
   assert.match(ok(run(round, 'frontier', '--round', round, '--assign', partial, 'next')), /已把局面.*派给 next/)
   const pending = ok(run(round, 'frontier', '--round', round))
-  assert.match(pending, /待派 3 个局面，已派 1 个/)
-  assert.match(pending, new RegExp(success))
+  assert.match(pending, /待派 1 个局面，已派 1 个/)
   assert.doesNotMatch(pending, new RegExp(partial))
   const next = readJSON(join(round, 'players', 'next', 'session.json'))
-  assert.equal(next.interactions, 0)
+  assert.equal(next.steps.length, 0)
   assert.equal(next.origin.forcedDice, true)
+  assert.equal(next.origin.situationVersion, 5)
+  assert.equal(run(round, 'frontier', '--round', round, '--assign', partial, 'already-assigned').status, 3)
   assert.equal(engine.view(engine.restore(readJSON(join(round, 'players', 'next', 'checkpoints', '0.json')))).health, 7)
-  assert.match(call(join(round, 'players', 'next'), 'scene'), /已确认问题[\s\S]*派发前的确认/)
-  assert.doesNotMatch(call(join(round, 'players', 'next'), 'scene'), /已确认问题/)
+  const first = call(join(round, 'players', 'next'), 'scene')
+  assert.equal(first.split(/\r?\n/, 1)[0], next.origin.why)
+  assert.match(next.origin.why, /石桥·南段.*硬闯 · 勉强.*硬闯 · 失败.*桥头·北岸/)
+  assert.match(call(join(round, 'players', 'next'), 'scene'), /^地点 ·/)
   const savedNext = join(round, 'players', 'next', 'session.json')
   const migrated = readJSON(savedNext)
   const old = { ...migrated.origin, branchKey: 'old-key', situationVersion: undefined }
   writeJSON(savedNext, { ...migrated, origin: old })
   writeJSON(join(round, 'assigned.json'), { 'old-key': old })
   assert.doesNotMatch(ok(run(round, 'frontier', '--round', round)), new RegExp(partial))
-  assert.match(ok(run(round, 'coverage', '--round', round)), /硬闯 · 成功 0\/1、勉强 0\/1、失败 1\/1/)
+  assert.match(ok(run(round, 'coverage', '--round', round)), /硬闯 · 走过 成功、失败 · 展开 成功、勉强、失败/)
 })
 
 testWorlds('stages 在三个版本自行找到全部起点，每条路线可逐步重放', ({ directory, engine: world, temp }) => {
@@ -562,7 +915,7 @@ testWorlds('fix 和 merge 在涉水前停步，旁白可继续，人物开口即
   const root = join(temp, 'lake')
   call(root, 'start', '--world', directory, '--from', source)
   const output = call(root, 'go', '静湖·湖心岛')
-  assert.match(output, /蹚过去.*\n停下（下一步需要掷骰，请用 do 选择）。走了 0 步，过了 0 拍/)
+  assert.match(output, /蹚过去.*\n停下（下一步需要掷骰，请用 do 选择）。过了 0 拍/)
   assert.deepEqual(readJSON(join(root, 'checkpoints', '0.json')), readJSON(source))
 
   const narrated = await openWorld(directory, { testChanges: { narration: '这是旁白。「引号也是旁白。」' } })
@@ -601,7 +954,7 @@ testWorlds('fix 和 merge 只计完成的人物行为，保留同拍昏倒前的
   saveSession(context)
   const report = ok(run(round, 'coverage', '--round', round))
   assert.match(report, /到过的地方（2\//)
-  assert.match(report, /小蒂 · 打量 1/)
+  assert.match(report, /小蒂 · 打量/)
   function suggestNoInteraction(text) {
     assert.match(text, /人物互动\n  无/)
     assert.doesNotMatch(text, /你 · 看看自己/)
@@ -615,7 +968,8 @@ testWorlds('三个版本的自动分支只在会话提交后可见，补写也�
   saveSession(context)
   const hard = option(encounter, '硬闯')
   const result = execute(engine, encounter, hard, { want: 'success' })
-  const id = branchNote(context, { option: hard, want: 'success' }, '待提交的示例', result, true)
+  const id = branchNote(context, { option: hard, want: 'success', fork: 'place', kind: 'dice', reason: '待提交的示例',
+    result: resultRecord(engine, encounter, result) })
   assert.deepEqual(roundRecords(round, 'branches.jsonl'), [])
   recordStep(context, hard, execute(engine, encounter, hard, { want: 'failure' }), 'do')
   saveSession(context)
@@ -710,7 +1064,7 @@ test('merge 从种子 1 连续 find 戈姆并指定硬闯成功', { skip: missin
   }
   assert.match(screen, /遭遇 · 戈姆（挡路）/)
   const before = readJSON(join(root, 'session.json'))
-  assert.match(call(root, 'find', '戈姆'), /已在「戈姆」面前.*走了 0 步/)
+  assert.match(call(root, 'find', '戈姆'), /已在「戈姆」面前.*过了 0 拍/)
   assert.deepEqual(readJSON(join(root, 'session.json')).steps, before.steps)
   assert.match(call(root, 'do', optionIn(screen, '硬闯'), '--want', 'success'), /地点 · 桥头·北岸/)
   const last = readJSON(join(root, 'session.json')).steps.at(-1)
@@ -778,7 +1132,7 @@ test('临时 merge 缺少可观测的实际分档时，保留自然行动并说�
   assert.equal(refused.status, 1)
   assert.match(refused.stderr, /请去掉 --want/)
   assert.match(call(root, 'do', hard), /判定分档仅按骰子与数值推算/)
-  assert.match(ok(run(round, 'coverage', '--round', round)), /分档待核实 1\/1/)
+  assert.match(ok(run(round, 'coverage', '--round', round)), /走过 分档待核实 · 展开 分档待核实/)
 })
 
 testWorlds('同一步数但来自另一条路线的快照会被拒绝', ({ directory, engine, option, temp }) => {

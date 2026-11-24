@@ -50,7 +50,7 @@ export async function archiveReview(request: Pick<ReviewRequest, 'workDir' | 'ro
     mayHaveStaged = true
     await run(['add', '-A', '--', '.'])
     if (await staged()) {
-      const subject = `审查前存档：第 ${round} 轮（成员步数 ${archive.steps}，规则 ${baseline?.counted ?? '未知'} 条）`
+      const subject = `审查前存档：第 ${round} 轮（规则 ${baseline?.counted ?? '未知'} 条）`
       await run(['-c', 'core.hooksPath=/dev/null', 'commit', '--only', '-m', subject, '--', '.'])
       const hash = await run(['rev-parse', '--short', 'HEAD'])
       message = `审查前存档第 ${round} 轮：${hash.trim()}。`

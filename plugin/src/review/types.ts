@@ -4,7 +4,7 @@ export interface ReviewOptions {
   reviewParallel: number
   reviewMaxPlayers: number
   reviewMaxHours: number
-  reviewPlayerBudget: number
+  reviewRouteBatchSize: number
   reviewFixMinutes: number
   reviewGateRetries: number
   reviewStopSeconds: number
@@ -13,11 +13,11 @@ export interface ReviewOptions {
 }
 
 export const DEFAULT_REVIEW_OPTIONS: ReviewOptions = {
-  reviewParallel: 6,
-  reviewMaxPlayers: 40,
-  reviewMaxHours: 2,
-  reviewPlayerBudget: 60,
-  reviewFixMinutes: 90,
+  reviewParallel: 20,
+  reviewMaxPlayers: 0,
+  reviewMaxHours: 4,
+  reviewRouteBatchSize: 50,
+  reviewFixMinutes: 0,
   reviewGateRetries: 3,
   reviewStopSeconds: 60,
   reviewFixer: { provider: 'magpie-responses', model: 'codex/gpt-6.2-sol', effort: 'high' },
@@ -33,7 +33,6 @@ export interface ReviewSession {
   playMode?: 'experience' | 'inspect'
   startFile?: string
   assigned?: boolean
-  budget?: number
   roundSignal?: AbortSignal
 }
 

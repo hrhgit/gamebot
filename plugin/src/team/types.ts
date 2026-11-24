@@ -17,7 +17,15 @@ export type MemberState = 'working' | 'idle' | 'gone'
 
 export type BranchDestination = '独立' | '以后影响主线' | '直接通向结局'
 
-export interface BranchSubmission {
+export interface BranchClassification {
+  length: string
+  route: string
+  pacing: string
+  aftermath: string
+}
+
+/** Submissions saved before classification was introduced retain their original shape. */
+export interface BranchSubmission extends Partial<BranchClassification> {
   entry: string
   destination: BranchDestination
   impact?: string
@@ -47,6 +55,8 @@ export interface BranchRecord extends Branch { memberId: string; parent: string 
 
 export interface BranchReviewRequest {
   dir: string
+  workspaceDir: string
+  sessionTitle: string
   benchDir: string
   prompt: string
   model?: PoolModel
@@ -76,7 +86,7 @@ export interface ReviewRequest {
   teamDir: string
   branches: readonly BranchRecord[]
   baseline: CheckSummary | null
-  archive?: { steps: number; log(text: string): void }
+  archive?: { log(text: string): void }
   signal: AbortSignal
   progress?(value: ReviewProgress): void
 }
@@ -106,7 +116,7 @@ export interface ReviewOutcome {
 /** What the team needs from the program that actually runs the agents. */
 export interface TeamHost {
   /** Starts a fresh agent and returns the identity of its conversation. */
-  create(id: string): Promise<string>
+  create(id: string, signal?: AbortSignal): Promise<string>
   /** Copy the parent's current conversation into an independent member session. */
   fork?(parent: Member, child: Member, signal: AbortSignal): Promise<string>
   /** Start a fresh scoped agent and wait for it to stop, including on cancellation. */
@@ -150,10 +160,6 @@ export interface TeamOptions extends ReviewOptions {
   initialAgents: number
   /** The longest a member may sit in team_wait, in minutes. */
   waitMaxMinutes: number
-  /** Model steps the whole team may take after "start" before it stops by itself; 0 means no limit. */
-  maxSteps: number
-  /** Team-wide steps between checks for changes. */
-  checkEverySteps: number
   /** Count of valid non-example rules that ends a run; 0 disables it. */
   maxRules: number
   /** Each time the valid rule count passes another multiple of this, the members are asked to compare their work with LIGHT; 0 disables it. */
@@ -178,8 +184,8 @@ export interface TeamOptions extends ReviewOptions {
   playtestPerHour: number
   compactOnReview: boolean
   compactOnRest: boolean
+  compactIdleMinutes: number
   compactMinutes: number
-  reviewEverySteps: number
   reviewEveryRules: number
   reviewSettleMinutes: number
   reviewCommit: boolean
@@ -190,11 +196,11 @@ export interface TeamOptions extends ReviewOptions {
 
 export const DEFAULT_TEAM_OPTIONS: Omit<TeamOptions, 'dir' | 'workDir'> = {
   ...DEFAULT_REVIEW_OPTIONS,
-  initialAgents: 3, waitMaxMinutes: 40, maxSteps: 0, checkEverySteps: 100, maxRules: 0, lightEveryRules: 0, maxHours: 0, stallMinutes: 0,
+  initialAgents: 3, waitMaxMinutes: 40, maxRules: 0, lightEveryRules: 0, maxHours: 0, stallMinutes: 0,
   nudgeSeconds: 15, nudgeMaxSeconds: 1200, digestChars: 6000, keepLines: 8, maxSamples: 8,
   maxPlaytestPlayers: 3, playtestParallel: 6, playtestMinutes: 25, playtestPerHour: 6,
-  compactOnReview: true, compactOnRest: true, compactMinutes: 10,
-  reviewEverySteps: 2000, reviewEveryRules: 500, reviewSettleMinutes: 15, reviewCommit: true, maxAwake: 10, branchReviewMinutes: 30,
+  compactOnReview: true, compactOnRest: true, compactIdleMinutes: 30, compactMinutes: 10,
+  reviewEveryRules: 500, reviewSettleMinutes: 15, reviewCommit: true, maxAwake: 10, branchReviewMinutes: 30,
 }
 
 /** One thing an agent did or received, cut down to a line. */
@@ -217,18 +223,18 @@ export interface MemberView {
   state: MemberState
   /** Whose words the member is waiting for, while it sits in team_wait. */
   waitingFor: string | null
-  steps: number; headline: string; last: string; lastAt: string | null; digestAt: string | null; error: string | null
+  headline: string; last: string; lastAt: string | null; digestAt: string | null; error: string | null
   isFork: boolean; parent: string | null; branch: Branch | null; resting: boolean
   branchConclusion: BranchConclusion | null
 }
 
 export interface TeamStatus {
-  running: boolean; reason: string | null; steps: number; maxSteps: number; playerCalls: number; workDir: string
+  running: boolean; reason: string | null; playerCalls: number; workDir: string
   playtestsInProgress: number; playtestPlayers: number
   startedAt: string | null; maxHours: number; stallMinutes: number
-  checks: CheckSummary | null; checking: boolean; checkError: string | null; maxRules: number
+  checks: CheckSummary | null; checking: boolean; checkError: string | null; countedRules: number | null; maxRules: number
   members: MemberView[]; messages: Message[]; log: string[]
-  phase: TeamPhase; round: number; reviewStepsLeft: number | null; reviewRulesLeft: number | null
+  phase: TeamPhase; round: number; reviewRulesLeft: number | null
   lastReview: ReviewOutcome | null
   reviewProgress: ReviewProgress | null
   reviewAborting: boolean

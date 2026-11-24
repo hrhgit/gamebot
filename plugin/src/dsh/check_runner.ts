@@ -1,6 +1,8 @@
 import type { Context } from '@deepseek-ai/cordis'
+import { join, resolve } from 'node:path'
 import { createInterface } from 'node:readline'
 import type { Readable, Writable } from 'node:stream'
+import { inside, removeDeadLock } from '../review/files.ts'
 import type { CheckProcess, RunCheckProcess } from '../team/checks.ts'
 
 // The subprocess provider is mounted by dsh and is a transitive dependency.
@@ -29,6 +31,23 @@ const collected = (maxBytes: number) => ({ maxBytes })
 const apiOutputLimit = 32 * 1024 * 1024
 const marker = 'GAMEBOT_CHECK '
 
+function nodeLauncher(ctx: Context, nodeFlags: readonly string[], cwd: string, workspaceRoot = cwd) {
+  const sandbox = ctx.get('sandbox')
+  const subprocess = ctx.get('subprocess') as SubprocessProvider | undefined
+  if (!sandbox || !subprocess) throw new Error('工作目录沙箱服务不可用')
+  return async (command: string[], stdio: Stdio, signal: AbortSignal, broker = false, childSignal = signal) => {
+    signal.throwIfAborted()
+    const argv = [process.execPath, ...nodeFlags, ...command]
+    const confined = await sandbox.confine(argv, { mode: 'workspace-write', workspaceRoot }, signal)
+    signal.throwIfAborted()
+    if (confined.argv.length <= argv.length) throw new Error('沙箱未提供受限的启动命令')
+    return subprocess.spawn({
+      argv: confined.argv, cwd, stdio, signal: childSignal, graceMs: 1000,
+      env: { NODE_OPTIONS: undefined, NODE_PATH: undefined, GAMEBOT_CHECK_BROKER: broker ? '1' : undefined },
+    })
+  }
+}
+
 async function outcome(child: Subprocess, timer: AbortSignal): Promise<CheckProcess> {
   const { exitCode } = await child.done
   const stdout = child.collected.stdout?.readFrom(0)
@@ -39,28 +58,263 @@ async function outcome(child: Subprocess, timer: AbortSignal): Promise<CheckProc
   }
 }
 
+type BenchRequest = { cwd: string; args: string[] } | { cwd: string; type: 'drop' }
+
+function benchProcess(child: Subprocess, outputLimit: number, warn: (error: unknown) => void) {
+  let received = ''
+  let failed = false
+  let overflow = false
+  let closing: Promise<boolean> | undefined
+  let pending: { id: number; finish(result?: CheckProcess): void } | undefined
+  // JSON can escape a single byte as six characters, for each stream.
+  const frameLimit = 12 * outputLimit + 1024
+  const exited = child.done.catch(() => ({ exitCode: null }))
+  let exitCode: number | null = null
+
+  function close(graceful = true): Promise<boolean> {
+    return closing ??= Promise.resolve().then(async () => {
+      let force: ReturnType<typeof setTimeout> | undefined
+      try {
+        if (graceful && child.stdin && !child.stdin.destroyed) {
+          child.stdin.end()
+          force = setTimeout(() => stop(child), 2000)
+        } else stop(child)
+        if (!await child.waitForExit()) throw new Error('无法确认审查台进程已退出')
+        return true
+      } catch (error) {
+        stop(child)
+        warn(error)
+        return false
+      } finally { clearTimeout(force) }
+    })
+  }
+
+  function fail() {
+    failed = true
+    received = ''
+    pending?.finish()
+    void close(false)
+  }
+
+  child.stdin?.on('error', fail)
+  child.stdout?.on('error', fail)
+  void exited.then(result => {
+    exitCode = result.exitCode
+    fail()
+  })
+  child.stdout?.setEncoding('utf8').on('data', (chunk: string) => {
+    if (failed) return
+    const end = chunk.indexOf('\n')
+    if ((end === -1 ? chunk.length : end) + received.length > frameLimit) {
+      overflow = true
+      return fail()
+    }
+    if (!pending) return fail()
+    if (end === -1) {
+      received += chunk
+      return
+    }
+    // The worker cannot send a second frame until the host sends another command.
+    if (end !== chunk.length - 1) return fail()
+    try {
+      const frame = JSON.parse(received + chunk.slice(0, end))
+      received = ''
+      if (!frame || frame.id !== pending.id || !Number.isSafeInteger(frame.code) ||
+          typeof frame.stdout !== 'string' || typeof frame.stderr !== 'string' ||
+          (frame.truncated !== undefined && typeof frame.truncated !== 'boolean')) return fail()
+      if (Buffer.byteLength(frame.stdout) > outputLimit || Buffer.byteLength(frame.stderr) > outputLimit) {
+        overflow = true
+        return fail()
+      }
+      pending.finish({ code: frame.code, stdout: frame.stdout, stderr: frame.stderr,
+        timedOut: false, truncated: frame.truncated ?? false })
+    } catch { fail() }
+  })
+
+  return {
+    get failed() { return failed },
+    close,
+    request(id: number, frame: BenchRequest, signal: AbortSignal): Promise<CheckProcess | undefined> {
+      return new Promise(resolve => {
+        if (failed || signal.aborted || !child.stdin || !child.stdout) {
+          fail()
+          resolve(undefined)
+          return
+        }
+        pending = { id, finish(result) {
+          pending = undefined
+          signal.removeEventListener('abort', fail)
+          resolve(result)
+        } }
+        signal.addEventListener('abort', fail, { once: true })
+        try {
+          child.stdin.write(JSON.stringify({ id, ...frame }) + '\n', error => { if (error) fail() })
+        } catch { fail() }
+      })
+    },
+    async failure(timedOut: boolean): Promise<CheckProcess> {
+      const code = await close(false) ? (await exited).exitCode : exitCode
+      const stderr = child.collected.stderr?.readFrom(0)
+      return { code: code || null, stdout: '', stderr: stderr?.text ?? '',
+        timedOut, truncated: overflow || Boolean(stderr?.lossy) }
+    },
+  }
+}
+
+interface BenchSettings {
+  cwd: string
+  workspaceRoot?: string
+  benchDir: string
+  outputLimit: number
+  prepareWorkspace?(root: string, signal: AbortSignal): Promise<void>
+}
+
+const interrupted = (timedOut = false): CheckProcess =>
+  ({ code: null, stdout: '', stderr: '', timedOut, truncated: false })
+
+function createBenchPool(
+  ctx: Context, nodeFlags: readonly string[], root: string, benchDir: string, outputLimit: number,
+  prepareWorkspace: BenchSettings['prepareWorkspace'],
+) {
+  const workerSignal = new AbortController().signal
+  const warn = (error: unknown) => ctx.logger.warn('gamebot bench: could not confirm worker exit for %s: %s', root, String(error))
+  let worker: ReturnType<typeof benchProcess> | undefined
+  let queue = Promise.resolve()
+  let prepared = false
+  let id = 0
+
+  async function close(graceful = true): Promise<void> {
+    const child = worker
+    worker = undefined
+    await child?.close(graceful)
+  }
+
+  async function run(cwd: string, args: string[], timeoutMs: number, parent: AbortSignal): Promise<CheckProcess> {
+    if (worker?.failed) await close(false)
+    if (parent.aborted) return interrupted()
+    removeDeadLock(cwd, '.bench.lock')
+    if (!worker) {
+      const startup = AbortSignal.timeout(timeoutMs)
+      const signal = AbortSignal.any([parent, startup])
+      try {
+        const launch = nodeLauncher(ctx, nodeFlags, root)
+        if (!prepared) {
+          await prepareWorkspace?.(root, signal)
+          prepared = true
+        }
+        const child = await launch([join(benchDir, 'serve.mjs'), String(outputLimit)],
+          { stdin: 'pipe', stdout: 'pipe', stderr: collected(outputLimit) }, signal, false, workerSignal)
+        worker = benchProcess(child, outputLimit, warn)
+      } catch (error) {
+        if (signal.aborted) return interrupted(startup.aborted)
+        throw error
+      }
+    }
+    if (parent.aborted) return interrupted()
+    const timer = AbortSignal.timeout(timeoutMs)
+    const result = await worker.request(++id, { cwd, args }, AbortSignal.any([parent, timer]))
+    if (result) return result
+    const failed = worker
+    worker = undefined
+    const failure = await failed.failure(timer.aborted)
+    removeDeadLock(cwd, '.bench.lock')
+    return failure
+  }
+
+  return {
+    references: 0,
+    enqueue<T>(task: () => Promise<T>): Promise<T> {
+      const result = queue.then(task)
+      queue = result.then(() => {}, () => {})
+      return result
+    },
+    run,
+    async drop(cwd: string): Promise<void> {
+      if (!worker) return
+      if (worker.failed || (await worker.request(++id, { cwd, type: 'drop' }, AbortSignal.timeout(5000)))?.code !== 0) {
+        // A confirmed exit also discards the directory's cached engine.
+        await close(false)
+      }
+    },
+    close,
+  }
+}
+
+const benchPools = new WeakMap<Context, Map<string, ReturnType<typeof createBenchPool>>>()
+
+/** A player owns a lease on the serial worker for its exact sandbox configuration. */
+export function benchWorker(ctx: Context, nodeFlags: readonly string[], settings: BenchSettings) {
+  const cwd = resolve(settings.cwd)
+  const root = resolve(settings.workspaceRoot ?? cwd)
+  if (!inside(root, cwd)) throw new Error('审查台会话目录超出工作目录')
+  const benchDir = resolve(settings.benchDir)
+  const key = JSON.stringify([root, benchDir, nodeFlags, settings.outputLimit])
+  let pools = benchPools.get(ctx)
+  if (!pools) benchPools.set(ctx, pools = new Map())
+  let existing = pools.get(key)
+  if (!existing) {
+    existing = createBenchPool(ctx, [...nodeFlags], root, benchDir, settings.outputLimit, settings.prepareWorkspace)
+    pools.set(key, existing)
+  }
+  const pool = existing
+  pool.references++
+  const lease = new AbortController()
+  let used = false
+  let active: Promise<CheckProcess> | undefined
+  let closing: Promise<void> | undefined
+
+  return {
+    run(args: string[], timeoutMs: number, parent: AbortSignal): Promise<CheckProcess> {
+      const signal = AbortSignal.any([lease.signal, parent])
+      if (signal.aborted) return Promise.resolve(interrupted())
+      return new Promise((resolve, reject) => {
+        const cancelQueued = () => resolve(interrupted())
+        signal.addEventListener('abort', cancelQueued, { once: true })
+        void pool.enqueue(async () => {
+          signal.removeEventListener('abort', cancelQueued)
+          if (signal.aborted) return
+          used = true
+          active = pool.run(cwd, args, timeoutMs, signal)
+          try { resolve(await active) } finally { active = undefined }
+        }).catch(reject)
+      })
+    },
+    close(): Promise<void> {
+      return closing ??= (async () => {
+        lease.abort()
+        const last = --pool.references === 0
+        if (used) {
+          // Queue before a lease for this directory can submit more commands.
+          void pool.enqueue(() => pool.drop(cwd)).catch(error => {
+            ctx.logger.warn('gamebot bench: could not discard engine for %s: %s', cwd, String(error))
+          })
+        }
+        if (last) {
+          await pool.enqueue(async () => {
+            try { await pool.close() } finally {
+              // A newly acquired lease may already be queued behind this close.
+              if (pool.references === 0) pools.delete(key)
+            }
+          })
+        } else {
+          await active?.catch(() => { /* The caller of run observes the command failure. */ })
+        }
+      })()
+    },
+  }
+}
+
 /** Uses the same confinement and managed subprocess services as the member's shell. */
 export function sandboxedChecks(
   ctx: Context, nodeFlags: readonly string[] = [], settings: { workspaceRoot?: string; outputLimit?: number } = {},
 ): RunCheckProcess {
   return async (args, cwd, timeoutMs, parent, base) => {
-    const sandbox = ctx.get('sandbox')
-    const subprocess = ctx.get('subprocess') as SubprocessProvider | undefined
-    if (!sandbox || !subprocess) throw new Error('工作目录沙箱服务不可用')
+    const launchNode = nodeLauncher(ctx, nodeFlags, cwd, settings.workspaceRoot)
     const timer = AbortSignal.timeout(timeoutMs)
     const controller = new AbortController()
     const signal = AbortSignal.any([parent, timer, controller.signal])
-    const launch = async (command: string[], stdio: Stdio, childSignal = signal, broker = false) => {
-      childSignal.throwIfAborted()
-      const argv = [process.execPath, ...nodeFlags, ...command]
-      const confined = await sandbox.confine(argv, { mode: 'workspace-write', workspaceRoot: settings.workspaceRoot ?? cwd }, childSignal)
-      childSignal.throwIfAborted()
-      if (confined.argv.length <= argv.length) throw new Error('沙箱未提供受限的启动命令')
-      return subprocess.spawn({
-        argv: confined.argv, cwd, stdio, signal: childSignal, graceMs: 1000,
-        env: { NODE_OPTIONS: undefined, NODE_PATH: undefined, GAMEBOT_CHECK_BROKER: broker ? '1' : undefined },
-      })
-    }
+    const launch = (command: string[], stdio: Stdio, childSignal = signal, broker = false) =>
+      launchNode(command, stdio, childSignal, broker)
     if (!base) {
       const limit = settings.outputLimit ?? 8000
       const child = await launch(args, { stdin: 'ignore', stdout: collected(limit), stderr: collected(limit) })

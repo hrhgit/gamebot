@@ -77,11 +77,11 @@ test('review archive requests a path-limited commit and logs its short hash', as
   const logs: string[] = []
   const request = {
     workDir, round: 4, baseline: { counted: 56 } as CheckSummary, signal: t.signal,
-    archive: { steps: 123, log: (line: string) => logs.push(line) },
+    archive: { log: (line: string) => logs.push(line) },
   }
   await archiveReview(request)
   assert.deepEqual(commits, [['-c', 'core.hooksPath=/dev/null', 'commit', '--only', '-m',
-    '审查前存档：第 4 轮（成员步数 123，规则 56 条）', '--', '.']])
+    '审查前存档：第 4 轮（规则 56 条）', '--', '.']])
   assert.deepEqual(git('diff', '--cached', '--name-only').split(/\r?\n/), ['plugin.txt', 'world/scene.txt'])
   assert.match(git('status', '--porcelain'), /\?\? log\.txt/)
   assert.deepEqual(logs, ['审查前存档第 4 轮：abc1234。'])
@@ -92,7 +92,7 @@ test('review archive skips a clean world and preserves any existing staged world
   init()
   const commits = interceptCommit(t, workDir)
   const logs: string[] = []
-  const request = { workDir, round: 1, baseline: null, signal: t.signal, archive: { steps: 1, log: (line: string) => logs.push(line) } }
+  const request = { workDir, round: 1, baseline: null, signal: t.signal, archive: { log: (line: string) => logs.push(line) } }
   await archiveReview(request)
   assert.match(logs[0]!, /没有可提交的改动/)
   writeFileSync(join(workDir, 'scene.txt'), 'staged version')
@@ -119,7 +119,7 @@ for (const interrupted of [false, true]) {
     git('add', '--', 'plugin.txt')
     writeFileSync(join(workDir, 'scene.txt'), 'keep this work')
     const logs: string[] = []
-    await archiveReview({ workDir, round: 1, baseline: null, signal: abort.signal, archive: { steps: 1, log: line => logs.push(line) } })
+    await archiveReview({ workDir, round: 1, baseline: null, signal: abort.signal, archive: { log: line => logs.push(line) } })
     assert.equal(commits.length, 1)
     assert.equal(git('diff', '--cached', '--name-only'), 'plugin.txt')
     assert.equal(readFileSync(join(workDir, 'scene.txt'), 'utf8'), 'keep this work')
@@ -132,7 +132,7 @@ test('review archive logs one skip outside a Git repository', async t => {
   const { workDir } = fixture(t)
   const commits = interceptCommit(t, workDir)
   const logs: string[] = []
-  await archiveReview({ workDir, round: 1, baseline: null, signal: t.signal, archive: { steps: 1, log: line => logs.push(line) } })
+  await archiveReview({ workDir, round: 1, baseline: null, signal: t.signal, archive: { log: line => logs.push(line) } })
   assert.equal(logs.length, 1)
   assert.match(logs[0]!, /跳过/)
   assert.deepEqual(commits, [])
@@ -171,12 +171,11 @@ for (const reviewCommit of [true, false]) {
     const team = new Team(options, host, { player: async () => '', summarize: async () => '' }, undefined, review)
     try {
       await team.start()
-      team.onStep('a1')
       assert.equal(team.requestReview(), true)
       for (let i = 0; i < 500 && team.status().phase !== 'generating'; i++) await sleep(10)
       assert.equal(team.status().phase, 'generating')
       assert.equal(checked, true)
-      assert.equal(commitAtCheck, reviewCommit ? '审查前存档：第 1 轮（成员步数 1，规则 未知 条）' : undefined)
+      assert.equal(commitAtCheck, reviewCommit ? '审查前存档：第 1 轮（规则 未知 条）' : undefined)
       assert.equal(team.status().log.some(line => /审查前存档第 1 轮：[0-9a-f]+/.test(line)), reviewCommit)
     } finally { team.dispose() }
   })

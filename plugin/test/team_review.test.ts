@@ -56,15 +56,19 @@ function fixture(t: TestContext, overrides: Partial<TeamOptions> = {}) {
   const dir = mkdtempSync(join(tmpdir(), 'gamebot-review-'))
   const options: TeamOptions = {
     ...DEFAULT_TEAM_OPTIONS, dir: join(dir, 'state'), workDir: join(dir, 'world'),
-    reviewEverySteps: 0, reviewEveryRules: 0, ...overrides,
+    reviewEveryRules: 0, ...overrides,
   }
   let active: Team | undefined
   let count: number | null = 100
   let passed = true
+  const checkModes: string[] = []
   let beforeCheck: (signal: AbortSignal) => Promise<void> = async () => {}
-  const checks: RunCheckProcess = async (_args, _cwd, _timeout, signal) => {
+  const checks: RunCheckProcess = async (args, _cwd, _timeout, signal) => {
     const rules = { counted: count, count: count === null ? null : count + 5 }
+    const rulesOnly = args.includes('--rules-only')
+    checkModes.push(rulesOnly ? 'rules' : 'full')
     await beforeCheck(signal)
+    if (rulesOnly) return { code: 0, timedOut: false, truncated: false, stderr: '', stdout: JSON.stringify(rules) }
     return {
       code: 0, timedOut: false, truncated: false, stderr: '', stdout: JSON.stringify({
         rules,
@@ -85,6 +89,7 @@ function fixture(t: TestContext, overrides: Partial<TeamOptions> = {}) {
   })
   return {
     options,
+    checkModes,
     counts(value: number | null, ok = true) { count = value; passed = ok },
     controlChecks(hook: typeof beforeCheck) { beforeCheck = hook },
     saved() { return JSON.parse(readFileSync(join(options.dir, 'state.json'), 'utf8')) },
@@ -108,12 +113,13 @@ test('branch reviewer configuration is optional and supports a provider, model a
   const base = { repoDir: 'E:/fixture/repo', poolPath: 'E:/fixture/light.jsonl' }
   const defaults = Config(base)
   assert.equal(defaults.branchReviewer, undefined)
-  assert.equal(defaults.reviewEverySteps, 2000)
   assert.equal(defaults.reviewEveryRules, 500)
   assert.equal(defaults.reviewSettleMinutes, 15)
   assert.deepEqual([
-    defaults.reviewParallel, defaults.reviewMaxPlayers, defaults.reviewMaxHours, defaults.reviewPlayerBudget,
-  ], [6, 40, 2, 60])
+    defaults.reviewParallel, defaults.reviewMaxPlayers, defaults.reviewMaxHours,
+  ], [20, 0, 4])
+  assert.equal(defaults.reviewRouteBatchSize, 50)
+  assert.equal(defaults.reviewFixMinutes, 0)
   assert.deepEqual(defaults.reviewFixer, { provider: 'magpie-responses', model: 'codex/gpt-6.2-sol', effort: 'high' })
   assert.deepEqual(defaults.reviewPlayer, { provider: 'magpie-responses', model: 'codex/gpt-6-luna', effort: 'high' })
   assert.equal(defaults.maxAwake, 10)
@@ -121,11 +127,107 @@ test('branch reviewer configuration is optional and supports a provider, model a
   assert.deepEqual([defaults.maxPlaytestPlayers, defaults.playtestParallel, defaults.playtestMinutes, defaults.playtestPerHour], [3, 6, 25, 6])
   assert.equal(defaults.compactOnReview, true)
   assert.equal(defaults.compactOnRest, true)
+  assert.equal(defaults.compactIdleMinutes, 30)
   assert.equal(defaults.compactMinutes, 10)
   assert.equal(defaults.reviewCommit, true)
   const route = { provider: 'fixture', model: 'playtester', effort: 'medium' }
   assert.deepEqual(Config({ ...base, branchReviewer: route }).branchReviewer, route)
   assert.throws(() => Config({ ...base, branchReviewer: { model: 'playtester' } }), /branchReviewer/)
+})
+
+test('thirty minutes of continuous idle time compacts once, including resting forks, and preserves a queued wake', async t => {
+  const start = Date.now()
+  const delay = 30 * 60_000
+  t.mock.timers.enable({ apis: ['Date'], now: start })
+  const f = fixture(t, { initialAgents: 1, compactOnRest: false, stallMinutes: 0, maxHours: 0 })
+  const host = new Host()
+  const calls: string[] = []
+  const finish = Promise.withResolvers<void>()
+  host.compact = async m => { calls.push(m.id); await finish.promise }
+  const { team } = f.start(undefined, host)
+  await team.start()
+  await team.fork('a1', '渡口')
+  await team.rest('b1', submission, signal())
+  team.onState('session-b1', 'idle')
+  host.states.set('a1', 'working')
+  team.onState('session-a1', 'working')
+  try {
+    t.mock.timers.setTime(start + delay - 1)
+    await team.checkLimits()
+    assert.equal(calls.length, 0)
+    t.mock.timers.setTime(start + delay)
+    await team.checkLimits()
+    await team.checkLimits()
+    assert.deepEqual(calls, ['b1'])
+    assert.match(team.tell('a1', 'b1', '看下渡口'), /等有空位/)
+    assert.equal(member(team, 'b1').resting, true)
+  } finally { finish.resolve() }
+  await until(() => host.heard('b1').some(text => text.includes('看下渡口')))
+  t.mock.timers.setTime(start + 2 * delay)
+  await team.checkLimits()
+  assert.deepEqual(calls, ['b1'])
+  host.states.set('a1', 'idle')
+  team.onState('session-a1', 'idle')
+  t.mock.timers.setTime(start + 3 * delay)
+  await team.checkLimits()
+  await until(() => calls.includes('a1'))
+  assert.deepEqual(calls, ['b1', 'a1'])
+})
+
+test('an idle deadline survives restart, and completed idle maintenance waits for a new period of activity', async t => {
+  const start = Date.now()
+  const delay = 30 * 60_000
+  t.mock.timers.enable({ apis: ['Date'], now: start })
+  const f = fixture(t, { initialAgents: 1, maxHours: 0, stallMinutes: 0 })
+  const host = new Host()
+  let calls = 0
+  host.compact = async () => { calls++ }
+  const first = f.start(undefined, host)
+  await first.team.start()
+  t.mock.timers.setTime(start + delay - 1)
+  const restored = f.start(undefined, host)
+  await restored.team.start()
+  assert.equal(calls, 0)
+  t.mock.timers.setTime(start + delay)
+  await restored.team.checkLimits()
+  await until(() => f.saved().idleCompactAt.a1 === null)
+  t.mock.timers.setTime(start + 2 * delay)
+  const again = f.start(undefined, host)
+  await again.team.start()
+  await again.team.checkLimits()
+  assert.equal(calls, 1)
+  again.team.onState('session-a1', 'working')
+  again.team.onState('session-a1', 'idle')
+  t.mock.timers.setTime(start + 3 * delay)
+  await again.team.checkLimits()
+  await until(() => calls === 2)
+})
+
+test('idle compaction backs off after failure and defers a direct message until maintenance finishes', async t => {
+  const start = Date.now()
+  const delay = 30 * 60_000
+  t.mock.timers.enable({ apis: ['Date'], now: start })
+  const host = new Host()
+  const finish = Promise.withResolvers<void>()
+  let calls = 0
+  host.compact = async () => { if (++calls === 1) throw new Error('temporarily busy'); await finish.promise }
+  const { team } = fixture(t, { initialAgents: 1, maxHours: 0, stallMinutes: 0 }).start(undefined, host)
+  await team.start()
+  t.mock.timers.setTime(start + delay)
+  await team.checkLimits()
+  await until(() => !team.isCompacting('session-a1'))
+  t.mock.timers.setTime(start + 2 * delay - 1)
+  await team.checkLimits()
+  assert.equal(calls, 1)
+  t.mock.timers.setTime(start + 2 * delay)
+  await team.checkLimits()
+  const message = '请接着写渡口'
+  try {
+    assert.equal(calls, 2)
+    assert.match(team.tell('主人', 'a1', message), /压缩结束后投递/)
+    assert.ok(!host.heard('a1').some(text => text.includes(message)))
+  } finally { finish.resolve() }
+  await until(() => host.heard('a1').some(text => text.includes(message)))
 })
 
 test('entering reviewing starts one native compaction per main member and defers handback', async t => {
@@ -265,16 +367,15 @@ test('compaction options disable review and rest independently', async t => {
   }
 })
 
-test('team step threshold starts settling and waits for every working member', async t => {
-  const f = fixture(t, { reviewEverySteps: 2 })
+test('the rule threshold starts settling and waits for every working member', async t => {
+  const f = fixture(t, { reviewEveryRules: 2 })
   const requests: ReviewRequest[] = []
-  const { team, host } = f.start(async request => { requests.push(request); return outcome })
+  const { team, host } = f.start(async request => { requests.push(request); return outcome }, undefined, true)
   await team.start()
   host.states.set('a1', 'working')
   host.states.set('a2', 'working')
-  team.onStep('session-a1')
-  assert.equal(team.status().reviewStepsLeft, 1)
-  team.onStep('session-a2')
+  f.counts(102)
+  await team.checkNow()
   assert.equal(team.status().phase, 'settling')
   assert.match(host.heard('a1').at(-1)!, /^【系统】队伍要暂停一会儿/)
   assert.match(host.heard('a2').at(-1)!, /不要开新的事/)
@@ -290,7 +391,7 @@ test('team step threshold starts settling and waits for every working member', a
   team.onState('session-a2', 'idle')
   await until(() => team.status().phase === 'generating')
   assert.equal(requests[0]?.round, 1)
-  assert.equal(team.status().reviewStepsLeft, 2)
+  assert.equal(team.status().reviewRulesLeft, 2)
   assert.deepEqual(host.halted, [])
   assert.match(host.heard('a3').at(-1)!, /队伍重新开始运转了/)
 })
@@ -318,6 +419,50 @@ test('valid rule growth triggers settling and supplies the quiet baseline check'
   assert.equal(request?.baseline?.counted, 103)
   assert.equal(request?.baseline?.ruleCount, 108)
   assert.equal(team.status().reviewRulesLeft, 3)
+})
+
+test('periodic rule counts leave full checks to manual requests and review', async t => {
+  t.mock.timers.enable({ apis: ['setInterval'] })
+  const f = fixture(t, { reviewEveryRules: 3, maxRules: 200, lightEveryRules: 102 })
+  let request: ReviewRequest | undefined
+  const { team, host } = f.start(async input => { request = input; return outcome }, undefined, true)
+  await team.start()
+  assert.deepEqual(f.checkModes, ['rules'])
+  assert.equal(team.status().checks, null)
+  assert.equal(team.status().reviewRulesLeft, 3)
+  await team.checkNow()
+  assert.deepEqual(f.checkModes, ['rules', 'full'])
+  assert.equal(team.status().checks?.counted, 100)
+
+  f.counts(102, false)
+  writeFileSync(join(f.options.workDir, 'changed.txt'), 'there is work in progress')
+  t.mock.timers.tick(60_000)
+  await until(() => team.status().countedRules === 102)
+  assert.deepEqual(f.checkModes, ['rules', 'full', 'rules'])
+  assert.equal(team.status().reviewRulesLeft, 1)
+  assert.equal(team.status().checks?.counted, 100)
+  assert.ok(host.heard('a1').some(text => text.includes('LIGHT')))
+  assert.ok(host.heard('a1').every(text => !text.includes('checks.md')))
+
+  f.counts(103)
+  t.mock.timers.tick(60_000)
+  await until(() => request !== undefined && team.status().phase === 'generating')
+  assert.deepEqual(f.checkModes, ['rules', 'full', 'rules', 'rules', 'full', 'full'])
+  assert.equal(request?.baseline?.counted, 103)
+  assert.equal(team.status().reviewRulesLeft, 3)
+})
+
+test('the rule count stops the team at its limit without a reviewer', async t => {
+  t.mock.timers.enable({ apis: ['setInterval'] })
+  const f = fixture(t, { maxRules: 110 })
+  const { team } = f.start(undefined, undefined, true)
+  await team.start()
+  f.counts(110)
+  t.mock.timers.tick(60_000)
+  await until(() => !team.status().running)
+  assert.match(team.status().reason ?? '', /达到上限 110 条/)
+  assert.deepEqual(f.checkModes, ['rules', 'rules'])
+  assert.equal(team.status().checks, null)
 })
 
 test('manual review settles, then halts unfinished work and cancels an unfinished branch submission at the deadline', async t => {
@@ -540,28 +685,25 @@ test('settling still returns direct replies through team_wait and only leaves no
 })
 
 test('with no review runner automatic and manual requests reset counts without stopping anyone', async t => {
-  const f = fixture(t, { reviewEverySteps: 2, reviewEveryRules: 3 })
+  const f = fixture(t, { reviewEveryRules: 3 })
   const { team, host } = f.start(undefined, undefined, true)
   await team.start()
   await team.checkNow()
   host.states.set('a1', 'working')
   host.delivered.length = 0
-  team.onStep('session-a1')
-  team.onStep('session-a1')
-  assert.equal(team.status().reviewStepsLeft, 2)
   f.counts(103)
   await team.checkNow()
   assert.equal(team.status().reviewRulesLeft, 3)
   assert.equal(team.requestReview(), false)
   assert.equal(team.status().phase, 'generating')
   assert.equal(team.status().round, 0)
-  assert.equal(team.status().log.filter(line => /review skipped/.test(line)).length, 3)
+  assert.equal(team.status().log.filter(line => /review skipped/.test(line)).length, 2)
   assert.deepEqual(host.halted, [])
   assert.deepEqual(host.delivered, [])
 })
 
 test('handback names the feedback, wakes only affected resting forks, and resets counts after merge', async t => {
-  const f = fixture(t, { reviewEverySteps: 5, reviewEveryRules: 10 })
+  const f = fixture(t, { reviewEveryRules: 10 })
   const { team, host } = f.start(async request => {
     assert.deepEqual(request.branches.map(branch => [branch.id, branch.parent, branch.state]), [['b1', 'a1', 'resting'], ['b2', 'a3', 'resting']])
     assert.equal(request.workDir, f.options.workDir)
@@ -575,7 +717,6 @@ test('handback names the feedback, wakes only affected resting forks, and resets
   await team.rest('b1', submission, signal())
   await team.rest('b2', submission, signal())
   host.delivered.length = 0
-  team.onStep('session-a1')
   team.requestReview()
   await until(() => team.status().phase === 'generating')
   assert.match(host.heard('a1')[0]!, /^【系统】.*records\/review-r1\.md/)
@@ -584,7 +725,6 @@ test('handback names the feedback, wakes only affected resting forks, and resets
   assert.equal(member(team, 'b1').resting, false)
   assert.equal(member(team, 'b2').resting, true)
   assert.equal(team.status().lastReview?.result?.merged, true)
-  assert.equal(team.status().reviewStepsLeft, 5)
   assert.equal(team.status().reviewRulesLeft, 10)
 })
 
@@ -730,17 +870,15 @@ test('invalid rule counts do not seed or trigger review and unmerged handback ta
   assert.equal(team.status().round, 1)
 })
 
-test('restart keeps step and rule counters, the review phase and the same round number', async t => {
-  const f = fixture(t, { reviewEverySteps: 4, reviewEveryRules: 10 })
+test('restart keeps the rule baseline, the review phase and the same round number', async t => {
+  const f = fixture(t, { reviewEveryRules: 10 })
   const original = f.start(async () => outcome, undefined, true)
   await original.team.start()
   f.counts(103)
   await original.team.checkNow()
-  original.team.onStep('session-a2')
   const calls: ReviewRequest[] = []
   const running = f.start(async request => { calls.push(request); await hold(request.signal); return outcome }, undefined, true)
   assert.equal(running.team.shouldResume, true)
-  assert.equal(running.team.status().reviewStepsLeft, 3)
   assert.equal(running.team.status().reviewRulesLeft, 7)
   await running.team.start()
   running.team.requestReview()
@@ -754,7 +892,6 @@ test('restart keeps step and rule counters, the review phase and the same round 
   assert.equal(calls[1]!.round, 1)
   assert.deepEqual(calls[0]!.baseline, calls[1]!.baseline)
   assert.equal(restarted.host.heard('a1').length, 1)
-  assert.equal(restarted.team.status().reviewStepsLeft, 4)
   assert.equal(restarted.team.status().reviewRulesLeft, 10)
 })
 
@@ -818,6 +955,75 @@ test('forks have separate sessions, branch numbers, decisions and journals and c
   assert.ok(host.notes.some(([id, note]) => id === 'a3' && note.includes('a1 分出了一个分身 b1')))
   for (const dir of ['decisions', 'journal']) assert.ok(existsSync(join(f.options.workDir, 'records', dir, 'b1.md')))
   assert.match(f.branches(), /\| b1 \| b1 \| a1 \| 失落的手铃 .+在写/)
+})
+
+test('a new peer gets an independent history and its first assignment survives a failed delivery and restart', async t => {
+  const f = fixture(t, { initialAgents: 1 })
+  const { team, host } = f.start()
+  await team.start()
+  team.onEvent('session-a1', { seq: 1, type: 'assistant/message', data: { message: { content: [{ type: 'text', text: '邀请者的私下构思' }] } } })
+  host.sendDurable = async () => { throw new Error('offline') }
+  assert.match(await team.createPeer('a1', '写河对岸的村子'), /a2 已加入/)
+  const peer = team.memberOfSession('session-a2')!
+  assert.ok(peer && !peer.parent && !peer.branch)
+  assert.deepEqual(host.forks, [])
+  assert.doesNotMatch(await team.look('a1', 'a2'), /私下构思/)
+  for (const dir of ['decisions', 'journal']) assert.ok(existsSync(join(f.options.workDir, 'records', dir, 'a2.md')))
+  assert.equal(f.saved().outbox[0].memberId, 'a2')
+  team.stop()
+  const restored = f.start()
+  await restored.team.start()
+  assert.equal(restored.host.heard('a2').length, 1)
+  assert.match(restored.host.heard('a2')[0]!, /a1 邀请[\s\S]*写河对岸的村子/)
+  assert.deepEqual(f.saved().outbox, [])
+  assert.match(await restored.team.fork('a2', '旧船'), /b1/)
+  assert.match(await restored.team.createPeer('b1', '另开一线'), /只有正式成员/)
+})
+
+test('an in-flight peer shares a slot with forks and a stopped run cannot admit a late session', async t => {
+  const f = fixture(t, { initialAgents: 1, maxAwake: 2 })
+  const { team, host } = f.start()
+  await team.start()
+  let resolveSession!: (id: string) => void
+  host.create = () => new Promise<string>(resolve => { resolveSession = resolve })
+  const pending = team.createPeer('a1', '写河对岸')
+  assert.match(await team.fork('a1', '河边的小事'), /已经满了/)
+  assert.match(await team.createPeer('a1', '写山里'), /名额已满/)
+  team.stop()
+  assert.match(await pending, /中断/)
+  await team.start()
+  resolveSession('late-peer-session')
+  await Promise.resolve()
+  assert.equal(team.memberOfSession('late-peer-session'), undefined)
+  assert.deepEqual(team.roster().map(member => member.id), ['a1'])
+  host.create = async id => `session-${id}`
+  assert.match(await team.createPeer('a1', '写山里'), /a3 已加入/)
+})
+
+test('a fork handles its own playtest report before submitting to the independent branch reviewer', async t => {
+  const f = fixture(t)
+  const release = Promise.withResolvers<void>()
+  const host = Object.assign(new Host(), { playtest: () => release.promise })
+  const { team } = f.start(undefined, host)
+  await team.start()
+  await team.fork('a1', '旧铃')
+  await team.fork('a1', '渡船')
+  host.states.set('b1', 'working')
+  team.playtest('b1', '看看旧铃', 2)
+  try {
+    assert.match(await team.rest('b1', submission, signal()), /支线还未送验/)
+    assert.equal(host.requests.length, 0)
+    assert.match(await team.rest('b2', submission, signal()), /走过了/)
+  } finally { release.resolve() }
+  await until(() => team.status().playtestsInProgress === 0)
+  const report = host.heard('b1').find(text => text.startsWith('【试玩 对你说】'))!
+  assert.match(report, /2 位玩家/)
+  assert.match(await team.rest('b1', submission, signal()), /支线还未送验/)
+  team.onEvent('session-b1', { type: 'user/message', seq: 10, data: { content: report } })
+  const review = team.rest('b1', submission, signal())
+  assert.match(team.playtest('b1'), /现在不能用/)
+  assert.match(await review, /走过了/)
+  assert.equal(host.requests.length, 2)
 })
 
 test('team_rest shares only the submission and reviews a filtered world snapshot', async t => {
@@ -920,6 +1126,28 @@ test('an unavailable verdict clears prior rejections and a duplicate pending res
   assert.equal(member(team, 'b1').resting, false)
 })
 
+test('resume skips staged broadcasts to resting forks and still delivers their other notes', async t => {
+  const f = fixture(t, { initialAgents: 1 })
+  const { team } = f.start()
+  await team.start()
+  await team.fork('a1', '渡口')
+  await team.rest('b1', submission, signal())
+  assert.match(team.tell('a1', 'all', '去渡口看看'), /没有其他醒着的成员/)
+  team.stop()
+  team.dispose()
+  const saved = f.saved()
+  const broadcast = '【主人 对所有人说】\n去渡口看看'
+  const note = '【系统】已记录这次试玩'
+  saved.outbox = [{ memberId: 'a1', text: broadcast, wake: false },
+    { memberId: 'b1', text: broadcast, wake: false }, { memberId: 'b1', text: note, wake: false }]
+  writeFileSync(join(f.options.dir, 'state.json'), JSON.stringify(saved))
+  const restored = f.start()
+  await restored.team.start()
+  assert.deepEqual(restored.host.notes, [['a1', broadcast], ['b1', note]])
+  assert.deepEqual(restored.host.heard('b1'), [])
+  assert.deepEqual(f.saved().outbox, [])
+})
+
 test('resting forks ignore nudges, checks, LIGHT, settle and broadcasts; direct and owner prompts wake them', async t => {
   const f = fixture(t, { lightEveryRules: 2, nudgeSeconds: 0.01, nudgeMaxSeconds: 0.01 })
   const { team, host } = f.start(async () => outcome, undefined, true)
@@ -929,21 +1157,22 @@ test('resting forks ignore nudges, checks, LIGHT, settle and broadcasts; direct 
   host.delivered.length = 0
   host.notes.length = 0
   team.onState('session-b1', 'idle')
-  team.onStep('session-b1')
-  assert.equal(member(team, 'b1').steps, 0)
+  assert.equal(team.canStep('session-b1'), false)
   await sleep(40)
   f.counts(120, false)
   await team.checkNow()
   assert.ok(host.heard('a1').some(text => text.includes('LIGHT')))
   assert.ok(host.heard('a1').some(text => text.includes('records/checks.md')))
-  team.tell('a1', 'all', '去渡口看看')
+  const receipt = team.tell('a1', 'all', '去渡口看看')
+  assert.doesNotMatch(receipt, /b1/)
+  assert.ok(host.heard('a2').includes('【a1 对所有人说】\n去渡口看看'))
   host.states.set('b1', 'working')
   team.requestReview()
   host.states.set('b1', 'idle')
   team.onState('session-b1', 'idle')
   await until(() => team.status().phase === 'generating')
   assert.deepEqual(host.heard('b1'), [])
-  assert.deepEqual(host.notes.filter(([id]) => id === 'b1'), [['b1', '【a1 对所有人说】\n去渡口看看']])
+  assert.deepEqual(host.notes.filter(([id]) => id === 'b1'), [])
   assert.match(team.list('a1'), /b1｜在休息/)
   assert.match(await team.look('a1', 'b1'), /b1：在休息/)
   team.tell('a1', 'b1', '直接找你')
@@ -956,6 +1185,35 @@ test('resting forks ignore nudges, checks, LIGHT, settle and broadcasts; direct 
   assert.equal(member(team, 'b1').resting, false)
   assert.match(f.branches(), /被叫起/)
 })
+
+for (const verdict of [pass, fail]) {
+  test(`messages during branch review wait for its ${verdict.pass ? 'passing' : 'failing'} verdict`, async t => {
+    const f = fixture(t, { initialAgents: 1, maxAwake: verdict.pass ? 3 : 2 })
+    const { team, host } = f.start()
+    await team.start()
+    await team.fork('a1', '旧铃')
+    const release = Promise.withResolvers<void>()
+    host.review = async request => { await release.promise; finish(request, verdict) }
+    const review = team.rest('b1', submission, signal())
+    await until(() => host.requests.length === 1)
+    host.delivered.length = 0
+    try {
+      assert.match(team.tell('a1', 'all', '全队公告'), /没有其他醒着的成员/)
+      assert.match(team.tell('a1', 'b1', '查旧铃'), /试玩结束后/)
+      team.onOwnerMessage('session-b1')
+      await team.createPeer('a1', '写山路')
+      assert.equal(team.canStep('session-b1'), false)
+      assert.deepEqual(host.heard('b1'), [])
+      const wake = f.saved().queue.at(-1)
+      assert.deepEqual(wake, { kind: 'wake', memberId: 'b1', messages: ['【a1 对你说】\n查旧铃'], owner: true })
+    } finally { release.resolve() }
+    await review
+    await until(() => team.status().queue.length === 0)
+    assert.equal(team.canStep('session-b1'), true)
+    assert.deepEqual(host.heard('b1'), ['【a1 对你说】\n查旧铃'])
+    assert.equal(member(team, 'b1').branchConclusion, verdict.pass ? 'passed' : 'failed')
+  })
+}
 
 test('a full team lends the submitting fork slot to its reviewer and returns it on failure', async t => {
   const f = fixture(t, { initialAgents: 1, maxAwake: 2 })

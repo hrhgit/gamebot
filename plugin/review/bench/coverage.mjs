@@ -19,14 +19,14 @@ export async function coverage(round, world, kit) {
   const worlds = await Promise.all([...directories].map(([path, selected]) => openWorld(path, { kit: kit ?? selected })))
   const places = new Map(worlds.flatMap(world => world.locations.map(place => [place.id, place.name])))
   const people = new Map(worlds.flatMap(world => world.people.map(person => [person.id, person.name])))
-  const stages = new Map(worlds.flatMap(world => world.story.map(stage => [stage.id, 0])))
+  const stages = new Set()
   const stageNames = new Map(worlds.flatMap(world => world.story.map(stage => [stage.id, stage.name])))
   const visited = new Set()
   const seen = new Set()
   const interactions = new Map()
   const dice = new Map()
   const diceRow = (key, label, place, target) => {
-    if (!dice.has(key)) dice.set(key, { label, place, target, played: {}, examined: {} })
+    if (!dice.has(key)) dice.set(key, { label, place, target, played: new Set(), examined: new Set() })
     return dice.get(key)
   }
   for (const session of sessions) {
@@ -36,48 +36,46 @@ export async function coverage(round, world, kit) {
       for (const location of step.locations ?? [step.to]) visited.add(location)
       for (const id of step.seen) seen.add(id)
       if (step.command === 'do') {
-        stages.set(step.stage, (stages.get(step.stage) ?? 0) + 1)
+        stages.add(step.stage)
         const { option } = step
         const completed = step.completed ?? (option.action !== 'talk' && !['open', 'hold', 'cancel', 'measure'].includes(option.action))
         if (completed && option.person && people.has(option.target)) {
           seen.add(option.target)
-          if (!interactions.has(option.target)) interactions.set(option.target, new Map())
-          const counts = interactions.get(option.target)
-          const label = actionNames[option.action] ?? option.label
-          counts.set(label, (counts.get(label) ?? 0) + 1)
+          if (!interactions.has(option.target)) interactions.set(option.target, new Set())
+          interactions.get(option.target).add(actionNames[option.action] ?? option.label)
         }
       }
       for (const roll of step.rolls) {
         const row = diceRow(diceSite(step.from, step.option, roll),
           step.option.label, step.from, step.option.targetName)
         const outcome = roll.inferred ? 'uncertain' : roll.outcome
-        row.played[outcome] = (row.played[outcome] ?? 0) + 1
+        row.played.add(outcome)
       }
     }
     for (const [key, examined] of Object.entries(session.examined)) {
       const row = diceRow(key, examined.label, examined.place, examined.target)
-      for (const [outcome, count] of Object.entries(examined.outcomes)) {
-        row.examined[outcome] = (row.examined[outcome] ?? 0) + count
-      }
+      for (const [outcome, covered] of Object.entries(examined.outcomes)) if (covered) row.examined.add(outcome)
     }
   }
   const names = (values, selected) => [...values].filter(([id]) => selected(id)).map(([, name]) => name).join('、') || '无'
   return [
-    `会话 ${sessions.length} 个，互动 ${sessions.reduce((sum, session) => sum + session.interactions, 0)} 次。`,
+    `会话 ${sessions.length} 个。`,
     `到过的地方（${visited.size}/${places.size}） · ${names(places, id => visited.has(id))}`,
     `没到过的地方 · ${names(places, id => !visited.has(id))}`,
     `见过的人（${[...people.keys()].filter(id => seen.has(id)).length}/${people.size}） · ${names(people, id => seen.has(id))}`,
     `还没人见过的人 · ${names(people, id => !seen.has(id))}`,
     `还没人互动的人 · ${names(people, id => !interactions.has(id))}`,
-    `各阶段互动 · ${[...stages].map(([stage, count]) => `${stageNames.get(stage) ?? '其他阶段'} ${count}`).join('、') || '无'}`,
+    `互动过的阶段 · ${[...new Set([...stages].map(stage => stageNames.get(stage) ?? '其他阶段'))].join('、') || '无'}`,
+    `暂无互动的阶段 · ${names(stageNames, id => !stages.has(id))}`,
     '人物互动',
-    ...([...interactions].map(([id, counts]) => `  ${people.get(id) ?? id} · ${[...counts]
-      .map(([action, count]) => `${action} ${count}`).join('、')}`).concat(interactions.size ? [] : '  无')),
-    '掷骰（走过/展开）',
-    ...([...dice.values()].map(row => `  ${places.get(row.place) ?? row.place} · ${row.target ? `${row.target} / ` : ''}${row.label} · ` +
-      Object.entries(row.played.uncertain || row.examined.uncertain ? { ...outcomes, uncertain: '分档待核实' } : outcomes)
-        .map(([key, label]) => `${label} ${row.played[key] ?? 0}/${row.examined[key] ?? 0}`).join('、'))
-      .concat(dice.size ? [] : '  无')),
+    ...([...interactions].map(([id, actions]) => `  ${people.get(id) ?? id} · ${[...actions].join('、')}`).concat(interactions.size ? [] : '  无')),
+    '掷骰覆盖',
+    ...([...dice.values()].map(row => {
+      const labels = keys => Object.entries({ ...outcomes, uncertain: '分档待核实' })
+        .filter(([key]) => keys.has(key)).map(([, label]) => label).join('、') || '无'
+      const target = row.target ? `${row.target} / ` : ''
+      return `  ${places.get(row.place) ?? row.place} · ${target}${row.label} · 走过 ${labels(row.played)} · 展开 ${labels(row.examined)}`
+    }).concat(dice.size ? [] : '  无')),
   ].join('\n')
 }
 

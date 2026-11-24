@@ -12,14 +12,14 @@ const directions = [
   '只走主线，而且走得很省：不做支线、不捡东西、不讨好任何人。看一个什么都没准备的玩家会不会被哪里挡死。',
 ]
 
-const inspectTools = '这个模式下可以用 `expand` 先看一个动作的各种结果，用 `do … --want` 指定掷骰结果。'
+const inspectTools = '每屏直接列出各选项的各种结果和编号。没选的结果不用回头去试，有问题按编号记。岔路由工具登记，另有人去走。用 `do <编号>` 选择动作或判定结果。'
 
 export type PlayerStart =
   | { kind: 'experience'; index: number }
   | { kind: 'stage'; stage: string; file: string }
   | { kind: 'branch'; id: string; from?: string }
 
-export function playerPrompt(_dir: string, play: string, start: PlayerStart, budget: number): string {
+export function playerPrompt(_dir: string, play: string, start: PlayerStart): string {
   const opening = start.kind === 'experience'
     ? `开局：\`bench start --world "${play}" --mode experience --seed ${start.index + 1}\`。这个模式下你看到的和普通玩家一样。`
     : start.kind === 'stage'
@@ -35,8 +35,9 @@ export function playerPrompt(_dir: string, play: string, start: PlayerStart, bud
     `用审查台玩：用 review_node 运行它，script 填 \`${benchScript}\`，args 填命令和参数（下文的 \`bench scene\` 就是 args 为 ["scene"]）。用法见 \`${benchReadme}\` 的“审查员”一节，用 review_read 读。${opening}`,
     trip,
     '特别留意：回应是不是针对你做的事；你做过的、和该做而没做的事，后来有没有后果；被拦住时有没有别的路；离开主线一阵，能不能感到那边的事在往前走。',
-    '看到问题当场记：刚做的那一步出的问题用 `note issue last`，这一屏本身的问题用 `note issue here`。写清你做了什么、游戏回了什么（引原文）、哪里不对。写得好的用 `note good`。值得别人从这里接着走的岔口，在你选之前用 `note branch` 登记。',
-    `互动满 ${budget} 次、到了结局、或者卡住走不动时停下；卡住的话用 review_write 写一个 \`stuck.md\` 说明卡在哪。最后用 \`note done\` 写总结：走了哪些地方、办成了什么、你觉得最要紧的几个问题。`,
+    '看到问题当场记：刚做的那一步出的问题用 `note issue last`，这一屏本身的问题用 `note issue here`。写清你做了什么、游戏回了什么（引原文）、哪里不对。写得好的用 `note good`。',
+    '沿这条路线继续走，观察关键选择的后果。到了结局、确实卡住，或已经验证这条路线并回到走过的局面时，结束这一趟。',
+    '卡住时用 review_write 写 stuck.md 说明卡在哪里。最后用 `note done` 写下走过的地方、看到的后果和仍待验证的问题。',
   ].join('\n\n')
 }
 
@@ -54,16 +55,16 @@ export function fixerPrompt(round: string): string {
       + '- `triage.json`：每条记录的处置，`{"<编号>": {"kind": "逻辑|丰富度|文字|未复现|重复", "status": "已修|没修|交给作者", "reason": "…"}}`\n'
       + '- `fixed.json`：修好、并用 `verify` 确认结果变了的，`[{"id": "<编号>", "files": ["…"], "summary": "<写给作者：原来怎样，现在怎样>"}]`\n'
       + '- `check-edits.json`：你改过的检查和工具，`[{"file": "…", "why": "…"}]`\n'
-      + '- `feedback.md`：给作者的草稿，两节：“试玩看到的问题”（按地方和人物归类）和“写得好的地方”。有 `reports/gate-outcomes.json` 时，再写一节“关口的后续”：同一个关口的不同结果，往后是不是真的不一样。只写游戏本身。\n'
+      + '- `feedback.md`：给作者的草稿，两节：“试玩看到的问题”（按地方和人物归类）和“写得好的地方”。有 `reports/gate-outcomes.json` 时，再写一节“关口的后续”：同一个关口的不同结果，往后是不是真的不一样。每种结果标了和走过的那种差在哪（`fork`）；只差事实的列了事实（`facts`）和当场回应变了的动作（`echo`），查一下这些事实在 `fix/` 里哪里被用到。只写游戏本身。\n'
       + '- `branch-issues.json`：落在某条支线上的问题，`{"<支线编号>": "<写给它的作者>"}`',
-    '有新记录时你会收到消息。最后一条消息会告诉你怎么收尾。',
+    '每完成一批试玩路线，你会收到这批试玩的目录和问题记录数。最后一条消息会告诉你怎么收尾。',
   ].join('\n\n')
 }
 
-export const newIssues = (count: number, folders: string[]) =>
-  `又有 ${count} 条新记录（${folders.join('、')}）。`
-export const finishFix = (count: number) =>
-  `试玩结束了，一共 ${count} 条记录。处理完，写好 sol/ 下的文件。`
+export const routeReport = (total: number, folders: string[], issues: number) =>
+  `已完成 ${total} 条试玩路线。本批 ${folders.length} 条路线有 ${issues} 条问题记录。试玩目录为 ${folders.join('、')}。`
+export const finishFix = (routes: number, count: number) =>
+  `试玩结束了，共完成 ${routes} 条路线，全部试玩共有 ${count} 条问题记录。检查 players/ 下剩余记录，处理完后写好 sol/ 下的文件。`
 export const gateRetry = (items: string[], round: number, after: string) =>
   `关口没过：\n${items.join('\n')}\n接着改。玩家看得到的文字不要动。改了检查，就在 sol/check-edits.json 写明为什么改。改完重新写 sol/done.json：${JSON.stringify({ round, after })}`
 export const triageMissing = (ids: string[]) =>

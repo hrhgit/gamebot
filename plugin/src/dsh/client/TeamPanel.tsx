@@ -172,7 +172,7 @@ export function TeamPanel() {
         : <button style={styles.primary} disabled={busy} onClick={() => void act('start')}>{state.members.length === 0 ? '启动' : '继续'}</button>}
     </div>
     <div style={styles.dim}>
-      {status} · {state.members.length} 个成员 · 这次启动后走了 {state.steps} 步{state.maxSteps > 0 ? `（上限 ${state.maxSteps}）` : ''} · 玩家工具被调用 {state.playerCalls} 次
+      {status} · {state.members.length} 个成员 · 玩家工具被调用 {state.playerCalls} 次
       {state.startedAt && ` · 这次运行从 ${new Date(state.startedAt).toLocaleString()} 开始${state.maxHours > 0 ? `，最多 ${state.maxHours} 小时` : ''}`}
       {state.stallMinutes > 0 && ` · 工作目录 ${state.stallMinutes} 分钟没变化就停`}
     </div>
@@ -186,8 +186,7 @@ export function TeamPanel() {
         {canAbort && <button style={styles.small} disabled={busy || !state.running || state.reviewAborting} onClick={() => void act('review/abort')}>{state.reviewAborting ? '正在中止' : '中止这一轮审查'}</button>}
       </div>
       {state.phase === 'generating' && <div style={styles.dim}>
-        离下一轮审查{state.reviewStepsLeft === null ? ' · 按步数触发已关闭' : ` · 还差 ${state.reviewStepsLeft} 步`}
-        {state.reviewRulesLeft === null ? ' · 规则增量未设或未取得' : ` · 还差 ${state.reviewRulesLeft} 条规则`}
+        {state.reviewRulesLeft === null ? '可手动发起下一轮审查' : `离下一轮审查还差 ${state.reviewRulesLeft} 条有效规则`}
       </div>}
       {state.phase === 'reviewing' && progress && <div style={styles.dim} aria-live="polite">
         {REVIEW_PHASE[progress.phase]} · 试玩 {progress.playersRunning} 个在跑、{progress.playersFinished} 个结束 · 待派分支 {progress.branchesPending} · 问题 {progress.issues} · 修复者{FIXER_STATE[progress.fixer]}
@@ -215,7 +214,7 @@ export function TeamPanel() {
         {state.checks.failed.length > 0 && ` · 未通过 ${state.checks.failed.join('、')}`}
         {' · '}规则 {state.checks.ruleCount ?? '未取得'} 条
       </> : '还没有检查结果'}
-      {state.maxRules > 0 && ` · 计入 ${state.checks?.counted ?? '未取得'} 条，有效规则上限 ${state.maxRules} 条`}
+      {state.maxRules > 0 && ` · 计入 ${state.countedRules ?? '未取得'} 条，有效规则上限 ${state.maxRules} 条`}
     </div>
     {state.checkError && <div style={styles.error}>{state.checkError}</div>}
 
@@ -230,8 +229,7 @@ export function TeamPanel() {
         <div style={{ display: 'flex', alignItems: 'baseline', gap: 8 }}>
           <span style={styles.name}>{member.id}</span>
           <span style={member.state === 'working' && !member.waitingFor ? undefined : styles.dim}>{member.resting ? '待机' : member.waitingFor ? `在等 ${member.waitingFor === 'all' ? '任何人' : member.waitingFor} 回话` : STATE[member.state]}</span>
-          <span style={{ ...styles.dim, fontSize: 12, marginLeft: 'auto' }}>{member.steps} 步</span>
-          <button style={styles.small} onClick={() => void look(member.id)}>看</button>
+          <button style={{ ...styles.small, marginLeft: 'auto' }} onClick={() => void look(member.id)}>看</button>
         </div>
         <div style={{ ...styles.dim, fontSize: 12, overflowWrap: 'anywhere' }}>{member.model ? `${member.provider} / ${member.model}` : '还没有分配模型'}</div>
         {member.branch && <div style={{ overflowWrap: 'anywhere' }}>{member.parent} 的分身 · {member.branch.brief}</div>}
@@ -254,7 +252,7 @@ export function TeamPanel() {
     <div style={styles.section}>对队伍说话</div>
     <div style={{ display: 'flex', gap: 8, alignItems: 'flex-start', flexWrap: 'wrap' }}>
       <select style={styles.field} value={to} onChange={event => setTo(event.target.value)}>
-        <option value="all">所有成员</option>
+        <option value="all">全队广播（跳过休眠成员）</option>
         {state.members.map(member => <option key={member.id} value={member.id}>{member.id}</option>)}
       </select>
       <textarea style={{ ...styles.field, flex: '1 1 320px', minHeight: 60, resize: 'vertical' }} value={draft} placeholder="正在工作的成员会在下一步之前看到；停着的会被叫起。" onChange={event => setDraft(event.target.value)} />

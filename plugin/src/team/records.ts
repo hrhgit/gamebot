@@ -1,6 +1,7 @@
 import { existsSync, mkdirSync, readFileSync, readdirSync, renameSync, statSync, writeFileSync } from 'node:fs'
 import { basename, join } from 'node:path'
-import type { BranchRecord } from './types.ts'
+import { readClassification, splitInvolves } from './branch_classification.ts'
+import type { BranchClassification, BranchRecord } from './types.ts'
 
 /**
  * The team's shared records, laid out so that writers never collide: every member has its own decision file and
@@ -110,16 +111,28 @@ export class Records {
     const state = { writing: '在写', resting: '待机', woken: '被叫起', failed: '没过审', unavailable: '没查成' }
     const conclusion = { passed: '通过', failed: '未通过', unavailable: '没查成（本次未确认走完）' }
     const cell = (value?: string) => (value?.trim() || '—').replace(/\r?\n/g, ' ').replace(/\|/g, '\\|')
-    const rows = branches.map(branch => [
-      branch.id, branch.memberId, branch.parent, branch.brief, branch.submission?.destination,
-      branch.submission?.entry, branch.submission?.impact, branch.submission?.involves, state[branch.state],
-      [branch.conclusion && conclusion[branch.conclusion], branch.verdict?.notes].filter(Boolean).join(' · '),
-    ])
+    const backfillFile = this.path('records/branch-classifications.json')
+    const backfill: Record<string, BranchClassification & { title: string }> =
+      existsSync(backfillFile) ? JSON.parse(readFileSync(backfillFile, 'utf8')) : {}
+    const rows = branches.map(branch => {
+      const submission = branch.submission
+      const { involves, classification: legacy } = splitInvolves(submission?.involves ?? '')
+      const prior = backfill[branch.id]
+      const form = readClassification(submission) ?? legacy
+        ?? (prior?.title && branch.brief.includes(prior.title) ? readClassification(prior) : undefined)
+      return [
+        branch.id, branch.memberId, branch.parent, branch.brief, form?.length ?? '待登记', form?.route ?? '待登记',
+        form?.pacing ?? '待登记', form?.aftermath ?? '待登记', submission?.destination,
+        submission?.entry, submission?.impact, involves, state[branch.state],
+        [branch.conclusion && conclusion[branch.conclusion], branch.verdict?.notes].filter(Boolean).join(' · '),
+      ]
+    })
+    const columns = ['编号', '分身', '来自', '支线', '长度', '走法', '分段方式', '收场后的回响', '去向', '入口', '影响或结局', '涉及', '状态', '最近一次结论']
     mkdirSync(this.path('records'), { recursive: true })
     this.writeGenerated('records/branches.md', [
       '# 支线清单', '', '这个文件是自动生成的，改它不会留下。', '',
-      '| 编号 | 分身 | 来自 | 支线 | 去向 | 入口 | 影响或结局 | 涉及 | 状态 | 最近一次结论 |',
-      '| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |',
+      '四栏记录作者说明或已有路线的分类；试玩结果见最近一次结论。[分类标准](../story/支线的长度与形式.md)', '',
+      `| ${columns.join(' | ')} |`, `| ${columns.map(() => '---').join(' | ')} |`,
       ...rows.map(row => `| ${row.map(cell).join(' | ')} |`), '',
     ].join('\n'))
   }

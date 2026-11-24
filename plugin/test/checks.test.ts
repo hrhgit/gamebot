@@ -3,7 +3,6 @@ import { execFile, spawn } from 'node:child_process'
 import { cpSync, mkdirSync, mkdtempSync, readFileSync, rmSync, unlinkSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import { setTimeout as delay } from 'node:timers/promises'
 import { fileURLToPath } from 'node:url'
 import { promisify } from 'node:util'
 import { test, type TestContext } from 'node:test'
@@ -60,6 +59,33 @@ test('all checks pass, map is seventh and example rules are excluded from counte
   assert.deepEqual(Object.keys(result.checks), checkNames)
   assert.deepEqual(result.checks.map, { name: 'map', title: '地图', ok: true, problems: [], total: 0 })
   assert.deepEqual(result.rules, { count: 3, counted: 2 })
+})
+
+test('rules-only mode requests only the rule list and returns the same valid counts', async t => {
+  const { cwd } = world(t)
+  api(cwd, { badRule: true })
+  const full = await inspect(cwd)
+  const rules = full.rules
+  assert.equal(full.checks.rules.ok, false)
+  writeFileSync(join(cwd, 'api.mjs'), `
+    import { appendFileSync } from 'node:fs'
+    import { createInterface } from 'node:readline'
+    for await (const line of createInterface({ input: process.stdin })) {
+      appendFileSync(new URL('./requests.log', import.meta.url), line + '\\n')
+      if (JSON.parse(line).op !== 'rules') process.exit(1)
+      console.log(JSON.stringify({ rules: [
+        { id: 'ferryman_gives_oar_when_paid', problems: [] },
+        { id: 'valid', problems: [] },
+        { id: 'invalid', problems: ['缺少条件'] },
+      ] }))
+    }
+  `)
+  const { stdout } = await execute(process.execPath, [base, '--world', cwd, '--rules-only'], { timeout: 8000 })
+  assert.deepEqual(JSON.parse(stdout), { count: 2, counted: 1 })
+  assert.deepEqual(readFileSync(join(cwd, 'requests.log'), 'utf8').trim().split('\n').map(line => JSON.parse(line).op), ['rules'])
+  api(cwd, { badRule: true })
+  const same = await execute(process.execPath, [base, '--world', cwd, '--rules-only'], { timeout: 8000 })
+  assert.deepEqual(JSON.parse(same.stdout), rules)
 })
 
 test('kit is eighth and reports missing, failed and passing selftests', async t => {
@@ -259,20 +285,14 @@ function teamFor({ cwd, dir, cleanups }: ReturnType<typeof world>, maxRules: num
     create: async id => id, revive: async () => true, state: () => 'idle',
     deliver: remember, note: remember, halt: member => { halted.push(member.id) },
   }
-  const team = new Team({ ...DEFAULT_TEAM_OPTIONS, dir, workDir: cwd, initialAgents: 1, checkEverySteps: 2, maxRules }, host, {
+  const team = new Team({ ...DEFAULT_TEAM_OPTIONS, dir, workDir: cwd, initialAgents: 1, maxRules }, host, {
     summarize: async () => '', player: async () => '',
   }, runTestProcess)
   cleanups.push(() => team.dispose())
   return { team, notices, halted }
 }
 
-async function checked(team: Team) {
-  for (let i = 0; team.status().checking && i < 250; i++) await delay(20)
-  assert.equal(team.status().checking, false)
-  assert.equal(team.status().checkError, null)
-}
-
-test('check scheduling uses changes, skips generated reports, and can run when stopped', async t => {
+test('manual checks run during generation and when stopped', async t => {
   const fixture = world(t)
   const { cwd, dir } = fixture
   api(cwd)
@@ -282,22 +302,19 @@ test('check scheduling uses changes, skips generated reports, and can run when s
   writeFileSync(join(cwd, 'checks/local.mjs'), 'console.log("检查通过")')
   const { team, notices } = teamFor(fixture, 0)
   await team.start()
-  await checked(team)
+  assert.equal(team.status().checks, null)
+  await team.checkNow()
   assert.equal(team.status().checks?.passed, checkNames.length)
   assert.equal(notices.length, 0)
   const entryCount = () => team.status().log.filter(line => line.includes('检查完成')).length
-  const steps = () => { team.onStep('a1'); team.onStep('a1') }
-  writeFileSync(join(cwd, 'data/ignored.txt'), '变了')
-  steps()
-  await checked(team)
-  assert.equal(entryCount(), 1)
   const report = readFileSync(join(cwd, 'records/checks.md'), 'utf8')
   assert.match(report, /^<!-- 自动生成，改了会被覆盖 -->/)
   assert.match(report, /检查通过/)
   assert.match(report, /规则条数：3/)
   writeFileSync(join(cwd, 'checks/local.mjs'), 'console.log("检查失败"); process.exitCode = 2')
-  steps()
-  await checked(team)
+  team.onModelRequest('a1')
+  assert.equal(entryCount(), 1)
+  await team.checkNow()
   assert.equal(entryCount(), 2)
   assert.match(notices[0], /^【系统】.*成员的检查有 1 项未通过/)
   await Promise.all([team.checkNow(), team.checkNow()])
@@ -305,7 +322,7 @@ test('check scheduling uses changes, skips generated reports, and can run when s
   assert.equal(notices.length, 1)
   team.stop()
   api(cwd, { badRule: true })
-  steps()
+  team.onModelRequest('a1')
   assert.equal(entryCount(), 3)
   await team.checkNow()
   assert.equal(entryCount(), 4)
@@ -335,12 +352,14 @@ test('runtime check guidance comes from the seed and leaves the authors’ check
 test('counted rules stop the team without giving members the limit', async t => {
   const fixture = world(t)
   const { cwd } = fixture
-  api(cwd)
+  api(cwd, { badRule: true })
   mkdirSync(join(cwd, 'checks'), { recursive: true })
   writeFileSync(join(cwd, 'checks/local.mjs'), 'process.exitCode = 2')
   const { team, notices, halted } = teamFor(fixture, 2)
   await team.start()
-  await checked(team)
+  assert.equal(team.isRunning, true)
+  api(cwd)
+  await team.checkNow()
   assert.equal(team.isRunning, false)
   assert.deepEqual(halted, ['a1'])
   assert.match(team.status().reason ?? '', /有效规则 2 条，达到上限 2 条/)
@@ -355,7 +374,7 @@ test('a clean check silences notices and clears deduplication for the same failu
   api(cwd, { mapMissing: true })
   const first = teamFor(fixture, 0)
   await first.team.start()
-  await checked(first.team)
+  await first.team.checkNow()
   assert.deepEqual(first.team.status().checks?.failed, ['地图'])
   assert.match(first.notices[0]!, /地图/)
   await first.team.checkNow()
@@ -371,7 +390,7 @@ test('a clean check silences notices and clears deduplication for the same failu
   api(cwd, { mapMissing: true })
   const restarted = teamFor(fixture, 0)
   await restarted.team.start()
-  await checked(restarted.team)
+  await restarted.team.checkNow()
   assert.deepEqual(restarted.notices, first.notices)
 })
 
@@ -384,7 +403,7 @@ test('member-check output changes do not repeat notices but a changed exit code 
   writeFileSync(check, 'console.log("第一次输出"); process.exitCode = 1')
   const { team, notices } = teamFor(fixture, 0)
   await team.start()
-  await checked(team)
+  await team.checkNow()
   assert.equal(notices.length, 1)
   writeFileSync(check, 'console.log("第二次输出"); process.exitCode = 1')
   await team.checkNow()
@@ -414,7 +433,7 @@ test('each new multiple of lightEveryRules asks the members once to compare with
   const light = () => delivered.filter(text => text.includes('data/light/'))
   const team = make()
   await team.start()
-  await checked(team)
+  await team.checkNow()
   assert.equal(light().length, 1)
   assert.match(light()[0]!, /^【系统】有效规则已经有 2 条了/)
   assert.ok(team.status().log.some(line => line.includes('提醒成员对照 LIGHT')))
@@ -423,12 +442,12 @@ test('each new multiple of lightEveryRules asks the members once to compare with
   team.dispose()
   const again = make()
   await again.start()
-  await checked(again)
+  await again.checkNow()
   assert.equal(light().length, 1)
 })
 
 test('sandbox adapter confines the checker, all API processes, the grammar and member checks', async t => {
-  const { cwd } = world(t)
+  const { cwd, dir } = world(t)
   api(cwd)
   const wrapped: string[][] = []
   const wrapper = 'test-sandbox-wrapper'
@@ -467,6 +486,11 @@ test('sandbox adapter confines the checker, all API processes, the grammar and m
   writeFileSync(join(cwd, 'member.mjs'), 'console.log("成员检查")')
   assert.match((await run(['member.mjs'], cwd, 8000, signal, false)).stdout, /成员检查/)
   assert.deepEqual(wrapped.map(argv => argv[1]).sort(), [base, 'api.mjs', 'api.mjs', 'api.mjs', 'grammar/parse.mjs', 'checks/kit/selftest.mjs', 'member.mjs'].sort())
+  wrapped.length = 0
+  const checks = new TeamChecks({ ...DEFAULT_TEAM_OPTIONS, dir, workDir: cwd }, run)
+  assert.equal(await checks.countRules(signal), 2)
+  assert.deepEqual(wrapped.map(argv => argv[1]), [base, 'api.mjs'])
+  assert.equal(checks.summary, null)
   await assert.rejects(sandboxedChecks({ get: () => undefined } as unknown as Context)([base], cwd, 8000, signal, true), /沙箱服务不可用/)
 })
 
@@ -502,7 +526,7 @@ test('base JSON compares every problem past twenty, while the CLI and team repor
   assert.deepEqual(issues.map(row => row.output), ['new broken exit'])
   mkdirSync(dir, { recursive: true })
   const team = new TeamChecks({ ...DEFAULT_TEAM_OPTIONS, dir, workDir: play }, run)
-  await team.run(true, () => true, () => true)
+  await team.run(() => true, () => true)
   const markdown = readFileSync(join(play, 'records/checks.md'), 'utf8')
   assert.match(markdown, /broken exit 20/)
   assert.doesNotMatch(markdown, /broken exit 21/)

@@ -22,6 +22,7 @@ import { compactMember } from './member_compaction.ts'
 import { cleanupPlaytest, runPlaytestPlayer } from './playtest_player.ts'
 
 export interface TeamHostConfig {
+  executor?: import('@deepseek-ai/dsh-tools').ToolExecutor
   /** The dsh provider of the digest and player models. */
   provider: string
   /** Initial contents of models.json. */
@@ -165,6 +166,10 @@ export async function mountTeam(ctx: Context, config: TeamHostConfig, options: T
   /** Gives a member's agent its standing text and the team tools. Safe to call again for the same agent. */
   function equip(agent: Agent, id: string, parent?: string): void {
     if (equipped.has(agent)) return
+    if (config.executor) {
+      agent.ctx.tools.setExecutor(config.executor)
+      agent.ctx.tools.guard(exec => exec.parent && !team.canStep(String(agent.id)) ? '成员当前没有开工。' : undefined)
+    }
     equipped.add(agent)
     // This wraps dsh's notice hook, which was prepended during session setup.
     const stopStep = agent.ctx.on('agent/pre-step', async (payload, next) => {
@@ -195,7 +200,7 @@ export async function mountTeam(ctx: Context, config: TeamHostConfig, options: T
         return { kind: 'reject' }
       }
       stepRoutes.set(agent, { turn: payload.turn, step: payload.step, route: payload.modelSelection })
-      team.onStep(session)
+      team.onModelRequest(session)
       return { ...decision, messages: decision.messages.filter(message => message.source.kind !== 'model-selection') }
     }, { prepend: true })
     stopSteps.set(agent, stopStep)
@@ -244,16 +249,27 @@ export async function mountTeam(ctx: Context, config: TeamHostConfig, options: T
         destination: { type: 'string', required: true, description: TOOL_TEXT.restDestination },
         impact: { type: 'string', description: TOOL_TEXT.restImpact },
         involves: { type: 'string', required: true, description: TOOL_TEXT.restInvolves },
+        length: { type: 'string', required: true, description: TOOL_TEXT.restLength },
+        route: { type: 'string', required: true, description: TOOL_TEXT.restRoute },
+        pacing: { type: 'string', required: true, description: TOOL_TEXT.restPacing },
+        aftermath: { type: 'string', required: true, description: TOOL_TEXT.restAftermath },
       }, output: text,
       async execute(args, exec) {
         return team.rest(id, { ...args, destination: args.destination as BranchDestination }, exec.signal)
       },
     }))
-    else agent.ctx.tools.register(defineTool({
-      name: 'team_fork', description: TOOL_TEXT.fork,
-      parameters: { brief: { type: 'string', required: true, description: TOOL_TEXT.forkBrief } }, output: text,
-      async execute(args) { return team.fork(id, args.brief) },
-    }))
+    else {
+      agent.ctx.tools.register(defineTool({
+        name: 'team_fork', description: TOOL_TEXT.fork,
+        parameters: { brief: { type: 'string', required: true, description: TOOL_TEXT.forkBrief } }, output: text,
+        async execute(args) { return team.fork(id, args.brief) },
+      }))
+      agent.ctx.tools.register(defineTool({
+        name: 'team_create_peer', description: TOOL_TEXT.createPeer,
+        parameters: { brief: { type: 'string', required: true, description: TOOL_TEXT.peerBrief } }, output: text,
+        async execute(args, exec) { return team.createPeer(id, args.brief, exec.signal) },
+      }))
+    }
   }
 
   function act(member: Member, what: string, action: (agent: Agent) => void): void {
@@ -263,14 +279,17 @@ export async function mountTeam(ctx: Context, config: TeamHostConfig, options: T
   }
 
   const host: TeamHost = {
-    async create(id) {
+    async create(id, signal) {
+      signal?.throwIfAborted()
       const created = await ctx.sessionController.create({ workspaceId: workspace.id })
+      signal?.throwIfAborted()
       const session = String(created.sessionId)
       if (team.memberOfSession(session)) throw new Error(`the host handed out a conversation that already belongs to ${team.memberOfSession(session)!.id}`)
       const agent = await resolve(session)
+      await file.refresh()
+      signal?.throwIfAborted()
       settle(agent, id)
       equip(agent, id)
-      await file.refresh()
       distribute({ id, agent })
       return session
     },
@@ -296,9 +315,9 @@ export async function mountTeam(ctx: Context, config: TeamHostConfig, options: T
       const route = request.model ?? pool.available()[0]
       if (!route) throw new Error('branch reviewer model unavailable')
       // These directories sit under team/, where the account only holds Modify; the sandbox needs full control.
-      await runBranchReviewer(ctx, { ...request, prepare: grantReviewWorkspace }, route, config.agentEffort, fallback)
+      await runBranchReviewer(ctx, { ...request, prepare: grantReviewWorkspace }, route, config.agentEffort, fallback, config.executor)
     },
-    playtest: request => runPlaytestPlayer(ctx, { ...request, prepare: grantReviewWorkspace }, options.reviewPlayer, config.agentEffort),
+    playtest: request => runPlaytestPlayer(ctx, { ...request, prepare: grantReviewWorkspace }, options.reviewPlayer, config.agentEffort, config.executor),
     cleanupPlaytest: dir => cleanupPlaytest(ctx, dir),
     async compact(member, signal) {
       const agent = await resolve(member.session)

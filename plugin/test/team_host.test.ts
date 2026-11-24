@@ -3,7 +3,8 @@ import { existsSync, mkdirSync, mkdtempSync, readFileSync, realpathSync, rmSync,
 import type { IncomingMessage, ServerResponse } from 'node:http'
 import { tmpdir } from 'node:os'
 import { basename, dirname, join } from 'node:path'
-import { Readable } from 'node:stream'
+import { createInterface } from 'node:readline'
+import { PassThrough, Readable } from 'node:stream'
 import { test } from 'node:test'
 import { Context } from '@deepseek-ai/cordis'
 import { agentEvents, installModelSelection } from '@deepseek-ai/dsh-agent'
@@ -137,6 +138,7 @@ test('dsh adapter forks at the current event, isolates the temporary reviewer an
   let flushed: Agent['session'] | undefined
   let forkArgs: unknown
   let verdictToolTested = false
+  const titles = new Map<string, string>()
   t.after(async () => {
     for (const stop of cleanup.reverse()) stop()
     const target = realpathSync(dir)
@@ -175,13 +177,12 @@ test('dsh adapter forks at the current event, isolates the temporary reviewer an
             const tool = definitions.get('branch_verdict')!
             const exec = { signal: new AbortController().signal } as ToolRunContext
             const verdict = { pass: true, walkable: true, complete: true, rich: true, notes: '走到了收场。' }
-            const session = join(cwd, 'player', 'session.json')
-            const result = join(cwd, 'verdict.json')
+            const attempt = join(cwd, 'b1', '1')
+            const session = join(attempt, 'player', 'session.json')
+            const result = join(attempt, 'verdict.json')
             assert.match(String(await tool.execute(verdict, exec)), /实际试玩/)
-            writeFileSync(session, JSON.stringify({ steps: [{ command: 'go' }, { command: 'do' }] }))
-            assert.match(String(await tool.execute(verdict, exec)), /三步/)
             assert.equal(existsSync(result), false)
-            writeFileSync(session, JSON.stringify({ steps: [{ command: 'go' }, { command: 'do' }, { command: 'do' }] }))
+            writeFileSync(session, JSON.stringify({ steps: [{ command: 'do' }] }))
             assert.match(String(await tool.execute({ ...verdict, pass: false, rich: false, notes: '  ' }, exec)), /notes 不能为空/)
             assert.equal(existsSync(result), false)
             assert.match(String(await tool.execute(verdict, exec)), /已写入/)
@@ -200,11 +201,14 @@ test('dsh adapter forks at the current event, isolates the temporary reviewer an
       },
     }
     const agent = fake as unknown as Agent
-    return { agent, tools, policies, replayed }
+    return { agent, tools, definitions, policies, replayed }
   }
   const ctx = {
     on: events.on, effect: (apply: () => () => void) => cleanup.push(apply()),
-    get: () => undefined, logger: { info() {}, warn() {} },
+    get: (service: string) => service === 'sessionTitle'
+      ? { rename(session: { header: { id: string } }, title: string) { titles.set(session.header.id, title) } }
+      : undefined,
+    logger: { info() {}, warn() {} },
     llm: { async resolveModelInfo() { return {} } },
     sessions: { async flush(session: Agent['session']) { flushed = session; return true } },
     workspaceRegistry: { async create(cwd: string) {
@@ -214,7 +218,7 @@ test('dsh adapter forks at the current event, isolates the temporary reviewer an
     } },
     sessionController: {
       async create({ workspaceId }: { workspaceId: string }) {
-        const id = workspaceId === '1' ? 'a1-session' : 'review-session'
+        const id = workspaceId === '1' ? (agents.has('a1-session') ? 'a2-session' : 'a1-session') : 'review-session'
         agents.set(id, makeAgent(id, workspaces.get(workspaceId)!, workspaceId !== '1'))
         return { sessionId: id }
       },
@@ -242,10 +246,19 @@ test('dsh adapter forks at the current event, isolates the temporary reviewer an
   assert.ok(fork.tools.includes('team_playtest'))
   assert.ok(!fork.tools.includes('team_fork'))
   const signal = new AbortController().signal
+  assert.ok(!fork.tools.includes('team_create_peer'))
+  const invite = agents.get('a1-session')!.definitions.get('team_create_peer')!
+  assert.match(String(await invite.execute({ brief: '写河对岸的村子' }, { signal } as ToolRunContext)), /a2 已加入/)
+  const peer = agents.get('a2-session')!
+  assert.ok(peer.tools.includes('team_create_peer') && peer.tools.includes('team_fork'))
+  assert.ok(!peer.tools.includes('team_rest'))
+  assert.equal(team.memberOfSession('a2-session')?.id, 'a2')
   assert.match(await team.rest('b1', { entry: '去渡口', destination: '独立', involves: '船夫' }, signal), /走过了/)
   assert.equal(verdictToolTested, true)
   assert.match(readFileSync(join(dir, 'branch-reviews', 'b1', '1', 'transcript.txt'), 'utf8'), /在渡口把旧铃交给了船夫/)
   const reviewer = agents.get('review-session')!
+  assert.equal(workspaces.get('2'), join(dir, 'branch-reviews'))
+  assert.equal(titles.get('review-session'), 'b1 · 第 1 次试玩')
   assert.deepEqual(reviewer.tools, ['branch_bench_help', 'branch_bench', 'branch_verdict'])
   assert.deepEqual(reviewer.policies[0], ['sandbox/mode', { mode: 'read-only' }])
   assert.equal(team.memberOfSession('review-session'), undefined)
@@ -261,9 +274,9 @@ test('dsh adapter forks at the current event, isolates the temporary reviewer an
   assert.equal(team.status().members.find(member => member.id === 'b1')!.resting, false)
 })
 
-for (const stuckAt of [undefined, 0, 2]) test(
-  stuckAt === undefined ? 'member playtest uses a sandbox and releases the workspace after reporting'
-    : `member playtest accepts a stuck report at step ${stuckAt}`,
+for (const situation of ['played', 'blocked at opening', 'blocked en route']) test(
+  situation === 'played' ? 'member playtest uses a sandbox and releases the workspace after reporting'
+    : `member playtest accepts a report when ${situation}`,
   async t => {
   const root = mkdtempSync(join(realpathSync(tmpdir()), 'gamebot-bench-player-'))
   t.after(() => {
@@ -274,6 +287,7 @@ for (const stuckAt of [undefined, 0, 2]) test(
   })
   const events = new Context()
   const dir = join(root, 'players', '1')
+  const players = dirname(dir)
   const playerDir = join(dir, 'player')
   const worldDir = join(root, 'world')
   const benchDir = join(root, 'bench')
@@ -287,6 +301,9 @@ for (const stuckAt of [undefined, 0, 2]) test(
   const guardCheck: string[] = []
   let selected: ModelSelection | undefined
   let confined = false
+  let prepared = false
+  let dropped = false
+  let exited = false
   const session = { header: { id: 'pt-session' }, append() {} }
   const retired: string[] = []
   const agent = {
@@ -315,14 +332,14 @@ for (const stuckAt of [undefined, 0, 2]) test(
     const exec = { signal: t.signal } as ToolRunContext
     const input = { text: '把旧铃交给了船夫。' }
     assert.equal(await tools.get('branch_bench_help')!.execute({}, exec), '审查台')
-    await tools.get('branch_bench')!.execute({ args: ['start', '--world', 'other', '--mode', 'inspect'] }, exec)
+    assert.equal(await tools.get('branch_bench')!.execute({ args: ['start', '--world', 'other', '--mode', 'inspect'] }, exec),
+      '开局\n\n退出码 0')
     const report = tools.get('playtest_report')!
-    if (stuckAt !== 0) writeFileSync(sessionFile, JSON.stringify({ steps: [{}, {}] }))
-    assert.match(String(await report.execute(input, exec)), /三步/)
+    assert.match(String(await report.execute(input, exec)), /实际试玩/)
     assert.match(String(await report.execute({ text: ' ', stuck: true }, exec)), /不能为空/)
     assert.equal(existsSync(join(dir, 'report.md')), false)
-    if (stuckAt === undefined) writeFileSync(sessionFile, JSON.stringify({ steps: [{}, {}, {}] }))
-    assert.match(String(await report.execute(stuckAt === undefined ? input : { ...input, stuck: true }, exec)), /已写入/)
+    if (situation !== 'blocked at opening') writeFileSync(sessionFile, JSON.stringify({ steps: [{ command: 'do' }] }))
+    assert.match(String(await report.execute(situation === 'played' ? input : { ...input, stuck: true }, exec)), /已写入/)
     assert.equal((await agentEvents(events, agent).waterfall('agent/pre-step', {
       turn: 1, step: 1, signal: t.signal, messages: [], modelSelection: selected!,
     }, async () => ({ kind: 'enter', messages: [] }))).kind, 'reject')
@@ -333,18 +350,39 @@ for (const stuckAt of [undefined, 0, 2]) test(
   }
   const sandbox = {
     async confine(argv: string[], options: unknown) {
+      assert.equal(prepared, true)
       confined = true
-      assert.deepEqual(options, { mode: 'workspace-write', workspaceRoot: playerDir })
-      assert.deepEqual(argv, [process.execPath, '--permission', `--allow-fs-read=${playerDir}`,
-        `--allow-fs-read=${worldDir}`, `--allow-fs-read=${benchDir}`, `--allow-fs-write=${playerDir}`,
-        join(benchDir, 'bench.mjs'), 'start', '--world', worldDir, '--mode', 'experience'])
+      assert.deepEqual(options, { mode: 'workspace-write', workspaceRoot: players })
+      assert.deepEqual(argv, [process.execPath, '--permission', `--allow-fs-read=${players}`,
+        `--allow-fs-read=${worldDir}`, `--allow-fs-read=${benchDir}`, `--allow-fs-write=${players}`,
+        join(benchDir, 'serve.mjs'), String(64 * 1024)])
       return { argv: ['sandbox', ...argv] }
     },
   }
-  const subprocess = { spawn(spec: { argv: string[]; cwd: string }) {
-    assert.equal(spec.cwd, playerDir)
+  const subprocess = { spawn(spec: { argv: string[]; cwd: string; stdio: { stdin: string; stdout: string } }) {
+    assert.equal(spec.cwd, players)
     assert.equal(spec.argv[0], 'sandbox')
-    return { done: Promise.resolve({ exitCode: 0 }), collected: {}, terminate() {}, async waitForExit() {} }
+    assert.equal(spec.stdio.stdin, 'pipe')
+    assert.equal(spec.stdio.stdout, 'pipe')
+    const stdin = new PassThrough()
+    const stdout = new PassThrough()
+    const wire = createInterface({ input: stdin })
+    wire.on('line', line => {
+      const frame = JSON.parse(line)
+      if (frame.type === 'drop') {
+        assert.deepEqual(frame, { id: 2, cwd: playerDir, type: 'drop' })
+        dropped = true
+        stdout.write(JSON.stringify({ id: frame.id, code: 0, stdout: '', stderr: '' }) + '\n')
+        return
+      }
+      assert.deepEqual(frame, { id: 1, cwd: playerDir, args: ['start', '--world', worldDir, '--mode', 'experience'] })
+      stdout.write(JSON.stringify({ id: frame.id, code: 0, stdout: '开局\n', stderr: '' }) + '\n')
+    })
+    const done = new Promise<{ exitCode: number }>(resolve => wire.once('close', () => {
+      exited = true
+      resolve({ exitCode: 0 })
+    }))
+    return { stdin, stdout, done, collected: {}, terminate() { wire.close() }, async waitForExit() { await done; return true } }
   } }
   const ctx = {
     on: events.on, get: (name: string) => name === 'sandbox' ? sandbox : subprocess,
@@ -352,6 +390,8 @@ for (const stuckAt of [undefined, 0, 2]) test(
       async create() { return { id: 'workspace', sessionIds: [] } },
       async archiveSession(id: string, options: unknown) {
         assert.deepEqual(options, { stopActivity: true })
+        assert.equal(dropped, true)
+        assert.equal(exited, true)
         assert.ok(existsSync(join(dir, 'transcript.txt')))
         retired.push(id)
       },
@@ -359,14 +399,16 @@ for (const stuckAt of [undefined, 0, 2]) test(
     },
     sessionController: { async create() { return { sessionId: session.header.id } }, async resolveAgent() { return { agent } } },
   } as unknown as Context
-  await runPlaytestPlayer(ctx, { dir, benchDir, worldDir, signal: t.signal, prompt: '试玩' }, model, 'medium')
+  await runPlaytestPlayer(ctx, { dir, benchDir, worldDir, signal: t.signal, prompt: '试玩',
+    async prepare(path) { assert.equal(path, players); prepared = true },
+  }, model, 'medium')
   assert.equal(confined, true)
   assert.deepEqual([...tools.keys()], ['branch_bench_help', 'branch_bench', 'playtest_report'])
   assert.equal(guardCheck.every(Boolean), true)
   assert.deepEqual(selected, { provider: model.provider, model: model.model, reasoningEffort: model.effort })
   assert.deepEqual(retired, [session.header.id, 'workspace'])
   assert.equal(readFileSync(join(dir, 'report.md'), 'utf8'),
-    (stuckAt === undefined ? '' : `玩家在第 ${stuckAt} 步就走不下去了。\n\n`) + '把旧铃交给了船夫。')
+    (situation === 'played' ? '' : '玩家走不下去了。\n\n') + '把旧铃交给了船夫。')
   assert.match(readFileSync(join(dir, 'transcript.txt'), 'utf8'), /我已经走到了渡口/)
 })
 
@@ -392,7 +434,7 @@ test('playtest archives the session and unregisters the workspace when cancelled
   assert.deepEqual(retired, ['created-session', 'workspace'])
 })
 
-test('playtest and branch review players get the host permission hook before their workspace exists', async () => {
+test('branch review grants its exclusive workspace before registration, while a cancelled member playtest never grants', async () => {
   for (const kind of ['playtest', 'branch'] as const) {
     const abort = new AbortController()
     const steps: string[] = []
@@ -407,9 +449,10 @@ test('playtest and branch review players get the host permission hook before the
       async prepare(dir: string) { steps.push(`prepare ${dir}`) } }
     const run = kind === 'playtest'
       ? runPlaytestPlayer(ctx, { ...base, worldDir: 'unused' }, DEFAULT_TEAM_OPTIONS.reviewPlayer, 'medium')
-      : runBranchReviewer(ctx, base, DEFAULT_TEAM_OPTIONS.reviewPlayer, 'medium', { call: async () => {} } as never)
+      : runBranchReviewer(ctx, { ...base, workspaceDir: 'branch-reviews', sessionTitle: 'b1 · 第 1 次试玩' },
+        DEFAULT_TEAM_OPTIONS.reviewPlayer, 'medium', { call: async () => {} } as never)
     await assert.rejects(run, { name: 'AbortError' })
-    assert.deepEqual(steps, ['prepare attempt', 'workspace'], kind)
+    assert.deepEqual(steps, kind === 'playtest' ? ['workspace'] : ['prepare attempt', 'workspace'], kind)
   }
 })
 

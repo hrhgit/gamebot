@@ -35,11 +35,10 @@ export function navigate(engine, initial, command, query, { allowed, visibleOnly
     : namedMatch(experience ? [...start.people, ...(start.encounterTarget ? [start.encounterTarget] : [])]
       : engine.targets, query, experience ? '眼前的人' : '游戏的人和东西')
   const facing = view => command === 'find' && view.encounterTarget?.id === target.id
-  if (facing(start)) return { state, steps, displayed, target, elapsed: 0, reason: '已面对目标', lines: [`已在「${target.name}」面前，当前就是这场遭遇。走了 0 步，过了 0 拍。`] }
+  if (facing(start)) return { state, steps, displayed, target, elapsed: 0, reason: '已面对目标', lines: [`已在「${target.name}」面前，当前就是这场遭遇。过了 0 拍。`] }
   const destination = () => command === 'go' ? target.id : engine.locate(state, target.id)
   const visited = new Set(displayed)
   const lines = []
-  let walked = 0
   let stop = ''
 
   const pursued = new Set()
@@ -67,7 +66,7 @@ export function navigate(engine, initial, command, query, { allowed, visibleOnly
       }
     }
     if (!nextPath) {
-      if (!walked) throw new Error(`没有找到去「${target.name}」的路线，请检查地点或手动通过关口`)
+      if (!steps[0]) throw new Error(`没有找到去「${target.name}」的路线，请检查地点或手动通过关口`)
       stop = '目标位置变了，暂时找不到路线'
       break
     }
@@ -82,7 +81,6 @@ export function navigate(engine, initial, command, query, { allowed, visibleOnly
     const after = engine.view(result.state)
     steps.push({ option, result })
     state = result.state
-    walked++
     const feedback = [...result.prefixes, result.text].filter(Boolean).join('\n')
     if (before.location === after.location) lines.push(feedback || '原地停下。')
     else if (!visited.has(after.location)) {
@@ -112,6 +110,6 @@ export function navigate(engine, initial, command, query, { allowed, visibleOnly
   if (facing(engine.view(state))) lines.push(`已在「${target.name}」面前。`)
   const holder = command === 'find' && destination() === engine.view(state).location && engine.itemHolder(state, target.id)
   if (holder) lines.push(`「${target.name}」在「${holder.name}」${holder.person ? '手上' : '里面'}。`)
-  lines.push(`${stop ? `停下（${stop}）` : holder ? '已找到物品所在处' : `已到「${target.name}」`}。走了 ${walked} 步，过了 ${elapsed} 拍。`)
+  lines.push(`${stop ? `停下（${stop}）` : holder ? '已找到物品所在处' : `已到「${target.name}」`}。过了 ${elapsed} 拍。`)
   return { state, steps, next, displayed: [...visited], target, elapsed, reason: stop, lines }
 }

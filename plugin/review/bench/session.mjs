@@ -1,7 +1,7 @@
 // 快照、会话重放和当前屏幕的短编号。
 import { existsSync, readdirSync, rmSync } from 'node:fs'
 import { join, resolve } from 'node:path'
-import { resultRecord } from './actions.mjs'
+import { branchEffect, resultRecord } from './actions.mjs'
 import { openWorld } from './kit-loader.mjs'
 import { isDirectory, localFile, readJSON, shortId, writeJSON } from './files.mjs'
 
@@ -14,6 +14,7 @@ export function readSession(root) {
   const session = readJSON(sessionFile(root), null)
   if (!session) throw new Error('当前目录没有会话，请先运行 start --world <游戏目录>')
   if (session.version !== 1 || !Array.isArray(session.steps)) throw new Error('会话格式不受支持，请检查 session.json')
+  delete session.interactions // Legacy display counter. Playback uses the action log.
   return session
 }
 
@@ -42,9 +43,9 @@ export function loadPosition(root, session, engine) {
   throw new Error('找不到可用的快照，请恢复 checkpoints 目录里的会话快照')
 }
 
-export async function openSession(root, kit) {
+export async function openSession(root, kit, loadWorld = openWorld) {
   const session = readSession(root)
-  const engine = await openWorld(session.world, { kit: kit ?? session.kit })
+  const engine = await loadWorld(session.world, { kit: kit ?? session.kit })
   const state = loadPosition(root, session, engine)
   if (session.revision !== engine.revision || session.kit !== engine.kit) {
     session.screen = newScreen()
@@ -54,7 +55,7 @@ export async function openSession(root, kit) {
   return { root, session, engine, state, pending: new Map() }
 }
 
-export function initSession(root, engine, { seed, mode, from, origin, board, state, text }) {
+export function initSession(root, engine, { seed, mode, from, origin, state, text }) {
   if (existsSync(sessionFile(root))) throw new Error('当前目录已经有会话，请换一个空目录')
   if (state === undefined && from) {
     const source = resolve(from)
@@ -74,11 +75,11 @@ export function initSession(root, engine, { seed, mode, from, origin, board, sta
   if (state === undefined) ({ state, text } = engine.start(seed ?? 1))
   const initial = engine.view(state)
   const session = {
-    version: 1, world: engine.root, kit: engine.kit, revision: engine.revision, seed: initial.seed, mode, origin, steps: [], interactions: 0,
+    version: 1, world: engine.root, kit: engine.kit, revision: engine.revision, seed: initial.seed, mode, origin, steps: [],
     forcedDice: Boolean(origin?.forcedDice), initialProof: engine.proof(state),
     initial: { location: initial.location, seen: initial.people.map(person => person.id) },
     displayed: [initial.location], screen: newScreen(), recent: [], examined: {},
-    board: { ...board, confirmedPending: true }, pendingBranches: [],
+    pendingBranches: [],
   }
   const context = { root, engine, state, session, pending: new Map(), positionDirty: true }
   return { context, text, inherited: Boolean(from || origin) }
@@ -91,14 +92,13 @@ export function recordStep(context, option, result, command) {
   const observed = resultRecord(engine, context.state, result)
   session.steps.push({
     command, option, text: observed.text, prefixes: observed.prefixes, rolls: observed.rolls,
-    menu: observed.menu, proof: engine.proof(result.state), forced: Boolean(result.forced),
+    menu: observed.menu, proof: engine.proof(result.state), forced: Boolean(result.forced), effect: branchEffect(observed.diff),
     ...(observed.unverifiedDice ? { unverifiedDice: true } : {}),
     stage: before.stage, from: before.location, to: after.location,
     locations: result.locations, seen: result.seen, completed: result.completed,
   })
   session.forcedDice ||= Boolean(result.forced)
   if (command !== 'do') delete session.lastAction
-  if (command === 'do') session.interactions++
   context.state = result.state
   context.positionDirty = true
   if (session.steps.length % 25 === 0) context.pending.set(session.steps.length, result.state)
@@ -145,8 +145,13 @@ export function rememberScreen(session, text) {
   if (session.recent.length > 3) session.recent.shift()
 }
 
-export function diceSite(location, option, roll) {
-  // 副本的行号、目前持有物的显示数量都不会改变这个判定点的身份。
-  return JSON.stringify([location, roll.actor ?? '', roll.action ?? option.action, roll.target ?? option.target,
-    roll.picked ?? '', roll.occurrence ?? 0])
-}
+const diceIdentity = (option, roll) => [roll.actor ?? '', roll.action ?? option.action, roll.target ?? option.target,
+  roll.picked ?? '', roll.occurrence ?? 0]
+
+// 副本的行号、目前持有物的显示数量都不会改变这个判定点的身份。
+export const diceSite = (location, option, roll) => JSON.stringify([location, ...diceIdentity(option, roll)])
+
+export const branchWhat = (option, roll) => JSON.stringify(roll ? ['dice', ...diceIdentity(option, roll), roll.outcome]
+  : ['closed', option.action, option.target, option.path.at(-1).id])
+
+export const branchKey = (what, effect) => JSON.stringify([what, effect])

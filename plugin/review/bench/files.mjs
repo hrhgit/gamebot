@@ -1,11 +1,17 @@
 // 命令参数、UTF-8 文件和本目录的互斥写入。
+import { AsyncLocalStorage } from 'node:async_hooks'
 import { randomBytes } from 'node:crypto'
-import { appendFileSync, closeSync, existsSync, lstatSync, mkdirSync, openSync, readFileSync, renameSync,
+import { appendFileSync, closeSync, existsSync, linkSync, lstatSync, mkdirSync, openSync, readFileSync, renameSync,
   realpathSync, rmSync, statSync, writeFileSync } from 'node:fs'
 import { basename, dirname, isAbsolute, join, relative, resolve, sep } from 'node:path'
 import { fileURLToPath, pathToFileURL } from 'node:url'
 
 export const shortId = (prefix = '') => prefix + randomBytes(4).toString('hex')
+const fileChecks = new AsyncLocalStorage()
+
+export function withFileChecks(work) {
+  return fileChecks.run({ directories: new Map(), physical: new Map(), outputs: new Set() }, work)
+}
 
 export function readJSON(file, fallback) {
   try { return JSON.parse(readFileSync(file, 'utf8')) } catch (error) {
@@ -46,20 +52,31 @@ export function writeText(file, text) {
 export const writeJSON = (file, value) => writeText(file, JSON.stringify(value, null, 2) + '\n')
 export const appendLine = (file, value) => appendFileSync(file, JSON.stringify(value) + '\n')
 
-export async function withLock(directory, name, work) {
+export async function withLock(directory, name, work, { atomic = false } = {}) {
   directory = outputDirectory(directory)
   mkdirSync(directory, { recursive: true })
   const path = localFile(directory, name)
   let descriptor
-  try { descriptor = openSync(path, 'wx') } catch (error) {
+  try {
+    if (atomic) {
+      // A worker can be killed between exclusive creation and writing the PID.
+      const staged = `${path}.tmp-${process.pid}-${shortId()}`
+      try {
+        writeFileSync(staged, String(process.pid), { flag: 'wx' })
+        linkSync(staged, path)
+      } finally { rmSync(staged, { force: true }) }
+    } else {
+      descriptor = openSync(path, 'wx')
+    }
+  } catch (error) {
     if (error.code === 'EEXIST') throw new Error('该目录另有命令运行，请等它结束再重试；若上一次异常中断，请确认没有进程后移除锁文件')
     throw error
   }
   try {
-    writeFileSync(descriptor, String(process.pid))
+    if (descriptor !== undefined) writeFileSync(descriptor, String(process.pid))
     return await work()
   } finally {
-    closeSync(descriptor)
+    if (descriptor !== undefined) closeSync(descriptor)
     rmSync(path, { force: true })
   }
 }
@@ -69,9 +86,20 @@ function inside(root, file) {
   return !isAbsolute(tail) && tail !== '..' && !tail.startsWith('..' + sep)
 }
 
-function physical(path) {
+function physical(path, entry) {
   const resolved = resolve(path)
-  if (lstatSync(resolved, { throwIfNoEntry: false })) return realpathSync(resolved)
+  const cache = fileChecks.getStore()?.physical
+  if (cache?.has(resolved)) return cache.get(resolved)
+  if (arguments.length === 1) entry = lstatSync(resolved, { throwIfNoEntry: false })
+  if (entry) {
+    // Not .native: it rewrites case and 8.3 names, and --permission compares paths as given.
+    const real = realpathSync(resolved)
+    if (entry.isDirectory() && cache) {
+      cache.set(resolved, real)
+      cache.set(real, real)
+    }
+    return real
+  }
   const parent = dirname(resolved)
   return join(physical(parent), basename(resolved))
 }
@@ -80,17 +108,60 @@ const protectedRoots = ['play', 'fix', 'merge', 'kit'].map(name =>
   fileURLToPath(new URL(`../../../review/r1/${name}`, import.meta.url)))
 const canRead = path => !process.permission || process.permission.has('fs.read', path)
 
+function rejectLink(entry) {
+  if (entry?.isSymbolicLink()) throw new Error('记录路径包含符号链接或目录联接，请换用普通目录')
+}
+
+function directoryPath(path, checked, entry) {
+  if (checked.has(path)) return checked.get(path)
+  entry ??= lstatSync(path, { throwIfNoEntry: false })
+  rejectLink(entry)
+  const actual = physical(path, entry)
+  if (entry?.isDirectory()) {
+    checked.set(path, actual)
+    checked.set(actual, actual)
+  }
+  return actual
+}
+
+// The given directory may itself be a link, as before; links beneath it are refused.
+function rootPath(path, checked) {
+  if (checked.has(path)) return checked.get(path)
+  const entry = lstatSync(path, { throwIfNoEntry: false })
+  return entry?.isSymbolicLink() ? physical(path, entry) : directoryPath(path, checked, entry)
+}
+
+function directoryWithin(path, root, checked) {
+  if (!relative(root, path)) return rootPath(root, checked)
+  const actual = directoryPath(path, checked)
+  for (let cursor = dirname(path); relative(root, cursor); cursor = dirname(cursor)) {
+    directoryPath(cursor, checked)
+  }
+  return actual
+}
+
+export function checkedDirectory(directory, workspace = directory) {
+  const path = resolve(directory)
+  const root = resolve(workspace)
+  const checked = fileChecks.getStore()?.directories ?? new Map()
+  // The startup directory and the writable path beneath it belong to the worker.
+  if (!inside(root, path)) return directoryPath(path, checked)
+  const actual = directoryWithin(path, root, checked)
+  if (!inside(rootPath(root, checked), actual)) {
+    throw new Error('文件的实际路径超出其目录，请检查记录或目录联接')
+  }
+  return actual
+}
+
 export function outputDirectory(directory, worlds = []) {
-  const root = physical(directory)
+  const root = checkedDirectory(directory)
+  const refuse = () => { throw new Error('输出目录位于只读游戏或工具目录，请换用独立的审查目录') }
+  if (worlds.some(path => inside(physical(path), root))) refuse()
+  const outputs = fileChecks.getStore()?.outputs
+  if (outputs?.has(root)) return root
   // A restricted player may not even stat the old fixture paths. Keep the
   // lexical exclusions without requesting access to those unrelated worlds.
-  const protectedWorlds = [
-    ...protectedRoots.map(path => canRead(path) ? physical(path) : resolve(path)),
-    ...worlds.map(physical),
-  ]
-  if (protectedWorlds.some(world => inside(world, root))) {
-    throw new Error('输出目录位于只读游戏或工具目录，请换用独立的审查目录')
-  }
+  if (protectedRoots.some(path => inside(canRead(path) ? physical(path) : resolve(path), root))) refuse()
   for (let cursor = root; ; cursor = dirname(cursor)) {
     const engine = join(cursor, 'engine', 'game.mjs')
     if (canRead(engine) && existsSync(engine)) {
@@ -98,22 +169,33 @@ export function outputDirectory(directory, worlds = []) {
     }
     if (dirname(cursor) === cursor) break
   }
+  outputs?.add(root)
   return root
 }
 
-export function localFile(directory, suffix) {
+function localPath(root, suffix) {
   if (typeof suffix !== 'string' || !suffix) throw new Error('记录缺少文件路径，请检查记录')
-  const root = resolve(directory)
   const file = resolve(root, suffix)
-  if (file === root || !inside(root, file) || !inside(physical(root), physical(file))) {
+  if (file === root || !inside(root, file)) {
     throw new Error('文件的实际路径超出其目录，请检查记录或目录联接')
   }
-  // 即使链接恰好指向目录内，也避免将已有资料误当成审查员的输出文件。
-  for (let cursor = file; cursor !== root; cursor = dirname(cursor)) {
-    if (lstatSync(cursor, { throwIfNoEntry: false })?.isSymbolicLink()) {
-      throw new Error('记录路径包含符号链接或目录联接，请换用普通目录')
-    }
+  return file
+}
+
+export function localFile(directory, suffix) {
+  const root = resolve(directory)
+  const file = localPath(root, suffix)
+  const checked = fileChecks.getStore()?.directories ?? new Map()
+  const base = rootPath(root, checked)
+  const parent = directoryWithin(dirname(file), root, checked)
+  let actual = checked.get(file)
+  if (!actual) {
+    const entry = lstatSync(file, { throwIfNoEntry: false })
+    rejectLink(entry)
+    actual = entry?.isDirectory() ? directoryPath(file, checked, entry)
+      : entry ? physical(file, entry) : join(parent, basename(file))
   }
+  if (!inside(base, actual)) throw new Error('文件的实际路径超出其目录，请检查记录或目录联接')
   return file
 }
 
@@ -153,17 +235,19 @@ export function requireOption(value, key, example) {
 export async function cli(url, main) {
   if (!process.argv[1] ||
       pathToFileURL(resolve(process.argv[1])).href.toLowerCase() !== url.toLowerCase()) return
-  try { await main(process.argv.slice(2)) } catch (error) {
-    console.error(`错误：${errorText(error).replace(/[。！]+$/, '')}。`)
+  try { await withFileChecks(() => main(process.argv.slice(2))) } catch (error) {
+    console.error(commandError(error))
     process.exitCode = 1
   }
 }
 
+export const commandError = error => `错误：${errorText(error).replace(/[。！]+$/, '')}。`
+
 export function errorText(error) {
-  if (error.code === 'ENOENT') return '找不到所需文件，请检查目录、会话或快照路径'
-  if (['EACCES', 'EPERM'].includes(error.code)) return '无法访问所需文件，请检查权限和文件是否占用'
-  if (error.code === 'ERR_MODULE_NOT_FOUND') return '找不到游戏引擎模块，请检查 --world 指向的目录'
-  const message = error.message?.replace(/[\r\n]+/g, ' ')
+  if (error?.code === 'ENOENT') return '找不到所需文件，请检查目录、会话或快照路径'
+  if (['EACCES', 'EPERM'].includes(error?.code)) return '无法访问所需文件，请检查权限和文件是否占用'
+  if (error?.code === 'ERR_MODULE_NOT_FOUND') return '找不到游戏引擎模块，请检查 --world 指向的目录'
+  const message = typeof error?.message === 'string' && error.message.replace(/[\r\n]+/g, ' ')
   if (message && (/^[\p{Script=Han}「“（]/u.test(message) || /^\w+[.](?:json|jsonl)\s/u.test(message))) return message
   return '运行游戏或读取记录时出错，请检查游戏版本、输入文件和审查台适配'
 }

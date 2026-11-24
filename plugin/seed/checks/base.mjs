@@ -727,6 +727,28 @@ async function interactions(api) {
   await attempt('ending_flow', () => sampleEndings(api))
 }
 
+async function countRules(api) {
+  const { rules: listed } = await api.rules()
+  rules.count = 0
+  rules.counted = 0
+  let examples = new Set()
+  try {
+    const base = JSON.parse(readFileSync(values['example-rules'] ?? new URL('../rules/base.json', import.meta.url), 'utf8'))
+    examples = new Set(base.rules_example.map(rule => rule.id))
+  } catch { /* A standalone copy may not have the example rules. */ }
+  for (const rule of listed) {
+    if (rule.problems.length) {
+      if (values['rules-only']) continue
+      const detail = rule.problems.join('；')
+      problem('rules', `${rule.id}：${values.json ? detail : detail.slice(0, 1000)}`,
+        values.json ? rule.problems.map(item => `${rule.id}：${item}`) : undefined)
+    } else {
+      rules.count++
+      if (!examples.has(rule.id)) rules.counted++
+    }
+  }
+}
+
 async function run(world, seed, budget, timeout, transport) {
   const grammar = attempt('grammar', async () => {
     const result = await transport.check('grammar', Math.max(1, deadline - Date.now()))
@@ -757,24 +779,7 @@ async function run(world, seed, budget, timeout, transport) {
     }
     const api = connect(transport, 0, timeout, seed, select)
     try {
-      await attempt('rules', async () => {
-        const { rules: listed } = await api.rules()
-        rules.count = 0
-        rules.counted = 0
-        let examples = new Set()
-        try {
-          const base = JSON.parse(readFileSync(values['example-rules'] ?? new URL('../rules/base.json', import.meta.url), 'utf8'))
-          examples = new Set(base.rules_example.map(rule => rule.id))
-        } catch { /* A standalone copy may not have the example rules. */ }
-        for (const rule of listed) {
-          if (rule.problems.length) {
-            const detail = rule.problems.join('；')
-            problem('rules', `${rule.id}：${values.json ? detail : detail.slice(0, 1000)}`,
-              values.json ? rule.problems.map(item => `${rule.id}：${item}`) : undefined)
-          }
-          else { rules.count++; if (!examples.has(rule.id)) rules.counted++ }
-        }
-      })
+      await attempt('rules', () => countRules(api))
       await attempt('replay', async () => {
         const other = connect(transport, 1, timeout, seed, select)
         const replayBudget = Math.floor(budget / 2)
@@ -793,7 +798,7 @@ async function run(world, seed, budget, timeout, transport) {
 const { values } = parseArgs({ options: {
   world: { type: 'string', default: '.' }, json: { type: 'boolean' }, seed: { type: 'string', default: '1' },
   budget: { type: 'string', default: '3000' }, timeout: { type: 'string', default: '10000' },
-  'example-rules': { type: 'string' },
+  'example-rules': { type: 'string' }, 'rules-only': { type: 'boolean' },
 } })
 const [seed, budget, timeout] = [values.seed, values.budget, values.timeout].map(Number)
 if (![seed, budget, timeout].every(Number.isSafeInteger) || budget < 1 || timeout < 1
@@ -802,19 +807,30 @@ if (![seed, budget, timeout].every(Number.isSafeInteger) || budget < 1 || timeou
   process.exitCode = 2
 } else {
   const world = resolve(values.world)
-  await attempt('api', () => run(world, seed, budget, timeout, process.env.GAMEBOT_CHECK_BROKER === '1' ? broker() : local(world)))
-  for (const name of Object.keys(interactionChecks)) {
-    if (checks[name].seen === 0) problem(name, '看了 0 项，没有样本')
-  }
-  const result = { ok: names.every(name => checks[name].ok), at, checks: names.map(name => checks[name]), rules }
-  if (values.json) console.log(JSON.stringify(result))
-  else {
-    console.log(`基础检查 · ${at}`)
-    for (const check of result.checks) {
-      console.log(`${check.ok ? '通过' : '未通过'} · ${check.title}${check.seen === undefined ? '' : `（看了 ${check.seen} 项）`}`)
-      for (const text of check.problems) console.log(`  - ${text}`)
-      if (check.total > check.problems.length) console.log(`  另有 ${check.total - check.problems.length} 条问题`)
+  const transport = process.env.GAMEBOT_CHECK_BROKER === '1' ? broker() : local(world)
+  if (values['rules-only']) {
+    try {
+      if (existsSync(resolve(world, 'api.mjs'))) {
+        const api = connect(transport, 0, timeout, seed, () => {})
+        try { await attempt('rules', () => countRules(api)) } finally { api.close() }
+      }
+    } finally { transport.close() }
+    console.log(JSON.stringify(rules))
+  } else {
+    await attempt('api', () => run(world, seed, budget, timeout, transport))
+    for (const name of Object.keys(interactionChecks)) {
+      if (checks[name].seen === 0) problem(name, '看了 0 项，没有样本')
     }
-    console.log(`规则条数：${rules.count ?? '未取得'}`)
+    const result = { ok: names.every(name => checks[name].ok), at, checks: names.map(name => checks[name]), rules }
+    if (values.json) console.log(JSON.stringify(result))
+    else {
+      console.log(`基础检查 · ${at}`)
+      for (const check of result.checks) {
+        console.log(`${check.ok ? '通过' : '未通过'} · ${check.title}${check.seen === undefined ? '' : `（看了 ${check.seen} 项）`}`)
+        for (const text of check.problems) console.log(`  - ${text}`)
+        if (check.total > check.problems.length) console.log(`  另有 ${check.total - check.problems.length} 条问题`)
+      }
+      console.log(`规则条数：${rules.count ?? '未取得'}`)
+    }
   }
 }

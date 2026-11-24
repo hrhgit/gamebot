@@ -6,7 +6,7 @@ import { rename, writeFile } from 'node:fs/promises'
 import { join, relative } from 'node:path'
 import type { PoolModel } from '../team/pool.ts'
 import type { PlaytestRequest } from '../team/types.ts'
-import { benchOutput, playedSteps, runBenchPlayer } from './bench_player.ts'
+import { benchOutput, hasPlayed, runBenchPlayer } from './bench_player.ts'
 
 async function releasePlayer(ctx: Context, workspace: Workspace, session?: SessionId): Promise<void> {
   const sessions = new Set(workspace.sessionIds)
@@ -31,7 +31,7 @@ function playtestArgs(worldDir: string, args: string[]): string[] {
   return ['start', '--world', worldDir, '--mode', 'experience', ...seed]
 }
 
-export async function runPlaytestPlayer(ctx: Context, request: PlaytestRequest, model: PoolModel, defaultEffort: string): Promise<void> {
+export async function runPlaytestPlayer(ctx: Context, request: PlaytestRequest, model: PoolModel, defaultEffort: string, executor?: import('@deepseek-ai/dsh-tools').ToolExecutor): Promise<void> {
   const { dir, worldDir, signal } = request
   let submitting = false
   let submitted = false
@@ -39,7 +39,7 @@ export async function runPlaytestPlayer(ctx: Context, request: PlaytestRequest, 
     name: 'playtest_report', description: '写 report.md。', output: benchOutput,
     parameters: {
       text: { type: 'string', required: true },
-      stuck: { type: 'boolean', description: '开局卡住或走不下去、无法走满三步时，设为 true。' },
+      stuck: { type: 'boolean', description: '开局或途中走不下去时，设为 true。' },
     },
     async execute({ text, stuck }, exec) {
       const toolSignal = AbortSignal.any([signal, exec.signal])
@@ -47,9 +47,8 @@ export async function runPlaytestPlayer(ctx: Context, request: PlaytestRequest, 
       if (!text.trim()) return '报告不能为空。'
       submitting = true
       try {
-        const steps = await playedSteps(join(dir, 'player'), toolSignal)
-        if (steps < 3 && !stuck) return '走出至少三步后再交报告。'
-        const report = stuck ? `玩家在第 ${steps} 步就走不下去了。\n\n${text}` : text
+        if (!stuck && !await hasPlayed(join(dir, 'player'), toolSignal)) return '先在审查台实际试玩，再交报告。'
+        const report = stuck ? `玩家走不下去了。\n\n${text}` : text
         const temporary = join(dir, 'report.tmp')
         await writeFile(temporary, report, { signal: toolSignal })
         toolSignal.throwIfAborted()
@@ -62,7 +61,7 @@ export async function runPlaytestPlayer(ctx: Context, request: PlaytestRequest, 
     },
   })
   await runBenchPlayer(ctx, {
-    ...request, title: '成员试玩', readRoot: worldDir, finalTool,
+    ...request, executor, title: '成员试玩', readRoot: worldDir, finalTool,
     benchArgs: args => playtestArgs(worldDir, args), submitted: () => submitted,
     async release(workspace, session) {
       try { await releasePlayer(ctx, workspace, session) }

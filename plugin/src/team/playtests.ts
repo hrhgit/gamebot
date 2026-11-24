@@ -17,6 +17,7 @@ interface Attempt {
   sequence: number
   dir: string
   controller: AbortController
+  reported?: boolean
 }
 
 interface PlayerJob {
@@ -49,6 +50,11 @@ export class TeamPlaytests {
   private readonly log: (text: string) => void
 
   get inProgress(): number { return this.attempts.size }
+
+  awaitingReport(id: string): boolean {
+    const attempt = this.attempts.get(id)
+    return !!attempt && !attempt.reported
+  }
 
   dispatch(id: string, focus?: string, players?: number): string {
     if (this.attempts.has(id)) return TOOL_TEXT.playtestPending
@@ -175,11 +181,15 @@ export class TeamPlaytests {
       signal.throwIfAborted()
       renameSync(marker, join(dir, 'done.json'))
       keep = true
+      attempt.reported = true
       this.deliver(id, `第 ${sequence} 次试玩，${count} 位玩家，副本取自 ${capturedAt}。记录在 ${dir}。\n\n${reports.join('\n\n')}`)
     } catch (error) {
       if (!signal.aborted) {
         this.log(`playtest ${sequence} failed: ${String(error)}`)
-        if (!keep) this.deliver(id, `第 ${sequence} 次试玩没能取到游戏副本。`)
+        if (!keep) {
+          attempt.reported = true
+          this.deliver(id, `第 ${sequence} 次试玩没能取到游戏副本。`)
+        }
       }
     } finally {
       if (!keep) {

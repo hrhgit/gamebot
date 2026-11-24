@@ -138,12 +138,12 @@ test('team_playtest relays a transcript when the player times out without a repo
 })
 
 test('team_playtest preserves the stuck step and report when relaying it to the member', async t => {
-  const { team, delivered } = fixture(t, async request => report(request, '玩家在第 0 步就走不下去了。\n\n开局没有显示选项。'))
+  const { team, delivered } = fixture(t, async request => report(request, '玩家走不下去了。\n\n开局没有显示选项。'))
   await team.start()
   team.playtest('a2')
   await until(() => team.status().playtestsInProgress === 0)
   assert.equal(delivered.at(-1)!.id, 'a2')
-  assert.match(delivered.at(-1)!.text, /玩家在第 0 步就走不下去了。\s+开局没有显示选项。/)
+  assert.match(delivered.at(-1)!.text, /玩家走不下去了。\s+开局没有显示选项。/)
 })
 
 for (const end of ['stop', 'review'] as const) {

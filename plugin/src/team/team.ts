@@ -6,7 +6,7 @@ import { BRANCH_BENCH_DIR, cleanSubmission, prepareBranchReview, readVerdict } f
 import { TeamChecks, summarizeChecks, workFingerprint, type CheckSummary, type RunCheckProcess } from './checks.ts'
 import {
   BRANCH_TEXT, DIGEST_SYSTEM, SYSTEM_TAG, branchLabel, branchReviewerPrompt, branchTellReceipt, branchWake, checksNotice, digestPrompt,
-  forkNotice, forkOpening, forkStarted, fromPeer, handedBack, lightNotice, listRow, nudge, opening,
+  forkNotice, forkOpening, forkStarted, fromPeer, handedBack, lightNotice, listRow, nudge, opening, PEER_TEXT, peerOpening,
   recordsNotice, restFailed, restPendingLabel, restRecovered, restingLabel, resumed, settling, TOOL_TEXT,
 } from './prompts.ts'
 import { TeamPlaytests } from './playtests.ts'
@@ -27,25 +27,22 @@ interface Saved {
   next: number
   running: boolean
   digests: Record<string, Digest>
-  steps: Record<string, number>
   /** When the current run began, kept across restarts of the program so the time limit counts the whole run. */
   runStartedAt?: number | null
   /** The last multiple of lightEveryRules the members were asked to compare against LIGHT for. */
   lightMark?: number
-  runSteps?: number
   runId?: number
   review?: ReviewState
   nextBranch?: number
   branchProgress?: Record<string, BranchProgress>
   queue?: TeamQueueEntry[]
   outbox?: Delivery[]
+  idleCompactAt?: Record<string, number | null>
 }
 
 interface ReviewState {
   phase: TeamPhase
   round: number
-  steps: number
-  stepBase: number
   ruleBase: number | null
   deadline: number | null
   baseline: CheckSummary | null
@@ -62,10 +59,11 @@ interface RestCall { finish(text: string): void }
 
 interface Runtime {
   member: Member
+  /** Next idle compaction deadline; undefined while active, null after this idle period was handled. */
+  idleCompactAt?: number | null
   digest: Digest | null
   /** Activity after the digest, oldest first. */
   tail: Line[]
-  steps: number
   /** Whether the current turn has done anything besides looking at the team. */
   worked: boolean
   /** Turns in a row that ended without work. */
@@ -111,7 +109,6 @@ export class Team {
   private runId = 0
   private runAbort = new AbortController()
   private reason: string | null = null
-  private steps = 0
   private playerCalls = 0
   private readonly messages: Message[] = []
   private readonly logLines: string[] = []
@@ -125,8 +122,10 @@ export class Team {
   private lastChangeAt = 0
   private reviewPauseAt: number | null = null
   private watchTimer: ReturnType<typeof setInterval> | undefined
+  private countedRules: number | null
+  private ruleCountJob: Promise<void> | undefined
   private readonly review: ReviewState = {
-    phase: 'generating', round: 0, steps: 0, stepBase: 0, ruleBase: null, deadline: null, baseline: null, last: null,
+    phase: 'generating', round: 0, ruleBase: null, deadline: null, baseline: null, last: null,
   }
   private readonly settlingMembers = new Set<string>()
   private settleTimer: ReturnType<typeof setTimeout> | undefined
@@ -141,9 +140,9 @@ export class Team {
   private readonly restCalls = new Map<RestJob, RestCall>()
   private readonly branchRuns = new Map<RestJob, AbortController>()
   private nextBranch = 1
-  private readonly forksInFlight = new Set<AbortController>()
+  private readonly creationsInFlight = new Set<AbortController>()
   private readonly restCompactions = new Set<string>()
-  private readonly compactions = new Map<string, Promise<void>>()
+  private readonly compactions = new Map<string, Promise<boolean>>()
   private disposing = false
 
   readonly options: TeamOptions
@@ -167,25 +166,26 @@ export class Team {
     mkdirSync(options.dir, { recursive: true })
     this.records = new Records(options.workDir, options.dir)
     if (runCheckProcess) this.checks = new TeamChecks(options, runCheckProcess)
+    this.countedRules = this.checks?.summary?.counted ?? null
     const saved = this.load()
     if (saved) {
       this.next = saved.next
       this.wasRunning = saved.running
       this.runId = saved.runId ?? 0
-      if (saved.running) {
-        this.resumeStartedAt = saved.runStartedAt ?? null
-        this.steps = saved.runSteps ?? 0
-      }
+      if (saved.running) this.resumeStartedAt = saved.runStartedAt ?? null
       this.lightMark = saved.lightMark ?? 0
-      Object.assign(this.review, saved.review)
+      if (saved.review) {
+        const { phase, round, ruleBase = null, deadline, baseline, last, abortRequested, compacted, stopAtRules } = saved.review
+        this.review = { phase, round, ruleBase, deadline, baseline, last, abortRequested, compacted, stopAtRules }
+      }
       this.nextBranch = saved.nextBranch ?? 1
       Object.assign(this.branchProgress, saved.branchProgress)
       this.queue.push(...saved.queue ?? [])
       this.outbox.push(...saved.outbox ?? [])
       for (const member of saved.members) {
         const runtime = this.adopt(member)
+        runtime.idleCompactAt = saved.idleCompactAt?.[member.id]
         runtime.digest = saved.digests[member.id] ?? null
-        runtime.steps = saved.steps[member.id] ?? 0
       }
     }
     for (const message of this.readTail<Message>('messages.jsonl', 60)) this.messages.push(message)
@@ -205,10 +205,11 @@ export class Team {
     const live = this.live()
     const saved: Saved = {
       members: live.map(runtime => runtime.member), next: this.next, running: this.running,
-      runStartedAt: this.runStartedAt, runSteps: this.steps, runId: this.runId, lightMark: this.lightMark,
+      runStartedAt: this.runStartedAt, runId: this.runId, lightMark: this.lightMark,
       review: this.review, nextBranch: this.nextBranch, branchProgress: this.branchProgress, queue: this.queue, outbox: this.outbox,
+      idleCompactAt: Object.fromEntries(live.flatMap(({ member, idleCompactAt }) =>
+        idleCompactAt === undefined ? [] : [[member.id, idleCompactAt]])),
       digests: Object.fromEntries(live.filter(runtime => runtime.digest).map(runtime => [runtime.member.id, runtime.digest as Digest])),
-      steps: Object.fromEntries(live.map(runtime => [runtime.member.id, runtime.steps])),
     }
     const temporary = `${this.statePath}.tmp`
     writeFileSync(temporary, JSON.stringify(saved, null, 2))
@@ -245,7 +246,7 @@ export class Team {
   // ---- roster ----
 
   private adopt(member: Member): Runtime {
-    const runtime: Runtime = { member, digest: null, tail: [], steps: 0, worked: false, emptyTurns: 0, timer: undefined, folding: undefined, foldAfter: 0, error: null, gone: false, waiting: undefined, pending: [] }
+    const runtime: Runtime = { member, digest: null, tail: [], worked: false, emptyTurns: 0, timer: undefined, folding: undefined, foldAfter: 0, error: null, gone: false, waiting: undefined, pending: [] }
     this.members.set(member.id, runtime)
     if (member.session) this.bySession.set(member.session, runtime)
     return runtime
@@ -263,7 +264,7 @@ export class Team {
   private awake(): Runtime[] { return this.live().filter(runtime => !this.resting(runtime)) }
 
   private awakeCount(): number {
-    return this.awake().filter(runtime => !this.pendingRest(runtime)).length + this.forksInFlight.size + this.branchRuns.size
+    return this.awake().filter(runtime => !this.pendingRest(runtime)).length + this.creationsInFlight.size + this.branchRuns.size
   }
 
   private pendingRest(runtime: Runtime): RestJob | undefined {
@@ -314,7 +315,6 @@ export class Team {
     this.runAbort = new AbortController()
     this.running = true
     this.reason = null
-    this.steps = this.wasRunning ? this.steps : 0
     this.wasRunning = false
     this.runStartedAt = this.resumeStartedAt ?? Date.now()
     this.resumeStartedAt = null
@@ -339,10 +339,10 @@ export class Team {
       if (this.generating) {
         if (this.review.stopAtRules === undefined) {
           if (this.checks) this.checkRecords()
-          this.scheduleChecks(true)
           this.considerReview()
         }
         this.drainQueue()
+        this.compactIdleMembers(Date.now())
       } else {
         if (this.review.phase === 'settling') this.armSettleTimer()
         this.advanceReview()
@@ -408,56 +408,75 @@ export class Team {
     }
   }
 
-  private scheduleChecks(force: boolean): void {
-    void this.runChecks(force)
+  private async establishRuleBase(): Promise<void> {
+    await this.ruleCountJob
+    await this.refreshRuleCount(true)
   }
 
-  private async establishRuleBase(): Promise<void> {
-    if (this.generating && this.reviewRunner && this.options.reviewEveryRules > 0 && this.review.ruleBase === null) {
-      await this.runChecks(true, true)
+  private async refreshRuleCount(quiet = false): Promise<void> {
+    if (!this.checks || this.checks.running || this.ruleCountJob || !this.generating || this.review.stopAtRules !== undefined) return
+    const { reviewEveryRules, maxRules, lightEveryRules } = this.options
+    if (!(this.reviewRunner && reviewEveryRules > 0) && maxRules <= 0 && lightEveryRules <= 0) return
+    const run = this.runId
+    const job = this.checks.countRules(this.runAbort.signal).then(counted => {
+      if (!this.current(run) || !this.generating) return
+      const reached = this.observeRuleCount(counted)
+      this.remindLight(counted, quiet, reached)
+    })
+    this.ruleCountJob = job
+    try { await job } finally { this.ruleCountJob = undefined }
+  }
+
+  private observeRuleCount(counted: number | null): boolean {
+    this.countedRules = counted
+    if (counted !== null && this.review.ruleBase === null && this.review.phase !== 'handback') {
+      this.review.ruleBase = counted
+      this.save()
     }
+    const maxRules = this.options.maxRules
+    const reached = counted !== null && maxRules > 0 && counted >= maxRules
+    if (reached && this.running && this.review.phase !== 'handback' && this.review.stopAtRules === undefined) {
+      this.stopForRules(counted)
+    }
+    this.considerReview()
+    return reached
+  }
+
+  private remindLight(counted: number | null, quiet: boolean, reached: boolean): void {
+    const every = this.options.lightEveryRules
+    if (counted === null || every <= 0 || quiet || !this.generating || reached) return
+    const mark = Math.floor(counted / every) * every
+    if (mark <= this.lightMark) return
+    this.lightMark = mark
+    this.save()
+    this.note(`规则 ${counted} 条，提醒成员对照 LIGHT`)
+    for (const runtime of this.awake()) if (!this.pendingRest(runtime)) this.host.deliver(runtime.member, lightNotice(counted))
   }
 
   async checkNow(): Promise<void> {
-    if (!this.running || this.generating) await this.runChecks(true)
+    if (!this.running || this.generating) await this.runChecks()
   }
 
-  private async runChecks(force: boolean, quiet = false): Promise<CheckSummary | null> {
+  private async runChecks(): Promise<CheckSummary | null> {
     if (!this.checks) return null
     const run = this.runId
     let summary: CheckSummary | null = null
     try {
-      await this.checks.run(force, () => this.current(run), (result, shouldNotify) => {
+      if (this.ruleCountJob) await this.ruleCountJob
+      await this.checks.run(() => this.current(run), (result, shouldNotify) => {
         if (!this.current(run)) return false
         const checks = summary = summarizeChecks(result)
         const memberFailures = result.members.filter(check => !check.ok).length
-        const maxRules = this.options.maxRules
-        const counted = checks.counted
-        const reached = counted !== null && maxRules > 0 && counted >= maxRules
         this.note(`检查完成｜${checks.baseError ?? `基础检查 ${checks.passed}/${checks.total} 项通过`}｜规则 ${checks.ruleCount ?? '未取得'} 条｜成员检查 ${memberFailures}/${result.members.length} 项未通过`)
-        if (counted !== null && this.review.ruleBase === null && this.review.phase !== 'handback') {
-          this.review.ruleBase = counted
-          this.save()
-        }
-        if (reached && this.running && this.review.phase !== 'handback' && this.review.stopAtRules === undefined) {
-          this.stopForRules(counted)
-        }
-        this.considerReview()
-        const targets = !quiet && shouldNotify && (this.generating || !this.running) && this.review.phase === 'generating'
+        const reached = this.observeRuleCount(checks.counted)
+        const targets = shouldNotify && (this.generating || !this.running) && this.review.phase === 'generating'
           ? this.awake().filter(runtime => !this.pendingRest(runtime)) : []
         const notice = checksNotice(checks.failed, memberFailures, checks.baseError)
         for (const runtime of targets) {
           if (this.running && !reached) this.host.deliver(runtime.member, notice)
           else this.host.note(runtime.member, notice)
         }
-        const every = this.options.lightEveryRules
-        const mark = counted !== null && every > 0 ? Math.floor(counted / every) * every : 0
-        if (!quiet && mark > this.lightMark && this.generating && !reached) {
-          this.lightMark = mark
-          this.save()
-          this.note(`规则 ${counted} 条，提醒成员对照 LIGHT`)
-          for (const runtime of this.awake()) if (!this.pendingRest(runtime)) this.host.deliver(runtime.member, lightNotice(counted!))
-        }
+        this.remindLight(checks.counted, false, reached)
         return targets.length > 0
       })
     } catch (error) { if (this.current(run)) this.note(`检查失败：${String(error)}`) }
@@ -470,9 +489,8 @@ export class Team {
       const run = this.runId
       void this.flushOutbox()
       void this.checkLimits().then(() => {
-        if (this.current(run) && this.generating && this.reviewRunner && this.options.reviewEveryRules > 0
-          && this.options.checkEverySteps <= 0 && this.review.stopAtRules === undefined) this.scheduleChecks(false)
-      })
+        if (this.current(run)) return this.refreshRuleCount()
+      }).catch(error => { if (this.current(run)) this.log(`team watch failed: ${String(error)}`) })
     }, 60_000)
     this.watchTimer.unref?.()
   }
@@ -490,6 +508,7 @@ export class Team {
       this.stop('模型池里没有能用的模型')
       return
     }
+    this.compactIdleMembers(now)
     if (stallMinutes <= 0 || this.inReview()) return
     let print: string
     try { print = await workFingerprint(this.options.workDir) } catch (error) { this.log(`work directory scan failed: ${String(error)}`); return }
@@ -568,33 +587,21 @@ export class Team {
     for (const call of this.restCalls.values()) call.finish(BRANCH_TEXT.interrupted)
     for (const controller of this.branchRuns.values()) controller.abort()
     this.branchRuns.clear()
-    this.cancelForks()
+    this.cancelCreations()
     this.reviewAbort?.abort()
     this.reviewProgress = null
   }
 
   // ---- review rounds ----
 
-  private remaining(amount: number, current: number | null, base: number | null): number | null {
-    if (amount <= 0 || current === null || base === null) return null
-    return Math.max(0, amount - (current - base))
-  }
-
-  private reviewStepsLeft(): number | null {
-    return this.remaining(this.options.reviewEverySteps, this.review.steps, this.review.stepBase)
-  }
-
   private reviewRulesLeft(): number | null {
-    return this.remaining(this.options.reviewEveryRules, this.checks?.summary?.counted ?? null, this.review.ruleBase)
-  }
-
-  private resetReviewCounts(counted = this.checks?.summary?.counted ?? null): void {
-    this.review.stepBase = this.review.steps
-    this.review.ruleBase = counted
+    const { reviewEveryRules } = this.options
+    if (reviewEveryRules <= 0 || this.countedRules === null || this.review.ruleBase === null) return null
+    return Math.max(0, reviewEveryRules - (this.countedRules - this.review.ruleBase))
   }
 
   private considerReview(): void {
-    if (this.reviewStepsLeft() === 0 || this.reviewRulesLeft() === 0) this.requestReview()
+    if (this.reviewRulesLeft() === 0) this.requestReview()
   }
 
   /** Request a round now. Returns true when the team entered settling. */
@@ -602,7 +609,7 @@ export class Team {
     if (!this.generating || this.starting || this.review.stopAtRules !== undefined) return false
     if (!this.reviewRunner) {
       this.log('review skipped: no review runner is configured')
-      this.resetReviewCounts()
+      this.review.ruleBase = this.countedRules
       this.save()
       return false
     }
@@ -668,7 +675,7 @@ export class Team {
         this.discardBranchWork()
         for (const runtime of this.live()) if (this.host.state(runtime.member) === 'working') this.halt(runtime)
       }
-      if (this.phaseJob || this.forksInFlight.size || this.branchRuns.size || this.queue.some(entry => entry.kind === 'branchReview')
+      if (this.phaseJob || this.creationsInFlight.size || this.branchRuns.size || this.queue.some(entry => entry.kind === 'branchReview')
         || this.live().some(runtime => this.host.state(runtime.member) === 'working')) return
       clearTimeout(this.settleTimer)
       this.settleTimer = undefined
@@ -695,10 +702,10 @@ export class Team {
       if (this.review.abortRequested) {
         this.review.abortRequested = false
         this.review.last = { round, aborted: true }
-        this.handback(this.checks?.summary?.counted ?? null)
+        this.handback(this.countedRules)
         return
       }
-      const baseline = await this.runChecks(true)
+      const baseline = await this.runChecks()
       if (!this.current(run) || this.review.phase !== 'settling' || round !== this.review.round) return
       if (this.review.abortRequested) return
       this.review.baseline = baseline
@@ -719,7 +726,7 @@ export class Team {
         outcome.result = await this.reviewRunner!({
           round: this.review.round, workDir: this.options.workDir, teamDir: this.options.dir,
           branches: structuredClone(this.branches()), baseline: this.review.baseline, signal: abort.signal,
-          archive: this.options.reviewCommit ? { steps: this.steps, log: text => this.log(text) } : undefined,
+          archive: this.options.reviewCommit ? { log: text => this.log(text) } : undefined,
           progress: value => { if (this.current(run) && this.review.phase === 'reviewing') this.reviewProgress = value },
         })
       } catch (error) {
@@ -736,7 +743,7 @@ export class Team {
           this.review.abortRequested = false
         }
         this.reviewProgress = null
-        this.resetReviewCounts(null)
+        this.review.ruleBase = null
         this.stop('合并出错，等待主人处理')
         return
       }
@@ -754,7 +761,7 @@ export class Team {
     if (this.review.phase === 'handback') {
       await this.checks?.whenIdle()
       if (!this.current(run)) return
-      const checks = await this.runChecks(true)
+      const checks = await this.runChecks()
       if (this.current(run)) this.handback(checks?.counted ?? null)
     }
   }
@@ -764,12 +771,12 @@ export class Team {
     const result = last?.round === this.review.round ? last.result : undefined
     const targets = this.awake()
     const messages: Delivery[] = []
-    this.resetReviewCounts(counted)
+    this.review.ruleBase = counted
     for (const runtime of this.live()) {
       const branch = runtime.member.branch
       const issues = branch && result?.branchIssues[branch.id]
       if (!issues) continue
-      if (this.resting(runtime)) this.enqueueWake(runtime, branchWake(issues))
+      if (this.resting(runtime) || this.pendingRest(runtime)) this.enqueueWake(runtime, branchWake(issues))
       else messages.push({ memberId: runtime.member.id, text: branchWake(issues), wake: false })
     }
     const feedback = result?.feedbackPath
@@ -814,9 +821,14 @@ export class Team {
             index++
             continue
           }
-          if (this.host.sendDurable) await this.host.sendDurable(runtime.member, entry.text, wake, signal)
-          else if (wake) this.host.deliver(runtime.member, entry.text)
-          else this.host.note(runtime.member, entry.text)
+          // Older stop-time announcements have only their team message header to identify the audience.
+          const restingBroadcast = (this.resting(runtime) || this.pendingRest(runtime))
+            && /^【[^】\r\n]+ 对所有人说】\r?\n/.test(entry.text)
+          if (!restingBroadcast) {
+            if (this.host.sendDurable) await this.host.sendDurable(runtime.member, entry.text, wake, signal)
+            else if (wake) this.host.deliver(runtime.member, entry.text)
+            else this.host.note(runtime.member, entry.text)
+          }
           if (!this.current(run)) return
           this.outbox.splice(index, 1)
           try { this.save() } catch (error) { this.outbox.splice(index, 0, entry); throw error }
@@ -861,7 +873,17 @@ export class Team {
     if (!runtime || runtime.gone) return
     clearTimeout(runtime.timer)
     runtime.timer = undefined
-    if (state === 'working') return
+    if (state === 'working') {
+      if (runtime.idleCompactAt !== undefined) {
+        delete runtime.idleCompactAt
+        this.save()
+      }
+      return
+    }
+    if (this.running && this.host.compact && this.options.compactIdleMinutes > 0 && runtime.idleCompactAt === undefined) {
+      runtime.idleCompactAt = Date.now() + this.options.compactIdleMinutes * 60_000
+      this.save()
+    }
     this.compactResting(runtime)
     runtime.emptyTurns = runtime.worked ? 0 : runtime.emptyTurns + 1
     runtime.worked = false
@@ -883,7 +905,12 @@ export class Team {
   /** An owner prompt already in the host inbox may wake a resting fork. */
   onOwnerMessage(session: string): void {
     const runtime = this.bySession.get(session)
-    if (!runtime || !this.resting(runtime)) return
+    if (!runtime) return
+    if (this.pendingRest(runtime)) {
+      this.enqueueWake(runtime, undefined, true)
+      return
+    }
+    if (!this.resting(runtime)) return
     if (this.generating && !this.starting && !this.isCompacting(session) && this.review.stopAtRules === undefined
       && !this.queue.some(entry => !this.isActive(entry)) && this.awakeCount() < this.options.maxAwake) {
       this.markWoken(runtime)
@@ -896,27 +923,67 @@ export class Team {
     return this.restCompactions.has(session) || this.compactions.has(session)
   }
 
-  private compact(runtime: Runtime, review?: { round: number; signal: AbortSignal }): Promise<void> {
-    if (!this.host.compact || !this.running) return Promise.resolve()
+  private compactIdleMembers(now: number): void {
+    const delay = this.options.compactIdleMinutes * 60_000
+    if (!this.generating || this.starting || this.review.stopAtRules !== undefined || !this.host.compact || delay <= 0) return
+    let armed = false
+    for (const runtime of this.live()) {
+      const { id, session } = runtime.member
+      if (this.host.state(runtime.member) !== 'idle' || runtime.waiting || this.isCompacting(session)
+        || this.queue.some(entry => entry.memberId === id) || this.outbox.some(entry => entry.memberId === id && entry.wake)) continue
+      if (runtime.idleCompactAt === undefined) {
+        runtime.idleCompactAt = now + delay
+        armed = true
+      } else if (runtime.idleCompactAt !== null && now >= runtime.idleCompactAt) {
+        this.log(`idle context compaction started for ${id}`)
+        void this.compact(runtime).then(() => { this.drainQueue(); this.advanceReview() })
+      }
+    }
+    if (armed) this.save()
+  }
+
+  private async compact(runtime: Runtime, review?: { round: number; signal: AbortSignal }): Promise<void> {
+    if (!this.host.compact || !this.running) return
+    const run = this.runId
+    const session = runtime.member.session
+    const job = this.compactions.get(session) ?? this.startCompaction(runtime, review?.signal)
+    // A review can join maintenance already started by the idle watcher. Its handback
+    // must still be able to stop waiting when the owner cancels that review.
+    const compacted = review ? await abortable(job, review.signal).catch(error => {
+      if (review.signal.aborted) return false
+      throw error
+    }) : await job
+    if (compacted && review && this.current(run) && !review.signal.aborted
+      && this.review.round === review.round && this.review.phase === 'reviewing') {
+      (this.review.compacted ??= []).push(runtime.member.id)
+      this.save()
+    }
+  }
+
+  private startCompaction(runtime: Runtime, reviewSignal?: AbortSignal): Promise<boolean> {
     const member = runtime.member
-    const existing = this.compactions.get(member.session)
-    if (existing) return existing
     const run = this.runId
     const timeout = new AbortController()
     const timer = setTimeout(() => timeout.abort(), Math.min(this.options.compactMinutes * 60_000, 2 ** 31 - 1))
-    const signal = AbortSignal.any([this.runAbort.signal, timeout.signal, ...(review ? [review.signal] : [])])
+    const signal = AbortSignal.any([this.runAbort.signal, timeout.signal, ...(reviewSignal ? [reviewSignal] : [])])
     const job = Promise.resolve().then(async () => {
       signal.throwIfAborted()
       await abortable(this.host.compact!(member, signal), signal)
       signal.throwIfAborted()
-      if (review && this.current(run) && this.review.round === review.round && this.review.phase === 'reviewing') {
-        (this.review.compacted ??= []).push(member.id)
+      if (this.current(run) && this.host.state(member) === 'idle') {
+        runtime.idleCompactAt = null
         this.save()
       }
+      return true
     }).catch(error => {
       if (timeout.signal.aborted) this.log(`context compaction timed out for ${member.id}`)
       else if (signal.aborted) this.log(`context compaction cancelled for ${member.id}`)
       else this.log(`context compaction failed for ${member.id}: ${String(error)}`)
+      if (this.current(run) && this.options.compactIdleMinutes > 0 && this.host.state(member) === 'idle') {
+        runtime.idleCompactAt = Date.now() + this.options.compactIdleMinutes * 60_000
+        this.save()
+      }
+      return false
     }).finally(() => {
       clearTimeout(timer)
       this.compactions.delete(member.session)
@@ -935,20 +1002,16 @@ export class Team {
     })
   }
 
-  /** A member is about to ask its model for the next step. */
-  onStep(session: string): void {
+  /** Refresh member and decision state before a model request. */
+  onModelRequest(session: string): void {
     const runtime = this.bySession.get(session)
     if (!runtime || runtime.gone || !this.canStep(session)) return
-    runtime.steps++
+    if (runtime.idleCompactAt !== undefined) {
+      delete runtime.idleCompactAt
+      this.save()
+    }
     runtime.error = null
-    this.steps++
-    this.review.steps++
-    this.save()
-    if (this.running && this.options.maxSteps > 0 && this.steps >= this.options.maxSteps) this.stop(`这次运行的步数上限（${this.options.maxSteps}）用完了`)
-    if (this.generating) this.considerReview()
     if (this.generating) this.checkRecords()
-    const interval = this.options.checkEverySteps
-    if (this.generating && !this.starting && interval > 0 && this.steps % interval === 0) this.scheduleChecks(false)
   }
 
   /** A member's turn failed. */
@@ -977,6 +1040,8 @@ export class Team {
     let ready = true
     try { if (this.host.ready) ready = await this.host.ready(runtime.member) }
     catch (error) { this.log(`Could not wake ${runtime.member.id}: ${String(error)}`); ready = false }
+    const maintenance = this.compactions.get(runtime.member.session)
+    if (maintenance) await maintenance
     if (!idle()) return
     if (ready) this.host.deliver(runtime.member, nudge())
     else this.schedule(runtime)
@@ -1032,29 +1097,81 @@ export class Team {
 
   // ---- what members can do ----
 
+  private reserveCreation(): AbortController | undefined {
+    this.drainQueue()
+    if (this.awakeCount() >= this.options.maxAwake) return undefined
+    const slot = new AbortController()
+    this.creationsInFlight.add(slot)
+    return slot
+  }
+
+  private releaseCreation(slot: AbortController, run: number): void {
+    this.creationsInFlight.delete(slot)
+    if (this.current(run)) {
+      this.drainQueue()
+      this.advanceReview()
+    }
+  }
+
+  async createPeer(by: string, brief: string, caller?: AbortSignal): Promise<string> {
+    const inviter = this.find(by)
+    if (!inviter || !this.generating || this.starting || this.review.stopAtRules !== undefined) return BRANCH_TEXT.unavailable
+    if (inviter.member.parent) return PEER_TEXT.forbidden
+    const task = brief.trim()
+    if (!task) return PEER_TEXT.empty
+    if (caller?.aborted) return PEER_TEXT.interrupted
+    const slot = this.reserveCreation()
+    if (!slot) return PEER_TEXT.full
+    const run = this.runId
+    const round = this.review.round
+    const signal = caller ? AbortSignal.any([caller, slot.signal]) : slot.signal
+    const id = `a${this.next++}`
+    try {
+      this.save()
+      const session = await abortable(this.host.create(id, signal), signal)
+      if (signal.aborted || !this.current(run) || !this.generating || this.review.round !== round
+        || this.review.stopAtRules !== undefined) return PEER_TEXT.interrupted
+      if (!session || this.bySession.has(session)) throw new Error('expected a fresh peer session')
+      const born = new Date().toISOString()
+      this.adopt({ id, session, born })
+      this.outbox.push({ memberId: id, text: peerOpening(id, inviter.member.id, task), wake: true })
+      // Persist the roster and first assignment together before any delivery or wake-up.
+      try { this.save() } catch (error) {
+        this.outbox.pop()
+        this.members.delete(id)
+        this.bySession.delete(session)
+        throw error
+      }
+      this.prepareRecords(id)
+      this.record({ at: born, from: inviter.member.id, to: id, text: task })
+      this.log(`${inviter.member.id} invited ${id} to join the team`)
+      return PEER_TEXT.joined(id)
+    } catch (error) {
+      if (signal.aborted || !this.current(run)) return PEER_TEXT.interrupted
+      this.log(`${by} could not create peer ${id}: ${String(error)}`)
+      return PEER_TEXT.failed
+    } finally {
+      this.releaseCreation(slot, run)
+    }
+  }
+
   async fork(by: string, brief: string): Promise<string> {
     const parent = this.find(by)
     if (!parent || !this.generating || this.review.stopAtRules !== undefined || !this.host.fork) return BRANCH_TEXT.unavailable
     if (parent.member.parent) return BRANCH_TEXT.forkForbidden
     const task = brief.trim()
     if (!task) return BRANCH_TEXT.forkEmpty
-    this.drainQueue()
-    if (this.awakeCount() >= this.options.maxAwake) return BRANCH_TEXT.forkFull
+    const abort = this.reserveCreation()
+    if (!abort) return BRANCH_TEXT.forkFull
     const id = `b${this.nextBranch++}`
     const child: Member = {
       id, session: '', born: new Date().toISOString(), parent: parent.member.id,
       branch: { id, brief: task, state: 'writing' },
     }
     const run = this.runId
-    const abort = new AbortController()
-    this.forksInFlight.add(abort)
-    let rejectFork!: (reason: unknown) => void
-    const interrupted = new Promise<never>((_resolve, reject) => { rejectFork = reject })
-    const cancel = () => rejectFork(abort.signal.reason)
-    abort.signal.addEventListener('abort', cancel, { once: true })
-    this.save()
     try {
-      child.session = await Promise.race([interrupted, this.host.fork(parent.member, child, abort.signal)])
+      this.save()
+      child.session = await abortable(this.host.fork(parent.member, child, abort.signal), abort.signal)
       if (abort.signal.aborted || !this.current(run)) return BRANCH_TEXT.forkInterrupted
       if (!child.session || this.bySession.has(child.session)) throw new Error('fork did not return a new session')
       const runtime = this.adopt(child)
@@ -1076,22 +1193,17 @@ export class Team {
       this.log(`${by} could not fork: ${String(error)}`)
       return BRANCH_TEXT.forkFailed
     } finally {
-      abort.signal.removeEventListener('abort', cancel)
-      this.forksInFlight.delete(abort)
-      if (this.current(run)) {
-        this.drainQueue()
-        this.advanceReview()
-      }
+      this.releaseCreation(abort, run)
     }
   }
 
-  private cancelForks(): void {
-    for (const fork of this.forksInFlight) fork.abort()
-    this.forksInFlight.clear()
+  private cancelCreations(): void {
+    for (const slot of this.creationsInFlight) slot.abort()
+    this.creationsInFlight.clear()
   }
 
   private discardBranchWork(): void {
-    this.cancelForks()
+    this.cancelCreations()
     const jobs = this.queue.filter((entry): entry is RestJob => entry.kind === 'branchReview')
     for (const job of jobs) {
       this.branchRuns.get(job)?.abort(DISCARD_REST)
@@ -1106,6 +1218,10 @@ export class Team {
     if (!runtime?.member.branch) return Promise.resolve(BRANCH_TEXT.onlyFork)
     if (!this.generating || this.review.stopAtRules !== undefined || this.pendingRest(runtime)
       || this.resting(runtime) || signal.aborted) return Promise.resolve(BRANCH_TEXT.unavailable)
+    if (this.playtests.awaitingReport(runtime.member.id)
+      || runtime.pending.some(item => item.head.startsWith(fromPeer('试玩', false)))) {
+      return Promise.resolve(BRANCH_TEXT.playtestBeforeRest)
+    }
     const submission = cleanSubmission(input)
     if (!submission) return Promise.resolve(BRANCH_TEXT.invalidSubmission)
     const job: RestJob = { kind: 'branchReview', memberId: runtime.member.id, submission, failures: 0 }
@@ -1175,9 +1291,15 @@ export class Team {
 
   private drainQueue(): void {
     if (!this.generating || this.starting) return
-    while (this.review.stopAtRules === undefined && this.awakeCount() < this.options.maxAwake) {
-      const entry = this.queue.find(item => !this.isActive(item) &&
-        (item.kind !== 'wake' || !this.isCompacting(this.members.get(item.memberId)?.member.session ?? '')))
+    while (this.review.stopAtRules === undefined) {
+      const hasSlot = this.awakeCount() < this.options.maxAwake
+      const entry = this.queue.find(item => {
+        if (item.kind === 'branchReview') return hasSlot && !this.isActive(item)
+        const runtime = this.find(item.memberId)
+        if (!runtime) return true
+        return !this.pendingRest(runtime) && !this.isCompacting(runtime.member.session)
+          && (hasSlot || !this.resting(runtime))
+      })
       if (!entry) break
       const runtime = this.find(entry.memberId)
       if (!runtime) {
@@ -1191,7 +1313,8 @@ export class Team {
       }
       this.removeQueue(entry)
       this.outbox.push({ memberId: runtime.member.id, text: entry.messages.join('\n\n') || resumed(), wake: true })
-      this.markWoken(runtime)
+      if (this.resting(runtime)) this.markWoken(runtime)
+      else this.save()
     }
     void this.flushOutbox()
   }
@@ -1218,7 +1341,8 @@ export class Team {
     let verdict: BranchVerdict | undefined
     while (job.failures < 2 && !verdict) {
       if (signal.aborted) return
-      const root = join(this.options.dir, 'branch-reviews', job.memberId)
+      const workspaceDir = join(this.options.dir, 'branch-reviews')
+      const root = join(workspaceDir, job.memberId)
       let dir = join(root, String(++progress.attempts))
       while (existsSync(dir)) dir = join(root, String(++progress.attempts))
       this.save()
@@ -1231,7 +1355,8 @@ export class Team {
         await prepareBranchReview(dir, this.options.workDir, this.options.dir, attemptSignal)
         attemptSignal.throwIfAborted()
         await this.host.reviewBranch({
-          dir, benchDir: BRANCH_BENCH_DIR, prompt: branchReviewerPrompt(BRANCH_BENCH_DIR, job.submission),
+          dir, workspaceDir, sessionTitle: `${job.memberId} · 第 ${progress.attempts} 次试玩`,
+          benchDir: BRANCH_BENCH_DIR, prompt: branchReviewerPrompt(BRANCH_BENCH_DIR, job.submission),
           model: this.options.branchReviewer, signal: attemptSignal,
         })
         attemptSignal.throwIfAborted()
@@ -1307,19 +1432,22 @@ export class Team {
     const body = text.trim()
     if (body === '') return '没有内容，什么都没发出去。'
     const all = to.trim().toLowerCase() === 'all'
-    const targets = all ? this.live().filter(runtime => runtime.member.id !== by) : [this.find(to)].filter((runtime): runtime is Runtime => runtime !== undefined)
-    if (targets.length === 0) return all ? '队伍里现在没有别的成员。' : `没有叫 ${to} 的成员。现在的成员：${this.ids().join('、')}`
+    const targets = all ? this.awake().filter(runtime => runtime.member.id !== by && !this.pendingRest(runtime))
+      : [this.find(to)].filter((runtime): runtime is Runtime => runtime !== undefined)
+    if (targets.length === 0) return all ? '目前没有其他醒着的成员可以接收广播。' : `没有叫 ${to} 的成员。现在的成员：${this.ids().join('、')}`
     if (!all && targets[0]!.member.id === by) return '这是你自己的编号。'
     const outcomes: string[] = []
     for (const runtime of targets) {
       const message = `${fromPeer(by, all)}\n${body}`
+      if (this.pendingRest(runtime)) {
+        this.enqueueWake(runtime, message)
+        outcomes.push(`${runtime.member.id}（支线试玩结束后，有空位时会收到）`)
+        continue
+      }
       if (this.resting(runtime)) {
-        if (all) this.host.note(runtime.member, message)
-        else {
-          this.enqueueWake(runtime, message)
-          this.drainQueue()
-        }
-        outcomes.push(branchTellReceipt(runtime.member.id, !all && this.resting(runtime)))
+        this.enqueueWake(runtime, message)
+        this.drainQueue()
+        outcomes.push(branchTellReceipt(runtime.member.id, this.resting(runtime)))
         continue
       }
       if (!this.running) { this.host.note(runtime.member, message); outcomes.push(`${runtime.member.id}（队伍停着，它下次被叫起时会看到）`); continue }
@@ -1336,13 +1464,19 @@ export class Team {
         outcomes.push(runtime.member.id)
         continue
       }
+      if (this.isCompacting(runtime.member.session)) {
+        this.outbox.push({ memberId: runtime.member.id, text: message, wake: true })
+        this.save()
+        outcomes.push(`${runtime.member.id}（压缩结束后投递）`)
+        continue
+      }
       const working = this.host.state(runtime.member) === 'working'
       if (working) runtime.pending.push({ head: flat(message).slice(0, 60), at: Date.now() })
       this.host.deliver(runtime.member, message)
       outcomes.push(`${runtime.member.id}（${working ? '正在工作，下一步之前会看到' : '停着，已被叫起'}）`)
     }
     this.record({ at: new Date().toISOString(), from: by, to: all ? 'all' : targets[0]!.member.id, text: body })
-    return `已送到：${outcomes.join('、')}`
+    return `已送到：${outcomes.join('、')}${all ? '。广播只发给醒着的成员。' : ''}`
   }
 
   /**
@@ -1408,6 +1542,7 @@ export class Team {
     if (!this.generating) return TOOL_TEXT.playtestReviewing
     const runtime = this.find(by)
     if (!runtime || !this.host.playtest) return BRANCH_TEXT.unavailable
+    if (this.pendingRest(runtime) || this.resting(runtime)) return BRANCH_TEXT.unavailable
     return this.playtests.dispatch(runtime.member.id, focus, players)
   }
 
@@ -1420,7 +1555,7 @@ export class Team {
       return {
         id: runtime.member.id, born: runtime.member.born, session: runtime.member.session,
         provider: route?.provider ?? null, model: route?.model ?? null,
-        state: this.host.state(runtime.member), waitingFor: runtime.waiting?.from ?? null, steps: runtime.steps, headline: this.headline(runtime),
+        state: this.host.state(runtime.member), waitingFor: runtime.waiting?.from ?? null, headline: this.headline(runtime),
         last: last ? show(last).slice(2) : '', lastAt: last?.at ?? null, digestAt: runtime.digest?.at ?? null, error: runtime.error,
         isFork: !!runtime.member.parent, parent: runtime.member.parent ?? null,
         branch: runtime.member.branch ? structuredClone(runtime.member.branch) : null,
@@ -1428,12 +1563,13 @@ export class Team {
       }
     })
     return {
-      running: this.running, reason: this.reason, steps: this.steps, maxSteps: this.options.maxSteps,
+      running: this.running, reason: this.reason,
       startedAt: this.runStartedAt === null ? null : new Date(this.runStartedAt).toISOString(), maxHours: this.options.maxHours, stallMinutes: this.options.stallMinutes,
-      checks: this.checks?.summary ?? null, checking: this.checks?.running ?? false, checkError: this.checks?.error ?? null, maxRules: this.options.maxRules,
+      checks: this.checks?.summary ?? null, checking: this.checks?.running ?? false, checkError: this.checks?.error ?? null,
+      countedRules: this.countedRules, maxRules: this.options.maxRules,
       playerCalls: this.playerCalls, workDir: this.options.workDir, members, messages: this.messages.slice(-60), log: this.logLines.slice(-80),
       playtestsInProgress: this.playtests.inProgress, playtestPlayers: this.playtests.players,
-      phase: this.review.phase, round: this.review.round, reviewStepsLeft: this.reviewStepsLeft(), reviewRulesLeft: this.reviewRulesLeft(),
+      phase: this.review.phase, round: this.review.round, reviewRulesLeft: this.reviewRulesLeft(),
       lastReview: structuredClone(this.review.last), maxAwake: this.options.maxAwake, awake: this.awakeCount(),
       reviewProgress: this.running && this.reviewProgress ? { ...this.reviewProgress } : null,
       reviewAborting: this.running && this.review.abortRequested === true,

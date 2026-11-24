@@ -58,7 +58,7 @@ class FakeHost implements ReviewHost {
     }
     if (turn) slot.status = turn
     else if (spec.role === 'player') {
-      writeJSON(join(spec.dir, 'session.json'), { interactions: 60 })
+      writeJSON(join(spec.dir, 'session.json'), { steps: [{ command: 'do' }] })
       writeFile(join(spec.dir, 'summary.md'), '走到北门。')
       slot.status = { status: 'idle' }
     } else slot.status = { status: 'idle' }
@@ -101,6 +101,8 @@ function fixture(t: TestContext, opts: Partial<ReviewOptions> = {}) {
   const stageNames: string[] = []
   const frontier: string[] = []
   const assigned: string[] = []
+  const unavailable: string[] = []
+  const attempted: string[] = []
   const invoked: string[] = []
   const verify: object[] = []
   let failKit = false
@@ -138,10 +140,15 @@ function fixture(t: TestContext, opts: Partial<ReviewOptions> = {}) {
       if (name === 'frontier.mjs') {
         if (args.includes('--assign')) {
           const id = arg('--assign')
+          attempted.push(id)
+          if (unavailable.includes(id)) return output('', 3)
           assigned.push(id)
           writeJSON(join(dir, 'players', args.at(-1)!, 'session.json'), { origin: id })
         }
-        return output(frontier.filter(line => !assigned.some(id => line.startsWith(id + ' ·'))).join('\n'))
+        const pending = frontier.filter(line => ![...assigned, ...unavailable.filter(id => attempted.includes(id))]
+          .some(id => line.startsWith(id + ' ·')))
+        if (args.includes('--report')) writeFile(join(reports, 'frontier.txt'), pending.join('\n') + '\n')
+        return output()
       }
       if (name === 'guard.mjs') {
         writeJSON(join(cwd, 'guard.json'), { text: { changed: [], added: [] }, generation: { differences: failGuard ? [{ file: 'data/world/a.json' }] : [] } })
@@ -154,7 +161,8 @@ function fixture(t: TestContext, opts: Partial<ReviewOptions> = {}) {
   const start = (input = request) => createReviewRunner({ ...DEFAULT_REVIEW_OPTIONS, ...opts }, runner)(input)
   const document = (name: string | undefined) => readText(join(workDir, name!))
   return {
-    host, start, request, runner, progress, dir, reports, workDir, teamDir, signal, stageNames, frontier, assigned, invoked, verify, document,
+    host, start, request, runner, progress, dir, reports, workDir, teamDir, signal, stageNames, frontier, assigned, unavailable, attempted,
+    invoked, verify, document,
     failKit: () => { failKit = true }, failGuard: () => { failGuard = true },
   }
 }
@@ -194,7 +202,16 @@ test('review launches the first cohort, limits concurrency, assigns frontier and
   f.host.onSend = (spec) => {
     if (spec.role !== 'player') return
     turns.set(spec, 0)
-    if (spec.name === 'p01') f.frontier.push('F1234 · 桥头 · 有另一条路')
+    if (spec.name === 'p01') {
+      f.frontier.push('F1234 · 桥头 · 有另一条路')
+      const group = { id: 'D1', option: '付铜币', outcome: 'success', effect: {} }
+      const dice = { id: 'B1', group, option: { label: '付铜币' }, want: 'partial', kind: 'dice', fork: 'retry' }
+      writeFile(join(spec.dir, 'branches.jsonl'), JSON.stringify(dice) + '\n')
+      writeJSON(join(spec.dir, 'session.json'), { pendingBranches: [dice,
+        { id: 'B2', group, option: { label: '猜谜' }, kind: 'closed', fork: 'facts',
+          facts: { added: ['solved(player)'], removed: [] }, echo: ['问路'] },
+      ] })
+    }
     return { status: 'working' }
   }
   const originalTurn = f.host.turn.bind(f.host)
@@ -223,7 +240,27 @@ test('review launches the first cohort, limits concurrency, assigns frontier and
   assert.match(messages[5]!, /你已经在一个局面上了/)
   assert.equal(f.host.peak, 2)
   assert.deepEqual(f.assigned, ['F1234'])
+  assert.deepEqual(readJSON(join(f.reports, 'gate-outcomes.json')), [{ id: 'D1', action: '付铜币', outcomes: [
+    { outcome: 'success', player: 'p01', effect: {} },
+    { outcome: 'partial', action: '付铜币', branch: 'B1', player: null, kind: 'dice', fork: 'retry' },
+    { action: '猜谜', branch: 'B2', player: null, kind: 'closed', fork: 'facts',
+      facts: { added: ['solved(player)'], removed: [] }, echo: ['问路'] },
+  ] }])
   assert.equal(readJSON<{ end: string }>(join(f.dir, 'state.json'))?.end, '清单已空')
+})
+
+test('review skips an unavailable frontier assignment without spending a player slot or retrying', async t => {
+  const f = fixture(t, { reviewMaxPlayers: 4 })
+  f.frontier.push('F111 · 已走过', 'F222 · 待派')
+  f.unavailable.push('F111')
+  const result = await f.start()
+  assert.equal(result.gate.passed, true)
+  assert.deepEqual(f.attempted, ['F111', 'F222'])
+  assert.deepEqual(f.assigned, ['F222'])
+  assert.deepEqual(f.host.created, ['sol', 'p01', 'p02', 'p03', 'p04'])
+  const state = readJSON<{ players: Array<{ phase: string }>; retries: unknown[] }>(join(f.dir, 'state.json'))!
+  assert.deepEqual(state.players.map(row => row.phase), ['done', 'done', 'done', 'done'])
+  assert.deepEqual(state.retries, [])
 })
 
 test('review stops at the player and time caps and reports unassigned branches', async t => {
@@ -235,7 +272,7 @@ test('review stops at the player and time caps and reports unassigned branches',
       if (spec.role !== 'player') return undefined
       // Still working when the cap is reached; the trip ends a little later.
       setTimeout(() => {
-        writeJSON(join(spec.dir, 'session.json'), { interactions: 60 })
+        writeJSON(join(spec.dir, 'session.json'), { steps: [{ command: 'do' }] })
         writeFile(join(spec.dir, 'summary.md'), '走完了。')
         const slot = [...f.host.sessions.values()].find(row => row.spec === spec)!
         slot.status = { status: 'idle' }
@@ -263,30 +300,76 @@ test('review stops at the player and time caps and reports unassigned branches',
   }
 })
 
-test('incomplete players receive at most three reminders and then finish with a summary', async t => {
+test('an idle player is reminded to actually play and write a summary', async t => {
   const f = fixture(t)
   f.host.onSend = (spec, text) => {
     if (spec.role !== 'player') return
-    writeJSON(join(spec.dir, 'session.json'), { interactions: 18 })
+    const acted = text.includes('还没从指定局面试玩')
+    writeJSON(join(spec.dir, 'session.json'), { steps: acted ? [{ command: 'do' }] : [] })
     if (text.startsWith('这一趟还没做完')) writeFile(join(spec.dir, 'summary.md'), '走过小路。')
     return { status: 'idle' }
   }
   await f.start()
   const texts = f.host.messages.filter(row => row.name === 'p01').map(row => row.text)
-  assert.equal(texts.length, 4)
+  assert.equal(texts.length, 3)
   assert.match(texts[1]!, /还没写总结/)
-  assert.match(texts[2]!, /互动只有 18 次，要满 60 次/)
+  assert.match(texts[2]!, /还没从指定局面试玩/)
   assert.equal(f.progress.at(-1)?.playersFinished, 3)
 })
 
-test('final player records still deliver every ten issues before the final fixer message', async t => {
-  const f = fixture(t, { reviewMaxPlayers: 1 })
-  f.host.onSend = spec => { if (spec.role === 'player') record(spec, 23) }
+test('default review drains newly discovered states once with 20 slots, including after the old dispatch limit', async t => {
+  const f = fixture(t)
+  const ids = Array.from({ length: 42 }, (_, i) => 'F' + i.toString(16))
+  f.frontier.push(...ids.map(id => id + ' · 初始局面'))
+  f.host.onSend = (spec, message) => {
+    if (spec.role !== 'player') return
+    if (spec.name === 'p41') f.frontier.push('Fffff · 试玩中新发现的局面', 'F0 · 已派局面再次出现')
+    assert.doesNotMatch(message, /互动满 \d+ 次/)
+    writeJSON(join(spec.dir, 'session.json'), { steps: [{ command: 'do' }] })
+    writeFile(join(spec.dir, 'summary.md'), '实际走过该局面并核实了后续。')
+    return { status: 'idle' }
+  }
+  const result = await f.start()
+  assert.ok(result.gate.passed)
+  assert.deepEqual(f.assigned, [...ids, 'Fffff'])
+  assert.equal(Math.max(...f.progress.map(p => p.playersRunning)), 20)
+  assert.equal(f.host.created.length, 47) // 3 opening trips, 43 branches and the fixer.
+  const state = readJSON<{ end: string; pendingAtEnd: string[] }>(join(f.dir, 'state.json'))!
+  assert.equal(state.end, '清单已空')
+  assert.deepEqual(state.pendingAtEnd, [])
+})
+
+test('the fixer hears about each fifty completed routes regardless of their issue counts', async t => {
+  const f = fixture(t)
+  f.frontier.push(...Array.from({ length: 100 }, (_, index) => `F${index.toString(16)} · 路线`))
+  f.host.onSend = spec => { if (spec.name === 'p01') record(spec, 103) }
   await f.start()
   const messages = f.host.messages.filter(row => row.name === 'sol').map(row => row.text)
-  assert.match(messages[1]!, /又有 10 条新记录（players\/p01\/）/)
-  assert.match(messages[2]!, /又有 10 条新记录（players\/p01\/）/)
-  assert.match(messages[3]!, /试玩结束了，一共 23 条/)
+  assert.match(messages[1]!, /已完成 50 条试玩路线。本批 50 条路线有 103 条问题记录/)
+  assert.match(messages[2]!, /已完成 100 条试玩路线。本批 50 条路线有 0 条问题记录/)
+  assert.match(messages[3]!, /试玩结束了，共完成 103 条路线，全部试玩共有 103 条问题记录/)
+  const reports = messages.filter(text => text.startsWith('已完成'))
+  assert.equal(reports.length, 2)
+  assert.equal(new Set(reports.flatMap(text => text.match(/players\/p\d+\//g) ?? [])).size, 100)
+})
+
+test('coverage counts a successful retry once and reports an exhausted route as unfinished', async t => {
+  const f = fixture(t)
+  f.stageNames.push('渡口', '城门')
+  const visited = new Set<string>()
+  f.host.onSend = (spec, message) => {
+    if (spec.role !== 'player' || !spec.startFile) return
+    if (!visited.has(spec.startFile) || message.includes('从“城门”')) {
+      visited.add(spec.startFile)
+      return { status: 'failed', error: '试玩会话失败' }
+    }
+  }
+  const result = await f.start()
+  const state = readJSON<{ end: string; pendingAtEnd: string[] }>(join(f.dir, 'state.json'))!
+  assert.equal(state.end, '可派清单已空，部分试玩失败')
+  assert.equal(state.pendingAtEnd.length, 1)
+  assert.match(state.pendingAtEnd[0]!, /城门.*重试失败/)
+  assert.match(f.document(result.feedbackPath), /没走到的地方[\s\S]*城门/)
 })
 
 test('checks, guard and verify return all issues together until corrected or three retries are spent', async t => {
@@ -353,6 +436,55 @@ test('zero retries publishes a checked edit with outstanding scope and generatio
   assert.equal(f.host.messages.filter(row => row.text.startsWith('关口没过')).length, 0)
 })
 
+test('the gate waits for the fixer to finish its turn after writing each done marker', async t => {
+  const f = fixture(t)
+  let pending: string | undefined
+  let completed = 0
+  let polls = 0
+  f.host.onSend = (spec, text) => {
+    const marker = /sol\/done\.json[^{\n]*(\{[^\n]+\})/.exec(text)?.[1]
+    if (!marker) return
+    if (text.startsWith('试玩结束了')) rmSync(join(spec.roundDir, 'sol/feedback.md'))
+    pending = marker
+    polls = 0
+    writeFile(join(spec.roundDir, 'sol/done.json'), marker)
+    return { status: 'working' }
+  }
+  const turn = f.host.turn.bind(f.host)
+  f.host.turn = id => {
+    if (id === 'sol:1' && pending && ++polls === 3) {
+      if (++completed === 2) writeFile(join(f.dir, 'sol/feedback.md'), draft)
+      pending = undefined
+      f.host.sessions.get(id)!.status = { status: 'idle' }
+    }
+    return turn(id)
+  }
+  const stop = f.host.stop.bind(f.host)
+  f.host.stop = id => {
+    if (id === 'sol:1') assert.equal(pending, undefined)
+    return stop(id)
+  }
+  assert.equal((await f.start()).gate.passed, true)
+  assert.equal(completed, 2)
+})
+
+test('an interrupted fixer with a done marker resumes before the gate', async t => {
+  const f = fixture(t)
+  f.host.onSend = (spec, text) => {
+    if (!text.startsWith('试玩结束了')) return
+    const marker = /sol\/done\.json[^{\n]*(\{[^\n]+\})/.exec(text)![1]!
+    writeFile(join(spec.roundDir, 'sol/done.json'), marker)
+    return { status: 'working' }
+  }
+  await f.start({ ...f.request, progress: row => {
+    if (row.phase === 'fixing' && row.fixer === 'working') f.signal.abort()
+  } })
+  assert.equal(readJSON<{ phase: string }>(join(f.dir, 'state.json'))?.phase, 'fixing')
+  f.host.sessions.get('sol:1')!.status = { status: 'idle', interrupted: true }
+  assert.equal((await f.start({ ...f.request, signal: t.signal })).gate.passed, true)
+  assert.equal(f.host.messages.filter(row => row.text.startsWith('从刚才停止的地方接着做')).length, 1)
+})
+
 test('a done marker without a feedback draft sends the missing file back to the same fixer', async t => {
   const f = fixture(t)
   f.host.onSend = (spec, text) => {
@@ -371,14 +503,21 @@ test('a done marker without a feedback draft sends the missing file back to the 
 })
 
 test('an expired fixer budget still checks and merges the written version with its findings', async t => {
-  const f = fixture(t, { reviewFixMinutes: 0 })
-  f.host.onSend = spec => {
+  const f = fixture(t, { reviewFixMinutes: 0.025 })
+  f.host.onSend = (spec, text) => {
     if (spec.role === 'fixer') {
       writeFile(join(spec.dir, 'setting/lore.md'), 'setting')
       writeFile(join(spec.dir, 'logic.mjs'), 'checked')
+      if (text.startsWith('试玩结束了')) {
+        const marker = /sol\/done\.json[^{\n]*(\{[^\n]+\})/.exec(text)![1]!
+        writeFile(join(spec.roundDir, 'sol/done.json'), marker)
+        f.runner.pollMs = 5000
+        return { status: 'working' }
+      }
     }
   }
   const result = await f.start()
+  assert.equal(readJSON<{ fixExpired?: boolean }>(join(f.dir, 'state.json'))?.fixExpired, true)
   assert.deepEqual(result.gate.reasons, ['修改越界'])
   assert.equal(result.merged, true)
   assert.equal(f.invoked.filter(name => name === 'guard.mjs').length, 1)
@@ -423,7 +562,7 @@ test('merge adds, replaces and deletes files and later team checks enforce the r
     assert.equal(readText(join(f.workDir, path)), 'not copied')
   }
   const team = new TeamChecks({ ...DEFAULT_TEAM_OPTIONS, dir: f.teamDir, workDir: f.workDir }, f.runner.check)
-  await team.run(true, () => true, () => true)
+  await team.run(() => true, () => true)
   assert.equal(f.invoked.at(-1), override)
 })
 
@@ -561,10 +700,12 @@ test('gate retries resume their saved count, including the previous one-repair s
     assert.equal(f.host.messages.filter(row => row.text.startsWith('关口没过')).length, 1)
     const saved = readJSON<Record<string, unknown>>(control)!
     assert.equal(saved.gateRetries, 1)
+    saved.fixMs = 5 * 3_600_000
     if (legacy) {
       delete saved.gateRetries
-      writeJSON(control, { ...saved, repairSent: true })
+      saved.repairSent = true
     }
+    writeJSON(control, saved)
     const result = await f.start({ ...f.request, signal: t.signal })
     assert.equal(result.merged, true)
     assert.equal(result.gate.passed, false)
@@ -1395,7 +1536,7 @@ test('the team runs the checked base directory with its new sibling, resource an
   assert.equal((await f.start()).gate.passed, true)
   assert.deepEqual(inventory(join(f.teamDir, 'checks'), 'tree'), inventory(join(f.workDir, 'checks'), 'tree'))
   const installed = new TeamChecks({ ...DEFAULT_TEAM_OPTIONS, dir: f.teamDir, workDir: f.workDir }, f.runner.check)
-  await installed.run(true, () => true, () => true)
+  await installed.run(() => true, () => true)
   assert.equal(installed.summary?.counted, 37)
   assert.equal(runs.length, 2)
   assert.equal(runs[1], join(f.teamDir, 'checks/base.mjs'))

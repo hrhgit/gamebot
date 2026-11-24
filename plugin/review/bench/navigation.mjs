@@ -9,10 +9,12 @@ export function travel(context, command, query) {
   const trip = engine[command](context.state, query, { allowed, visibleOnly: experience, displayed: session.displayed })
   for (const { option, result } of trip.steps) recordStep(context, option, result, command)
   session.displayed = trip.displayed
+  // Older snapshots ship a kit that includes a movement count in this summary.
+  const summary = trip.lines.pop()?.replace(/走了 \d+ 步，(?=过了 \d+ 拍。$)/, '')
   if (trip.next) {
     const id = token(session, trip.next)
-    const last = trip.lines.pop().replace('下一步需要掷骰','下一步需要掷骰，请用 do 选择')
-    trip.lines.push(`  ${id}  ${trip.next.label}`, last)
+    trip.lines.push(`  ${id}  ${trip.next.label}`)
   }
+  if (summary) trip.lines.push(trip.next ? summary.replace('下一步需要掷骰', '下一步需要掷骰，请用 do 选择') : summary)
   return trip.lines.join('\n')
 }

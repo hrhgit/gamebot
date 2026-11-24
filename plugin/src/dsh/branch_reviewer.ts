@@ -5,11 +5,11 @@ import { join } from 'node:path'
 import type { BranchReviewRequest } from '../team/types.ts'
 import type { createFallback } from '../team/fallback.ts'
 import type { PoolModel } from '../team/pool.ts'
-import { benchOutput, playedSteps, runBenchPlayer } from './bench_player.ts'
+import { benchOutput, hasPlayed, runBenchPlayer } from './bench_player.ts'
 
 export async function runBranchReviewer(
   ctx: Context, request: BranchReviewRequest, primary: PoolModel, defaultEffort: string,
-  fallback: ReturnType<typeof createFallback>,
+  fallback: ReturnType<typeof createFallback>, executor?: import('@deepseek-ai/dsh-tools').ToolExecutor,
 ): Promise<void> {
   const { dir, signal } = request
   const finalTool = defineTool({
@@ -23,11 +23,11 @@ export async function runBranchReviewer(
       if (verdict.pass !== (verdict.walkable && verdict.complete && verdict.rich)) return '三项都成立时，pass 才能为 true。'
       if (!verdict.pass && !verdict.notes.trim()) return '没走通的结论要写清楚意见，notes 不能为空。'
       const toolSignal = AbortSignal.any([signal, exec.signal])
-      if (await playedSteps(join(dir, 'player'), toolSignal) < 3) return '先按说明开局并实际试玩，走出至少三步后再交结论。'
+      if (!await hasPlayed(join(dir, 'player'), toolSignal)) return '先在审查台实际试玩，再交结论。'
       await writeFile(join(dir, 'verdict.json'), JSON.stringify(verdict, null, 2), { signal: toolSignal })
       return '已写入 verdict.json。'
     },
   })
-  await runBenchPlayer(ctx, { ...request, title: '支线试玩', finalTool }, defaultEffort,
+  await runBenchPlayer(ctx, { ...request, executor, title: '支线试玩', finalTool }, defaultEffort,
     turn => fallback.call(primary, turn, signal))
 }

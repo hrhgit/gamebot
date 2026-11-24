@@ -4,6 +4,7 @@ import { copyFile, lstat, mkdir, readFile, readdir, realpath, rm, writeFile } fr
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { BRANCH_DESTINATIONS } from './prompts.ts'
+import { readClassification, splitInvolves } from './branch_classification.ts'
 import type { BranchSubmission, BranchVerdict } from './types.ts'
 
 export const BRANCH_BENCH_DIR = fileURLToPath(new URL(
@@ -13,10 +14,13 @@ export const BRANCH_BENCH_DIR = fileURLToPath(new URL(
 export function cleanSubmission(input: BranchSubmission): BranchSubmission | undefined {
   const { destination } = input
   const entry = input.entry.trim()
-  const involves = input.involves.trim()
+  const { involves, classification: legacy } = splitInvolves(input.involves.trim())
+  const hasFields = ['length', 'route', 'pacing', 'aftermath'].some(key => Object.hasOwn(input, key))
+  const classification = hasFields ? readClassification(input) : legacy
+  if (hasFields && !classification) return
   const impact = input.impact?.trim()
   if (!entry || !involves || !BRANCH_DESTINATIONS.includes(destination) || (destination !== '独立' && !impact)) return
-  return { entry, destination, involves, ...(destination !== '独立' ? { impact } : {}) }
+  return { entry, destination, involves, ...classification, ...(destination !== '独立' ? { impact } : {}) }
 }
 
 export async function prepareBranchReview(dir: string, workDir: string, teamDir: string, signal: AbortSignal): Promise<void> {

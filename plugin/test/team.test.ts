@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict'
-import { existsSync, mkdirSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs'
+import { mkdirSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { test } from 'node:test'
@@ -292,19 +292,6 @@ test('the stand-in player is asked independently, and one failed call does not l
   assert.match(await team.player('  ', 2, signal), /prompt 是空的/)
   assert.equal(team.status().playerCalls, 7)
   team.dispose()
-})
-
-test('the team stops by itself when the step budget runs out', async () => {
-  const budget = setup({ maxSteps: 3 })
-  await budget.team.start()
-  budget.team.onStep('s-a1'); budget.team.onStep('s-a2')
-  assert.equal(budget.team.status().running, true)
-  budget.team.onStep('s-a1')
-  assert.equal(budget.team.status().running, false)
-  assert.match(budget.team.status().reason!, /步数上限/)
-  assert.equal(budget.team.status().members.find(member => member.id === 'a1')!.steps, 2)
-  assert.ok(existsSync(join(budget.dir, 'team.log')))
-  budget.team.dispose()
 })
 
 test('the run stops after its hours, and the clock carries over a restart of the program', async () => {

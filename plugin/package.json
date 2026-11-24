@@ -11,20 +11,34 @@
     "./cordis.patch.yml": "./cordis.patch.yml",
     "./package.json": "./package.json"
   },
-  "files": ["lib", "seed", "scripts", "cordis.patch.yml", "README.md", "review"],
-  "engines": { "node": "^22.19.0 || >=24.0.0" },
+  "files": [
+    "lib",
+    "seed",
+    "scripts",
+    "cordis.patch.yml",
+    "README.md",
+    "review"
+  ],
+  "engines": {
+    "node": "^22.19.0 || >=24.0.0"
+  },
   "dsh": {
     "manifestVersion": 1,
     "plugin": {
       "schemaVersion": 1,
-      "displayName": { "zh-CN": "Gamebot 生长系统", "en": "Gamebot Growth" },
+      "displayName": {
+        "zh-CN": "Gamebot 生长系统",
+        "en": "Gamebot Growth"
+      },
       "summary": {
         "zh-CN": "几个对等的智能体自由协作，一起做出一个由规则驱动的文字世界引擎；也保留早先固定分工的流水线。",
         "en": "A loose team of peer agents that build a rule-driven text-world engine together; the earlier fixed-role pipeline is kept as a second mode."
       },
       "category": "agents"
     },
-    "bundle": { "patch": "./cordis.patch.yml" },
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    },
     "client": {
       "platform": "web",
       "inject": [
@@ -45,6 +59,8 @@
   "devDependencies": {
     "@deepseek-ai/cordis": "4.1.0",
     "@deepseek-ai/dsh": "0.2.2-rc.5",
+    "@deepseek-ai/dsh-agent": "0.2.2-rc.5",
+    "@deepseek-ai/dsh-api-session-controller": "0.2.2-rc.5",
     "@deepseek-ai/dsh-client-connection": "0.2.2-rc.5",
     "@deepseek-ai/dsh-client-locale": "0.2.2-rc.5",
     "@deepseek-ai/dsh-client-ui-layout": "0.2.2-rc.5",
@@ -52,19 +68,19 @@
     "@deepseek-ai/dsh-client-ui-sidebar": "0.2.2-rc.5",
     "@deepseek-ai/dsh-client-ui-slots": "0.2.2-rc.5",
     "@deepseek-ai/dsh-host-webserver": "0.2.2-rc.5",
-    "@deepseek-ai/dsh-agent": "0.2.2-rc.5",
-    "@deepseek-ai/dsh-api-session-controller": "0.2.2-rc.5",
+    "@deepseek-ai/dsh-llm": "0.2.2-rc.5",
     "@deepseek-ai/dsh-permission-presets": "0.2.2-rc.5",
     "@deepseek-ai/dsh-session": "0.2.2-rc.5",
     "@deepseek-ai/dsh-session-title": "0.2.2-rc.5",
     "@deepseek-ai/dsh-system-prompt": "0.2.2-rc.5",
+    "@deepseek-ai/dsh-tool-executor-ptc": "0.2.2-rc.5",
     "@deepseek-ai/dsh-tools": "0.2.2-rc.5",
     "@deepseek-ai/dsh-user-approval": "0.2.2-rc.5",
     "@deepseek-ai/dsh-workspace": "0.2.2-rc.5",
-    "@deepseek-ai/dsh-llm": "0.2.2-rc.5",
     "@deepseek-ai/schemastery": "3.19.0",
     "@types/node": "22.20.1",
     "@types/react": "18.3.28",
+    "acorn": "8.19.0",
     "react": "18.3.1",
     "tsdown": "0.22.14",
     "typescript": "6.0.3"

@@ -56,18 +56,31 @@ export function localFile(root: string, name: string): string {
   return target
 }
 
-/** A killed process cannot remove its bench lock in its finally block. */
-export function removeDeadLock(root: string, name: string): void {
-  const lock = localFile(root, name)
+function removeDeadLockFile(lock: string, owner?: string): void {
   const before = lstatSync(lock, { throwIfNoEntry: false })
   if (!before?.isFile()) return
-  const pidText = readText(lock).trim()
+  const pidText = owner ?? readText(lock).trim()
   const pid = Number(pidText)
   if (!/^\d+$/.test(pidText) || !Number.isSafeInteger(pid) || pid < 1 || pid > 2_147_483_647) return
   try { process.kill(pid, 0) } catch (error) {
     if ((error as NodeJS.ErrnoException).code !== 'ESRCH') return
     const current = lstatSync(lock, { throwIfNoEntry: false })
-    if (current?.ino === before.ino && current.mtimeMs === before.mtimeMs && readText(lock).trim() === pidText) unlinkSync(lock)
+    if (current?.isFile() && current.ino === before.ino && current.mtimeMs === before.mtimeMs &&
+        (owner !== undefined || readText(lock).trim() === pidText)) unlinkSync(lock)
+  }
+}
+
+/** A killed process can leave both the published bench lock and its staging file. */
+export function removeDeadLock(root: string, name: string): void {
+  removeDeadLockFile(localFile(root, name))
+  if (name !== '.bench.lock') return
+  try {
+    for (const file of readdirSync(root, { withFileTypes: true })) {
+      const staged = /^\.bench\.lock\.tmp-(?:(\d+)-)?[a-f0-9]{8}$/.exec(file.name)
+      if (staged && file.isFile()) removeDeadLockFile(join(root, file.name), staged[1])
+    }
+  } catch (error) {
+    if ((error as NodeJS.ErrnoException).code !== 'ENOENT') throw error
   }
 }
 

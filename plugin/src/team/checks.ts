@@ -109,11 +109,13 @@ export function baseResult(process: CheckProcess): BaseResult | null {
       && typeof check.ok === 'boolean' && typeof check.title === 'string' && Number.isSafeInteger(check.total)
       && (check.problemItems === undefined || (Array.isArray(check.problemItems) && check.problemItems.every(text => typeof text === 'string')))
       && Array.isArray(check.problems) && check.problems.every(text => typeof text === 'string'))) return null
-    const { count, counted } = result.rules
-    if (count === null && counted === null) return result
-    return count !== null && counted !== null && Number.isSafeInteger(count) && Number.isSafeInteger(counted)
-      && counted >= 0 && counted <= count ? result : null
+    return validRuleCounts(result.rules) ? result : null
   } catch { return null }
+}
+
+function validRuleCounts({ count, counted }: BaseResult['rules']): boolean {
+  return (count === null && counted === null) || (count !== null && counted !== null
+    && Number.isSafeInteger(count) && Number.isSafeInteger(counted) && counted >= 0 && counted <= count)
 }
 
 export function summarizeChecks(result: CheckResult): CheckSummary {
@@ -170,8 +172,7 @@ async function replace(file: string, text: string): Promise<void> {
 
 export class TeamChecks {
   private saved: SavedCheck | undefined
-  private lastFiles: Map<string, number> | undefined
-  private active: { promise: Promise<void>; force: boolean; abort: AbortController } | undefined
+  private active: { promise: Promise<void>; abort: AbortController } | undefined
   private disposed = false
   error: string | null = null
 
@@ -188,6 +189,17 @@ export class TeamChecks {
   get summary(): CheckSummary | null { return this.saved ? summarizeChecks(this.saved) : null }
   async whenIdle(): Promise<void> { await this.active?.promise.catch(() => {}) }
 
+  async countRules(signal: AbortSignal): Promise<number | null> {
+    const { workDir } = this.options
+    try {
+      // Use the bundled checker because installed review revisions may predate this option.
+      const result = await this.runProcess([...baseArgs(baseFile, workDir), '--rules-only'], workDir, 15_000, signal, true)
+      if (result.code !== 0 || result.truncated || result.timedOut) return null
+      const rules = JSON.parse(result.stdout) as BaseResult['rules']
+      return validRuleCounts(rules) ? rules.counted : null
+    } catch { return null }
+  }
+
   cancel(): void { this.active?.abort.abort() }
 
   dispose(): void {
@@ -195,22 +207,18 @@ export class TeamChecks {
     this.active?.abort.abort()
   }
 
-  /** A forced request can promote a pending mtime scan. */
-  run(force: boolean, current: () => boolean, complete: (result: CheckResult, shouldNotify: boolean) => boolean): Promise<void> {
+  run(current: () => boolean, complete: (result: CheckResult, shouldNotify: boolean) => boolean): Promise<void> {
     if (this.disposed || !current()) return Promise.resolve()
     if (this.active) {
-      if (this.active.abort.signal.aborted) return this.active.promise.catch(() => {}).then(() => this.run(force, current, complete))
-      this.active.force ||= force
+      if (this.active.abort.signal.aborted) return this.active.promise.catch(() => {}).then(() => this.run(current, complete))
       return this.active.promise
     }
     const abort = new AbortController()
-    const job = { force, abort, promise: Promise.resolve() }
+    const job = { abort, promise: Promise.resolve() }
     this.active = job
     this.error = null
     job.promise = (async () => {
       const { workDir } = this.options
-      const files = await snapshot(workDir)
-      if (!job.force && this.lastFiles?.size === files.size && [...files].every(([path, time]) => this.lastFiles?.get(path) === time)) return
       const signal = abort.signal
       signal.throwIfAborted()
       if (!current()) return
@@ -257,7 +265,6 @@ export class TeamChecks {
       await replace(this.statePath, JSON.stringify(next, null, 2))
       signal.throwIfAborted()
       this.saved = next
-      this.lastFiles = files
       signal.throwIfAborted()
       if (!current()) return
       if (complete(result, signature !== null && kept !== signature)) {

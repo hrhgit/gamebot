@@ -1,9 +1,10 @@
 // 审查员的命令入口。
-import { alternatives, branchEffect, diffText, execute, groupResults, makeRow, resultRecord } from './actions.mjs'
+import { alternatives, branchActions, branchEcho, closedBranches, compareBranches, diceBranches,
+  diffText, execute, groupResults, isFork, makeRow, resultRecord } from './actions.mjs'
 import { openWorld } from './kit-loader.mjs'
 import { argsFor, cli, localFile, outputDirectory, requireOption, shortId, withLock, writeText } from './files.mjs'
 import { travel } from './navigation.mjs'
-import { agree, branchNote, confirmedText, flushBranches, initialBoard, oneLine, receiveBoard, reviewNote, similarIssues } from './records.mjs'
+import { branchNote, flushBranches, oneLine, reviewNote } from './records.mjs'
 import { diceSite, initSession, openSession, readSession, recordStep, reference, rememberScreen, saveSession, token } from './session.mjs'
 
 const list = entries => entries.map(entry => entry.name).join('、') || '无'
@@ -12,44 +13,40 @@ const inferredNote = '判定分档仅按骰子与数值推算，暂无法从引�
 const print = output => new Promise((resolve, reject) =>
   process.stdout.write(output + '\n', error => error ? reject(error) : resolve()))
 
-async function scene(context, { lead, board = false, describe = true } = {}) {
+async function scene(context, { lead, describe = true, showOrigin = false } = {}) {
   const { engine, session, state } = context
   const view = engine.view(state)
   const menu = engine.choices(state)
+  const why = showOrigin && !session.originShown && session.origin?.why
   const lines = [
-    lead, `地点 · ${view.place}`, describe ? view.description : '',
+    why, lead, `地点 · ${view.place}`, describe ? view.description : '',
     `人 · ${list(view.people)}　物 · ${list(view.items)}`,
     view.encounterTarget ? `遭遇 · ${view.encounterTarget.name}${view.encounterTarget.blocking ? '（挡路）' : ''}` : '',
     `出口 · ${view.exits.map(exit => `${exit.label}→${exit.name}`).join('、') || '无'}`,
     `生命 ${view.health}　时辰 第 ${view.day} 天 ${String(view.hour).padStart(2, '0')}:00　主线 ${view.stageName}`,
-    `${Object.entries(view.attributes).map(([key, value]) => `${key} ${value}`).join('　')}　互动 ${session.interactions} 次`,
+    `${Object.entries(view.attributes).map(([key, value]) => `${key} ${value}`).join('　')}`,
     `手上 · ${view.inventory.map(item => `${item.name}×${item.count}`).join('、') || '无'}`,
     view.ending ? `结局 · ${view.ending.text ?? engine.endingName(view.ending.id ?? view.ending)}` : '',
     menu.slot ? `选${menu.slot}` : '选项',
   ]
   if (!session.displayed.includes(view.location)) session.displayed.push(view.location)
-  for (const choice of menu.choices) {
-    const option = engine.actionSpec([choice])
-    const natural = session.mode === 'inspect' ? execute(engine, state, option) : undefined
-    const record = natural ? resultRecord(engine, state, natural) : undefined
-    const id = token(session, option, undefined, undefined, record)
-    const preview = !record ? [] : natural.rolls.some(roll => roll.player) ? alternatives(engine, state, option)
-      .filter(row => row.result).map(row => resultRecord(engine, state, row.result).diff) : [record.diff]
-    const labels = [['location', '换地'], ['facts', '事实'], ['stage', '主线']]
-      .flatMap(([key, name]) => preview.some(diff => diff[key]) ? [name] : [])
-    if (record?.unverifiedDice) labels.push('有未核实的判定')
-    else if (record && inferredRolls(record)) labels.push('分档待核实')
-    lines.push(`  ${id}  ${oneLine(choice.label)}${labels.length ? ` ［${labels.join('、')}］` : ''}`)
+  if (session.mode === 'inspect') {
+    const paths = engine.actionPaths(state)
+    const direct = new Set(paths.filter(path => path.length === 1).map(path => path[0].id))
+    // Keep navigation, dialogue and cancel choices even when actionPaths only returns their leaves.
+    const choices = [...menu.choices.filter(choice => !direct.has(choice.id)).map(choice => [choice]), ...paths]
+    lines.push(...optionDetails(context, choices.map(path => ({ option: engine.actionSpec(path), words: [] }))))
+  } else {
+    for (const choice of menu.choices) {
+      const id = token(session, engine.actionSpec([choice]))
+      lines.push(`  ${id}  ${oneLine(choice.label)}`)
+    }
   }
-  const screen = lines.filter(Boolean).join('\n')
-  const confirmation = session.board.confirmedPending ? confirmedText(context.root) : ''
-  const delta = board ? receiveBoard(context) : { text: '', ids: [] }
-  const output = [screen, confirmation, delta.text].filter(Boolean).join('\n\n')
+  const output = lines.filter(Boolean).join('\n')
   saveSession(context)
   flushBranches(context)
   await print(output)
-  session.board.confirmedPending = false
-  session.board.delivered.push(...delta.ids)
+  if (why) session.originShown = true
   rememberScreen(session, output)
   saveSession(context)
 }
@@ -63,7 +60,7 @@ function markExamined(context, option, rolls) {
       label: option.label, target: option.targetName, place: view.location, outcomes: {},
     }
     const outcome = roll.inferred ? 'uncertain' : roll.outcome
-    row.outcomes[outcome] = (row.outcomes[outcome] ?? 0) + 1
+    row.outcomes[outcome] = true
   }
 }
 
@@ -74,7 +71,6 @@ async function expand(context, [query, talk, template]) {
   let paths
   let savedOption
   const lines = []
-  const examined = []
   if (!query || /^[a-f\d]{8}-[a-z\d]+$/.test(query)) {
     if (talk) throw new Error('展开对话请用人名，展开当前动作请用 expand [短编号]')
     if (query) {
@@ -118,59 +114,65 @@ async function expand(context, [query, talk, template]) {
     const plans = savedOption ? [{ option: savedOption, words: [] }] : paths.map(path => ({
       option: engine.actionSpec(path), words: talk ? path.filter(choice => choice.kind === 'word').slice(2).map(choice => choice.label) : [],
     }))
-    const rows = []
-    for (const { option, words } of plans) {
-      const variants = alternatives(engine, state, option)
-      const optionId = variants[0].want ? token(session, option, undefined, undefined,
-        resultRecord(engine, state, execute(engine, state, option))) : undefined
-      const label = words.length ? words.join(' / ') : option.label
-      if (variants[0].want) lines.push(`  ${optionId}  ${label}（自然掷骰）`)
-      for (const variant of variants) {
-        const row = makeRow(engine, state, option, variant)
-        const ordinal = variant.multiple ? ` · 判定 ${variant.ordinal}` : ''
-        const percent = variant.want ? `${ordinal} · ${engine.outcomes[variant.want]} ${(variant.probability * 100).toLocaleString('zh-CN', { maximumFractionDigits: 3 })}%` : ''
-        if (!row.result) {
-          lines.push(`  ${label}${percent}（不可掷出）`)
-          continue
-        }
-        const id = token(session, option, variant.want, variant.rollAt, row.record)
-        const shown = variant.rollAt
-          ? row.result.rolls.filter(roll => engine.sameRoll(roll, variant.rollAt))
-          : row.result.rolls.filter(roll => roll.inferred)
-        const unresolved = row.record.unverifiedDice ? ' · 有未核实的判定'
-          : !variant.rollAt && shown.length ? ` · ${shown.length} 次判定分档待核实` : ''
-        rows.push({ ...row, caption: `${id}  ${row.result.spoken ?? label}${percent}${unresolved}` })
-        examined.push({ option, shown })
-      }
-    }
-    if (!rows.length) lines.push('没有可执行的动作。')
-    if (rows.some(row => row.record.unverifiedDice)) lines.push('有未核实的判定，整步骰子变化无法由已观察到的判定解释。')
-    if (rows.some(row => row.record.rolls.some(roll => roll.inferred))) lines.push(inferredNote)
-    if (rows.some(row => row.result.said !== undefined && row.result.reply === undefined)) {
-      lines.push('未能分离部分对话的玩家台词和回应，保留完整原文。')
-    }
-    let common = 0
-    const prefix = rows[0]?.record.prefixes ?? []
-    while (common < prefix.length && rows.every(row => row.record.prefixes[common] === prefix[common])) common++
-    if (common) lines.push('共同前置反馈', ...prefix.slice(0, common))
-    for (const group of groupResults(rows)) {
-      const [first] = group
-      if (group.length > 1) lines.push(`这 ${group.length} 项结果一字不差`)
-      lines.push(...group.map(row => `  ${row.caption}`))
-      lines.push(...first.record.prefixes.slice(common))
-      const text = first.result.reply ?? first.record.text
-      if (text) lines.push(text)
-      else if (!first.record.prefixes.length) lines.push('（无文字）')
-      lines.push(diffText(engine, first.record.diff))
-      if (first.menuChanged) lines.push(`下一屏 · ${first.record.menu.choices.map(choice => choice.label).join('、') || '无选项'}`)
-      if (first.empty) lines.push('空动作')
-    }
+    lines.push(...optionDetails(context, plans))
   }
   const output = lines.join('\n')
-  for (const { option, shown } of examined) markExamined(context, option, shown)
   rememberScreen(session, output)
   saveSession(context)
   await print(output)
+}
+
+function optionDetails(context, plans) {
+  const { engine, session, state } = context
+  const lines = []
+  const rows = []
+  for (const { option, words } of plans) {
+    const variants = alternatives(engine, state, option)
+    const optionId = variants[0].want ? token(session, option, undefined, undefined,
+      resultRecord(engine, state, execute(engine, state, option))) : undefined
+    const label = words.length ? words.join(' / ') : option.label
+    if (variants[0].want) lines.push(`  ${optionId}  ${label}（自然掷骰）`)
+    for (const variant of variants) {
+      const row = makeRow(engine, state, option, variant)
+      const ordinal = variant.multiple ? ` · 判定 ${variant.ordinal}` : ''
+      const percent = variant.want ? `${ordinal} · ${engine.outcomes[variant.want]} ${(variant.probability * 100).toLocaleString('zh-CN', { maximumFractionDigits: 3 })}%` : ''
+      if (!row.result) {
+        lines.push(`  ${label}${percent}（不可掷出）`)
+        continue
+      }
+      const id = token(session, option, variant.want, variant.rollAt, row.record)
+      const shown = variant.rollAt
+        ? row.result.rolls.filter(roll => engine.sameRoll(roll, variant.rollAt))
+        : row.result.rolls.filter(roll => roll.inferred)
+      const unresolved = row.record.unverifiedDice ? ' · 有未核实的判定'
+        : !variant.rollAt && shown.length ? ` · ${shown.length} 次判定分档待核实` : ''
+      rows.push({ ...row, caption: `${id}  ${row.result.spoken ?? label}${percent}${unresolved}` })
+      markExamined(context, option, shown)
+    }
+  }
+  if (!rows.length) lines.push('没有可执行的动作。')
+  if (rows.some(row => row.record.unverifiedDice)) lines.push('有未核实的判定，整步骰子变化无法由已观察到的判定解释。')
+  if (rows.some(row => row.record.rolls.some(roll => roll.inferred))) lines.push(inferredNote)
+  if (rows.some(row => row.result.said !== undefined && row.result.reply === undefined)) {
+    lines.push('未能分离部分对话的玩家台词和回应，保留完整原文。')
+  }
+  let common = 0
+  const prefix = rows[0]?.record.prefixes ?? []
+  while (common < prefix.length && rows.every(row => row.record.prefixes[common] === prefix[common])) common++
+  if (common) lines.push('共同前置反馈', ...prefix.slice(0, common))
+  for (const group of groupResults(rows)) {
+    const [first] = group
+    if (group.length > 1) lines.push(`这 ${group.length} 项结果一字不差`)
+    lines.push(...group.map(row => `  ${row.caption}`))
+    lines.push(...first.record.prefixes.slice(common))
+    const text = first.result.reply ?? first.record.text
+    if (text) lines.push(text)
+    else if (!first.record.prefixes.length) lines.push('（无文字）')
+    lines.push(diffText(engine, first.record.diff))
+    if (first.menuChanged) lines.push(`下一屏 · ${first.record.menu.choices.map(choice => choice.label).join('、') || '无选项'}`)
+    if (first.empty) lines.push('空动作')
+  }
+  return lines
 }
 
 function validateAct(context, id, want) {
@@ -186,42 +188,46 @@ function validateAct(context, id, want) {
 function act(context, { ref, want }) {
   const { engine, session, state } = context
   const result = execute(engine, state, ref.option, { want, rollAt: ref.rollAt })
-  const roll = result.selectedRoll
-    ? result.rolls.find(item => engine.sameRoll(item, result.selectedRoll)) : result.rolls.find(item => item.player)
   const notes = []
   const observed = resultRecord(engine, state, result)
   session.lastAction = { state, option: ref.option, want, rollAt: ref.rollAt ?? result.selectedRoll, record: observed }
-  if (roll) {
-    const selected = branchEffect(observed.diff)
-    const group = { id: shortId('D'), outcome: roll.outcome, rollAt: result.selectedRoll ?? ref.rollAt, effect: observed.diff }
-    const registered = new Set([selected])
-    for (const variant of alternatives(engine, state, ref.option).sort((a, b) =>
-      Number(b.want === 'failure') - Number(a.want === 'failure'))) {
-      if (!variant.result || variant.result.unverifiedDice || !variant.rollAt ||
-          !engine.sameRoll(variant.rollAt, roll) || variant.want === roll.outcome) continue
-      const effect = branchEffect(resultRecord(engine, state, variant.result).diff)
-      if (registered.has(effect)) continue
-      registered.add(effect)
-      const branch = branchNote(context, { option: ref.option, want: variant.want, rollAt: variant.rollAt },
-        '与走过的结果相比，位置、事实、主线阶段、生命或人物记忆不同', variant.result, true, group)
-      if (session.mode === 'inspect') notes.push(`自动登记分支 ${branch} · ${engine.outcomes[variant.want]}`)
-    }
+  const { roll, variants } = diceBranches(engine, state, result)
+  const before = branchActions(engine, state), chosen = branchActions(engine, result.state)
+  const chosenId = result.option.path.at(-1).id
+  const group = { id: shortId('D'), option: result.option.label, outcome: roll?.inferred ? undefined : roll?.outcome,
+    rollAt: result.selectedRoll ?? ref.rollAt, effect: observed.diff }
+  const echoes = new Map()
+  for (const variant of [...variants, ...closedBranches(engine, state, before, chosen, chosenId)]) {
+    const { option, kind, want, rollAt, result: alternate } = variant
+    let entry
+    try {
+      const other = branchActions(engine, alternate.state)
+      const { fork, facts } = compareBranches(chosen, other, chosenId)
+      const reason = { stage: '主线阶段或结局不同', place: `到${other.view.place}，原来到${chosen.view.place}`,
+        retry: '还能再选原来那项', options: '之后能做的事不同', facts: '只差事实',
+        cost: '只差生命、物品或属性', same: '后续局面相同' }[fork]
+      const echo = facts && branchEcho(engine, chosen, other, result.state, alternate.state, echoes)
+      if (facts && !echo) continue
+      entry = { option, want, rollAt, kind, fork, facts, echo, reason, group, result: resultRecord(engine, state, alternate) }
+    } catch { continue }
+    const id = branchNote(context, entry)
+    if (session.mode === 'inspect') notes.push(`其他走法 · ${option.label}${want ? ` · ${engine.outcomes[want]}` : ''}` +
+      ` · ${entry.reason}${isFork(entry.fork) ? ` · 自动登记分支 ${id}` : ''}`)
   }
   recordStep(context, ref.option, result, 'do')
   const lead = [`› ${ref.option.label}${want ? `（指定${engine.outcomes[want]}）` : ''}`,
     ...result.prefixes,
     result.text, ...(result.unverifiedDice ? ['有未核实的判定，整步骰子变化无法核对。'] :
       inferredRolls(result) ? [inferredNote] : []), ...notes].filter(Boolean).join('\n')
-  return scene(context, { lead, board: true })
+  return scene(context, { lead })
 }
 
 function noteArgs([kind, ...args]) {
-  const limits = { done: [1, 1, '<总结>'], same: [2, 1, '<问题编号> [补充]'],
-    branch: [2, 2, '<短编号> <为什么值得走>'], issue: [3, 3, '<last、here 或编号> <标题> <详情> [--new]'],
+  const limits = { done: [1, 1, '<总结>'], issue: [3, 3, '<last、here 或编号> <标题> <详情>'],
     good: [3, 3, '<编号或 here> <标题> <详情>'] }
-  if (!Object.hasOwn(limits, kind)) throw new Error('记录命令不认识，请用 note issue、same、good、branch 或 done')
+  if (!Object.hasOwn(limits, kind)) throw new Error('记录命令不认识，请用 note issue、good 或 done')
   const [max, min, usage] = limits[kind]
-  return { kind, ...argsFor(args, kind === 'issue' ? { new: 0 } : {}, max, min, `note ${kind} ${usage}`) }
+  return { kind, ...argsFor(args, {}, max, min, `note ${kind} ${usage}`) }
 }
 
 function note(context, parsed) {
@@ -235,37 +241,16 @@ function note(context, parsed) {
     console.log('会话已结束，总结见 summary.md。')
     return
   }
-  if (kind === 'same') {
-    const [id, details] = words
-    console.log(`已附议 ${id} · ${agree(context, id, details)}`)
-    return
-  }
-  if (kind === 'branch') {
-    const [id, reason] = words
-    const entry = reference(session, id)
-    const result = execute(engine, state, entry.option, { want: entry.want, rollAt: entry.rollAt })
-    console.log(`已登记分支 ${branchNote(context, entry, reason, result)}`)
-    return
-  }
   const [id, title, details] = words
   const last = kind === 'issue' && id === 'last'
   const entry = last ? session.lastAction : id === 'here' ? undefined : reference(session, id)
   if (last && !entry) throw new Error('刚才没有执行 do，请用 here 或选项短编号')
-  if (kind === 'issue' && !parsed.new) {
-    const similar = similarIssues(root, entry?.option)
-    if (similar.length) {
-      console.log(['同类问题', ...similar.slice(0, 12).map(item =>
-        `  ${oneLine(item.title ?? item.summary)} · ${item.id}`),
-      ...(similar.length > 12 ? [`共 ${similar.length} 条，显示前 12 条`] : [])].join('\n'))
-      throw new Error('已有同类问题，是同一个请用 note same <编号>，情况不同请加 --new 再记')
-    }
-  }
   const evidence = entry && (entry.record ?? resultRecord(engine, state,
     execute(engine, state, entry.option, { want: entry.want, rollAt: entry.rollAt })))
   console.log(`已记${kind === 'issue' ? '问题' : '亮点'} ${reviewNote(last ? { ...context, state: entry.state } : context, kind, entry, evidence, title, details)}`)
 }
 
-export async function main([command, ...argv], root = process.cwd()) {
+export async function main([command, ...argv], root = process.cwd(), loadWorld = openWorld) {
   if (!command || command === 'help' || command === '--help') {
     console.log('审查台 · start / scene / expand / do / go / find / note，详细用法见 README.md。')
     return
@@ -291,18 +276,16 @@ export async function main([command, ...argv], root = process.cwd()) {
   if (seed !== undefined && (!/^\d+$/.test(start.seed) || seed < 1 || seed > 0xffffffff)) {
     throw new Error('种子须为 1 至 4294967295 的整数，请换一个种子')
   }
-  const game = start ? await openWorld(world, { kit }) : undefined
+  const game = start ? await loadWorld(world, { kit }) : undefined
   if (!start) readSession(root)
   await withLock(root, '.bench.lock', async () => {
     if (start) {
-      const { context, text, inherited } = initSession(root, game, {
-        seed, mode, from: start.from, board: initialBoard(root),
-      })
+      const { context, text, inherited } = initSession(root, game, { seed, mode, from: start.from })
       await scene(context, { lead: [`会话开始 · ${mode} · 种子 ${context.session.seed}${inherited ? ' · 从快照接续' : ''}`,
         text].filter(Boolean).join('\n\n') })
       return
     }
-    const context = await openSession(root, kit)
+    const context = await openSession(root, kit, loadWorld)
     if (context.session.done && command !== 'scene') throw new Error('会话已结束，请在新目录用 start --from 接续')
     const parsed = command === 'note' ? noteArgs(argv)
       : command === 'expand' ? argsFor(argv, {}, 3, 0, 'expand [短编号或对象] [talk [句式]]')
@@ -310,7 +293,7 @@ export async function main([command, ...argv], root = process.cwd()) {
       : command === 'scene' ? argsFor(argv, {}, 0, 0, 'scene') : argsFor(argv, {}, 1, 1, `${command} <名称>`)
     const action = command === 'do' ? validateAct(context, parsed.words[0], parsed.want) : undefined
     if (command === 'scene') {
-      await scene(context, { board: true })
+      await scene(context, { showOrigin: true })
     } else if (command === 'expand') {
       await expand(context, parsed.words)
       flushBranches(context)
@@ -324,7 +307,7 @@ export async function main([command, ...argv], root = process.cwd()) {
       note(context, parsed)
       flushBranches(context)
     }
-  })
+  }, { atomic: true })
 }
 
 await cli(import.meta.url, main)

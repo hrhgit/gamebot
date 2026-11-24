@@ -93,11 +93,11 @@ test('the team gives each member its files and tells the member concerned when i
   for (const id of ['a1', 'a2', 'a3']) assert.match(readFileSync(decisions(work, id), 'utf8'), new RegExp(`${id} 的决定`))
   host.delivered.length = 0
   appendFileSync(decisions(work, 'a2'), '\n## a2-1 甲\n\n## a2-1 乙\n')
-  team.onStep('s-a1')
+  team.onModelRequest('s-a1')
   assert.equal(host.delivered.length, 1)
   assert.equal(host.delivered[0]!.to, 'a2')
   assert.match(host.delivered[0]!.text, /^【系统】records\/ 的决定文件有个地方要看一下：编号 a2-1 用了 2 次/)
-  team.onStep('s-a2')
+  team.onModelRequest('s-a2')
   assert.equal(host.delivered.length, 1)
   assert.match(index(work), /- a2-1 甲/)
   team.dispose()

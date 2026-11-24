@@ -1,3 +1,4 @@
+import { PtcExecutor } from '@deepseek-ai/dsh-tool-executor-ptc'
 import type { Context } from '@deepseek-ai/cordis'
 import z from '@deepseek-ai/schemastery'
 import type {} from '@deepseek-ai/dsh-host-webserver'
@@ -17,7 +18,7 @@ import { sandboxedChecks } from './check_runner.ts'
 import { createReviewHost, grantReviewWorkspace } from './review_host.ts'
 
 export const name = 'dsh-gamebot-growth'
-export const inject = ['webServer', 'connection', 'llm', 'agents', 'sessions', 'sessionController', 'workspaceRegistry', 'tools', 'systemPrompt']
+export const inject = ['webServer', 'connection', 'llm', 'agents', 'sessions', 'sessionController', 'workspaceRegistry', 'tools', 'systemPrompt', 'ptcRuntime', 'workingDirectory', 'sandboxPolicy']
 
 export type Config = Schemastery.TypeT<typeof Config>
 
@@ -40,21 +41,18 @@ export const Config = z.object({
   hiddenTools: z.array(z.string()).default(['ask_user_question', 'plugin_manager', 'working_directory', 'schedule_create', 'schedule_edit', 'schedule_list', 'schedule_view']).description('不给队伍成员的 dsh 工具：要等人回答的，和会改到工作目录之外的'),
   initialAgents: z.number().default(DEFAULT_TEAM_OPTIONS.initialAgents).description('队伍第一次启动时的成员数'),
   waitMaxMinutes: z.number().default(DEFAULT_TEAM_OPTIONS.waitMaxMinutes).description('成员用 team_wait 等别人回话时最多等多少分钟'),
-  maxSteps: z.number().default(DEFAULT_TEAM_OPTIONS.maxSteps).description('每次启动后全队最多走多少步模型调用；0 表示不限'),
-  checkEverySteps: z.natural().default(DEFAULT_TEAM_OPTIONS.checkEverySteps).description('全队每走多少步就查看工作目录是否有变化，有变化时运行检查；0 表示关闭按步检查'),
   maxRules: z.natural().default(DEFAULT_TEAM_OPTIONS.maxRules).description('有效规则达到多少条时停止队伍，种子示例不计；0 表示不限'),
   lightEveryRules: z.natural().default(DEFAULT_TEAM_OPTIONS.lightEveryRules).description('有效规则每多出这么多条，提醒成员对照一次 LIGHT；0 表示不提醒'),
-  reviewEverySteps: z.natural().default(DEFAULT_TEAM_OPTIONS.reviewEverySteps).description('从上一轮交回算起，触发审查所需的全队步数，0 表示关闭'),
   reviewEveryRules: z.natural().default(DEFAULT_TEAM_OPTIONS.reviewEveryRules).description('从上一轮交回算起，触发审查所需的有效规则增量，0 表示关闭'),
   reviewSettleMinutes: z.number().min(0).default(DEFAULT_TEAM_OPTIONS.reviewSettleMinutes).description('审查前最多收尾多久，单位为分钟'),
   reviewCommit: z.boolean().default(DEFAULT_TEAM_OPTIONS.reviewCommit).description('每轮复制审查快照前提交工作目录的改动'),
   reviewParallel: z.natural().min(1).default(DEFAULT_REVIEW_OPTIONS.reviewParallel).description('同时运行的试玩会话上限'),
-  reviewMaxPlayers: z.natural().min(1).default(DEFAULT_REVIEW_OPTIONS.reviewMaxPlayers).description('一轮累计派发的试玩会话上限'),
-  reviewMaxHours: z.number().min(0).default(DEFAULT_REVIEW_OPTIONS.reviewMaxHours).description('一轮试玩的时间上限，单位为小时'),
-  reviewFixMinutes: z.number().min(0).default(DEFAULT_REVIEW_OPTIONS.reviewFixMinutes).description('修复及补交的累计分钟上限'),
+  reviewMaxPlayers: z.natural().default(DEFAULT_REVIEW_OPTIONS.reviewMaxPlayers).description('一轮累计派发的试玩会话上限，0 为不限'),
+  reviewMaxHours: z.number().min(0).default(DEFAULT_REVIEW_OPTIONS.reviewMaxHours).description('一轮试玩的时间上限，单位为小时，0 为不限'),
+  reviewRouteBatchSize: z.natural().min(1).default(DEFAULT_REVIEW_OPTIONS.reviewRouteBatchSize).description('每完成多少条试玩路线通知一次修复者'),
+  reviewFixMinutes: z.number().min(0).default(DEFAULT_REVIEW_OPTIONS.reviewFixMinutes).description('修复及补交的累计分钟上限，0 为不限'),
   reviewGateRetries: z.natural().default(DEFAULT_REVIEW_OPTIONS.reviewGateRetries).description('关口发现问题后最多退回重做的次数'),
   reviewStopSeconds: z.number().min(0).default(DEFAULT_REVIEW_OPTIONS.reviewStopSeconds).description('等待审查会话停止的秒数上限'),
-  reviewPlayerBudget: z.natural().min(1).default(DEFAULT_REVIEW_OPTIONS.reviewPlayerBudget).description('一个试玩会话的互动预算'),
   reviewFixer: reviewModel().default(DEFAULT_REVIEW_OPTIONS.reviewFixer).description('修复者的模型'),
   reviewPlayer: reviewModel().default(DEFAULT_REVIEW_OPTIONS.reviewPlayer).description('试玩者的模型'),
   maxAwake: z.natural().min(1).default(DEFAULT_TEAM_OPTIONS.maxAwake).description('普通成员、醒着的分身和临时审查的合计上限'),
@@ -64,6 +62,7 @@ export const Config = z.object({
   playtestPerHour: z.natural().min(1).default(DEFAULT_TEAM_OPTIONS.playtestPerHour).description('每位成员每小时最多发起几次试玩'),
   compactOnReview: z.boolean().default(DEFAULT_TEAM_OPTIONS.compactOnReview).description('交给审查时自动压缩主成员的上下文'),
   compactOnRest: z.boolean().default(DEFAULT_TEAM_OPTIONS.compactOnRest).description('分身通过支线审查后自动压缩上下文'),
+  compactIdleMinutes: z.number().min(0).default(DEFAULT_TEAM_OPTIONS.compactIdleMinutes).description('成员连续空闲多少分钟后自动压缩上下文，0 关闭'),
   compactMinutes: z.number().min(0).default(DEFAULT_TEAM_OPTIONS.compactMinutes).description('每次自动压缩上下文的时限，单位为分钟'),
   branchReviewMinutes: z.number().min(0).default(DEFAULT_TEAM_OPTIONS.branchReviewMinutes).description('每次临时支线审查的超时分钟数'),
   branchReviewer: z.union([z.object({
@@ -146,13 +145,14 @@ export async function apply(ctx: Context, config: Config): Promise<void> {
     const reviewOptions = {
       reviewParallel: config.reviewParallel, reviewMaxPlayers: config.reviewMaxPlayers, reviewMaxHours: config.reviewMaxHours,
       reviewFixMinutes: config.reviewFixMinutes, reviewStopSeconds: config.reviewStopSeconds,
-      reviewGateRetries: config.reviewGateRetries,
-      reviewPlayerBudget: config.reviewPlayerBudget, reviewFixer: config.reviewFixer, reviewPlayer: config.reviewPlayer,
+      reviewGateRetries: config.reviewGateRetries, reviewRouteBatchSize: config.reviewRouteBatchSize,
+      reviewFixer: config.reviewFixer, reviewPlayer: config.reviewPlayer,
     }
     const check = sandboxedChecks(ctx)
     const run = sandboxedChecks(ctx, [], { outputLimit: 256 * 1024 })
+    const executor = new PtcExecutor(ctx)
     const review = createReviewRunner(reviewOptions, {
-      host: createReviewHost(ctx, reviewOptions, agentPool, config.fallbackRestMinutes * 60_000, teamDir, config.hiddenTools),
+      host: createReviewHost(ctx, reviewOptions, agentPool, config.fallbackRestMinutes * 60_000, teamDir, config.hiddenTools, executor),
       prepareWorkspace: grantReviewWorkspace,
       check, run,
       selftest: (args, cwd, reports, signal) =>
@@ -173,22 +173,23 @@ export async function apply(ctx: Context, config: Config): Promise<void> {
       },
     })
     mounted = await mountTeam(ctx, {
+      executor,
       provider: config.provider, agentPool, agentEffort,
       digestModel: config.digestModel === 'glm' ? config.glmModel : config.hy4Model, playerModel: config.hy4Model, toolEffort: config.reasoningEffort,
       fallbackRestMs: config.fallbackRestMinutes * 60_000,
       permission: config.permission, hiddenTools: config.hiddenTools, workspaceTitle: 'gamebot 世界', callTimeoutMs: config.callTimeoutMs, maxTokens: config.maxTokens,
     }, {
-      dir: teamDir, workDir, initialAgents: config.initialAgents, waitMaxMinutes: config.waitMaxMinutes, maxSteps: config.maxSteps,
-      checkEverySteps: config.checkEverySteps, maxRules: config.maxRules, lightEveryRules: config.lightEveryRules, maxHours: config.maxHours, stallMinutes: config.stallMinutes,
+      dir: teamDir, workDir, initialAgents: config.initialAgents, waitMaxMinutes: config.waitMaxMinutes,
+      maxRules: config.maxRules, lightEveryRules: config.lightEveryRules, maxHours: config.maxHours, stallMinutes: config.stallMinutes,
       nudgeSeconds: config.nudgeSeconds, nudgeMaxSeconds: config.nudgeMaxSeconds, digestChars: config.digestChars,
       keepLines: DEFAULT_TEAM_OPTIONS.keepLines, maxSamples: DEFAULT_TEAM_OPTIONS.maxSamples,
-      reviewEverySteps: config.reviewEverySteps, reviewEveryRules: config.reviewEveryRules, reviewSettleMinutes: config.reviewSettleMinutes,
+      reviewEveryRules: config.reviewEveryRules, reviewSettleMinutes: config.reviewSettleMinutes,
       reviewCommit: config.reviewCommit,
       maxAwake: config.maxAwake, branchReviewMinutes: config.branchReviewMinutes, branchReviewer: config.branchReviewer ?? undefined,
       maxPlaytestPlayers: config.maxPlaytestPlayers, playtestParallel: config.playtestParallel,
       playtestMinutes: config.playtestMinutes, playtestPerHour: config.playtestPerHour,
       compactOnReview: config.compactOnReview, compactOnRest: config.compactOnRest,
-      compactMinutes: config.compactMinutes,
+      compactIdleMinutes: config.compactIdleMinutes, compactMinutes: config.compactMinutes,
       ...reviewOptions,
     }, review)
   }
