@@ -3,6 +3,7 @@
  */
 import { benchGuard, benchInstructions } from './bench_program.ts'
 import type {} from '@deepseek-ai/dsh-api-session-controller'
+import { defineTool } from '@deepseek-ai/dsh-tools'
 import type { Context } from '@deepseek-ai/cordis'
 import { type Agent, type AgentHandle } from '@deepseek-ai/dsh-agent'
 import { createUserMessage } from '@deepseek-ai/dsh-llm'
@@ -17,7 +18,8 @@ import { resumeTurn } from '../review/prompts.ts'
 import { abortable, type ReviewHost, type ReviewOptions, type ReviewSession, type Turn } from '../review/types.ts'
 import { BLOCKED, EXHAUSTED } from '../team/fallback.ts'
 import { ModelPool, modelKey, type PoolModel } from '../team/pool.ts'
-import { benchWorker } from './check_runner.ts'
+import { benchWorker, sandboxedChecks } from './check_runner.ts'
+import { processOutput } from '../review/gate.ts'
 import { grantReviewWorkspace } from './grant_workspace.ts'
 import { exposePlayerTools, reviewPlayerTools } from './player_tools.ts'
 import { FIXER_PRESET, PLAYER_PRESET, requireSessionPreset } from './session_preset.ts'
@@ -63,7 +65,7 @@ export function equipReviewTools(ctx: Context, agent: Agent, spec: ReviewSession
   const temp = Buffer.from(`for (const k of ['TMP','TEMP','TMPDIR']) process.env[k] = ${JSON.stringify(players)}`).toString('base64')
   const worker = benchWorker(ctx, ['--permission', `--allow-fs-read=${roundDir}`, `--allow-fs-read=${BENCH_DIR}`,
     `--allow-fs-write=${players}`, '--import', `data:text/javascript;base64,${temp}`], { cwd: dir, workspaceRoot: players,
-    benchDir: BENCH_DIR, outputLimit: 64 * 1024, prepareWorkspace: grantReviewWorkspace })
+    worldRoot: localFile(roundDir, 'play'), benchDir: BENCH_DIR, outputLimit: 64 * 1024, prepareWorkspace: grantReviewWorkspace })
   const allowed = new Set(reviewPlayerTools.map(tool => tool.name))
   const undo: Array<() => void> = []
   const close = async () => {
@@ -157,6 +159,19 @@ export function createReviewHost(
         agent.session.append('sandbox/mode', { mode: 'read-only' })
         closeBench = equipReviewTools(ctx, agent, spec, combined)
       } else {
+        undo.push(agent.ctx.tools.register(defineTool({
+          name: 'review_verify', description: '用 fix/ 的公开接口重做已记录的问题，把对照报告写入 sol/。',
+          parameters: {},
+          output: { schema: { type: 'string' }, render: (_args, text) => [{ type: 'text', text }] },
+          async execute(_args, exec) {
+            const out = localFile(spec.roundDir, 'sol')
+            const run = sandboxedChecks(ctx, [], { workspaceRoot: out, outputLimit: 64 * 1024 })
+            const result = await run([join(BENCH_DIR, 'verify.mjs'), '--round', spec.roundDir,
+              '--world', spec.dir, '--out', out], out, 120_000, AbortSignal.any([combined, exec.signal]), false)
+            return `退出码 ${result.code ?? '无'}
+${processOutput(result)}`
+          },
+        })))
         const presets = ctx.get('permissionPresets')
         if (!presets) throw new Error('修复会话缺少 workspace-write 权限服务')
         presets.set(agent.session, 'workspace-write')

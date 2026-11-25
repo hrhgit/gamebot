@@ -1,8 +1,12 @@
+/*
+ * 启动受限检查、API 子进程和审查台工作进程，转发协议并管理退出。
+ */
 import type { Context } from '@deepseek-ai/cordis'
-import { join, resolve } from 'node:path'
+import { dirname, join, resolve } from 'node:path'
+import { realpathSync } from 'node:fs'
 import { createInterface } from 'node:readline'
 import type { Readable, Writable } from 'node:stream'
-import { inside, removeDeadLock } from '../review/files.ts'
+import { BENCH_DIR, inside, removeDeadLock } from '../review/files.ts'
 import type { CheckProcess, RunCheckProcess } from '../team/checks.ts'
 
 // The subprocess provider is mounted by dsh and is a transitive dependency.
@@ -35,7 +39,7 @@ function nodeLauncher(ctx: Context, nodeFlags: readonly string[], cwd: string, w
   const sandbox = ctx.get('sandbox')
   const subprocess = ctx.get('subprocess') as SubprocessProvider | undefined
   if (!sandbox || !subprocess) throw new Error('工作目录沙箱服务不可用')
-  return async (command: string[], stdio: Stdio, signal: AbortSignal, broker = false, childSignal = signal) => {
+  return async (command: string[], stdio: Stdio, signal: AbortSignal, broker: false | 'check' | 'bench' = false, childSignal = signal) => {
     signal.throwIfAborted()
     const argv = [process.execPath, ...nodeFlags, ...command]
     const confined = await sandbox.confine(argv, { mode: 'workspace-write', workspaceRoot }, signal)
@@ -43,7 +47,8 @@ function nodeLauncher(ctx: Context, nodeFlags: readonly string[], cwd: string, w
     if (confined.argv.length <= argv.length) throw new Error('沙箱未提供受限的启动命令')
     return subprocess.spawn({
       argv: confined.argv, cwd, stdio, signal: childSignal, graceMs: 1000,
-      env: { NODE_OPTIONS: undefined, NODE_PATH: undefined, GAMEBOT_CHECK_BROKER: broker ? '1' : undefined },
+      env: { NODE_OPTIONS: undefined, NODE_PATH: undefined, GAMEBOT_CHECK_BROKER: broker === 'check' ? '1' : undefined,
+        GAMEBOT_BENCH_BROKER: broker === 'bench' ? '1' : undefined },
     })
   }
 }
@@ -55,6 +60,83 @@ async function outcome(child: Subprocess, timer: AbortSignal): Promise<CheckProc
   return {
     code: exitCode, timedOut: timer.aborted, truncated: Boolean(stdout?.lossy || stderr?.lossy),
     stdout: stdout?.text ?? '', stderr: stderr?.text ?? '',
+  }
+}
+
+const benchMarker = 'GAMEBOT_BENCH_API '
+
+function benchApiBridge(checker: Subprocess, signal: AbortSignal,
+  launch: (world: string, signal: AbortSignal) => Promise<Subprocess>,
+  diagnostics: (text: string) => void,
+) {
+  const controller = new AbortController()
+  const confinedSignal = AbortSignal.any([signal, controller.signal])
+  const wire = createInterface({ input: checker.stderr!, crlfDelay: Infinity })
+  let active: { id: number; child: Subprocess } | undefined
+  const tasks = new Set<Promise<void>>()
+  const send = (frame: object) => {
+    if (!confinedSignal.aborted && !checker.stdin!.destroyed) checker.stdin!.write(benchMarker + JSON.stringify(frame) + '\n')
+  }
+  checker.stdin!.on('error', () => controller.abort())
+  const bridge = (async () => {
+    for await (const line of wire) {
+      if (!line.startsWith(benchMarker)) { diagnostics(line + '\n'); continue }
+      const { type, id, world, line: request } = JSON.parse(line.slice(benchMarker.length))
+      if (type === 'open' && Number.isSafeInteger(id) && !active) {
+        try {
+          const child = await launch(world, confinedSignal)
+          active = { id, child }
+          const end = (reason: string) => {
+            if (active?.child !== child) return
+            active = undefined
+            send({ type: 'end', id, reason })
+          }
+          let bytes = 0
+          child.stdin!.on('error', () => { end('无法向 api.mjs 写入请求'); stop(child) })
+          child.stdout!.setEncoding('utf8').on('data', (text: string) => {
+            if (active?.child !== child) return
+            bytes += Buffer.byteLength(text)
+            if (bytes <= apiOutputLimit) send({ type: 'data', id, text })
+            else { end('api.mjs 输出超过会话长度限制'); stop(child) }
+          })
+          child.stdout!.on('error', () => { end('无法读取 api.mjs 回答'); stop(child) })
+          const task = child.done.then(
+            ({ exitCode }) => end(`api.mjs 已退出（退出码 ${exitCode ?? '无'}）`),
+            () => end('无法在沙箱内运行 api.mjs'),
+          ).finally(async () => { stop(child); await child.waitForExit() })
+          tasks.add(task)
+          void task.catch(() => {}).finally(() => tasks.delete(task))
+        } catch {
+          send({ type: 'end', id, reason: '无法在工作目录沙箱内运行 api.mjs' })
+        }
+      } else if (active && active.id === id) {
+        if (type === 'write' && typeof request === 'string') active.child.stdin!.write(request)
+        if (type === 'close') {
+          const { child } = active
+          active = undefined
+          child.stdin?.end()
+          const force = setTimeout(() => stop(child), 1000)
+          void child.done.catch(() => {}).finally(() => clearTimeout(force))
+        }
+      }
+    }
+  })().catch(() => { controller.abort(); stop(checker) })
+  return async () => {
+    wire.close()
+    controller.abort()
+    if (active) stop(active.child)
+    await bridge
+    await Promise.allSettled(tasks)
+  }
+}
+
+function apiLauncher(ctx: Context, workspaceRoot: string, allowed: string, exact = false) {
+  return (path: string, signal: AbortSignal) => {
+    const world = realpathSync(path)
+    const root = realpathSync(allowed)
+    if (exact ? world !== root : !inside(root, world)) throw new Error('审查游戏超出允许的快照目录')
+    return nodeLauncher(ctx, ['--permission', `--allow-fs-read=${world}`], world, workspaceRoot)(
+      ['api.mjs'], { stdin: 'pipe', stdout: 'pipe', stderr: collected(4000) }, signal)
   }
 }
 
@@ -164,6 +246,7 @@ function benchProcess(child: Subprocess, outputLimit: number, warn: (error: unkn
 interface BenchSettings {
   cwd: string
   workspaceRoot?: string
+  worldRoot?: string
   benchDir: string
   outputLimit: number
   prepareWorkspace?(root: string, signal: AbortSignal): Promise<void>
@@ -174,11 +257,12 @@ const interrupted = (timedOut = false): CheckProcess =>
 
 function createBenchPool(
   ctx: Context, nodeFlags: readonly string[], root: string, benchDir: string, outputLimit: number,
-  prepareWorkspace: BenchSettings['prepareWorkspace'],
+  prepareWorkspace: BenchSettings['prepareWorkspace'], worldRoot: string,
 ) {
   const workerSignal = new AbortController().signal
   const warn = (error: unknown) => ctx.logger.warn('gamebot bench: could not confirm worker exit for %s: %s', root, String(error))
   let worker: ReturnType<typeof benchProcess> | undefined
+  let closeApi: (() => Promise<void>) | undefined
   let queue = Promise.resolve()
   let prepared = false
   let id = 0
@@ -186,7 +270,9 @@ function createBenchPool(
   async function close(graceful = true): Promise<void> {
     const child = worker
     worker = undefined
-    await child?.close(graceful)
+    const disconnect = closeApi
+    closeApi = undefined
+    try { await child?.close(graceful) } finally { await disconnect?.() }
   }
 
   async function run(cwd: string, args: string[], timeoutMs: number, parent: AbortSignal): Promise<CheckProcess> {
@@ -203,7 +289,9 @@ function createBenchPool(
           prepared = true
         }
         const child = await launch([join(benchDir, 'serve.mjs'), String(outputLimit)],
-          { stdin: 'pipe', stdout: 'pipe', stderr: collected(outputLimit) }, signal, false, workerSignal)
+          { stdin: 'pipe', stdout: 'pipe', stderr: 'pipe' }, signal, 'bench', workerSignal)
+        if (child.stderr) closeApi = benchApiBridge(child, workerSignal, apiLauncher(ctx, root, worldRoot, true),
+          text => warn(text.trimEnd()))
         worker = benchProcess(child, outputLimit, warn)
       } catch (error) {
         if (signal.aborted) return interrupted(startup.aborted)
@@ -216,7 +304,9 @@ function createBenchPool(
     if (result) return result
     const failed = worker
     worker = undefined
-    const failure = await failed.failure(timer.aborted)
+    const disconnect = closeApi
+    closeApi = undefined
+    const failure = await failed.failure(timer.aborted).finally(() => disconnect?.())
     removeDeadLock(cwd, '.bench.lock')
     return failure
   }
@@ -248,12 +338,13 @@ export function benchWorker(ctx: Context, nodeFlags: readonly string[], settings
   const root = resolve(settings.workspaceRoot ?? cwd)
   if (!inside(root, cwd)) throw new Error('审查台会话目录超出工作目录')
   const benchDir = resolve(settings.benchDir)
-  const key = JSON.stringify([root, benchDir, nodeFlags, settings.outputLimit])
+  const worldRoot = resolve(settings.worldRoot ?? dirname(root))
+  const key = JSON.stringify([root, worldRoot, benchDir, nodeFlags, settings.outputLimit])
   let pools = benchPools.get(ctx)
   if (!pools) benchPools.set(ctx, pools = new Map())
   let existing = pools.get(key)
   if (!existing) {
-    existing = createBenchPool(ctx, [...nodeFlags], root, benchDir, settings.outputLimit, settings.prepareWorkspace)
+    existing = createBenchPool(ctx, [...nodeFlags], root, benchDir, settings.outputLimit, settings.prepareWorkspace, worldRoot)
     pools.set(key, existing)
   }
   const pool = existing
@@ -313,10 +404,27 @@ export function sandboxedChecks(
     const timer = AbortSignal.timeout(timeoutMs)
     const controller = new AbortController()
     const signal = AbortSignal.any([parent, timer, controller.signal])
-    const launch = (command: string[], stdio: Stdio, childSignal = signal, broker = false) =>
+    const launch = (command: string[], stdio: Stdio, childSignal = signal, broker: false | 'check' = false) =>
       launchNode(command, stdio, childSignal, broker)
     if (!base) {
       const limit = settings.outputLimit ?? 8000
+      const script = resolve(cwd, args[0] ?? '')
+      const option = (flag: string) => args.includes(flag) ? args[args.indexOf(flag) + 1] : undefined
+      const round = option('--round')
+      const world = [join(BENCH_DIR, 'verify.mjs'), join(BENCH_DIR, 'bench.mjs')].includes(script)
+        ? option('--world') : script === join(BENCH_DIR, 'frontier.mjs') && round && args.includes('--assign')
+          ? join(round, 'play') : undefined
+      if (world) {
+        const child = await launchNode(args, { stdin: 'pipe', stdout: collected(limit), stderr: 'pipe' }, signal, 'bench')
+        let diagnostics = '', truncated = false
+        const disconnect = benchApiBridge(child, signal, apiLauncher(ctx, settings.workspaceRoot ?? cwd, resolve(cwd, world), true),
+          text => { diagnostics += text; truncated ||= diagnostics.length > limit; diagnostics = diagnostics.slice(-limit) })
+        try {
+          const result = await outcome(child, timer)
+          await disconnect()
+          return { ...result, stderr: diagnostics, truncated: result.truncated || truncated }
+        } finally { stop(child); await disconnect(); await child.waitForExit() }
+      }
       const child = await launch(args, { stdin: 'ignore', stdout: collected(limit), stderr: collected(limit) })
       try { return await outcome(child, timer) } finally { stop(child); await child.waitForExit() }
     }
@@ -324,7 +432,7 @@ export function sandboxedChecks(
     // On Windows a restricted child cannot create the named pipes Node uses for
     // piped spawn. Launch each worker from the host with its own confined argv.
     // Only the trusted checker can ask for these fixed workers.
-    const checker = await launch(args, { stdin: 'pipe', stdout: collected(1024 * 1024), stderr: 'pipe' }, signal, true)
+    const checker = await launch(args, { stdin: 'pipe', stdout: collected(1024 * 1024), stderr: 'pipe' }, signal, 'check')
     const workers = new Map<number, Subprocess>()
     const closing = new Map<Subprocess, ReturnType<typeof setTimeout>>()
     const tasks: Promise<unknown>[] = []

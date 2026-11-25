@@ -314,7 +314,7 @@ test('dsh adapter invites an independent member and isolates its branch reviewer
             const result = join(attempt, 'verdict.json')
             assert.match(String(await tool.execute(verdict, exec)), /实际试玩/)
             assert.equal(existsSync(result), false)
-            writeFileSync(session, JSON.stringify({ steps: [{ command: 'do' }] }))
+            writeFileSync(session, JSON.stringify({ version: 2, recent: ['走动 · 去或打开'] }))
             assert.match(String(await tool.execute({ ...verdict, pass: false, rich: false, notes: '  ' }, exec)), /notes 不能为空/)
             assert.equal(existsSync(result), false)
             assert.match(String(await tool.execute(verdict, exec)), /已写入/)
@@ -471,7 +471,7 @@ for (const situation of ['played', 'blocked at opening', 'blocked en route']) te
     assert.match(String(await report.execute(input, exec)), /实际试玩/)
     assert.match(String(await report.execute({ text: ' ', stuck: true }, exec)), /不能为空/)
     assert.equal(existsSync(join(dir, 'report.md')), false)
-    if (situation !== 'blocked at opening') writeFileSync(sessionFile, JSON.stringify({ steps: [{ command: 'do' }] }))
+    if (situation !== 'blocked at opening') writeFileSync(sessionFile, JSON.stringify({ version: 2, recent: ['走动 · 去或打开'] }))
     assert.match(String(await report.execute(situation === 'played' ? input : { ...input, stuck: true }, exec)), /已写入/)
     assert.equal((await agentEvents(events, agent).waterfall('agent/pre-step', {
       turn: 1, step: 1, signal: t.signal, messages: [], modelSelection: selected!,

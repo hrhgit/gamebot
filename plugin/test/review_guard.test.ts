@@ -1,3 +1,6 @@
+/*
+ * 验证生成产物、玩家可见文字和改版公开接口对照的边界。
+ */
 import assert from 'node:assert/strict'
 import { spawnSync } from 'node:child_process'
 import { cpSync, mkdirSync, mkdtempSync, realpathSync, rmSync } from 'node:fs'
@@ -99,25 +102,21 @@ test('a shared builder failure is recorded while a newly failing builder is a ga
   assert.deepEqual(check().generation.failures.map(run => run.file), ['content/build.mjs'])
 })
 
-test('standalone verify selects the frozen play kit for both the target and old records', t => {
-  const { play, fix, copy } = worlds(t)
-  copy()
-  const root = dirname(play)
-  const legacy = join(root, 'legacy')
-  mkdirSync(legacy)
-  writeFile(join(fix, 'checks/kit/index.mjs'), 'throw Error("loaded edited kit")')
-  writeFile(join(fix, 'checks/kit/selftest.mjs'), '')
-  writeFile(join(play, 'checks/kit/index.mjs'),
-    "export const openGame = root => ({ root, restore() { throw Error('冻结工具恢复了旧记录') } })")
-  writeFile(join(play, 'checks/kit/selftest.mjs'), '')
-  writeJSON(join(root, 'players/p01/snapshot.json'), {})
-  writeFile(join(root, 'players/p01/issues.jsonl'), JSON.stringify({ id: 'I', kind: 'issue', title: 'old', option: {},
-    snapshot: 'snapshot.json', world: legacy, kit: join(fix, 'checks/kit') }))
+test('standalone verify reports why an internal old snapshot cannot be replayed', t => {
+  const { fix } = worlds(t)
+  const root = dirname(fix)
+  const player = join(root, 'players/p01')
+  writeFile(join(fix, 'api.mjs'), '')
+  writeFile(join(player, 'snapshot.json'), '{"state":{"private":true}}')
+  writeFile(join(player, 'issues.jsonl'), JSON.stringify({
+    id: 'I1', kind: 'issue', title: '旧记录', result: {},
+    option: { id: 'ask', kind: 'pick' }, snapshot: 'snapshot.json',
+  }))
   const result = spawnSync(process.execPath, [join(BENCH_DIR, 'verify.mjs'), '--round', root, '--world', fix, '--out', join(root, 'reports')],
-    { cwd: root, encoding: 'utf8' })
+    { cwd: root, encoding: 'utf8', windowsHide: true })
   assert.equal(result.status, 0, result.stderr)
   const report = readJSON<{ issues: { reason: string }[] }>(join(root, 'reports/verify.json'))!
-  assert.equal(report.issues[0].reason, '冻结工具恢复了旧记录')
+  assert.match(report.issues[0]!.reason, /起点不是公开接口格式/)
 })
 
 test('visible sentences may change rule, order or local variable within a file, and genuine edits retain their file', t => {

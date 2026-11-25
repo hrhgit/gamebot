@@ -1,3 +1,6 @@
+/*
+ * 定义全队审查的会话、调度、进度与宿主接口。
+ */
 import type { PoolModel } from '../team/pool.ts'
 
 export interface ReviewOptions {
@@ -33,7 +36,6 @@ export interface ReviewSession {
   alternateModel?: PoolModel
   playMode?: 'experience' | 'inspect'
   startFile?: string
-  caseWho?: string
   assigned?: boolean
   roundSignal?: AbortSignal
 }

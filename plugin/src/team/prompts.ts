@@ -189,7 +189,7 @@ export function branchReviewerPrompt(_benchDir: string, branch: BranchSubmission
   return [
     '你要检查一个中文文字冒险游戏里的一条支线：走不走得完，是不是一段完整的事，够不够丰富。',
     '',
-    '用审查台玩：用 branch_bench 运行它，args 填命令和参数；用法用 branch_bench_help 看，读“审查员”一节。开局：`bench start --world ../world`。每屏直接显示各选项的结果，用 `do <编号>` 选择动作或判定结果，用 `go`、`find` 赶路。',
+    '用审查台玩：用 branch_bench 运行它，args 填命令和参数；用法用 branch_bench_help 看，读“审查员”一节。开局：`bench start --world ../world`。每屏列出当前可选的去处和菜单项，用 `do <编号>` 行动。用 `expand [编号]` 试演选项和游戏公布的判定结果。',
     '',
     '这条支线：',
     '',

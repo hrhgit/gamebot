@@ -1,10 +1,10 @@
-// 每位审查员自己的记录。审查员之间互不读取，由修复者汇总。
+/*
+ * 保存单个试玩者的反馈和分叉证据，并提供跨试玩汇总读取。
+ */
 import { readdirSync } from 'node:fs'
 import { join } from 'node:path'
-import { isFork } from './actions.mjs'
+import { snapshot } from './session.mjs'
 import { appendLine, localFile, readJSON, readLines, shortId, writeJSON, writeText } from './files.mjs'
-
-export const oneLine = text => String(text ?? '').replace(/\s+/g, ' ').trim()
 
 export function players(round) {
   const parent = localFile(round, 'players')
@@ -29,27 +29,20 @@ export function playerRecords(root, file) {
   return [...new Map([...entries, ...pending].map(entry => [entry.id, entry])).values()].map(entry => ({ root, entry }))
 }
 
-function writeSnapshot(context, id) {
+function writeSnapshot(context, id, route = snapshot(context.session)) {
   const path = `snapshots/${id}.json`
-  writeJSON(localFile(context.root, path), context.state)
+  writeJSON(localFile(context.root, path), route)
   return path
 }
 
-function site(context) {
-  const view = context.engine.view(context.state)
-  return { id: view.location, name: view.place, stage: view.stage, tick: view.time }
-}
-
-export function reviewNote(context, kind, entry, evidence, title, details) {
+export function reviewNote(context, kind, anchor, entry, result, title, details) {
   const id = shortId(kind === 'issue' ? 'I' : 'G')
-  const snapshot = writeSnapshot(context, id)
+  const route = snapshot(context.session)
+  if (anchor === 'last') route.actions.pop()
   const record = {
-    id, kind, title, details, snapshot, world: context.session.world, kit: context.engine.kit,
-    place: site(context), recent: [...context.session.recent],
-    option: entry?.option, want: entry?.want, rollAt: entry?.rollAt,
-    result: evidence ?? {
-      text: context.engine.view(context.state).last ?? '', diff: {},
-    },
+    id, kind, title, details, snapshot: writeSnapshot(context, id, route),
+    world: context.api.root, recent: context.session.recent,
+    option: entry?.option, want: entry?.want, result: result ?? context.position.record,
   }
   appendLine(localFile(context.root, kind === 'issue' ? 'issues.jsonl' : 'good.jsonl'), record)
   return id
@@ -57,12 +50,10 @@ export function reviewNote(context, kind, entry, evidence, title, details) {
 
 export function branchNote(context, entry) {
   const id = shortId('B')
-  const snapshot = isFork(entry.fork) ? writeSnapshot(context, id) : undefined
-  const record = {
-    ...entry, id, automatic: true, snapshot, world: context.session.world, kit: context.engine.kit,
-    forcedDice: context.session.forcedDice, place: site(context),
-  }
-  ;(context.session.pendingBranches ??= []).push(record)
+  const route = snapshot(context.session)
+  context.session.pendingBranches.push({
+    ...entry, id, automatic: true, world: context.api.root, start: route,
+  })
   return id
 }
 

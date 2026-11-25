@@ -1,157 +1,113 @@
-// 快照、会话重放和当前屏幕的短编号。
-import { existsSync, readdirSync, rmSync } from 'node:fs'
-import { join, resolve } from 'node:path'
-import { branchEffect, resultRecord } from './actions.mjs'
-import { openWorld } from './kit-loader.mjs'
+/*
+ * 保存公开动作与可观察证据，从种子重放会话和分叉快照。
+ */
+import { existsSync } from 'node:fs'
+import { resolve } from 'node:path'
+import { same, screenKey } from './api.mjs'
 import { isDirectory, localFile, readJSON, shortId, writeJSON } from './files.mjs'
 
-const sessionFile = root => localFile(root, 'session.json')
-const checkpoints = root => localFile(root, 'checkpoints')
-const checkpoint = (root, step) => localFile(root, join('checkpoints', `${step}.json`))
 export const newScreen = () => ({ key: shortId(), refs: {} })
+const file = root => localFile(root, 'session.json')
 
 export function readSession(root) {
-  const session = readJSON(sessionFile(root), null)
+  const session = readJSON(file(root), null)
   if (!session) throw new Error('当前目录没有会话，请先运行 start --world <游戏目录>')
-  if (session.version !== 1 || !Array.isArray(session.steps)) throw new Error('会话格式不受支持，请检查 session.json')
-  delete session.interactions // Legacy display counter. Playback uses the action log.
+  if (session.version !== 2 || !Array.isArray(session.steps) || !Array.isArray(session.prefix)) {
+    throw new Error('会话不是公开接口格式，请在新目录开局')
+  }
   return session
 }
 
-export const replay = (engine, ...args) => engine.replay(...args)
+export const observed = ({ state, ...answer }, menu) => ({ ...answer, menu })
+const comparable = ({ menu, ...answer }) => [JSON.parse(JSON.stringify(answer)), screenKey(menu)]
 
-export function loadPosition(root, session, engine) {
-  const candidates = readdirSync(checkpoints(root))
-    .filter(file => /^\d+\.json$/.test(file))
-    .map(file => Number(file.slice(0, -5)))
-    .filter(step => step <= session.steps.length)
-    .sort((a, b) => b - a)
-  for (const saved of candidates) {
-    let snapshot
-    try { snapshot = readJSON(checkpoint(root, saved)) } catch (error) {
-      if (error.code === 'ENOENT') continue
-      throw error
-    }
-    const expected = saved ? session.steps[saved - 1].proof : session.initialProof
-    if (typeof expected !== 'string' || expected !== engine.proof(snapshot, { legacy: !expected.startsWith('v2:') })) {
-      throw new Error(`第 ${saved} 步的快照与会话记录对不上，请恢复匹配的快照`)
-    }
-    const state = engine.restore(snapshot)
-    if (saved === session.steps.length) return state
-    return replay(engine, state, session.steps.slice(saved), saved).state
-  }
-  throw new Error('找不到可用的快照，请恢复 checkpoints 目录里的会话快照')
+export function matches(a, b) {
+  return same(comparable(a), comparable(b))
 }
 
-export async function openSession(root, kit, loadWorld = openWorld) {
-  const session = readSession(root)
-  const engine = await loadWorld(session.world, { kit: kit ?? session.kit })
-  const state = loadPosition(root, session, engine)
-  if (session.revision !== engine.revision || session.kit !== engine.kit) {
-    session.screen = newScreen()
-    session.revision = engine.revision
-    session.kit = engine.kit
-  }
-  return { root, session, engine, state, pending: new Map() }
+export async function follow(api, position, option, want) {
+  const choice = position.menu.choices.find(row => row.id === option.id && row.kind === option.kind)
+  if (!choice) throw new Error(`路线上的选项已不可选 · ${option.label}（${option.id}）`)
+  const result = await api.choose(position.state, choice, want)
+  const menu = await api.choices(result.state)
+  return { state: result.state, menu, record: observed(result, menu) }
 }
 
-export function initSession(root, engine, { seed, mode, from, origin, state, text }) {
-  if (existsSync(sessionFile(root))) throw new Error('当前目录已经有会话，请换一个空目录')
-  if (state === undefined && from) {
+export async function replay(api, entry, { verify = true } = {}) {
+  const { seed, initial, actions } = entry
+  if (entry.version !== 2 || !Number.isInteger(seed) || !initial || !Array.isArray(actions)) {
+    throw new Error('起点不是公开接口格式，请从该世界重新开局')
+  }
+  const state = await api.start(seed)
+  let position = { state, menu: await api.choices(state) }
+  if (verify && screenKey(position.menu) !== screenKey(initial)) throw new Error('开局选项与保存的路线不同')
+  for (const { option, want, record } of actions) {
+    position = await follow(api, position, option, want)
+    if (verify && !matches(position.record, record)) throw new Error(`重放结果与保存证据不同 · ${option.label}`)
+  }
+  return position
+}
+
+export const snapshot = session => ({
+  version: 2, seed: session.seed, initial: session.initial, actions: [...session.prefix, ...session.steps],
+})
+
+export async function openSession(root, api, session = readSession(root)) {
+  const position = await replay(api, snapshot(session))
+  return { root, api, session, position }
+}
+
+export async function initSession(root, api, { seed, mode = 'inspect', from, origin, start }) {
+  if (existsSync(file(root))) throw new Error('当前目录已经有会话，请换一个空目录')
+  if (from) {
     const source = resolve(from)
-    if (isDirectory(source)) {
-      const previous = readSession(source)
-      state = loadPosition(source, previous, engine)
-      origin = { source, step: previous.steps.length, forcedDice: Boolean(previous.forcedDice || previous.origin?.forcedDice) }
-    } else {
-      const entry = readJSON(source)
-      state = engine.restore(entry.snapshot ?? entry)
-      origin = { source, forcedDice: Boolean(entry.forcedDice || entry.origin?.forcedDice) }
-    }
-    if (seed !== undefined && seed !== engine.view(state).seed) {
-      throw new Error('指定种子与起点快照不同，请去掉 --seed 或使用快照中的种子')
-    }
+    const previous = isDirectory(source) ? readSession(source) : undefined
+    start = previous ? snapshot(previous) : readJSON(source)
+    origin = { source, ...origin }
   }
-  if (state === undefined) ({ state, text } = engine.start(seed ?? 1))
-  const initial = engine.view(state)
+  if (start && seed !== undefined && seed !== start.seed) throw new Error('指定种子与起点路线不同')
+  seed = start?.seed ?? seed ?? 1
+  let position, initial
+  if (start) {
+    position = await replay(api, start)
+    initial = start.initial
+  } else {
+    const state = await api.start(seed)
+    initial = await api.choices(state)
+    position = { state, menu: initial }
+  }
+  const prefix = start?.actions ?? []
   const session = {
-    version: 1, world: engine.root, kit: engine.kit, revision: engine.revision, seed: initial.seed, mode, origin, steps: [],
-    forcedDice: Boolean(origin?.forcedDice), initialProof: engine.proof(state),
-    initial: { location: initial.location, seen: initial.people.map(person => person.id) },
-    displayed: [initial.location], screen: newScreen(), recent: [], examined: {},
-    pendingBranches: [],
+    version: 2, world: api.root, seed, mode, origin, initial, prefix, steps: [], screen: newScreen(),
+    recent: [], pendingBranches: [], examined: {},
+    forcedDice: prefix.some(action => action.want !== undefined),
   }
-  const context = { root, engine, state, session, pending: new Map(), positionDirty: true }
-  return { context, text, inherited: Boolean(from || origin) }
+  return { root, api, position, session }
 }
 
-export function recordStep(context, option, result, command) {
-  const { session, engine } = context
-  const before = engine.view(context.state)
-  const after = engine.view(result.state)
-  const observed = resultRecord(engine, context.state, result)
-  session.steps.push({
-    command, option, text: observed.text, prefixes: observed.prefixes, rolls: observed.rolls,
-    menu: observed.menu, proof: engine.proof(result.state), forced: Boolean(result.forced), effect: branchEffect(observed.diff),
-    ...(observed.unverifiedDice ? { unverifiedDice: true } : {}),
-    stage: before.stage, from: before.location, to: after.location,
-    locations: result.locations, seen: result.seen, completed: result.completed,
-  })
-  session.forcedDice ||= Boolean(result.forced)
-  if (command !== 'do') delete session.lastAction
-  context.state = result.state
-  context.positionDirty = true
-  if (session.steps.length % 25 === 0) context.pending.set(session.steps.length, result.state)
+export function recordStep(context, option, want, position) {
+  const { session } = context
+  session.steps.push({ option, want, record: position.record })
+  session.forcedDice ||= want !== undefined
   session.screen = newScreen()
+  context.position = position
 }
 
-export function saveSession(context) {
-  const { root, session, state, pending } = context
-  const step = session.steps.length
-  // 只写新局面。restore 可以为当前引擎重建子菜单，原快照仍对应原校验值。
-  if (context.positionDirty) pending.set(step, state)
-  for (const [index, snapshot] of pending) writeJSON(checkpoint(root, index), snapshot)
-  writeJSON(sessionFile(root), session)
-  for (const file of readdirSync(checkpoints(root))) {
-    if (!/^\d+\.json$/.test(file)) continue
-    const index = Number(file.slice(0, -5))
-    if (index !== step && (index % 25 || index > step)) rmSync(join(checkpoints(root), file))
-  }
-  pending.clear()
-  context.positionDirty = false
+export function saveSession({ root, session }) {
+  writeJSON(file(root), session)
 }
 
-export function token(session, option, want, rollAt, record) {
+export function token(session, option, want) {
   const refs = session.screen.refs
-  const key = JSON.stringify([option.path.map(entry => entry.id), want, rollAt])
-  const match = Object.entries(refs).find(([, entry]) => entry.key === key)
-  if (match) {
-    if (record) match[1].record = record
-    return match[0]
-  }
+  const match = Object.entries(refs).find(([, entry]) => entry.option.id === option.id && entry.want === want)
+  if (match) return match[0]
   const id = `${session.screen.key}-${(Object.keys(refs).length + 1).toString(36)}`
-  refs[id] = { key, option, want, rollAt, record }
+  refs[id] = { option, want }
   return id
 }
 
 export function reference(session, id) {
-  const entry = Object.hasOwn(session.screen.refs, id) && session.screen.refs[id]
-  if (!entry) throw new Error(`短编号「${id}」已失效或不存在，请先用 scene 查看当前这一屏`)
-  return entry
+  const ref = Object.hasOwn(session.screen.refs, id) && session.screen.refs[id]
+  if (!ref) throw new Error(`短编号「${id}」已失效或不存在，请先用 scene 查看当前这一屏`)
+  return ref
 }
-
-export function rememberScreen(session, text) {
-  session.recent.push(text)
-  if (session.recent.length > 3) session.recent.shift()
-}
-
-const diceIdentity = (option, roll) => [roll.actor ?? '', roll.action ?? option.action, roll.target ?? option.target,
-  roll.picked ?? '', roll.occurrence ?? 0]
-
-// 副本的行号、目前持有物的显示数量都不会改变这个判定点的身份。
-export const diceSite = (location, option, roll) => JSON.stringify([location, ...diceIdentity(option, roll)])
-
-export const branchWhat = (option, roll) => JSON.stringify(roll ? ['dice', ...diceIdentity(option, roll), roll.outcome]
-  : ['closed', option.action, option.target, option.path.at(-1).id])
-
-export const branchKey = (what, effect) => JSON.stringify([what, effect])

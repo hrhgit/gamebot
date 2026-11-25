@@ -1,3 +1,6 @@
+/*
+ * 验证基础检查及其受限传输、规则计数和判定覆盖。
+ */
 import assert from 'node:assert/strict'
 import { execFile, spawn } from 'node:child_process'
 import { cpSync, mkdirSync, mkdtempSync, readFileSync, rmSync, unlinkSync, writeFileSync } from 'node:fs'
@@ -18,7 +21,7 @@ const seed = new URL('../seed/', import.meta.url)
 const base = fileURLToPath(new URL('checks/base.mjs', seed))
 const fixtureApi = readFileSync(new URL('fixtures/check_world.mjs', import.meta.url), 'utf8')
 const checkNames = [
-  'api', 'grammar', 'replay', 'option_effects', 'distinct_effects', 'rules', 'map', 'kit', 'consequences',
+  'api', 'grammar', 'replay', 'option_effects', 'distinct_effects', 'rules', 'map', 'kit', 'consequences', 'outcome_override',
 ]
 const execute = promisify(execFile)
 
@@ -38,6 +41,7 @@ function world(t: TestContext) {
 }
 
 interface FixturePick {
+  outcomes?: { id: string; label: string }[]
   id: string
   label: string
   changes?: readonly string[]
@@ -56,7 +60,7 @@ function api(cwd: string, config: {
   bySeed?: Record<number, Record<string, { changes?: string[]; hidden?: boolean }>>
   random?: boolean; randomChanges?: boolean; badRule?: boolean; ruleProblems?: string[]; output?: string
   mapMissing?: boolean; map?: unknown
-  brokenNew?: boolean; rulesUnavailable?: boolean
+  brokenNew?: boolean; rulesUnavailable?: boolean; ignoreOverride?: boolean
 } = {}) {
   writeFileSync(join(cwd, 'api.mjs'), `const config = ${JSON.stringify(config)}\n${fixtureApi}`)
 }
@@ -75,6 +79,23 @@ test('all checks pass, map is seventh and example rules are excluded from counte
   assert.deepEqual(Object.keys(result.checks), checkNames)
   assert.deepEqual(result.checks.map, { name: 'map', title: '地图', ok: true, problems: [], total: 0 })
   assert.deepEqual(result.rules, { count: 3, counted: 2 })
+})
+
+test('outcome override accepts every declared result and detects ignored overrides', async t => {
+  const { cwd } = world(t)
+  const menus = { cabinet: [{ id: 'cross', label: '翻过堤坝', changes: ['过堤'], outcomes: [
+    { id: 'clear', label: '过了堤' }, { id: 'short', label: '没过堤' },
+  ] }] }
+  api(cwd, { menus })
+  const good = await inspect(cwd)
+  assert.equal(good.ok, true, JSON.stringify(good.checks))
+  assert.match(good.checks.outcome_override.observation, /2 类选项/)
+  api(cwd, { menus, ignoreOverride: true })
+  const bad = (await inspect(cwd)).checks.outcome_override
+  assert.equal(bad.ok, false)
+  for (const text of ['outcome_unsupported', 'unknown_outcome', 'short']) {
+    assert.ok(bad.problems.some((problem: string) => problem.includes(text)))
+  }
 })
 
 test('rules-only mode requests only the rule list and returns the same valid counts', async t => {

@@ -1,4 +1,6 @@
-// JSON-lines test world. The caller prepends a config literal.
+/*
+ * 可配置的公开接口测试世界，用于基础检查抽样和异常场景。
+ */
 import { createInterface } from 'node:readline'
 import { randomUUID } from 'node:crypto'
 import { appendFileSync } from 'node:fs'
@@ -39,7 +41,7 @@ const menus = config.menus ?? {
     { id: 'bottom', label: '打开下层', changes: ['看到一封没有署名的信'] },
   ],
 }
-function respond({ op, state, choice: id, seed: newSeed }) {
+function respond({ op, state, choice: id, seed: newSeed, ...request }) {
   if (op === 'rules') return config.rulesUnavailable ? { error: '规则暂时不可用' } : { rules }
   if (op === 'map') {
     if (config.mapMissing) return { error: '未知请求：map' }
@@ -53,7 +55,7 @@ function respond({ op, state, choice: id, seed: newSeed }) {
     if (config.emptyWorld) return { mode: 'walk', choices: [] }
     if (seed === config.reverseAtSeed) options?.reverse()
     const answer = options
-      ? { mode: 'menu', choices: [...options.map(({ id, label }) => choice(id, label, 'pick')), cancel] }
+      ? { mode: 'menu', choices: [...options.map(({ id, label, outcomes }) => ({ ...choice(id, label, 'pick'), outcomes })), cancel] }
       : { mode: 'walk', choices: screen === 'entrance'
         ? [choice('to-room', '去暖房' + (config.random ? random : ''), 'go')]
         : screen === 'garden'
@@ -63,6 +65,11 @@ function respond({ op, state, choice: id, seed: newSeed }) {
     return { ...answer, ...config.choicesPatch }
   }
   if (op !== 'choose') return { error: '未知请求' }
+  const declaration = options?.find(option => option.id === id)?.outcomes
+  if ('outcome' in request && !config.ignoreOverride) {
+    if (!declaration) return { error: '不支持指定结果', code: 'outcome_unsupported' }
+    if (!declaration.some(row => row.id === request.outcome)) return { error: '结果不存在', code: 'unknown_outcome' }
+  }
 
   const result = (next, changes = [], step = false, text = '你看了一眼。', nextRevision = revision) =>
     ({ state: JSON.stringify({ seed, revision: nextRevision, path: next }), changes, step, text })
@@ -77,7 +84,8 @@ function respond({ op, state, choice: id, seed: newSeed }) {
   if (pick.submenu) return result([...path, pick.submenu], pick.changes, pick.step)
   const changes = config.bySeed?.[seed]?.[id]?.changes ?? pick.changes
   const chosen = result(pick.stay ? path : [path[0]], changes, pick.step ?? true, pick.text, revision + Number(!!pick.advance))
-  return { ...chosen, ...(pick.said === undefined ? {} : { said: pick.said, replies: pick.replies }) }
+  return { ...chosen, ...(declaration ? { outcome: config.ignoreOverride ? declaration[0]?.id :
+    request.outcome ?? declaration[0]?.id } : {}), ...(pick.said === undefined ? {} : { said: pick.said, replies: pick.replies }) }
 }
 
 let game = 0

@@ -1,12 +1,16 @@
+/*
+ * 验证常驻审查台的隔离、公开 API 代理、排队与异常恢复。
+ */
 import assert from 'node:assert/strict'
 import { spawn, type ChildProcess } from 'node:child_process'
-import { existsSync, mkdirSync, mkdtempSync, readFileSync, realpathSync, rmSync, writeFileSync } from 'node:fs'
+import { copyFileSync, existsSync, mkdirSync, mkdtempSync, readFileSync, realpathSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { basename, dirname, join } from 'node:path'
 import { test, type TestContext } from 'node:test'
 import { setTimeout as wait } from 'node:timers/promises'
+import { BENCH_DIR } from '../src/review/files.ts'
 import type { Context } from '@deepseek-ai/cordis'
-import { benchWorker } from '../src/dsh/check_runner.ts'
+import { benchWorker, sandboxedChecks } from '../src/dsh/check_runner.ts'
 
 function fixture(t: TestContext, unconfirmed: ('reject' | 'false')[] = []) {
   const temp = realpathSync(tmpdir())
@@ -16,7 +20,7 @@ function fixture(t: TestContext, unconfirmed: ('reject' | 'false')[] = []) {
   const leases: ReturnType<typeof benchWorker>[] = []
   const warnings: string[] = []
   writeFileSync(join(cwd, 'serve.mjs'), `
-    import { existsSync, writeFileSync } from 'node:fs'
+    import { copyFileSync, existsSync, writeFileSync } from 'node:fs'
     import { join } from 'node:path'
     import { createInterface } from 'node:readline'
     import { setTimeout as wait } from 'node:timers/promises'
@@ -70,7 +74,7 @@ function fixture(t: TestContext, unconfirmed: ('reject' | 'false')[] = []) {
     if (name === 'subprocess') return { spawn(spec: { argv: string[]; cwd: string; stdio: unknown }) {
       assert.equal(spec.argv[0], 'sandbox')
       assert.equal(spec.cwd, cwd)
-      assert.deepEqual(spec.stdio, { stdin: 'pipe', stdout: 'pipe', stderr: { maxBytes: 1024 } })
+      assert.deepEqual(spec.stdio, { stdin: 'pipe', stdout: 'pipe', stderr: 'pipe' })
       const child = spawn(spec.argv[1], spec.argv.slice(2), { cwd, windowsHide: true, stdio: ['pipe', 'pipe', 'pipe'] })
       const proof = unconfirmed[children.push(child) - 1]
       const done = new Promise<{ exitCode: number | null }>((resolve, reject) => {
@@ -78,7 +82,7 @@ function fixture(t: TestContext, unconfirmed: ('reject' | 'false')[] = []) {
         child.once('close', exitCode => resolve({ exitCode }))
       })
       exits.push(done)
-      return { stdin: child.stdin, stdout: child.stdout, collected: {}, done: proof ? new Promise(() => {}) : done,
+      return { stdin: child.stdin, stdout: child.stdout, stderr: child.stderr, collected: {}, done: proof ? new Promise(() => {}) : done,
         terminate: () => child.kill(), async waitForExit() {
           if (proof === 'reject') throw new Error('exit proof rejected')
           if (proof === 'false') return false
@@ -242,4 +246,68 @@ test('a queued command cancels immediately and closing its lease only waits for 
   assert.equal((await gate).stdout, 'released')
   assert.equal((await afterDrop).stdout, 'true')
   assert.equal(children.length, 1)
+})
+
+test('bench worker and one-shot runner start the public API through confined host calls', async t => {
+  const temp = realpathSync(tmpdir())
+  const root = mkdtempSync(join(temp, 'gamebot-bench-wire-'))
+  const world = join(root, 'play'), dir = join(root, 'players/p01'), reports = join(root, 'reports')
+  for (const path of [world, dir, reports]) mkdirSync(path, { recursive: true })
+  copyFileSync(new URL('fixtures/bench_world.mjs', import.meta.url), join(world, 'api.mjs'))
+  const launched: { cwd: string; args: string[] }[] = []
+  const ctx = { logger: { warn() {} }, get(name: string) {
+    if (name === 'sandbox') return { async confine(argv: string[], policy: { mode: string; workspaceRoot: string }) {
+      assert.equal(policy.mode, 'workspace-write')
+      assert.ok([dir, reports].includes(policy.workspaceRoot))
+      return { argv: ['sandbox', ...argv] }
+    } }
+    if (name === 'subprocess') return { spawn(spec: { argv: string[]; cwd: string; env: NodeJS.ProcessEnv }) {
+      assert.equal(spec.argv[0], 'sandbox')
+      launched.push({ cwd: spec.cwd, args: spec.argv.slice(2) })
+      const env = { ...process.env }
+      for (const [key, value] of Object.entries(spec.env)) {
+        if (value === undefined) delete env[key]
+        else env[key] = value
+      }
+      const child = spawn(spec.argv[1]!, spec.argv.slice(2), { cwd: spec.cwd, env, stdio: 'pipe', windowsHide: true })
+      let stdout = '', stderr = ''
+      child.stdout.setEncoding('utf8').on('data', chunk => { stdout += chunk })
+      child.stderr.setEncoding('utf8').on('data', chunk => { stderr += chunk })
+      const done = new Promise<{ exitCode: number | null }>((resolve, reject) => {
+        child.once('error', reject)
+        child.once('close', exitCode => resolve({ exitCode }))
+      })
+      return { stdin: child.stdin, stdout: child.stdout, stderr: child.stderr, done,
+        collected: { stdout: { readFrom: () => ({ text: stdout, lossy: false }) }, stderr: { readFrom: () => ({ text: stderr, lossy: false }) } },
+        terminate: () => child.kill(), async waitForExit() { await done; return true },
+      }
+    } }
+  } } as unknown as Context
+  const worker = benchWorker(ctx, ['--permission', `--allow-fs-read=${root}`, `--allow-fs-read=${BENCH_DIR}`,
+    `--allow-fs-write=${dir}`], { cwd: dir, worldRoot: world, benchDir: BENCH_DIR, outputLimit: 8192 })
+  t.after(async () => {
+    await worker.close()
+    assert.equal(dirname(realpathSync(root)), temp)
+    rmSync(root, { recursive: true })
+  })
+  const start = await worker.run(['start', '--world', world], 5000, t.signal)
+  assert.equal(start.code, 0, start.stderr)
+  assert.match(start.stdout, /去堤坝/)
+  const id = /  ([a-f\d]{8}-\w+)  去堤坝/.exec(start.stdout)?.[1]
+  assert.ok(id)
+  const moved = await worker.run(['do', id], 5000, t.signal)
+  assert.equal(moved.code, 0, moved.stderr)
+  assert.match(moved.stdout, /你走到了堤坝/)
+  assert.equal((await worker.run(['replay'], 5000, t.signal)).code, 0)
+  await worker.close()
+  const result = await sandboxedChecks(ctx)([join(BENCH_DIR, 'verify.mjs'), '--world', world,
+    '--round', root, '--out', reports], reports, 5000, t.signal, false)
+  assert.equal(result.code, 0, result.stderr)
+  assert.ok(existsSync(join(reports, 'verify.json')))
+  const api = launched.filter(row => row.args.at(-1) === 'api.mjs')
+  assert.equal(api.length, 4)
+  for (const row of api) {
+    assert.equal(row.cwd, world)
+    assert.deepEqual(row.args, ['--permission', `--allow-fs-read=${world}`, 'api.mjs'])
+  }
 })

@@ -1,3 +1,6 @@
+/*
+ * 验证审查会话的命令权限、模型及工作进程生命周期。
+ */
 import { benchProgramAllowed } from '../src/dsh/bench_program.ts'
 import assert from 'node:assert/strict'
 import { mkdirSync, mkdtempSync, realpathSync, rmSync } from 'node:fs'
@@ -64,7 +67,7 @@ test('player tools hide saved state and enforce the assigned start', async t => 
   await assert.rejects(call(['start', '--world', join(root, 'play'), '--from', join(root, 'reports/stages/two.json')]), /指定的起点/)
   spec.assigned = true
   await assert.rejects(call(['start', '--world', join(root, 'play'), '--from', snapshot]), /已有试玩局面/)
-  for (const verb of ['do', 'go', 'find', 'expand']) assert.doesNotThrow(() => validatePlayerCommand(spec, [verb]))
+  for (const verb of ['do', 'replay', 'expand']) assert.doesNotThrow(() => validatePlayerCommand(spec, [verb]))
   await stop()
   assert.equal(await read.execute({ path: join(BENCH_DIR, 'README.md') }, exec), '这个工具在这里不可用。')
 })
@@ -292,7 +295,7 @@ test('the fixer uses ordinary workspace-write tools with the same hidden tools a
   }, t.signal)
   assert.deepEqual(presets, ['workspace-write'])
   assert.deepEqual(restrictions, ['custom_hidden', ...PRIVATE_TOOLS].map(name => ({ deny: [name] })))
-  assert.deepEqual(registrations, [])
+  assert.deepEqual(registrations, ['review_verify'])
   assert.ok(!events.includes('sandbox/mode'))
   await host.stop(id)
 })
@@ -560,7 +563,7 @@ test('review host reconciles gate retries with accepted inbox events even after 
   let flushes = 0
   const agent = { id: 'session-test', status: 'idle', session: { header: { cwd: roundDir }, append() {} },
     inbox: { nextStep: [], nextTurn: [] },
-    model: { select() {} }, ctx: { on() {}, tools: { restrict() { return () => {} } } },
+    model: { select() {} }, ctx: { on() {}, tools: { restrict() { return () => {} }, register() { return () => {} } } },
     cancel() {}, async whenIdle() {}, steer(message: Item) {
       sent++
       events.push({ type: 'agent/inbox/spliced', data: { target: 'next-step', start: 0, inserted: [message] } })
@@ -596,7 +599,7 @@ test('restored fixer distinguishes interrupted, completed and failed dsh turns b
   const spec: ReviewSession = { role: 'fixer', name: 'sol', roundDir, dir: join(roundDir, 'fix'), model: DEFAULT_REVIEW_OPTIONS.reviewFixer }
   const agent = { id: 'session-reminder', status: 'idle', session: { header: { cwd: roundDir }, append() {} }, model: { select() {} },
     inbox: { nextStep: [] as unknown[], nextTurn: [] as unknown[] },
-    ctx: { on() {}, tools: { restrict() { return () => {} } } }, steer() {}, cancel() {}, async whenIdle() {} }
+    ctx: { on() {}, tools: { restrict() { return () => {} }, register() { return () => {} } } }, steer() {}, cancel() {}, async whenIdle() {} }
   for (const kind of ['interrupted', 'aborted', 'completed', 'error', 'pending']) {
     if (kind === 'pending') agent.inbox.nextStep.push({})
     const query = { async readSession() { return { inheritedEventCount: 0, events: [

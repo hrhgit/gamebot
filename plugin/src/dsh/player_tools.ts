@@ -1,9 +1,12 @@
+/*
+ * 绑定试玩的公开审查命令，限制审查会话只能打开指定的快照。
+ */
 import type { Agent } from '@deepseek-ai/dsh-agent'
 import type { ToolDefinition } from '@deepseek-ai/dsh-tools'
 import { existsSync } from 'node:fs'
 import { readFile } from 'node:fs/promises'
 import { join, resolve } from 'node:path'
-import { BENCH_DIR, KIT_DIR, localFile, readText, writeFile } from '../review/files.ts'
+import { BENCH_DIR, localFile, readText, writeFile } from '../review/files.ts'
 import { processOutput } from '../review/gate.ts'
 import type { ReviewSession } from '../review/types.ts'
 import type { BranchVerdict } from '../team/types.ts'
@@ -29,34 +32,27 @@ export interface BenchPlayerTools {
 
 export function validatePlayerCommand(spec: ReviewSession, args: string[]): void {
   const [verb] = args
-  const commands = spec.caseWho ? ['start', 'case', 'note'] : ['start', 'scene', 'expand', 'do', 'go', 'find', 'note']
-  if (!commands.includes(verb ?? '') || args.includes('--kit')) throw new Error('只可运行审查台试玩命令')
+  const commands = ['start', 'scene', 'expand', 'do', 'replay', 'note']
+  if (!commands.includes(verb ?? '')) throw new Error('只可运行审查台试玩命令')
   if (verb === 'start') {
     if (spec.assigned || existsSync(localFile(spec.dir, 'session.json'))) throw new Error('已有试玩局面，请从当前位置接着走')
     const option = (flag: string) => args.includes(flag) ? args[args.indexOf(flag) + 1] : undefined
     const path = (flag: string) => resolve(spec.dir, option(flag) ?? '')
     if (path('--world') !== localFile(spec.roundDir, 'play')) throw new Error('开局必须使用冻结的 play 副本')
-    if (spec.caseWho) {
-      const who = option('--who')?.split(',').map(id => id.trim()).join(',')
-      if (path('--cases') !== localFile(spec.roundDir, 'reports/cases/cases.json') || who !== spec.caseWho ||
-          ['--from', '--mode', '--seed'].some(flag => args.includes(flag))) throw new Error('必须使用指定的案例清单和对象名单')
-      return
-    }
-    if (args.includes('--cases') || args.includes('--who')) throw new Error('必须使用指定的试玩起点')
     if (spec.startFile ? !option('--from') || path('--from') !== spec.startFile || option('--mode') === 'experience'
       : args.includes('--from') || option('--mode') !== 'experience') throw new Error('必须使用这一趟指定的起点和模式')
   }
 }
 
-const documents = [join(BENCH_DIR, 'README.md'), join(KIT_DIR, 'README.md')]
+const documents = [join(BENCH_DIR, 'README.md')]
 export const reviewPlayerTools = [
   sessionTool('review', {
-    name: 'review_read', description: '读取审查台或检查工具的 README。',
+    name: 'review_read', description: '读取审查台的 README。',
     parameters: { path: { type: 'string', required: true }, offset: { type: 'number' } },
     execute({ spec, signal }, { path, offset }) {
       signal.throwIfAborted()
       const file = resolve(spec.dir, path)
-      if (!documents.includes(file)) throw new Error('只可读取审查台和检查工具的 README')
+      if (!documents.includes(file)) throw new Error('只可读取审查台的 README')
       const from = Math.max(0, Math.trunc(offset ?? 0))
       return readText(file).slice(from, from + 24_000)
     },

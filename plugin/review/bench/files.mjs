@@ -1,3 +1,6 @@
+/*
+ * 约束审查台的文件、目录、锁、命令参数和报告落盘。
+ */
 // 命令参数、UTF-8 文件和本目录的互斥写入。
 import { AsyncLocalStorage } from 'node:async_hooks'
 import { randomBytes } from 'node:crypto'
@@ -163,7 +166,7 @@ export function outputDirectory(directory, worlds = []) {
   // lexical exclusions without requesting access to those unrelated worlds.
   if (protectedRoots.some(path => inside(canRead(path) ? physical(path) : resolve(path), root))) refuse()
   for (let cursor = root; ; cursor = dirname(cursor)) {
-    const engine = join(cursor, 'engine', 'game.mjs')
+    const engine = join(cursor, 'api.mjs')
     if (canRead(engine) && existsSync(engine)) {
       throw new Error('输出目录位于游戏内，请换用独立的审查目录')
     }

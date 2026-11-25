@@ -1,3 +1,6 @@
+/*
+ * 检查修订范围、基础检查回归、生成产物及公开路线重放证据。
+ */
 import { existsSync, rmSync } from 'node:fs'
 import { join } from 'node:path'
 import { pathToFileURL } from 'node:url'
@@ -283,7 +286,7 @@ export class ReviewGate {
       copyFiles(this.fix, replay.dir, files)
       const start = differences(files, inventory(replay.dir, true))
       if (start.length) return changedReplay(start)
-      result = await this.execute(this.run, [benchCommand('verify'), '--round', recordsDir, '--kit', localFile(this.play, 'checks/kit'),
+      result = await this.execute(this.run, [benchCommand('verify'), '--round', recordsDir,
         '--world', replay.dir, '--out', this.reports], this.reports, 120_000)
       this.signal.throwIfAborted()
       const drift = differences(files, inventory(replay.dir, true))
@@ -305,7 +308,7 @@ export class ReviewGate {
         message: `标为已修的问题 ${id} 重做结果相同`,
         files: files.length ? files : ['sol/fixed.json'],
       })
-      else if (row?.status !== '反馈或状态不同' && row?.status !== '仅菜单或骰点不同') {
+      else if (row?.status !== '反馈或状态不同' && row?.status !== '仅菜单不同' && row?.status !== '仅菜单或骰点不同') {
         unverified.push(row?.status === '无法对比' ? row : { id, status: '无法对比', reason: '没有对应的对照结果' })
       } else verified.push(claim)
     }

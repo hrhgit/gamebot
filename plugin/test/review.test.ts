@@ -12,7 +12,7 @@ import { validatePlayerCommand } from '../src/dsh/player_tools.ts'
 import { copyFiles, inventory, readJSON, readText, removeDeadLock, writeFile, writeJSON } from '../src/review/files.ts'
 import { issueLine } from '../src/review/gate.ts'
 import { executeMerge, installedChecks, planMerge, recoverMerge, type MergeJournal } from '../src/review/merge.ts'
-import { caseStarts, createReviewRunner, type ReviewServices } from '../src/review/runner.ts'
+import { createReviewRunner, type ReviewServices } from '../src/review/runner.ts'
 import { DEFAULT_REVIEW_OPTIONS, REVIEW_CANCELLED, type ReviewHost, type ReviewOptions, type ReviewProgress, type ReviewSession, type Turn } from '../src/review/types.ts'
 import { TeamChecks } from '../src/team/checks.ts'
 import { DEFAULT_TEAM_OPTIONS, type ReviewRequest } from '../src/team/types.ts'
@@ -62,7 +62,7 @@ class FakeHost implements ReviewHost {
     }
     if (turn) slot.status = turn
     else if (spec.role === 'player') {
-      writeJSON(join(spec.dir, 'session.json'), { steps: [{ command: 'do' }] })
+      writeJSON(join(spec.dir, 'session.json'), { done: true })
       writeFile(join(spec.dir, 'summary.md'), '走到北门。')
       slot.status = { status: 'idle' }
     } else slot.status = { status: 'idle' }
@@ -103,14 +103,12 @@ function fixture(t: TestContext, opts: Partial<ReviewOptions> = {}) {
         submission: { entry: '去渡口', destination: '独立', involves: '船夫' } },
     ], signal: signal.signal, progress: row => progress.push(row),
   }
-  const stageNames: string[] = []
   const frontier: string[] = []
   const assigned: string[] = []
   const unavailable: string[] = []
   const attempted: string[] = []
   const invoked: string[] = []
   const verify: object[] = []
-  let failKit = false
   let failGuard = false
   const runner: ReviewServices = { host, pollMs: 2, privateLabels: ['配置供应方', 'family/model2'],
     check: async ([script], cwd, _timeout, signal, base) => {
@@ -127,30 +125,6 @@ function fixture(t: TestContext, opts: Partial<ReviewOptions> = {}) {
       const name = basename(script!)
       invoked.push(name)
       const arg = (flag: string) => args[args.indexOf(flag) + 1]!
-      if (name === 'selftest.mjs') {
-        assert.equal(cwd, join(dir, 'play'))
-        return failKit ? output('无法加载工具', 2) : output('自测通过')
-      }
-      if (name === 'stages.mjs') {
-        const worst = args.includes('--fail-all')
-        if (worst) assert.equal(arg('--from-stages'), join(reports, 'stages/stages.json'))
-        const stages = stageNames.map((stage, index) => {
-          const file = `stage-${index}.json`
-          writeJSON(join(arg('--out'), file), { stage })
-          return { stage, status: '找到', file }
-        })
-        writeJSON(join(arg('--out'), 'stages.json'), { stages })
-        return output(worst ? '结局 · 未找到 · 搜索了 50 个局面' : '找到阶段')
-      }
-      if (name === 'cases.mjs') {
-        assert.equal(_timeout, 1_200_000)
-        assert.equal(arg('--world'), join(dir, 'play'))
-        assert.equal(arg('--stages'), join(reports, 'stages/stages.json'))
-        writeJSON(join(arg('--out'), 'cases.json'), [])
-        writeJSON(join(arg('--out'), 'consequences.json'), { unread: [], unchanged: [], unmarked: [] })
-        writeFile(join(arg('--out'), 'cases.txt'), '全部 0\n')
-        return output('全部 0')
-      }
       if (name === 'frontier.mjs') {
         if (args.includes('--assign')) {
           const id = arg('--assign')
@@ -175,9 +149,9 @@ function fixture(t: TestContext, opts: Partial<ReviewOptions> = {}) {
   const start = (input = request) => createReviewRunner({ ...DEFAULT_REVIEW_OPTIONS, ...opts }, runner)(input)
   const document = (name: string | undefined) => readText(join(workDir, name!))
   return {
-    host, start, request, runner, progress, dir, reports, workDir, teamDir, signal, stageNames, frontier, assigned, unavailable, attempted,
+    host, start, request, runner, progress, dir, reports, workDir, teamDir, signal, frontier, assigned, unavailable, attempted,
     invoked, verify, document,
-    failKit: () => { failKit = true }, failGuard: () => { failGuard = true },
+    failGuard: () => { failGuard = true },
   }
 }
 
@@ -192,7 +166,6 @@ test('a review pins role models across interruption and keeps the configuration 
   const pinned = { ...DEFAULT_REVIEW_OPTIONS, reviewPlayer: { provider: 'one', model: 'player', effort: '' }, reviewFixer: { provider: 'one', model: 'player', effort: 'high' } }
   let configured = pinned
   const runner = createReviewRunner(() => configured, f.runner)
-  f.stageNames.push('S1')
   await runner({ ...f.request, progress(row) { if (row.phase === 'stages') f.signal.abort() } })
   const statePath = join(f.teamDir, 'review-control/r1/state.json')
   const original = readJSON<{ reviewModels: object }>(statePath)?.reviewModels
@@ -257,17 +230,13 @@ for (const phase of ['snapshot', 'playing', 'gate'] as const) {
   })
 }
 
-test('review requires kit and saves only its error for a missing or failing selftest', async t => {
-  for (const missing of [true, false]) {
-    const f = fixture(t)
-    if (missing) unlinkSync(join(f.workDir, 'checks/kit/selftest.mjs'))
-    else f.failKit()
-    const result = await f.start()
-    assert.equal(result.merged, false)
-    assert.deepEqual(f.host.created, [])
-    assert.deepEqual(f.invoked, missing ? [] : ['selftest.mjs'])
-    assert.equal(f.document(result.feedbackPath), `这一轮没法试玩：\`checks/kit\` 不能用\n\n${missing ? '缺少 checks/kit/selftest.mjs' : '无法加载工具'}\n`)
-  }
+test('review dispatches without a world kit', async t => {
+  const f = fixture(t)
+  unlinkSync(join(f.workDir, 'checks/kit/selftest.mjs'))
+  const result = await f.start()
+  assert.equal(result.gate.passed, true)
+  assert.deepEqual(f.host.created, ['sol', 'p01', 'p02', 'p03'])
+  assert.ok(!f.invoked.includes('selftest.mjs'))
 })
 
 test('a missing configured model prevents a round from dispatching', async t => {
@@ -281,7 +250,6 @@ test('a missing configured model prevents a round from dispatching', async t => 
 
 test('review launches the first cohort, limits concurrency, assigns frontier and ends with an empty queue', async t => {
   const f = fixture(t, { reviewParallel: 2 })
-  f.stageNames.push('到城里', '问过桥')
   const turns = new Map<ReviewSession, number>()
   f.host.onSend = (spec) => {
     if (spec.role !== 'player') return
@@ -314,14 +282,12 @@ test('review launches the first cohort, limits concurrency, assigns frontier and
   }
   const result = await f.start()
   assert.equal(result.gate.passed, true)
-  assert.deepEqual(f.host.created, ['sol', 'p01', 'p02', 'p03', 'p04', 'p05', 'p06'])
+  assert.deepEqual(f.host.created, ['sol', 'p01', 'p02', 'p03', 'p04'])
   const messages = f.host.messages.filter(row => row.name !== 'sol').map(row => row.text)
   assert.match(messages[0]!, /跟着主线走/)
   assert.match(messages[1]!, /不急着推主线/)
   assert.match(messages[2]!, /只走主线/)
-  assert.match(messages[3]!, /从“到城里”这一段/)
-  assert.match(messages[4]!, /从“问过桥”这一段/)
-  assert.match(messages[5]!, /你已经在一个局面上了/)
+  assert.match(messages[3]!, /你已经在一个局面上了/)
   assert.equal(f.host.peak, 2)
   assert.deepEqual(f.assigned, ['F1234'])
   assert.deepEqual(readJSON(join(f.reports, 'gate-outcomes.json')), [{ id: 'D1', action: '付铜币', outcomes: [
@@ -347,93 +313,6 @@ test('review skips an unavailable frontier assignment without spending a player 
   assert.deepEqual(state.retries, [])
 })
 
-test('case preparation publishes before play and reports a timeout or unattached observer without stopping the round', async t => {
-  const unattached = '检查工具挂不上游戏引擎，这一轮的案例都认不出是哪条规则答的'
-  for (const mode of ['ready', 'timeout', 'unattached']) {
-    const f = fixture(t)
-    const run = f.runner.run!
-    f.runner.run = async (args, ...rest) => {
-      if (basename(args[0]!) !== 'cases.mjs') return run(args, ...rest)
-      if (mode === 'timeout') return { ...output('', 1), timedOut: true }
-      const result = await run(args, ...rest)
-      if (mode === 'unattached') writeFile(join(args[args.indexOf('--out') + 1]!, 'cases.txt'), unattached + '\r\n全部 1 · 认不出 1\r\n')
-      return result
-    }
-    const warning = mode === 'timeout' ? '未能生成成对回应 · 运行超时' : mode === 'unattached' ? unattached : undefined
-    f.host.onSend = spec => {
-      if (spec.role === 'player') {
-        assert.equal(existsSync(join(f.reports, 'cases/cases.json')), mode !== 'timeout')
-        if (warning) assert.equal(readText(join(f.reports, 'cases-warning.txt')), warning + '\n')
-      }
-    }
-    const result = await f.start()
-    assert.equal(result.gate.passed, true)
-    assert.deepEqual(result.warnings, warning ? [warning] : undefined)
-    assert.equal(f.host.created.filter(name => name.startsWith('p')).length, 3)
-  }
-})
-
-test('case readers group small owners after stages and before branches, within the cap', async t => {
-  const f = fixture(t, { reviewMaxPlayers: 6 })
-  f.stageNames.push('渡口')
-  f.frontier.push('F42 · 石桥')
-  const run = f.runner.run!
-  const pair = { category: '成对', snapshot: 'on.json', offSnapshot: 'off.json' }
-  f.runner.run = async (args, ...rest) => {
-    const result = await run(args, ...rest)
-    if (basename(args[0]!) === 'cases.mjs') {
-      writeJSON(join(args[args.indexOf('--out') + 1]!, 'cases.json'), [
-        { ...pair, who: 'loc:gate', name: '城门' },
-        ...Array.from({ length: 3 }, () => ({ ...pair, who: 'char:a', name: '甲' })),
-        { ...pair, who: 'char:b', name: '乙' },
-        { ...pair, who: 'item:torch', name: '火把' },
-        { ...pair, who: 'loc:gate', name: '城门' },
-        { category: '本来就成立', who: 'char:c', name: '丙' },
-      ])
-    }
-    return result
-  }
-  const seen: string[] = [], combined = 'loc:gate,char:b,item:torch'
-  f.host.onSend = (spec, text) => {
-    if (spec.role !== 'player') return
-    seen.push(spec.caseWho ?? (spec.startFile ? 'stage' : 'experience'))
-    if (spec.caseWho) {
-      const count = spec.caseWho === combined ? 4 : 3
-      assert.ok(text.includes(`一共 ${count} 组`))
-      const file = join(f.reports, 'cases', 'cases.json')
-      assert.ok(text.includes(`--cases "${file}" --who ${spec.caseWho}`))
-      if (spec.caseWho === combined) {
-        assert.match(text, /几个人物、地点和东西的回应写得怎样：城门、乙、火把。/)
-        assert.match(text, /一共 4 组，同一个对象的排在一起/)
-        assert.match(text, /不像它所属的人物、地点或东西/)
-        assert.match(text, /哪个对象写得特别好或特别弱就点名/)
-        const args = ['start', '--world', join(f.dir, 'play'), '--cases', file, '--who']
-        assert.doesNotThrow(() => validatePlayerCommand(spec, [...args, 'loc:gate, char:b,item:torch']))
-        for (const wrong of ['loc:gate,item:torch', 'char:b,loc:gate,item:torch', 'loc:gate,char:b,char:b,item:torch']) {
-          assert.throws(() => validatePlayerCommand(spec, [...args, wrong]), /指定的案例清单和对象名单/)
-        }
-      } else assert.match(text, /“甲”这个人物的回应写得怎样/)
-      writeJSON(join(spec.dir, 'session.json'), { steps: [], done: true, cases: { seen: Array.from({ length: count }, (_, i) => i) } })
-      writeFile(join(spec.dir, 'summary.md'), '案例已看完。')
-      return { status: 'idle' }
-    }
-  }
-  await f.start()
-  assert.deepEqual(seen, ['experience', 'experience', 'experience', 'stage', combined, 'char:a'])
-  assert.deepEqual(f.assigned, [])
-  const state = readJSON<{ players: { phase: string }[] }>(join(f.dir, 'state.json'))!
-  assert.deepEqual(state.players.slice(-2).map(row => row.phase), ['done', 'done'])
-})
-
-test('a single small case owner keeps its own session', () => {
-  const pair = { category: '成对', snapshot: 'on.json', offSnapshot: 'off.json' }
-  const large = { ...pair, who: 'char:a', name: '甲' }, small = { ...pair, who: 'item:torch', name: '火把' }
-  assert.deepEqual(caseStarts([large, small, large, large, small]), [
-    { kind: 'cases', who: 'char:a', name: '甲', count: 3 },
-    { kind: 'cases', who: 'item:torch', name: '火把', count: 2 },
-  ])
-})
-
 test('review stops at the player and time caps and reports unassigned branches', async t => {
   {
     // The player cap stops new sessions; the one already running finishes its trip instead of being stopped.
@@ -443,7 +322,7 @@ test('review stops at the player and time caps and reports unassigned branches',
       if (spec.role !== 'player') return undefined
       // Still working when the cap is reached; the trip ends a little later.
       setTimeout(() => {
-        writeJSON(join(spec.dir, 'session.json'), { steps: [{ command: 'do' }] })
+        writeJSON(join(spec.dir, 'session.json'), { done: true })
         writeFile(join(spec.dir, 'summary.md'), '走完了。')
         const slot = [...f.host.sessions.values()].find(row => row.spec === spec)!
         slot.status = { status: 'idle' }
@@ -475,8 +354,8 @@ test('an idle player is reminded to actually play and write a summary', async t 
   const f = fixture(t)
   f.host.onSend = (spec, text) => {
     if (spec.role !== 'player') return
-    const acted = text.includes('还没从指定局面试玩')
-    writeJSON(join(spec.dir, 'session.json'), { steps: acted ? [{ command: 'do' }] : [] })
+    const acted = text.includes('请用 note done 确认结束')
+    writeJSON(join(spec.dir, 'session.json'), { done: acted })
     if (text.startsWith('这一趟还没做完')) writeFile(join(spec.dir, 'summary.md'), '走过小路。')
     return { status: 'idle' }
   }
@@ -484,28 +363,18 @@ test('an idle player is reminded to actually play and write a summary', async t 
   const texts = f.host.messages.filter(row => row.name === 'p01').map(row => row.text)
   assert.equal(texts.length, 3)
   assert.match(texts[1]!, /还没写总结/)
-  assert.match(texts[2]!, /还没从指定局面试玩/)
+  assert.match(texts[2]!, /请用 note done 确认结束/)
   assert.equal(f.progress.at(-1)?.playersFinished, 3)
 })
 
 test('an idle player gets its full task again until it opens the bench', async t => {
   const f = fixture(t)
-  const run = f.runner.run!
-  f.runner.run = async (args, ...rest) => {
-    const result = await run(args, ...rest)
-    if (basename(args[0]!) === 'cases.mjs') {
-      writeJSON(join(args[args.indexOf('--out') + 1]!, 'cases.json'), [
-        { category: '成对', who: 'loc:gate', name: '城门', snapshot: 'on.json', offSnapshot: 'off.json' },
-      ])
-    }
-    return result
-  }
   f.host.onSend = spec => {
-    if (spec.role !== 'player' || (spec.name !== 'p01' && !spec.caseWho)) return
+    if (spec.role !== 'player' || spec.name !== 'p01') return
     const sends = f.host.messages.filter(row => row.name === spec.name).length
     if (sends === 2) writeJSON(join(spec.dir, 'session.json'), { steps: [] })
     if (sends === 3) {
-      writeJSON(join(spec.dir, 'session.json'), { steps: [{ command: 'do' }], done: true, cases: { seen: [0] } })
+      writeJSON(join(spec.dir, 'session.json'), { done: true })
       writeFile(join(spec.dir, 'summary.md'), '试玩结束。')
     }
     return { status: 'idle' }
@@ -513,17 +382,11 @@ test('an idle player gets its full task again until it opens the bench', async t
 
   await f.start()
   const state = readJSON<{ players: { name: string; start: { kind: string }; phase: string; reminder: number }[] }>(join(f.dir, 'state.json'))!
-  const casePlayer = state.players.find(row => row.start.kind === 'cases')!
-  for (const [name, reminder] of [
-    ['p01', '这一趟还没做完：还没写总结。先 `bench scene` 看现在在哪，接着做。'],
-    [casePlayer.name, '这组案例还没看完或还没写总结。用 `bench case` 继续，全部看完后用 `bench note done`。'],
-  ]) {
-    const texts = f.host.messages.filter(row => row.name === name).map(row => row.text)
-    assert.deepEqual(texts, [texts[0], texts[0], reminder], name)
-    const player = state.players.find(row => row.name === name)
-    assert.equal(player?.phase, 'done')
-    assert.equal(player?.reminder, 2)
-  }
+  const texts = f.host.messages.filter(row => row.name === 'p01').map(row => row.text)
+  assert.deepEqual(texts, [texts[0], texts[0], '这一趟还没做完：还没写总结。先 `bench scene` 看现在在哪，接着做。'])
+  const player = state.players.find(row => row.name === 'p01')
+  assert.equal(player?.phase, 'done')
+  assert.equal(player?.reminder, 2)
 })
 
 test('default review drains newly discovered states once with 20 slots, including after the old dispatch limit', async t => {
@@ -534,7 +397,7 @@ test('default review drains newly discovered states once with 20 slots, includin
     if (spec.role !== 'player') return
     if (spec.name === 'p41') f.frontier.push('Fffff · 试玩中新发现的局面', 'F0 · 已派局面再次出现')
     assert.doesNotMatch(message, /互动满 \d+ 次/)
-    writeJSON(join(spec.dir, 'session.json'), { steps: [{ command: 'do' }] })
+    writeJSON(join(spec.dir, 'session.json'), { done: true })
     writeFile(join(spec.dir, 'summary.md'), '实际走过该局面并核实了后续。')
     return { status: 'idle' }
   }
@@ -564,12 +427,12 @@ test('the fixer hears about each fifty completed routes regardless of their issu
 
 test('coverage counts a successful retry once and reports an exhausted route as unfinished', async t => {
   const f = fixture(t)
-  f.stageNames.push('渡口', '城门')
   const visited = new Set<string>()
   f.host.onSend = (spec, message) => {
-    if (spec.role !== 'player' || !spec.startFile) return
-    if (!visited.has(spec.startFile) || message.includes('从“城门”')) {
-      visited.add(spec.startFile)
+    if (spec.role !== 'player' || !message.includes('--seed') || message.includes('--seed 1')) return
+    const seed = /--seed (\d+)/.exec(message)?.[1] ?? ''
+    if (!visited.has(seed) || seed === '3') {
+      visited.add(seed)
       return { status: 'failed', error: '试玩会话失败' }
     }
   }
@@ -577,8 +440,8 @@ test('coverage counts a successful retry once and reports an exhausted route as 
   const state = readJSON<{ end: string; pendingAtEnd: string[] }>(join(f.dir, 'state.json'))!
   assert.equal(state.end, '可派清单已空，部分试玩失败')
   assert.equal(state.pendingAtEnd.length, 1)
-  assert.match(state.pendingAtEnd[0]!, /城门.*重试失败/)
-  assert.match(f.document(result.feedbackPath), /没走到的地方[\s\S]*城门/)
+  assert.match(state.pendingAtEnd[0]!, /开局路线 3.*重试失败/)
+  assert.match(f.document(result.feedbackPath), /没走到的地方[\s\S]*开局路线 3/)
 })
 
 test('checks, guard and verify return all issues together until corrected or three retries are spent', async t => {
@@ -789,7 +652,7 @@ test('external work directory changes prevent all review edits from merging', as
   assert.equal(readText(join(f.workDir, 'logic.mjs')), 'export const ok = true')
 })
 
-test('feedback contains the seven sections, scrubs private labels and returns known branch issues', async t => {
+test('feedback contains the applicable sections, scrubs private labels and returns known branch issues', async t => {
   const f = fixture(t, { reviewMaxPlayers: 1 })
   f.frontier.push('F1 · 桥 · 还有一条路')
   f.verify.push({ id: 'X', title: '过桥', status: '无法对比', reason: '动作消失' })
@@ -803,7 +666,7 @@ test('feedback contains the seven sections, scrubs private labels and returns kn
   }
   const result = await f.start()
   const text = f.document(result.feedbackPath)
-  for (const section of ['试玩看到的问题', '已经改掉的逻辑问题', '合并时动到你们的地方', '写得好的地方', '可能卡死', '没走到的地方', '没能核实']) assert.ok(text.includes(`## ${section}`))
+  for (const section of ['试玩看到的问题', '已经改掉的逻辑问题', '合并时动到你们的地方', '写得好的地方', '没走到的地方', '没能核实']) assert.ok(text.includes(`## ${section}`))
   assert.doesNotMatch(text, /配置供应方|family\/model2|codex\/gpt-6-luna|审查组|修复者|试玩者|合并关口/)
   assert.match(text, /桥头的关口会挡住玩家/)
   assert.deepEqual(result.branchIssues, { b1: '钟响后没回应。' })
@@ -839,7 +702,6 @@ test('a resumed round keeps completed players and retries a missing session once
   assert.equal(result.gate.passed, true)
   assert.deepEqual(f.host.created, ['sol', 'p01', 'p02', 'p03', 'p04'])
   assert.ok(f.host.restored.includes('p02:3'))
-  assert.equal(f.invoked.filter(name => name === 'stages.mjs').length, 2)
   assert.equal(f.host.messages.filter(row => row.name === 'p01').length, 1)
   assert.match(f.host.messages.find(row => row.name === 'p04')!.text, /不急着推主线/)
 })
@@ -1022,7 +884,7 @@ test('base regressions use the captured team script, compare individual problems
   assert.equal(readText(join(f.teamDir, 'checks/base.mjs')), 'revised')
 })
 
-test('verification reads the frozen kit, issue logs and their original snapshots across retries', async t => {
+test('verification reads the frozen issue logs and their original snapshots across retries', async t => {
   const f = fixture(t, { reviewMaxPlayers: 1, reviewGateRetries: 1 })
   f.host.onSend = (spec, text) => {
     if (spec.role === 'player') {
@@ -1040,8 +902,7 @@ test('verification reads the frozen kit, issue logs and their original snapshots
   f.runner.run = async (args, cwd, ms, signal, base) => {
     if (basename(args[0]!) === 'verify.mjs') {
       const round = args[args.indexOf('--round') + 1]!
-      const kit = args[args.indexOf('--kit') + 1]!
-      assert.equal(kit, join(f.dir, 'play/checks/kit'))
+      assert.ok(!args.includes('--kit'))
       assert.notEqual(round, f.dir)
       assert.equal(readJSON<{ title: string }>(join(round, 'players/p01/issues.jsonl'))?.title, '原记录')
       assert.deepEqual(readJSON(join(round, 'players/p01/snapshots/I.json')), { moves: 1 })
@@ -1085,7 +946,6 @@ test('no-change, work conflict and rolled-back merges publish only frozen player
     assert.match(f.document(result.feedbackPath), /桥头[\s\S]*给了钥匙后又索要/)
     const document = f.document(result.feedbackPath)
     assert.match(document, /写得好的地方[\s\S]*桥头的钟声很清楚/)
-    assert.match(document, /可能卡死[\s\S]*结局 · 未找到/)
     assert.match(document, /没走到的地方[\s\S]*北边的小路/)
     assert.doesNotMatch(document, /已经改掉|现在会显示/)
   }

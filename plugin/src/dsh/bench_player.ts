@@ -50,7 +50,10 @@ export async function hasPlayed(playerDir: string, signal: AbortSignal): Promise
   const played: unknown = await readFile(join(playerDir, 'session.json'), { encoding: 'utf8', signal })
     .then(text => JSON.parse(text)).catch(() => null)
   signal.throwIfAborted()
-  return !!played && typeof played === 'object' && 'steps' in played && Array.isArray(played.steps) && !!played.steps[0]
+  // A saved scene proves the API was opened, including a scene with no legal action.
+  return !!played && typeof played === 'object' && 'version' in played && played.version === 2 &&
+    'recent' in played && Array.isArray(played.recent) &&
+    played.recent.some(scene => typeof scene === 'string' && scene.trim() !== '')
 }
 
 function playTurn(ctx: Context, agent: Agent, prompt: string, signal: AbortSignal): Promise<void> {
@@ -143,7 +146,7 @@ export async function runBenchPlayer(
         playerSignal.throwIfAborted()
         worker = benchWorker(ctx, [
           '--permission', ...reads.map(root => `--allow-fs-read=${root}`), `--allow-fs-write=${workspaceRoot}`,
-        ], { cwd: playerDir, workspaceRoot, benchDir: request.benchDir, outputLimit: 64 * 1024,
+        ], { cwd: playerDir, workspaceRoot, worldRoot: request.readRoot ?? join(dir, 'world'), benchDir: request.benchDir, outputLimit: 64 * 1024,
           prepareWorkspace: request.readRoot ? request.prepare : undefined })
         await runBenchSession(ctx, { ...request, signal: playerSignal }, handle.agent, defaultEffort, worker, invoke)
       } finally {

@@ -107,8 +107,6 @@ export async function apply(ctx: Context, config: Config): Promise<void> {
     host: createReviewHost(ctx, reviewOptions, agentPool, config.fallbackRestMinutes * 60_000, teamDir, config.hiddenTools, executor),
     prepareWorkspace: grantReviewWorkspace,
     check, run,
-    selftest: (args, cwd, reports, signal) =>
-      sandboxedChecks(ctx, [], { workspaceRoot: reports, outputLimit: 256 * 1024 })(args, cwd, 60_000, signal, false),
     privateLabels: async pinned => {
       const roles = mounted.roleModels.read().models
       const allRoutes = [...agentPool, pinned.reviewFixer, pinned.reviewPlayer,

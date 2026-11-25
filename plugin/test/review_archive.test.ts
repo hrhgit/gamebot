@@ -1,3 +1,6 @@
+/*
+ * 验证审查前 Git 存档、跳过条件及冻结副本的调度顺序。
+ */
 import assert from 'node:assert/strict'
 import childProcess, { execFileSync, type ExecFileOptionsWithStringEncoding } from 'node:child_process'
 import { EventEmitter } from 'node:events'
@@ -143,8 +146,6 @@ for (const reviewCommit of [true, false]) {
     const { workDir, teamDir, init } = fixture(t)
     init()
     const commits = interceptCommit(t, workDir)
-    mkdirSync(join(workDir, 'checks', 'kit'), { recursive: true })
-    writeFileSync(join(workDir, 'checks', 'kit', 'selftest.mjs'), '')
     writeFileSync(join(workDir, 'scene.txt'), 'snapshot scene')
     const host: TeamHost = {
       async create(id) { return id },
@@ -152,21 +153,21 @@ for (const reviewCommit of [true, false]) {
       deliver() {}, note() {}, halt() {}, state: () => 'idle',
     }
     const options = { ...DEFAULT_TEAM_OPTIONS, workDir, dir: teamDir, initialAgents: 1, reviewCommit }
-    let checked = false
-    let commitAtCheck: string | undefined
+    let frozen = false
+    let commitAtSnapshot: string | undefined
     const review = createReviewRunner(options, {
       host: {
-        async hasModel() { return false },
+        async hasModel() {
+          assert.equal(readFileSync(join(teamDir, 'review/r1/play/scene.txt'), 'utf8'), 'snapshot scene')
+          commitAtSnapshot = commits[0]?.at(-3)
+          frozen = true
+          return false
+        },
         async create() { throw new Error('unexpected review session') },
         async restore() { return false },
         async send() {}, turn: () => ({ status: 'idle' }), async stop() {},
       },
-      async check(_args, cwd) {
-        assert.equal(readFileSync(join(cwd, 'scene.txt'), 'utf8'), 'snapshot scene')
-        commitAtCheck = commits[0]?.at(-3)
-        checked = true
-        return { code: 0, stdout: '', stderr: '', timedOut: false, truncated: false }
-      },
+      async check() { throw new Error('模型不可用时无需运行检查') },
     })
     const team = new Team(options, host, { player: async () => '', summarize: async () => '' }, undefined, review)
     try {
@@ -174,8 +175,8 @@ for (const reviewCommit of [true, false]) {
       assert.equal(team.requestReview(), true)
       for (let i = 0; i < 500 && team.status().phase !== 'generating'; i++) await sleep(10)
       assert.equal(team.status().phase, 'generating')
-      assert.equal(checked, true)
-      assert.equal(commitAtCheck, reviewCommit ? '审查前存档：第 1 轮（规则 未知 条）' : undefined)
+      assert.equal(frozen, true)
+      assert.equal(commitAtSnapshot, reviewCommit ? '审查前存档：第 1 轮（规则 未知 条）' : undefined)
       assert.equal(team.status().log.some(line => /审查前存档第 1 轮：[0-9a-f]+/.test(line)), reviewCommit)
     } finally { team.dispose() }
   })
