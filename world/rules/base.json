@@ -2,7 +2,7 @@
   "about": "规则和记忆的基础：时间怎么走，角色记住什么，一件事发生或一句话说出来之后角色怎么反应。只演示写法，规则很少。往里加、改形式、换掉都可以；改了形式要同时改 match.mjs，保证每条规则都还能被检查。",
 
   "time": {
-    "step": "没有真实时间。玩家每做成一件事（走一格、在菜单里做成一件事、说一句话），世界走一拍，step 加 1。玩家不动，世界也不动。",
+    "step": "没有真实时间。玩家移动时按路的远近走时间，在菜单里做成一件事、说一句话各走一拍，step 加 1。玩家不动，世界也不动。",
     "each_step": [
       "玩家做的事生效，记成一行 event；说的话是一句 line。",
       "在场的角色把它记进自己的记忆。",
@@ -128,17 +128,17 @@
       ]
     },
     {
-      "id": "person_speaks_up_when_player_drifts",
-      "meaning": "玩家已经很多拍没碰主线了：同一个地方的人主动开口，说一句往主线上引的话",
+      "id": "person_mentions_royal_notice",
+      "meaning": "王城的告示传到渡口后，在那里的人会说起这条新消息",
       "who": "trait:person",
       "when": { "tick": true },
       "if": [
-        { "compare": "idle", "of": "story:main", "op": ">=", "to": 15 },
         { "fact": "at(player, $where)" },
-        { "fact": "at($self, $where)" }
+        { "fact": "at($self, $where)" },
+        { "fact": "at(item:royal_notice, $where)" }
       ],
       "then": [
-        { "lead": "story:main", "to": "player" }
+        { "say": "{tell: at(item:royal_notice, $where)}", "to": "player" }
       ]
     }
   ],
@@ -154,7 +154,7 @@
       "wants(char:ferryman, item:coin)",
       "stage(story:main, stage:rumor)"
     ],
-    "numbers": { "idle(story:main)": 4, "health(player)": 10 },
+    "numbers": { "health(player)": 10 },
     "memory": { "char:ferryman": [], "char:smith": [] }
   },
 
@@ -186,19 +186,19 @@
       "expect": "person_thanks_for_gift"
     },
     {
-      "about": "玩家才 4 拍没碰主线：船夫不主动开口",
+      "about": "王城的告示还没送到：船夫没有这条新消息可说",
       "trigger": { "kind": "tick", "self": "char:ferryman" },
       "expect": null
     },
     {
-      "about": "玩家 15 拍没碰主线：和玩家在同一个地方的船夫主动开口",
-      "numbers": { "idle(story:main)": 15 },
+      "about": "王城的告示到了渡口：同在渡口的船夫说起这条消息",
+      "facts": ["at(item:royal_notice, loc:ferry_landing)"],
       "trigger": { "kind": "tick", "self": "char:ferryman" },
-      "expect": "person_speaks_up_when_player_drifts"
+      "expect": "person_mentions_royal_notice"
     },
     {
-      "about": "同样 15 拍：铁匠不在玩家身边，不开口",
-      "numbers": { "idle(story:main)": 15 },
+      "about": "告示到了渡口：铁匠在铁匠铺，这里听不到他说",
+      "facts": ["at(item:royal_notice, loc:ferry_landing)"],
       "trigger": { "kind": "tick", "self": "char:smith" },
       "expect": null
     }

@@ -33,10 +33,6 @@ const toTerm = (text, grammar) => parseContent(`x(${text})`, grammar, { variable
 // ---- 对得上吗 ----
 
 function matchTerm(pattern, actual, bound) {
-  // `?` 是「任何一个词」。语法层把它读成 special，原来拿 '?' 去跟实际词比相等，
-  // 于是 when 里写了 `?` 的规则**一条都不会响**（全库 255 条，条件里 0 条，
-  // 所以这只影响"接住哪一句话"，不影响条件求值）。见 a1-322。
-  if (pattern.kind === 'special' && pattern.word === '?') return true
   if (pattern.kind !== 'var') return termText(pattern) === termText(actual)
   const had = bound[pattern.name]
   if (had === undefined) { bound[pattern.name] = actual; return true }
@@ -121,28 +117,6 @@ function resolve(text, bound) {
 function conditions(rule, start, self, world, grammar) {
   let bound = start
   for (const condition of rule.if ?? []) {
-    // any / all / not：引擎的 meets 认这三种，这里也要认（否则 match 会把自己的世界判成坏规则）。
-    if (condition.any || condition.all || condition.not) {
-      const list = condition.not ? [condition.not] : (condition.any ?? condition.all)
-      if (!Array.isArray(list) || !list.length) return null
-      if (condition.any) {
-        let hit = null
-        for (const sub of list) {
-          hit = conditions({ if: [sub] }, bound, self, world, grammar)
-          if (hit) break
-        }
-        if (!hit) return null
-        bound = hit
-      } else if (condition.all) {
-        for (const sub of list) {
-          bound = conditions({ if: [sub] }, bound, self, world, grammar)
-          if (!bound) return null
-        }
-      } else if (conditions({ if: [condition.not] }, bound, self, world, grammar)) {
-        return null
-      }
-      continue
-    }
     if (condition.fact !== undefined) {
       const pattern = read(condition.fact, grammar)
       const positive = { ...pattern, negated: false }
@@ -186,30 +160,12 @@ function reaction(effect, bound, grammar, heard) {
   throw new Error(`不认识的反应 ${JSON.stringify(effect)}`)
 }
 
-// 规则的模式有多具体：写死的词越多、变量越少，越具体。
-// {ask: knows(char:smith, ?)}（写死了人，剩一个 ?）比 {ask: knows($who, $secret)}（两个变量）具体，
-// 所以前者先接住。不然“问谁知道”这种泛泛的规则会抢走“问某个具体的人”的规则。
-// `?` 是通配（见 matchTerm）：它一个词都不写死，所以**不算具体度**（既不像写死的词那样加分，
-// 也不像变量那样扣分）。这样三层顺序才对：写死具体词的 > 写死了人、留一个 `?` 的 > 全是变量的（a1-322）。
-function specificity(rule) {
-  const text = rule.when?.heard ?? rule.when?.saw ?? ''
-  if (typeof text !== 'string' || !text) return 0
-  let fixed = 0
-  let vars = 0
-  const tokens = text.match(/\$[A-Za-z_][A-Za-z0-9_]*|[A-Za-z_][A-Za-z0-9_]*:[A-Za-z_][A-Za-z0-9_]*|\?/g) ?? []
-  for (const token of tokens) {
-    if (token.startsWith('$')) vars++
-    else if (token !== '?') fixed++
-  }
-  return fixed - vars
-}
-
 /**
  * 一拍里，一个角色碰上一件事，用哪条规则。
  *   trigger: { kind: 'heard', self, by, line } | { kind: 'saw', self, event } | { kind: 'tick', self }
  *   world:   { traits: { 角色: [性质] }, facts: [事实], numbers: { "名字(谁)": 数 }, memory: { 角色: [记录] } }
  * 返回 { id, then }，then 是把变量都填好的反应；没有规则对得上就返回 null。
- * 几条都对得上时：先用 who 写明是这个角色的，再用模式更具体的（写死的词多），再用条件多的，再用写在前面的。
+ * 几条都对得上时：先用 who 写明是这个角色的，再用条件多的，再用写在前面的。
  */
 export function choose(rules, trigger, world, grammar) {
   const traits = world.traits?.[trigger.self] ?? []
@@ -228,7 +184,7 @@ export function choose(rules, trigger, world, grammar) {
     if (!bound) continue
     bound = conditions(rule, bound, trigger.self, world, grammar)
     if (!bound) continue
-    const score = (own ? 1_000_000 : 0) + specificity(rule) * 1000 + (rule.if ?? []).length
+    const score = (own ? 1000 : 0) + (rule.if ?? []).length
     if (!best || score > best.score) best = { rule, bound, score }
   }
   if (!best) return null
@@ -319,10 +275,6 @@ export function check(rules, grammar, behaviors) {
         who('compare 的 of', condition.of)
         if (!OPERATORS[condition.op]) problem(`compare 的 op 要是 ${Object.keys(OPERATORS).join('、')} 中的一个`)
         if (typeof condition.to !== 'number') problem('compare 的 to 要是一个数')
-      } else if (condition.any || condition.all || condition.not) {
-        const list = condition.not ? [condition.not] : (condition.any ?? condition.all)
-        if (!Array.isArray(list) || !list.length) problem('any/all/not 里要有一组条件')
-        else for (const sub of list) if (!sub || typeof sub !== 'object') problem('any/all/not 里的每一项都要是一个条件对象')
       } else {
         problem(`不认识的条件 ${JSON.stringify(condition)}`)
       }
@@ -367,19 +319,10 @@ export function check(rules, grammar, behaviors) {
 // ---- 命令行 ----
 
 async function main(argv) {
-  const { readFileSync, readdirSync } = await import('node:fs')
+  const { readFileSync } = await import('node:fs')
   const json = url => JSON.parse(readFileSync(url, 'utf8'))
   const grammar = json(new URL('../grammar/base.json', import.meta.url))
-  // **把所有 behaviors/*.json 的 actions 合起来**：只读 base.json 时，
-  // `world_props.json` 里定义的 `pay_off`、`heave_rubble` 这些会被当成“不存在的事”，
-  // 于是 `rules --check` 报假阳（规则明明用的是一个真有的事）。
-  const behaviorsBase = json(new URL('../behaviors/base.json', import.meta.url))
-  const behaviorsDir = new URL('../behaviors/', import.meta.url)
-  const mergedActions = { ...(behaviorsBase.actions ?? {}) }
-  for (const name of readdirSync(behaviorsDir).filter(file => file.endsWith('.json'))) {
-    try { Object.assign(mergedActions, json(new URL(name, behaviorsDir)).actions ?? {}) } catch { /* 读不了就跳过 */ }
-  }
-  const behaviors = { ...behaviorsBase, actions: mergedActions }
+  const behaviors = json(new URL('../behaviors/base.json', import.meta.url))
   const base = json(new URL('./base.json', import.meta.url))
 
   if (argv[0] === '--check') {
@@ -397,6 +340,7 @@ async function main(argv) {
     for (const example of base.tries_example) {
       const world = structuredClone(base.world_example)
       Object.assign(world.numbers, example.numbers)
+      world.facts.push(...(example.facts ?? []))
       world.memory[example.trigger.self] = [...(world.memory[example.trigger.self] ?? []), ...(example.memory ?? [])]
       const result = choose(base.rules_example, example.trigger, world, grammar)
       const ok = (result?.id ?? null) === example.expect
@@ -424,4 +368,3 @@ if (invoked) {
     process.exitCode = 1
   }
 }
-
