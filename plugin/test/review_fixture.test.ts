@@ -83,12 +83,21 @@ for (const realFix of [false, true]) test(realFix
   const teamDir = join(root, 'team')
   mkdirSync(teamDir)
   copyFiles(source, workDir, inventory(source))
+  writeJSON(join(workDir, 'story/consequences.json'), [])
   const baseCheck = 'checks/base.mjs'
   const gameBase = join(workDir, baseCheck)
   if (realFix) writeFile(gameBase, readText(fileURLToPath(new URL('../seed/checks/base.mjs', import.meta.url))))
   let revisedBaseRuns = 0
   let revisedFailures: string[] = []
   const check: RunCheckProcess = async (args, cwd, timeout, signal, base) => {
+    if (basename(args[0]!) === 'cases.mjs') {
+      // Case generation has its own bench and runner tests. Keep this fixture focused on replay and merge.
+      const out = args[args.indexOf('--out') + 1]!
+      writeJSON(join(out, 'cases.json'), [])
+      writeJSON(join(out, 'consequences.json'), { unread: [], unchanged: [], unmarked: [] })
+      writeFile(join(out, 'cases.txt'), '全部 0\n')
+      return { code: 0, stdout: '', stderr: '', timedOut: false, truncated: false }
+    }
     if (base && readText(args[0]!).includes('review-fixture-base-executed')) {
       const outcome = await run(args, cwd, timeout, signal, base)
       assert.match(outcome.stderr, /review-fixture-base-executed/)

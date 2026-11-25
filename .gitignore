@@ -4,7 +4,7 @@ plugin/lib/
 __pycache__/
 *.pyc
 
-# LIGHT 原始数据和由它导出的原料池（体积大，可用 tools/export_light_pool.py 重新导出）
+# LIGHT 原始数据和导出的世界参考数据
 /data/
 world/data/light/
 
@@ -20,3 +20,4 @@ plugin/test/gamebot-*/
 
 # 本机设置
 .claude/settings.local.json
+worklog/.index/

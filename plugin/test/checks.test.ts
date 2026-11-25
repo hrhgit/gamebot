@@ -18,8 +18,7 @@ const seed = new URL('../seed/', import.meta.url)
 const base = fileURLToPath(new URL('checks/base.mjs', seed))
 const fixtureApi = readFileSync(new URL('fixtures/check_world.mjs', import.meta.url), 'utf8')
 const checkNames = [
-  'api', 'grammar', 'replay', 'talk_slots', 'talk_replies', 'rules', 'map', 'kit',
-  'menu_flow', 'inventory', 'dialogue', 'action_feedback', 'clock_text', 'crossing', 'retreat', 'ending_flow',
+  'api', 'grammar', 'replay', 'option_effects', 'distinct_effects', 'rules', 'map', 'kit', 'consequences',
 ]
 const execute = promisify(execFile)
 
@@ -34,11 +33,28 @@ function world(t: TestContext) {
   cpSync(new URL('grammar/', seed), join(cwd, 'grammar'), { recursive: true })
   mkdirSync(join(cwd, 'checks/kit'), { recursive: true })
   writeFileSync(join(cwd, 'checks/kit/selftest.mjs'), `const config = {}\n${fixtureApi}`)
+  writeJSON(join(cwd, 'story/consequences.json'), [])
   return { cwd, dir: join(root, 'team'), cleanups }
 }
 
+interface FixturePick {
+  id: string
+  label: string
+  changes?: readonly string[]
+  submenu?: string
+  stay?: boolean
+  step?: boolean
+  advance?: boolean
+  said?: string
+  replies?: { by: string; sentence: string }[]
+}
+
 function api(cwd: string, config: {
-  slots?: number; words?: number; sameReply?: boolean; random?: boolean; badRule?: boolean; ruleProblems?: string[]; output?: string
+  menus?: Record<string, readonly FixturePick[]>; emptyWorld?: boolean; choicesPatch?: object; goPatch?: object
+  openPatch?: object; badNestedCancel?: boolean; trace?: boolean; tour?: boolean
+  reverseAtSeed?: number
+  bySeed?: Record<number, Record<string, { changes?: string[]; hidden?: boolean }>>
+  random?: boolean; randomChanges?: boolean; badRule?: boolean; ruleProblems?: string[]; output?: string
   mapMissing?: boolean; map?: unknown
   brokenNew?: boolean; rulesUnavailable?: boolean
 } = {}) {
@@ -104,12 +120,38 @@ test('kit is eighth and reports missing, failed and passing selftests', async t 
   assert.match(result.checks.kit.problems[0], /引擎入口坏了/)
 })
 
+test('consequences is ninth and checks the array, required fields and file references', async t => {
+  const { cwd } = world(t)
+  api(cwd)
+  const path = join(cwd, 'story/consequences.json')
+  const row = { fact: 'refused_at_gate', about: '守卫记得你硬闯过', check: 'checks/kit/selftest.mjs' }
+  const cases = [
+    [undefined, /缺少 story\/consequences\.json/],
+    ['{', /无法读取.*JSON/],
+    ['{}', /应当是数组/],
+    [JSON.stringify([{ fact: row.fact }]), /应当有非空的 fact、about 和 check/],
+    [JSON.stringify([{ ...row, check: 'checks/absent.mjs' }]), /找不到 checks\/ 下的文件/],
+    [JSON.stringify([{ ...row, check: 'checks/../api.mjs' }]), /找不到 checks\/ 下的文件/],
+    [JSON.stringify([row]), undefined],
+    ['[]', undefined],
+  ] as const
+  for (const [contents, failure] of cases) {
+    if (contents === undefined) unlinkSync(path)
+    else writeFileSync(path, contents)
+    const { ok, checks } = await inspect(cwd)
+    assert.equal(Object.keys(checks)[8], 'consequences')
+    assert.equal(checks.consequences.ok, !failure)
+    assert.equal(ok, !failure)
+    if (failure) assert.match(checks.consequences.problems[0], failure)
+  }
+})
+
 test('missing API leaves the grammar check independent', async t => {
   const { cwd } = world(t)
   const { checks } = await inspect(cwd)
   assert.equal(checks.grammar.ok, true)
   assert.match(checks.api.problems[0], /没有 api\.mjs/)
-  for (const name of ['api', 'replay', 'talk_slots', 'talk_replies', 'rules', 'map']) assert.equal(checks[name].ok, false)
+  for (const name of ['api', 'replay', 'option_effects', 'distinct_effects', 'rules', 'map']) assert.equal(checks[name].ok, false)
 })
 
 const places = [
@@ -155,15 +197,35 @@ test('map reports same-direction return roads by place name just once', async t 
   assert.deepEqual(checks.map.problems, ['对岸·南头 往东到 银冠城·东门，银冠城·东门 往东又回到 对岸·南头'])
 })
 
-test('map accepts a reciprocal pair with any matching opposite among parallel roads', async t => {
+test('map accepts parallel roads with opposite return directions', async t => {
   const { cwd } = world(t)
   api(cwd, { map: mapWith([
     walk('a', 'b', 'east'), walk('a', 'b', 'north'),
-    walk('b', 'a', 'west'), walk('b', 'a', 'south'), walk('b', 'a', 'east'),
+    walk('b', 'a', 'west'), walk('b', 'a', 'south'),
   ]) })
   const { checks } = await inspect(cwd)
   assert.equal(checks.map.ok, true)
   assert.deepEqual(checks.map.problems, [])
+})
+
+test('map still catches a directional cycle when the same places have a valid reciprocal pair', async t => {
+  const { cwd } = world(t)
+  api(cwd, { map: mapWith([
+    walk('a', 'b', 'north'), walk('b', 'a', 'south'),
+    walk('a', 'b', 'east'), walk('b', 'a', 'east'),
+  ]) })
+  const { checks } = await inspect(cwd)
+  assert.match(checks.map.problems[0], /东西先后绕回原地/)
+})
+
+test('map does not require intra-area roads or include them in the directional order', async t => {
+  const { cwd } = world(t)
+  const sameArea = [places[0]!, { ...places[1]!, area: places[0]!.area }, { ...places[2]!, area: places[0]!.area }]
+  for (const ways of [[], [walk('a', 'b', 'east'), walk('b', 'a', 'east')]]) {
+    api(cwd, { map: mapWith(ways, sameArea) })
+    const { checks } = await inspect(cwd)
+    assert.equal(checks.map.ok, true)
+  }
 })
 
 test('the separate map connection works after a previous request corrupts the API stream', async t => {
@@ -189,11 +251,11 @@ test('map shortens a long east-west order cycle', async t => {
   const ids = ['a', 'b', 'c', 'd', 'e', 'f']
   api(cwd, { map: mapWith(
     ids.map((id, index) => walk(id, ids[(index + 1) % ids.length]!, 'east')),
-    ids.map((id, index) => ({ id: `loc:${id}`, name: `路口${index + 1}`, area: '测试区' })),
+    ids.map((id, index) => ({ id: `loc:${id}`, name: `路口${index + 1}`, area: `测试区${index + 1}` })),
   ) })
   const { checks } = await inspect(cwd)
   assert.equal(checks.map.total, 1)
-  assert.equal(checks.map.problems[0], '东西先后绕回原地：测试区·路口1 → 测试区·路口2 → 测试区·路口3 → 测试区·路口4 → 测试区·路口5 → …')
+  assert.equal(checks.map.problems[0], '东西先后绕回原地：测试区1·路口1 → 测试区2·路口2 → 测试区3·路口3 → 测试区4·路口4 → 测试区5·路口5 → …')
 })
 
 test('map permits one-way roads and skips bends, other directions and action routes', async t => {
@@ -211,25 +273,175 @@ test('map permits one-way roads and skips bends, other directions and action rou
   assert.deepEqual(checks.map.problems, [])
 })
 
-for (const [config, problem] of [[{ slots: 2 }, /只填了 2 个空/], [{ words: 2 }, /只有 2 个词/]] as const) {
-  test(`talk slots reports ${problem}`, async t => {
+const pick = (id: string, label: string, changes: string[], options: Partial<FixturePick> = {}): FixturePick =>
+  ({ id, label, changes, ...options })
+
+function requests(cwd: string): { op: string; choice?: string; seed?: number; game: number }[] {
+  return readFileSync(join(cwd, 'requests.jsonl'), 'utf8').trim().split('\n').map(line => JSON.parse(line))
+}
+
+test('two empty effects are reported even when the replies differ', async t => {
+  const { cwd } = world(t)
+  api(cwd, { menus: { cabinet: [
+    pick('greet', '问好', [], { said: '{tell: open(item:gate)}', replies: [{ by: 'char:keeper', sentence: '{tell: open(item:gate)}' }] }),
+    pick('browse', '随便看看', [], { stay: true, step: false }),
+  ] } })
+  const { checks } = await inspect(cwd)
+  assert.equal(checks.api.ok, true)
+  assert.equal(checks.option_effects.title, '选项有后果')
+  assert.deepEqual(checks.option_effects.problems, [
+    '菜单「开局 → 去暖房（to-room） → 查看柜子（open-cabinet）」没有后果的选项：问好（greet）、随便看看（browse）',
+  ])
+  assert.equal(checks.distinct_effects.ok, true)
+})
+
+test('a shared leaf does not make parent picks duplicates and nested siblings are checked separately', async t => {
+  const { cwd } = world(t)
+  api(cwd, { menus: {
+    cabinet: [
+      pick('buy', '直接买', ['知道卖主', '得到铜钥匙'], { stay: true }),
+      { id: 'search', label: '自己找', submenu: 'drawers' },
+      pick('idle', '闲聊', []),
+    ],
+    drawers: [
+      pick('first', '上层', ['得到铜钥匙', '知道卖主'], { stay: true }),
+      pick('second', '中层', []),
+      pick('third', '下层', []),
+    ],
+  } })
+  const { checks } = await inspect(cwd)
+  assert.equal(checks.api.ok, true)
+  assert.equal(checks.distinct_effects.title, '选项之间后果不同')
+  assert.deepEqual(checks.distinct_effects.problems, [
+    '菜单「开局 → 去暖房（to-room） → 查看柜子（open-cabinet） → 自己找（search）」后果和回答相同的选项：中层（second）、下层（third）',
+  ])
+  assert.equal(checks.option_effects.total, 1)
+  assert.match(checks.option_effects.problems[0], /自己找（search）.*中层（second）、下层（third）/)
+})
+
+test('equal leaf sets are duplicates even when their order differs', async t => {
+  const { cwd } = world(t)
+  api(cwd, { reverseAtSeed: 3, menus: {
+    cabinet: [{ id: 'left', label: '查左边', submenu: 'left' }, { id: 'right', label: '查右边', submenu: 'right' }],
+    left: [pick('a', '看信', ['读到信']), pick('b', '看账册', ['查到账目'])],
+    right: [pick('c', '抄账册', ['查到账目']), pick('d', '抄信', ['读到信'])],
+  } })
+  const { checks } = await inspect(cwd)
+  assert.equal(checks.option_effects.ok, true)
+  assert.equal(checks.distinct_effects.total, 1)
+  assert.match(checks.distinct_effects.problems[0], /查左边（left）、查右边（right）/)
+})
+
+test('the words spoken by the player do not distinguish identical outcomes', async t => {
+  const { cwd } = world(t)
+  api(cwd, { menus: { cabinet: [
+    pick('ask', '问她', ['知道去处'], { said: '{ask: at(char:smith, ?)}', replies: [] }),
+    pick('tell', '告诉她', ['知道去处'], { said: '{tell: at(char:smith, loc:forge)}', replies: [] }),
+    pick('read', '读字条', ['知道去处']),
+    pick('press', '逼她说', ['知道去处'], { said: '{ask: at(char:smith, ?)}', replies: [{ by: 'char:keeper', sentence: '{tell: open(item:gate)}' }] }),
+  ] } })
+  const { checks } = await inspect(cwd)
+  assert.equal(checks.option_effects.ok, true)
+  assert.equal(checks.distinct_effects.total, 1)
+  assert.match(checks.distinct_effects.problems[0], /问她（ask）、告诉她（tell）、读字条（read）$/)
+})
+
+test('both outcome checks require at least one sampled menu', async t => {
+  const { cwd } = world(t)
+  api(cwd, { emptyWorld: true })
+  const result = await inspect(cwd)
+  assert.equal(result.checks.api.ok, true)
+  for (const name of ['option_effects', 'distinct_effects']) {
+    assert.equal(result.checks[name].ok, false)
+    assert.match(result.checks[name].observation, /试了 0 个菜单、0 个选项/)
+  }
+})
+
+test('budgeted requests reach other places and objects despite a regenerating menu', async t => {
+  const { cwd } = world(t)
+  api(cwd, { trace: true, tour: true, menus: {
+    cabinet: [pick('repeat', '继续查看', ['多了解一处'], { stay: true, advance: true })],
+    shelf: [pick('read', '看书', ['知道藏书来源'])],
+    bench: [pick('sit', '坐下小憩', ['恢复体力'])],
+  } })
+  const result = await inspect(cwd, ['--budget', '28'])
+  const chosen = requests(cwd).filter(request => request.op === 'choose')
+  assert.ok(chosen.length <= 28, JSON.stringify(chosen))
+  const sampled = chosen.filter(request => request.game === 2).map(request => request.choice)
+  for (const id of ['repeat', 'to-garden', 'open-shelf', 'read', 'open-bench', 'sit']) assert.ok(sampled.includes(id), `${id}: ${sampled}`)
+  for (const name of ['option_effects', 'distinct_effects']) {
+    assert.equal(result.checks[name].ok, false)
+    assert.match(result.checks[name].observation, /预算未试/)
+    assert.match(result.checks[name].problems[0], /预算/)
+  }
+})
+
+test('depth truncation counts untried options and preserves uncertainty about unfinished branches', async t => {
+  const { cwd } = world(t)
+  api(cwd, { trace: true, menus: {
+    cabinet: [
+      pick('idle', '闲聊', []),
+      { id: 'start', label: '打开下一层', submenu: 'loop' },
+    ],
+    loop: [{ id: 'loop', label: '打开下一层', submenu: 'loop' }],
+  } })
+  const result = await inspect(cwd, ['--budget', '220'])
+  const chosen = requests(cwd).filter(request => request.op === 'choose')
+  assert.ok(chosen.length <= 220)
+  assert.match(result.checks.option_effects.observation, /试了 12 个菜单、13 个选项/)
+  assert.match(result.checks.option_effects.observation, /限制未试 1 个菜单、1 个已知选项/)
+  assert.deepEqual(result.checks.option_effects.problems, ['抽样受菜单深度或循环限制'])
+  unlinkSync(join(cwd, 'requests.jsonl'))
+  const tiny = await inspect(cwd, ['--budget', '1'])
+  assert.equal(tiny.checks.option_effects.ok, false)
+  assert.equal(requests(cwd).filter(request => request.op === 'choose').length, 1)
+})
+
+for (const scenario of ['different', 'missing'] as const) {
+  test(`a duplicate is suppressed when another seed is ${scenario}`, async t => {
     const { cwd } = world(t)
-    api(cwd, config)
+    api(cwd, { trace: true, menus: { cabinet: [
+      pick('a', '说服', ['已经开门']), pick('b', '硬闯', ['已经开门']),
+    ] }, bySeed: { 3: { b: scenario === 'missing' ? { hidden: true } : { changes: ['弄坏门闩'] } } } })
     const { checks } = await inspect(cwd)
-    assert.equal(checks.api.ok, true)
-    assert.equal(checks.talk_slots.ok, false)
-    assert.ok(checks.talk_slots.problems.some((text: string) => problem.test(text)))
+    assert.equal(checks.distinct_effects.ok, true)
+    assert.deepEqual([...new Set(requests(cwd).filter(request => request.op === 'new').map(request => request.seed))], [1, 2, 3])
+    if (scenario === 'missing') assert.match(checks.distinct_effects.observation, /有 1 个待比选项无法复查/)
   })
 }
 
-test('one changed word must affect the reply', async t => {
-  const { cwd } = world(t)
-  api(cwd, { sameReply: true })
-  const { checks } = await inspect(cwd)
-  assert.equal(checks.talk_slots.ok, true)
-  assert.equal(checks.talk_replies.ok, false)
-  assert.match(checks.talk_replies.problems[0], /「.*」和「.*」的回答相同/)
-})
+for (const [config, message] of [
+  [{ openPatch: { step: true } }, /打开.*推进了时间/],
+  [{ openPatch: { changes: ['拿了钥匙'] } }, /打开.*改变了世界/],
+  [{ menus: { cabinet: [{ id: 'choose-drawer', label: '选一层', submenu: 'drawer', step: true, changes: ['拿了钥匙'] }],
+    drawer: [pick('top', '打开上层', ['找到钥匙'])] } }, /展开.*改变了世界/],
+  [{ badNestedCancel: true }, /取消子菜单.*没有回到上一级菜单/],
+] as const) {
+  test(`menu navigation validates ${message}`, async t => {
+    const { cwd } = world(t)
+    api(cwd, config)
+    const { checks } = await inspect(cwd)
+    assert.ok(checks.api.problems.some((problem: string) => message.test(problem)))
+  })
+}
+
+for (const [patch, message] of [
+  [{ choicesPatch: { mode: 'talk' } }, /mode 应当是 walk 或 menu/],
+  [{ choicesPatch: { slot: { index: 0 } } }, /slot/],
+  [{ choicesPatch: { choices: [{ id: 'north', label: '北', kind: 'move' }] } }, /kind 格式有误/],
+  [{ goPatch: { changes: null } }, /changes.*字符串数组/],
+  [{ goPatch: { changes: [1] } }, /changes.*字符串数组/],
+  [{ goPatch: { replies: [] } }, /said 或 replies/],
+  [{ goPatch: { said: '{tell: open(item:gate)}' } }, /said 或 replies/],
+] as const) {
+  test(`api rejects ${JSON.stringify(patch)}`, async t => {
+    const { cwd } = world(t)
+    api(cwd, patch)
+    const { checks } = await inspect(cwd)
+    assert.equal(checks.api.ok, false)
+    assert.match(checks.api.problems[0], message)
+  })
+}
 
 test('independent launches expose non-replayable choices', async t => {
   const { cwd } = world(t)
@@ -237,6 +449,13 @@ test('independent launches expose non-replayable choices', async t => {
   const { checks } = await inspect(cwd)
   assert.equal(checks.replay.ok, false)
   assert.match(checks.replay.problems[0], /第 1 步的 choices 不同/)
+})
+
+test('replay detects divergent changes with matching text and choices', async t => {
+  const { cwd } = world(t)
+  api(cwd, { randomChanges: true })
+  const { checks } = await inspect(cwd)
+  assert.deepEqual(checks.replay.problems, ['第 1 步的 changes 不同'])
 })
 
 test('a rule with problems is reported and excluded from both counts', async t => {
@@ -277,6 +496,33 @@ const runTestProcess: RunCheckProcess = async (args, cwd, timeout, signal) => {
   }
 }
 
+test('runtime supplements a legacy installed base with the same ninth check as the seed', async t => {
+  const { cwd, dir } = world(t)
+  const script = join(dir, 'checks/base.mjs')
+  const legacyNames = ['api', 'grammar', 'replay', 'talk_slots', 'talk_replies', 'rules', 'map', 'kit']
+  const rows = legacyNames.map(name => ({ name, title: name, ok: true, problems: [], total: 0 }))
+  writeFile(script, `console.log(${JSON.stringify(JSON.stringify({ ok: true, checks: rows, rules: { count: 4, counted: 3 } }))})`)
+  const launched: string[][] = []
+  const checks = new TeamChecks({ ...DEFAULT_TEAM_OPTIONS, dir, workDir: cwd }, (args, ...rest) => {
+    launched.push(args)
+    return runTestProcess(args, ...rest)
+  })
+  t.after(() => checks.dispose())
+  const path = join(cwd, 'story/consequences.json')
+  unlinkSync(path)
+  await checks.run(() => true, () => true)
+  assert.deepEqual(checks.summary?.failed, ['有影响的选择'])
+  assert.equal(checks.summary?.total, 9)
+  assert.equal(checks.summary?.counted, 3)
+  writeJSON(path, [{ fact: 'refused_at_gate', about: '守卫记得你', check: 'checks/kit/selftest.mjs' }])
+  await checks.run(() => true, () => true)
+  assert.equal(checks.summary?.passed, 9)
+  const recorded = JSON.parse(readFileSync(join(dir, 'checks.json'), 'utf8'))
+  assert.deepEqual(recorded.base.checks.slice(0, 8), rows)
+  assert.deepEqual(launched.map(args => args[0]), [script, base, script, base])
+  assert.ok(launched[1]?.includes('--consequences-only') && launched[3]?.includes('--consequences-only'))
+})
+
 function teamFor({ cwd, dir, cleanups }: ReturnType<typeof world>, maxRules: number) {
   const notices: string[] = []
   const halted: string[] = []
@@ -310,6 +556,7 @@ test('manual checks run during generation and when stopped', async t => {
   const report = readFileSync(join(cwd, 'records/checks.md'), 'utf8')
   assert.match(report, /^<!-- 自动生成，改了会被覆盖 -->/)
   assert.match(report, /检查通过/)
+  assert.match(report, /试了 2 个菜单、5 个选项/)
   assert.match(report, /规则条数：3/)
   writeFileSync(join(cwd, 'checks/local.mjs'), 'console.log("检查失败"); process.exitCode = 2')
   team.onModelRequest('a1')

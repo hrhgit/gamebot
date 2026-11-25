@@ -1,8 +1,11 @@
 // 审查员的命令入口。
+import { resolve } from 'node:path'
 import { alternatives, branchActions, branchEcho, closedBranches, compareBranches, diceBranches,
   diffText, execute, groupResults, isFork, makeRow, resultRecord } from './actions.mjs'
+import { caseNote, caseRows, caseScreen } from './case-session.mjs'
 import { openWorld } from './kit-loader.mjs'
 import { argsFor, cli, localFile, outputDirectory, requireOption, shortId, withLock, writeText } from './files.mjs'
+import { itemPreviews } from './item-preview.mjs'
 import { travel } from './navigation.mjs'
 import { branchNote, flushBranches, oneLine, reviewNote } from './records.mjs'
 import { diceSite, initSession, openSession, readSession, recordStep, reference, rememberScreen, saveSession, token } from './session.mjs'
@@ -36,6 +39,7 @@ async function scene(context, { lead, describe = true, showOrigin = false } = {}
     // Keep navigation, dialogue and cancel choices even when actionPaths only returns their leaves.
     const choices = [...menu.choices.filter(choice => !direct.has(choice.id)).map(choice => [choice]), ...paths]
     lines.push(...optionDetails(context, choices.map(path => ({ option: engine.actionSpec(path), words: [] }))))
+    lines.push(...itemPreviews(engine, state, view, paths))
   } else {
     for (const choice of menu.choices) {
       const id = token(session, engine.actionSpec([choice]))
@@ -222,9 +226,10 @@ function act(context, { ref, want }) {
   return scene(context, { lead })
 }
 
-function noteArgs([kind, ...args]) {
+function noteArgs([kind, ...args], cases) {
   const limits = { done: [1, 1, '<总结>'], issue: [3, 3, '<last、here 或编号> <标题> <详情>'],
     good: [3, 3, '<编号或 here> <标题> <详情>'] }
+  if (cases) limits.same = [2, 1, '<问题编号> [补充]']
   if (!Object.hasOwn(limits, kind)) throw new Error('记录命令不认识，请用 note issue、good 或 done')
   const [max, min, usage] = limits[kind]
   return { kind, ...argsFor(args, {}, max, min, `note ${kind} ${usage}`) }
@@ -252,10 +257,10 @@ function note(context, parsed) {
 
 export async function main([command, ...argv], root = process.cwd(), loadWorld = openWorld) {
   if (!command || command === 'help' || command === '--help') {
-    console.log('审查台 · start / scene / expand / do / go / find / note，详细用法见 README.md。')
+    console.log('审查台 · start / scene / expand / do / go / find / case / note，详细用法见 README.md。')
     return
   }
-  if (!['start', 'scene', 'expand', 'do', 'go', 'find', 'note'].includes(command)) {
+  if (!['start', 'scene', 'expand', 'do', 'go', 'find', 'case', 'note'].includes(command)) {
     throw new Error(`不认识「${command}」，请用 bench.mjs help`)
   }
   const position = argv.indexOf('--kit')
@@ -266,11 +271,13 @@ export async function main([command, ...argv], root = process.cwd(), loadWorld =
     if (!kit || kit.startsWith('--')) throw new Error('请在 --kit 后指定检查工具目录')
     argv.splice(position, 2)
   }
-  const usage = 'start --world <游戏目录> [--kit <目录>] [--seed N] [--mode inspect|experience] [--from <起点>]'
-  const start = command === 'start' ? argsFor(argv, { world: 1, seed: 1, mode: 1, from: 1 }, 0, 0, usage) : null
+  const usage = 'start --world <游戏目录> [--kit <目录>] [--seed N] [--mode inspect|experience] [--from <起点> | --cases <清单> --who <对象编号[,对象编号…]>]'
+  const start = command === 'start' ? argsFor(argv, { world: 1, seed: 1, mode: 1, from: 1, cases: 1, who: 1 }, 0, 0, usage) : null
   const world = start ? requireOption(start.world, 'world', usage) : undefined
   root = outputDirectory(root, world ? [world] : [])
   const mode = start?.mode ?? 'inspect'
+  if (start && (Boolean(start.cases) !== Boolean(start.who) ||
+      (start.cases && (start.from || start.mode || start.seed)))) throw new Error(`请用 ${usage}`)
   if (start && !['inspect', 'experience'].includes(mode)) throw new Error('模式须为 inspect 或 experience，请改用其中一个')
   const seed = start?.seed === undefined ? undefined : Number(start.seed)
   if (seed !== undefined && (!/^\d+$/.test(start.seed) || seed < 1 || seed > 0xffffffff)) {
@@ -280,12 +287,32 @@ export async function main([command, ...argv], root = process.cwd(), loadWorld =
   if (!start) readSession(root)
   await withLock(root, '.bench.lock', async () => {
     if (start) {
+      if (start.cases) {
+        const file = resolve(start.cases), { who } = start
+        const rows = caseRows(file, who)
+        const names = [...new Map(rows.map(row => [row.who, row.name])).values()].join('、')
+        const { context } = initSession(root, game, { mode: 'cases' })
+        context.session.cases = { file, who, seen: [] }
+        saveSession(context)
+        await print(`案例会话开始 · ${names} · ${rows.length} 组。用 case 看下一组。`)
+        return
+      }
       const { context, text, inherited } = initSession(root, game, { seed, mode, from: start.from })
       await scene(context, { lead: [`会话开始 · ${mode} · 种子 ${context.session.seed}${inherited ? ' · 从快照接续' : ''}`,
         text].filter(Boolean).join('\n\n') })
       return
     }
     const context = await openSession(root, kit, loadWorld)
+    if (context.session.cases) {
+      if (context.session.done) throw new Error('案例会话已结束')
+      if (command === 'case') return print(caseScreen(context, argv))
+      if (command !== 'note') throw new Error('案例会话请用 case 或 note')
+      const parsed = noteArgs(argv, true)
+      if (parsed.kind === 'done') note(context, parsed)
+      else await print(caseNote(context, parsed.kind, parsed.words))
+      return
+    }
+    if (command === 'case') throw new Error('请先用 start --cases 开案例会话')
     if (context.session.done && command !== 'scene') throw new Error('会话已结束，请在新目录用 start --from 接续')
     const parsed = command === 'note' ? noteArgs(argv)
       : command === 'expand' ? argsFor(argv, {}, 3, 0, 'expand [短编号或对象] [talk [句式]]')

@@ -13,7 +13,8 @@ const actionNames = {
 }
 
 export async function coverage(round, world, kit) {
-  const sessions = players(round).map(root => readJSON(localFile(root, 'session.json'), null)).filter(Boolean)
+  const sessions = players(round).map(root => readJSON(localFile(root, 'session.json'), null))
+    .filter(session => session && session.mode !== 'cases')
   const directories = new Map(sessions.map(session => [session.world, session.kit]))
   if (world && !directories.has(world)) directories.set(world, undefined)
   const worlds = await Promise.all([...directories].map(([path, selected]) => openWorld(path, { kit: kit ?? selected })))

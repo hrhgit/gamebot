@@ -1,11 +1,12 @@
-import { useCallback, useEffect, useRef, useState, type CSSProperties } from 'react'
+import { useCallback, useEffect, useId, useRef, useState, type CSSProperties } from 'react'
 import type { ModelRoute, ModelView, PoolModel } from '../../team/pool.ts'
+import type { RoleModelKey, RoleModelSettings } from '../../team/role_models.ts'
 import type { MemberView, TeamStatus } from '../../team/types.ts'
 
 const API = '/gamebot/api/team'
 
 interface State extends TeamStatus {
-  settings?: { agentPool: ModelView[]; teamDir: string; playerModel: string; mode: string }
+  settings?: { agentPool: ModelView[]; teamDir: string; roles?: RoleModelSettings }
 }
 interface Models { models: ModelView[]; assignments: Record<string, ModelRoute | null> }
 
@@ -46,58 +47,166 @@ const FIXER_STATE = { waiting: '等待', working: '正在处理', done: '已完�
 const clock = (at: string | null): string => { if (!at) return ''; const date = new Date(at); return Number.isNaN(date.getTime()) ? '' : date.toTimeString().slice(0, 5) }
 const MODEL_STATE: Record<ModelView['status'], string> = { available: '可用', disabled: '已停用', missing: '查不到', resting: '休息中', blocked: '被拒绝' }
 const EMPTY_MODEL = { provider: '', model: '', effort: '' }
+const ROLE_LABEL: Record<RoleModelKey, string> = {
+  reviewPlayer: '审查试玩者', reviewFixer: '审查修复者', branchReviewer: '支线试玩者',
+  memberPlaytest: '成员发起的试玩者', digest: '工作摘要', playerReaction: '玩家反应工具',
+}
 
-function readModelDraft(key: string): typeof EMPTY_MODEL {
+function readModelDraft(key: string, initial: PoolModel): PoolModel {
   try {
     const value = JSON.parse(window.localStorage.getItem(key) ?? 'null')
-    if (typeof value?.provider === 'string' && typeof value.model === 'string' && typeof value.effort === 'string') {
+    if (typeof value?.provider === 'string' && typeof value.model === 'string' && (value.effort === undefined || typeof value.effort === 'string')) {
       return { provider: value.provider, model: value.model, effort: value.effort }
     }
   } catch { /* storage can be unavailable */ }
-  return EMPTY_MODEL
+  return initial
+}
+
+type CatalogEntry = { id: string; name: string }
+type Catalog = Partial<Record<'providers' | 'models' | 'efforts', CatalogEntry[]>>
+
+function useModelOptions(provider: string | null = '', model: string | null = ''): Catalog {
+  const path = provider === null || model === null ? null : `model-options?${new URLSearchParams({ provider, model })}`
+  const [result, setResult] = useState<{ path: string; rows: Catalog }>()
+  useEffect(() => {
+    if (!path) return
+    let active = true
+    const timer = setTimeout(() => {
+      void call<Catalog>(path).then(rows => { if (active) setResult({ path, rows }) }).catch(() => {})
+    }, 250)
+    return () => { active = false; clearTimeout(timer) }
+  }, [path])
+  return result?.path === path ? result.rows : {}
+}
+
+function ModelForm({ draftKey, initial, inherit, label, save, cancel, actions }: {
+  draftKey: string; initial: PoolModel; inherit?: boolean; label: string; save(draft: PoolModel): Promise<void>; cancel(): void
+  actions?: Array<{ label: string; run(): Promise<void> }>
+}) {
+  const [draft, setDraft] = useState(() => readModelDraft(draftKey, initial))
+  const [saving, setSaving] = useState(false)
+  const [error, setError] = useState<string>()
+  const optionsId = useId()
+  const { providers } = useModelOptions()
+  const { models } = useModelOptions(draft.provider.trim() || null)
+  const { efforts } = useModelOptions(draft.provider.trim() || null, draft.model.trim() || null)
+  const change = (next: PoolModel) => {
+    setDraft(next)
+    try { window.localStorage.setItem(draftKey, JSON.stringify(next)) } catch { /* storage can be unavailable */ }
+  }
+  const submit = async (action: () => Promise<void>) => {
+    setSaving(true)
+    setError(undefined)
+    try {
+      await action()
+      try { window.localStorage.removeItem(draftKey) } catch { /* storage can be unavailable */ }
+      cancel()
+    } catch (cause) { setError(cause instanceof Error ? cause.message : String(cause)) }
+    finally { setSaving(false) }
+  }
+  const labelStyle = { display: 'grid', flex: '1 1 145px', minWidth: 0, gap: 3, fontSize: 12, color: dim }
+  const effort = draft.effort ?? (inherit ? null : '')
+  return <form style={{ display: 'flex', alignItems: 'end', gap: 8, flexWrap: 'wrap', margin: '8px 0' }} onSubmit={event => {
+    event.preventDefault()
+    if (!saving && draft.provider.trim() && draft.model.trim()) {
+      void submit(() => save({ provider: draft.provider.trim(), model: draft.model.trim(), effort: draft.effort }))
+    }
+  }}>
+    <label style={labelStyle}>服务商
+      <input style={styles.field} list={`${optionsId}-providers`} required value={draft.provider} disabled={saving} onChange={event => change({ provider: event.target.value, model: '', effort: '' })} />
+    </label>
+    <datalist id={`${optionsId}-providers`}>{providers?.map(({ id, name }) => <option key={id} value={id}>{name}</option>)}</datalist>
+    <label style={{ ...labelStyle, flexBasis: 220 }}>模型
+      <input style={styles.field} list={`${optionsId}-models`} required value={draft.model} disabled={saving} onChange={event => change({ ...draft, model: event.target.value, effort: '' })} />
+    </label>
+    <datalist id={`${optionsId}-models`}>{models?.map(({ id, name }) => <option key={id} value={id}>{name}</option>)}</datalist>
+    <label style={labelStyle}>思考强度
+      <select style={{ ...styles.field, colorScheme: 'light dark' }} disabled={saving} value={JSON.stringify(effort)} onChange={event => change({ ...draft, effort: JSON.parse(event.target.value) ?? undefined })}>
+        <option value='""'>模型默认</option>
+        {inherit && <option value="null">沿用队伍设置</option>}
+        {effort && !efforts?.some(row => row.id === effort) && <option value={JSON.stringify(effort)}>{effort}</option>}
+        {efforts?.map(({ id, name }) => <option key={id} value={JSON.stringify(id)}>{id === name ? name : `${name}（${id}）`}</option>)}
+      </select>
+    </label>
+    <button style={styles.primary} disabled={saving || !draft.provider.trim() || !draft.model.trim()}>{saving ? '保存中…' : label}</button>
+    {actions?.map(({ label, run }) => <button key={label} type="button" style={styles.button} disabled={saving} onClick={() => void submit(run)}>{label}</button>)}
+    <button type="button" style={styles.button} onClick={cancel} disabled={saving}>收起</button>
+    {error && <div role="alert" style={{ ...styles.error, flexBasis: '100%' }}>{error}</div>}
+  </form>
+}
+
+const modelText = (route: PoolModel) => `${route.provider} / ${route.model} · ${route.effort || (route.effort === '' ? '模型默认' : '沿用配置')}`
+const settingsRow: CSSProperties = { display: 'flex', alignItems: 'center', flexWrap: 'wrap', gap: 8 }
+const routeText: CSSProperties = { ...styles.dim, flex: '1 1 230px', minWidth: 0, overflowWrap: 'anywhere' }
+
+type RoleEdit = { role: RoleModelKey } & ({ model: PoolModel | null } | { reset: true })
+
+function RoleModelsPanel({ roles, teamDir, save }: { roles: RoleModelSettings; teamDir: string; save(edit: RoleEdit): Promise<void> }) {
+  const [editing, setEditing] = useState<RoleModelKey>()
+  const draftKey = (role: RoleModelKey) => `gamebot.team.${encodeURIComponent(teamDir)}.role-${role}.v1`
+  return <section style={{ ...styles.card, marginTop: 16 }}>
+    <h2 style={{ ...styles.section, marginTop: 0 }}>角色模型</h2>
+    <p style={{ ...styles.dim, fontSize: 12, margin: '4px 0 8px' }}>审查试玩和修复从下一轮生效，其余角色从下一次任务或调用生效。</p>
+    {(Object.keys(ROLE_LABEL) as RoleModelKey[]).map(role => {
+      const route = roles.models[role]
+      const overridden = roles.overridden.includes(role)
+      return <div key={role} style={styles.message}>
+        <div style={settingsRow}>
+          <strong style={{ flex: '0 0 135px' }}>{ROLE_LABEL[role]}</strong>
+          <span style={routeText}>{route ? modelText(route) : '跟随成员模型池'}{role === 'memberPlaytest' && !overridden ? '（跟随审查试玩者）' : ''}</span>
+          <button style={styles.small} aria-label={`配置${ROLE_LABEL[role]}`} disabled={editing !== undefined} onClick={() => setEditing(role)}>配置</button>
+        </div>
+        {editing === role && <ModelForm draftKey={draftKey(role)} initial={route ?? EMPTY_MODEL} label="保存"
+          save={model => save({ role, model: { ...model, effort: model.effort ?? '' } })} cancel={() => setEditing(undefined)}
+          actions={[
+            ...(role === 'branchReviewer' && route ? [{ label: '使用成员模型池', run: () => save({ role, model: null }) }] : []),
+            ...(overridden ? [{ label: '恢复原有配置', run: () => save({ role, reset: true }) }] : []),
+          ]} />}
+      </div>
+    })}
+  </section>
 }
 
 function ModelPoolPanel({ models, teamDir, save }: { models: ModelView[]; teamDir: string; save(models: PoolModel[]): Promise<void> }) {
-  const key = `gamebot.team.${encodeURIComponent(teamDir)}.modelDraft.v1`
-  const [draft, setDraft] = useState(() => readModelDraft(key))
+  const [editing, setEditing] = useState<string>()
   const [saving, setSaving] = useState(false)
   const [error, setError] = useState<string>()
-  useEffect(() => {
-    try { window.localStorage.setItem(key, JSON.stringify(draft)) } catch { /* storage can be unavailable */ }
-  }, [draft, key])
-
   const rows = models.map(({ provider, model, effort, enabled }) => ({ provider, model, effort, enabled }))
-  const update = async (next: PoolModel[], adding = false): Promise<void> => {
+  const update = async (next: PoolModel[]): Promise<void> => {
     setSaving(true)
     try {
       await save(next)
-      if (adding) setDraft(EMPTY_MODEL)
       setError(undefined)
     } catch (cause) {
       setError(cause instanceof Error ? cause.message : String(cause))
     } finally { setSaving(false) }
   }
-  const fields = { provider: '服务商', model: '模型', effort: '思考强度（可选）' }
-  return <>
-    <h2 style={styles.section}>模型池</h2>
+  const draftKey = (id: string) => `gamebot.team.${encodeURIComponent(teamDir)}.pool-${encodeURIComponent(id)}.v1`
+  return <section style={{ ...styles.card, marginTop: 16 }}>
+    <div style={styles.head}>
+      <h2 style={{ ...styles.section, margin: 0 }}>成员模型池</h2>
+      <button style={styles.small} disabled={saving || editing !== undefined} onClick={() => setEditing('new')}>添加模型</button>
+    </div>
+    <p style={{ ...styles.dim, fontSize: 12, margin: '4px 0 8px' }}>成员和分身优先使用排在最前的可用模型。</p>
     {models.length === 0 && <div style={styles.dim}>当前没有模型。</div>}
-    {models.map((entry, index) => <div key={JSON.stringify([entry.provider, entry.model])} style={{ ...styles.message, display: 'flex', alignItems: 'center', flexWrap: 'wrap', gap: 8 }}>
-      <span style={{ flex: '1 1 240px', minWidth: 0 }}>{entry.provider} / {entry.model}{entry.effort ? ` · ${entry.effort}` : ''}</span>
-      <span style={styles.dim}>{MODEL_STATE[entry.status]}{entry.restUntil ? ` · 休息到 ${new Date(entry.restUntil).toLocaleString('zh-CN')}` : ''}</span>
-      <button style={styles.small} disabled={saving} onClick={() => void update(rows.map((row, i) => i === index ? { ...row, enabled: row.enabled === false } : row))}>{entry.enabled === false ? '启用' : '停用'}</button>
-      <button style={styles.small} disabled={saving} onClick={() => void update(rows.filter((_row, i) => i !== index))}>删除</button>
-    </div>)}
-    <form style={{ display: 'flex', gap: 8, flexWrap: 'wrap', marginTop: 8 }} onSubmit={event => {
-      event.preventDefault()
-      const { provider, model, effort } = draft
-      if (saving || !provider.trim() || !model.trim()) return
-      void update([...rows, { provider: provider.trim(), model: model.trim(), effort: effort.trim() || undefined }], true)
-    }}>
-      {(Object.keys(fields) as Array<keyof typeof fields>).map(field => <input key={field} style={{ ...styles.field, flex: '1 1 145px', minWidth: 0 }} aria-label={fields[field]} placeholder={fields[field]} value={draft[field]} disabled={saving} onChange={event => setDraft({ ...draft, [field]: event.target.value })} />)}
-      <button style={styles.button} disabled={saving || !draft.provider.trim() || !draft.model.trim()}>添加</button>
-    </form>
+    {models.map((entry, index) => {
+      const id = JSON.stringify([entry.provider, entry.model])
+      const disabled = saving || editing !== undefined
+      return <div key={id} style={styles.message}>
+        <div style={settingsRow}>
+          <span style={{ ...routeText, color: text }}>{modelText(entry)}</span>
+          <span style={styles.dim}>{MODEL_STATE[entry.status]}{entry.restUntil ? ` · 休息到 ${new Date(entry.restUntil).toLocaleString('zh-CN')}` : ''}</span>
+          <button style={styles.small} disabled={disabled || index === 0} aria-label={`上移 ${entry.model}`} onClick={() => void update([...rows.slice(0, index - 1), rows[index]!, rows[index - 1]!, ...rows.slice(index + 1)])}>上移</button>
+          <button style={styles.small} disabled={disabled} aria-label={`编辑 ${entry.model}`} onClick={() => setEditing(id)}>编辑</button>
+          <button style={styles.small} disabled={disabled} onClick={() => void update(rows.map((row, i) => i === index ? { ...row, enabled: row.enabled === false } : row))}>{entry.enabled === false ? '启用' : '停用'}</button>
+          <button style={styles.small} disabled={disabled} onClick={() => void update(rows.filter((_row, i) => i !== index))}>删除</button>
+        </div>
+        {editing === id && <ModelForm draftKey={draftKey(id)} initial={entry} inherit label="保存" cancel={() => setEditing(undefined)} save={model => save(rows.map((row, i) => i === index ? { ...row, ...model } : row))} />}
+      </div>
+    })}
+    {editing === 'new' && <ModelForm draftKey={`gamebot.team.${encodeURIComponent(teamDir)}.modelDraft.v1`} initial={EMPTY_MODEL} inherit label="添加" cancel={() => setEditing(undefined)} save={model => save([...rows, model])} />}
     {error && <div role="alert" style={styles.error}>保存模型池失败：{error}</div>}
-  </>
+  </section>
 }
 
 export function TeamPanel() {
@@ -149,6 +258,12 @@ export function TeamPanel() {
     })
     void load()
   }
+  const saveRoles = async (edit: RoleEdit): Promise<void> => {
+    const roles = await call<RoleModelSettings>('role-models', edit)
+    applied.current = ++revision.current
+    setState(current => current?.settings ? { ...current, settings: { ...current.settings, roles } } : current)
+    void load()
+  }
   const look = async (id: string): Promise<void> => {
     setLooking({ id, text: '正在读取…' })
     try { setLooking({ id, text: (await call<{ text: string }>(`look?agent=${encodeURIComponent(id)}`)).text }) } catch (cause) { setLooking(undefined); fail(cause) }
@@ -172,7 +287,7 @@ export function TeamPanel() {
         : <button style={styles.primary} disabled={busy} onClick={() => void act('start')}>{state.members.length === 0 ? '启动' : '继续'}</button>}
     </div>
     <div style={styles.dim}>
-      {status} · {state.members.length} 个成员 · 玩家工具被调用 {state.playerCalls} 次
+      {status} · {state.members.length} 个成员
       {state.startedAt && ` · 这次运行从 ${new Date(state.startedAt).toLocaleString()} 开始${state.maxHours > 0 ? `，最多 ${state.maxHours} 小时` : ''}`}
       {state.stallMinutes > 0 && ` · 工作目录 ${state.stallMinutes} 分钟没变化就停`}
     </div>
@@ -218,6 +333,9 @@ export function TeamPanel() {
     </div>
     {state.checkError && <div style={styles.error}>{state.checkError}</div>}
 
+    {state.settings?.roles && <RoleModelsPanel key={`roles:${state.settings.teamDir}`} teamDir={state.settings.teamDir} roles={state.settings.roles} save={saveRoles} />}
+    {state.settings && <ModelPoolPanel key={`pool:${state.settings.teamDir}`} teamDir={state.settings.teamDir} models={state.settings.agentPool} save={saveModels} />}
+
     {state.members.length === 0 && <div style={{ ...styles.dim, marginTop: 16 }}>队伍还没有成员。点“启动”后会建立最初的几个成员。</div>}
     {([false, true] as const).map(isFork => {
       const members = state.members.filter(member => member.isFork === isFork)
@@ -225,24 +343,25 @@ export function TeamPanel() {
       return <section key={String(isFork)}>
       <h2 style={styles.section}>{isFork ? '分身' : '成员'}</h2>
       <div style={styles.cards}>
-      {members.map(member => <div key={member.id} style={styles.card}>
+      {members.map(member => {
+        const submitted = state.queue.find(entry => entry.kind === 'branchReview' && entry.memberId === member.id)
+        return <div key={member.id} style={styles.card}>
         <div style={{ display: 'flex', alignItems: 'baseline', gap: 8 }}>
           <span style={styles.name}>{member.id}</span>
-          <span style={member.state === 'working' && !member.waitingFor ? undefined : styles.dim}>{member.resting ? '待机' : member.waitingFor ? `在等 ${member.waitingFor === 'all' ? '任何人' : member.waitingFor} 回话` : STATE[member.state]}</span>
+          <span style={member.state === 'working' && !member.waitingFor && !submitted ? undefined : styles.dim}>{member.resting ? '待机' : submitted ? (submitted.active ? '支线验收中' : '支线等待验收') : member.waitingFor ? `在等 ${member.waitingFor === 'all' ? '任何人' : member.waitingFor} 回话` : STATE[member.state]}</span>
           <button style={{ ...styles.small, marginLeft: 'auto' }} onClick={() => void look(member.id)}>看</button>
         </div>
         <div style={{ ...styles.dim, fontSize: 12, overflowWrap: 'anywhere' }}>{member.model ? `${member.provider} / ${member.model}` : '还没有分配模型'}</div>
         {member.branch && <div style={{ overflowWrap: 'anywhere' }}>{member.parent} 的分身 · {member.branch.brief}</div>}
         <div style={{ margin: '6px 0', overflowWrap: 'anywhere' }}>{member.headline || <span style={styles.dim}>还没有可说的进展</span>}</div>
-        {member.branchConclusion === 'unavailable' && <div style={styles.dim}>这条支线没查成，本次未确认走完。</div>}
+        {member.branchConclusion === 'unavailable' && !submitted && <div style={styles.dim}>这条支线没查成，本次未确认走完。</div>}
         {member.last && <div style={{ ...styles.dim, fontSize: 12, overflowWrap: 'anywhere' }}>最近：{member.last}</div>}
         {member.error && <div style={{ ...styles.error, fontSize: 12, overflowWrap: 'anywhere' }}>上一次出错：{member.error}</div>}
-      </div>)}
+      </div>
+      })}
       </div>
       </section>
     })}
-
-    {state.settings && <ModelPoolPanel key={state.settings.teamDir} teamDir={state.settings.teamDir} models={state.settings.agentPool} save={saveModels} />}
 
     {looking && <>
       <div style={styles.section}>{looking.id} 在做什么 <button style={styles.small} onClick={() => void look(looking.id)}>刷新</button> <button style={styles.small} onClick={() => setLooking(undefined)}>收起</button></div>
@@ -270,7 +389,7 @@ export function TeamPanel() {
     <div style={styles.section}>运行记录</div>
     <pre style={{ ...styles.log, maxHeight: 240 }}>{state.log.length ? [...state.log].reverse().join('\n') : '还没有记录。'}</pre>
     <div style={{ ...styles.dim, fontSize: 12, marginTop: 14 }}>
-      工作目录：{state.workDir}{state.settings ? ` · 玩家工具 ${state.settings.playerModel}` : ''}
+      工作目录：{state.workDir}
     </div>
   </div>
 }

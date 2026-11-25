@@ -1,12 +1,12 @@
 import type { Context } from '@deepseek-ai/cordis'
 import type { SessionId } from '@deepseek-ai/dsh-session'
-import { defineTool } from '@deepseek-ai/dsh-tools'
 import type { Workspace } from '@deepseek-ai/dsh-workspace'
 import { rename, writeFile } from 'node:fs/promises'
 import { join, relative } from 'node:path'
 import type { PoolModel } from '../team/pool.ts'
 import type { PlaytestRequest } from '../team/types.ts'
-import { benchOutput, hasPlayed, runBenchPlayer } from './bench_player.ts'
+import { hasPlayed, runBenchPlayer } from './bench_player.ts'
+import type { BenchFinalTool } from './player_tools.ts'
 
 async function releasePlayer(ctx: Context, workspace: Workspace, session?: SessionId): Promise<void> {
   const sessions = new Set(workspace.sessionIds)
@@ -35,14 +35,10 @@ export async function runPlaytestPlayer(ctx: Context, request: PlaytestRequest, 
   const { dir, worldDir, signal } = request
   let submitting = false
   let submitted = false
-  const finalTool = defineTool({
-    name: 'playtest_report', description: '写 report.md。', output: benchOutput,
-    parameters: {
-      text: { type: 'string', required: true },
-      stuck: { type: 'boolean', description: '开局或途中走不下去时，设为 true。' },
-    },
-    async execute({ text, stuck }, exec) {
-      const toolSignal = AbortSignal.any([signal, exec.signal])
+  const finalTool: BenchFinalTool = {
+    name: 'playtest_report',
+    async execute({ text, stuck }, callSignal) {
+      const toolSignal = AbortSignal.any([signal, callSignal])
       if (submitted || submitting) return '报告已提交。'
       if (!text.trim()) return '报告不能为空。'
       submitting = true
@@ -59,7 +55,7 @@ export async function runPlaytestPlayer(ctx: Context, request: PlaytestRequest, 
         submitting = false
       }
     },
-  })
+  }
   await runBenchPlayer(ctx, {
     ...request, executor, title: '成员试玩', readRoot: worldDir, finalTool,
     benchArgs: args => playtestArgs(worldDir, args), submitted: () => submitted,

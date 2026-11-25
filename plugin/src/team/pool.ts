@@ -21,7 +21,7 @@ export function parsePool(value: unknown): PoolModel[] {
     if (!object(entry) || !isRoute(entry)) throw new Error(`${at} needs a provider and model`)
     if (Object.keys(entry).some(key => !fields.has(key))) throw new Error(`${at} contains an unknown field`)
     const { provider, model, effort, enabled } = entry
-    if (effort !== undefined && !nonempty(effort)) throw new Error(`${at}.effort must be a nonempty string`)
+    if (effort !== undefined && typeof effort !== 'string') throw new Error(`${at}.effort must be a string`)
     if (enabled !== undefined && typeof enabled !== 'boolean') throw new Error(`${at}.enabled must be a boolean`)
     const row = { provider: provider.trim(), model: model.trim(), ...(effort === undefined ? {} : { effort: effort.trim() }), ...(enabled === undefined ? {} : { enabled }) }
     const key = modelKey(row)

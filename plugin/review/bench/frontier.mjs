@@ -9,7 +9,7 @@ import { argsFor, cli, commandError, errorText, localFile, outputDirectory, read
 import { players, playerRecords, roundRecords } from './records.mjs'
 import { branchKey, branchWhat, initSession, saveSession } from './session.mjs'
 
-const priority = row => ({ stage: 0, place: 1, options: 2 })[row.entry.fork] ?? 3
+const priority = row => row.entry.fork === 'stage' ? 0 : 1
 const order = (a, b) => priority(a) - priority(b) || Number(b.failed) - Number(a.failed)
 const prefer = (a, b) => priority(a) - priority(b) || Number(a.forcedDice) - Number(b.forcedDice) || b.healthBefore - a.healthBefore
 const version = 5
@@ -31,7 +31,9 @@ async function collect(notes, worldFor, requested, assignedBranches) {
   const errors = []
   const mismatches = []
   for (const { root, entry } of notes) {
-    if (entry.fork !== undefined && !isFork(entry.fork)) continue
+    const eligible = isFork(entry.fork)
+    const assigned = assignedBranches.has(entry.id)
+    if (!eligible && !assigned) continue
     try {
       const engine = await worldFor(entry.world, entry.kit)
       const start = engine.restore(readJSON(localFile(root, entry.snapshot)))
@@ -54,9 +56,9 @@ async function collect(notes, worldFor, requested, assignedBranches) {
       const what = branchWhat(result.option, dice)
       const gate = branchKey(what, branchEffect(observed.diff))
       const key = createHash('sha256').update(gate).digest('hex')
-      if (assignedBranches.has(entry.id)) reserved.add(key)
+      if (assigned) reserved.add(key)
       const id = 'F' + key.slice(0, 16)
-      if (requested && id !== requested) continue
+      if (!eligible || (requested && id !== requested)) continue
       const view = engine.view(result.state)
       const previous = buckets.get(key)
       const failed = !roll?.inferred && roll?.outcome === 'failure'

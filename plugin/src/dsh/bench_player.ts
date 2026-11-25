@@ -1,9 +1,11 @@
+/*
+ * 负责分支审查和成员试玩的一次性受限会话、工作进程、记录和清理。
+ */
 import { benchGuard, benchInstructions } from './bench_program.ts'
 import type { Context } from '@deepseek-ai/cordis'
-import type { Agent } from '@deepseek-ai/dsh-agent'
-import { ReasoningEffortId, createUserMessage } from '@deepseek-ai/dsh-llm'
-import { SessionId } from '@deepseek-ai/dsh-session'
-import { defineTool, type ToolDefinition } from '@deepseek-ai/dsh-tools'
+import type { Agent, AgentHandle } from '@deepseek-ai/dsh-agent'
+import { createUserMessage } from '@deepseek-ai/dsh-llm'
+import type { SessionId } from '@deepseek-ai/dsh-session'
 import { setApprovalPolicy } from '@deepseek-ai/dsh-user-approval'
 import type { Workspace } from '@deepseek-ai/dsh-workspace'
 import { readFile, writeFile } from 'node:fs/promises'
@@ -11,6 +13,31 @@ import { dirname, join } from 'node:path'
 import { lineOf, show } from '../team/activity.ts'
 import type { PoolModel } from '../team/pool.ts'
 import { benchWorker } from './check_runner.ts'
+import { benchPlayerTools, exposePlayerTools, type BenchFinalTool } from './player_tools.ts'
+import { PLAYER_PRESET, requireSessionPreset } from './session_preset.ts'
+import { bindSessionTools } from './session_tools.ts'
+import { reasoning } from './reasoning.ts'
+import { newSessionId, ownedSessions } from './owned_sessions.ts'
+
+const benchSessions = new WeakMap<Context, {
+  sessions: ReturnType<typeof ownedSessions>
+  shutdown: AbortController
+}>()
+
+function sessionsFor(ctx: Context) {
+  const existing = benchSessions.get(ctx)
+  if (existing) return existing
+  const sessions = ownedSessions(ctx, 'gamebot bench', { orderedTeardown: true })
+  const shutdown = new AbortController()
+  const entry = { sessions, shutdown }
+  ctx.effect(() => async () => {
+    shutdown.abort()
+    await sessions.drain(sessions.flushAndDispose)
+    benchSessions.delete(ctx)
+  }, 'gamebot: bench sessions')
+  benchSessions.set(ctx, entry)
+  return entry
+}
 
 // dsh-sandbox-policy owns this durable event and is mounted by dsh.
 declare module '@deepseek-ai/dsh-session/types' {
@@ -18,11 +45,6 @@ declare module '@deepseek-ai/dsh-session/types' {
     'sandbox/mode': { mode: 'read-only' | 'workspace-write' | 'danger-full-access'; source?: 'delegation' }
   }
 }
-
-export const benchOutput = {
-  schema: { type: 'string' },
-  render: (_args: unknown, text: string) => [{ type: 'text' as const, text }],
-} as const
 
 export async function hasPlayed(playerDir: string, signal: AbortSignal): Promise<boolean> {
   const played: unknown = await readFile(join(playerDir, 'session.json'), { encoding: 'utf8', signal })
@@ -35,8 +57,17 @@ function playTurn(ctx: Context, agent: Agent, prompt: string, signal: AbortSigna
   signal.throwIfAborted()
   return new Promise((resolve, reject) => {
     let failure: unknown
-    const onAbort = () => agent.cancel({ kind: 'user' })
+    let finished = false
+    const onAbort = () => {
+      try {
+        agent.cancel({ kind: 'user' })
+        // Plugin teardown can remove the event listeners before the idle event.
+        if (!finished) void agent.whenIdle().then(() => finish(), finish)
+      } catch (error) { finish(error) }
+    }
     function finish(error?: unknown) {
+      if (finished) return
+      finished = true
       offStatus()
       offError()
       offDisposed()
@@ -61,7 +92,7 @@ function playTurn(ctx: Context, agent: Agent, prompt: string, signal: AbortSigna
   })
 }
 
-interface BenchPlayer {
+export interface BenchPlayer {
   executor?: import('@deepseek-ai/dsh-tools').ToolExecutor
   dir: string
   workspaceDir?: string
@@ -75,7 +106,7 @@ interface BenchPlayer {
   benchArgs?(args: string[]): string[]
   submitted?(): boolean
   release?(workspace: Workspace, session?: SessionId): Promise<void>
-  finalTool: ToolDefinition
+  finalTool: BenchFinalTool
 }
 
 /** Share the restricted bench session and transcript handling across both kinds of player. */
@@ -90,34 +121,55 @@ export async function runBenchPlayer(
   if (!request.readRoot) await request.prepare?.(dir, signal)
   // Node narrows the paths inside the OS sandbox, which also confines subprocess writes.
   const reads = request.readRoot ? [workspaceRoot, request.readRoot, request.benchDir] : [dir, request.benchDir]
+  // Checked first, so a missing preset leaves no workspace behind.
+  signal.throwIfAborted()
+  const agentPreset = await requireSessionPreset(ctx, PLAYER_PRESET)
+  signal.throwIfAborted()
   const workspace = await ctx.workspaceRegistry.create(request.workspaceDir ?? dir, request.title)
-  let sessionId: SessionId | undefined
-  let worker: ReturnType<typeof benchWorker> | undefined
+  let entered = false
+  const sessionId = newSessionId()
   try {
     signal.throwIfAborted()
-    worker = benchWorker(ctx, [
-      '--permission', ...reads.map(root => `--allow-fs-read=${root}`), `--allow-fs-write=${workspaceRoot}`,
-    ], { cwd: playerDir, workspaceRoot, benchDir: request.benchDir, outputLimit: 64 * 1024,
-      prepareWorkspace: request.readRoot ? request.prepare : undefined })
-    const session = await ctx.sessionController.create({ workspaceId: workspace.id })
-    sessionId = SessionId(String(session.sessionId))
-    await runBenchSession(ctx, request, sessionId, defaultEffort, worker, invoke)
+    const { sessions, shutdown } = sessionsFor(ctx)
+    const playerSignal = AbortSignal.any([signal, shutdown.signal])
+    // Keep creation, play and final cleanup visible to plugin teardown as one operation.
+    await sessions.inOrder(sessionId, async () => {
+      entered = true
+      let handle: AgentHandle | undefined
+      let worker: ReturnType<typeof benchWorker> | undefined
+      try {
+        handle = await sessions.create(workspace, { sessionId, meta: { agentPreset } }, playerSignal, handle => handle,
+          (_id, failed) => { handle = failed })
+        playerSignal.throwIfAborted()
+        worker = benchWorker(ctx, [
+          '--permission', ...reads.map(root => `--allow-fs-read=${root}`), `--allow-fs-write=${workspaceRoot}`,
+        ], { cwd: playerDir, workspaceRoot, benchDir: request.benchDir, outputLimit: 64 * 1024,
+          prepareWorkspace: request.readRoot ? request.prepare : undefined })
+        await runBenchSession(ctx, { ...request, signal: playerSignal }, handle.agent, defaultEffort, worker, invoke)
+      } finally {
+        try { await worker?.close() }
+        finally {
+          try {
+            if (request.release) await request.release(workspace, handle && sessionId)
+            else if (handle) await sessions.archive(sessionId)
+          }
+          finally { if (handle) await sessions.flushAndDispose(sessionId, handle) }
+        }
+      }
+    })
   } finally {
-    await worker?.close()
-    await request.release?.(workspace, sessionId)
+    if (!entered) await request.release?.(workspace)
   }
 }
 
 async function runBenchSession(
-  ctx: Context, request: BenchPlayer, sessionId: SessionId, defaultEffort: string,
+  ctx: Context, request: BenchPlayer, agent: Agent, defaultEffort: string,
   worker: ReturnType<typeof benchWorker>,
   invoke: (turn: (route: PoolModel) => Promise<void>) => Promise<void>,
 ): Promise<void> {
-  const { dir, benchDir, prompt, signal, finalTool } = request
+  const { dir, prompt, signal, finalTool } = request
+  const sessionId = agent.id
   signal.throwIfAborted()
-  const resolved = await ctx.sessionController.resolveAgent(sessionId)
-  if ('error' in resolved) throw new Error('bench player session unavailable')
-  const { agent } = resolved
   if (request.sessionTitle) {
     try { ctx.get('sessionTitle')?.rename(agent.session, request.sessionTitle) }
     catch (error) { ctx.logger.warn('gamebot: could not title review %s: %s', sessionId, String(error)) }
@@ -127,25 +179,15 @@ async function runBenchSession(
   agent.ctx.tools.restrict({ allow: [] })
   signal.throwIfAborted()
 
-  const names = new Set(['branch_bench_help', 'branch_bench', finalTool.name])
+  const definitions = benchPlayerTools(finalTool.name)
+  const names = new Set(definitions.map(tool => tool.name))
   const offExecutor = request.executor && agent.ctx.tools.setExecutor(request.executor)
   const offInstructions = request.executor && agent.ctx.systemPrompt.section(benchInstructions)
   const guard = benchGuard(names)
   const offGuard = agent.ctx.tools.guard(exec => signal.aborted || request.submitted?.() ? '试玩已结束。' : guard(exec))
-  const offHelp = agent.ctx.tools.register(defineTool({
-    name: 'branch_bench_help', description: '读取审查台的 README.md。', parameters: {}, output: benchOutput,
-    async execute() { return readFile(join(benchDir, 'README.md'), { encoding: 'utf8', signal }) },
-  }))
-  const offBench = agent.ctx.tools.register(defineTool({
-    name: 'branch_bench', description: '在 player/ 目录里运行 node bench.mjs。', output: benchOutput,
-    parameters: { args: { type: 'array', items: { type: 'string' }, required: true, description: '传给 bench.mjs 的参数，每个参数单独写。例如 ["start", "--world", "../world"]。' } },
-    async execute({ args }, exec) {
-      const command = request.benchArgs ? request.benchArgs(args) : args
-      const result = await worker.run(command, 60_000, AbortSignal.any([signal, exec.signal]))
-      return [result.stdout, result.stderr, result.timedOut ? '命令超时。' : `退出码 ${result.code}`, result.truncated ? '输出已截断。' : ''].filter(Boolean).join('\n')
-    },
-  }))
-  const offFinal = agent.ctx.tools.register(finalTool)
+  const offTools = exposePlayerTools(agent, definitions)
+  const unbind = bindSessionTools(agent, 'bench', { request, worker })
+  const offDisposed = ctx.on('agent/disposed', event => { if (event.agent === agent) unbind() })
   const offStep = request.submitted && agent.ctx.on('agent/pre-step', (event, next) =>
     event.agent === agent && (signal.aborted || request.submitted!()) ? Promise.resolve({ kind: 'reject' }) : next(), { prepend: true })
   const transcript: string[] = [`会话 ${sessionId}`, '', '任务', prompt, '', '会话记录']
@@ -157,14 +199,14 @@ async function runBenchSession(
   try {
     await invoke(async route => {
       signal.throwIfAborted()
-      agent.model.select({ provider: route.provider, model: route.model, reasoningEffort: ReasoningEffortId(route.effort ?? defaultEffort) })
+      agent.model.select({ provider: route.provider, model: route.model, ...reasoning(route.effort ?? defaultEffort) })
       await playTurn(ctx, agent, prompt, signal)
     })
   } finally {
+    unbind()
+    offDisposed()
     offTranscript()
-    offHelp()
-    offBench()
-    offFinal()
+    offTools()
     offGuard()
     offInstructions?.()
     offExecutor?.()

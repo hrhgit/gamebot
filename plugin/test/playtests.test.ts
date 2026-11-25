@@ -1,9 +1,14 @@
+/*
+ * 验证成员试玩调度、结果交付、恢复及玩家会话的清理顺序。
+ */
 import assert from 'node:assert/strict'
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, realpathSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { basename, dirname, join } from 'node:path'
 import { test, type TestContext } from 'node:test'
 import { setTimeout as sleep } from 'node:timers/promises'
+import { runPlaytestPlayer } from '../src/dsh/playtest_player.ts'
+import { benchLifecycle } from './bench_lifecycle_fixture.ts'
 import { DEFAULT_TEAM_OPTIONS, Team, TOOL_TEXT } from '../src/team/index.ts'
 import type { PlaytestRequest, ReviewRunner, TeamHost, TeamOptions } from '../src/team/index.ts'
 
@@ -235,3 +240,10 @@ test('team_playtest prunes to twenty and keeps its sequence after a cancelled re
   assert.equal(restarted.playtest('a1'), TOOL_TEXT.playtestStarted(1, 28))
   await until(() => restarted.status().playtestsInProgress === 0)
 })
+
+for (const ending of ['complete', 'error', 'cancel', 'cancel during create', 'archive error'] as const) {
+  test(`member playtest archives before unloading on ${ending}`, async t => {
+    const { ctx, request, verify } = await benchLifecycle(t, ending)
+    await verify(runPlaytestPlayer(ctx, request, DEFAULT_TEAM_OPTIONS.reviewPlayer, 'medium'), true)
+  })
+}

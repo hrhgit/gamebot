@@ -2,7 +2,7 @@ import { defineConfig } from 'tsdown'
 
 export default defineConfig([
   {
-    entry: { index: 'src/dsh/plugin.ts', core: 'src/core/index.ts' },
+    entry: { index: 'src/dsh/plugin.ts', 'preset-tools': 'src/dsh/preset_tools.ts' },
     outDir: 'lib', format: 'esm', platform: 'node', target: 'es2024',
     fixedExtension: false, dts: false, clean: true,
     deps: { neverBundle: [/^@deepseek-ai\//] },

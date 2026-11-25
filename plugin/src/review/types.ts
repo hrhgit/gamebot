@@ -15,7 +15,7 @@ export interface ReviewOptions {
 export const DEFAULT_REVIEW_OPTIONS: ReviewOptions = {
   reviewParallel: 20,
   reviewMaxPlayers: 0,
-  reviewMaxHours: 4,
+  reviewMaxHours: 0,
   reviewRouteBatchSize: 50,
   reviewFixMinutes: 0,
   reviewGateRetries: 3,
@@ -30,8 +30,10 @@ export interface ReviewSession {
   roundDir: string
   dir: string
   model: PoolModel
+  alternateModel?: PoolModel
   playMode?: 'experience' | 'inspect'
   startFile?: string
+  caseWho?: string
   assigned?: boolean
   roundSignal?: AbortSignal
 }

@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <script type="importmap">{ "imports": { "node:fs": "./node-stub.mjs", "node:url": "./node-stub.mjs" } }</script>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>柳渡 · 传统 RPG 风格试做</title>
+  <link rel="stylesheet" href="./style.css">
+</head>
+<body>
+  <div id="stage">
+    <canvas id="view" width="336" height="208"></canvas>
+    <div id="hud" class="win blue small">
+      <div id="hud-place">……</div>
+      <div id="hud-status"></div>
+    </div>
+    <div id="quest" class="win blue small"></div>
+    <div id="banner"></div>
+    <div id="menu" class="win blue hidden">
+      <div id="menu-title"></div>
+      <div id="menu-list"></div>
+    </div>
+    <div id="msg" class="win parchment hidden">
+      <div id="msg-text"></div>
+      <div id="msg-more">▼</div>
+    </div>
+    <div id="log" class="win blue hidden">
+      <div class="log-title">经过（L 关闭）</div>
+      <div id="log-body"></div>
+    </div>
+    <div id="loading" class="win blue">正在唤醒柳渡……</div>
+    <div id="help">方向键/WASD 走 · F/空格 和面前的人说话、确认 · Esc 返回 · I 随身 · L 经过 · ? 主线 · N 换一局</div>
+  </div>
+  <script type="module" src="./main.mjs"></script>
+</body>
+</html>

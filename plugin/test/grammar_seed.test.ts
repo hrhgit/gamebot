@@ -23,9 +23,6 @@ test('every example in the seed grammar parses, round-trips and has at least thr
   }
 })
 
-test('the sentence type slot itself offers the minimum number of options', () => {
-  assert.ok(Object.keys(grammar.sentence_types).length >= grammar.slots.min_options)
-})
 
 test('lines that break the skeleton or a sentence type are rejected with a position', () => {
   const bad = [

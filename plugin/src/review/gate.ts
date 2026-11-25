@@ -2,7 +2,7 @@ import { existsSync, rmSync } from 'node:fs'
 import { join } from 'node:path'
 import { pathToFileURL } from 'node:url'
 import { builders, buildOutputs, prepareBuild } from '../../review/bench/generation.mjs'
-import { baseArgs, baseResult, enforcedBase, type CheckProcess, type RunCheckProcess } from '../team/checks.ts'
+import { enforcedBase, runBase, type CheckProcess, type RunCheckProcess } from '../team/checks.ts'
 import { BENCH_DIR, copyFiles, differences, inventory, localFile, protectedFile, readJSON, removeDeadLock, scratch, writeJSON, type Manifest } from './files.ts'
 
 export interface CheckRow { name: string; baseItem?: string; ok: boolean; output: string; problems?: string[]; total?: number }
@@ -178,9 +178,9 @@ export class ReviewGate {
     const temporary = scratch(this.reports)
     try {
       copyFiles(source, temporary.dir, files)
-      const base = await this.execute(this.check, baseArgs(script, temporary.dir), temporary.dir, 130_000, true)
+      const { base: parsed, execution } = await runBase((args, cwd, timeout, _signal, base) =>
+        this.execute(this.check, args, cwd, timeout, base), script, temporary.dir, this.signal)
       this.signal.throwIfAborted()
-      const parsed = baseResult(base)
       const incomplete = parsed?.checks.find(item => item.problems.length !== item.total)
       if (incomplete) return [{ name: '基础检查执行', ok: false, output: `${incomplete.name} · 问题明细 ${incomplete.problems.length} / ${incomplete.total}` }]
       return parsed ? [
@@ -194,7 +194,7 @@ export class ReviewGate {
           return { name: `基础检查 ${item.name}（${item.title}）`, baseItem: item.name, ok: item.ok,
             problems, total: problems.length, output: problems.join('\n') }
         }),
-      ] : [{ name: '基础检查执行', ok: false, output: processOutput(base) || '没有返回基础检查结果' }]
+      ] : [{ name: '基础检查执行', ok: false, output: processOutput(execution) || '没有返回基础检查结果' }]
     } finally { temporary.remove() }
   }
 

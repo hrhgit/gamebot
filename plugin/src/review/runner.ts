@@ -3,6 +3,7 @@ import { randomUUID } from 'node:crypto'
 import { dirname, join, resolve } from 'node:path'
 import { performance } from 'node:perf_hooks'
 import { setTimeout as wait } from 'node:timers/promises'
+import { caseEvidenceWarning } from '../../review/bench/case-evidence.mjs'
 import { enforcedBase, type CheckProcess, type RunCheckProcess } from '../team/checks.ts'
 import type { ReviewRequest, ReviewResult, ReviewRunner } from '../team/types.ts'
 import { archiveReview } from './archive.ts'
@@ -14,6 +15,24 @@ import { continuePlayer, doneInstruction, doneMissing, finishFix, fixerPrompt, g
 import { abortable, REVIEW_CANCELLED, type ReviewHost, type ReviewOptions, type ReviewProgress, type ReviewSession } from './types.ts'
 
 type AssignedStart = PlayerStart & { retry?: number }
+type CaseStart = Extract<PlayerStart, { kind: 'cases' }>
+type CaseRow = { category: string; who: string; name: string; snapshot?: string; offSnapshot?: string }
+
+export function caseStarts(rows: CaseRow[]): CaseStart[] {
+  const byOwner = new Map<string, CaseStart>()
+  for (const row of rows) {
+    if (row?.category !== '成对' || !/^(char|loc|item):/.test(row.who) || !row.snapshot || !row.offSnapshot) continue
+    const owner = byOwner.get(row.who) ?? { kind: 'cases', who: row.who, name: row.name, count: 0 }
+    owner.count++
+    byOwner.set(row.who, owner)
+  }
+  const owners = [...byOwner.values()], small = owners.filter(owner => owner.count <= 2)
+  if (small.length < 2) return owners
+  const combined: CaseStart = { kind: 'cases', who: small.map(owner => owner.who).join(','),
+    name: small.map(owner => owner.name).join('、'), count: small.reduce((sum, owner) => sum + owner.count, 0) }
+  return owners.flatMap(owner => owner.count > 2 ? [owner] : owner === small[0] ? [combined] : [])
+}
+
 interface Player {
   name: string
   start: AssignedStart
@@ -65,6 +84,7 @@ interface State {
   triageAsked?: boolean
   triageMissing?: string[]
   frontierWarnings?: string[]
+  casesWarning?: string
   stopWarnings?: string[]
   workspaceReady?: boolean
   end?: '清单已空' | '可派清单已空，部分试玩失败' | '达到派发上限' | '达到时间上限'
@@ -73,6 +93,7 @@ interface State {
   result?: ReviewResult
   detail?: string
 }
+type ReviewModels = Pick<ReviewOptions, 'reviewPlayer' | 'reviewFixer'>
 type StageEntry = { stage: string; status: string; file?: string; target?: string }
 type StageReport = { stages: StageEntry[]; ending?: { status: string }; starts?: StageEntry[] }
 
@@ -82,7 +103,7 @@ export interface ReviewServices {
   run?: RunCheckProcess
   selftest?(args: string[], cwd: string, reports: string, signal: AbortSignal): Promise<CheckProcess>
   prepareWorkspace?(dir: string, signal: AbortSignal): Promise<void>
-  privateLabels?: string[] | (() => Promise<string[]>)
+  privateLabels?: string[] | ((models: ReviewModels) => Promise<string[]>)
   pollMs?: number
 }
 
@@ -92,13 +113,13 @@ const errorText = (error: unknown): string => error instanceof Error ? error.mes
 const failure = (...reasons: string[]): ReviewResult => ({ merged: false, gate: { passed: false, reasons }, branchIssues: {} })
 const activePlayer = ({ phase }: Player) => phase === 'pending' || phase === 'working'
 
-export function createReviewRunner(options: ReviewOptions, services: ReviewServices): ReviewRunner {
+export function createReviewRunner(options: ReviewOptions | (() => ReviewOptions), services: ReviewServices): ReviewRunner {
   const active = new Set<string>()
   return async request => {
     const dir = resolve(request.teamDir, 'review', `r${request.round}`)
     if (active.has(dir)) throw new Error('这一轮已经在运行')
     active.add(dir)
-    try { return await new Round(dir, request, options, services).run() }
+    try { return await new Round(dir, request, typeof options === 'function' ? options() : options, services).run() }
     finally { active.delete(dir) }
   }
 }
@@ -114,6 +135,7 @@ class Round {
   readonly file: string
   readonly control: string
   readonly state: State
+  private readonly reviewModels: ReviewModels
   private readonly attached = new Set<string>()
   private privateLabels?: string[]
   private saved?: string
@@ -122,7 +144,6 @@ class Round {
   constructor(dir: string, request: ReviewRequest, options: ReviewOptions, services: ReviewServices) {
     this.dir = dir
     this.request = request
-    this.options = options
     this.services = services
     const work = realpathSync(request.workDir)
     const teamRoot = realpathSync(request.teamDir)
@@ -135,12 +156,15 @@ class Round {
     this.control = localFile(teamRoot, join('review-control', `r${request.round}`))
     const stateFile = localFile(this.control, 'state.json')
     const readFrom = existsSync(stateFile) ? stateFile : this.file
-    const existing = readJSON<State & { repairSent?: boolean }>(readFrom)
+    const existing = readJSON<State & { repairSent?: boolean; reviewModels?: ReviewModels }>(readFrom)
     if ((!existing && existsSync(readFrom)) || (existing && existing.version !== 1)) throw new Error('审查轮状态格式无效')
+    this.reviewModels = (readFrom === stateFile && existing?.reviewModels) || { reviewPlayer: options.reviewPlayer, reviewFixer: options.reviewFixer }
+    this.options = { ...options, ...this.reviewModels }
     if (existing) {
       this.pendingFixerMessage = existing.fixer.message
       existing.gateRetries ??= existing.repairSent ? 1 : 0
       delete existing.repairSent
+      delete existing.reviewModels
     }
     this.state = existing ?? {
       version: 1, phase: 'snapshot', date: localDate(new Date()), seeds: [], retries: [], players: [],
@@ -181,7 +205,7 @@ class Round {
   private save(): void {
     const content = JSON.stringify(this.state, null, 2) + '\n'
     if (content !== this.saved) {
-      writeFile(localFile(this.control, 'state.json'), content)
+      writeJSON(localFile(this.control, 'state.json'), { ...this.state, reviewModels: this.reviewModels })
       try { writeFile(localFile(this.dir, 'state.json'), content) } catch { /* The authoritative state is outside this workspace. */ }
       this.saved = content
     }
@@ -195,27 +219,30 @@ class Round {
   }
 
   private advance(phase: ReviewProgress['phase']): void {
+    const previous = this.state.phase
+    const saved = this.saved
     this.state.phase = phase
-    this.save()
+    try { this.save() }
+    catch (error) {
+      if (this.saved === saved) this.state.phase = previous
+      throw error
+    }
   }
 
   async run(): Promise<ReviewResult> {
     try {
       if (this.state.completion) return await this.commit(this.state.completion)
-      if (this.state.result) return this.state.result
+      if (this.state.result) {
+        if (this.state.phase !== 'finished') this.advance('finished')
+        return this.state.result
+      }
       for (const path of [localFile(this.dir, 'reports'), localFile(this.dir, 'sol'), localFile(this.dir, 'players')]) mkdirSync(path, { recursive: true })
       this.signal.throwIfAborted()
+      this.save()
       if (!this.state.workspaceReady && this.services.prepareWorkspace) {
-        try {
-          await this.services.prepareWorkspace(this.dir, this.signal)
-          this.state.workspaceReady = true
-          this.save()
-        } catch (error) {
-          this.signal.throwIfAborted()
-          this.state.result = { ...failure(errorText(error)), notStarted: true }
-          this.advance('finished')
-          return this.state.result
-        }
+        await this.services.prepareWorkspace(this.dir, this.signal)
+        this.state.workspaceReady = true
+        this.save()
       }
       await abortable(this.loadPrivateLabels(), this.signal)
       // Older in-progress rounds may predate the private copies. Take each once
@@ -231,12 +258,12 @@ class Round {
       if (this.state.phase === 'fixing') await this.fixIssues()
       return await this.gate()
     } catch (error) {
-      await this.stopSessions()
+      try { await this.stopSessions() }
+      catch (stopError) { if (this.signal.aborted) throw stopError }
       if (this.signal.aborted) return this.abortResult()
-      const reason = errorText(error)
-      this.state.detail = reason
-      this.save()
-      return this.complete([{ message: reason, files: [] }])
+      this.state.detail = errorText(error)
+      try { this.save() } catch { /* Preserve the original error if the state is still unwritable. */ }
+      throw error
     }
   }
 
@@ -310,6 +337,7 @@ class Round {
     const normalFile = localFile(normal, 'stages.json')
     const stages = await this.stageReport(normal, 'stages.txt', [], '找不到阶段起点清单')
     const failed = await this.stageReport(worst, 'fail-all.txt', ['--fail-all', '--from-stages', normalFile], '未能完成卡死检查')
+    const cases = await this.prepareCases(normalFile)
     const report = readText(localFile(this.reports, 'fail-all.txt')).split(/\r?\n/)
     this.state.missing = report.filter(line => / · 未找到/.test(line)
       && (line.startsWith('从 ') || line.startsWith('结局 ·') || failed.ending?.status !== '找到'))
@@ -317,9 +345,46 @@ class Round {
       ...[0, 1, 2].map((index): PlayerStart => ({ kind: 'experience', index })),
       ...stages.stages.flatMap((row): PlayerStart[] => row.status === '找到' && row.file
         ? [{ kind: 'stage', stage: row.stage, file: localFile(normal, row.file) }] : []),
+      ...cases,
     ]
     this.state.fixer.message = fixerPrompt(this.dir)
     this.advance('playing')
+  }
+
+  private async prepareCases(stages: string): Promise<PlayerStart[]> {
+    try {
+      const destination = localFile(this.reports, 'cases')
+      const file = localFile(destination, 'cases.json')
+      if (!existsSync(file)) {
+        const temporary = scratch(this.reports)
+        try {
+          const out = localFile(temporary.dir, 'cases')
+          const result = await this.command([join(BENCH_DIR, 'cases.mjs'), '--world', this.play, '--out', out, '--stages', stages],
+            temporary.dir, 1_200_000, this.signal, false)
+          this.signal.throwIfAborted()
+          if (!succeeded(result)) throw new Error(processOutput(result) || '案例工具未能运行')
+          if (!['cases.json', 'cases.txt', 'consequences.json'].every(file => existsSync(localFile(out, file)))) {
+            throw new Error('案例报告不完整')
+          }
+          renameSync(out, destination)
+        } finally { temporary.remove() }
+      }
+      if (readText(localFile(destination, 'cases.txt')).split('\n', 1)[0]?.trimEnd() === caseEvidenceWarning) {
+        this.warnCases(caseEvidenceWarning)
+      }
+      const rows = readJSON<CaseRow[]>(file)
+      if (!Array.isArray(rows)) throw new Error('案例清单格式不正确')
+      return caseStarts(rows)
+    } catch (error) {
+      this.signal.throwIfAborted()
+      this.warnCases(`未能生成成对回应 · ${errorText(error)}`)
+      return []
+    }
+  }
+
+  private warnCases(warning: string): void {
+    this.state.casesWarning = warning
+    try { writeFile(localFile(this.reports, 'cases-warning.txt'), warning + '\n') } catch { /* Saved with the round. */ }
   }
 
   private resetCopy(parent: string, path: string): void {
@@ -348,10 +413,12 @@ class Round {
       role: fixer ? 'fixer' : 'player', name, roundDir: this.dir,
       dir: fixer ? this.fix : localFile(this.dir, `players/${name}`),
       model: fixer ? this.options.reviewFixer : this.options.reviewPlayer,
+      alternateModel: fixer ? this.options.reviewPlayer : this.options.reviewFixer,
       roundSignal: this.signal,
       ...(!fixer && {
         playMode: start?.kind === 'experience' ? 'experience' : 'inspect',
         startFile: start?.kind === 'stage' ? start.file : undefined,
+        ...(start?.kind === 'cases' && { caseWho: start.who }),
         assigned: start?.kind === 'branch',
       }),
     }
@@ -433,17 +500,31 @@ class Round {
     const left = limit === null ? null : limit - (this.state[key] ?? 0)
     if (left !== null && left <= 0) return true
     const timer = left === null ? undefined : AbortSignal.timeout(Math.min(2_147_483_647, Math.max(1, Math.ceil(left))))
-    const signal = timer ? AbortSignal.any([timer, this.signal]) : this.signal
+    const clockError = new AbortController()
+    const signal = AbortSignal.any([this.signal, clockError.signal, ...(timer ? [timer] : [])])
     const account = () => {
       const now = performance.now()
       this.state[key] = (this.state[key] ?? 0) + now - last
       last = now
       this.save()
     }
-    const heartbeat = setInterval(account, 1000)
-    try { await work(signal); return timer?.aborted ?? false }
-    catch (error) { this.signal.throwIfAborted(); if (timer?.aborted) return true; throw error }
-    finally { clearInterval(heartbeat); account() }
+    const heartbeat = setInterval(() => {
+      try { account() }
+      catch (error) { clearInterval(heartbeat); clockError.abort(error) }
+    }, 1000)
+    try {
+      await work(signal)
+      clockError.signal.throwIfAborted()
+      return timer?.aborted ?? false
+    } catch (error) {
+      this.signal.throwIfAborted()
+      clockError.signal.throwIfAborted()
+      if (timer?.aborted) return true
+      throw error
+    } finally {
+      clearInterval(heartbeat)
+      if (!clockError.signal.aborted) account()
+    }
   }
 
   private async playLoop(signal: AbortSignal): Promise<void> {
@@ -483,7 +564,7 @@ class Round {
       if (!this.state.end && !capped() && !this.state.players.some(activePlayer) && !this.state.seeds.length && !this.state.retries.length && !this.nextBranch()) {
         // Reconcile notes left by sessions that ended or failed during dispatch.
         await this.updateFrontier(signal)
-        if (!this.nextBranch()) this.state.end = this.state.players.some(row => row.start.retry && row.phase === 'failed')
+        if (!this.nextBranch()) this.state.end = this.state.players.some(row => (row.start.retry || row.start.kind === 'cases') && row.phase === 'failed')
           ? '可派清单已空，部分试玩失败' : '清单已空'
       }
       this.save()
@@ -518,7 +599,7 @@ class Round {
   private unplayed(): string[] {
     const lines = new Map(this.state.frontier.map(line => [line.split(' · ', 1)[0], line]))
     const routeKey = (start: AssignedStart) => start.kind === 'branch' ? start.id
-      : start.kind === 'stage' ? start.stage : `开局路线 ${start.index + 1}`
+      : start.kind === 'stage' ? start.stage : start.kind === 'cases' ? `案例 ${start.name}（${start.who}）` : `开局路线 ${start.index + 1}`
     const completed = new Set(this.state.players.filter(row => row.phase === 'done').map(row => routeKey(row.start)))
     for (const key of completed) lines.delete(key)
     for (const start of [...this.state.seeds, ...this.state.retries,
@@ -526,9 +607,9 @@ class Round {
       const key = routeKey(start)
       if (!completed.has(key) && !lines.has(key)) lines.set(key, `${start.kind === 'stage' ? '阶段 ' : ''}${key} · 未开局`)
     }
-    for (const row of this.state.players.filter(row => row.phase === 'failed' && row.start.retry)) {
+    for (const row of this.state.players.filter(row => row.phase === 'failed' && (row.start.retry || row.start.kind === 'cases'))) {
       const key = routeKey(row.start)
-      lines.set(key, `${lines.get(key) ?? key} · ${row.name} 试玩重试失败：${row.error ?? '未完成'}`)
+      lines.set(key, `${lines.get(key) ?? key} · ${row.name} ${row.start.kind === 'cases' ? '案例会话失败' : '试玩重试失败'}：${row.error ?? '未完成'}`)
     }
     return [...lines.values()]
   }
@@ -604,7 +685,7 @@ class Round {
       if (!succeeded(result)) throw new Error('无法派发分支')
     }
     mkdirSync(dir, { recursive: true })
-    row.message = playerPrompt(dir, this.play, row.start)
+    row.message = playerPrompt(this.dir, this.play, row.start)
     this.save()
     return true
   }
@@ -620,7 +701,7 @@ class Round {
       const turn = this.host.turn(session)
       if (turn.status === 'failed') throw new Error(turn.error)
       const file = localFile(dir, 'session.json')
-      const played = readJSON<{ steps?: unknown[]; ending?: unknown; done?: boolean }>(file)
+      const played = readJSON<{ steps?: unknown[]; ending?: unknown; done?: boolean; cases?: { seen?: number[] } }>(file)
       row.touched = Math.max(row.touched, turn.activity ?? 0, ...['session.json', 'issues.jsonl', 'summary.md'].map(file =>
         lstatSync(localFile(dir, file), { throwIfNoEntry: false })?.mtimeMs ?? 0))
       if (turn.status === 'working') {
@@ -633,7 +714,9 @@ class Round {
         || checkpoint?.data?.facts?.some(fact => typeof fact === 'string' && fact.startsWith('ending(story:main, ending:')))
       const summary = readText(localFile(dir, 'summary.md')).trim()
       const stuck = existsSync(localFile(dir, 'stuck.md'))
-      if (summary && (played?.steps?.[0] || ending || stuck)) {
+      const finished = row.start.kind === 'cases'
+        ? played?.done && (played.cases?.seen?.length ?? 0) >= row.start.count : played?.steps?.[0] || ending || stuck
+      if (summary && finished) {
         await this.stopOne(session)
         row.phase = 'done'
       }
@@ -642,7 +725,9 @@ class Round {
         row.reminder++
         // “note done” closes the bench session. A reminder lets this player continue the same route.
         if (played?.done) writeJSON(file, { ...played, done: false })
-        row.message = continuePlayer(!summary ? '还没写总结' : '还没从指定局面试玩')
+        if (!existsSync(file)) row.message = playerPrompt(this.dir, this.play, row.start)
+        else row.message = row.start.kind === 'cases' ? '这组案例还没看完或还没写总结。用 `bench case` 继续，全部看完后用 `bench note done`。'
+          : continuePlayer(!summary ? '还没写总结' : '还没从指定局面试玩')
         row.touched = Date.now()
         this.save()
         await this.attach(row, row.name, signal)
@@ -655,7 +740,7 @@ class Round {
       row.phase = 'failed'
       row.error = errorText(error)
       if (!this.state.stopWarnings?.includes(row.session ?? '')) await this.releaseBranch(row, signal)
-      if (!row.start.retry) {
+      if (!row.start.retry && row.start.kind !== 'cases') {
         const start = { ...row.start, retry: 1 } as AssignedStart
         if (start.kind === 'branch' && !row.released) {
           const from = localFile(dir, 'checkpoints/0.json')
@@ -816,8 +901,10 @@ class Round {
   }
 
   private async stopSessions(): Promise<void> {
-    const ids = [this.state.fixer.session, ...this.state.players.filter(activePlayer).map(row => row.session)]
-    await Promise.all(ids.flatMap(id => id ? [this.stopOne(id)] : []))
+    const ids = new Set([this.state.fixer.session, ...this.state.players.filter(activePlayer).map(row => row.session), ...this.state.stopWarnings ?? []])
+    const stops = await Promise.allSettled([...ids].flatMap(id => id ? [this.stopOne(id)] : []))
+    const failed = stops.find(stop => stop.status === 'rejected')
+    if (failed) throw failed.reason
   }
 
   private async gate(): Promise<ReviewResult> {
@@ -890,7 +977,7 @@ class Round {
 
   private async loadPrivateLabels(): Promise<void> {
     const configured = this.services.privateLabels
-    this.privateLabels ??= typeof configured === 'function' ? await configured() : configured ?? []
+    this.privateLabels ??= typeof configured === 'function' ? await configured(this.reviewModels) : configured ?? []
   }
 
   private async abortResult(): Promise<ReviewResult> {
@@ -917,13 +1004,14 @@ class Round {
     }
     const rejectedText = changes.length ? feedback({ ...input, merged: false }).text : undefined
     const { text, branchIssues } = feedback(input)
+    const warnings = [...(this.state.stopWarnings ?? []), ...(this.state.casesWarning ? [this.state.casesWarning] : [])]
     const result: ReviewResult = {
       feedbackPath: `records/review-${this.state.date}-r${this.request.round}.md`,
       merged: changes.length > 0, gate: { passed, reasons: problems.map(item => item.message), files: [...new Set(problems.flatMap(item => item.files))] },
       branchIssues,
       ...(kitProblem !== undefined && { notStarted: true }),
       ...(this.state.triageMissing?.length && { triageMissing: this.state.triageMissing }),
-      ...(this.state.stopWarnings?.length && { warnings: this.state.stopWarnings }),
+      ...(warnings.length && { warnings }),
     }
     writeJSON(localFile(this.reports, 'gate.json'), { ...result.gate, issues: problems, unverified })
     const completion: Completion = { version: 3, result, text, ...(changes.length ? {

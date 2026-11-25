@@ -1,3 +1,6 @@
+/*
+ * 定义队伍状态、调度请求及会话宿主接口。
+ */
 import type { ModelRoute, PoolModel } from './pool.ts'
 import type { CheckSummary } from './checks.ts'
 import { DEFAULT_REVIEW_OPTIONS, type ReviewOptions, type ReviewProgress } from '../review/types.ts'
@@ -129,6 +132,8 @@ export interface TeamHost {
   compact?(member: Member, signal: AbortSignal): Promise<void>
   /** Makes the agent live again after a restart; false when its conversation no longer exists. */
   revive(member: Member): Promise<boolean>
+  /** Checks whether an inactive member still has a conversation, without loading an agent. */
+  exists?(member: Member): Promise<boolean>
   /** Puts a message in front of the agent: before its next step when it is working, as a new turn when it is not. */
   deliver(member: Member, text: string): void
   /** Adds a message to what the agent will read next, without waking it. */
@@ -137,6 +142,10 @@ export interface TeamHost {
   sendDurable?(member: Member, text: string, wake: boolean, signal: AbortSignal): Promise<void>
   /** Stops what the agent is doing right now. */
   halt(member: Member): void
+  /** Unloads a member session the host owns, leaving it available to resume. */
+  release?(member: Member): Promise<void>
+  /** Whether the session is loaded. An unloaded member still has idle state. */
+  online?(member: Member): boolean
   state(member: Member): MemberState
   /** Whether an idle member can be woken for another step. */
   ready?(member: Member): Promise<boolean>

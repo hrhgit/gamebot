@@ -587,18 +587,12 @@ testWorlds('石桥的其他过法自动分档，只派发真分叉', ({ director
   assert.equal(fork.kind, 'closed')
   assert.equal(fork.fork, 'options')
   assert.equal(fork.want, undefined)
-  assert.ok(existsSync(join(root, fork.snapshot)))
-  assert.ok(branches.filter(row => row !== fork).every(row => row.snapshot === undefined))
-  assert.deepEqual(readdirSync(join(root, 'snapshots')), [basename(fork.snapshot)])
-  assert.match(output, new RegExp(`之后能做的事不同 · 自动登记分支 ${fork.id}`))
+  assert.ok(branches.every(row => row.snapshot === undefined))
+  assert.equal(existsSync(join(root, 'snapshots')), false)
+  assert.match(output, /之后能做的事不同\r?\n/)
   const queue = ok(run(round, 'frontier', '--round', round))
-  assert.match(queue, /^待派 1 个局面/m)
-  assert.match(queue, new RegExp(fork.id))
-  assert.doesNotMatch(queue, new RegExp(`${retry.id}|${facts.id}`))
-  const other = join(round, 'players', 'p02')
-  const otherScreen = call(other, 'start', '--world', directory, '--from', source)
-  call(other, 'do', optionIn(otherScreen, '付过桥费 / 一块黑面包（自然掷骰）'))
-  assert.doesNotMatch(ok(run(round, 'frontier', '--round', round)), new RegExp(fork.id))
+  assert.match(queue, /^待派 0 个局面/m)
+  assert.doesNotMatch(queue, new RegExp(`${retry.id}|${facts.id}|${fork.id}`))
   const manual = run(root, 'bench', 'note', 'branch', 'unused', '手动登记')
   assert.equal(manual.status, 1)
   assert.match(manual.stderr, /记录命令不认识/)
@@ -620,7 +614,7 @@ testWorlds('在石桥选物子菜单落子，也登记上一级消失的过法',
   assert.deepEqual(hard.option.path.map(choice => choice.label), ['取消', '硬闯'])
 }, [play])
 
-testWorlds('同一步同后果的分档分别记录，走过一种仍可派另一种', ({ directory, encounter, temp }) => {
+testWorlds('同一步同后果的 options 分档分别登记在关口记录', ({ directory, encounter, temp }) => {
   const round = join(temp, 'bridge-same-effect')
   const source = join(temp, 'bridge-same-effect.json')
   writeJSON(source, encounter)
@@ -639,7 +633,7 @@ testWorlds('同一步同后果的分档分别记录，走过一种仍可派另�
   assert.deepEqual(readJSON(join(walked, 'session.json')).steps[0].effect, branchEffect(rows[0].result.diff))
   const queue = ok(run(round, 'frontier', '--round', round))
   assert.doesNotMatch(queue, new RegExp(rows[0].id))
-  assert.match(queue, new RegExp(rows[1].id))
+  assert.doesNotMatch(queue, new RegExp(rows[1].id))
 }, [play])
 
 testWorlds('事实回应试演抛错时仍提交实际动作，留下的快照都有记录', ({ directory, engine, encounter, option, temp }) => {
@@ -648,7 +642,7 @@ testWorlds('事实回应试演抛错时仍提交实际动作，留下的快照�
   const kit = join(temp, 'probe-kit')
   writeJSON(source, encounter)
   mkdirSync(kit)
-  const alternate = execute(engine, encounter, option(encounter, '硬闯'))
+  const alternate = execute(engine, encounter, option(encounter, '硬闯'), { want: 'partial' })
   writeFileSync(join(kit, 'selftest.mjs'), '')
   writeFileSync(join(kit, 'index.mjs'), `
     import { openGame as open } from ${JSON.stringify(new URL('../kit/index.mjs', import.meta.url).href)}
@@ -661,7 +655,7 @@ testWorlds('事实回应试演抛错时仍提交实际动作，留下的快照�
     }
   `)
   const screen = call(root, 'start', '--world', directory, '--from', source, '--kit', kit)
-  const id = optionIn(screen, '付过桥费 / 铜币×3 · 成功')
+  const id = optionIn(screen, '硬闯 · 成功')
   const ref = readJSON(join(root, 'session.json')).screen.refs[id]
   const actual = execute(engine, encounter, ref.option, { want: ref.want, rollAt: ref.rollAt })
   const output = call(root, 'do', id)
@@ -669,8 +663,8 @@ testWorlds('事实回应试演抛错时仍提交实际动作，留下的快照�
   const [step] = readJSON(join(root, 'session.json')).steps
   assert.equal(step.proof, engine.proof(actual.state))
   const rows = readLines(join(root, 'branches.jsonl'))
-  assert.ok(rows.some(row => row.kind === 'closed' && row.fork === 'options'))
-  assert.ok(rows.every(row => row.option.label !== '硬闯'))
+  assert.ok(rows.some(row => row.kind === 'dice' && row.fork === 'place' && row.want === 'failure'))
+  assert.ok(rows.every(row => row.want !== 'partial'))
   assert.deepEqual(readdirSync(join(root, 'snapshots')), rows.flatMap(row => row.snapshot ? [basename(row.snapshot)] : []).sort())
 }, [play])
 
@@ -698,10 +692,8 @@ testWorlds('石桥按关口结果跨会话去重，排除走过的结果并说�
   assert.equal(second.fork, 'place')
   const healthAtSuccess = (state, row) => engine.view(execute(engine, state, row.option, { recorded: row.result }).state).health
   assert.notEqual(healthAtSuccess(encounter, registered), healthAtSuccess(hurt, second))
-  const legacy = otherRows.find(row => row.kind === 'dice' && row.want === 'partial')
-  delete legacy.fork
-  delete legacy.kind
-  writeFileSync(otherLog, otherRows.map(row => JSON.stringify(row)).join('\n') + '\n')
+  const oldPartial = otherRows.find(row => row.kind === 'dice' && row.want === 'partial')
+  appendLine(otherLog, { ...oldPartial, id: '未分档的旧记录', fork: undefined })
   appendLine(join(root, 'branches.jsonl'), { ...registered, id: '错配登记',
     result: { ...registered.result, text: '与真实反馈无关' } })
   appendLine(join(root, 'branches.jsonl'), { ...registered, id: '菜单错配',
@@ -709,7 +701,7 @@ testWorlds('石桥按关口结果跨会话去重，排除走过的结果并说�
   const queue = ok(run(round, 'frontier', '--round', round))
   ok(run(round, 'frontier', '--round', round, '--report'))
   assert.equal(readFileSync(join(round, 'reports/frontier.txt'), 'utf8').trim(), queue.trim())
-  assert.match(queue, /^待派 3 个局面/m)
+  assert.match(queue, /^待派 2 个局面/m)
   assert.match(queue, /和登记时不一致（2 项）\n错配登记 · 硬闯\n菜单错配 · 硬闯/)
   const success = /^(F[\da-f]{16}).*桥头·北岸.*硬闯 · 成功.*2 条同关口结果/m.exec(queue)?.[1]
   const partial = /^(F[\da-f]{16}).*桥头·北岸.*硬闯 · 勉强.*2 条同关口结果/m.exec(queue)?.[1]
@@ -720,7 +712,7 @@ testWorlds('石桥按关口结果跨会话去重，排除走过的结果并说�
   assert.equal(run(round, 'frontier', '--round', round, '--assign', success, 'already-walked').status, 3)
   assert.match(ok(run(round, 'frontier', '--round', round, '--assign', partial, 'next')), /已把局面.*派给 next/)
   const pending = ok(run(round, 'frontier', '--round', round))
-  assert.match(pending, /待派 1 个局面，已派 1 个/)
+  assert.match(pending, /待派 0 个局面，已派 1 个/)
   assert.doesNotMatch(pending, new RegExp(partial))
   const next = readJSON(join(round, 'players', 'next', 'session.json'))
   assert.equal(next.steps.length, 0)
@@ -753,6 +745,220 @@ testWorlds('stages 在三个版本自行找到全部起点，每条路线可逐�
     assert.deepEqual(JSON.parse(JSON.stringify(fromNew.state)), entry.snapshot)
     assert.equal(world.view(fromNew.state).stage, stage.stage)
   }
+})
+
+testWorlds('cases 从阶段起点造条件、保留两侧回应和可打开的快照，并对照作者标记', ({ directory, engine, temp }) => {
+  const copy = join(temp, 'cases-world')
+  const out = join(temp, 'paired-cases')
+  const who = 'char:ferryman'
+  cpSync(directory, copy, { recursive: true })
+  for (const file of readdirSync(join(copy, 'rules')).filter(file => file.endsWith('.json') && file !== 'base.json')) {
+    renameSync(join(copy, 'rules', file), join(copy, 'rules', file + '.unused'))
+  }
+  const start = engine.start(1).state
+  const at = engine.locate(start, who)
+  const rule = (id, conditions, text) => ({ id, who, when: { tick: true }, if: conditions,
+    then: [{ say: '{tell: at($self, loc:wharf_jetty)}', text }] })
+  const same = start.data.facts.find(fact => /^holder\([^,]+, player\)$/.test(fact))
+  assert.ok(same)
+  writeJSON(join(copy, 'rules/cases.json'), [
+    rule('paired', [{ fact: 'case_gate(player)' }, { fact: 'stage(story:main, stage:road)' }], '布置以后，船夫把船靠过来。'),
+    rule('same', [{ fact: same }], '船夫看着这头的水。'),
+    rule('shadowed', [{ fact: same }], '船夫顺手把水桶放下。'),
+    { ...rule('opening', [{ fact: 'not case_intro($self)' }, { fact: `at($self, ${at})` }], '船夫先说了开场话。'),
+      when: { heard: '{greet: $what}' }, then: [{ say: '{greet: at($self, loc:wharf_jetty)}', text: '船夫先说了开场话。' },
+        { now: 'case_intro($self)' }] },
+    { ...rule('greeting', [{ fact: 'case_greeting(player)' }], '船夫认出了这声招呼。'), when: { heard: '{greet: $what}' },
+      meaning: '提醒船夫认出玩家。' },
+  ])
+  writeJSON(join(copy, 'rules/move.json'), { about: '不能挪船夫', rules: [
+    rule('no-move', [{ fact: 'at($self, loc:bridge_span_s)' }], '这里不该试出这句。'),
+  ] })
+  writeJSON(join(copy, 'story/consequences.json'), [{ fact: 'unread' }, { fact: same.match(/item:[\w-]+/)[0] }])
+  start.data.stage = 'road'
+  start.data.facts = start.data.facts.filter(fact => !fact.startsWith('stage(story:main,'))
+  start.data.facts.push('stage(story:main, stage:road)')
+  const stages = join(temp, 'cases-stages.json')
+  writeJSON(stages, { stages: [{ stage: 'road', status: '找到', file: 'cases-road.json' }] })
+  writeJSON(join(temp, 'cases-road.json'), { snapshot: start })
+  ok(run(temp, 'cases', '--world', copy, '--out', out, '--stages', stages))
+  const rows = readJSON(join(out, 'cases.json'))
+  const pair = rows.find(row => row.id === 'paired')
+  assert.equal(pair.category, '成对')
+  assert.equal(pair.stage, 'road')
+  assert.match(pair.on, /布置以后/)
+  assert.doesNotMatch(pair.off, /布置以后/)
+  assert.equal(rows.find(row => row.id === 'shadowed').category, '被抢答')
+  assert.equal(rows.find(row => row.id === 'same').category, '本来就成立')
+  assert.equal(rows.find(row => row.id === 'same').snapshot, undefined)
+  const greeting = rows.find(row => row.id === 'greeting')
+  assert.equal(greeting.category, '成对')
+  assert.match(greeting.on, /认出了这声招呼/)
+  assert.ok(greeting.assumptions.includes('同一个触发先做过一次'))
+  assert.ok(greeting.onPrefixes.length)
+  assert.equal(rows.find(row => row.id === 'no-move').category, '造不出')
+  const file = join(out, pair.snapshot)
+  const saved = readJSON(file).snapshot
+  assert.equal(engine.locate(saved, who), at)
+  assert.equal(engine.view(saved).location, at)
+  assert.match(call(join(temp, 'cases-player'), 'start', '--world', copy, '--from', file), /从快照接续/)
+  assert.match(readFileSync(join(out, 'cases.txt'), 'utf8'), /成对 2 · 本来就成立 2/)
+  const report = readJSON(join(out, 'consequences.json'))
+  assert.deepEqual(report.unread.map(row => row.fact), ['unread'])
+  assert.deepEqual(report.unchanged.map(row => row.fact), [])
+  assert.deepEqual(report.unmarked.map(row => row.fact), ['case_gate', 'case_greeting'])
+  const round = join(temp, 'cases-round'), player = join(round, 'players/p01')
+  assert.match(call(player, 'start', '--world', copy, '--cases', join(out, 'cases.json'), '--who', who), /案例会话开始.*2 组/)
+  assert.match(run(player, 'bench', 'scene').stderr, /案例会话请用 case 或 note/)
+  assert.match(call(player, 'case'), /案例 1\/2.*布置以后/s)
+  const show = call(player, 'case')
+  assert.match(show, /案例 2\/2.*规则含义 · 提醒船夫认出玩家。.*假设.*先做过一次.*认出了这声招呼/s)
+  assert.ok(greeting.onPrefixes.every(prefix => !show.includes(prefix)))
+  for (const side of ['成立', '不成立']) {
+    const [, id] = new RegExp(`条件${side}时 · ([a-f0-9]+-[a-z0-9]+)`).exec(show)
+    assert.match(call(player, 'note', 'issue', id, '船夫的招呼', `记录条件${side}时的原文`), /已记问题/)
+    if (side === '成立') assert.match(call(player, 'note', 'good', id, '亮点', '这里回得好。'), /已记亮点/)
+  }
+  const [entry] = readLines(join(player, 'issues.jsonl'))
+  assert.match(call(player, 'note', 'same', entry.id, '同意'), /已附议/)
+  assert.match(call(player, 'case'), /已全部看完/)
+  assert.match(call(player, 'case', '1'), /案例 1\/2/)
+  assert.match(call(player, 'note', 'done', '看完了。'), /会话已结束/)
+  ok(run(round, 'verify', '--round', round, '--world', copy))
+  assert.deepEqual(readJSON(join(round, 'verify.json')).issues.map(issue => issue.status), ['相同', '相同'])
+  const grouped = join(out, 'grouped.json'), groupedPlayer = join(temp, 'grouped-player')
+  writeJSON(grouped, [pair, { ...pair, who: 'item:coin', name: '铜币' }, greeting])
+  assert.match(call(groupedPlayer, 'start', '--world', copy, '--cases', grouped, '--who', `item:coin, ${who}`),
+    /案例会话开始 · 铜币、格里姆 · 3 组/)
+  assert.match(call(groupedPlayer, 'case'), /案例 1\/3 · 铜币/)
+  assert.match(call(groupedPlayer, 'case'), /案例 2\/3 · 格里姆/)
+  const last = call(groupedPlayer, 'case')
+  assert.match(last, /案例 3\/3 · 格里姆.*认出了这声招呼/s)
+  const [, ref] = /条件成立时 · ([a-f0-9]+-[a-z0-9]+)/.exec(last)
+  call(groupedPlayer, 'note', 'issue', ref, '合并案例', '核对最后一组的快照。')
+  assert.match(readLines(join(groupedPlayer, 'issues.jsonl'))[0].result.text, /认出了这声招呼/)
+  const different = join(out, 'different.json'), descriptionPlayer = join(temp, 'description-player')
+  writeJSON(different, [{ ...greeting, off: greeting.on, onPrefixes: ['这边的描写。'], offPrefixes: ['那边的描写。'] }])
+  call(descriptionPlayer, 'start', '--world', copy, '--cases', different, '--who', who)
+  const difference = call(descriptionPlayer, 'case')
+  assert.match(difference, /这边的描写。.*那边的描写。/s)
+  assert.doesNotMatch(difference, /两边的回应一字不差/)
+  rmSync(join(copy, 'story/consequences.json'))
+  const without = join(temp, 'cases-without-author-marks')
+  assert.match(ok(run(temp, 'cases', '--world', copy, '--out', without, '--stages', stages)), /成对 2/)
+  assert.equal(readJSON(join(without, 'consequences.json')), '没有作者标记')
+}, [play])
+
+testWorlds('cases 挂不上引擎时在报告开头提醒，全部案例只计为认不出', ({ directory, temp }) => {
+  const copy = join(temp, 'cases-unattached-world'), out = join(temp, 'cases-unattached-report')
+  cpSync(directory, copy, { recursive: true })
+  const file = join(copy, 'engine/game.mjs'), source = readFileSync(file, 'utf8')
+  assert.match(source, /this\.compiled\b/)
+  writeFileSync(file, source.replace(/\bthis\.compiled\b/g, 'this.gameRules'))
+  const warning = '检查工具挂不上游戏引擎，这一轮的案例都认不出是哪条规则答的'
+  assert.equal(ok(run(temp, 'cases', '--world', copy, '--out', out)).trim(), warning)
+  assert.equal(readFileSync(join(out, 'cases.txt'), 'utf8').split('\n')[0], warning)
+  const rows = readJSON(join(out, 'cases.json'))
+  assert.ok(rows.length && rows.every(row => row.category === '认不出' && row.reason === warning && !row.snapshot && !row.offSnapshot))
+  assert.equal(existsSync(join(out, 'snapshots')), false)
+}, [play])
+
+const review4 = resolve(bench, '../../../team/review/r4/play')
+test('cases 核对原有条件、保护嵌套条件、辨认物品地点和重试的真正反应', {
+  skip: !existsSync(join(review4, 'engine/game.mjs')) && '缺少第 4 轮冻结副本',
+}, async () => {
+  const copy = join(temp, 'case-evidence-world'), out = join(temp, 'case-evidence-out')
+  cpSync(review4, copy, { recursive: true })
+  for (const file of readdirSync(join(copy, 'rules')).filter(file => file.endsWith('.json') && file !== 'base.json')) {
+    renameSync(join(copy, 'rules', file), join(copy, 'rules', file + '.unused'))
+  }
+  const engine = await openWorld(copy), start = engine.start(1).state
+  const fact = value => ({ fact: value }), tick = { tick: true }, heard = { heard: '{greet: $what}' }
+  const reply = text => ({ say: '{tell: at(player, loc:inn)}', text })
+  const rule = (id, who, when, conditions, ...then) => ({ id, who, when, if: conditions, then })
+  const at = who => engine.locate(start, who)
+  const coin = fact('holder(item:coin, player)')
+  const where = who => fact(`at($self, ${at(who)})`)
+  const needed = fact('needed_for_answer(player)'), opened = fact('not already_opened($self)')
+  const sameText = '这就是原本该由神父那一条规则说给玩家听的话。';
+  writeJSON(join(copy, 'rules/cases.json'), [
+    rule('any-ready', 'loc:wharf_jetty', tick, [{ any: [fact('any_extra(player)'), coin] }], reply('渡口的风从船底过。')),
+    rule('not-ready', 'loc:inn', tick, [needed, { not: { all: [needed, fact('never_added(player)')] } }], reply('桌下仍有空位。')),
+    rule('protected', 'char:ferryman', tick, [needed, { not: { all: [needed, { all: [where('char:ferryman'), coin] }] } }], reply('船夫拍了拍船板。')),
+    rule('book-at-night', 'item:old_chronicle', { saw: 'player: read(on=$self)' },
+      [{ compare: 'hour', of: 'world', op: '>=', to: 20 }, fact('holder(item:torch, player)')],
+      reply('夜里只能借火光看清字。'), { now: 'read_at_night(player)' }),
+    rule('place-with-rope', 'loc:cathedral', { saw: 'player: wait(at=$self)' },
+      [fact('holder(item:rope_coil, player)')], reply('绳子被放在长椅上。')),
+    rule('opening-clears', 'char:innkeeper', heard, [where('char:innkeeper'), opened],
+      reply('先让她说完。'), { now: 'not needed_for_answer(player)' }, { now: 'already_opened($self)' }),
+    rule('cleared', 'char:innkeeper', heard, [needed], reply('这一句需要之前的条件。')),
+    rule('opening-persists', 'char:old_priest', heard, [where('char:old_priest'), opened], reply('他还在念。')),
+    rule('wrong-owner', 'char:old_priest', heard, [needed], reply(sameText)),
+    rule('echo', at('char:old_priest'), tick, [{ compare: 'hour', of: 'world', op: '>=', to: 10 }], reply(sameText)),
+    rule('opening-leaves', 'char:watchman', heard, [where('char:watchman'), opened],
+      reply('守卫说完就走。'), { do: '$self: move(to=loc:inn)' }),
+    rule('cannot-repeat', 'char:watchman', heard, [needed], reply('守卫应该回答。')),
+    rule('equal', 'loc:square_west', tick, [fact('even_reply(player)')], reply('石板还是湿的。')),
+    rule('equal-fallback', 'loc:square_west', tick, [], reply('石板还是湿的。')),
+    rule('mixed', 'loc:square_east', tick, [fact('mixed_reply(player)')], reply('石板还是湿的。')),
+    rule('mixed-shadowed', 'loc:square_east', tick, [fact('mixed_reply(player)')], reply('这句轮不到。')),
+    rule('mixed-fallback', 'loc:square_east', tick, [], reply('石板还是湿的。')),
+  ])
+  writeJSON(join(copy, 'story/consequences.json'), [{ fact: 'even_reply' }, { fact: 'mixed_reply' }])
+  ok(run(temp, 'cases', '--world', copy, '--out', out))
+  const rows = new Map(readJSON(join(out, 'cases.json')).map(row => [row.id, row]))
+  assert.equal(rows.get('any-ready').category, '本来就成立')
+  assert.deepEqual(rows.get('any-ready').changedFacts, [])
+  assert.deepEqual(rows.get('not-ready').changedFacts, ['needed_for_answer(player)'])
+  assert.equal(rows.get('protected').category, '成对')
+  assert.deepEqual(rows.get('protected').changedFacts, ['needed_for_answer(player)', 'holder(item:coin, player)'])
+  assert.equal(rows.get('book-at-night').category, '成对')
+  assert.match(rows.get('book-at-night').on, /夜里只能借火光/)
+  assert.equal(rows.get('place-with-rope').category, '成对')
+  assert.match(rows.get('cleared').reason, /条件已不成立/)
+  assert.equal(rows.get('wrong-owner').category, '被抢答')
+  assert.match(rows.get('wrong-owner').on, new RegExp(sameText))
+  assert.equal(rows.get('cannot-repeat').category, '被抢答')
+  assert.match(rows.get('cannot-repeat').reason, /第二次无法/)
+  const report = readJSON(join(out, 'consequences.json'))
+  assert.equal(rows.get('mixed').category, '成对')
+  assert.equal(rows.get('mixed-shadowed').category, '被抢答')
+  assert.deepEqual(report.unchanged.map(row => row.fact), ['even_reply'])
+  const unmarked = report.unmarked.map(row => row.fact)
+  assert.ok(unmarked.includes('item:torch') && unmarked.includes('item:rope_coil'))
+  assert.ok(!unmarked.includes('holder'))
+})
+
+testWorlds('检查模式在遭遇中预览带着火把才有的过法', ({ directory, encounter, temp }) => {
+  const copy = join(temp, 'torch-world')
+  cpSync(directory, copy, { recursive: true })
+  const file = join(copy, 'behaviors/foes_world.json')
+  const data = readJSON(file)
+  data.encounters['char:bridge_troll'].push({
+    label: '举火把过桥', does: 'wave_torch', shown_when: { fact: 'holder(item:torch, $actor)' },
+    text: '火把一亮，巨魔让开了。',
+  })
+  writeJSON(file, data)
+  const snapshot = join(temp, 'torch-snapshot.json')
+  writeJSON(snapshot, encounter)
+  const player = join(temp, 'torch-player')
+  const show = call(player, 'start', '--world', copy, '--from', snapshot)
+  assert.match(show, /物品过法预览[\s\S]*带着火把 · 举火把过桥\s+火把一亮，巨魔让开了。/)
+  assert.equal((show.match(/带着火把 · 付过桥费/g) ?? []).length, 1)
+  assert.deepEqual(readJSON(join(player, 'checkpoints/0.json')).data.facts, encounter.data.facts)
+  assert.doesNotMatch(call(join(temp, 'torch-experience'), 'start', '--world', copy, '--from', snapshot,
+    '--mode', 'experience'), /物品过法预览/)
+}, [play])
+
+test('cases 把无法读取的规则记进报告并正常退出', () => {
+  const world = join(temp, 'bad-cases-world')
+  const out = join(temp, 'bad-cases-out')
+  mkdirSync(join(world, 'rules'), { recursive: true })
+  writeFileSync(join(world, 'rules/broken.json'), '{')
+  assert.match(ok(run(temp, 'cases', '--world', world, '--out', out)), /未生成案例.*broken\.json/)
+  assert.deepEqual(readJSON(join(out, 'cases.json')), [])
+  assert.equal(readJSON(join(out, 'consequences.json')), '没有作者标记')
 })
 
 testWorlds('stages --fail-all 的每条路线只走失败和标明的最差可达分档', async ({ directory, engine, encounter, temp }) => {

@@ -1,6 +1,6 @@
 /** Everything the team's runtime says to the agents. Each text is read by an agent while it works. */
 
-import type { Branch, BranchSubmission, Line } from './types.ts'
+import type { Branch, BranchSubmission, Line, TeamOptions } from './types.ts'
 import { show } from './activity.ts'
 
 /** Marks a message as coming from the runtime, not from another agent and not from the owner. */
@@ -9,7 +9,7 @@ export const SYSTEM_TAG = '【系统】'
 export const fromPeer = (from: string, toAll: boolean): string => `【${from} 对${toAll ? '所有人' : '你'}说】`
 
 /** Standing text in each agent's system prompt. */
-export function charter(id: string, parent?: string): string {
+export function charter(id: string, parent?: string, limits?: Pick<TeamOptions, 'waitMaxMinutes' | 'maxSamples' | 'maxPlaytestPlayers'>): string {
   return [
     '# 你所在的队伍',
     '',
@@ -35,6 +35,7 @@ export function charter(id: string, parent?: string): string {
       '如果你用 team_playtest 请玩家试玩，先看完这次所有玩家的反馈，处理其中需要修改的地方，再用 team_rest 送验。送验后会另派玩家验收你的支线。',
       `你是 ${parent} 的分身，负责写完一条支线。写完后用 team_rest 把它交出来：会有人只凭你写的入口，按玩家的走法把这条支线实际走一遍。走得完、是一段完整的事、够丰富，就算写完，之后你停下休息，不会再被定时叫起；这条支线以后有问题时会有人直接来找你。没过会把意见交给你，改完再交。这条支线的去向是“以后影响主线”或“直接通向结局”时，要用 team_tell 和管主线那一段的成员说好怎么接。这条支线要拓展世界观或地图时，先用 team_tell 和其他成员商量。`,
     ] : []),
+    ...(limits ? ['', `team_wait 最多等 ${limits.waitMaxMinutes} 分钟；player_reaction 一次最多问 ${limits.maxSamples} 次；team_playtest 一次最多派 ${limits.maxPlaytestPlayers} 位玩家。`] : []),
   ].join('\n')
 }
 
@@ -97,10 +98,8 @@ export const BRANCH_TEXT = {
   playtestBeforeRest: '支线还未送验。请先看完你派出的试玩反馈，处理需要修改的地方，然后再用 team_rest 送验。',
   unavailable: '现在不能用这个工具，稍后再试。',
   invalidSubmission: '写明入口、去向、涉及的对象和四项分类（长度、走法、分段方式、收场后的回响）。以后影响主线或直接通向结局的支线，还要写清影响或结局。',
-  interrupted: '这次交出来的支线还没走完，接着做时可以再交。',
+  submitted: '交上去了，这一轮到这里结束。没过会把意见发给你。',
   resubmit: '这次提交没有走完。接着做时，请用 team_rest 再交一次。',
-  passed: '走过了：走得完，是一段完整的事，也够丰富。你现在可以停下休息了。',
-  resting: '这条支线先收在这里。你现在可以停下休息了。',
 }
 
 export const BRANCH_DESTINATIONS = ['独立', '以后影响主线', '直接通向结局'] as const
@@ -129,20 +128,20 @@ export const TOOL_TEXT = {
   tell: '直接对一个成员或所有成员说话。对方正在工作时，这段话会插到它的下一步之前，它不用停下手上的事就能看到；对方停着时会把它叫起来处理。用来商量分工、交接、提醒、提问、告知你改了大家共用的东西。对方只看得到你写的这段话，所以写完整：涉及的文件写路径，要对方做什么或回答什么写明白。',
   tellTo: '对方的编号，例如 a2；写 all 表示对所有其他成员说',
   tellText: '要说的话',
-  wait: (limit: number): string => [
+  wait: [
     '停下来等别人回话。等的时候你这一轮不会结束，也不会被当成闲着而被叫起。',
     '有人用 team_tell 对你说话（不管是不是你等的那个人），这个工具就带着那段话返回；那段话只出现在这里，不会再送来一次。',
-    `最多等 ${limit} 分钟，到时还没人对你说话就返回，告诉你没等到。`,
+    '等到上限还没人对你说话就返回，告诉你没等到。上限写在队伍说明里。',
     '适合的情况：你问了别人一个问题、请别人交一样东西或做完一件事，接下来要用它，而手里没有别的事可做。手里还有别的事时先做别的：对方的话会在你下一步之前插进来。',
     '对方也在等你时会直接返回并告诉你，这时先把你要说的话说出来。',
   ].join('\n'),
   waitFrom: '在等谁的话：成员编号（例如 a2）、主人，或者 all 表示谁都行。这一项让别人在 team_list 里看到你在等谁；谁的话先到都会让等待结束。',
-  waitMinutes: (limit: number): string => `最多等几分钟，默认 ${limit}，不能超过 ${limit}`,
+  waitMinutes: '最多等几分钟。不填就等到上限，超过上限按上限算。',
   fork: '分出一个分身去写一条支线。分身带着你到此刻为止的全部记忆，从这一刻起是一个独立的成员，专门负责把这条支线写完；你继续做自己的事。想到一条值得写的支线、而自己手上还有别的事时用。',
   forkBrief: '这条支线是什么：大致的起因、会牵扯到谁和哪些地方、打算怎么收场、是哪一种去向。分身和你有同样的记忆，不用重复背景，写清楚这条支线本身。',
   createPeer: '邀请一个和你同级的正式成员，从空白会话开始，长期负责一个创作方向。新成员和你共享工作目录，也能邀请同事和派分身。你可以继续手上的创作。',
   peerBrief: '写给新成员的第一条消息。它从空白会话读到这份简报，请说明它可以从哪件事写起，给出理解这件事所需的背景和相关文件。',
-  rest: '这条支线写完了，把它交出来并停下休息。交出后会有人只凭你在这里写的入口，按玩家的走法把这条支线实际走一遍，看三件事：走不走得完；是不是一段完整的事（有起因、有经过、有它自己的收场）；够不够丰富。这个工具会等到走完才返回。过了你就停下休息，不再被定时叫起，这条支线以后有问题会有人直接找你。没过会把意见返回给你，改完再交。',
+  rest: '这条支线写完了，把它交出来并停下休息。交出后会有人只凭你在这里写的入口，按玩家的走法把这条支线实际走一遍，看三件事：走不走得完；是不是一段完整的事（有起因、有经过、有它自己的收场）；够不够丰富。交出后这一轮就结束。没过会把意见发给你，改完再交；过了你就停下休息，不再被定时叫起，这条支线以后有问题会有人直接找你。',
   restEntry: '玩家怎么碰上这条支线：在哪儿、对谁或对什么做什么。写到一个没看过你工作的人照着能走进去。',
   restDestination: '这条支线的去向：独立（结束了什么都不影响）、以后影响主线（当下结束，留下的东西以后影响主线或结局）、直接通向结局（走到头游戏结束）。',
   restImpact: '去向不是“独立”时必填：影响落在主线的哪一处、怎么看得出来；或者通向哪个结局。',
@@ -158,10 +157,10 @@ export const TOOL_TEXT = {
     '它只是一个工具，不是队伍成员，不记得任何事，也不会主动做任何事。',
   ].join('\n'),
   playerPrompt: '交给它的全部内容',
-  playerSamples: (limit: number): string => `独立地问几次，默认 1，最多 ${limit}。各次互相看不到，用来看反应有多分散。`,
+  playerSamples: '独立地问几次，默认 1，上限写在队伍说明里。各次互相看不到，用来看反应有多分散。',
   playtest: '请几位玩家真正把游戏玩一遍。他们不知道你的设计，只用玩家能用的办法，玩你此刻的世界（取一份副本）。要几分钟；报告好了会作为消息送到你这里，你可以先做别的。',
   playtestFocus: '想让他们试什么、看什么，一两句。可以空着，空着就是从头玩。',
-  playtestPlayers: (limit: number): string => `几位玩家，默认 1，最多 ${limit}。各玩各的，互相看不到。`,
+  playtestPlayers: '几位玩家，默认 1，上限写在队伍说明里。各玩各的，互相看不到。',
   playtestStarted: (n: number, sequence: number): string => `已派出 ${n} 位玩家（试玩 ${sequence}）。报告好了会送到你这里。`,
   playtestPending: '上一次试玩还没回来。',
   playtestExhausted: '这一小时的试玩已经用完了。',

@@ -68,7 +68,7 @@ export function branchEffect(diff) {
     diff.health ? Math.sign(diff.health[1] - diff.health[0]) : 0]
 }
 
-export const isFork = fork => ['stage', 'place', 'options'].includes(fork)
+export const isFork = fork => fork === 'stage' || fork === 'place'
 
 export function branchActions(engine, state) {
   const view = engine.view(state)

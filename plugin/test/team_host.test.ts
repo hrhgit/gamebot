@@ -1,3 +1,6 @@
+/*
+ * 验证队伍 dsh 适配器、成员持有、分支派生和试玩工具隔离。
+ */
 import assert from 'node:assert/strict'
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, realpathSync, rmSync, writeFileSync } from 'node:fs'
 import type { IncomingMessage, ServerResponse } from 'node:http'
@@ -5,10 +8,11 @@ import { tmpdir } from 'node:os'
 import { basename, dirname, join } from 'node:path'
 import { createInterface } from 'node:readline'
 import { PassThrough, Readable } from 'node:stream'
+import { setTimeout as sleep } from 'node:timers/promises'
 import { test } from 'node:test'
 import { Context } from '@deepseek-ai/cordis'
 import { agentEvents, installModelSelection } from '@deepseek-ai/dsh-agent'
-import type { Agent, ModelSelection } from '@deepseek-ai/dsh-agent'
+import type { Agent, CreateAgentOptions, ModelSelection, ResumeAgentOptions } from '@deepseek-ai/dsh-agent'
 import { createUserMessage } from '@deepseek-ai/dsh-llm'
 import type { GenerateOptions, StreamChunk, UserMessage } from '@deepseek-ai/dsh-llm'
 import { SessionId, type SessionEvent } from '@deepseek-ai/dsh-session'
@@ -19,7 +23,15 @@ import { mountTeam } from '../src/dsh/team_host.ts'
 import { compactMember } from '../src/dsh/member_compaction.ts'
 import { cleanupPlaytest, runPlaytestPlayer } from '../src/dsh/playtest_player.ts'
 import { runBranchReviewer } from '../src/dsh/branch_reviewer.ts'
-import { DEFAULT_TEAM_OPTIONS } from '../src/team/index.ts'
+import { DEFAULT_TEAM_OPTIONS, type Member, type Team, type TeamHost } from '../src/team/index.ts'
+import { BRANCH_TEXT } from '../src/team/prompts.ts'
+import { openRoleModels } from '../src/team/role_models.ts'
+
+import { publishHandle } from './agent_fixture.ts'
+
+const resolvedPreset = { async resolve(id?: string) { return { id: id ?? 'standard' } }, async mount() {} }
+const teamHost = (team: Team) => (team as unknown as { host: TeamHost }).host
+type Cleanup = () => void | Promise<void>
 
 test('team model edits leave a running request alone, and the next admitted step hides the route notice', async t => {
   const dir = mkdtempSync(join(tmpdir(), 'gamebot-team-host-'))
@@ -28,13 +40,20 @@ test('team model edits leave a running request alone, and the next admitted step
   const b = { provider: 'two', model: 'beta' }
   let selected: ModelSelection = a
   const queued: UserMessage[] = []
+  let charterText = ''
+  const masks: unknown[] = []
+  const inputRoutes: ModelSelection[] = []
   const fake = {
-    id: 's-a1', ctx: { on: events.on, systemPrompt: { section() {} }, tools: { restrict() {}, register() {} } },
+    id: 's-a1', ctx: { on: events.on, systemPrompt: { section({ text }: { text: string }) { charterText = text; return () => {} } }, tools: {
+      get: () => ({}),
+      restrict(mask: unknown) { masks.push(mask); return () => {} },
+      register() { assert.fail('new members already inherit their tools') },
+    } },
     status: 'idle' as Agent['status'],
     session: { append() {}, requestHeader: () => ({ config: a }) },
     model: { current: () => selected, select: (route: ModelSelection) => { selected = route } },
-    inbox: { splice: (_target: string, _at: number, _count: number, messages: UserMessage[]) => queued.unshift(...messages) },
-    steer() {},
+    inbox: { nextStep: [], nextTurn: [], splice: (_target: string, _at: number, _count: number, messages: UserMessage[]) => queued.unshift(...messages) },
+    steer() {}, cancel() {}, async whenIdle() {},
   }
   const agent = fake as unknown as Agent
   const dispatch = agentEvents(events, agent)
@@ -45,38 +64,69 @@ test('team model edits leave a running request alone, and the next admitted step
   const step = { turn: 2, step: 1, signal, messages: [message] }
   const baseline = await dispatch.waterfall('agent/pre-step', { ...step, modelSelection: b }, enter)
   assert.equal(baseline.kind === 'enter' && baseline.messages.at(-1)?.source.kind, 'model-selection')
-  const cleanup: Array<() => void> = [stopNotice]
-  t.after(() => {
-    for (const stop of cleanup.reverse()) stop()
+  const cleanup: Cleanup[] = [stopNotice]
+  t.after(async () => {
+    for (const stop of cleanup.reverse()) await stop()
     rmSync(dir, { recursive: true, force: true })
   })
   const ctx = {
-    workspaceRegistry: { async create() { return { id: 'world' } } },
-    sessionController: { async create() { return { sessionId: fake.id } }, async resolveAgent() { return { agent } } },
-    llm: { async resolveModelInfo() { return {} } },
+    root: events, extend() { return this },
+    workspaceRegistry: { async create(path: string) { return { id: 'world', path, async attachSession() {} } } },
+    agents: { get: (id: string) => fake.id === id ? agent : undefined, async create({ sessionId, meta }: CreateAgentOptions) {
+      assert.equal(meta?.agentPreset, 'gamebot-member')
+      fake.id = sessionId
+      return publishHandle(events, agent, 'create')
+    } },
+    sessions: { async flush() { return true } },
+    llm: {
+      async resolveModelInfo() { return { reasoning: { efforts: [{ id: 'high', name: 'High' }] } } },
+      async *stream({ provider, model, reasoningEffort }: GenerateOptions): AsyncGenerator<StreamChunk> {
+        inputRoutes.push({ provider, model, reasoningEffort })
+        yield { type: 'finish', reason: { kind: 'stop' } }
+      },
+    },
     on: events.on,
-    effect: (apply: () => () => void) => cleanup.push(apply()),
-    get: () => undefined,
+    effect: (apply: () => Cleanup) => cleanup.push(apply()),
+    get: (name: string) => name === 'agentPresets' ? { ...resolvedPreset, composedPreset: () => 'gamebot-member' } : undefined,
     logger: { info() {}, warn() {} },
   } as unknown as Context
   const mounted = await mountTeam(ctx, {
     provider: 'helper', agentPool: [a, b], agentEffort: 'high', digestModel: 'd', playerModel: 'p', toolEffort: 'high',
     fallbackRestMs: 60_000, permission: 'workspace-write', hiddenTools: [], workspaceTitle: 'world', callTimeoutMs: 100, maxTokens: 0,
-  }, { ...DEFAULT_TEAM_OPTIONS, dir, workDir: join(dir, 'world'), initialAgents: 1 })
+  }, { ...DEFAULT_TEAM_OPTIONS, dir, workDir: join(dir, 'world'), initialAgents: 1, waitMaxMinutes: 13, maxSamples: 7, maxPlaytestPlayers: 4 })
   await mounted.team.start()
+  assert.ok(charterText.endsWith('team_wait 最多等 13 分钟；player_reaction 一次最多问 7 次；team_playtest 一次最多派 4 位玩家。'))
+  assert.deepEqual(masks[0], { deny: ['team_rest'] })
   type Handler = Parameters<WebServerLike['register']>[0]['handler']
   let handle: Handler | undefined
   const server: WebServerLike = { register(route) { handle = route.handler; return () => {} } }
-  registerHttp(server, {} as Parameters<typeof registerHttp>[1], () => undefined, {}, mounted)
+  registerHttp(server, () => undefined, mounted)
   async function request(method: string, route: string, payload?: unknown) {
-    const req = Object.assign(Readable.from(payload === undefined ? [] : [Buffer.from(JSON.stringify(payload))]), { url: `/gamebot/api/team/${route}`, method })
+    const path = route.startsWith('/') ? route : `/gamebot/api/team/${route}`
+    const req = Object.assign(Readable.from(payload === undefined ? [] : [Buffer.from(JSON.stringify(payload))]), { url: path, method })
     let status = 0
     let raw = ''
     const response = { writeHead(code: number) { status = code }, end(text: string) { raw = text } }
     await handle!(req as unknown as IncomingMessage, response as unknown as ServerResponse)
     return { status, data: JSON.parse(raw) }
   }
+  assert.equal((await request('GET', '/gamebot/api/state')).status, 404)
   assert.deepEqual((await request('GET', 'models')).data.assignments, { a1: a })
+  const defaults = mounted.roleModels.read().models
+  assert.deepEqual((await request('GET', 'model-options?provider=one&model=alpha')).data.efforts, [{ id: 'high', name: 'High' }])
+  assert.equal((await request('POST', 'role-models', { role: 'playerReaction', model: { ...a, effort: 'unsupported' } })).status, 400)
+  const edits = await Promise.all([
+    request('POST', 'role-models', { role: 'reviewPlayer', model: { ...b, effort: 'high' } }),
+    request('POST', 'role-models', { role: 'playerReaction', model: { ...a, effort: '' } }),
+  ])
+  assert.deepEqual(edits.map(edit => edit.status), [200, 200])
+  const savedRoles = (await request('GET', 'state')).data.settings.roles
+  assert.deepEqual(savedRoles.models.memberPlaytest, { ...b, effort: 'high' })
+  assert.deepEqual(openRoleModels(join(dir, 'role_models.json'), defaults, async () => [], assert.fail).read(), savedRoles)
+  assert.equal(await mounted.team.player('试一下', 1, signal), '（空回答）')
+  assert.deepEqual(inputRoutes, [{ ...a, reasoningEffort: undefined }])
+  const reset = await request('POST', 'role-models', { role: 'reviewPlayer', reset: true })
+  assert.deepEqual(reset.data.models.memberPlaytest, defaults.memberPlaytest)
   fake.status = 'running'
   assert.equal((await request('POST', 'models', { models: [] })).status, 400)
   const edited = await request('POST', 'models', { models: [{ ...a, enabled: false }, b] })
@@ -128,19 +178,108 @@ test('team model edits leave a running request alone, and the next admitted step
   assert.equal(checked.data.checks.baseError, '无法在工作目录沙箱内运行基础检查')
 })
 
+test('a member still on the old preset moves onto gamebot-member in place when it is revived', async t => {
+  const dir = mkdtempSync(join(tmpdir(), 'gamebot-team-migrate-'))
+  const a = { provider: 'one', model: 'alpha' }
+  let preset = 'standard'
+  let events = new Context()
+  const registered = new Set<string>()
+  const appended: unknown[][] = []
+  const recomposed: string[] = []
+  const fake = {
+    id: 's-a1', status: 'idle' as Agent['status'],
+    ctx: {
+      on: (...args: Parameters<Context['on']>) => events.on(...args),
+      systemPrompt: { section() { return () => {} } },
+      tools: {
+        // Once on gamebot-member, the preset itself provides the member tools.
+        get: (name: string) => registered.has(name) || (preset === 'gamebot-member' && name === 'team_list') ? {} : undefined,
+        register(definition: ToolDefinition) { registered.add(definition.name); return () => registered.delete(definition.name) },
+        restrict() { return () => {} },
+      },
+    },
+    session: { append: (...args: unknown[]) => appended.push(args), requestHeader: () => ({ config: a }) },
+    model: { current: () => a, select() {} },
+    inbox: { nextStep: [], nextTurn: [], splice() {} }, steer() {}, inject() {}, cancel() {}, async whenIdle() {},
+    held: 0,
+    async runMaintenance(job: (signal: AbortSignal) => Promise<void>) {
+      if (fake.status !== 'idle') throw new Error('busy')
+      fake.held++
+      return job(new AbortController().signal)
+    },
+  }
+  const agent = fake as unknown as Agent
+  const presets = {
+    ...resolvedPreset,
+    composedPreset: () => preset,
+    async recompose(scope: unknown, id: string) {
+      assert.equal(scope, fake.ctx)
+      recomposed.push(id)
+      preset = id
+      return { id }
+    },
+  }
+  const cleanup: Cleanup[] = []
+  const stopAll = async () => { for (const stop of cleanup.splice(0).reverse()) await stop() }
+  t.after(async () => { await stopAll(); rmSync(dir, { recursive: true, force: true }) })
+  const mount = async () => mountTeam({
+    root: events, extend() { return this },
+    workspaceRegistry: { async create(path: string) { return { id: 'world', path, async attachSession() {} } } },
+    agents: { get: (id: string) => fake.id === id ? agent : undefined, async create({ sessionId }: CreateAgentOptions) {
+      fake.id = sessionId
+      return publishHandle(events, agent, 'create')
+    } },
+    llm: { async resolveModelInfo() { return {} } },
+    on: (...args: Parameters<Context['on']>) => events.on(...args),
+    effect: (apply: () => Cleanup) => cleanup.push(apply()),
+    get: (name: string) => name === 'agentPresets' ? presets : undefined,
+    sessions: { async flush() { return true } },
+    logger: { info() {}, warn() {} },
+  } as unknown as Context, {
+    provider: 'helper', agentPool: [a], agentEffort: 'high', digestModel: 'd', playerModel: 'p', toolEffort: 'high',
+    fallbackRestMs: 60_000, permission: 'workspace-write', hiddenTools: [], workspaceTitle: 'world', callTimeoutMs: 100, maxTokens: 0,
+  }, { ...DEFAULT_TEAM_OPTIONS, dir, workDir: join(dir, 'world'), initialAgents: 1 })
+
+  // The first run stands in for a member created before the presets: its tools are installed at runtime,
+  // and while it is busy it is not moved.
+  fake.status = 'running'
+  await (await mount()).team.start()
+  assert.ok(registered.has('team_list'))
+  assert.deepEqual(recomposed, [])
+  await stopAll()
+  assert.equal(registered.size, 0)
+
+  fake.status = 'idle'
+  events = new Context()
+  await (await mount()).team.start()
+  assert.equal(fake.held, 1, 'the move runs while the agent is held as maintenance')
+  assert.deepEqual(recomposed, ['gamebot-member'])
+  assert.deepEqual(appended.filter(([type]) => type === 'agent-preset/selected'), [['agent-preset/selected', { agentPreset: 'gamebot-member' }]])
+  assert.equal(registered.size, 0, 'after the move the member uses the tools its preset carries')
+})
+
 test('dsh adapter forks at the current event, isolates the temporary reviewer and admits owner input to a resting fork', async t => {
   const dir = mkdtempSync(join(tmpdir(), 'gamebot-fork-host-'))
   const events = new Context()
   const route: ModelSelection = { provider: 'test', model: 'test-model' }
   const workspaces = new Map<string, string>()
   const agents = new Map<string, ReturnType<typeof makeAgent>>()
-  const cleanup: Array<() => void> = []
+  const cleanup: Cleanup[] = []
   let flushed: Agent['session'] | undefined
-  let forkArgs: unknown
+  let forkArgs: CreateAgentOptions | undefined
+  let primaryId = ''
+  let forkId = ''
+  let peerId = ''
+  let reviewerId = ''
+  let failFork = false
+  const actions: string[] = []
+  const parentEvents = Array.from({ length: 20 }, (_, seq) =>
+    ({ type: 'team-fixture/event', seq, time: seq, data: { seq } } as unknown as SessionEvent))
+  const parentCwd = join(dir, 'parent-cwd')
   let verdictToolTested = false
   const titles = new Map<string, string>()
   t.after(async () => {
-    for (const stop of cleanup.reverse()) stop()
+    for (const stop of cleanup.reverse()) await stop()
     const target = realpathSync(dir)
     assert.equal(dirname(target), realpathSync(tmpdir()))
     assert.match(basename(target), /^gamebot-fork-host-/)
@@ -154,19 +293,19 @@ test('dsh adapter forks at the current event, isolates the temporary reviewer an
     const replayed: UserMessage[] = []
     const fake = {
       id, status: 'idle' as Agent['status'],
-      session: { header: { id }, seq: 18, append: (type: string, value: unknown) => policies.push([type, value]) },
+      session: { header: { id, cwd }, seq: 18, append: (type: string, value: unknown) => policies.push([type, value]) },
       model: { current: () => route, select() {} },
-      inbox: { splice: (_where: string, _index: number, _count: number, messages: UserMessage[]) => replayed.push(...messages) },
+      inbox: { nextStep: replayed, nextTurn: [], splice: (_where: string, _index: number, _count: number, messages: UserMessage[]) => replayed.push(...messages) },
       ctx: {
-        on: events.on, systemPrompt: { section() {} },
+        on: events.on, systemPrompt: { section() { return () => {} } },
         tools: { register(definition: ToolDefinition) {
           tools.push(definition.name)
           definitions.set(definition.name, definition)
           return () => {}
-        }, guard() { return () => {} },
-          restrict(mask: unknown) { if (reviewer) assert.deepEqual(mask, { allow: [] }) } },
+        }, get(name: string) { return definitions.get(name) }, guard() { return () => {} },
+          restrict(mask: unknown) { if (reviewer) assert.deepEqual(mask, { allow: [] }); return () => {} } },
       },
-      inject() {},
+      inject() {}, async whenIdle() {}, cancel() {},
       steer() {
         if (!reviewer) return
         fake.status = 'running'
@@ -175,7 +314,7 @@ test('dsh adapter forks at the current event, isolates the temporary reviewer an
           const dispatch = agentEvents(events, agent)
           try {
             const tool = definitions.get('branch_verdict')!
-            const exec = { signal: new AbortController().signal } as ToolRunContext
+            const exec = { agent, signal: new AbortController().signal } as ToolRunContext
             const verdict = { pass: true, walkable: true, complete: true, rich: true, notes: '走到了收场。' }
             const attempt = join(cwd, 'b1', '1')
             const session = join(attempt, 'player', 'session.json')
@@ -204,32 +343,46 @@ test('dsh adapter forks at the current event, isolates the temporary reviewer an
     return { agent, tools, definitions, policies, replayed }
   }
   const ctx = {
-    on: events.on, effect: (apply: () => () => void) => cleanup.push(apply()),
-    get: (service: string) => service === 'sessionTitle'
+    root: events, extend() { return this },
+    on: events.on, effect: (apply: () => Cleanup) => cleanup.push(apply()),
+    get: (service: string) => service === 'agentPresets' ? resolvedPreset : service === 'sessionTitle'
       ? { rename(session: { header: { id: string } }, title: string) { titles.set(session.header.id, title) } }
-      : undefined,
+      : service === 'sessionQuery' ? { async observeSession(id: string) {
+        assert.equal(id, primaryId)
+        assert.equal(flushed, agents.get(primaryId)!.agent.session)
+        return { header: { id, cwd: parentCwd }, events: parentEvents, projections: { values: { agentPreset: 'parent-preset' } },
+          [Symbol.dispose]() { actions.push('observation released') } }
+      } } : undefined,
     logger: { info() {}, warn() {} },
     llm: { async resolveModelInfo() { return {} } },
     sessions: { async flush(session: Agent['session']) { flushed = session; return true } },
-    workspaceRegistry: { async create(cwd: string) {
-      const id = String(workspaces.size + 1)
-      workspaces.set(id, cwd)
-      return { id }
-    } },
-    sessionController: {
-      async create({ workspaceId }: { workspaceId: string }) {
-        const id = workspaceId === '1' ? (agents.has('a1-session') ? 'a2-session' : 'a1-session') : 'review-session'
-        agents.set(id, makeAgent(id, workspaces.get(workspaceId)!, workspaceId !== '1'))
-        return { sessionId: id }
+    workspaceRegistry: {
+      async create(cwd: string) {
+        const workspaceId = String(workspaces.size + 1)
+        workspaces.set(workspaceId, cwd)
+        return { id: workspaceId, path: cwd, async attachSession(id: string) {
+          actions.push(`attach:${workspaceId}:${id}`)
+          if (failFork && id === forkId) throw new Error('attach failed')
+        } }
       },
-      async fork(request: unknown) {
-        assert.equal(flushed, agents.get('a1-session')!.agent.session)
-        forkArgs = request
-        agents.set('b1-session', makeAgent('b1-session', workspaces.get('1')!))
-        return { sessionId: 'b1-session' }
+      async archiveSession(id: string, options: unknown) {
+        assert.deepEqual(options, { stopActivity: true })
+        actions.push(`archive:${id}`)
       },
-      async resolveAgent(id: string) { return { agent: agents.get(id)!.agent } },
     },
+    agents: { get: (id: string) => agents.get(id)?.agent, async create(input: CreateAgentOptions) {
+      const id = input.sessionId
+      const reviewer = input.meta?.agentPreset === 'gamebot-player'
+      if (reviewer) reviewerId = id
+      else if (input.seed) { forkId = id; forkArgs = input }
+      else if (primaryId) peerId = id
+      else primaryId = id
+      const agent = makeAgent(id, input.meta!.cwd!, reviewer)
+      // The resting fork's inbox contains pending input, so the owner can still wake the same live agent.
+      if (input.seed && !failFork) agent.replayed.push(createUserMessage({ content: [{ type: 'text', text: '旧输入' }], source: { kind: 'user' } }))
+      agents.set(id, agent)
+      return publishHandle(events, agent.agent, 'create', () => { actions.push(`dispose:${id}`) })
+    } },
   } as unknown as Context
   const { team } = await mountTeam(ctx, {
     provider: 'test', agentPool: [route], agentEffort: 'high', digestModel: 'd', playerModel: 'p', toolEffort: 'high',
@@ -238,30 +391,44 @@ test('dsh adapter forks at the current event, isolates the temporary reviewer an
   await team.start()
   await team.checkNow()
   assert.match(await team.fork('a1', '渡口的旧铃'), /b1/)
-  assert.deepEqual(forkArgs, { sessionId: 'a1-session', atSeq: 17 })
-  const fork = agents.get('b1-session')!
-  assert.ok(agents.get('a1-session')!.tools.includes('team_fork'))
-  assert.ok(agents.get('a1-session')!.tools.includes('team_playtest'))
+  assert.deepEqual(forkArgs?.meta, { cwd: parentCwd, isSeeded: true, agentPreset: 'parent-preset' })
+  assert.equal(forkArgs?.inheritedEventCount, 18)
+  assert.deepEqual(forkArgs?.seed?.slice(0, 18), parentEvents.slice(0, 18))
+  assert.deepEqual(forkArgs?.seed?.slice(18), [{ seq: 18, time: 17, type: 'session/end-seed', data: { inherited: true } }])
+  assert.deepEqual(actions.slice(-2), ['observation released', `attach:1:${forkId}`])
+  const fork = agents.get(forkId)!
+  assert.ok(agents.get(primaryId)!.tools.includes('team_fork'))
+  assert.ok(agents.get(primaryId)!.tools.includes('team_playtest'))
   assert.ok(fork.tools.includes('team_rest'))
   assert.ok(fork.tools.includes('team_playtest'))
   assert.ok(!fork.tools.includes('team_fork'))
   const signal = new AbortController().signal
   assert.ok(!fork.tools.includes('team_create_peer'))
-  const invite = agents.get('a1-session')!.definitions.get('team_create_peer')!
-  assert.match(String(await invite.execute({ brief: '写河对岸的村子' }, { signal } as ToolRunContext)), /a2 已加入/)
-  const peer = agents.get('a2-session')!
+  const primary = agents.get(primaryId)!
+  const invite = primary.definitions.get('team_create_peer')!
+  assert.match(String(await invite.execute({ brief: '写河对岸的村子' }, { agent: primary.agent, signal } as ToolRunContext)), /a2 已加入/)
+  const peer = agents.get(peerId)!
   assert.ok(peer.tools.includes('team_create_peer') && peer.tools.includes('team_fork'))
   assert.ok(!peer.tools.includes('team_rest'))
-  assert.equal(team.memberOfSession('a2-session')?.id, 'a2')
-  assert.match(await team.rest('b1', { entry: '去渡口', destination: '独立', involves: '船夫' }, signal), /走过了/)
+  assert.equal(team.memberOfSession(peerId)?.id, 'a2')
+  const rest = fork.definitions.get('team_rest')!
+  assert.equal(await rest.execute({
+    entry: '去渡口', destination: '独立', involves: '船夫',
+    length: '短支线', route: '单线到底', pacing: '一次处理完', aftermath: '当场收束',
+  }, { agent: fork.agent, signal } as ToolRunContext), BRANCH_TEXT.submitted)
+  const restingFork = () => team.status().members.find(member => member.id === 'b1')!
+  for (let index = 0; index < 400 && !restingFork().resting; index++) await sleep(5)
+  assert.equal(restingFork().branchConclusion, 'passed')
   assert.equal(verdictToolTested, true)
   assert.match(readFileSync(join(dir, 'branch-reviews', 'b1', '1', 'transcript.txt'), 'utf8'), /在渡口把旧铃交给了船夫/)
-  const reviewer = agents.get('review-session')!
+  const reviewer = agents.get(reviewerId)!
   assert.equal(workspaces.get('2'), join(dir, 'branch-reviews'))
-  assert.equal(titles.get('review-session'), 'b1 · 第 1 次试玩')
+  assert.equal(titles.get(reviewerId), 'b1 · 第 1 次试玩')
   assert.deepEqual(reviewer.tools, ['branch_bench_help', 'branch_bench', 'branch_verdict'])
   assert.deepEqual(reviewer.policies[0], ['sandbox/mode', { mode: 'read-only' }])
-  assert.equal(team.memberOfSession('review-session'), undefined)
+  assert.equal(team.memberOfSession(reviewerId), undefined)
+  assert.deepEqual(actions.slice(-2), [`archive:${reviewerId}`, `dispose:${reviewerId}`])
+  await nextTick()
   const step = async (text: string) => {
     const message = createUserMessage({ content: [{ type: 'text', text }], source: { kind: 'user' } })
     return agentEvents(events, fork.agent).waterfall('agent/pre-step',
@@ -272,6 +439,10 @@ test('dsh adapter forks at the current event, isolates the temporary reviewer an
   assert.equal(team.status().members.find(member => member.id === 'b1')!.resting, true)
   assert.equal((await step('主人直接交代一件事')).kind, 'enter')
   assert.equal(team.status().members.find(member => member.id === 'b1')!.resting, false)
+  failFork = true
+  const parent = team.roster().find(member => member.id === 'a1')!
+  await assert.rejects(teamHost(team).fork!(parent, { ...parent, id: 'failed-fork' }, signal), /attach failed/)
+  assert.deepEqual(actions.slice(-3), [`attach:1:${forkId}`, `archive:${forkId}`, `dispose:${forkId}`])
 })
 
 for (const situation of ['played', 'blocked at opening', 'blocked en route']) test(
@@ -329,7 +500,7 @@ for (const situation of ['played', 'blocked at opening', 'blocked en route']) te
     },
   } as unknown as Agent
   async function play() {
-    const exec = { signal: t.signal } as ToolRunContext
+    const exec = { agent, signal: t.signal } as ToolRunContext
     const input = { text: '把旧铃交给了船夫。' }
     assert.equal(await tools.get('branch_bench_help')!.execute({}, exec), '审查台')
     assert.equal(await tools.get('branch_bench')!.execute({ args: ['start', '--world', 'other', '--mode', 'inspect'] }, exec),
@@ -385,9 +556,12 @@ for (const situation of ['played', 'blocked at opening', 'blocked en route']) te
     return { stdin, stdout, done, collected: {}, terminate() { wire.close() }, async waitForExit() { await done; return true } }
   } }
   const ctx = {
-    on: events.on, get: (name: string) => name === 'sandbox' ? sandbox : subprocess,
+    root: events, extend() { return this },
+    on: events.on, effect() {}, logger: { warn() {} },
+    sessions: { async flush() { retired.push('flush'); return true } },
+    get: (name: string) => ({ agentPresets: resolvedPreset, sandbox, subprocess })[name as 'agentPresets' | 'sandbox' | 'subprocess'],
     workspaceRegistry: {
-      async create() { return { id: 'workspace', sessionIds: [] } },
+      async create(path: string) { return { id: 'workspace', path, sessionIds: [], async attachSession() {} } },
       async archiveSession(id: string, options: unknown) {
         assert.deepEqual(options, { stopActivity: true })
         assert.equal(dropped, true)
@@ -397,41 +571,30 @@ for (const situation of ['played', 'blocked at opening', 'blocked en route']) te
       },
       async delete(id: string) { retired.push(id); return true },
     },
-    sessionController: { async create() { return { sessionId: session.header.id } }, async resolveAgent() { return { agent } } },
+    agents: { async create({ sessionId, meta }: CreateAgentOptions) {
+      assert.equal(meta?.agentPreset, 'gamebot-player')
+      session.header.id = sessionId
+      Object.assign(agent, { id: sessionId })
+      return publishHandle(events, agent, 'create', () => { retired.push('dispose') })
+    } },
+    // Also let the old source reach its cleanup, for the regression check.
+    sessionController: { async create({ agentPreset }: { agentPreset: string }) {
+      assert.equal(agentPreset, 'gamebot-player')
+      return { sessionId: session.header.id }
+    }, async resolveAgent() { return { agent } } },
   } as unknown as Context
   await runPlaytestPlayer(ctx, { dir, benchDir, worldDir, signal: t.signal, prompt: '试玩',
     async prepare(path) { assert.equal(path, players); prepared = true },
   }, model, 'medium')
   assert.equal(confined, true)
   assert.deepEqual([...tools.keys()], ['branch_bench_help', 'branch_bench', 'playtest_report'])
+  assert.equal(await tools.get('branch_bench_help')!.execute({}, { agent, signal: t.signal } as ToolRunContext), '这个工具在这里不可用。')
   assert.equal(guardCheck.every(Boolean), true)
   assert.deepEqual(selected, { provider: model.provider, model: model.model, reasoningEffort: model.effort })
-  assert.deepEqual(retired, [session.header.id, 'workspace'])
+  assert.deepEqual(retired, [session.header.id, 'workspace', 'flush', 'dispose'])
   assert.equal(readFileSync(join(dir, 'report.md'), 'utf8'),
     (situation === 'played' ? '' : '玩家走不下去了。\n\n') + '把旧铃交给了船夫。')
   assert.match(readFileSync(join(dir, 'transcript.txt'), 'utf8'), /我已经走到了渡口/)
-})
-
-test('playtest archives the session and unregisters the workspace when cancelled during session creation', async () => {
-  const abort = new AbortController()
-  const retired: string[] = []
-  const ctx = {
-    workspaceRegistry: {
-      async create() { return { id: 'workspace', sessionIds: [] } },
-      async archiveSession(id: string, options: unknown) {
-        assert.deepEqual(options, { stopActivity: true })
-        retired.push(id)
-      },
-      async delete(id: string) { retired.push(id); return true },
-    },
-    sessionController: {
-      async create() { abort.abort(); return { sessionId: 'created-session' } },
-      async resolveAgent() { throw new Error('must not resolve a cancelled player') },
-    },
-  } as unknown as Context
-  const request = { dir: 'unused', worldDir: 'unused', benchDir: 'unused', prompt: '试玩', signal: abort.signal }
-  await assert.rejects(runPlaytestPlayer(ctx, request, DEFAULT_TEAM_OPTIONS.reviewPlayer, 'medium'), { name: 'AbortError' })
-  assert.deepEqual(retired, ['created-session', 'workspace'])
 })
 
 test('branch review grants its exclusive workspace before registration, while a cancelled member playtest never grants', async () => {
@@ -439,11 +602,12 @@ test('branch review grants its exclusive workspace before registration, while a 
     const abort = new AbortController()
     const steps: string[] = []
     const ctx = {
+      get: (name: string) => name === 'agentPresets' ? { async resolve(id: string) { return { id } } } : undefined,
       workspaceRegistry: {
         async create() { steps.push('workspace'); abort.abort(); return { id: 'workspace', sessionIds: [] } },
         async archiveSession() {}, async delete() { return true },
       },
-      sessionController: { async create() { throw new Error('a cancelled player must not open a session') } },
+      agents: { async create() { assert.fail('a cancelled player must not open a session') } },
     } as unknown as Context
     const base = { dir: 'attempt', benchDir: 'unused', prompt: '试玩', signal: abort.signal,
       async prepare(dir: string) { steps.push(`prepare ${dir}`) } }
@@ -558,4 +722,347 @@ test('aborting a native compaction releases maintenance without waiting for a st
   assert.equal(idle, true)
   assert.equal(closeRequested, true)
   assert.equal(listener, undefined)
+})
+
+async function memberSessions(t: import('node:test').TestContext, initialAgents = 1, savedMembers?: Member[]) {
+  const dir = mkdtempSync(join(tmpdir(), 'gamebot-owned-member-'))
+  const cwd = join(dir, 'world')
+  const events = new Context()
+  const cleanup: Cleanup[] = []
+  const actions: string[] = []
+  const routes = { provider: 'test', model: 'member' }
+  const creations = new Map<string, CreateAgentOptions>()
+  const idleChecks: string[] = []
+  const missing = new Set<string>()
+  const online = new Map<string, ReturnType<typeof makeAgent>>()
+  const control = {
+    failAttach: false,
+    beforeResume: undefined as ((id: string) => Promise<void>) | undefined,
+    beforeDispose: undefined as (() => Promise<void>) | undefined,
+    beforeFlush: undefined as (() => Promise<void>) | undefined,
+  }
+  function makeAgent(id: string) {
+    const restrictions = new Set<unknown>()
+    const fake = {
+      id, status: 'idle', session: { header: { id, cwd }, seq: 1, append() {} },
+      inbox: {
+        nextStep: [] as UserMessage[], nextTurn: [] as UserMessage[],
+        splice(target: 'next-step' | 'next-turn', start: number, count: number, messages: UserMessage[]) {
+          return (target === 'next-step' ? this.nextStep : this.nextTurn).splice(start, count, ...messages)
+        },
+      },
+      model: { current: () => routes, select() {} },
+      ctx: { on: events.on, systemPrompt: { section() { return () => {} } }, tools: {
+        get: () => ({}),
+        restrict(mask: unknown) { restrictions.add(mask); return () => { restrictions.delete(mask) } },
+      } },
+      steer({ content }: UserMessage) { actions.push(`deliver:${id}:${content[0]!.type === 'text' ? content[0]!.text : ''}`) },
+      inject(input: UserMessage) {
+        fake.inbox.nextStep.push(input)
+        actions.push(`inject:${id}:${input.content[0]!.type === 'text' ? input.content[0]!.text : ''}`)
+      },
+      async whenIdle() { idleChecks.push(id) },
+      cancel() { actions.push(`halt:${id}`) },
+    }
+    return { agent: fake as unknown as Agent, inbox: fake.inbox, restrictions }
+  }
+
+  async function open(id: string, source: 'create' | 'resume', setup?: CreateAgentOptions['setup']) {
+    if (source === 'resume') await control.beforeResume?.(id)
+    const fake = makeAgent(id)
+    await setup?.(fake.agent.ctx, fake.agent)
+    online.set(id, fake)
+    actions.push(`${source}:${id}`)
+    return publishHandle(events, fake.agent, source, async () => {
+      actions.push(`disposing:${id}`)
+      await control.beforeDispose?.()
+      online.delete(id)
+      actions.push(`disposed:${id}`)
+    })
+  }
+  const pathname = join(dir, 'team')
+  const observation: { values: { agentPreset?: string } } = { values: { agentPreset: 'recorded-preset' } }
+  if (savedMembers) {
+    mkdirSync(pathname, { recursive: true })
+    writeFileSync(join(pathname, 'state.json'), JSON.stringify({ members: savedMembers, next: 2, nextBranch: 3, digests: {} }))
+  }
+  const ctx = {
+    workspaceRegistry: {
+      async create(path: string) { return { id: 'world', path, async attachSession(id: string) {
+        actions.push(`attach:${id}`)
+        if (control.failAttach) throw new Error('attach failed')
+      } } },
+      async archiveSession(id: string, options: unknown) {
+        assert.deepEqual(options, { stopActivity: true })
+        actions.push(`archive:${id}`)
+      },
+    },
+    agents: {
+      get: (id: string) => online.get(id)?.agent,
+      create(options: CreateAgentOptions) {
+        creations.set(options.sessionId, options)
+        return open(options.sessionId, 'create', options.seed ? options.setup : undefined)
+      },
+      resume: ({ resumeSessionId, setup }: ResumeAgentOptions) => open(resumeSessionId, 'resume', setup),
+    },
+    // The old implementation can still start and halt normally in the regression check.
+    sessionController: {
+      async create() { const { agent } = await open(`legacy-${online.size + 1}`, 'create'); return { sessionId: agent.id } },
+      async resolveAgent(id: string) { return { agent: online.get(id)!.agent } },
+    },
+    get(name: string) {
+      if (name === 'agentPresets') return {
+        ...resolvedPreset, composedPreset: () => 'gamebot-member',
+        async mount(_scope: Context, preset: string) { actions.push(`mount:${preset}`) },
+      }
+      if (name === 'sessionQuery') return { async observeSession(id: string) {
+        actions.push(`observe:${id}`)
+        if (missing.has(id)) throw Object.assign(new Error('no such session'), { code: 'SESSION_QUERY_SESSION_NOT_FOUND' })
+        const events = [{ seq: 0, time: 0, type: 'fixture/input', data: {} }]
+        return { header: { id, cwd }, events, projections: observation, [Symbol.dispose]() { actions.push(`unobserve:${id}`) } }
+      } }
+    },
+    sessions: { async flush(session: Agent['session']) {
+      actions.push(`flush:${session.header.id}`)
+      await control.beforeFlush?.()
+      return true
+    } },
+    root: events, extend() { return this },
+    on: events.on, effect: (apply: () => Cleanup) => cleanup.push(apply()),
+    logger: { info() {}, warn() {} },
+    llm: { async resolveModelInfo() { return {} } },
+  } as unknown as Context
+  const { team } = await mountTeam(ctx, {
+    provider: 'test', agentPool: [routes], agentEffort: 'high', digestModel: 'd', playerModel: 'p', toolEffort: 'high',
+    fallbackRestMs: 60_000, permission: 'workspace-write', hiddenTools: [], workspaceTitle: 'world', callTimeoutMs: 100, maxTokens: 0,
+  }, { ...DEFAULT_TEAM_OPTIONS, dir: pathname, workDir: cwd, initialAgents })
+  const unload = async () => { for (const stop of cleanup.splice(0).reverse()) await stop() }
+  t.after(async () => {
+    await unload()
+    rmSync(dir, { recursive: true, force: true })
+  })
+  async function webAgent(id: string) {
+    const fake = makeAgent(id)
+    online.set(id, fake)
+    await agentEvents(events, fake.agent).serial('agent/created', { source: 'resume' })
+    return fake.agent
+  }
+  return { team, host: teamHost(team), online, actions, unload, control, webAgent, idleChecks, creations, observation, missing, events, routes }
+}
+
+const inboxMessage = (text: string) => createUserMessage({ content: [{ type: 'text', text }], source: { kind: 'user' } })
+const nextTick = () => new Promise<void>(resolve => setImmediate(resolve))
+
+test('stopping a team releases each owned member after halt and delivery resumes it', async t => {
+  const { team, host, online, actions } = await memberSessions(t, 2)
+  await team.start()
+  await nextTick()
+  const roster = team.roster()
+  assert.equal(roster.length, 2)
+  const member = roster[0]!
+  const original = online.get(member.session)
+  team.stop()
+  await nextTick()
+  for (const { session } of roster) {
+    const halt = actions.indexOf(`halt:${session}`)
+    const flush = actions.indexOf(`flush:${session}`)
+    const unload = actions.indexOf(`disposed:${session}`)
+    assert.ok(halt >= 0 && halt < flush && flush < unload, `expected halt, flush and disposal for ${session}`)
+  }
+  assert.equal(online.size, 0)
+  assert.equal(host.state(member), 'idle')
+  host.deliver(member, '新消息')
+  await nextTick()
+  assert.notEqual(online.get(member.session), original)
+  assert.deepEqual(actions.slice(-5), [
+    `observe:${member.session}`, `unobserve:${member.session}`, 'mount:recorded-preset', `resume:${member.session}`,
+    `deliver:${member.session}:新消息`,
+  ])
+})
+
+test('release and delivery serialize while the old member unloads', async t => {
+  const { team, host, online, actions, control } = await memberSessions(t)
+  await team.start()
+  await nextTick()
+  const member = team.roster()[0]!
+  const original = online.get(member.session)
+  const entered = Promise.withResolvers<void>()
+  const proceed = Promise.withResolvers<void>()
+  control.beforeDispose = async () => { entered.resolve(); await proceed.promise }
+  const released = host.release!(member)
+  try {
+    host.deliver(member, '同时投递')
+    await entered.promise
+    assert.equal(actions.some(action => action.endsWith(':同时投递')), false)
+  } finally { proceed.resolve() }
+  await released
+  await nextTick()
+  const disposed = actions.indexOf(`disposed:${member.session}`)
+  const resumed = actions.indexOf(`resume:${member.session}`)
+  const delivered = actions.indexOf(`deliver:${member.session}:同时投递`)
+  assert.ok(disposed >= 0 && disposed < resumed && resumed < delivered)
+  assert.ok(online.has(member.session))
+  assert.notEqual(online.get(member.session), original)
+})
+
+test('release leaves borrowed web agents and pending inbox input in place', async t => {
+  const { team, host, online, actions, webAgent, control } = await memberSessions(t)
+  await team.start()
+  const member = team.roster()[0]!
+  const owned = online.get(member.session)!
+  owned.inbox.nextTurn.push(inboxMessage('queued followup'))
+  await host.release!(member)
+  assert.equal(online.get(member.session), owned)
+  assert.equal(actions.includes(`flush:${member.session}`), false)
+
+  owned.inbox.nextTurn.length = 0
+  control.beforeFlush = async () => { owned.inbox.nextStep.push(inboxMessage('arrived while flushing')) }
+  await host.release!(member)
+  assert.equal(online.get(member.session), owned)
+  assert.equal(actions.includes(`disposed:${member.session}`), false)
+
+  control.beforeFlush = undefined
+  owned.inbox.nextStep.length = 0
+  await host.release!(member)
+  const borrowed: Member = { ...member, session: 'web-session' }
+  const web = await webAgent(borrowed.session)
+  assert.equal(await host.revive(borrowed), true)
+  await host.release!(borrowed)
+  assert.equal(online.get(borrowed.session)?.agent, web)
+  assert.equal(actions.some(action => action.includes(borrowed.session)), false)
+})
+
+test('member create failure archives before unloading, and plugin teardown awaits all owned handles', async t => {
+  const { team, host, online, actions, unload, control } = await memberSessions(t, 2)
+  control.failAttach = true
+  await assert.rejects(host.create('unattached'), /attach failed/)
+  const id = actions[0]!.slice('create:'.length)
+  assert.deepEqual(actions, [`create:${id}`, `attach:${id}`, `archive:${id}`, `flush:${id}`, `disposing:${id}`, `disposed:${id}`])
+  control.failAttach = false
+  await team.start()
+  const ids = team.roster().map(member => member.session)
+  const proceed = Promise.withResolvers<void>()
+  control.beforeDispose = () => proceed.promise
+  const closing = unload()
+  try {
+    await nextTick()
+    assert.equal(online.size, 2)
+    for (const id of ids) assert.ok(actions.includes(`disposing:${id}`))
+  } finally { proceed.resolve() }
+  await closing
+  assert.equal(online.size, 0)
+  for (const id of ids) assert.ok(actions.includes(`disposed:${id}`))
+})
+
+test('member release retains the pre-step gate and tool restrictions while flushing', async t => {
+  const { team, host, online, control, events, routes } = await memberSessions(t)
+  await team.start()
+  await nextTick()
+  const member = team.roster()[0]!
+  const owned = online.get(member.session)!
+  const activeRestrictions = [...owned.restrictions]
+  assert.ok(activeRestrictions.length > 0)
+  t.mock.method(team, 'canStep', () => false)
+  const entered = Promise.withResolvers<void>()
+  const proceed = Promise.withResolvers<void>()
+  control.beforeFlush = async () => { entered.resolve(); await proceed.promise }
+  const release = host.release!(member)
+  try {
+    await entered.promise
+    const result = await agentEvents(events, owned.agent).waterfall('agent/pre-step', {
+      turn: 1, step: 1, signal: t.signal, messages: [], modelSelection: routes,
+    }, async () => ({ kind: 'enter', messages: [] }))
+    assert.equal(result.kind, 'reject')
+    assert.deepEqual([...owned.restrictions], activeRestrictions)
+  } finally {
+    proceed.resolve()
+    await release
+  }
+  assert.equal(online.has(member.session), false)
+  assert.equal(owned.restrictions.size, 0)
+})
+
+for (const kind of ['deliver', 'sendDurable'] as const) {
+  test(`stop keeps a queued ${kind} in the inbox without waking the member`, async t => {
+    const { team, host, online, actions } = await memberSessions(t)
+    await team.start()
+    await nextTick()
+    const member = team.roster()[0]!
+    const message = '停队前刚发出的消息'
+    const sent = kind === 'deliver' ? host.deliver(member, message) : host.sendDurable!(member, message, true, t.signal)
+    team.stop()
+    await sent
+    await host.release!(member)
+    const inbox = online.get(member.session)?.inbox.nextStep
+    assert.equal(actions.includes(`deliver:${member.session}:${message}`), false)
+    assert.equal(actions.includes(`inject:${member.session}:${message}`), true)
+    assert.ok(inbox?.some(input => input.content[0]?.type === 'text' && input.content[0].text === message))
+  })
+}
+
+test('stop covers members whose resume is still in flight', async t => {
+  const { team, host, online, actions, control, idleChecks } = await memberSessions(t, 2)
+  await team.start()
+  await nextTick()
+  const [receiving, reviving] = team.roster()
+  await Promise.all([host.release!(receiving!), host.release!(reviving!)])
+  idleChecks.length = 0
+  const entered = Promise.withResolvers<void>()
+  const proceed = Promise.withResolvers<void>()
+  const resumes = new Set<string>()
+  control.beforeResume = async id => {
+    resumes.add(id)
+    if (resumes.size === 2) entered.resolve()
+    await proceed.promise
+  }
+  const message = '恢复中收到的消息'
+  host.deliver(receiving!, message)
+  const revive = host.revive(reviving!)
+  try {
+    await entered.promise
+    assert.equal(online.size, 0)
+    team.stop()
+  } finally { proceed.resolve() }
+  await revive
+  await nextTick()
+  assert.equal(actions.includes(`deliver:${receiving!.session}:${message}`), false)
+  assert.ok(actions.includes(`inject:${receiving!.session}:${message}`))
+  assert.ok(idleChecks.includes(receiving!.session), 'stop also attempts release of the member with queued input')
+  assert.equal(online.has(receiving!.session), true, 'queued input keeps the owned agent available')
+  assert.ok(actions.lastIndexOf(`disposed:${reviving!.session}`) > actions.lastIndexOf(`resume:${reviving!.session}`))
+  assert.equal(online.has(reviving!.session), false)
+})
+
+test('starting the team checks resting conversations without loading them', async t => {
+  const born = new Date().toISOString()
+  const awake: Member = { id: 'a1', session: 'main-session', born }
+  const resting: Member = { id: 'b1', session: 'resting-session', born, parent: 'a1', branch: { id: 'b1', brief: '渡口', state: 'resting' } }
+  const missingFork: Member = { id: 'b2', session: 'missing-session', born, parent: 'a1', branch: { id: 'b2', brief: '旧铃', state: 'failed' } }
+  const { team, online, actions, missing } = await memberSessions(t, 1, [awake, resting, missingFork])
+  missing.add(missingFork.session)
+  await team.start()
+  assert.ok(actions.includes(`resume:${awake.session}`))
+  assert.deepEqual(actions.filter(action => action.endsWith(`:${resting.session}`)), [
+    `observe:${resting.session}`, `unobserve:${resting.session}`,
+  ])
+  assert.ok(actions.includes(`observe:${missingFork.session}`))
+  assert.deepEqual([...online.keys()], [awake.session])
+  assert.equal(team.memberOfSession(resting.session)?.id, resting.id)
+  assert.equal(team.memberOfSession(missingFork.session), undefined)
+  assert.match(team.status().log.join('\n'), /b2 left the team: its conversation no longer exists/)
+
+  team.tell('主人', 'b1', '醒来看看渡口。')
+  await nextTick()
+  assert.ok(online.has(resting.session))
+  assert.ok(actions.includes(`resume:${resting.session}`))
+})
+
+test('fork records the selected default preset when the parent has no preset in its history', async t => {
+  const { team, creations, observation, actions } = await memberSessions(t)
+  await team.start()
+  observation.values.agentPreset = undefined
+  assert.match(await team.fork('a1', '看看渡口'), /b1/)
+  const child = team.roster().find(member => member.id === 'b1')!
+  assert.ok(actions.includes('mount:standard'))
+  assert.equal(creations.get(child.session)?.meta?.agentPreset, 'standard')
 })

@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>柳渡 · 纸艺立体书</title>
+<link rel="stylesheet" href="./style.css">
+<script type="importmap">
+{ "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.module.js", "papercraft/": "./", "node:fs": "./node-stub.js" } }
+</script>
+</head>
+<body>
+<div id="loading" class="card">正在折纸……</div>
+
+<div id="tag" class="card">
+  <div id="placeName"></div>
+  <div id="stage"></div>
+  <div id="desc"></div>
+  <div id="keys">WASD / 方向键 走（可斜走）· F 面对眼前的人或东西 · 数字 选 · Esc 返回 · ? 主线 · N 新一局</div>
+  <div id="offpage" class="stamp" hidden>已走出这一页 · 往回走就回到村子</div>
+</div>
+<div id="status" class="note"></div>
+
+<div id="log"></div>
+
+<div id="bottom">
+  <div id="signs"></div>
+  <div id="sheet" class="sheet">
+    <div id="prompt"></div>
+    <div id="choices"></div>
+  </div>
+</div>
+
+<div id="ftag" hidden><span class="k">F</span><span class="name"></span></div>
+
+<script type="module" src="./game.js"></script>
+</body>
+</html>

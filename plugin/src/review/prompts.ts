@@ -17,9 +17,29 @@ const inspectTools = '每屏直接列出各选项的各种结果和编号。没�
 export type PlayerStart =
   | { kind: 'experience'; index: number }
   | { kind: 'stage'; stage: string; file: string }
+  | { kind: 'cases'; who: string; name: string; count: number }
   | { kind: 'branch'; id: string; from?: string }
 
-export function playerPrompt(_dir: string, play: string, start: PlayerStart): string {
+export function playerPrompt(dir: string, play: string, start: PlayerStart): string {
+  if (start.kind === 'cases') {
+    const { who, name, count } = start
+    const file = join(dir, 'reports', 'cases', 'cases.json')
+    const usage = `用审查台看：用 review_node 运行它，script 填 \`${benchScript}\`，args 填命令和参数。开局：\`bench start --world "${play}" --cases "${file}" --who ${who}\`，之后 \`bench case\` 看下一组。用法见 \`${benchReadme}\` 的“审查员”一节，用 review_read 读。`
+    if (who.includes(',')) return [
+      `你要看一个中文文字冒险游戏里几个人物、地点和东西的回应写得怎样：${name}。程序已经把局面摆好：同一句话或同一件事，在某个条件成立和不成立时各做了一次，两边的回应并排给你，一共 ${count} 组，同一个对象的排在一起。只凭屏幕上的字判断。`,
+      usage,
+      '每一组看三件事：条件成立时的回应是不是真的在回应这个条件；两边该不同的地方有没有不同；有没有哪一边单薄、说不通、不像它所属的人物、地点或东西。条件是直接摆出来的，玩家未必走得到这一步，“这种情况不该发生”不算问题。',
+      '有问题用 `note issue <短编号>` 记，写清是哪一边、原文是什么、哪里不对。写得好的用 `note good`。全部看完用 `note done` 写下整体的印象，哪个对象写得特别好或特别弱就点名。',
+    ].join('\n\n')
+    const owner = who.startsWith('loc:') ? '这个地方' : who.startsWith('item:') ? '这样东西' : '这个人物'
+    const voice = owner === '这个人物' ? '这个人' : owner
+    return [
+      `你要看一个中文文字冒险游戏里“${name}”${owner}的回应写得怎样。程序已经把局面摆好：同一句话或同一件事，在某个条件成立和不成立时各做了一次，两边的回应并排给你，一共 ${count} 组。只凭屏幕上的字判断。`,
+      usage,
+      `每一组看三件事：条件成立时的回应是不是真的在回应这个条件；两边该不同的地方有没有不同；有没有哪一边单薄、说不通、不像${voice}。条件是直接摆出来的，玩家未必走得到这一步，“这种情况不该发生”不算问题。`,
+      '有问题用 `note issue <短编号>` 记，写清是哪一边、原文是什么、哪里不对。写得好的用 `note good`。全部看完用 `note done` 写下' + owner + '整体的印象。',
+    ].join('\n\n')
+  }
   const opening = start.kind === 'experience'
     ? `开局：\`bench start --world "${play}" --mode experience --seed ${start.index + 1}\`。这个模式下你看到的和普通玩家一样。`
     : start.kind === 'stage'
@@ -55,7 +75,7 @@ export function fixerPrompt(round: string): string {
       + '- `triage.json`：每条记录的处置，`{"<编号>": {"kind": "逻辑|丰富度|文字|未复现|重复", "status": "已修|没修|交给作者", "reason": "…"}}`\n'
       + '- `fixed.json`：修好、并用 `verify` 确认结果变了的，`[{"id": "<编号>", "files": ["…"], "summary": "<写给作者：原来怎样，现在怎样>"}]`\n'
       + '- `check-edits.json`：你改过的检查和工具，`[{"file": "…", "why": "…"}]`\n'
-      + '- `feedback.md`：给作者的草稿，两节：“试玩看到的问题”（按地方和人物归类）和“写得好的地方”。有 `reports/gate-outcomes.json` 时，再写一节“关口的后续”：同一个关口的不同结果，往后是不是真的不一样。每种结果标了和走过的那种差在哪（`fork`）；只差事实的列了事实（`facts`）和当场回应变了的动作（`echo`），查一下这些事实在 `fix/` 里哪里被用到。只写游戏本身。\n'
+      + '- `feedback.md`：给作者的草稿，两节：“试玩看到的问题”（按地方和人物归类）和“写得好的地方”。有 `reports/gate-outcomes.json` 时，再写一节“关口的后续”：同一个关口的不同结果，往后是不是真的不一样。每种结果标了和走过的那种差在哪（`fork`）；只差事实的列了事实（`facts`）和当场回应变了的动作（`echo`），查一下这些事实在 `fix/` 里哪里被用到。只写游戏本身。有 `reports/cases/` 时，再写两节：“轮不到的规则”（`cases.json` 里被抢答、触发不了的，核对后只留确实说不出口的）和“标记和实际对不上的”（`consequences.json`）。\n'
       + '- `branch-issues.json`：落在某条支线上的问题，`{"<支线编号>": "<写给它的作者>"}`',
     '每完成一批试玩路线，你会收到这批试玩的目录和问题记录数。最后一条消息会告诉你怎么收尾。',
   ].join('\n\n')

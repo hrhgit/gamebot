@@ -115,7 +115,7 @@ test('every stage of the main line has leads that parse and a readable way to th
   for (const stage of stages) {
     assert.ok(stage.about.length > 0, stage.id)
     assert.ok(stage.ways.length >= 2, `${stage.id} needs more than one way forward`)
-    assert.ok(stage.leads.length >= grammar.slots.min_options, stage.id)
+    assert.ok(stage.leads.length > 0, stage.id)
     for (const lead of stage.leads) {
       const sentence = parse(lead.line, grammar)
       assert.equal(format(sentence), lead.line, lead.line)

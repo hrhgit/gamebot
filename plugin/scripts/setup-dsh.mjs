@@ -9,12 +9,10 @@ const PROFILE = 'gamebot'
 const PORT = 5427
 const home = resolve(process.env.DSH_HOME ?? resolve(homedir(), '.dsh'))
 const profile = resolve(home, 'profiles', PROFILE)
-const repoDir = resolve(projectRoot, '..', 'repo')
-const poolPath = resolve(projectRoot, '..', 'data', 'light_pool.jsonl')
 const workDir = resolve(projectRoot, '..', 'world')
+const teamDir = resolve(projectRoot, '..', 'team')
 
 if (!existsSync(resolve(projectRoot, 'lib', 'index.js'))) throw new Error('The plugin is not built yet: run "pnpm build" first.')
-if (!existsSync(poolPath)) throw new Error(`The source pool is missing: ${poolPath}\nExport it with: python -I -X utf8 tools/export_light_pool.py data/light_raw/light-unseen-processed2.pkl data/light_pool.jsonl`)
 
 // The team's working directory: the direction, the empty record files and the notes on the data. Nothing that is already there
 // is replaced, because from the first start on these files belong to the agents.
@@ -82,8 +80,8 @@ if (content === '' || content === '[]') {
   const own = [
     '- id: dsh-gamebot-growth',
     '  config:',
-    `    repoDir: ${JSON.stringify(repoDir)}`,
-    `    poolPath: ${JSON.stringify(poolPath)}`,
+    `    workDir: ${JSON.stringify(workDir)}`,
+    `    teamDir: ${JSON.stringify(teamDir)}`,
     '    autoStart: true',
     '- id: webserver',
     '  config:',

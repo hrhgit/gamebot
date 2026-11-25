@@ -1,13 +1,14 @@
 {
   "name": "dsh-gamebot-growth",
   "version": "0.1.0",
-  "description": "Gamebot: a loose team of peer agents that build a rule-driven text-world engine together, plus the earlier fixed-role pipeline that grows an action grammar and reaction rules in batches",
+  "description": "Gamebot: a team of peer agents that build and playtest a rule-driven text world",
   "private": true,
   "type": "module",
   "main": "lib/index.js",
   "exports": {
     ".": "./lib/index.js",
     "./client": "./lib/client.js",
+    "./preset-tools": "./lib/preset-tools.js",
     "./cordis.patch.yml": "./cordis.patch.yml",
     "./package.json": "./package.json"
   },
@@ -27,12 +28,12 @@
     "plugin": {
       "schemaVersion": 1,
       "displayName": {
-        "zh-CN": "Gamebot 生长系统",
-        "en": "Gamebot Growth"
+        "zh-CN": "Gamebot 队伍",
+        "en": "Gamebot Team"
       },
       "summary": {
-        "zh-CN": "几个对等的智能体自由协作，一起做出一个由规则驱动的文字世界引擎；也保留早先固定分工的流水线。",
-        "en": "A loose team of peer agents that build a rule-driven text-world engine together; the earlier fixed-role pipeline is kept as a second mode."
+        "zh-CN": "对等的智能体协作建造并试玩由规则驱动的文字世界。",
+        "en": "Peer agents collaborate to build and playtest a rule-driven text world."
       },
       "category": "agents"
     },

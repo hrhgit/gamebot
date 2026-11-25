@@ -186,7 +186,7 @@ export function parse(line, grammar, context = {}) {
   if (!context.variables) {
     const minimum = grammar.slots?.min_slots ?? 0
     const count = slots(sentence).length
-    if (count < minimum) throw new SyntaxError(`这一句只有 ${count} 个空，至少要有 ${minimum} 个`)
+    if (count < minimum) throw new SyntaxError(`这一句只有 ${count} 个部分，至少要有 ${minimum} 个`)
   }
   return sentence
 }
@@ -221,7 +221,7 @@ export function format(sentence) {
 }
 
 /**
- * 一句话里要填的空，按从左到右的顺序。玩家选的时候就是一个空一个空地选。
+ * 一句话的各个部分，按从左到右的顺序。这是句子的结构，不是玩家要逐个去选的东西。
  * slot 是 type（句型）、emote（表情，带了才有）、predicate（事实或行为的名字）、subject（行为的主语）、
  * term（事实里的第 index 个词）、arg（行为里名叫 key 的参数）。not 不算空。
  */
@@ -270,7 +270,7 @@ async function main(argv) {
   for (const line of lines) {
     try {
       const sentence = parse(line, grammar)
-      console.log(`通过  ${format(sentence)}  （${slots(sentence).length} 个空）`)
+      console.log(`通过  ${format(sentence)}  （${slots(sentence).length} 个部分）`)
     } catch (error) {
       failed++
       console.log(`不通过  ${line}\n        ${error.message}`)

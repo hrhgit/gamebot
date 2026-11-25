@@ -11,7 +11,9 @@ const examples = join(dirname(baseFile), '..', 'rules', 'base.json')
 const reportFile = 'records/checks.md'
 const baseGuideFile = 'records/base-checks.md'
 const skipped = new Set(['data', 'node_modules', '.git'])
-const requiredChecks = ['api', 'grammar', 'replay', 'talk_slots', 'talk_replies', 'rules', 'map', 'kit']
+const requiredChecks = ['api', 'grammar', 'replay', 'rules', 'map', 'kit']
+const effectCheckPairs = [['option_effects', 'distinct_effects'], ['talk_slots', 'talk_replies']]
+const checkCountBeforeConsequences = requiredChecks.length + 2
 
 export function enforcedBase(teamDir: string): string {
   const path = join(teamDir, 'checks', 'base.mjs')
@@ -28,6 +30,7 @@ interface BaseCheck {
   ok: boolean
   problems: string[]
   problemItems?: string[]
+  observation?: string
   total: number
 }
 
@@ -99,18 +102,45 @@ export async function workFingerprint(root: string): Promise<string> {
   return createHash('sha256').update(JSON.stringify(files)).digest('hex')
 }
 
+function validCheck(check: BaseCheck): boolean {
+  return typeof check?.name === 'string' && check.name.length > 0
+    && typeof check.ok === 'boolean' && typeof check.title === 'string' && Number.isSafeInteger(check.total)
+    && (check.observation === undefined || typeof check.observation === 'string')
+    && (check.problemItems === undefined || (Array.isArray(check.problemItems) && check.problemItems.every(text => typeof text === 'string')))
+    && Array.isArray(check.problems) && check.problems.every(text => typeof text === 'string')
+}
+
 export function baseResult(process: CheckProcess): BaseResult | null {
   if (process.code !== 0 || process.truncated || process.timedOut) return null
   try {
     const result = JSON.parse(process.stdout) as BaseResult
     const names = new Set(result.checks.map(check => check.name))
     if (names.size !== result.checks.length || !requiredChecks.every(name => names.has(name))
-      || !result.checks.every(check => typeof check.name === 'string' && check.name.length > 0
-      && typeof check.ok === 'boolean' && typeof check.title === 'string' && Number.isSafeInteger(check.total)
-      && (check.problemItems === undefined || (Array.isArray(check.problemItems) && check.problemItems.every(text => typeof text === 'string')))
-      && Array.isArray(check.problems) && check.problems.every(text => typeof text === 'string'))) return null
+      || !effectCheckPairs.some(pair => pair.every(name => names.has(name)))
+      || !result.checks.every(validCheck)) return null
     return validRuleCounts(result.rules) ? result : null
   } catch { return null }
+}
+
+export async function runBase(run: RunCheckProcess, script: string, world: string, signal: AbortSignal) {
+  const execution = await run(baseArgs(script, world), world, 130_000, signal, true)
+  const base = baseResult(execution)
+  if (!base || base.checks.some(row => row.name === 'consequences')) return { execution, base }
+
+  // Installed and frozen revisions may predate this item. Keep their checks and run only the missing one.
+  signal.throwIfAborted()
+  const extra = await run([...baseArgs(baseFile, world), '--consequences-only'], world, 15_000, signal, true)
+  if (extra.code === 0 && !extra.timedOut && !extra.truncated) {
+    try {
+      const row = JSON.parse(extra.stdout) as BaseCheck
+      if (row?.name === 'consequences' && validCheck(row)) {
+        base.checks.splice(checkCountBeforeConsequences, 0, row)
+        base.ok = base.checks.every(check => check.ok)
+        return { execution, base }
+      }
+    } catch { /* An incomplete supplement cannot satisfy the base checks. */ }
+  }
+  return { execution: extra, base: null }
 }
 
 function validRuleCounts({ count, counted }: BaseResult['rules']): boolean {
@@ -121,7 +151,7 @@ function validRuleCounts({ count, counted }: BaseResult['rules']): boolean {
 export function summarizeChecks(result: CheckResult): CheckSummary {
   const checks = result.base?.checks ?? []
   return {
-    at: result.at, passed: checks.filter(check => check.ok).length, total: result.base?.checks.length ?? requiredChecks.length, failed: checks.filter(check => !check.ok).map(check => check.title),
+    at: result.at, passed: checks.filter(check => check.ok).length, total: result.base?.checks.length ?? checkCountBeforeConsequences + 1, failed: checks.filter(check => !check.ok).map(check => check.title),
     baseError: result.baseError, ruleCount: result.base?.rules.count ?? null, counted: result.base?.rules.counted ?? null,
   }
 }
@@ -142,6 +172,7 @@ function markdown(result: CheckResult): string {
   if (result.baseError) lines.push(result.baseError)
   for (const check of result.base?.checks ?? []) {
     lines.push(`### ${check.ok ? '通过' : '未通过'} · ${check.title}`, '')
+    if (check.observation) lines.push(check.observation, '')
     const shown = check.problems.slice(0, 20)
     for (const problem of shown) lines.push(`- ${problem.length > 1000 ? problem.slice(0, 1000) + '…' : problem}`)
     if (check.total > shown.length) lines.push(`- 另有 ${check.total - shown.length} 条问题`)
@@ -236,9 +267,9 @@ export class TeamChecks {
       let base: BaseResult | null = null
       let baseError: string | null = null
       try {
-        const execution = await this.runProcess(baseArgs(enforcedBase(this.options.dir), workDir), workDir, 130_000, signal, true)
-        base = baseResult(execution)
-        if (!base) baseError = execution.timedOut ? '基础检查运行超时' : '基础检查未返回完整结果'
+        const checked = await runBase(this.runProcess, enforcedBase(this.options.dir), workDir, signal)
+        base = checked.base
+        if (!base) baseError = checked.execution.timedOut ? '基础检查运行超时' : '基础检查未返回完整结果'
       } catch { baseError = '无法在工作目录沙箱内运行基础检查' }
       const members: MemberCheck[] = []
       const checksDir = join(workDir, 'checks')

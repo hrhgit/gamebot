@@ -32,9 +32,20 @@ export function writeFile(file: string, text: string | Buffer, options: WriteOpt
     try { writeFileSync(fd, text, { flush: true }) } finally { closeSync(fd) }
     options.beforePublish?.()
     if (options.exclusive) linkSync(temp, file)
-    else renameSync(temp, file)
+    else replace(temp, file)
   } finally {
     rmSync(temp, { force: true })
+  }
+}
+
+// On Windows a reader holding the target open makes the rename fail for a moment.
+function replace(temp: string, file: string): void {
+  for (let attempt = 0; ; attempt++) {
+    try { return renameSync(temp, file) } catch (error) {
+      const code = (error as NodeJS.ErrnoException).code
+      if (attempt >= 20 || !['EPERM', 'EACCES', 'EBUSY'].includes(code ?? '')) throw error
+      Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, 50)
+    }
   }
 }
 
