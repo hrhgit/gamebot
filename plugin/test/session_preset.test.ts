@@ -12,7 +12,7 @@ import type { ToolDefinition, ToolRunContext } from '@deepseek-ai/dsh-tools'
 import { equipMemberTools, type MemberTools } from '../src/dsh/member_tools.ts'
 import { apply } from '../src/dsh/preset_tools.ts'
 import { createReviewHost } from '../src/dsh/review_host.ts'
-import { FIXER_PRESET, MEMBER_PRESET, PLAYER_PRESET, requireSessionPreset } from '../src/dsh/session_preset.ts'
+import { MEMBER_PRESET, PLAYER_PRESET, requireSessionPreset } from '../src/dsh/session_preset.ts'
 import { DEFAULT_REVIEW_OPTIONS } from '../src/review/types.ts'
 
 function context(registry?: object): Context {
@@ -27,7 +27,7 @@ function registrations(role: 'member' | 'player') {
 
 test('gamebot requires the named preset to load and never creates a session when it is missing', async t => {
   const ok = context({ async resolve(id: string) { return { id } } })
-  for (const id of [MEMBER_PRESET, FIXER_PRESET, PLAYER_PRESET]) assert.equal(await requireSessionPreset(ok, id), id)
+  for (const id of [MEMBER_PRESET, PLAYER_PRESET]) assert.equal(await requireSessionPreset(ok, id), id)
   const broken = context({ async resolve(id: string) { return { id, broken: 'bad row' } } })
   await assert.rejects(requireSessionPreset(broken, MEMBER_PRESET), /gamebot-member.*bad row/)
   await assert.rejects(requireSessionPreset(context(), MEMBER_PRESET), /gamebot-member.*预设服务不可用/)

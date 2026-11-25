@@ -17,9 +17,10 @@ import type { Member, MemberState, ReviewRunner, TeamHost, TeamModels, TeamOptio
 import { ModelPool, modelKey, modelLabel } from '../team/pool.ts'
 import type { ModelRoute, PoolModel } from '../team/pool.ts'
 import { PoolFile } from '../team/pool_file.ts'
+import { MAINTAINER } from '../team/team.ts'
 import { openRoleModels } from '../team/role_models.ts'
 import { sandboxedChecks } from './check_runner.ts'
-import { runBranchReviewer } from './branch_reviewer.ts'
+import { prepareBranchEntry, runBranchReviewer } from './branch_reviewer.ts'
 import { grantReviewWorkspace } from './grant_workspace.ts'
 import { compactMember } from './member_compaction.ts'
 import { equipMemberTools } from './member_tools.ts'
@@ -106,7 +107,8 @@ export async function mountTeam(ctx: Context, config: TeamHostConfig, options: T
   }
   const roleModels = openRoleModels(join(options.dir, 'role_models.json'), {
     reviewPlayer: { ...options.reviewPlayer, effort: options.reviewPlayer.effort ?? 'high' },
-    reviewFixer: { ...options.reviewFixer, effort: options.reviewFixer.effort ?? 'high' },
+    reviewOrganizer: { ...options.reviewOrganizer, effort: options.reviewOrganizer.effort ?? 'high' },
+    maintainer: options.maintainer ?? options.reviewOrganizer,
     branchReviewer: options.branchReviewer ? { ...options.branchReviewer, effort: options.branchReviewer.effort ?? config.agentEffort } : null,
     memberPlaytest: { ...options.reviewPlayer, effort: options.reviewPlayer.effort ?? config.agentEffort },
     digest: { provider: config.provider, model: config.digestModel, effort: config.toolEffort },
@@ -172,7 +174,7 @@ export async function mountTeam(ctx: Context, config: TeamHostConfig, options: T
 
   /** The stance of an unattended member: confined to the shared directory, and nobody is asked for more. */
   function settle(agent: Agent, id: string): void {
-    ctx.get('permissionPresets')?.set(agent.session, config.permission)
+    ctx.get('permissionPresets')?.set(agent.session, id === MAINTAINER ? 'workspace-write' : config.permission)
     setApprovalPolicy(agent.session, 'never')
     try { ctx.get('sessionTitle')?.rename(agent.session, id) } catch (error) { ctx.logger.warn('gamebot team: could not title %s: %s', id, describe(error)) }
   }
@@ -187,7 +189,7 @@ export async function mountTeam(ctx: Context, config: TeamHostConfig, options: T
       try { agent.model.select({ provider: route.provider, model: route.model, ...effort }) }
       catch (error) { notice(`Could not select ${modelLabel(route)} for ${id}: ${describe(error)}`); return }
     }
-    file.remember(id, route)
+    if (id !== MAINTAINER) file.remember(id, route)
     if (changed || !old || modelKey(old) !== modelKey(route)) {
       const from = old ?? current
       notice(`${id} selected ${modelLabel(route)} (${reasoningEffort ?? 'default'})${from && modelKey(from) !== modelKey(route) ? ` from ${modelLabel(from)}` : ''}`)
@@ -197,8 +199,9 @@ export async function mountTeam(ctx: Context, config: TeamHostConfig, options: T
   function distribute(extra?: { id: string; agent: Agent }) {
     const roster = team.roster()
     const available = new Map(pool.available().map(route => [modelKey(route), route]))
-    const planned = file.plan([...roster.map(member => member.id), ...(extra ? [extra.id] : [])], [...available.values()])
+    const planned = file.plan([...roster.map(member => member.id), ...(extra ? [extra.id] : [])].filter(id => id !== MAINTAINER), [...available.values()])
     const target = (id: string): PoolModel | undefined => {
+      if (id === MAINTAINER) return roleModels.read().models.maintainer
       const route = planned.get(id)
       return route && available.get(modelKey(route))
     }
@@ -280,7 +283,7 @@ export async function mountTeam(ctx: Context, config: TeamHostConfig, options: T
       const route = target(id)
       if (route) select(agent, id, route)
       // dsh already captured this step's route. Requeue input if it cannot be used.
-      if (!available.has(modelKey(payload.modelSelection))) {
+      if (id === MAINTAINER ? modelKey(payload.modelSelection) !== modelKey(route!) : !available.has(modelKey(payload.modelSelection))) {
         agent.inbox.splice('next-step', 0, 0, payload.messages)
         return { kind: 'reject' }
       }
@@ -377,12 +380,13 @@ export async function mountTeam(ctx: Context, config: TeamHostConfig, options: T
       }, discard)
     },
     async reviewBranch(request) {
+      // These directories sit under team/, where the account only holds Modify.
+      if (!await prepareBranchEntry(ctx, { ...request, prepare: grantReviewWorkspace })) return
       await refreshModels()
       request.signal.throwIfAborted()
       const route = roleModels.read().models.branchReviewer ?? pool.available()[0]
       if (!route) throw new Error('branch reviewer model unavailable')
-      // These directories sit under team/, where the account only holds Modify; the sandbox needs full control.
-      await runBranchReviewer(ctx, { ...request, prepare: grantReviewWorkspace }, route, config.agentEffort, fallback, config.executor)
+      await runBranchReviewer(ctx, request, route, config.agentEffort, fallback, config.executor)
     },
     playtest: request => runPlaytestPlayer(ctx, { ...request, prepare: grantReviewWorkspace }, roleModels.read().models.memberPlaytest, config.agentEffort, config.executor),
     cleanupPlaytest: dir => cleanupPlaytest(ctx, dir),
@@ -429,7 +433,7 @@ export async function mountTeam(ctx: Context, config: TeamHostConfig, options: T
       const route = file.assigned(member.id)
       return pool.available().some(candidate => route && modelKey(candidate) === modelKey(route))
     },
-    selection: member => file.assigned(member.id),
+    selection: member => member.id === MAINTAINER ? roleModels.read().models.maintainer : file.assigned(member.id),
     anyModel: () => pool.available().length > 0,
     online: member => live.has(member.session) || Boolean(ctx.agents.get(SessionId(member.session))),
     sessionExists(member) {
@@ -475,6 +479,10 @@ export async function mountTeam(ctx: Context, config: TeamHostConfig, options: T
     const session = String(agent.id)
     if (!team.memberOfSession(session)) return false
     const detail = describe(error)
+    if (team.memberOfSession(session)?.id === MAINTAINER) {
+      team.onError(session, detail)
+      return false
+    }
     const blocked = BLOCKED.test(detail)
     const exhausted = !blocked && EXHAUSTED.test(detail)
     if (blocked || exhausted) {

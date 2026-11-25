@@ -34,6 +34,7 @@ interface SubprocessProvider {
 const collected = (maxBytes: number) => ({ maxBytes })
 const apiOutputLimit = 32 * 1024 * 1024
 const marker = 'GAMEBOT_CHECK '
+const startsModule = resolve(BENCH_DIR, '../../seed/checks/lib/starts.mjs')
 
 function nodeLauncher(ctx: Context, nodeFlags: readonly string[], cwd: string, workspaceRoot = cwd) {
   const sandbox = ctx.get('sandbox')
@@ -344,7 +345,9 @@ export function benchWorker(ctx: Context, nodeFlags: readonly string[], settings
   if (!pools) benchPools.set(ctx, pools = new Map())
   let existing = pools.get(key)
   if (!existing) {
-    existing = createBenchPool(ctx, [...nodeFlags], root, benchDir, settings.outputLimit, settings.prepareWorkspace, worldRoot)
+    const flags = benchDir === BENCH_DIR && nodeFlags.includes('--permission')
+      ? [...nodeFlags, `--allow-fs-read=${startsModule}`] : nodeFlags
+    existing = createBenchPool(ctx, flags, root, benchDir, settings.outputLimit, settings.prepareWorkspace, worldRoot)
     pools.set(key, existing)
   }
   const pool = existing
@@ -400,7 +403,10 @@ export function sandboxedChecks(
   ctx: Context, nodeFlags: readonly string[] = [], settings: { workspaceRoot?: string; outputLimit?: number } = {},
 ): RunCheckProcess {
   return async (args, cwd, timeoutMs, parent, base) => {
-    const launchNode = nodeLauncher(ctx, nodeFlags, cwd, settings.workspaceRoot)
+    const script = resolve(cwd, args[0] ?? '')
+    const flags = !base && inside(BENCH_DIR, script) && nodeFlags.includes('--permission')
+      ? [...nodeFlags, `--allow-fs-read=${startsModule}`] : nodeFlags
+    const launchNode = nodeLauncher(ctx, flags, cwd, settings.workspaceRoot)
     const timer = AbortSignal.timeout(timeoutMs)
     const controller = new AbortController()
     const signal = AbortSignal.any([parent, timer, controller.signal])
@@ -408,7 +414,6 @@ export function sandboxedChecks(
       launchNode(command, stdio, childSignal, broker)
     if (!base) {
       const limit = settings.outputLimit ?? 8000
-      const script = resolve(cwd, args[0] ?? '')
       const option = (flag: string) => args.includes(flag) ? args[args.indexOf(flag) + 1] : undefined
       const round = option('--round')
       const world = [join(BENCH_DIR, 'verify.mjs'), join(BENCH_DIR, 'bench.mjs')].includes(script)
@@ -468,17 +473,19 @@ export function sandboxedChecks(
           continue
         }
         const id = frame.id
-        // Gameplay, replay, and map each use a dedicated API worker.
-        if (id !== 0 && id !== 1 && id !== 2) continue
+        // Gameplay, replay, map and registered starts each have their own API worker.
+        if (id !== 0 && id !== 1 && id !== 2 && id !== 3) continue
         if (frame.type === 'open' && !workers.has(id)) {
           try {
             const child = await launch(['api.mjs'], { stdin: 'pipe', stdout: 'pipe', stderr: collected(4000) })
             workers.set(id, child)
-            const end = (reason: string) => { if (workers.delete(id)) send({ type: 'end', id, reason }) }
+            const end = (reason: string) => {
+              if (workers.get(id) === child) { workers.delete(id); send({ type: 'end', id, reason }) }
+            }
             let bytes = 0
             child.stdin!.on('error', () => { end('无法向 api.mjs 写入请求'); stop(child) })
             child.stdout!.setEncoding('utf8').on('data', (text: string) => {
-              if (!workers.has(id)) return
+              if (workers.get(id) !== child) return
               bytes += Buffer.byteLength(text)
               if (bytes <= apiOutputLimit) send({ type: 'data', id, text })
               else { end('api.mjs 输出超过长度限制'); stop(child) }

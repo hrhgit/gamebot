@@ -50,7 +50,7 @@ async function execute({ id = null, cwd, args, type }) {
     }
   } catch (error) {
     console.error(commandError(error))
-    code = 1
+    code = error?.exitCode === 4 ? 4 : 1
   } finally {
     process.stdout.write = stdoutWrite
     process.stderr.write = stderrWrite

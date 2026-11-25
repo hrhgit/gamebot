@@ -1,5 +1,5 @@
 /*
- * 负责分支审查和成员试玩的一次性受限会话、工作进程、记录和清理。
+ * 提供三类试玩的受限玩家环境，管理一次性玩家的会话、开局与记录。
  */
 import { benchGuard, benchInstructions } from './bench_program.ts'
 import type { Context } from '@deepseek-ai/cordis'
@@ -13,11 +13,47 @@ import { dirname, join } from 'node:path'
 import { lineOf, show } from '../team/activity.ts'
 import type { PoolModel } from '../team/pool.ts'
 import { benchWorker } from './check_runner.ts'
-import { benchPlayerTools, exposePlayerTools, type BenchFinalTool } from './player_tools.ts'
+import { playerTools, exposePlayerTools, type BenchPlayerTools, type PlayerConclusion } from './player_tools.ts'
 import { PLAYER_PRESET, requireSessionPreset } from './session_preset.ts'
 import { bindSessionTools } from './session_tools.ts'
 import { reasoning } from './reasoning.ts'
 import { newSessionId, ownedSessions } from './owned_sessions.ts'
+import { prepareOpening, sawPlayerScene, type PlayerOpening } from '../review/player_start.ts'
+
+export { PLAYER_PRESET, requireSessionPreset }
+
+export function playerBench(ctx: Context, options: {
+  dir: string; workspaceRoot: string; world: string; benchDir: string; reads: string[]
+  prepareWorkspace?: BenchPlayer['prepare']; tempRoot?: string
+}) {
+  const { dir, workspaceRoot, world, benchDir, reads, prepareWorkspace, tempRoot } = options
+  const flags = ['--permission', ...reads.map(root => `--allow-fs-read=${root}`),
+    `--allow-fs-read=${benchDir}`, `--allow-fs-write=${workspaceRoot}`]
+  if (tempRoot) {
+    const temp = Buffer.from(`for (const k of ['TMP','TEMP','TMPDIR']) process.env[k] = ${JSON.stringify(tempRoot)}`).toString('base64')
+    flags.push('--import', `data:text/javascript;base64,${temp}`)
+  }
+  return benchWorker(ctx, flags, { cwd: dir, workspaceRoot, worldRoot: world, benchDir, outputLimit: 64 * 1024, prepareWorkspace })
+}
+
+export function equipPlayerTools(agent: Agent, binding: Omit<BenchPlayerTools, 'running'>, submitted?: () => boolean): () => void {
+  const guard = benchGuard(new Set(playerTools.map(tool => tool.name)))
+  const undo: Array<() => void> = []
+  const close = () => { for (const dispose of undo.splice(0).reverse()) dispose() }
+  try {
+    undo.push(agent.ctx.tools.restrict({ allow: [] }))
+    undo.push(agent.ctx.tools.guard(exec => binding.signal.aborted || submitted?.() ? '试玩已结束。' : guard(exec)))
+    undo.push(exposePlayerTools(agent, playerTools))
+    undo.push(bindSessionTools(agent, 'bench', { ...binding, running: false }))
+  } catch (error) { close(); throw error }
+  return close
+}
+
+export async function openPlayer(
+  worker: ReturnType<typeof benchWorker>, world: string, opening: PlayerOpening, signal: AbortSignal,
+): Promise<string | undefined> {
+  return prepareOpening(world, opening, signal, (args, timeout, deadline) => worker.run(args, timeout, deadline))
+}
 
 const benchSessions = new WeakMap<Context, {
   sessions: ReturnType<typeof ownedSessions>
@@ -51,9 +87,7 @@ export async function hasPlayed(playerDir: string, signal: AbortSignal): Promise
     .then(text => JSON.parse(text)).catch(() => null)
   signal.throwIfAborted()
   // A saved scene proves the API was opened, including a scene with no legal action.
-  return !!played && typeof played === 'object' && 'version' in played && played.version === 2 &&
-    'recent' in played && Array.isArray(played.recent) &&
-    played.recent.some(scene => typeof scene === 'string' && scene.trim() !== '')
+  return !!played && typeof played === 'object' && 'version' in played && played.version === 2 && sawPlayerScene(played)
 }
 
 function playTurn(ctx: Context, agent: Agent, prompt: string, signal: AbortSignal): Promise<void> {
@@ -106,10 +140,11 @@ export interface BenchPlayer {
   title: string
   prepare?(dir: string, signal: AbortSignal): Promise<void>
   readRoot?: string
-  benchArgs?(args: string[]): string[]
+  opening?: PlayerOpening
+  openingFailed?(text: string): Promise<void>
   submitted?(): boolean
   release?(workspace: Workspace, session?: SessionId): Promise<void>
-  finalTool: BenchFinalTool
+  finish(conclusion: PlayerConclusion, signal: AbortSignal): Promise<string>
 }
 
 /** Share the restricted bench session and transcript handling across both kinds of player. */
@@ -121,9 +156,10 @@ export async function runBenchPlayer(
   signal.throwIfAborted()
   const playerDir = join(dir, 'player')
   const workspaceRoot = request.readRoot ? dirname(dir) : playerDir
+  const world = request.readRoot ?? join(dir, 'world')
   if (!request.readRoot) await request.prepare?.(dir, signal)
   // Node narrows the paths inside the OS sandbox, which also confines subprocess writes.
-  const reads = request.readRoot ? [workspaceRoot, request.readRoot, request.benchDir] : [dir, request.benchDir]
+  const reads = request.readRoot ? [workspaceRoot, request.readRoot] : [dir]
   // Checked first, so a missing preset leaves no workspace behind.
   signal.throwIfAborted()
   const agentPreset = await requireSessionPreset(ctx, PLAYER_PRESET)
@@ -141,13 +177,19 @@ export async function runBenchPlayer(
       let handle: AgentHandle | undefined
       let worker: ReturnType<typeof benchWorker> | undefined
       try {
+        worker = playerBench(ctx, { dir: playerDir, workspaceRoot, world, benchDir: request.benchDir, reads,
+          prepareWorkspace: request.readRoot ? request.prepare : undefined })
+        if (request.opening) {
+          const failed = await openPlayer(worker, world, request.opening, playerSignal)
+          if (failed) {
+            if (!request.openingFailed) throw new Error(failed)
+            await request.openingFailed(failed)
+            return
+          }
+        }
         handle = await sessions.create(workspace, { sessionId, meta: { agentPreset } }, playerSignal, handle => handle,
           (_id, failed) => { handle = failed })
         playerSignal.throwIfAborted()
-        worker = benchWorker(ctx, [
-          '--permission', ...reads.map(root => `--allow-fs-read=${root}`), `--allow-fs-write=${workspaceRoot}`,
-        ], { cwd: playerDir, workspaceRoot, worldRoot: request.readRoot ?? join(dir, 'world'), benchDir: request.benchDir, outputLimit: 64 * 1024,
-          prepareWorkspace: request.readRoot ? request.prepare : undefined })
         await runBenchSession(ctx, { ...request, signal: playerSignal }, handle.agent, defaultEffort, worker, invoke)
       } finally {
         try { await worker?.close() }
@@ -170,7 +212,7 @@ async function runBenchSession(
   worker: ReturnType<typeof benchWorker>,
   invoke: (turn: (route: PoolModel) => Promise<void>) => Promise<void>,
 ): Promise<void> {
-  const { dir, prompt, signal, finalTool } = request
+  const { dir, prompt, signal } = request
   const sessionId = agent.id
   signal.throwIfAborted()
   if (request.sessionTitle) {
@@ -179,17 +221,11 @@ async function runBenchSession(
   }
   agent.session.append('sandbox/mode', { mode: 'read-only' })
   setApprovalPolicy(agent.session, 'never')
-  agent.ctx.tools.restrict({ allow: [] })
   signal.throwIfAborted()
 
-  const definitions = benchPlayerTools(finalTool.name)
-  const names = new Set(definitions.map(tool => tool.name))
   const offExecutor = request.executor && agent.ctx.tools.setExecutor(request.executor)
   const offInstructions = request.executor && agent.ctx.systemPrompt.section(benchInstructions)
-  const guard = benchGuard(names)
-  const offGuard = agent.ctx.tools.guard(exec => signal.aborted || request.submitted?.() ? '试玩已结束。' : guard(exec))
-  const offTools = exposePlayerTools(agent, definitions)
-  const unbind = bindSessionTools(agent, 'bench', { request, worker })
+  const unbind = equipPlayerTools(agent, { benchDir: request.benchDir, signal, worker, finish: request.finish }, request.submitted)
   const offDisposed = ctx.on('agent/disposed', event => { if (event.agent === agent) unbind() })
   const offStep = request.submitted && agent.ctx.on('agent/pre-step', (event, next) =>
     event.agent === agent && (signal.aborted || request.submitted!()) ? Promise.resolve({ kind: 'reject' }) : next(), { prepend: true })
@@ -209,8 +245,6 @@ async function runBenchSession(
     unbind()
     offDisposed()
     offTranscript()
-    offTools()
-    offGuard()
     offInstructions?.()
     offExecutor?.()
     offStep?.()

@@ -10,7 +10,7 @@ import { test } from 'node:test'
 import { runBranchReviewer } from '../src/dsh/branch_reviewer.ts'
 import { DEFAULT_TEAM_OPTIONS } from '../src/team/index.ts'
 import { benchLifecycle } from './bench_lifecycle_fixture.ts'
-import { prepareBranchReview } from '../src/team/branch_review.ts'
+import { prepareBranchReview, SnapshotChanged } from '../src/team/branch_review.ts'
 
 for (const changes of [1, 3]) {
   test(`branch snapshot checks for source edits and records consistency after ${changes} change(s)`, async t => {
@@ -38,12 +38,16 @@ for (const changes of [1, 3]) {
       assert.match(basename(target), /^gamebot-snapshot-/)
       await fs.rm(target, { recursive: true })
     })
-    await prepareBranchReview(dir, work, state, new AbortController().signal)
+    const preparation = prepareBranchReview(dir, work, state, new AbortController().signal)
+    if (changes === 3) await assert.rejects(preparation, SnapshotChanged)
+    else await preparation
     const record = JSON.parse(await fs.readFile(join(dir, 'snapshot.json'), 'utf8'))
     assert.equal(record.attempts, Math.min(changes + 1, 3))
     assert.equal(record.consistent, changes === 1)
-    if (changes === 3) assert.match(record.note, /保留最后一次副本/)
-    assert.equal(await fs.readFile(join(dir, 'world', 'scene.txt'), 'utf8'), `版本 ${copies - 1}`)
+    if (changes === 3) {
+      assert.match(record.note, /等待重试/)
+      await assert.rejects(fs.stat(join(dir, 'world')), { code: 'ENOENT' })
+    } else assert.equal(await fs.readFile(join(dir, 'world', 'scene.txt'), 'utf8'), `版本 ${copies - 1}`)
   })
 }
 

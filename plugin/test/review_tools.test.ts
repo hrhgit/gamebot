@@ -12,9 +12,9 @@ import { test } from 'node:test'
 import type { Context } from '@deepseek-ai/cordis'
 import type { Agent, CreateAgentOptions, ResumeAgentOptions } from '@deepseek-ai/dsh-agent'
 import type { ToolDefinition, ToolRunContext } from '@deepseek-ai/dsh-tools'
-import { createReviewHost, equipReviewTools, reviewFailure, validatePlayerCommand } from '../src/dsh/review_host.ts'
+import { createReviewHost, equipOrganizerTools, equipReviewTools, reviewFailure } from '../src/dsh/review_host.ts'
 import { PRIVATE_TOOLS } from '../src/dsh/team_host.ts'
-import { BENCH_DIR } from '../src/review/files.ts'
+import { BENCH_DIR, readJSON, writeFile } from '../src/review/files.ts'
 import { DEFAULT_REVIEW_OPTIONS, type ReviewSession } from '../src/review/types.ts'
 
 function agentPresets(expected: string) {
@@ -51,25 +51,22 @@ test('player tools hide saved state and enforce the assigned start', async t => 
     register(tool: ToolDefinition) { tools.set(tool.name, tool); return () => {} },
   } } } as unknown as Agent
   const dir = join(root, 'players/p01')
-  const snapshot = join(root, 'reports/stages/one.json')
   const spec: ReviewSession = {
     role: 'player', roundDir: root, dir, name: 'p01', playMode: 'inspect',
-    model: DEFAULT_REVIEW_OPTIONS.reviewPlayer, startFile: snapshot,
+    model: DEFAULT_REVIEW_OPTIONS.reviewPlayer,
   }
   const stop = equipReviewTools({} as Context, agent, spec, t.signal)
   t.after(stop)
   const exec = { agent, signal: t.signal } as ToolRunContext
-  const read = tools.get('review_read')!
-  const node = tools.get('review_node')!
-  const call = (args: string[]) => node.execute({ script: join(BENCH_DIR, 'bench.mjs'), args }, exec)
-  await assert.rejects(read.execute({ path: join(dir, 'session.json') }, exec), /只可读取/)
-  assert.match(String(await read.execute({ path: join(BENCH_DIR, 'README.md') }, exec)), /审查台/)
-  await assert.rejects(call(['start', '--world', join(root, 'play'), '--from', join(root, 'reports/stages/two.json')]), /指定的起点/)
-  spec.assigned = true
-  await assert.rejects(call(['start', '--world', join(root, 'play'), '--from', snapshot]), /已有试玩局面/)
-  for (const verb of ['do', 'replay', 'expand']) assert.doesNotThrow(() => validatePlayerCommand(spec, [verb]))
+  const read = tools.get('branch_bench_help')!
+  const node = tools.get('branch_bench')!
+  assert.deepEqual([...tools.keys()], ['branch_bench_help', 'branch_bench', 'player_finish'])
+  assert.match(String(await read.execute({}, exec)), /审查台/)
+  for (const args of [['start', '--world', join(root, 'play')], ['read', 'session.json']]) {
+    await assert.rejects(node.execute({ args }, exec), /已分配/)
+  }
   await stop()
-  assert.equal(await read.execute({ path: join(BENCH_DIR, 'README.md') }, exec), '这个工具在这里不可用。')
+  assert.equal(await read.execute({}, exec), '这个工具在这里不可用。')
 })
 
 test('the dsh model lookup treats a provider exception as unavailable and prioritizes structured errors', async () => {
@@ -139,7 +136,8 @@ test('the review player keeps the node flags and tool text, and host stop waits 
           `--allow-fs-read=${BENCH_DIR}`, `--allow-fs-write=${players}`, '--import'])
         const script = Buffer.from(argv[6]!.split(',')[1]!, 'base64').toString()
         assert.equal(script, `for (const k of ['TMP','TEMP','TMPDIR']) process.env[k] = ${JSON.stringify(players)}`)
-        assert.deepEqual(argv.slice(7), [join(BENCH_DIR, 'serve.mjs'), '65536'])
+        assert.deepEqual(argv.slice(7), [`--allow-fs-read=${join(BENCH_DIR, '../../seed/checks/lib/starts.mjs')}`,
+          join(BENCH_DIR, 'serve.mjs'), '65536'])
         return { argv: ['sandbox', ...argv] }
       } }
       if (name === 'subprocess') return { spawn() {
@@ -160,8 +158,8 @@ test('the review player keeps the node flags and tool text, and host stop waits 
     assert.match(basename(actual), /^gamebot-review-worker-test-/)
     rmSync(actual, { recursive: true })
   })
-  const node = tools.get('review_node')!
-  const toolArgs = { script: join(BENCH_DIR, 'bench.mjs'), args: ['scene'] }
+  const node = tools.get('branch_bench')!
+  const toolArgs = { args: ['scene'] }
   const exec = { agent: agent as unknown as Agent, signal: t.signal } as ToolRunContext
   const request = node.execute(toolArgs, exec)
   await assert.rejects(node.execute(toolArgs, exec), /请等当前命令结束/)
@@ -249,56 +247,12 @@ test('a player session that fails to install gives back its lease, so the round 
   assert.equal(tools.size, 0)
   const session = await host.create(spec('p02'), t.signal)
   const exec = { agent: agents[1] as unknown as Agent, signal: t.signal } as ToolRunContext
-  assert.equal(await tools.get('review_node')!.execute({ script: join(BENCH_DIR, 'bench.mjs'), args: ['scene'] }, exec), '退出码 0\n')
+  assert.equal(await tools.get('branch_bench')!.execute({ args: ['scene'] }, exec), '退出码 0\n')
   await host.stop(session)
   assert.equal(stdin.writableEnded, true)
 })
 
-test('the fixer uses ordinary workspace-write tools with the same hidden tools as the team', async t => {
-  const team = mkdtempSync(join(tmpdir(), 'gamebot-review-role-'))
-  t.after(() => rmSync(team, { recursive: true }))
-  const roundDir = join(team, 'review/r1')
-  const restrictions: unknown[] = []
-  const registrations: string[] = []
-  const events: string[] = []
-  const presets: string[] = []
-  const lifecycle = agentEvents()
-  let requestedId = ''
-  const agent = { get id() { return requestedId }, session: { header: { cwd: roundDir }, append(type: string) { events.push(type) } },
-    ctx: { on() {}, tools: {
-      restrict(mask: unknown) { restrictions.push(mask); return () => {} },
-      register(tool: ToolDefinition) { registrations.push(tool.name); return () => {} },
-    } }, cancel() {}, async whenIdle() {},
-  }
-  const ctx = {
-    on: lifecycle.on, effect() {}, sessions: { async flush() { return true } }, get(name: string) {
-      if (name === 'agentPresets') return agentPresets('gamebot-fixer')
-      return name === 'permissionPresets' ? { set(_session: unknown, preset: string) { presets.push(preset) } } : undefined
-    },
-    workspaceRegistry: { async create(dir: string) {
-      assert.equal(dir, roundDir)
-      return { path: roundDir, async attachSession(id: string) { assert.equal(id, requestedId) } }
-    } },
-    agents: {
-      async create(input: CreateAgentOptions) {
-        assert.deepEqual(input.meta, { cwd: roundDir, agentPreset: 'gamebot-fixer' })
-        requestedId = input.sessionId
-        await input.setup!(agent.ctx as unknown as Context, agent as unknown as Agent)
-        await lifecycle.emit('agent/created', agent)
-        return { agent, dispose: () => lifecycle.emit('agent/disposed', agent) }
-      },
-    },
-  } as unknown as Context
-  const host = createReviewHost(ctx, DEFAULT_REVIEW_OPTIONS, [], 100, team, ['custom_hidden'])
-  const id = await host.create({
-    role: 'fixer', name: 'sol', roundDir, dir: join(roundDir, 'fix'), model: DEFAULT_REVIEW_OPTIONS.reviewFixer,
-  }, t.signal)
-  assert.deepEqual(presets, ['workspace-write'])
-  assert.deepEqual(restrictions, ['custom_hidden', ...PRIVATE_TOOLS].map(name => ({ deny: [name] })))
-  assert.deepEqual(registrations, ['review_verify'])
-  assert.ok(!events.includes('sandbox/mode'))
-  await host.stop(id)
-})
+
 
 function sessionFixture(t: import('node:test').TestContext, role: ReviewSession['role'], failInstall = false) {
   const team = mkdtempSync(join(tmpdir(), 'gamebot-review-session-'))
@@ -359,7 +313,7 @@ function sessionFixture(t: import('node:test').TestContext, role: ReviewSession[
     sessions: { async flush() { actions.push('flush'); return controls.flush?.() ?? true } },
     sessionController: { cancel({ sessionId }: { sessionId: string }) { online.get(sessionId)?.cancel() } },
     get(name: string) {
-      if (name === 'agentPresets') return agentPresets(role === 'player' ? 'gamebot-player' : 'gamebot-fixer')
+      if (name === 'agentPresets') return agentPresets(role === 'player' ? 'gamebot-player' : 'gamebot-player')
       if (name === 'permissionPresets') return { set() {} }
       if (name === 'sessionQuery') return { async readSession() { return { inheritedEventCount: 0, events: [] } } }
     },
@@ -388,24 +342,10 @@ test('player stop disposes the handle and drops ownership', async t => {
   assert.deepEqual(disposed, [agent])
 })
 
-test('fixer stop followed by restore resumes a fresh owned agent', async t => {
-  const { host, spec, online, disposed, resume } = sessionFixture(t, 'fixer')
-  const id = await host.create(spec, t.signal)
-  const original = online.get(id)
-  await host.stop(id)
-  assert.deepEqual(disposed, [original])
-  assert.equal(await host.restore(id, spec, t.signal), true)
-  assert.equal(resume.mock.callCount(), 1)
-  assert.equal(resume.mock.calls[0]?.arguments[0].resumeSessionId, id)
-  const resumed = online.get(id)
-  assert.ok(resumed)
-  assert.notEqual(resumed, original)
-  await host.stop(id)
-  assert.deepEqual(disposed, [original, resumed])
-})
+
 
 test('restore reuses a web-owned online agent and stop leaves it registered', async t => {
-  const { host, spec, mockAgent, online, disposed, resume, publish } = sessionFixture(t, 'fixer')
+  const { host, spec, mockAgent, online, disposed, resume, publish } = sessionFixture(t, 'organizer')
   const agent = mockAgent('session-web-fixer')
   await publish(agent)
   assert.equal(await host.restore(agent.id, spec, t.signal), true)
@@ -425,7 +365,7 @@ test('failed player install disposes the owned handle after archiving', async t 
 })
 
 test('overlapping restores wait for cancelled restore cleanup before reusing the session id', async t => {
-  const { host, spec, controls, online, disposed, resume } = sessionFixture(t, 'fixer')
+  const { host, spec, controls, online, disposed, resume } = sessionFixture(t, 'organizer')
   const id = 'session-overlap'
   const firstSignal = new AbortController()
   const published = Promise.withResolvers<void>()
@@ -454,7 +394,7 @@ test('overlapping restores wait for cancelled restore cleanup before reusing the
 })
 
 test('whenIdle timeout rejects stop while background disposal blocks the next restore', async t => {
-  const { host, spec, controls, online, actions, resume } = sessionFixture(t, 'fixer')
+  const { host, spec, controls, online, actions, resume } = sessionFixture(t, 'organizer')
   const id = await host.create(spec, t.signal)
   const original = online.get(id)
   const finishDisposal = Promise.withResolvers<void>()
@@ -488,7 +428,7 @@ test('bench cleanup failure rejects stop and still disposes the owned handle', a
 })
 
 test('stop retains the owned agent and warns when flush returns false or throws', async t => {
-  const { host, spec, controls, online, actions, warnings } = sessionFixture(t, 'fixer')
+  const { host, spec, controls, online, actions, warnings } = sessionFixture(t, 'organizer')
   const id = await host.create(spec, t.signal)
   const agent = online.get(id)
   controls.flush = () => false
@@ -506,7 +446,7 @@ test('stop retains the owned agent and warns when flush returns false or throws'
 })
 
 test('resume writer conflict waits for the web agent and stop leaves it registered', async t => {
-  const { host, spec, controls, mockAgent, publish, online, actions, resume } = sessionFixture(t, 'fixer')
+  const { host, spec, controls, mockAgent, publish, online, actions, resume } = sessionFixture(t, 'organizer')
   const id = 'session-writer-held'
   controls.beforeResume = () => {
     throw Object.assign(new Error('writer held'), { name: 'SessionAlreadyOwnedError' })
@@ -524,7 +464,7 @@ test('resume writer conflict waits for the web agent and stop leaves it register
 })
 
 test('resume exposes other errors with the session id and original cause', async t => {
-  const { host, spec, controls } = sessionFixture(t, 'fixer')
+  const { host, spec, controls } = sessionFixture(t, 'organizer')
   const id = 'session-missing'
   const cause = new Error('session file not found')
   controls.beforeResume = () => { throw cause }
@@ -553,87 +493,6 @@ for (const failure of ['cancellation', 'attachment error']) {
   })
 }
 
-test('review host reconciles gate retries with accepted inbox events even after the message has been consumed', async t => {
-  const team = join(tmpdir(), 'gamebot-review-inbox-test')
-  const roundDir = join(team, 'review/r1')
-  const spec: ReviewSession = { role: 'fixer', name: 'sol', roundDir, dir: join(roundDir, 'fix'), model: DEFAULT_REVIEW_OPTIONS.reviewFixer }
-  type Item = { content: { type: 'text'; text: string }[] }
-  const events: { type: string; data: { target: string; start: number; inserted: Item[]; removedCount?: number } }[] = []
-  let sent = 0
-  let flushes = 0
-  const agent = { id: 'session-test', status: 'idle', session: { header: { cwd: roundDir }, append() {} },
-    inbox: { nextStep: [], nextTurn: [] },
-    model: { select() {} }, ctx: { on() {}, tools: { restrict() { return () => {} }, register() { return () => {} } } },
-    cancel() {}, async whenIdle() {}, steer(message: Item) {
-      sent++
-      events.push({ type: 'agent/inbox/spliced', data: { target: 'next-step', start: 0, inserted: [message] } })
-    } }
-  const query = { async readSession() { return { events, inheritedEventCount: 0 } } }
-  const ctx = { on() {}, effect() {}, get: (name: string) => name === 'permissionPresets' ? { set() {} } : name === 'sessionQuery' ? query : undefined,
-    // Real Cordis throws on a property read of a service the plugin did not declare in `inject`.
-    get sessionQuery(): never { throw new Error('cannot get property "sessionQuery" without inject') },
-    sessions: { async flush() { flushes++; return true } }, llm: { async resolveModelInfo() { return {} } },
-    agents: { get() { return agent } },
-  } as unknown as Context
-  async function deliver(text: string, recovering: boolean) {
-    const host = createReviewHost(ctx, DEFAULT_REVIEW_OPTIONS, [], 100, team)
-    assert.equal(await host.restore(agent.id, spec, t.signal), true)
-    await host.send(agent.id, text, t.signal, recovering)
-    await host.stop(agent.id)
-  }
-  const first = '关口没过：\n改完重新写 sol/done.json：{"round":1,"after":"a"}'
-  await deliver(first, false)
-  await deliver(first, true)
-  assert.equal(sent, 1)
-  events.push({ type: 'agent/inbox/spliced', data: { target: 'next-step', start: 0, removedCount: 1, inserted: [] } })
-  await deliver(first, true)
-  assert.equal(sent, 1)
-  await deliver(first.replace('"a"', '"b"'), true)
-  assert.equal(sent, 2)
-  assert.equal(flushes, 4)
-})
-
-test('restored fixer distinguishes interrupted, completed and failed dsh turns before any new message', async t => {
-  const team = join(tmpdir(), 'gamebot-review-turn-result')
-  const roundDir = join(team, 'review/r1')
-  const spec: ReviewSession = { role: 'fixer', name: 'sol', roundDir, dir: join(roundDir, 'fix'), model: DEFAULT_REVIEW_OPTIONS.reviewFixer }
-  const agent = { id: 'session-reminder', status: 'idle', session: { header: { cwd: roundDir }, append() {} }, model: { select() {} },
-    inbox: { nextStep: [] as unknown[], nextTurn: [] as unknown[] },
-    ctx: { on() {}, tools: { restrict() { return () => {} }, register() { return () => {} } } }, steer() {}, cancel() {}, async whenIdle() {} }
-  for (const kind of ['interrupted', 'aborted', 'completed', 'error', 'pending']) {
-    if (kind === 'pending') agent.inbox.nextStep.push({})
-    const query = { async readSession() { return { inheritedEventCount: 0, events: [
-      { type: 'turn/start', data: { turn: 2 } }, { type: 'step/start', data: { turn: 2, step: 1 } },
-      { type: 'turn/end', data: { turn: 2, reason: { kind: kind === 'pending' ? 'completed' : kind, error: { message: 'failed on disk' } } } },
-    ] } } }
-    const ctx = { on() {}, effect() {}, get: (name: string) => name === 'permissionPresets' ? { set() {} } : name === 'sessionQuery' ? query : undefined,
-      llm: { async resolveModelInfo() { return {} } }, sessions: { async flush() { return true } },
-      agents: { get() { return agent } },
-      get sessionQuery(): never { throw new Error('cannot get property "sessionQuery" without inject') },
-    } as unknown as Context
-    const host = createReviewHost(ctx, DEFAULT_REVIEW_OPTIONS, [], 100, team)
-    assert.equal(await host.restore(agent.id, spec, t.signal), true)
-    const observed = host.turn(agent.id)
-    if (kind === 'error') {
-      assert.equal(observed.status, 'failed')
-      assert.ok(observed.status === 'failed' && observed.error.includes('failed on disk'))
-    } else {
-      assert.equal(observed.status, 'idle')
-      assert.equal(observed.status === 'idle' && observed.interrupted, kind !== 'completed')
-      await host.send(agent.id, 'continue', t.signal)
-      if (kind === 'pending') agent.inbox.nextStep.pop()
-      const next = host.turn(agent.id)
-      assert.ok(next.status === 'idle' && !next.interrupted)
-      agent.inbox.nextTurn.push({})
-      assert.equal(host.turn(agent.id).status, 'working')
-      agent.inbox.nextTurn.pop()
-      assert.equal(host.turn(agent.id).status, 'idle')
-    }
-    await host.stop(agent.id)
-  }
-})
-
-
 test('bench programs can sequence observations and actions within the player tool set', () => {
   const tools = new Set(['review_read', 'review_node'])
   assert.equal(benchProgramAllowed('const a = await tools.review_read({path:"guide"}); const b = await tools.review_node({args:["scene"]}); return [a,b]', tools), true)
@@ -642,4 +501,38 @@ test('bench programs can sequence observations and actions within the player too
     'return tools.review_node.constructor', 'return await tools["review_node"]({})', 'return await tools.review_read({get path(){return process.cwd()}})']) {
     assert.equal(benchProgramAllowed(code, tools), false)
   }
+})
+
+test('organizer tools allow evidence reads and feedback only', async t => {
+  const root = mkdtempSync(join(realpathSync(tmpdir()), 'gamebot-organizer-'))
+  t.after(() => {
+    assert.match(basename(root), /^gamebot-organizer-/)
+    rmSync(root, { recursive: true })
+  })
+  const definitions = new Map<string, ToolDefinition>()
+  const agent = { ctx: { tools: {
+    restrict(mask: unknown) { assert.deepEqual(mask, { allow: [] }); return () => {} },
+    guard() { return () => {} },
+    register(tool: ToolDefinition) { definitions.set(tool.name, tool); return () => {} },
+  } } } as unknown as Agent
+  const spec: ReviewSession = {
+    role: 'organizer', name: 'organizer', dir: root, roundDir: root,
+    evidenceDir: join(root, 'evidence'), model: DEFAULT_REVIEW_OPTIONS.reviewOrganizer,
+  }
+  t.after(() => { for (const undo of equip.reverse()) undo() })
+  const equip = equipOrganizerTools(agent, spec, t.signal)
+  writeFile(join(root, 'play/api.mjs'), '冻结世界')
+  writeFile(join(spec.evidenceDir!, 'players/p01/summary.md'), '试玩记录')
+  writeFile(join(root, 'state.json'), '内部状态')
+  const run = { agent, signal: t.signal } as ToolRunContext
+  assert.deepEqual([...definitions.keys()], ['organizer_read', 'organizer_submit'])
+  const read = definitions.get('organizer_read')!
+  assert.equal(await read.execute({ path: 'play/api.mjs' }, run), '冻结世界')
+  assert.equal(await read.execute({ path: 'players/p01/summary.md' }, run), '试玩记录')
+  for (const path of ['state.json', 'play/../state.json', 'play/../../world', join(root, 'state.json')]) {
+    await assert.rejects(read.execute({ path }, run), /只能读取/)
+  }
+  const report = { issues: [], good: ['线索清楚'] }
+  await definitions.get('organizer_submit')!.execute({ json: JSON.stringify(report) }, run)
+  assert.deepEqual(readJSON(join(root, 'organizer.json')), report)
 })

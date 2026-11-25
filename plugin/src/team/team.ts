@@ -1,27 +1,29 @@
 /*
- * 负责成员调度、支线验收队列、审查轮和反馈交回。
+ * 负责成员调度、维护者唤醒、支线验收和后台试玩反馈分发。
  */
 import { appendFileSync, existsSync, mkdirSync, readFileSync, renameSync, writeFileSync } from 'node:fs'
 import { join, isAbsolute } from 'node:path'
 import { mkdir } from 'node:fs/promises'
 import { LOOKING_TOOLS, clip, lineOf, show, size } from './activity.ts'
-import { BRANCH_BENCH_DIR, cleanSubmission, prepareBranchReview, readVerdict } from './branch_review.ts'
+import { BRANCH_BENCH_DIR, cleanSubmission, prepareBranchReview, readVerdict, SnapshotChanged } from './branch_review.ts'
 import { TeamChecks, summarizeChecks, workFingerprint, type CheckSummary, type RunCheckProcess } from './checks.ts'
 import {
-  BRANCH_TEXT, DIGEST_SYSTEM, SYSTEM_TAG, branchFeedback, branchResult, branchReviewerPrompt, checksNotice, digestPrompt,
-  fromPeer, handedBack, lightNotice, listRow, nudge, opening, PEER_TEXT, peerOpening,
-  recordsNotice, resumed, settling, TOOL_TEXT,
+  BRANCH_TEXT, DIGEST_SYSTEM, SYSTEM_TAG, branchResult, branchReviewerPrompt, checksNotice, digestPrompt,
+  fromPeer, maintainerOpening, lightNotice, listRow, nudge, opening, PEER_TEXT, peerOpening,
+  recordsNotice, resumed, TOOL_TEXT,
 } from './prompts.ts'
 import { TeamPlaytests } from './playtests.ts'
 import { Records } from './records.ts'
 import { abortable, REVIEW_CANCELLED, type ReviewProgress } from '../review/types.ts'
+import { playerDeadline } from '../review/player_start.ts'
 import type {
   BranchRecord, BranchSubmission, BranchVerdict, Digest, Line, Member, MemberView, Message, ReviewOutcome,
-  ReviewRunner, TeamHost, TeamModels, TeamOptions, TeamPhase, TeamQueueEntry, TeamStatus,
+  ReviewRunner, TeamHost, TeamModels, TeamOptions, TeamQueueEntry, TeamStatus,
 } from './types.ts'
 
 /** Who may speak through the team besides its members: the person who owns the project. */
 export const OWNER = '主人'
+export const MAINTAINER = 'maintainer'
 
 const waitee = (from: string): string => from === 'all' ? '任何人' : ` ${from} `
 
@@ -44,19 +46,17 @@ interface Saved {
 }
 
 interface ReviewState {
-  phase: TeamPhase
+  version: 2
   round: number
-  ruleBase: number | null
-  deadline: number | null
-  baseline: CheckSummary | null
+  autoReviewBase: number
+  autoReviewTarget?: number
+  invitedBy?: Record<string, string>
+  active: boolean
+  cancelRequested?: boolean
   last: ReviewOutcome | null
-  pendingHandback?: ReviewOutcome
-  abortRequested?: boolean
-  compacted?: string[]
-  stopAtRules?: number
 }
 
-interface Delivery { memberId: string; text: string; wake: boolean; branchId?: string }
+interface Delivery { memberId: string; text: string; wake: boolean; branchId?: string; review?: true; invitedBy?: string }
 
 interface Runtime {
   member: Member
@@ -119,21 +119,21 @@ export class Team {
   private resumeStartedAt: number | null = null
   private lastPrint: string | null = null
   private lastChangeAt = 0
-  private reviewPauseAt: number | null = null
   private watchTimer: ReturnType<typeof setInterval> | undefined
   private countedRules: number | null
   private ruleCountJob: Promise<void> | undefined
-  private review: ReviewState = {
-    phase: 'generating', round: 0, ruleBase: null, deadline: null, baseline: null, last: null,
-  }
-  private readonly settlingMembers = new Set<string>()
-  private settleTimer: ReturnType<typeof setTimeout> | undefined
-  private forcedSettle = false
-  private phaseJob: Promise<void> | undefined
+  private review: ReviewState = { version: 2, round: 0, autoReviewBase: 0, active: false, last: null }
+  private reviewJob: Promise<void> | undefined
+  private maintainerAwake = false
+  private maintainerCreating = false
+  private maintainerRelease: Promise<void> | undefined
   private reviewAbort: AbortController | undefined
   private reviewProgress: ReviewProgress | null = null
   private readonly queue: TeamQueueEntry[] = []
   private readonly outbox: Delivery[] = []
+  private reviewRetryAt = 0
+  private pendingReviewResult?: ReviewOutcome
+  private readonly branchRetryAt = new WeakMap<TeamQueueEntry, number>()
   private sendingRun: number | undefined
   private readonly branches = new Map<string, BranchRecord>()
   private readonly branchRuns = new Map<TeamQueueEntry, { abort: AbortController; done: Promise<void> }>()
@@ -171,17 +171,15 @@ export class Team {
       this.runId = saved.runId ?? 0
       if (saved.running) this.resumeStartedAt = saved.runStartedAt ?? null
       this.lightMark = saved.lightMark ?? 0
-      if (saved.review) {
-        const { phase, round, ruleBase = null, deadline, baseline, last, pendingHandback, abortRequested, compacted, stopAtRules } = saved.review
-        this.review = { phase, round, ruleBase, deadline, baseline, last, pendingHandback, abortRequested, compacted, stopAtRules }
-      }
+      if (saved.review?.version === 2) this.review = saved.review
+      else if (saved.review) this.review.round = saved.review.round
       this.nextBranch = saved.nextBranch ?? 1
       for (const branch of saved.branches ?? []) this.branches.set(branch.id, branch)
       // Old review and wake entries have no branchId. Legacy b-prefixed sessions are ignored.
       this.queue.push(...(saved.queue ?? []).filter(job => job.kind === 'branchReview' && this.branches.has(job.branchId)))
-      this.outbox.push(...(saved.outbox ?? []).filter(delivery => /^a\d+$/.test(delivery.memberId)))
+      this.outbox.push(...(saved.outbox ?? []).filter(delivery => delivery.memberId === MAINTAINER || /^a\d+$/.test(delivery.memberId)))
       for (const { id, session, born, character, invitedBy } of saved.members) {
-        if (!/^a\d+$/.test(id)) continue
+        if (id !== MAINTAINER && !/^a\d+$/.test(id)) continue
         const runtime = this.adopt({ id, session, born, character, invitedBy })
         runtime.idleCompactAt = saved.idleCompactAt?.[id]
         runtime.digest = saved.digests[id] ?? null
@@ -253,10 +251,10 @@ export class Team {
 
   private live(): Runtime[] { return [...this.members.values()].filter(runtime => !runtime.gone && runtime.member.session) }
 
-  private get generating(): boolean { return this.running && this.review.phase === 'generating' }
+  private get generating(): boolean { return this.running }
 
   private awakeCount(): number {
-    return this.live().length + this.creationsInFlight.size + this.branchRuns.size
+    return this.live().filter(({ member }) => member.id !== MAINTAINER).length + this.creationsInFlight.size + this.branchRuns.size
   }
 
   private writeBranches(): void {
@@ -299,12 +297,10 @@ export class Team {
     this.resumeStartedAt = null
     this.lastPrint = null
     this.lastChangeAt = Date.now()
-    this.reviewPauseAt = this.inReview() ? this.lastChangeAt : null
     if (this.hoursExceeded(Date.now())) {
       this.stopForHours()
       return Promise.resolve()
     }
-    this.forcedSettle = false
     this.starting = this.begin(run).then(() => {
       if (!this.current(run)) return
       this.writeBranches()
@@ -314,17 +310,11 @@ export class Team {
     }).finally(() => {
       if (!this.current(run)) return
       this.starting = undefined
-      if (this.generating) {
-        if (this.review.stopAtRules === undefined) {
-          if (this.checks) this.checkRecords()
-          this.considerReview()
-        }
-        this.drainQueue()
-        this.compactIdleMembers(Date.now())
-      } else {
-        if (this.review.phase === 'settling') this.armSettleTimer()
-        this.advanceReview()
-      }
+      if (this.checks) this.checkRecords()
+      this.advanceReview()
+      this.considerReview()
+      this.drainQueue()
+      this.compactIdleMembers(Date.now())
     })
     return this.starting
   }
@@ -333,30 +323,41 @@ export class Team {
     await this.playtests.recover()
     if (!this.current(run)) return
     if (this.live().length === 0) {
-      while (this.options.initialAgents > 0 && this.awakeCount() >= this.options.maxAwake && this.branchRuns.size) {
-        // If cleanup owns every slot, wait for room to create the first member.
-        const firstDone = Promise.race([...this.branchRuns.values()].map(review => review.done))
-        await abortable(firstDone, this.runAbort.signal)
+      if (this.options.maintainer) {
+        const maintainer = await this.createMaintainer(run)
+        if (!this.current(run) || !maintainer) return
+      }
+      while (this.awakeCount() >= this.options.maxAwake && this.branchRuns.size) {
+        await abortable(Promise.race([...this.branchRuns.values()].map(review => review.done)), this.runAbort.signal)
         if (!this.current(run)) return
       }
       const created: Runtime[] = []
-      while (created.length < this.options.initialAgents && this.awakeCount() < this.options.maxAwake) {
+      let authors = 0
+      while (authors < this.options.initialAgents && this.awakeCount() < this.options.maxAwake) {
         const id = `a${this.next++}`
         const session = await this.host.create(id, this.runAbort.signal)
         if (!this.current(run)) return
         created.push(this.adopt({ id, session, born: new Date().toISOString() }))
+        authors++
         this.save()
         this.prepareRecords(id)
       }
       this.log(`team started with ${created.map(runtime => runtime.member.id).join(', ')}`)
       const ids = this.ids()
-      await this.establishRuleBase()
+      await this.refreshInitialRuleCount()
       if (!this.current(run)) return
-      for (const runtime of created) if (this.generating) this.host.deliver(runtime.member, opening(runtime.member.id, ids))
+      for (const { member } of created) if (this.generating) {
+        this.host.deliver(member, opening(member.id, ids))
+      }
       return
     }
     for (const runtime of this.live()) {
       const { member } = runtime
+      if (member.id === MAINTAINER && this.host.online?.(member) !== true) {
+        this.maintainerAwake = false
+        continue
+      }
+      if (member.id === MAINTAINER) this.maintainerAwake = true
       const alive = await this.host.revive(member).catch(error => {
         this.log(`${member.id} could not be revived: ${String(error)}`)
       })
@@ -365,10 +366,13 @@ export class Team {
       this.prepareRecords(runtime.member.id)
       runtime.emptyTurns = 0
     }
-    await this.establishRuleBase()
+    if (!this.find(MAINTAINER) && this.options.maintainer) {
+      await this.createMaintainer(run)
+    }
+    await this.refreshInitialRuleCount()
     if (!this.current(run)) return
     for (const runtime of this.live()) {
-      if (this.generating && this.review.stopAtRules === undefined
+      if (this.generating && runtime.member.id !== MAINTAINER
         && !this.outbox.some(delivery => delivery.memberId === runtime.member.id && delivery.wake)) {
         this.host.deliver(runtime.member, resumed())
       }
@@ -376,6 +380,51 @@ export class Team {
     this.save()
     this.log(`team resumed with ${this.ids().join(', ') || 'no members'}`)
     if (this.live().length === 0 && this.running) await this.begin(run)
+  }
+
+  private async createMaintainer(run: number): Promise<Runtime | undefined> {
+    const session = await this.host.create(MAINTAINER, this.runAbort.signal)
+    if (!this.current(run)) return
+    this.maintainerAwake = true
+    const runtime = this.adopt({ id: MAINTAINER, session, born: new Date().toISOString() })
+    this.outbox.push({ memberId: MAINTAINER, text: maintainerOpening(), wake: true })
+    this.save()
+    this.prepareRecords(MAINTAINER)
+    return runtime
+  }
+
+  private async sleepMaintainer(runtime: Runtime): Promise<void> {
+    if (!this.running || !this.maintainerAwake || this.maintainerRelease || this.host.state(runtime.member) !== 'idle'
+      || this.outbox.some(entry => entry.memberId === MAINTAINER)) return
+    const release = this.maintainerRelease = this.release(runtime)
+    try {
+      await release
+      if (this.host.online?.(runtime.member) !== true) {
+        this.maintainerAwake = false
+        if (this.options.initialAgents > 0 && this.live().length === 1) await this.startFirstAuthor()
+      }
+    } finally {
+      this.maintainerRelease = undefined
+      this.drainQueue()
+    }
+  }
+
+  private async startFirstAuthor(): Promise<void> {
+    const slot = this.reserveCreation()
+    if (!slot) return
+    const run = this.runId
+    try {
+      const id = 'a' + this.next++
+      const session = await this.host.create(id, AbortSignal.any([slot.signal, this.runAbort.signal]))
+      if (!this.current(run) || slot.signal.aborted) return
+      const member = { id, session, born: new Date().toISOString() }
+      this.adopt(member)
+      this.save()
+      this.prepareRecords(id)
+      this.host.deliver(member, opening(id, this.ids()))
+    } catch (error) {
+      if (this.current(run)) this.log('could not create the first author: ' + String(error))
+    } finally { this.releaseCreation(slot, run) }
   }
 
   private prepareRecords(id: string): void {
@@ -390,20 +439,18 @@ export class Team {
       this.log(`records: ${problem.text} (told ${problem.to.join(', ')})`)
       for (const id of problem.to) {
         const runtime = this.find(id)
-        if (runtime) this.host.deliver(runtime.member, recordsNotice(problem.text))
+        if (runtime && (runtime.member.id !== MAINTAINER || this.maintainerAwake)) this.host.deliver(runtime.member, recordsNotice(problem.text))
       }
     }
   }
 
-  private async establishRuleBase(): Promise<void> {
+  private async refreshInitialRuleCount(): Promise<void> {
     await this.ruleCountJob
     await this.refreshRuleCount(true)
   }
 
   private async refreshRuleCount(quiet = false): Promise<void> {
-    if (!this.checks || this.checks.running || this.ruleCountJob || !this.generating || this.review.stopAtRules !== undefined) return
-    const { reviewEveryRules, maxRules, lightEveryRules } = this.options
-    if (!(this.reviewRunner && reviewEveryRules > 0) && maxRules <= 0 && lightEveryRules <= 0) return
+    if (!this.checks || this.checks.running || this.ruleCountJob || !this.generating) return
     const run = this.runId
     const job = this.checks.countRules(this.runAbort.signal).then(counted => {
       if (!this.current(run) || !this.generating) return
@@ -416,16 +463,11 @@ export class Team {
 
   private observeRuleCount(counted: number | null): boolean {
     this.countedRules = counted
-    if (counted !== null && this.review.ruleBase === null && this.review.phase !== 'handback') {
-      this.review.ruleBase = counted
-      this.save()
-    }
     const maxRules = this.options.maxRules
     const reached = counted !== null && maxRules > 0 && counted >= maxRules
-    if (reached && this.running && this.review.phase !== 'handback' && this.review.stopAtRules === undefined) {
+    if (reached && this.running) {
       this.stopForRules(counted)
     }
-    this.considerReview()
     return reached
   }
 
@@ -437,11 +479,10 @@ export class Team {
     this.lightMark = mark
     this.save()
     this.note(`规则 ${counted} 条，提醒成员对照 LIGHT`)
-    for (const runtime of this.live()) this.host.deliver(runtime.member, lightNotice(counted))
+    for (const runtime of this.live()) if (runtime.member.id !== MAINTAINER) this.host.deliver(runtime.member, lightNotice(counted))
   }
 
   async checkNow(): Promise<void> {
-    if (this.running && !this.generating) return
     const run = this.runId
     try { await this.runChecks() }
     catch (error) { if (this.current(run)) this.note(`检查失败：${String(error)}`) }
@@ -458,8 +499,8 @@ export class Team {
       const memberFailures = result.members.filter(check => !check.ok).length
       this.note(`检查完成｜${checks.baseError ?? `基础检查 ${checks.passed}/${checks.total} 项通过`}｜规则 ${checks.ruleCount ?? '未取得'} 条｜成员检查 ${memberFailures}/${result.members.length} 项未通过`)
       const reached = this.observeRuleCount(checks.counted)
-      const targets = shouldNotify && (this.generating || !this.running) && this.review.phase === 'generating'
-        ? this.live() : []
+      const targets = shouldNotify
+        ? this.live().filter(({ member }) => member.id !== MAINTAINER) : []
       const notice = checksNotice(checks.failed, memberFailures, checks.baseError)
       for (const runtime of targets) {
         if (this.running && !reached) this.host.deliver(runtime.member, notice)
@@ -508,18 +549,26 @@ export class Team {
     const missing = gone.filter((runtime): runtime is Runtime => runtime !== undefined && !runtime.gone)
     for (const runtime of missing) this.drop(runtime, 'its conversation no longer exists')
     if (missing.length) this.save()
-    this.drainQueue()
-    this.advanceReview()
+    const maintainer = this.find(MAINTAINER)
+    if (maintainer) await this.sleepMaintainer(maintainer)
+    if (!this.current(run)) return
+    if (this.options.maintainer && !this.find(MAINTAINER) && !this.maintainerCreating && !this.starting) {
+      this.maintainerCreating = true
+      try { await this.createMaintainer(run) }
+      finally { this.maintainerCreating = false }
+    }
+    if (!this.current(run)) return
+    this.drainQueue(now)
+    this.advanceReview(now)
+    this.considerReview(now)
     this.compactIdleMembers(now)
-    if (stallMinutes <= 0 || this.inReview()) return
+    if (stallMinutes <= 0) return
     let print: string
     try { print = await workFingerprint(this.options.workDir) } catch (error) { this.log(`work directory scan failed: ${String(error)}`); return }
-    if (!this.current(run) || this.inReview()) return
+    if (!this.current(run)) return
     if (print !== this.lastPrint) { this.lastPrint = print; this.lastChangeAt = now; return }
     if (now - this.lastChangeAt >= stallMinutes * 60_000) this.stop(`工作目录 ${stallMinutes} 分钟没有变化`)
   }
-
-  private inReview(): boolean { return this.review.phase === 'reviewing' || this.review.phase === 'handback' }
 
   private hoursExceeded(now: number): boolean {
     return this.options.maxHours > 0 && this.runStartedAt !== null && now - this.runStartedAt >= this.options.maxHours * 3_600_000
@@ -532,10 +581,10 @@ export class Team {
   }
   private drop(runtime: Runtime, why: string): void {
     runtime.gone = true
+    if (runtime.member.id === MAINTAINER) this.maintainerAwake = false
     clearTimeout(runtime.timer)
     runtime.waiting?.finish('你已经不在队伍里了。')
     this.bySession.delete(runtime.member.session)
-    this.settlingMembers.delete(runtime.member.id)
     void this.release(runtime)
     this.log(`${runtime.member.id} left the team: ${why}`)
   }
@@ -560,7 +609,12 @@ export class Team {
       runtime.waiting?.finish(waitMessage)
       if (was) {
         this.halt(runtime)
-        void this.release(runtime)
+        const run = this.runId
+        void this.release(runtime).then(() => {
+          if (runtime.member.id === MAINTAINER && this.current(run) && this.host.online?.(runtime.member) !== true) {
+            this.maintainerAwake = false
+          }
+        })
       }
     }
     this.save()
@@ -592,8 +646,6 @@ export class Team {
 
   private pauseReview(): void {
     this.playtests.cancel()
-    clearTimeout(this.settleTimer)
-    this.settleTimer = undefined
     for (const { abort } of this.branchRuns.values()) abort.abort()
     this.cancelCreations()
     this.reviewAbort?.abort()
@@ -602,14 +654,20 @@ export class Team {
 
   // ---- review rounds ----
 
-  private reviewRulesLeft(): number | null {
-    const { reviewEveryRules } = this.options
-    if (reviewEveryRules <= 0 || this.countedRules === null || this.review.ruleBase === null) return null
-    return Math.max(0, reviewEveryRules - (this.countedRules - this.review.ruleBase))
+  private acceptedBranches(): number {
+    return [...this.branches.values()].filter(branch => branch.everPassed || branch.conclusion === 'passed').length
   }
 
-  private considerReview(): void {
-    if (this.reviewRulesLeft() === 0) this.requestReview()
+  private reviewBranchesLeft(): number | null {
+    const { reviewEveryBranches } = this.options
+    if (!this.reviewRunner || reviewEveryBranches <= 0) return null
+    const base = this.review.autoReviewBase
+    const next = base === 0 ? 1 : base + reviewEveryBranches
+    return Math.max(0, next - this.acceptedBranches())
+  }
+
+  private considerReview(now = Date.now()): void {
+    if (this.generating && now >= this.reviewRetryAt && this.reviewBranchesLeft() === 0) this.requestReview(true)
   }
 
   private saveReview(update: Partial<ReviewState>): void {
@@ -619,222 +677,103 @@ export class Team {
     catch (error) { this.review = previous; throw error }
   }
 
-  /** Request a round now. Returns true when the team entered settling. */
-  requestReview(): boolean {
-    if (!this.generating || this.starting || this.review.stopAtRules !== undefined) return false
+  /** Schedule one background round without interrupting member turns. */
+  requestReview(automatic = false): boolean {
+    if (!this.running || this.starting || this.review.active || this.reviewJob) return false
     if (!this.reviewRunner) {
       this.log('review skipped: no review runner is configured')
-      this.review.ruleBase = this.countedRules
-      this.save()
       return false
     }
-    this.review.phase = 'settling'
-    this.playtests.cancel()
-    this.reviewProgress = null
-    this.review.round++
-    this.review.compacted = []
-    this.review.baseline = null
-    this.review.abortRequested = false
-    this.review.deadline = Date.now() + this.options.reviewSettleMinutes * 60_000
-    this.forcedSettle = false
-    this.settlingMembers.clear()
-    const working = this.live().filter(runtime => this.host.state(runtime.member) === 'working')
-    for (const runtime of working) this.settlingMembers.add(runtime.member.id)
-    for (const runtime of this.live()) {
-      clearTimeout(runtime.timer)
-      runtime.timer = undefined
-    }
-    this.save()
-    for (const runtime of working) this.host.deliver(runtime.member, settling())
-    this.armSettleTimer()
+    this.saveReview({
+      active: true, round: this.review.round + 1, cancelRequested: false,
+      autoReviewTarget: automatic ? this.acceptedBranches() : undefined,
+      invitedBy: Object.fromEntries(this.live().flatMap(({ member }) =>
+        member.invitedBy ? [[member.id, member.invitedBy]] : [])),
+    })
+    this.reviewRetryAt = 0
     this.advanceReview()
     return true
   }
 
-  /** Cancel an active or paused round. The runner must stop all work before handback. */
   abortReview(): boolean {
-    if (this.review.abortRequested) return false
-    if (this.review.phase !== 'settling' && this.review.phase !== 'reviewing') return false
-    this.review.abortRequested = true
-    if (this.review.phase === 'settling') {
-      clearTimeout(this.settleTimer)
-      this.settleTimer = undefined
-      this.checks?.cancel()
-    }
-    this.save()
+    if (!this.review.active || this.review.cancelRequested) return false
+    this.saveReview({ cancelRequested: true })
+    this.reviewRetryAt = 0
     this.reviewAbort?.abort(REVIEW_CANCELLED)
     this.advanceReview()
     return true
   }
 
-  private armSettleTimer(): void {
-    clearTimeout(this.settleTimer)
-    this.settleTimer = setTimeout(() => {
-      this.settleTimer = undefined
-      this.advanceReview()
-    }, Math.max(0, (this.review.deadline ?? 0) - Date.now()))
-    this.settleTimer.unref?.()
-  }
-
-  private advanceReview(): void {
-    if ((!this.running && !this.review.abortRequested) || this.disposing || this.starting || this.phaseJob || this.review.phase === 'generating') return
-    try {
-      if (!this.reviewRunner && this.review.phase !== 'handback') {
-        this.log('review skipped: no review runner is configured')
-        this.saveReview({ phase: 'handback', abortRequested: false })
+  private advanceReview(now = Date.now()): void {
+    if (!this.running || this.starting || this.reviewJob || !this.review.active || !this.reviewRunner || now < this.reviewRetryAt) return
+    const run = this.runId, round = this.review.round
+    const abort = this.reviewAbort = new AbortController()
+    if (this.review.cancelRequested) abort.abort(REVIEW_CANCELLED)
+    this.reviewJob = Promise.resolve().then(async () => {
+      const saved = this.pendingReviewResult
+      if (saved?.round === round) return saved
+      const result = await this.reviewRunner!({
+        round, workDir: this.options.workDir, teamDir: this.options.dir,
+        branches: structuredClone([...this.branches.values()]),
+        characters: this.live().flatMap(({ member }) => member.character ? [{ memberId: member.id, character: member.character }] : []),
+        signal: abort.signal,
+        progress: value => { if (this.current(run)) this.reviewProgress = value },
+      })
+      return { round, result, ...(this.review.cancelRequested && { aborted: true }) }
+    }).then(outcome => {
+      this.pendingReviewResult = outcome
+      if (this.current(run)) {
+        this.finishReview(outcome)
+        this.pendingReviewResult = undefined
+        this.reviewRetryAt = outcome.result?.incomplete ? Date.now() + 30_000 : 0
       }
-      if (this.review.phase === 'settling' && !this.review.abortRequested) {
-        if (!this.forcedSettle && Date.now() >= (this.review.deadline ?? 0)) {
-          this.forcedSettle = true
-          this.settlingMembers.clear()
-          this.cancelCreations()
-          for (const { abort } of this.branchRuns.values()) abort.abort()
-          for (const runtime of this.live()) if (this.host.state(runtime.member) === 'working') this.halt(runtime)
+    }).catch(error => {
+      if (this.current(run)) {
+        this.log(`background review ${round} will retry: ${String(error)}`)
+        this.reviewRetryAt = Date.now() + 30_000
+        if (this.review.cancelRequested && !this.pendingReviewResult) {
+          try { this.finishReview({ round, error: String(error), aborted: true }) }
+          catch (saveError) { this.log(`could not save review result: ${String(saveError)}`) }
         }
-        if (this.creationsInFlight.size || this.branchRuns.size
-          || this.live().some(runtime => this.host.state(runtime.member) === 'working')) return
-        clearTimeout(this.settleTimer)
-        this.settleTimer = undefined
       }
-    } catch (error) {
-      this.pauseReviewOnError(error)
-      return
-    }
-    const run = this.runId
-    this.phaseJob = Promise.resolve().then(() => this.runReviewPhase(run)).catch(error => {
-      if (this.current(run)) this.pauseReviewOnError(error)
     }).finally(() => {
-      this.phaseJob = undefined
-      this.advanceReview()
+      this.reviewJob = undefined
+      this.reviewAbort = undefined
+      this.reviewProgress = null
+      if (!this.current(run)) this.advanceReview()
+      if (!this.review.active && !this.review.last?.aborted) this.considerReview()
+      this.drainQueue()
     })
   }
 
-  private pauseReviewOnError(error: unknown): void {
-    const message = error instanceof Error ? error.message : String(error)
-    const { phase, round, last } = this.review
-    if (phase === 'handback' && last?.round === round && last.error === undefined) this.review.pendingHandback = last
-    this.review.abortRequested = false
-    this.review.last = { round, error: message }
-    try { this.stop('审查出错，已暂停：' + message) }
-    catch (stopError) { this.log(`could not persist the review pause: ${String(stopError)}`) }
-  }
-
-  private async runReviewPhase(run: number): Promise<void> {
-    if (!this.current(run)) return
-    if (this.review.phase === 'settling') {
-      const round = this.review.round
-      await this.checks?.whenIdle()
-      if (!this.current(run) || this.review.phase !== 'settling' || round !== this.review.round) return
-      if (this.review.abortRequested) {
-        this.review.abortRequested = false
-        this.review.last = { round, aborted: true }
-        this.handback(this.countedRules)
-        return
+  private finishReview(outcome: ReviewOutcome): void {
+    const first = this.outbox.length
+    const result = outcome.result
+    if (result) {
+      const shared: string[] = []
+      for (const [target, text] of Object.entries(result.deliveries)) {
+        if (target === 'team') shared.push(text)
+        else this.outbox.push({ memberId: target, text: `${SYSTEM_TAG}整体试玩反馈 · ${result.feedbackPath}\n\n${text}`,
+          wake: true, review: true, invitedBy: this.members.get(target)?.member.invitedBy ?? this.review.invitedBy?.[target] })
       }
-      const baseline = await this.runChecks()
-      if (!this.current(run) || this.review.phase !== 'settling' || round !== this.review.round) return
-      if (this.review.abortRequested) return
-      this.saveReview({ phase: 'reviewing', baseline })
-      this.reviewPauseAt = Date.now()
-    }
-    if (this.review.phase === 'reviewing') {
-      const abort = new AbortController()
-      this.reviewAbort = abort
-      if (this.review.abortRequested) abort.abort(REVIEW_CANCELLED)
-      const outcome: ReviewOutcome = { round: this.review.round }
-      const preparing = Promise.all(this.live().filter(({ member }) => this.host.online?.(member) !== false).map(async runtime => {
-        const { member } = runtime
-        if (this.options.compactOnReview && !abort.signal.aborted && !this.review.compacted?.includes(member.id)) {
-          await this.compact(runtime, { round: outcome.round, signal: abort.signal })
-        } else {
-          const maintenance = this.compactions.get(member.session)
-          if (maintenance) await abortable(maintenance, abort.signal).catch(error => {
-            if (!abort.signal.aborted) throw error
-          })
+      if (shared.length || !Object.keys(result.deliveries).length) {
+        for (const { member } of this.live()) if (member.id !== MAINTAINER) {
+          this.outbox.push({ memberId: member.id,
+            text: `${SYSTEM_TAG}整体试玩反馈 · ${result.feedbackPath}\n\n${shared.join('\n\n')}`, wake: true })
         }
-        if (this.current(run) && this.review.phase === 'reviewing' && this.review.round === outcome.round) {
-          await this.release(runtime)
-        }
-      }))
-      try {
-        outcome.result = await this.reviewRunner!({
-          round: this.review.round, workDir: this.options.workDir, teamDir: this.options.dir,
-          branches: structuredClone([...this.branches.values()]), baseline: this.review.baseline, signal: abort.signal,
-          archive: this.options.reviewCommit ? { log: text => this.log(text) } : undefined,
-          progress: value => { if (this.current(run) && this.review.phase === 'reviewing') this.reviewProgress = value },
-        })
-      } catch (error) {
-        if (!abort.signal.aborted) {
-          outcome.error = error instanceof Error ? error.message : String(error)
-          abort.abort()
-        }
-      } finally {
-        try { await preparing } finally { this.reviewAbort = undefined }
-      }
-      if (!this.current(run)) return
-      if (outcome.error !== undefined) {
-        this.pauseReviewOnError(outcome.error)
-        return
-      }
-      if (outcome.result?.mergeError) {
-        this.review.last = outcome
-        if (!outcome.result.rollbackPending) {
-          this.review.phase = 'generating'
-          this.review.abortRequested = false
-        }
-        this.reviewProgress = null
-        this.review.ruleBase = null
-        this.stop('合并出错，等待主人处理')
-        return
-      }
-      if (this.review.abortRequested) {
-        if (!outcome.result?.merged) {
-          if (!outcome.result?.feedbackPath && outcome.result?.gate.reasons[0] !== '中止') delete outcome.result
-          outcome.aborted = true
-        }
-      } else if (abort.signal.aborted) return
-      this.saveReview({ phase: 'handback', last: outcome, abortRequested: false })
-    }
-    if (this.review.phase === 'handback') {
-      await this.checks?.whenIdle()
-      if (!this.current(run)) return
-      const checks = await this.runChecks()
-      if (this.current(run)) this.handback(checks?.counted ?? null)
-    }
-  }
-
-  private handback(counted: number | null): void {
-    const last = this.review.pendingHandback ?? this.review.last
-    const result = last?.round === this.review.round ? last.result : undefined
-    const messages: Delivery[] = []
-    for (const branch of this.branches.values()) {
-      const issues = result?.branchIssues[branch.id]
-      if (issues && this.find(branch.memberId)) {
-        messages.push({ memberId: branch.memberId, text: branchFeedback(branch.id, issues), wake: false })
       }
     }
-    const feedback = result?.feedbackPath
-    const path = feedback && !isAbsolute(feedback) && !feedback.split(/[\\/]/).includes('..') ? feedback : undefined
-    for (const runtime of this.live()) {
-      messages.push({ memberId: runtime.member.id, text: handedBack(path, result?.merged), wake: true })
-    }
-    const outboxSize = this.outbox.length
-    this.outbox.push(...messages)
-    try {
-      this.saveReview({ phase: 'generating', last, pendingHandback: undefined, ruleBase: counted, deadline: null,
-        ...(counted !== null && this.options.maxRules > 0 && counted >= this.options.maxRules && { stopAtRules: counted }) })
-    } catch (error) { this.outbox.length = outboxSize; throw error }
-    this.reviewProgress = null
-    this.settlingMembers.clear()
-    if (this.reviewPauseAt !== null) this.lastChangeAt += Date.now() - this.reviewPauseAt
-    this.reviewPauseAt = null
-    this.drainQueue()
+    const autoReviewBase = outcome.result && !outcome.result.incomplete && !outcome.aborted
+      ? this.review.autoReviewTarget ?? this.review.autoReviewBase : this.review.autoReviewBase
+    try { this.saveReview({ active: false, cancelRequested: false, last: outcome, autoReviewBase,
+      autoReviewTarget: undefined, invitedBy: undefined }) }
+    catch (error) { this.outbox.length = first; throw error }
   }
 
   private deliveryTarget(entry: Delivery): Runtime | undefined {
     const author = this.find(entry.memberId)
     if (author && this.host.state(author.member) !== 'gone') return author
-    const invitedBy = entry.branchId && this.branches.get(entry.branchId)?.invitedBy
+    const invitedBy = entry.invitedBy ?? (entry.branchId && this.branches.get(entry.branchId)?.invitedBy)
     const inviter = invitedBy ? this.find(invitedBy) : undefined
     if (inviter && this.host.state(inviter.member) !== 'gone') return inviter
   }
@@ -851,38 +790,44 @@ export class Team {
       for (let index = 0; index < this.outbox.length && this.current(run) && this.generating;) {
         const entry = this.outbox[index]!
         const runtime = this.deliveryTarget(entry)
+        if (!runtime && entry.memberId === MAINTAINER && this.options.maintainer) { index++; continue }
         const recipient = runtime?.member.id ?? entry.memberId
         if (deferred.has(recipient)) { index++; continue }
         try {
-          const wake = entry.wake && this.review.stopAtRules === undefined
+          const wake = entry.wake
           if (runtime) {
+            if (recipient === MAINTAINER && this.maintainerRelease) {
+              deferred.add(recipient)
+              index++
+              continue
+            }
+            if (recipient === MAINTAINER && wake) this.maintainerAwake = true
             if (wake && this.isCompacting(runtime.member.session)) {
               deferred.add(recipient)
               index++
               continue
             }
             const text = recipient === entry.memberId ? entry.text
-              : `${SYSTEM_TAG}作者 ${entry.memberId} 已离队，转交支线 ${entry.branchId} 的验收消息。\n\n${entry.text}`
+              : `${SYSTEM_TAG}${entry.memberId} 已离队，转交${entry.review ? '整体试玩反馈' : `支线 ${entry.branchId} 的验收消息`}。\n\n${entry.text}`
             if (this.host.sendDurable) await this.host.sendDurable(runtime.member, text, wake, signal)
             else if (wake) this.host.deliver(runtime.member, text)
             else this.host.note(runtime.member, text)
           }
           if (!this.current(run)) return
-          this.outbox.splice(index, 1)
-          try { this.save() } catch (error) { this.outbox.splice(index, 0, entry); throw error }
+          const shared = !runtime && entry.review ? this.live().filter(({ member }) => this.host.state(member) !== 'gone')
+            .map(({ member }) => ({ memberId: member.id, text: entry.text, wake: true })) : []
+          if (!runtime && entry.review && !shared.length) { index++; continue }
+          this.outbox.splice(index, 1, ...shared)
+          try { this.save() } catch (error) { this.outbox.splice(index, shared.length, entry); throw error }
+          if (shared.length) continue
           if (!runtime) this.log(`discarded delivery${entry.branchId ? ` for branch ${entry.branchId}` : ''} to ${entry.memberId}: no surviving recipient`)
         } catch (error) {
           if (!this.current(run)) return
+          if (recipient === MAINTAINER && runtime && this.host.online?.(runtime.member) === false) this.maintainerAwake = false
           this.log(`delivery to ${recipient} will be retried: ${String(error)}`)
           deferred.add(recipient)
           index++
         }
-      }
-      if (this.current(run) && this.review.stopAtRules !== undefined
-        && !this.outbox.some(entry => this.deliveryTarget(entry))) {
-        const counted = this.review.stopAtRules
-        delete this.review.stopAtRules
-        this.stopForRules(counted)
       }
     } finally {
       if (this.sendingRun === run) this.sendingRun = undefined
@@ -926,19 +871,15 @@ export class Team {
     runtime.emptyTurns = runtime.worked ? 0 : runtime.emptyTurns + 1
     runtime.worked = false
     void this.fold(runtime, false)
-    this.settlingMembers.delete(runtime.member.id)
-    if (this.generating) this.schedule(runtime)
-    else this.advanceReview()
+    if (runtime.member.id === MAINTAINER) void this.sleepMaintainer(runtime)
+    else if (this.generating) this.schedule(runtime)
   }
 
   /** Checks model-step admission. The host keeps rejected input in its inbox. */
   canStep(session: string): boolean {
     const runtime = this.bySession.get(session)
     if (!runtime) return true
-    if (this.isCompacting(session)
-      || this.review.stopAtRules !== undefined) return false
-    if (this.review.phase === 'settling') return this.running && this.settlingMembers.has(runtime.member.id)
-    return this.review.phase === 'generating'
+    return !this.isCompacting(session) && (runtime.member.id !== MAINTAINER || this.maintainerAwake)
   }
 
   isCompacting(session: string): boolean {
@@ -947,11 +888,11 @@ export class Team {
 
   private compactIdleMembers(now: number): void {
     const delay = this.options.compactIdleMinutes * 60_000
-    if (!this.generating || this.starting || this.review.stopAtRules !== undefined || !this.host.compact || delay <= 0) return
+    if (!this.generating || this.starting || !this.host.compact || delay <= 0) return
     let armed = false
     for (const runtime of this.live()) {
       const { id, session } = runtime.member
-      if (this.host.online?.(runtime.member) === false || this.host.state(runtime.member) !== 'idle' || runtime.waiting || this.isCompacting(session)
+      if (id === MAINTAINER || this.host.online?.(runtime.member) === false || this.host.state(runtime.member) !== 'idle' || runtime.waiting || this.isCompacting(session)
         || this.outbox.some(entry => entry.memberId === id && entry.wake)) continue
       if (runtime.idleCompactAt === undefined) {
         runtime.idleCompactAt = now + delay
@@ -964,30 +905,17 @@ export class Team {
     if (armed) this.save()
   }
 
-  private async compact(runtime: Runtime, review?: { round: number; signal: AbortSignal }): Promise<void> {
+  private async compact(runtime: Runtime): Promise<void> {
     if (!this.host.compact || !this.running) return
-    const run = this.runId
-    const session = runtime.member.session
-    const job = this.compactions.get(session) ?? this.startCompaction(runtime, review?.signal)
-    // A review can join maintenance already started by the idle watcher. Its handback
-    // must still be able to stop waiting when the owner cancels that review.
-    const compacted = review ? await abortable(job, review.signal).catch(error => {
-      if (review.signal.aborted) return false
-      throw error
-    }) : await job
-    if (compacted && review && this.current(run) && !review.signal.aborted
-      && this.review.round === review.round && this.review.phase === 'reviewing') {
-      (this.review.compacted ??= []).push(runtime.member.id)
-      this.save()
-    }
+    await (this.compactions.get(runtime.member.session) ?? this.startCompaction(runtime))
   }
 
-  private startCompaction(runtime: Runtime, reviewSignal?: AbortSignal): Promise<boolean> {
+  private startCompaction(runtime: Runtime): Promise<boolean> {
     const member = runtime.member
     const run = this.runId
     const timeout = new AbortController()
     const timer = setTimeout(() => timeout.abort(), Math.min(this.options.compactMinutes * 60_000, 2 ** 31 - 1))
-    const signal = AbortSignal.any([this.runAbort.signal, timeout.signal, ...(reviewSignal ? [reviewSignal] : [])])
+    const signal = AbortSignal.any([this.runAbort.signal, timeout.signal])
     const job = Promise.resolve().then(async () => {
       signal.throwIfAborted()
       await abortable(this.host.compact!(member, signal), signal)
@@ -1045,7 +973,7 @@ export class Team {
 
   private async wake(runtime: Runtime): Promise<void> {
     const run = this.runId
-    const idle = () => this.current(run) && this.generating && this.review.stopAtRules === undefined
+    const idle = () => this.current(run) && this.generating
       && !runtime.gone
       && this.host.state(runtime.member) === 'idle' && !runtime.timer
     if (!idle()) return
@@ -1125,7 +1053,7 @@ export class Team {
 
   async createPeer(by: string, brief: string, character?: string, caller?: AbortSignal): Promise<string> {
     const inviter = this.find(by)
-    if (!inviter || !this.generating || this.starting || this.review.stopAtRules !== undefined) return BRANCH_TEXT.unavailable
+    if (!inviter || !this.generating || this.starting) return BRANCH_TEXT.unavailable
     const task = brief.trim()
     const role = character ? flat(character) || undefined : undefined
     if (!task) return PEER_TEXT.empty
@@ -1133,14 +1061,12 @@ export class Team {
     const slot = this.reserveCreation()
     if (!slot) return PEER_TEXT.full
     const run = this.runId
-    const round = this.review.round
     const signal = caller ? AbortSignal.any([caller, slot.signal]) : slot.signal
     const id = `a${this.next++}`
     try {
       this.save()
       const session = await abortable(this.host.create(id, signal), signal)
-      if (signal.aborted || !this.current(run) || !this.generating || this.review.round !== round
-        || this.review.stopAtRules !== undefined) return PEER_TEXT.interrupted
+      if (signal.aborted || !this.current(run) || !this.generating) return PEER_TEXT.interrupted
       if (!session || this.bySession.has(session)) throw new Error('expected a fresh peer session')
       const born = new Date().toISOString()
       this.adopt({ id, session, born, character: role, invitedBy: inviter.member.id })
@@ -1172,7 +1098,7 @@ export class Team {
 
   submitBranch(by: string, input: BranchSubmission & { title: string; branchId?: string }, signal: AbortSignal): string {
     const runtime = this.find(by)
-    if (!runtime || !this.generating || this.starting || this.review.stopAtRules !== undefined
+    if (!runtime || !this.generating || this.starting
       || signal.aborted) return BRANCH_TEXT.unavailable
     const id = input.branchId?.trim()
     const previous = id ? this.branches.get(id) : undefined
@@ -1187,7 +1113,7 @@ export class Team {
     const branch: BranchRecord = {
       id: previous?.id ?? `b${this.nextBranch++}`, memberId: by, title: flat(input.title), submission,
       invitedBy: runtime.member.invitedBy,
-      attempts: previous?.attempts ?? 0, conclusion: previous?.conclusion, verdict: previous?.verdict,
+      attempts: previous?.attempts ?? 0, everPassed: previous?.everPassed, conclusion: previous?.conclusion, verdict: previous?.verdict,
     }
     this.branches.set(branch.id, branch)
     this.queue.push({ kind: 'branchReview', branchId: branch.id, failures: 0 })
@@ -1202,15 +1128,14 @@ export class Team {
     return BRANCH_TEXT.submitted(branch.id)
   }
 
-  private drainQueue(): void {
+  private drainQueue(now = Date.now()): void {
     if (!this.generating || this.starting) return
-    if (this.review.stopAtRules === undefined) {
-      for (const job of this.queue) {
-        if (this.awakeCount() >= this.options.maxAwake) break
-        if (!this.branchRuns.has(job)) this.startBranchReview(job)
-      }
-    }
     void this.flushOutbox()
+    for (const job of this.queue) {
+      if (this.awakeCount() >= this.options.maxAwake) break
+      if (now < (this.branchRetryAt.get(job) ?? 0)) break
+      if (!this.branchRuns.has(job)) this.startBranchReview(job)
+    }
   }
 
   private startBranchReview(job: TeamQueueEntry): void {
@@ -1240,9 +1165,8 @@ export class Team {
       let dir = join(root, String(++branch.attempts))
       while (existsSync(dir)) dir = join(root, String(++branch.attempts))
       this.save()
-      const timeout = new AbortController()
-      const timer = setTimeout(() => timeout.abort(), this.options.branchReviewMinutes * 60_000)
-      const attemptSignal = AbortSignal.any([signal, timeout.signal])
+      const deadline = playerDeadline(signal, this.options.branchReviewMinutes * 60_000)
+      const attemptSignal = deadline.signal
       try {
         await mkdir(root, { recursive: true })
         if (!this.host.reviewBranch) throw new Error('branch reviewer unavailable')
@@ -1250,6 +1174,7 @@ export class Team {
         attemptSignal.throwIfAborted()
         await this.host.reviewBranch({
           dir, workspaceDir, sessionTitle: `${branch.id} · 第 ${branch.attempts} 次试玩`,
+          startId: branch.submission.startId,
           benchDir: BRANCH_BENCH_DIR, prompt: branchReviewerPrompt(BRANCH_BENCH_DIR, branch.submission),
           model: this.options.branchReviewer, signal: attemptSignal,
         })
@@ -1258,17 +1183,24 @@ export class Team {
         attemptSignal.throwIfAborted()
       } catch (error) {
         if (signal.aborted) return
+        if (error instanceof SnapshotChanged) {
+          this.branchRetryAt.set(job, Date.now() + 30_000)
+          this.log(`branch review ${branch.id}: ${error.message}`)
+          return
+        }
         verdict = undefined
         job.failures++
         this.save()
         this.log(`branch review ${branch.id} could not finish: ${String(error)}`)
       } finally {
-        clearTimeout(timer)
+        deadline.close()
       }
     }
     if (signal.aborted || !this.running) return
     const result: BranchRecord = {
       ...branch, verdict, conclusion: verdict ? (verdict.pass ? 'passed' : 'failed') : 'unavailable',
+      ...(verdict?.pass || branch.conclusion === 'passed' ? { everPassed: true } : {}),
+
     }
     this.branches.set(branch.id, result)
     const position = this.queue.indexOf(job)
@@ -1281,13 +1213,15 @@ export class Team {
       throw error
     }
     this.writeBranches()
+    this.considerReview()
   }
 
   /** The roster, as the asking member reads it. */
   list(by: string): string {
     const rows = this.live().map(runtime => {
       const member = runtime.member
-      return listRow(member.id, member.id === by, this.stateText(runtime), member.character, this.headline(runtime))
+      const label = member.id === MAINTAINER ? 'maintainer（维护者）' : member.id
+      return listRow(label, member.id === by, this.stateText(runtime), member.character, this.headline(runtime))
     })
     return [`队伍现在有 ${rows.length} 个成员${this.running ? '' : '，队伍目前是停止状态'}：`, ...rows].join('\n')
   }
@@ -1317,13 +1251,23 @@ export class Team {
     const body = text.trim()
     if (body === '') return '没有内容，什么都没发出去。'
     const all = to.trim().toLowerCase() === 'all'
-    const targets = all ? this.live().filter(runtime => runtime.member.id !== by)
+    if (to.trim() === '维护者') to = MAINTAINER
+    if (!all && to === by) return '这是你自己的编号。'
+    const targets = all ? this.live().filter(runtime => runtime.member.id !== by && runtime.member.id !== MAINTAINER)
       : [this.find(to)].filter((runtime): runtime is Runtime => runtime !== undefined)
-    if (targets.length === 0) return all ? '目前没有其他成员可以接收广播。' : `没有叫 ${to} 的成员。现在的成员：${this.ids().join('、')}`
-    if (!all && targets[0]!.member.id === by) return '这是你自己的编号。'
+    const toMaintainer = by !== MAINTAINER && (to === MAINTAINER || all) &&
+      (!!this.options.maintainer || !!this.find(MAINTAINER))
+    if (!targets.length && !toMaintainer) return all ? '目前没有其他成员可以接收广播。' : `没有叫 ${to} 的成员。现在的成员：${this.ids().join('、')}`
     const outcomes: string[] = []
+    const message = `${fromPeer(by, all)}\n${body}`
+    if (toMaintainer) {
+      this.outbox.push({ memberId: MAINTAINER, text: message, wake: true })
+      try { this.save() } catch (error) { this.outbox.pop(); throw error }
+      this.drainQueue()
+      outcomes.push('维护者（已登记，投递失败会重试）')
+    }
     for (const runtime of targets) {
-      const message = `${fromPeer(by, all)}\n${body}`
+      if (runtime.member.id === MAINTAINER) continue
       if (!this.running) { this.host.note(runtime.member, message); outcomes.push(`${runtime.member.id}（队伍停着，它下次被叫起时会看到）`); continue }
       const waiting = runtime.waiting
       if (waiting) {
@@ -1331,11 +1275,6 @@ export class Team {
         const awaited = waiting.from === 'all' || waiting.from === by
         waiting.finish(awaited ? message : `你在等${waitee(waiting.from)}，先送到的是 ${by} 的话：\n${message}`)
         outcomes.push(`${runtime.member.id}（正在等回话，马上会看到）`)
-        continue
-      }
-      if (!this.generating) {
-        this.host.note(runtime.member, message)
-        outcomes.push(runtime.member.id)
         continue
       }
       if (this.isCompacting(runtime.member.session)) {
@@ -1349,8 +1288,8 @@ export class Team {
       this.host.deliver(runtime.member, message)
       outcomes.push(`${runtime.member.id}（${working ? '正在工作，下一步之前会看到' : '停着，已被叫起'}）`)
     }
-    this.record({ at: new Date().toISOString(), from: by, to: all ? 'all' : targets[0]!.member.id, text: body })
-    return `已送到：${outcomes.join('、')}${all ? '。' : ''}`
+    this.record({ at: new Date().toISOString(), from: by, to: all ? 'all' : to, text: body })
+    return `${toMaintainer ? '消息已处理' : '已送到'}：${outcomes.join('、')}${all ? '。' : ''}`
   }
 
   /**
@@ -1411,12 +1350,11 @@ export class Team {
     return count === 1 ? texts[0]! : texts.map((text, index) => `【第 ${index + 1} 次】\n${text}`).join('\n\n')
   }
 
-  playtest(by: string, focus?: string, players?: number): string {
-    if (!this.running || this.review.stopAtRules !== undefined) return TOOL_TEXT.playtestStopped
-    if (!this.generating) return TOOL_TEXT.playtestReviewing
+  playtest(by: string, focus?: string, players?: number, startId?: string): string {
+    if (!this.running) return TOOL_TEXT.playtestStopped
     const runtime = this.find(by)
     if (!runtime || !this.host.playtest) return BRANCH_TEXT.unavailable
-    return this.playtests.dispatch(runtime.member.id, focus, players)
+    return this.playtests.dispatch(runtime.member.id, focus, players, startId)
   }
 
   // ---- for the panel ----
@@ -1431,6 +1369,7 @@ export class Team {
         state: this.host.state(runtime.member), waitingFor: runtime.waiting?.from ?? null, headline: this.headline(runtime),
         last: last ? show(last).slice(2) : '', lastAt: last?.at ?? null, digestAt: runtime.digest?.at ?? null, error: runtime.error,
         character: runtime.member.character ?? null,
+        maintainer: runtime.member.id === MAINTAINER, awake: runtime.member.id !== MAINTAINER || this.maintainerAwake,
       }
     })
     return {
@@ -1440,10 +1379,10 @@ export class Team {
       countedRules: this.countedRules, maxRules: this.options.maxRules,
       playerCalls: this.playerCalls, workDir: this.options.workDir, members, messages: this.messages.slice(-60), log: this.logLines.slice(-80),
       playtestsInProgress: this.playtests.inProgress, playtestPlayers: this.playtests.players,
-      phase: this.review.phase, round: this.review.round, reviewRulesLeft: this.reviewRulesLeft(),
+      reviewActive: this.review.active, round: this.review.round, reviewBranchesLeft: this.reviewBranchesLeft(),
       lastReview: structuredClone(this.review.last), maxAwake: this.options.maxAwake, awake: this.awakeCount(),
       reviewProgress: this.running && this.reviewProgress ? { ...this.reviewProgress } : null,
-      reviewAborting: this.review.abortRequested === true,
+      reviewAborting: this.review.cancelRequested === true,
       branches: structuredClone([...this.branches.values()]),
       queue: this.queue.map(entry => ({ ...entry, active: this.branchRuns.has(entry) })),
     }

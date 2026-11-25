@@ -4,7 +4,7 @@
 
 检查分两种：
 
-- 基础检查：`base.mjs`。这几项是定下来的，只能加严，不能放松。运行环境跑的是它自己手上的那一份，这里的 `base.mjs` 是一份副本，给你们在本地跑：改了它不影响运行环境的检查。
+- 基础检查：由维护者维护世界里的 `checks/base.mjs`。运行环境优先跑这一份，并用种子版补查缺项。维护者可以加严检查。
 - 你们加的检查：这个目录里除了 `base.mjs` 以外的每个 `.mjs` 文件。运行环境会在工作目录里用 `node` 一个一个跑：退出码是 0 算通过，打印出来的内容原样写进结果。检查什么、怎么写由你们定，可以一边做一边加。
 
 ```
@@ -28,11 +28,13 @@ node checks/base.mjs --json       同上，打印 JSON
 
 ### 五种请求
 
+成功的 `new`、`choices`、`choose` 回答都带 `"position":{"stage":{"id":"river","name":"过河"},"ending":null}`。到了结局，把 `ending` 换成 `{"id":"crossed","name":"抵达对岸"}`。`id` 稳定，`name` 给人看，两者都填写非空字符串。同一状态的标识保持一致。位置用于覆盖统计，结局编号还用来区分分叉。中途开局按[登记路线](../records/starts/README.md)重放。
+
 **开一局**
 
 ```
 {"op": "new", "seed": 1}
-→ {"state": "s0"}
+→ {"state":"s0","position":{"stage":{"id":"opening","name":"村口"},"ending":null}}
 ```
 
 同样的 `seed` 开出来的局完全一样。
@@ -41,7 +43,7 @@ node checks/base.mjs --json       同上，打印 JSON
 
 ```
 {"op": "choices", "state": "s0"}
-→ {"mode": "walk", "choices": [{"id": "go:loc:well", "label": "去井台", "kind": "go"}, ...]}
+→ {"mode":"walk","choices":[{"id":"go:loc:well","label":"去井台","kind":"go"}],"position":{"stage":{"id":"opening","name":"村口"},"ending":null}}
 ```
 
 `mode` 是玩家现在在做什么：
@@ -59,7 +61,7 @@ node checks/base.mjs --json       同上，打印 JSON
 
 ```
 {"op": "choose", "state": "s0", "choice": "go:loc:well"}
-→ {"state": "s1", "step": true, "text": "你到了井台。……", "changes": ["at(player, loc:well)"]}
+→ {"state":"s1","step":true,"text":"你到了井台。","changes":["at(player, loc:well)"],"position":{"stage":{"id":"opening","name":"村口"},"ending":null}}
 ```
 
 - `step`：这次选择让世界的时间走了没有。
@@ -67,6 +69,20 @@ node checks/base.mjs --json       同上，打印 JSON
 - `changes`：这次选择让世界变了什么，一项一条：事实的增减、数值的变化、谁记住了什么、玩家知道了什么。写法由你们定，但同样的变化要写成同样的字符串。时间过去本身不算；什么都没变就是 `[]`。只展开下一级菜单、还没做成事的选择也是 `[]`。
 - 打开、展开或取消菜单只改变屏幕，回答应为 `step: false` 和 `changes: []`。取消回到上一级，在第一级取消回到走动。
 - 这次选择是说了一句话时，回答里还要有 `said`（玩家说的这一句，按沟通语法写，比如 `{ask: at(char:smith, ?)}`）和 `replies`（角色跟着说的话，一句一项，比如 `[{"by": "char:ferryman", "sentence": "{tell: at(char:smith, place:forge)}"}]`，没人说话就是 `[]`）。
+
+**可选能力：指定这一次判定的结果**
+
+有判定并支持指定结果的选项，在 `choices` 对应项里加 `outcomes`。每项有唯一的非空字符串 `id` 和中文 `label`。列表只列这个状态下实际可指定的结果，按引擎希望显示的顺序排列。走路（`go`）和做成事情的菜单选项（`pick`）可以声明，打开、展开和取消菜单时省略。
+
+~~~json
+{"id":"cross","label":"跳过沟渠","kind":"pick","outcomes":[{"id":"short","label":"掉进沟里"},{"id":"clear","label":"跳到对岸"}]}
+{"op":"choose","state":"s1","choice":"cross","outcome":"short"}
+{"state":"s2","step":true,"text":"你掉进了沟里。","changes":["鞋湿了"],"outcome":"short","position":{"stage":{"id":"river","name":"过河"},"ending":null}}
+~~~
+
+省略请求的 `outcome` 时照常判定。声明了 `outcomes` 的选项，无论自然判定还是指定，都在成功回答的 `outcome` 中返回实际结果的 `id`。没有声明的选项省略这个回答字段。指定结果时，随机数的消耗与自然判定相同。只替换这次结果，其他后果正常结算，原状态仍可重用。
+
+没有声明却收到 `outcome`，回答 `{"error":"这个选项不支持指定结果","code":"outcome_unsupported"}`。有声明但指定值不在列表里（包括类型不对），回答 `{"error":"没有这个判定结果","code":"unknown_outcome"}`。错误回答省略 `state`，原状态仍可重用。`error` 的文字可自定，`code` 固定。
 
 **有哪些规则**
 
@@ -102,12 +118,15 @@ node checks/base.mjs --json       同上，打印 JSON
 7. **地图**：检查回答的格式、每个地方有没有所属区、每条路的两头是否都在地图上。走路、方向是东南西北、没写 `bend: true` 的路，来回都有时方向要相反，南北和东西排出的先后也各自不能绕回原地。单向本身不算错，不查路的长度和能不能走到。
 8. **检查工具**：运行 `node checks/kit/selftest.mjs`。文件要存在，命令要退出 0；有问题时看它的输出。
 9. **有影响的选择**：`story/consequences.json` 在，是一个数组，每一项有 `fact`、`about` 和 `check`，`check` 指的文件在。
+10. **指定判定结果**：随菜单探索抽查。核对结果声明、自然回答、各档指定能重做、非法指定被拒绝，以及试演后还能从原状态自然判定。没有结果声明的世界也可以通过。
+11. **公开位置标识**：抽查开局、选项和选择回答中的 `position`。
+12. **登记起点可重放**：逐条从种子重放 `records/starts/*.json`。缺失选项或指定结果时列出断点和当时选项。
 
-第 4、5 项从开局抽样。选择预算默认共 3,000 次，留出一部分用于重放和换种子复查。菜单最多查 12 级。结果会写明试过的菜单和选项，以及因预算或深度停下的数量。没有试到含可选项的菜单时，这两项不能通过。
+第 4、5、10 项从开局抽样。选择预算默认共 3,000 次，留出一部分用于重放和换种子复查。菜单最多查 12 级。结果会写明试过的菜单和选项，以及因预算或深度停下的数量。没有试到含可选项的菜单时，第 4、5 项不能通过。
 
 ## 共用检查工具 `checks/kit/`
 
-这是大家共用的一组函数，接上引擎，用来开局、做选择、赶路、展开掷骰、保存和重做一段走法；你们写检查、试玩都用它。工具由你们自己写，怎么用也由你们写在 `checks/kit/README.md`。引擎改了，它也要跟着改，改完用 `node checks/kit/selftest.mjs` 确认还能用。
+这是大家共用的一组函数，接上引擎，用来开局、做选择、赶路、展开掷骰、保存和重做一段走法；你们可以在自己写的检查和试玩脚本里使用。审查台通过根目录的 `api.mjs` 试玩，与这组工具的实现无关。工具由你们自己写，怎么用也由你们写在 `checks/kit/README.md`。引擎改了，它也要跟着改，改完用 `node checks/kit/selftest.mjs` 确认还能用。
 
 ## 检查之外
 

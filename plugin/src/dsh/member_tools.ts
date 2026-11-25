@@ -44,14 +44,16 @@ export const memberTools = [
     parameters: {
       focus: { type: 'string', description: TOOL_TEXT.playtestFocus },
       players: { type: 'number', description: TOOL_TEXT.playtestPlayers },
+      startId: { type: 'string', description: '可选，登记起点编号。' },
     },
-    execute: ({ id, team }, { focus, players }) => team.playtest(id, focus, players),
+    execute: ({ id, team }, { focus, players, startId }) => team.playtest(id, focus, players, startId),
   }),
   sessionTool('member', {
     name: 'team_submit_branch', description: TOOL_TEXT.submitBranch,
     parameters: {
       branchId: { type: 'string', description: TOOL_TEXT.branchId },
       title: { type: 'string', required: true, description: TOOL_TEXT.branchTitle },
+      startId: { type: 'string', required: true, description: '入口起点编号，对应 records/starts/<编号>.json。' },
       entry: { type: 'string', required: true, description: TOOL_TEXT.branchEntry },
       destination: { type: 'string', required: true, description: TOOL_TEXT.branchDestination },
       impact: { type: 'string', description: TOOL_TEXT.branchImpact },

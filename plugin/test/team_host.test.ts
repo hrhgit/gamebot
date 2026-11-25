@@ -306,16 +306,16 @@ test('dsh adapter invites an independent member and isolates its branch reviewer
         async function play() {
           const dispatch = agentEvents(events, agent)
           try {
-            const tool = definitions.get('branch_verdict')!
+            const tool = definitions.get('player_finish')!
             const exec = { agent, signal: new AbortController().signal } as ToolRunContext
-            const verdict = { pass: true, walkable: true, complete: true, rich: true, notes: '走到了收场。' }
+            const verdict = { walkable: true, complete: true, rich: true, text: '走到了收场。' }
             const attempt = join(cwd, 'b1', '1')
             const session = join(attempt, 'player', 'session.json')
             const result = join(attempt, 'verdict.json')
             assert.match(String(await tool.execute(verdict, exec)), /实际试玩/)
             assert.equal(existsSync(result), false)
             writeFileSync(session, JSON.stringify({ version: 2, recent: ['走动 · 去或打开'] }))
-            assert.match(String(await tool.execute({ ...verdict, pass: false, rich: false, notes: '  ' }, exec)), /notes 不能为空/)
+            assert.match(String(await tool.execute({ ...verdict, rich: false, text: '  ' }, exec)), /意见不能为空/)
             assert.equal(existsSync(result), false)
             assert.match(String(await tool.execute(verdict, exec)), /已写入/)
             events.emit('session/event', agent.session, {
@@ -335,10 +335,30 @@ test('dsh adapter invites an independent member and isolates its branch reviewer
     const agent = fake as unknown as Agent
     return { agent, tools, definitions, policies, replayed }
   }
+  const sandbox = { async confine(argv: string[]) { return { argv: ['sandbox', ...argv] } } }
+  const subprocess = { spawn({ argv }: { argv: string[] }) {
+    assert.equal(argv[0], 'sandbox')
+    const stdin = new PassThrough(), stdout = new PassThrough()
+    const wire = createInterface({ input: stdin })
+    wire.on('line', line => {
+      const { id, type, args, cwd } = JSON.parse(line)
+      const unavailable = type !== 'drop' && args.includes('broken')
+      if (type !== 'drop') {
+        assert.deepEqual(args, ['start', '--world', join(dirname(cwd), 'world'), '--mode', 'inspect', '--start',
+          unavailable ? 'broken' : 'dock', '--prepare'])
+        if (!unavailable) writeFileSync(join(cwd, 'session.json'), JSON.stringify({ version: 2, recent: [] }))
+      }
+      stdout.write(JSON.stringify({ id, code: unavailable ? 4 : 0, stdout: '',
+        stderr: unavailable ? '起点 broken 第 1 步：选项已不可选。 当时选项：去河边' : '' }) + '\n')
+    })
+    const done = new Promise<{ exitCode: number }>(resolve => wire.once('close', () => resolve({ exitCode: 0 })))
+    return { stdin, stdout, done, collected: {}, terminate() { wire.close() }, async waitForExit() { await done; return true } }
+  } }
   const ctx = {
     root: events, extend() { return this },
     on: events.on, effect: (apply: () => Cleanup) => cleanup.push(apply()),
-    get: (service: string) => service === 'agentPresets' ? resolvedPreset : service === 'sessionTitle'
+    get: (service: string) => service === 'sandbox' ? sandbox : service === 'subprocess' ? subprocess
+      : service === 'agentPresets' ? resolvedPreset : service === 'sessionTitle'
       ? { rename(session: { header: { id: string } }, title: string) { titles.set(session.header.id, title) } }
       : undefined,
     logger: { info() {}, warn() {} },
@@ -389,7 +409,7 @@ test('dsh adapter invites an independent member and isolates its branch reviewer
   assert.equal(team.memberOfSession(peerId)?.character, '老船夫')
   const submit = peer.definitions.get('team_submit_branch')!
   assert.equal(await submit.execute({
-    title: '渡口的旧铃', entry: '去渡口', destination: '独立', involves: '船夫',
+    title: '渡口的旧铃', startId: 'dock', entry: '去渡口', destination: '独立', involves: '船夫',
     length: '短支线', route: '单线到底', pacing: '一次处理完', aftermath: '当场收束',
   }, { agent: peer.agent, signal } as ToolRunContext), BRANCH_TEXT.submitted('b1'))
   for (let index = 0; index < 400 && team.status().queue.length; index++) await sleep(5)
@@ -401,10 +421,21 @@ test('dsh adapter invites an independent member and isolates its branch reviewer
   const reviewer = agents.get(reviewerId)!
   assert.equal(workspaces.get('2'), join(dir, 'branch-reviews'))
   assert.equal(titles.get(reviewerId), 'b1 · 第 1 次试玩')
-  assert.deepEqual(reviewer.tools, ['branch_bench_help', 'branch_bench', 'branch_verdict'])
+  assert.deepEqual(reviewer.tools, ['branch_bench_help', 'branch_bench', 'player_finish'])
   assert.deepEqual(reviewer.policies[0], ['sandbox/mode', { mode: 'read-only' }])
   assert.equal(team.memberOfSession(reviewerId), undefined)
   assert.deepEqual(actions.slice(-2), [`archive:${reviewerId}`, `dispose:${reviewerId}`])
+  const reviewersBefore = agents.size
+  assert.equal(await submit.execute({
+    title: '另一条路', startId: 'broken', entry: '经河边', destination: '独立', involves: '船夫',
+    length: '短支线', route: '单线到底', pacing: '一次处理完', aftermath: '当场收束',
+  }, { agent: peer.agent, signal } as ToolRunContext), BRANCH_TEXT.submitted('b2'))
+  for (let index = 0; index < 400 && team.status().queue.length; index++) await sleep(5)
+  const rejected = team.status().branches.find(row => row.id === 'b2')
+  assert.equal(rejected?.conclusion, 'failed')
+  assert.match(rejected.verdict?.notes ?? '', /第 1 步.*去河边/)
+  assert.equal(rejected.attempts, 1)
+  assert.equal(agents.size, reviewersBefore)
 })
 
 for (const situation of ['played', 'blocked at opening', 'blocked en route']) test(
@@ -442,7 +473,7 @@ for (const situation of ['played', 'blocked at opening', 'blocked en route']) te
   const agent = {
     id: session.header.id, session,
     ctx: { on: events.on, tools: {
-      restrict: (mask: unknown) => assert.deepEqual(mask, { allow: [] }),
+      restrict: (mask: unknown) => { assert.deepEqual(mask, { allow: [] }); return () => {} },
       register: (definition: ToolDefinition) => { tools.set(definition.name, definition); return () => {} },
       guard: (check: (request: { name: string }) => string | undefined) => {
         assert.equal(check({ name: 'branch_bench' }), undefined)
@@ -465,9 +496,9 @@ for (const situation of ['played', 'blocked at opening', 'blocked en route']) te
     const exec = { agent, signal: t.signal } as ToolRunContext
     const input = { text: '把旧铃交给了船夫。' }
     assert.equal(await tools.get('branch_bench_help')!.execute({}, exec), '审查台')
-    assert.equal(await tools.get('branch_bench')!.execute({ args: ['start', '--world', 'other', '--mode', 'inspect'] }, exec),
-      '开局\n\n退出码 0')
-    const report = tools.get('playtest_report')!
+    await assert.rejects(tools.get('branch_bench')!.execute({ args: ['start', '--world', 'other'] }, exec), /已分配/)
+    assert.equal(await tools.get('branch_bench')!.execute({ args: ['scene'] }, exec), '退出码 0\n开局')
+    const report = tools.get('player_finish')!
     assert.match(String(await report.execute(input, exec)), /实际试玩/)
     assert.match(String(await report.execute({ text: ' ', stuck: true }, exec)), /不能为空/)
     assert.equal(existsSync(join(dir, 'report.md')), false)
@@ -503,12 +534,14 @@ for (const situation of ['played', 'blocked at opening', 'blocked en route']) te
     wire.on('line', line => {
       const frame = JSON.parse(line)
       if (frame.type === 'drop') {
-        assert.deepEqual(frame, { id: 2, cwd: playerDir, type: 'drop' })
+        assert.deepEqual(frame, { id: 3, cwd: playerDir, type: 'drop' })
         dropped = true
         stdout.write(JSON.stringify({ id: frame.id, code: 0, stdout: '', stderr: '' }) + '\n')
         return
       }
-      assert.deepEqual(frame, { id: 1, cwd: playerDir, args: ['start', '--world', worldDir, '--mode', 'experience'] })
+      assert.deepEqual(frame, { id: frame.id, cwd: playerDir,
+        args: frame.id === 1 ? ['start', '--world', worldDir, '--mode', 'experience',
+          ...(situation === 'played' ? ['--start', 'dock'] : ['--seed', '1']), '--prepare'] : ['scene'] })
       stdout.write(JSON.stringify({ id: frame.id, code: 0, stdout: '开局\n', stderr: '' }) + '\n')
     })
     const done = new Promise<{ exitCode: number }>(resolve => wire.once('close', () => {
@@ -546,10 +579,11 @@ for (const situation of ['played', 'blocked at opening', 'blocked en route']) te
     }, async resolveAgent() { return { agent } } },
   } as unknown as Context
   await runPlaytestPlayer(ctx, { dir, benchDir, worldDir, signal: t.signal, prompt: '试玩',
+    startId: situation === 'played' ? 'dock' : undefined,
     async prepare(path) { assert.equal(path, players); prepared = true },
   }, model, 'medium')
   assert.equal(confined, true)
-  assert.deepEqual([...tools.keys()], ['branch_bench_help', 'branch_bench', 'playtest_report'])
+  assert.deepEqual([...tools.keys()], ['branch_bench_help', 'branch_bench', 'player_finish'])
   assert.equal(await tools.get('branch_bench_help')!.execute({}, { agent, signal: t.signal } as ToolRunContext), '这个工具在这里不可用。')
   assert.equal(guardCheck.every(Boolean), true)
   assert.deepEqual(selected, { provider: model.provider, model: model.model, reasoningEffort: model.effort })

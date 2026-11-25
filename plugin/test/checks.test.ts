@@ -10,7 +10,6 @@ import { fileURLToPath } from 'node:url'
 import { promisify } from 'node:util'
 import { test, type TestContext } from 'node:test'
 import type { Context } from '@deepseek-ai/cordis'
-import { ReviewGate } from '../src/review/gate.ts'
 import { writeFile, writeJSON } from '../src/review/files.ts'
 import { TeamChecks } from '../src/team/checks.ts'
 import { sandboxedChecks } from '../src/dsh/check_runner.ts'
@@ -21,7 +20,7 @@ const seed = new URL('../seed/', import.meta.url)
 const base = fileURLToPath(new URL('checks/base.mjs', seed))
 const fixtureApi = readFileSync(new URL('fixtures/check_world.mjs', import.meta.url), 'utf8')
 const checkNames = [
-  'api', 'grammar', 'replay', 'option_effects', 'distinct_effects', 'rules', 'map', 'kit', 'consequences', 'outcome_override',
+  'api', 'grammar', 'replay', 'option_effects', 'distinct_effects', 'rules', 'map', 'kit', 'consequences', 'outcome_override', 'position', 'starts',
 ]
 const execute = promisify(execFile)
 
@@ -60,7 +59,7 @@ function api(cwd: string, config: {
   bySeed?: Record<number, Record<string, { changes?: string[]; hidden?: boolean }>>
   random?: boolean; randomChanges?: boolean; badRule?: boolean; ruleProblems?: string[]; output?: string
   mapMissing?: boolean; map?: unknown
-  brokenNew?: boolean; rulesUnavailable?: boolean; ignoreOverride?: boolean
+  brokenNew?: boolean; rulesUnavailable?: boolean; ignoreOverride?: boolean; forcedRng?: boolean
 } = {}) {
   writeFileSync(join(cwd, 'api.mjs'), `const config = ${JSON.stringify(config)}\n${fixtureApi}`)
 }
@@ -81,6 +80,20 @@ test('all checks pass, map is seventh and example rules are excluded from counte
   assert.deepEqual(result.rules, { count: 3, counted: 2 })
 })
 
+test('base checks report invalid position metadata and each unreplayable registered start separately', async t => {
+  const { cwd } = world(t)
+  const start = { name: '柜前', why: '看可以问什么', author: 'a1', seed: 1, expect: '玩家在柜前，空手，知道有个柜子。' }
+  const path = join(cwd, 'records/starts')
+  writeJSON(join(path, 'cabinet.json'), { ...start, actions: [{ choice: 'to-room' }, { choice: 'open-cabinet' }] })
+  writeJSON(join(path, 'broken.json'), { ...start, actions: [{ choice: 'to-room' }, { choice: 'missing' }] })
+  api(cwd, { choicesPatch: { position: { stage: { id: 'opening', name: '' }, ending: null } } })
+  const { checks } = await inspect(cwd)
+  assert.equal(checks.api.ok, true)
+  assert.match(checks.position.problems.join(), /choices.*position/)
+  assert.equal(checks.starts.total, 1)
+  assert.match(checks.starts.problems[0], /起点 broken 第 2 步.*查看柜子（open-cabinet）/)
+})
+
 test('outcome override accepts every declared result and detects ignored overrides', async t => {
   const { cwd } = world(t)
   const menus = { cabinet: [{ id: 'cross', label: '翻过堤坝', changes: ['过堤'], outcomes: [
@@ -96,6 +109,15 @@ test('outcome override accepts every declared result and detects ignored overrid
   for (const text of ['outcome_unsupported', 'unknown_outcome', 'short']) {
     assert.ok(bad.problems.some((problem: string) => problem.includes(text)))
   }
+})
+
+test('the override check compares continuation after natural and forced copies of the same result', async t => {
+  const { cwd } = world(t)
+  api(cwd, { forcedRng: true, menus: { cabinet: [{ id: 'cross', label: '翻过堤坝', changes: ['过堤'],
+    outcomes: [{ id: 'clear', label: '过了堤' }] }] } })
+  const result = (await inspect(cwd)).checks.outcome_override
+  assert.equal(result.ok, false)
+  assert.match(result.problems.join(), /随机数消耗/)
 })
 
 test('rules-only mode requests only the rule list and returns the same valid counts', async t => {
@@ -517,10 +539,11 @@ const runTestProcess: RunCheckProcess = async (args, cwd, timeout, signal) => {
   }
 }
 
-test('runtime supplements a legacy installed base with the same ninth check as the seed', async t => {
+test('runtime supplements every absent canonical check without replacing checks supplied by the world', async t => {
   const { cwd, dir } = world(t)
+  api(cwd)
   const script = join(dir, 'checks/base.mjs')
-  const legacyNames = ['api', 'grammar', 'replay', 'talk_slots', 'talk_replies', 'rules', 'map', 'kit']
+  const legacyNames = ['api', 'grammar', 'talk_slots', 'talk_replies', 'rules', 'map', 'kit']
   const rows = legacyNames.map(name => ({ name, title: name, ok: true, problems: [], total: 0 }))
   writeFile(script, `console.log(${JSON.stringify(JSON.stringify({ ok: true, checks: rows, rules: { count: 4, counted: 3 } }))})`)
   const launched: string[][] = []
@@ -533,15 +556,15 @@ test('runtime supplements a legacy installed base with the same ninth check as t
   unlinkSync(path)
   await checks.run(() => true, () => true)
   assert.deepEqual(checks.summary?.failed, ['有影响的选择'])
-  assert.equal(checks.summary?.total, 9)
+  assert.equal(checks.summary?.total, 14)
   assert.equal(checks.summary?.counted, 3)
   writeJSON(path, [{ fact: 'refused_at_gate', about: '守卫记得你', check: 'checks/kit/selftest.mjs' }])
   await checks.run(() => true, () => true)
-  assert.equal(checks.summary?.passed, 9)
+  assert.equal(checks.summary?.passed, 14)
   const recorded = JSON.parse(readFileSync(join(dir, 'checks.json'), 'utf8'))
-  assert.deepEqual(recorded.base.checks.slice(0, 8), rows)
+  assert.deepEqual(recorded.base.checks.slice(0, rows.length), rows)
+  assert.ok(recorded.base.checks.some((row: { name: string }) => row.name === 'outcome_override'))
   assert.deepEqual(launched.map(args => args[0]), [script, base, script, base])
-  assert.ok(launched[1]?.includes('--consequences-only') && launched[3]?.includes('--consequences-only'))
 })
 
 function teamFor({ cwd, dir, cleanups }: ReturnType<typeof world>, maxRules: number) {
@@ -565,7 +588,8 @@ test('manual checks run during generation and when stopped', async t => {
   api(cwd)
   mkdirSync(join(cwd, 'checks'), { recursive: true })
   mkdirSync(join(cwd, 'data'))
-  writeFileSync(join(cwd, 'checks/base.mjs'), 'throw Error("use the bundled copy")')
+  cpSync(base, join(cwd, 'checks/base.mjs'))
+  cpSync(new URL('checks/lib/', seed), join(cwd, 'checks/lib'), { recursive: true })
   writeFileSync(join(cwd, 'checks/local.mjs'), 'console.log("检查通过")')
   const { team, notices } = teamFor(fixture, 0)
   await team.start()
@@ -717,6 +741,10 @@ test('each new multiple of lightEveryRules asks the members once to compare with
 test('sandbox adapter confines the checker, all API processes, the grammar and member checks', async t => {
   const { cwd, dir } = world(t)
   api(cwd)
+  for (const id of ['first', 'second']) writeJSON(join(cwd, `records/starts/${id}.json`), {
+    author: 'a1', name: id, why: '看看柜子', expect: '玩家在暖房，空手，看到柜子。',
+    seed: 1, actions: [{ choice: 'to-room' }],
+  })
   const wrapped: string[][] = []
   const wrapper = 'test-sandbox-wrapper'
   const ctx = { get(service: string) {
@@ -750,10 +778,13 @@ test('sandbox adapter confines the checker, all API processes, the grammar and m
   const signal = new AbortController().signal
   const run = sandboxedChecks(ctx)
   const result = await run([base, '--world', cwd, '--json'], cwd, 8000, signal, true)
-  assert.equal(JSON.parse(result.stdout).ok, true)
+  const report = JSON.parse(result.stdout)
+  assert.equal(report.ok, true)
+  assert.match(report.checks.find(({ name }: { name: string }) => name === 'starts').observation, /2 条/)
   writeFileSync(join(cwd, 'member.mjs'), 'console.log("成员检查")')
   assert.match((await run(['member.mjs'], cwd, 8000, signal, false)).stdout, /成员检查/)
-  assert.deepEqual(wrapped.map(argv => argv[1]).sort(), [base, 'api.mjs', 'api.mjs', 'api.mjs', 'grammar/parse.mjs', 'checks/kit/selftest.mjs', 'member.mjs'].sort())
+  assert.deepEqual(wrapped.map(argv => argv[1]).sort(), [base, ...Array(5).fill('api.mjs'),
+    'grammar/parse.mjs', 'checks/kit/selftest.mjs', 'member.mjs'].sort())
   wrapped.length = 0
   const checks = new TeamChecks({ ...DEFAULT_TEAM_OPTIONS, dir, workDir: cwd }, run)
   assert.equal(await checks.countRules(signal), 2)
@@ -762,12 +793,8 @@ test('sandbox adapter confines the checker, all API processes, the grammar and m
   await assert.rejects(sandboxedChecks({ get: () => undefined } as unknown as Context)([base], cwd, 8000, signal, true), /沙箱服务不可用/)
 })
 
-test('base JSON compares every problem past twenty, while the CLI and team report keep their original limit', async t => {
+test('base JSON includes every problem past twenty, while the CLI and team report keep their original limit', async t => {
   const { cwd: play, dir } = world(t)
-  const root = join(play, '..')
-  const fix = join(root, 'fix')
-  const reports = join(root, 'reports')
-  mkdirSync(reports)
   const original = Array.from({ length: 26 }, (_, index) => 'broken exit ' + String(index + 1).padStart(2, '0'))
   writeFile(join(play, 'checks/kit/selftest.mjs'), [
     "import { readFileSync } from 'node:fs'",
@@ -775,7 +802,6 @@ test('base JSON compares every problem past twenty, while the CLI and team repor
     'process.exitCode = 1',
   ].join('\n'))
   writeJSON(join(play, 'kit-errors.json'), original)
-  cpSync(play, fix, { recursive: true })
   const { checks } = await inspect(play)
   assert.deepEqual(checks.kit.problems, original)
   const { stdout } = await execute(process.execPath, [base, '--world', play])
@@ -786,12 +812,6 @@ test('base JSON compares every problem past twenty, while the CLI and team repor
     const { stdout, stderr } = await execute(process.execPath, args, { cwd })
     return { code: 0, stdout, stderr, timedOut: false, truncated: false }
   }
-  const compare = () => new ReviewGate(root, reports, play, fix, dir, run, run, t.signal, base).compare()
-  writeJSON(join(fix, 'kit-errors.json'), [...original].reverse())
-  assert.deepEqual(await compare(), [])
-  writeJSON(join(fix, 'kit-errors.json'), [...original.slice(0, -1), 'new broken exit'])
-  const issues = await compare()
-  assert.deepEqual(issues.map(row => row.output), ['new broken exit'])
   mkdirSync(dir, { recursive: true })
   const team = new TeamChecks({ ...DEFAULT_TEAM_OPTIONS, dir, workDir: play }, run)
   await team.run(() => true, () => true)
@@ -799,26 +819,4 @@ test('base JSON compares every problem past twenty, while the CLI and team repor
   assert.match(markdown, /broken exit 20/)
   assert.doesNotMatch(markdown, /broken exit 21/)
   assert.match(markdown, /另有 6 条问题/)
-})
-
-test('resolving one problem in a rule preserves the other item and reports only newly introduced diagnostics', async t => {
-  const { cwd: play, dir } = world(t)
-  const root = join(play, '..'), fix = join(root, 'fix'), reports = join(root, 'reports')
-  mkdirSync(reports)
-  api(play, { ruleProblems: ['缺少条件', '旧问题；包括细节'] })
-  cpSync(play, fix, { recursive: true })
-  const parsed = await inspect(play)
-  assert.deepEqual(parsed.checks.rules.problemItems, ['test_rule：缺少条件', 'test_rule：旧问题；包括细节'])
-  const { stdout } = await execute(process.execPath, [base, '--world', play])
-  assert.match(stdout, /test_rule：缺少条件；旧问题；包括细节/)
-  const run: RunCheckProcess = async (args, cwd) => {
-    const { stdout, stderr } = await execute(process.execPath, args, { cwd })
-    return { code: 0, stdout, stderr, timedOut: false, truncated: false }
-  }
-  const compare = () => new ReviewGate(root, reports, play, fix, dir, run, run, t.signal, base).compare()
-  api(fix, { ruleProblems: ['旧问题；包括细节'] })
-  assert.deepEqual(await compare(), [])
-  api(fix, { ruleProblems: ['旧问题；包括细节', '新问题；保持一条'] })
-  const issues = await compare()
-  assert.deepEqual(issues.map(row => row.entries), [['test_rule：新问题；保持一条']])
 })

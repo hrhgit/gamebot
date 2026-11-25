@@ -1,3 +1,6 @@
+/*
+ * 运行基础检查、成员检查和规则统计。
+ */
 import { createHash, randomUUID } from 'node:crypto'
 import { lstatSync, readFileSync } from 'node:fs'
 import { lstat, mkdir, open, readdir, realpath, rename, unlink } from 'node:fs/promises'
@@ -11,13 +14,15 @@ const examples = join(dirname(baseFile), '..', 'rules', 'base.json')
 const reportFile = 'records/checks.md'
 const baseGuideFile = 'records/base-checks.md'
 const skipped = new Set(['data', 'node_modules', '.git'])
-const requiredChecks = ['api', 'grammar', 'replay', 'rules', 'map', 'kit']
-const effectCheckPairs = [['option_effects', 'distinct_effects'], ['talk_slots', 'talk_replies']]
-const checkCountBeforeConsequences = requiredChecks.length + 2
+const requiredChecks = ['api', 'grammar', 'replay', 'option_effects', 'distinct_effects', 'rules', 'map', 'kit',
+  'consequences', 'outcome_override', 'position', 'starts']
 
-export function enforcedBase(teamDir: string): string {
-  const path = join(teamDir, 'checks', 'base.mjs')
-  return lstatSync(path, { throwIfNoEntry: false })?.isFile() ? path : baseFile
+function enforcedBase(world: string, teamDir: string): string {
+  for (const root of [world, teamDir]) {
+    const path = join(root, 'checks', 'base.mjs')
+    if (lstatSync(path, { throwIfNoEntry: false })?.isFile()) return path
+  }
+  return baseFile
 }
 
 export function baseArgs(script: string, world: string): string[] {
@@ -115,9 +120,8 @@ export function baseResult(process: CheckProcess): BaseResult | null {
   try {
     const result = JSON.parse(process.stdout) as BaseResult
     const names = new Set(result.checks.map(check => check.name))
-    if (names.size !== result.checks.length || !requiredChecks.every(name => names.has(name))
-      || !effectCheckPairs.some(pair => pair.every(name => names.has(name)))
-      || !result.checks.every(validCheck)) return null
+    if (names.size !== result.checks.length || !result.checks.every(validCheck)) return null
+    if (!names.has('rules')) result.rules ??= { count: null, counted: null }
     return validRuleCounts(result.rules) ? result : null
   } catch { return null }
 }
@@ -125,22 +129,20 @@ export function baseResult(process: CheckProcess): BaseResult | null {
 export async function runBase(run: RunCheckProcess, script: string, world: string, signal: AbortSignal) {
   const execution = await run(baseArgs(script, world), world, 130_000, signal, true)
   const base = baseResult(execution)
-  if (!base || base.checks.some(row => row.name === 'consequences')) return { execution, base }
-
-  // Installed and frozen revisions may predate this item. Keep their checks and run only the missing one.
-  signal.throwIfAborted()
-  const extra = await run([...baseArgs(baseFile, world), '--consequences-only'], world, 15_000, signal, true)
-  if (extra.code === 0 && !extra.timedOut && !extra.truncated) {
-    try {
-      const row = JSON.parse(extra.stdout) as BaseCheck
-      if (row?.name === 'consequences' && validCheck(row)) {
-        base.checks.splice(checkCountBeforeConsequences, 0, row)
-        base.ok = base.checks.every(check => check.ok)
-        return { execution, base }
-      }
-    } catch { /* An incomplete supplement cannot satisfy the base checks. */ }
+  if (!base) return { execution, base }
+  const missing = requiredChecks.filter(name => !base.checks.some(row => row.name === name))
+  if (missing.length) {
+    if (script === baseFile) return { execution, base: null }
+    signal.throwIfAborted()
+    const extra = await run(baseArgs(baseFile, world), world, 130_000, signal, true)
+    const bundled = baseResult(extra)
+    const additions = missing.map(name => bundled?.checks.find(row => row.name === name))
+    if (!additions.every((row): row is BaseCheck => !!row && validCheck(row))) return { execution: extra, base: null }
+    base.checks.push(...additions)
+    if (missing.includes('rules') && bundled) base.rules = bundled.rules
   }
-  return { execution: extra, base: null }
+  base.ok = base.checks.every(check => check.ok)
+  return { execution, base }
 }
 
 function validRuleCounts({ count, counted }: BaseResult['rules']): boolean {
@@ -151,7 +153,7 @@ function validRuleCounts({ count, counted }: BaseResult['rules']): boolean {
 export function summarizeChecks(result: CheckResult): CheckSummary {
   const checks = result.base?.checks ?? []
   return {
-    at: result.at, passed: checks.filter(check => check.ok).length, total: result.base?.checks.length ?? checkCountBeforeConsequences + 1, failed: checks.filter(check => !check.ok).map(check => check.title),
+    at: result.at, passed: checks.filter(check => check.ok).length, total: result.base?.checks.length ?? requiredChecks.length, failed: checks.filter(check => !check.ok).map(check => check.title),
     baseError: result.baseError, ruleCount: result.base?.rules.count ?? null, counted: result.base?.rules.counted ?? null,
   }
 }
@@ -267,7 +269,7 @@ export class TeamChecks {
       let base: BaseResult | null = null
       let baseError: string | null = null
       try {
-        const checked = await runBase(this.runProcess, enforcedBase(this.options.dir), workDir, signal)
+        const checked = await runBase(this.runProcess, enforcedBase(workDir, this.options.dir), workDir, signal)
         base = checked.base
         if (!base) baseError = checked.execution.timedOut ? '基础检查运行超时' : '基础检查未返回完整结果'
       } catch { baseError = '无法在工作目录沙箱内运行基础检查' }

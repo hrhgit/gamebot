@@ -1,8 +1,11 @@
+/*
+ * 持久化和校验角色专用模型。
+ */
 import { readFileSync } from 'node:fs'
 import { writeJSON } from '../review/files.ts'
 import { isRoute, type ModelRoute, type PoolModel } from './pool.ts'
 
-export const ROLE_MODEL_KEYS = ['reviewPlayer', 'reviewFixer', 'branchReviewer', 'memberPlaytest', 'digest', 'playerReaction'] as const
+export const ROLE_MODEL_KEYS = ['reviewPlayer', 'reviewOrganizer', 'maintainer', 'branchReviewer', 'memberPlaytest', 'digest', 'playerReaction'] as const
 export type RoleModelKey = typeof ROLE_MODEL_KEYS[number]
 type RoleModels = Record<Exclude<RoleModelKey, 'branchReviewer'>, PoolModel> & { branchReviewer: PoolModel | null }
 type Overrides = Partial<RoleModels>
@@ -28,6 +31,7 @@ export function openRoleModels(path: string, defaults: RoleModels, resolve: (rou
     if (!record(data)) throw new Error('角色模型配置格式无效')
     const loaded: Overrides = {}
     for (const [key, value] of Object.entries(data)) {
+      if (key === 'reviewFixer') continue
       if (!isRole(key)) throw new Error(`未知角色 ${key}`)
       const model = parseRoute(key, value)
       if (model) loaded[key] = model

@@ -1,4 +1,7 @@
 /*
+ * 定义整体试玩的配置、会话和进度。
+ */
+/*
  * 定义全队审查的会话、调度、进度与宿主接口。
  */
 import type { PoolModel } from '../team/pool.ts'
@@ -7,11 +10,8 @@ export interface ReviewOptions {
   reviewParallel: number
   reviewMaxPlayers: number
   reviewMaxHours: number
-  reviewRouteBatchSize: number
-  reviewFixMinutes: number
-  reviewGateRetries: number
   reviewStopSeconds: number
-  reviewFixer: PoolModel
+  reviewOrganizer: PoolModel
   reviewPlayer: PoolModel
 }
 
@@ -19,24 +19,21 @@ export const DEFAULT_REVIEW_OPTIONS: ReviewOptions = {
   reviewParallel: 20,
   reviewMaxPlayers: 0,
   reviewMaxHours: 0,
-  reviewRouteBatchSize: 50,
-  reviewFixMinutes: 0,
-  reviewGateRetries: 3,
   reviewStopSeconds: 60,
-  reviewFixer: { provider: 'magpie-responses', model: 'codex/gpt-6.2-sol', effort: 'high' },
+  reviewOrganizer: { provider: 'magpie-responses', model: 'codex/gpt-6.2-sol', effort: 'high' },
   reviewPlayer: { provider: 'magpie-responses', model: 'codex/gpt-6-luna', effort: 'high' },
 }
 
 export interface ReviewSession {
-  role: 'player' | 'fixer'
+  role: 'player' | 'organizer'
   name: string
   roundDir: string
   dir: string
   model: PoolModel
   alternateModel?: PoolModel
   playMode?: 'experience' | 'inspect'
-  startFile?: string
   assigned?: boolean
+  evidenceDir?: string
   roundSignal?: AbortSignal
 }
 
@@ -55,12 +52,11 @@ export interface ReviewHost {
 
 export interface ReviewProgress {
   round: number
-  phase: 'snapshot' | 'stages' | 'playing' | 'fixing' | 'gate' | 'finished'
+  phase: 'snapshot' | 'playing' | 'organizing' | 'finished'
   playersRunning: number
   playersFinished: number
   branchesPending: number
   issues: number
-  fixer: 'waiting' | 'working' | 'done' | 'failed'
   detail?: string
 }
 
@@ -75,3 +71,10 @@ export function abortable<T>(operation: Promise<T>, signal: AbortSignal): Promis
     operation.then(resolve, reject).finally(() => signal.removeEventListener('abort', abort))
   })
 }
+
+export function processOutput(result: import('../team/checks.ts').CheckProcess): string {
+  return [result.stdout.trim(), result.stderr.trim()].filter(Boolean).join('\n')
+}
+
+export const succeeded = (result: import('../team/checks.ts').CheckProcess): boolean =>
+  result.code === 0 && !result.timedOut && !result.truncated

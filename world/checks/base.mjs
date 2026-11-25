@@ -1,3 +1,6 @@
+/*
+ * 通过公开 JSON 行接口抽查局面、重放、判定覆盖与世界基础约定。
+ */
 // JSON result: { ok, at (ISO), checks: [{ name, title, ok, problems, total }],
 // rules: { count (without problems), counted (also excludes bundled example ids) } }.
 import { spawn } from 'node:child_process'
@@ -5,10 +8,11 @@ import { existsSync, readFileSync, realpathSync, statSync } from 'node:fs'
 import { isAbsolute, relative, resolve, sep } from 'node:path'
 import { createInterface } from 'node:readline'
 import { isDeepStrictEqual, parseArgs } from 'node:util'
+import { listStarts, readStart, replayStart, validPosition } from './lib/starts.mjs'
 
 const outcomeChecks = ['option_effects', 'distinct_effects']
-const names = ['api', 'grammar', 'replay', ...outcomeChecks, 'rules', 'map', 'kit', 'consequences']
-const titles = ['出口', '沟通语法', '能重放', '选项有后果', '选项之间后果不同', '规则', '地图', '检查工具', '有影响的选择']
+const names = ['api', 'grammar', 'replay', ...outcomeChecks, 'rules', 'map', 'kit', 'consequences', 'outcome_override', 'position', 'starts']
+const titles = ['出口', '沟通语法', '能重放', '选项有后果', '选项之间后果不同', '规则', '地图', '检查工具', '有影响的选择', '指定判定结果', '公开位置标识', '登记起点可重放']
 const checks = Object.fromEntries(names.map((name, i) => [name, { name, title: titles[i], ok: true, problems: [], total: 0 }]))
 const rules = { count: null, counted: null }
 const at = new Date().toISOString()
@@ -42,6 +46,10 @@ const kinds = { walk: ['go', 'open'], menu: ['pick', 'cancel'] }
 function validate(op, answer) {
   if (!object(answer)) throw new Error('回答应当是 JSON 对象')
   if ('error' in answer) throw new Error('请求收到错误回答')
+  if (['new', 'choices', 'choose'].includes(op) && !validPosition(answer.position) &&
+      !checks.position.problems.includes(`${op} 的 position 缺少有效的 stage 或 ending`)) {
+    problem('position', `${op} 的 position 缺少有效的 stage 或 ending`)
+  }
   if (op === 'new') {
     if (!string(answer.state)) throw new Error('开局回答缺少字符串 state')
     return answer
@@ -56,7 +64,17 @@ function validate(op, answer) {
       throw new Error('菜单的最后一项应当是唯一的取消选项')
     }
     if ('slot' in answer) throw new Error('choices 的回答不应包含 slot')
-    return { mode, choices: choices.map(choice => fields(choice, ['id', 'label', 'kind'])) }
+    return { mode, choices: choices.map(choice => {
+      const row = fields(choice, ['id', 'label', 'kind'])
+      if (choice.outcomes !== undefined) {
+        const valid = ['go', 'pick'].includes(choice.kind) && Array.isArray(choice.outcomes) && choice.outcomes.length
+          && choice.outcomes.every(item => object(item) && nonempty(item.id) && nonempty(item.label))
+          && new Set(choice.outcomes.map(item => item.id)).size === choice.outcomes.length
+        if (!valid) problem('outcome_override', `「${choice.label}」的 outcomes 格式有误`)
+        else row.outcomes = choice.outcomes.map(item => fields(item, ['id', 'label']))
+      }
+      return row
+    }) }
   }
   if (op === 'choose') {
     if (!string(answer.state) || typeof answer.step !== 'boolean' || !string(answer.text)) {
@@ -66,9 +84,9 @@ function validate(op, answer) {
     if ('said' in answer || 'replies' in answer) {
       if (!string(answer.said) || !Array.isArray(answer.replies) || !answer.replies.every(reply => object(reply)
         && string(reply.by) && string(reply.sentence))) throw new Error('说完一句话后的 said 或 replies 格式有误')
-      return { ...fields(answer, ['state', 'step', 'text', 'changes', 'said']), replies: answer.replies.map(reply => fields(reply, ['by', 'sentence'])) }
+      return { ...fields(answer, ['state', 'step', 'text', 'changes', 'said', 'outcome']), replies: answer.replies.map(reply => fields(reply, ['by', 'sentence'])) }
     }
-    return fields(answer, ['state', 'step', 'text', 'changes'])
+    return fields(answer, ['state', 'step', 'text', 'changes', 'outcome'])
   }
   if (!Array.isArray(answer.rules) || !answer.rules.every(rule => object(rule) && string(rule.id)
     && Array.isArray(rule.problems) && rule.problems.every(string))) throw new Error('rules 的 id 或 problems 格式有误')
@@ -171,7 +189,7 @@ function connect(transport, id, timeout, seed, select) {
     try { value = JSON.parse(line) } catch { fail(`${pending.op} 的回答不是合法的单行 JSON`, true); return }
     pending.finish(undefined, value)
   }, fail)
-  async function ask(op, args) {
+  async function ask(op, args, raw = false) {
     if (failed) throw new Error(unavailable)
     const left = deadline - Date.now()
     if (left <= 0) { fail('基础检查总时间用完了'); throw new Error(unavailable) }
@@ -185,7 +203,7 @@ function connect(transport, id, timeout, seed, select) {
       } }
       child.write(`${JSON.stringify({ op, ...args })}\n`)
     })
-    if (op === 'map') return value
+    if (op === 'map' || raw) return value
     try { return validate(op, value) } catch (error) {
       problem('api', `${op}：${detail(error)}`)
       throw new Error(unavailable)
@@ -195,6 +213,10 @@ function connect(transport, id, timeout, seed, select) {
     async start(seedOverride = seed) { return (await ask('new', { seed: seedOverride })).state },
     choices: state => ask('choices', { state }),
     choose(state, choice) { select(); return ask('choose', { state, choice }) },
+    override(state, choice, outcome) { select(); return ask('choose', { state, choice, outcome }, true) },
+    startChoice: (state, choice, outcome) => ask('choose', {
+      state, choice, ...(outcome === undefined ? {} : { outcome }),
+    }, true),
     rules: () => ask('rules'),
     map: () => ask('map'),
     close() { failed = true; child.close() },
@@ -308,7 +330,7 @@ async function replay(a, b, seed, remaining) {
     const choice = options[Math.floor(random / 2 ** 32 * options.length)].id
     const first = await a.choose(x, choice)
     const second = await b.choose(y, choice)
-    for (const field of ['text', 'said', 'replies', 'step', 'changes']) {
+    for (const field of ['text', 'said', 'replies', 'step', 'changes', 'outcome']) {
       if (!isDeepStrictEqual(first[field], second[field])) problem('replay', `第 ${i} 步的 ${field} 不同`)
     }
     if (!checks.replay.ok) return
@@ -413,12 +435,69 @@ async function confirmRepeated(api, groups, remaining, seed) {
   return { groups, uncertain, limited }
 }
 
+async function checkOverrides(api, probes, remaining) {
+  let tested = 0
+  const check = 'outcome_override'
+  const evidence = answer => fields(answer, ['step', 'text', 'changes', 'said', 'replies', 'outcome'])
+  for (const { state, choice, natural } of probes.values()) {
+    const declared = choice.outcomes ?? []
+    if (remaining() < declared.length * 2 + 2) {
+      problem(check, '抽样受选择预算限制')
+      break
+    }
+    const label = choiceName(choice)
+    const origin = await api.choices(state)
+    let unknown = '__unknown__'
+    while (declared.some(row => row.id === unknown)) unknown += '_'
+    const rejected = await api.override(state, choice.id, unknown)
+    const code = declared.length ? 'unknown_outcome' : 'outcome_unsupported'
+    if (!nonempty(rejected?.error) || rejected.code !== code || 'state' in rejected) {
+      problem(check, `「${label}」指定无效结果应返回 ${code}`)
+    }
+    for (const { id } of declared) {
+      try {
+        const a = validate('choose', await api.override(state, choice.id, id))
+        const menu = await api.choices(a.state)
+        const b = validate('choose', await api.override(state, choice.id, id))
+        if (a.outcome !== id || !isDeepStrictEqual(evidence(a), evidence(b)) ||
+            !isDeepStrictEqual(menu, await api.choices(b.state))) {
+          problem(check, `「${label}」不能稳定重做指定结果 ${id}`)
+        }
+        if (id === natural.outcome) {
+          const naturalMenu = await api.choices(natural.state)
+          if (!isDeepStrictEqual(evidence(natural), evidence(a)) || !isDeepStrictEqual(naturalMenu, menu)) {
+            problem(check, `「${label}」指定自然结果 ${id} 后的公开局面不同`)
+          } else {
+            for (const next of menu.choices) {
+              if (remaining() < 2) break
+              const left = await api.choose(natural.state, next.id)
+              const right = await api.choose(a.state, next.id)
+              if (!isDeepStrictEqual(evidence(left), evidence(right)) ||
+                  !isDeepStrictEqual(await api.choices(left.state), await api.choices(right.state))) {
+                problem(check, `「${label}」指定自然结果 ${id} 后，继续「${choiceName(next)}」的结果不同，请检查随机数消耗`)
+              }
+            }
+          }
+        }
+      } catch (error) { problem(check, `「${label}」不能执行指定结果 ${id}：${detail(error)}`) }
+    }
+    if (!isDeepStrictEqual(origin, await api.choices(state))) problem(check, `「${label}」试演改变了原来的选项`)
+    if (!isDeepStrictEqual(evidence(natural), evidence(await api.choose(state, choice.id)))) {
+      problem(check, `「${label}」试演改变了原局面的自然结果`)
+    }
+    tested++
+  }
+  checks[check].observation = `核对了 ${tested} 类选项的指定结果。`
+}
+
 async function sampleMenus(api, remaining, seed) {
   const menus = []
   const seen = new Set()
   const queues = { go: [], open: [], pick: [], continuation: [] }
   const cursor = { go: 0, open: 0, pick: 0, continuation: 0 }
   const cancellations = new Map()
+  const probes = new Map()
+  const badOutcomes = new Set()
   const depthSkipped = { menus: 0, options: 0 }
   let cancelledSkipped = 0
   let tried = 0
@@ -453,6 +532,7 @@ async function sampleMenus(api, remaining, seed) {
       return
     }
     const result = await api.choose(node.state, answer.choices.at(-1).id)
+    if (result.outcome !== undefined) problem('outcome_override', `取消菜单「${menuName(node)}」不应返回 outcome`)
     if (!isNavigation(result)) problem('api', `取消菜单「${menuName(node)}」推进了时间、改变了世界或说了话`)
     const returned = { state: result.state, answer: await api.choices(result.state) }
     cancellations.set(node.state, returned)
@@ -461,6 +541,15 @@ async function sampleMenus(api, remaining, seed) {
 
   async function explore(node, choice, entry) {
     const result = await api.choose(node.state, choice.id)
+    const ids = choice.outcomes?.map(row => row.id)
+    if (ids ? !ids.includes(result.outcome) : result.outcome !== undefined) {
+      if (!badOutcomes.has(choice.id)) problem('outcome_override', `「${choiceName(choice)}」自然结果不符合公布的 outcomes`)
+      badOutcomes.add(choice.id)
+    }
+    if (ids || ['go', 'pick'].includes(choice.kind)) {
+      const key = ids ? JSON.stringify([choice.id, ids]) : 'unsupported'
+      if (!probes.has(key)) probes.set(key, { state: node.state, choice, natural: result })
+    }
     const next = { state: result.state, parent: node, via: choice }
     const answer = result.state === node.state ? node.answer : await api.choices(next.state)
     if (choice.kind === 'open') {
@@ -479,6 +568,7 @@ async function sampleMenus(api, remaining, seed) {
         const backToParent = returned && (returned.state === node.state
           || (!sameMenu(answer, node.answer) && sameMenu(returned.answer, node.answer)))
         if (isNavigation(result) || backToParent) {
+          if (ids) problem('outcome_override', `展开「${menuName(next)}」不应声明 outcomes`)
           if (!isNavigation(result)) problem('api', `展开「${menuName(next)}」推进了时间、改变了世界或说了话`)
           if (returned && !backToParent && !sameMenu(returned.answer, node.answer)) {
             problem('api', `取消子菜单「${menuName(next)}」后没有回到上一级菜单`)
@@ -552,6 +642,7 @@ async function sampleMenus(api, remaining, seed) {
     }
   }
   const { groups, uncertain, limited } = await confirmRepeated(api, candidates, remaining, seed)
+  await attempt('outcome_override', () => checkOverrides(api, probes, remaining))
   checks.distinct_effects.observation += `换种子后有 ${uncertain} 个待比选项无法复查，其中 ${limited} 个受复查预算限制。`
   if (limited) problem('distinct_effects', '重复后果的复查受选择预算限制')
   for (const group of groups) {
@@ -628,7 +719,7 @@ async function run(world, seed, budget, timeout, transport) {
   try {
     if (!existsSync(resolve(world, 'api.mjs'))) {
       problem('api', '工作目录根上没有 api.mjs')
-      for (const name of ['replay', ...outcomeChecks, 'rules', 'map']) problem(name, unavailable)
+      for (const name of ['replay', ...outcomeChecks, 'rules', 'map', 'outcome_override', 'position', 'starts']) problem(name, unavailable)
       return
     }
     let used = 0
@@ -651,13 +742,37 @@ async function run(world, seed, budget, timeout, transport) {
     } finally { api.close() }
     const mapApi = connect(transport, 2, timeout, seed, select)
     try { await attempt('map', () => checkMap(mapApi)) } finally { mapApi.close() }
+    await checkStarts(world, transport, seed, timeout)
   } finally { await Promise.all([grammar, kit]); transport.close() }
+}
+
+async function checkStarts(world, transport, seed, timeout) {
+  await attempt('starts', async () => {
+    const ids = listStarts(world)
+    for (const id of ids) {
+      await attempt('starts', async () => {
+        const entry = readStart(world, id)
+        const api = connect(transport, 3, timeout, seed, () => {})
+        try {
+          await replayStart(api, id, entry, async (position, option, want, broken) => {
+            const result = await api.startChoice(position.state, option.id, want)
+            if (result?.error !== undefined) throw broken(`公开接口拒绝选择：${result.error}`)
+            if (want !== undefined && result?.outcome !== want) throw broken('公开接口没有执行指定的判定结果')
+            const record = validate('choose', result)
+            return { state: record.state, menu: await api.choices(record.state) }
+          })
+        } finally { api.close() }
+      })
+    }
+    checks.starts.observation = `已检查 ${ids.length} 条登记路线。`
+  })
 }
 
 const { values } = parseArgs({ options: {
   world: { type: 'string', default: '.' }, json: { type: 'boolean' }, seed: { type: 'string', default: '1' },
   budget: { type: 'string', default: '3000' }, timeout: { type: 'string', default: '10000' },
   'example-rules': { type: 'string' }, 'rules-only': { type: 'boolean' }, 'consequences-only': { type: 'boolean' },
+  'starts-and-position-only': { type: 'boolean' },
 } })
 const [seed, budget, timeout] = [values.seed, values.budget, values.timeout].map(Number)
 if (![seed, budget, timeout].every(Number.isSafeInteger) || budget < 1 || timeout < 1
@@ -670,7 +785,20 @@ if (![seed, budget, timeout].every(Number.isSafeInteger) || budget < 1 || timeou
 } else {
   const world = resolve(values.world)
   const transport = process.env.GAMEBOT_CHECK_BROKER === '1' ? broker() : local(world)
-  if (values['rules-only']) {
+  if (values['starts-and-position-only']) {
+    try {
+      const api = connect(transport, 0, timeout, seed, () => {})
+      try {
+        await attempt('position', async () => {
+          const state = await api.start()
+          const menu = await api.choices(state)
+          for (const choice of menu.choices) await api.choose(state, choice.id)
+        })
+      } finally { api.close() }
+      await checkStarts(world, transport, seed, timeout)
+    } finally { transport.close() }
+    console.log(JSON.stringify([checks.position, checks.starts]))
+  } else if (values['rules-only']) {
     try {
       if (existsSync(resolve(world, 'api.mjs'))) {
         const api = connect(transport, 0, timeout, seed, () => {})

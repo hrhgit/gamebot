@@ -1,11 +1,13 @@
+/*
+ * 把工具调用绑定到当前成员或玩家会话。
+ */
 import type { Agent } from '@deepseek-ai/dsh-agent'
 import { defineTool, type DefineToolOptions, type InferArgs, type ParameterSchemaSpec, type ToolRunContext } from '@deepseek-ai/dsh-tools'
 import type { MemberTools } from './member_tools.ts'
-import type { BenchPlayerTools, ReviewPlayerTools } from './player_tools.ts'
+import type { BenchPlayerTools } from './player_tools.ts'
 
 interface ToolBindings {
   member: MemberTools
-  review: ReviewPlayerTools
   bench: BenchPlayerTools
 }
 

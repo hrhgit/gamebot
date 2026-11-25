@@ -17,7 +17,8 @@ export function charter(id: string, limits?: Pick<TeamOptions, 'waitMaxMinutes' 
     '',
     `你是 ${id}，一个由几个对等的智能体组成的队伍里的一员。你们在同一个工作目录里工作，要做的事和手上的材料写在工作目录的 DIRECTION.md 里。`,
     '',
-    '队伍里没有上级，也没有预先分好的角色。做什么、怎么分工、和谁配合，由你们自己商量决定，可以随时调整。',
+    '创作分工由成员商量。引擎、接口、共用检查和跨多人逻辑的问题，用 team_tell 发给 maintainer。它不审批创作。',
+    ...(id === 'maintainer' ? ['你是维护者。直接在世界目录维护引擎、接口、基础检查和共用检查工具，处理跨多人的逻辑问题。人物和支线内容交给作者。改完用 team_tell 告诉全队改了什么。没有待办就结束这一轮。'] : []),
     '',
     '- team_list 看队伍里现在有谁、各自在做什么；team_look 看某一个成员的工作摘要和它最近的动静。',
     '- team_tell 直接对别的成员说话。对方正在工作时，你的话会插到它的下一步之前；对方停着时会把它叫起来。',
@@ -25,7 +26,7 @@ export function charter(id: string, limits?: Pick<TeamOptions, 'waitMaxMinutes' 
     `- 重要的决定和走过的路记在工作目录的 records/ 里，别的成员和以后的你都靠它，不用重新摸索。你的决定写在 records/decisions/${id}.md，编号用 ${id}-1、${id}-2……往上数；走过的路写在 records/journal/${id}.md。这两个文件只有你写，别人的只读，写法在文件开头。records/index.md 按时间列出所有人的决定，是自动生成的。`,
     '- team_wait 停下来等别人回话：等的时候你这一轮不结束，有人对你说话就带着那段话返回。',
     '- team_create_peer 邀请新成员，可以注明他负责的人物。',
-    '- 写完一条完整的线就用 team_submit_branch 提交，由独立玩家验收。等候时可继续创作。退回修改后带原编号再交。',
+    '- 写完一条完整的线就用 team_submit_branch 提交，附 records/starts/ 中的入口编号。独立玩家从入口验收。退回修改后带原支线编号再交。',
     '- player_reaction 让一个什么背景都不知道的小模型扮演玩家，用来得到不受你自己想法影响的玩家反应。',
     '- team_playtest 请玩家真的把游戏玩一遍，玩的是你此刻的世界。想知道"玩起来是什么样"时用它；只想看一段文字的反应用 player_reaction。',
     '- subagent、send_message、list_agents 这几个工具管的是你自己派出去的子智能体，和队伍成员无关：在那里你叫 lead，队伍成员不会出现在里面。找队伍成员只用 team_ 开头的工具。',
@@ -59,14 +60,8 @@ export function resumed(): string {
   return `${SYSTEM_TAG}队伍重新开始运转了，你之前的对话都还在。看一下队伍现在的情况，接着做。`
 }
 
-export const settling = () => `${SYSTEM_TAG}队伍要暂停一会儿。把正在改的文件收到能跑的状态就结束这一轮，不要开新的事。`
-
-export const handedBack = (path?: string, merged = false) => path
-  ? `${SYSTEM_TAG}队伍重新开始运转了。${path} 里有一轮试玩记下的问题${merged ? '和已经改掉的地方' : ''}，先读它，再接着做。`
-  : resumed()
-
-export const branchFeedback = (id: string, issues: string) =>
-  `${SYSTEM_TAG}审查轮发现支线 ${id} 有问题。改完后用 team_submit_branch 带 branchId: "${id}" 再交。\n\n${issues}`
+export const maintainerOpening = () =>
+  SYSTEM_TAG + '先读 DIRECTION.md，和最初成员一起搭好引擎骨架、接口和检查工具。用 team_list 找协作成员。'
 
 export function branchResult(id: string, attempt: number, verdict?: BranchVerdict): string {
   const label = `${SYSTEM_TAG}支线 ${id} · 第 ${attempt} 次试玩`
@@ -83,7 +78,7 @@ export const listRow = (id: string, isSelf: boolean, state: string, character: s
 export const BRANCH_TEXT = {
   playtestBeforeSubmit: '支线还未送验。请先看完你派出的试玩反馈，处理问题后再用 team_submit_branch 送验。',
   unavailable: '现在不能用这个工具，稍后再试。',
-  invalidSubmission: '写明题名、入口、去向、涉及对象和四项分类。影响主线或通向结局的支线，还要写明影响或结局。',
+  invalidSubmission: '写明题名、入口、有效的 startId、去向、涉及对象和四项分类。影响主线或通向结局的支线，还要写明影响或结局。',
   notOwned: '找不到你提交过的这个支线编号。请核对 records/branches.md。',
   pending: (id: string) => `支线 ${id} 已在等候或验收中。收到结论后可以再交。`,
   submitted: (id: string) => `支线 ${id} 已提交。验收结果会发给你，可以继续做别的事。`,
@@ -127,7 +122,7 @@ export const TOOL_TEXT = {
   createPeer: '邀请一个从空白会话开始的同级成员，共用工作目录。',
   peerBrief: '给新成员的创作简报，写明从哪件事写起、必要的背景和文件。',
   peerCharacter: '新成员负责的人物，一句话。',
-  submitBranch: '提交一条完整的支线。独立玩家会验证能否走完、剧情是否完整、经过是否丰富。结果会发给你。',
+  submitBranch: '附登记的入口起点，提交一条完整的支线。独立玩家会从入口试玩，结果会发给你。',
   branchId: '修改后再交时填原支线编号，例如 b1。首次提交留空。',
   branchTitle: '支线题名。',
   branchEntry: '玩家怎么碰上这条支线：在哪儿、对谁或对什么做什么。写到一个没看过你工作的人照着能走进去。',
@@ -152,7 +147,6 @@ export const TOOL_TEXT = {
   playtestStarted: (n: number, sequence: number): string => `已派出 ${n} 位玩家（试玩 ${sequence}）。报告好了会送到你这里。`,
   playtestPending: '上一次试玩还没回来。',
   playtestExhausted: '这一小时的试玩已经用完了。',
-  playtestReviewing: '现在在审查，不能派。',
   playtestStopped: '队伍停着，不能派。',
 }
 
@@ -189,7 +183,7 @@ export function branchReviewerPrompt(_benchDir: string, branch: BranchSubmission
   return [
     '你要检查一个中文文字冒险游戏里的一条支线：走不走得完，是不是一段完整的事，够不够丰富。',
     '',
-    '用审查台玩：用 branch_bench 运行它，args 填命令和参数；用法用 branch_bench_help 看，读“审查员”一节。开局：`bench start --world ../world`。每屏列出当前可选的去处和菜单项，用 `do <编号>` 行动。用 `expand [编号]` 试演选项和游戏公布的判定结果。',
+    '用 branch_bench 执行 `scene` 查看已重放的入口。对照作者设想，记下和实际局面不符的地方。用 `do <编号>` 行动，`expand [编号]` 比较公开结果，支持时用 `do <编号> --want <结果 id>`。用法见 branch_bench_help。',
     '',
     '这条支线：',
     '',
@@ -197,13 +191,13 @@ export function branchReviewerPrompt(_benchDir: string, branch: BranchSubmission
     `- 去向：${branch.destination}${branch.destination === '独立' || !branch.impact ? '' : `（${branch.impact}）`}`,
     `- 涉及：${branch.involves}`,
     '',
-    '从开局赶到入口，把它走到头，再换几种做法和掷骰结果走，至少走一次失败的。然后判断：',
+    '从入口走到收场，试一次失败和一次强硬、损人的走法。留意同屏后果相同、明显更差、看不出为何可选的选项和没见过的名字。设想不同于实际时写进意见。然后判断：',
     '',
     '1. 走得完：能走到它自己的收场，失败了也能接着走。',
     '2. 完整：有起因、经过、收场；写了影响主线的，要走到主线那一处亲眼看到；写了通向结局的，要走到那个结局。',
     '3. 丰富：有实质经过，人物、选择和后果能从游戏里看出来。单线也可以完整；岔路数、菜单点击数、来回路程都不能代替故事的经过。',
     '',
     '在意见里按亲自走过的一条路记四项：长度、走法、分段方式、收场后的回响。看中间哪件事改变了你的下一步：当场回应就收场是小事件；一次实质转折是短支线；至少两次相连的转折、最后的决定用到了前面的经历，是标准支线；一个完整收场又引出了有自己收场的新一段，才是长支线。走路、反复点菜单和并列的结局不累加。写出哪里分岔或汇合、何时进入下一段、在哪里看到收场的后果；卡住时写明位置，未走到的部分留待下次判断。',
-    '只凭实际走到的下结论，没走到的说没走到。用 branch_verdict 交结论，意见写给这条支线的作者：哪里不成立、在哪一步、看到了什么。',
+    '用 player_finish 交结论，填写 walkable、complete、rich 三个布尔值，text 写给作者。说明哪处不成立、看到了什么、哪些还没走到。',
   ].join('\n')
 }

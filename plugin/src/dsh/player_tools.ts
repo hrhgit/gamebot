@@ -1,148 +1,70 @@
 /*
- * 绑定试玩的公开审查命令，限制审查会话只能打开指定的快照。
+ * 为三类玩家绑定同一套审查台工具。结论的解释和落盘由各自的试玩策略负责。
  */
 import type { Agent } from '@deepseek-ai/dsh-agent'
 import type { ToolDefinition } from '@deepseek-ai/dsh-tools'
-import { existsSync } from 'node:fs'
 import { readFile } from 'node:fs/promises'
-import { join, resolve } from 'node:path'
-import { BENCH_DIR, localFile, readText, writeFile } from '../review/files.ts'
-import { processOutput } from '../review/gate.ts'
-import type { ReviewSession } from '../review/types.ts'
-import type { BranchVerdict } from '../team/types.ts'
-import type { BenchPlayer } from './bench_player.ts'
+import { join } from 'node:path'
+import { processOutput } from '../review/types.ts'
 import type { benchWorker } from './check_runner.ts'
-import { sessionTool, toolUnavailable } from './session_tools.ts'
+import { sessionTool } from './session_tools.ts'
 
-export interface ReviewPlayerTools {
-  spec: ReviewSession
+export interface PlayerConclusion {
+  text: string
+  stuck?: boolean
+  walkable?: boolean
+  complete?: boolean
+  rich?: boolean
+}
+
+export interface BenchPlayerTools {
+  benchDir: string
   signal: AbortSignal
   worker: ReturnType<typeof benchWorker>
+  finish(conclusion: PlayerConclusion, signal: AbortSignal): Promise<string>
   running: boolean
 }
 
-export type BenchFinalTool =
-  | { name: 'branch_verdict'; execute(verdict: BranchVerdict, signal: AbortSignal): Promise<string> }
-  | { name: 'playtest_report'; execute(report: { text: string; stuck?: boolean }, signal: AbortSignal): Promise<string> }
-
-export interface BenchPlayerTools {
-  request: BenchPlayer
-  worker: ReturnType<typeof benchWorker>
-}
-
-export function validatePlayerCommand(spec: ReviewSession, args: string[]): void {
-  const [verb] = args
-  const commands = ['start', 'scene', 'expand', 'do', 'replay', 'note']
-  if (!commands.includes(verb ?? '')) throw new Error('只可运行审查台试玩命令')
-  if (verb === 'start') {
-    if (spec.assigned || existsSync(localFile(spec.dir, 'session.json'))) throw new Error('已有试玩局面，请从当前位置接着走')
-    const option = (flag: string) => args.includes(flag) ? args[args.indexOf(flag) + 1] : undefined
-    const path = (flag: string) => resolve(spec.dir, option(flag) ?? '')
-    if (path('--world') !== localFile(spec.roundDir, 'play')) throw new Error('开局必须使用冻结的 play 副本')
-    if (spec.startFile ? !option('--from') || path('--from') !== spec.startFile || option('--mode') === 'experience'
-      : args.includes('--from') || option('--mode') !== 'experience') throw new Error('必须使用这一趟指定的起点和模式')
-  }
-}
-
-const documents = [join(BENCH_DIR, 'README.md')]
-export const reviewPlayerTools = [
-  sessionTool('review', {
-    name: 'review_read', description: '读取审查台的 README。',
-    parameters: { path: { type: 'string', required: true }, offset: { type: 'number' } },
-    execute({ spec, signal }, { path, offset }) {
-      signal.throwIfAborted()
-      const file = resolve(spec.dir, path)
-      if (!documents.includes(file)) throw new Error('只可读取审查台的 README')
-      const from = Math.max(0, Math.trunc(offset ?? 0))
-      return readText(file).slice(from, from + 24_000)
-    },
+export const playerTools: ToolDefinition[] = [
+  sessionTool('bench', {
+    name: 'branch_bench_help', description: '读取审查台说明。', parameters: {},
+    execute({ benchDir, signal }) { return readFile(join(benchDir, 'README.md'), { encoding: 'utf8', signal }) },
   }),
-  sessionTool('review', {
-    name: 'review_write', description: '写 stuck.md 说明卡在哪里。',
-    parameters: { path: { type: 'string', required: true }, text: { type: 'string', required: true } },
-    execute({ spec, signal }, { path, text }) {
-      signal.throwIfAborted()
-      const file = localFile(spec.dir, path)
-      if (file !== join(spec.dir, 'stuck.md')) throw new Error('这里只可写 stuck.md')
-      writeFile(file, text)
-      return '已写入。'
-    },
-  }),
-  sessionTool('review', {
-    name: 'review_node', description: '运行审查台命令，分别填写脚本路径和参数。',
-    parameters: { script: { type: 'string', required: true },
-      args: { type: 'array', items: { type: 'string' }, required: true } },
-    async execute(binding, { script, args }, exec) {
-      const { spec, worker, signal } = binding
-      const combined = AbortSignal.any([signal, exec.signal])
-      combined.throwIfAborted()
+  sessionTool('bench', {
+    name: 'branch_bench', description: '运行审查台命令。每个参数单独写，如 ["scene"]。',
+    parameters: { args: { type: 'array', items: { type: 'string' }, required: true } },
+    async execute(binding, { args }, exec) {
+      const { signal, worker } = binding
+      if (!['scene', 'expand', 'do', 'replay', 'note', 'save-start'].includes(args[0] ?? '')) {
+        throw new Error('请用 scene 查看已分配的试玩局面')
+      }
       if (binding.running) throw new Error('请等当前命令结束')
-      if (resolve(spec.dir, script) !== join(BENCH_DIR, 'bench.mjs')) throw new Error('只可运行审查台试玩命令')
-      validatePlayerCommand(spec, args)
       binding.running = true
       try {
-        const result = await worker.run(args, 130_000, combined)
-        return `退出码 ${result.code ?? '无'}\n${processOutput(result)}`
+        const result = await worker.run(args, 130_000, AbortSignal.any([signal, exec.signal]))
+        return `退出码 ${result.code ?? '无'}\n${processOutput(result)}${result.timedOut ? '\n命令超时。' : ''}${result.truncated ? '\n输出已截断。' : ''}`
       } finally { binding.running = false }
     },
   }),
-]
-
-const benchCommands = [
   sessionTool('bench', {
-    name: 'branch_bench_help', description: '读取审查台的 README.md。', parameters: {},
-    execute({ request }) { return readFile(join(request.benchDir, 'README.md'), { encoding: 'utf8', signal: request.signal }) },
-  }),
-  sessionTool('bench', {
-    name: 'branch_bench', description: '在 player/ 目录里运行 node bench.mjs。',
-    parameters: { args: { type: 'array', items: { type: 'string' }, required: true, description: '传给 bench.mjs 的参数，每个参数单独写。例如 ["start", "--world", "../world"]。' } },
-    async execute({ request, worker }, { args }, exec) {
-      const command = request.benchArgs ? request.benchArgs(args) : args
-      const result = await worker.run(command, 60_000, AbortSignal.any([request.signal, exec.signal]))
-      return [result.stdout, result.stderr, result.timedOut ? '命令超时。' : `退出码 ${result.code}`, result.truncated ? '输出已截断。' : ''].filter(Boolean).join('\n')
+    name: 'player_finish', description: '按任务要求提交这趟试玩的结论。',
+    parameters: {
+      text: { type: 'string', required: true }, stuck: { type: 'boolean' },
+      walkable: { type: 'boolean' }, complete: { type: 'boolean' }, rich: { type: 'boolean' },
+    },
+    async execute(binding, conclusion, exec) {
+      if (binding.running) return '请等当前命令结束。'
+      binding.running = true
+      try { return await binding.finish(conclusion, AbortSignal.any([binding.signal, exec.signal])) }
+      finally { binding.running = false }
     },
   }),
 ]
 
-const finalTools = {
-  branch_verdict: sessionTool('bench', {
-    name: 'branch_verdict', description: '把结论写到当前目录的 verdict.json。',
-    parameters: {
-      pass: { type: 'boolean', required: true }, walkable: { type: 'boolean', required: true },
-      complete: { type: 'boolean', required: true }, rich: { type: 'boolean', required: true },
-      notes: { type: 'string', required: true },
-    },
-    execute({ request }, verdict, exec) {
-      const tool = request.finalTool
-      return tool.name === 'branch_verdict' ? tool.execute(verdict, exec.signal) : toolUnavailable
-    },
-  }),
-  playtest_report: sessionTool('bench', {
-    name: 'playtest_report', description: '写 report.md。',
-    parameters: {
-      text: { type: 'string', required: true },
-      stuck: { type: 'boolean', description: '开局或途中走不下去时，设为 true。' },
-    },
-    execute({ request }, report, exec) {
-      const tool = request.finalTool
-      return tool.name === 'playtest_report' ? tool.execute(report, exec.signal) : toolUnavailable
-    },
-  }),
-}
-
-export function benchPlayerTools(final: BenchFinalTool['name']): ToolDefinition[] {
-  return [...benchCommands, finalTools[final]]
-}
-
-export const playerTools = [...reviewPlayerTools, ...benchCommands, ...Object.values(finalTools)]
-
-/** dsh's allow: [] masks all inherited registrations, including those from the preset.
- * Expose the selected definitions in the local scope, which is exempt from that mask. */
+/** Local registrations stay visible while the preset's inherited tools are masked. */
 export function exposePlayerTools(agent: Agent, definitions: readonly ToolDefinition[]): () => void {
   const undo: Array<() => void> = []
-  function cleanup() {
-    for (const dispose of undo.splice(0).reverse()) dispose()
-  }
+  function cleanup() { for (const dispose of undo.splice(0).reverse()) dispose() }
   try {
     for (const definition of definitions) undo.push(agent.ctx.tools.register(definition))
     return cleanup

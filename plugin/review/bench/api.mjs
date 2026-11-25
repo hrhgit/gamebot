@@ -7,6 +7,10 @@ import { join } from 'node:path'
 import { createInterface } from 'node:readline'
 import { isDeepStrictEqual } from 'node:util'
 import { localFile } from './files.mjs'
+import { StartError, validPosition } from '../../seed/checks/lib/starts.mjs'
+
+export class ChoiceRefused extends Error {}
+const positionFields = value => validPosition(value.position) ? { position: value.position } : {}
 
 const lineLimit = 512 * 1024
 const timeout = 10_000
@@ -68,8 +72,13 @@ function checkedChoice({ id, kind, label, outcomes }, mode) {
   return { id, kind, label, outcomes: outcomes.map(({ id, label }) => ({ id, label })) }
 }
 
-export async function withWorld(world, run) {
-  const api = openWorld(world)
+export async function withWorld(world, run, registered) {
+  let api
+  try { api = openWorld(world) }
+  catch (error) {
+    if (registered !== undefined) throw new StartError(`起点 ${registered} 无法打开公开接口：${error.message}`, { cause: error })
+    throw error
+  }
   try { return await run(api) } finally { api.close() }
 }
 
@@ -113,7 +122,7 @@ function openWorld(world) {
       child.write(JSON.stringify({ op, ...args }) + '\n')
     })
     if (!value || typeof value !== 'object' || Array.isArray(value)) throw new Error('公开接口回答应为 JSON 对象')
-    if ('error' in value) throw new Error(`公开接口拒绝 ${op} · ${String(value.error)}`)
+    if ('error' in value) throw new (op === 'choose' ? ChoiceRefused : Error)(`公开接口拒绝 ${op} · ${String(value.error)}`)
     return value
   }
 
@@ -126,7 +135,8 @@ function openWorld(world) {
       return state
     },
     async choices(state) {
-      const { mode, choices } = await ask('choices', { state })
+      const answer = await ask('choices', { state })
+      const { mode, choices } = answer
       if (!['walk', 'menu'].includes(mode) || !Array.isArray(choices) || choices.some(row => !row)) {
         throw new Error('公开接口的局面格式有误')
       }
@@ -135,19 +145,22 @@ function openWorld(world) {
           (mode === 'menu' && (visible.at(-1)?.kind !== 'cancel' || visible.slice(0, -1).some(c => c.kind === 'cancel')))) {
         throw new Error('公开接口的选项编号或取消位置有误')
       }
-      return { mode, choices: visible }
+      return { mode, choices: visible, ...positionFields(answer) }
     },
     async choose(state, choice, want) {
       if (want !== undefined && !choice.outcomes?.some(row => row.id === want)) throw new Error('该选项没有公布这个判定结果')
-      const { state: next, step, text, changes, said, replies, outcome } = await ask('choose', {
+      const answer = await ask('choose', {
         state, choice: choice.id, ...(want === undefined ? {} : { outcome: want }),
       })
+      const { state: next, step, text, changes, said, replies, outcome } = answer
+      if (want !== undefined && want !== outcome) throw new ChoiceRefused('公开接口没有执行指定的判定结果')
       if (typeof next !== 'string' || typeof step !== 'boolean' || typeof text !== 'string' ||
           !Array.isArray(changes) || changes.some(value => typeof value !== 'string') ||
           ((said !== undefined || replies !== undefined) && (typeof said !== 'string' ||
             !Array.isArray(replies) || replies.some(row => typeof row?.by !== 'string' || typeof row.sentence !== 'string'))) ||
-          (choice.outcomes ? !choice.outcomes.some(row => row.id === outcome) : outcome !== undefined) ||
-          (want !== undefined && want !== outcome)) throw new Error('公开接口的选择回答或判定结果有误')
+          (choice.outcomes ? !choice.outcomes.some(row => row.id === outcome) : outcome !== undefined)) {
+        throw new Error('公开接口的选择回答或判定结果有误')
+      }
       return { state: next, step, text, changes, said, replies, outcome }
     },
   }
@@ -155,4 +168,5 @@ function openWorld(world) {
 
 export const same = (a, b) => isDeepStrictEqual(a, b)
 export const screenKey = screen => JSON.stringify([screen.mode,
-  [...screen.choices].sort((a, b) => a.id.localeCompare(b.id))])
+  [...screen.choices].sort((a, b) => a.id.localeCompare(b.id)),
+  ...(screen.position?.ending ? [screen.position.ending.id] : [])])

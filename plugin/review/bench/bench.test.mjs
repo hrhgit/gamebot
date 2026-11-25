@@ -39,6 +39,79 @@ function setup(t) {
   return { round, play, player, run, bench, data, navigate }
 }
 
+test('导出登记起点，按公开 ID 重放，选项或判定消失时报告原地选项', t => {
+  const { round, play, player, run, bench, navigate } = setup(t)
+  const menu = navigate()
+  bench('do', token(menu, '翻过堤坝'), '--want', 'short')
+  assert.match(bench('save-start', 'bank', 'a1', '坡下', '查看失足后还能做什么', '玩家在坡下，鞋湿了，知道堤坝难翻。'), /已导出 bank.json/)
+  const file = join(play, 'records/starts/bank.json')
+  mkdirSync(dirname(file), { recursive: true })
+  copyFileSync(join(player, 'bank.json'), file)
+  const entry = JSON.parse(readFileSync(file, 'utf8'))
+  assert.deepEqual(entry.actions, [{ choice: 'bank' }, { choice: 'open' }, { choice: 'cross', outcome: 'short' }])
+  const api = readFileSync(join(play, 'api.mjs'), 'utf8')
+  writeFileSync(join(play, 'api.mjs'), api.replace('你走到了堤坝。', '你来到堤边。').replace('去堤坝', '沿河到堤坝'))
+  const resumed = join(round, 'players/p02')
+  mkdirSync(resumed)
+  run('bench', resumed, 'start', '--world', play, '--start', 'bank', '--prepare')
+  assert.match(run('bench', resumed, 'scene'), /作者设想 · 玩家在坡下[\s\S]*你滑回了坡下/)
+  const coverage = run('coverage', round, '--round', round)
+  assert.match(coverage, /坡下（bank） · 已从这里试玩/)
+  assert.match(coverage, /村口（opening）[\s\S]*过河（river）/)
+  const broken = join(round, 'players/p03')
+  mkdirSync(broken)
+  for (const [revised, diagnostic] of [
+    [api.replace("id: 'bank', kind", "id: 'riverside', kind"), /第 1 步：选项 bank 已不可选。.*去堤坝（riverside）/],
+    [api.replace("{ id: 'short', label: '滑回坡下' },", ''), /第 3 步：选项 cross 已不能指定 short。.*翻过堤坝（cross；可指定 clear、slow）/],
+    [api.replace("if (op === 'new') return", "if (op === 'new') return { error: '拒绝开局' }; if (false) return"),
+      /开局失败.*拒绝开局/],
+    [api.replace("if (op === 'choices') return { ...screen", "if (op === 'choices' && pos.place === 'bank') return {}; if (op === 'choices') return { ...screen"),
+      /第 1 步.*局面格式有误.*去堤坝/],
+  ]) {
+    writeFileSync(join(play, 'api.mjs'), revised)
+    const result = spawnSync(process.execPath, [script('bench'), 'start', '--world', play, '--start', 'bank'],
+      { cwd: broken, encoding: 'utf8', timeout: 8000 })
+    assert.equal(result.status, 4, result.stderr)
+    assert.match(result.stderr, diagnostic)
+    assert.equal(existsSync(join(broken, 'session.json')), false)
+  }
+})
+
+test('不同结局即使菜单和变化相同也会产生可派分叉', t => {
+  const { round, play, bench, navigate, run, data } = setup(t)
+  const file = join(play, 'api.mjs')
+  const source = readFileSync(file, 'utf8').replace("place === 'far' ? { id: 'crossed',", "place.startsWith('far') ? { id: place,")
+    .replace("outcome === 'short' ? 'bank' : 'far'", "outcome === 'short' ? 'bank' : outcome === 'slow' ? 'far-slow' : 'far'")
+    .replace("slow: '到了对岸，鞋湿了'", "slow: '到了对岸'")
+  writeFileSync(file, source)
+  const menu = navigate()
+  bench('do', token(menu, '翻过堤坝'))
+  const rows = readFileSync(join(round, 'players/p01/branches.jsonl'), 'utf8').trim().split('\n').map(JSON.parse)
+  const alternate = rows.find(row => row.want === 'slow')
+  assert.ok(alternate)
+  assert.equal(alternate.fork, 'options')
+  assert.equal(data('session.json').steps.at(-1).record.menu.position.ending.id, 'far')
+  assert.equal(alternate.result.menu.position.ending.id, 'far-slow')
+  const id = 'F' + alternate.id.slice(1)
+  assert.ok(run('frontier', round, '--round', round).includes(id))
+  run('frontier', round, '--round', round, '--assign', id, 'p02')
+  assert.match(run('bench', join(round, 'players/p02'), 'scene'), /踩滑后爬上去/)
+})
+
+test('导出先实测把自然判定改为指定结果后的路线', t => {
+  const { play, player, bench, navigate } = setup(t)
+  const file = join(play, 'api.mjs')
+  writeFileSync(file, readFileSync(file, 'utf8').replace('descriptions[outcome], [',
+    "(rest.outcome === 'clear' ? '指定时抽签状态不同' : descriptions[outcome]), ["))
+  const menu = navigate()
+  bench('do', token(menu, '翻过堤坝'))
+  const result = spawnSync(process.execPath, [script('bench'), 'save-start', 'far', 'a1', '对岸', '看对岸', '人在对岸'],
+    { cwd: player, encoding: 'utf8', timeout: 8000 })
+  assert.equal(result.status, 1)
+  assert.match(result.stderr, /指定判定后未能重现/)
+  assert.equal(existsSync(join(player, 'far.json')), false)
+})
+
 test('展开同一个关口的各档，保存自然与指定结果并跨进程接续', t => {
   const { round, play, player, run, bench, data, navigate } = setup(t)
   assert.equal(existsSync(join(play, 'checks/kit')), false)
@@ -73,13 +146,18 @@ test('体验只展示当前选项，自然结果的分叉可派发，记录可�
   const chosen = bench('do', id)
   assert.match(chosen, /你翻过堤坝/)
   assert.ok(!chosen.includes('滑回坡下'))
+  bench('save-start', 'across', 'a1', '过了堤', '看对岸', '玩家到了对岸，空手，知道能过堤。')
+  const saved = JSON.parse(readFileSync(join(player, 'across.json'), 'utf8'))
+  assert.deepEqual(saved.actions.at(-1), { choice: 'cross', outcome: 'clear' })
   assert.match(bench('note', 'issue', 'last', '堤坝', '翻越太容易。'), /已记问题/)
   const pending = run('frontier', round, '--round', round)
   const branch = /^F[\da-f]+(?= ·)/m.exec(pending)?.[0]
   assert.ok(branch, pending)
   run('frontier', round, '--round', round, '--assign', branch, 'p02')
   assert.match(run('bench', join(round, 'players/p02'), 'scene'), /你滑回了坡下/)
-  assert.match(run('coverage', round, '--round', round), /走过 翻了过去、滑回坡下/)
+  const coverage = run('coverage', round, '--round', round)
+  assert.match(coverage, /走过 翻了过去、滑回坡下/)
+  assert.match(coverage, /走到的结局\s+抵达对岸（crossed）/)
   const fix = join(round, 'fix')
   mkdirSync(fix)
   const changed = readFileSync(fixture, 'utf8').replace('到了对岸\'', '到了对岸，鞋破了\'')

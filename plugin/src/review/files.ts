@@ -1,6 +1,9 @@
-import { createHash, randomUUID } from 'node:crypto'
+/*
+ * 提供整体试玩的安全路径解析、原子写入与锁清理。
+ */
+import { randomUUID } from 'node:crypto'
 import {
-  closeSync, copyFileSync, existsSync, linkSync, lstatSync, mkdirSync, mkdtempSync, openSync, readFileSync, readdirSync, realpathSync,
+  closeSync, existsSync, linkSync, lstatSync, mkdirSync, mkdtempSync, openSync, readFileSync, readdirSync, realpathSync,
   renameSync, rmSync, unlinkSync, writeFileSync,
 } from 'node:fs'
 import { dirname, isAbsolute, join, relative, resolve, sep } from 'node:path'
@@ -96,66 +99,6 @@ export function removeDeadLock(root: string, name: string): void {
 }
 
 export type Manifest = Record<string, string>
-export const directoryEntry = 'directory'
-
-export const protectedFile = /^(?:direction\.md|records|setting|data\/light)(?:\/|$)/i
-
-function excluded(path: string, name: string): boolean {
-  const base = name.toLowerCase()
-  return path.toLowerCase() === 'data/light' || ['.git', 'node_modules', '.dsh'].includes(base)
-    || base === '.env' || base.startsWith('.env.') || /\.(?:key|pem|pfx|p12)$/.test(base)
-}
-
-// Full snapshots reject every link. Live fixer scans skip excluded trees and
-// record data/light for the scope report without following links there.
-export function inventory(root: string, mode: boolean | 'fix' | 'tree' = false): Manifest {
-  const files: Array<[string, string]> = []
-  if (!lstatSync(root).isDirectory()) throw new Error('快照根目录不是普通目录')
-  const actual = realpathSync(root)
-  function visit(folder: string): void {
-    for (const entry of readdirSync(join(actual, folder), { withFileTypes: true })) {
-      const path = folder ? `${folder}/${entry.name}` : entry.name
-      const absolute = join(actual, path)
-      const light = mode === 'fix' && /^data\/light(?:\/|$)/i.test(path)
-      if (mode !== true && mode !== 'tree' && excluded(path, entry.name) && !(light && path.toLowerCase() === 'data/light')) continue
-      if (entry.isDirectory()) {
-        if (mode === 'tree') files.push([path, directoryEntry])
-        const count = files.length
-        visit(path)
-        if (light && count === files.length) files.push([path, 'directory'])
-      } else if (entry.isFile()) files.push([path, createHash('sha256').update(readFileSync(absolute)).digest('hex')])
-      else if (light) files.push([path, 'link'])
-      else throw new Error(`目录包含链接或特殊文件：${path}`)
-    }
-  }
-  visit('')
-  return Object.fromEntries(files)
-}
-
-export function differences(before: Manifest, after: Manifest): string[] {
-  return [...new Set([...Object.keys(before), ...Object.keys(after)])].sort()
-    .filter(file => before[file] !== after[file])
-}
-
-export function copyFiles(from: string, to: string, files: Manifest, allowVanished = false): void {
-  mkdirSync(to, { recursive: true })
-  for (const [name, expected] of Object.entries(files)) {
-    const dest = localFile(to, name)
-    mkdirSync(dirname(dest), { recursive: true })
-    try {
-      copyFileSync(localFile(from, name), dest)
-      // The live fixer capture accounts for races using its post-copy manifest.
-      // Every downstream copy must contain exactly the pinned bytes.
-      if (!allowVanished && createHash('sha256').update(readFileSync(dest)).digest('hex') !== expected) {
-        throw new Error('复制期间文件有变化 · ' + name)
-      }
-    }
-    catch (error) {
-      if (!allowVanished || (error as NodeJS.ErrnoException).code !== 'ENOENT') throw error
-    }
-  }
-}
-
 export function scratch(parent: string): { dir: string; remove(): void } {
   const root = realpathSync(parent)
   const dir = mkdtempSync(join(root, '.scratch-'))

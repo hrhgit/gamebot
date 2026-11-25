@@ -2,9 +2,11 @@
  * 模拟 bench 玩家完成、模型失败和取消时的 dsh 会话生命周期。
  */
 import assert from 'node:assert/strict'
-import { mkdtemp, rm } from 'node:fs/promises'
+import { mkdir, mkdtemp, rm } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
+import { createInterface } from 'node:readline'
+import { PassThrough } from 'node:stream'
 import type { TestContext } from 'node:test'
 import { Context } from '@deepseek-ai/cordis'
 import { agentEvents, type Agent, type CreateAgentOptions } from '@deepseek-ai/dsh-agent'
@@ -12,8 +14,9 @@ import { publishHandle } from './agent_fixture.ts'
 
 export type Ending = 'complete' | 'error' | 'cancel' | 'cancel during create' | 'archive error'
 
-export async function benchLifecycle(t: TestContext, ending: Ending) {
+export async function benchLifecycle(t: TestContext, ending: Ending, openingError?: string) {
   const dir = await mkdtemp(join(tmpdir(), 'gamebot-bench-lifecycle-'))
+  await mkdir(join(dir, 'player'))
   t.after(() => rm(dir, { recursive: true }))
   const events = new Context()
   const abort = new AbortController()
@@ -23,9 +26,22 @@ export async function benchLifecycle(t: TestContext, ending: Ending) {
   const ctx = {
     root: events, extend() { return this },
     on: events.on, effect() {}, logger: { warn() {} },
-    get: (name: string) => name === 'agentPresets' ? {
-      async resolve(id: string) { return { id } }, async mount() {},
-    } : undefined,
+    get(name: string) {
+      if (name === 'agentPresets') return { async resolve(id: string) { return { id } }, async mount() {} }
+      if (name === 'sandbox') return { async confine(argv: string[]) { return { argv: ['sandbox', ...argv] } } }
+      if (name === 'subprocess') return { spawn() {
+        const stdin = new PassThrough(), stdout = new PassThrough()
+        const lines = createInterface({ input: stdin })
+        lines.on('line', line => {
+          const frame = JSON.parse(line)
+          const problem = frame.args?.[0] === 'start' ? openingError : undefined
+          stdout.write(JSON.stringify({ id: frame.id, code: problem ? 4 : 0, stdout: '', stderr: problem ?? '' }) + '\n')
+        })
+        const done = new Promise<{ exitCode: number }>(resolve => lines.once('close', () => resolve({ exitCode: 0 })))
+        return { stdin, stdout, done, collected: {}, terminate: () => lines.close(),
+          async waitForExit() { await done; return true } }
+      } }
+    },
     workspaceRegistry: {
       async create(path: string) {
         return { id: 'workspace', path, sessionIds: [], async attachSession(session: string) {
@@ -46,7 +62,7 @@ export async function benchLifecycle(t: TestContext, ending: Ending) {
       id = sessionId
       assert.equal(meta?.agentPreset, 'gamebot-player')
       const agent = {
-        id, ctx: { on: events.on, tools: { restrict() {}, register: () => () => {}, guard: () => () => {} } },
+        id, ctx: { on: events.on, tools: { restrict: () => () => {}, register: () => () => {}, guard: () => () => {} } },
         session: { append() {} }, model: { select() {} },
         steer() {
           actions.push('steer')
@@ -77,5 +93,5 @@ export async function benchLifecycle(t: TestContext, ending: Ending) {
     if (deleteWorkspace && ending !== 'archive error') occurred.push('delete workspace')
     assert.deepEqual(actions, [...occurred, 'flush', 'dispose'])
   }
-  return { ctx, request, verify }
+  return { ctx, request, verify, actions }
 }

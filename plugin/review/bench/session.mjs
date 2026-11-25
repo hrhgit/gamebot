@@ -3,8 +3,9 @@
  */
 import { existsSync } from 'node:fs'
 import { resolve } from 'node:path'
-import { same, screenKey } from './api.mjs'
+import { ChoiceRefused, same, screenKey } from './api.mjs'
 import { isDirectory, localFile, readJSON, shortId, writeJSON } from './files.mjs'
+import { readStart, replayStart } from '../../seed/checks/lib/starts.mjs'
 
 export const newScreen = () => ({ key: shortId(), refs: {} })
 const file = root => localFile(root, 'session.json')
@@ -57,7 +58,7 @@ export async function openSession(root, api, session = readSession(root)) {
   return { root, api, session, position }
 }
 
-export async function initSession(root, api, { seed, mode = 'inspect', from, origin, start }) {
+export async function initSession(root, api, { seed, mode = 'inspect', from, origin, start, registered }) {
   if (existsSync(file(root))) throw new Error('当前目录已经有会话，请换一个空目录')
   if (from) {
     const source = resolve(from)
@@ -65,11 +66,24 @@ export async function initSession(root, api, { seed, mode = 'inspect', from, ori
     start = previous ? snapshot(previous) : readJSON(source)
     origin = { source, ...origin }
   }
+  if (registered !== undefined) {
+    if (start || seed !== undefined) throw new Error('登记起点自带种子和走法，请单独使用 --start')
+    const entry = readStart(api.root, registered)
+    origin = { registered, why: `起点 · ${entry.name}（${registered}）\n值得看 · ${entry.why}\n作者设想 · ${entry.expect}` }
+    const route = await replayStart(api, registered, entry, async (position, option, outcome, broken) => {
+      try { return await follow(api, position, option, outcome) }
+      catch (error) {
+        if (error instanceof ChoiceRefused) throw broken(error.message)
+        throw error
+      }
+    })
+    start = { seed: entry.seed, ...route }
+  }
   if (start && seed !== undefined && seed !== start.seed) throw new Error('指定种子与起点路线不同')
   seed = start?.seed ?? seed ?? 1
   let position, initial
   if (start) {
-    position = await replay(api, start)
+    position = start.position ?? await replay(api, start)
     initial = start.initial
   } else {
     const state = await api.start(seed)

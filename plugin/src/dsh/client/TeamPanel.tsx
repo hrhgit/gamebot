@@ -44,14 +44,11 @@ const styles: Record<string, CSSProperties> = {
 }
 
 const STATE: Record<MemberView['state'], string> = { working: '正在工作', idle: '停着', gone: '不在运行' }
-const PHASE = { generating: '生成', settling: '收尾', reviewing: '审查', handback: '交回' }
-const REVIEW_PHASE = { snapshot: '准备快照', stages: '寻找阶段起点', playing: '试玩', fixing: '收集修复结果', gate: '检查修改', finished: '已完成' }
-const FIXER_STATE = { waiting: '等待', working: '正在处理', done: '已完成', failed: '会话失败' }
 const clock = (at: string | null): string => { if (!at) return ''; const date = new Date(at); return Number.isNaN(date.getTime()) ? '' : date.toTimeString().slice(0, 5) }
 const MODEL_STATE: Record<ModelView['status'], string> = { available: '可用', disabled: '已停用', missing: '查不到', resting: '休息中', blocked: '被拒绝' }
 const EMPTY_MODEL = { provider: '', model: '', effort: '' }
 const ROLE_LABEL: Record<RoleModelKey, string> = {
-  reviewPlayer: '审查试玩者', reviewFixer: '审查修复者', branchReviewer: '支线试玩者',
+  reviewPlayer: '审查试玩者', reviewOrganizer: '试玩整理', maintainer: '维护者', branchReviewer: '支线试玩者',
   memberPlaytest: '成员发起的试玩者', digest: '工作摘要', playerReaction: '玩家反应工具',
 }
 
@@ -149,7 +146,7 @@ function RoleModelsPanel({ roles, teamDir, save }: { roles: RoleModelSettings; t
   const draftKey = (role: RoleModelKey) => `gamebot.team.${encodeURIComponent(teamDir)}.role-${role}.v1`
   return <section style={{ ...styles.card, marginTop: 16 }}>
     <h2 style={{ ...styles.section, marginTop: 0 }}>角色模型</h2>
-    <p style={{ ...styles.dim, fontSize: 12, margin: '4px 0 8px' }}>审查试玩和修复从下一轮生效，其余角色从下一次任务或调用生效。</p>
+    <p style={{ ...styles.dim, fontSize: 12, margin: '4px 0 8px' }}>整体试玩与整理从下一轮生效，其余角色从下一次任务或调用生效。</p>
     {(Object.keys(ROLE_LABEL) as RoleModelKey[]).map(role => {
       const route = roles.models[role]
       const overridden = roles.overridden.includes(role)
@@ -281,7 +278,7 @@ export function TeamPanel() {
   const status = state.running ? '运行中' : state.members.length === 0 ? '还没有启动过' : `已停止${state.reason ? `：${state.reason}` : ''}`
   const progress = state.reviewProgress
   const previous = state.lastReview
-  const canAbort = state.phase === 'settling' || state.phase === 'reviewing'
+  const canAbort = state.reviewActive
   return <div style={styles.root}>
     <div style={styles.head}>
       <h1 style={styles.title}>Gamebot 队伍</h1>
@@ -299,25 +296,20 @@ export function TeamPanel() {
 
     <section aria-label="审查轮" style={{ ...styles.card, marginTop: 16 }}>
       <div style={styles.head}>
-        <h2 style={{ ...styles.section, margin: 0 }}>{PHASE[state.phase]}{state.round > 0 && ` · 第 ${state.round} 轮`}</h2>
-        <button style={styles.small} disabled={busy || !state.running || state.phase !== 'generating'} onClick={() => void act('review')}>现在审查</button>
-        {canAbort && <button style={styles.small} disabled={busy || !state.running || state.reviewAborting} onClick={() => void act('review/abort')}>{state.reviewAborting ? '正在中止' : '中止这一轮审查'}</button>}
+        <h2 style={{ ...styles.section, margin: 0 }}>{state.reviewActive ? '后台试玩中' : '整体试玩'}{state.round > 0 && ` · 第 ${state.round} 轮`}</h2>
+        <button style={styles.small} disabled={busy || !state.running || state.reviewActive} onClick={() => void act('review')}>现在试玩</button>
+        {canAbort && <button style={styles.small} disabled={busy || !state.running || state.reviewAborting} onClick={() => void act('review/abort')}>{state.reviewAborting ? '正在中止' : '中止这一轮试玩'}</button>}
       </div>
-      {state.phase === 'generating' && <div style={styles.dim}>
-        {state.reviewRulesLeft === null ? '可手动发起下一轮审查' : `离下一轮审查还差 ${state.reviewRulesLeft} 条有效规则`}
+      {!state.reviewActive && <div style={styles.dim}>
+        {state.reviewBranchesLeft === null ? '可手动发起下一轮审查' : `离下一轮自动审查还差 ${state.reviewBranchesLeft} 条支线通过验收`}
       </div>}
-      {state.phase === 'reviewing' && progress && <div style={styles.dim} aria-live="polite">
-        {REVIEW_PHASE[progress.phase]} · 试玩 {progress.playersRunning} 个在跑、{progress.playersFinished} 个结束 · 待派分支 {progress.branchesPending} · 问题 {progress.issues} · 修复者{FIXER_STATE[progress.fixer]}
+      {state.reviewActive && progress && <div style={styles.dim} aria-live="polite">
+        {({ snapshot: '复制世界', playing: '试玩', organizing: '整理反馈', finished: '已完成' })[progress.phase]} · 试玩 {progress.playersRunning} 个在跑、{progress.playersFinished} 个结束 · 待派分支 {progress.branchesPending} · 问题 {progress.issues}
         {progress.detail && <div>{progress.detail}</div>}
       </div>}
       {previous && <div style={{ ...styles.dim, marginTop: 6 }}>
-        第 {previous.round} 轮 · {previous.result?.mergeError ? '合并出错' : previous.aborted ? '已中止' : previous.result?.notStarted ? '没开始试玩' : previous.result?.gate.passed ? '关口通过' : '关口未通过'}
-        {previous.result?.mergeError?.map(row => <div key={row}>{row}</div>)}
-        {!!previous.result?.warnings?.length && <div>未确认停止 {previous.result.warnings.join('、')}</div>}
-        {!!previous.result?.triageMissing?.length && <div>未交处置结论 {previous.result.triageMissing.join('、')}</div>}
+        第 {previous.round} 轮 · {previous.aborted ? '已中止' : previous.error ? '出错' : '已完成'}
         {previous.error && <div>{previous.error}</div>}
-        {!!previous.result?.gate.reasons.length && <ul style={{ margin: '4px 0' }}>{previous.result.gate.reasons.map((reason, index) => <li key={index}>{reason}</li>)}</ul>}
-        {!!previous.result?.gate.files?.length && <div style={{ overflowWrap: 'anywhere' }}>涉及文件 {previous.result.gate.files.join('、')}</div>}
         {previous.result?.feedbackPath && <div>反馈 <code>{previous.result.feedbackPath}</code></div>}
       </div>}
     </section>
@@ -342,11 +334,12 @@ export function TeamPanel() {
     {state.members.length === 0 && <div style={{ ...styles.dim, marginTop: 16 }}>队伍还没有成员。点“启动”后会建立最初的几个成员。</div>}
     {state.members.length > 0 && <section>
       <h2 style={styles.section}>成员</h2>
+      <div style={styles.dim}>成员和支线试玩名额 {state.awake}/{state.maxAwake}</div>
       <div style={styles.cards}>
         {state.members.map(member => <div key={member.id} style={styles.card}>
           <div style={{ display: 'flex', alignItems: 'baseline', gap: 8 }}>
-            <span style={styles.name}>{member.id}</span>
-            <span style={member.state === 'working' && !member.waitingFor ? undefined : styles.dim}>{member.waitingFor ? `在等 ${member.waitingFor === 'all' ? '任何人' : member.waitingFor} 回话` : STATE[member.state]}</span>
+            <span style={styles.name}>{member.maintainer ? '维护者（固定名额）' : member.id}</span>
+            <span style={member.state === 'working' && !member.waitingFor ? undefined : styles.dim}>{member.waitingFor ? `在等 ${member.waitingFor === 'all' ? '任何人' : member.waitingFor} 回话` : member.maintainer && !member.awake ? '已卸载' : STATE[member.state]}</span>
             <button style={{ ...styles.small, marginLeft: 'auto' }} onClick={() => void look(member.id)}>看</button>
           </div>
           <div style={{ ...styles.dim, fontSize: 12, overflowWrap: 'anywhere' }}>{member.model ? `${member.provider} / ${member.model}` : '还没有分配模型'}</div>

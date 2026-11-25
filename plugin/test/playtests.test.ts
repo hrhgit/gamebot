@@ -14,7 +14,7 @@ import type { PlaytestRequest, ReviewRunner, TeamHost, TeamOptions } from '../sr
 
 const models = { summarize: async () => '', player: async () => '' }
 const hold = (signal: AbortSignal) => sleep(60_000, undefined, { signal })
-const outcome = { merged: false, gate: { passed: true, reasons: [] }, branchIssues: {} }
+const outcome = { feedbackPath: 'records/review.md', deliveries: {} }
 
 async function until(predicate: () => boolean) {
   for (let index = 0; index < 500 && !predicate(); index++) await sleep(5)
@@ -111,6 +111,20 @@ test('team_playtest returns before playing, snapshots the world, and returns one
   }
 })
 
+test('a member can request a registered start and gets its exact opening failure', async t => {
+  const diagnostic = '起点 dock 第 2 步：选项 ferry 已不可选。当时选项：回家（home）'
+  const { ctx, request, actions } = await benchLifecycle(t, 'complete', diagnostic)
+  const { team, requests, delivered } = fixture(t, async ({ startId }) => {
+    assert.equal(startId, 'dock')
+    await runPlaytestPlayer(ctx, { ...request, startId }, DEFAULT_TEAM_OPTIONS.reviewPlayer, 'medium')
+    writeFileSync(join(requests[0]!.dir, 'report.md'), readFileSync(join(request.dir, 'report.md'), 'utf8'))
+  })
+  await team.start()
+  assert.match(team.playtest('a1', '查看渡口', 1, 'dock'), /已派|会发/)
+  await until(() => delivered.some(row => row.id === 'a1' && row.text.includes(diagnostic)))
+  assert.deepEqual(actions, ['delete workspace'])
+})
+
 test('team_playtest has a rolling hourly limit per member and can deliver through team_wait', async t => {
   const { team, requests } = fixture(t, async request => report(request), { playtestPerHour: 1 })
   await team.start()
@@ -151,7 +165,7 @@ test('team_playtest preserves the stuck step and report when relaying it to the 
   assert.match(delivered.at(-1)!.text, /玩家走不下去了。\s+开局没有显示选项。/)
 })
 
-for (const end of ['stop', 'review'] as const) {
+for (const end of ['stop'] as const) {
   test(`team_playtest cancels and cleans up active and queued players on ${end}`, async t => {
     const { team, delivered, root, requests, cleaned } = fixture(t, request => hold(request.signal),
       { playtestParallel: 1 }, async request => { await hold(request.signal); return outcome })
@@ -161,9 +175,8 @@ for (const end of ['stop', 'review'] as const) {
     team.playtest('a1', undefined, 2)
     team.playtest('a2')
     await until(() => requests.length === 1)
-    if (end === 'stop') team.stop()
-    else assert.equal(team.requestReview(), true)
-    assert.equal(team.playtest('a3'), end === 'stop' ? TOOL_TEXT.playtestStopped : TOOL_TEXT.playtestReviewing)
+    team.stop()
+    assert.equal(team.playtest('a3'), TOOL_TEXT.playtestStopped)
     assert.ok(requests[0]!.signal.aborted)
     await until(() => team.status().playtestsInProgress === 0)
     assert.equal(requests.length, 1)

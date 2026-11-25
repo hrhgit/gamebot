@@ -1,11 +1,15 @@
+/*
+ * 调度成员发起的试玩，保存报告并回投给申请者。
+ */
 import { randomUUID } from 'node:crypto'
 import { lstatSync, mkdirSync, readFileSync, readdirSync, realpathSync, renameSync, rmSync, writeFileSync } from 'node:fs'
 import { mkdir, readFile, realpath, rm, writeFile } from 'node:fs/promises'
 import { dirname, join } from 'node:path'
-import { BRANCH_BENCH_DIR, copyWorldSnapshot } from './branch_review.ts'
+import { BRANCH_BENCH_DIR, copyWorldSnapshot, validBranchStart } from './branch_review.ts'
 import { playtestPrompt } from './playtest_prompt.ts'
 import { BRANCH_TEXT, TOOL_TEXT } from './prompts.ts'
 import type { TeamHost, TeamOptions } from './types.ts'
+import { playerDeadline } from '../review/player_start.ts'
 
 const HOUR = 60 * 60_000
 const HISTORY = 20
@@ -56,7 +60,8 @@ export class TeamPlaytests {
     return !!attempt && !attempt.reported
   }
 
-  dispatch(id: string, focus?: string, players?: number): string {
+  dispatch(id: string, focus?: string, players?: number, startId?: string): string {
+    if (startId !== undefined && !validBranchStart(startId.trim())) return '请填写有效的起点编号。'
     if (this.attempts.has(id)) return TOOL_TEXT.playtestPending
     const now = Date.now()
     const recent = (this.requestedAt.get(id) ?? []).filter(at => now - at < HOUR)
@@ -71,7 +76,7 @@ export class TeamPlaytests {
     this.attempts.set(id, attempt)
     recent.push(now)
     this.requestedAt.set(id, recent)
-    setImmediate(() => { void this.run(id, attempt, count, focus) })
+    setImmediate(() => { void this.run(id, attempt, count, focus, startId?.trim()) })
     return TOOL_TEXT.playtestStarted(count, attempt.sequence)
   }
 
@@ -155,7 +160,7 @@ export class TeamPlaytests {
     } catch (error) { this.log(`playtest history cleanup failed: ${String(error)}`) }
   }
 
-  private async run(id: string, attempt: Attempt, count: number, focus: string | undefined): Promise<void> {
+  private async run(id: string, attempt: Attempt, count: number, focus?: string, startId?: string): Promise<void> {
     const { dir, sequence, controller: { signal } } = attempt
     const root = dirname(dir)
     let keep = false
@@ -165,9 +170,9 @@ export class TeamPlaytests {
       signal.throwIfAborted()
       const capturedAt = await copyWorldSnapshot(dir, this.options.workDir, this.options.dir, signal)
       signal.throwIfAborted()
-      const prompt = playtestPrompt(focus)
+      const prompt = playtestPrompt(focus, startId)
       const players = await Promise.allSettled(Array.from({ length: count }, (_, index) => new Promise<string>((resolve, reject) => {
-        this.queue.push({ signal, run: () => this.play(dir, index + 1, prompt, signal), resolve, reject })
+        this.queue.push({ signal, run: () => this.play(dir, index + 1, prompt, signal, startId), resolve, reject })
         this.drain()
       })))
       signal.throwIfAborted()
@@ -214,21 +219,20 @@ export class TeamPlaytests {
     }
   }
 
-  private async play(attemptDir: string, index: number, prompt: string, parent: AbortSignal): Promise<string> {
+  private async play(attemptDir: string, index: number, prompt: string, parent: AbortSignal, startId?: string): Promise<string> {
     const dir = join(attemptDir, 'players', String(index))
     const report = join(dir, 'report.md')
     const transcript = join(dir, 'transcript.txt')
     await mkdir(join(dir, 'player'), { recursive: true })
     parent.throwIfAborted()
-    const timeout = new AbortController()
-    const timer = setTimeout(() => timeout.abort(), this.options.playtestMinutes * 60_000)
-    const signal = AbortSignal.any([parent, timeout.signal])
+    const deadline = playerDeadline(parent, this.options.playtestMinutes * 60_000)
+    const { signal } = deadline
     this.players++
     try {
-      await this.host.playtest!({ dir, prompt, signal, worldDir: join(attemptDir, 'world'), benchDir: BRANCH_BENCH_DIR })
+      await this.host.playtest!({ dir, prompt, signal, worldDir: join(attemptDir, 'world'), benchDir: BRANCH_BENCH_DIR, startId })
     } catch (error) {
       if (!signal.aborted) this.log(`playtest player ${dir} failed: ${String(error)}`)
-    } finally { clearTimeout(timer) }
+    } finally { deadline.close() }
     parent.throwIfAborted()
     const submitted = await readFile(report, 'utf8').catch(emptyIfMissing)
     const history = await readFile(transcript, 'utf8').catch(emptyIfMissing)

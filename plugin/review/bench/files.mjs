@@ -240,7 +240,7 @@ export async function cli(url, main) {
       pathToFileURL(resolve(process.argv[1])).href.toLowerCase() !== url.toLowerCase()) return
   try { await withFileChecks(() => main(process.argv.slice(2))) } catch (error) {
     console.error(commandError(error))
-    process.exitCode = 1
+    process.exitCode = error?.exitCode === 4 ? 4 : 1
   }
 }
 

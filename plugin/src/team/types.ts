@@ -29,6 +29,7 @@ export interface BranchClassification {
 
 /** Submissions saved before classification was introduced retain their original shape. */
 export interface BranchSubmission extends Partial<BranchClassification> {
+  startId?: string
   entry: string
   destination: BranchDestination
   impact?: string
@@ -52,11 +53,13 @@ export interface BranchRecord {
   title: string
   submission: BranchSubmission
   attempts: number
+  everPassed?: true
   conclusion?: BranchConclusion
   verdict?: BranchVerdict
 }
 
 export interface BranchReviewRequest {
+  startId?: string
   dir: string
   workspaceDir: string
   sessionTitle: string
@@ -69,6 +72,7 @@ export interface BranchReviewRequest {
 }
 
 export interface PlaytestRequest {
+  startId?: string
   dir: string
   benchDir: string
   worldDir: string
@@ -83,32 +87,25 @@ export interface TeamQueueEntry {
   failures: number
 }
 
-export type TeamPhase = 'generating' | 'settling' | 'reviewing' | 'handback'
+export interface CharacterAssignment { memberId: string; character: string }
 
 export interface ReviewRequest {
   round: number
   workDir: string
   teamDir: string
   branches: readonly BranchRecord[]
-  baseline: CheckSummary | null
-  archive?: { log(text: string): void }
+  characters?: readonly CharacterAssignment[]
   signal: AbortSignal
   progress?(value: ReviewProgress): void
 }
 
 export interface ReviewResult {
-  feedbackPath?: string
-  merged: boolean
-  mergeError?: string[]
-  rollbackPending?: boolean
-  notStarted?: boolean
-  triageMissing?: string[]
-  warnings?: string[]
-  gate: { passed: boolean; reasons: string[]; files?: string[] }
-  branchIssues: Record<string, string>
+  feedbackPath: string
+  deliveries: Record<string, string>
+  incomplete?: true
 }
 
-/** Resume the same round after interruption. Honor abort before merging and settle after all writes stop. */
+/** Run a background playtest on a snapshot and return its feedback. */
 export type ReviewRunner = (request: ReviewRequest) => Promise<ReviewResult>
 
 export interface ReviewOutcome {
@@ -191,15 +188,13 @@ export interface TeamOptions extends ReviewOptions {
   playtestParallel: number
   playtestMinutes: number
   playtestPerHour: number
-  compactOnReview: boolean
   compactIdleMinutes: number
   compactMinutes: number
-  reviewEveryRules: number
-  reviewSettleMinutes: number
-  reviewCommit: boolean
+  reviewEveryBranches: number
   maxAwake: number
   branchReviewMinutes: number
   branchReviewer?: PoolModel
+  maintainer?: PoolModel
 }
 
 export const DEFAULT_TEAM_OPTIONS: Omit<TeamOptions, 'dir' | 'workDir'> = {
@@ -207,8 +202,8 @@ export const DEFAULT_TEAM_OPTIONS: Omit<TeamOptions, 'dir' | 'workDir'> = {
   initialAgents: 3, waitMaxMinutes: 40, maxRules: 0, lightEveryRules: 0, maxHours: 0, stallMinutes: 0,
   nudgeSeconds: 15, nudgeMaxSeconds: 1200, digestChars: 6000, keepLines: 8, maxSamples: 8,
   maxPlaytestPlayers: 3, playtestParallel: 6, playtestMinutes: 25, playtestPerHour: 6,
-  compactOnReview: true, compactIdleMinutes: 30, compactMinutes: 10,
-  reviewEveryRules: 500, reviewSettleMinutes: 15, reviewCommit: true, maxAwake: 20, branchReviewMinutes: 30,
+  compactIdleMinutes: 30, compactMinutes: 10,
+  reviewEveryBranches: 5, maxAwake: 20, branchReviewMinutes: 30,
 }
 
 /** One thing an agent did or received, cut down to a line. */
@@ -233,6 +228,7 @@ export interface MemberView {
   waitingFor: string | null
   headline: string; last: string; lastAt: string | null; digestAt: string | null; error: string | null
   character: string | null
+  maintainer: boolean; awake: boolean
 }
 
 export interface TeamStatus {
@@ -241,7 +237,7 @@ export interface TeamStatus {
   startedAt: string | null; maxHours: number; stallMinutes: number
   checks: CheckSummary | null; checking: boolean; checkError: string | null; countedRules: number | null; maxRules: number
   members: MemberView[]; messages: Message[]; log: string[]
-  phase: TeamPhase; round: number; reviewRulesLeft: number | null
+  reviewActive: boolean; round: number; reviewBranchesLeft: number | null
   lastReview: ReviewOutcome | null
   reviewProgress: ReviewProgress | null
   reviewAborting: boolean

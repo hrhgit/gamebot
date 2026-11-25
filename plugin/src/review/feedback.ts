@@ -1,7 +1,10 @@
+/*
+ * 冻结试玩证据并生成按责任归类的反馈。
+ */
 import { copyFileSync, existsSync, mkdirSync, renameSync } from 'node:fs'
 import { dirname, join } from 'node:path'
-import { localFile, readJSON, readText, scratch, writeJSON } from './files.ts'
-import { issueLine, type FixedIssue, type GateIssue, type Verification } from './gate.ts'
+import { localFile, readText, scratch } from './files.ts'
+import type { ReviewRequest } from '../team/types.ts'
 
 export interface Issue {
   id: string
@@ -36,7 +39,7 @@ export function freezeRecords(dir: string, names: string[], destination: string)
       const source = localFile(dir, `players/${name}`)
       const target = localFile(frozen, `players/${name}`)
       mkdirSync(target, { recursive: true })
-      for (const file of ['issues.jsonl', 'good.jsonl']) {
+      for (const file of ['issues.jsonl', 'good.jsonl', 'summary.md', 'stuck.md']) {
         const log = localFile(source, file)
         if (existsSync(log)) copyFileSync(log, localFile(target, file))
       }
@@ -54,112 +57,60 @@ export function freezeRecords(dir: string, names: string[], destination: string)
   } finally { stage.remove() }
 }
 
-function formatIssues(rows: Issue[]): string {
+export interface OrganizedFeedback {
+  issues: { ids: string[]; text: string; to: string }[]
+  good: string[]
+}
+
+export function parseOrganizedFeedback(value: unknown): OrganizedFeedback | undefined {
+  const draft = value as Partial<OrganizedFeedback> | null
+  if (!draft || !Array.isArray(draft.issues) || !Array.isArray(draft.good)) return
+  if (!draft.issues.every(row => row && Array.isArray(row.ids) && row.ids.length > 0
+    && row.ids.every(id => typeof id === 'string') && typeof row.text === 'string' && row.text.trim()
+    && typeof row.to === 'string') || !draft.good.every(text => typeof text === 'string')) return
+  return { issues: draft.issues, good: draft.good }
+}
+
+export function feedback(input: {
+  organized: unknown; issues: Issue[]; good: Issue[]; branches: ReviewRequest['branches'];
+  characters: NonNullable<ReviewRequest['characters']>; pending: string[]; warnings: string[];
+  startIssues?: Array<{ author?: string; text: string }>;
+  privateLabels: string[]; detail?: string
+}): { text: string; deliveries: Record<string, string> } {
+  const labels = [...new Set(input.privateLabels.filter(Boolean))].sort((a, b) => b.length - a.length)
+  const escape = (label: string) => label.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
+  const term = '[\\p{Script=Latin}\\p{N}_.+/-]'
+  const privateLabel = labels.length ? new RegExp('(?<!' + term + ')(?:' + labels.map(escape).join('|') + ')(?!' + term + ')', 'giu') : undefined
+  const clean = (text: string) => privateLabel ? text.replace(privateLabel, '试玩') : text
+  const draft = parseOrganizedFeedback(input.organized)
+  const remaining = new Map(input.issues.map(issue => [issue.id, issue]))
+  const branches = new Map(input.branches.map(branch => [branch.id, branch.memberId]))
+  const characters = new Set(input.characters.map(row => row.memberId))
   const groups = new Map<string, string[]>()
-  for (const row of rows) {
-    const heading = [row.place?.name, row.option?.targetName].filter(Boolean).join(' · ') || '其他地方'
-    const lines = groups.get(heading) ?? []
-    const route = Array.isArray(row.recent) ? row.recent.map(turn => typeof turn === 'string' ? turn : turn?.label).filter(Boolean) : []
-    if (row.option?.label) route.push(row.option.label)
-    lines.push(`- **${row.title ?? row.issue ?? row.id}** ${row.details ?? ''}${route.length ? `\n  走法：${route.join(' → ')}` : ''}`)
-    groups.set(heading, lines)
+  const add = (target: string, text: string) => {
+    const lines = groups.get(target) ?? []
+    lines.push('- ' + clean(text))
+    groups.set(target, lines)
   }
-  return [...groups].map(([name, rows]) => `### ${name}\n\n${rows.join('\n')}`).join('\n\n') || '没有留下记录。'
-}
-
-function draftSections(draft: string): string {
-  let allowed = true
-  let depth = 0
-  let fence = ''
-  return draft.split(/\r?\n/).filter(line => {
-    const marker = /^\s*(`{3,}|~{3,})/.exec(line)?.[1]
-    if (marker && (!fence || marker.startsWith(fence))) {
-      fence = fence ? '' : marker
-      return allowed
-    }
-    const heading = !fence ? /^(#{1,6})\s+(.*)$/.exec(line) : null
-    if (!heading) return allowed
-    const title = heading[2]!.trim()
-    if (title === '试玩看到的问题' || title === '写得好的地方' || title === '关口的后续') {
-      allowed = true
-      depth = heading[1]!.length
-    } else if (!depth && heading[1]!.length === 1) {
-      return true
-    } else if (!depth || heading[1]!.length <= depth || /已经改掉的逻辑问题|合并时动到你们的地方/.test(title)) {
-      allowed = false
-    }
-    return allowed
-  }).join('\n')
-}
-
-export interface FeedbackInput {
-  dir: string
-  names: string[]
-  branches: string[]
-  privateLabels: string[]
-  recordsDir: string
-  merged: boolean
-  unresolved?: GateIssue[]
-  omitted?: string[]
-  missing: string[]
-  pending: string[]
-  unverified: Verification[]
-  frontierWarnings?: string[]
-  verified?: FixedIssue[]
-  editNotes?: string[]
-  kitProblem?: string
-}
-
-export function feedback(input: FeedbackInput): { text: string; branchIssues: Record<string, string> } {
-  const { dir, recordsDir, names, privateLabels, merged, missing, pending, unverified } = input
-  const audit: Array<{ from: string; to: string; count: number }> = []
-  function cleanse(value: string): string {
-    const replace = (match: RegExp, to: string) => {
-      value = value.replace(match, from => {
-        const entry = audit.find(item => item.from === from && item.to === to)
-        if (entry) entry.count++
-        else audit.push({ from, to, count: 1 })
-        return to
-      })
-    }
-    const labels = [...new Set(privateLabels.filter(Boolean))].sort((a, b) => b.length - a.length)
-    const term = '[\\p{Script=Latin}\\p{N}_.+/-]'
-    if (labels.length) replace(new RegExp(`(?<!${term})(?:${labels.map(name => name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|')})(?!${term})`, 'giu'), '试玩')
-    replace(/审查台/g, '试玩')
-    replace(/(?<![\w.-])(?:bench|verify|guard|stages|frontier|coverage)(?:\.mjs)?(?![\w.-])/gi, '试玩')
-    replace(/(?<![\w.-])(?:note (?:issue|good|same|branch|done)|scene|expand|do|go|find|start)(?![\w.-])/gi, '试玩')
-    replace(/审查组|修复者|试玩者/g, '试玩')
-    replace(/合并关口|过关口|关口(?:未过|结果|检查|失败|未通过|没通过|没过|未能通过|未能完成)|通过关口/g, '这一轮')
-    return value
+  for (const row of draft?.issues ?? []) {
+    const ids = [...new Set(row.ids)]
+    if (!ids.every(id => remaining.has(id))) continue
+    const target = branches.get(row.to) ?? (row.to === 'maintainer' || characters.has(row.to) ? row.to : 'team')
+    add(target, row.text.trim() + '（' + ids.join('、') + '）')
+    for (const id of ids) remaining.delete(id)
   }
-  const unchecked = [...(merged ? unverified : []), ...(input.frontierWarnings ?? []).map((reason, index) =>
-    ({ id: `分支 ${index + 1}`, title: undefined, status: '无法对比', reason }))]
-  const draft = merged ? readText(localFile(dir, 'sol/feedback.md')).trim() : ''
-  const sections = draft ? draftSections(draft) : [
-    '# 试玩记录', '', '## 试玩看到的问题', '', formatIssues(issues(recordsDir, names).map(row => row.entry)),
-    '', '## 写得好的地方', '', formatIssues(issues(recordsDir, names, 'good.jsonl').map(row => row.entry)),
+  for (const issue of remaining.values()) {
+    add('team', [issue.title ?? issue.id, issue.details, issue.place?.name, issue.option?.label].filter(Boolean).join(' · ') + '（' + issue.id + '）')
+  }
+  for (const issue of input.startIssues ?? []) add(issue.author ?? 'team', issue.text)
+  const good = [...new Set([...(draft?.good.filter(text => text.trim()) ?? []),
+    ...(!draft?.good.some(text => text.trim()) ? input.good.map(issue => [issue.title ?? issue.id, issue.details].filter(Boolean).join(' · ')) : [])].map(clean))]
+  const deliveries = Object.fromEntries([...groups].map(([id, lines]) => [id, lines.join('\n')]))
+  const body = [...groups].map(([id, lines]) => ['### ' + (id === 'team' ? '全队' : id === 'maintainer' ? '维护者' : id), '', ...lines, ''].join('\n'))
+  const text = ['# 整体试玩反馈', '', ...(input.detail ? [clean(input.detail), ''] : []), '## 问题', '',
+    ...(body.length ? body : ['没有留下问题记录。']), '', '## 写得好的地方', '', ...(good.length ? good.map(line => '- ' + line) : ['没有留下亮点记录。']),
+    ...(input.pending.length ? ['', '## 没走到的地方', '', ...input.pending.map(line => '- ' + clean(line))] : []),
+    ...(input.warnings.length ? ['', '## 未能核实', '', ...input.warnings.map(line => '- ' + clean(line))] : []), '',
   ].join('\n')
-  const text = cleanse(input.kitProblem !== undefined ? [
-    '这一轮没法试玩：`checks/kit` 不能用', input.kitProblem,
-  ].filter(Boolean).join('\n\n') + '\n' : [
-    ...(!merged ? ['这一轮的修改没有合进来，下面只有试玩记下的问题。', ''] : []),
-    sections, '',
-    ...(merged ? [
-      '## 已经改掉的逻辑问题', '',
-      ...(input.verified?.length ? input.verified.map(row => `- ${row.id} · ${row.summary || '重做结果已有变化。'}`) : ['无已核实的修改。']), '',
-      '## 合并时动到你们的地方', '',
-      ...(input.editNotes?.length ? input.editNotes.map(row => `- ${row}`) : ['无。']), '',
-    ] : []),
-    ...(merged && input.unresolved?.length ? ['## 合并时仍未解决的问题', '', ...input.unresolved.map(issueLine), ''] : []),
-    ...(input.omitted?.length ? ['## 未合并的越界文件', '', ...input.omitted.map(file => `- ${file}`), ''] : []),
-    ...(missing.length ? ['## 可能卡死', '', '以下是在玩家判定一律失败的设定下、在搜索范围内没找到的结果，不等于一定走不到。', '', ...missing.map(line => `- ${line}`), ''] : []),
-    ...(pending.length ? ['## 没走到的地方', '', ...pending.map(line => `- ${line}`), ''] : []),
-    ...(unchecked.length ? ['## 没能核实', '', ...unchecked.map(row => `- ${row.title ?? row.id}：${row.reason ?? row.status}`), ''] : []),
-  ].join('\n'))
-  const raw = merged ? readJSON<unknown>(localFile(dir, 'sol/branch-issues.json')) : undefined
-  const branchIssues = raw && typeof raw === 'object' && !Array.isArray(raw) && Object.values(raw).every(value => typeof value === 'string')
-    ? Object.fromEntries(Object.entries(raw).filter(([id, value]) => input.branches.includes(id) && typeof value === 'string' && value.trim())
-      .map(([id, value]) => [id, cleanse(value as string)])) : {}
-  writeJSON(localFile(dir, join('reports', 'feedback-scrub.json')), audit)
-  return { text, branchIssues }
+  return { text, deliveries }
 }

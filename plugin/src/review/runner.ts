@@ -1,20 +1,19 @@
 /*
- * 冻结世界、调度试玩和修复，并汇总公开接口留下的路线证据。
+ * 调度冻结快照上的开局、分叉和反馈整理。
  */
-import { existsSync, lstatSync, mkdirSync, readdirSync, readFileSync, realpathSync, renameSync, rmSync } from 'node:fs'
-import { randomUUID } from 'node:crypto'
+import { existsSync, lstatSync, mkdirSync, readFileSync, realpathSync, renameSync, rmSync } from 'node:fs'
 import { dirname, join, resolve } from 'node:path'
 import { performance } from 'node:perf_hooks'
 import { setTimeout as wait } from 'node:timers/promises'
-import { enforcedBase, type CheckProcess, type RunCheckProcess } from '../team/checks.ts'
+import { copyWorldSnapshot } from '../team/branch_review.ts'
+import type { CheckProcess, RunCheckProcess } from '../team/checks.ts'
 import type { ReviewRequest, ReviewResult, ReviewRunner } from '../team/types.ts'
-import { archiveReview } from './archive.ts'
 import { feedback, freezeRecords, issues } from './feedback.ts'
-import { BENCH_DIR, copyFiles, differences, inside, inventory, localFile, readJSON, readText, protectedFile, removeDeadLock, scratch, writeFile, writeJSON, type Manifest } from './files.ts'
-import { executeMerge, installedChecks, planMerge, recoverMerge, retryableIO, type MergeJournal } from './merge.ts'
-import { issueLine, processOutput, ReviewGate, succeeded, type FixedIssue, type GateIssue, type Verification } from './gate.ts'
-import { continuePlayer, doneInstruction, doneMissing, finishFix, fixerPrompt, gateRetry, playerPrompt, resumeTurn, routeReport, triageMissing, type PlayerStart } from './prompts.ts'
-import { abortable, REVIEW_CANCELLED, type ReviewHost, type ReviewOptions, type ReviewProgress, type ReviewSession } from './types.ts'
+import { BENCH_DIR, inside, localFile, readJSON, readText, removeDeadLock, writeFile, writeJSON } from './files.ts'
+import { processOutput, succeeded, abortable, REVIEW_CANCELLED, type ReviewHost, type ReviewOptions, type ReviewProgress, type ReviewSession } from './types.ts'
+import { EXPERIENCE_DIRECTIONS, continuePlayer, organizerPrompt, playerPrompt, type PlayerStart } from './prompts.ts'
+import { listStarts, readStartAuthor } from '../../seed/checks/lib/starts.mjs'
+import { prepareOpening, sawPlayerScene, type PlayerOpening } from './player_start.ts'
 
 type AssignedStart = PlayerStart & { retry?: number }
 interface Player {
@@ -28,55 +27,27 @@ interface Player {
   touched: number
   error?: string
   released?: boolean
-  reported?: boolean
-}
-interface Fixer {
-  phase: ReviewProgress['fixer']
-  session?: string
-  message?: string
-  error?: string
-  token?: string
-  reminded?: boolean
-}
-interface Completion {
-  result: ReviewResult
-  text: string
-  target?: Manifest
-  installed?: Manifest
-  rollbackPending?: boolean
-  feedbackTemp?: { path: string; id: string }
-  oldBase?: string | null
-  version?: 2 | 3
-  applying?: boolean
-  rejectedText?: string
+  brokenStart?: boolean
 }
 interface State {
-  version: 1
+  version: 2
   phase: ReviewProgress['phase']
   date: string
-  manifest?: Manifest
   seeds: AssignedStart[]
   retries: AssignedStart[]
   players: Player[]
-  fixer: Fixer
+  organizer?: { session?: string; message?: string }
   pendingAtEnd?: string[]
   frontier: string[]
-  missing: string[]
   playMs?: number
-  fixMs?: number
-  fixExpired?: boolean
-  triageAsked?: boolean
-  triageMissing?: string[]
   frontierWarnings?: string[]
   stopWarnings?: string[]
   workspaceReady?: boolean
   end?: '清单已空' | '可派清单已空，部分试玩失败' | '达到派发上限' | '达到时间上限'
-  gateRetries: number
-  completion?: Completion
   result?: ReviewResult
   detail?: string
 }
-type ReviewModels = Pick<ReviewOptions, 'reviewPlayer' | 'reviewFixer'>
+type ReviewModels = Pick<ReviewOptions, 'reviewPlayer' | 'reviewOrganizer'>
 
 export interface ReviewServices {
   host: ReviewHost
@@ -90,7 +61,6 @@ export interface ReviewServices {
 const idleLimit = 15 * 60_000
 const localDate = (date: Date) => [date.getFullYear(), date.getMonth() + 1, date.getDate()].map(n => String(n).padStart(2, '0')).join('-')
 const errorText = (error: unknown): string => error instanceof Error ? error.message : String(error)
-const failure = (...reasons: string[]): ReviewResult => ({ merged: false, gate: { passed: false, reasons }, branchIssues: {} })
 const activePlayer = ({ phase }: Player) => phase === 'pending' || phase === 'working'
 
 export function createReviewRunner(options: ReviewOptions | (() => ReviewOptions), services: ReviewServices): ReviewRunner {
@@ -110,7 +80,6 @@ class Round {
   readonly options: ReviewOptions
   readonly services: ReviewServices
   readonly play: string
-  readonly fix: string
   readonly reports: string
   readonly file: string
   readonly control: string
@@ -119,7 +88,6 @@ class Round {
   private readonly attached = new Set<string>()
   private privateLabels?: string[]
   private saved?: string
-  private readonly pendingFixerMessage?: string
 
   constructor(dir: string, request: ReviewRequest, options: ReviewOptions, services: ReviewServices) {
     this.dir = dir
@@ -130,25 +98,19 @@ class Round {
     if (inside(work, teamRoot) || inside(dir, work)) throw new Error('工作目录和审查轮目录不能重叠')
     localFile(teamRoot, dir)
     this.play = localFile(dir, 'play')
-    this.fix = localFile(dir, 'fix')
     this.reports = localFile(dir, 'reports')
     this.file = localFile(dir, 'state.json')
     this.control = localFile(teamRoot, join('review-control', `r${request.round}`))
     const stateFile = localFile(this.control, 'state.json')
     const readFrom = existsSync(stateFile) ? stateFile : this.file
-    const existing = readJSON<State & { repairSent?: boolean; reviewModels?: ReviewModels }>(readFrom)
-    if ((!existing && existsSync(readFrom)) || (existing && existing.version !== 1)) throw new Error('审查轮状态格式无效')
-    this.reviewModels = (readFrom === stateFile && existing?.reviewModels) || { reviewPlayer: options.reviewPlayer, reviewFixer: options.reviewFixer }
+    const existing = readJSON<State & { reviewModels?: ReviewModels }>(readFrom)
+    if ((!existing && existsSync(readFrom)) || (existing && existing.version !== 2)) throw new Error('整体试玩状态格式无效')
+    this.reviewModels = existing?.reviewModels ?? { reviewPlayer: options.reviewPlayer, reviewOrganizer: options.reviewOrganizer }
     this.options = { ...options, ...this.reviewModels }
-    if (existing) {
-      this.pendingFixerMessage = existing.fixer.message
-      existing.gateRetries ??= existing.repairSent ? 1 : 0
-      delete existing.repairSent
-      delete existing.reviewModels
-    }
+    if (existing) delete existing.reviewModels
     this.state = existing ?? {
-      version: 1, phase: 'snapshot', date: localDate(new Date()), seeds: [], retries: [], players: [],
-      fixer: { phase: 'waiting' }, gateRetries: 0, frontier: [], missing: [],
+      version: 2, phase: 'snapshot', date: localDate(new Date()), seeds: [], retries: [], players: [],
+      frontier: [],
     }
   }
 
@@ -158,26 +120,6 @@ class Round {
 
   private get evidence(): string { return localFile(this.control, 'evidence') }
   private get recordsDir(): string { return existsSync(this.evidence) ? this.evidence : this.dir }
-  private get candidate(): string { return localFile(this.control, 'checked-fix') }
-  private get baseScript(): string { return localFile(this.control, 'base-checks/base.mjs') }
-
-  private freezeBase(): void {
-    if (existsSync(this.baseScript)) return
-    mkdirSync(this.control, { recursive: true })
-    const stage = scratch(this.control)
-    try {
-      const source = dirname(enforcedBase(this.request.teamDir))
-      const manifest = inventory(source, true)
-      const copy = join(stage.dir, 'checks')
-      copyFiles(source, copy, manifest)
-      if (differences(manifest, inventory(copy, true)).length) throw new Error('复制期间基础检查有变化')
-      // An older pending round already pinned the entry point on its own.
-      const legacy = localFile(this.control, 'base.mjs')
-      if (existsSync(legacy)) writeFile(join(copy, 'base.mjs'), readFileSync(legacy))
-      renameSync(copy, dirname(this.baseScript))
-    } finally { stage.remove() }
-  }
-
   private freezeRecords(): void {
     freezeRecords(this.dir, this.state.players.map(row => row.name), this.evidence)
   }
@@ -194,7 +136,7 @@ class Round {
       playersRunning: this.state.players.filter(row => row.phase === 'working' && row.session && (row.sent ?? !row.message)).length,
       playersFinished: this.state.players.filter(row => !activePlayer(row)).length,
       branchesPending: this.state.frontier.length,
-      issues: this.records().length, fixer: this.state.fixer.phase, detail: this.state.detail,
+      issues: this.records().length + this.state.players.filter(row => row.brokenStart).length, detail: this.state.detail,
     })
   }
 
@@ -211,12 +153,11 @@ class Round {
 
   async run(): Promise<ReviewResult> {
     try {
-      if (this.state.completion) return await this.commit(this.state.completion)
       if (this.state.result) {
         if (this.state.phase !== 'finished') this.advance('finished')
         return this.state.result
       }
-      for (const path of [localFile(this.dir, 'reports'), localFile(this.dir, 'sol'), localFile(this.dir, 'players')]) mkdirSync(path, { recursive: true })
+      for (const name of ['reports', 'players']) mkdirSync(localFile(this.dir, name), { recursive: true })
       this.signal.throwIfAborted()
       this.save()
       if (!this.state.workspaceReady && this.services.prepareWorkspace) {
@@ -224,61 +165,41 @@ class Round {
         this.state.workspaceReady = true
         this.save()
       }
-      await abortable(this.loadPrivateLabels(), this.signal)
-      // Older in-progress rounds may predate the private copies. Take each once
-      // before resuming any agent, and keep it for all subsequent gate attempts.
-      this.freezeBase()
-      if (this.state.phase === 'fixing' || this.state.phase === 'gate') this.freezeRecords()
-      if (this.state.phase === 'snapshot') {
-        const result = await this.prepare()
-        if (result) return result
-      }
-      if (this.state.phase === 'stages') this.stages()
+      const labels = this.services.privateLabels
+      this.privateLabels = typeof labels === 'function' ? await abortable(labels(this.reviewModels), this.signal) : labels
+      if (this.state.phase === 'snapshot') await this.prepare()
       if (this.state.phase === 'playing') await this.playtest()
-      if (this.state.phase === 'fixing') await this.fixIssues()
-      return await this.gate()
+      await this.organize()
+      return this.publish()
     } catch (error) {
-      try { await this.stopSessions() }
-      catch (stopError) { if (this.signal.aborted) throw stopError }
-      if (this.signal.aborted) return this.abortResult()
+      await this.stopSessions()
+      if (this.signal.reason === REVIEW_CANCELLED) {
+        this.freezeRecords()
+        this.state.pendingAtEnd = this.unplayed()
+        return this.publish('整体试玩已中止，以下是已保存的观察。', false)
+      }
       this.state.detail = errorText(error)
-      try { this.save() } catch { /* Preserve the original error if the state is still unwritable. */ }
+      try { this.save() } catch { /* Preserve the original error. */ }
       throw error
     }
   }
 
-  private async prepare(): Promise<ReviewResult | undefined> {
-    this.save()
-    await archiveReview(this.request)
-    this.signal.throwIfAborted()
-    const manifest = inventory(this.request.workDir)
-    // On restart, a half-created copy is disposable. Only remove these verified local roots.
-    for (const path of [this.play, this.fix]) this.resetCopy(this.dir, path)
-    this.signal.throwIfAborted()
-    copyFiles(this.request.workDir, this.play, manifest)
-    if (differences(manifest, inventory(this.play)).length || differences(manifest, inventory(this.request.workDir)).length) {
-      throw new Error('复制期间工作目录有变化')
-    }
-    copyFiles(this.play, this.fix, manifest)
-    this.state.manifest = manifest
-    writeJSON(localFile(this.dir, 'manifest.json'), manifest)
+  private async prepare(): Promise<void> {
+    this.resetCopy(this.dir, this.play)
+    await copyWorldSnapshot(this.dir, this.request.workDir, this.request.teamDir, this.signal, 'play')
     writeJSON(localFile(this.dir, 'branches.json'), this.request.branches)
-    writeJSON(localFile(this.reports, 'team-baseline.json'), this.request.baseline)
-    const available = (model: ReviewOptions['reviewPlayer']) => Promise.resolve().then(() => this.host.hasModel(model)).catch(() => false)
-    const [fixer, player] = await abortable(Promise.all([available(this.options.reviewFixer), available(this.options.reviewPlayer)]), this.signal)
-    this.signal.throwIfAborted()
-    if (!fixer || !player) {
-      const reason = `dsh 找不到配置的模型：${[...(!fixer ? [`修复者 ${this.options.reviewFixer.provider}/${this.options.reviewFixer.model}`] : []),
-        ...(!player ? [`试玩者 ${this.options.reviewPlayer.provider}/${this.options.reviewPlayer.model}`] : [])].join('、')}`
-      this.state.detail = reason
-      if (!fixer && !player) {
-        this.state.result = { ...failure(reason), notStarted: true }
-        this.advance('finished')
-        return this.state.result
+    writeJSON(localFile(this.dir, 'characters.json'), this.request.characters ?? [])
+    this.state.seeds = EXPERIENCE_DIRECTIONS.map((_, index) => ({ kind: 'experience', index }))
+    try {
+      for (const id of listStarts(this.play)) {
+        let author: string | undefined
+        try { author = readStartAuthor(this.play, id) } catch { /* The bench reports invalid entries. */ }
+        this.state.seeds.push({ kind: 'registered', id, author })
       }
+    } catch (error) {
+      (this.state.frontierWarnings ??= []).push(errorText(error))
     }
-    this.advance('stages')
-    return undefined
+    this.advance('playing')
   }
 
   private async bench(script: string, args: string[], file: string, signal = this.signal): Promise<CheckProcess> {
@@ -286,12 +207,6 @@ class Round {
     signal.throwIfAborted()
     writeFile(localFile(this.reports, file), processOutput(result) + '\n')
     return result
-  }
-
-  private stages(): void {
-    this.state.seeds = [0, 1, 2].map(index => ({ kind: 'experience', index }))
-    this.state.fixer.message = fixerPrompt(this.dir)
-    this.advance('playing')
   }
 
   private resetCopy(parent: string, path: string): void {
@@ -302,19 +217,15 @@ class Round {
   }
 
   private spec(name: string): ReviewSession {
-    const fixer = name === 'sol'
     const start = this.state.players.find(row => row.name === name)?.start
+    if (name === 'organizer') return {
+      role: 'organizer', name, roundDir: this.dir, dir: this.dir, model: this.options.reviewOrganizer,
+      alternateModel: this.options.reviewPlayer, roundSignal: this.signal, evidenceDir: this.evidence,
+    }
     return {
-      role: fixer ? 'fixer' : 'player', name, roundDir: this.dir,
-      dir: fixer ? this.fix : localFile(this.dir, `players/${name}`),
-      model: fixer ? this.options.reviewFixer : this.options.reviewPlayer,
-      alternateModel: fixer ? this.options.reviewPlayer : this.options.reviewFixer,
-      roundSignal: this.signal,
-      ...(!fixer && {
-        playMode: start?.kind === 'experience' ? 'experience' : 'inspect',
-        startFile: start?.kind === 'stage' ? start.file : undefined,
-        assigned: start?.kind === 'branch',
-      }),
+      role: 'player', name, roundDir: this.dir, dir: localFile(this.dir, `players/${name}`),
+      model: this.options.reviewPlayer, alternateModel: this.options.reviewOrganizer, roundSignal: this.signal,
+      playMode: start?.kind === 'experience' ? 'experience' : 'inspect', assigned: start?.kind !== 'experience',
     }
   }
 
@@ -337,8 +248,7 @@ class Round {
     }
     if (row.message !== undefined) {
       this.save()
-      await abortable(this.host.send(row.session, row.message, signal,
-        name === 'sol' && row.message === this.pendingFixerMessage), signal)
+      await abortable(this.host.send(row.session, row.message, signal), signal)
       signal.throwIfAborted()
       delete row.message
       onSent?.()
@@ -352,25 +262,10 @@ class Round {
     return [...new Map(rows.map(row => [row.entry.id, row])).values()]
   }
 
-  private reportCompletedRoutes(): boolean {
-    const fixer = this.state.fixer
-    if (fixer.phase === 'failed' || fixer.message) return false
-    const completed = this.state.players.filter(row => row.phase === 'done')
-    const pending = completed.filter(row => !row.reported)
-    const batchSize = this.options.reviewRouteBatchSize
-    if (pending.length < batchSize) return false
-    const batch = pending.slice(0, batchSize)
-    const total = completed.length - pending.length + batch.length
-    fixer.message = routeReport(total, batch.map(row => `players/${row.name}/`), this.records(batch).length)
-    for (const row of batch) row.reported = true
-    this.save()
-    return true
-  }
-
   private async playtest(): Promise<void> {
     if (!this.state.end) {
       const hours = this.options.reviewMaxHours
-      const expired = await this.withClock('playMs', hours > 0 ? hours * 3_600_000 : null, signal => this.playLoop(signal))
+      const expired = await this.withClock(hours > 0 ? hours * 3_600_000 : null, signal => this.playLoop(signal))
       if (expired) this.state.end = '达到时间上限'
     }
     this.save()
@@ -381,24 +276,26 @@ class Round {
     }
     await this.updateFrontier(this.signal)
     this.state.pendingAtEnd = this.unplayed()
-    this.writeGateOutcomes()
-    if (this.state.fixer.phase !== 'failed') {
-      // Deliver any pending notices in the bounded repair phase, before the closing message.
-      this.state.fixer.phase = 'waiting'
+    this.writeChoiceOutcomes()
+    const coverage = await this.bench('coverage', ['--round', this.dir], 'coverage.txt')
+    if (!succeeded(coverage)) this.state.detail = '未能汇总覆盖，保留试玩记录。'
+    if (this.records().length) {
+      const verify = await this.bench('verify', ['--round', this.evidence, '--world', this.play, '--out', this.reports], 'verify.txt')
+      if (!succeeded(verify)) this.state.detail = '未能自动复作，整理时以已保存的现场证据为准。'
     }
-    this.advance('fixing')
+    this.advance('organizing')
   }
 
-  private async withClock(key: 'playMs' | 'fixMs', limit: number | null, work: (signal: AbortSignal) => Promise<void>): Promise<boolean> {
+  private async withClock(limit: number | null, work: (signal: AbortSignal) => Promise<void>): Promise<boolean> {
     let last = performance.now()
-    const left = limit === null ? null : limit - (this.state[key] ?? 0)
+    const left = limit === null ? null : limit - (this.state.playMs ?? 0)
     if (left !== null && left <= 0) return true
     const timer = left === null ? undefined : AbortSignal.timeout(Math.min(2_147_483_647, Math.max(1, Math.ceil(left))))
     const clockError = new AbortController()
     const signal = AbortSignal.any([this.signal, clockError.signal, ...(timer ? [timer] : [])])
     const account = () => {
       const now = performance.now()
-      this.state[key] = (this.state[key] ?? 0) + now - last
+      this.state.playMs = (this.state.playMs ?? 0) + now - last
       last = now
       this.save()
     }
@@ -427,12 +324,11 @@ class Round {
     let refreshedAt = performance.now()
     while (!this.state.end) {
       signal.throwIfAborted()
-      this.reportCompletedRoutes()
-      await this.tickFixer(false, signal)
       const active = this.state.players.filter(activePlayer)
       for (const row of active) await this.tickPlayer(row, signal)
       // The dispatch cap stops new sessions; the ones already running finish their trips.
-      const capped = () => this.options.reviewMaxPlayers > 0 && this.state.players.length >= this.options.reviewMaxPlayers
+      const capped = () => this.options.reviewMaxPlayers > 0
+        && this.state.players.filter(row => !row.brokenStart).length >= this.options.reviewMaxPlayers
       if (capped() && !this.state.players.some(activePlayer)) { this.state.end = '达到派发上限'; break }
       // A long trip can publish branches while other player slots are still vacant.
       if (!capped() && (active.some(row => !activePlayer(row)) ||
@@ -458,7 +354,7 @@ class Round {
       if (!this.state.end && !capped() && !this.state.players.some(activePlayer) && !this.state.seeds.length && !this.state.retries.length && !this.nextBranch()) {
         // Reconcile notes left by sessions that ended or failed during dispatch.
         await this.updateFrontier(signal)
-        if (!this.nextBranch()) this.state.end = this.state.players.some(row => row.start.retry && row.phase === 'failed')
+        if (!this.nextBranch()) this.state.end = this.state.players.some(row => row.brokenStart || (row.start.retry && row.phase === 'failed'))
           ? '可派清单已空，部分试玩失败' : '清单已空'
       }
       this.save()
@@ -473,8 +369,8 @@ class Round {
   }
 
   private unstarted(row: Player): boolean {
-    const played = readJSON<{ originShown?: boolean; done?: boolean }>(localFile(this.spec(row.name).dir, 'session.json'))
-    if (row.start.kind !== 'branch') return !played
+    const played = readJSON<{ recent?: string[]; originShown?: boolean; done?: boolean }>(localFile(this.spec(row.name).dir, 'session.json'))
+    if (row.start.kind === 'experience') return !sawPlayerScene(played) && !played?.done
     return !played?.originShown && !played?.done
   }
 
@@ -493,13 +389,13 @@ class Round {
   private unplayed(): string[] {
     const lines = new Map(this.state.frontier.map(line => [line.split(' · ', 1)[0], line]))
     const routeKey = (start: AssignedStart) => start.kind === 'branch' ? start.id
-      : start.kind === 'stage' ? start.stage : `开局路线 ${start.index + 1}`
+      : start.kind === 'registered' ? `起点 ${start.id}` : `开局路线 ${start.index + 1}`
     const completed = new Set(this.state.players.filter(row => row.phase === 'done').map(row => routeKey(row.start)))
     for (const key of completed) lines.delete(key)
     for (const start of [...this.state.seeds, ...this.state.retries,
       ...this.state.players.filter(row => !completed.has(routeKey(row.start)) && this.unstarted(row)).map(row => row.start)]) {
       const key = routeKey(start)
-      if (!completed.has(key) && !lines.has(key)) lines.set(key, `${start.kind === 'stage' ? '阶段 ' : ''}${key} · 未开局`)
+      if (!completed.has(key) && !lines.has(key)) lines.set(key, `${key} · 未开局`)
     }
     for (const row of this.state.players.filter(row => row.phase === 'failed' && row.start.retry)) {
       const key = routeKey(row.start)
@@ -508,7 +404,7 @@ class Round {
     return [...lines.values()]
   }
 
-  private writeGateOutcomes(): void {
+  private writeChoiceOutcomes(): void {
     type BranchNote = {
       id: string; group?: { id: string; option?: string; outcome?: string; effect: unknown }
       place?: unknown; option?: { label?: string }; want?: string; result?: { changes?: unknown }
@@ -540,7 +436,7 @@ class Round {
           fork: entry.fork, kind: entry.kind, facts: entry.facts, echo: entry.echo })
       }
     }
-    writeJSON(localFile(this.reports, 'gate-outcomes.json'), [...groups.values()])
+    writeJSON(localFile(this.reports, 'choice-outcomes.json'), [...groups.values()])
   }
 
   private async updateFrontier(signal: AbortSignal): Promise<void> {
@@ -557,26 +453,36 @@ class Round {
 
   private async preparePlayer(row: Player, signal: AbortSignal): Promise<boolean> {
     const dir = this.spec(row.name).dir
-    if (row.start.kind === 'branch' && !existsSync(localFile(dir, 'session.json'))) {
-      const args = row.start.from
-        ? [join(BENCH_DIR, 'bench.mjs'), 'start', '--world', this.play, '--from', row.start.from]
-        : [join(BENCH_DIR, 'frontier.mjs'), '--round', this.dir, '--assign', row.start.id, row.name]
-      if (row.start.from) {
+    if (!existsSync(localFile(dir, 'session.json'))) {
+      const { start } = row
+      const opening: PlayerOpening | undefined = start.kind === 'experience' ? { seed: start.index + 1, mode: 'experience' }
+        : start.kind === 'registered' ? { startId: start.id, mode: 'inspect' }
+        : start.from ? { from: start.from, mode: 'inspect' } : undefined
+      if (opening) {
         mkdirSync(dir, { recursive: true })
         removeDeadLock(dir, '.bench.lock')
+        const failure = await prepareOpening(this.play, opening, signal, (args, timeout, deadline) =>
+          this.command([join(BENCH_DIR, 'bench.mjs'), ...args], dir, timeout, deadline, false))
+        if (failure) {
+          row.error = failure
+          row.brokenStart = true
+          row.phase = 'failed'
+          this.save()
+          return false
+        }
+      } else if (start.kind === 'branch') {
+        removeDeadLock(this.dir, '.frontier.lock')
+        const result = await this.command([join(BENCH_DIR, 'frontier.mjs'), '--round', this.dir, '--assign', start.id, row.name],
+          this.dir, 60_000, signal, false)
+        signal.throwIfAborted()
+        if (result.code === 3 && !result.timedOut && !result.truncated) {
+          this.state.frontier = this.state.frontier.filter(line => !line.startsWith(`${start.id} ·`))
+          this.state.players = this.state.players.filter(player => player !== row)
+          this.save()
+          return false
+        }
+        if (!succeeded(result)) throw new Error('无法派发分支')
       }
-      else removeDeadLock(this.dir, '.frontier.lock')
-      const result = await this.command(args, row.start.from ? dir : this.dir, 60_000, signal, false)
-      signal.throwIfAborted()
-      // frontier reserves exit 3 for a replayable result that is already covered or assigned.
-      if (!row.start.from && result.code === 3 && !result.timedOut && !result.truncated) {
-        const id = row.start.id
-        this.state.frontier = this.state.frontier.filter(line => !line.startsWith(`${id} ·`))
-        this.state.players = this.state.players.filter(player => player !== row)
-        this.save()
-        return false
-      }
-      if (!succeeded(result)) throw new Error('无法派发分支')
     }
     mkdirSync(dir, { recursive: true })
     row.message = playerPrompt(this.dir, this.play, row.start)
@@ -614,7 +520,7 @@ class Round {
         row.reminder++
         // “note done” closes the bench session. A reminder lets this player continue the same route.
         if (played?.done) writeJSON(file, { ...played, done: false })
-        if (!existsSync(file)) row.message = playerPrompt(this.dir, this.play, row.start)
+        if (this.unstarted(row)) row.message = playerPrompt(this.dir, this.play, row.start)
         else row.message = continuePlayer(!summary ? '还没写总结' : '请用 note done 确认结束')
         row.touched = Date.now()
         this.save()
@@ -644,127 +550,10 @@ class Round {
     }
   }
 
-  private async tickFixer(final: boolean, signal = this.signal): Promise<void> {
-    const fixer = this.state.fixer
-    if (fixer.phase === 'failed' || (fixer.phase === 'done' && !fixer.message)) return
-    try {
-      const session = await this.attach(fixer, 'sol', signal)
-      const turn = this.host.turn(session)
-      if (turn.status === 'failed') throw new Error(turn.error)
-      if (turn.status === 'working' && turn.activity && Date.now() - turn.activity >= idleLimit) throw new Error('会话长时间没有动静')
-      fixer.phase = turn.status === 'working' ? 'working' : 'waiting'
-      if (final && turn.status === 'idle') {
-        const done = this.fixerDone()
-        // The marker can be written during a tool step before the final reply.
-        if (turn.interrupted && (done || fixer.reminded)) this.askFixer(resumeTurn, true)
-        else if (done) fixer.phase = 'done'
-        else if (!fixer.reminded) {
-          fixer.reminded = true
-          fixer.message = doneMissing(JSON.stringify({ round: this.request.round, after: fixer.token! }))
-        } else throw new Error('提醒后仍未写入与本次任务对应的 sol/done.json')
-      }
-    } catch (error) {
-      if (signal.aborted) throw error
-      this.failFixer(error)
-      if (fixer.session) await this.stopOne(fixer.session)
-    }
-    this.save()
-  }
-
-  private failFixer(error: unknown): void {
-    this.state.fixer.phase = 'failed'
-    this.state.fixer.error = errorText(error)
-    this.state.detail = '修复者会话失败'
-    this.save()
-  }
-
-  private async checkFixerFailure(): Promise<void> {
-    const fixer = this.state.fixer
-    if (!fixer.session || fixer.phase === 'failed') return
-    try {
-      // Restore only for observation. A deadline must never dispatch pending work.
-      await this.attach({ session: fixer.session }, 'sol', this.signal)
-      const turn = this.host.turn(fixer.session, true)
-      if (turn.status === 'failed') this.failFixer(turn.error)
-    } catch (error) {
-      this.signal.throwIfAborted()
-      this.failFixer(error)
-    }
-  }
-
-  private async fixIssues(): Promise<Fixer['phase']> {
-    const fixer = this.state.fixer
-    if (fixer.phase !== 'failed' && fixer.phase !== 'done') {
-      const expired = await this.withClock('fixMs', this.fixTimeLimit, async signal => {
-        if (!fixer.token) {
-          await this.tickFixer(false, signal)
-          while (this.reportCompletedRoutes()) await this.tickFixer(false, signal)
-          if (fixer.phase !== 'failed') {
-            const completed = this.state.players.filter(row => row.phase === 'done').length
-            this.askFixer(finishFix(completed, this.records().length))
-          }
-        }
-        while (fixer.phase !== 'failed') {
-          if (fixer.phase === 'done') {
-            const missing = this.auditTriage()
-            if (!missing.length || this.state.triageAsked) break
-            this.state.triageAsked = true
-            this.askFixer(triageMissing(missing))
-          }
-          signal.throwIfAborted()
-          await this.tickFixer(true, signal)
-          if (fixer.phase === 'working') await wait(this.services.pollMs ?? 250, undefined, { signal })
-        }
-      })
-      if (expired) await this.checkFixerFailure()
-      if (expired && this.state.fixer.phase !== 'failed') {
-        this.state.fixExpired = true
-        this.state.detail = '修复达到时限，使用已写出的文件'
-        fixer.phase = 'done'
-        this.auditTriage()
-      }
-    }
-    this.advance('gate')
-    return fixer.phase
-  }
-
-  private askFixer(text: string | ((after: string) => string), reminded = false): void {
-    const fixer = this.state.fixer
-    fixer.token = randomUUID()
-    fixer.reminded = reminded
-    fixer.phase = 'waiting'
-    fixer.message = typeof text === 'string' ? `${text}\n\n${doneInstruction(this.request.round, fixer.token)}` : text(fixer.token)
-    this.state.phase = 'fixing'
-    this.save()
-  }
-
-  private get fixTimeLimit(): number | null {
-    return this.options.reviewFixMinutes > 0 ? this.options.reviewFixMinutes * 60_000 : null
-  }
-
-  private fixerDone(): boolean {
-    const done = readJSON<{ round: number; after: string }>(localFile(this.dir, 'sol/done.json'))
-    return !!this.state.fixer.token && done?.round === this.request.round && done.after === this.state.fixer.token
-  }
-
-  private auditTriage(): string[] {
-    const triage = readJSON<Record<string, { kind: string; status: string; reason: string }>>(localFile(this.dir, 'sol/triage.json'))
-    const missing = this.records().map(row => row.entry.id).filter(id => {
-      const row = triage?.[id]
-      return !row || !['逻辑', '丰富度', '文字', '未复现', '重复'].includes(row.kind)
-        || !['已修', '没修', '交给作者'].includes(row.status) || typeof row.reason !== 'string' || !row.reason.trim()
-    })
-    this.state.triageMissing = missing
-    writeJSON(localFile(this.reports, 'triage.json'), { missing })
-    this.save()
-    return missing
-  }
-
   private async stopOne(id: string): Promise<void> {
     try {
-      const terminal = await abortable(Promise.resolve().then(() => this.host.stop(id)), AbortSignal.timeout(Math.ceil(this.options.reviewStopSeconds * 1000)))
+      await abortable(Promise.resolve().then(() => this.host.stop(id)), AbortSignal.timeout(Math.ceil(this.options.reviewStopSeconds * 1000)))
       this.attached.delete(id)
-      if (terminal && id === this.state.fixer.session && this.state.fixer.phase !== 'failed') this.failFixer(terminal.error)
     } catch {
       const warnings = this.state.stopWarnings ??= []
       if (!warnings.includes(id)) warnings.push(id)
@@ -788,274 +577,71 @@ class Round {
   }
 
   private async stopSessions(): Promise<void> {
-    const ids = new Set([this.state.fixer.session, ...this.state.players.filter(activePlayer).map(row => row.session), ...this.state.stopWarnings ?? []])
+    const ids = new Set([this.state.organizer?.session, ...this.state.players.filter(activePlayer).map(row => row.session), ...this.state.stopWarnings ?? []])
     const stops = await Promise.allSettled([...ids].flatMap(id => id ? [this.stopOne(id)] : []))
     const failed = stops.find(stop => stop.status === 'rejected')
     if (failed) throw failed.reason
   }
 
-  private async gate(): Promise<ReviewResult> {
-    const before = this.state.manifest!
-    const prior = localFile(this.control, 'merge.json')
-    const journal = readJSON<MergeJournal>(prior)
-    if (journal?.phase === 'rolled-back') {
-      rmSync(prior)
-      try { rmSync(localFile(this.dir, 'merge.json'), { force: true }) } catch { /* The mirror is optional. */ }
-    }
-    for (;;) {
-      this.signal.throwIfAborted()
-      await this.checkFixerFailure()
-      const stops = new Set(this.state.stopWarnings)
-      if (this.state.fixer.session) stops.add(this.state.fixer.session)
-      await Promise.all([...stops].map(id => this.stopOne(id)))
-      if (this.state.stopWarnings?.length) return this.complete([{ message: '有会话未确认停止', files: [] }])
-      if (!this.playUnchanged(before)) return this.complete([{ message: '冻结的快照被改动', files: [] }])
-      if (this.state.fixer.phase === 'failed') return this.complete([{ message: '修复者会话失败', files: [] }])
-
-      // The fixer can write inside the round. Check and later publish the same
-      // private copy, even if the live fix directory changes on the last try.
-      localFile(this.dir, 'fix')
-      localFile(this.dir, 'reports')
-      const observed = inventory(this.fix, 'fix')
-      const omitted = differences(before, observed).filter(file => protectedFile.test(file))
-      const allowed = Object.fromEntries(Object.entries(observed).filter(([file]) => !protectedFile.test(file)))
-      const protectedOriginals = Object.fromEntries(Object.entries(before).filter(([file]) => protectedFile.test(file)))
-      this.resetCopy(this.control, this.candidate)
-      copyFiles(this.fix, this.candidate, allowed, true)
-      copyFiles(this.play, this.candidate, protectedOriginals)
-      const after = inventory(this.candidate, true)
-      const gate = new ReviewGate(this.dir, this.reports, this.play, this.candidate, this.request.teamDir,
-        this.services.check, this.command, this.signal, this.baseScript)
-      const problems = await gate.compare(before, after)
-      problems.push(...await gate.guard(before, after, omitted))
-      const verification = await gate.verify(this.evidence, after, this.control)
-      problems.push(...verification.problems)
-      if (!this.state.fixExpired && !readText(localFile(this.dir, 'sol/feedback.md')).trim()) {
-        problems.push({ message: '修复者没有写反馈草稿', files: ['sol/feedback.md'] })
-      }
-      this.signal.throwIfAborted()
-      if (!this.playUnchanged(before)) return this.complete([{ message: '冻结的快照被改动', files: [] }])
-      const external = differences(before, inventory(this.request.workDir))
-      if (external.length) return this.complete([{ message: '审查期间工作目录有变化', files: external }])
-      const live = inventory(this.fix, 'fix')
-      const drift = [...new Set([...differences({ ...allowed, ...protectedOriginals }, after),
-        ...differences(observed, live), ...differences(after, inventory(this.candidate, true))])]
-      if (drift.length) problems.push({ message: '关口期间修订副本有变化', files: drift })
-
-      if (!problems.length || this.state.fixExpired || this.state.gateRetries >= this.options.reviewGateRetries ||
-          (this.fixTimeLimit !== null && (this.state.fixMs ?? 0) >= this.fixTimeLimit)) {
-        const excluded = [...new Set([...omitted, ...differences(before, live).filter(file => protectedFile.test(file))])]
-        return this.complete(problems, { after, verified: verification.verified, unverified: verification.unverified,
-          editNotes: gate.editNotes, omitted: excluded })
-      }
-      const lines = problems.map(issueLine)
-      this.state.gateRetries++
-      this.askFixer(after => gateRetry(lines, this.request.round, after))
-      await this.fixIssues()
-    }
-  }
-
-  private playUnchanged(before: Manifest): boolean {
-    try { return differences(before, inventory(this.play, true)).length === 0 }
-    catch { return false }
-  }
-
-  private get ownerCancelled(): boolean { return this.signal.reason === REVIEW_CANCELLED }
-
-  private async loadPrivateLabels(): Promise<void> {
-    const configured = this.services.privateLabels
-    this.privateLabels ??= typeof configured === 'function' ? await configured(this.reviewModels) : configured ?? []
-  }
-
-  private async abortResult(): Promise<ReviewResult> {
-    if (this.ownerCancelled && existsSync(this.evidence)) {
-      await this.loadPrivateLabels()
-      return this.complete([{ message: '中止', files: [] }])
-    }
-    return { ...failure('中止'), ...(this.state.stopWarnings?.length && { warnings: this.state.stopWarnings }) }
-  }
-
-  private complete(problems: GateIssue[], { after, verified, unverified = [], editNotes, kitProblem, omitted }: {
-    after?: Manifest; verified?: FixedIssue[]; unverified?: Verification[]; editNotes?: string[]; kitProblem?: string; omitted?: string[]
-  } = {}): Promise<ReviewResult> {
-    if (!this.ownerCancelled || after) this.signal.throwIfAborted()
-    const passed = problems.length === 0 && !!after
-    const changes = after ? differences(this.state.manifest!, after) : []
-    const input = {
-      dir: this.dir, recordsDir: this.recordsDir, names: this.state.players.map(row => row.name),
-      branches: this.request.branches.map(branch => branch.id),
-      privateLabels: [...this.privateLabels ?? [], ...[this.options.reviewFixer, this.options.reviewPlayer].flatMap(model => [model.provider, model.model])],
-      merged: changes.length > 0, missing: this.state.missing, pending: this.state.pendingAtEnd ?? this.unplayed(),
-      unverified, frontierWarnings: this.state.frontierWarnings,
-      kitProblem, verified, editNotes, unresolved: problems, omitted,
-    }
-    const rejectedText = changes.length ? feedback({ ...input, merged: false }).text : undefined
-    const { text, branchIssues } = feedback(input)
-    const warnings = this.state.stopWarnings ?? []
-    const result: ReviewResult = {
-      feedbackPath: `records/review-${this.state.date}-r${this.request.round}.md`,
-      merged: changes.length > 0, gate: { passed, reasons: problems.map(item => item.message), files: [...new Set(problems.flatMap(item => item.files))] },
-      branchIssues,
-      ...(kitProblem !== undefined && { notStarted: true }),
-      ...(this.state.triageMissing?.length && { triageMissing: this.state.triageMissing }),
-      ...(warnings.length && { warnings }),
-    }
-    writeJSON(localFile(this.reports, 'gate.json'), { ...result.gate, issues: problems, unverified })
-    const completion: Completion = { version: 3, result, text, ...(changes.length ? {
-      target: after, rejectedText,
-    } : {}) }
-    if (after?.['checks/base.mjs'] && changes.includes('checks/base.mjs')) {
-      completion.installed = installedChecks(this.request.teamDir)
-    }
-    this.state.completion = completion
-    this.save()
-    return this.commit(completion)
-  }
-
-  private recheck(): Promise<ReviewResult> {
-    // Mark this attempt retired before the gate removes its rolled-back journal.
-    delete this.state.completion
-    this.advance('gate')
-    return this.run()
-  }
-
-  private publishFeedback(completion: Completion, text: string): string {
-    const records = localFile(this.request.workDir, 'records')
-    const stem = `review-${this.state.date}-r${this.request.round}`
-    const bytes = Buffer.from(text)
-    const matches = (name: string) => lstatSync(join(records, name), { throwIfNoEntry: false })?.isFile()
-      && readFileSync(localFile(records, name)).equals(bytes)
-    if (completion.feedbackTemp) {
-      const { path, id } = completion.feedbackTemp
-      rmSync(localFile(records, `${path}.${id}.tmp`), { force: true })
-      delete completion.feedbackTemp
-    }
-    if (existsSync(records)) {
-      for (const name of readdirSync(records)) {
-        if (name.startsWith(stem) && /^(?:-[1-9]\d*)?\.md$/.test(name.slice(stem.length)) && matches(name)) return 'records/' + name
-      }
-    }
-    for (let index = 1; ; index++) {
-      const name = `${stem}${index === 1 ? '' : `-${index}`}.md`
-      if (lstatSync(join(records, name), { throwIfNoEntry: false })) {
-        if (matches(name)) return 'records/' + name
-        continue
-      }
-      const id = randomUUID()
-      completion.feedbackTemp = { path: name, id }
-      this.save()
+  private async organize(): Promise<void> {
+    const row = this.state.organizer ??= { message: organizerPrompt() }
+    const report = localFile(this.dir, 'organizer.json')
+    if (!existsSync(report)) {
       try {
-        writeFile(localFile(records, name), bytes, { exclusive: true, temp: localFile(records, `${name}.${id}.tmp`) })
-        return 'records/' + name
+        const signal = this.signal
+        const session = await this.attach(row, 'organizer', signal)
+        let reminded = false
+        let last = Date.now()
+        for (;;) {
+          signal.throwIfAborted()
+          const turn = this.host.turn(session)
+          if (turn.status === 'failed') throw new Error(turn.error)
+          last = Math.max(last, turn.activity ?? 0)
+          if (turn.status === 'idle') {
+            if (existsSync(report)) break
+            if (reminded) throw new Error('整理会话未提交反馈')
+            reminded = true
+            await this.host.send(session, organizerPrompt(), signal)
+          } else if (Date.now() - last >= idleLimit) throw new Error('整理会话长时间没有动静')
+          await wait(this.services.pollMs ?? 250, undefined, { signal })
+        }
+      } catch (error) {
+        this.signal.throwIfAborted()
+        this.state.detail = errorText(error)
+      }
+    }
+    if (row.session) await this.stopOne(row.session)
+  }
+
+  private publish(detail = this.state.detail, organized = true): ReviewResult {
+    const roster = readJSON<Pick<ReviewRequest, 'characters'>['characters']>(localFile(this.dir, 'characters.json')) ?? []
+    const branches = readJSON<ReviewRequest['branches']>(localFile(this.dir, 'branches.json')) ?? []
+    const incomplete = !this.state.players.some(row => row.phase === 'done' || !this.unstarted(row))
+      && (this.state.players.some(row => row.phase === 'failed') || this.state.end === '达到时间上限')
+    const result = feedback({
+      organized: organized ? readJSON(localFile(this.dir, 'organizer.json')) : undefined,
+      issues: this.records().map(row => row.entry),
+      startIssues: this.state.players.flatMap(row => row.brokenStart && row.start.kind === 'registered' && row.error
+        ? [{ author: row.start.author, text: row.error }] : []),
+      good: issues(this.recordsDir, this.state.players.map(row => row.name), 'good.jsonl').map(row => row.entry),
+      characters: roster, branches, pending: this.state.pendingAtEnd ?? [],
+      detail: detail ?? (incomplete ? '这一轮没有玩家进入实际试玩。' : undefined),
+      warnings: [...(this.state.frontierWarnings ?? []), ...(this.state.stopWarnings ?? []).map(id => '未确认停止的会话 ' + id)],
+      privateLabels: [...this.privateLabels ?? [], ...Object.values(this.reviewModels).flatMap(model => [model.provider, model.model])],
+    })
+    const stem = 'records/review-' + this.state.date + '-r' + this.request.round
+    for (let index = 1; ; index++) {
+      const feedbackPath = stem + (index > 1 ? '-' + index : '') + '.md'
+      const file = localFile(this.request.workDir, feedbackPath)
+      try {
+        writeFile(file, result.text, { exclusive: true })
       } catch (error) {
         if ((error as NodeJS.ErrnoException).code !== 'EEXIST') throw error
-        if (matches(name)) return 'records/' + name
+        if (readText(file) !== result.text) continue
       }
+      this.state.result = { feedbackPath, deliveries: result.deliveries, ...(incomplete && { incomplete: true }) }
+      this.advance('finished')
+      return this.state.result
     }
-  }
-
-  private readJournal(path: string, completion: Completion): MergeJournal | undefined {
-    const invalid = '合并记录缺失或格式无效，请对照 manifest.json、play/ 和 fix/ 核对工作目录'
-    let raw: string
-    try { raw = readFileSync(path, 'utf8') }
-    catch (error) {
-      if ((error as NodeJS.ErrnoException).code !== 'ENOENT') throw error
-      if (completion.applying || completion.rollbackPending) throw new Error(invalid)
-      return undefined
-    }
-    let journal: MergeJournal
-    try { journal = JSON.parse(raw) } catch { throw new Error(invalid) }
-    if (!Array.isArray(journal?.operations)) throw new Error(invalid)
-    return journal
-  }
-
-  private async commit(completion: Completion): Promise<ReviewResult> {
-    const { target, oldBase } = completion
-    const result = { ...completion.result }
-    let { text } = completion
-    const world = this.request.workDir
-    const ctx = { world, team: this.request.teamDir, play: this.play, fix: completion.version ? this.candidate : this.fix,
-      file: localFile(this.control, 'merge.json'), mirror: join(this.dir, 'merge.json'), signal: this.signal }
-    if (target) {
-      const before = this.state.manifest!
-      let journal: MergeJournal | undefined
-      let errors: string[] = []
-      let pending = false
-      try {
-        journal = this.readJournal(ctx.file, completion)
-        let validate: Manifest | undefined = before
-        const install = target['checks/base.mjs'] && before['checks/base.mjs'] !== target['checks/base.mjs']
-        if (!journal) {
-          if (this.signal.aborted) return this.abortResult()
-          if (completion.version !== 3 || (install && !completion.installed)) return this.recheck()
-          journal = planMerge(before, target, completion.installed)
-          try {
-            if (!this.playUnchanged(before)) throw new Error('冻结的快照被改动')
-            if (differences(before, inventory(world)).length) throw new Error('审查期间工作目录有变化')
-            await executeMerge(ctx, journal, before)
-          } catch (error) {
-            journal.reason = this.signal.aborted ? '中止' : errorText(error)
-            validate = undefined
-          }
-        } else if (journal.phase === 'applying') {
-          // An older plan could overwrite protected files or install only the checker's entry point.
-          if (journal.operations.some(op => op.scope === 'world' && protectedFile.test(op.file))) journal.reason ??= '修改越界'
-          if (install && !journal.teamChecks) journal.recheck = true
-        }
-        if (journal.phase !== 'committed') {
-          if (completion.rollbackPending || journal.recheck || journal.reason === '修改越界') validate = undefined
-          errors = recoverMerge(ctx, journal, oldBase, validate)
-          pending = journal.phase === 'rolling-back'
-        }
-      } catch (error) {
-        errors = [errorText(error)]
-        pending = retryableIO(error)
-      }
-      if (errors.length) {
-        result.merged = false
-        result.mergeError = errors
-        result.gate = { passed: false, reasons: ['合并出错'], files: journal?.operations.map(op => op.file) }
-        if (pending) {
-          result.rollbackPending = true
-          completion.rollbackPending = true
-          this.save()
-        }
-      } else if (journal?.phase !== 'committed') {
-        if (this.signal.aborted) return this.abortResult()
-        if (!completion.rollbackPending && journal?.phase === 'rolled-back' && (journal.reason === '中止' || journal.reason === '修改越界' || journal.recheck)) return this.recheck()
-        result.merged = false
-        result.gate = { passed: false, reasons: [journal?.reason ?? '合并出错'] }
-      }
-      if (!result.merged) {
-        text = completion.rejectedText ?? '这一轮的修改没有合进来。\n'
-        result.branchIssues = {}
-        try { writeJSON(localFile(this.dir, 'reports/gate.json'), { ...result.gate, ...(result.mergeError && { mergeError: result.mergeError }) }) }
-        catch { /* The outcome and journal are kept in the control directory. */ }
-      }
-    } else if (this.signal.aborted && !(this.ownerCancelled && result.gate.reasons[0] === '中止')) return this.abortResult()
-    if (result.feedbackPath && !result.merged && !result.notStarted && completion.version !== 3) {
-      // Old pending completions could embed the draft even in their rollback text.
-      this.freezeRecords()
-      const { reviewFixer, reviewPlayer } = this.options
-      const labels = [reviewFixer, reviewPlayer].flatMap(model => [model.provider, model.model])
-      text = feedback({ dir: this.dir, recordsDir: this.recordsDir, names: this.state.players.map(row => row.name),
-        branches: [], privateLabels: [...this.privateLabels ?? [], ...labels], merged: false, missing: this.state.missing, pending: this.state.pendingAtEnd ?? this.unplayed(), unverified: [], frontierWarnings: this.state.frontierWarnings }).text
-      result.branchIssues = {}
-    }
-    if (result.feedbackPath) {
-      try { result.feedbackPath = this.publishFeedback(completion, text) }
-      catch (error) {
-        this.state.detail = `写入反馈失败：${errorText(error)}`
-        delete result.feedbackPath
-      }
-    }
-    if (result.rollbackPending) return result
-    this.state.result = result
-    delete this.state.completion
-    this.advance('finished')
-    if (!result.mergeError) {
-      try { this.resetCopy(this.control, this.candidate) } catch { /* Preserve the durable result if cleanup is interrupted. */ }
-    }
-    return result
   }
 }

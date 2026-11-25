@@ -125,7 +125,8 @@ export class Records {
       return [
         branch.id, branch.memberId, branch.title, form?.length ?? '待登记', form?.route ?? '待登记',
         form?.pacing ?? '待登记', form?.aftermath ?? '待登记', submission?.destination,
-        submission?.entry, submission?.impact, involves, pending.has(branch.id) ? '待验收' : branch.conclusion && conclusion[branch.conclusion],
+        [submission?.entry, submission?.startId && `起点 ${submission.startId}`].filter(Boolean).join(' · '),
+        submission?.impact, involves, pending.has(branch.id) ? '待验收' : branch.conclusion && conclusion[branch.conclusion],
         [branch.conclusion && conclusion[branch.conclusion], branch.verdict?.notes].filter(Boolean).join(' · '),
       ]
     })

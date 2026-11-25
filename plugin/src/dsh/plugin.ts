@@ -43,24 +43,19 @@ export const Config = z.object({
   waitMaxMinutes: z.number().default(DEFAULT_TEAM_OPTIONS.waitMaxMinutes).description('成员用 team_wait 等别人回话时最多等多少分钟'),
   maxRules: z.natural().default(DEFAULT_TEAM_OPTIONS.maxRules).description('有效规则达到多少条时停止队伍，种子示例不计；0 表示不限'),
   lightEveryRules: z.natural().default(DEFAULT_TEAM_OPTIONS.lightEveryRules).description('有效规则每多出这么多条，提醒成员对照一次 LIGHT；0 表示不提醒'),
-  reviewEveryRules: z.natural().default(DEFAULT_TEAM_OPTIONS.reviewEveryRules).description('从上一轮交回算起，触发审查所需的有效规则增量，0 表示关闭'),
-  reviewSettleMinutes: z.number().min(0).default(DEFAULT_TEAM_OPTIONS.reviewSettleMinutes).description('审查前最多收尾多久，单位为分钟'),
-  reviewCommit: z.boolean().default(DEFAULT_TEAM_OPTIONS.reviewCommit).description('每轮复制审查快照前提交工作目录的改动'),
+  reviewEveryBranches: z.natural().default(DEFAULT_TEAM_OPTIONS.reviewEveryBranches).description('第一条支线通过后，每新增多少条首次通过的支线再自动审查，0 表示关闭自动审查'),
   reviewParallel: z.natural().min(1).default(DEFAULT_REVIEW_OPTIONS.reviewParallel).description('同时运行的试玩会话上限'),
   reviewMaxPlayers: z.natural().default(DEFAULT_REVIEW_OPTIONS.reviewMaxPlayers).description('一轮累计派发的试玩会话上限，0 为不限'),
   reviewMaxHours: z.number().min(0).default(DEFAULT_REVIEW_OPTIONS.reviewMaxHours).description('一轮试玩的时间上限，单位为小时，0 为不限'),
-  reviewRouteBatchSize: z.natural().min(1).default(DEFAULT_REVIEW_OPTIONS.reviewRouteBatchSize).description('每完成多少条试玩路线通知一次修复者'),
-  reviewFixMinutes: z.number().min(0).default(DEFAULT_REVIEW_OPTIONS.reviewFixMinutes).description('修复及补交的累计分钟上限，0 为不限'),
-  reviewGateRetries: z.natural().default(DEFAULT_REVIEW_OPTIONS.reviewGateRetries).description('关口发现问题后最多退回重做的次数'),
   reviewStopSeconds: z.number().min(0).default(DEFAULT_REVIEW_OPTIONS.reviewStopSeconds).description('等待审查会话停止的秒数上限'),
-  reviewFixer: reviewModel().default(DEFAULT_REVIEW_OPTIONS.reviewFixer).description('修复者的模型'),
+  maintainer: reviewModel().default(DEFAULT_REVIEW_OPTIONS.reviewOrganizer).description('共用逻辑维护者的独立模型'),
+  reviewOrganizer: reviewModel().default(DEFAULT_REVIEW_OPTIONS.reviewOrganizer).description('试玩整理会话的模型'),
   reviewPlayer: reviewModel().default(DEFAULT_REVIEW_OPTIONS.reviewPlayer).description('试玩者的模型'),
-  maxAwake: z.natural().min(1).default(DEFAULT_TEAM_OPTIONS.maxAwake).description('队伍成员和支线试玩的合计名额上限'),
+  maxAwake: z.natural().min(1).default(DEFAULT_TEAM_OPTIONS.maxAwake).description('普通成员和支线试玩的合计名额上限，维护者使用固定名额'),
   maxPlaytestPlayers: z.natural().min(1).default(DEFAULT_TEAM_OPTIONS.maxPlaytestPlayers).description('一次成员试玩最多派出几位玩家'),
   playtestParallel: z.natural().min(1).default(DEFAULT_TEAM_OPTIONS.playtestParallel).description('全队进行中的试玩玩家数上限'),
   playtestMinutes: z.number().min(0).default(DEFAULT_TEAM_OPTIONS.playtestMinutes).description('每位玩家的试玩时限，单位为分钟'),
   playtestPerHour: z.natural().min(1).default(DEFAULT_TEAM_OPTIONS.playtestPerHour).description('每位成员每小时最多发起几次试玩'),
-  compactOnReview: z.boolean().default(DEFAULT_TEAM_OPTIONS.compactOnReview).description('交给审查时自动压缩成员的上下文'),
   compactIdleMinutes: z.number().min(0).default(DEFAULT_TEAM_OPTIONS.compactIdleMinutes).description('成员连续空闲多少分钟后自动压缩上下文，0 关闭'),
   compactMinutes: z.number().min(0).default(DEFAULT_TEAM_OPTIONS.compactMinutes).description('每次自动压缩上下文的时限，单位为分钟'),
   branchReviewMinutes: z.number().min(0).default(DEFAULT_TEAM_OPTIONS.branchReviewMinutes).description('每次临时支线审查的超时分钟数'),
@@ -93,23 +88,22 @@ export async function apply(ctx: Context, config: Config): Promise<void> {
   }]
   const reviewOptions = {
     reviewParallel: config.reviewParallel, reviewMaxPlayers: config.reviewMaxPlayers, reviewMaxHours: config.reviewMaxHours,
-    reviewFixMinutes: config.reviewFixMinutes, reviewStopSeconds: config.reviewStopSeconds,
-    reviewGateRetries: config.reviewGateRetries, reviewRouteBatchSize: config.reviewRouteBatchSize,
-    reviewFixer: config.reviewFixer, reviewPlayer: config.reviewPlayer,
+    reviewStopSeconds: config.reviewStopSeconds,
+    reviewOrganizer: config.reviewOrganizer, reviewPlayer: config.reviewPlayer,
   }
   const check = sandboxedChecks(ctx)
   const run = sandboxedChecks(ctx, [], { outputLimit: 256 * 1024 })
   const executor = new PtcExecutor(ctx)
   const review = createReviewRunner(() => {
-    const { reviewFixer, reviewPlayer } = mounted.roleModels.read().models
-    return { ...reviewOptions, reviewFixer, reviewPlayer }
+    const { reviewOrganizer, reviewPlayer } = mounted.roleModels.read().models
+    return { ...reviewOptions, reviewOrganizer, reviewPlayer }
   }, {
     host: createReviewHost(ctx, reviewOptions, agentPool, config.fallbackRestMinutes * 60_000, teamDir, config.hiddenTools, executor),
     prepareWorkspace: grantReviewWorkspace,
     check, run,
     privateLabels: async pinned => {
       const roles = mounted.roleModels.read().models
-      const allRoutes = [...agentPool, pinned.reviewFixer, pinned.reviewPlayer,
+      const allRoutes = [...agentPool, pinned.reviewOrganizer, pinned.reviewPlayer,
         { provider: config.provider, model: config.glmModel }, { provider: config.provider, model: config.hy4Model },
         ...(config.branchReviewer ? [config.branchReviewer] : []),
         ...Object.values(roles).filter(route => route !== null),
@@ -136,19 +130,17 @@ export async function apply(ctx: Context, config: Config): Promise<void> {
     maxRules: config.maxRules, lightEveryRules: config.lightEveryRules, maxHours: config.maxHours, stallMinutes: config.stallMinutes,
     nudgeSeconds: config.nudgeSeconds, nudgeMaxSeconds: config.nudgeMaxSeconds, digestChars: config.digestChars,
     keepLines: DEFAULT_TEAM_OPTIONS.keepLines, maxSamples: DEFAULT_TEAM_OPTIONS.maxSamples,
-    reviewEveryRules: config.reviewEveryRules, reviewSettleMinutes: config.reviewSettleMinutes,
-    reviewCommit: config.reviewCommit,
+    reviewEveryBranches: config.reviewEveryBranches, maintainer: config.maintainer,
     maxAwake: config.maxAwake, branchReviewMinutes: config.branchReviewMinutes, branchReviewer: config.branchReviewer ?? undefined,
     maxPlaytestPlayers: config.maxPlaytestPlayers, playtestParallel: config.playtestParallel,
     playtestMinutes: config.playtestMinutes, playtestPerHour: config.playtestPerHour,
-    compactOnReview: config.compactOnReview,
     compactIdleMinutes: config.compactIdleMinutes, compactMinutes: config.compactMinutes,
     ...reviewOptions,
   }, review)
   ctx.effect(() => registerHttp(ctx.webServer, request => ctx.connection.requestRejection(request), mounted), 'gamebot: authenticated API')
   const { team } = mounted
   ctx.logger.info('gamebot team ready: %s members, working in %s', team.status().members.length, team.options.workDir)
-  if ((config.autoStart || team.shouldResume) && team.status().reason !== '合并出错，等待主人处理') {
+  if (config.autoStart || team.shouldResume) {
     void team.start()
     ctx.logger.info('gamebot team: started automatically')
   }

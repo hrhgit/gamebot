@@ -1,8 +1,10 @@
+/*
+ * 检查会话预设并恢复成员预设。
+ */
 import type { Context } from '@deepseek-ai/cordis'
 import type { Agent } from '@deepseek-ai/dsh-agent'
 
 export const MEMBER_PRESET = 'gamebot-member'
-export const FIXER_PRESET = 'gamebot-fixer'
 export const PLAYER_PRESET = 'gamebot-player'
 
 interface PresetRegistry {
