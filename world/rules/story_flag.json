@@ -72,7 +72,7 @@
         {
           "say": "{tell: fears($self, char:steward)}",
           "to": "player",
-          "text": "（她把声音压得很低。）谁摘的？恩德。天没亮，他扛着梯子往岔口走——我看见了。（她往箍桶铺那边瞟了一眼。）你别说是听我说的。"
+          "text": "（她把声音压得很低。）谁摘的？恩德。（她往南边瞟了一眼。）城南那个箍桶铺，他白天都在——赶集的日子才去市集。你别说是听我说的。"
         },
         {
           "now": "told_flag_witness($self)"
@@ -104,7 +104,36 @@
         {
           "say": "{tell: fears($self, char:steward)}",
           "to": "player",
-          "text": "（他把手里的桶箍放下，手在围裙上擦了两下。）旗在我这儿。……你别嚷嚷。挂着旗，全村就是替城里作了保。王上不出面，谁作保谁倒霉——我不替七十户人作保。"
+          "text": "（他把手里的桶箍放下，手在围裙上擦了两下。）旗在我这儿。……你别嚷嚷。（他往后院那边侧了一下头。）压在装酒的那只木桶底下，我塞进去的时候还是湿的。挂着旗，全村就是替城里作了保。王上不出面，谁作保谁倒霉——我不替七十户人作保。"
+        },
+        {
+          "now": "told_flag_reason($self)"
+        }
+      ]
+    },
+    {
+      "id": "flag_cooper_admits_it_at_the_market",
+      "meaning": "在集上碰见他：他也认，只是说的地方不一样（他常在集市和铺子之间走，只在铺子里认，等于让人白跑）",
+      "who": "char:cooper",
+      "when": {
+        "saw": "$who: look(on=$self)"
+      },
+      "if": [
+        {
+          "fact": "at($self, loc:market_west)"
+        },
+        {
+          "fact": "knows(player, secret:flag_taken)"
+        },
+        {
+          "fact": "not told_flag_reason($self)"
+        }
+      ],
+      "then": [
+        {
+          "say": "{tell: fears($self, char:steward)}",
+          "to": "player",
+          "text": "（他手上那块木片削到一半停下。）路口那面旗？……在我这儿。你别嚷嚷。（他往南边抬了抬下巴。）铺子后院，装酒的那只桶底下。东西是死的，话是活的——挂着它，全村就是替城里作了保。这保我不作。"
         },
         {
           "now": "told_flag_reason($self)"
@@ -368,7 +397,7 @@
         {
           "say": "{tell: at($self, loc:village_road_north)}",
           "to": "player",
-          "text": "（他直起腰，往院门那边抬了抬下巴。）天一亮就走。车明天得还，绳还得再捆一道。（他把脚边一小截绳子捡起来。）"
+          "text": "（他直起腰，往院门那边抬了抬下巴。）天不亮就走。车是借的，说好明天还，绳还得再捆一道。（他把脚边一小截绳子捡起来。）"
         },
         {
           "now": "told_zhou_light($self)"

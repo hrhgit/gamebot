@@ -675,6 +675,23 @@
       ]
     },
     {
+      "id": "ask_player_at_found",
+      "who": "trait:person",
+      "when": {
+        "heard": "{ask: at(player, ?)}"
+      },
+      "if": [
+        {
+          "fact": "at(player, $where)"
+        }
+      ],
+      "then": [
+        {
+          "say": "{tell: at(player, $where)}"
+        }
+      ]
+    },
+    {
       "id": "ask_open_at_found",
       "who": "trait:person",
       "when": {

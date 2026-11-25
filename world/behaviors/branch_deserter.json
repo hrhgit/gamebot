@@ -125,6 +125,26 @@
           "does": "ask_the_captain_why_he_wrote_you_down"
         },
         {
+          "label": "「你记的是哪一句？」",
+          "does": "ask_which_sentence_he_wrote_down"
+        },
+        {
+          "label": "「那碗粥他喝完了吗？」",
+          "does": "ask_about_the_bowl"
+        },
+        {
+          "label": "「六年，你的本子上怎么写的？」",
+          "does": "ask_how_the_six_lines_are_written"
+        },
+        {
+          "label": "「你说的『搬东西』是什么意思？」",
+          "does": "ask_what_he_means_by_moving"
+        },
+        {
+          "label": "「外庭那本子上，这一行写的是什么？」",
+          "does": "ask_what_the_register_says"
+        },
+        {
           "label": "「这一笔你打算怎么记？」",
           "does": "ask_the_captain_how_he_ll_write_it"
         },
@@ -409,6 +429,86 @@
       ],
       "text": "他没有装听不懂。\n「你说林口那边有烟火。」他说。「你没有去过林口。林口这半个月没有过火——那里太湿，生不着。」\n他把本子合上。「我记的不是你的名字。我记的是你说过的话，和日子。有一天会有人来查，我不想说不清。」",
       "event": "$actor: ask_the_captain_why_he_wrote_you_down(on=$target)"
+    },
+    "ask_what_the_register_says": {
+      "meaning": "外庭那本登记：这一行到底落了什么字——交出去是「带回归营一人」，自己走回来那一行空着，藏起来写的是「无人」",
+      "shown_when": {
+        "all": [
+          {
+            "fact": "wal_settled(player)"
+          },
+          {
+            "fact": "not asked_the_register(player)"
+          }
+        ]
+      },
+      "changes": [],
+      "text": "「外庭那本子上，这一行写的是什么？」",
+      "event": "$actor: ask_what_the_register_says(on=$target)"
+    },
+    "ask_which_sentence_he_wrote_down": {
+      "meaning": "追问：他本子上记下的到底是哪一句（「你刚才说的话」不能没有下文）",
+      "shown_when": {
+        "all": [
+          {
+            "fact": "captain_suspects(player)"
+          },
+          {
+            "fact": "not asked_which_sentence(player)"
+          }
+        ]
+      },
+      "changes": [],
+      "text": "「你记的是哪一句？」",
+      "event": "$actor: ask_which_sentence_he_wrote_down(on=$target)"
+    },
+    "ask_about_the_bowl": {
+      "meaning": "追问那碗热的：他要的是问这个人吃得下吃不下，不是问队长有多少粮",
+      "shown_when": {
+        "all": [
+          {
+            "fact": "wal_handed_over(player)"
+          },
+          {
+            "fact": "not asked_about_the_bowl(player)"
+          }
+        ]
+      },
+      "changes": [],
+      "text": "「那碗粥他喝完了吗？」",
+      "event": "$actor: ask_about_the_bowl(on=$target)"
+    },
+    "ask_how_the_six_lines_are_written": {
+      "meaning": "追问那本子：六年的六行，每一行最后写的是什么",
+      "shown_when": {
+        "all": [
+          {
+            "fact": "captain_told_about_the_roster(player)"
+          },
+          {
+            "fact": "not asked_the_six_lines(player)"
+          }
+        ]
+      },
+      "changes": [],
+      "text": "「六年，你的本子上怎么写的？」",
+      "event": "$actor: ask_how_the_six_lines_are_written(on=$target)"
+    },
+    "ask_what_he_means_by_moving": {
+      "meaning": "追问那句「搬东西要人帮忙」：他是真在说你，还是只给本子留一行",
+      "shown_when": {
+        "all": [
+          {
+            "fact": "captain_told_you_about_the_empty_search(player)"
+          },
+          {
+            "fact": "not asked_who_moved(player)"
+          }
+        ]
+      },
+      "changes": [],
+      "text": "「你说的『搬东西』是什么意思？」",
+      "event": "$actor: ask_what_he_means_by_moving(on=$target)"
     },
     "search_the_hollow": {
       "meaning": "把洼地石头底下压着的东西一件一件翻出来（**看过一次就够了**）",
@@ -731,6 +831,9 @@
             },
             {
               "now": "wal_settled(player)"
+            },
+            {
+              "now": "he_took_the_bowl(player)"
             }
           ]
         },

@@ -5,7 +5,8 @@
 //
 //   node tools/gen-ending-rules.mjs
 
-import { readFileSync, writeFileSync } from 'node:fs'
+import { readFileSync } from 'node:fs'
+import { writeJsonAtomic } from './write-json.mjs'
 
 const examples = JSON.parse(readFileSync(new URL('../content/voice_examples.json', import.meta.url), 'utf8'))
 const after = examples.after_endings ?? {}
@@ -44,5 +45,5 @@ const mine = doc.rules.filter(rule => rule.id.startsWith('after_'))
 doc.rules = doc.rules.filter(rule => !rule.id.startsWith('after_'))
 doc.rules.splice(0, 0, ...mine)
 
-writeFileSync(path, JSON.stringify(doc, null, 2) + '\n')
+writeJsonAtomic(path, doc)
 console.log(`新增 ${added} 条，更新 ${updated} 条，共 ${doc.rules.length} 条规则。`)

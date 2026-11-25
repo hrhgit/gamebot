@@ -9,7 +9,8 @@
 //
 //   node tools/gen-greet-rules.mjs
 
-import { readFileSync, writeFileSync } from 'node:fs'
+import { readFileSync } from 'node:fs'
+import { writeJsonAtomic } from './write-json.mjs'
 
 const characters = JSON.parse(readFileSync(new URL('../data/world/20_characters.json', import.meta.url), 'utf8')).characters ?? {}
 const examples = JSON.parse(readFileSync(new URL('../content/voice_examples.json', import.meta.url), 'utf8')).characters ?? {}
@@ -70,5 +71,5 @@ for (const [id, person] of Object.entries(characters)) {
   }
 }
 
-writeFileSync(path, JSON.stringify(doc, null, 2) + '\n')
+writeJsonAtomic(path, doc)
 console.log(`新增 ${added} 条，更新 ${updated} 条，跳过 ${skipped} 个（不是能说话的人），共 ${doc.rules.length} 条。`)

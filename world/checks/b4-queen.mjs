@@ -59,7 +59,11 @@ const say = (state, who, type, templateId, words) => {
 }
 
 /** 问王后「你知不知道他最后一句话」 */
-const askTheQueen = state => say(state, 'char:queen', 't:ask', 'p:ask.know', ['w0:char:queen', 'w1:secret:kings_last_words'])
+// 定向应答用例从听过话题名开始，保留各条路径自己的凭据条件。
+const askTheQueen = state => {
+  game.rememberNames(game.get(state), game.world.word('secret:kings_last_words'))
+  return say(state, 'char:queen', 't:ask', 'p:ask.know', ['w0:char:queen', 'w1:secret:kings_last_words'])
+}
 /** 问莉「王后是不是很难过」：心情那个空取第一个选项 */
 const askTheMaid = state => {
   state = choose(state, 'open:char:maid').state
@@ -324,6 +328,7 @@ const giveTheCloak = state => {
 // ---------- 七、她肯听的那一句：告诉她 / 问她「王上还睡着」（review r3 第 43 行） ----------
 {
   const state = teleport(game.newGame(21), 'loc:queen_chamber_door')
+  game.rememberNames(game.get(state), game.world.name('char:king'))
   const tell = say(state, 'char:queen', 't:tell', 'p:tell.asleep', ['w0:char:king'])
   note(!/没在听/.test(tell.text), `告诉她「奥德里克还睡着」，她像没听见（读到：${tell.text}）`)
   note(/我知道|睡着/.test(tell.text), `告诉她王上还睡着，她没接这句（读到：${tell.text}）`)
@@ -332,6 +337,7 @@ const giveTheCloak = state => {
   note(!/隔音/.test(tell.text), `没在下面看见过那三年，她也说「别在这条走廊里说」（读到：${tell.text}）`)
   // 在下面看见过那三年的人，同一句话她接得更深一层（和 b7 的粮仓线对接）
   const seen = game.get(teleport(game.newGame(22), 'loc:queen_chamber_door'))
+  game.rememberNames(seen, game.world.name('char:king'))
   addFact(seen, 'you_saw_three_years_of_full(player)')
   const deeper = say(game.add(seen), 'char:queen', 't:tell', 'p:tell.asleep', ['w0:char:king'])
   note(!/没在听/.test(deeper.text), `看见过那三年的人告诉她王上还睡着，她像没听见（读到：${deeper.text}）`)
@@ -401,11 +407,12 @@ const giveTheCloak = state => {
   problems.length = 0
 }
 
-// ---------- 十、不用过她挡着的那道门：外庭 → 大厅 → 西走廊 → 小教堂 → 塔顶 → 她的屋子 ----------
+// ---------- 十、不用过她挡着的那道门：大厅 → 西走廊 → 小教堂 → 塔顶 → 她的屋子 ----------
+//
+// 从外庭进大厅那一道现在有门房（a1 的 r5 改动），不归这条线；这一段只走她屋子那一头。
 {
-  let state = teleport(game.newGame(27), 'loc:castle_outer')
+  let state = teleport(game.newGame(27), 'loc:castle_hall')
   const route = [
-    ['往北走', 'loc:castle_hall'],
     ['往西走', 'loc:castle_corridor'],
     ['往北走', 'loc:castle_chapel'],
     ['往北走', 'loc:castle_tower_top'],
@@ -423,7 +430,7 @@ const giveTheCloak = state => {
     arrival = moved.text ?? ''
     note(at(state, 'player') === expected, `走了「${dir}」，到的却是 ${at(state, 'player')}（应该是 ${expected}）`)
   }
-  note(at(state, 'player') === 'loc:queen_chamber', `外庭→大厅→西走廊→小教堂→塔顶→她的屋子 走到最后，人不在她屋里（在 ${at(state, 'player')}）`)
+  note(at(state, 'player') === 'loc:queen_chamber', `大厅→西走廊→小教堂→塔顶→她的屋子 走到最后，人不在她屋里（在 ${at(state, 'player')}）`)
   note(!has(state, 'queen_lets_you_in(player)'), '从塔顶进去，世界却记成「她让你进了」——门那条路被顺手开掉了')
   note(at(state, 'char:queen') === 'loc:queen_chamber_door', `从塔顶进去时她不在门口（在 ${at(state, 'char:queen')}）`)
   note(/外袍|蜡烛/.test(arrival), `从塔顶进她屋里，屋里那两样东西没有接住（读到：${arrival}）`)
@@ -432,7 +439,7 @@ const giveTheCloak = state => {
   note(Boolean(take), '从塔顶进去之后，外袍没有「拿起来」这一项')
   if (take) state = back(choose(state, take.id).state)
   note(has(state, 'holder(item:queen_cloak, player)'), '从塔顶进去拿不到外袍')
-  console.log(`十、绕过那道门：${problems.length ? '有问题' : '走通'}——外庭→大厅→西走廊→小教堂→塔顶→她的屋子真的走得进去，不用她让路，屋里接得住外袍`)
+  console.log(`十、绕过那道门：${problems.length ? '有问题' : '走通'}——大厅→西走廊→小教堂→塔顶→她的屋子真的走得进去，不用她让路，屋里接得住外袍`)
   log.push(...problems)
   problems.length = 0
 }
@@ -618,6 +625,7 @@ const giveTheCloak = state => {
   sleep = askTheQueen(sleep).state
   note(has(sleep, 'queen_told_you_about_the_night(player)'), '第十五段（四）：读过排班表再问她，她还是没说那一夜')
   sleep = meetTheCourier(sleep)
+  game.rememberNames(game.get(sleep), game.world.name('char:king'))
   const toldSleep = say(sleep, 'char:king_courier', 't:tell', 'p:tell.asleep', ['w0:char:king'])
   note(/还睡着|这句话比/.test(toldSleep.text), `把「王上还睡着」告诉他，他只应了一声（读到：${toldSleep.text}）`)
   note(has(toldSleep.state, 'you_told_the_courier_he_still_sleeps(player)'), '他听见了，世界却没记下')
@@ -630,6 +638,7 @@ const giveTheCloak = state => {
   // 他打招呼那句话不能被这条挤掉：主线还靠它把玩家引到那座封着的楼
   const hook = greetTheCourier(idle)
   note(!/站了五天/.test(hook.text), `第五天他一开口先说自己在算日子，把「封了第四回」那句挤掉了（读到：${hook.text}）`)
+  game.rememberNames(game.get(hook.state), game.world.word('secret:castle_sealed'))
   const waiting = say(hook.state, 'char:king_courier', 't:ask', 'p:ask.know', ['w0:char:king_courier', 'w1:secret:castle_sealed'])
   note(/站了五天|路引/.test(waiting.text), `第五天问他封楼的事，他还像第一天那样（读到：${waiting.text}）`)
   note(has(waiting.state, 'the_courier_is_still_waiting(player)'), '他说了自己在算日子，世界却没记下')
@@ -639,7 +648,174 @@ const giveTheCloak = state => {
   problems.length = 0
 }
 
+
+// ---------- 十六、她被叫来时，莉真的走过来（r5 I939a5a5b） ----------
+{
+  let state = teleport(game.newGame(71), 'loc:queen_chamber_door')
+  let refused = null
+  let refusalText = ''
+  for (const seed of [13, 14, 15, 16, 71, 72]) {
+    let trial = teleport(game.newGame(seed), 'loc:queen_chamber_door')
+    trial = choose(trial, 'open:char:queen').state
+    const request = labelled(trial, '请求她让开')
+    if (!request) break
+    const asked = choose(trial, request.id)
+    trial = choose(asked.state, '取消').state
+    if (has(trial, 'queen_had_you_watched(player)') && !has(trial, 'queen_lets_you_in(player)')) { refused = trial; refusalText = asked.text ?? ''; break }
+  }
+  note(Boolean(refused), '第十六段：找不到一次真的被赶回来的状态')
+  if (refused) {
+    state = refused
+    note(/看着这道门/.test(refusalText), `敲门被赶的那一拍，说叫了「莉」，莉却没有真的走过来（读到：${refusalText}）`)
+    note(has(state, 'the_maid_came_when_she_was_called(player)'), '莉来了，世界却没记下')
+    const wait = choices(state).find(choice => choice.label === '在这儿站一会儿')
+    const second = wait ? choose(state, wait.id) : null
+    note(!second || !/看着这道门/.test(second.text ?? ''), '同一件事，莉每次都要再说一遍')
+  }
+  // 她说「进来」之后，门开着一条缝，要有话说
+  let sit = teleport(game.newGame(73), 'loc:queen_chamber_door')
+  const patch = game.get(sit)
+  addFact(patch, 'the_queen_opened_her_door(player)')
+  sit = game.add(patch)
+  const waitThere = choices(sit).find(choice => choice.label === '在这儿站一会儿')
+  const cracked = waitThere ? choose(sit, waitThere.id) : null
+  note(cracked !== null && /一条缝|推开/.test(cracked.text ?? ''), `她说过「进来」之后，站在门外没有一句话说门开着一条缝（读到：${cracked?.text ?? '（这里没有「在这儿站一会儿」）'}）`)
+  console.log(`十六、她被叫来时：${problems.length ? '有问题' : '走通'}——敲门被赶后莉真的走过来，只说一次；她说过「进来」之后，门缝有话说`)
+  log.push(...problems)
+  problems.length = 0
+}
+
+// ---------- 十七、外袍在手 / 没人再碰：两件事在眼前分得开（r5 I2e087991、Ic57bde58） ----------
+{
+  const enterHerRoom = state => {
+    state = choose(state, '王后寝宫的门').state
+    const inside = labelled(state, '推门进去')
+    if (!inside) throw new Error('门菜单里没有「推门进去」')
+    return choose(state, inside.id)
+  }
+  // (1) 手上有外袍：椅子上是空的
+  let hand = takeTheCloak(game.newGame(74))
+  hand = teleport(hand, 'loc:queen_chamber_door')
+  const openDoor = game.get(hand)
+  addFact(openDoor, 'queen_lets_you_in(player)')
+  hand = game.add(openDoor)
+  const carried = enterHerRoom(hand)
+  hand = carried.state
+  note(/椅子空|椅子上空/.test(carried.text ?? ''), `抱着外袍进屋，里面还说椅子上叠着它（读到：${carried.text ?? '（没进去）'}）`)
+  const lookHeld = (() => {
+    let menu = choose(hand, 'open:player').state
+    const item = choices(menu).find(choice => String(choice.label).includes('外袍'))
+    if (!item) return { state: back(menu), text: '（手上菜单里没有外袍）' }
+    menu = choose(menu, item.id).state
+    const look = labelled(menu, '打量')
+    if (!look) return { state: back(menu), text: '（外袍菜单里没有打量）' }
+    const answer = choose(menu, look.id)
+    return { state: back(answer.state), text: answer.text ?? '' }
+  })()
+  note(/你抱着它|在你怀里/.test(lookHeld.text), `外袍在你手上，打量它却说它还在椅子上（读到：${lookHeld.text}）`)
+  note(has(lookHeld.state, 'the_cloak_is_in_your_hands(player)'), '世界没记下「它在你手上」')
+  // (2) 第四天以后走进去：还叠着，但边上落了灰、蜡烛没点过
+  let idle = teleport(game.newGame(75), 'loc:queen_chamber_door')
+  for (let i = 0; i < 220 && (game.get(idle).numbers['day(world)'] ?? 1) < 5; i++) {
+    const wait = choices(idle).find(choice => choice.label === '在这儿站一会儿')
+    if (!wait) break
+    idle = choose(idle, wait.id).state
+  }
+  note((game.get(idle).numbers['day(world)'] ?? 1) >= 5, `第十七段：站了 220 拍还没到第五天（第 ${game.get(idle).numbers['day(world)']} 天）`)
+  const idlePatch = game.get(idle)
+  addFact(idlePatch, 'queen_lets_you_in(player)')
+  idle = game.add(idlePatch)
+  const late = enterHerRoom(idle)
+  note(/灰|没点过/.test(late.text ?? ''), `第五天走进她的屋子，看不出这几天没人动过（读到：${late.text ?? '（没进去）'}）`)
+  note(!/叠着/.test(late.text ?? '') || /没人动过|没点过/.test(late.text ?? ''), '第五天还像第一天那样写')
+  console.log(`十七、外袍在眼前：${problems.length ? '有问题' : '走通'}——手上有它时椅子是空的、打量也是在你怀里；第五天进去，灰和没点过的蜡烛在眼前`)
+  log.push(...problems)
+  problems.length = 0
+}
+
+// ---------- 十八、塔梯：削木头的人说清白天为什么上不去（r5 I6e133101） ----------
+{
+  const standAt = state => {
+    const wait = choices(state).find(choice => choice.label === '在这儿站一会儿')
+    const answer = wait ? choose(state, wait.id) : null
+    return { state: answer ? answer.state : state, text: answer?.text ?? '' }
+  }
+  let day = teleport(game.newGame(76), 'loc:castle_tower_stairs')
+  const stand = standAt(day)
+  day = stand.state
+  note(/队长的本子|等天黑/.test(stand.text), `白天站在塔梯上，没有人说清为什么上不去（读到：${stand.text}）`)
+  note(has(day, 'the_whittler_told_you_why(player)'), '削木头的人说了，世界却没记下')
+  const up = choices(day).find(choice => choice.id === 'move:north')
+  if (up) day = choose(day, up.id).state
+  note(at(day, 'player') === 'loc:castle_tower_stairs', `白天往塔梯上走，人却上去了（到了 ${at(day, 'player')}）`)
+  // 手上有队长的本子：不挡，也就不该说「等天黑」
+  let book = teleport(game.newGame(77), 'loc:castle_tower_stairs')
+  const bookPatch = game.get(book)
+  setValueFact(bookPatch, 'holder', 'item:order_book', PLAYER)
+  book = game.add(bookPatch)
+  const bookStand = standAt(book)
+  note(!/等天黑/.test(bookStand.text), `手上有队长的本子，还说「等天黑」（读到：${bookStand.text}）`)
+  console.log(`十八、塔梯白天：${problems.length ? '有问题' : '走通'}——削木头的人说清要本子、不然等到天黑；有本子就不必等`)
+  log.push(...problems)
+  problems.length = 0
+}
+
+// ---------- 十九、掌权之后的大厅：一眼看得出来换了手（r5 I258b6950） ----------
+{
+  let state = teleport(game.newGame(78), 'loc:night_room')
+  state = choose(state, 'open:item:royal_seal').state
+  const take = labelled(state, '拿起来') ?? labelled(state, '拿起')
+  if (take) state = back(choose(state, take.id).state)
+  state = teleport(state, 'loc:queen_chamber_door')
+  state = choose(state, 'open:char:queen').state
+  state = choose(state, '给东西').state
+  const seal = choices(state).find(choice => String(choice.label).includes('王印'))
+  if (seal) state = back(choose(state, seal.id).state)
+  note(has(state, 'ending(story:main, ending:new_ruler)'), '第十九段：交印没有落下 new_ruler')
+  state = teleport(state, 'loc:castle_hall')
+  const wait = choices(state).find(choice => choice.label === '在这儿站一会儿')
+  const answer = wait ? choose(state, wait.id) : null
+  if (answer) state = answer.state
+  note(answer !== null && /矮桌|文书|铜镇/.test(answer.text ?? ''), `掌权之后站在大厅里，看不出换了手（读到：${answer?.text ?? '（这里没有「在这儿站一会儿」）'}）`)
+  note(has(state, 'the_hall_has_changed_hands(player)'), '大厅变了，世界却没记下')
+  console.log(`十九、大厅换了手：${problems.length ? '有问题' : '走通'}——王座旁的矮桌、文书和铜镇，一眼看得见`)
+  log.push(...problems)
+  problems.length = 0
+}
+
+// ---------- 二十、蓟：接住你说的是哪件事，不再一律回「夜里别站灯下」（r5 Iaf9aeba1 等） ----------
+{
+  let state = teleport(game.newGame(79), 'loc:castle_kitchen')
+  const sayGreet = (state, template, word) => {
+    state = choose(state, 'open:char:kitchen_girl').state
+    state = choose(state, '说话').state
+    state = choose(state, 't:greet').state
+    const tpl = choices(state).find(choice => choice.id === template)
+    note(Boolean(tpl), `蓟没有「${template}」这个说法`)
+    if (!tpl) return { state: back(state), text: '' }
+    state = choose(state, tpl.id).state
+    const pick = choices(state).find(choice => choice.id === word)
+    if (!pick) return { state: back(state), text: `（候选里没有 ${word}）` }
+    const answer = choose(state, pick.id)
+    return { state: back(answer.state), text: answer.text ?? '' }
+  }
+  game.rememberNames(game.get(state), ['loc:city_gate_south', 'loc:market_east'].map(game.world.name).join('。'))
+  const leaving = sayGreet(state, 'p:greet.heading', 'w0:loc:city_gate_south')
+  note(!/别站灯底下/.test(leaving.text), `说「我往王城去」，蓟还是那句「夜里别站灯底下」（读到：${leaving.text}）`)
+  note(/锅|走/.test(leaving.text), `说「我往王城去」，她没接你要走这件事（读到：${leaving.text}）`)
+  const here = sayGreet(leaving.state, 'p:greet.where', 'w0:loc:market_east')
+  note(!/别站灯底下/.test(here.text), `说「我在市集东头」，蓟还是那句「夜里别站灯底下」（读到：${here.text}）`)
+  note(/地方|锅/.test(here.text), `说「我在市集东头」，她没接（读到：${here.text}）`)
+  const notHere = sayGreet(here.state, 'p:greet.not_yet', 'w0:loc:city_gate_south')
+  note(!/别站灯底下/.test(notHere.text), `说「我还没到南门」，蓟还是那句「夜里别站灯底下」（读到：${notHere.text}）`)
+  note(/锅|一个人/.test(notHere.text), `说「我还没到南门」，她没接（读到：${notHere.text}）`)
+  console.log(`二十、蓟的回答：${problems.length ? '有问题' : '走通'}——往王城去、说自己在哪儿、说还没到，三种各有一句，不再一律「夜里别站灯下」`)
+  log.push(...problems)
+  problems.length = 0
+}
+
 console.log('')
+
 if (log.length) {
   console.log(`问题 ${log.length} 条：`)
   for (const line of log) console.log(`  · ${line}`)

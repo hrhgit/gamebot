@@ -5,7 +5,8 @@
 //
 //   node tools/gen-voice-rules.mjs
 
-import { readFileSync, writeFileSync } from 'node:fs'
+import { readFileSync } from 'node:fs'
+import { writeJsonAtomic } from './write-json.mjs'
 
 const path = new URL('../rules/characters.json', import.meta.url)
 const doc = JSON.parse(readFileSync(path, 'utf8'))
@@ -157,5 +158,5 @@ for (const id of newsTellers) {
   if (nearIndex >= 0) { doc.rules[nearIndex] = nearby; replaced++ } else { doc.rules.push(nearby); added++ }
 }
 
-writeFileSync(path, JSON.stringify(doc, null, 2) + '\n')
+writeJsonAtomic(path, doc)
 console.log(`新增 ${added} 条，替换 ${replaced} 条，共 ${doc.rules.length} 条规则。`)

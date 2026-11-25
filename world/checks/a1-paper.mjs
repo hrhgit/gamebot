@@ -33,8 +33,10 @@ const menu = state => game.choices(state).choices.map(choice => String(choice.la
 
 function travel(state, place, budget = 600) {
   let current = state
+  let stuck = 0
   for (let i = 0; i < budget; i++) {
     if (where(current) === place) return current
+    const before = where(current)
     const trip = game.go(current, place)
     current = trip.state
     if (where(current) === place) return current
@@ -45,8 +47,19 @@ function travel(state, place, budget = 600) {
       continue
     }
     if (!trip.steps.length) return current
+    stuck = where(current) === before ? stuck + 1 : 0
+    if (stuck >= 3) { problem(`走不到「${place}」：被拦在 ${before}`); return current }
   }
   return current
+}
+
+/** 外庭往北那道门现在要 `castle_gate_passed`（a1-watch 十二验的就是门房那一关）：从外庭退到教堂门前，跟门房说一声。 */
+function passTheGate(state) {
+  if (has(state, 'castle_gate_passed(player)')) return state
+  let current = travel(state, 'loc:cathedral_front')
+  const talk = game.choices(current).choices.find(choice => String(choice.label) === '跟门房说一声')
+  if (!talk) { problem('引子：教堂门前没有「跟门房说一声」，进不了大厅'); return current }
+  return game.select(current, talk.id, { want: 'success' }).state
 }
 
 function pick(state, wanted) {
@@ -130,6 +143,7 @@ let base
     state = greet(state, 'char:watchman').state
     if (!has(state, 'watchman_told_you_the_water(player)')) problem('引子：给了面包，他还是没有说那一夜的水声')
 
+    state = passTheGate(state)
     state = travel(state, 'loc:castle_hall')
     state = tellKnow(state, 'char:steward', '洛恩', '国王寝宫里的水声')
     if (!state) problem('引子：没能把这件事说给总管')
@@ -159,6 +173,9 @@ let base
     else {
       const after = greet(state, 'char:watchman')
       if (after.text && !after.text.includes('没按')) problem(`一：他没按，可是再见他时说的不是这件事：${after.text.split('\n').slice(1).join(' ')}`)
+      // 第三档的话只说纸和他那只手（手印／檐沟），不再回到那一夜的水声（r5 Ied0570ee、Ic343fd87）
+      if (!after.text.includes('手印') || !after.text.includes('檐沟')) problem(`一：他没按之后，那句没有落到纸和手印上（第三档）：${after.text.split('\n').slice(1).join(' ')}`)
+      if (after.text.includes('值的岗') || after.text.includes('洗脸')) problem('一：他没按之后，又说回了第一档那段值夜开场')
       say('一、队长那条路：没有命令 → 他没按。')
     }
   }
@@ -230,7 +247,61 @@ let base
   }
 }
 
+// ---------- 五、手印落到纸上：他自己按了以后，洛德的本子上多一行，翻开本子看得见（r5 I2cd87140） ----------
+//   走法：拿到纸 → 走开 → 等十三拍让他自己按 → 回外庭见洛德（他把那一行抄进本子）→ 把本子要过来，翻开读。
+{
+  let state = structuredClone(base)
+  state = travel(state, 'loc:castle_hall')
+  for (let i = 0; i < 13; i++) {
+    if (game.choices(state).mode !== 'walk') state = toWalk(state)
+    state = choose(state, 'wait')
+    if (!state) break
+  }
+  if (!has(state, 'loren_signed_the_paper(player)')) problem('五：这一路的前置没有成立（他自己没有按）')
+  else {
+    const captain = greet(travel(state, 'loc:castle_outer'), 'char:captain')
+    if (!has(captain.state, 'the_captains_book_records_the_print(player)')) {
+      problem('五：他按了手印，洛德的本子上没有落这一笔')
+    } else {
+      if (!captain.text.includes('檐沟') || !captain.text.includes('手印')) {
+        problem(`五：洛德抄下那一行时没说清纸上是什么（檐沟／手印）：${captain.text.split('\n').slice(1).join(' ')}`)
+      }
+      let current = game.objectMenu(captain.state, 'char:captain').state
+      current = choose(current, '说话')
+      current = choose(current, '问一问')
+      const template = current && game.choices(current).choices.find(choice => String(choice.label ?? '') === '问对方知不知道这件内情')
+      current = template ? choose(current, template.label) : null
+      if (current) current = choose(current, '洛德')
+      if (current) current = choose(current, '队长的小本子')
+      if (!current) problem('五：没能问洛德要那本本子')
+      else {
+        current = toWalk(current)
+        if (!has(current, 'holder(item:order_book, player)')) problem('五：问过之后本子没有到手上')
+        const bag = game.choices(current).choices.find(choice => String(choice.label).startsWith('你手上'))
+        if (!bag) problem('五：背包里没有入口')
+        else {
+          let opened = game.select(current, bag.id).state
+          const held = game.choices(opened).choices.find(choice => String(choice.label).includes('队长的小本子'))
+          if (!held) problem('五：背包里没有队长的小本子')
+          else {
+            opened = game.select(opened, held.id).state
+            const read = game.choices(opened).choices.find(choice => String(choice.label).includes('读'))
+            if (!read) problem('五：本子打开之后没有「读」这一项')
+            else {
+              const answer = game.select(opened, read.id)
+              const text = String(answer.text ?? '')
+              if (!has(answer.state, 'you_saw_the_print_in_the_book(player)')) problem('五：翻开本子读，没有看见那一行下面的手印')
+              if (!text.includes('手印')) problem(`五：本子上那一行没有说出「手印」：${text.split('\n').slice(-2).join(' ')}`)
+              else say('五、手印落在纸上：他按了 → 洛德抄进本子（檐沟。洛恩。）→ 翻开本子看得见那个手印。')
+            }
+          }
+        }
+      }
+    }
+  }
+}
+
 console.log(lines.join('\n'))
-console.log(problems.length ? `\n问题 ${problems.length} 条：` : '\n四种走法都走得通：队长保下 / 王后保下 / 他自己按了 / 来晚了。')
+console.log(problems.length ? `\n问题 ${problems.length} 条：` : '\n五种走法都走得通：队长保下 / 王后保下 / 他自己按了 / 来晚了 / 手印落在队长的小本子上。')
 for (const text of problems) console.log(`  · ${text}`)
 process.exitCode = problems.length ? 1 : 0

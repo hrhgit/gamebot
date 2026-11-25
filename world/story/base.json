@@ -202,6 +202,9 @@
           "meaning": "玩家亲眼打量了睡着的国王"
         },
         {
+          "saw": "player: look_clothes(on=char:king)"
+        },
+        {
           "saw": "player: check_pulse(on=char:king)",
           "meaning": "玩家试过他的脉搏"
         },
@@ -301,7 +304,7 @@
       "arrive_when": {
         "fact": "knows(player, secret:kings_sleep)"
       },
-      "arrive_text": "雨还在下。他把手放回膝上，不再说话了。缺的那一头他也说不清——交换，是这件事里他唯一讲不出口的一段。"
+      "arrive_text": "雨还在下。他把手放回膝上，不再说话了。缺的那一头他没有补——交换，是这件事里他唯一不肯讲的一段。"
     },
     {
       "id": "method",

@@ -10,7 +10,8 @@
 //   · 他到得早还是晚，跟玩家在不在主线毫无关系。
 //
 //   node tools/unhook-pull.mjs
-import { readFileSync, writeFileSync } from 'node:fs'
+import { readFileSync } from 'node:fs'
+import { writeJsonAtomic } from './write-json.mjs'
 
 const path = new URL('../rules/characters.json', import.meta.url)
 const doc = JSON.parse(readFileSync(path, 'utf8'))
@@ -55,5 +56,5 @@ if (tells) {
   ]
 }
 
-writeFileSync(path, JSON.stringify(doc, null, 2) + '\n')
+writeJsonAtomic(path, doc)
 console.log(`删掉 ${before - doc.rules.length + 0} 条拉人的规则；王城来的人改成第 ${ARRIVE_BY} 拍自己到；共 ${doc.rules.length} 条。`)

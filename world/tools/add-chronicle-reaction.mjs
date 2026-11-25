@@ -5,7 +5,8 @@
 // 只该是「他看见了你在读」这件事本身。
 //
 //   node tools/add-chronicle-reaction.mjs
-import { readFileSync, writeFileSync } from 'node:fs'
+import { readFileSync } from 'node:fs'
+import { writeJsonAtomic } from './write-json.mjs'
 
 const path = new URL('../rules/characters.json', import.meta.url)
 const doc = JSON.parse(readFileSync(path, 'utf8'))
@@ -31,5 +32,5 @@ const index = doc.rules.findIndex(item => item.id === rule.id)
 if (index >= 0) doc.rules[index] = rule
 else doc.rules.push(rule)
 
-writeFileSync(path, JSON.stringify(doc, null, 2) + '\n')
+writeJsonAtomic(path, doc)
 console.log(`旧年志有人反应了（共 ${doc.rules.length} 条）`)

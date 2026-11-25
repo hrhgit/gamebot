@@ -7,7 +7,8 @@
 // **"经过"那一段（岔口、掷骰、另一条路）牵涉动作数据，等 a3 的 behaviors 落地再接。**
 //
 //   node tools/gen-quest-story.mjs
-import { readFileSync, writeFileSync } from 'node:fs'
+import { readFileSync } from 'node:fs'
+import { writeJsonAtomic } from './write-json.mjs'
 
 const design = JSON.parse(readFileSync(new URL('../content/story.json', import.meta.url), 'utf8'))
 const path = new URL('../rules/characters.json', import.meta.url)
@@ -89,6 +90,6 @@ for (const quest of design.side_quests ?? []) {
   }
 }
 
-writeFileSync(path, JSON.stringify(doc, null, 2) + '\n')
+writeJsonAtomic(path, doc)
 console.log(`支线三段：${(design.side_quests ?? []).length} 条支线 → 新增 ${added} 条规则（共 ${doc.rules.length} 条）`)
 for (const note of skipped) console.log(`  跳过：${note}`)

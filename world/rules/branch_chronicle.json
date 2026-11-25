@@ -1,5 +1,5 @@
 {
-  "about": "第三条“学解法”的路：不是问女巫，也不是问药婆，而是翻大教堂那本旧年志。收获节后面多出来的一行「王祷于静湖。归而雨」旁边，有一句被后人的手描过的边注——写的人不敢用那个字，只写了「祷」。玩家把这一页翻出来（要在年志上读到那一行），再去找修士伊尔玛；他只在玩家已经知道国王为什么睡着之后，才肯把那个字说出口：不是祷，是还。于是「怎么解」这一站多了一条从纸里来的路，和女巫、药婆那两条并不互斥。",
+  "about": "第三条“学解法”的路：不是问女巫，也不是问药婆，而是翻大教堂那本旧年志。收获节后面多出来的一行「王祷于静湖。归而雨」旁边，有一句被后人的手描过的边注——写的人不敢用那个字，只写了「祷」。玩家把这一页翻出来（要在年志上读到那一行），再去找修士伊尔玛；他只在玩家已经知道国王为什么睡着之后，才肯把那个字说出口：不是祷，是还。于是「怎么解」这一站多了一条从纸里来的路，和女巫、药婆那两条并不互斥。这里还补了他答「年志」那两件事的口：缺了三个月的那一本、那三页被谁拿走，各答各的（不再把问句照抄成「我知道」）；以及他把一句「我查过」推回去之后，玩家带着凭据回来才有的下半句。",
   "rules": [
     {
       "id": "chronicle_the_prayer_in_the_margin",
@@ -47,7 +47,7 @@
         {
           "say": "{greet frown: $what}",
           "to": "player",
-          "text": "（他看见你手里的年志，手在封皮上停了一下。）那一行你看见了。（他把本子按回桌上。）那个字我不能替你解。你先得知道王为什么睡着——不然我说了，你只会去湖边做一个动作。（停了一会儿。）知道了再来。我在这儿，跑不了。"
+          "text": "（他看见你手里的年志，手在封皮上停了一下。）那一行你看见了。（他把本子按回桌上。）那个字我不替你解。你先得知道王为什么睡着——不然我说了，你只会去湖边做一个动作。（停了一会儿。）知道了再来。我在这儿，跑不了。"
         }
       ]
     },
@@ -73,7 +73,7 @@
         {
           "say": "{greet sigh: $what}",
           "to": "player",
-          "text": "（他把年志翻到那一行，指尖压着「祷」字。）这个字是后人描上去的。（他把指尖挪开。）原来写的是「还」。（停了一会儿。）湖底下有东西在等一样东西。拿下去，换上来；它收了，约就算走过一段。（他合上书。）我不告诉你拿什么——那得你自己想。我告诉你的是：这一步不是求，是还。"
+          "text": "（他把年志翻到那一行，指尖压着「祷」字。）这个字是后人描上去的。（他把指尖挪开。）原来写的是「还」。（停了一会儿。）湖底下有东西在等一样东西。拿下去，换上来；它收了，约就算走过一段。（他合上书。）我不告诉你拿什么——那得你自己想。不是我不知道：这一步要你自己走到那儿，我说了，你只会照我说的做。我告诉你的是：这一步不是求，是还。"
         },
         {
           "now": "monk_told_you_the_old_word(player)"
@@ -133,6 +133,106 @@
         },
         {
           "now": "chronicle_you_saw_the_page_left_open(player)"
+        }
+      ]
+    },
+    {
+      "id": "chronicle_the_monk_copied_the_missing_months",
+      "meaning": "问他年志缺的那三个月：他抄过，缺口在他接手以前就有；他第一次翻到那儿以为是虫蛀——谷仓线那三个收场里不抢（b7 的句子更贴那件事）",
+      "who": "char:cathedral_monk",
+      "when": {
+        "heard": "{ask: knows(char:cathedral_monk, secret:missing_records)}"
+      },
+      "if": [
+        {
+          "fact": "not the_chronicle_disagrees_with_the_seals(player)"
+        },
+        {
+          "fact": "not the_granary_is_public(player)"
+        },
+        {
+          "fact": "not the_steward_says_the_numbers_were_copied_out(player)"
+        }
+      ],
+      "then": [
+        {
+          "say": "{answer: knows(char:cathedral_monk, secret:missing_records)}",
+          "to": "player",
+          "text": "（他没有马上答，先把桌面上的纸对齐。）抄过。年志是我抄的，抄了三年。（他把手按在书脊那道口子上。）缺口在我接手以前就有。缺的是大旱第三年的秋——三个月，三页。\n（他的手指沿着那道口子走了一遍。）我第一次翻到这儿，以为是虫蛀。虫蛀的纸边是毛的。这一处的边，平得像用尺子比着划的。"
+        },
+        {
+          "now": "knows(player, secret:missing_records)"
+        }
+      ]
+    },
+    {
+      "id": "chronicle_the_monk_gave_the_three_months_away",
+      "meaning": "问他年志那三页去哪了：总管亲自来的、拿的是王印押的条子；他给了，给完才想「我为什么要给」——每次问都说，不再把问句照抄成「我知道」",
+      "who": "char:cathedral_monk",
+      "when": {
+        "heard": "{ask: knows(char:cathedral_monk, secret:chronicle_gone)}"
+      },
+      "if": [
+        {
+          "fact": "knows($self, secret:chronicle_gone)"
+        }
+      ],
+      "then": [
+        {
+          "say": "{answer: knows(char:cathedral_monk, secret:chronicle_gone)}",
+          "to": "player",
+          "text": "（他把手里那张纸放下，压平。）不是我一个人经手的。总管亲自来的。（他往门口看了一眼。）条子上押着王印，印泥还湿着。\n（停了一会儿。）他要的是二十一年前那三个月。我给了他。（他抬起眼看你。）给完我才想——我为什么要给。条子是押了印的；可年志不出这间屋子，也是规矩。"
+        },
+        {
+          "now": "knows(player, secret:chronicle_gone)"
+        }
+      ]
+    },
+    {
+      "id": "chronicle_the_monk_relents_when_you_come_back",
+      "meaning": "他推回一句「我查过」之后，玩家带着一样凭据（抄过的年志 / 那一页 / 小蒂描的那半行 / 那张干纸 / 已经听过年志被谁拿走）回来再问一遍：他肯多说一句——年志少了三个月，是他查的时候看见的",
+      "who": "char:cathedral_monk",
+      "when": {
+        "heard": "{ask: knows(char:cathedral_monk, $secret)}"
+      },
+      "if": [
+        {
+          "fact": "answered_off_limits($self)"
+        },
+        {
+          "any": [
+            {
+              "fact": "read(player, item:old_chronicle)"
+            },
+            {
+              "fact": "you_read_about_the_kings_prayer(player)"
+            },
+            {
+              "fact": "you_know_the_blurred_line(player)"
+            },
+            {
+              "fact": "holder(item:dry_sheet, player)"
+            },
+            {
+              "fact": "knows(player, secret:chronicle_gone)"
+            }
+          ]
+        },
+        {
+          "fact": "not chronicle_the_monk_opened_the_ledger(player)"
+        }
+      ],
+      "then": [
+        {
+          "say": "{tell: not knows(char:cathedral_monk, $secret)}",
+          "to": "player",
+          "text": "（他把笔搁下，先看你，再看门口。）上回我推回去了。我说「记录里没有这一条」——那是实话，我查过。（他把手按在书脊上。）查的时候，我翻见一处不对：大旱那一年，年志少了三个月，三页。不是我撕的。\n（停了一会儿。）你回来问第二遍，我才敢说这一句。头一遍来问的人，多半是来拿东西的。"
+        },
+        {
+          "now": "knows(player, secret:missing_records)"
+        },
+        {
+          "now": "chronicle_the_monk_opened_the_ledger(player)"
         }
       ]
     }

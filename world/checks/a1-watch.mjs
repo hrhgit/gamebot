@@ -11,6 +11,7 @@
 // 这条检查不看规则文件长什么样，只看玩家真走的时候话说不说得出口、每条路是不是都走得通。
 import { createGame } from '../engine/game.mjs'
 import { PLAYER, setValueFact } from '../engine/model.mjs'
+import { openGame } from './kit/index.mjs'
 
 const game = await createGame()
 const problems = []
@@ -312,18 +313,123 @@ console.log(`一、面包与开口：${has(state, 'watchman_told_you_the_water')
   const talk = choices(s).find(choice => String(choice.label) === '跟门房说一声')
   if (!talk) problems.push('十二：教堂门前没有「跟门房说一声」')
   else {
-    const answer = game.handle({ op: 'choose', state: s, choice: talk.id, want: 'failure' })
-    if (!has(answer.state, 'castle_gate_passed')) problems.push('十二：门房那一档说崩了，门没有放人（查原因阶段回不了城堡）')
-    const north = choices(answer.state).find(choice => String(choice.label) === '往北走')
-    if (!north) problems.push('十二：门放了人，可往北走这一步没有')
-    else {
-      const walked = choose(answer.state, '往北走')
-      if (!has(walked.state, 'at(player, loc:castle_outer)')) problems.push('十二：门放了人，往北还是没进外庭')
-      console.log(`十二、门房说崩了也进得去城堡：${has(walked.state, 'at(player, loc:castle_outer)') ? '走通' : '没走通'}`)
+    const kit = await openGame()
+    const start = kit.restore({ format: 1, fainted: false, data: game.get(s) })
+    for (const want of ['success', 'partial', 'failure']) {
+      const answer = kit.select(start, '跟门房说一声', { want })
+      const facts = kit.view(answer.state).facts
+      if (facts.includes('likes(char:ferryman, player)')) problems.push('十二：门房放行改变了格里姆的好感')
+      if (!facts.includes('castle_gate_passed(player)')) problems.push('十二：门房没有放行')
+      if (facts.includes('seen_by_guards(player)') !== (want === 'partial')) problems.push('十二：门房放行时警戒状态和判定不符')
+      if (facts.includes('refused_at_gate(player)') !== (want === 'failure') ||
+          facts.includes('admitted_by_force(player)') !== (want === 'failure')) problems.push('十二：门房失败的警戒记录不符')
+      const walked = kit.select(answer.state, '往北走')
+      if (kit.view(walked.state).location !== 'loc:castle_outer') problems.push('十二：门放了人，往北还是没进外庭')
     }
+    console.log('十二、门房三档都可进城，留下各自的警戒记录。')
   }
 }
 
-console.log(problems.length ? `\n问题 ${problems.length} 条：` : '\n十二个走法都走得通：面包开口、说给总管、说给王后、拖着不管、不信你不开口、王后的话当钥匙、值夜室那张表三种变化、读过表的人不撞车、夜路的痕迹、门口那道闸门不死。')
+// 十三、三档值夜开场（r5 Ied0570ee、Ic343fd87）：按玩家已经知道什么分层，三档不能是同一句换个头。
+//   一档·不知道：给面包 → 他信你 → 他一口气把那夜说完（「值的岗」「洗脸」）。
+//   二档·知道水声这件事：玩家已经问过他「你知道寝宫里的水声吗」（knows 落下来，人还没信他）——他不再从头讲，
+//     改说没说过的那一半（「簿子上」「第三个名字」）。
+//   三档·知道他被人要求按手印并替他担了：总管的人给了他一张纸、队长翻本子说没有命令、他手没落下去——
+//     他掏出纸来给你看，只说纸和他那只手（「手印」「檐沟」）。
+//   判据两条一起用：文本互不相同，**而且是每一档的关键词只出现在自己那一档里**（只有一处不等不算）。
+{
+  const longestShared = (left, right) => {
+    let best = ''
+    const table = Array.from({ length: left.length + 1 }, () => new Array(right.length + 1).fill(0))
+    for (let i = 1; i <= left.length; i++) {
+      for (let j = 1; j <= right.length; j++) {
+        if (left[i - 1] !== right[j - 1]) continue
+        table[i][j] = table[i - 1][j - 1] + 1
+        if (table[i][j] > best.length) best = left.slice(i - table[i][j], i)
+      }
+    }
+    return best
+  }
+  const open = (extra, bread) => {
+    let s = startAtPost(23)
+    if (bread) s = giveBread(s)
+    const fresh = game.get(s)
+    for (const fact of extra) fresh.facts.push(fact)
+    s = game.add(fresh)
+    return greet(s, 'char:watchman')
+  }
+  // 只看他自己说的那一段（前面那句「你跟洛恩打招呼：……」不算他的话）
+  const hisPart = text => {
+    const found = /洛恩：「([\s\S]*?)」/.exec(String(text ?? ''))
+    return found ? found[1] : ''
+  }
+  const tiers = [
+    { name: '一档·不知道', facts: [], bread: true, anchors: ['值的岗', '洗脸'] },
+    { name: '二档·知道水声', facts: ['knows(player, secret:water_sound)'], bread: false, anchors: ['簿子上', '第三个名字'] },
+    { name: '三档·知道他被人要求按手印并替他担了', facts: [
+      'watchman_trusts_you(player)',
+      'watchman_told_you_the_water(player)',
+      'knows(player, secret:water_sound)',
+      'watchman_was_questioned(player)',
+      'watch_he_said_what_it_cost_him(player)',
+      'watch_he_was_told_to_sign(player)',
+      'the_captain_says_there_is_no_order(player)',
+      'loren_kept_his_hand_off_the_paper(player)',
+    ], bread: false, anchors: ['手印', '檐沟'] },
+  ]
+  const said = tiers.map(tier => {
+    const step = open(tier.facts, tier.bread)
+    return { ...tier, text: hisPart(step.text) }
+  })
+  for (const item of said) {
+    if (!item.text) problems.push(`十三：${item.name} 那句值夜开场没有说出来（屏幕上没有他的话）`)
+  }
+  for (let i = 0; i < said.length; i++) {
+    for (let j = i + 1; j < said.length; j++) {
+      if (said[i].text && said[i].text === said[j].text) {
+        problems.push(`十三：${said[i].name} 和 ${said[j].name} 说出来的是同一句`)
+      }
+    }
+  }
+  for (const item of said) {
+    for (const word of item.anchors) {
+      if (!item.text.includes(word)) problems.push(`十三：${item.name} 那句里没有自己的关键词「${word}」`)
+    }
+    for (const other of said) {
+      if (other === item) continue
+      for (const word of other.anchors) {
+        if (item.text.includes(word)) problems.push(`十三：${item.name} 那句里出现了 ${other.name} 的关键词「${word}」——三档不是三档`)
+      }
+    }
+  }
+  const shared = said.flatMap((item, i) => said.slice(i + 1).map(other => longestShared(item.text, other.text)))
+  console.log(`十三、三档值夜开场：${said.map(item => `${item.name}（${item.text.length} 字，关键词 ${item.anchors.join('/')}）`).join('；')}；两两最长共用片段 ${shared.map(text => `「${text}」`).join('、')}`)
+}
+
+// 十四、天亮之后从值夜室下来、手上没有队长的本子：长凳还横着，玩家从门口就知道「等天黑就能上去」
+//     （r5 I72486044、I6e133101；另一半"白天为什么查本子"在 branch_queen.json 的削木头人那条里）
+{
+  let s = game.newGame(24)
+  s = teleport(s, 'loc:castle_tower_stairs')
+  for (let i = 0; i < 40 && !has(s, 'night(world)'); i++) s = choose(s, 'wait').state
+  if (!has(s, 'night(world)')) problems.push('十四：等到不了夜里')
+  else {
+    s = choose(s, '往北走').state
+    if (!has(s, 'at(player, loc:night_room)')) problems.push('十四：夜里上不去值夜室')
+    for (let i = 0; i < 60 && has(s, 'night(world)'); i++) s = choose(s, 'wait').state
+    if (has(s, 'night(world)')) problems.push('十四：天一直不亮')
+    const down = choose(s, '往南走')
+    const text = String(down.text ?? '')
+    if (!has(down.state, 'the_bench_told_you_to_wait')) problems.push('十四：天亮下来，长凳那边没有留下「等到夜里」这句话')
+    // 只看那一句自己（整屏里别处也可能出现「夜」「黑」——不能拿整屏当真）。
+    if (!text.includes('这张凳子') || !text.includes('天黑')) {
+      problems.push(`十四：天亮下来，屏幕上没说清「这张凳子天黑才搬」：${text.split('\n').slice(0, 4).join(' ')}`)
+    }
+    const stated = has(down.state, 'the_bench_told_you_to_wait') && text.includes('这张凳子') && text.includes('天黑')
+    console.log(`十四、天亮下来没拿本子：${stated ? '走通' : '没走通'}（长凳「天黑才搬」）`)
+  }
+}
+
+console.log(problems.length ? `\n问题 ${problems.length} 条：` : '\n十四个走法都走得通：面包开口、说给总管、说给王后、拖着不管、不信你不开口、王后的话当钥匙、值夜室那张表三种变化、读过表的人不撞车、夜路的痕迹、门口那道闸门不死、三档值夜开场分得开、天亮下来知道等天黑。')
 for (const problem of problems) console.log(`  · ${problem}`)
 process.exitCode = problems.length ? 1 : 0

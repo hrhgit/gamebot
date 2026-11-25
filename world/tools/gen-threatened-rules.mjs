@@ -6,7 +6,8 @@
 //
 //   node tools/gen-threatened-rules.mjs
 
-import { readFileSync, writeFileSync } from 'node:fs'
+import { readFileSync } from 'node:fs'
+import { writeJsonAtomic } from './write-json.mjs'
 
 const examples = JSON.parse(readFileSync(new URL('../content/voice_examples.json', import.meta.url), 'utf8'))
 const lines = examples.threatened ?? {}
@@ -37,5 +38,5 @@ for (const [id, line] of Object.entries(lines)) {
   if (index >= 0) { doc.rules[index] = rule; updated++ } else { doc.rules.push(rule); added++ }
 }
 
-writeFileSync(path, JSON.stringify(doc, null, 2) + '\n')
+writeJsonAtomic(path, doc)
 console.log(`新增 ${added} 条，更新 ${updated} 条，共 ${doc.rules.length} 条规则。`)

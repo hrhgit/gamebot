@@ -1395,7 +1395,7 @@
       "then": [
         {
           "say": "{answer: not knows($self, $secret)}",
-          "text": "（他没有接你这句话。）你问的这些，有的我管不着，有的我不想管。"
+          "text": "（她没有接你这句话。）你问的这些，有的我管不着，有的我不想管。"
         }
       ]
     },
@@ -1439,7 +1439,7 @@
       "then": [
         {
           "say": "{answer: not knows($self, $secret)}",
-          "text": "（他没有接你这句话。）你问的这些，有的我管不着，有的我不想管。"
+          "text": "（她没有接你这句话。）你问的这些，有的我管不着，有的我不想管。"
         }
       ]
     },
@@ -1461,7 +1461,7 @@
       "then": [
         {
           "say": "{answer: not knows($self, $secret)}",
-          "text": "（他没有接你这句话。）你问的这些，有的我管不着，有的我不想管。"
+          "text": "（她没有接你这句话。）你问的这些，有的我管不着，有的我不想管。"
         }
       ]
     },
@@ -1549,7 +1549,7 @@
       "then": [
         {
           "say": "{answer: not knows($self, $secret)}",
-          "text": "（他没有接你这句话。）你问的这些，有的我管不着，有的我不想管。"
+          "text": "（它没有接你这句话。）你问的这些，有的我管不着，有的我不想管。"
         }
       ]
     },
@@ -1571,7 +1571,7 @@
       "then": [
         {
           "say": "{answer: not knows($self, $secret)}",
-          "text": "（他没有接你这句话。）你问的这些，有的我管不着，有的我不想管。"
+          "text": "（她没有接你这句话。）你问的这些，有的我管不着，有的我不想管。"
         }
       ]
     },
@@ -1681,7 +1681,7 @@
       "then": [
         {
           "say": "{answer: not knows($self, $secret)}",
-          "text": "（他没有接你这句话。）你问的这些，有的我管不着，有的我不想管。"
+          "text": "（她没有接你这句话。）你问的这些，有的我管不着，有的我不想管。"
         }
       ]
     },
@@ -1703,7 +1703,7 @@
       "then": [
         {
           "say": "{answer: not knows($self, $secret)}",
-          "text": "（他没有接你这句话。）你问的这些，有的我管不着，有的我不想管。"
+          "text": "（她没有接你这句话。）你问的这些，有的我管不着，有的我不想管。"
         }
       ]
     },
@@ -1747,7 +1747,7 @@
       "then": [
         {
           "say": "{answer: not knows($self, $secret)}",
-          "text": "（他没有接你这句话。）你问的这些，有的我管不着，有的我不想管。"
+          "text": "（它没有接你这句话。）你问的这些，有的我管不着，有的我不想管。"
         }
       ]
     },
@@ -1791,7 +1791,7 @@
       "then": [
         {
           "say": "{answer: not knows($self, $secret)}",
-          "text": "（他没有接你这句话。）你问的这些，有的我管不着，有的我不想管。"
+          "text": "（她没有接你这句话。）你问的这些，有的我管不着，有的我不想管。"
         }
       ]
     },
@@ -1945,7 +1945,7 @@
       "then": [
         {
           "say": "{answer: not knows($self, $secret)}",
-          "text": "（他没有接你这句话。）你问的这些，有的我管不着，有的我不想管。"
+          "text": "（它没有接你这句话。）你问的这些，有的我管不着，有的我不想管。"
         }
       ]
     },
@@ -1989,7 +1989,7 @@
       "then": [
         {
           "say": "{answer: not knows($self, $secret)}",
-          "text": "（他没有接你这句话。）你问的这些，有的我管不着，有的我不想管。"
+          "text": "（她没有接你这句话。）你问的这些，有的我管不着，有的我不想管。"
         }
       ]
     },
@@ -2077,7 +2077,7 @@
       "then": [
         {
           "say": "{answer: not knows($self, $secret)}",
-          "text": "（他没有接你这句话。）你问的这些，有的我管不着，有的我不想管。"
+          "text": "（她没有接你这句话。）你问的这些，有的我管不着，有的我不想管。"
         }
       ]
     },
@@ -2209,7 +2209,7 @@
       "then": [
         {
           "say": "{answer: not knows($self, $secret)}",
-          "text": "（他没有接你这句话。）你问的这些，有的我管不着，有的我不想管。"
+          "text": "（她没有接你这句话。）你问的这些，有的我管不着，有的我不想管。"
         }
       ]
     },
@@ -2275,7 +2275,7 @@
       "then": [
         {
           "say": "{answer: not knows($self, $secret)}",
-          "text": "（他没有接你这句话。）你问的这些，有的我管不着，有的我不想管。"
+          "text": "（她没有接你这句话。）你问的这些，有的我管不着，有的我不想管。"
         }
       ]
     },
@@ -2341,7 +2341,7 @@
       "then": [
         {
           "say": "{answer: not knows($self, $secret)}",
-          "text": "（他没有接你这句话。）你问的这些，有的我管不着，有的我不想管。"
+          "text": "（她没有接你这句话。）你问的这些，有的我管不着，有的我不想管。"
         }
       ]
     },
@@ -2363,7 +2363,7 @@
       "then": [
         {
           "say": "{answer: not knows($self, $secret)}",
-          "text": "（他没有接你这句话。）你问的这些，有的我管不着，有的我不想管。"
+          "text": "（她没有接你这句话。）你问的这些，有的我管不着，有的我不想管。"
         }
       ]
     },
@@ -2822,7 +2822,7 @@
       "then": [
         {
           "say": "{answer: not knows(char:watchman, secret:water_sound)}",
-          "text": "封了。说是御医的意思。……御医从来没说过这话。"
+          "text": "那晚是我值的岗。我听见寝宫里有水声。可那屋子没有水。第二天总管就把那一层封了。"
         },
         {
           "say": "{tell: fears(char:watchman, char:steward)}"
@@ -2888,7 +2888,7 @@
       "then": [
         {
           "say": "{answer: denied(char:queen, secret:kings_last_words)}",
-          "text": "他最后一句话是对我说的。他说「别让人上去」。我照办了。"
+          "text": "我知道他睡下之前跟我说了什么。我只跟一个人说过，现在不会跟第二个说。"
         },
         {
           "say": "{tell: wants(char:queen, mood:silence)}"
@@ -3051,7 +3051,7 @@
       "then": [
         {
           "say": "{answer grin: knows(char:witch, secret:lake_bargain)}",
-          "text": "那不是交易，是征收。你以为你在跟它谈，其实你在被它记账。"
+          "text": "二十一年前有人在湖边做了个交易。做交易的人把'一人不得醒'看成了'一人应睡'。这就是他们那种人的毛病——字没看全就按了手印。"
         },
         {
           "say": "{tell: wants(char:witch, item:silver_ring)}"
@@ -3104,7 +3104,7 @@
       "then": [
         {
           "say": "{answer: knows(char:lake_keeper, secret:ring_below)}",
-          "text": "戒指在湖底。二十一年了，一直在。它会自己找上来——我没见过，但我知道它会。"
+          "text": "它收东西。收进去的，它都留着。九年了，有一件一直没被取走。……你别问我是什么。"
         },
         {
           "say": "{tell: fears(char:lake_keeper, char:lake_spirit)}"
@@ -3121,7 +3121,7 @@
       "then": [
         {
           "say": "{answer: wants(char:lake_spirit, item:silver_ring)}",
-          "text": "他来了。他放下了。我收下了。"
+          "text": "换过。他还欠着。"
         }
       ]
     },
@@ -3206,7 +3206,7 @@
       "then": [
         {
           "say": "{tell laugh: $what}",
-          "text": "（他站起来了，比坐着的时候大一倍。）你说什么？……小东西！你打我？我把你扔河里！扔河里！"
+          "text": "（它站起来了，比坐着的时候大一倍。）你说什么？……小东西！你打我？我把你扔河里！扔河里！"
         },
         {
           "now": "feels($self, mood:happy)"
@@ -3277,22 +3277,6 @@
         {
           "say": "{tell: is(char:bridge_troll, role:troll)}",
           "text": "三年了！谁过桥，谁给东西！"
-        }
-      ]
-    },
-    {
-      "id": "monk_irma_admits_the_pages_were_taken",
-      "meaning": "修士伊尔玛认下年志那三页被人拿走了，但只肯说是总管的人",
-      "who": "char:cathedral_monk",
-      "when": {
-        "heard": "{ask: knows(char:cathedral_monk, secret:chronicle_gone)}"
-      },
-      "then": [
-        {
-          "say": "{answer: knows(char:cathedral_monk, secret:chronicle_gone)}"
-        },
-        {
-          "say": "{tell: fears(char:cathedral_monk, char:steward)}"
         }
       ]
     },
@@ -3596,7 +3580,7 @@
       "then": [
         {
           "say": "{answer: knows(char:deserter, secret:seven_witnesses)}",
-          "text": "七个人。我数过。后来死的死、走的走，现在大概就剩我一个。"
+          "text": "洞里有块石板，是我刻的。我刻的时候想，总得有人记得。……最后一行我凿断了。"
         },
         {
           "say": "{tell: fears(char:deserter, char:steward)}"
@@ -3713,6 +3697,31 @@
         {
           "say": "{agree nod: $what}",
           "text": "上回你帮过我。这回算我的。"
+        }
+      ]
+    },
+    {
+      "id": "maid_returns_a_gift_she_still_holds",
+      "who": "char:maid",
+      "when": {
+        "heard": "{request: $self: give(to=$speaker, thing=$thing)}"
+      },
+      "if": [
+        {
+          "fact": "holder($thing, $self)"
+        },
+        {
+          "remembers": "$speaker: give(to=$self, thing=$thing)"
+        }
+      ],
+      "then": [
+        {
+          "say": "{agree nod: $self: give(to=$speaker, thing=$thing)}",
+          "text": "上回你帮过我。这回算我的。"
+        },
+        {
+          "do": "$self: give(to=$speaker, thing=$thing)",
+          "silent": true
         }
       ]
     },
@@ -4047,7 +4056,7 @@
       "then": [
         {
           "say": "{answer sigh: knows(char:old_priest, secret:lake_bargain)}",
-          "text": "水要东西，人要水。写下那一笔的时候，两边都以为是暂时的。……二十年了。"
+          "text": "我知道。我知道得太多了。你要我说哪一件？……不，你先说，你为什么要问。"
         },
         {
           "say": "{tell: wants(char:old_priest, item:silver_ring)}"
@@ -4142,7 +4151,7 @@
       "then": [
         {
           "say": "{answer grin: knows(char:witch, secret:ritual_cure)}",
-          "text": "那条船啊。前天夜里沉的，人自己上来的，三个，往北走了。灯是他们留的——留着，就还有人回来取。"
+          "text": "拿东西换来的，就得拿东西换回去。还得是对的那样、对的地方、对的时辰。这三样我一次只说一样。"
         },
         {
           "say": "{tell: wants(char:witch, item:silver_ring)}"
@@ -5185,7 +5194,7 @@
       "then": [
         {
           "say": "{answer: denied(char:maid, secret:kings_last_words)}",
-          "text": "我不能说。（她低下头。）……您去问夫人吧。她比我清楚，也比我敢说。"
+          "text": "我不能说。……我只能说，国王睡下那天晚上，夫人一夜没吹蜡烛。"
         },
         {
           "say": "{tell: fears(char:maid, char:queen)}"
@@ -5884,7 +5893,7 @@
       "then": [
         {
           "say": "{answer nod: knows(char:old_soldier, secret:lake_bargain)}",
-          "text": "我知道那一年水边上有人。我们不许往那边去，命令说那是\"军务\"。军务二十年没打完。"
+          "text": "我见过那个东西。在静湖边上，白的，站着，不动。我到现在也不敢说那是个人。"
         },
         {
           "now": "knows(player, secret:kings_sleep)"
@@ -5928,7 +5937,7 @@
       "then": [
         {
           "say": "{answer nod: knows(char:lake_keeper, secret:lake_bargain)}",
-          "text": "那年秋天。他们抬着东西来，摆在那块平石上。我在岸上看着，一句话都没敢说。"
+          "text": "二十一年前那件事，不是我这一辈的。我只知道它从那以后就一直在这儿。"
         },
         {
           "now": "knows(player, secret:kings_sleep)"
@@ -8399,7 +8408,7 @@
       "then": [
         {
           "say": "{answer nod: knows($self, $secret)}",
-          "text": "那条船啊。前天夜里沉的，人自己上来的，三个，往北走了。灯是他们留的——留着，就还有人回来取。"
+          "text": "拿东西换来的，就得拿东西换回去。还得是对的那样、对的地方、对的时辰。这三样我一次只说一样。"
         },
         {
           "now": "knows(player, $secret)"
@@ -8424,7 +8433,7 @@
       "then": [
         {
           "say": "{answer nod: knows($self, $secret)}",
-          "text": "二十一年前那件事，不是我这一辈的。我只知道它从那以后就一直在这儿。"
+          "text": "它收东西。收进去的，它都留着。九年了，有一件一直没被取走。……你别问我是什么。"
         },
         {
           "now": "knows(player, $secret)"
@@ -8449,7 +8458,7 @@
       "then": [
         {
           "say": "{answer nod: knows($self, $secret)}",
-          "text": "有。收着。还回来就放。"
+          "text": "换过。他还欠着。"
         },
         {
           "now": "knows(player, $secret)"
@@ -8499,7 +8508,7 @@
       "then": [
         {
           "say": "{answer nod: knows($self, $secret)}",
-          "text": "打完了才知道，我们打那一仗，是为了让一个人去湖边跪一夜。那年我二十二。"
+          "text": "我见过那个东西。在静湖边上，白的，站着，不动。我到现在也不敢说那是个人。"
         },
         {
           "now": "knows(player, $secret)"
@@ -8524,7 +8533,7 @@
       "then": [
         {
           "say": "{answer nod: knows($self, $secret)}",
-          "text": "我们从王的帐篷里出来，谁都没说话。后来他们一个个都不在了，死的不明不白。我就跑了。"
+          "text": "洞里有块石板，是我刻的。我刻的时候想，总得有人记得。……最后一行我凿断了。"
         },
         {
           "now": "knows(player, $secret)"
@@ -8674,7 +8683,7 @@
       "then": [
         {
           "say": "{answer nod: knows($self, $secret)}",
-          "text": "封了。说是御医的意思。……御医从来没说过这话。"
+          "text": "那晚是我值的岗。我听见寝宫里有水声。可那屋子没有水。第二天总管就把那一层封了。"
         },
         {
           "now": "knows(player, $secret)"
@@ -13127,7 +13136,7 @@
         {
           "say": "{tell: feels($self, $mood)}",
           "to": "$who",
-          "text": "他用一块石头磨一根木棒，磨得很慢，木棒已经亮得反光。",
+          "text": "它用一块石头磨一根木棒，磨得很慢，木棒已经亮得反光。",
           "narration": true
         },
         {
@@ -14485,11 +14494,11 @@
       "meaning": "收到东西时怎么道谢：谢谢！这个……真的给我？（说完就咬了一口）",
       "who": "char:child_ti",
       "when": {
-        "saw": "$who: give(to=$self, thing=$thing)"
+        "saw": "$who: give(to=$self, thing=item:bread)"
       },
       "then": [
         {
-          "say": "{thank smile: $who: give(to=$self, thing=$thing)}",
+          "say": "{thank smile: $who: give(to=$self, thing=item:bread)}",
           "to": "$who",
           "text": "谢谢！这个……真的给我？（说完就咬了一口）"
         }
@@ -14497,16 +14506,21 @@
     },
     {
       "id": "thanks_ferryman_in_own_words",
-      "meaning": "收到东西时怎么道谢：……嗯。（他没有马上收起来，先在手心里掂了掂。）",
+      "meaning": "收到东西时怎么道谢：……嗯。（他没有马上收起来，先在手心里掂了掂。）够了。（他往船那边偏了偏头。）过去吧。船不稳，扶着边。",
       "who": "char:ferryman",
       "when": {
         "saw": "$who: give(to=$self, thing=$thing)"
       },
+      "if": [
+        {
+          "fact": "holder(item:coin, char:ferryman)"
+        }
+      ],
       "then": [
         {
           "say": "{thank smile: $who: give(to=$self, thing=$thing)}",
           "to": "$who",
-          "text": "……嗯。（他没有马上收起来，先在手心里掂了掂。）"
+          "text": "……嗯。（他没有马上收起来，先在手心里掂了掂。）够了。（他往船那边偏了偏头。）过去吧。船不稳，扶着边。"
         }
       ]
     },
@@ -14695,11 +14709,16 @@
       "meaning": "收到东西时怎么道谢：收下了。那两句我现在就说：拿东西换来的，得拿东西换回去；换回去的，得是它认得的那一件。（她把铜板丢进碗里，没再看。）剩下的你自己想，我不能替你想。",
       "who": "char:witch",
       "when": {
-        "saw": "$who: give(to=$self, thing=$thing)"
+        "saw": "$who: give(to=$self, thing=item:coin)"
       },
+      "if": [
+        {
+          "fact": "not witch_set_you_a_task(player)"
+        }
+      ],
       "then": [
         {
-          "say": "{thank smile: $who: give(to=$self, thing=$thing)}",
+          "say": "{thank smile: $who: give(to=$self, thing=item:coin)}",
           "to": "$who",
           "text": "收下了。那两句我现在就说：拿东西换来的，得拿东西换回去；换回去的，得是它认得的那一件。（她把铜板丢进碗里，没再看。）剩下的你自己想，我不能替你想。"
         }
@@ -17763,7 +17782,7 @@
       "then": [
         {
           "say": "{answer nod: knows($self, $secret)}",
-          "text": "井见底了。我小时候我爹说，这井是他爷爷那辈挖的，从来没见底过。今年见底了。"
+          "text": "三年了。第一年说忍忍，第二年卖了牛，今年连种都不种了。"
         },
         {
           "now": "knows(player, $secret)"
@@ -19226,31 +19245,18 @@
       "if": [
         {
           "fact": "knows($self, secret:kings_sleep)"
+        },
+        {
+          "fact": "not knows(player, secret:kings_sleep)"
         }
       ],
       "then": [
         {
           "say": "{answer: knows(char:royal_healer, secret:kings_sleep)}",
           "text": "我知道他不是病。（他把手在膝上按了按。）三十七天，脉没变过。（他忽然换了话题，像自己也没料到：）大旱那一年，年志缺了三个月。"
-        }
-      ]
-    },
-    {
-      "id": "knows_king_courier_about_castle_sealed",
-      "meaning": "被问到 secret:castle_sealed：封过四回。每一回的时辰我都记着，因为每一回我都在门外站着。",
-      "who": "char:king_courier",
-      "when": {
-        "heard": "{ask: knows(char:king_courier, secret:castle_sealed)}"
-      },
-      "if": [
+        },
         {
-          "fact": "knows($self, secret:castle_sealed)"
-        }
-      ],
-      "then": [
-        {
-          "say": "{answer: knows(char:king_courier, secret:castle_sealed)}",
-          "text": "封过四回。每一回的时辰我都记着，因为每一回我都在门外站着。"
+          "now": "knows(player, secret:kings_sleep)"
         }
       ]
     },
@@ -19264,126 +19270,18 @@
       "if": [
         {
           "fact": "knows($self, secret:kings_sleep)"
+        },
+        {
+          "fact": "not knows(player, secret:kings_sleep)"
         }
       ],
       "then": [
         {
           "say": "{answer: knows(char:pilgrim, secret:kings_sleep)}",
           "text": "我不知道他为什么睡。我跪在这儿，是因为我兄弟说家里的老神父从王城回来以后就不一样了。"
-        }
-      ]
-    },
-    {
-      "id": "knows_pilgrim_about_priest_changed",
-      "meaning": "被问到 secret:priest_changed：他以前讲经，讲得整条街都听得见。现在他只在祭坛底下坐着。我去问过他一次，他说「你回去吧」。",
-      "who": "char:pilgrim",
-      "when": {
-        "heard": "{ask: knows(char:pilgrim, secret:priest_changed)}"
-      },
-      "if": [
+        },
         {
-          "fact": "knows($self, secret:priest_changed)"
-        }
-      ],
-      "then": [
-        {
-          "say": "{answer: knows(char:pilgrim, secret:priest_changed)}",
-          "text": "他以前讲经，讲得整条街都听得见。现在他只在祭坛底下坐着。我去问过他一次，他说「你回去吧」。"
-        }
-      ]
-    },
-    {
-      "id": "knows_lake_spirit_about_ring_below",
-      "meaning": "被问到 secret:ring_below：还在。还没到。",
-      "who": "char:lake_spirit",
-      "when": {
-        "heard": "{ask: knows(char:lake_spirit, secret:ring_below)}"
-      },
-      "if": [
-        {
-          "fact": "knows($self, secret:ring_below)"
-        }
-      ],
-      "then": [
-        {
-          "say": "{answer: knows(char:lake_spirit, secret:ring_below)}",
-          "text": "还在。还没到。"
-        }
-      ]
-    },
-    {
-      "id": "knows_swamp_frog_about_lake_bargain",
-      "meaning": "被问到 secret:lake_bargain：呱。泥里也有。泥说那年水是甜的，后来不甜了。",
-      "who": "char:swamp_frog",
-      "when": {
-        "heard": "{ask: knows(char:swamp_frog, secret:lake_bargain)}"
-      },
-      "if": [
-        {
-          "fact": "knows($self, secret:lake_bargain)"
-        }
-      ],
-      "then": [
-        {
-          "say": "{answer: knows(char:swamp_frog, secret:lake_bargain)}",
-          "text": "呱。泥里也有。泥说那年水是甜的，后来不甜了。"
-        }
-      ]
-    },
-    {
-      "id": "knows_waiting_woman_about_boats_stopped",
-      "meaning": "被问到 secret:boats_stopped：船不是没船，是不许开。往上走的那三条，一夜之间全停了。",
-      "who": "char:waiting_woman",
-      "when": {
-        "heard": "{ask: knows(char:waiting_woman, secret:boats_stopped)}"
-      },
-      "if": [
-        {
-          "fact": "knows($self, secret:boats_stopped)"
-        }
-      ],
-      "then": [
-        {
-          "say": "{answer: knows(char:waiting_woman, secret:boats_stopped)}",
-          "text": "船不是没船，是不许开。往上走的那三条，一夜之间全停了。"
-        }
-      ]
-    },
-    {
-      "id": "knows_watchman_about_castle_sealed",
-      "meaning": "被问到 secret:castle_sealed：（他先看了两边。）封过四回。第一回我还没来。第四回我值岗，那天没有人上楼。",
-      "who": "char:watchman",
-      "when": {
-        "heard": "{ask: knows(char:watchman, secret:castle_sealed)}"
-      },
-      "if": [
-        {
-          "fact": "knows($self, secret:castle_sealed)"
-        }
-      ],
-      "then": [
-        {
-          "say": "{answer: knows(char:watchman, secret:castle_sealed)}",
-          "text": "（他先看了两边。）封过四回。第一回我还没来。第四回我值岗，那天没有人上楼。"
-        }
-      ]
-    },
-    {
-      "id": "knows_steward_about_castle_sealed",
-      "meaning": "被问到 secret:castle_sealed：顶层封了四回，每一次都有文书。文书上写的理由都不一样，而每一次的理由都成立。",
-      "who": "char:steward",
-      "when": {
-        "heard": "{ask: knows(char:steward, secret:castle_sealed)}"
-      },
-      "if": [
-        {
-          "fact": "knows($self, secret:castle_sealed)"
-        }
-      ],
-      "then": [
-        {
-          "say": "{answer: knows(char:steward, secret:castle_sealed)}",
-          "text": "顶层封了四回，每一次都有文书。文书上写的理由都不一样，而每一次的理由都成立。"
+          "now": "knows(player, secret:kings_sleep)"
         }
       ]
     },
@@ -19467,7 +19365,7 @@
       "then": [
         {
           "say": "{tell wave: $what}",
-          "text": "（他没有回头。）走了好。桥上不留人。"
+          "text": "（它没有回头。）走了好。桥上不留人。"
         }
       ]
     },
@@ -20206,7 +20104,7 @@
       "then": [
         {
           "say": "{answer nod: knows($self, $secret)}",
-          "text": "那一层封了。我们城门这边管不着，可送饭的从我们这儿过，回来的时候碗是空的，人不说话。"
+          "text": "东门没人看着。这话我说了两回了——你想想为什么一个门没人看。"
         },
         {
           "now": "knows(player, $secret)"
@@ -20403,12 +20301,18 @@
       "if": [
         {
           "fact": "knows($self, secret:leaving_today)"
+        },
+        {
+          "fact": "not knows(player, secret:leaving_today)"
         }
       ],
       "then": [
         {
           "say": "{answer: knows(char:smith, secret:leaving_today)}",
           "text": "他把锄头卖给我了，三把，一把五个铜板。……我给了他十个。（她把手上的活停了。）那玩意儿我这儿有二十把。"
+        },
+        {
+          "now": "knows(player, secret:leaving_today)"
         }
       ]
     },
@@ -20422,12 +20326,18 @@
       "if": [
         {
           "fact": "knows($self, secret:leaving_today)"
+        },
+        {
+          "fact": "not knows(player, secret:leaving_today)"
         }
       ],
       "then": [
         {
           "say": "{answer: knows(char:innkeeper, secret:leaving_today)}",
           "text": "老周今天走。他欠我三顿饭钱，我没要。要了也没用——他要走的那条路上，一顿饭要三个铜板。"
+        },
+        {
+          "now": "knows(player, secret:leaving_today)"
         }
       ]
     },
@@ -20474,20 +20384,6 @@
       ]
     },
     {
-      "id": "line_child_ti_被问到夜里河边的东西_305",
-      "meaning": "被问到夜里河边的东西：我听见了！咔哧咔哧的，跟涨水一样，可河根本没那么涨。第二天我去看，沙上有一行赤脚的印子，往水里走，没有出来的。我跟娘说，娘说我把狗叫听成脚步声了。",
-      "who": "char:child_ti",
-      "when": {
-        "heard": "{ask: knows(char:child_ti, secret:night_walker)}"
-      },
-      "then": [
-        {
-          "say": "{answer nod: knows(char:child_ti, secret:night_walker)}",
-          "text": "我告诉你，告示上写的不是真的。我不认得字，可我知道。"
-        }
-      ]
-    },
-    {
       "id": "line_child_ti_praise_887",
       "meaning": "被夸奖：我早就知道你聪明，你看人的样子跟别人不一样。",
       "who": "char:child_ti",
@@ -20512,20 +20408,6 @@
         {
           "say": "{answer: not knows(player, secret:lake_bargain)}",
           "text": "（他停了很久）那个地方……你从哪里听来的？"
-        }
-      ]
-    },
-    {
-      "id": "line_bridge_troll_被问到旧事_36",
-      "meaning": "被问到旧事：老事！很久以前！那时候桥上还有旗！后来没了！",
-      "who": "char:bridge_troll",
-      "when": {
-        "heard": "{ask: knows(char:bridge_troll, secret:bridge_toll)}"
-      },
-      "then": [
-        {
-          "say": "{answer nod: knows(char:bridge_troll, secret:bridge_toll)}",
-          "text": "过去了！车过去了！人没等！后面那个人喊！没人回头！"
         }
       ]
     },
@@ -20596,50 +20478,6 @@
         {
           "say": "{answer: feels(char:lake_girl, mood:lonely)}",
           "text": "九年。我数得清。你在外面也数得清吗？"
-        }
-      ]
-    },
-    {
-      "id": "line_leaving_man_know_84",
-      "meaning": "问知不知道某件事（收成）：三年了。第一年说忍忍，第二年卖了牛，今年连种都不种了。",
-      "who": "char:leaving_man",
-      "when": {
-        "heard": "{ask: knows(char:leaving_man, secret:village_failing)}"
-      },
-      "then": [
-        {
-          "say": "{answer nod: knows(char:leaving_man, secret:village_failing)}",
-          "text": "井见底了。我小时候我爹说，这井是他爷爷那辈挖的，从来没见底过。今年见底了。"
-        },
-        {
-          "now": "knows(player, secret:village_failing)"
-        }
-      ],
-      "if": [
-        {
-          "fact": "not knows(player, secret:village_failing)"
-        }
-      ]
-    },
-    {
-      "id": "line_gate_guard_know_847",
-      "meaning": "问知不知道某件事（东门）：东门没人看着。这话我说了两回了——你想想为什么一个门没人看。",
-      "who": "char:gate_guard",
-      "when": {
-        "heard": "{ask: knows(char:gate_guard, secret:gate_unwatched)}"
-      },
-      "then": [
-        {
-          "say": "{answer nod: knows(char:gate_guard, secret:gate_unwatched)}",
-          "text": "那一层封了。我们城门这边管不着，可送饭的从我们这儿过，回来的时候碗是空的，人不说话。"
-        },
-        {
-          "now": "knows(player, secret:gate_unwatched)"
-        }
-      ],
-      "if": [
-        {
-          "fact": "not knows(player, secret:gate_unwatched)"
         }
       ]
     },
@@ -24502,7 +24340,7 @@
         {
           "say": "{tell: $who: read(on=item:butcher_scale)}",
           "to": "$who",
-          "text": "（他把秤接过去，抹了一下背面。）我做这行三十年，那行字是我师父刻的。（他把秤放回去，没有再说。）",
+          "text": "（她把秤接过去，抹了一下背面。）我做这行三十年，那行字是我师父刻的。（她把秤放回去，没有再说。）",
           "narration": true
         },
         {
@@ -26024,7 +25862,7 @@
         {
           "say": "{tell nod: holder(item:reed_whistle, player)}",
           "to": "player",
-          "text": "（他盯着你手里那段苇子看了一会儿。）这是我做的。去年灌水的时候丢的。（他伸手又收回去。）不还也行。别在这儿吹——这声音会把泥里的东西叫上来。"
+          "text": "（它盯着你手里那段苇子看了一会儿。）这是我做的。去年灌水的时候丢的。（它伸手又收回去。）不还也行。别在这儿吹——这声音会把泥里的东西叫上来。"
         },
         {
           "now": "frog_saw_the_whistle($self)"
@@ -27177,7 +27015,7 @@
         {
           "say": "{greet nod: at(player, $place)}",
           "to": "$speaker",
-          "text": "（他没有站起来。）夜里也过桥？给东西。",
+          "text": "（它没有站起来。）夜里也过桥？给东西。",
           "narration": true
         }
       ]
@@ -27201,7 +27039,7 @@
         {
           "say": "{greet nod: at(player, $place)}",
           "to": "$speaker",
-          "text": "（他没有站起来。）夜里也过桥？给东西。",
+          "text": "（它没有站起来。）夜里也过桥？给东西。",
           "narration": true
         }
       ]
@@ -27225,7 +27063,7 @@
         {
           "say": "{greet nod: heading(player, $place)}",
           "to": "$speaker",
-          "text": "（他没有站起来。）夜里也过桥？给东西。",
+          "text": "（它没有站起来。）夜里也过桥？给东西。",
           "narration": true
         }
       ]
@@ -27249,7 +27087,7 @@
         {
           "say": "{greet nod: heading(player, $place)}",
           "to": "$speaker",
-          "text": "（他没有站起来。）夜里也过桥？给东西。",
+          "text": "（它没有站起来。）夜里也过桥？给东西。",
           "narration": true
         }
       ]
@@ -27273,7 +27111,7 @@
         {
           "say": "{greet nod: not at(player, $place)}",
           "to": "$speaker",
-          "text": "（他没有站起来。）夜里也过桥？给东西。",
+          "text": "（它没有站起来。）夜里也过桥？给东西。",
           "narration": true
         }
       ]
@@ -27297,7 +27135,7 @@
         {
           "say": "{greet nod: not at(player, $place)}",
           "to": "$speaker",
-          "text": "（他没有站起来。）夜里也过桥？给东西。",
+          "text": "（它没有站起来。）夜里也过桥？给东西。",
           "narration": true
         }
       ]
@@ -29061,6 +28899,1267 @@
         {
           "say": "{greet: at(player, $place)}",
           "text": "（她没有回头。）你今天来得早。船还是没来。"
+        }
+      ]
+    },
+    {
+      "id": "thanks_child_ti_in_own_words_bowl_of_stew",
+      "meaning": "收到东西时怎么道谢：谢谢！这个……真的给我？（说完就咬了一口）",
+      "who": "char:child_ti",
+      "when": {
+        "saw": "$who: give(to=$self, thing=item:bowl_of_stew)"
+      },
+      "then": [
+        {
+          "say": "{thank smile: $who: give(to=$self, thing=item:bowl_of_stew)}",
+          "to": "$who",
+          "text": "谢谢！这个……真的给我？（说完就咬了一口）"
+        }
+      ]
+    },
+    {
+      "id": "thanks_child_ti_in_own_words_half_bread",
+      "meaning": "收到东西时怎么道谢：谢谢！这个……真的给我？（说完就咬了一口）",
+      "who": "char:child_ti",
+      "when": {
+        "saw": "$who: give(to=$self, thing=item:half_bread)"
+      },
+      "then": [
+        {
+          "say": "{thank smile: $who: give(to=$self, thing=item:half_bread)}",
+          "to": "$who",
+          "text": "谢谢！这个……真的给我？（说完就咬了一口）"
+        }
+      ]
+    },
+    {
+      "id": "thanks_child_ti_in_own_words_apple",
+      "meaning": "收到东西时怎么道谢：谢谢！这个……真的给我？（说完就咬了一口）",
+      "who": "char:child_ti",
+      "when": {
+        "saw": "$who: give(to=$self, thing=item:apple)"
+      },
+      "then": [
+        {
+          "say": "{thank smile: $who: give(to=$self, thing=item:apple)}",
+          "to": "$who",
+          "text": "谢谢！这个……真的给我？（说完就咬了一口）"
+        }
+      ]
+    },
+    {
+      "id": "per_secret_innkeeper_caravan_lost",
+      "meaning": "被问到「secret:caravan_lost」这一件：商队？巴托说不知道。他说得太快了。你要是能问出一个准信儿，我这儿的酒你随便喝。",
+      "who": "char:innkeeper",
+      "when": {
+        "heard": "{ask: knows(char:innkeeper, secret:caravan_lost)}"
+      },
+      "if": [
+        {
+          "fact": "not knows(player, secret:caravan_lost)"
+        }
+      ],
+      "then": [
+        {
+          "say": "{answer nod: knows(char:innkeeper, secret:caravan_lost)}",
+          "text": "商队？巴托说不知道。他说得太快了。你要是能问出一个准信儿，我这儿的酒你随便喝。"
+        },
+        {
+          "now": "knows(player, secret:caravan_lost)"
+        }
+      ]
+    },
+    {
+      "id": "per_secret_child_ti_village_notice_lies",
+      "meaning": "被问到「secret:village_notice_lies」这一件：我告诉你，告示上写的不是真的。我不认得字，可我知道。",
+      "who": "char:child_ti",
+      "when": {
+        "heard": "{ask: knows(char:child_ti, secret:village_notice_lies)}"
+      },
+      "if": [
+        {
+          "fact": "not knows(player, secret:village_notice_lies)"
+        }
+      ],
+      "then": [
+        {
+          "say": "{answer nod: knows(char:child_ti, secret:village_notice_lies)}",
+          "text": "我告诉你，告示上写的不是真的。我不认得字，可我知道。"
+        },
+        {
+          "now": "knows(player, secret:village_notice_lies)"
+        }
+      ]
+    },
+    {
+      "id": "per_secret_child_ti_night_walker",
+      "meaning": "被问到「secret:night_walker」这一件：我听见了！咔哧咔哧的，跟涨水一样，可河根本没那么涨。第二天我去看，沙上有一行赤脚",
+      "who": "char:child_ti",
+      "when": {
+        "heard": "{ask: knows(char:child_ti, secret:night_walker)}"
+      },
+      "if": [
+        {
+          "fact": "not knows(player, secret:night_walker)"
+        }
+      ],
+      "then": [
+        {
+          "say": "{answer nod: knows(char:child_ti, secret:night_walker)}",
+          "text": "我听见了！咔哧咔哧的，跟涨水一样，可河根本没那么涨。第二天我去看，沙上有一行赤脚的印子，往水里走，没有出来的。我跟娘说，娘说我把狗叫听成脚步声了。"
+        },
+        {
+          "now": "knows(player, secret:night_walker)"
+        }
+      ]
+    },
+    {
+      "id": "per_secret_bridge_troll_bridge_toll",
+      "meaning": "被问到「secret:bridge_toll」这一件：过去了！车过去了！人没等！后面那个人喊！没人回头！",
+      "who": "char:bridge_troll",
+      "when": {
+        "heard": "{ask: knows(char:bridge_troll, secret:bridge_toll)}"
+      },
+      "if": [
+        {
+          "fact": "not knows(player, secret:bridge_toll)"
+        }
+      ],
+      "then": [
+        {
+          "say": "{answer nod: knows(char:bridge_troll, secret:bridge_toll)}",
+          "text": "过去了！车过去了！人没等！后面那个人喊！没人回头！"
+        },
+        {
+          "now": "knows(player, secret:bridge_toll)"
+        }
+      ]
+    },
+    {
+      "id": "per_secret_captain_order_book",
+      "meaning": "被问到「secret:order_book」这一件：我知道那层楼开过四次、封过四次。每一道命令的时辰都在我这儿。我什么也没说。",
+      "who": "char:captain",
+      "when": {
+        "heard": "{ask: knows(char:captain, secret:order_book)}"
+      },
+      "if": [
+        {
+          "fact": "not knows(player, secret:order_book)"
+        }
+      ],
+      "then": [
+        {
+          "say": "{answer nod: knows(char:captain, secret:order_book)}",
+          "text": "我知道那层楼开过四次、封过四次。每一道命令的时辰都在我这儿。我什么也没说。"
+        },
+        {
+          "now": "knows(player, secret:order_book)"
+        }
+      ]
+    },
+    {
+      "id": "per_secret_royal_healer_missing_records",
+      "meaning": "被问到「secret:missing_records」这一件：我知道他不是病。脉、息、温、色，三十七天一模一样。还有，大旱那一年的年志缺了三个",
+      "who": "char:royal_healer",
+      "when": {
+        "heard": "{ask: knows(char:royal_healer, secret:missing_records)}"
+      },
+      "if": [
+        {
+          "fact": "not knows(player, secret:missing_records)"
+        }
+      ],
+      "then": [
+        {
+          "say": "{answer nod: knows(char:royal_healer, secret:missing_records)}",
+          "text": "我知道他不是病。脉、息、温、色，三十七天一模一样。还有，大旱那一年的年志缺了三个月。"
+        },
+        {
+          "now": "knows(player, secret:missing_records)"
+        }
+      ]
+    },
+    {
+      "id": "per_secret_caravan_master_caravan_lost",
+      "meaning": "被问到「secret:caravan_lost」这一件：知道——不，我是说，我听说过这个人。你知道，跑货的人什么话最不好说？真话。我什么",
+      "who": "char:caravan_master",
+      "when": {
+        "heard": "{ask: knows(char:caravan_master, secret:caravan_lost)}"
+      },
+      "if": [
+        {
+          "fact": "not knows(player, secret:caravan_lost)"
+        }
+      ],
+      "then": [
+        {
+          "say": "{answer nod: knows(char:caravan_master, secret:caravan_lost)}",
+          "text": "知道——不，我是说，我听说过这个人。你知道，跑货的人什么话最不好说？真话。我什么都没答应他。"
+        },
+        {
+          "now": "knows(player, secret:caravan_lost)"
+        }
+      ]
+    },
+    {
+      "id": "per_secret_noble_steward_regent",
+      "meaning": "被问到「secret:steward_regent」这一件：总管想要那个位子——这是大厅里人人都知道的事。至于王后，她一个字也不说，你猜她为",
+      "who": "char:noble",
+      "when": {
+        "heard": "{ask: knows(char:noble, secret:steward_regent)}"
+      },
+      "if": [
+        {
+          "fact": "not knows(player, secret:steward_regent)"
+        }
+      ],
+      "then": [
+        {
+          "say": "{answer nod: knows(char:noble, secret:steward_regent)}",
+          "text": "总管想要那个位子——这是大厅里人人都知道的事。至于王后，她一个字也不说，你猜她为什么不说？"
+        },
+        {
+          "now": "knows(player, secret:steward_regent)"
+        }
+      ]
+    },
+    {
+      "id": "per_secret_kitchen_girl_steward_night_visits",
+      "meaning": "被问到「secret:steward_night_visits」这一件：（她压低声音）总管半夜会来，一个人，从小门进来，在楼梯口站很久。他以为没人看见。",
+      "who": "char:kitchen_girl",
+      "when": {
+        "heard": "{ask: knows(char:kitchen_girl, secret:steward_night_visits)}"
+      },
+      "if": [
+        {
+          "fact": "not knows(player, secret:steward_night_visits)"
+        }
+      ],
+      "then": [
+        {
+          "say": "{answer nod: knows(char:kitchen_girl, secret:steward_night_visits)}",
+          "text": "（她压低声音）总管半夜会来，一个人，从小门进来，在楼梯口站很久。他以为没人看见。我每天倒泔水。"
+        },
+        {
+          "now": "knows(player, secret:steward_night_visits)"
+        }
+      ]
+    },
+    {
+      "id": "per_secret_witch_ritual_cure",
+      "meaning": "被问到「secret:ritual_cure」这一件：拿东西换来的，就得拿东西换回去。还得是对的那样、对的地方、对的时辰。这三样我一次",
+      "who": "char:witch",
+      "when": {
+        "heard": "{ask: knows(char:witch, secret:ritual_cure)}"
+      },
+      "if": [
+        {
+          "fact": "not knows(player, secret:ritual_cure)"
+        }
+      ],
+      "then": [
+        {
+          "say": "{answer nod: knows(char:witch, secret:ritual_cure)}",
+          "text": "拿东西换来的，就得拿东西换回去。还得是对的那样、对的地方、对的时辰。这三样我一次只说一样。"
+        },
+        {
+          "now": "knows(player, secret:ritual_cure)"
+        }
+      ]
+    },
+    {
+      "id": "per_secret_witch_wreck_crew",
+      "meaning": "被问到「secret:wreck_crew」这一件：那条船啊。前天夜里沉的，人自己上来的，三个，往北走了。灯是他们留的——留着，就还",
+      "who": "char:witch",
+      "when": {
+        "heard": "{ask: knows(char:witch, secret:wreck_crew)}"
+      },
+      "if": [
+        {
+          "fact": "not knows(player, secret:wreck_crew)"
+        }
+      ],
+      "then": [
+        {
+          "say": "{answer nod: knows(char:witch, secret:wreck_crew)}",
+          "text": "那条船啊。前天夜里沉的，人自己上来的，三个，往北走了。灯是他们留的——留着，就还有人回来取。"
+        },
+        {
+          "now": "knows(player, secret:wreck_crew)"
+        }
+      ]
+    },
+    {
+      "id": "per_secret_ghost_soldier_barrow_battle",
+      "meaning": "被问到「secret:barrow_battle」这一件：王城的灯全亮着，可静湖那边没人。国王一个人往湖边走了，跟着一个白的东西。我看见了",
+      "who": "char:ghost_soldier",
+      "when": {
+        "heard": "{ask: knows(char:ghost_soldier, secret:barrow_battle)}"
+      },
+      "if": [
+        {
+          "fact": "not knows(player, secret:barrow_battle)"
+        }
+      ],
+      "then": [
+        {
+          "say": "{answer nod: knows(char:ghost_soldier, secret:barrow_battle)}",
+          "text": "王城的灯全亮着，可静湖那边没人。国王一个人往湖边走了，跟着一个白的东西。我看见了。我什么都没说。"
+        },
+        {
+          "now": "knows(player, secret:barrow_battle)"
+        }
+      ]
+    },
+    {
+      "id": "per_secret_old_soldier_barrow_battle",
+      "meaning": "被问到「secret:barrow_battle」这一件：打完了才知道，我们打那一仗，是为了让一个人去湖边跪一夜。那年我二十二。",
+      "who": "char:old_soldier",
+      "when": {
+        "heard": "{ask: knows(char:old_soldier, secret:barrow_battle)}"
+      },
+      "if": [
+        {
+          "fact": "not knows(player, secret:barrow_battle)"
+        }
+      ],
+      "then": [
+        {
+          "say": "{answer nod: knows(char:old_soldier, secret:barrow_battle)}",
+          "text": "打完了才知道，我们打那一仗，是为了让一个人去湖边跪一夜。那年我二十二。"
+        },
+        {
+          "now": "knows(player, secret:barrow_battle)"
+        }
+      ]
+    },
+    {
+      "id": "per_secret_deserter_barrow_battle",
+      "meaning": "被问到「secret:barrow_battle」这一件：我们从王的帐篷里出来，谁都没说话。后来他们一个个都不在了，死的不明不白。我就跑了",
+      "who": "char:deserter",
+      "when": {
+        "heard": "{ask: knows(char:deserter, secret:barrow_battle)}"
+      },
+      "if": [
+        {
+          "fact": "not knows(player, secret:barrow_battle)"
+        }
+      ],
+      "then": [
+        {
+          "say": "{answer nod: knows(char:deserter, secret:barrow_battle)}",
+          "text": "我们从王的帐篷里出来，谁都没说话。后来他们一个个都不在了，死的不明不白。我就跑了。"
+        },
+        {
+          "now": "knows(player, secret:barrow_battle)"
+        }
+      ]
+    },
+    {
+      "id": "per_secret_herb_woman_ritual_cure",
+      "meaning": "被问到「secret:ritual_cure」这一件：一，这世上的睡，一半是累的，一半是换的。二，换来的，得拿东西去换回来。三，还得是",
+      "who": "char:herb_woman",
+      "when": {
+        "heard": "{ask: knows(char:herb_woman, secret:ritual_cure)}"
+      },
+      "if": [
+        {
+          "fact": "not knows(player, secret:ritual_cure)"
+        }
+      ],
+      "then": [
+        {
+          "say": "{answer nod: knows(char:herb_woman, secret:ritual_cure)}",
+          "text": "一，这世上的睡，一半是累的，一半是换的。二，换来的，得拿东西去换回来。三，还得是对的那样。……你自己想。"
+        },
+        {
+          "now": "knows(player, secret:ritual_cure)"
+        }
+      ]
+    },
+    {
+      "id": "per_secret_hunter_hunters_sight",
+      "meaning": "被问到「secret:hunters_sight」这一件：上个月，夜里。林边。白的。没有撑地。往河边去了。我没跟。",
+      "who": "char:hunter",
+      "when": {
+        "heard": "{ask: knows(char:hunter, secret:hunters_sight)}"
+      },
+      "if": [
+        {
+          "fact": "not knows(player, secret:hunters_sight)"
+        }
+      ],
+      "then": [
+        {
+          "say": "{answer nod: knows(char:hunter, secret:hunters_sight)}",
+          "text": "上个月，夜里。林边。白的。没有撑地。往河边去了。我没跟。"
+        },
+        {
+          "now": "knows(player, secret:hunters_sight)"
+        }
+      ]
+    },
+    {
+      "id": "per_secret_fisherman_river_things",
+      "meaning": "被问到「secret:river_things」这一件：先是死鱼，后来是布，再后来是一只靴子，靴子里还有脚。前些天捞上来一枚戒指。我不要",
+      "who": "char:fisherman",
+      "when": {
+        "heard": "{ask: knows(char:fisherman, secret:river_things)}"
+      },
+      "if": [
+        {
+          "fact": "not knows(player, secret:river_things)"
+        }
+      ],
+      "then": [
+        {
+          "say": "{answer nod: knows(char:fisherman, secret:river_things)}",
+          "text": "先是死鱼，后来是布，再后来是一只靴子，靴子里还有脚。前些天捞上来一枚戒指。我不要，扔回河里去了。"
+        },
+        {
+          "now": "knows(player, secret:river_things)"
+        }
+      ]
+    },
+    {
+      "id": "per_secret_swamp_frog_swamp_frog",
+      "meaning": "被问到「secret:swamp_frog」这一件：泥说，有人许过愿。呱。许过愿的，要还。",
+      "who": "char:swamp_frog",
+      "when": {
+        "heard": "{ask: knows(char:swamp_frog, secret:swamp_frog)}"
+      },
+      "if": [
+        {
+          "fact": "not knows(player, secret:swamp_frog)"
+        }
+      ],
+      "then": [
+        {
+          "say": "{answer nod: knows(char:swamp_frog, secret:swamp_frog)}",
+          "text": "泥说，有人许过愿。呱。许过愿的，要还。"
+        },
+        {
+          "now": "knows(player, secret:swamp_frog)"
+        }
+      ]
+    },
+    {
+      "id": "per_secret_lake_girl_keeper_gift",
+      "meaning": "被问到「secret:keeper_gift」这一件：他给了。那天他牵着我的手走到水边。……然后就松开了。",
+      "who": "char:lake_girl",
+      "when": {
+        "heard": "{ask: knows(char:lake_girl, secret:keeper_gift)}"
+      },
+      "if": [
+        {
+          "fact": "not knows(player, secret:keeper_gift)"
+        }
+      ],
+      "then": [
+        {
+          "say": "{answer nod: knows(char:lake_girl, secret:keeper_gift)}",
+          "text": "他给了。那天他牵着我的手走到水边。……然后就松开了。"
+        },
+        {
+          "now": "knows(player, secret:keeper_gift)"
+        }
+      ]
+    },
+    {
+      "id": "per_secret_watchman_water_sound",
+      "meaning": "被问到「secret:water_sound」这一件：那晚是我值的岗。我听见寝宫里有水声。可那屋子没有水。第二天总管就把那一层封了。",
+      "who": "char:watchman",
+      "when": {
+        "heard": "{ask: knows(char:watchman, secret:water_sound)}"
+      },
+      "if": [
+        {
+          "fact": "not knows(player, secret:water_sound)"
+        }
+      ],
+      "then": [
+        {
+          "say": "{answer nod: knows(char:watchman, secret:water_sound)}",
+          "text": "那晚是我值的岗。我听见寝宫里有水声。可那屋子没有水。第二天总管就把那一层封了。"
+        },
+        {
+          "now": "knows(player, secret:water_sound)"
+        }
+      ]
+    },
+    {
+      "id": "per_secret_beggar_gate_curfew",
+      "meaning": "被问到「secret:gate_curfew」这一件：我知道两件事。第一，进城的人少了。第二，出城的人不回头。你要听第三件，得先给点什",
+      "who": "char:beggar",
+      "when": {
+        "heard": "{ask: knows(char:beggar, secret:gate_curfew)}"
+      },
+      "if": [
+        {
+          "fact": "not knows(player, secret:gate_curfew)"
+        }
+      ],
+      "then": [
+        {
+          "say": "{answer nod: knows(char:beggar, secret:gate_curfew)}",
+          "text": "我知道两件事。第一，进城的人少了。第二，出城的人不回头。你要听第三件，得先给点什么。"
+        },
+        {
+          "now": "knows(player, secret:gate_curfew)"
+        }
+      ]
+    },
+    {
+      "id": "per_secret_butcher_castle_buys_meat",
+      "meaning": "被问到「secret:castle_buys_meat」这一件：不怕。就是不服气——城堡照样每天要肉，一分不少。他们封着楼，吃的一点没减。你说那",
+      "who": "char:butcher",
+      "when": {
+        "heard": "{ask: knows(char:butcher, secret:castle_buys_meat)}"
+      },
+      "if": [
+        {
+          "fact": "not knows(player, secret:castle_buys_meat)"
+        }
+      ],
+      "then": [
+        {
+          "say": "{answer nod: knows(char:butcher, secret:castle_buys_meat)}",
+          "text": "不怕。就是不服气——城堡照样每天要肉，一分不少。他们封着楼，吃的一点没减。你说那不奇怪吗。"
+        },
+        {
+          "now": "knows(player, secret:castle_buys_meat)"
+        }
+      ]
+    },
+    {
+      "id": "per_secret_border_guard_border_counts",
+      "meaning": "被问到「secret:border_counts」这一件：每一年都有人从这儿过去。有人背着包袱，有人抱着孩子，有人连头都不回。我从来只问一",
+      "who": "char:border_guard",
+      "when": {
+        "heard": "{ask: knows(char:border_guard, secret:border_counts)}"
+      },
+      "if": [
+        {
+          "fact": "not knows(player, secret:border_counts)"
+        }
+      ],
+      "then": [
+        {
+          "say": "{answer nod: knows(char:border_guard, secret:border_counts)}",
+          "text": "每一年都有人从这儿过去。有人背着包袱，有人抱着孩子，有人连头都不回。我从来只问一句。"
+        },
+        {
+          "now": "knows(player, secret:border_counts)"
+        }
+      ]
+    },
+    {
+      "id": "per_secret_patient_healer_walks_fast",
+      "meaning": "被问到「secret:healer_walks_fast」这一件：御医天天来这条街，翻一样的摊子，翻完就走。我想问他一句，可他走得太快。他走得那么",
+      "who": "char:patient",
+      "when": {
+        "heard": "{ask: knows(char:patient, secret:healer_walks_fast)}"
+      },
+      "if": [
+        {
+          "fact": "not knows(player, secret:healer_walks_fast)"
+        }
+      ],
+      "then": [
+        {
+          "say": "{answer nod: knows(char:patient, secret:healer_walks_fast)}",
+          "text": "御医天天来这条街，翻一样的摊子，翻完就走。我想问他一句，可他走得太快。他走得那么快，是去找什么？"
+        },
+        {
+          "now": "knows(player, secret:healer_walks_fast)"
+        }
+      ]
+    },
+    {
+      "id": "per_secret_leaving_man_village_failing",
+      "meaning": "被问到「secret:village_failing」这一件：三年了。第一年说忍忍，第二年卖了牛，今年连种都不种了。",
+      "who": "char:leaving_man",
+      "when": {
+        "heard": "{ask: knows(char:leaving_man, secret:village_failing)}"
+      },
+      "if": [
+        {
+          "fact": "not knows(player, secret:village_failing)"
+        }
+      ],
+      "then": [
+        {
+          "say": "{answer nod: knows(char:leaving_man, secret:village_failing)}",
+          "text": "三年了。第一年说忍忍，第二年卖了牛，今年连种都不种了。"
+        },
+        {
+          "now": "knows(player, secret:village_failing)"
+        }
+      ]
+    },
+    {
+      "id": "per_secret_leaving_man_well_dry",
+      "meaning": "被问到「secret:well_dry」这一件：井见底了。我小时候我爹说，这井是他爷爷那辈挖的，从来没见底过。今年见底了。",
+      "who": "char:leaving_man",
+      "when": {
+        "heard": "{ask: knows(char:leaving_man, secret:well_dry)}"
+      },
+      "if": [
+        {
+          "fact": "not knows(player, secret:well_dry)"
+        }
+      ],
+      "then": [
+        {
+          "say": "{answer nod: knows(char:leaving_man, secret:well_dry)}",
+          "text": "井见底了。我小时候我爹说，这井是他爷爷那辈挖的，从来没见底过。今年见底了。"
+        },
+        {
+          "now": "knows(player, secret:well_dry)"
+        }
+      ]
+    },
+    {
+      "id": "per_secret_gate_guard_gate_unwatched",
+      "meaning": "被问到「secret:gate_unwatched」这一件：东门没人看着。这话我说了两回了——你想想为什么一个门没人看。",
+      "who": "char:gate_guard",
+      "when": {
+        "heard": "{ask: knows(char:gate_guard, secret:gate_unwatched)}"
+      },
+      "if": [
+        {
+          "fact": "not knows(player, secret:gate_unwatched)"
+        }
+      ],
+      "then": [
+        {
+          "say": "{answer nod: knows(char:gate_guard, secret:gate_unwatched)}",
+          "text": "东门没人看着。这话我说了两回了——你想想为什么一个门没人看。"
+        },
+        {
+          "now": "knows(player, secret:gate_unwatched)"
+        }
+      ]
+    },
+    {
+      "id": "per_secret_gate_guard_castle_sealed",
+      "meaning": "被问到「secret:castle_sealed」这一件：那一层封了。我们城门这边管不着，可送饭的从我们这儿过，回来的时候碗是空的，人不说",
+      "who": "char:gate_guard",
+      "when": {
+        "heard": "{ask: knows(char:gate_guard, secret:castle_sealed)}"
+      },
+      "if": [
+        {
+          "fact": "not knows(player, secret:castle_sealed)"
+        }
+      ],
+      "then": [
+        {
+          "say": "{answer nod: knows(char:gate_guard, secret:castle_sealed)}",
+          "text": "那一层封了。我们城门这边管不着，可送饭的从我们这儿过，回来的时候碗是空的，人不说话。"
+        },
+        {
+          "now": "knows(player, secret:castle_sealed)"
+        }
+      ]
+    },
+    {
+      "id": "knows_old_priest_about_kings_sleep",
+      "meaning": "被问到 secret:kings_sleep：他睡着，不是病。……那一夜他是自己走过去的，走到水边上。我没拦。这二十一年我每天都在想，我要是拦了会怎么样。",
+      "who": "char:old_priest",
+      "when": {
+        "heard": "{ask: knows(char:old_priest, secret:kings_sleep)}"
+      },
+      "if": [
+        {
+          "fact": "knows($self, secret:kings_sleep)"
+        },
+        {
+          "fact": "not knows(player, secret:kings_sleep)"
+        }
+      ],
+      "then": [
+        {
+          "say": "{answer: knows(char:old_priest, secret:kings_sleep)}",
+          "text": "他睡着，不是病。……那一夜他是自己走过去的，走到水边上。我没拦。这二十一年我每天都在想，我要是拦了会怎么样。"
+        },
+        {
+          "now": "knows(player, secret:kings_sleep)"
+        }
+      ]
+    },
+    {
+      "id": "knows_old_priest_about_lake_bargain",
+      "meaning": "被问到 secret:lake_bargain：水要东西，人要水。写下那一笔的时候，两边都以为是暂时的。……二十年了。",
+      "who": "char:old_priest",
+      "when": {
+        "heard": "{ask: knows(char:old_priest, secret:lake_bargain)}"
+      },
+      "if": [
+        {
+          "fact": "knows($self, secret:lake_bargain)"
+        },
+        {
+          "fact": "not knows(player, secret:lake_bargain)"
+        }
+      ],
+      "then": [
+        {
+          "say": "{answer: knows(char:old_priest, secret:lake_bargain)}",
+          "text": "水要东西，人要水。写下那一笔的时候，两边都以为是暂时的。……二十年了。"
+        },
+        {
+          "now": "knows(player, secret:lake_bargain)"
+        }
+      ]
+    },
+    {
+      "id": "knows_king_courier_about_kings_sleep",
+      "meaning": "被问到 secret:kings_sleep：我只知道他睡的那天夜里，城堡顶层的灯亮到天亮。别问我怎么知道的。",
+      "who": "char:king_courier",
+      "when": {
+        "heard": "{ask: knows(char:king_courier, secret:kings_sleep)}"
+      },
+      "if": [
+        {
+          "fact": "knows($self, secret:kings_sleep)"
+        },
+        {
+          "fact": "not knows(player, secret:kings_sleep)"
+        }
+      ],
+      "then": [
+        {
+          "say": "{answer: knows(char:king_courier, secret:kings_sleep)}",
+          "text": "我只知道他睡的那天夜里，城堡顶层的灯亮到天亮。别问我怎么知道的。"
+        },
+        {
+          "now": "knows(player, secret:kings_sleep)"
+        }
+      ]
+    },
+    {
+      "id": "knows_king_courier_about_castle_sealed",
+      "meaning": "被问到 secret:castle_sealed：封过四回。每一回的时辰我都记着，因为每一回我都在门外站着。",
+      "who": "char:king_courier",
+      "when": {
+        "heard": "{ask: knows(char:king_courier, secret:castle_sealed)}"
+      },
+      "if": [
+        {
+          "fact": "knows($self, secret:castle_sealed)"
+        },
+        {
+          "fact": "not knows(player, secret:castle_sealed)"
+        }
+      ],
+      "then": [
+        {
+          "say": "{answer: knows(char:king_courier, secret:castle_sealed)}",
+          "text": "城堡顶层封了第四回。这次连总管的人也不许上。我知道这话说出来我就回不去了。"
+        },
+        {
+          "now": "knows(player, secret:castle_sealed)"
+        }
+      ]
+    },
+    {
+      "id": "knows_pilgrim_about_priest_changed",
+      "meaning": "被问到 secret:priest_changed：他以前讲经，讲得整条街都听得见。现在他只在祭坛底下坐着。我去问过他一次，他说「你回去吧」。",
+      "who": "char:pilgrim",
+      "when": {
+        "heard": "{ask: knows(char:pilgrim, secret:priest_changed)}"
+      },
+      "if": [
+        {
+          "fact": "knows($self, secret:priest_changed)"
+        },
+        {
+          "fact": "not knows(player, secret:priest_changed)"
+        }
+      ],
+      "then": [
+        {
+          "say": "{answer: knows(char:pilgrim, secret:priest_changed)}",
+          "text": "我兄弟说，村里的老神父从王城回来以后就不一样了。以前他给人讲经，现在他只在祭坛底下坐着，也不说是为什么。"
+        },
+        {
+          "now": "knows(player, secret:priest_changed)"
+        }
+      ]
+    },
+    {
+      "id": "knows_old_soldier_about_lake_bargain",
+      "meaning": "被问到 secret:lake_bargain：我知道那一年水边上有人。我们不许往那边去，命令说那是\"军务\"。军务二十年没打完。",
+      "who": "char:old_soldier",
+      "when": {
+        "heard": "{ask: knows(char:old_soldier, secret:lake_bargain)}"
+      },
+      "if": [
+        {
+          "fact": "knows($self, secret:lake_bargain)"
+        },
+        {
+          "fact": "not knows(player, secret:lake_bargain)"
+        }
+      ],
+      "then": [
+        {
+          "say": "{answer: knows(char:old_soldier, secret:lake_bargain)}",
+          "text": "我知道那一年水边上有人。我们不许往那边去，命令说那是\"军务\"。军务二十年没打完。"
+        },
+        {
+          "now": "knows(player, secret:lake_bargain)"
+        }
+      ]
+    },
+    {
+      "id": "knows_witch_about_lake_bargain",
+      "meaning": "被问到 secret:lake_bargain：那不是交易，是征收。你以为你在跟它谈，其实你在被它记账。",
+      "who": "char:witch",
+      "when": {
+        "heard": "{ask: knows(char:witch, secret:lake_bargain)}"
+      },
+      "if": [
+        {
+          "fact": "knows($self, secret:lake_bargain)"
+        },
+        {
+          "fact": "not knows(player, secret:lake_bargain)"
+        }
+      ],
+      "then": [
+        {
+          "say": "{answer: knows(char:witch, secret:lake_bargain)}",
+          "text": "那不是交易，是征收。你以为你在跟它谈，其实你在被它记账。"
+        },
+        {
+          "now": "knows(player, secret:lake_bargain)"
+        }
+      ]
+    },
+    {
+      "id": "knows_lake_keeper_about_lake_bargain",
+      "meaning": "被问到 secret:lake_bargain：那年秋天。他们抬着东西来，摆在那块平石上。我在岸上看着，一句话都没敢说。",
+      "who": "char:lake_keeper",
+      "when": {
+        "heard": "{ask: knows(char:lake_keeper, secret:lake_bargain)}"
+      },
+      "if": [
+        {
+          "fact": "knows($self, secret:lake_bargain)"
+        },
+        {
+          "fact": "not knows(player, secret:lake_bargain)"
+        }
+      ],
+      "then": [
+        {
+          "say": "{answer: knows(char:lake_keeper, secret:lake_bargain)}",
+          "text": "那年秋天。他们抬着东西来，摆在那块平石上。我在岸上看着，一句话都没敢说。"
+        },
+        {
+          "now": "knows(player, secret:lake_bargain)"
+        }
+      ]
+    },
+    {
+      "id": "knows_lake_keeper_about_ring_below",
+      "meaning": "被问到 secret:ring_below：戒指在湖底。二十一年了，一直在。它会自己找上来——我没见过，但我知道它会。",
+      "who": "char:lake_keeper",
+      "when": {
+        "heard": "{ask: knows(char:lake_keeper, secret:ring_below)}"
+      },
+      "if": [
+        {
+          "fact": "knows($self, secret:ring_below)"
+        },
+        {
+          "fact": "not knows(player, secret:ring_below)"
+        }
+      ],
+      "then": [
+        {
+          "say": "{answer: knows(char:lake_keeper, secret:ring_below)}",
+          "text": "戒指在湖底。二十一年了，一直在。它会自己找上来——我没见过，但我知道它会。"
+        },
+        {
+          "now": "knows(player, secret:ring_below)"
+        }
+      ]
+    },
+    {
+      "id": "knows_lake_spirit_about_lake_bargain",
+      "meaning": "被问到 secret:lake_bargain：他来了。他放下了。我收下了。",
+      "who": "char:lake_spirit",
+      "when": {
+        "heard": "{ask: knows(char:lake_spirit, secret:lake_bargain)}"
+      },
+      "if": [
+        {
+          "fact": "knows($self, secret:lake_bargain)"
+        },
+        {
+          "fact": "not knows(player, secret:lake_bargain)"
+        }
+      ],
+      "then": [
+        {
+          "say": "{answer: knows(char:lake_spirit, secret:lake_bargain)}",
+          "text": "他来了。他放下了。我收下了。"
+        },
+        {
+          "now": "knows(player, secret:lake_bargain)"
+        }
+      ]
+    },
+    {
+      "id": "knows_lake_spirit_about_ring_below",
+      "meaning": "被问到 secret:ring_below：还在。还没到。",
+      "who": "char:lake_spirit",
+      "when": {
+        "heard": "{ask: knows(char:lake_spirit, secret:ring_below)}"
+      },
+      "if": [
+        {
+          "fact": "knows($self, secret:ring_below)"
+        },
+        {
+          "fact": "not knows(player, secret:ring_below)"
+        }
+      ],
+      "then": [
+        {
+          "say": "{answer: knows(char:lake_spirit, secret:ring_below)}",
+          "text": "有。收着。还回来就放。"
+        },
+        {
+          "now": "knows(player, secret:ring_below)"
+        }
+      ]
+    },
+    {
+      "id": "knows_ghost_soldier_about_lake_bargain",
+      "meaning": "被问到 secret:lake_bargain：那一夜我在北边站岗。看见他往湖那边走，走得很快，不像去睡觉的人。",
+      "who": "char:ghost_soldier",
+      "when": {
+        "heard": "{ask: knows(char:ghost_soldier, secret:lake_bargain)}"
+      },
+      "if": [
+        {
+          "fact": "knows($self, secret:lake_bargain)"
+        },
+        {
+          "fact": "not knows(player, secret:lake_bargain)"
+        }
+      ],
+      "then": [
+        {
+          "say": "{answer: knows(char:ghost_soldier, secret:lake_bargain)}",
+          "text": "那一夜我在北边站岗。看见他往湖那边走，走得很快，不像去睡觉的人。"
+        },
+        {
+          "now": "knows(player, secret:lake_bargain)"
+        }
+      ]
+    },
+    {
+      "id": "knows_deserter_about_lake_bargain",
+      "meaning": "被问到 secret:lake_bargain：我那时候在湖边看着。我什么都看见了，然后我跑了。跑了二十一年。",
+      "who": "char:deserter",
+      "when": {
+        "heard": "{ask: knows(char:deserter, secret:lake_bargain)}"
+      },
+      "if": [
+        {
+          "fact": "knows($self, secret:lake_bargain)"
+        },
+        {
+          "fact": "not knows(player, secret:lake_bargain)"
+        }
+      ],
+      "then": [
+        {
+          "say": "{answer: knows(char:deserter, secret:lake_bargain)}",
+          "text": "我那时候在湖边看着。我什么都看见了，然后我跑了。跑了二十一年。"
+        },
+        {
+          "now": "knows(player, secret:lake_bargain)"
+        }
+      ]
+    },
+    {
+      "id": "knows_deserter_about_seven_witnesses",
+      "meaning": "被问到 secret:seven_witnesses：七个人。我数过。后来死的死、走的走，现在大概就剩我一个。",
+      "who": "char:deserter",
+      "when": {
+        "heard": "{ask: knows(char:deserter, secret:seven_witnesses)}"
+      },
+      "if": [
+        {
+          "fact": "knows($self, secret:seven_witnesses)"
+        },
+        {
+          "fact": "not knows(player, secret:seven_witnesses)"
+        }
+      ],
+      "then": [
+        {
+          "say": "{answer: knows(char:deserter, secret:seven_witnesses)}",
+          "text": "七个人。我数过。后来死的死、走的走，现在大概就剩我一个。"
+        },
+        {
+          "now": "knows(player, secret:seven_witnesses)"
+        }
+      ]
+    },
+    {
+      "id": "knows_minstrel_about_lake_bargain",
+      "meaning": "被问到 secret:lake_bargain：我唱过那段。唱到「王跪湖边」的时候，没有人笑，也没有人叫我停。（他停了一下。）我就是从那儿知道它是真的。",
+      "who": "char:minstrel",
+      "when": {
+        "heard": "{ask: knows(char:minstrel, secret:lake_bargain)}"
+      },
+      "if": [
+        {
+          "fact": "knows($self, secret:lake_bargain)"
+        },
+        {
+          "fact": "not knows(player, secret:lake_bargain)"
+        }
+      ],
+      "then": [
+        {
+          "say": "{answer: knows(char:minstrel, secret:lake_bargain)}",
+          "text": "我唱过那段。唱到「王跪湖边」的时候，没有人笑，也没有人叫我停。（他停了一下。）我就是从那儿知道它是真的。"
+        },
+        {
+          "now": "knows(player, secret:lake_bargain)"
+        }
+      ]
+    },
+    {
+      "id": "knows_swamp_frog_about_lake_bargain",
+      "meaning": "被问到 secret:lake_bargain：呱。泥里也有。泥说那年水是甜的，后来不甜了。",
+      "who": "char:swamp_frog",
+      "when": {
+        "heard": "{ask: knows(char:swamp_frog, secret:lake_bargain)}"
+      },
+      "if": [
+        {
+          "fact": "knows($self, secret:lake_bargain)"
+        },
+        {
+          "fact": "not knows(player, secret:lake_bargain)"
+        }
+      ],
+      "then": [
+        {
+          "say": "{answer: knows(char:swamp_frog, secret:lake_bargain)}",
+          "text": "泥说，这几天泥在唱。呱。泥唱歌的时候，人要做决定。"
+        },
+        {
+          "now": "knows(player, secret:lake_bargain)"
+        }
+      ]
+    },
+    {
+      "id": "knows_ferryman_about_boats_stopped",
+      "meaning": "被问到 secret:boats_stopped：王城来人让船停。钱我收了，压在船板底下。没花。",
+      "who": "char:ferryman",
+      "when": {
+        "heard": "{ask: knows(char:ferryman, secret:boats_stopped)}"
+      },
+      "if": [
+        {
+          "fact": "knows($self, secret:boats_stopped)"
+        },
+        {
+          "fact": "not knows(player, secret:boats_stopped)"
+        }
+      ],
+      "then": [
+        {
+          "say": "{answer: knows(char:ferryman, secret:boats_stopped)}",
+          "text": "王城来人让船停。钱我收了，压在船板底下。没花。"
+        },
+        {
+          "now": "knows(player, secret:boats_stopped)"
+        }
+      ]
+    },
+    {
+      "id": "knows_waiting_woman_about_boats_stopped",
+      "meaning": "被问到 secret:boats_stopped：船不是没船，是不许开。往上走的那三条，一夜之间全停了。",
+      "who": "char:waiting_woman",
+      "when": {
+        "heard": "{ask: knows(char:waiting_woman, secret:boats_stopped)}"
+      },
+      "if": [
+        {
+          "fact": "knows($self, secret:boats_stopped)"
+        },
+        {
+          "fact": "not knows(player, secret:boats_stopped)"
+        }
+      ],
+      "then": [
+        {
+          "say": "{answer: knows(char:waiting_woman, secret:boats_stopped)}",
+          "text": "船不是没船，是不许开。王城来人说了话，往上走的那几条就停了。"
+        },
+        {
+          "now": "knows(player, secret:boats_stopped)"
+        }
+      ]
+    },
+    {
+      "id": "knows_smith_about_castle_sealed",
+      "meaning": "被问到 secret:castle_sealed：封楼？我儿子在城堡站岗，他说那一层封了。他不知道为什么。我也不知道。你知道？",
+      "who": "char:smith",
+      "when": {
+        "heard": "{ask: knows(char:smith, secret:castle_sealed)}"
+      },
+      "if": [
+        {
+          "fact": "knows($self, secret:castle_sealed)"
+        },
+        {
+          "fact": "not knows(player, secret:castle_sealed)"
+        }
+      ],
+      "then": [
+        {
+          "say": "{answer: knows(char:smith, secret:castle_sealed)}",
+          "text": "封楼？我儿子在城堡站岗，他说那一层封了。他不知道为什么。我也不知道。你知道？"
+        },
+        {
+          "now": "knows(player, secret:castle_sealed)"
+        }
+      ]
+    },
+    {
+      "id": "knows_watchman_about_castle_sealed",
+      "meaning": "被问到 secret:castle_sealed：（他先看了两边。）封过四回。第一回我还没来。第四回我值岗，那天没有人上楼。",
+      "who": "char:watchman",
+      "when": {
+        "heard": "{ask: knows(char:watchman, secret:castle_sealed)}"
+      },
+      "if": [
+        {
+          "fact": "knows($self, secret:castle_sealed)"
+        },
+        {
+          "fact": "not knows(player, secret:castle_sealed)"
+        }
+      ],
+      "then": [
+        {
+          "say": "{answer: knows(char:watchman, secret:castle_sealed)}",
+          "text": "封了。说是御医的意思。……御医从来没说过这话。"
+        },
+        {
+          "now": "knows(player, secret:castle_sealed)"
+        }
+      ]
+    },
+    {
+      "id": "knows_steward_about_castle_sealed",
+      "meaning": "被问到 secret:castle_sealed：顶层封了四回，每一次都有文书。文书上写的理由都不一样，而每一次的理由都成立。",
+      "who": "char:steward",
+      "when": {
+        "heard": "{ask: knows(char:steward, secret:castle_sealed)}"
+      },
+      "if": [
+        {
+          "fact": "knows($self, secret:castle_sealed)"
+        },
+        {
+          "fact": "not knows(player, secret:castle_sealed)"
+        }
+      ],
+      "then": [
+        {
+          "say": "{answer: knows(char:steward, secret:castle_sealed)}",
+          "text": "封楼是为了不让人打搅。这是我的决定，我可以把理由写给你看。"
+        },
+        {
+          "now": "knows(player, secret:castle_sealed)"
+        }
+      ]
+    },
+    {
+      "id": "knows_captain_about_castle_sealed",
+      "meaning": "被问到 secret:castle_sealed：那层楼开过四回，封过四回。（他把手心按在桌沿上，按了很久。）每一回的时辰我都记着。（停了停。）记着，没写。",
+      "who": "char:captain",
+      "when": {
+        "heard": "{ask: knows(char:captain, secret:castle_sealed)}"
+      },
+      "if": [
+        {
+          "fact": "knows($self, secret:castle_sealed)"
+        },
+        {
+          "fact": "not knows(player, secret:castle_sealed)"
+        }
+      ],
+      "then": [
+        {
+          "say": "{answer: knows(char:captain, secret:castle_sealed)}",
+          "text": "那层楼开过四回，封过四回。（他把手心按在桌沿上，按了很久。）每一回的时辰我都记着。（停了停。）记着，没写。"
+        },
+        {
+          "now": "knows(player, secret:castle_sealed)"
+        }
+      ]
+    },
+    {
+      "id": "knows_queen_about_kings_last_words",
+      "meaning": "被问到 secret:kings_last_words：他最后一句话是对我说的。他说「别让人上去」。我照办了。",
+      "who": "char:queen",
+      "when": {
+        "heard": "{ask: knows(char:queen, secret:kings_last_words)}"
+      },
+      "if": [
+        {
+          "fact": "knows($self, secret:kings_last_words)"
+        },
+        {
+          "fact": "not knows(player, secret:kings_last_words)"
+        }
+      ],
+      "then": [
+        {
+          "say": "{answer: knows(char:queen, secret:kings_last_words)}",
+          "text": "他最后一句话是对我说的。他说「别让人上去」。我照办了。"
+        },
+        {
+          "now": "knows(player, secret:kings_last_words)"
+        }
+      ]
+    },
+    {
+      "id": "knows_maid_about_kings_last_words",
+      "meaning": "被问到 secret:kings_last_words：我不能说。（她低下头。）……您去问夫人吧。她比我清楚，也比我敢说。",
+      "who": "char:maid",
+      "when": {
+        "heard": "{ask: knows(char:maid, secret:kings_last_words)}"
+      },
+      "if": [
+        {
+          "fact": "knows($self, secret:kings_last_words)"
+        },
+        {
+          "fact": "not knows(player, secret:kings_last_words)"
+        }
+      ],
+      "then": [
+        {
+          "say": "{answer: knows(char:maid, secret:kings_last_words)}",
+          "text": "我不能说。（她低下头。）……您去问夫人吧。她比我清楚，也比我敢说。"
+        },
+        {
+          "now": "knows(player, secret:kings_last_words)"
         }
       ]
     }

@@ -10,7 +10,8 @@
 // 否则它们会排在四条新闻后面。
 //
 //   node tools/add-role-payoffs.mjs
-import { readFileSync, writeFileSync } from 'node:fs'
+import { readFileSync } from 'node:fs'
+import { writeJsonAtomic } from './write-json.mjs'
 
 const path = new URL('../rules/characters.json', import.meta.url)
 const doc = JSON.parse(readFileSync(path, 'utf8'))
@@ -83,5 +84,5 @@ for (const rule of rules) {
   else doc.rules.push(rule)
 }
 
-writeFileSync(path, JSON.stringify(doc, null, 2) + '\n')
+writeJsonAtomic(path, doc)
 console.log(`三个身份各有了回报（共 ${doc.rules.length} 条）`)

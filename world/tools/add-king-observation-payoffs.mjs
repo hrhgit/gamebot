@@ -3,7 +3,8 @@
 // 触发是"带着那个记号再见这个人"（`greet` + 记号 + 只说一次）。
 //
 //   node tools/add-king-observation-payoffs.mjs
-import { readFileSync, writeFileSync } from 'node:fs'
+import { readFileSync } from 'node:fs'
+import { writeJsonAtomic } from './write-json.mjs'
 
 const path = new URL('../rules/characters.json', import.meta.url)
 const doc = JSON.parse(readFileSync(path, 'utf8'))
@@ -71,5 +72,5 @@ for (const rule of rules) {
   else doc.rules.push(rule)
 }
 
-writeFileSync(path, JSON.stringify(doc, null, 2) + '\n')
+writeJsonAtomic(path, doc)
 console.log(`四次观察有了三个落点（共 ${doc.rules.length} 条）`)

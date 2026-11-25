@@ -37,6 +37,9 @@
           "fact": "you_saw_the_knot_was_new(player)"
         },
         {
+          "fact": "holder(item:rope_end, player)"
+        },
+        {
           "fact": "not heard_what_the_knot_means(player)"
         }
       ],

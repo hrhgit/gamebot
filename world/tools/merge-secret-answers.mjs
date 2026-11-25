@@ -8,7 +8,8 @@
 //
 //   node tools/merge-secret-answers.mjs
 
-import { readFileSync, writeFileSync } from 'node:fs'
+import { readFileSync } from 'node:fs'
+import { writeJsonAtomic } from './write-json.mjs'
 
 const examples = JSON.parse(readFileSync(new URL('../content/voice_examples.json', import.meta.url), 'utf8'))
 const answers = examples.secret_answers ?? {}
@@ -33,5 +34,5 @@ for (const [id, table] of Object.entries(answers)) {
   }
 }
 
-writeFileSync(path, JSON.stringify(doc, null, 2) + '\n')
+writeJsonAtomic(path, doc)
 console.log(`并进手写规则：${merged} 处。`)

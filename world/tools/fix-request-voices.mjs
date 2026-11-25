@@ -13,7 +13,8 @@
 //     （小蒂的“带路”）→ 换成一句泛化的回答，把原句留作素材。
 //
 //   node tools/fix-request-voices.mjs
-import { readFileSync, writeFileSync } from 'node:fs'
+import { readFileSync } from 'node:fs'
+import { writeJsonAtomic } from './write-json.mjs'
 
 const rulesPath = new URL('../rules/characters.json', import.meta.url)
 const doc = JSON.parse(readFileSync(rulesPath, 'utf8'))
@@ -76,5 +77,5 @@ for (const rule of doc.rules) {
   narrowed++
 }
 
-writeFileSync(rulesPath, JSON.stringify(doc, null, 2) + '\n')
+writeJsonAtomic(rulesPath, doc)
 console.log(`收窄 ${narrowed} 条、改成泛化回答 ${generalized} 条${skipped.length ? `；跳过 ${skipped.length}：${skipped.join('、')}` : ''}。`)

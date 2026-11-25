@@ -4,7 +4,8 @@
 // 玩家会以为自己判断错了——而那比被拒绝更糟。
 //
 //   node tools/wire-bread-ferry.mjs
-import { readFileSync, writeFileSync } from 'node:fs'
+import { readFileSync } from 'node:fs'
+import { writeJsonAtomic } from './write-json.mjs'
 
 const path = new URL('../rules/characters.json', import.meta.url)
 const doc = JSON.parse(readFileSync(path, 'utf8'))
@@ -31,5 +32,5 @@ const index = doc.rules.findIndex(item => item.id === rule.id)
 if (index >= 0) doc.rules[index] = rule
 else doc.rules.push(rule)
 
-writeFileSync(path, JSON.stringify(doc, null, 2) + '\n')
+writeJsonAtomic(path, doc)
 console.log(`面包抵船费：${index >= 0 ? '更新' : '新增'}，共 ${doc.rules.length} 条规则。`)

@@ -96,7 +96,7 @@ let talked
   else {
     const first = greet(state, '蓟')
     talked = first.state
-    if (!has(talked, 'the_kitchen_girl_told_you_about_the_stepping(player)')) problem('一：她没有说总管夜里在楼梯口站着')
+    if (!has(talked, 'the_kitchen_girl_told_you_about_the_stepping(player)')) problem(`一：她没有说总管夜里在楼梯口站着；她这一屏说的是「${String(first.text ?? '').replace(/\n/g, ' / ').slice(0, 120)}」`)
     else if (!first.text.includes('三百')) problem(`一：她没有说数到三百：${first.text.split('\n').slice(1).join(' ')}`)
     else say('一、蓟说：总管夜里从小门进来，在楼梯口站着；她数过，数到三百他才走。')
 

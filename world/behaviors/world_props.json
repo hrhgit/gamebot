@@ -325,8 +325,26 @@
           "does": "touch_pole"
         },
         {
+          "label": "抬头看看杆顶",
+          "does": "look_up_at_the_flag_you_raised",
+          "shown_when": {
+            "all": [
+              {
+                "fact": "hoisted_the_flag($actor)"
+              }
+            ]
+          }
+        },
+        {
           "label": "抬头看顶上",
-          "does": "look_up"
+          "does": "look_up",
+          "shown_when": {
+            "all": [
+              {
+                "fact": "not hoisted_the_flag($actor)"
+              }
+            ]
+          }
         },
         {
           "label": "踢一脚",
@@ -342,7 +360,7 @@
           "shown_when": {
             "all": [
               {
-                "fact": "knows($actor, secret:flag_taken)"
+                "fact": "holder(item:village_flag, $actor)"
               },
               {
                 "fact": "not hoisted_the_flag($actor)"
@@ -360,6 +378,9 @@
               },
               {
                 "fact": "not left_the_pole_down($actor)"
+              },
+              {
+                "fact": "not hoisted_the_flag($actor)"
               }
             ]
           }
@@ -495,6 +516,32 @@
         }
       ]
     },
+    "queen_at_the_door": {
+      "meaning": "她让开之后，站在门口的人身上也能直接推门——不必先退出人物菜单再去开那道门",
+      "menu": [
+        {
+          "label": "推门进去",
+          "does": "step_inside",
+          "shown_when": {
+            "all": [
+              {
+                "fact": "at($actor, loc:queen_chamber_door)"
+              },
+              {
+                "any": [
+                  {
+                    "fact": "queen_lets_you_in($actor)"
+                  },
+                  {
+                    "fact": "the_queen_opened_her_door($actor)"
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    },
     "queen_door": {
       "meaning": "一道有人守着的门。门本身能点：摸一摸、往缝里看、敲一敲",
       "menu": [
@@ -616,11 +663,29 @@
       ]
     },
     "shingle_beach": {
-      "meaning": "一片入水的石滩。站在这儿能做的事：下水过去",
+      "meaning": "一片入水的石滩。站在这儿能做的事：下水过去；守湖人指过那一段之后，照着那一段走",
       "menu": [
         {
           "label": "蹚过去",
-          "does": "wade"
+          "does": "wade",
+          "shown_when": {
+            "all": [
+              {
+                "fact": "not keeper_led_you($actor)"
+              }
+            ]
+          }
+        },
+        {
+          "label": "顺着守湖人指的那一段走",
+          "does": "follow_the_stretch_he_pointed_at",
+          "shown_when": {
+            "all": [
+              {
+                "fact": "keeper_led_you($actor)"
+              }
+            ]
+          }
         }
       ]
     },
@@ -947,6 +1012,18 @@
       ],
       "event": "$actor: pay_off(to=$target)"
     },
+    "pay_off_large": {
+      "meaning": "付了钱",
+      "changes": [
+        {
+          "add": "held",
+          "of": "item:coin",
+          "to": "$target",
+          "by": 12
+        }
+      ],
+      "event": "$actor: pay_off(to=$target)"
+    },
     "read": {
       "meaning": "读出上面的字。有字的东西读出 text",
       "needs": [],
@@ -1057,7 +1134,7 @@
       "needs": [],
       "changes": [],
       "event": "$actor: draw_water(from=$target)",
-      "text": "（你伸手去够绳子。钩子上是空的，你摸到的只有铁。）没有绳子，桶下不去。（你把井桶提起来看了看——桶耳上那截绳头是磨断的，不是割的。）"
+      "text": "（你伸手去够绳子。钩子上是空的，你摸到的只有铁。）没有绳子，桶下不去。（你把井桶提起来看了看——桶耳上那截绳头是割的，一刀齐。）"
     },
     "peer_down": {
       "meaning": "往下看",
@@ -1225,6 +1302,14 @@
       "changes": [],
       "event": "$actor: look_up(at=$target)",
       "text": "顶上光着。杆尖上留着一小截绳头，剪断的，断口发白。"
+    },
+    "look_up_at_the_flag_you_raised": {
+      "meaning": "抬头看顶上（旗已经挂回去了）",
+      "free": true,
+      "needs": [],
+      "changes": [],
+      "event": "$actor: look_up(at=$target)",
+      "text": "（布被风撑起来，声音是闷的。）底下那截绳头系得很紧。旗比杆子旧，风一停就贴在杆上，一时看不出是升着的。"
     },
     "kick_pole": {
       "meaning": "踢一脚",
@@ -1686,12 +1771,17 @@
       },
       "outcomes": {
         "success": {
-          "text": "水到腰，底下的石头滑。你一步一步挪，找着每一块能踩住的。等你踏上干地，腿已经不是自己的了。",
+          "text": "水到腰，底下的石头滑。你一步一步挪，找着每一块能踩住的。（走到一半，手里那点水早漏光了。）等你踏上干地，腿已经不是自己的了。",
           "changes": [
             {
               "set": "at",
               "of": "$actor",
               "to": "loc:lake_island"
+            },
+            {
+              "set": "holder",
+              "of": "item:lake_water",
+              "to": null
             },
             {
               "now": "waded_to_island(player)"
@@ -1705,12 +1795,17 @@
           ]
         },
         "partial": {
-          "text": "你蹚过去了，可是在最后一步踩空了，整个人湿到胸口。水面上有一点动静，像是有什么翻了个身。",
+          "text": "你蹚过去了，可是在最后一步踩空了，整个人湿到胸口。（手里的水也在那一下没了——你已经分不清哪一点是湖里的，哪一点是手里的。）水面上有一点动静，像是有什么翻了个身。",
           "changes": [
             {
               "set": "at",
               "of": "$actor",
               "to": "loc:lake_island"
+            },
+            {
+              "set": "holder",
+              "of": "item:lake_water",
+              "to": null
             },
             {
               "now": "waded_to_island(player)"
@@ -1775,9 +1870,6 @@
           "changes": [
             {
               "now": "castle_gate_passed(player)"
-            },
-            {
-              "now": "likes(char:ferryman, player)"
             }
           ]
         },
@@ -1789,9 +1881,6 @@
             },
             {
               "now": "seen_by_guards(player)"
-            },
-            {
-              "now": "likes(char:ferryman, player)"
             }
           ]
         },
@@ -2002,6 +2091,16 @@
     },
     "beg_witch": {
       "meaning": "在她报出价钱之前，先求她把规矩说一半",
+      "shown_when": {
+        "all": [
+          {
+            "fact": "not witch_set_you_a_task($actor)"
+          },
+          {
+            "fact": "not knows($actor, secret:ritual_cure)"
+          }
+        ]
+      },
       "needs": [],
       "changes": [],
       "event": "$actor: beg_witch(on=$target)",
@@ -2128,7 +2227,7 @@
       },
       "outcomes": {
         "success": {
-          "text": "你在他旁边跪下来，没有先开口。（他侧过脸看了你一眼，又转回去。）……过了很久，他把手从膝上放下来。「你想问的那件事，」他说，「我不知道该从哪儿说起。你问吧。」\n（他没有等你问。）「我送他到水边。他跪下，我在他后面三步远的地方站着。水里有东西上来跟他说话——我听不见，只看见他的肩在抖。后来他自己站起来，走回岸上，一句话也没说，就再没醒过。那天下雨，一直下到今天。」（他把手放回膝上。）「我没有拦。我那时候以为，拦了会更糟。」",
+          "text": "你没有先开口。（他侧过脸看了你一眼，又转回去。）……过了很久，他把手从膝上放下来。「你想问的那件事，」他说，「我不知道该从哪儿说起。你问吧。」\n（他没有等你问。）「我送他到水边。他跪下，我在他后面三步远的地方站着。水里有东西上来跟他说话——我听不见，只看见他的肩在抖。后来他自己站起来，走回岸上，一句话也没说，就再没醒过。那天下雨，一直下到今天。」（他把手放回膝上。）「我没有拦。我那时候以为，拦了会更糟。」",
           "changes": [
             {
               "now": "priest_told_you(player)"
@@ -2463,8 +2562,12 @@
       ],
       "shown_when": {
         "any": [
-          { "fact": "at(item:iron_ingot, loc:market_east)" },
-          { "fact": "holder(item:iron_ingot, char:iron_monger)" }
+          {
+            "fact": "at(item:iron_ingot, loc:market_east)"
+          },
+          {
+            "fact": "holder(item:iron_ingot, char:iron_monger)"
+          }
         ]
       },
       "changes": [],
@@ -2727,14 +2830,23 @@
       "show": "你把一块骨头放在水底下第一级石阶上，照着女巫说的念了一遍。（水没有动。）"
     },
     "hoist_the_flag": {
-      "meaning": "知道旗在谁手里之后，把旗重新挂上去：村子重新表态",
-      "needs": [],
+      "meaning": "旗在手里，把它重新挂上去：村子重新表态",
+      "needs": [
+        {
+          "fact": "holder(item:village_flag, player)"
+        }
+      ],
       "changes": [
         {
           "now": "hoisted_the_flag(player)"
+        },
+        {
+          "set": "holder",
+          "of": "item:village_flag",
+          "to": null
         }
       ],
-      "text": "（箍桶铺后头那个装酒的木桶里，旗折成四折塞着。你把它抖开——布是干的，边上有一道旧的裂口。）你踩着杆子的横档往上，把它系回去。（布被风撑起来的时候，街上有人停下看了一眼，又低下头走路。）"
+      "text": "（你把折着的旗抖开。折出的棱还硬，抖了两下才散。）你踩着杆子的横档往上，把它系在绳头上，一道一道勒紧。（布被风撑起来的时候，街上有人停下看了一眼，又低下头走路。）"
     },
     "leave_the_pole_bare": {
       "meaning": "知道旗在谁手里，还是让它空着：什么都不表态",
@@ -2781,6 +2893,27 @@
         }
       ],
       "text": "（你在长凳上坐下，离他不远不近。）他把念珠放在膝盖上，看着前面那面墙，很久没有动。（然后他转过脸来。）「你问吧。我能说的，不比你看见的多。」"
+    },
+    "follow_the_stretch_he_pointed_at": {
+      "meaning": "守湖人指过那一段之后，照着他指的地方一步一步走过去（不用再掷一次）",
+      "needs": [],
+      "changes": [
+        {
+          "set": "at",
+          "of": "$actor",
+          "to": "loc:lake_island"
+        },
+        {
+          "set": "holder",
+          "of": "item:lake_water",
+          "to": null
+        },
+        {
+          "now": "waded_to_island(player)"
+        }
+      ],
+      "event": "$actor: follow_the_stretch_he_pointed_at()",
+      "text": "（你盯着他刚才用脚尖点过的那块石头，一块一块往前挪。）水到腰，底下的石头比刚才稳——不是你走得比刚才好，是这一段本来就好走。（他没有下水，站在岸上，一直看着你到干地。）"
     }
   }
 }

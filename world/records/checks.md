@@ -3,7 +3,7 @@
 
 基础检查的格式和用法见 [base-checks.md](base-checks.md)。
 
-检查时间（UTC） 2026-11-24T20:16:45.900Z
+检查时间（UTC） 2026-11-25T00:45:34.603Z
 
 ## 基础检查
 
@@ -47,7 +47,7 @@
 
 ### 通过 · 结局切换与可见结算
 
-规则条数：2286
+规则条数：2292
 
 ## 成员的检查
 
@@ -56,7 +56,7 @@
 退出码：0
 
 ~~~
-看了 2457 段玩家会看到的字。
+看了 2461 段玩家会看到的字。
 
 括号都收好了。
 
@@ -166,7 +166,7 @@
 
 once 名字：动作里 7 个、规则里 3 个。
   没有重名。
-设了的事实：1477 种；读了的：1646 种。
+设了的事实：1480 种；读了的：1648 种。
 没有“设了但没人读”的事实。
 
 看了没留下：观察动作 4 个里，关于人的 0 个（没有）
@@ -793,7 +793,7 @@ once 名字：动作里 7 个、规则里 3 个。
 神父回话：{answer sigh: knows(char:old_priest, secret:lake_bargain)} / {tell: wants(char:old_priest, item:silver_ring)} / {tell: feels(char:queen, mood:afraid)} / {tell: knows(player, secret:kings_sleep)}
 问过神父之后，玩家知道了真相：true，阶段：method
 —— 问怎么解 ——
-求她先开口：（掷出 9，难度 9：成了）
+求她先开口：（掷出 5，难度 9：没成）
 求过之后，玩家知道怎么解了：true，阶段：ring
 —— 了结 ——
 戒指交出去之后：ending 有没有 true，主线进到“了结”这一段 true，国王还睡着 false
@@ -828,7 +828,7 @@ once 名字：动作里 7 个、规则里 3 个。
 划了 2 次船：敏捷 2 → 3
 —— 给东西时的道谢 ——
 给面包：（格里姆一边绕绳子，一边往沼泽那边抬了抬下巴。）沼泽那边前天夜里有人喊过两声。（他把绳子收紧。）喊完就没有了。这几天没人
-走了 192 拍、记了 49 行。
+走了 197 拍、记了 49 行。
 一路上属性涨了 2 次（主线 1 次）：wits 1→2，agility 2→3
 主线这一段是通的。
 
@@ -854,7 +854,7 @@ once 名字：动作里 7 个、规则里 3 个。
 ~~~
   （夜里没走到 83 处，直接读了它们的夜景文字）
   （夜里没走到 83 个有夜景的地方：黑松林·老树、黑松林·空地、黑松林·深处、黑松林·枯枝、黑松林·兽径、黑松林·荆丛…）
-看了 2211 行玩家看到的文字（3 个种子 × 400 步 + 一遍夜里 819 行 + 一遍定向巡游，19 个东西的菜单）。
+看了 2208 行玩家看到的文字（3 个种子 × 400 步 + 一遍夜里 819 行 + 一遍定向巡游，19 个东西的菜单）。
 没有发现问题。
 
 ~~~
@@ -943,7 +943,7 @@ once 名字：动作里 7 个、规则里 3 个。
 九、脑子够的人看得出他手抖：走通
 十、读过那张表的人仍然走得通：走通
 十一、夜路留下的痕迹：走通
-十二、门房说崩了也进得去城堡：走通
+十二、门房三档都可进城，留下各自的警戒记录。
 
 十二个走法都走得通：面包开口、说给总管、说给王后、拖着不管、不信你不开口、王后的话当钥匙、值夜室那张表三种变化、读过表的人不撞车、夜路的痕迹、门口那道闸门不死。
 
@@ -1036,9 +1036,9 @@ once 名字：动作里 7 个、规则里 3 个。
 退出码：0
 
 ~~~
-长局 1200 拍：快照 60483 → 72472 字节、事实 713 → 713、记忆 387 → 588
+长局 1200 拍：快照 64068 → 76091 字节、事实 713 → 713、记忆 387 → 588
 等 120 拍：新事实 14、消失 8、走动的人 7、主线 rumor → road
-重放 41 步、说话入口 5 个、规则 2286 条、网页打包 ok；看过的：句型 13、问出内情 47、问出想要的 49、问出怕的 51、读物 4、读物有前提 1、长局抽样 3、地图 498、等 120 拍 29、说走就 8、说完话人走了 1、空容器 2、往下看 3、再看一眼 4、屏幕上的 id 18、传错的选项 2、需要的兜底 6、走路夹台词 64、地方不说话 1、等待文案还在 1、一句接一句 3、新闻别乱插 1、付一枚 1、招呼跟你一起到 1、重复观察 7、相邻遭遇失败 2、取消说了什么 2、读过的东西 2、区分阅读与打量的物品 2、菜单 136。
+重放 41 步、说话入口 5 个、规则 2292 条、网页打包 ok；看过的：句型 13、问出内情 47、问出想要的 49、问出怕的 51、读物 4、读物有前提 1、长局抽样 3、地图 499、等 120 拍 29、说走就 8、说完话人走了 1、空容器 2、往下看 3、再看一眼 4、屏幕上的 id 18、传错的选项 2、需要的兜底 6、走路夹台词 64、地方不说话 1、等待文案还在 1、一句接一句 3、新闻别乱插 1、付一枚 1、招呼跟你一起到 1、重复观察 7、相邻遭遇失败 2、取消说了什么 2、读过的东西 2、区分阅读与打量的物品 2、菜单 136。
 没有发现问题。
 
 ~~~
@@ -1420,7 +1420,8 @@ finish_the_mark（荒丘·乱葬）：成 / 勉强 / 没成
 退出码：0
 
 ~~~
-nding(story:main, ending:new_ruler)
+�有脚步声走过去，走过去了，没有下来。
+结局：阶段 ending，ending(story:main, ending:new_ruler)
 结局 王印：ending(story:main, ending:new_ruler)｜最后一句：城门开了。有人在你身后说话，你没有听清是谁。这件事从这一刻起不归你管了。
 === 五、把真相说给总管 ===
   （在埠头·栈桥试了「问他能不能带我过去」（掷出 11，难度 8：成了））
@@ -1501,7 +1502,6 @@ nding(story:main, ending:new_ruler)
   （在荒丘·旧壕试了「把里面那截骨头抽出来」（掷出 7，难度 8：勉强））
 人骨到手：true（试了 0 次）
   （在巫婆屋试了「求她先开口」（掷出 7，难度 9：勉强））
-  （在巫婆屋试了「求她先开口」（掷出 6，难度 9：没成））
 知道规矩：true
 普通骨头到手：true
   付了过路费
@@ -1551,7 +1551,7 @@ nding(story:main, ending:new_ruler)
 ~~~
 只看一样属性的门：力量 6 道、敏捷 4 道、机智 9 道、魅力 13 道
 一道门有几种过法：9 处带闸门的出口
-  埠头·栈桥 往east：5 种闸门［holder(item:coin, char:ferryman)←引擎自带的动作；ferries_free(player)←ask_ferry/规则 quest_oar_is_done/规则 ferryman_watched_you_take_the_boat/等 4 个；rowed_across(player)←row_boat；knows(player, secret:boats_stopped)←规则 ferryman_mentions_the_boats_staying；likes(char:ferryman, player)←row_boat/talk_way_in/ask_ferry/等 4 个］
+  埠头·栈桥 往east：5 种闸门［holder(item:coin, char:ferryman)←引擎自带的动作；ferries_free(player)←ask_ferry/规则 quest_oar_is_done/规则 ferryman_watched_you_take_the_boat/等 4 个；rowed_across(player)←row_boat；knows(player, secret:boats_stopped)←规则 ferryman_mentions_the_boats_staying；likes(char:ferryman, player)←row_boat/ask_ferry/规则 quest_oar_is_done］
   静湖·石滩 往east：2 种闸门［waded_to_island(player)←wade；keeper_led_you(player)←wade/规则 the_keeper_comes_over_while_you_wait_on_the_east_shore/规则 the_keeper_who_gave_the_name_can_walk_out_to_the_water］
   静湖·东岸 往north：2 种闸门［waded_to_island(player)←wade；keeper_led_you(player)←wade/规则 the_keeper_comes_over_while_you_wait_on_the_east_shore/规则 the_keeper_who_gave_the_name_can_walk_out_to_the_water］
   大教堂·门前 往north：4 种闸门［holder(item:royal_seal, player)←引擎自带的动作；castle_gate_passed(player)←talk_way_in；likes(char:royal_healer, player)←bring_the_child_over/规则 quest_herb_is_done；steward_owes_you_over_granary(player)←规则 granary_the_steward_puts_the_roll_in_your_hands］ + 动作 urge_him_to_return、climb_wall
@@ -1724,14 +1724,15 @@ take（28 处，例：你拿起了柳条扎的小人。）
 退出码：0
 
 ~~~
-0 个问题，10 条提醒。
+0 个问题，11 条提醒。
 世界：167 个地点，54 个角色（51 个能说话），95 件东西，110 条事实，主线 7 个阶段。
 
-提醒 10 条（不挡路）：
+提醒 11 条（不挡路）：
   · loc:east_bank_wharf 的 west 是个带条件的出口，条件写得看不懂：undefined
   · loc:east_bank_wharf 的 west 有 gate 但没写 blocked，过不去时玩家只会看到一句默认的话
   · loc:east_bank_south 的 east 到 loc:city_gate_east，但 loc:city_gate_east 的 west 是 loc:market_east，走不回来
   · loc:city_gate_east 的 east 到 loc:east_bank_south，但 loc:east_bank_south 的 west 是 （没有），走不回来
+  · loc:queen_chamber 的 east 到 loc:queen_chamber_door，但 loc:queen_chamber_door 的 west 是 loc:castle_chapel，走不回来
   · loc:castle_kitchen_door 的 east 到 loc:city_corner_se，但 loc:city_corner_se 的 west 是 loc:lane_east，走不回来
   · char:well_fetcher 没有任何 knows，玩家问"知不知道"只能得到"不知道"
   · char:gleaner 没有任何 knows，玩家问"知不知道"只能得到"不知道"

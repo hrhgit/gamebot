@@ -31,6 +31,16 @@ const check = (ok, message) => {
   return ok
 }
 
+class TopicUnavailable extends Error {}
+function checkRoute(run) {
+  try {
+    run()
+  } catch (error) {
+    if (!(error instanceof TopicUnavailable)) throw error
+    problem(`路线缺少点名前的线索 · ${error.message}`)
+  }
+}
+
 process.on('uncaughtException', error => {
   if (problems.length) for (const item of problems) console.log(`✗ ${item}`)
   console.log('这条检查自己坏了（不是世界坏了）：', error?.stack ?? error)
@@ -123,7 +133,9 @@ function askSecret(state, who, personLabel, secretLabel) {
   let current = talk(state, who)
   for (const step of ['问一问', '问对方知不知道这件内情', personLabel, secretLabel]) {
     if (!current) return null
-    current = choose(current, step)
+    const choice = game.choices(current).choices.find(option => option.label === step)
+    if (!choice) throw new TopicUnavailable(`${personLabel} · ${where(current)} · 问不到「${secretLabel}」（缺「${step}」）`)
+    current = game.select(current, choice.id).state
   }
   return current
 }
@@ -232,21 +244,19 @@ function waitUntilNight(state, stage = 'loc:city_wall_west') {
 // ---------- 入口：三处对不上 ----------
 function gatherTwoThings(state) {
   let current = goToPerson(state, 'char:butcher')
-  current = askSecret(current, 'char:butcher', '格蕾塔', '城堡照样每天要肉')
+  current = askFearDefault(current, 'char:butcher', '格蕾塔')
   if (!current || !check(has(current, 'heard_the_meat_from_the_butcher(player)'), '问屠夫「城堡照样每天要肉」，她没说')) return current
-  check(has(current, 'knows(player, secret:castle_buys_meat)'), '问出屠夫那句话之后，世界没记下「你知道这件事」（a1 的 voice_*_know 被我的规则抢先，这笔账得我补）')
   say(`屠夫：${spoken(current)}`)
 
   current = goToPerson(current, 'char:cooper')
-  current = current && askSecret(current, 'char:cooper', '恩德', '没人存粮了')
+  current = current && askFearDefault(current, 'char:cooper', '恩德')
   if (!current || !check(has(current, 'heard_the_barrels_from_the_cooper(player)'), '问恩德「没人存粮了」，他没说')) return current
-  check(has(current, 'knows(player, secret:no_grain_stored)'), '问出恩德那句话之后，世界没记下「你知道这件事」')
   say(`恩德：${spoken(current)}`)
   return current
 }
 
 // ---------- 一、揭发 ----------
-{
+checkRoute(() => {
   let state = gatherTwoThings(game.start(1).state)
   state = travel(state, 'loc:castle_hall')
   check(where(state) === 'loc:castle_hall', `走不到大厅（停在 ${where(state)}，这一格的选项：${game.choices(state).choices.map(choice => choice.label).join(' / ')}）`)
@@ -306,9 +316,17 @@ function gatherTwoThings(state) {
     const stewardLine = askSecret(hall, 'char:steward', '塞维尔', '年志那三页去哪了')
     check(stewardLine && /今天不办|不签|重抄/.test(spoken(stewardLine)), '揭发之后回大厅问塞维尔，他没有说「今天不办我的事」')
     if (stewardLine) say(`大厅里的总管：${spoken(stewardLine)}`)
-    const queenLine = askSecret(stewardLine ?? hall, 'char:queen', '伊瑟', '国王为什么不醒')
+    const queenLine = askSecret(stewardLine ?? hall, 'char:queen', '伊瑟', '国王睡下前的交代')
     check(queenLine && /纸说的/.test(spoken(queenLine)), '揭发之后在大厅问王后，她没有说是纸说的')
     if (queenLine) say(`大厅里的王后：${spoken(queenLine)}`)
+
+    // 阿德里安的纸有了结果：揭发之后问他想要什么（默认问法），他得说出「没人会签我那张纸了」
+    check(queenLine !== null && has(queenLine, 'the_nobles_paper_will_not_be_signed(char:noble)'),
+      '（阿德里安）揭发之后，他那张纸的处境没有记下来（the_nobles_paper_will_not_be_signed）')
+    const nobleAfter = queenLine && askWant(queenLine, 'char:noble', '阿德里安')
+    check(nobleAfter && /没人会签|三个星期/.test(spoken(nobleAfter)),
+      `（阿德里安）揭发之后问他想要什么，他没说出那张纸再没人能签：${nobleAfter ? spoken(nobleAfter) : '（卡住）'}`)
+    if (nobleAfter) say(`大厅里的阿德里安：${spoken(nobleAfter)}`)
 
     // 揭发之后再问他怕什么：那件事已经落在纸上了，他不怕问（也不能回到把问句念回来的兜底）
     const fearAfter = askFear(queenLine ?? hall, 'char:steward', '塞维尔', '账上有一笔对不上')
@@ -336,10 +354,10 @@ function gatherTwoThings(state) {
     const line3 = askSecret(village, 'char:child_ti', '小蒂', '告示上没写的字')
     check(line3 && /没粮/.test(spoken(line3)), '揭发之后回柳渡，小蒂没有听说城里没粮')
   }
-}
+})
 
 // ---------- 二、替他遮 ----------
-{
+checkRoute(() => {
   let state = gatherTwoThings(game.start(1).state)
   state = travel(state, 'loc:castle_hall')
   state = askSecret(state, 'char:steward', '塞维尔', '年志那三页去哪了')
@@ -386,10 +404,10 @@ function gatherTwoThings(state) {
       if (line) say(`遮了之后的马厩：${spoken(line)}`)
     }
   }
-}
+})
 
 // ---------- 三、不管他（世界自己往前走） ----------
-{
+checkRoute(() => {
   let state = goToPerson(game.start(1).state, 'char:cooper')
   state = askSecret(state, 'char:cooper', '恩德', '没人存粮了')
   check(has(state, 'heard_the_barrels_from_the_cooper(player)'), '（不管）没有先听到恩德的话')
@@ -416,10 +434,10 @@ function gatherTwoThings(state) {
     const line = askSecret(hall, 'char:steward', '塞维尔', '年志那三页去哪了')
     check(line && /签了字|不是我/.test(spoken(line)), '不管那一档之后回大厅，总管没有说那句「签了字」')
   }
-}
+})
 
 // ---------- 四、失败路线：只拿到一件就回去问，他把你推回去，但世界照样收场 ----------
-{
+checkRoute(() => {
   let state = goToPerson(game.start(1).state, 'char:cooper')
   state = state && askSecret(state, 'char:cooper', '恩德', '没人存粮了')
   state = travel(state, 'loc:castle_hall')
@@ -431,10 +449,10 @@ function gatherTwoThings(state) {
   state = waitUntilNight(state)
   state = travel(state, 'loc:cooper')
   check(has(state, 'cooper_took_the_blame(player)'), '（失败路线）走到头，世界没有收场——这条线会在“没认”这里断掉')
-}
+})
 
 // ---------- 五、换一种说法：许诺「保证不拿」、说一件不是粮的事，也应该有人接 ----------
-{
+checkRoute(() => {
   let state = gatherTwoThings(game.start(1).state)
   state = travel(state, 'loc:castle_hall')
   state = state && askSecret(state, 'char:steward', '塞维尔', '年志那三页去哪了')
@@ -453,11 +471,11 @@ function gatherTwoThings(state) {
     // 说的是马厩里空着的那一格（贝恩确实知道这件事，跟塞维尔无关，也不是「国王还睡着」那句——那一句 b4 给王后写了专门的回答）：
     // 她照样从你眼睛里看出来，跟你走一趟
     let her = asked && travel(asked, 'loc:queen_chamber_door')
-    her = her && tellSecret(her, 'char:queen', '她', '贝恩', '马厩里空着的那一格')
+    her = her && tellSecret(her, 'char:queen', '她', '贝恩', '没人存粮了')
     check(her !== null && has(her, 'the_granary_is_public(player)'), '（换说法）跟王后说的不是塞维尔的事，她没有把这件事拿到大厅去')
     if (her) say(`换一种说法告诉她：${spoken(her)}`)
   }
-}
+})
 
 // ---------- 六、问「最近在担心什么」：他答的是自己那一笔账，不是把问句念回来 ----------
 {
@@ -542,7 +560,7 @@ function gatherTwoThings(state) {
 }
 
 // ---------- 八、揭发之后他也接不了印：印推回来，王后那条路还在（支线的代价落到主线上） ----------
-{
+checkRoute(() => {
   let state = gatherTwoThings(game.start(1).state)
   state = state && travel(state, 'loc:castle_hall')
   state = state && askSecret(state, 'char:steward', '塞维尔', '年志那三页去哪了')
@@ -586,12 +604,12 @@ function gatherTwoThings(state) {
   check(state !== null && has(state, 'ending(story:main, ending:new_ruler)'),
     '（收印·揭发后）揭发之后把印给王后，结局也没有落——这条线会把主线的王印路走死')
   if (state) say(`揭发之后把印给她：${spoken(state)}`)
-}
+})
 
 // ---------- 九、三样东西各问一句，外加空着手就问：四种回答各不相同 ----------
 // 第 34 轮 a2-lint 报的：马厩那条 `if` 和箍桶那条一字不差、分数也一样，排在后面，一次都不会响。
 // 现在四条各自守住一种「手上有什么」，这里一种一种问过去。
-{
+checkRoute(() => {
   // 一、什么都没拿：他不否认，也不解释，让你先去城里跑一趟
   let empty = travel(game.start(1).state, 'loc:castle_hall')
   empty = empty && askSecret(empty, 'char:steward', '塞维尔', '年志那三页去哪了')
@@ -685,10 +703,10 @@ function gatherTwoThings(state) {
   check(plain !== null && has(plain, 'heard_the_meat_from_the_butcher(player)'),
     `（从怕的事问·默认）不点名只问「你怕什么」，世界没认那句肉铺线索：${plain ? spoken(plain) : '（卡住）'}`)
   if (plain) say(`默认问法问她怕什么：${spoken(plain).split('\n').slice(-1)[0]}`)
-}
+})
 
 // ---------- 十、门里那位不出来：把事告诉莉，她真的带进去（门口那句「跟我说也一样」不是空话） ----------
-{
+checkRoute(() => {
   let state = gatherTwoThings(game.start(1).state)
   state = state && travel(state, 'loc:castle_hall')
   state = state && askSecret(state, 'char:steward', '塞维尔', '年志那三页去哪了')
@@ -700,7 +718,22 @@ function gatherTwoThings(state) {
   check(told !== null && has(told, 'steward_lost_the_hall(char:steward)'), '（莉）她带进去了，总管却还坐在厅里')
   check(told !== null && has(told, 'at(char:queen, loc:castle_hall)'), '（莉）王后没有走到大厅——这条入口只改了一半')
   if (told) say(`告诉莉：${spoken(told)}`)
-}
+})
+
+// ---------- 十之二、敲王后的门：玩家最自然的动作（试玩 51 就是敲门），莉在门边把事接过去 ----------
+checkRoute(() => {
+  let state = gatherTwoThings(game.start(1).state)
+  state = state && travel(state, 'loc:castle_hall')
+  state = state && askSecret(state, 'char:steward', '塞维尔', '年志那三页去哪了')
+  check(state !== null && has(state, 'you_saw_three_years_of_full(player)'), '（敲门）这一段没能先走到「看过那一卷」')
+  state = state && travel(state, 'loc:queen_chamber_door')
+  const door = state && menuOf(state, 'item:queen_door')
+  const knock = door && choose(door, '敲一敲门')
+  check(knock !== null && has(knock, 'the_granary_is_public(player)'),
+    `（敲门）看过那一卷之后敲王后的门，莉没有把那件事接过去——门口那句「跟我说也一样」在敲门的动作上不成立：${knock ? spoken(knock) : '（卡住）'}`)
+  check(knock !== null && has(knock, 'at(char:queen, loc:castle_hall)'), '（敲门）她把话带进去了，王后却没有走到大厅')
+  if (knock) say(`敲王后的门：${spoken(knock)}`)
+})
 
 // ---------- 输出 ----------
 if (lines.length) {

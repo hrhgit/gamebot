@@ -10,7 +10,8 @@
 //
 //   node tools/grow-on-achievements.mjs
 
-import { readFileSync, writeFileSync } from 'node:fs'
+import { readFileSync } from 'node:fs'
+import { writeJsonAtomic } from './write-json.mjs'
 
 const path = new URL('../rules/characters.json', import.meta.url)
 const doc = JSON.parse(readFileSync(path, 'utf8'))
@@ -43,5 +44,5 @@ for (const item of GROWTH) {
   grown++
 }
 
-writeFileSync(path, JSON.stringify(doc, null, 2) + '\n')
+writeJsonAtomic(path, doc)
 console.log(`成长：给 ${grown} 个里程碑加了属性成长（charm / strength / agility / wits 各有路）。`)

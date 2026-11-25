@@ -10,7 +10,8 @@
 //
 //   node tools/gen-remaining-line-rules.mjs
 
-import { readFileSync, writeFileSync } from 'node:fs'
+import { readFileSync } from 'node:fs'
+import { writeJsonAtomic } from './write-json.mjs'
 
 const examples = JSON.parse(readFileSync(new URL('../content/voice_examples.json', import.meta.url), 'utf8'))
 const path = new URL('../rules/characters.json', import.meta.url)
@@ -87,5 +88,5 @@ function hash(text) {
   return value
 }
 
-writeFileSync(path, JSON.stringify(doc, null, 2) + '\n')
+writeJsonAtomic(path, doc)
 console.log(`补漏的句子：新增 ${added} 条，跳过 ${skipped} 条（这句已经有人说），共 ${doc.rules.length} 条规则。`)

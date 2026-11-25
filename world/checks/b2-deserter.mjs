@@ -257,6 +257,18 @@ const captain_tells = state => {
       note(!has(state, 'wal_handed_over(player)'), '不管这一档，世界却记成"玩家交出去的"（不该记在玩家头上）')
     }
   }
+  // r5（Ia50337a9）：他是被洛德的人找到的——玩家回到外庭要看得出这一点，
+  // 回到洼地要看得出「被翻过、被带走」，不能和「他自己搬走」混成一行。
+  {
+    const yard = choose(teleport(state, 'loc:castle_hall'), 'move:south')
+    const yardText = [String(yard.text ?? ''), ...(yard.replies ?? []).map(one => JSON.stringify(one))].join(' ')
+    note(/绳|两个人/.test(yardText), `（三）人被找到之后回外庭，看不出是被押回来的：${yardText.slice(0, 80)}`)
+    const hollow = choose(teleport(yard.state, 'loc:pinewood_trail'), 'move:south')
+    const hollowText = [String(hollow.text ?? ''), ...(hollow.replies ?? []).map(one => JSON.stringify(one))].join(' ')
+    note(/三双脚印/.test(hollowText), `（三）人被找到之后回洼地，看不出这里被翻过、人被带走了：${hollowText.slice(0, 80)}`)
+    note(!/往东/.test(hollowText), '（三）洼地的字和「他自己搬走」那一档混了')
+    state = hollow.state
+  }
   console.log(`三、不管：${problems.length ? '有问题' : '走通'}——沃在 ${at(state, 'char:deserter')}，` +
     `settled ${has(state, 'wal_settled(player)')}，记在玩家头上 ${has(state, 'wal_handed_over(player)')}`)
   log.push(...problems)
@@ -743,6 +755,294 @@ const captain_tells = state => {
     }
   }
   console.log(`十六、问沃身份：${problems.length ? '有问题' : '走通'}——前几个是 ${roles.slice(0, 4).join(' / ')}`)
+  log.push(...problems)
+  problems.length = 0
+}
+
+// ---------- 十七、三种「人不见了 / 人在这里」要能从画面上分开（r5：I50337a9 / Iba437da4 / I28809221） ----------
+// 「他被人带走了」「他自己搬进荆丛」「他自己走回城里」——收场之后回到原地，三处的字必须不一样：
+// 洼地是翻乱的土还是抹平的灰、干草捆没捆、脚印朝哪儿；外庭是两个人还站着还是没有人看着他；
+// 荆丛是平石头垫的火还是一块空出来的地方。
+{
+  const said = answer => {
+    const raw = [String(answer.text ?? ''), ...(answer.replies ?? []).map(one => JSON.stringify(one))]
+    return raw.join(' ')
+  }
+  const walkIn = (state, from, move) => {
+    state = teleport(back(state), from)
+    const answer = choose(state, move)
+    return { state: answer.state, said: said(answer) }
+  }
+
+  // (a) 被人带走：外庭两个人还站着、绳子挂在胳膊上；洼地三双脚印，两双钉掌一双光脚
+  let taken = game.newGame(101)
+  taken = teleport(taken, 'loc:castle_outer')
+  taken = hear_the_roster(taken)
+  taken = captain_tells(taken)
+  if (!problems.length) {
+    taken = teleport(taken, 'loc:pinewood_hollow')
+    taken = earn_his_trust(taken)
+    taken = teleport(taken, 'loc:castle_outer')
+    taken = openAt(taken, 'char:captain')
+    const tell = choices(taken).find(choice => choice.label === '说林子里住着一个人')
+    if (tell) { taken = choose(taken, tell.id).state; taken = back(taken) }
+    taken = openAt(taken, 'char:captain')
+    const point = choices(taken).find(choice => choice.label === '把洼地指给他')
+    if (point) { taken = choose(taken, point.id).state; taken = back(taken) }
+    note(has(taken, 'wal_handed_over(player)'), '（十七）没走成交出去这一档')
+    const yard = walkIn(taken, 'loc:castle_hall', 'move:south')
+    taken = yard.state
+    note(/绳|没有鞋/.test(yard.said), `（十七·被抓）回外庭，画面里看不出是被人带回来的：${yard.said.slice(0, 80)}`)
+    const hollow = walkIn(taken, 'loc:pinewood_trail', 'move:south')
+    taken = hollow.state
+    note(/三双脚印/.test(hollow.said), `（十七·被抓）回洼地，看不到被翻过、被带走的痕：${hollow.said.slice(0, 80)}`)
+    note(!/往东/.test(hollow.said), '（十七·被抓）洼地的字和「他自己搬走」那一档混了')
+  }
+  log.push(...problems)
+  problems.length = 0
+
+  // (b) 他自己搬进荆丛：洼地干草少一半、脚印往东；荆丛的火垫着从洼地带过去的平石头
+  let moved = game.newGame(103)
+  moved = teleport(moved, 'loc:castle_outer')
+  moved = hear_the_roster(moved)
+  moved = captain_tells(moved)
+  if (!problems.length) {
+    moved = teleport(moved, 'loc:pinewood_hollow')
+    moved = earn_his_trust(moved)
+    moved = open(moved, 'char:deserter')
+    const warn = choices(moved).find(choice => choice.label === '告诉他城里有人在找他')
+    if (warn) { moved = choose(moved, warn.id).state; moved = back(moved) }
+    for (let beat = 0; beat < 10 && !has(moved, 'wal_hidden(player)'); beat++) moved = wait(moved)
+    note(has(moved, 'wal_hidden(player)'), '（十七）警告过他、十拍，他还没挪进荆丛')
+    const hollow = walkIn(moved, 'loc:pinewood_trail', 'move:south')
+    moved = hollow.state
+    note(/往东/.test(hollow.said), `（十七·搬走）回洼地，看不出他是往哪儿搬的：${hollow.said.slice(0, 80)}`)
+    note(!/三双脚印/.test(hollow.said), '（十七·搬走）洼地的字和「被人带走」那一档混了')
+    const thicket = walkIn(moved, 'loc:pinewood_trail', 'move:east')
+    moved = thicket.state
+    note(/平石头|荆条/.test(thicket.said), `（十七·搬走）走到荆丛，看不出他在这儿住了下来：${thicket.said.slice(0, 80)}`)
+  }
+  log.push(...problems)
+  problems.length = 0
+
+  // (c) 他自己走回城里：外庭没有人看着他、他挑了最上面一级；洼地的灰是拿手抹平的
+  let walked = game.newGame(107)
+  walked = teleport(walked, 'loc:castle_outer')
+  walked = hear_the_roster(walked)
+  walked = captain_tells(walked)
+  if (!problems.length) {
+    walked = teleport(walked, 'loc:pinewood_hollow')
+    walked = earn_his_trust(walked)
+    walked = open(walked, 'char:deserter')
+    const showPage = choices(walked).find(choice => choice.label === '把这一页纸递给他看')
+    if (showPage) { walked = choose(walked, showPage.id).state; walked = back(walked) }
+    for (let attempt = 0; attempt < 24 && !has(walked, 'wal_went_back(player)'); attempt++) {
+      walked = open(walked, 'char:deserter')
+      const urge = choices(walked).find(choice => String(choice.label).startsWith('「你那一行'))
+      if (!urge) break
+      walked = choose(walked, urge.id).state
+      walked = back(walked)
+      if (at(walked, 'char:deserter') === 'loc:castle_outer') break
+    }
+    note(has(walked, 'wal_went_back(player)'), '（十七）没走成劝他自己回去这一档')
+    const yard = walkIn(walked, 'loc:castle_hall', 'move:south')
+    walked = yard.state
+    note(/没有人看着/.test(yard.said), `（十七·走回）回外庭，看不出是他自己走进来的：${yard.said.slice(0, 80)}`)
+    const hollow = walkIn(walked, 'loc:pinewood_trail', 'move:south')
+    walked = hollow.state
+    note(/抹平/.test(hollow.said), `（十七·走回）回洼地，看不出他把火收拾过：${hollow.said.slice(0, 80)}`)
+  }
+  console.log(`十七、三种走法看得出区别：${problems.length ? '有问题' : '走通'}`)
+  log.push(...problems)
+  problems.length = 0
+}
+
+// ---------- 十八、十六拍之后的沉默要有眼前的落点（r5：I714d568f） ----------
+// 「他等过，后来不等了」不能只有他嘴里那一句：玩家回到洼地，得看见火小下去、柴只剩一根、
+// 面包屑被踩进土里。另外「骂过他」和「喂过面包就走开」不该都用同一根松枝、同一个坐姿。
+{
+  let state = game.newGame(109)
+  state = teleport(state, 'loc:pinewood_hollow')
+  state = open(state, 'char:deserter')
+  const feed = choices(state).find(choice => choice.label === '把吃的放在他脚边，不看他')
+  if (feed) { state = choose(state, feed.id).state; state = back(state) }
+  state = teleport(state, 'loc:cathedral_front')
+  for (let beat = 0; beat < 20; beat++) state = wait(state)
+  note(has(state, 'he_closed_up_after_you_left(player)'), '（十八）二十拍之后他还没把心收起来')
+  state = teleport(state, 'loc:pinewood_trail')
+  const arrived = choose(state, 'move:south')
+  state = arrived.state
+  const text = [String(arrived.text ?? ''), ...(arrived.replies ?? []).map(one => JSON.stringify(one))].join(' ')
+  note(/碎屑|面包/.test(text), `（十八）十六拍之后回洼地，面包那件事没有留在眼前：${text.slice(0, 80)}`)
+  note(/柴/.test(text) && /没有在削|横在膝上/.test(text), `（十八）十六拍之后回洼地，看不出他添柴少了、不削了：${text.slice(0, 80)}`)
+  note(at(state, 'char:deserter') === 'loc:pinewood_hollow', '（十八）他没回来，人却不在洼地了')
+
+  // 骂过他那一档：他站着，不再隔着一堆火和你坐着——两种处境不能是同一根松枝、同一个姿势
+  let insulted = teleport(game.newGame(113), 'loc:pinewood_hollow')
+  const angry = game.get(insulted)
+  angry.facts.push('wals_trusts(player)')
+  insulted = game.add(angry)
+  insulted = open(insulted, 'char:deserter')
+  let room = choices(insulted).find(choice => choice.label === '说话')
+  if (room) insulted = choose(insulted, room.id).state
+  const insult = choices(insulted).find(choice => choice.label === '骂他')
+  if (insult) {
+    insulted = choose(insulted, insult.id).state
+    const jab = choices(insulted).find(choice => choice.label === '戳他怕的事')
+    if (jab) insulted = choose(insulted, jab.id).state
+    for (let depth = 0; depth < 3 && !has(insulted, 'wals_clammed(player)'); depth++) {
+      const next = choices(insulted).find(choice => !String(choice.id).startsWith('cancel'))
+      if (!next || String(next.id).startsWith('t:')) break
+      insulted = choose(insulted, next.id).state
+    }
+    insulted = back(insulted)
+    note(has(insulted, 'wals_clammed(player)'), '（十八）骂过他，他却没有闭嘴')
+    // 再跟他打招呼：这一屏的字得是「站着」的那一档
+    insulted = open(insulted, 'char:deserter')
+    room = choices(insulted).find(choice => choice.label === '说话')
+    if (room) insulted = choose(insulted, room.id).state
+    const hello = choices(insulted).find(choice => choice.label === '打招呼')
+    let said = ''
+    if (hello) {
+      let talkState = choose(insulted, hello.id).state
+      for (let depth = 0; depth < 3 && !said; depth++) {
+        const next = choices(talkState).find(choice => !String(choice.id).startsWith('cancel'))
+        if (!next || String(next.id).startsWith('t:')) break
+        const answer = choose(talkState, next.id)
+        talkState = answer.state
+        if (answer.replies?.length) said = JSON.stringify(answer.replies) + (answer.text ?? '')
+      }
+      insulted = talkState
+      note(/站/.test(said), `（十八）骂过他之后，他还是坐着说话（和「喂过面包就走开」那一段分不开）：${said.slice(0, 80)}`)
+    }
+  }
+  console.log(`十八、十六拍的落点：${problems.length ? '有问题' : '走通'}`)
+  log.push(...problems)
+  problems.length = 0
+}
+
+// ---------- 十九、洛德这几句后面都要能接着问（r5：I594e8162 / Ib0eaddd1 / I832044d2 / I82562994） ----------
+// 「你刚才说的话」「一碗」不能悬在半空：每一句都要有一项能把话接下去，而他答的东西要具体
+// ——记的是哪一句、粥喝没喝完、六行本子最后写的是什么、那句「搬东西」是不是在说你。
+{
+  const ask = (state, label) => {
+    const found = choices(state).find(choice => choice.label === label)
+    if (!found) return null
+    return choose(state, found.id)
+  }
+  // (a) 听过名册：本子上的六行，最后一行写什么
+  let state = game.newGame(127)
+  state = teleport(state, 'loc:castle_outer')
+  state = captain_tells(state)
+  state = openAt(state, 'char:captain')
+  let answer = ask(state, '「六年，你的本子上怎么写的？」')
+  note(Boolean(answer), '（十九）听过名册，洛德那儿没有「六年，你的本子上怎么写的？」')
+  if (answer) {
+    note(/无人/.test(String(answer.text ?? '')), `（十九）问本子上怎么写的，他没说出那几行最后是什么：${String(answer.text ?? '').slice(0, 60)}`)
+    state = back(answer.state)
+    state = openAt(state, 'char:captain')
+    note(!choices(state).some(choice => choice.label === '「六年，你的本子上怎么写的？」'), '（十九）问过一遍，同一句还挂着')
+  }
+  // (b) 交出去之后：那碗热的——喝完了没有，指的是哪一只碗
+  let handed = teleport(game.newGame(131), 'loc:castle_outer')
+  const fresh = game.get(handed)
+  fresh.facts.push('wal_handed_over(player)', 'wal_settled(player)', 'captain_vouches(player)')
+  handed = game.add(fresh)
+  handed = openAt(handed, 'char:captain')
+  answer = ask(handed, '「那碗粥他喝完了吗？」')
+  note(Boolean(answer), '（十九）交出去之后，洛德那儿没有「那碗粥他喝完了吗？」')
+  if (answer) {
+    note(/够了|空的/.test(String(answer.text ?? '')), `（十九）问那碗粥，他答不到碗和人身上：${String(answer.text ?? '').slice(0, 60)}`)
+  }
+  // (c) 他起了疑：「你刚才说的话」到底是哪一句
+  let suspect = teleport(game.newGame(137), 'loc:castle_outer')
+  const s2 = game.get(suspect)
+  s2.facts.push('captain_suspects(player)')
+  suspect = game.add(s2)
+  suspect = openAt(suspect, 'char:captain')
+  answer = ask(suspect, '「你记的是哪一句？」')
+  note(Boolean(answer), '（十九）他起了疑，却没有「你记的是哪一句？」可以问')
+  if (answer) {
+    note(/前半行|林口有火/.test(String(answer.text ?? '')), `（十九）追问「你记的是哪一句」，他没有指出是哪一句：${String(answer.text ?? '').slice(0, 60)}`)
+  }
+  // (d) 搜过林子、说「搬东西要人帮忙」：这一句也得能追下去
+  let moved = teleport(game.newGame(139), 'loc:castle_outer')
+  const m2 = game.get(moved)
+  m2.facts.push('captain_told_you_about_the_empty_search(player)')
+  moved = game.add(m2)
+  moved = openAt(moved, 'char:captain')
+  answer = ask(moved, '「你说的『搬东西』是什么意思？」')
+  note(Boolean(answer), '（十九）他说「搬东西要人帮忙」，却没有一项能追这句话')
+  if (answer) {
+    note(/我没说|这一页上写的是/.test(String(answer.text ?? '')), `（十九）追那句「搬东西」，他没有把本子上那一行念出来：${String(answer.text ?? '').slice(0, 60)}`)
+  }
+  console.log(`十九、洛德的追问：${problems.length ? '有问题' : '走通'}`)
+  log.push(...problems)
+  problems.length = 0
+}
+
+// ---------- 二十、外庭的登记要真的变（a3：交出去 / 自己回城 / 藏起来，本子上落的字不一样） ----------
+// 这条线的三种收场原来只在他嘴里不一样；外庭那本登记是同一个东西，字必须真的跟着变——
+// 而且玩家得能自己翻开看：交出去是「带回归营一人」，自己走回来那一行空着、只写「无人押送」，
+// 藏起来写了一半、最后是「无人」，人被搜来的是「无反抗」。
+{
+  const check = (fact, word, why) => {
+    let state = teleport(game.newGame(149), 'loc:castle_outer')
+    const fresh = game.get(state)
+    fresh.facts.push(fact, 'wal_settled(player)')
+    state = game.add(fresh)
+    state = openAt(state, 'char:captain')
+    const item = choices(state).find(choice => String(choice.label).includes('外庭那本子上'))
+    note(Boolean(item), `（二十）${why}之后，洛德那儿没有「外庭那本子上这一行写的是什么」`)
+    if (!item) return
+    const answer = choose(state, item.id)
+    const text = String(answer.text ?? '')
+    note(text.includes(word), `（二十）${why}之后，本子上没落「${word}」：${text.replace(/\n/g, ' ').slice(0, 70)}`)
+    const after = back(answer.state)
+    const again = (() => { try { return openAt(after, 'char:captain') } catch { return after } })()
+    note(!choices(again).some(choice => String(choice.label).includes('外庭那本子上')),
+      `（二十）${why}：本子那一行问过一遍，同一项还挂着`)
+  }
+  check('wal_handed_over(player)', '带回归营一人', '交出去')
+  check('wal_went_back(player)', '无人押送', '他自己走回来')
+  check('wal_hidden(player)', '无人', '藏起来')
+  check('at(char:deserter, loc:castle_outer)', '没有反抗', '他的人把他找回来')
+  console.log(`二十、外庭的登记：${problems.length ? '有问题' : '走通'}`)
+  log.push(...problems)
+  problems.length = 0
+}
+
+// ---------- 二十一、阿尔玛要知道儿子的处境（a3：她那句「他在城里怎么样」原来没有答案） ----------
+// 她儿子洛恩就在外庭站岗：沃这三条收场她都该听得到一句，而且只说她儿子看见的，不提谁办的事。
+{
+  const ask = (state, idOrLabel) => {
+    const found = choices(state).find(choice => choice.id === idOrLabel) ?? choices(state).find(choice => choice.label === idOrLabel)
+    return found ? choose(state, found.id) : null
+  }
+  const withDeserter = (seed, fact, where) => {
+    const state = game.get(game.newGame(seed))
+    setValueFact(state, 'at', 'char:deserter', where)
+    state.facts.push(fact, 'wal_settled(player)')
+    return game.add(state)
+  }
+  const hear = (state, word, why) => {
+    let step = teleport(state, 'loc:forge')
+    step = open(step, 'char:smith')
+    step = ask(step, '说话')?.state ?? step
+    step = ask(step, 't:ask')?.state ?? step
+    step = ask(step, 'p:ask.know')?.state ?? step
+    step = ask(step, 'w0:char:smith')?.state ?? step
+    const answer = ask(step, 'w1:secret:castle_sealed')
+    note(Boolean(answer), `（二十一）${why}之后，问阿尔玛城堡的事，走不到那一题`)
+    if (!answer) return
+    const text = String(answer.text ?? '')
+    note(text.includes(word), `（二十一）${why}之后，阿尔玛说不出儿子的处境（想听「${word}」）：${text.replace(/\n/g, ' ').slice(0, 80)}`)
+    note(!/你办|你的|你去|多亏你/.test(text), `（二十一）阿尔玛把话说到了玩家身上：${text.slice(0, 60)}`)
+  }
+  hear(withDeserter(151, 'wal_handed_over(player)', 'loc:castle_outer'), '碗热的', '人被带回外庭')
+  hear(withDeserter(157, 'wal_went_back(player)', 'loc:castle_outer'), '不写字', '他自己走回来')
+  hear(withDeserter(163, 'wal_hidden(player)', 'loc:pinewood_thicket'), '一个人也没有', '藏起来')
+  console.log(`二十一、阿尔玛知道儿子的处境：${problems.length ? '有问题' : '走通'}`)
   log.push(...problems)
   problems.length = 0
 }

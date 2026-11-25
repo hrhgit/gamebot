@@ -2,6 +2,22 @@
   "about": "莫尔佳那只碗：她派了活以后，当面拿她的盐她会说话；碗端回去，她才说第一句。",
   "rules": [
     {
+      "id": "the_witch_puts_the_bowl_out_for_the_task",
+      "who": "loc:witch_hut",
+      "when": { "tick": true },
+      "if": [
+        { "fact": "at(player, $self)" },
+        { "fact": "at(char:witch, $self)" },
+        { "fact": "witch_set_you_a_task(player)" },
+        { "fact": "not knows(player, secret:ritual_cure)" },
+        { "fact": "holder(item:witch_bowl, char:witch)" }
+      ],
+      "then": [
+        { "now": "not holder(item:witch_bowl, char:witch)" },
+        { "now": "at(item:witch_bowl, loc:witch_hut)" }
+      ]
+    },
+    {
       "id": "the_witch_sees_you_take_her_salt",
       "meaning": "她派了活（碗端回来），玩家当面把她的盐拿走——她不但不拦，还把要留多少说清楚",
       "who": "char:witch",

@@ -140,7 +140,7 @@ let base = null
 // ---------- 二、问他怕什么：走不回来 ----------
 {
   let state = base
-  const talk = ask(state, '担心', '走了就回不来')
+  const talk = ask(state, '担心', '直接问')
   state = talk.state
   if (!has(state, 'zhou_said_why_he_must_go(player)')) problem('二：问他怕什么，他没有说清为什么非走不可')
   else if (!talk.text.includes('西')) problem(`二：他没说娘埋在村西：${talk.text.split('\n').slice(1).join(' ')}`)
@@ -152,7 +152,7 @@ let base = null
   let state = game.start(273).state
   state = travel(state, 'loc:village_road_north')
   state = greet(state, '老周').state
-  state = ask(state, '担心', '走了就回不来').state
+  state = ask(state, '担心', '直接问').state
   state = travel(state, 'loc:village_road_fork')
   for (let i = 0; i < 6; i++) state = choose(toWalk(state), '在这儿站一会儿') ?? state
   if (!has(state, 'zhou_left_with_the_cart(player)')) problem('三：他没跟他多说、玩家又走开了，可他一直没走')

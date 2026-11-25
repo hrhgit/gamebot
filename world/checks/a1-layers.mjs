@@ -68,6 +68,14 @@ const walk = (node, path) => {
     // “不关心”那一句是素材：如果这个人自己有一条“什么都说”的规则（比如小蒂爱吹牛），
     // 那份内容就是被取代了，不是漏了。算素材，不算问题。
     if (/\.does_not_care$/.test(path)) { material.push({ text, where: path, shape }); return }
+    // `secret_answers` 是权威层（a1-376）。它那一句要是被一条手写规则顶掉（同一触发、正文不同），
+    // 那是作者的选择，不是"写了没人说"——算素材，并把触发记进 passedByTrigger。
+    const curated = /^secret_answers\.(char:[a-z_0-9]+)\.(secret:[a-z_0-9]+)$/.exec(path)
+    if (curated && triggers.has(`${curated[1]}|{ask: knows(${curated[1]}, ${curated[2]})}`)) {
+      material.push({ text, where: path, shape })
+      passedByTrigger++
+      return
+    }
     gaps.push({ text, where: path, shape })
     return
   }
@@ -99,7 +107,13 @@ for (const [id, person] of Object.entries(characterEntries)) {
     if (isSaid(text)) continue
     if (coveredByTrigger(id, line.line)) { passedByTrigger++; continue }
     const shape = String(line.shape ?? '')
-    const target = WIRED.some(pattern => pattern.test(shape)) ? gaps : material
+    // 「问知不知道某件事（某件）」：`secret_answers` 那一层是这个人的**权威答案**（a1-376），
+    // `characters[].lines` 里同一件的旧写法就不再要求被说到——两份都要求，等于要求同一句话有两个正文。
+    const coveredByCurated = (() => {
+      const secret = /secret:[a-z_0-9]+/.exec(String(line.line ?? ''))?.[0]
+      return secret && examples.secret_answers?.[id]?.[secret] ? secret : null
+    })()
+    const target = coveredByCurated ? material : (WIRED.some(pattern => pattern.test(shape)) ? gaps : material)
     target.push({ text, where: `${id}｜${shape || '(没有 shape)'}`, shape })
   }
 }

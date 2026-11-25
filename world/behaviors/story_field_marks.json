@@ -1,6 +1,15 @@
 {
   "about": "两处留在村外的旧痕迹：南野那根断了绳的木桩，西野南角那面被火烧过的墙。",
   "traits": {
+    "marked_post": {
+      "meaning": "村道东边那根刻满名字的拴马桩",
+      "menu": [
+        {
+          "label": "蹲下去认那些名字",
+          "does": "read_the_names_on_the_post"
+        }
+      ]
+    },
     "broken_post": {
       "meaning": "南野·断桩：陷在土里半截、系着一根断绳的木桩",
       "menu": [
@@ -25,6 +34,12 @@
     }
   },
   "actions": {
+    "read_the_names_on_the_post": {
+      "meaning": "蹲下来侧着光认拴马桩上的刻字",
+      "needs": [],
+      "changes": [],
+      "text": "（你蹲下来，让光斜着照过桩面。）最下面那几个磨圆了，要摸才认得出笔画。靠上的是新的，刻得浅。（有一个只刻了姓，后面被划掉，划痕比刻痕还深。）桩子背面还有几道横杠，一横一横排着，中间隔得一样宽——不是在刻名字，是在数什么。"
+    },
     "look_at_the_broken_rope": {
       "meaning": "蹲下去看断桩上那截绳子",
       "needs": [],

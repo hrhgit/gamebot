@@ -1324,21 +1324,30 @@ for (const [id, item] of Object.entries(world.data.items ?? {})) {
 // 这一条是 a3 那条“story.json 的 holders 和实际 knows 对不上”的同一类：
 // **写给下一个人看的说明，如果和事实漂了，下一个人会照它写出不生效的东西。**
 {
-  let readme = ''
-  try {
-    readme = readFileSync('README.md', 'utf8')
-  } catch {
-    problem('说明：读不到根目录的 README.md')
+  const listed = new Set()
+  for (const [path, pattern] of [
+    ['README.md', /checks\/([\w-]+\.mjs)/g],
+    ['checks/README.md', /^\| `([\w-]+\.mjs)` \|/gm],
+  ]) {
+    try {
+      for (const match of readFileSync(path, 'utf8').matchAll(pattern)) listed.add(match[1])
+    } catch {
+      problem(`说明：读不到 ${path}`)
+    }
   }
-  if (readme) {
-    const listed = new Set([...readme.matchAll(/checks\/([\w-]+\.mjs)/g)].map(match => match[1]))
+  if (listed.size) {
     const actual = readdirSync('checks').filter(name => name.endsWith('.mjs'))
     // 分身的检查（`b1-`、`b2-`…）是**临时的**：写支线时跟着长、合进来之前会改名或消失，
     // 逼它们同步 README 只会让人每轮删一次。合进主线之后再补说明（这里只提醒一次）。
     const forkCheck = name => /^b\d+-/.test(name)
+    // 一次性探针（`zz-`、`tmp-`）不是一个“检查”，不该让整条 lint 变红：
+    // 我自己今天就留过 `zz-gift.mjs`，b4 看到 a2-lint 退出 1，以为世界里出了问题。
+    // 红 = 玩家还能不能到；一个探针文件到不了任何地方。所以只提醒，提醒里点名。
+    const probeCheck = name => /^(zz|tmp)-/.test(name)
     for (const name of actual) {
       if (listed.has(name)) continue
       if (forkCheck(name)) { warn(`分身的检查 checks/${name} 还没写进 README（合进来时补上）`); continue }
+      if (probeCheck(name)) { warn(`checks/${name} 看着是一次性探针：用完删掉，或者挪到 tools/`); continue }
       problem(`说明：checks/${name} 存在，但 README 的检查列表里没有它`)
     }
     for (const name of listed) {

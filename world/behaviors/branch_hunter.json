@@ -6,7 +6,13 @@
       "menu": [
         {
           "label": "跟他搭把手",
-          "opens": "strategies"
+          "opens": "strategies",
+          "shown_when": {
+            "all": [
+              { "fact": "not snares_set_or_wolves_in_the_village(char:hunter)" },
+              { "fact": "not the_player_set_the_snares_with_him(player)" }
+            ]
+          }
         },
         {
           "label": "打量",
@@ -21,7 +27,10 @@
         "label": "帮他在林口下套子",
         "does": "set_snares",
         "shown_when": {
-          "fact": "not snares_set_or_wolves_in_the_village(char:hunter)"
+          "all": [
+            { "fact": "not snares_set_or_wolves_in_the_village(char:hunter)" },
+            { "fact": "not the_player_set_the_snares_with_him(player)" }
+          ]
         },
         "check": {
           "attribute": "wits",

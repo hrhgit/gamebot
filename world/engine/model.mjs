@@ -335,6 +335,7 @@ export function createState(world, seed = 1) {
     last: '',
     ending: null,
     known: [],
+    knownNames: {},
   }
   seedFacts(world, state)
   seedNumbers(world, state)

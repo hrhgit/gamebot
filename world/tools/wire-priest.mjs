@@ -4,7 +4,8 @@
 //   3. priest_prays_for_you：你陪他跪过，他替你说话。
 //
 //   node tools/wire-priest.mjs
-import { readFileSync, writeFileSync } from 'node:fs'
+import { readFileSync } from 'node:fs'
+import { writeJsonAtomic } from './write-json.mjs'
 
 const path = new URL('../rules/characters.json', import.meta.url)
 const doc = JSON.parse(readFileSync(path, 'utf8'))
@@ -47,5 +48,5 @@ for (const rule of rules) {
   if (index >= 0) { doc.rules[index] = rule; replaced++ } else { doc.rules.push(rule); added++ }
 }
 
-writeFileSync(path, JSON.stringify(doc, null, 2) + '\n')
+writeJsonAtomic(path, doc)
 console.log(`神父：坦白规则加了门槛；新增 ${added} 条、更新 ${replaced} 条，共 ${doc.rules.length} 条。`)

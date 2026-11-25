@@ -233,7 +233,7 @@
     },
     {
       "id": "wal_greets_you_after_he_shut_down",
-      "meaning": "坐下那回他闭了嘴：你再来，他先看你手上有没有东西，才看你的脸",
+      "meaning": "骂过他之后你再来：他不坐下，站在火的那一边（和「喂过面包就走开」那一段坐着、木棍横在膝上，是两种处境）",
       "who": "char:deserter",
       "when": {
         "heard": "{greet: $what}"
@@ -246,6 +246,9 @@
           "fact": "not wals_trusts(player)"
         },
         {
+          "fact": "not he_closed_up_after_you_left(player)"
+        },
+        {
           "fact": "not wal_settled(player)"
         }
       ],
@@ -253,7 +256,7 @@
         {
           "say": "{greet nod: $what}",
           "to": "player",
-          "text": "（他没有应。他把木棍往火里推了推，火苗压下去一截。他先看你的手，再看你的脸。）"
+          "text": "（他没有坐下。他站到火的那一边，木棍拄在地上，两只手叠在棍头上。）你要说就说。我不坐了。"
         }
       ]
     },
@@ -393,7 +396,7 @@
         {
           "say": "{greet nod: $what}",
           "to": "player",
-          "text": "手续办完了。名册上那一行我划掉了，改写成归营。（他把本子合上。）他今天中午吃了一碗热的，吃了两口就停了。"
+          "text": "手续办完了。名册上那一行我划掉了，改写成归营。（他把本子合上。）他今天中午喝了一碗粥，喝了两口就停下了。"
         },
         {
           "say": "{tell: is(char:captain, role:guard)}",
@@ -988,7 +991,7 @@
         {
           "say": "{greet nod: $what}",
           "to": "player",
-          "text": "（他没有应。他把木棍往膝上一横。）上一回你走的时候没说话。（过了很久。）我等了。后来就不等了。"
+          "text": "（他没有应。火小了，柴堆边上只剩一根添火的柴。他把木棍往膝上一横。）上一回你走的时候没说话。（过了很久。）我等了。后来就不等了。"
         }
       ]
     },
@@ -1223,6 +1226,9 @@
         },
         {
           "now": "he_hid_himself(player)"
+        },
+        {
+          "now": "he_took_the_bowl(player)"
         }
       ]
     },
@@ -1337,6 +1343,769 @@
           "say": "{greet nod: $what}",
           "to": "player",
           "text": "（他抬头看你。）碗压上了？（你点头。）那就行了。风大，别让石头滚下去。"
+        }
+      ]
+    },
+
+    {
+      "id": "the_hollow_after_they_took_him",
+      "meaning": "人被洛德的人带走了：洼地剩下的是「被翻过」的痕迹——三双脚印往南，两双钉掌，一双光脚",
+      "who": "loc:pinewood_hollow",
+      "when": {
+        "saw": "player: move(to=loc:pinewood_hollow)"
+      },
+      "if": [
+        {
+          "fact": "at(player, loc:pinewood_hollow)"
+        },
+        {
+          "fact": "not at(char:deserter, loc:pinewood_hollow)"
+        },
+        {
+          "fact": "wal_settled(player)"
+        },
+        {
+          "fact": "not wal_hidden(player)"
+        },
+        {
+          "fact": "not wal_went_back(player)"
+        },
+        {
+          "fact": "not saw_the_hollow_after_the_search(player)"
+        }
+      ],
+      "then": [
+        {
+          "say": "{greet nod: at(player, loc:pinewood_hollow)}",
+          "to": "player",
+          "narration": true,
+          "text": "（火灭了。）火堆上盖着一层踩实的新土。干草被掀开，露着底下湿的土。压东西的那块石头挪开了，底下的碗和盐袋露在外面，没有人再压回去。\n地上有三双脚印：两双钉了掌，一双是光脚，都朝南去。"
+        },
+        {
+          "now": "saw_the_hollow_after_the_search(player)"
+        }
+      ]
+    },
+    {
+      "id": "the_hollow_after_the_search_party_came",
+      "meaning": "搜林的人来过、他没被带走：干草没捆，一双光脚往北，中间断了一段——他跑了",
+      "who": "loc:pinewood_hollow",
+      "when": {
+        "saw": "player: move(to=loc:pinewood_hollow)"
+      },
+      "if": [
+        {
+          "fact": "at(player, loc:pinewood_hollow)"
+        },
+        {
+          "fact": "not at(char:deserter, loc:pinewood_hollow)"
+        },
+        {
+          "fact": "search_party_sent(player)"
+        },
+        {
+          "fact": "not wal_settled(player)"
+        },
+        {
+          "fact": "not saw_the_hollow_after_the_search(player)"
+        }
+      ],
+      "then": [
+        {
+          "say": "{greet nod: at(player, loc:pinewood_hollow)}",
+          "to": "player",
+          "narration": true,
+          "text": "（火灭了。灰被翻过，翻到露出底下的土。）干草还是散的，没有捆过。\n地上有一双光脚的印子，往北去；中间断了一段，是跑的。"
+        },
+        {
+          "now": "saw_the_hollow_after_the_search(player)"
+        }
+      ]
+    },
+    {
+      "id": "the_hollow_after_he_moved_with_the_bowl",
+      "meaning": "他自己搬进荆丛、把碗也带走了：干草少一半，一双脚印往东，石头底下只剩碗底压出来的一小片干净地",
+      "who": "loc:pinewood_hollow",
+      "when": {
+        "saw": "player: move(to=loc:pinewood_hollow)"
+      },
+      "if": [
+        {
+          "fact": "at(player, loc:pinewood_hollow)"
+        },
+        {
+          "fact": "wal_hidden(player)"
+        },
+        {
+          "fact": "he_took_the_bowl(player)"
+        },
+        {
+          "fact": "not saw_the_hollow_after_he_moved(player)"
+        }
+      ],
+      "then": [
+        {
+          "say": "{greet nod: at(player, loc:pinewood_hollow)}",
+          "to": "player",
+          "narration": true,
+          "text": "（火灭了，灰扒开了，底下的土露着。）干草少了一半，捆过的两道勒痕还在。\n脚印从火边往东去，只有一双。石头底下空着：碗和盐袋都不在了，只剩一小片没沾土的干净地，是碗底压出来的。"
+        },
+        {
+          "now": "saw_the_hollow_after_he_moved(player)"
+        }
+      ]
+    },
+    {
+      "id": "the_hollow_after_he_moved_without_the_bowl",
+      "meaning": "他自己搬进荆丛、碗忘了拿：干草少一半，脚印往东，碗还在石头底下，碗底朝上",
+      "who": "loc:pinewood_hollow",
+      "when": {
+        "saw": "player: move(to=loc:pinewood_hollow)"
+      },
+      "if": [
+        {
+          "fact": "at(player, loc:pinewood_hollow)"
+        },
+        {
+          "fact": "wal_hidden(player)"
+        },
+        {
+          "fact": "not he_took_the_bowl(player)"
+        },
+        {
+          "fact": "not saw_the_hollow_after_he_moved(player)"
+        }
+      ],
+      "then": [
+        {
+          "say": "{greet nod: at(player, loc:pinewood_hollow)}",
+          "to": "player",
+          "narration": true,
+          "text": "（火灭了，灰扒开了，底下的土露着。）干草少了一半，捆过的两道勒痕还在。\n脚印从火边往东去，只有一双。石头底下的碗还在，碗底朝上，扣在那儿。"
+        },
+        {
+          "now": "saw_the_hollow_after_he_moved(player)"
+        }
+      ]
+    },
+    {
+      "id": "the_hollow_after_he_went_back",
+      "meaning": "他自己走回城里：他的火是拿手抹平的，散柴归成一堆、捆好又放下，脚印往南到林子边就淡了",
+      "who": "loc:pinewood_hollow",
+      "when": {
+        "saw": "player: move(to=loc:pinewood_hollow)"
+      },
+      "if": [
+        {
+          "fact": "at(player, loc:pinewood_hollow)"
+        },
+        {
+          "fact": "wal_went_back(player)"
+        },
+        {
+          "fact": "not covered_the_bowl(player)"
+        },
+        {
+          "fact": "not saw_the_hollow_after_he_went_back(player)"
+        }
+      ],
+      "then": [
+        {
+          "say": "{greet nod: at(player, loc:pinewood_hollow)}",
+          "to": "player",
+          "narration": true,
+          "text": "（火灭了。灰是拿手抹平的，抹得很开，不是踩灭的。）\n石头底下碗还在，碗底朝上。地上散着的柴被归到树根底下，捆了一道，绳子还在地上——捆好，又放下了。\n脚印往南去，到林子边上就淡了：土硬，看不出是往哪一边走。"
+        },
+        {
+          "now": "saw_the_hollow_after_he_went_back(player)"
+        }
+      ]
+    },
+    {
+      "id": "the_hollow_after_the_bowl_was_covered",
+      "meaning": "他自己走回城里、碗已经被压上石头：这一格剩的是冷灰和那一小堆归好的柴",
+      "who": "loc:pinewood_hollow",
+      "when": {
+        "saw": "player: move(to=loc:pinewood_hollow)"
+      },
+      "if": [
+        {
+          "fact": "at(player, loc:pinewood_hollow)"
+        },
+        {
+          "fact": "wal_went_back(player)"
+        },
+        {
+          "fact": "covered_the_bowl(player)"
+        },
+        {
+          "fact": "not saw_the_hollow_after_he_went_back(player)"
+        }
+      ],
+      "then": [
+        {
+          "say": "{greet nod: at(player, loc:pinewood_hollow)}",
+          "to": "player",
+          "narration": true,
+          "text": "（火灭了。灰是拿手抹平的，抹得很开。）碗扣在扁石头上，上面压着一块石头，风没掀动它。\n地上散着的柴被归到树根底下，捆了一道，绳子还在地上。"
+        },
+        {
+          "now": "saw_the_hollow_after_he_went_back(player)"
+        }
+      ]
+    },
+    {
+      "id": "the_hollow_after_he_stopped_waiting",
+      "meaning": "喂过面包就没再回来（十六拍）：火小下去，柴只剩一根，面包屑被踩进土里——他不削了，坐在原来的地方",
+      "who": "loc:pinewood_hollow",
+      "when": {
+        "saw": "player: move(to=loc:pinewood_hollow)"
+      },
+      "if": [
+        {
+          "fact": "at(player, loc:pinewood_hollow)"
+        },
+        {
+          "fact": "at(char:deserter, loc:pinewood_hollow)"
+        },
+        {
+          "fact": "he_closed_up_after_you_left(player)"
+        },
+        {
+          "fact": "not saw_he_stopped_waiting(player)"
+        }
+      ],
+      "then": [
+        {
+          "say": "{greet nod: at(player, loc:pinewood_hollow)}",
+          "to": "player",
+          "narration": true,
+          "text": "火比上回小。柴堆边上只剩一根添火的柴，另一根烧到了头，斜插在灰里。\n放面包的那块干地上有几粒碎屑，被踩进土里。\n他坐在原来的地方，木棍横在膝上，没有在削。"
+        },
+        {
+          "now": "saw_he_stopped_waiting(player)"
+        }
+      ]
+    },
+    {
+      "id": "the_thicket_after_he_moved_himself",
+      "meaning": "他自己在八拍里挪进荆丛：火垫在从洼地带过来的平石头上，干草捆得很紧，人背靠着荆条",
+      "who": "loc:pinewood_thicket",
+      "when": {
+        "saw": "player: move(to=loc:pinewood_thicket)"
+      },
+      "if": [
+        {
+          "fact": "at(player, loc:pinewood_thicket)"
+        },
+        {
+          "fact": "at(char:deserter, loc:pinewood_thicket)"
+        },
+        {
+          "fact": "he_hid_himself(player)"
+        },
+        {
+          "fact": "not saw_him_in_the_thicket(player)"
+        }
+      ],
+      "then": [
+        {
+          "say": "{greet nod: at(player, loc:pinewood_thicket)}",
+          "to": "player",
+          "narration": true,
+          "text": "干草压平了一块，边上还留着压下去的印子。火堆垫在一块平石头上——石头是从洼地带过来的，底下那一面还是湿的。\n他坐在火的上风处，背靠着荆条。脚边放着一捆干草，捆得很紧。\n听见脚步，他先站起来，才看清是谁。"
+        },
+        {
+          "now": "saw_him_in_the_thicket(player)"
+        }
+      ]
+    },
+    {
+      "id": "the_thicket_after_you_told_him_to_hide",
+      "meaning": "是你让他挪的、他把碗带来了：草席拿荆条别住，烟贴地走，碗在他脚边，碗底朝上",
+      "who": "loc:pinewood_thicket",
+      "when": {
+        "saw": "player: move(to=loc:pinewood_thicket)"
+      },
+      "if": [
+        {
+          "fact": "at(player, loc:pinewood_thicket)"
+        },
+        {
+          "fact": "at(char:deserter, loc:pinewood_thicket)"
+        },
+        {
+          "fact": "wal_hidden(player)"
+        },
+        {
+          "fact": "he_took_the_bowl(player)"
+        },
+        {
+          "fact": "not he_hid_himself(player)"
+        },
+        {
+          "fact": "not saw_him_in_the_thicket(player)"
+        }
+      ],
+      "then": [
+        {
+          "say": "{greet nod: at(player, loc:pinewood_thicket)}",
+          "to": "player",
+          "narration": true,
+          "text": "干草压平了一块，压得比洼地那边整齐，边上拿荆条别住了。火堆垫在平石头上，烟贴着地面走，不高。\n他蹲在火边，碗在脚边，碗底朝上。听见脚步，他先把手里的东西放下，才抬头。"
+        },
+        {
+          "now": "saw_him_in_the_thicket(player)"
+        }
+      ]
+    },
+    {
+      "id": "the_thicket_after_you_told_him_to_hide_without_the_bowl",
+      "meaning": "是你让他挪的、碗留在洼地：火边空着一块地方，就是碗该在的位置",
+      "who": "loc:pinewood_thicket",
+      "when": {
+        "saw": "player: move(to=loc:pinewood_thicket)"
+      },
+      "if": [
+        {
+          "fact": "at(player, loc:pinewood_thicket)"
+        },
+        {
+          "fact": "at(char:deserter, loc:pinewood_thicket)"
+        },
+        {
+          "fact": "wal_hidden(player)"
+        },
+        {
+          "fact": "not he_took_the_bowl(player)"
+        },
+        {
+          "fact": "not he_hid_himself(player)"
+        },
+        {
+          "fact": "not saw_him_in_the_thicket(player)"
+        }
+      ],
+      "then": [
+        {
+          "say": "{greet nod: at(player, loc:pinewood_thicket)}",
+          "to": "player",
+          "narration": true,
+          "text": "干草压平了一块，压得比洼地那边整齐，边上拿荆条别住了。火堆垫在平石头上，烟贴着地面走，不高。\n他蹲在火边，脚边空着一块地方——是碗该在的位置。听见脚步，他先把手里的东西放下，才抬头。"
+        },
+        {
+          "now": "saw_him_in_the_thicket(player)"
+        }
+      ]
+    },
+    {
+      "id": "the_yard_after_they_brought_him",
+      "meaning": "他的人把沃带回来：脚上没有鞋，北门那边两个人还没走开，绳子绕成一圈挂在一个人胳膊上",
+      "who": "loc:castle_outer",
+      "when": {
+        "saw": "player: move(to=loc:castle_outer)"
+      },
+      "if": [
+        {
+          "fact": "at(player, loc:castle_outer)"
+        },
+        {
+          "fact": "at(char:deserter, loc:castle_outer)"
+        },
+        {
+          "fact": "not wal_handed_over(player)"
+        },
+        {
+          "fact": "not wal_went_back(player)"
+        },
+        {
+          "fact": "not saw_him_in_the_yard(player)"
+        }
+      ],
+      "then": [
+        {
+          "say": "{greet nod: at(player, loc:castle_outer)}",
+          "to": "player",
+          "narration": true,
+          "text": "台阶最下一级坐着一个人。他没有鞋，脚背上干了一层黑泥。\n北门那边两个人交接完了，还没有走开；绑过他的绳子绕成一圈，挂在其中一个的胳膊上。\n他看见有人进来，没有站起来。"
+        },
+        {
+          "now": "saw_him_in_the_yard(player)"
+        }
+      ]
+    },
+    {
+      "id": "the_yard_after_you_handed_him_over",
+      "meaning": "是你把话说到洛德那里的：外庭台阶最下一级，他没有鞋，手腕上一道绳勒的红；两个押他的人已经回岗，地上留着两双脚印",
+      "who": "loc:castle_outer",
+      "when": {
+        "saw": "player: move(to=loc:castle_outer)"
+      },
+      "if": [
+        {
+          "fact": "at(player, loc:castle_outer)"
+        },
+        {
+          "fact": "at(char:deserter, loc:castle_outer)"
+        },
+        {
+          "fact": "wal_handed_over(player)"
+        },
+        {
+          "fact": "not wal_went_back(player)"
+        },
+        {
+          "fact": "not saw_him_in_the_yard(player)"
+        }
+      ],
+      "then": [
+        {
+          "say": "{greet nod: at(player, loc:castle_outer)}",
+          "to": "player",
+          "narration": true,
+          "text": "台阶最下一级坐着一个人。他没有鞋，脚背上干了一层黑泥，手腕上一道绳勒的红，还没有转成青。\n押他回来的两个人已经回岗了，石头上是干的，留着两双脚印。绳子绕成一圈，挂在北门那根钉子上。\n他看见有人进来，把脸转开了。"
+        },
+        {
+          "now": "saw_him_in_the_yard(player)"
+        }
+      ]
+    },
+    {
+      "id": "the_yard_after_he_walked_in",
+      "meaning": "他自己走进来：没有人看着他，他挑了最上面一级、背靠着门框，手边一捆林子里的干草",
+      "who": "loc:castle_outer",
+      "when": {
+        "saw": "player: move(to=loc:castle_outer)"
+      },
+      "if": [
+        {
+          "fact": "at(player, loc:castle_outer)"
+        },
+        {
+          "fact": "at(char:deserter, loc:castle_outer)"
+        },
+        {
+          "fact": "wal_went_back(player)"
+        },
+        {
+          "fact": "not saw_him_in_the_yard(player)"
+        }
+      ],
+      "then": [
+        {
+          "say": "{greet nod: at(player, loc:castle_outer)}",
+          "to": "player",
+          "narration": true,
+          "text": "台阶上坐着一个人，没有人看着他。他挑了最上面一级，背靠着门框。\n脚上没有鞋，脚背上是林子里的黑泥，还没干。手边放着一捆干草，捆得很紧，是林子里带出来的。\n门边上的人看了他两眼，没有赶他。"
+        },
+        {
+          "now": "saw_him_in_the_yard(player)"
+        }
+      ]
+    },
+    {
+      "id": "captain_says_which_line_he_wrote_after_a_wrong_lead",
+      "meaning": "追问「你记的是哪一句」：他念出来的正是玩家编的那句林口有火，底下是日子，没有写「撒谎」",
+      "who": "char:captain",
+      "when": {
+        "saw": "$who: ask_which_sentence_he_wrote_down(on=$self)"
+      },
+      "if": [
+        {
+          "fact": "captain_got_a_wrong_lead($who)"
+        }
+      ],
+      "then": [
+        {
+          "say": "{answer: captain_got_a_wrong_lead($who)}",
+          "to": "$who",
+          "text": "「林口有火。」（他把本子翻回去，指尖按住一行。）这一行写的是你说的原话，底下是日子。我没有写「他撒谎」——那三个字要留给查的人写。\n（他把本子合上。）你要是还想说，这一页还空着一半。"
+        },
+        {
+          "now": "asked_which_sentence($who)"
+        }
+      ]
+    },
+    {
+      "id": "captain_says_which_line_he_wrote",
+      "meaning": "追问「你记的是哪一句」：前半行是话，后半行是他自己的字——后半行不给人看",
+      "who": "char:captain",
+      "when": {
+        "saw": "$who: ask_which_sentence_he_wrote_down(on=$self)"
+      },
+      "if": [
+        {
+          "fact": "captain_suspects($who)"
+        },
+        {
+          "fact": "not captain_got_a_wrong_lead($who)"
+        }
+      ],
+      "then": [
+        {
+          "say": "{answer: captain_suspects($who)}",
+          "to": "$who",
+          "text": "今天你在外庭说的那句。（他把本子打开，指头压着后半行。）前半行是话，后半行是我的字。\n后半行不给你看。（他把本子合上。）你要是还想说，这一页还空着一半。"
+        },
+        {
+          "now": "asked_which_sentence($who)"
+        }
+      ]
+    },
+    {
+      "id": "captain_says_the_bowl_came_back_empty",
+      "meaning": "追问「那碗粥他喝完了吗」：碗还回来是空的，他说的是「够了」；这一只不是他的，他的那只留在林子里",
+      "who": "char:captain",
+      "when": {
+        "saw": "$who: ask_about_the_bowl(on=$self)"
+      },
+      "if": [
+        {
+          "fact": "wal_handed_over($who)"
+        }
+      ],
+      "then": [
+        {
+          "say": "{answer: wal_handed_over($who)}",
+          "to": "$who",
+          "text": "喝完了。碗还回来的时候是空的，碗底刮得干净。（他把台阶上那只碗收走。）他说的是「够了」，不是「饱了」。\n（他把碗翻过来看碗底。）这一只不是他的。他的那只留在林子里了。"
+        },
+        {
+          "now": "asked_about_the_bowl($who)"
+        }
+      ]
+    },
+    {
+      "id": "captain_reads_the_six_lines",
+      "meaning": "追问「六年，你的本子上怎么写的」：六行，每一行最后都是「无人」；今年这一行还没写",
+      "who": "char:captain",
+      "when": {
+        "saw": "$who: ask_how_the_six_lines_are_written(on=$self)"
+      },
+      "if": [
+        {
+          "fact": "captain_told_about_the_roster($who)"
+        }
+      ],
+      "then": [
+        {
+          "say": "{answer: captain_told_about_the_roster($who)}",
+          "to": "$who",
+          "text": "六行。（他把本子翻给你看，一页一页，纸上指头滑过的地方发亮。）每一行都是先写几月几日、几个人、从哪个口进，最后写「无人」。\n（翻到最后一页，他停住了。）今年这一行还没写。今天还没有派人出去。"
+        },
+        {
+          "now": "asked_the_six_lines($who)"
+        }
+      ]
+    },
+    {
+      "id": "captain_says_he_is_not_accusing_you",
+      "meaning": "追问「你说的搬东西是什么意思」：他不认这句话是在说你，只把本子上那一行念一遍，然后说不再问了",
+      "who": "char:captain",
+      "when": {
+        "saw": "$who: ask_what_he_means_by_moving(on=$self)"
+      },
+      "if": [
+        {
+          "fact": "captain_told_you_about_the_empty_search($who)"
+        }
+      ],
+      "then": [
+        {
+          "say": "{answer: captain_told_you_about_the_empty_search($who)}",
+          "to": "$who",
+          "text": "我没说。（他把本子翻开，翻到刚写的那一页。）这一页上写的是：火是冷的，碗还在，人不在。\n搬东西要人帮忙——一个在洼地住了二十一年的人，搬不了这么干净。\n（他把本子合上。）你要是知道，我也不问了。"
+        },
+        {
+          "now": "asked_who_moved($who)"
+        }
+      ]
+    },
+    {
+      "id": "captain_reads_the_line_he_wrote_for_the_handed_over_man",
+      "meaning": "外庭那本登记：交出去那一行底下添了「北边林中带回归营一人」——日子、几个人、从哪个口出去都写了",
+      "who": "char:captain",
+      "when": {
+        "saw": "$who: ask_what_the_register_says(on=$self)"
+      },
+      "if": [
+        {
+          "fact": "wal_handed_over($who)"
+        }
+      ],
+      "then": [
+        {
+          "say": "{answer: is(char:captain, role:guard)}",
+          "to": "$who",
+          "text": "第七行底下添了一句：「北边林中带回归营一人」。（他把本子转过来一点，让你看清那一行没有涂改。）日子、两个人、从哪个口出去，都写了。\n（他把本子合上。）写这一类字，手是稳的。写完，手是空的。"
+        },
+        {
+          "now": "asked_the_register($who)"
+        }
+      ]
+    },
+    {
+      "id": "captain_reads_the_line_about_the_man_found_in_the_woods",
+      "meaning": "外庭那本登记：搜来的那一行写的是「林中找到，无反抗」——跟「归营」差一个字，差得远",
+      "who": "char:captain",
+      "when": {
+        "saw": "$who: ask_what_the_register_says(on=$self)"
+      },
+      "if": [
+        {
+          "fact": "at(char:deserter, loc:castle_outer)"
+        },
+        {
+          "fact": "not wal_handed_over($who)"
+        },
+        {
+          "fact": "not wal_went_back($who)"
+        }
+      ],
+      "then": [
+        {
+          "say": "{answer: is(char:captain, role:guard)}",
+          "to": "$who",
+          "text": "我写的是：人在林子里找到，没有反抗，没有跑。（他把手指按在那一行上。）\n跟「归营」差一个字，差得远。"
+        },
+        {
+          "now": "asked_the_register($who)"
+        }
+      ]
+    },
+    {
+      "id": "captain_reads_the_empty_line",
+      "meaning": "外庭那本登记：他自己走进来那一行空着——「归营」两个字不该由他写，他只写了日子和「无人押送」",
+      "who": "char:captain",
+      "when": {
+        "saw": "$who: ask_what_the_register_says(on=$self)"
+      },
+      "if": [
+        {
+          "fact": "wal_went_back($who)"
+        }
+      ],
+      "then": [
+        {
+          "say": "{answer: is(char:captain, role:guard)}",
+          "to": "$who",
+          "text": "这一行空着。（他把本子翻到那一页，第七行底下没有字。）他自己走进来的，「归营」两个字不该我写。\n（他指了一下页边。）我只写了日子，和一句：无人押送。"
+        },
+        {
+          "now": "asked_the_register($who)"
+        }
+      ]
+    },
+    {
+      "id": "captain_reads_the_line_with_no_one_in_it",
+      "meaning": "外庭那本登记：藏起来那一行写了一半，最后是「无人」——六年里这一行写得最慢",
+      "who": "char:captain",
+      "when": {
+        "saw": "$who: ask_what_the_register_says(on=$self)"
+      },
+      "if": [
+        {
+          "fact": "wal_hidden($who)"
+        }
+      ],
+      "then": [
+        {
+          "say": "{answer: is(char:captain, role:guard)}",
+          "to": "$who",
+          "text": "今年这一行我写了一半：几月几日，几个人，进了哪片林子，最后写「无人」。（他把本子合上。）\n写了六年，这一行写得最慢。"
+        },
+        {
+          "now": "asked_the_register($who)"
+        }
+      ]
+    },
+    {
+      "id": "smith_says_the_yard_has_one_more_man",
+      "meaning": "阿尔玛听儿子捎来的话：外庭多了个人——她只说她儿子看见的，不说谁办的事",
+      "who": "char:smith",
+      "when": {
+        "heard": "{ask: knows(char:smith, secret:castle_sealed)}"
+      },
+      "if": [
+        {
+          "fact": "at(char:smith, loc:forge)"
+        },
+        {
+          "fact": "at(char:deserter, loc:castle_outer)"
+        },
+        {
+          "fact": "not wal_went_back(player)"
+        },
+        {
+          "fact": "not smith_told_you_about_the_yard(player)"
+        }
+      ],
+      "then": [
+        {
+          "say": "{answer: knows(char:smith, secret:castle_sealed)}",
+          "to": "$speaker",
+          "text": "封一层是上面的事，我不问。（她把钳子放下。）城里捎来一句话，说的是外庭多了个人——北边林子里那个。我儿子就在外庭站岗。他说那人坐在台阶上，一整天没挪地方，队长让人给他送了碗热的。\n（她把手在围裙上擦了擦。）我儿子还说，队长在本子前面站了一会儿，才落笔。"
+        },
+        {
+          "now": "smith_told_you_about_the_yard($speaker)"
+        }
+      ]
+    },
+    {
+      "id": "smith_says_her_son_watched_a_man_walk_in",
+      "meaning": "阿尔玛听儿子捎来的话：白天有人自己走进外庭报了名字，她儿子头一回看见队长在本子前面不写字",
+      "who": "char:smith",
+      "when": {
+        "heard": "{ask: knows(char:smith, secret:castle_sealed)}"
+      },
+      "if": [
+        {
+          "fact": "at(char:smith, loc:forge)"
+        },
+        {
+          "fact": "wal_went_back(player)"
+        },
+        {
+          "fact": "not smith_told_you_about_the_walk_in(player)"
+        }
+      ],
+      "then": [
+        {
+          "say": "{answer: knows(char:smith, secret:castle_sealed)}",
+          "to": "$speaker",
+          "text": "封一层的事我不问。（她把炉门关上，屋里一下子暗了。）我儿子捎话说，上回白天有个人从北门走进外庭，自己把名字报了。他说他站了四年岗，头一回看见队长站在本子前面不写字。\n（停了一会儿。）我问他那人后来怎么样。他说：坐着，没有人看着。"
+        },
+        {
+          "now": "smith_told_you_about_the_walk_in($speaker)"
+        }
+      ]
+    },
+    {
+      "id": "smith_says_the_woods_held_nobody",
+      "meaning": "阿尔玛听儿子捎来的话：北边林子翻了三天什么也没有，队长回来那天没让人跟着",
+      "who": "char:smith",
+      "when": {
+        "heard": "{ask: knows(char:smith, secret:castle_sealed)}"
+      },
+      "if": [
+        {
+          "fact": "at(char:smith, loc:forge)"
+        },
+        {
+          "fact": "wal_hidden(player)"
+        },
+        {
+          "fact": "not smith_told_you_about_the_empty_woods(player)"
+        }
+      ],
+      "then": [
+        {
+          "say": "{answer: knows(char:smith, secret:castle_sealed)}",
+          "to": "$speaker",
+          "text": "封一层的事我不知道。（她把刀放下，没有磨。）我儿子说北边林子翻了三天，一个人也没有。他说队长回来那天没让人跟着，一个人在院子里站到天黑。\n（她想了想。）这四年他跟我说过的城里的事，就这么一句，是他自己说的。"
+        },
+        {
+          "now": "smith_told_you_about_the_empty_woods($speaker)"
         }
       ]
     }

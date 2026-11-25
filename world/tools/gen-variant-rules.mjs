@@ -9,7 +9,8 @@
 //
 //   node tools/gen-variant-rules.mjs
 
-import { readFileSync, writeFileSync } from 'node:fs'
+import { readFileSync } from 'node:fs'
+import { writeJsonAtomic } from './write-json.mjs'
 
 const examples = JSON.parse(readFileSync(new URL('../content/voice_examples.json', import.meta.url), 'utf8'))
 const variants = examples.after_variants ?? {}
@@ -41,5 +42,5 @@ const mine = doc.rules.filter(rule => rule.id.endsWith('_variant'))
 doc.rules = doc.rules.filter(rule => !rule.id.endsWith('_variant'))
 doc.rules.splice(0, 0, ...mine)
 
-writeFileSync(path, JSON.stringify(doc, null, 2) + '\n')
+writeJsonAtomic(path, doc)
 console.log(`${ending} 的变体：新增 ${added} 条，更新 ${updated} 条，条件 ${1 + extras.length} 个（${extras.join('、')}），共 ${doc.rules.length} 条规则。`)

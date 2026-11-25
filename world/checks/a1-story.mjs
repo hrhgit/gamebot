@@ -159,6 +159,8 @@ say('—— 看看自己 ——')
 
 // ---- 2. 城堡：队长的本子 → 王后门口 → 寝宫 ----
 say('—— 城堡 ——')
+// 分段测试从听过小本子的局面起跑；点名后的交接仍走玩家菜单。
+game.rememberNames(game.get(state), world.word('secret:order_book'))
 if (!startTalking('char:captain')) problems.push('找不到队长洛德')
 else {
   const answer = speak(['t:ask', 'p:ask.know', 'w0:char:captain', 'w1:secret:order_book'], '问队长小本子')
@@ -209,6 +211,7 @@ else {
     problems.push('神父只说了一半，追问前却已经知道了完整原因')
   }
   // 他开口之后，再问他湖边的旧约——这时那条坦白规则才成立（也才有“想通了”的成长）
+  game.rememberNames(game.get(state), world.word('secret:lake_bargain'))
   startTalking('char:old_priest')
   const reply = speak(['t:ask', 'p:ask.know', 'w0:char:old_priest', 'w1:secret:lake_bargain'], '求他开口之后再问旧约')
   say(`神父回话：${(reply?.replies ?? []).map(item => item.sentence).join(' / ') || '（没有）'}`)
@@ -224,25 +227,36 @@ say('—— 问怎么解 ——')
 if (!startTalking('char:witch')) problems.push('找不到女巫')
 else {
   // 对话只给一句免费的；解法要从动作里出（或做完人骨支线）
-  speak(['t:ask', 'p:ask.know', 'w0:char:witch', 'w1:secret:ritual_cure'], '问女巫怎么解')
   goodbye()
 
   // 「求她先开口」挂在巫婆屋这间屋子身上（trait: witch_door），不是女巫本人
   teleport(whereIs(game.get(state), 'char:witch'))
-  const opened = choices().choices.find(choice => choice.id === 'place:0' && /求她先开口/.test(choice.label))
-  if (!opened) problems.push('巫婆屋里没有「求她先开口」（这间屋子的动作没出来）')
+  const beg = choices().choices.find(choice => choice.action === 'beg_witch' || /求她先开口/.test(choice.label))
+  if (!beg) problems.push('巫婆屋里没有「求她先开口」')
   else {
-    pick(opened.id)
-    const beg = choices().choices.find(choice => /求她先开口/.test(choice.label))
-    if (!beg) problems.push('女巫的菜单里没有“求她先开口”')
-    else {
-      const answer = pick(beg.id)
-      say(`求她先开口：${(answer?.text ?? '').split('\n').filter(Boolean).slice(-1)[0] ?? '（没有）'}`)
-      const known = game.get(state).facts.includes('knows(player, secret:ritual_cure)')
-      say(`求过之后，玩家知道怎么解了：${known}，阶段：${game.get(state).stage}`)
-      if (!known) problems.push('求了女巫，三种结果里却没有给出解法')
-      if (!['ring', 'ending'].includes(game.get(state).stage)) problems.push(`求过女巫之后阶段还是 ${game.get(state).stage}`)
+    const answer = pick(beg.id)
+    say(`求她先开口：${(answer?.text ?? '').split('\n').filter(Boolean).at(-1) ?? '（没有）'}`)
+    if (game.get(state).facts.includes('witch_set_you_a_task(player)')) {
+      if (choices().choices.some(choice => /求她先开口/.test(choice.label))) problems.push('女巫派活后还能重复掷骰')
+      for (const item of ['item:witch_bowl', 'item:witch_salt']) {
+        const open = choices().choices.find(choice => choice.id === `open:${item}`)
+        if (!open) { problems.push(`巫婆屋里拿不到 ${world.name(item)}`); break }
+        pick(open.id)
+        const take = choices().choices.find(choice => choice.action === 'take' || /拿起|捡起/.test(choice.label))
+        if (!take) { problems.push(`菜单里没有拿取 ${world.name(item)} 的选项`); break }
+        pick(take.id)
+        if (choices().mode !== 'walk') pick('cancel')
+      }
+      for (const label of ['往那只碗里放一撮盐', '把碗端回去']) {
+        const action = choices().choices.find(choice => choice.label === label)
+        if (!action) { problems.push(`巫婆屋里没有「${label}」`); break }
+        pick(action.id)
+      }
     }
+    const known = game.get(state).facts.includes('knows(player, secret:ritual_cure)')
+    say(`求过之后，玩家知道怎么解了：${known}，阶段：${game.get(state).stage}`)
+    if (!known) problems.push('求了女巫，主线测试没有得知解法')
+    if (!['ring', 'ending'].includes(game.get(state).stage)) problems.push(`求过女巫之后阶段还是 ${game.get(state).stage}`)
   }
 }
 

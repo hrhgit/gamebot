@@ -1,6 +1,45 @@
 {
   "about": "恩德被城里来的人逼着拔旗杆：他问玩家，是因为他不想自己拿主意。",
   "traits": {
+    "flag_barrel": {
+      "meaning": "箍桶铺后院那只曾经装酒的桶——旗折着塞在里面",
+      "menu": [
+        {
+          "label": "问他要那面旗",
+          "does": "ask_cooper_for_the_flag",
+          "shown_when": {
+            "all": [
+              {
+                "fact": "told_flag_reason(char:cooper)"
+              },
+              {
+                "fact": "at(char:cooper, loc:cooper)"
+              },
+              {
+                "fact": "not holder(item:village_flag, player)"
+              }
+            ]
+          }
+        },
+        {
+          "label": "去后院翻那只装酒的木桶",
+          "does": "fish_the_flag_out_of_the_barrel",
+          "shown_when": {
+            "all": [
+              {
+                "fact": "told_flag_reason(char:cooper)"
+              },
+              {
+                "fact": "not at(char:cooper, loc:cooper)"
+              },
+              {
+                "fact": "not holder(item:village_flag, player)"
+              }
+            ]
+          }
+        }
+      ]
+    },
     "cooper_at_the_pole": {
       "meaning": "手里拿着桶箍、心里拿不定主意的箍桶匠",
       "menu": [
@@ -42,6 +81,30 @@
     }
   },
   "actions": {
+    "ask_cooper_for_the_flag": {
+      "meaning": "跟他要那面折在桶里的旗（他给，但要你看见他给了）",
+      "needs": [],
+      "changes": [
+        {
+          "set": "holder",
+          "of": "item:village_flag",
+          "to": "player"
+        }
+      ],
+      "text": "（他没有马上动。先把手里那块木片削完，才把刀别回腰上。）你自己拿也不打紧。（他往后院去，从桶堆后头拖出一只装满的木桶，手伸进酒里，捞出那团布，抖都不抖就递过来。）卖了不值两个钱。挂着，也不是给我自己挂的。"
+    },
+    "fish_the_flag_out_of_the_barrel": {
+      "meaning": "他不在，自己去后院那只桶里把旗捞出来",
+      "needs": [],
+      "changes": [
+        {
+          "set": "holder",
+          "of": "item:village_flag",
+          "to": "player"
+        }
+      ],
+      "text": "（后院堆着几只桶，只有最里头那只装着东西，酒面上浮着一层灰。）你把手伸进去，摸到一团布，提起来的时候酒顺着布角往下滴。折得很紧，抖开之前一直是湿的。"
+    },
     "keep_the_pole_standing": {
       "meaning": "让恩德顶着不拔",
       "needs": [],

@@ -7,7 +7,7 @@
 //     而主语只有人名——东西根本说不出口；
 //   · b1 的试玩 49：探索过一圈之后，「三只鸦客栈」从「说自己到哪儿」里消失了（词池被截到 16 个）。
 //
-// 判据：**玩家去过、又不会自己走的东西，就得能说出口。** 词池可以排顺序，不能把"见过的"截掉。
+// 判据：**玩家见过的东西，就得能说出口。** 词池可以排顺序，不能把"见过的"截掉。
 import { createGame } from '../engine/game.mjs'
 import { PLAYER, setValueFact, addFact } from '../engine/model.mjs'
 
@@ -30,11 +30,18 @@ const base = (seed, place, ...facts) => {
   const fresh = game.get(state)
   setValueFact(fresh, 'at', PLAYER, place)
   fresh.ui = { mode: 'walk' }
-  for (const fact of facts) addFact(fresh, fact)
+  for (const fact of facts) {
+    addFact(fresh, fact)
+    const visited = /^been\(player, (.*)\)$/.exec(fact)?.[1]
+    if (!visited) continue
+    setValueFact(fresh, 'at', PLAYER, visited)
+    game.rememberNames(fresh)
+  }
+  setValueFact(fresh, 'at', PLAYER, place)
   return game.add(fresh)
 }
 
-// 一、东西能当主语（玩家去过那一格、东西又不会自己走）
+// 一、构造玩家在那两格看到物件的经历，再回客栈说给老柯。
 {
   let state = base(361, 'loc:inn_back', 'been(player, loc:west_field_wheat)', 'been(player, loc:south_lane_w1)')
   state = choose(state, 'open:char:old_soldier').state
@@ -69,7 +76,7 @@ const base = (seed, place, ...facts) => {
   for (const step of ['说话', '打招呼', '说自己到了哪儿']) state = choose(state, step).state
   const labels = choices(state).map(choice => String(choice.label))
   // 这里只钉 b1 报过的那一处（探索一圈之后「三只鸦客栈」还在）——其余几处要不要出现，
-  // 取决于名字表里有没有它们的名字（`places` / `wider.places`），那一层 a2 还在补。
+  // 取决于名字表里有没有它们的名字，那一层 a2 还在补。
   const missing = ['三只鸦客栈', '小礼拜堂'].filter(name => !labels.some(label => label.includes(name)))
   if (missing.length) problem(`三：去过的地方里这几处说不出口了：${missing.join('、')}（词池 ${labels.length - 1} 个）`)
   else say(`三、说自己到哪儿：三只鸦客栈和小礼拜堂都在（词池 ${labels.length - 1} 个，去过 ${visited.length} 处）。`)

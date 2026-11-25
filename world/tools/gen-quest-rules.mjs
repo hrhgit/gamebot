@@ -8,7 +8,8 @@
 //
 //   node tools/gen-quest-rules.mjs
 
-import { readFileSync, writeFileSync } from 'node:fs'
+import { readFileSync } from 'node:fs'
+import { writeJsonAtomic } from './write-json.mjs'
 
 const examples = JSON.parse(readFileSync(new URL('../content/voice_examples.json', import.meta.url), 'utf8'))
 const quests = examples.quests ?? {}
@@ -74,5 +75,5 @@ for (const [id, quest] of Object.entries(quests)) {
   if (index >= 0) { doc.rules[index] = rule; updated++ } else { doc.rules.push(rule); added++ }
 }
 
-writeFileSync(path, JSON.stringify(doc, null, 2) + '\n')
+writeJsonAtomic(path, doc)
 console.log(`支线：新增 ${added} 条，更新 ${updated} 条，共 ${doc.rules.length} 条规则。`)

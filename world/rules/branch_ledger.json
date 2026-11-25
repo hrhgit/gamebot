@@ -338,7 +338,7 @@
     },
     {
       "id": "ledger_collector_lays_out_the_three_ways",
-      "meaning": "拿到那一页之后，佩尔把三条路说全：押印、让总管落印、拿铁抵到开春",
+      "meaning": "拿到那一页之后，佩尔把三条路说全：押印、让总管落印、拿铁抵到开春。账一旦定了（四档任一），这条路就关掉——不然它会盖过收场之后的回访",
       "who": "char:tax_collector",
       "when": {
         "heard": "{ask: knows(char:tax_collector, secret:tax_ledger)}"
@@ -349,6 +349,15 @@
         },
         {
           "fact": "not tax_ledger_knows_the_ways(player)"
+        },
+        {
+          "fact": "not tax_ledger_kept_the_fields(player)"
+        },
+        {
+          "fact": "not tax_ledger_sold_the_fields(player)"
+        },
+        {
+          "fact": "not tax_ledger_delayed(player)"
         },
         {
           "fact": "not tax_ledger_abandoned(player)"
@@ -512,8 +521,8 @@
       "then": [
         {
           "say": "{agree: $self: take(thing=item:royal_seal)}",
-          "text": "（他把印接过去，对着那张纸悬了一会儿。落下去的时候，他的手很稳。）好了。押上了。（他把印还给你，这才问：）你在哪儿拿的？（他没等你答。）算了。我不问。问了我就得记住，记住就得写进本子里。",
-          "to": "$who"
+          "to": "$who",
+          "text": "（他把印接过去，对着你手里那本簿子的最后一页，悬了一会儿。落下去的时候，他的手很稳。）好了。押上了。（他把印还给你，又把簿子往你这边推了推。）簿子你拿着。它在我这儿是一沓纸；在你手里，是三个村的名分。（他这才问：）印你在哪儿拿的？（他没等你答。）算了。我不问。问了我就得记住，记住就得写进本子里。"
         },
         {
           "now": "tax_ledger_kept_the_fields(player)"
@@ -653,7 +662,7 @@
       "then": [
         {
           "say": "{agree: $self: take(thing=item:tax_ledger)}",
-          "text": "（他翻开簿子，一页一页看，看到后面停住了。）缺的那页在我这儿。（他没有去拿，也没有笑。）柳渡的田，今年由我代管。村子保得住，税我出。你回去告诉他们——今年该谢的人是我。至于他（他抬了抬下巴，朝市集那边），他的本子，以后不必再记了。",
+          "text": "（他翻开簿子，一页一页看，看到后面停住了。）缺的那页，是从我这儿发下去的。（他没有去拿，也没有笑。）柳渡的田，今年由我代管。村子保得住，税我出。你回去告诉他们——今年该谢的人是我。至于他（他抬了抬下巴，朝市集那边），他的本子，以后不必再记了。",
           "to": "$who"
         },
         {
@@ -699,7 +708,7 @@
       "then": [
         {
           "say": "{thank nod: $who: give(to=$self, thing=item:iron_ingot)}",
-          "text": "（他把铁锭在手里掂了掂，掂得很久。）这不是税，我知道。这是纸钱和墨钱——够我重抄一份柳渡的账，押到开春。（他把它放进袖子里。）开春收不上，还是要归别人。但这个冬天，村里能过。",
+          "text": "（他把铁锭在手里掂了掂，掂得很久。）这不是税，我知道。这是纸钱和墨钱。（他伸手把你那本簿子拿过去，翻到今天这一页，拿新纸盖上描。）够我重抄一份柳渡的账，押到开春。（他抄完，把簿子合上推回你手里。）原本你拿着，我拿抄的。（他把铁放进袖子。）开春收不上，还是要归别人。但这个冬天，村里能过。",
           "to": "$who"
         },
         {
@@ -903,12 +912,18 @@
         },
         {
           "fact": "not tax_ledger_sold_the_fields(player)"
+        },
+        {
+          "fact": "not tax_ledger_told_what_became_of_it(player)"
         }
       ],
       "then": [
         {
           "say": "{answer: knows(char:tax_collector, secret:tax_ledger)}",
-          "text": "（他隔着衣裳按了按。）押过的那张在我这儿。你要看，我拿给你看——不能带走。现在它比我的命值钱。"
+          "text": "（他朝你手里抬了抬下巴。）押过的那页在你那本里，最后一页。（他把手收回袖子。）你要看，自己翻。别带出城去——那页出了这城门，就只是一张纸。"
+        },
+        {
+          "now": "tax_ledger_told_what_became_of_it(player)"
         }
       ]
     },
@@ -925,12 +940,18 @@
         },
         {
           "fact": "not tax_ledger_kept_the_fields(player)"
+        },
+        {
+          "fact": "not tax_ledger_told_what_became_of_it(player)"
         }
       ],
       "then": [
         {
           "say": "{tell: not knows(char:tax_collector, secret:tax_ledger)}",
           "text": "（他没有抬头。）簿子不在我这儿了。你要问柳渡的田，去问总管的人。（他把桌上的墨迹用手指抹了抹。）今年的账，不用我记了。"
+        },
+        {
+          "now": "tax_ledger_told_what_became_of_it(player)"
         }
       ]
     },
@@ -943,16 +964,25 @@
       },
       "if": [
         {
+          "fact": "fields_taken(char:steward)"
+        },
+        {
           "fact": "tax_ledger_abandoned(player)"
         },
         {
           "fact": "not tax_ledger_kept_the_fields(player)"
+        },
+        {
+          "fact": "not tax_ledger_told_what_became_of_it(player)"
         }
       ],
       "then": [
         {
           "say": "{tell: fears(char:tax_collector, dread:fields_lost)}",
-          "text": "（他看着脚边那个布包。）今年不收了。上面没派人来，我也就不去了。（他把布包的结又紧了紧。）你要问田的事，等开春吧。开春自然有人来量。"
+          "text": "（他看着脚边那个布包。）今年不收了。上面没派人来，我也就不去了。（他把布包的结又紧了紧。）田已经归了人——开春有人来量，量的是总管的地。"
+        },
+        {
+          "now": "tax_ledger_told_what_became_of_it(player)"
         }
       ]
     },
@@ -1608,7 +1638,7 @@
       "then": [
         {
           "say": "{answer nod: wants($self, $want)}",
-          "text": "（他拍了拍桌上那本簿子，拍得很轻。）本来想要的那个，对上了。（他想了一会儿。）现在想要一本新簿子——从今年冬天开始记，头一页写柳渡。旧的那本压箱底，等哪一年有人来问，再拿出来。"
+          "text": "（他朝你手里那本抬了抬下巴。）本来想要的那个，对上了。（他想了一会儿。）现在想要一本新簿子——从今年冬天开始记，头一页写柳渡。旧的那本压箱底，等哪一年有人来问，再拿出来。"
         },
         {
           "now": "tax_ledger_collector_answered_what_he_wants(player)"
@@ -1898,6 +1928,154 @@
         },
         {
           "now": "ledger_saw_the_wrapped_book(player)"
+        }
+      ]
+    },
+    {
+      "id": "ledger_collector_after_delayed_asked",
+      "meaning": "押到开春之后又被问起账：原本和抄本都在他手上，押的是新的那本——原来掉回生成的「我不知道税簿上的窟窿」",
+      "who": "char:tax_collector",
+      "when": {
+        "heard": "{ask: knows(char:tax_collector, secret:tax_ledger)}"
+      },
+      "if": [
+        {
+          "fact": "tax_ledger_delayed(player)"
+        },
+        {
+          "fact": "not tax_ledger_kept_the_fields(player)"
+        },
+        {
+          "fact": "not tax_ledger_sold_the_fields(player)"
+        },
+        {
+          "fact": "not tax_ledger_told_what_became_of_it(player)"
+        }
+      ],
+      "then": [
+        {
+          "say": "{answer: knows(char:tax_collector, secret:tax_ledger)}",
+          "text": "（他把两本叠在一起，上面那本纸色新些。）原本在这儿，抄的那本也在这儿。押到开春的是新的这本——原本上那三页，谁也改不了，也就谁也认不了。（他按住纸角。）你要看哪一本？"
+        },
+        {
+          "now": "tax_ledger_told_what_became_of_it(player)"
+        }
+      ]
+    },
+    {
+      "id": "ledger_collector_after_kept_asked_again",
+      "meaning": "又问一次账（第二次起）：一句短的，不把上一段话再念一遍",
+      "who": "char:tax_collector",
+      "when": {
+        "heard": "{ask: knows(char:tax_collector, secret:tax_ledger)}"
+      },
+      "if": [
+        {
+          "fact": "tax_ledger_kept_the_fields(player)"
+        },
+        {
+          "fact": "tax_ledger_told_what_became_of_it(player)"
+        }
+      ],
+      "then": [
+        {
+          "say": "{answer: knows(char:tax_collector, secret:tax_ledger)}",
+          "text": "（他拍了拍桌上的簿子。）押过的那张在里头。想再看，跟我说一声。"
+        }
+      ]
+    },
+    {
+      "id": "ledger_collector_after_sold_asked_again",
+      "meaning": "又问一次账（第二次起）：一句短的，不把上一段话再念一遍",
+      "who": "char:tax_collector",
+      "when": {
+        "heard": "{ask: knows(char:tax_collector, secret:tax_ledger)}"
+      },
+      "if": [
+        {
+          "fact": "tax_ledger_sold_the_fields(player)"
+        },
+        {
+          "fact": "tax_ledger_told_what_became_of_it(player)"
+        }
+      ],
+      "then": [
+        {
+          "say": "{answer: knows(char:tax_collector, secret:tax_ledger)}",
+          "text": "（他摇头。）簿子在总管那儿。我这本，只剩抄的。"
+        }
+      ]
+    },
+    {
+      "id": "ledger_collector_after_delayed_asked_again",
+      "meaning": "又问一次账（第二次起）：一句短的，不把上一段话再念一遍",
+      "who": "char:tax_collector",
+      "when": {
+        "heard": "{ask: knows(char:tax_collector, secret:tax_ledger)}"
+      },
+      "if": [
+        {
+          "fact": "tax_ledger_delayed(player)"
+        },
+        {
+          "fact": "tax_ledger_told_what_became_of_it(player)"
+        }
+      ],
+      "then": [
+        {
+          "say": "{answer: knows(char:tax_collector, secret:tax_ledger)}",
+          "text": "（他把新抄的那本按住。）押到开春。别催。"
+        }
+      ]
+    },
+    {
+      "id": "ledger_collector_after_abandoned_asked_again",
+      "meaning": "又问一次账（第二次起）：一句短的，不把上一段话再念一遍",
+      "who": "char:tax_collector",
+      "when": {
+        "heard": "{ask: knows(char:tax_collector, secret:tax_ledger)}"
+      },
+      "if": [
+        {
+          "fact": "tax_ledger_abandoned(player)"
+        },
+        {
+          "fact": "tax_ledger_told_what_became_of_it(player)"
+        }
+      ],
+      "then": [
+        {
+          "say": "{answer: knows(char:tax_collector, secret:tax_ledger)}",
+          "text": "（他朝门那边抬了抬下巴。）今年不收了。"
+        }
+      ]
+    },
+    {
+      "id": "ledger_the_note_is_not_a_warrant",
+      "meaning": "（review I6d146d99）市集东头那张王印条子只能读不能拿：读完之后再跟佩尔打招呼，他说清这纸不是凭据，把玩家引向真正能办事的那本簿子",
+      "who": "char:tax_collector",
+      "when": {
+        "heard": "{greet: at(player, loc:market_east)}"
+      },
+      "if": [
+        {
+          "fact": "read(player, item:sealed_note)"
+        },
+        {
+          "fact": "not tax_ledger_told_what_the_note_is(player)"
+        },
+        {
+          "fact": "not heard_the_tax_ledger_story(player)"
+        }
+      ],
+      "then": [
+        {
+          "say": "{greet: at(player, loc:market_east)}",
+          "text": "（他看了那张纸一眼，没伸手。）那纸你还拿着？……它不顶事。（他把手在袖子里收了收。）凭它进城、凭它叫一个兵让路，行。要动账，它上面没写一句。动账得有个本子，有个对过的数，有个肯押印的人——三样它一样也没有。",
+          "to": "player"
+        },
+        {
+          "now": "tax_ledger_told_what_the_note_is(player)"
         }
       ]
     }

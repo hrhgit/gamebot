@@ -130,10 +130,10 @@
     },
     {
       "id": "fisher_you_make_it_up_with_coin",
-      "meaning": "网撕了之后给他钱或吃的：他拿去买绳子，冬天之前织不完，但话活了",
+      "meaning": "网撕了之后给他钱：他拿去买绳子，冬天之前织不完，但话活了",
       "who": "char:fisherman",
       "when": {
-        "saw": "$who: give(to=$self, thing=$thing)"
+        "saw": "$who: give(to=$self, thing=item:coin)"
       },
       "if": [
         {
@@ -145,7 +145,7 @@
       ],
       "then": [
         {
-          "say": "{thank nod: player: give(to=$self, thing=$thing)}",
+          "say": "{thank nod: player: give(to=$self, thing=item:coin)}",
           "to": "player",
           "text": "（他接过来，用手掌称了称，放进衣襟里。）我不跟你客气。（他站起来，往镇上那边看了一眼。）这点够买一卷绳子。网得重新织，冬天之前织不完——冬天河里也没有鱼。（他顿了一下。）这话说出来，我自己都笑了。"
         },

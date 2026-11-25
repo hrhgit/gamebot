@@ -212,7 +212,7 @@
       "then": [
         {
           "say": "{answer: knows(char:steward, secret:chronicle_gone)}",
-          "text": "（他没有去碰袖子里的纸卷。）三页纸。（他终于看你。）会问这句话的人，一年有那么几个。问完了，手上还是空的，都是这么走的。（他把椅子往后挪了半寸。）凭据。手上没有凭据，这三页我一个字也不念。（他终于看你。）城里的账不止一本——卖肉的、箍桶的、喂马的，各有一本。你去问，别来问我。"
+          "text": "（他没有去碰袖子里的纸卷。）三页纸。（他终于看你。）会问这句话的人，一年有那么几个。问完了，手上还是空的，都是这么走的。（他把椅子往后挪了半寸。）凭据。手上没有凭据，这三页我一个字也不念。（他朝窗外抬了抬下巴。）城里的账不止一本——卖肉的、箍桶的、喂马的，各有一本。你去问，别来问我。"
         },
         {
           "now": "the_steward_told_you_to_find_evidence(player)"
@@ -427,6 +427,9 @@
         },
         {
           "now": "at(char:queen, loc:castle_hall)"
+        },
+        {
+          "now": "the_nobles_paper_will_not_be_signed(char:noble)"
         }
       ]
     },
@@ -461,6 +464,9 @@
         },
         {
           "now": "at(char:queen, loc:castle_hall)"
+        },
+        {
+          "now": "the_nobles_paper_will_not_be_signed(char:noble)"
         }
       ]
     },
@@ -581,7 +587,7 @@
     },
     {
       "id": "granary_the_cooper_talks_through_the_nailed_door",
-      "meaning": "回声·不管那一档之后：再问他一句，他把那页纸上写的是什么说出来——他没有卖过粮",
+      "meaning": "回声·不管那一档之后：再问他一句，他把那页纸上写的是什么说出来——纸上是别人写的指认，他只按了手印；他没卖过粮，卖的是箍",
       "who": "char:cooper",
       "when": {
         "heard": "{ask: knows(char:cooper, secret:no_grain_stored)}"
@@ -598,7 +604,7 @@
         {
           "say": "{answer sigh: knows(char:cooper, secret:no_grain_stored)}",
           "to": "player",
-          "text": "（他把手里那页纸翻过去，不让你看。）他们钉门的时候，街上没有一个人问一句。（他停了停，木片在手里，一下也没动。）那页纸上写的是：铺子里的桶都是空的，因为粮都叫我卖了。（他终于看你。）我箍了三十年桶。我的碗里没有一粒是卖粮换来的。"
+          "text": "（他把手里那页纸翻过去，不让你看。纸角上是别人的字，只有手印是他的。）他们钉门的时候，街上没有一个人问一句。（他停了停，木片在手里，一下也没动。）上头写：铺子里的桶是空的，因为粮都叫我卖了。（他把纸翻回来一点，让你看那一行不是他的笔迹。）我没卖过粮。我箍了三十年桶，卖的是箍。（他把纸折起来，收进围裙里。）他们要一个人按手印，门才钉得上。我在里头，按了。"
         }
       ]
     },
@@ -711,7 +717,7 @@
       "meaning": "回声·揭发之后：王后已经站在大厅里，问她国王为什么不醒，她把粮册那件事说出来——是纸说的",
       "who": "char:queen",
       "when": {
-        "heard": "{ask: knows(char:queen, secret:kings_sleep)}"
+        "heard": "{ask: knows(char:queen, secret:kings_last_words)}"
       },
       "if": [
         {
@@ -724,7 +730,7 @@
       "then": [
         {
           "say": "{answer: knows(char:queen, secret:kings_sleep)}",
-          "text": "（大厅这一头，她站得比谁都直。）你问我他为什么不醒。（她把手里那串钥匙放在桌上。）那三年不该是他一个人签的。这一次不是我说的，也不是你说的。（她看了看自己的手。）是纸说的。"
+          "text": "（大厅这一头，她站得比谁都直。）他睡下前说了什么，你问我。（她把手里那串钥匙放在桌上。）那三年不该是他一个人签的。这一次不是我说的，也不是你说的。（她看了看自己的手。）是纸说的。"
         }
       ]
     },
@@ -1029,7 +1035,7 @@
       "then": [
         {
           "say": "{answer: wants(char:steward, $what)}",
-          "text": "（他先往你身后看了一眼，才看你。）总管今天问过我，你是什么人。（他把杯子换到另一只手里。）我说不知道。我不知道才怪——你看人的样子，像在找东西。（他抬了抬下巴，朝塞维尔那边。）你要找的东西，值不值得我替你瞒一句，看你拿什么来换。"
+          "text": "（他先往你身后看了一眼，才看你。）总管今天问过我，你是什么人。（他把杯子搁在窗台上，没有拿起来。）我说不知道。我不知道才怪——你看人的样子，像在找东西。（他抬了抬下巴，朝塞维尔那边。）你要找的东西，值不值得我替你瞒一句，看你拿什么来换。"
         }
       ]
     },
@@ -1151,6 +1157,9 @@
         },
         {
           "now": "at(char:queen, loc:castle_hall)"
+        },
+        {
+          "now": "the_nobles_paper_will_not_be_signed(char:noble)"
         }
       ]
     },
@@ -1186,6 +1195,34 @@
         },
         {
           "now": "at(char:queen, loc:castle_hall)"
+        },
+        {
+          "now": "the_nobles_paper_will_not_be_signed(char:noble)"
+        }
+      ]
+    },
+    {
+      "id": "granary_the_noble_has_nothing_left_to_wait_for",
+      "meaning": "回声·揭发之后：大厅角落的阿德里安等的是一张免赋的纸，塞维尔被架空、王后不用印，这张纸再没人能签——玩家问他想要什么（默认问法），他把这件事说出来；他一直等的那件事从此有了结果（the_nobles_paper_will_not_be_signed）",
+      "who": "char:noble",
+      "when": {
+        "heard": "{ask: wants(char:noble, $what)}"
+      },
+      "if": [
+        {
+          "fact": "the_nobles_paper_will_not_be_signed(char:noble)"
+        },
+        {
+          "fact": "at(char:noble, loc:castle_hall)"
+        },
+        {
+          "fact": "the_granary_is_public(player)"
+        }
+      ],
+      "then": [
+        {
+          "say": "{answer: wants(char:noble, $what)}",
+          "text": "（他把杯子放在窗台上，没有拿起来。）我要的东西没变：一张免赋的纸，一个能落印的人。（他朝塞维尔那边抬了抬下巴。）现在没人会签我那张纸了——他不在厅里办事，王后说她不用印。（他转过身来。）你说，我在这儿站的这三个星期，还算什么。"
         }
       ]
     }

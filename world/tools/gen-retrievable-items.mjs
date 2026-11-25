@@ -8,7 +8,8 @@
 // **请求他把东西交给你时，他给**（不是白给：信是他藏了二十年的，税簿是官物）。
 //
 //   node tools/gen-retrievable-items.mjs
-import { readFileSync, writeFileSync } from 'node:fs'
+import { readFileSync } from 'node:fs'
+import { writeJsonAtomic } from './write-json.mjs'
 
 const path = new URL('../rules/characters.json', import.meta.url)
 const doc = JSON.parse(readFileSync(path, 'utf8'))
@@ -46,5 +47,5 @@ for (const giver of GIVERS) {
   else { doc.rules.push(rule); added++ }
 }
 
-writeFileSync(path, JSON.stringify(doc, null, 2) + '\n')
+writeJsonAtomic(path, doc)
 console.log(`"拿着但给不出来"补了 ${added} 条规则（共 ${doc.rules.length} 条）`)

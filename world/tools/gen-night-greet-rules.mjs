@@ -9,7 +9,8 @@
 //
 //   node tools/gen-night-greet-rules.mjs
 
-import { readFileSync, writeFileSync } from 'node:fs'
+import { readFileSync } from 'node:fs'
+import { writeJsonAtomic } from './write-json.mjs'
 
 const examples = JSON.parse(readFileSync(new URL('../content/voice_examples.json', import.meta.url), 'utf8'))
 const layer = examples.night_greetings ?? {}
@@ -54,5 +55,5 @@ for (const [id, line] of Object.entries(layer)) {
   }
 }
 
-writeFileSync(path, JSON.stringify(doc, null, 2) + '\n')
+writeJsonAtomic(path, doc)
 console.log(`夜里招呼：清掉旧形状 ${removed} 条，新增 ${added} 条，更新 ${updated} 条，共 ${doc.rules.length} 条规则。`)

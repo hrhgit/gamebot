@@ -7,7 +7,8 @@
 //
 //   node tools/gen-want-answer-rules.mjs
 
-import { readFileSync, writeFileSync } from 'node:fs'
+import { readFileSync } from 'node:fs'
+import { writeJsonAtomic } from './write-json.mjs'
 
 const examples = readFileSync(new URL('../content/voice_examples.json', import.meta.url), 'utf8')
 const layer = JSON.parse(examples).want_answers ?? {}
@@ -42,5 +43,5 @@ for (const [id, table] of Object.entries(layer)) {
   }
 }
 
-writeFileSync(path, JSON.stringify(doc, null, 2) + '\n')
+writeJsonAtomic(path, doc)
 console.log(`具体的“想要”：新增 ${added} 条，更新 ${updated} 条，跳过 ${skipped} 条，共 ${doc.rules.length} 条规则。`)

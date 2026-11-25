@@ -1,0 +1,16 @@
+长局 1200 拍：快照 64199 → 76222 字节、事实 716 → 716、记忆 387 → 588
+等 120 拍：新事实 14、消失 8、走动的人 7、主线 rumor → road
+· 如果这些错刚好出现在重跑 content/build.mjs 的那几秒里，先等它写完再看一遍——世界可能只写了一半（今天已经中过两次）。
+重放 41 步、说话入口 5 个、规则 2403 条、网页打包 ok；看过的：句型 13、问出内情 47、问出想要的 49、问出怕的 51、读物 4、读物有前提 1、长局抽样 3、地图 499、等 120 拍 29、说走就 8、说完话人走了 1、空容器 2、往下看 3、再看一眼 4、屏幕上的 id 18、传错的选项 2、需要的兜底 6、走路夹台词 64、地方不说话 1、等待文案还在 1、一句接一句 3、新闻别乱插 1、付一枚 1、招呼跟你一起到 1、重复观察 7、相邻遭遇失败 2、取消说了什么 2、读过的东西 2、区分阅读与打量的物品 2、菜单 138。
+- rules：voice_smith_request：say 用了变量 $what，但前面没有出现过
+- rules：voice_innkeeper_request：say 用了变量 $what，但前面没有出现过
+- rules：voice_bridge_troll_request：say 用了变量 $what，但前面没有出现过
+- rules：voice_queen_request：say 用了变量 $what，但前面没有出现过
+- rules：voice_caravan_master_request：say 用了变量 $what，但前面没有出现过
+- rules：voice_maid_request：say 用了变量 $what，但前面没有出现过
+- rules：voice_noble_request：say 用了变量 $what，但前面没有出现过
+- rules：voice_witch_request：say 用了变量 $what，但前面没有出现过
+- rules：voice_lake_spirit_request：say 用了变量 $what，但前面没有出现过
+- rules：voice_deserter_request：say 用了变量 $what，但前面没有出现过
+- rules：voice_fisherman_request：say 用了变量 $what，但前面没有出现过
+11 个问题。

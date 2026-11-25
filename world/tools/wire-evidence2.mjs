@@ -1,5 +1,6 @@
 // a3 的两条“证据自己说话” + 短刃有人跟进（a1-rewards 的红点）。
-import { readFileSync, writeFileSync } from 'node:fs'
+import { readFileSync } from 'node:fs'
+import { writeJsonAtomic } from './write-json.mjs'
 
 const path = new URL('../rules/characters.json', import.meta.url)
 const doc = JSON.parse(readFileSync(path, 'utf8'))
@@ -60,5 +61,5 @@ for (const rule of rules) {
   if (index >= 0) { doc.rules[index] = rule; replaced++ } else { doc.rules.push(rule); added++ }
 }
 
-writeFileSync(path, JSON.stringify(doc, null, 2) + '\n')
+writeJsonAtomic(path, doc)
 console.log(`新增 ${added} 条、更新 ${replaced} 条，共 ${doc.rules.length} 条规则。`)

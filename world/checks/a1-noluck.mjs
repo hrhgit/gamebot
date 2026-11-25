@@ -247,21 +247,16 @@ syncStage()
 // 外庭 → 大厅 → 王后寝宫外
 if (!walkLegs(['loc:castle_hall', 'loc:queen_chamber_door'])) stuck('走不到王后寝宫外')
 
-// 王后门口：先“请求她让开”（魅力），失败；第二条：找队长要小本子
+// 王后门口：先“请求她让开”（魅力），失败后从城堡礼拜堂绕到塔顶
 before = facts()
 const begQueen = chainOf('char:queen', [choice => String(choice.label).includes('请求')], '请求王后让开')
 run(game.actionSpec(begQueen), '请求王后让开')
 leaveMenus()
 if (tryMove('north', '往北进国王寝宫')) {
-  console.log(`  · 失败档也让人进去了（${newFacts(before).join('、')}）——第二条（找队长要本子）没用上`)
+  console.log(`  · 失败档也让人进去了（${newFacts(before).join('、')}）——塔顶绕路没用上`)
 } else {
-  console.log(`  · 王后没让开（${newFacts(before).join('、')}），走第二条：去外庭找队长要小本子（说话，不掷骰）`)
-  if (!walkLegs(['loc:castle_hall', 'loc:castle_outer'])) stuck('走不回外庭找队长')
-  talk('char:captain', ['t:ask', 'p:ask.know', 'w0:char:captain', 'w1:secret:order_book'], '问队长要小本子')
-  if (!facts().includes('holder(item:order_book, player)')) stuck('问了队长，本子没到手')
-  console.log('  · 本子到手（holder(item:order_book, player)）——这就是第二条路：不掷骰，靠一样东西')
-  if (!walkLegs(['loc:castle_hall', 'loc:queen_chamber_door'])) stuck('拿不到本子、也回不到王后门前')
-  if (!tryMove('north', '拿着本子往北进国王寝宫')) stuck('拿着本子还是进不了国王寝宫')
+  console.log('  · 王后没让开，走城堡礼拜堂和塔顶。')
+  if (!walkLegs(['loc:castle_chapel', 'loc:castle_tower_top', 'loc:king_chamber'])) stuck('从塔顶绕不到寝宫')
 }
 syncStage()
 
@@ -269,7 +264,7 @@ syncStage()
 const kingLook = chainOf('char:king', [choice => String(choice.label) === '打量他'], '打量国王')
 run(game.actionSpec(kingLook), '打量睡着的国王')
 leaveMenus()
-if (!['cause', 'method', 'ring', 'ending'].includes(stageNow())) stuck(`打量过国王，阶段还是 ${stageNow()}`)
+if (!['credential', 'cause', 'method', 'ring', 'ending'].includes(stageNow())) stuck(`打量过国王，阶段还是 ${stageNow()}`)
 syncStage()
 
 // ---- 4. cause：回柳渡的小礼拜堂，请老神父开口（魅力）----
@@ -291,11 +286,36 @@ if (!walkLegs(['loc:wharf_jetty', 'loc:east_lane_south', 'loc:square_south', 'lo
 before = facts()
 step(choice => choice.action === 'plead_priest', '请他开口')
 if (!known('secret:kings_sleep')) {
-  console.log('  · 神父没说出旧约，走第二条：在对话里问他湖边的旧约')
-  talk('char:old_priest', ['t:ask', 'p:ask.know', 'w0:char:old_priest', 'w1:secret:lake_bargain'], '问神父湖边的旧约')
-  if (!known('secret:kings_sleep')) stuck('神父开口了，还是不知道国王为什么不醒')
+  console.log('  · 神父只说了一半，去静湖取水，换御医的记录。')
+  if (!walkTo('loc:wharf_jetty')) stuck('走不到埠头取船')
+  if (!tryMove('east', '坐船过河')) {
+    const pay = chainOf('char:ferryman', [choice => choice.label === '给东西', choice => choice.label.includes('铜币')], '付船钱')
+    run(game.actionSpec(pay), '付船钱')
+    leaveMenus()
+    if (!tryMove('east', '付完船钱过河')) stuck('付船钱后过不了河')
+  }
+  if (!walkTo('loc:lake_shingle')) stuck('走不到静湖石滩')
+  step(choice => choice.action === 'wade', '蹚水取湖水')
+  if (here() !== 'loc:lake_island') {
+    step(choice => choice.action === 'follow_the_stretch_he_pointed_at', '顺着守湖人指的路过去')
+  }
+  if (here() !== 'loc:lake_island') stuck('最差分档下没有到湖心岛')
+  const takeWater = chainOf('item:lake_water', [choice => choice.action === 'take'], '拿湖水')
+  run(game.actionSpec(takeWater), '拿湖水')
+  leaveMenus()
+  if (!walkTo('loc:herb_market')) stuck('走不到御医那儿')
+  const giveWater = chainOf('char:royal_healer', [choice => choice.label === '给东西', choice => choice.engineId === 'pick:item:lake_water'], '给御医湖水')
+  run(game.actionSpec(giveWater), '给御医湖水')
+  leaveMenus()
+  const readNotes = chainOf('item:healer_notes', [choice => choice.action === 'read'], '读御医记录')
+  run(game.actionSpec(readNotes), '读御医记录')
+  leaveMenus()
+  if (!known('secret:kings_sleep')) stuck('读完御医记录还是不知道原因')
+  if (!walkTo('loc:east_bank_wharf') || !tryMove('west', '坐船回柳渡') || !walkTo('loc:chapel_altar')) {
+    stuck('拿到原因后没能回到小礼拜堂')
+  }
 } else {
-  console.log(`  · 失败档也把真相说了（${newFacts(before).join('、')}）——这一关失败不堵路；第二条（对话里问旧约）没用上`)
+  console.log(`  · 神父已把真相说了（${newFacts(before).join('、')}）`)
 }
 syncStage()
 
@@ -308,9 +328,7 @@ if (!walkLegs(['loc:south_lane_s', 'loc:south_lane_mid', 'loc:south_field_n4', '
 before = facts()
 step(choice => choice.action === 'beg_witch', '求她先开口')
 if (!known('secret:ritual_cure')) {
-  console.log('  · 女巫没给解法（witch_set_you_a_task），走第二条：在对话里问她怎么解')
-  talk('char:witch', ['t:ask', 'p:ask.know', 'w0:char:witch', 'w1:secret:ritual_cure'], '问女巫怎么解')
-  if (!known('secret:ritual_cure')) console.log('  · 女巫只派了活、没给解法——**这一关全失败真的过不去**，下面换路')
+  console.log('  · 女巫只派了活；这条走法带着已经读到的真相回城。')
 } else {
   console.log(`  · 失败档也把解法给了一句（${newFacts(before).join('、')}）——这一关失败不堵路`)
 }

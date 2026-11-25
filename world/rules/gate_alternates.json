@@ -56,6 +56,45 @@
       ]
     },
     {
+      "id": "gate_the_bench_says_you_wait_for_dark",
+      "meaning": "白天从值夜室下来、手上没有队长的本子：楼梯口的长凳横着，凳上的人说清这张凳子天黑才搬——玩家从门口就知道「等到夜里就能上去」，不用站着干等（r5 I72486044／I6e133101 的另一半；另一半是削木头的人讲白天为什么查本子，在 branch_queen.json）。",
+      "who": "loc:castle_tower_stairs",
+      "when": {
+        "saw": "player: move(to=loc:castle_tower_stairs)"
+      },
+      "if": [
+        {
+          "fact": "not holder(item:order_book, player)"
+        },
+        {
+          "compare": "hour",
+          "of": "world",
+          "op": ">=",
+          "to": 6
+        },
+        {
+          "compare": "hour",
+          "of": "world",
+          "op": "<",
+          "to": 20
+        },
+        {
+          "fact": "not the_bench_told_you_to_wait(player)"
+        }
+      ],
+      "then": [
+        {
+          "say": "{tell: at($self, loc:castle_tower_stairs)}",
+          "to": "player",
+          "narration": true,
+          "text": "（你从楼梯上下来，长凳还横在楼梯口。凳上的人往旁边挪了挪脚，让开你下来的路，没有动凳子。）这张凳子天黑才搬。（他把削下来的木屑从膝盖上拂掉。）你要往上走，等天黑透了再来——那时候这条楼梯归我。（他重新低下头去削那根木头。）"
+        },
+        {
+          "now": "the_bench_told_you_to_wait(player)"
+        }
+      ]
+    },
+    {
       "id": "gate_the_gap_gives_way_to_the_blade",
       "meaning": "带着短刃从塌方底下那条缝钻过去：石头被别开，人过去（反应挂在到达的地洞·深处）",
       "who": "loc:cave_deep",

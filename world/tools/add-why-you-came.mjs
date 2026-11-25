@@ -7,7 +7,8 @@
 //      别人以后可以说"那个送信的"。
 //
 //   node tools/add-why-you-came.mjs
-import { readFileSync, writeFileSync } from 'node:fs'
+import { readFileSync } from 'node:fs'
+import { writeJsonAtomic } from './write-json.mjs'
 
 const path = new URL('../rules/characters.json', import.meta.url)
 const doc = JSON.parse(readFileSync(path, 'utf8'))
@@ -71,5 +72,5 @@ const askIndex = doc.rules.findIndex(item => item.id === ask.id)
 if (askIndex >= 0) doc.rules[askIndex] = ask
 else doc.rules.push(ask)
 
-writeFileSync(path, JSON.stringify(doc, null, 2) + '\n')
+writeJsonAtomic(path, doc)
 console.log(`"你是来干什么的"接好了（共 ${doc.rules.length} 条）`)

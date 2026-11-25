@@ -19,7 +19,53 @@ import { fileURLToPath, pathToFileURL } from 'node:url'
 
 export const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..')
 
-const readJson = path => JSON.parse(readFileSync(path, 'utf8'))
+// 括号配不配平（跳过字符串里的括号）。用来分辨“文件正在被写”和“文件真的写错了”：
+// 前者等几秒就好，后者得改文件——报错要给的是这个区别，不是一句 JSON 语法。
+function looksCutShort(text) {
+  let depth = 0
+  let inString = false
+  let escaped = false
+  for (const char of text) {
+    if (inString) {
+      if (escaped) escaped = false
+      else if (char === '\\') escaped = true
+      else if (char === '"') inString = false
+      continue
+    }
+    if (char === '"') inString = true
+    else if (char === '{' || char === '[') depth += 1
+    else if (char === '}' || char === ']') depth -= 1
+  }
+  return depth !== 0
+}
+
+const readJson = path => {
+  let text = readFileSync(path, 'utf8')
+  // **正在被写的文件，读到的不是“世界坏了”。** 生成器（`tools/gen-*.mjs`）是直接覆盖
+  // `rules/characters.json`（850 KB）的，写的那几毫秒里任何人读都会拿到半截 JSON——
+  // 2026-11-24 这一轮全队因此一起 exit 2 过两次。文件变过就立刻再读一次（不睡、不等），
+  // 内容没变就说明是**真的写坏了**，不再重试、直接报下面那句。
+  for (let attempt = 0; attempt < 3; attempt++) {
+    try {
+      return JSON.parse(text)
+    } catch (error) {
+      const again = readFileSync(path, 'utf8')
+      if (again === text) return failJson(path, text, error)
+      text = again
+      if (attempt === 2) return failJson(path, text, error)
+    }
+  }
+  return failJson(path, text, new Error('读不动'))
+}
+
+function failJson(path, text, error) {
+  // 报错里原来没有文件名，看的人不知道等谁写完。生成器是用 writeFileSync 直接覆盖大文件的
+  // （rules/characters.json 已经 850 KB），读的人会落在写了一半的中间状态——
+  // 那一刻**所有人的检查都 exit 2“检查自己坏了”**，而真正的信息只是“晚几秒再跑”。
+  const short = path.startsWith(ROOT) ? path.slice(ROOT.length + 1) : path
+  throw new Error(`${short} 读不进来（${error.message}）`
+    + (looksCutShort(text) ? '——括号没有配平：要么有人正在写它（等写完再跑），要么它真的写坏了（那就得改文件）。' : ''))
+}
 
 const jsonFiles = dir => (existsSync(dir)
   ? readdirSync(dir).filter(file => file.endsWith('.json')).sort().map(file => join(dir, file))

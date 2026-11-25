@@ -4,7 +4,8 @@
 // 不只换一句话：欠船钱 → 下次他先问；再求王后 → 她真的让开半步；被莉看见 → 走廊里多一个人。
 //
 //   node tools/wire-cost-facts.mjs
-import { readFileSync, writeFileSync } from 'node:fs'
+import { readFileSync } from 'node:fs'
+import { writeJsonAtomic } from './write-json.mjs'
 
 const path = new URL('../rules/characters.json', import.meta.url)
 const doc = JSON.parse(readFileSync(path, 'utf8'))
@@ -95,5 +96,5 @@ for (const rule of rules) {
   if (index >= 0) { doc.rules[index] = rule; replaced++ } else { doc.rules.push(rule); added++ }
 }
 
-writeFileSync(path, JSON.stringify(doc, null, 2) + '\n')
+writeJsonAtomic(path, doc)
 console.log(`代价有人读了：新增 ${added} 条、更新 ${replaced} 条，共 ${doc.rules.length} 条规则。`)

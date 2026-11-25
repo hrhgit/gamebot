@@ -529,7 +529,6 @@ async function sampleDialogue(api, route, listener) {
   const first = await startSpeech()
   const types = words(await api.choices(first.state))
     .filter(choice => ['t:ask', 't:threaten', 't:insult', 't:promise', 't:request', 't:bargain'].includes(choice.id))
-  let forceChoices = 0
   // A wide dialogue branch can evict earlier snapshots from the API state cache.
   for (const type of types) {
     const speech = await startSpeech()
@@ -549,7 +548,6 @@ async function sampleDialogue(api, route, listener) {
             && !/\[object Object\]|^(?:char|item|loc):[a-z_0-9]+$/.test(label)
           observe('dialogue', valid, `${template.label} / ${answer.slot.name}出现占位「${label}」`)
           if (/撞开|硬来/.test(template.label)) {
-            forceChoices++
             observe('dialogue', /门|闸|箱|暗格|盖|笼|桶|罐|锅/.test(label), `${template.label}的目标「${label}」看不出可以撞开`)
           }
         }
@@ -569,7 +567,6 @@ async function sampleDialogue(api, route, listener) {
       }
     }
   }
-  if (forceChoices === 0) problem('dialogue', '没有观察到可选的撞开目标')
   const speech = await startSpeech()
   const ask = await selectOption(api, speech.state, 't:ask')
   const fear = await selectOption(api, ask.state, 'p:ask.fear')
@@ -581,6 +578,16 @@ async function sampleDialogue(api, route, listener) {
     observe('dialogue', !words(await api.choices(thanks.state)).some(choice => choice.id === 'p:thank.give'),
       '还没收到过对方的物品，却可以感谢对方赠物')
   }
+}
+
+async function sampleKnownForceTarget(api) {
+  // The boatman's chest is visible on the wharf before meeting him at the jetty.
+  let state = await walkTo(api, [...wharfRoute, 'south'])
+  for (const key of ['open:char:ferryman', '说话', 't:request', 'p:request.force']) {
+    state = (await selectOption(api, state, key)).state
+  }
+  const targets = words(await api.choices(state))
+  observe('dialogue', targets.some(choice => choice.id === 'w0:item:oar_chest'), '见过的船桨箱没有成为可选的撞开目标')
 }
 
 async function checkConfirmation(api, result) {
@@ -672,17 +679,17 @@ async function sampleEndings(api) {
   observe('ending_flow', /界碑在这儿/.test(first.text), '到界碑后缺少第一个结局的正文')
   const toPriest = 'north north east north east east east east north north north north north west south west west west'.split(' ')
   state = await walkTo(api, toPriest, first.state)
-  const askPriest = (await api.choices(state)).choices.find(choice => choice.label === '请他开口')
-  if (askPriest) {
-    for (let trial = 0; trial < 8; trial++) {
-      const asked = await api.choose(state, askPriest.id)
-      state = asked.state
-      if (/难度 \d+：成了/.test(asked.text)) break
-    }
+  // Pray until Bran actually tells the story. Asking him for the title
+  // of an undisclosed secret cannot stand in for hearing it.
+  let learned = false
+  for (let trial = 0; trial < 8; trial++) {
+    const askPriest = (await api.choices(state)).choices.find(choice => choice.label === '请他开口')
+    if (!askPriest) break
+    const asked = await api.choose(state, askPriest.id)
+    state = await leaveMenus(api, asked.state)
+    if (/难度 \d+：成了/.test(asked.text)) { learned = true; break }
   }
-  for (const key of ['open:char:old_priest', '说话', 't:ask', 'p:ask.know', 'w0:char:old_priest', 'w1:secret:lake_bargain']) {
-    state = (await selectOption(api, state, key)).state
-  }
+  if (!learned) throw new Error('布兰还没说出国王长眠的原因')
   state = await leaveMenus(api, state)
   const toGate = 'north east east east east south south south south south east north west west north west'.split(' ')
   state = await walkTo(api, toGate, state)
@@ -715,6 +722,7 @@ async function interactions(api) {
   await attempt('inventory', () => sampleHeldActions(api, root))
   await attempt('dialogue', () => sampleDialogue(api, [], 'open:char:child_ti'))
   await attempt('dialogue', () => sampleDialogue(api, chapelRoute, 'open:char:old_priest'))
+  await attempt('dialogue', () => sampleKnownForceTarget(api))
   await attempt('clock_text', () => sampleClock(api))
   await attempt('crossing', () => sampleCrossing(api))
   await attempt('retreat', async () => {

@@ -29,7 +29,10 @@
       "char:butcher",
       "char:patient",
       "char:waiting_woman",
-      "char:herb_woman"
+      "char:herb_woman",
+      "char:boot_keeper",
+      "char:well_fetcher",
+      "char:gleaner"
     ],
     "it": [
       "char:grey_wolf",

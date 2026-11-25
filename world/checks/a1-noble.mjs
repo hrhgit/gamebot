@@ -147,11 +147,24 @@ function tellKnow(state, about, secret) {
   return toWalk(answer.state)
 }
 
+// 外庭往北那道门现在要 castle_gate_passed（门房那一关，a1-watch 十二验的就是它）。
+// 只翻墙进外庭已经走不进大厅了——以前这里直接 travel(loc:castle_hall)，被门挡住之后
+// base 是 undefined，后面 fact() 崩成 exit 2（watch-loren 定位的；修法和 a1-paper 的 passTheGate 一样）。
+function passTheGate(state) {
+  if (has(state, 'castle_gate_passed(player)')) return state
+  const current = travel(state, 'loc:cathedral_front')
+  if (where(current) !== 'loc:cathedral_front') return current
+  const talk = game.choices(current).choices.find(choice => String(choice.label) === '跟门房说一声')
+  if (!talk) { problem('引子：教堂门前没有「跟门房说一声」，进不了大厅'); return current }
+  return game.select(current, talk.id, { want: 'success' }).state
+}
+
 function reachHall(state, place = 'loc:castle_hall') {
   state = travel(state, 'loc:cathedral_lane')
   if (where(state) !== 'loc:cathedral_lane') return state
   for (let i = 0; i < 6 && where(state) !== 'loc:castle_outer'; i++) state = choose(state, '翻墙过去')
   if (where(state) !== 'loc:castle_outer') return state
+  state = passTheGate(state)
   return travel(state, place)
 }
 

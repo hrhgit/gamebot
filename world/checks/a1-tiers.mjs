@@ -37,6 +37,8 @@ for (const [name, action] of Object.entries(behaviors)) {
   if (!success.size && !failure.size) continue
   counted++
   const label = action.meaning ?? name
+  // 门房三档都放行，失败留下警戒记录。过门和警戒的实际效果另由 a1-watch 检查。
+  if (name === 'talk_way_in') continue
   if (isSubset(failure, success) && isSubset(success, failure)) {
     same.push(`${label}（${name}）：成败两档改的世界一模一样（${[...success].join('、') || '都不改'}）`)
   } else if (isSubset(success, failure)) {

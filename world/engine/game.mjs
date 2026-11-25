@@ -14,6 +14,7 @@ import { parse, parseContent, format } from '../grammar/parse.mjs'
 
 const DIRECTIONS = ['north', 'east', 'south', 'west', 'up', 'down']
 const DIRECTION_LABEL = { north: '北', east: '东', south: '南', west: '西', up: '上', down: '下' }
+const NAME_KIND = /^(?:char|loc|place|item|secret|dread):/
 const CANCEL = { id: 'cancel', label: '取消', kind: 'cancel' }
 const ENDING = /^ending\(story:main, ending:([a-z_0-9]+)\)$/
 const endingOf = state => ENDING.exec(state.facts.findLast(fact => ENDING.test(fact)))?.[1] ?? null
@@ -99,6 +100,7 @@ export class Game {
     this.states = new Map()
     this.counter = 0
     this.talkModule = null
+    this.nameIndex = null
   }
 
   /** a1 的 grammar/talk.mjs 在就用它的，不在就用引擎自带的。 */
@@ -119,6 +121,7 @@ export class Game {
         }
       }
     } catch { this.talkModule = null }
+    this.nameIndex = null
     return this
   }
 
@@ -142,7 +145,9 @@ export class Game {
   }
 
   newGame(seed = 1) {
-    return this.add(createState(this.world, Number(seed) || 1))
+    const state = createState(this.world, Number(seed) || 1)
+    this.rememberNames(state)
+    return this.add(state)
   }
 
   /** 开局给玩家看的话：世界的开场白、跟前的人说的第一句、身上带着什么。 */
@@ -160,7 +165,9 @@ export class Game {
       lines.push(`${person.name}：「${person.greeting}」`)
     }
     lines.push(this.handsLine(state))
-    return lines.join('\n\n')
+    const text = lines.join('\n\n')
+    this.rememberNames(state, text)
+    return text
   }
 
   canGreet(state, id) {
@@ -261,79 +268,88 @@ export class Game {
     return this.builtinTalk(request)
   }
 
-  /** 说话的空：句型、谓词、每个词。名词的候选来自世界，但只给“这一带说得上”的。 */
-  /**
-   * 说话时能叫出名字的东西。
-   *
-   * 名字表（`data/names.json`）里只有人和地方——可玩家见过的东西也该叫得出来：
-   * “稻草人在西野”“那扇门在南街”。少了这一层，`{tell: at(item:X, loc:Y)}` 这类句型
-   * 的主语池里只有人名，玩家就没法把“看见的东西”说给别人听（a1 试玩 47 撞到的）。
-   *
-   * 收进来的是**你去过的地方上摆着的东西**（`been(player, 那一格)`），不整库——远处没见过的
-   * 东西不该突然叫得出名字。手上的东西也算（它就摆在你身上）。
-   */
-  namesInSight(state) {
-    const names = { ...(this.world.data.names ?? {}) }
-    const remember = id => {
-      if (names[id] !== undefined) return
-      names[id] = this.world.name(id)
+  /** 全局索引只编一次。同一处撞上长短名字时，先认完整的长名。 */
+  nameMatches() {
+    if (this.nameIndex) return this.nameIndex
+    const idsByName = new Map()
+    const add = (id, value) => {
+      const name = typeof value === 'string' ? value : value?.name
+      if (!NAME_KIND.test(id) || typeof name !== 'string' || !name || name === id) return
+      const ids = idsByName.get(name) ?? new Set()
+      ids.add(id)
+      idsByName.set(name, ids)
     }
-    for (const id of heldBy(state, PLAYER)) remember(id)
-    for (const fact of state.facts) {
-      if (typeof fact !== 'string') continue
-      const match = fact.match(/^at\((item:[a-z_0-9]+), (loc:[a-z_0-9]+)\)$/)
-      if (!match) continue
-      if (!hasFact(state, `been(player, ${match[2]})`)) continue
-      remember(match[1])
+    for (const [id, value] of Object.entries(this.world.data.names ?? {})) add(id, value)
+    for (const [id, thing] of this.world.things) add(id, thing.name)
+    const alternatives = [...idsByName.keys()].sort((a, b) => b.length - a.length)
+      .map(name => name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'))
+    this.nameIndex = { idsByName, pattern: alternatives.length ? new RegExp(alternatives.join('|'), 'g') : null }
+    return this.nameIndex
+  }
+
+  rememberNames(state, text = '') {
+    const known = state.knownNames ??= {}
+    const here = whereIs(state, PLAYER)
+    const place = this.world.things.get(here)
+    const frame = lastFrame(state.ui ?? {})
+    const visible = [here, ...thingsAt(state, here), ...heldBy(state, PLAYER)]
+      .filter(id => this.world.things.has(id) && NAME_KIND.test(id))
+    if (frame?.kind === 'contents') visible.push(...this.contentsOf(state, frame.target))
+    for (const id of visible) known[id] = true
+
+    const { pattern, idsByName } = this.nameMatches()
+    if (!pattern) return
+    // 网页和命令行都会显示当前描写及相邻路牌。说话菜单本身不产生证据。
+    const lines = [text, descOf(state, place), ...visible.map(id => this.world.name(id)),
+      ...exitList(place).map(({ to }) => this.world.name(to))]
+    for (const line of lines) {
+      if (!line) continue
+      for (const match of line.matchAll(pattern)) {
+        for (const id of idsByName.get(match[0])) known[id] = true
+      }
     }
-    return names
   }
 
   viewOf(state, listener) {
     const scope = scopeOf(state, this.world)
-    const traits = {}
-    for (const [id, thing] of this.world.things) traits[id] = thing.traits ?? []
-    const person = id => ({ id, name: this.world.name(id) })
-    const item = id => ({ id, name: this.world.name(id) })
-    const place = id => ({ id, name: this.world.name(id) })
-    // 收窄之后偏远地方可能凑不够 3 个词，a1 的说话模块会从 wider 里补（最多 30 个）。
-    const wider = {
-      persons: this.world.people.filter(who => who.id !== PLAYER).map(who => person(who.id)),
-      things: this.world.items.map(thing => item(thing.id)),
-      places: this.world.places.map(where => place(where.id)),
+    const here = thingsAt(state, scope.here).filter(id => id !== PLAYER)
+    const held = heldBy(state, PLAYER)
+    const known = new Set([scope.here, ...here, ...held, ...Object.keys(state.knownNames ?? {})])
+    for (const fact of state.facts) {
+      const match = /^(?:met\((char:[^,)]+)\)|been\(player, (loc:[^,)]+)\)|knows\(player, (secret:[^,)]+)\))$/.exec(fact)
+      if (match) known.add(match[1] ?? match[2] ?? match[3])
     }
-    // 名字表里给了中文、但地图上没有“一格”的地方（比如 loc:capital 这种整片区域），
-    // 也让他说得出口：“我往王城去”。
-    const namedPlaces = Object.keys(this.world.data.names ?? {})
-      .filter(id => id.startsWith('loc:') && !this.world.things.has(id))
-      .map(place)
-    // 顺序：你站的地方 → 区域名（王城、银堡这种）→ 这一带的其它地方。
-    // 站的地方排第一，是因为候选的第一个会被默认选中，不能一句假话打头；
-    // 区域名排在前面，是因为 a1 的说话模块对候选有上限（30 个），放后面会被截掉。
-    const near = scope.places.map(place)
-    const places = [...near.filter(item => item.id === scope.here), ...namedPlaces, ...near.filter(item => item.id !== scope.here)]
+    // 旧快照仍可用已有的见面、到访和内情事实恢复词池。
+    for (const [id, met] of Object.entries(state.met ?? {})) if (met) known.add(id)
+    const observed = (near, prefix) => [...new Set([...near, ...known])]
+      .filter(id => id && prefix.test(id) && known.has(id))
+      .map(id => ({ id, name: this.world.things.has(id) ? this.world.name(id) : this.world.word(id) }))
+    const persons = observed(scope.persons, /^char:/)
+    const things = observed(scope.items, /^item:/)
+    const places = observed(scope.places, /^(?:loc|place):/)
+    const names = Object.fromEntries(Object.entries(this.world.data.names ?? {})
+      .filter(([id]) => !NAME_KIND.test(id) || known.has(id)))
+    const traits = this.traitsMap()
     return {
-      persons: scope.persons.map(person),
-      met: Object.keys(state.met ?? {}).filter(id => state.met[id]),
-      things: scope.items.map(item),
+      persons,
+      things,
       places,
-      here: thingsAt(state, scope.here).filter(id => id !== PLAYER),
-      held: heldBy(state, PLAYER),
+      here,
+      held,
       player: { id: PLAYER, name: this.world.name(PLAYER) },
       traits,
-      forceable: this.world.items.filter(thing => thing.traits.includes('door') ||
-        (thing.traits.includes('container') && thing.state?.open === false)).map(thing => thing.id),
+      forceable: things.filter(({ id }) => traits[id]?.includes('door') ||
+        (traits[id]?.includes('container') && this.world.things.get(id)?.state?.open === false)).map(({ id }) => id),
       received: (state.memory[listener] ?? []).flatMap(entry => {
         const prefix = `${listener}: give(to=player, thing=`
         return entry.saw?.startsWith(prefix) ? [entry.saw.slice(prefix.length, -1)] : []
       }),
-      names: this.namesInSight(state),
-      wider,
+      names,
+      knownNames: known,
       facts: state.facts,
-      // 说话模块能读到的数字：钟点、第几天、生命、阶段……（条件里 compare、候选里按时间排都要它）
       numbers: state.numbers,
       step: state.step,
-      events: this.sayableEvents(state, scope),
+      events: this.sayableEvents(state, { persons: persons.map(x => x.id), items: things.map(x => x.id), places: places.map(x => x.id) }),
       scope,
     }
   }
@@ -495,12 +511,14 @@ export class Game {
       // “看过第几眼”要留下：这一拍虽然不花时间（重复观察），眼睛确实看过了——
       // 否则兜底句每眼都从第一遍算起，玩家会连看到同一句（a1 的试玩 18）。
       if (next.eyeLooks) fresh.eyeLooks = { ...next.eyeLooks }
+      this.rememberNames(fresh, result.text)
       return { state: this.add(fresh), step: false, text: result.text }
     }
     next.last = result.text
     // 这一拍有没有把「正在跟他说话的人」挪走：有就把菜单收掉（`settleMenu` 里写着为什么）。
     const gone = this.settleMenu(next)
     if (gone) result.text = [result.text, gone].filter(Boolean).join('\n')
+    this.rememberNames(next, result.text)
     const answer = { state: this.add(next), step: result.step, text: result.text }
     // 「这个选项没了」不是世界在说话，是**调用方传了一个过时/不存在的选项 id**。
     // 单独标出来，工具和检查才能分清“世界拒绝了我”和“我把参数传错了”——
@@ -747,7 +765,7 @@ export class Game {
     if (items.length) lines.push(`地上有：${items.map(id => this.world.name(id)).join('、')}。`)
     // 把「从哪儿来」也交给这一拍：`advance` 靠它把**刚被你留在身后**的人和东西算进这一拍，
     // 所以「你走开时他在背后说一句」这种设计接得上（以前走路只发事件、不带 from，那种话永远没机会开口）。
-    const out = this.advance(state, { events: [`${PLAYER}: move(to=${to})`], from })
+    const out = this.advance(state, { events: [`${PLAYER}: move(to=${to}, from=${from})`], from })
     lines[0] += descOf(state, target)
     lines.push(...out.lines)
     return { step: true, text: lines.filter(Boolean).join('\n'), replies: out.replies }
@@ -1148,8 +1166,9 @@ export class Game {
       addFact(state, `read(${PLAYER}, ${target})`)
     }
 
-    if (definition.event) {
-      const text = this.fillEvent(definition.event, vars)
+    const event = plan.event ?? definition.event
+    if (event) {
+      const text = this.fillEvent(event, vars)
       if (text && !events.includes(text)) events.push(text)
     }
     // 菜单里的动作（`does` 指过来）也能“把人挪走”：`changes` 里有 move，但动作没写 event。
@@ -1731,7 +1750,11 @@ export class Game {
     this.closeStaleUi(state, lines)
 
     const stageNote = this.storyStep(state, { events, saidLines: replies.map(reply => reply.sentence) })
-    if (stageNote) lines.push(stageNote)
+    // 段推进的那几句是**这个世界**在说，不是刚开口的那个人在说（a1 复现的 r5 Ia096b45f：
+    // 塞维尔寒暄完，紧跟着一句「往北的那条路，今天有人走」，读起来像他一个人说完了两件事）。
+    // 次序不动——段是这一下动作推出来的，世界的旁白不该跑在动作前面；但它要自成一段：前面空一行。
+    // 不写 push('')：好几处 join 前面有 .filter(Boolean)，空串会被吃掉。
+    if (stageNote) lines.push(`\n${stageNote}`)
 
     if (clockNote) lines.push(clockNote)
 
@@ -1886,7 +1909,7 @@ export class Game {
       // 定时移动只在玩家在出发地或目的地时显示。
       const here = whereIs(state, PLAYER)
       const visible = node.name !== 'move' || from === here || whereIs(state, self) === here
-      if (outcome.text && visible) lines.push(outcome.text)
+      if (outcome.text && visible && !effect.silent) lines.push(outcome.text)
     } else if (effect.kind === 'now') {
       this.changeFact(state, effect.fact)
     } else if (effect.kind === 'add') {

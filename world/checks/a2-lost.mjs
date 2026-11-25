@@ -34,11 +34,20 @@ const where = state => game.view(state).location
 const people = state => game.view(state).people.map(person => person.id)
 const has = (state, fact) => game.view(state).facts.includes(fact)
 
+/** 整局看到过的字（路上、等待时都记）：有些 tick 旁白会在半路那一拍播掉。 */
+const seenText = []
+const note = result => {
+  for (const part of [...(result?.actionPrefixes ?? []), result?.text, ...(result?.travelLines ?? [])]) {
+    if (part) seenText.push(part)
+  }
+}
+
 function travel(state, place, budget = 600) {
   let current = state
   for (let i = 0; i < budget; i++) {
     if (where(current) === place) return current
     const trip = game.go(current, place)
+    for (const step of trip.steps ?? []) note(step.result)
     current = trip.state
     if (where(current) === place) return current
     if (trip.next) {
@@ -135,6 +144,58 @@ function waitForFact(state, fact, budget = 40) {
     current = next
   }
   return current
+}
+
+/** 走到某一格，把路上的文字攒起来——有的 tick 旁白在“走进去”那一拍就播了，光等是等不到的。 */
+function travelCapture(state, place, budget = 600) {
+  let current = state
+  const texts = []
+  // 一拍里“有人开口”的话在 actionPrefixes 里，正文在 text，换地方另有 travelLines。
+  const push = result => {
+    for (const part of [...(result?.actionPrefixes ?? []), result?.text, ...(result?.travelLines ?? [])]) {
+      if (part) texts.push(part)
+    }
+  }
+  for (let i = 0; i < budget; i++) {
+    if (where(current) === place) return { state: current, text: texts.join('\n') }
+    const trip = game.go(current, place)
+    for (const step of trip.steps ?? []) push(step.result)
+    current = trip.state
+    if (where(current) === place) return { state: current, text: texts.join('\n') }
+    if (trip.next) {
+      const run = game.execute(current, trip.next, { want: 'success' })
+      if (!run.state) return { state: current, text: texts.join('\n') }
+      push(run)
+      current = run.state
+      continue
+    }
+    if (!trip.steps.length) return { state: current, text: texts.join('\n') }
+  }
+  return { state: current, text: texts.join('\n') }
+}
+
+/**
+ * 走到某一格、等若干事实成真，把路上的和等时候的文字合起来。
+ * tail：事实刚落的那一拍引擎可能还没把这句话排出来，再站一拍才看得到（试过：不等就跟不上）。
+ */
+function arriveForFacts(state, place, facts, budget = 8, tail = 1) {
+  const arrived = travelCapture(state, place)
+  let current = arrived.state
+  const texts = [arrived.text].filter(Boolean)
+  if (!facts.every(fact => has(current, fact))) {
+    const waited = waitUntilFacts(current, facts, budget)
+    current = waited.state
+    if (waited.text) texts.push(waited.text)
+  }
+  for (let i = 0; i < tail; i++) {
+    const choices = game.choices(current).choices
+    const wait = choices.find(choice => choice.action === 'wait')
+    if (!wait) break
+    const run = game.select(current, wait.id)
+    current = run.state
+    if (run.text) texts.push(run.text)
+  }
+  return { state: current, text: texts.join('\n') }
 }
 
 /**
@@ -287,19 +348,24 @@ function askFear(state, who, plain = false) {
     else if (martaFire.some(line => line.includes('没看桌边那个人'))) problem(`一：又写回“她没看那个人”了——三个人盲读把这句读成“认出来了却不敢认”，比不写更糟：${martaFire.join(' / ')}`)
     else say('一：玛尔塔把一根柴往里推——「我男人跟着商队走的那天，我就没让它灭」。')
 
+    // 玩家刚把人带回来、也听过那一夜：这句话不能再是“客栈里多了个人”的新闻口气（r5 报过）。
+    // 先来渡口再回客栈找人——找人的助手会为了找老柯走动，路上要是先经过渡口，
+    // 这句话就在那一拍播掉，文字就抓不到了（只落事实）。
+    const wharfEcho = arriveForFacts(state, 'loc:wharf_jetty', ['ferryman_heard_about_the_man_from_the_swamp(player)'], 8)
+    state = wharfEcho.state
+    if (!people(state).includes('char:ferryman')) problem('一：渡口没有格里姆')
+    else if (!has(state, 'ferryman_heard_about_the_man_from_the_swamp(player)')) problem('一：渡口没有人说起那个走出来的泥人')
+    // 这一句可能在半路的哪一拍就播掉了，所以按整局看到过的字查，而不是按“最后那一屏”。
+    else if (/客栈里多了个人/.test(seenText.join('\n'))) problem('一：格里姆又把玩家自己的事当新闻讲（「客栈里多了个人」）——r5 报过的那个口气回来了')
+    else if (!/你带回来的那个人/.test(seenText.join('\n'))) problem(`一：那句“你带回来的那个人”整局都没出现（r5 报过：他会把玩家带回来的人当新消息讲）：${seenText.slice(-3).join(' / ')}`)
+    else say('一：格里姆抬眼说「你带回来的那个人」，然后才说他自己问过什么——不是把玩家自己的事当新闻讲回来。')
+
+    state = travel(state, 'loc:inn')
     state = waitForPerson(state, 'char:old_soldier', 'loc:inn')
     if (people(state).includes('char:old_soldier')) {
       state = talk(state, 'char:old_soldier')
       if (!has(state, 'old_soldier_noticed_the_soup(player)')) problem('一：同在客栈的老柯没有提起那碗热的')
       else say('一：老柯说「十五年，她只给要死的人端热的」。')
-    }
-
-    state = travel(state, 'loc:wharf_jetty')
-    if (!people(state).includes('char:ferryman')) problem('一：渡口没有格里姆')
-    else {
-      state = talk(state, 'char:ferryman')
-      if (!has(state, 'ferryman_heard_about_the_man_from_the_swamp(player)')) problem('一：渡口没有人说起那个走出来的泥人')
-      else say('一：格里姆说「走进去的多，走出来的少」。')
     }
   }
 }
@@ -354,10 +420,12 @@ function askFear(state, who, plain = false) {
       else say('二：再回枯树，树根底下只剩一只鞋——世界自己走完了这一步。')
 
       // 人被沼泽留下之后，不能还有人“在世界里”给玛尔塔留话头
-      state = travel(state, 'loc:wharf_jetty')
-      state = waitTicks(state, 1)
+      const keptEcho = arriveForFacts(state, 'loc:wharf_jetty', ['ferryman_heard_the_swamp_kept_him(player)'], 6)
+      state = keptEcho.state
       if (!has(state, 'ferryman_heard_the_swamp_kept_him(player)')) problem('二：人被沼泽留下，渡口那边一句闲话都没有')
-      else say('二：渡口有人说「前几天夜里喊过两声的那个，也没了」。')
+      else if (/前几天/.test(keptEcho.text ?? '')) problem(`二：同一夜换了个天数（引子里说三天前，这里说前几天，r5 报过）：${keptEcho.text}`)
+      else if (!/那天夜里/.test(keptEcho.text ?? '')) problem(`二：渡口那句没说清是哪一夜：${keptEcho.text}`)
+      else say('二：格里姆把船篙横在膝上——「那天夜里喊过两声的那个，也没了」。')
 
       state = travel(state, 'loc:inn')
       state = waitForPerson(state, 'char:innkeeper', 'loc:inn')
@@ -467,7 +535,7 @@ function askFear(state, who, plain = false) {
   let state = travel(game.start(1).state, 'loc:swamp_dead_tree')
   if (where(state) !== 'loc:swamp_dead_tree') problem('五：走不到沼泽·枯树')
   else {
-    let asked = askFear(state, 'char:lost_traveler')
+    let asked = askFear(state, 'char:lost_traveler', true)
     if (!asked) problem('五：问不出“你最近在担心什么”')
     else if (!asked.advanced) problem('五：问“怕什么”这一句没说完（advanced 是假的），后面的断言都不算')
     else if (!has(asked.state, 'he_told_you_about_the_shoe(player)')) problem('五：问“怕再看见那棵树”，他没有接上树杈上那只孩子鞋')
@@ -475,13 +543,13 @@ function askFear(state, who, plain = false) {
     else if (/也怕看不见它/.test(asked.text ?? '')) problem('五：还是那句复述——问完什么都没多出来')
     else say('五：问“怕再看见那棵树”，他先指树杈：那只孩子鞋不是他们那一队的，老何说这地方收过什么就挂出来给走过的人看。')
 
-    asked = askFear(asked?.state ?? state, 'char:lost_traveler')
+    asked = askFear(asked?.state ?? state, 'char:lost_traveler', true)
     if (!asked) problem('五：第二次问“怕什么”就问不出来了')
     else if (!has(asked.state, 'he_told_you_what_he_needs_to_leave(player)')) problem('五：问过树上的鞋，他仍然没说出自己缺什么才能走')
     else if (!/点数/.test(asked.text ?? '')) problem(`五：他说了缺什么，但没落到“这回点数会数到我”：${asked.text}`)
     else say('五：再问一次，他说缺的不只是鞋——是有人跟他说一句“这回点数会数到我”。')
 
-    asked = askFear(asked?.state ?? state, 'char:lost_traveler')
+    asked = askFear(asked?.state ?? state, 'char:lost_traveler', true)
     if (!asked) problem('五：第三次问“怕什么”就问不出来了')
     else if (!has(asked.state, 'he_has_nothing_more_to_say_about_the_tree(player)')) problem('五：说完了还在说，没有“没有了”这一收')
     else say('五：第三次问，他把话收住：树上的事、他缺什么都说了，只托你到客栈带一句出去。')
@@ -497,7 +565,7 @@ function askFear(state, who, plain = false) {
 
     if (has(state, 'the_lost_man_came_back(player)')) {
       state = travel(state, 'loc:inn')
-      const inn = askFear(state, 'char:lost_traveler')
+      const inn = askFear(state, 'char:lost_traveler', true)
       if (!inn) problem('五：到了客栈，问不出他怕什么')
       else if (/老何/.test(inn.text ?? '')) problem('五：在客栈里问，他把沼泽里那一大段又搬了一遍')
       else if (!has(inn.state, 'he_said_the_short_fear_at_the_inn(player)')) problem('五：客栈里这一问没人接（引擎只把问句复述一遍）')
@@ -615,6 +683,38 @@ function askFear(state, who, plain = false) {
       else say('七：客栈里点默认项，这一问回到短句——「在这儿它挂不着我」。')
     }
   }
+}
+
+// ---------- 八、渡口那句的时间 ----------
+// r5：沼泽里那两声在渡口有「前天」和「前几天」两种说法（I10992161）。他自己那一夜说得很清楚：
+// 「三天前的夜里，我起来解手……我喊了两声。」所以引子也得是三天前，别让玩家自己在心里数不上。
+{
+  const intro = arriveForFacts(game.start(1).state, 'loc:wharf_jetty', ['ferryman_said_someone_shouted(player)'], 6)
+  if (where(intro.state) !== 'loc:wharf_jetty') problem('八：走不到渡口')
+  else {
+    const line = (intro.text ?? '').split('\n').find(text => text.includes('喊过两声'))
+    if (!has(intro.state, 'ferryman_said_someone_shouted(player)')) problem('八：渡口没有那句引子')
+    else if (!line) problem(`八：引子落了事实，但那一屏没有“喊过两声”这句：${intro.text}`)
+    else if (/前天/.test(line)) problem(`八：引子说「前天夜里」——他自己那一夜是三天前，玩家会数不上：${line}`)
+    else if (!/三天前/.test(line)) problem(`八：引子没有说清是哪一夜：${line}`)
+    else say('八：引子是「三天前的夜里有人喊过两声」——和他自己那一夜对得上。')
+  }
+}
+
+// ---------- 九、客栈里那句（离开局最近的一步） ----------
+// a2 提的：审查台的玩家从开局一路走，走到沼泽要十二步，常常没到就被砍了。
+// 所以三只鸦客栈里玛尔塔先说一句——两步入局，主线（照玩家走法）才有机会看见收场。
+{
+  const hook = arriveForFacts(game.start(1).state, 'loc:inn', ['marta_asked_you_to_look(player)'], 6)
+  if (where(hook.state) !== 'loc:inn') problem('九：走不到三只鸦客栈')
+  else if (!has(hook.state, 'marta_asked_you_to_look(player)')) problem('九：客栈里玛尔塔没有把沼泽那两声说出来（开局最近的那个入口）')
+  else if (!/枯树/.test(hook.text ?? '')) problem(`九：她那句没有把地点指出来：${hook.text}`)
+  else if (/前天|前几天|三天前/.test(hook.text ?? '')) problem(`九：她这一句报天数了——天数留给渡口那句「三天前」，一句里只放一个数：${hook.text}`)
+  else say('九：开局两步入客栈，玛尔塔就说「沼泽那边有人喊过两声……路过那棵枯树，替我看一眼」——最近的入口在她嘴里。')
+
+  // 一次性的：再站两拍不许重播
+  const again = waitUntilFacts(hook.state, ['marta_asked_you_to_look(player)'], 2)
+  if ((again.text ?? '').includes('替我看一眼')) problem('九：她又说了一遍——这一句不是一次性的')
 }
 
 console.log('支线「被留下的那个人」：')

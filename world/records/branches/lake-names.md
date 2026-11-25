@@ -259,3 +259,22 @@ B（带她走）是四种收场里最薄的一条：跟到客栈、门里一句�
 这条也是「拿流程当状态 vs 拿世界当状态」的另一个面：**同一个 `when` 上两条规则，它们之间的胜负是一条隐形的状态**，而检查只看得到谁说了话，看不到谁凭什么赢。
 
 数：`rules/branch_lake.json` 107 → 108 条；`checks/a2-lake.mjs` 仍是十五组（第二组多了两处文本 + 一处结构断言）；说明表格 20 → 21 行，十四组点名的规则 26 → 27 条。
+
+## 第十六轮（r5：世界变了，她的话没变）
+
+试玩报的五处，其实是同一件事：**玩家做过的事在下一句话里被抹掉**。
+
+- 跟她说“你爹在桦树林”，她答“你知道我爹在哪儿吗？他在屋里”——那是 `characters.json` 生成的“说了件与他无关的事”。她说这句时刚指着水那边。改：`lake_girl_corrects_you_about_where_her_father_is`（`$where` 通用）、`lake_girl_hears_you_say_her_father_is_in_the_city`（点 `loc:capital`）；两条说得出不同的东西。
+- 戒指在手上和已经还回平石，岛上打招呼都是“你来了”。改三条：`the_lake_speaks_while_the_ring_is_still_in_your_hand`、`the_lake_speaks_after_the_pledge_is_back`、`the_lake_speaks_after_she_rests`。
+- 她说“我拿得住的东西只有一样”，可石头、骨头、船桨都被收下。改三条拒收：`she_cannot_keep_the_round_stone`、`she_cannot_keep_the_bone`、`she_cannot_keep_the_oar`，每条都 `at(item, loc:lake_shingle)`。
+- 名字的两条路只有已经知道的人找得到。补三句近处提示（他认两个窝以后、石头收了戒指以后、他认了发带上那个字以后）。
+- 面包落在窝里那一句补“伸手就够得着”；两处裤脚和鞋对上位置（“从浅水那边过来，裤脚湿到膝盖”改成“从浅湾那边过来，鞋是干的，裤脚也是干的”——他走不到水边，湿到膝盖是自相矛盾的）。
+
+检查：十五组 → 十六组（新的一组三块），第一、五、七、十二组各补一句提示断言。反证：拿掉“跟她说爹在哪儿”那条 → 第十六组红、退出码 1；装回去 → 116 条 0 问题、全绿。
+
+**第三条路（a3 落了 content 之后补的）**：`loc:lake_birch` 原来只有“刻着名字”的描写，没有能读的东西。a3 加了 `item:birch_scratches`（「桦树皮上的划痕」，`readable`，固定在桦树林），我配三条：`the_scratches_stop_halfway_through_the_second_word`（读它：那个字是「禾」，下面是第二个字的起头——三道，第四道没有下去）、`she_says_who_stopped_carving_the_second_half`（读过再跟她打招呼：那是她爹划的，「第二个字他没划完——我问他，他说刻到一半就下不去手了」）、`keeper_says_he_could_not_finish_the_second_half`（读过再去小屋：头一个字是她娘起的，第二个字他起了个头，第四道下不去）。这样“后半个名字要爹叫”有第三条能看见的路，而且这条路给的是**为什么一直欠着**，不是又一个提示。
+
+数：`rules/branch_lake.json` 108 → 119 条；`checks/a2-lake.mjs` 十五组 → 十六组（第十六组四块）；说明表格仍是 21 行、十四组点名 27 条（新规则不进“收场之后回来看什么”那张表）。
+
+还没落地的三块（不归我）：老鸦指路后“蹚过去”仍重掷、捧水蹚到岛上水还在手里、桦树林刻字可读——前者与探水标记在 `behaviors/world_props.json`（a1），后者要 content 里的东西（a3）。
+

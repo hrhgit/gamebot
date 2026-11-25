@@ -74,7 +74,7 @@ export function compileRules(rules, grammar) {
         conditions: (rule.if ?? []).map(compileCondition),
         then: (rule.then ?? []).map(effect => {
           if (effect.say !== undefined) return { kind: 'say', pattern: read(effect.say, grammar), to: effect.to, text: effect.text, narration: effect.narration, tense: effect.tense }
-          if (effect.do !== undefined) return { kind: 'do', pattern: read(effect.do, grammar) }
+          if (effect.do !== undefined) return { kind: 'do', pattern: read(effect.do, grammar), silent: effect.silent === true }
           if (effect.now !== undefined) return { kind: 'now', pattern: read(effect.now, grammar) }
           if (effect.add !== undefined) return { kind: 'add', name: effect.add, of: effect.of, by: effect.by }
           if (effect.lead !== undefined) return { kind: 'lead', to: effect.to, story: effect.lead }
@@ -212,7 +212,7 @@ function reactions(then, bound, heard, grammar) {
         if (line === null && !effect.text) continue
         out.push({ kind: 'say', line, to: target, text: effect.text, narration: effect.narration, tense: effect.tense })
       } else if (effect.kind === 'do') {
-        out.push({ kind: 'do', event: write(fill(effect.pattern, bound)) })
+        out.push({ kind: 'do', event: write(fill(effect.pattern, bound)), silent: effect.silent })
       } else if (effect.kind === 'now') {
         out.push({ kind: 'now', fact: write(fill(effect.pattern, bound)) })
       } else if (effect.kind === 'add') {

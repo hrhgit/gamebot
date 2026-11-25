@@ -62,9 +62,10 @@ node play.mjs --scene      → 只打印当前场景和选项（脚本、试玩�
 `node checks/a1-stations.mjs`（主线两站的凭据：每站至少三条路，每条拿得到、有人读）
 `node checks/a1-carrying-news.mjs`（把村里的事讲给布兰听：嘴 +1 一次、三件凑齐脑子 +1 一次，同一件事讲第二遍不涨）、
 `node checks/a1-secret-price.mjs`（卖真相那条路的价：多知道一件，钱就不一样——三枚 vs 十二枚，钱真的进背包）、
+`node checks/a1-per-secret.mjs`（**问「知不知道某一件」就得答那一件**：内容点名哪件、规则答哪件、正文就是那一句；通用那条 `voice_<人>_know` 不许拿某个人的点名答案当正文——r5 的 I00610758 与老周那句「井见底了」）、
 `node checks/a1-priest-bridge.mjs`（村里查到的被带到王上身上：失旗 → 布兰反问 → 城里让人摘的 → 他自己说出那一夜；不用掷骰的第二条路；9 段）
 `node checks/a1-stats.mjs`（数值：带判定的动作、一次随机走里的成长、四种属性有没有各自的活路）、`node checks/a1-fixed.mjs`（清单，不判红：固定文字里"一直/永远/从来不"这类**关于人的断言**——`desc` 第一句 + `persona` 全句；主语是人、玩家又可能改变这件事的，改成"此刻"或交给规则）
-`node checks/a1-layers.mjs`（口吻数据里写了但没有任何规则会说的句子）、
+`node checks/a1-layers.mjs`（口吻数据里写了但没有任何规则会说的句子）、`node checks/a1-pronoun.mjs`（旁白把「她」「它」写成「他」）、
 `node checks/a1-text.mjs`（玩家看到的文字里有没有生 id、没填的模板、兜底词）。
 node checks/a1-brackets.mjs   玩家看到的每一段字里左括号与右括号必须一样多（试玩 47：旁白没关括号）
 node checks/a1-tell-where.mjs 说得出见过的东西（稻草人在西野）+ 去过的地方不会被词池截掉
@@ -156,6 +157,8 @@ node checks/a1-slots.mjs    说话的空够不够：每句至少 3 个空、每�
 node checks/a1-story.mjs    主线七段 + 五个结局 + 夜路 + 王后门路 + 支线奖励链
 node checks/a1-ways.mjs     DIRECTION 第 1 条：每一道门（story/base.json 的 next_when）由几处世界上的东西推开（独木桥/死门会红）
 node checks/a1-layers.mjs   口吻数据里写的每一句，规则里真的接住了吗
+node checks/a1-pronoun.mjs  旁白的人称：她/它表里的人不许被写成「他」（表在 grammar/talk.json）
+node checks/a1-per-secret.mjs  「问知不知道某件事（那件）」：内容点名的每一件都要有一条答这一件的规则
 node checks/a1-text.mjs     玩家看到的字：生 id、没填的模板、连续标点、没翻译的谓词
 node checks/a2-play.mjs     **不瞬移**把整局当玩家走一遍：主线 + 五个结局（外加翻墙、御医记录、断约三条支路）
                             换骰子再跑一遍：`A2_PLAY_SHIFT=4 node checks/a2-play.mjs`（0–5 都验过）

@@ -740,8 +740,88 @@ const reachThePage = seed => {
 }
 
 // ---------------------------------------------------------------- 结果
+// ---------------------------------------------------------------- 回访一致性（r5：I901b5c30 / I152e71d9 / Ie07c2d43 / I95dc78af / Ieae28819）
+{
+  const askKnow = state => say(state, ['t:ask', 'p:ask.know', '佩尔', '税簿上的窟窿'], 'char:tax_collector')
+  const holders = state => facts(state).filter(f => f.startsWith('holder(item:tax_ledger'))
+  const expectHolder = (state, who, label) => {
+    const list = holders(state)
+    check(list.length === 1, label + '：簿子的持有人有 ' + list.length + ' 个（' + list.join(' / ') + '），应当只有一个')
+    check(list.includes('holder(item:tax_ledger, ' + who + ')'), label + '：簿子该在 ' + who + ' 手上，实际 ' + (list.join(' / ') || '无人持有'))
+  }
+  const replyOf = t => (t.split('你问佩尔：')[1] ?? t).trim()
+
+  // ① 保田：簿子在玩家手里（他在簿子上押印，没有收走）；田没被拿走
+  let kept = reachThePage(3)
+  kept = teleport(kept, 'loc:night_room')
+  kept = pickup(kept, 'item:royal_seal').state
+  kept = teleport(kept, 'loc:market_east')
+  kept = giveTo(kept, 'char:tax_collector', 'item:royal_seal').state
+  expectHolder(kept, 'player', '保田之后')
+  check(!has(kept, 'fields_taken(char:steward)'), '保田之后田却记到了总管名下')
+  const keptA = askKnow(kept)
+  kept = keptA.state
+  check(/自己翻|你那本|你手里/.test(keptA.text), '保田之后问账，他没说簿子在玩家手里：' + keptA.text.replace(/\n/g, ' ').slice(-120))
+  check(!/在我这儿/.test(keptA.text), '保田之后问账，他说簿子在他这儿（簿子其实在玩家手上）：' + keptA.text.replace(/\n/g, ' ').slice(-120))
+  const keptB = askKnow(kept)
+  check(replyOf(keptA.text) !== replyOf(keptB.text), '保田之后连问两次账，第二遍把第一遍的话原样念了一遍')
+  check(replyOf(keptB.text).length < replyOf(keptA.text).length, '保田之后第二遍问账没有变短')
+
+  // ② 卖田：簿子在总管手里；「缺的那页」不是他拿着的
+  let sold = reachThePage(3)
+  sold = teleport(sold, 'loc:castle_hall')
+  const soldGive = giveTo(sold, 'char:steward', 'item:tax_ledger')
+  sold = soldGive.state
+  expectHolder(sold, 'char:steward', '卖田之后')
+  check(has(sold, 'fields_taken(char:steward)'), '卖田之后田没有记到总管名下')
+  check(!/缺的那页在我这儿/.test(soldGive.text), '卖田时总管说「缺的那页在我这儿」——那页是佩尔撕的：' + soldGive.text.replace(/\n/g, ' ').slice(-120))
+  check(/发下去/.test(soldGive.text), '卖田时总管没说清那页的来处：' + soldGive.text.replace(/\n/g, ' ').slice(-120))
+  sold = teleport(sold, 'loc:market_east')
+  const soldA = askKnow(sold)
+  check(/总管/.test(soldA.text), '卖田之后问账，他没说簿子在总管那儿：' + soldA.text.replace(/\n/g, ' ').slice(-120))
+
+  // ③ 押到开春：簿子在玩家手里（他照着抄，抄完推回来）；问账不能掉回「我不知道」
+  let delayed = reachThePage(3)
+  delayed = pickup(delayed, 'item:iron_ingot').state
+  delayed = giveTo(delayed, 'char:tax_collector', 'item:iron_ingot').state
+  expectHolder(delayed, 'player', '押到开春之后')
+  check(!has(delayed, 'fields_taken(char:steward)'), '押到开春之后田却记到了总管名下')
+  const delayedA = askKnow(delayed)
+  delayed = delayedA.state
+  check(!/我不知道税簿上的窟窿/.test(delayedA.text), '押到开春之后问账，他退回「我不知道税簿上的窟窿」：' + delayedA.text.replace(/\n/g, ' ').slice(-140))
+  check(/抄|开春/.test(delayedA.text), '押到开春之后问账，他没说清押的是哪一本：' + delayedA.text.replace(/\n/g, ' ').slice(-140))
+  const delayedB = askKnow(delayed)
+  check(replyOf(delayedA.text) !== replyOf(delayedB.text), '押到开春之后连问两次账，第二遍原样重复')
+
+  // ④ 收手：田已经归了人（同一个事实）
+  let gone = reachThePage(3)
+  gone = teleport(gone, 'loc:village_road_north')
+  const skip = game.get(gone)
+  skip.step = 5 * 24 - 8 + 20
+  skip.ui = { mode: 'walk' }
+  gone = game.add(skip)
+  gone = take(gone, byId(gone, 'wait')).state
+  gone = take(gone, byId(gone, 'wait')).state
+  check(has(gone, 'tax_ledger_abandoned(player)'), '④ 这一段没走到收手')
+  expectHolder(gone, 'player', '收手之后')
+  check(has(gone, 'fields_taken(char:steward)'), '收手之后田的事没有下文')
+  gone = teleport(gone, 'loc:market_east')
+  const goneA = askKnow(gone)
+  check(/田已经归了人|总管的地/.test(goneA.text), '收手之后问账，他没说清田已经归了人：' + goneA.text.replace(/\n/g, ' ').slice(-140))
+  check(!/开春自然有人来量/.test(goneA.text), '收手之后问账，他把已经归人的田说成「开春才量」：' + goneA.text.replace(/\n/g, ' ').slice(-140))
+
+  // ⑤ 王印条子：读完之后再跟佩尔打招呼，他说清这纸不是凭据
+  let note = teleport(game.handle({ op: 'new', seed: 3 }).state, 'loc:market_east')
+  const opened = openTarget(note, 'item:sealed_note')
+  note = opened.state
+  const read = take(note, choices(note).find(entry => /读上面的字|读/.test(entry.label) && !/打量/.test(entry.label)))
+  note = read.state
+  const judged = greet(note, 'char:tax_collector')
+  note = judged.state
+  check(/不顶事|没写一句|不是凭据/.test(judged.text), '读过王印条子之后跟佩尔打招呼，他没说清这不是凭据：' + judged.text.replace(/\n/g, ' ').slice(-150))
+  check(/本子|对过/.test(judged.text), '他没把玩家引向真正能办事的那本簿子：' + judged.text.replace(/\n/g, ' ').slice(-150))
+}
 console.log(`支线「一页账」：${log.length} 个场景走过，${problems.length} 个问题。`)
 for (const [step, text] of log) console.log(`  ${step}：${text}…`)
 for (const problem of problems) console.log(`  · ${problem}`)
 process.exitCode = problems.length ? 1 : 0
-

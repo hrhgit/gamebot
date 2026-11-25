@@ -72,7 +72,8 @@ const view = {
   traits,
   names: world.data.names ?? {},
   facts: state.facts,
-  wider: { persons, things, places },
+  // 静态样例假定玩家听过这些词，以便抽查规则的应答。
+  knownNames: new Set(Object.keys(world.data.names ?? {})),
 }
 
 const audience = world.people.filter(person => person.id !== PLAYER && world.isPerson(person.id))

@@ -7,7 +7,8 @@
 //     引擎还没有“隔 N 拍”的原语，等 a2 加了 `cooldown` 再改成每天一次。
 //
 //   node tools/gen-chatter-rules.mjs
-import { readFileSync, writeFileSync } from 'node:fs'
+import { readFileSync } from 'node:fs'
+import { writeJsonAtomic } from './write-json.mjs'
 
 const chatter = JSON.parse(readFileSync(new URL('../content/chatter.json', import.meta.url), 'utf8'))
 const path = new URL('../rules/characters.json', import.meta.url)
@@ -86,5 +87,5 @@ for (const rule of rules) {
   if (index >= 0) { doc.rules[index] = rule; replaced++ } else { doc.rules.push(rule); added++ }
 }
 
-writeFileSync(path, JSON.stringify(doc, null, 2) + '\n')
+writeJsonAtomic(path, doc)
 console.log(`闲话：${chatter.exchanges?.length ?? 0} 对 → ${rules.length} 条规则（新增 ${added}、更新 ${replaced}），共 ${doc.rules.length} 条。`)

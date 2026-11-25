@@ -45,7 +45,7 @@ const GROWABLE = ['strength', 'agility', 'wits', 'charm']
 const SEED_SHIFT = Number(process.env.A2_PLAY_SHIFT ?? 0)
 
 function makeRun(seed) {
-  let state = game.newGame(seed + SEED_SHIFT)
+  let state = game.handle({ op: 'new', seed: seed + SEED_SHIFT }).state
   const stats = () => {
     const numbers = game.get(state).numbers
     const snapshot = {}
@@ -386,15 +386,9 @@ function recordEndingLine(run, label) {
   note(`结局 ${label}：${ending}｜最后一句：${line.slice(0, 44)}`)
 }
 
-function checkEndingLinesAreDifferent()
-
-// 走完整局，说话菜单不该有一次退回引擎自带的模块。
-// 退回是**静默降级**：菜单还在，只是词少了一半——看起来和“词池被截”一模一样
-// （a1 打错一个变量名，花了很久才意识到不是截断）。引擎现在会 `console.warn` 并计数，这里断言它是 0。
-{
+function checkEndingLinesAreDifferent() {
   const fellBack = Number(game.get(walked.last)?.talkFellBack ?? 0)
-  if (fellBack) problem(`说话菜单退回引擎自带的模块 ${fellBack} 次（外部说话模块抛错了，看引擎打的 [talk] 警告）`)
-} {
+  if (fellBack) problem(`说话菜单退回引擎自带的模块 ${fellBack} 次（看引擎打的 [talk] 警告）`)
   const lines = [...endingLines.entries()].filter(([, line]) => line)
   const seen = new Map()
   for (const [label, line] of lines) {
@@ -444,19 +438,8 @@ function scenarioMainLine() {
 
   note('—— 王城 ——')
   run.walkTo('loc:castle_hall')
-  const captain = world.things.get('char:captain')
-  if (!captain?.at) problem('找不到队长在哪')
-  else if (run.walkTo(captain.at)) {
-    if (run.openThing('char:captain')) {
-      run.speak(['t:ask', 'p:ask.know', 'w0:char:captain', 'w1:secret:order_book'], '问队长小本子')
-      run.leaveMenu()
-    }
-    note(`问过队长，拿到本子：${facts().includes('holder(item:order_book, player)')}`)
-    if (!facts().includes('holder(item:order_book, player)')) problem('问了队长，本子没到手')
-  }
-
-  note('—— 国王寝宫 ——')
-  run.walkTo('loc:queen_chamber_door')
+  note('—— 国王寝宫：从城堡礼拜堂绕上塔顶 ——')
+  if (!run.walkTo('loc:castle_tower_top')) { problem('主线：走不到塔顶'); return }
   if (run.walkTo('loc:king_chamber')) {
     const looked = run.actOn('char:king', '打量他', '打量国王')
     note(`打量过国王：${looked}，阶段 ${stage()}`)
@@ -465,28 +448,15 @@ function scenarioMainLine() {
     if (!['credential', 'cause', 'ending'].includes(stage())) problem(`打量国王之后阶段还是 ${stage()}`)
   } else problem('进不了国王寝宫')
 
-  note('—— 查原因 ——')
-  const priest = world.things.get('char:old_priest')
-  if (priest?.at && run.walkTo(priest.at)) {
-    if (run.openThing('char:old_priest')) {
-      run.speak(['t:ask', 'p:ask.know', 'w0:char:old_priest', 'w1:secret:lake_bargain'], '问神父湖边的旧约')
-      run.leaveMenu()
-    }
-    note(`知道真相：${facts().includes('knows(player, secret:kings_sleep)')}，阶段 ${stage()}`)
-    if (!facts().includes('knows(player, secret:kings_sleep)')) problem('问了神父，还是不知道国王为什么不醒')
-    // 凭据拿到之后阶段得往前走：一直停在 credential 说明主线自己的阶段链断了。
-    if (!['cause', 'method', 'witness', 'ending'].includes(stage())) problem(`拿到凭据、知道真相之后阶段还停在 ${stage()}`)
-  }
+  note('—— 查原因：带湖水换御医的记录 ——')
+  if (!readHealerNotes(run)) return
+  if (!['cause', 'method', 'witness', 'ending'].includes(stage())) problem(`读完记录后阶段还停在 ${stage()}`)
 
   note('—— 学解法 ——')
   const teacher = ['char:witch', 'char:herb_woman'].map(id => world.things.get(id)).find(thing => thing?.at)
   if (!teacher) problem('找不到能教解法的人（女巫 / 药婆）')
   else if (run.walkTo(teacher.at)) {
-    if (run.openThing(teacher.id)) {
-      run.speak(['t:ask', 'p:ask.know', `w0:${teacher.id}`, 'w1:secret:ritual_cure'], '问怎么解')
-      run.leaveMenu()
-    }
-    // 问不出来就求她：**失败档不收解法了**（她只派活），成功或勉强才教。
+    // 求她先开口：**失败档不收解法了**（她只派活），成功或勉强才教。
     // 这条走查以前是靠“求她”的失败档白拿解法的，失败档收紧之后才露出来——不是世界坏了，是走查把运气当成了路。
     // 「求她先开口」这一项挂在**她这一格**上（走路菜单里就看得见），不在她本人的菜单里：
     // 以前这里先 openThing 再找，找不到就 break、菜单留在身上没退出来，后面所有 move 都变成 unknown-choice。
@@ -500,43 +470,21 @@ function scenarioMainLine() {
       run.leaveMenu()
     }
     run.leaveMenu()
-    // 运气用完了就走她把活派下来的那条：挖出旧壕里那截人骨、交给她、再问一次。
-    // `witch_pays_her_debt_after_the_task_is_done` 不掷骰——这是「失败也有路」在那道关口的样子。
-    if (!facts().includes('knows(player, secret:ritual_cure)') && facts().includes('witch_set_you_a_task(player)')) {
-      note('  她派了活：去旧壕把那截骨头挖出来')
-      if (run.walkTo('loc:barrow_trench')) {
-        for (let tries = 0; tries < 8 && !facts().includes('holder(item:human_bone, player)'); tries++) {
-          const action = run.choices().choices.find(choice => String(choice.label).includes('抽'))
-          if (!action) break
-          run.choose(action.id)
-          const cancel = run.choices().choices.find(choice => choice.kind === 'cancel')
-          if (cancel) run.choose(cancel.id)
-        }
-        note(`  人骨到手：${facts().includes('holder(item:human_bone, player)')}`)
-      }
-      if (facts().includes('holder(item:human_bone, player)') && run.walkTo(teacher.at)) {
-        if (run.openThing(teacher.id)) {
-          const give = run.choices().choices.find(choice => String(choice.label).includes('给东西'))
-          if (give) {
-            run.choose(give.id)
-            const bone = run.choices().choices.find(choice => String(choice.label).includes('人骨'))
-            if (bone) run.choose(bone.id)
-          }
-          run.leaveMenu()
-        }
-        if (run.openThing(teacher.id)) {
-          run.speak(['t:ask', 'p:ask.know', `w0:${teacher.id}`, 'w1:secret:ritual_cure'], '活办完了再问怎么解')
-          run.leaveMenu()
-        }
-      }
+    // 请求失败后还有大教堂的解法。先读到那一行，再跟修士谈。
+    if (!facts().includes('knows(player, secret:ritual_cure)')) {
+      if (!run.walkTo('loc:cathedral')) { problem('主线：走不到大教堂'); return }
+      if (!run.actOn('item:old_chronicle', '读上面的字', '读旧年志')) { problem('主线：读不了旧年志'); return }
+      run.leaveMenu()
+      if (!run.openThing('char:cathedral_monk')) { problem('主线：找不到伊尔玛'); return }
+      run.speak(['t:greet', 'p:greet.where', 'w0:loc:cathedral'], '读过旧年志后跟修士谈')
+      run.leaveMenu()
     }
     note(`知道解法：${facts().includes('knows(player, secret:ritual_cure)')}，阶段 ${stage()}`)
-    if (!facts().includes('knows(player, secret:ritual_cure)')) problem(`问过${name(teacher.id)}、求过、也办完她的活，还是不知道怎么解`)
+    if (!facts().includes('knows(player, secret:ritual_cure)')) problem(`求过${name(teacher.id)}、也问过修士，还是不知道怎么解`)
   }
 
   note('—— 说破 ——')
   run.walkTo('loc:queen_chamber_door')
-  if (run.dropItem('item:order_book')) note('把队长的小本子放在了王后门前')
   const blocked = run.choose('move:north')
   if (blocked && whereIs(game.get(run.state()), PLAYER) === 'loc:king_chamber') {
     problem('手上没有本子、王后也没答应，却还是进了国王寝宫——门拦不住人')
@@ -682,26 +630,11 @@ function scenarioRingLeftBehind() {
   recordEndingLine(run, '戒指留在祭台')
 }
 
-// ---- 拿本子（场景四、五共用） ----
-function fetchOrderBook(run) {
-  run.walkTo('loc:castle_hall')
-  const captain = world.things.get('char:captain')
-  if (!captain?.at) { problem('找不到队长'); return false }
-  if (!run.walkTo(captain.at)) { problem('走不到队长那儿'); return false }
-  if (run.openThing('char:captain')) {
-    run.speak(['t:ask', 'p:ask.know', 'w0:char:captain', 'w1:secret:order_book'], '问队长小本子')
-    run.leaveMenu()
-  }
-  return run.facts().includes('holder(item:order_book, player)')
-}
-
 // ---- 场景 4：把王印交给总管 → 有人接了位 ----
 function scenarioNewRuler() {
   note('=== 四、把王印交给总管 ===')
   const run = makeRun(4)
-  // 塔梯往北那道门：夜里才开，或者手里有队长的小本子。白天走这条路就先去把本子要来
-  // （真实玩家还有“等到夜里”这条路；这里用本子，和场景五同一条走法）。
-  if (!fetchOrderBook(run)) return
+  // 塔梯这条路在夜里开放，walkTo 会在被拦时等到夜里。
   const seal = world.things.get('item:royal_seal')
   if (!seal?.at) { problem('场景四：找不到王印在哪'); return }
   if (!run.walkTo(seal.at)) { problem('场景四：走不到王印那儿'); return }
@@ -728,16 +661,7 @@ function scenarioNewRuler() {
 function scenarioSecretKept() {
   note('=== 五、把真相说给总管 ===')
   const run = makeRun(5)
-  if (!fetchOrderBook(run)) return
-  if (!run.walkTo('loc:king_chamber')) { problem('场景五：进不了国王寝宫'); return }
-  if (!run.actOn('char:king', '打量他', '打量国王')) problem('场景五：打量不了国王')
-  const priest = world.things.get('char:old_priest')
-  if (!priest?.at || !run.walkTo(priest.at)) { problem('场景五：走不到神父那儿'); return }
-  if (run.openThing('char:old_priest')) {
-    run.speak(['t:ask', 'p:ask.know', 'w0:char:old_priest', 'w1:secret:lake_bargain'], '问神父湖边的旧约')
-    run.leaveMenu()
-  }
-  if (!run.facts().includes('knows(player, secret:kings_sleep)')) { problem('场景五：没问出真相'); return }
+  if (!readHealerNotes(run)) return
   const steward = world.things.get('char:steward')
   if (!steward?.at || !run.walkTo(steward.at)) { problem('场景五：走不到总管那儿'); return }
   if (run.openThing('char:steward')) {
@@ -811,32 +735,38 @@ function scenarioPersuade() {
 function scenarioAlternativeCause() {
   note('=== 七、不问神父：拿御医的记录 ===')
   const run = makeRun(1)
+  readHealerNotes(run)
+}
+
+function readHealerNotes(run) {
   const water = world.things.get('item:lake_water')
-  if (!water?.at) { problem('找不到静湖的水'); return }
-  if (!run.walkTo(water.at)) { problem('场景七：走不到水那儿'); return }
-  if (!run.actOn('item:lake_water', '拿起', '拿水')) { problem('场景七：拿不起水'); return }
-  if (!run.facts().includes('holder(item:lake_water, player)')) { problem('场景七：水没到手'); return }
+  if (!water?.at) { problem('找不到静湖的水'); return false }
+  if (!run.walkTo(water.at)) { problem('御医路线：走不到水那儿'); return false }
+  if (!run.actOn('item:lake_water', '拿起', '拿水')) { problem('御医路线：拿不起水'); return false }
+  if (!run.facts().includes('holder(item:lake_water, player)')) { problem('御医路线：水没到手'); return false }
   const healer = world.things.get('char:royal_healer')
-  if (!healer?.at || !run.walkTo(healer.at)) { problem('场景七：走不到御医那儿'); return }
-  if (!run.openThing('char:royal_healer')) { problem('场景七：看不到御医'); return }
+  if (!healer?.at || !run.walkTo(healer.at)) { problem('御医路线：走不到御医那儿'); return false }
+  if (!run.openThing('char:royal_healer')) { problem('御医路线：看不到御医'); return false }
   const give = run.choices().choices.find(choice => choice.label === '给东西')
-  if (!give) { problem('场景七：御医的菜单里没有“给东西”'); return }
+  if (!give) { problem('御医路线：御医的菜单里没有“给东西”'); return false }
   run.choose(give.id)
   const which = run.choices().choices.find(choice => choice.label.includes(world.name('item:lake_water')))
-  if (!which) { problem('场景七：给不了水'); return }
+  if (!which) { problem('御医路线：给不了水'); return false }
   run.choose(which.id)
   run.leaveMenu()
   note(`记录到手：${run.facts().includes('holder(item:healer_notes, player)')}`)
-  if (!run.facts().includes('holder(item:healer_notes, player)')) { problem('场景七：给了水，记录没到手'); return }
-  if (!run.openThing('item:healer_notes')) { problem('场景七：打不开记录'); return }
+  if (!run.facts().includes('holder(item:healer_notes, player)')) { problem('御医路线：给了水，记录没到手'); return false }
+  if (!run.openThing('item:healer_notes')) { problem('御医路线：打不开记录'); return false }
   const read = run.choices().choices.find(choice => /读|看/.test(choice.label))
-  if (!read) { problem('场景七：记录上不能读'); return }
+  if (!read) { problem('御医路线：记录上不能读'); return false }
   run.choose(read.id)
   run.leaveMenu()
   note(`读完记录：知道原因 ${run.facts().includes('knows(player, secret:kings_sleep)')}，阶段 ${run.stage()}`)
   if (!run.facts().includes('knows(player, secret:kings_sleep)')) {
-    problem('场景七：读完了记录，还是不知道国王为什么不醒——这条路是装饰')
+    problem('御医路线：读完了记录，还是不知道国王为什么不醒')
+    return false
   }
+  return true
 }
 
 // ---- 场景 8：从后巷翻墙进城堡 —— “第二条从外面进来的路” ----

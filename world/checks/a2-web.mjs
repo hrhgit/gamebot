@@ -129,7 +129,7 @@ try {
 
   // ---- 一屏放不下时网页这一层要分页 ----
   // 引擎的 `choices` 是给全的（基础检查按 id 点路），所以“一屏放几行”只能在这里做。
-  // 找一个词特别多的空：小蒂 → 说话 → 问一问 → 问某人在哪儿（一个人或地方的名单，四十几个词）。
+  // 找一个词特别多的空：小蒂 → 说话 → 问一问 → 问某人是什么身份 → 小蒂（身份词无需先见过）。
   press('n')
   const clickLabel = wanted => {
     const found = buttons().find(button => labelOf(button).includes(wanted))
@@ -145,14 +145,14 @@ try {
   if (!opened) problem('重开一局之后点不到小蒂：网页的开局和引擎的对不上')
   else if (!clickLabel('说话')) problem('小蒂的菜单里没有“说话”')
   else if (!clickLabel('问一问')) problem('进去之后没有“问一问”这种句型')
-  else if (!clickLabel('问某人在哪儿')) {
+  else if (!clickLabel('问某人是什么身份') || !clickLabel('小蒂')) {
     console.log('DEBUG buttons:', buttons().map(labelOf).join(' | '))
-    problem('没有“问某人在哪儿”这个说法')
+    problem('没有打开小蒂的身份词池')
   }
   else {
     const pager = () => buttons().find(button => /换一批（第/.test(labelOf(button)))
     const labelNow = () => buttons().map(labelOf).join('｜')
-    if (!pager()) problem('四十几个词的空没有出现“换一批”：网页会一次糊一堵墙')
+    if (!pager()) problem('超过九个词的空没有出现“换一批”：网页会一次糊一堵墙')
     else {
       const shown = buttons().filter(button => !/换一批（第|取消/.test(labelOf(button)))
       if (shown.length > 9) problem(`一屏放了 ${shown.length} 个词，比 9 多`)

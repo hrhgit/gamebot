@@ -4,7 +4,8 @@
 // 这条是第一个引用它的人：玛尔塔（客栈老板娘）听见你是送信的，就给你一个具体的去处。
 //
 //   node tools/add-role-references.mjs
-import { readFileSync, writeFileSync } from 'node:fs'
+import { readFileSync } from 'node:fs'
+import { writeJsonAtomic } from './write-json.mjs'
 
 const path = new URL('../rules/characters.json', import.meta.url)
 const doc = JSON.parse(readFileSync(path, 'utf8'))
@@ -33,5 +34,5 @@ const index = doc.rules.findIndex(item => item.id === rule.id)
 if (index >= 0) doc.rules[index] = rule
 else doc.rules.push(rule)
 
-writeFileSync(path, JSON.stringify(doc, null, 2) + '\n')
+writeJsonAtomic(path, doc)
 console.log(`"我是来送信的"现在有人接得住了（共 ${doc.rules.length} 条）`)

@@ -1,6 +1,7 @@
 // 将调查记号写入国王自己的观察规则，让一次动作同时显示反馈并记下线索。
 // node tools/add-king-observation-traces.mjs
-import { readFileSync, writeFileSync } from 'node:fs'
+import { readFileSync } from 'node:fs'
+import { writeJsonAtomic } from './write-json.mjs'
 
 const path = new URL('../rules/characters.json', import.meta.url)
 const doc = JSON.parse(readFileSync(path, 'utf8'))
@@ -19,5 +20,5 @@ for (const [action, fact, previousRule] of observations) {
   doc.rules = doc.rules.filter(item => item.id !== previousRule)
 }
 
-writeFileSync(path, JSON.stringify(doc, null, 2) + '\n')
+writeJsonAtomic(path, doc)
 console.log(`已合并 ${observations.length} 条国王观察规则（共 ${doc.rules.length} 条规则）`)

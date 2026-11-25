@@ -196,7 +196,7 @@
     },
     {
       "id": "watch_paper_he_kept_his_hand_off_it",
-      "meaning": "他没按之后再见他：他把那句真话又说了一遍给你听",
+      "meaning": "第三档：他知道总管要他在纸上按手印、玩家替他去说过话（队长翻了本子、或王后在大厅说过）——他掏出那张纸给你看，只说纸和他这只手，不再讲那一夜的水声。这三档的话各用各的词（第一档「值岗／洗脸」，第二档「簿子上／第三个名字」，这一档「手印／檐沟」）。",
       "who": "char:watchman",
       "when": {
         "heard": "{greet: $what}"
@@ -213,7 +213,7 @@
         {
           "say": "{greet sigh: $what}",
           "to": "player",
-          "text": "（他袖口上有一道撕纸留下的白痕。）我没按。（他要走，又停下。）檐沟是干的。这句话我今天说了两遍，一遍给他们的人，一遍给你。他们记的是前一遍。"
+          "text": "（他把那张对折的纸从腰带里抽出来，四个折角都磨白了，摊在手上给你看。）没按。（他用拇指压了压纸角。）上头要的是个手印，我这只手今天没往那上头落。（他把纸折回去，塞进腰带。）你替我去说过话了。他们再拿着纸来，我就把这个给他们看。檐沟是干的——这句我说了两遍。"
         }
       ]
     },
@@ -233,7 +233,66 @@
         {
           "say": "{greet stare: $what}",
           "to": "player",
-          "text": "（他右手食指上有一点红，擦过，没擦净。）按了。（他不看你。）往后就是檐沟了。（停了一会儿。）你别再问我那一夜的事。我按过手印了。"
+          "text": "（他右手食指上有一点红，擦过，没擦净；袖口里露出一角纸，折角磨白了。）按了。（他不看你。）往后就是檐沟了。（停了一会儿。）你别再问我那一夜的事。我按过手印了。"
+        }
+      ]
+    },
+    {
+      "id": "watch_paper_the_captain_writes_the_print_into_his_book",
+      "meaning": "他自己按了手印之后，这件事落在洛德的本子上：最后添的一行是「檐沟。洛恩。」，底下点一个记号——手印不抄，只记在哪儿。玩家按手印那一拍不在场，回来也能从他这儿知道它去了哪儿。",
+      "who": "char:captain",
+      "when": {
+        "heard": "{greet: $what}"
+      },
+      "if": [
+        {
+          "fact": "loren_signed_the_paper(player)"
+        },
+        {
+          "fact": "not the_captains_book_records_the_print(player)"
+        },
+        {
+          "fact": "at($self, $place)"
+        },
+        {
+          "fact": "at(player, $place)"
+        }
+      ],
+      "then": [
+        {
+          "say": "{greet frown: $what}",
+          "to": "player",
+          "text": "（他把本子翻到最后一页，蘸了墨，照着那张纸抄。）檐沟。洛恩。（他写完，又在那一行底下按了一下笔尖，点出一个记号。）手印我这儿不抄，只记在哪儿。（他把本子合上。）这一页往后谁翻都看得见，翻的人自己会想。"
+        },
+        {
+          "now": "the_captains_book_records_the_print(player)"
+        }
+      ]
+    },
+    {
+      "id": "watch_paper_the_book_carries_the_print",
+      "meaning": "翻开队长的小本子：最后一页添的那一行底下按着一个手印，红透到背面——那件事在纸上是看得见的，不只在他手上。读的是 the_captains_book_records_the_print 和 loren_signed_the_paper。",
+      "who": "item:order_book",
+      "when": {
+        "saw": "$who: read(on=$self)"
+      },
+      "if": [
+        {
+          "fact": "loren_signed_the_paper(player)"
+        },
+        {
+          "fact": "not you_saw_the_print_in_the_book(player)"
+        }
+      ],
+      "then": [
+        {
+          "say": "{tell: $who: read(on=item:order_book)}",
+          "to": "$who",
+          "narration": true,
+          "text": "（最后一页新添了一行，墨是压出来的：檐沟。洛恩。）那一行底下按着一个手印，红透到背面，连纸纹都印上了。添字的人把时辰写在旁边，字很小。"
+        },
+        {
+          "now": "you_saw_the_print_in_the_book(player)"
         }
       ]
     },

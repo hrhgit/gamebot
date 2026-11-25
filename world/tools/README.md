@@ -29,6 +29,7 @@
 | `gen-reaction-rules.mjs` | 从 `reactions` 生成“听玩家说一件事”的反应（真 / 假两种），带原话。 |
 | `gen-hands-rules.mjs` | 从 `hands` 生成“被打量时手边在做什么”，`narration: true`（旁白，不加引号人名）。 |
 | `gen-thanks-rules.mjs` | 从 `thanks` 生成“收到东西时怎么道谢”（正文记事实，`text` 是这个人的原话）。 |
+| `write-json.mjs` | **原子写**：`writeJsonAtomic(path, doc)` = 先写 `同名.tmp-<pid>` 再 `rename` 过去。所有往 `rules/characters.json` 写的生成器都走它（49 个）。 |
 | `gen-threatened-rules.mjs` | 从 `threatened` 生成“被威胁时怎么反应”（正文照旧记事实，`text` 是他的原话，**不复述玩家的话**）。 |
 | `gen-doesnotknow-rules.mjs` | 从 `does_not_know` 生成“被问到自己不知道的事”怎么答（条件是 `not knows($self,$secret)`，比兜底多说一句人话）。 |
 | `gen-secret-answer-rules.mjs` | 从 `secret_answers` 生成“被问到某一件具体的事”答哪一块（人和秘密都写死，才压得过主线里更具体的手写规则）。 |
@@ -103,6 +104,42 @@ node checks/a1-say.mjs
 ```
 
 手写的规则（角色各自的秘密、主线断点、结局触发）不在生成器管的范围里，不会被覆盖。
+
+## 写规则文件用 `writeJsonAtomic`，不要直接 `writeFileSync`
+
+`rules/characters.json` 现在 850 KB。直接覆盖它的那几毫秒里，**所有人读到的都是半截 JSON**：
+检查 exit 2「检查自己坏了」、试玩开局失败、审查台搜索器报「未找到」——2026-11-24 那一轮全队一起中过两次。
+
+```bash
+# 生成器里
+import { writeJsonAtomic } from './write-json.mjs'
+writeJsonAtomic(path, doc)   // path 可以是字符串或 file:// URL
+```
+
+同卷 rename 是原子的：读者要么看到旧的整份，要么看到新的整份。现在 `tools/` 里 49 个写 `characters.json` 的脚本都换成了它；
+以后新写的生成器也照这个来。引擎那边还有一层兜底（`engine/load.mjs` 的 `readJson`：文件变过就立刻再读一次，最多三次），
+但那是兜底——**写的一侧该保证读者永远看到完整的一份。**
+## 道谢那一层：一句话，还是“什么时候这样说”
+
+`content/voice_examples.json` 的 `thanks` 有两种写法，`gen-thanks-rules.mjs` 都认：
+
+```json
+"char:ferryman": "……嗯。（他没有马上收起来，先在手心里掂了掂。）",
+"char:ferryman": { "text": "……够了。", "when": { "fact": "holder(item:coin, char:ferryman)" },
+                   "then": [{ "now": "helped(char:ferryman)" }] }
+```
+
+- `when`：这一句什么时候才这么说。一枚铜币在船夫手里既是礼物也是船钱，两种意思要能分开（r5 的 I72cadf54）。
+- `then`：道谢顺带记一笔世界事实。
+
+```bash
+node tools/gen-thanks-rules.mjs --dry            # 只报会改几条，不写文件
+node tools/gen-thanks-rules.mjs char:ferryman    # 只重算一个人
+```
+
+**这两条规则被生成器整条覆盖：手工加在 `characters.json` 里的效果，重跑一次就没了。**
+`thanks_waiting_woman_in_own_words` 就是这样丢过一条 `now: helped(char:waiting_woman)`——
+那条 `now` 现在只有写在 `thanks` 的对象写法里才留得住。所以：**要加效果，交给 `then`，别改生成物。**
 
 ## 一个约定：`text` 是给人看的，`say` 是给引擎看的
 

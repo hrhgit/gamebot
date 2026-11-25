@@ -47,6 +47,9 @@
         },
         {
           "now": "watchman_told_you_the_water(player)"
+        },
+        {
+          "now": "knows(player, secret:water_sound)"
         }
       ]
     },
@@ -331,27 +334,43 @@
     },
     {
       "id": "watch_he_cannot_pretend_once_the_queen_has_spoken",
-      "meaning": "玩家已经从王后那里知道那一夜（门里那一半）：再站到他面前，他看得出你知道了，装不下去",
+      "meaning": "第二档：玩家已经从王后那里知道那一夜、或者已经知道水声这件事——他不再从头讲一遍那一夜，改说他没说过的那一半（封层、簿子上第三个名字）。这一档的话和「不知道」那一档不共用句子。",
       "who": "char:watchman",
       "when": {
         "heard": "{greet: $what}"
       },
       "if": [
         {
-          "fact": "queen_told_you_about_the_night(player)"
+          "any": [
+            {
+              "fact": "queen_told_you_about_the_night(player)"
+            },
+            {
+              "fact": "knows(player, secret:water_sound)"
+            }
+          ]
         },
         {
           "fact": "not watchman_told_you_the_water(player)"
+        },
+        {
+          "fact": "not watch_he_was_told_to_sign(player)"
+        },
+        {
+          "fact": "at($self, loc:castle_outer)"
         }
       ],
       "then": [
         {
           "say": "{greet stare: $what}",
           "to": "player",
-          "text": "（他看着你的脸，看了很久，像在认你是不是那一边的人。）你进去过。（不是问句。他把矛靠到墙上。）那我也不必一个人扛着了。那一夜是我值的岗，门里一直有水声——像有人在洗脸，又洗不完。可那屋子没有水。"
+          "text": "（他看着你的脸，看了很久，看出你已经知道了。他把矛靠到墙上。）那我不用从头说。水声那件事，我说过一遍，就不说第二遍。（他往值夜室那头偏了偏头。）簿子上第三个名字是我自己写的，写的时候手在抖。御医那张手令上没有印——这事我只跟你说这一回。（他低下头。）剩下的你自己看。"
         },
         {
           "now": "watchman_told_you_the_water(player)"
+        },
+        {
+          "now": "knows(player, secret:water_sound)"
         }
       ]
     },
@@ -566,10 +585,13 @@
         {
           "say": "{greet sigh: $what}",
           "to": "player",
-          "text": "（他先看你的眼睛，又移开。）你别这么看我。（停了一会儿。）那一夜是我值的岗。门里有水声，一直有。我什么也没说。"
+          "text": "（他先看你的眼睛，又移开。）你看见我手抖了。（他把矛往地上顿了一下。）看见了就别再盯着看。那一夜我在门外站着，门里有水声。别的你自己想，我说不出第二遍。"
         },
         {
           "now": "watchman_told_you_the_water(player)"
+        },
+        {
+          "now": "knows(player, secret:water_sound)"
         }
       ]
     },

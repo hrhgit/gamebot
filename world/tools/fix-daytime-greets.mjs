@@ -8,7 +8,8 @@
 //
 //   node tools/fix-daytime-greets.mjs
 
-import { readFileSync, writeFileSync } from 'node:fs'
+import { readFileSync } from 'node:fs'
+import { writeJsonAtomic } from './write-json.mjs'
 
 const examples = JSON.parse(readFileSync(new URL('../content/voice_examples.json', import.meta.url), 'utf8'))
 const nightPeople = new Set(Object.keys(examples.night_greetings ?? {}).filter(id => id.startsWith('char:')))
@@ -31,5 +32,5 @@ for (const rule of doc.rules) {
   touched++
 }
 
-writeFileSync(path, JSON.stringify(doc, null, 2) + '\n')
+writeJsonAtomic(path, doc)
 console.log(`白天闸门：给 ${touched} 条招呼规则加了“6 点到 20 点”。`)

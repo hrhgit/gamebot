@@ -8,7 +8,8 @@
 //
 //   node tools/gen-secret-rules.mjs
 
-import { readFileSync, writeFileSync } from 'node:fs'
+import { readFileSync } from 'node:fs'
+import { writeJsonAtomic } from './write-json.mjs'
 
 const examples = JSON.parse(readFileSync(new URL('../content/voice_examples.json', import.meta.url), 'utf8'))
 const tells = examples.secret_tells ?? {}
@@ -53,5 +54,5 @@ for (const [secret, listeners] of Object.entries(tells)) {
   }
 }
 
-writeFileSync(path, JSON.stringify(doc, null, 2) + '\n')
+writeJsonAtomic(path, doc)
 console.log(`说破秘密：新增 ${added} 条，更新 ${updated} 条，共 ${doc.rules.length} 条规则。`)

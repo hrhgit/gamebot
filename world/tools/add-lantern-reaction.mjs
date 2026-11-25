@@ -5,7 +5,8 @@
 // **他看灯、认灯、并且说他会拿它干什么。**
 //
 //   node tools/add-lantern-reaction.mjs
-import { readFileSync, writeFileSync } from 'node:fs'
+import { readFileSync } from 'node:fs'
+import { writeJsonAtomic } from './write-json.mjs'
 
 const path = new URL('../rules/characters.json', import.meta.url)
 const doc = JSON.parse(readFileSync(path, 'utf8'))
@@ -53,5 +54,5 @@ for (const rule of [give, later]) {
   else doc.rules.push(rule)
 }
 
-writeFileSync(path, JSON.stringify(doc, null, 2) + '\n')
+writeJsonAtomic(path, doc)
 console.log(`守门人看灯 + 夜里兑现（共 ${doc.rules.length} 条）`)

@@ -6,6 +6,9 @@
 //   三、跟他在林口下套子（脑子活，难度 8）：四夜之后套住一头，村口挂起半张狼皮
 //   四、都不做（玩家走开、在别处站着）：八夜之后狼进了柳渡，村东头少两只羊
 //   五、套子下到鹿道上（失败档）：他收起来，但给回头的路——"你那有火把吗"
+//   六、套子下好之后离开再回来「等」：看得见套子还在 → 若干拍之后一个套子被踩开 → 再等就套住（狼没来不是死路）
+//   七、火把是干什么用的：给了火把，他说的是夜里那两样会自己亮的东西（狼的眼睛、那个白的）；给别的东西不抢这句
+//   八、玩家之前撞见灰狼：他认得（"它左耳缺一块"）；没见过时他说的是另一句（"你还没碰上它"）
 //
 // 退出码：0 全过；1 世界坏了；2 这条检查自己坏了。
 import { openGame } from './kit/index.mjs'
@@ -85,21 +88,42 @@ function greet(state) {
   return { state: toWalk(answer.state), text: String(answer.text ?? '') }
 }
 
-function giveTorch(state) {
-  let current = state
-  if (!has(current, 'holder(item:torch, player)')) {
-    // 火把就在营地地上——先拿起来，再给他
-    const torchItem = game.objectMenu(current, 'item:torch')
-    if (!torchItem) { problem('营地里点不到那支火把'); return null }
-    const take = game.choices(torchItem.state).choices.find(choice => String(choice.label).includes('拿起'))
-    if (!take) { problem(`火把拿不起来：${menu(torchItem.state).join(' / ')}`); return null }
-    current = toWalk(game.select(torchItem.state, take.id).state)
-  }
-  current = game.objectMenu(current, 'char:hunter').state
+/** 把这一格地上的一样东西拿起来（火把、猎刀都在营地地上）。 */
+function takeThing(state, id) {
+  if (has(state, `holder(${id}, player)`)) return state
+  const opened = game.objectMenu(state, id)
+  if (!opened) { problem(`这一格点不到 ${id}`); return null }
+  const take = game.choices(opened.state).choices.find(choice => String(choice.label).includes('拿起'))
+  if (!take) { problem(`${id} 拿不起来：${menu(opened.state).join(' / ')}`); return null }
+  return toWalk(game.select(opened.state, take.id).state)
+}
+
+/** 把手上的一样东西给他，返回 { state, text }（text 要看：给火把和给别的东西不该回同一句）。 */
+function handOver(state, label) {
+  let current = game.objectMenu(state, 'char:hunter').state
   current = choose(current, '给东西')
-  const torch = game.choices(current).choices.find(choice => String(choice.label).includes('火把'))
-  if (!torch) { problem('手上没有火把可以给他'); return null }
-  return toWalk(game.select(current, torch.id).state)
+  if (!current) return null
+  const thing = game.choices(current).choices.find(choice => String(choice.label).includes(label))
+  if (!thing) { problem(`手上没有${label}可以给他：${menu(current).join(' / ')}`); return null }
+  const result = game.select(current, thing.id)
+  return { state: toWalk(result.state), text: String(result.text ?? '') }
+}
+
+/** 等一拍，返回 { state, text }。 */
+function waitOnce(state) {
+  let current = state
+  if (game.choices(current).mode !== 'walk') current = toWalk(current)
+  const choice = pick(current, 'wait')
+  if (!choice) return null
+  const result = game.select(current, choice.id)
+  return { state: result.state, text: String(result.text ?? '') }
+}
+
+function giveTorch(state) {
+  const held = takeThing(state, 'item:torch')
+  if (!held) return null
+  const given = handOver(held, '火把')
+  return given ? given.state : null
 }
 
 function waitHere(state, times) {
@@ -166,6 +190,8 @@ let camp
   if (!state) problem('三：下套子这一步没走成')
   else if (!has(state, 'the_player_set_the_snares_with_him(player)')) problem('三：套子下成了，世界没有记下')
   else {
+    const hunter = game.objectMenu(state, 'char:hunter').state
+    if (menu(hunter).includes('跟他搭把手')) problem('三：套子已经下好了，等狼入套时还能再下')
     state = waitHere(state, 5)
     if (!has(state, 'a_wolf_was_caught(player)')) problem('三：四夜过去，套子没有套住狼')
     else {
@@ -208,7 +234,109 @@ let camp
   }
 }
 
+// ---------- 六、套子下好之后离开再回来「等」：看得见当前处境，若干拍之后有下文 ----------
+{
+  let state = structuredClone(camp)
+  state = travel(state, 'loc:pinewood_camp')
+  state = setSnares(state, 'success')
+  if (!state) problem('六：套子没有下成，等捕狼的后续没测到')
+  else if (!has(state, 'the_player_set_the_snares_with_him(player)')) problem('六：套子没有下成，等捕狼的后续没测到')
+  else {
+    // 「回来等」：先离开营地，再走回来
+    state = travel(state, 'loc:pinewood_hollow')
+    state = travel(state, 'loc:pinewood_camp')
+    if (where(state) !== 'loc:pinewood_camp') problem(`六：回不到猎人营地，停在 ${where(state)}`)
+    const first = waitOnce(state)
+    if (!first) problem('六：回到营地之后没有「在这儿站一会儿」')
+    else if (!has(first.state, 'hunter_told_you_the_snares_are_waiting(player)')) {
+      problem(`六：回来等的时候他没有说套子现在什么样（只有这一格的描写）：${first.text.split('\n').join(' / ')}`)
+    } else if (!first.text.includes('套子还在')) {
+      problem(`六：回来的那句不是在说套子：${first.text.split('\n').join(' / ')}`)
+    } else {
+      // 若干拍之后：不是"又站了一会儿"，是套子真的出了事
+      let after = first.state
+      for (let i = 0; i < 4 && !has(after, 'a_snare_was_sprung(player)'); i++) {
+        const step = waitOnce(after)
+        if (!step) break
+        after = step.state
+      }
+      if (!has(after, 'a_snare_was_sprung(player)')) problem('六：等了几拍，套子一直没有下文（既没被踩开，也没套住）')
+      else {
+        // 踩开那一夜不是死路：再等会套住；而且他还留了换法子的路（营地那支火把）
+        let caught = after
+        for (let i = 0; i < 5 && !has(caught, 'a_wolf_was_caught(player)'); i++) {
+          const step = waitOnce(caught)
+          if (!step) break
+          caught = step.state
+        }
+        if (!has(caught, 'a_wolf_was_caught(player)')) problem('六：一个套子被踩开之后，再等也套不住狼——等成了死路')
+        else say('六、套子下好之后回来等：先听见"套子还在、前半夜有东西到过跟前"；再等，一个套子被踩开；再等就套住一头——狼没来不是死路。')
+      }
+    }
+  }
+}
+
+// ---------- 七、火把是干什么用的（给别的东西不许抢这句）----------
+{
+  // 从开局走，不瞬移；而且先给火把、还没聊过狼——先给的人也该听到这一段
+  const held = takeThing(travel(game.start(41).state, 'loc:pinewood_camp'), 'item:torch')
+  const given = held && handOver(held, '火把')
+  const torchText = given ? given.text : ''
+  if (!given) problem('七：给火把这一步没走成')
+  else {
+    // 给火把这一句要是"用途"，不是通用道谢
+    if (!torchText.includes('眼睛')) {
+      problem(`七：给了火把，他没有说火是干什么用的（夜里会自己亮的那两样）：${torchText.split('\n').join(' / ')}`)
+    } else {
+      // 给别的东西是另一句：不能也念火把那段
+      let other = travel(game.start(41).state, 'loc:pinewood_camp')
+      const knife = other && takeThing(other, 'item:hunting_knife')
+      const givenKnife = knife && handOver(knife, '猎刀')
+      if (!givenKnife) problem('七：拿不起营地上的猎刀，没法对照"给别的东西"')
+      else if (givenKnife.text.includes('眼睛')) problem(`七：给他别的东西，也念了火把那段：${givenKnife.text.split('\n').join(' / ')}`)
+      else if (givenKnife.text === torchText) problem('七：给火把和给猎刀回的是同一句')
+      else say('七、火把：他终于说清为什么老要火（夜里会自己亮的两样东西，狼的眼睛和那个白的）；给猎刀回的是另一句。')
+    }
+  }
+}
+
+// ---------- 八、玩家之前撞见灰狼：他认得；没见过时是另一句 ----------
+{
+  // 没见过：从开局走到营地，第一句讲狼，第二句是"你还没碰上它"
+  let alone = travel(game.start(41).state, 'loc:pinewood_camp')
+  alone = greet(alone).state
+  const notMet = greet(alone)
+  // 见过：从开局走到空地前，往南撞上它，盯着它，掷出失败（它扑上来）→ 再回营地
+  let met = travel(game.start(41).state, 'loc:pinewood_1')
+  const south = met && game.choices(met).choices.find(choice => choice.direction === 'south')
+  if (!south) problem('八：黑松林·北没有往南进空地的出口，撞不上那头狼')
+  else {
+    met = game.select(met, south.id).state
+    const stare = game.choices(met).choices.find(choice => String(choice.label).includes('盯着它'))
+    if (!stare) problem(`八：撞上灰狼之后没有"盯着它"：${menu(met).join(' / ')}`)
+    else {
+      met = game.select(met, stare.id, { want: 'failure' }).state
+      met = toWalk(met)
+      if (!has(met, 'wolf_charged(player)')) problem('八：狼扑过之后，世界没有记下这件事（wolf_charged）')
+      met = travel(met, 'loc:pinewood_camp')
+      met = greet(met).state
+      const seen = greet(met)
+      if (!seen.text.includes('缺一块')) {
+        problem(`八：玩家之前撞见过狼，他却没有认出来：${seen.text.split('\n').join(' / ')}`)
+      } else if (seen.text === notMet.text) {
+        problem('八：见过狼和没见过狼，他回的是同一句')
+      } else if (!notMet.text.includes('你还没碰上它')) {
+        problem(`八：没见过狼时那句不对（该说"你还没碰上它"）：${notMet.text.split('\n').join(' / ')}`)
+      } else {
+        say('八、撞见灰狼这件事：见过之后他认得（"它左耳缺一块，去年冬天被夹的"）；没见过时他说的是另一句（"你还没碰上它"）。')
+      }
+    }
+  }
+}
+
 console.log(lines.join('\n'))
-console.log(problems.length ? `\n问题 ${problems.length} 条：` : '\n四条走法都走得通：火把那一路 / 套子那一路 / 都不做 / 失败之后还有火把。')
+console.log(problems.length
+  ? `\n问题 ${problems.length} 条：`
+  : '\n八条走法都走得通：火把那一路 / 套子那一路 / 都不做 / 失败之后还有火把 / 回来等的下文 / 火把的用处 / 见过狼与没见过狼。')
 for (const text of problems) console.log(`  · ${text}`)
 process.exitCode = problems.length ? 1 : 0

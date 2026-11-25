@@ -324,15 +324,16 @@ async function remembersEarlier() {
   const askTwice = async extra => {
     const parts = await loadAll()
     parts.rules.push({ id: 'check_remembers', who: 'char:child_ti', when: { heard: line }, if: [extra], then: [{ now: 'remembered(char:child_ti)' }] })
-    const local = await new Game(parts)
+    const local = await new Game(parts).useExternalTalk()
     let state = local.newGame(7)
+    local.get(state).facts.push('knows(player, secret:lake_bargain)')
     const choices = () => local.handle({ op: 'choices', state })
     const pick = id => { state = local.handle({ op: 'choose', state, choice: id }).state }
     const ask = () => {
       pick('open:char:child_ti')
       pick(choices().choices.find(choice => choice.label === '说话').id)
       pick('t:ask')
-      pick(choices().choices.find(choice => /know/.test(choice.id)).id)
+      pick('p:ask.know')
       pick(choices().choices.find(choice => String(choice.id).endsWith('char:child_ti')).id)
       pick(choices().choices.find(choice => String(choice.id).includes('secret:lake_bargain')).id)
       for (let guard = 0; guard < 3 && choices().mode !== 'walk'; guard++) pick(choices().choices.at(-1).id)
@@ -414,6 +415,7 @@ function ownSecretsAreAskable(game) {
       .map(fact => fact.slice(fact.indexOf('secret:'), -1))
     if (!hisSecrets.length) continue
     let state = game.newGame(1)
+    game.rememberNames(game.get(state), hisSecrets.map(game.world.word).join('。'))
     setValueFact(game.get(state), 'at', 'player', person.at)
     state = game.add(game.get(state))
     const localChoices = () => game.handle({ op: 'choices', state })
@@ -425,8 +427,7 @@ function ownSecretsAreAskable(game) {
     step('t:ask')
     // 一定要挑“问对方知道什么”那一句（p:ask.know）——`tell.know` 也在池子里，但它的词是给玩家说的。
     const know = localChoices().choices.find(choice => String(choice.id) === 'p:ask.know')
-      ?? localChoices().choices.find(choice => /^p:ask\./.test(String(choice.id)))
-    if (!know) continue
+    if (!know) { problem('ask 候选', `${person.name} 面前问不到已听过的内情`); continue }
     step(know.id)
     const who = localChoices().choices.find(choice => String(choice.id).endsWith(person.id))
     if (who) step(who.id)
@@ -449,6 +450,7 @@ function ownWantsAreAskable(game) {
     const wants = baseFacts.filter(fact => fact.startsWith(`wants(${person.id}, item:`))
       .map(fact => fact.slice(fact.indexOf('item:'), -1))
     let state = game.newGame(1)
+    game.rememberNames(game.get(state), wants.map(game.world.name).join('。'))
     setValueFact(game.get(state), 'at', 'player', person.at)
     state = game.add(game.get(state))
     const localChoices = () => game.handle({ op: 'choices', state })
@@ -480,6 +482,7 @@ function ownFearsAreAskable(game) {
     const fears = baseFacts.filter(fact => fact.startsWith(`fears(${person.id}, dread:`))
       .map(fact => fact.slice(fact.indexOf('dread:'), -1))
     let state = game.newGame(1)
+    game.rememberNames(game.get(state), fears.map(game.world.word).join('。'))
     setValueFact(game.get(state), 'at', 'player', person.at)
     state = game.add(game.get(state))
     const localChoices = () => game.handle({ op: 'choices', state })

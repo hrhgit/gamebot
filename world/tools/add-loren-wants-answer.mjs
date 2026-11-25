@@ -4,7 +4,8 @@
 // **莉说的不是"他想要安稳"，而是"安稳"在这个人身上长什么样。**
 //
 //   node tools/add-loren-wants-answer.mjs
-import { readFileSync, writeFileSync } from 'node:fs'
+import { readFileSync } from 'node:fs'
+import { writeJsonAtomic } from './write-json.mjs'
 
 const path = new URL('../rules/characters.json', import.meta.url)
 const doc = JSON.parse(readFileSync(path, 'utf8'))
@@ -28,5 +29,5 @@ const index = doc.rules.findIndex(item => item.id === rule.id)
 if (index >= 0) doc.rules[index] = rule
 else doc.rules.push(rule)
 
-writeFileSync(path, JSON.stringify(doc, null, 2) + '\n')
+writeJsonAtomic(path, doc)
 console.log(`莉关于洛恩的回答改具体了（共 ${doc.rules.length} 条）`)

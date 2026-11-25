@@ -36,9 +36,8 @@ const addLike = (actionName) => {
 }
 addLike('ask_ferry')
 addLike('row_boat')
-addLike('talk_way_in')
 
 const btext = JSON.stringify(props, null, 2)
 JSON.parse(btext)
 writeFileSync(propsPath, btext + '\n', 'utf8')
-console.log('问渡、划船、说服：成了之后他记得你')
+console.log('问渡、划船：成了之后他记得你')

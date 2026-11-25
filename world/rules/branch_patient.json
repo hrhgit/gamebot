@@ -386,7 +386,7 @@
           "say": "{tell: feels($self, mood:release)}",
           "to": "player",
           "narration": true,
-          "text": "（孩子醒了，第一声是饿。她没有奶，掰了半个冷馒头泡水，一点一点喂。）……好了。（她抬头看你，眼睛是红的，声音是稳的。）他叫小豆。您饿不饿？我这儿还有半个。"
+          "text": "（孩子醒了，第一声是饿，第二声是要水。她先从碗底倒了点凉水，用指头蘸着喂，才掰了半个冷馒头泡在水里，一点一点喂。喂完把他换了个手抱，让他坐在自己腿上。）……好了。（她抬头看你，眼睛是红的，声音是稳的。）他叫小豆。您饿不饿？我这儿还有半个。"
         },
         {
           "now": "child_recovered(player)"
@@ -455,10 +455,40 @@
           "say": "{tell: feels($self, mood:exhausted)}",
           "to": "player",
           "narration": true,
-          "text": "（烧退了，可孩子咳。咳得不高，一下一下的，像嗓子里有根小刺。）那把药末顶到这儿了。（她把孩子抱直了一点。）这个冬天他要这么咳着过。熬得过去，就长一岁。"
+          "text": "（烧退了，可孩子咳。咳得不高，一下一下的，像嗓子里有根小刺。她把他竖起来，让他趴在自己肩上，等他这一阵咳过去才开口。）那把药末顶到这儿了。（她拍着他的背。）这个冬天他要这么咳着过。熬得过去，就长一岁。"
         },
         {
           "now": "child_barely_lives(player)"
+        }
+      ]
+    },
+    {
+      "id": "the_corner_has_a_woman_and_a_bundle_in_it",
+      "meaning": "药市第一次进入叙述：先看见檐下那个墙角——蹲着的女人、裹孩子的布、布下面露出来的半只脚（r5：墙角头一次被提起就是「空了」；孩子有时完全没出现）。只说看得见的，不说病",
+      "who": "loc:herb_market",
+      "when": {
+        "tick": true
+      },
+      "if": [
+        {
+          "fact": "at(player, loc:herb_market)"
+        },
+        {
+          "fact": "at(char:patient, loc:herb_market)"
+        },
+        {
+          "fact": "not saw_the_corner(player)"
+        }
+      ],
+      "then": [
+        {
+          "say": "{tell: at(player, loc:herb_market)}",
+          "to": "player",
+          "narration": true,
+          "text": "（药摊檐下的墙角蹲着一个女人，怀里裹着一团布。布下面露出半只脚，很小，没穿鞋。她把孩子换了个手抱，布重新掖紧了一圈。）"
+        },
+        {
+          "now": "saw_the_corner(player)"
         }
       ]
     },
@@ -488,10 +518,46 @@
           "say": "{tell: at(player, loc:herb_market)}",
           "to": "player",
           "narration": true,
-          "text": "（孩子醒着，被她竖着抱在怀里，手里攥着半个冷馒头。她抬头看见你，先低头把孩子嘴角那点水擦了。）……他醒了。天亮的时候醒的。"
+          "text": "（孩子醒着，被她竖着抱在怀里，手里攥着半个冷馒头。布摊开在他腿上，一只脚露在外面，没穿鞋。她另一只手端着只缺了口的碗，碗底剩着一点水——刚才喂的。她抬头看见你，先低头把孩子嘴角那点水擦了。）……烧退了。他醒了，天亮的时候醒的。"
         },
         {
           "now": "saw_the_awake_child(player)"
+        }
+      ]
+    },
+    {
+      "id": "patient_says_how_this_winter_will_go_at_the_corner",
+      "meaning": "半副药那一档：玩家回来亲眼看见孩子醒着、咳了以后，她自己把这一冬说清楚——收场二不能只停在「咳了一声」（r5）",
+      "who": "char:patient",
+      "when": {
+        "tick": true
+      },
+      "if": [
+        {
+          "fact": "at($self, loc:herb_market)"
+        },
+        {
+          "fact": "at(player, loc:herb_market)"
+        },
+        {
+          "fact": "child_barely_lives(player)"
+        },
+        {
+          "fact": "saw_the_awake_child(player)"
+        },
+        {
+          "fact": "not mother_told_you_about_the_cough(player)"
+        }
+      ],
+      "then": [
+        {
+          "say": "{tell: feels($self, mood:exhausted)}",
+          "to": "player",
+          "narration": true,
+          "text": "（她把孩子往肩上托了托，等他这一阵咳完才说。）那把药末顶到这儿了。（她拍了拍孩子的背。）这个冬天他要这么咳着过。熬得过去，就长一岁。"
+        },
+        {
+          "now": "mother_told_you_about_the_cough(player)"
         }
       ]
     },
@@ -521,7 +587,7 @@
           "say": "{tell: at(player, loc:herb_market)}",
           "to": "player",
           "narration": true,
-          "text": "（孩子醒着，咳了一声。她把他的背顺了顺，抬头看见你，没有先说话。）"
+          "text": "（孩子醒着，咳了一声。她把他的背顺了顺，又把孩子抱高一点，让他趴在自己肩上；布还裹着，只露出一张脸。她抬头看见你，没有先说话。）"
         },
         {
           "now": "saw_the_awake_child(player)"
@@ -625,7 +691,7 @@
           "say": "{tell: at(player, loc:herb_market)}",
           "to": "player",
           "narration": true,
-          "text": "（墙角空了。地上留着一块被压平的布，还有几枚摊开的铜板，像走得太急，忘了收。）"
+          "text": "（药摊檐下那个墙角空了。原先蹲在那儿的女人和她怀里那团布都不在了。地上留着一块被压平的布、几枚摊开的铜板，还有一顶很小的旧布帽，边上磨破了，没人带走。）"
         },
         {
           "now": "saw_the_empty_corner(player)"
@@ -980,13 +1046,106 @@
       "then": [
         {
           "say": "{tell: feels($self, mood:knowing)}",
-          "text": "（她往药市那边看了一眼，手上没停。）一，药市的墙角。二，我知道那个位子，前两天也有人蹲在那儿。三，你把这个拿去——不是一副，是一把。（她把一撮碎末倒在掌心，倒得很少。）够挨过今晚，烧要等天亮才见分晓。明天呢？明天你再来，或者别来。"
+          "text": "（她往药市那边看了一眼，手上没停。）一，药市的墙角。二，我知道那个位子，前两天也有人蹲在那儿。三，你把这个拿去——不是一副，是一把。（她把一撮碎末倒在掌心，倒得很少，按进你手心里。）够挨过今晚，烧要等天亮才见分晓。（她的手没有松。）想清楚了：他这辈子只吃得了这一副。你拿了这一把，就别再抱他去给街上那个人看——药不能吃两副。"
         },
         {
           "now": "the_mother_has_the_herb(player)"
         },
         {
           "now": "half_a_dose(player)"
+        }
+      ]
+    },
+    {
+      "id": "herb_woman_hears_the_child_already_has_the_medicine",
+      "meaning": "药已经进孩子嘴里以后再告诉她「那个孩子缺药」：她不再给第二副，把话说到怎么看着上头（r5：Ia829a16d，同一句话在条件变了以后还答成第一次问的）",
+      "who": "char:herb_woman",
+      "when": {
+        "heard": "{tell: at(char:patient, loc:herb_market)}"
+      },
+      "if": [
+        {
+          "fact": "the_mother_has_the_herb(player)"
+        }
+      ],
+      "then": [
+        {
+          "say": "{tell: feels($self, mood:knowing)}",
+          "text": "（她把手上的秤停了。）一，那副药已经进他嘴里了，我不再配第二副——药是药，不是汤，多喝不会好得快。二，今晚看他的额头，明早看他咳不咳。三，咳就给他闻静心，别灌。"
+        }
+      ]
+    },
+    {
+      "id": "herb_woman_hears_the_corner_is_empty",
+      "meaning": "墙角空了以后她还被告诉「那个孩子缺药」：她认得这个位子，也认得自己追不上人（同一句问话的第三种处境）",
+      "who": "char:herb_woman",
+      "when": {
+        "heard": "{tell: at(char:patient, loc:herb_market)}"
+      },
+      "if": [
+        {
+          "fact": "the_mother_moved_on(player)"
+        }
+      ],
+      "then": [
+        {
+          "say": "{tell: feels($self, mood:knowing)}",
+          "text": "（她往药市那边看了一眼，手上的活没有停。）一，那个位子空了，我知道。二，我不是大夫，追不上一个抱着孩子走掉的人。三，药我这儿还有，人要自己回来拿。"
+        }
+      ]
+    },
+    {
+      "id": "herb_woman_says_the_errand_is_already_running",
+      "meaning": "铜板/戒指已经交付、药在配或已送到以后再重复「孩子在药市墙角」：她把这件事接住，不再重讲一遍价（同一句问话的第二种处境）",
+      "who": "char:herb_woman",
+      "when": {
+        "heard": "{tell: at(char:patient, loc:herb_market)}"
+      },
+      "if": [
+        {
+          "any": [
+            {
+              "fact": "taesi_took_the_errand(player)"
+            },
+            {
+              "fact": "taesi_gave_the_good_herb(player)"
+            }
+          ]
+        },
+        {
+          "fact": "not the_mother_moved_on(player)"
+        }
+      ],
+      "then": [
+        {
+          "say": "{tell: feels($self, mood:knowing)}",
+          "text": "一，药在配了，你别站在这儿等。二，那副我送到墙角，不送到你手上。三，明早摸他的额头；退了就是退了，别再往里灌。"
+        }
+      ]
+    },
+    {
+      "id": "herb_woman_does_not_prescribe_the_quiet_herb",
+      "meaning": "药市那把「静心」拿给苔丝看：她认得这是自己摊上的货——安神的，不是退烧的；看清就递回来，不收（r5：I1?「拿给苔丝看她说这药不退烧」这条原来只挂在母亲身上）",
+      "who": "char:herb_woman",
+      "when": {
+        "saw": "$who: give(to=$self, thing=item:dried_herb)"
+      },
+      "if": [
+        {
+          "fact": "at($self, loc:market_west)"
+        }
+      ],
+      "then": [
+        {
+          "say": "{answer nod: feels($self, mood:knowing)}",
+          "to": "$who",
+          "text": "（她接过去，先闻了闻，再把那两个字摸了一下。）静心。安神的，不是退烧的——这街上一半人贴错标签，这一束是我自己贴的，我认。（她把草束递回你手里。）烧了四天的人，喝这个只会睡得更沉，热退不下来。你要退烧的，得抓一副；抓哪儿，你知道。"
+        },
+        {
+          "now": "not holder(item:dried_herb, char:herb_woman)"
+        },
+        {
+          "now": "holder(item:dried_herb, player)"
         }
       ]
     },
@@ -1006,7 +1165,13 @@
         {
           "say": "{tell: feels($self, mood:knowing)}",
           "to": "$who",
-          "text": "一，铁我收不了，我不是打铁的。二，你要真想付，银的、铜的，或者替我跑一趟腿。三，别把铁往药摊上放，压秤。"
+          "text": "一，铁我收不了，我不是打铁的。二，你要真想付，银的、铜的，或者替我跑一趟腿。三，别把铁往药摊上放，压秤。（她把铁锭塞回你手里。）"
+        },
+        {
+          "now": "not holder(item:iron_ingot, char:herb_woman)"
+        },
+        {
+          "now": "holder(item:iron_ingot, player)"
         }
       ]
     },

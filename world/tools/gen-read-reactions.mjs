@@ -7,7 +7,8 @@
 //               **等 a2 给引擎加一个 `read_by(player, item:X)` 的事实**再接。
 //
 //   node tools/gen-read-reactions.mjs
-import { readFileSync, writeFileSync, existsSync } from 'node:fs'
+import { readFileSync, existsSync } from 'node:fs'
+import { writeJsonAtomic } from './write-json.mjs'
 
 const specPaths = [
   new URL('../content/read_reactions.json', import.meta.url),
@@ -110,6 +111,6 @@ for (const reaction of spec.reactions ?? []) {
   else { doc.rules.push(rule); added++ }
 }
 
-writeFileSync(path, JSON.stringify(doc, null, 2) + '\n')
+writeJsonAtomic(path, doc)
 console.log(`读完有人开口：接上 ${added} 条（共 ${doc.rules.length} 条）；清掉过期的 ${removed} 条`)
 for (const note of skipped) console.log(`  跳过：${note}`)

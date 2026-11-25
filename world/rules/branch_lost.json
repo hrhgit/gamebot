@@ -524,7 +524,7 @@
     },
     {
       "id": "lost_the_ferryman_heard_about_the_man_from_the_swamp",
-      "meaning": "渡口回声：格里姆听见别人说起那个只有一只鞋的人，自己把话说出来——原来写成「渡口这边有人在说」，是没有身体的说话人（a3 试玩 53），现在改成有身体的人说",
+      "meaning": "渡口回声：格里姆说的是**玩家带回来的那个人**，不是新闻——玩家刚把他送进客栈、也听过那一夜，用「客栈里多了个人」的口气读起来像在告诉玩家他自己的事（r5 报过，I77400630）。他自己问过那人是哪一队的，对方没答，才有这句",
       "who": "loc:wharf_jetty",
       "when": {
         "tick": true
@@ -551,7 +551,7 @@
           "say": "{tell: at(player, loc:wharf_jetty)}",
           "to": "player",
           "narration": true,
-          "text": "（格里姆蹲在栈桥边绕绳子，往客栈那边抬了抬下巴。）客栈里多了个人。（他把绳子在手上又绕了一圈。）只有一只鞋，鞋底磨穿了。（他停了一下，没往下说。）鞋底磨穿的人，走不了远路。"
+          "text": "（格里姆蹲在栈桥边绕绳子，往客栈那边抬了抬下巴。）你带回来的那个人。（他把绳子在手上又绕了一圈。）我问过他是哪一队的。他没答。（停了一下。）只有一只鞋，鞋底磨穿了。鞋底磨穿的人，走不了远路。"
         },
         {
           "now": "ferryman_heard_about_the_man_from_the_swamp(player)"
@@ -657,7 +657,7 @@
     },
     {
       "id": "lost_the_ferryman_heard_the_swamp_kept_him",
-      "meaning": "渡口回声（人被沼泽留下之后）：格里姆只当新闻说，不评价——沼泽收走了谁，他不替谁说一句好话（原来写成「渡口这边有人在说」，a3 在试玩 53 里报的没有身体的说话人）",
+      "meaning": "渡口回声（人被沼泽留下之后）：格里姆只当新闻说，不评价——沼泽收走了谁，他不替谁说一句好话。**不报“前几天”**：说的是同一夜，隔了十几拍再说一个天数会和引子撞（r5 报过，I10992161）；这里用「那天夜里」",
       "who": "loc:wharf_jetty",
       "when": {
         "tick": true
@@ -681,7 +681,7 @@
           "say": "{tell: at(player, loc:wharf_jetty)}",
           "to": "player",
           "narration": true,
-          "text": "（格里姆把船篙横在膝上，往沼泽那边看了一眼。）沼泽那边这几天没有出来的人。（停了一会儿。）前几天夜里喊过两声的那个，也没了。（他把船篙放下，没有再说什么。）"
+          "text": "（格里姆把船篙横在膝上，往沼泽那边看了一眼。）沼泽那边这几天没有出来的人。（停了一会儿。）那天夜里喊过两声的那个，也没了。（他把船篙放下，没有再说什么。）"
         },
         {
           "now": "ferryman_heard_the_swamp_kept_him(player)"
@@ -722,7 +722,7 @@
     },
     {
       "id": "lost_someone_shouted_in_the_swamp_two_nights_ago",
-      "meaning": "入口引子：格里姆在栈桥边说沼泽那边前天夜里有人喊过——有身体的人说，不报那个人的名字、不提机制（原来写成「渡口这边有人在说」，读者说那是个没有身体的说话人，a3 在试玩 53 里报的）",
+      "meaning": "入口引子：格里姆在栈桥边说沼泽那边三天前的夜里有人喊过——有身体的人说，不报那个人的名字、不提机制。**数要和他自己那一夜对上**（他说三天前；r5 报过「前天」和「前几天」两种说法，I10992161）",
       "who": "loc:wharf_jetty",
       "when": {
         "tick": true
@@ -746,7 +746,7 @@
           "say": "{tell: at(player, loc:wharf_jetty)}",
           "to": "player",
           "narration": true,
-          "text": "（格里姆一边绕绳子，一边往沼泽那边抬了抬下巴。）沼泽那边前天夜里有人喊过两声。（他把绳子收紧。）喊完就没有了。这几天没人往那边去。"
+          "text": "（格里姆一边绕绳子，一边往沼泽那边抬了抬下巴。）沼泽那边三天前的夜里有人喊过两声。（他把绳子收紧。）喊完就没有了。这几天没人往那边去。"
         },
         {
           "now": "ferryman_said_someone_shouted(player)"
@@ -1072,6 +1072,39 @@
         },
         {
           "now": "he_said_the_short_fear_at_the_inn(player)"
+        }
+      ]
+    },
+    {
+      "id": "lost_marta_asks_you_to_look_south",
+      "meaning": "**离开局最近的入口**（a2 提的）：开局两步入三只鸦客栈，玛尔塔就把话说出来——沼泽那边有人喊过两声，你要是往南走，路过那棵枯树替她看一眼。不报天数（天数留给渡口那句「三天前」，一句话里只放一个数）；她不去（她守着客栈），只托一个过路的人",
+      "who": "char:innkeeper",
+      "when": {
+        "tick": true
+      },
+      "if": [
+        {
+          "fact": "not he_told_you_his_night(player)"
+        },
+        {
+          "fact": "at(player, loc:inn)"
+        },
+        {
+          "fact": "at(char:innkeeper, loc:inn)"
+        },
+        {
+          "fact": "not marta_asked_you_to_look(player)"
+        }
+      ],
+      "then": [
+        {
+          "say": "{tell: at(char:innkeeper, loc:inn)}",
+          "to": "player",
+          "narration": true,
+          "text": "（玛尔塔把抹布往肩上一搭，朝南边抬了抬下巴。）沼泽那边有人喊过两声。（她把桌上的杯子收走。）喊完就没有了。你要是往南走，路过那棵枯树，替我看一眼。（她停了一下。）别在那儿过夜。"
+        },
+        {
+          "now": "marta_asked_you_to_look(player)"
         }
       ]
     }

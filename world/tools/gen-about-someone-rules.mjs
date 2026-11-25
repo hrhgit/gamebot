@@ -5,7 +5,8 @@
 //
 //   node tools/gen-about-someone-rules.mjs
 
-import { readFileSync, writeFileSync } from 'node:fs'
+import { readFileSync } from 'node:fs'
+import { writeJsonAtomic } from './write-json.mjs'
 
 const examples = JSON.parse(readFileSync(new URL('../content/voice_examples.json', import.meta.url), 'utf8'))
 const path = new URL('../rules/characters.json', import.meta.url)
@@ -38,5 +39,5 @@ for (const [id, person] of Object.entries(examples.characters ?? {})) {
   }
 }
 
-writeFileSync(path, JSON.stringify(doc, null, 2) + '\n')
+writeJsonAtomic(path, doc)
 console.log(`被问起某个人：新增 ${added} 条，更新 ${updated} 条，跳过 ${skipped} 条，共 ${doc.rules.length} 条规则。`)

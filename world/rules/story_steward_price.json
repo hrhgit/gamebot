@@ -3,7 +3,7 @@
   "rules": [
     {
       "id": "steward_pays_more_when_you_know_the_lake_too",
-      "meaning": "不只说出王上为什么睡，还说出湖边那笔旧约：他重新掂量了一遍价——他要买的是「知道的人只剩一个」。价钱说得出（四条 pay_off = 十二枚铜币，原来只卖一条是三枚）：`add` 在规则里只加属性/资源，加不了手上的东西，所以用 `do` 连做四次。",
+      "meaning": "不只说出王上为什么睡，还说出湖边那笔旧约：他重新掂量了一遍价——他要买的是「知道的人只剩一个」。一次付十二枚铜币，原来只卖一条是三枚。",
       "who": "char:steward",
       "when": {
         "heard": "{tell: knows(player, secret:kings_sleep)}"
@@ -25,16 +25,7 @@
           "text": "（他没有惊讶。他把手里那卷东西转过来，摊开一角，又合上。）「王上为什么睡」是一条。「湖边那笔账还在」是另一条。（他用两根手指按着那卷纸。）买前一条我出得起。买后一条，我得先知道你还跟谁说过。\n（他抬眼看你。）你说个数。说得对的，我今天就让人送来。"
         },
         {
-          "do": "$self: pay_off(to=$speaker)"
-        },
-        {
-          "do": "$self: pay_off(to=$speaker)"
-        },
-        {
-          "do": "$self: pay_off(to=$speaker)"
-        },
-        {
-          "do": "$self: pay_off(to=$speaker)"
+          "do": "$self: pay_off_large(to=$speaker)"
         },
         {
           "now": "paid_off(player)"
