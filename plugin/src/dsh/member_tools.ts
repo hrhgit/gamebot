@@ -1,14 +1,16 @@
+/*
+ * 注册成员的协作、支线提交和试玩工具，绑定当前会话。
+ */
 import type { Context } from '@deepseek-ai/cordis'
 import type { Agent } from '@deepseek-ai/dsh-agent'
 import type { BranchDestination } from '../team/types.ts'
 import type { Team } from '../team/team.ts'
 import { TOOL_TEXT } from '../team/prompts.ts'
 import { agentPresetOf, MEMBER_PRESET } from './session_preset.ts'
-import { bindSessionTools, sessionTool, toolUnavailable } from './session_tools.ts'
+import { bindSessionTools, sessionTool } from './session_tools.ts'
 
 export interface MemberTools {
   id: string
-  parent?: string
   team: Team
 }
 
@@ -46,29 +48,29 @@ export const memberTools = [
     execute: ({ id, team }, { focus, players }) => team.playtest(id, focus, players),
   }),
   sessionTool('member', {
-    name: 'team_rest', description: TOOL_TEXT.rest,
+    name: 'team_submit_branch', description: TOOL_TEXT.submitBranch,
     parameters: {
-      entry: { type: 'string', required: true, description: TOOL_TEXT.restEntry },
-      destination: { type: 'string', required: true, description: TOOL_TEXT.restDestination },
-      impact: { type: 'string', description: TOOL_TEXT.restImpact },
-      involves: { type: 'string', required: true, description: TOOL_TEXT.restInvolves },
-      length: { type: 'string', required: true, description: TOOL_TEXT.restLength },
-      route: { type: 'string', required: true, description: TOOL_TEXT.restRoute },
-      pacing: { type: 'string', required: true, description: TOOL_TEXT.restPacing },
-      aftermath: { type: 'string', required: true, description: TOOL_TEXT.restAftermath },
+      branchId: { type: 'string', description: TOOL_TEXT.branchId },
+      title: { type: 'string', required: true, description: TOOL_TEXT.branchTitle },
+      entry: { type: 'string', required: true, description: TOOL_TEXT.branchEntry },
+      destination: { type: 'string', required: true, description: TOOL_TEXT.branchDestination },
+      impact: { type: 'string', description: TOOL_TEXT.branchImpact },
+      involves: { type: 'string', required: true, description: TOOL_TEXT.branchInvolves },
+      length: { type: 'string', required: true, description: TOOL_TEXT.branchLength },
+      route: { type: 'string', required: true, description: TOOL_TEXT.branchRoute },
+      pacing: { type: 'string', required: true, description: TOOL_TEXT.branchPacing },
+      aftermath: { type: 'string', required: true, description: TOOL_TEXT.branchAftermath },
     },
-    execute: ({ id, parent, team }, args, exec) => parent
-      ? team.rest(id, { ...args, destination: args.destination as BranchDestination }, exec.signal) : toolUnavailable,
-  }),
-  sessionTool('member', {
-    name: 'team_fork', description: TOOL_TEXT.fork,
-    parameters: { brief: { type: 'string', required: true, description: TOOL_TEXT.forkBrief } },
-    execute: ({ id, parent, team }, { brief }) => parent ? toolUnavailable : team.fork(id, brief),
+    execute: ({ id, team }, args, exec) =>
+      team.submitBranch(id, { ...args, destination: args.destination as BranchDestination }, exec.signal),
   }),
   sessionTool('member', {
     name: 'team_create_peer', description: TOOL_TEXT.createPeer,
-    parameters: { brief: { type: 'string', required: true, description: TOOL_TEXT.peerBrief } },
-    execute: ({ id, parent, team }, { brief }, exec) => parent ? toolUnavailable : team.createPeer(id, brief, exec.signal),
+    parameters: {
+      brief: { type: 'string', required: true, description: TOOL_TEXT.peerBrief },
+      character: { type: 'string', description: TOOL_TEXT.peerCharacter },
+    },
+    execute: ({ id, team }, { brief, character }, exec) => team.createPeer(id, brief, character, exec.signal),
   }),
 ]
 
@@ -77,14 +79,12 @@ export function equipMemberTools(ctx: Context, agent: Agent, binding: MemberTool
   const preset = agentPresetOf(ctx, agent)
   // The preset's name alone is not enough: its tools row may be disabled, and then the tools are installed here.
   const inherited = (preset === undefined || preset === MEMBER_PRESET) && Boolean(tools.get('team_list', agent))
-  const denied = binding.parent ? ['team_fork', 'team_create_peer'] : ['team_rest']
   const undo: Array<() => void> = []
   function cleanup() {
     for (const dispose of undo.splice(0).reverse()) dispose()
   }
   try {
-    if (inherited) undo.push(tools.restrict({ deny: denied }))
-    else for (const tool of memberTools) if (!denied.includes(tool.name)) undo.push(tools.register(tool))
+    if (!inherited) for (const tool of memberTools) undo.push(tools.register(tool))
     undo.push(bindSessionTools(agent, 'member', binding))
     return cleanup
   } catch (error) {

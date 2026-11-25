@@ -1,6 +1,8 @@
-/** Everything the team's runtime says to the agents. Each text is read by an agent while it works. */
+/*
+ * 维护成员系统提示、工具说明和支线验收消息。
+ */
 
-import type { Branch, BranchSubmission, Line, TeamOptions } from './types.ts'
+import type { BranchSubmission, BranchVerdict, Line, TeamOptions } from './types.ts'
 import { show } from './activity.ts'
 
 /** Marks a message as coming from the runtime, not from another agent and not from the owner. */
@@ -9,7 +11,7 @@ export const SYSTEM_TAG = '【系统】'
 export const fromPeer = (from: string, toAll: boolean): string => `【${from} 对${toAll ? '所有人' : '你'}说】`
 
 /** Standing text in each agent's system prompt. */
-export function charter(id: string, parent?: string, limits?: Pick<TeamOptions, 'waitMaxMinutes' | 'maxSamples' | 'maxPlaytestPlayers'>): string {
+export function charter(id: string, limits?: Pick<TeamOptions, 'waitMaxMinutes' | 'maxSamples' | 'maxPlaytestPlayers'>): string {
   return [
     '# 你所在的队伍',
     '',
@@ -22,7 +24,8 @@ export function charter(id: string, parent?: string, limits?: Pick<TeamOptions, 
     `- 别的成员对你说的话，以“【a2 对你说】”或“【a2 对所有人说】”这样的标记开头。以“${SYSTEM_TAG}”开头的是运行环境的通知。没有标记的用户消息来自这个项目的主人。`,
     `- 重要的决定和走过的路记在工作目录的 records/ 里，别的成员和以后的你都靠它，不用重新摸索。你的决定写在 records/decisions/${id}.md，编号用 ${id}-1、${id}-2……往上数；走过的路写在 records/journal/${id}.md。这两个文件只有你写，别人的只读，写法在文件开头。records/index.md 按时间列出所有人的决定，是自动生成的。`,
     '- team_wait 停下来等别人回话：等的时候你这一轮不结束，有人对你说话就带着那段话返回。',
-    ...(parent ? [] : ['- team_fork 分出一个分身去写一条支线：分身带着你到此刻为止的全部记忆，从那一刻起是一个独立的成员，专门把这条支线写完；你接着做自己的事。']),
+    '- team_create_peer 邀请新成员，可以注明他负责的人物。',
+    '- 写完一条完整的线就用 team_submit_branch 提交，由独立玩家验收。等候时可继续创作。退回修改后带原编号再交。',
     '- player_reaction 让一个什么背景都不知道的小模型扮演玩家，用来得到不受你自己想法影响的玩家反应。',
     '- team_playtest 请玩家真的把游戏玩一遍，玩的是你此刻的世界。想知道"玩起来是什么样"时用它；只想看一段文字的反应用 player_reaction。',
     '- subagent、send_message、list_agents 这几个工具管的是你自己派出去的子智能体，和队伍成员无关：在那里你叫 lead，队伍成员不会出现在里面。找队伍成员只用 team_ 开头的工具。',
@@ -30,11 +33,7 @@ export function charter(id: string, parent?: string, limits?: Pick<TeamOptions, 
     '没有人守在旁边回答问题或批准操作。拿不准的事和队伍里的成员商量，或者自己定下来并记进 records/。',
     '',
     '平时你结束一轮之后，过一会儿会被再次叫起。接下来要用的东西还在别人手上、手里也没有别的事可做时，用 team_wait 等它，不要结束这一轮去等。',
-    ...(parent ? [
-      '',
-      '如果你用 team_playtest 请玩家试玩，先看完这次所有玩家的反馈，处理其中需要修改的地方，再用 team_rest 送验。送验后会另派玩家验收你的支线。',
-      `你是 ${parent} 的分身，负责写完一条支线。写完后用 team_rest 把它交出来：会有人只凭你写的入口，按玩家的走法把这条支线实际走一遍。走得完、是一段完整的事、够丰富，就算写完，之后你停下休息，不会再被定时叫起；这条支线以后有问题时会有人直接来找你。没过会把意见交给你，改完再交。这条支线的去向是“以后影响主线”或“直接通向结局”时，要用 team_tell 和管主线那一段的成员说好怎么接。这条支线要拓展世界观或地图时，先用 team_tell 和其他成员商量。`,
-    ] : []),
+    '如果用 team_playtest 自测，先看反馈并处理问题，再提交。支线要接主线或扩展共用地图、世界观时，先找相关成员商量。',
     ...(limits ? ['', `team_wait 最多等 ${limits.waitMaxMinutes} 分钟；player_reaction 一次最多问 ${limits.maxSamples} 次；team_playtest 一次最多派 ${limits.maxPlaytestPlayers} 位玩家。`] : []),
   ].join('\n')
 }
@@ -44,12 +43,11 @@ export function opening(id: string, ids: readonly string[]): string {
   return `${SYSTEM_TAG}队伍刚刚启动。你是 ${id}，另外还有 ${others.join('、')}，你们同时开始，都还没有分工。先读工作目录里的 DIRECTION.md。`
 }
 
-export function peerOpening(id: string, inviter: string, brief: string): string {
-  return `${SYSTEM_TAG}你是 ${id}，${inviter} 邀请你作为同级成员加入队伍。先读 DIRECTION.md，用 team_list 看看现有分工。下面是 ${inviter} 给你的创作方向，有需要可以用 team_tell 找它商量。\n\n${brief}`
+export function peerOpening(id: string, inviter: string, brief: string, character?: string): string {
+  return `${SYSTEM_TAG}你是 ${id}，${inviter} 邀请你作为同级成员加入队伍。先读 DIRECTION.md，用 team_list 看现有分工。${character ? `\n负责人物：${character}` : ``}\n\n${brief}`
 }
 
 export const PEER_TEXT = {
-  forbidden: '只有正式成员可以邀请同级成员。',
   empty: '请写出给新成员的创作方向和起步所需的背景。',
   full: '当前工作名额已满，等有空位后可以再邀请。',
   interrupted: '这次邀请已中断，恢复创作后可以再试。',
@@ -67,39 +65,28 @@ export const handedBack = (path?: string, merged = false) => path
   ? `${SYSTEM_TAG}队伍重新开始运转了。${path} 里有一轮试玩记下的问题${merged ? '和已经改掉的地方' : ''}，先读它，再接着做。`
   : resumed()
 
-export const branchWake = (issues: string) => `${SYSTEM_TAG}你写的那条支线有几处要处理，见下。处理完再用 team_rest 交出来。\n\n${issues}`
+export const branchFeedback = (id: string, issues: string) =>
+  `${SYSTEM_TAG}审查轮发现支线 ${id} 有问题。改完后用 team_submit_branch 带 branchId: "${id}" 再交。\n\n${issues}`
 
-export function forkOpening(id: string, parent: string, task: string): string {
-  return `${SYSTEM_TAG}你是刚从 ${parent} 分出来的分身，编号是 ${id}。到刚才那一刻为止的全部经历是你和 ${parent} 共有的；从现在起你们是两个独立的成员，${parent} 会继续它手上的事，你不用替它做，也不用向它汇报。你负责把下面这条支线写完：\n\n${task}`
+export function branchResult(id: string, attempt: number, verdict?: BranchVerdict): string {
+  const label = `${SYSTEM_TAG}支线 ${id} · 第 ${attempt} 次试玩`
+  if (verdict?.pass) return `${label}通过。`
+  const retry = `用 team_submit_branch 带 branchId: "${id}" 再交。`
+  return verdict
+    ? `${label}未通过。改完后${retry}\n\n${verdict.notes}`
+    : `${label}没查成，本次未确认走完。可${retry}`
 }
 
-export function forkNotice(id: string, parent: string, task: string): string {
-  const brief = task.replace(/\s+/g, ' ')
-  return `${SYSTEM_TAG}${parent} 分出了一个分身 ${id}，去写一条支线：${brief.length > 300 ? brief.slice(0, 300) + '…' : brief}`
-}
-
-export const branchLabel = (parent: string, branch: Branch) => `${parent} 的分身｜支线 ${branch.id}：${branch.brief.replace(/\s+/g, ' ')}`
-export const restingLabel = '在休息'
-export const restPendingLabel = '等人走一遍支线'
-export const branchTellReceipt = (id: string, queued: boolean) => `${id}（${queued ? '等有空位会被叫起' : '已送到'}）`
-export const listRow = (id: string, isSelf: boolean, state: string, branch: string | undefined, doing: string) =>
-  `- ${id}${isSelf ? '（你）' : ''}｜${state}｜${branch ? branch + '｜' : ''}${doing ? `当前：${doing}` : '还没有可说的进展'}`
-export const forkStarted = (id: string) => `分身 ${id} 已经开始写支线。你接着做自己的事。`
-export const restFailed = (notes: string) => `走了一遍，还不行。意见如下，改完再用 team_rest 交出来。\n\n${notes}`
-export const restRecovered = (result: string) => `${SYSTEM_TAG}${result}`
+export const listRow = (id: string, isSelf: boolean, state: string, character: string | undefined, doing: string) =>
+  `- ${id}${isSelf ? '（你）' : ''}｜${state}｜${character ? '负责人物：' + character + '｜' : ''}${doing ? `当前：${doing}` : '还没有可说的进展'}`
 
 export const BRANCH_TEXT = {
-  forkForbidden: '分身不能再分身。',
-  forkEmpty: '没有写给分身的话，没有分。写清楚它接下来负责什么。',
-  forkFull: '现在同时在做事的成员已经满了，没有分。等有人停下再分。',
-  forkFailed: '分身没有成功。',
-  forkInterrupted: '这次没有分身，接着做时可以再试。',
-  onlyFork: '只有分身能把支线交出来。',
-  playtestBeforeRest: '支线还未送验。请先看完你派出的试玩反馈，处理需要修改的地方，然后再用 team_rest 送验。',
+  playtestBeforeSubmit: '支线还未送验。请先看完你派出的试玩反馈，处理问题后再用 team_submit_branch 送验。',
   unavailable: '现在不能用这个工具，稍后再试。',
-  invalidSubmission: '写明入口、去向、涉及的对象和四项分类（长度、走法、分段方式、收场后的回响）。以后影响主线或直接通向结局的支线，还要写清影响或结局。',
-  submitted: '交上去了，这一轮到这里结束。没过会把意见发给你。',
-  resubmit: '这次提交没有走完。接着做时，请用 team_rest 再交一次。',
+  invalidSubmission: '写明题名、入口、去向、涉及对象和四项分类。影响主线或通向结局的支线，还要写明影响或结局。',
+  notOwned: '找不到你提交过的这个支线编号。请核对 records/branches.md。',
+  pending: (id: string) => `支线 ${id} 已在等候或验收中。收到结论后可以再交。`,
+  submitted: (id: string) => `支线 ${id} 已提交。验收结果会发给你，可以继续做别的事。`,
 }
 
 export const BRANCH_DESTINATIONS = ['独立', '以后影响主线', '直接通向结局'] as const
@@ -122,7 +109,7 @@ export function lightNotice(rules: number): string {
 }
 
 export const TOOL_TEXT = {
-  list: '列出队伍里现在的所有成员：编号、当前在做什么、是否在休息；分身还会列出是谁分出来的、在写哪条支线。',
+  list: '列出队伍成员的编号、负责的人物、状态和当前进展。',
   look: '看一个成员在做什么：它的工作摘要，加上摘要之后它最近的动静（说了什么、调用了什么工具、收到了什么）。摘要是自动维护的，你不需要也看不到它的全部记录。想了解别人的进展、避免重复劳动、或者决定要不要找它商量时用。',
   lookAgent: '要看的成员的编号，例如 a2',
   tell: '直接对一个成员或所有成员说话。对方正在工作时，这段话会插到它的下一步之前，它不用停下手上的事就能看到；对方停着时会把它叫起来处理。用来商量分工、交接、提醒、提问、告知你改了大家共用的东西。对方只看得到你写的这段话，所以写完整：涉及的文件写路径，要对方做什么或回答什么写明白。',
@@ -137,19 +124,20 @@ export const TOOL_TEXT = {
   ].join('\n'),
   waitFrom: '在等谁的话：成员编号（例如 a2）、主人，或者 all 表示谁都行。这一项让别人在 team_list 里看到你在等谁；谁的话先到都会让等待结束。',
   waitMinutes: '最多等几分钟。不填就等到上限，超过上限按上限算。',
-  fork: '分出一个分身去写一条支线。分身带着你到此刻为止的全部记忆，从这一刻起是一个独立的成员，专门负责把这条支线写完；你继续做自己的事。想到一条值得写的支线、而自己手上还有别的事时用。',
-  forkBrief: '这条支线是什么：大致的起因、会牵扯到谁和哪些地方、打算怎么收场、是哪一种去向。分身和你有同样的记忆，不用重复背景，写清楚这条支线本身。',
-  createPeer: '邀请一个和你同级的正式成员，从空白会话开始，长期负责一个创作方向。新成员和你共享工作目录，也能邀请同事和派分身。你可以继续手上的创作。',
-  peerBrief: '写给新成员的第一条消息。它从空白会话读到这份简报，请说明它可以从哪件事写起，给出理解这件事所需的背景和相关文件。',
-  rest: '这条支线写完了，把它交出来并停下休息。交出后会有人只凭你在这里写的入口，按玩家的走法把这条支线实际走一遍，看三件事：走不走得完；是不是一段完整的事（有起因、有经过、有它自己的收场）；够不够丰富。交出后这一轮就结束。没过会把意见发给你，改完再交；过了你就停下休息，不再被定时叫起，这条支线以后有问题会有人直接找你。',
-  restEntry: '玩家怎么碰上这条支线：在哪儿、对谁或对什么做什么。写到一个没看过你工作的人照着能走进去。',
-  restDestination: '这条支线的去向：独立（结束了什么都不影响）、以后影响主线（当下结束，留下的东西以后影响主线或结局）、直接通向结局（走到头游戏结束）。',
-  restImpact: '去向不是“独立”时必填：影响落在主线的哪一处、怎么看得出来；或者通向哪个结局。',
-  restInvolves: '这条支线涉及的地方、人物和东西，写名字。',
-  restLength: '按 story/支线的长度与形式.md 填代表走法：小事件、短支线、标准支线或长支线。长短明显不同的走法分开写。',
-  restRoute: '单线到底、分岔后汇合或分岔后各自收场。可组合，简述在哪处分开或汇合。',
-  restPacing: '一次处理完、连续多段或间隔多段。分段时说明下一段怎么开始。',
-  restAftermath: '当场收束、日后有回响、改变别的路或引出续篇。举一个已实现的后果，说明玩家不介入或走开会怎样。',
+  createPeer: '邀请一个从空白会话开始的同级成员，共用工作目录。',
+  peerBrief: '给新成员的创作简报，写明从哪件事写起、必要的背景和文件。',
+  peerCharacter: '新成员负责的人物，一句话。',
+  submitBranch: '提交一条完整的支线。独立玩家会验证能否走完、剧情是否完整、经过是否丰富。结果会发给你。',
+  branchId: '修改后再交时填原支线编号，例如 b1。首次提交留空。',
+  branchTitle: '支线题名。',
+  branchEntry: '玩家怎么碰上这条支线：在哪儿、对谁或对什么做什么。写到一个没看过你工作的人照着能走进去。',
+  branchDestination: '这条支线的去向：独立（结束了什么都不影响）、以后影响主线（当下结束，留下的东西以后影响主线或结局）、直接通向结局（走到头游戏结束）。',
+  branchImpact: '去向不是“独立”时必填：影响落在主线的哪一处、怎么看得出来；或者通向哪个结局。',
+  branchInvolves: '这条支线涉及的地方、人物和东西，写名字。',
+  branchLength: '按 story/支线的长度与形式.md 填代表走法：小事件、短支线、标准支线或长支线。长短明显不同的走法分开写。',
+  branchRoute: '单线到底、分岔后汇合或分岔后各自收场。可组合，简述在哪处分开或汇合。',
+  branchPacing: '一次处理完、连续多段或间隔多段。分段时说明下一段怎么开始。',
+  branchAftermath: '当场收束、日后有回响、改变别的路或引出续篇。举一个已实现的后果，说明玩家不介入或走开会怎样。',
   player: [
     '让一个没有任何上下文的小模型扮演玩家，给出它的反应。',
     '它每次都是全新的：不知道这个项目，不知道你们的设计，不知道之前问过它什么，只看得到你在 prompt 里写的内容。所以把它需要的都写进去：它是谁、身处什么场景、眼前发生了什么、要它给出什么、用什么格式回答。',

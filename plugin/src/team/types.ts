@@ -12,8 +12,8 @@ export interface Member {
   /** Identity of its conversation in the host. */
   session: string
   born: string
-  parent?: string
-  branch?: Branch
+  character?: string
+  invitedBy?: string
 }
 
 export type MemberState = 'working' | 'idle' | 'gone'
@@ -45,16 +45,16 @@ export interface BranchVerdict {
 
 export type BranchConclusion = 'passed' | 'failed' | 'unavailable'
 
-export interface Branch {
+export interface BranchRecord {
   id: string
-  brief: string
-  state: 'writing' | 'resting' | 'woken' | 'failed' | 'unavailable'
-  submission?: BranchSubmission
+  memberId: string
+  invitedBy?: string
+  title: string
+  submission: BranchSubmission
+  attempts: number
   conclusion?: BranchConclusion
   verdict?: BranchVerdict
 }
-
-export interface BranchRecord extends Branch { memberId: string; parent: string }
 
 export interface BranchReviewRequest {
   dir: string
@@ -77,9 +77,11 @@ export interface PlaytestRequest {
   prepare?(dir: string, signal: AbortSignal): Promise<void>
 }
 
-export type TeamQueueEntry =
-  | { kind: 'branchReview'; memberId: string; submission: BranchSubmission; failures: number }
-  | { kind: 'wake'; memberId: string; messages: string[]; owner?: boolean }
+export interface TeamQueueEntry {
+  kind: 'branchReview'
+  branchId: string
+  failures: number
+}
 
 export type TeamPhase = 'generating' | 'settling' | 'reviewing' | 'handback'
 
@@ -120,8 +122,6 @@ export interface ReviewOutcome {
 export interface TeamHost {
   /** Starts a fresh agent and returns the identity of its conversation. */
   create(id: string, signal?: AbortSignal): Promise<string>
-  /** Copy the parent's current conversation into an independent member session. */
-  fork?(parent: Member, child: Member, signal: AbortSignal): Promise<string>
   /** Start a fresh scoped agent and wait for it to stop, including on cancellation. */
   reviewBranch?(request: BranchReviewRequest): Promise<void>
   /** Play a snapshot and settle after all writes stop, including on cancellation. */
@@ -132,8 +132,6 @@ export interface TeamHost {
   compact?(member: Member, signal: AbortSignal): Promise<void>
   /** Makes the agent live again after a restart; false when its conversation no longer exists. */
   revive(member: Member): Promise<boolean>
-  /** Checks whether an inactive member still has a conversation, without loading an agent. */
-  exists?(member: Member): Promise<boolean>
   /** Puts a message in front of the agent: before its next step when it is working, as a new turn when it is not. */
   deliver(member: Member, text: string): void
   /** Adds a message to what the agent will read next, without waking it. */
@@ -146,6 +144,8 @@ export interface TeamHost {
   release?(member: Member): Promise<void>
   /** Whether the session is loaded. An unloaded member still has idle state. */
   online?(member: Member): boolean
+  /** Checks storage without loading the member. False means the conversation is confirmed missing. */
+  sessionExists?(member: Member): Promise<boolean>
   state(member: Member): MemberState
   /** Whether an idle member can be woken for another step. */
   ready?(member: Member): Promise<boolean>
@@ -192,7 +192,6 @@ export interface TeamOptions extends ReviewOptions {
   playtestMinutes: number
   playtestPerHour: number
   compactOnReview: boolean
-  compactOnRest: boolean
   compactIdleMinutes: number
   compactMinutes: number
   reviewEveryRules: number
@@ -208,8 +207,8 @@ export const DEFAULT_TEAM_OPTIONS: Omit<TeamOptions, 'dir' | 'workDir'> = {
   initialAgents: 3, waitMaxMinutes: 40, maxRules: 0, lightEveryRules: 0, maxHours: 0, stallMinutes: 0,
   nudgeSeconds: 15, nudgeMaxSeconds: 1200, digestChars: 6000, keepLines: 8, maxSamples: 8,
   maxPlaytestPlayers: 3, playtestParallel: 6, playtestMinutes: 25, playtestPerHour: 6,
-  compactOnReview: true, compactOnRest: true, compactIdleMinutes: 30, compactMinutes: 10,
-  reviewEveryRules: 500, reviewSettleMinutes: 15, reviewCommit: true, maxAwake: 10, branchReviewMinutes: 30,
+  compactOnReview: true, compactIdleMinutes: 30, compactMinutes: 10,
+  reviewEveryRules: 500, reviewSettleMinutes: 15, reviewCommit: true, maxAwake: 20, branchReviewMinutes: 30,
 }
 
 /** One thing an agent did or received, cut down to a line. */
@@ -233,8 +232,7 @@ export interface MemberView {
   /** Whose words the member is waiting for, while it sits in team_wait. */
   waitingFor: string | null
   headline: string; last: string; lastAt: string | null; digestAt: string | null; error: string | null
-  isFork: boolean; parent: string | null; branch: Branch | null; resting: boolean
-  branchConclusion: BranchConclusion | null
+  character: string | null
 }
 
 export interface TeamStatus {
@@ -248,5 +246,6 @@ export interface TeamStatus {
   reviewProgress: ReviewProgress | null
   reviewAborting: boolean
   maxAwake: number; awake: number
+  branches: BranchRecord[]
   queue: Array<TeamQueueEntry & { active: boolean }>
 }

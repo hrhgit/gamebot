@@ -1,3 +1,6 @@
+/*
+ * 验证全队审查调度、重放、合并和按支线编号返回的反馈。
+ */
 import assert from 'node:assert/strict'
 import { execFileSync } from 'node:child_process'
 import fs, { existsSync, mkdirSync, mkdtempSync, readFileSync, realpathSync, rmSync, symlinkSync, unlinkSync, writeFileSync } from 'node:fs'
@@ -96,7 +99,8 @@ function fixture(t: TestContext, opts: Partial<ReviewOptions> = {}) {
   const host = new FakeHost()
   const request: ReviewRequest = {
     round: 1, workDir, teamDir, baseline: null, branches: [
-      { id: 'b1', memberId: 'b1', parent: 'a1', brief: '钟声', state: 'resting' },
+      { id: 'b1', memberId: 'a1', title: '钟声', attempts: 1, conclusion: 'passed',
+        submission: { entry: '去渡口', destination: '独立', involves: '船夫' } },
     ], signal: signal.signal, progress: row => progress.push(row),
   }
   const stageNames: string[] = []
@@ -803,6 +807,10 @@ test('feedback contains the seven sections, scrubs private labels and returns kn
   assert.doesNotMatch(text, /配置供应方|family\/model2|codex\/gpt-6-luna|审查组|修复者|试玩者|合并关口/)
   assert.match(text, /桥头的关口会挡住玩家/)
   assert.deepEqual(result.branchIssues, { b1: '钟响后没回应。' })
+  assert.deepEqual(readJSON<object[]>(join(dirname(f.reports), 'branches.json')), [{
+    id: 'b1', memberId: 'a1', title: '钟声', attempts: 1, conclusion: 'passed',
+    submission: { entry: '去渡口', destination: '独立', involves: '船夫' },
+  }])
   assert.equal(readJSON<object[]>(join(f.reports, 'feedback-scrub.json'))?.length, 7)
 })
 

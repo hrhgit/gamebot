@@ -1,5 +1,5 @@
 /*
- * 验证队伍 dsh 适配器、成员持有、分支派生和试玩工具隔离。
+ * 验证队伍 dsh 适配器、成员持有、独立邀请和试玩工具隔离。
  */
 import assert from 'node:assert/strict'
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, realpathSync, rmSync, writeFileSync } from 'node:fs'
@@ -96,7 +96,7 @@ test('team model edits leave a running request alone, and the next admitted step
   }, { ...DEFAULT_TEAM_OPTIONS, dir, workDir: join(dir, 'world'), initialAgents: 1, waitMaxMinutes: 13, maxSamples: 7, maxPlaytestPlayers: 4 })
   await mounted.team.start()
   assert.ok(charterText.endsWith('team_wait 最多等 13 分钟；player_reaction 一次最多问 7 次；team_playtest 一次最多派 4 位玩家。'))
-  assert.deepEqual(masks[0], { deny: ['team_rest'] })
+  assert.deepEqual(masks[0], { deny: ['list_subagent_models'] })
   type Handler = Parameters<WebServerLike['register']>[0]['handler']
   let handle: Handler | undefined
   const server: WebServerLike = { register(route) { handle = route.handler; return () => {} } }
@@ -258,31 +258,24 @@ test('a member still on the old preset moves onto gamebot-member in place when i
   assert.equal(registered.size, 0, 'after the move the member uses the tools its preset carries')
 })
 
-test('dsh adapter forks at the current event, isolates the temporary reviewer and admits owner input to a resting fork', async t => {
-  const dir = mkdtempSync(join(tmpdir(), 'gamebot-fork-host-'))
+test('dsh adapter invites an independent member and isolates its branch reviewer', async t => {
+  const dir = mkdtempSync(join(tmpdir(), 'gamebot-branch-host-'))
   const events = new Context()
   const route: ModelSelection = { provider: 'test', model: 'test-model' }
   const workspaces = new Map<string, string>()
   const agents = new Map<string, ReturnType<typeof makeAgent>>()
   const cleanup: Cleanup[] = []
-  let flushed: Agent['session'] | undefined
-  let forkArgs: CreateAgentOptions | undefined
   let primaryId = ''
-  let forkId = ''
   let peerId = ''
   let reviewerId = ''
-  let failFork = false
   const actions: string[] = []
-  const parentEvents = Array.from({ length: 20 }, (_, seq) =>
-    ({ type: 'team-fixture/event', seq, time: seq, data: { seq } } as unknown as SessionEvent))
-  const parentCwd = join(dir, 'parent-cwd')
   let verdictToolTested = false
   const titles = new Map<string, string>()
   t.after(async () => {
     for (const stop of cleanup.reverse()) await stop()
     const target = realpathSync(dir)
     assert.equal(dirname(target), realpathSync(tmpdir()))
-    assert.match(basename(target), /^gamebot-fork-host-/)
+    assert.match(basename(target), /^gamebot-branch-host-/)
     rmSync(target, { recursive: true, force: true })
   })
 
@@ -347,22 +340,16 @@ test('dsh adapter forks at the current event, isolates the temporary reviewer an
     on: events.on, effect: (apply: () => Cleanup) => cleanup.push(apply()),
     get: (service: string) => service === 'agentPresets' ? resolvedPreset : service === 'sessionTitle'
       ? { rename(session: { header: { id: string } }, title: string) { titles.set(session.header.id, title) } }
-      : service === 'sessionQuery' ? { async observeSession(id: string) {
-        assert.equal(id, primaryId)
-        assert.equal(flushed, agents.get(primaryId)!.agent.session)
-        return { header: { id, cwd: parentCwd }, events: parentEvents, projections: { values: { agentPreset: 'parent-preset' } },
-          [Symbol.dispose]() { actions.push('observation released') } }
-      } } : undefined,
+      : undefined,
     logger: { info() {}, warn() {} },
     llm: { async resolveModelInfo() { return {} } },
-    sessions: { async flush(session: Agent['session']) { flushed = session; return true } },
+    sessions: { async flush() { return true } },
     workspaceRegistry: {
       async create(cwd: string) {
         const workspaceId = String(workspaces.size + 1)
         workspaces.set(workspaceId, cwd)
         return { id: workspaceId, path: cwd, async attachSession(id: string) {
           actions.push(`attach:${workspaceId}:${id}`)
-          if (failFork && id === forkId) throw new Error('attach failed')
         } }
       },
       async archiveSession(id: string, options: unknown) {
@@ -373,13 +360,11 @@ test('dsh adapter forks at the current event, isolates the temporary reviewer an
     agents: { get: (id: string) => agents.get(id)?.agent, async create(input: CreateAgentOptions) {
       const id = input.sessionId
       const reviewer = input.meta?.agentPreset === 'gamebot-player'
+      assert.equal(input.seed, undefined)
       if (reviewer) reviewerId = id
-      else if (input.seed) { forkId = id; forkArgs = input }
       else if (primaryId) peerId = id
       else primaryId = id
       const agent = makeAgent(id, input.meta!.cwd!, reviewer)
-      // The resting fork's inbox contains pending input, so the owner can still wake the same live agent.
-      if (input.seed && !failFork) agent.replayed.push(createUserMessage({ content: [{ type: 'text', text: '旧输入' }], source: { kind: 'user' } }))
       agents.set(id, agent)
       return publishHandle(events, agent.agent, 'create', () => { actions.push(`dispose:${id}`) })
     } },
@@ -390,35 +375,27 @@ test('dsh adapter forks at the current event, isolates the temporary reviewer an
   }, { ...DEFAULT_TEAM_OPTIONS, dir, workDir: join(dir, 'world'), initialAgents: 1 })
   await team.start()
   await team.checkNow()
-  assert.match(await team.fork('a1', '渡口的旧铃'), /b1/)
-  assert.deepEqual(forkArgs?.meta, { cwd: parentCwd, isSeeded: true, agentPreset: 'parent-preset' })
-  assert.equal(forkArgs?.inheritedEventCount, 18)
-  assert.deepEqual(forkArgs?.seed?.slice(0, 18), parentEvents.slice(0, 18))
-  assert.deepEqual(forkArgs?.seed?.slice(18), [{ seq: 18, time: 17, type: 'session/end-seed', data: { inherited: true } }])
-  assert.deepEqual(actions.slice(-2), ['observation released', `attach:1:${forkId}`])
-  const fork = agents.get(forkId)!
-  assert.ok(agents.get(primaryId)!.tools.includes('team_fork'))
-  assert.ok(agents.get(primaryId)!.tools.includes('team_playtest'))
-  assert.ok(fork.tools.includes('team_rest'))
-  assert.ok(fork.tools.includes('team_playtest'))
-  assert.ok(!fork.tools.includes('team_fork'))
-  const signal = new AbortController().signal
-  assert.ok(!fork.tools.includes('team_create_peer'))
+  const signal = t.signal
   const primary = agents.get(primaryId)!
   const invite = primary.definitions.get('team_create_peer')!
-  assert.match(String(await invite.execute({ brief: '写河对岸的村子' }, { agent: primary.agent, signal } as ToolRunContext)), /a2 已加入/)
+  assert.match(String(await invite.execute({ brief: '写河对岸的村子', character: '老船夫' }, { agent: primary.agent, signal } as ToolRunContext)), /a2 已加入/)
   const peer = agents.get(peerId)!
-  assert.ok(peer.tools.includes('team_create_peer') && peer.tools.includes('team_fork'))
-  assert.ok(!peer.tools.includes('team_rest'))
-  assert.equal(team.memberOfSession(peerId)?.id, 'a2')
-  const rest = fork.definitions.get('team_rest')!
-  assert.equal(await rest.execute({
-    entry: '去渡口', destination: '独立', involves: '船夫',
+  for (const member of [primary, peer]) {
+    assert.ok(member.tools.includes('team_create_peer'))
+    assert.ok(member.tools.includes('team_submit_branch'))
+    assert.ok(member.tools.includes('team_playtest'))
+    assert.ok(!member.tools.includes('team_fork') && !member.tools.includes('team_rest'))
+  }
+  assert.equal(team.memberOfSession(peerId)?.character, '老船夫')
+  const submit = peer.definitions.get('team_submit_branch')!
+  assert.equal(await submit.execute({
+    title: '渡口的旧铃', entry: '去渡口', destination: '独立', involves: '船夫',
     length: '短支线', route: '单线到底', pacing: '一次处理完', aftermath: '当场收束',
-  }, { agent: fork.agent, signal } as ToolRunContext), BRANCH_TEXT.submitted)
-  const restingFork = () => team.status().members.find(member => member.id === 'b1')!
-  for (let index = 0; index < 400 && !restingFork().resting; index++) await sleep(5)
-  assert.equal(restingFork().branchConclusion, 'passed')
+  }, { agent: peer.agent, signal } as ToolRunContext), BRANCH_TEXT.submitted('b1'))
+  for (let index = 0; index < 400 && team.status().queue.length; index++) await sleep(5)
+  assert.deepEqual(team.status().branches.map(({ id, memberId, conclusion }) => [id, memberId, conclusion]),
+    [['b1', 'a2', 'passed']])
+  assert.equal(team.canStep(peerId), true)
   assert.equal(verdictToolTested, true)
   assert.match(readFileSync(join(dir, 'branch-reviews', 'b1', '1', 'transcript.txt'), 'utf8'), /在渡口把旧铃交给了船夫/)
   const reviewer = agents.get(reviewerId)!
@@ -428,21 +405,6 @@ test('dsh adapter forks at the current event, isolates the temporary reviewer an
   assert.deepEqual(reviewer.policies[0], ['sandbox/mode', { mode: 'read-only' }])
   assert.equal(team.memberOfSession(reviewerId), undefined)
   assert.deepEqual(actions.slice(-2), [`archive:${reviewerId}`, `dispose:${reviewerId}`])
-  await nextTick()
-  const step = async (text: string) => {
-    const message = createUserMessage({ content: [{ type: 'text', text }], source: { kind: 'user' } })
-    return agentEvents(events, fork.agent).waterfall('agent/pre-step',
-      { turn: 1, step: 1, signal, messages: [message], modelSelection: route },
-      async () => ({ kind: 'enter', messages: [message] }))
-  }
-  assert.equal((await step('【系统】有人留了话')).kind, 'reject')
-  assert.equal(team.status().members.find(member => member.id === 'b1')!.resting, true)
-  assert.equal((await step('主人直接交代一件事')).kind, 'enter')
-  assert.equal(team.status().members.find(member => member.id === 'b1')!.resting, false)
-  failFork = true
-  const parent = team.roster().find(member => member.id === 'a1')!
-  await assert.rejects(teamHost(team).fork!(parent, { ...parent, id: 'failed-fork' }, signal), /attach failed/)
-  assert.deepEqual(actions.slice(-3), [`attach:1:${forkId}`, `archive:${forkId}`, `dispose:${forkId}`])
 })
 
 for (const situation of ['played', 'blocked at opening', 'blocked en route']) test(
@@ -724,7 +686,7 @@ test('aborting a native compaction releases maintenance without waiting for a st
   assert.equal(listener, undefined)
 })
 
-async function memberSessions(t: import('node:test').TestContext, initialAgents = 1, savedMembers?: Member[]) {
+async function memberSessions(t: import('node:test').TestContext, initialAgents = 1, savedMembers?: Member[], savedQueue?: unknown[]) {
   const dir = mkdtempSync(join(tmpdir(), 'gamebot-owned-member-'))
   const cwd = join(dir, 'world')
   const events = new Context()
@@ -738,6 +700,7 @@ async function memberSessions(t: import('node:test').TestContext, initialAgents 
   const control = {
     failAttach: false,
     beforeResume: undefined as ((id: string) => Promise<void>) | undefined,
+    beforeObserve: undefined as (() => void) | undefined,
     beforeDispose: undefined as (() => Promise<void>) | undefined,
     beforeFlush: undefined as (() => Promise<void>) | undefined,
   }
@@ -784,7 +747,7 @@ async function memberSessions(t: import('node:test').TestContext, initialAgents 
   const observation: { values: { agentPreset?: string } } = { values: { agentPreset: 'recorded-preset' } }
   if (savedMembers) {
     mkdirSync(pathname, { recursive: true })
-    writeFileSync(join(pathname, 'state.json'), JSON.stringify({ members: savedMembers, next: 2, nextBranch: 3, digests: {} }))
+    writeFileSync(join(pathname, 'state.json'), JSON.stringify({ members: savedMembers, next: 2, nextBranch: 3, digests: {}, queue: savedQueue }))
   }
   const ctx = {
     workspaceRegistry: {
@@ -817,6 +780,7 @@ async function memberSessions(t: import('node:test').TestContext, initialAgents 
       }
       if (name === 'sessionQuery') return { async observeSession(id: string) {
         actions.push(`observe:${id}`)
+        control.beforeObserve?.()
         if (missing.has(id)) throw Object.assign(new Error('no such session'), { code: 'SESSION_QUERY_SESSION_NOT_FOUND' })
         const events = [{ seq: 0, time: 0, type: 'fixture/input', data: {} }]
         return { header: { id, cwd }, events, projections: observation, [Symbol.dispose]() { actions.push(`unobserve:${id}`) } }
@@ -852,6 +816,31 @@ async function memberSessions(t: import('node:test').TestContext, initialAgents 
 
 const inboxMessage = (text: string) => createUserMessage({ content: [{ type: 'text', text }], source: { kind: 'user' } })
 const nextTick = () => new Promise<void>(resolve => setImmediate(resolve))
+
+test('the dsh host confirms storage deletion without mistaking unload or a query failure for it', async t => {
+  const { team, host, online, actions, missing, control } = await memberSessions(t)
+  await team.start()
+  const member = team.roster()[0]!
+  await host.release!(member)
+  assert.equal(online.has(member.session), false)
+
+  control.beforeObserve = () => { throw new Error('temporary query failure') }
+  await assert.rejects(host.revive(member), /temporary query failure/)
+  assert.equal(host.state(member), 'idle')
+  await team.checkLimits()
+  assert.equal(team.status().awake, 1)
+
+  control.beforeObserve = undefined
+  await team.checkLimits()
+  assert.ok(actions.includes(`unobserve:${member.session}`))
+  assert.equal(team.status().awake, 1)
+
+  missing.add(member.session)
+  await team.checkLimits()
+  assert.equal(team.memberOfSession(member.session), undefined)
+  assert.equal(team.status().awake, 0)
+  assert.equal(online.has(member.session), false)
+})
 
 test('stopping a team releases each owned member after halt and delivery resumes it', async t => {
   const { team, host, online, actions } = await memberSessions(t, 2)
@@ -1033,36 +1022,19 @@ test('stop covers members whose resume is still in flight', async t => {
   assert.equal(online.has(reviving!.session), false)
 })
 
-test('starting the team checks resting conversations without loading them', async t => {
+test('starting the team ignores legacy branch members, reviews and wakes', async t => {
   const born = new Date().toISOString()
-  const awake: Member = { id: 'a1', session: 'main-session', born }
-  const resting: Member = { id: 'b1', session: 'resting-session', born, parent: 'a1', branch: { id: 'b1', brief: '渡口', state: 'resting' } }
-  const missingFork: Member = { id: 'b2', session: 'missing-session', born, parent: 'a1', branch: { id: 'b2', brief: '旧铃', state: 'failed' } }
-  const { team, online, actions, missing } = await memberSessions(t, 1, [awake, resting, missingFork])
-  missing.add(missingFork.session)
+  const awake = { id: 'a1', session: 'main-session', born, branch: { broken: true } }
+  const legacy = { id: 'b1', session: 'legacy-session', born, parent: 'a1', branch: { state: 'resting' } }
+  const { team, online, actions } = await memberSessions(t, 1, [awake, legacy], [
+    { kind: 'branchReview', memberId: 'b1', submission: { entry: '去渡口' }, failures: 0 },
+    { kind: 'wake', memberId: 'b1', messages: ['旧反馈'] },
+  ])
   await team.start()
   assert.ok(actions.includes(`resume:${awake.session}`))
-  assert.deepEqual(actions.filter(action => action.endsWith(`:${resting.session}`)), [
-    `observe:${resting.session}`, `unobserve:${resting.session}`,
-  ])
-  assert.ok(actions.includes(`observe:${missingFork.session}`))
   assert.deepEqual([...online.keys()], [awake.session])
-  assert.equal(team.memberOfSession(resting.session)?.id, resting.id)
-  assert.equal(team.memberOfSession(missingFork.session), undefined)
-  assert.match(team.status().log.join('\n'), /b2 left the team: its conversation no longer exists/)
-
-  team.tell('主人', 'b1', '醒来看看渡口。')
-  await nextTick()
-  assert.ok(online.has(resting.session))
-  assert.ok(actions.includes(`resume:${resting.session}`))
-})
-
-test('fork records the selected default preset when the parent has no preset in its history', async t => {
-  const { team, creations, observation, actions } = await memberSessions(t)
-  await team.start()
-  observation.values.agentPreset = undefined
-  assert.match(await team.fork('a1', '看看渡口'), /b1/)
-  const child = team.roster().find(member => member.id === 'b1')!
-  assert.ok(actions.includes('mount:standard'))
-  assert.equal(creations.get(child.session)?.meta?.agentPreset, 'standard')
+  assert.equal(team.memberOfSession(legacy.session), undefined)
+  assert.equal(Object.hasOwn(team.roster()[0]!, 'branch'), false)
+  assert.deepEqual(team.status().branches, [])
+  assert.deepEqual(team.status().queue, [])
 })

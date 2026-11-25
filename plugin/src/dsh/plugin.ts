@@ -1,3 +1,6 @@
+/*
+ * 定义 dsh 插件配置并挂载队伍和审查服务。
+ */
 import { PtcExecutor } from '@deepseek-ai/dsh-tool-executor-ptc'
 import type { Context } from '@deepseek-ai/cordis'
 import z from '@deepseek-ai/schemastery'
@@ -52,13 +55,12 @@ export const Config = z.object({
   reviewStopSeconds: z.number().min(0).default(DEFAULT_REVIEW_OPTIONS.reviewStopSeconds).description('等待审查会话停止的秒数上限'),
   reviewFixer: reviewModel().default(DEFAULT_REVIEW_OPTIONS.reviewFixer).description('修复者的模型'),
   reviewPlayer: reviewModel().default(DEFAULT_REVIEW_OPTIONS.reviewPlayer).description('试玩者的模型'),
-  maxAwake: z.natural().min(1).default(DEFAULT_TEAM_OPTIONS.maxAwake).description('普通成员、醒着的分身和临时审查的合计上限'),
+  maxAwake: z.natural().min(1).default(DEFAULT_TEAM_OPTIONS.maxAwake).description('队伍成员和支线试玩的合计名额上限'),
   maxPlaytestPlayers: z.natural().min(1).default(DEFAULT_TEAM_OPTIONS.maxPlaytestPlayers).description('一次成员试玩最多派出几位玩家'),
   playtestParallel: z.natural().min(1).default(DEFAULT_TEAM_OPTIONS.playtestParallel).description('全队进行中的试玩玩家数上限'),
   playtestMinutes: z.number().min(0).default(DEFAULT_TEAM_OPTIONS.playtestMinutes).description('每位玩家的试玩时限，单位为分钟'),
   playtestPerHour: z.natural().min(1).default(DEFAULT_TEAM_OPTIONS.playtestPerHour).description('每位成员每小时最多发起几次试玩'),
-  compactOnReview: z.boolean().default(DEFAULT_TEAM_OPTIONS.compactOnReview).description('交给审查时自动压缩主成员的上下文'),
-  compactOnRest: z.boolean().default(DEFAULT_TEAM_OPTIONS.compactOnRest).description('分身通过支线审查后自动压缩上下文'),
+  compactOnReview: z.boolean().default(DEFAULT_TEAM_OPTIONS.compactOnReview).description('交给审查时自动压缩成员的上下文'),
   compactIdleMinutes: z.number().min(0).default(DEFAULT_TEAM_OPTIONS.compactIdleMinutes).description('成员连续空闲多少分钟后自动压缩上下文，0 关闭'),
   compactMinutes: z.number().min(0).default(DEFAULT_TEAM_OPTIONS.compactMinutes).description('每次自动压缩上下文的时限，单位为分钟'),
   branchReviewMinutes: z.number().min(0).default(DEFAULT_TEAM_OPTIONS.branchReviewMinutes).description('每次临时支线审查的超时分钟数'),
@@ -141,7 +143,7 @@ export async function apply(ctx: Context, config: Config): Promise<void> {
     maxAwake: config.maxAwake, branchReviewMinutes: config.branchReviewMinutes, branchReviewer: config.branchReviewer ?? undefined,
     maxPlaytestPlayers: config.maxPlaytestPlayers, playtestParallel: config.playtestParallel,
     playtestMinutes: config.playtestMinutes, playtestPerHour: config.playtestPerHour,
-    compactOnReview: config.compactOnReview, compactOnRest: config.compactOnRest,
+    compactOnReview: config.compactOnReview,
     compactIdleMinutes: config.compactIdleMinutes, compactMinutes: config.compactMinutes,
     ...reviewOptions,
   }, review)

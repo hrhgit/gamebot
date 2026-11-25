@@ -1,3 +1,6 @@
+/*
+ * 验证 dsh 会话预设、继承工具注册和会话工具隔离。
+ */
 import assert from 'node:assert/strict'
 import test from 'node:test'
 import type { Context } from '@deepseek-ai/cordis'
@@ -93,7 +96,7 @@ test('gamebot waits for the host loader before looking up a preset during startu
 test('preset tools dispatch through the exact live agent and stop dispatching after unbinding', async t => {
   const definitions = registrations('member')
   const list = definitions.get('team_list')!
-  assert.equal(definitions.size, 9)
+  assert.equal(definitions.size, 8)
   const masks: unknown[] = []
   const agent = { id: 'session-1', ctx: { tools: {
     get: (name: string) => definitions.get(name),
@@ -108,7 +111,7 @@ test('preset tools dispatch through the exact live agent and stop dispatching af
   const team = { list: (id: string) => `列出 ${id} 的队伍` } as MemberTools['team']
   const ctx = context({ composedPreset(scope: Context) { assert.equal(scope, agent.ctx); return MEMBER_PRESET } })
   const stop = equipMemberTools(ctx, agent, { id: 'a3', team })
-  assert.deepEqual(masks, [{ deny: ['team_rest'] }])
+  assert.deepEqual(masks, [])
   assert.equal(await list.execute({}, exec), '列出 a3 的队伍')
   assert.equal(await list.execute({}, other), unavailable)
   assert.equal(await registrations('player').get('branch_bench_help')!.execute({}, exec), unavailable)
@@ -127,19 +130,19 @@ test('standard members register the same tool definitions, and an existing team_
     restrict(mask: unknown) { masks.push(mask); return () => masks.pop() },
   } } } as unknown as Agent
   const team = { list: (id: string) => id } as MemberTools['team']
-  const member = { id: 'b1', parent: 'a1', team }
+  const member = { id: 'a1', team }
   const stop = equipMemberTools(context({ presetForSession: () => 'standard' }), agent, member)
-  assert.equal(installed.size, 7)
+  assert.equal(installed.size, 8)
   for (const [name, definition] of installed) assert.equal(definition, definitions.get(name))
-  assert.ok(installed.has('team_rest'))
-  assert.ok(!installed.has('team_create_peer') && !installed.has('team_fork'))
-  assert.equal(await installed.get('team_list')!.execute({}, { agent, signal: t.signal } as ToolRunContext), 'b1')
+  assert.ok(installed.has('team_submit_branch'))
+  assert.ok(installed.has('team_create_peer') && !installed.has('team_fork') && !installed.has('team_rest'))
+  assert.equal(await installed.get('team_list')!.execute({}, { agent, signal: t.signal } as ToolRunContext), 'a1')
   stop()
   assert.equal(installed.size, 0)
 
   installed.set('team_list', definitions.get('team_list')!)
   const stopFallback = equipMemberTools(context(), agent, member)
   assert.deepEqual([...installed.keys()], ['team_list'])
-  assert.deepEqual(masks, [{ deny: ['team_fork', 'team_create_peer'] }])
+  assert.deepEqual(masks, [])
   stopFallback()
 })

@@ -1,3 +1,6 @@
+/*
+ * 用历史审查副本验证审查台、重放和合并。
+ */
 import assert from 'node:assert/strict'
 import { execFile } from 'node:child_process'
 import { existsSync, mkdirSync, mkdtempSync, readdirSync, realpathSync, rmSync } from 'node:fs'
@@ -184,7 +187,8 @@ for (const realFix of [false, true]) test(realFix
   })
   const result = await runner({
     round: 1, workDir, teamDir, signal: t.signal, baseline: null,
-    branches: [{ id: 'b1', memberId: 'b1', parent: 'a1', state: 'resting', brief: '桥头' }],
+    branches: [{ id: 'b1', memberId: 'a1', title: '桥头', attempts: 1, conclusion: 'passed',
+      submission: { entry: '去桥头', destination: '独立', involves: '守桥人' } }],
   })
   const dir = dirname(play)
   const reports = join(dir, 'reports')

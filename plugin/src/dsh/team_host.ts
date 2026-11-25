@@ -8,14 +8,12 @@ import type {} from '@deepseek-ai/dsh-session-title'
 import type {} from '@deepseek-ai/dsh-system-prompt'
 import type {} from '@deepseek-ai/dsh-workspace'
 import { BlockAssembler, createUserMessage } from '@deepseek-ai/dsh-llm'
-import { SessionId, SessionLogOffset, SessionSeq } from '@deepseek-ai/dsh-session'
-import { buildForkSeed } from '@deepseek-ai/dsh-session/fork'
+import { SessionId } from '@deepseek-ai/dsh-session'
 import { setApprovalPolicy } from '@deepseek-ai/dsh-user-approval'
 import { join } from 'node:path'
 import { abortable } from '../review/types.ts'
 import { BLOCKED, EXHAUSTED, Team, charter, createFallback } from '../team/index.ts'
 import type { Member, MemberState, ReviewRunner, TeamHost, TeamModels, TeamOptions } from '../team/index.ts'
-import { SYSTEM_TAG } from '../team/prompts.ts'
 import { ModelPool, modelKey, modelLabel } from '../team/pool.ts'
 import type { ModelRoute, PoolModel } from '../team/pool.ts'
 import { PoolFile } from '../team/pool_file.ts'
@@ -64,6 +62,10 @@ const describe = (error: unknown): string => {
 
 function isMemberSession(header: Agent['session']['header'], id: SessionId): boolean {
   return header.id === id && header.cwd !== undefined && header.origin !== 'subagent'
+}
+
+function isMissingSession(error: unknown): boolean {
+  return typeof error === 'object' && error !== null && 'code' in error && error.code === 'SESSION_QUERY_SESSION_NOT_FOUND'
 }
 
 export const PRIVATE_TOOLS = [
@@ -145,7 +147,7 @@ export async function mountTeam(ctx: Context, config: TeamHostConfig, options: T
       const online = ctx.agents.get(id)
       const agent = online ?? (await sessions.resume(id, () => observeSession(ctx, id, observation => {
         if (!isMemberSession(observation.header, id)) {
-          throw new Error('dsh: member session not found')
+          throw Object.assign(new Error('dsh: member session not found'), { code: 'SESSION_QUERY_SESSION_NOT_FOUND' })
         }
         return observedPreset(observation)
       }))).agent
@@ -153,7 +155,7 @@ export async function mountTeam(ctx: Context, config: TeamHostConfig, options: T
       live.set(session, agent)
       return agent
     } catch (error) {
-      lost.add(session)
+      if (isMissingSession(error)) lost.add(session)
       throw error
     }
   }
@@ -218,12 +220,12 @@ export async function mountTeam(ctx: Context, config: TeamHostConfig, options: T
   }
 
   /** Gives a member's agent its standing text and the team tools. Safe to call again for the same agent. */
-  function equip(agent: Agent, id: string, parent?: string): void {
+  function equip(agent: Agent, id: string): void {
     if (disposed || equipped.has(agent)) return
     // Everything installed on the agent is undone together, so a reloaded plugin can equip a live agent again.
     const undo: Array<() => void> = []
     const unequip = () => { for (const dispose of undo.splice(0).reverse()) dispose() }
-    try { installOn(agent, id, parent, undo) } catch (error) { unequip(); throw error }
+    try { installOn(agent, id, undo) } catch (error) { unequip(); throw error }
     equipped.set(agent, unequip)
   }
 
@@ -234,7 +236,7 @@ export async function mountTeam(ctx: Context, config: TeamHostConfig, options: T
    * A busy member, or a failed move, is tried again at a later boundary; until then the member keeps the
    * tools equip() installed on it. The returned promise never rejects.
    */
-  function migrate(agent: Agent, id: string, parent?: string): Promise<void> {
+  function migrate(agent: Agent, id: string): Promise<void> {
     const known = migrations.get(agent)
     if (known) return known
     if (disposed || team.isCompacting(String(agent.id)) || agentPresetOf(ctx, agent) === MEMBER_PRESET) return Promise.resolve()
@@ -244,7 +246,7 @@ export async function mountTeam(ctx: Context, config: TeamHostConfig, options: T
         await movePreset(ctx, agent, MEMBER_PRESET)
         equipped.get(agent)?.()
         equipped.delete(agent)
-        equip(agent, id, parent)
+        equip(agent, id)
         if (!await ctx.sessions.flush(agent.session)) throw new Error('dsh did not acknowledge the preset choice')
       })
     } catch {
@@ -258,8 +260,8 @@ export async function mountTeam(ctx: Context, config: TeamHostConfig, options: T
     return moving
   }
 
-  function installOn(agent: Agent, id: string, parent: string | undefined, undo: Array<() => void>): void {
-    undo.push(equipMemberTools(ctx, agent, { id, parent, team }))
+  function installOn(agent: Agent, id: string, undo: Array<() => void>): void {
+    undo.push(equipMemberTools(ctx, agent, { id, team }))
     if (config.executor) {
       undo.push(agent.ctx.tools.setExecutor(config.executor))
       undo.push(agent.ctx.tools.guard(exec => exec.parent && !team.canStep(String(agent.id)) ? '成员当前没有开工。' : undefined))
@@ -271,10 +273,6 @@ export async function mountTeam(ctx: Context, config: TeamHostConfig, options: T
       await file.refresh()
       const { available, target } = distribute()
       if (disposed || payload.signal.aborted) return { kind: 'reject' }
-      const ownerPrompt = payload.messages.some(({ source, content }) => source.kind === 'user'
-        && ('rpcId' in source ? !('principal' in source) : content.some(part => part.type === 'text'
-          && !part.text.startsWith(SYSTEM_TAG) && !/^【[^】]+ 对(?:你|所有人)说】/.test(part.text))))
-      if (ownerPrompt) team.onOwnerMessage(session)
       if (!team.canStep(session)) {
         agent.inbox.splice('next-step', 0, 0, payload.messages)
         return { kind: 'reject' }
@@ -296,7 +294,7 @@ export async function mountTeam(ctx: Context, config: TeamHostConfig, options: T
       team.onModelRequest(session)
       return { ...decision, messages: decision.messages.filter(message => message.source.kind !== 'model-selection') }
     }, { prepend: true }))
-    undo.push(agent.ctx.systemPrompt.section({ name: 'gamebot-team', order: 950, text: charter(id, parent, options), interpolate: false }))
+    undo.push(agent.ctx.systemPrompt.section({ name: 'gamebot-team', order: 950, text: charter(id, options), interpolate: false }))
     // dsh rejects names a profile does not mount, and which tools are mounted varies by profile.
     for (const name of new Set([...config.hiddenTools, ...PRIVATE_TOOLS])) {
       try { undo.push(agent.ctx.tools.restrict({ deny: [name] })) } catch (error) { if (!/unknown global tool/.test(describe(error))) throw error }
@@ -332,8 +330,8 @@ export async function mountTeam(ctx: Context, config: TeamHostConfig, options: T
     return sessions.inOrder(session, async () => {
       signal?.throwIfAborted()
       const agent = await activate(session)
-      equip(agent, member.id, member.parent)
-      await migrate(agent, member.id, member.parent)
+      equip(agent, member.id)
+      await migrate(agent, member.id)
       signal?.throwIfAborted()
       // A halt during activation or migration keeps the input without starting a turn.
       if (wake && !disposed && haltCount(session) === admittedAt) agent.steer(message(text))
@@ -347,11 +345,11 @@ export async function mountTeam(ctx: Context, config: TeamHostConfig, options: T
       ctx.logger.warn('gamebot team: %s for %s failed: %s', wake ? 'a message' : 'a note', member.id, describe(error)))
   }
 
-  function takeOn(handle: AgentHandle, id: string, parent?: string): string {
+  function takeOn(handle: AgentHandle, id: string): string {
     const { agent } = handle
     const session = String(agent.id)
     settle(agent, id)
-    equip(agent, id, parent)
+    equip(agent, id)
     distribute({ id, agent })
     live.set(session, agent)
     return session
@@ -378,31 +376,6 @@ export async function mountTeam(ctx: Context, config: TeamHostConfig, options: T
         return takeOn(handle, id)
       }, discard)
     },
-    async fork(parent, child, signal) {
-      const source = await sessions.inOrder(parent.session, async () => {
-        const agent = await activate(parent.session)
-        signal.throwIfAborted()
-        const atSeq = SessionSeq(Number(agent.session.seq) - 1)
-        if (!await ctx.sessions.flush(agent.session)) throw new Error(`dsh did not acknowledge the fork source ${parent.session}`)
-        signal.throwIfAborted()
-        return observeSession(ctx, SessionId(parent.session), observation => {
-          if (observation.events[atSeq]?.seq !== atSeq) {
-            throw new Error(`cannot fork ${parent.session} at event ${atSeq}`)
-          }
-          return {
-            seed: buildForkSeed(observation.events, atSeq),
-            inheritedEventCount: SessionLogOffset(atSeq + 1),
-            meta: { cwd: observation.header.cwd, isSeeded: true, agentPreset: observedPreset(observation) },
-          }
-        })
-      })
-      if (disposed) throw new Error('gamebot team is disposed')
-      return sessions.create(workspace, { sessionId: newSessionId(), ...source }, signal, handle => {
-        signal.throwIfAborted()
-        if (disposed) throw new Error('gamebot team is disposed')
-        return takeOn(handle, child.id, parent.id)
-      }, discard)
-    },
     async reviewBranch(request) {
       await refreshModels()
       request.signal.throwIfAborted()
@@ -420,26 +393,18 @@ export async function mountTeam(ctx: Context, config: TeamHostConfig, options: T
       signal.throwIfAborted()
       await compactMember(ctx, agent, signal)
     },
-    async exists(member) {
-      const id = SessionId(member.session)
-      try { return await observeSession(ctx, id, ({ header }) => isMemberSession(header, id)) }
-      catch (error) {
-        if (typeof error === 'object' && error !== null && 'code' in error && error.code === 'SESSION_QUERY_SESSION_NOT_FOUND') return false
-        throw error
-      }
-    },
     async revive(member) {
       try {
         await sessions.inOrder(member.session, async () => {
           const agent = await activate(member.session)
-          equip(agent, member.id, member.parent)
-          await migrate(agent, member.id, member.parent)
+          equip(agent, member.id)
+          await migrate(agent, member.id)
         })
         await refreshModels()
         return true
       } catch (error) {
-        ctx.logger.warn('gamebot team: %s could not be brought back: %s', member.id, describe(error))
-        return false
+        if (isMissingSession(error)) return false
+        throw error
       }
     },
     deliver(member, text) { act(member, text, true) },
@@ -467,6 +432,17 @@ export async function mountTeam(ctx: Context, config: TeamHostConfig, options: T
     selection: member => file.assigned(member.id),
     anyModel: () => pool.available().length > 0,
     online: member => live.has(member.session) || Boolean(ctx.agents.get(SessionId(member.session))),
+    sessionExists(member) {
+      const id = SessionId(member.session)
+      return sessions.inOrder(member.session, async () => {
+        if (live.has(member.session) || ctx.agents.get(id)) return true
+        try { return await observeSession(ctx, id, ({ header }) => isMemberSession(header, id)) }
+        catch (error) {
+          if (isMissingSession(error)) return false
+          throw error
+        }
+      })
+    },
     state(member): MemberState {
       const agent = live.get(member.session)
       if (agent) return agent.status === 'running' ? 'working' : 'idle'
@@ -482,7 +458,7 @@ export async function mountTeam(ctx: Context, config: TeamHostConfig, options: T
     const member = team.memberOfSession(session)
     if (!member || disposed) return undefined
     live.set(session, agent)
-    equip(agent, member.id, member.parent)
+    equip(agent, member.id)
     await refreshModels()
     return undefined
   })

@@ -1,5 +1,5 @@
 /*
- * 验证队伍审查阶段、分支休息、压缩、会话释放和交回。
+ * 验证队伍审查、支线验收队列、成员分工、压缩和反馈交回。
  */
 import assert from 'node:assert/strict'
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, realpathSync, rmdirSync, rmSync, writeFileSync } from 'node:fs'
@@ -11,18 +11,20 @@ import { setTimeout as sleep } from 'node:timers/promises'
 import { REVIEW_CANCELLED } from '../src/review/types.ts'
 import { Config } from '../src/dsh/plugin.ts'
 import { registerHttp, type WebServerLike } from '../src/dsh/http.ts'
-import { DEFAULT_TEAM_OPTIONS, Team, charter } from '../src/team/index.ts'
-import { BRANCH_TEXT, restFailed, restRecovered } from '../src/team/prompts.ts'
+import { DEFAULT_TEAM_OPTIONS, Team } from '../src/team/index.ts'
+import { BRANCH_TEXT } from '../src/team/prompts.ts'
 import type {
   BranchReviewRequest, BranchSubmission, BranchVerdict, Member, MemberState, ReviewRequest, ReviewResult,
   ReviewRunner, TeamHost, TeamOptions,
 } from '../src/team/index.ts'
 import type { RunCheckProcess } from '../src/team/checks.ts'
 
-const submission: BranchSubmission = { entry: '去渡口找船夫问旧铃', destination: '独立', involves: '渡口、船夫、旧铃' }
+const submission = {
+  title: '作者的私下构思', entry: '去渡口找船夫问旧铃', destination: '独立', involves: '渡口、船夫、旧铃',
+  length: '短支线', route: '单线到底', pacing: '一次处理完', aftermath: '当场收束',
+} satisfies BranchSubmission & { title: string; branchId?: string }
 const pass: BranchVerdict = { pass: true, walkable: true, complete: true, rich: true, notes: '把旧铃还给了船夫。' }
 const fail: BranchVerdict = { ...pass, pass: false, rich: false, notes: '船夫只会重复同一句话。' }
-const submitted = '交上去了，这一轮到这里结束。没过会把意见发给你。'
 const outcome: ReviewResult = { merged: false, gate: { passed: false, reasons: ['重放结果一致'] }, branchIssues: {} }
 const signal = () => new AbortController().signal
 const model = { summarize: async () => '当前：写渡口', player: async () => '' }
@@ -34,7 +36,6 @@ class Host implements TeamHost {
   delivered: Array<[string, string]> = []
   notes: Array<[string, string]> = []
   halted: string[] = []
-  forks: Array<[string, string]> = []
   requests: BranchReviewRequest[] = []
   states = new Map<string, MemberState>()
   review: (request: BranchReviewRequest) => Promise<void> = async request => { finish(request) }
@@ -42,11 +43,7 @@ class Host implements TeamHost {
   compact?: TeamHost['compact']
   release?: TeamHost['release']
   async create(id: string) { return `session-${id}` }
-  async revive() { return true }
-  async fork(parent: Member, child: Member, _signal: AbortSignal) {
-    this.forks.push([parent.session, child.id])
-    return this.create(child.id)
-  }
+  async revive(_member: Member) { return true }
   async reviewBranch(request: BranchReviewRequest) {
     this.requests.push(request)
     await this.review(request)
@@ -115,11 +112,12 @@ async function until(predicate: () => boolean) {
 
 const member = (team: Team, id: string) => team.status().members.find(member => member.id === id)!
 
+const branch = (team: Team, id: string) => team.status().branches.find(branch => branch.id === id)!
 const waitForBranchReview = (team: Team, id: string) =>
-  until(() => !team.status().queue.some(entry => entry.kind === 'branchReview' && entry.memberId === id))
+  until(() => !team.status().queue.some(entry => entry.branchId === id))
 
-async function submitAndReview(team: Team, id: string) {
-  assert.equal(await team.rest(id, submission, signal()), submitted)
+async function submitAndReview(team: Team, author: string, id = 'b1', input: typeof submission & { branchId?: string } = submission) {
+  assert.equal(team.submitBranch(author, input, signal()), BRANCH_TEXT.submitted(id))
   await waitForBranchReview(team, id)
 }
 
@@ -136,11 +134,10 @@ test('branch reviewer configuration is optional and supports a provider, model a
   assert.equal(defaults.reviewFixMinutes, 0)
   assert.deepEqual(defaults.reviewFixer, { provider: 'magpie-responses', model: 'codex/gpt-6.2-sol', effort: 'high' })
   assert.deepEqual(defaults.reviewPlayer, { provider: 'magpie-responses', model: 'codex/gpt-6-luna', effort: 'high' })
-  assert.equal(defaults.maxAwake, 10)
+  assert.equal(defaults.maxAwake, 20)
   assert.equal(defaults.branchReviewMinutes, 30)
   assert.deepEqual([defaults.maxPlaytestPlayers, defaults.playtestParallel, defaults.playtestMinutes, defaults.playtestPerHour], [3, 6, 25, 6])
   assert.equal(defaults.compactOnReview, true)
-  assert.equal(defaults.compactOnRest, true)
   assert.equal(defaults.compactIdleMinutes, 30)
   assert.equal(defaults.compactMinutes, 10)
   assert.equal(defaults.reviewCommit, true)
@@ -149,20 +146,18 @@ test('branch reviewer configuration is optional and supports a provider, model a
   assert.throws(() => Config({ ...base, branchReviewer: { model: 'playtester' } }), /branchReviewer/)
 })
 
-test('thirty minutes of continuous idle time compacts once, including resting forks, and preserves a queued wake', async t => {
+test('thirty minutes of continuous idle time compacts each idle member once', async t => {
   const start = Date.now()
   const delay = 30 * 60_000
   t.mock.timers.enable({ apis: ['Date'], now: start })
-  const f = fixture(t, { initialAgents: 1, compactOnRest: false, stallMinutes: 0, maxHours: 0 })
+  const f = fixture(t, { initialAgents: 2, stallMinutes: 0, maxHours: 0 })
   const host = new Host()
   const calls: string[] = []
   const finish = Promise.withResolvers<void>()
   host.compact = async m => { calls.push(m.id); await finish.promise }
   const { team } = f.start(undefined, host)
   await team.start()
-  await team.fork('a1', '渡口')
-  await submitAndReview(team, 'b1')
-  team.onState('session-b1', 'idle')
+  team.onState('session-a2', 'idle')
   host.states.set('a1', 'working')
   team.onState('session-a1', 'working')
   try {
@@ -172,20 +167,19 @@ test('thirty minutes of continuous idle time compacts once, including resting fo
     t.mock.timers.setTime(start + delay)
     await team.checkLimits()
     await team.checkLimits()
-    assert.deepEqual(calls, ['b1'])
-    assert.match(team.tell('a1', 'b1', '看下渡口'), /等有空位/)
-    assert.equal(member(team, 'b1').resting, true)
+    assert.deepEqual(calls, ['a2'])
+    assert.match(team.tell('a1', 'a2', '看下渡口'), /压缩结束后投递/)
   } finally { finish.resolve() }
-  await until(() => host.heard('b1').some(text => text.includes('看下渡口')))
+  await until(() => host.heard('a2').some(text => text.includes('看下渡口')))
   t.mock.timers.setTime(start + 2 * delay)
   await team.checkLimits()
-  assert.deepEqual(calls, ['b1'])
+  assert.deepEqual(calls, ['a2'])
   host.states.set('a1', 'idle')
   team.onState('session-a1', 'idle')
   t.mock.timers.setTime(start + 3 * delay)
   await team.checkLimits()
   await until(() => calls.includes('a1'))
-  assert.deepEqual(calls, ['b1', 'a1'])
+  assert.deepEqual(calls, ['a2', 'a1'])
 })
 
 test('an idle deadline survives restart, and completed idle maintenance waits for a new period of activity', async t => {
@@ -264,7 +258,6 @@ test('entering reviewing starts one native compaction per main member and defers
   }
   const { team } = f.start(async () => { reviewStarted.resolve(); return outcome }, host)
   await team.start()
-  await team.fork('a1', '渡口')
   assert.equal(lifecycle.length, 0, 'awake generating members stay loaded')
   host.states.set('a1', 'working')
   try {
@@ -277,7 +270,7 @@ test('entering reviewing starts one native compaction per main member and defers
     await until(() => calls.length === 3)
     assert.deepEqual(calls.sort(), ['a1', 'a2', 'a3'])
     assert.equal(team.status().phase, 'reviewing')
-    await until(() => lifecycle.includes('release:b1') && lifecycle.includes('release:a2'))
+    await until(() => lifecycle.includes('release:a2'))
     assert.ok(lifecycle.indexOf('compacted:a2') < lifecycle.indexOf('release:a2'))
     assert.equal(lifecycle.includes('release:a1'), false)
     assert.equal(lifecycle.includes('release:a3'), false)
@@ -352,57 +345,13 @@ test('resuming reviewing retries only main members without a saved compaction fo
   assert.deepEqual(resumedCalls.slice(2).sort(), ['a1', 'a2', 'a3'])
 })
 
-test('a passing branch review waits for the fork to become idle, compacts once and then allows a queued wake', async t => {
+test('disabling review compaction still hands work back', async t => {
   const host = new Host()
-  const calls: string[] = []
-  const lifecycle: string[] = []
-  host.release = async member => {
-    assert.equal(member.parent, 'a1')
-    lifecycle.push(`release:${member.id}`)
-  }
-  const compacted = Promise.withResolvers<void>()
-  host.compact = async member => {
-    calls.push(member.id)
-    await compacted.promise
-    lifecycle.push(`compacted:${member.id}`)
-  }
-  const { team } = fixture(t).start(undefined, host)
+  host.compact = async () => assert.fail('compaction is disabled')
+  const { team } = fixture(t, { initialAgents: 1, compactOnReview: false }).start(async () => outcome, host)
   await team.start()
-  await team.fork('a1', '渡口')
-  assert.match(await team.rest('a1', submission, signal()), /只有分身/)
-  host.states.set('b1', 'working')
-  try {
-    await submitAndReview(team, 'b1')
-    assert.deepEqual(calls, [])
-    assert.equal(member(team, 'b1').resting, true)
-    assert.equal(team.canStep('session-b1'), false)
-    team.tell('a1', 'b1', '请再看看渡口。')
-    host.states.set('b1', 'idle')
-    team.onState('session-b1', 'idle')
-    await until(() => calls.length === 1)
-    assert.deepEqual(calls, ['b1'])
-    team.onState('session-b1', 'idle')
-    assert.deepEqual(lifecycle, [])
-    assert.equal(host.heard('b1').some(text => text.includes('请再看看渡口')), false)
-  } finally { compacted.resolve() }
-  await until(() => host.heard('b1').some(text => text.includes('请再看看渡口')))
-  assert.deepEqual(calls, ['b1'])
-  assert.deepEqual(lifecycle, ['compacted:b1', 'release:b1'])
-})
-
-test('compaction options disable review and rest independently', async t => {
-  for (const [compactOnReview, compactOnRest] of [[true, false], [false, true], [false, false]]) {
-    const host = new Host()
-    const calls: string[] = []
-    host.compact = async member => { calls.push(member.id) }
-    const { team } = fixture(t, { initialAgents: 1, compactOnReview, compactOnRest }).start(async () => outcome, host)
-    await team.start()
-    await team.fork('a1', '渡口')
-    await submitAndReview(team, 'b1')
-    assert.equal(team.requestReview(), true)
-    await until(() => team.status().phase === 'generating' && !team.isCompacting('session-b1'))
-    assert.deepEqual(calls, [...(compactOnRest ? ['b1'] : []), ...(compactOnReview ? ['a1'] : [])])
-  }
+  assert.equal(team.requestReview(), true)
+  await until(() => team.status().phase === 'generating')
 })
 
 test('the rule threshold starts settling and waits for every working member', async t => {
@@ -503,29 +452,6 @@ test('the rule count stops the team at its limit without a reviewer', async t =>
   assert.equal(team.status().checks, null)
 })
 
-test('manual review settles, then halts unfinished work and cancels an unfinished branch submission at the deadline', async t => {
-  const f = fixture(t, { reviewSettleMinutes: 0.001 })
-  const { team, host } = f.start(async () => outcome)
-  host.review = request => hold(request.signal)
-  await team.start()
-  await team.fork('a1', '丢失的旧铃')
-  host.states.set('a1', 'working')
-  host.states.set('b1', 'working')
-  assert.equal(await team.rest('b1', submission, signal()), submitted)
-  await until(() => host.requests.length === 1)
-  assert.equal(team.requestReview(), true)
-  assert.equal(team.status().phase, 'settling')
-  await until(() => team.status().phase === 'generating')
-  assert.deepEqual(host.halted.sort(), ['a1', 'b1'])
-  assert.equal(host.requests[0]!.signal.aborted, true)
-  assert.equal(member(team, 'b1').branch?.submission, undefined)
-  assert.equal(member(team, 'b1').resting, false)
-  assert.deepEqual(team.status().queue, [])
-  const resubmit = restRecovered(BRANCH_TEXT.resubmit)
-  assert.deepEqual(host.notes.filter(([id]) => id === 'b1'), [['b1', resubmit]])
-  assert.ok(!host.heard('b1').includes(resubmit))
-})
-
 test('aborting while settling hands the team back without calling the review runner', async t => {
   const f = fixture(t)
   let reviews = 0
@@ -623,103 +549,74 @@ test('settling abort waits for the cancelled checks to exit before waking member
   await until(() => team.status().phase === 'generating' && host.heard('a1').length > 1)
 })
 
-test('a branch review can finish while the team is settling', async t => {
+test('an active branch review can finish while the team is settling', async t => {
   const f = fixture(t)
-  const { team, host } = f.start(async () => outcome)
-  let release: (() => void) | undefined
-  host.review = request => new Promise<void>(resolve => { release = () => { finish(request); resolve() } })
-  await team.start()
-  await team.fork('a1', '船夫')
-  host.states.set('b1', 'working')
-  assert.equal(await team.rest('b1', submission, signal()), submitted)
-  await until(() => !!release)
-  team.requestReview()
-  assert.equal(team.status().phase, 'settling')
-  release!()
-  await waitForBranchReview(team, 'b1')
-  // The reviewer finished while the submitting turn was still active.
-  assert.equal(team.status().phase, 'settling')
-  host.states.set('b1', 'idle')
-  team.onState('session-b1', 'idle')
-  await until(() => team.status().phase === 'generating')
-  assert.equal(member(team, 'b1').resting, true)
-  assert.deepEqual(host.halted, [])
-})
-
-test('settling waits for a resting fork whose host still reports an active turn', async t => {
-  const f = fixture(t)
-  let rounds = 0
-  const { team, host } = f.start(async () => { rounds++; return outcome })
-  await team.start()
-  await team.fork('a1', '船夫')
-  host.states.set('b1', 'working')
-  await submitAndReview(team, 'b1')
-  assert.equal(member(team, 'b1').resting, true)
-  team.requestReview()
-  await sleep(15)
-  assert.equal(team.status().phase, 'settling')
-  assert.equal(rounds, 0)
-  host.states.set('b1', 'idle')
-  team.onState('session-b1', 'idle')
-  await until(() => rounds === 1 && team.status().phase === 'generating')
-})
-
-test('settling timeout detaches unfinished forks and reviewer preparation but waits for the host turn to stop', async t => {
-  const f = fixture(t, { reviewSettleMinutes: 0.001 })
-  let releaseFork!: (value: string) => void
-  let releaseReview!: () => void
-  let forkSignal: AbortSignal | undefined
-  let roundStarted = false
+  const { promise, resolve } = Promise.withResolvers<void>()
   const host = new Host()
-  host.halt = member => { host.halted.push(member.id) }
-  const { team } = f.start(async () => { roundStarted = true; return outcome }, host)
+  host.review = async request => { await promise; finish(request) }
+  const { team } = f.start(async request => {
+    assert.equal(request.branches[0]?.conclusion, 'passed')
+    return outcome
+  }, host)
   await team.start()
-  await team.fork('a1', '船夫')
-  host.fork = async (_parent, _child, signal) => {
-    forkSignal = signal
-    return new Promise<string>(resolve => { releaseFork = resolve })
-  }
-  host.review = request => new Promise<void>(resolve => { releaseReview = () => { finish(request); resolve() } })
-  host.states.set('a1', 'working')
-  const fork = team.fork('a1', '尚未建好的会话')
-  assert.equal(await team.rest('b1', submission, signal()), submitted)
-  await until(() => !!releaseReview)
-  team.requestReview()
-  assert.match(await fork, /没有分身/)
-  assert.equal(roundStarted, false)
-  assert.ok(host.halted.includes('a1'))
-  assert.equal(forkSignal?.aborted, true)
-  assert.equal(host.requests[0]!.signal.aborted, true)
-  host.states.set('a1', 'idle')
-  team.onState('session-a1', 'idle')
-  await until(() => roundStarted && team.status().phase === 'generating')
-  assert.ok(host.notes.some(([id, text]) => id === 'b1' && text.includes('再交')))
-  releaseFork('late-session')
-  releaseReview()
-  await sleep(15)
-  assert.equal(team.memberOfSession('late-session'), undefined)
-  assert.equal(member(team, 'b1').branch?.conclusion, undefined)
+  assert.equal(team.submitBranch('a1', submission, signal()), BRANCH_TEXT.submitted('b1'))
+  await until(() => host.requests.length === 1)
+  assert.equal(team.requestReview(), true)
+  assert.equal(team.status().phase, 'settling')
+  resolve()
+  await until(() => team.status().phase === 'generating')
+  assert.equal(team.status().lastReview?.result?.gate.passed, false)
+  assert.ok(host.heard('a1').some(text => /支线 b1.*通过/.test(text)))
 })
 
-test('restart from settling discards saved branch submissions before entering the same round', async t => {
+test('a settle deadline preserves the FIFO and waits for the cancelled reviewer to clean up', async t => {
+  const f = fixture(t, { reviewSettleMinutes: 0, maxAwake: 4 })
+  const host = new Host()
+  const cleaned = Promise.withResolvers<void>()
+  const cancelled = Promise.withResolvers<void>()
+  host.review = async request => {
+    if (host.requests.length === 1) {
+      await hold(request.signal).catch(() => {})
+      cancelled.resolve()
+      await cleaned.promise
+      return
+    }
+    finish(request)
+  }
+  const { team } = f.start(async () => outcome, host)
+  await team.start()
+  team.submitBranch('a1', submission, signal())
+  team.submitBranch('a1', { ...submission, title: '渡船' }, signal())
+  await until(() => host.requests.length === 1)
+  host.states.set('a1', 'working')
+  team.requestReview()
+  await cancelled.promise
+  assert.equal(team.status().phase, 'settling')
+  assert.deepEqual(host.halted, ['a1'])
+  assert.deepEqual(f.saved().queue.map((job: { branchId: string }) => job.branchId), ['b1', 'b2'])
+  cleaned.resolve()
+  await waitForBranchReview(team, 'b2')
+  assert.deepEqual(host.requests.map(request => request.sessionTitle), ['b1 · 第 1 次试玩', 'b1 · 第 2 次试玩', 'b2 · 第 1 次试玩'])
+})
+
+test('restart during settling keeps pending submissions for handback', async t => {
   const f = fixture(t)
   const original = f.start(async () => outcome)
   await original.team.start()
-  await original.team.fork('a1', '船夫')
   original.host.review = request => hold(request.signal)
-  assert.equal(await original.team.rest('b1', submission, signal()), submitted)
+  original.team.submitBranch('a1', submission, signal())
   await until(() => original.host.requests.length === 1)
   original.team.requestReview()
-  const calls: number[] = []
-  const restored = f.start(async request => { calls.push(request.round); return outcome })
+  const restored = f.start(async request => {
+    assert.equal(request.round, 1)
+    assert.deepEqual(request.branches.map(branch => branch.id), ['b1'])
+    return outcome
+  })
   assert.equal(restored.team.status().phase, 'settling')
-  assert.equal(restored.team.status().queue.length, 1)
   await restored.team.start()
-  await until(() => restored.team.status().phase === 'generating')
-  assert.deepEqual(calls, [1])
-  assert.deepEqual(restored.team.status().queue, [])
-  assert.deepEqual(restored.host.requests, [])
-  assert.ok(restored.host.notes.some(([id, text]) => id === 'b1' && text.includes('再交')))
+  await waitForBranchReview(restored.team, 'b1')
+  assert.deepEqual(restored.host.requests.map(request => request.sessionTitle), ['b1 · 第 2 次试玩'])
+  assert.equal(branch(restored.team, 'b1').conclusion, 'passed')
 })
 
 test('settling still returns direct replies through team_wait and only leaves notes for idle recipients', async t => {
@@ -755,28 +652,24 @@ test('with no review runner automatic and manual requests reset counts without s
   assert.deepEqual(host.delivered, [])
 })
 
-test('handback names the feedback, wakes only affected resting forks, and resets counts after merge', async t => {
+test('handback routes branch feedback to its author and resets counts after merge', async t => {
   const f = fixture(t, { reviewEveryRules: 10 })
   const { team, host } = f.start(async request => {
-    assert.deepEqual(request.branches.map(branch => [branch.id, branch.parent, branch.state]), [['b1', 'a1', 'resting'], ['b2', 'a3', 'resting']])
+    assert.deepEqual(request.branches.map(branch => [branch.id, branch.memberId, branch.conclusion]), [['b1', 'a1', 'passed'], ['b2', 'a3', 'passed']])
     assert.equal(request.workDir, f.options.workDir)
     assert.equal(request.teamDir, f.options.dir)
     f.counts(104)
     return { ...outcome, merged: true, feedbackPath: 'records/review-r1.md', branchIssues: { b1: '换路后找不到旧铃。' } }
   }, undefined, true)
   await team.start()
-  await team.fork('a1', '旧铃')
-  await team.fork('a3', '面包')
-  await submitAndReview(team, 'b1')
-  await submitAndReview(team, 'b2')
+  await submitAndReview(team, 'a1')
+  await submitAndReview(team, 'a3', 'b2', { ...submission, title: '面包' })
   host.delivered.length = 0
   team.requestReview()
   await until(() => team.status().phase === 'generating')
   assert.match(host.heard('a1')[0]!, /^【系统】.*records\/review-r1\.md/)
-  assert.match(host.heard('b1')[0]!, /^【系统】.*\n\n换路后找不到旧铃。/)
-  assert.equal(host.heard('b2').length, 0)
-  assert.equal(member(team, 'b1').resting, false)
-  assert.equal(member(team, 'b2').resting, true)
+  assert.match(host.notes.find(([id]) => id === 'a1')?.[1] ?? '', /支线 b1.*\n\n换路后找不到旧铃。/)
+  assert.equal(host.notes.some(([id]) => id === 'a3'), false)
   assert.equal(team.status().lastReview?.result?.merged, true)
   assert.equal(team.status().reviewRulesLeft, 10)
 })
@@ -855,27 +748,26 @@ for (const phase of ['settling', 'handback'] as const) {
   })
 }
 
-test('restart resends unacknowledged feedback and branch wake messages from the durable outbox', async t => {
+test('restart resends unacknowledged feedback and branch issue messages from the durable outbox', async t => {
   const f = fixture(t, { initialAgents: 1 })
   const original = f.start(async () => ({ ...outcome, feedbackPath: 'records/feedback.md', branchIssues: { b1: '补好渡口入口' } }))
   await original.team.start()
-  await original.team.fork('a1', '船夫')
-  await submitAndReview(original.team, 'b1')
+  await submitAndReview(original.team, 'a1')
   original.host.sendDurable = async (member, text, wake, signal) => {
     const pending = f.saved().outbox as Array<{ memberId: string; text: string }>
     assert.ok(pending.some(entry => entry.memberId === member.id && entry.text === text))
-    assert.equal(wake, true)
-    original.host.deliver(member, text)
+    assert.equal(wake, false)
+    original.host.note(member, text)
     await hold(signal)
   }
   original.team.requestReview()
-  await until(() => original.host.heard('a1').some(text => text.includes('records/feedback.md')))
+  await until(() => original.host.notes.some(([, text]) => text.includes('补好渡口入口')))
   assert.equal(f.saved().outbox.length, 2)
   assert.equal(f.saved().queue.length, 0)
   const restarted = f.start()
   await restarted.team.start()
   assert.match(restarted.host.heard('a1')[0]!, /records\/feedback.md/)
-  assert.match(restarted.host.heard('b1')[0]!, /补好渡口入口/)
+  assert.match(restarted.host.notes[0]![1], /补好渡口入口/)
   assert.deepEqual(f.saved().outbox, [])
 })
 
@@ -1043,33 +935,17 @@ test('an expired saved run stops before reviving or waking any member', async t 
   } finally { restored.dispose() }
 })
 
-test('forks have separate sessions, branch numbers, decisions and journals and cannot fork again', async t => {
-  const f = fixture(t)
-  const { team, host } = f.start()
-  await team.start()
-  assert.match(await team.fork('a1', '失落的手铃'), /b1/)
-  assert.match(await team.fork('a2', '山里的风'), /b2/)
-  assert.match(await team.fork('b1', '再写一条'), /不能再分身/)
-  assert.deepEqual(host.forks, [['session-a1', 'b1'], ['session-a2', 'b2']])
-  assert.match(team.list('a1'), /b1.*a1 的分身.*支线 b1：失落的手铃/)
-  assert.match(charter('b1', 'a1'), /拓展世界观或地图时，先用 team_tell 和其他成员商量。$/)
-  assert.match(await team.look('a3', 'b2'), /a2 的分身.*支线 b2/)
-  assert.match(host.heard('b1')[0]!, /^【系统】.*到刚才那一刻为止的全部经历/)
-  assert.ok(host.notes.some(([id, note]) => id === 'a3' && note.includes('a1 分出了一个分身 b1')))
-  for (const dir of ['decisions', 'journal']) assert.ok(existsSync(join(f.options.workDir, 'records', dir, 'b1.md')))
-  assert.match(f.branches(), /\| b1 \| b1 \| a1 \| 失落的手铃 .+在写/)
-})
-
-test('a new peer gets an independent history and its first assignment survives a failed delivery and restart', async t => {
+test('a new peer gets an independent history and its character and brief survive restart', async t => {
   const f = fixture(t, { initialAgents: 1 })
   const { team, host } = f.start()
   await team.start()
   team.onEvent('session-a1', { seq: 1, type: 'assistant/message', data: { message: { content: [{ type: 'text', text: '邀请者的私下构思' }] } } })
   host.sendDurable = async () => { throw new Error('offline') }
-  assert.match(await team.createPeer('a1', '写河对岸的村子'), /a2 已加入/)
+  assert.match(await team.createPeer('a1', '写河对岸的村子', ' 老船夫，负责往来渡口。 '), /a2 已加入/)
   const peer = team.memberOfSession('session-a2')!
-  assert.ok(peer && !peer.parent && !peer.branch)
-  assert.deepEqual(host.forks, [])
+  assert.equal(peer.character, '老船夫，负责往来渡口。')
+  assert.match(team.list('a1'), /a2.*负责人物：老船夫/)
+  assert.equal(member(team, 'a2').character, peer.character)
   assert.doesNotMatch(await team.look('a1', 'a2'), /私下构思/)
   for (const dir of ['decisions', 'journal']) assert.ok(existsSync(join(f.options.workDir, 'records', dir, 'a2.md')))
   assert.equal(f.saved().outbox[0].memberId, 'a2')
@@ -1077,20 +953,19 @@ test('a new peer gets an independent history and its first assignment survives a
   const restored = f.start()
   await restored.team.start()
   assert.equal(restored.host.heard('a2').length, 1)
-  assert.match(restored.host.heard('a2')[0]!, /a1 邀请[\s\S]*写河对岸的村子/)
+  assert.match(restored.host.heard('a2')[0]!, /a1 邀请[\s\S]*负责人物：老船夫[\s\S]*写河对岸的村子/)
   assert.deepEqual(f.saved().outbox, [])
-  assert.match(await restored.team.fork('a2', '旧船'), /b1/)
-  assert.match(await restored.team.createPeer('b1', '另开一线'), /只有正式成员/)
+  assert.equal(member(restored.team, 'a2').character, peer.character)
+  assert.match(await restored.team.createPeer('a2', '写旧船'), /a3 已加入/)
 })
 
-test('an in-flight peer shares a slot with forks and a stopped run cannot admit a late session', async t => {
+test('an in-flight invitation uses a member slot and a stopped run cannot admit a late session', async t => {
   const f = fixture(t, { initialAgents: 1, maxAwake: 2 })
   const { team, host } = f.start()
   await team.start()
   let resolveSession!: (id: string) => void
   host.create = () => new Promise<string>(resolve => { resolveSession = resolve })
   const pending = team.createPeer('a1', '写河对岸')
-  assert.match(await team.fork('a1', '河边的小事'), /已经满了/)
   assert.match(await team.createPeer('a1', '写山里'), /名额已满/)
   team.stop()
   assert.match(await pending, /中断/)
@@ -1103,33 +978,30 @@ test('an in-flight peer shares a slot with forks and a stopped run cannot admit 
   assert.match(await team.createPeer('a1', '写山里'), /a3 已加入/)
 })
 
-test('a fork handles its own playtest report before submitting to the independent branch reviewer', async t => {
+test('a member handles its own playtest report before submitting to the independent branch reviewer', async t => {
   const f = fixture(t)
   const release = Promise.withResolvers<void>()
   const host = Object.assign(new Host(), { playtest: () => release.promise })
   const { team } = f.start(undefined, host)
   await team.start()
-  await team.fork('a1', '旧铃')
-  await team.fork('a1', '渡船')
-  host.states.set('b1', 'working')
-  team.playtest('b1', '看看旧铃', 2)
+  host.states.set('a1', 'working')
+  team.playtest('a1', '看看旧铃', 2)
   try {
-    assert.match(await team.rest('b1', submission, signal()), /支线还未送验/)
+    assert.match(await team.submitBranch('a1', submission, signal()), /支线还未送验/)
     assert.equal(host.requests.length, 0)
-    await submitAndReview(team, 'b2')
+    await submitAndReview(team, 'a2')
   } finally { release.resolve() }
   await until(() => team.status().playtestsInProgress === 0)
-  const report = host.heard('b1').find(text => text.startsWith('【试玩 对你说】'))!
+  const report = host.heard('a1').find(text => text.startsWith('【试玩 对你说】'))!
   assert.match(report, /2 位玩家/)
-  assert.match(await team.rest('b1', submission, signal()), /支线还未送验/)
-  team.onEvent('session-b1', { type: 'user/message', seq: 10, data: { content: report } })
-  assert.equal(await team.rest('b1', submission, signal()), submitted)
-  assert.match(team.playtest('b1'), /现在不能用/)
-  await waitForBranchReview(team, 'b1')
+  assert.match(await team.submitBranch('a1', submission, signal()), /支线还未送验/)
+  team.onEvent('session-a1', { type: 'user/message', seq: 10, data: { content: report } })
+  assert.equal(await team.submitBranch('a1', submission, signal()), BRANCH_TEXT.submitted('b2'))
+  await waitForBranchReview(team, 'b2')
   assert.equal(host.requests.length, 2)
 })
 
-test('team_rest shares only the submission and reviews a filtered world snapshot', async t => {
+test('team_submit_branch shares only the submission and reviews a filtered world snapshot', async t => {
   const f = fixture(t, { branchReviewer: { provider: 'fixture', model: 'branch-model', effort: 'low' } })
   const { team, host } = f.start()
   await team.start()
@@ -1138,7 +1010,6 @@ test('team_rest shares only the submission and reviews a filtered world snapshot
     mkdirSync(dir, { recursive: true })
     writeFileSync(join(dir, 'test.txt'), '副本内容')
   }
-  await team.fork('a1', '这是作者的私下构思')
   host.review = async request => {
     assert.equal(basename(request.dir), '1')
     assert.ok(existsSync(join(request.dir, 'player')))
@@ -1150,36 +1021,203 @@ test('team_rest shares only the submission and reviews a filtered world snapshot
     assert.deepEqual(request.model, f.options.branchReviewer)
     finish(request)
   }
-  assert.match(await team.rest('a1', submission, signal()), /只有分身/)
-  assert.match(await team.rest('b1', { ...submission, destination: '以后影响主线' }, signal()), /还要写清影响/)
-  assert.equal(await team.rest('b1', submission, AbortSignal.abort()), BRANCH_TEXT.unavailable)
+  assert.match(await team.submitBranch('a1', { ...submission, destination: '以后影响主线' }, signal()), /还要写明影响/)
+  assert.equal(await team.submitBranch('a1', submission, AbortSignal.abort()), BRANCH_TEXT.unavailable)
   assert.deepEqual(team.status().queue, [])
   assert.deepEqual(host.requests, [])
-  await submitAndReview(team, 'b1')
+  await submitAndReview(team, 'a1')
   assert.equal(host.requests.length, 1)
-  assert.equal(member(team, 'b1').branchConclusion, 'passed')
-  assert.match(f.branches(), /独立.*去渡口找船夫问旧铃.*渡口、船夫、旧铃.*待机.*通过/)
+  assert.equal(branch(team, 'b1').conclusion, 'passed')
+  assert.match(f.branches(), /独立.*去渡口找船夫问旧铃.*渡口、船夫、旧铃.*通过/)
 })
 
-test('failed verdict notes return to the fork and the third consecutive failure puts it to rest', async t => {
+test('a returned line can be revised and resubmitted with the same number', async t => {
   const f = fixture(t)
   const { team, host } = f.start()
-  host.review = async request => { finish(request, fail) }
   await team.start()
-  await team.fork('a1', '丢失的旧铃')
-  host.delivered.length = 0
-  for (let i = 0; i < 2; i++) {
-    await submitAndReview(team, 'b1')
-    assert.equal(member(team, 'b1').resting, false)
+  host.review = async request => { finish(request, fail) }
+  await submitAndReview(team, 'a1')
+  assert.equal(branch(team, 'b1').conclusion, 'failed')
+  assert.equal(host.heard('a1').filter(text => text.includes(fail.notes)).length, 1)
+  assert.match(host.heard('a1').at(-1)!, /branchId: "b1"/)
+  assert.match(team.submitBranch('a2', { ...submission, branchId: 'b1' }, signal()), /找不到你提交过/)
+  host.review = async request => { finish(request) }
+  await submitAndReview(team, 'a1', 'b1', { ...submission, branchId: 'b1', entry: '到渡口先听钟声' })
+  assert.deepEqual(team.status().branches.map(({ id, attempts, conclusion }) => [id, attempts, conclusion]), [['b1', 2, 'passed']])
+  assert.match(host.requests[1]!.prompt, /到渡口先听钟声/)
+  assert.match(f.branches(), /b1.*a1.*到渡口先听钟声.*通过/)
+  assert.ok(host.heard('a1').some(text => /支线 b1.*第 2 次试玩通过/.test(text)))
+})
+
+test('a full team queues both submissions and resumes them FIFO when a member slot opens', async t => {
+  const f = fixture(t, { initialAgents: 2, maxAwake: 2 })
+  const { team, host } = f.start()
+  await team.start()
+  host.states.set('a1', 'working')
+  const caller = new AbortController()
+  assert.equal(team.submitBranch('a1', submission, caller.signal), BRANCH_TEXT.submitted('b1'))
+  caller.abort()
+  assert.equal(team.submitBranch('a1', { ...submission, title: '渡船', entry: '上渡船' }, signal()), BRANCH_TEXT.submitted('b2'))
+  assert.match(team.submitBranch('a1', { ...submission, branchId: 'b1' }, signal()), /已在等候或验收中/)
+  assert.equal(team.canStep('session-a1'), true)
+  assert.match(team.tell('主人', 'a1', '继续写河岸'), /下一步之前/)
+  assert.match(await team.createPeer('a1', '河岸'), /名额已满/)
+  assert.deepEqual(host.requests, [])
+  const pending = [['b1', false], ['b2', false]]
+  assert.deepEqual(team.status().queue.map(job => [job.branchId, job.active]), pending)
+  team.stop()
+
+  const restartedHost = new Host()
+  restartedHost.revive = async member => member.id !== 'a2'
+  const done = Promise.withResolvers<void>()
+  restartedHost.review = async request => { await done.promise; finish(request) }
+  const restarted = f.start(undefined, restartedHost)
+  assert.deepEqual(restarted.team.status().queue.map(job => [job.branchId, job.active]), pending)
+  await restarted.team.start()
+  try {
+    await until(() => restartedHost.requests.length === 1)
+    assert.deepEqual(restarted.team.status().queue.map(job => [job.branchId, job.active]), [['b1', true], ['b2', false]])
+    assert.equal(restarted.team.status().awake, 2)
+    assert.match(await restarted.team.createPeer('a1', '河岸'), /名额已满/)
+  } finally { done.resolve() }
+  await waitForBranchReview(restarted.team, 'b2')
+  assert.deepEqual(restartedHost.requests.map(request => request.sessionTitle), ['b1 · 第 1 次试玩', 'b2 · 第 1 次试玩'])
+  assert.deepEqual(restarted.team.status().branches.map(({ memberId, conclusion }) => [memberId, conclusion]), [['a1', 'passed'], ['a1', 'passed']])
+  assert.equal(restartedHost.heard('a1').filter(text => /支线 b[12].*通过/.test(text)).length, 2)
+})
+
+test('a missing session frees a full team slot during a run, while an idle session keeps it', async t => {
+  const f = fixture(t, { initialAgents: 2, maxAwake: 2 })
+  const { team, host } = f.start()
+  await team.start()
+  assert.equal(team.submitBranch('a1', submission, signal()), BRANCH_TEXT.submitted('b1'))
+  await team.checkLimits()
+  assert.equal(team.status().awake, 2)
+  assert.equal(team.status().queue[0]?.active, false)
+  assert.deepEqual(host.requests, [])
+
+  host.states.set('a2', 'gone')
+  await team.checkLimits()
+  await waitForBranchReview(team, 'b1')
+  assert.deepEqual(team.roster().map(member => member.id), ['a1'])
+  assert.deepEqual(f.saved().members.map((member: Member) => member.id), ['a1'])
+  assert.equal(branch(team, 'b1').conclusion, 'passed')
+})
+
+for (const inviterSurvives of [true, false]) test(
+  inviterSurvives ? 'a departed author’s result goes to their inviter after restart' : 'a result with no surviving inviter is discarded once',
+  async t => {
+    const f = fixture(t, { initialAgents: 1, maxAwake: 3 })
+    const original = f.start()
+    await original.team.start()
+    await original.team.createPeer('a1', '旧铃')
+    await original.team.createPeer('a1', '河岸')
+    assert.equal(original.team.submitBranch('a2', submission, signal()), BRANCH_TEXT.submitted('b1'))
+    assert.equal(original.team.status().queue[0]?.active, false)
+    original.team.stop()
+
+    const restartHost = new Host()
+    restartHost.revive = async member => member.id === 'a3' || (inviterSurvives && member.id === 'a1')
+    restartHost.review = async request => { finish(request, fail) }
+    const restored = f.start(undefined, restartHost)
+    await restored.team.start()
+    await waitForBranchReview(restored.team, 'b1')
+    await restored.team.checkLimits()
+    await restored.team.checkLimits()
+    assert.match(f.branches(), /b1.*a2.*未通过/)
+    assert.equal(branch(restored.team, 'b1').conclusion, 'failed')
+    assert.deepEqual(f.saved().outbox, [])
+    assert.deepEqual(restartHost.heard('a2'), [])
+    const feedback = restartHost.heard('a1').filter(text => text.includes(fail.notes))
+    assert.equal(feedback.length, inviterSurvives ? 1 : 0)
+    if (inviterSurvives) assert.match(feedback[0]!, /a2.*b1/)
+    else assert.equal(restored.team.status().log.filter(line => /discarded.*b1.*a2/.test(line)).length, 1)
+  },
+)
+
+test('a quick restart counts the previous reviewer until its cleanup finishes', async t => {
+  const f = fixture(t, { initialAgents: 1, maxAwake: 2 })
+  const { team, host } = f.start()
+  await team.start()
+  const cleanup = Promise.withResolvers<void>()
+  const cancelled = Promise.withResolvers<void>()
+  host.review = async request => {
+    if (host.requests.length > 1) { finish(request); return }
+    await hold(request.signal).catch(() => {})
+    cancelled.resolve()
+    await cleanup.promise
   }
-  await submitAndReview(team, 'b1')
-  assert.equal(member(team, 'b1').resting, true)
-  assert.equal(member(team, 'b1').branch?.state, 'failed')
-  assert.equal(host.requests.length, 3)
-  const feedback = restRecovered(restFailed(fail.notes))
-  assert.deepEqual(host.heard('b1'), [feedback, feedback])
-  assert.deepEqual(host.notes.filter(([id]) => id === 'b1'), [])
-  assert.match(f.branches(), /没过审.*未通过.*船夫只会/)
+  assert.equal(team.submitBranch('a1', submission, signal()), BRANCH_TEXT.submitted('b1'))
+  await until(() => host.requests.length === 1)
+  try {
+    team.stop()
+    await cancelled.promise
+    host.revive = async () => false
+    f.options.initialAgents = 2
+    await team.start()
+    assert.deepEqual(team.roster().map(member => member.id), ['a2'])
+    assert.equal(team.status().awake, 2)
+  } finally { cleanup.resolve() }
+  await waitForBranchReview(team, 'b1')
+  assert.equal(branch(team, 'b1').conclusion, 'passed')
+})
+
+test('cancelling the submitting tool after play starts leaves the review and its delivery intact', async t => {
+  const { team, host } = fixture(t).start()
+  await team.start()
+  const release = Promise.withResolvers<void>()
+  host.review = async request => { await release.promise; finish(request) }
+  const call = new AbortController()
+  assert.equal(team.submitBranch('a1', submission, call.signal), BRANCH_TEXT.submitted('b1'))
+  try {
+    await until(() => host.requests.length === 1)
+    call.abort()
+    assert.equal(host.requests[0]!.signal.aborted, false)
+  } finally { release.resolve() }
+  await waitForBranchReview(team, 'b1')
+  assert.equal(branch(team, 'b1').conclusion, 'passed')
+  assert.equal(host.heard('a1').filter(text => /支线 b1.*通过/.test(text)).length, 1)
+})
+
+test('a second submission of an active branch keeps the original review', async t => {
+  const { team, host } = fixture(t).start()
+  await team.start()
+  const release = Promise.withResolvers<void>()
+  host.review = async request => { await release.promise; finish(request) }
+  assert.equal(team.submitBranch('a1', submission, signal()), BRANCH_TEXT.submitted('b1'))
+  try {
+    await until(() => host.requests.length === 1)
+    assert.equal(team.status().queue[0]?.active, true)
+    assert.equal(team.submitBranch('a1', { ...submission, branchId: 'b1', entry: '另一个入口' }, signal()), BRANCH_TEXT.pending('b1'))
+  } finally { release.resolve() }
+  await waitForBranchReview(team, 'b1')
+  assert.equal(host.requests.length, 1)
+  assert.equal(branch(team, 'b1').submission.entry, submission.entry)
+})
+
+test('two spare slots admit two reviewers and a freed slot admits the next branch', async t => {
+  const f = fixture(t, { initialAgents: 1, maxAwake: 3 })
+  const { team, host } = f.start()
+  await team.start()
+  const second = Promise.withResolvers<void>()
+  const first = Promise.withResolvers<void>()
+  host.review = async request => {
+    if (request.sessionTitle.startsWith('b1')) await first.promise
+    if (request.sessionTitle.startsWith('b2')) await second.promise
+    finish(request)
+  }
+  for (const title of ['钟', '船', '河']) team.submitBranch('a1', { ...submission, title }, signal())
+  try {
+    await until(() => host.requests.length === 2)
+    assert.deepEqual(team.status().queue.map(job => [job.branchId, job.active]), [['b1', true], ['b2', true], ['b3', false]])
+    second.resolve()
+    await waitForBranchReview(team, 'b3')
+    assert.equal(branch(team, 'b1').conclusion, undefined)
+    assert.equal(branch(team, 'b2').conclusion, 'passed')
+    assert.equal(branch(team, 'b3').conclusion, 'passed')
+    assert.deepEqual(team.status().queue.map(job => job.branchId), ['b1'])
+  } finally { first.resolve(); second.resolve() }
+  await waitForBranchReview(team, 'b1')
 })
 
 test('missing, malformed and timed-out verdicts each get one retry', async t => {
@@ -1188,18 +1226,14 @@ test('missing, malformed and timed-out verdicts each get one retry', async t => 
   const f = fixture(t, { branchReviewMinutes: 0.006 })
   const { team, host } = f.start()
   await team.start()
-  await team.fork('a1', '一枚旧铃')
-  host.delivered.length = 0
   host.review = async request => {
     if (host.requests.length === 2) writeFileSync(join(request.dir, 'verdict.json'), '{broken')
   }
-  await submitAndReview(team, 'b1')
-  assert.equal(member(team, 'b1').branchConclusion, 'unavailable')
+  await submitAndReview(team, 'a1')
+  assert.equal(branch(team, 'b1').conclusion, 'unavailable')
   assert.equal(host.requests.length, 2)
   assert.match(f.branches(), /没查成/)
-  assert.deepEqual(host.heard('b1'), [])
-  assert.deepEqual(host.notes.filter(([id]) => id === 'b1'), [])
-  team.tell('a2', 'b1', '请看看旧铃')
+  assert.equal(host.heard('a1').filter(text => /支线 b1.*没查成/.test(text)).length, 1)
   host.review = async request => {
     if (host.requests.length === 3) {
       const timedOut = hold(request.signal)
@@ -1207,349 +1241,45 @@ test('missing, malformed and timed-out verdicts each get one retry', async t => 
       await timedOut
     } else finish(request, fail)
   }
-  await submitAndReview(team, 'b1')
+  await submitAndReview(team, 'a1', 'b1', { ...submission, branchId: 'b1' })
   assert.equal(host.requests.length, 4)
   assert.equal(host.requests[2]!.signal.aborted, true)
-  assert.equal(member(team, 'b1').resting, false)
+  assert.equal(branch(team, 'b1').conclusion, 'failed')
 })
 
-test('an unavailable verdict clears prior rejections and a duplicate pending rest does not start another reviewer', async t => {
+test('an unacknowledged acceptance is replayed from the durable outbox without re-reviewing', async t => {
   const f = fixture(t)
-  const { team, host } = f.start()
-  await team.start()
-  await team.fork('a1', '船夫')
-  let release!: () => void
-  host.review = request => new Promise<void>(resolve => { release = () => { finish(request, fail); resolve() } })
-  assert.equal(await team.rest('b1', submission, signal()), submitted)
-  await until(() => !!release)
-  assert.match(await team.rest('b1', submission, signal()), /现在不能用/)
-  assert.equal(host.requests.length, 1)
-  release()
-  await waitForBranchReview(team, 'b1')
-  assert.equal(member(team, 'b1').branchConclusion, 'failed')
-  host.review = async request => { finish(request, fail) }
-  await submitAndReview(team, 'b1')
-  assert.equal(f.saved().branchProgress.b1.rejected, 2)
-  host.review = async () => {}
-  await submitAndReview(team, 'b1')
-  assert.equal(member(team, 'b1').branchConclusion, 'unavailable')
-  assert.match(f.branches(), /没查成（本次未确认走完）/)
-  assert.equal(f.saved().branchProgress.b1.rejected, 0)
-  team.tell('a1', 'b1', '再看一次')
-  host.review = async request => { finish(request, fail) }
-  await submitAndReview(team, 'b1')
-  assert.equal(member(team, 'b1').resting, false)
-})
-
-test('rest submission returns while review is running and blocks the next member step', async t => {
-  const { team, host } = fixture(t).start()
-  await team.start()
-  await team.fork('a1', '旧铃')
-  host.review = request => hold(request.signal)
-
-  let reply: string | undefined
-  void team.rest('b1', submission, signal()).then(text => { reply = text })
-  await until(() => host.requests.length === 1)
-
-  assert.equal(team.canStep('session-b1'), false)
-  assert.equal(member(team, 'b1').branchConclusion, null)
-  assert.equal(reply, submitted)
-})
-
-test('rest submission survives tool signal abort and records the verdict', async t => {
-  const f = fixture(t)
-  const { team, host } = f.start()
-  await team.start()
-  await team.fork('a1', '旧铃')
-  const release = Promise.withResolvers<void>()
-  host.review = async request => {
-    await release.promise
-    request.signal.throwIfAborted()
-    finish(request)
-  }
-
-  const tool = new AbortController()
-  void team.rest('b1', submission, tool.signal)
-  await until(() => host.requests.length === 1)
-  tool.abort()
-  release.resolve()
-  await until(() => team.status().queue.length === 0)
-
-  assert.equal(host.requests[0]!.signal.aborted, false)
-  assert.deepEqual(f.saved().members.find((entry: Member) => entry.id === 'b1').branch.verdict, pass)
-  assert.match(f.branches(), /待机.*通过/)
-})
-
-test('a failed rest submission wakes the fork with the review notes', async t => {
-  const { team, host } = fixture(t).start()
-  await team.start()
-  await team.fork('a1', '旧铃')
-  host.delivered.length = 0
-  host.review = async request => { finish(request, fail) }
-
-  await team.rest('b1', submission, signal())
-  await until(() => team.status().queue.length === 0)
-
-  assert.equal(team.canStep('session-b1'), true)
-  assert.deepEqual(host.heard('b1'), [restRecovered(restFailed(fail.notes))])
-  assert.deepEqual(host.notes.filter(([id]) => id === 'b1'), [])
-})
-
-test('a passing rest submission resumed from the queue leaves the resting fork inbox empty', async t => {
-  const f = fixture(t)
-  const original = f.start()
-  await original.team.start()
-  await original.team.fork('a1', '旧铃')
-  original.host.review = request => hold(request.signal)
-  void original.team.rest('b1', submission, signal())
-  await until(() => original.host.requests.length === 1)
-
+  const first = f.start()
+  await first.team.start()
+  first.host.sendDurable = async (_member, _text, _wake, signal) => { await hold(signal) }
+  await submitAndReview(first.team, 'a1')
+  assert.equal(f.saved().outbox.length, 1)
   const restored = f.start()
   await restored.team.start()
-  await until(() => member(restored.team, 'b1').resting)
-
-  assert.equal(member(restored.team, 'b1').branchConclusion, 'passed')
-  assert.deepEqual(restored.host.heard('b1'), [])
-  assert.deepEqual(restored.host.notes.filter(([id]) => id === 'b1'), [])
+  await until(() => f.saved().outbox.length === 0)
+  assert.equal(restored.host.requests.length, 0)
+  assert.equal(restored.host.heard('a1').filter(text => /支线 b1.*通过/.test(text)).length, 1)
 })
 
-test('an unexpected branch review error withdraws the submission and wakes the fork exactly once', async t => {
-  const { team, host } = fixture(t).start()
-  await team.start()
-  await team.fork('a1', '旧铃')
-  host.delivered.length = 0
-  const persistence = team as unknown as { save(): void }
-  const save = persistence.save.bind(team)
+test('a failed attempt write preserves the submitted branch for restart', async t => {
+  const f = fixture(t)
+  const first = f.start()
+  await first.team.start()
+  const persistence = first.team as unknown as { save(): void }
+  const save = persistence.save.bind(first.team)
   let saves = 0
   t.mock.method(persistence, 'save', () => {
-    // The submission saves its queue entry first. Fail the review's initial attempt save.
     if (++saves === 2) throw new Error('review attempt could not be saved')
     save()
   })
-
-  await team.rest('b1', submission, signal())
-  await until(() => team.status().queue.length === 0)
-
-  assert.equal(member(team, 'b1').branchConclusion, null)
-  assert.equal(team.canStep('session-b1'), true)
-  assert.deepEqual(host.heard('b1'), [restRecovered(BRANCH_TEXT.resubmit)])
-  assert.deepEqual(host.notes.filter(([id]) => id === 'b1'), [])
-})
-
-test('a submitted fork whose turn is still finishing stays out of a round that starts', async t => {
-  const { team, host } = fixture(t).start(async () => outcome)
-  await team.start()
-  await team.fork('a1', '旧铃')
-  host.review = request => hold(request.signal)
-  host.states.set('b1', 'working')
-  assert.equal(await team.rest('b1', submission, signal()), submitted)
-  await until(() => host.requests.length === 1)
-  host.delivered.length = 0
-  assert.equal(team.requestReview(), true)
-  assert.equal(team.status().phase, 'settling')
-  assert.equal(team.canStep('session-b1'), false)
-  assert.deepEqual(host.heard('b1'), [])
-})
-
-test('a fork created during another fork review leaves nothing in the waiting fork inbox', async t => {
-  const { team, host } = fixture(t).start()
-  await team.start()
-  await team.fork('a1', '旧铃')
-  host.review = request => hold(request.signal)
-  assert.equal(await team.rest('b1', submission, signal()), submitted)
-  await until(() => host.requests.length === 1)
-  host.notes.length = 0
-  await team.fork('a1', '面包')
-  assert.ok(host.notes.some(([id]) => id === 'a2'))
-  assert.deepEqual(host.notes.filter(([id]) => id === 'b1'), [])
-})
-
-test('a restored branch review takes the free slot before an older wake request', async t => {
-  const f = fixture(t, { initialAgents: 1, maxAwake: 2 })
-  const first = f.start()
-  await first.team.start()
-  await first.team.fork('a1', '旧铃')
-  await submitAndReview(first.team, 'b1')
-  await first.team.fork('a1', '面包')
-  assert.match(first.team.tell('a1', 'b1', '请回来看旧铃'), /等有空位/)
-  first.host.review = request => hold(request.signal)
-  assert.equal(await first.team.rest('b2', submission, signal()), submitted)
-  await until(() => first.host.requests.length === 2)
-  assert.deepEqual(first.team.status().queue.map(entry => [entry.memberId, entry.kind]), [['b1', 'wake'], ['b2', 'branchReview']])
-
-  const resumed = f.start()
-  resumed.host.review = request => hold(request.signal)
-  await resumed.team.start()
-  await until(() => resumed.host.requests.length === 1)
-  assert.equal(resumed.team.status().awake, 2)
-  assert.deepEqual(resumed.team.status().queue.map(entry => [entry.memberId, entry.active]), [['b1', false], ['b2', true]])
-  assert.deepEqual(resumed.host.heard('b1'), [])
-})
-
-test('resume skips staged broadcasts to resting forks and still delivers their other notes', async t => {
-  const f = fixture(t, { initialAgents: 1 })
-  const { team } = f.start()
-  await team.start()
-  await team.fork('a1', '渡口')
-  await submitAndReview(team, 'b1')
-  assert.match(team.tell('a1', 'all', '去渡口看看'), /没有其他醒着的成员/)
-  team.stop()
-  team.dispose()
-  const saved = f.saved()
-  const broadcast = '【主人 对所有人说】\n去渡口看看'
-  const note = '【系统】已记录这次试玩'
-  saved.outbox = [{ memberId: 'a1', text: broadcast, wake: false },
-    { memberId: 'b1', text: broadcast, wake: false }, { memberId: 'b1', text: note, wake: false }]
-  writeFileSync(join(f.options.dir, 'state.json'), JSON.stringify(saved))
+  assert.equal(first.team.submitBranch('a1', submission, signal()), BRANCH_TEXT.submitted('b1'))
+  await until(() => !first.team.status().running)
+  assert.deepEqual(first.team.status().queue.map(job => job.branchId), ['b1'])
+  assert.equal(first.host.requests.length, 0)
   const restored = f.start()
   await restored.team.start()
-  assert.deepEqual(restored.host.notes, [['a1', broadcast], ['b1', note]])
-  assert.deepEqual(restored.host.heard('b1'), [])
-  assert.deepEqual(f.saved().outbox, [])
-})
-
-test('resting forks ignore nudges, checks, LIGHT, settle and broadcasts; direct and owner prompts wake them', async t => {
-  const f = fixture(t, { lightEveryRules: 2, nudgeSeconds: 0.01, nudgeMaxSeconds: 0.01 })
-  const { team, host } = f.start(async () => outcome, undefined, true)
-  await team.start()
-  await team.fork('a1', '丢失的旧铃')
-  await submitAndReview(team, 'b1')
-  host.delivered.length = 0
-  host.notes.length = 0
-  team.onState('session-b1', 'idle')
-  assert.equal(team.canStep('session-b1'), false)
-  await sleep(40)
-  f.counts(120, false)
-  await team.checkNow()
-  assert.ok(host.heard('a1').some(text => text.includes('LIGHT')))
-  assert.ok(host.heard('a1').some(text => text.includes('records/checks.md')))
-  const receipt = team.tell('a1', 'all', '去渡口看看')
-  assert.doesNotMatch(receipt, /b1/)
-  assert.ok(host.heard('a2').includes('【a1 对所有人说】\n去渡口看看'))
-  host.states.set('b1', 'working')
-  team.requestReview()
-  host.states.set('b1', 'idle')
-  team.onState('session-b1', 'idle')
-  await until(() => team.status().phase === 'generating')
-  assert.deepEqual(host.heard('b1'), [])
-  assert.deepEqual(host.notes.filter(([id]) => id === 'b1'), [])
-  assert.match(team.list('a1'), /b1｜在休息/)
-  assert.match(await team.look('a1', 'b1'), /b1：在休息/)
-  team.tell('a1', 'b1', '直接找你')
-  assert.match(host.heard('b1').at(-1)!, /直接找你/)
-  assert.match(f.branches(), /被叫起/)
-  await submitAndReview(team, 'b1')
-  assert.equal(team.canStep('session-b1'), false)
-  team.onOwnerMessage('session-b1')
-  assert.equal(team.canStep('session-b1'), true)
-  assert.equal(member(team, 'b1').resting, false)
-  assert.match(f.branches(), /被叫起/)
-})
-
-for (const verdict of [pass, fail]) {
-  test(`messages during branch review wait for its ${verdict.pass ? 'passing' : 'failing'} verdict`, async t => {
-    const f = fixture(t, { initialAgents: 1, maxAwake: verdict.pass ? 3 : 2 })
-    const { team, host } = f.start()
-    await team.start()
-    await team.fork('a1', '旧铃')
-    const release = Promise.withResolvers<void>()
-    host.review = async request => { await release.promise; finish(request, verdict) }
-    assert.equal(await team.rest('b1', submission, signal()), submitted)
-    await until(() => host.requests.length === 1)
-    host.delivered.length = 0
-    try {
-      assert.match(team.tell('a1', 'all', '全队公告'), /没有其他醒着的成员/)
-      assert.match(team.tell('a1', 'b1', '查旧铃'), /试玩结束后/)
-      team.onOwnerMessage('session-b1')
-      await team.createPeer('a1', '写山路')
-      assert.equal(team.canStep('session-b1'), false)
-      assert.deepEqual(host.heard('b1'), [])
-      const wake = f.saved().queue.at(-1)
-      assert.deepEqual(wake, { kind: 'wake', memberId: 'b1', messages: ['【a1 对你说】\n查旧铃'], owner: true })
-    } finally { release.resolve() }
-    await until(() => team.status().queue.length === 0)
-    assert.equal(team.canStep('session-b1'), true)
-    assert.deepEqual(host.heard('b1'), [
-      ...(verdict.pass ? [] : [restRecovered(restFailed(verdict.notes))]),
-      '【a1 对你说】\n查旧铃',
-    ])
-    assert.equal(member(team, 'b1').branchConclusion, verdict.pass ? 'passed' : 'failed')
-  })
-}
-
-test('a full team lends the submitting fork slot to its reviewer and returns it on failure', async t => {
-  const f = fixture(t, { initialAgents: 1, maxAwake: 2 })
-  const { team, host } = f.start()
-  await team.start()
-  await team.fork('a1', '旧铃')
-  await submitAndReview(team, 'b1')
-  await team.fork('a1', '面包')
-  assert.equal(team.status().awake, 2)
-  assert.match(team.tell('a1', 'b1', '请回来看旧铃'), /等有空位/)
-
-  host.review = async request => { finish(request, fail) }
-  await submitAndReview(team, 'b2')
-  assert.equal(host.requests.length, 2)
-  assert.equal(team.status().awake, 2)
-  assert.equal(member(team, 'b2').resting, false)
-  assert.equal(team.canStep('session-b2'), true)
-  assert.deepEqual(team.status().queue.map(entry => entry.memberId), ['b1'])
-
-  host.review = async request => { finish(request) }
-  await submitAndReview(team, 'b2')
-  await until(() => team.status().queue.length === 0)
-  assert.equal(team.status().awake, 2)
-  assert.equal(member(team, 'b2').resting, true)
-  assert.match(host.heard('b1').at(-1)!, /请回来看旧铃/)
-})
-
-test('capacity refuses forks and runs restored branch reviews and wake requests in order', async t => {
-  const f = fixture(t, { initialAgents: 1, maxAwake: 4 })
-  const first = f.start()
-  await first.team.start()
-  await first.team.fork('a1', '旧铃')
-  await submitAndReview(first.team, 'b1')
-  await first.team.fork('a1', '面包')
-  await first.team.fork('a1', '船')
-  await first.team.fork('a1', '山路')
-  first.host.review = request => hold(request.signal)
-  assert.equal(await first.team.rest('b2', submission, signal()), submitted)
-  await until(() => first.host.requests.length === 2)
-  assert.equal(first.team.status().awake, 4)
-  assert.match(await first.team.fork('a1', '满了'), /已经满了，没有分/)
-  assert.equal(await first.team.rest('b3', { ...submission, entry: '登船' }, signal()), submitted)
-  await until(() => first.host.requests.length === 3)
-  assert.match(first.team.tell('a1', 'b1', '请回来看一下旧铃'), /等有空位/)
-  assert.match(f.branches(), /登船.*在写/)
-  assert.deepEqual(first.team.status().queue.map(entry => [entry.memberId, entry.kind, entry.active]),
-    [['b2', 'branchReview', true], ['b3', 'branchReview', true], ['b1', 'wake', false]])
-  const resumed = f.start()
-  assert.equal(resumed.team.status().awake, 2)
-  assert.deepEqual(resumed.team.status().queue.map(entry => [entry.memberId, entry.kind, entry.active]),
-    [['b2', 'branchReview', false], ['b3', 'branchReview', false], ['b1', 'wake', false]])
-  f.options.maxAwake = 3
-  let releaseFirst: (() => void) | undefined
-  resumed.host.review = async request => {
-    if (basename(join(request.dir, '..')) === 'b2') {
-      await new Promise<void>((resolve, reject) => {
-        releaseFirst = resolve
-        request.signal.addEventListener('abort', () => reject(request.signal.reason), { once: true })
-      })
-    }
-    finish(request)
-  }
-  await resumed.team.start()
-  await until(() => releaseFirst !== undefined)
-  assert.equal(resumed.team.status().awake, 3)
-  assert.deepEqual(resumed.team.status().queue.map(entry => [entry.memberId, entry.active]),
-    [['b2', true], ['b3', false], ['b1', false]])
-  releaseFirst!()
-  await until(() => resumed.team.status().queue.length === 0)
-  assert.deepEqual(resumed.host.requests.map(request => basename(join(request.dir, '..'))), ['b2', 'b3'])
-  assert.equal(basename(resumed.host.requests[0]!.dir), '2')
-  assert.match(resumed.host.heard('b1').at(-1)!, /请回来看一下旧铃/)
-  assert.equal(member(resumed.team, 'b2').resting, true)
-  assert.equal(member(resumed.team, 'b3').resting, true)
+  await waitForBranchReview(restored.team, 'b1')
+  assert.equal(branch(restored.team, 'b1').conclusion, 'passed')
 })
 
 test('starting the team after a locked rollback resumes the same round and hands back its existing feedback', async t => {

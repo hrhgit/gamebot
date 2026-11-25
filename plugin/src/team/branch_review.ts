@@ -1,3 +1,6 @@
+/*
+ * 校验支线提交与结论，准备隔离的试玩快照。
+ */
 import { createHash } from 'node:crypto'
 import { createReadStream } from 'node:fs'
 import { copyFile, lstat, mkdir, readFile, readdir, realpath, rm, writeFile } from 'node:fs/promises'
@@ -17,7 +20,7 @@ export function cleanSubmission(input: BranchSubmission): BranchSubmission | und
   const { involves, classification: legacy } = splitInvolves(input.involves.trim())
   const hasFields = ['length', 'route', 'pacing', 'aftermath'].some(key => Object.hasOwn(input, key))
   const classification = hasFields ? readClassification(input) : legacy
-  if (hasFields && !classification) return
+  if (!classification) return
   const impact = input.impact?.trim()
   if (!entry || !involves || !BRANCH_DESTINATIONS.includes(destination) || (destination !== '独立' && !impact)) return
   return { entry, destination, involves, ...classification, ...(destination !== '独立' ? { impact } : {}) }

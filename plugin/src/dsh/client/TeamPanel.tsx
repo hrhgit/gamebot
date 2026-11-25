@@ -1,3 +1,6 @@
+/*
+ * 显示成员分工、支线试玩、审查进度和队伍配置。
+ */
 import { useCallback, useEffect, useId, useRef, useState, type CSSProperties } from 'react'
 import type { ModelRoute, ModelView, PoolModel } from '../../team/pool.ts'
 import type { RoleModelKey, RoleModelSettings } from '../../team/role_models.ts'
@@ -187,7 +190,7 @@ function ModelPoolPanel({ models, teamDir, save }: { models: ModelView[]; teamDi
       <h2 style={{ ...styles.section, margin: 0 }}>成员模型池</h2>
       <button style={styles.small} disabled={saving || editing !== undefined} onClick={() => setEditing('new')}>添加模型</button>
     </div>
-    <p style={{ ...styles.dim, fontSize: 12, margin: '4px 0 8px' }}>成员和分身优先使用排在最前的可用模型。</p>
+    <p style={{ ...styles.dim, fontSize: 12, margin: '4px 0 8px' }}>成员优先使用排在最前的可用模型。</p>
     {models.length === 0 && <div style={styles.dim}>当前没有模型。</div>}
     {models.map((entry, index) => {
       const id = JSON.stringify([entry.provider, entry.model])
@@ -337,31 +340,35 @@ export function TeamPanel() {
     {state.settings && <ModelPoolPanel key={`pool:${state.settings.teamDir}`} teamDir={state.settings.teamDir} models={state.settings.agentPool} save={saveModels} />}
 
     {state.members.length === 0 && <div style={{ ...styles.dim, marginTop: 16 }}>队伍还没有成员。点“启动”后会建立最初的几个成员。</div>}
-    {([false, true] as const).map(isFork => {
-      const members = state.members.filter(member => member.isFork === isFork)
-      if (!members.length) return null
-      return <section key={String(isFork)}>
-      <h2 style={styles.section}>{isFork ? '分身' : '成员'}</h2>
+    {state.members.length > 0 && <section>
+      <h2 style={styles.section}>成员</h2>
       <div style={styles.cards}>
-      {members.map(member => {
-        const submitted = state.queue.find(entry => entry.kind === 'branchReview' && entry.memberId === member.id)
-        return <div key={member.id} style={styles.card}>
-        <div style={{ display: 'flex', alignItems: 'baseline', gap: 8 }}>
-          <span style={styles.name}>{member.id}</span>
-          <span style={member.state === 'working' && !member.waitingFor && !submitted ? undefined : styles.dim}>{member.resting ? '待机' : submitted ? (submitted.active ? '支线验收中' : '支线等待验收') : member.waitingFor ? `在等 ${member.waitingFor === 'all' ? '任何人' : member.waitingFor} 回话` : STATE[member.state]}</span>
-          <button style={{ ...styles.small, marginLeft: 'auto' }} onClick={() => void look(member.id)}>看</button>
+        {state.members.map(member => <div key={member.id} style={styles.card}>
+          <div style={{ display: 'flex', alignItems: 'baseline', gap: 8 }}>
+            <span style={styles.name}>{member.id}</span>
+            <span style={member.state === 'working' && !member.waitingFor ? undefined : styles.dim}>{member.waitingFor ? `在等 ${member.waitingFor === 'all' ? '任何人' : member.waitingFor} 回话` : STATE[member.state]}</span>
+            <button style={{ ...styles.small, marginLeft: 'auto' }} onClick={() => void look(member.id)}>看</button>
+          </div>
+          <div style={{ ...styles.dim, fontSize: 12, overflowWrap: 'anywhere' }}>{member.model ? `${member.provider} / ${member.model}` : '还没有分配模型'}</div>
+          {member.character && <div style={{ overflowWrap: 'anywhere' }}>负责人物：{member.character}</div>}
+          <div style={{ margin: '6px 0', overflowWrap: 'anywhere' }}>{member.headline || <span style={styles.dim}>还没有可说的进展</span>}</div>
+          {member.last && <div style={{ ...styles.dim, fontSize: 12, overflowWrap: 'anywhere' }}>最近：{member.last}</div>}
+          {member.error && <div style={{ ...styles.error, fontSize: 12, overflowWrap: 'anywhere' }}>上一次出错：{member.error}</div>}
+        </div>)}
+      </div>
+    </section>}
+
+    {state.branches.length > 0 && <section>
+      <h2 style={styles.section}>支线试玩</h2>
+      {state.branches.map(branch => {
+        const job = state.queue.find(entry => entry.branchId === branch.id)
+        const label = job ? (job.active ? '验收中' : '等待验收')
+          : branch.conclusion === 'passed' ? '通过' : branch.conclusion === 'failed' ? '未通过' : '没查成'
+        return <div key={branch.id} style={{ overflowWrap: 'anywhere' }}>
+          {branch.id} · {branch.title} · <span style={styles.dim}>{branch.memberId} · {label}</span>
         </div>
-        <div style={{ ...styles.dim, fontSize: 12, overflowWrap: 'anywhere' }}>{member.model ? `${member.provider} / ${member.model}` : '还没有分配模型'}</div>
-        {member.branch && <div style={{ overflowWrap: 'anywhere' }}>{member.parent} 的分身 · {member.branch.brief}</div>}
-        <div style={{ margin: '6px 0', overflowWrap: 'anywhere' }}>{member.headline || <span style={styles.dim}>还没有可说的进展</span>}</div>
-        {member.branchConclusion === 'unavailable' && !submitted && <div style={styles.dim}>这条支线没查成，本次未确认走完。</div>}
-        {member.last && <div style={{ ...styles.dim, fontSize: 12, overflowWrap: 'anywhere' }}>最近：{member.last}</div>}
-        {member.error && <div style={{ ...styles.error, fontSize: 12, overflowWrap: 'anywhere' }}>上一次出错：{member.error}</div>}
-      </div>
       })}
-      </div>
-      </section>
-    })}
+    </section>}
 
     {looking && <>
       <div style={styles.section}>{looking.id} 在做什么 <button style={styles.small} onClick={() => void look(looking.id)}>刷新</button> <button style={styles.small} onClick={() => setLooking(undefined)}>收起</button></div>
@@ -371,7 +378,7 @@ export function TeamPanel() {
     <div style={styles.section}>对队伍说话</div>
     <div style={{ display: 'flex', gap: 8, alignItems: 'flex-start', flexWrap: 'wrap' }}>
       <select style={styles.field} value={to} onChange={event => setTo(event.target.value)}>
-        <option value="all">全队广播（跳过休眠成员）</option>
+        <option value="all">全队广播</option>
         {state.members.map(member => <option key={member.id} value={member.id}>{member.id}</option>)}
       </select>
       <textarea style={{ ...styles.field, flex: '1 1 320px', minHeight: 60, resize: 'vertical' }} value={draft} placeholder="正在工作的成员会在下一步之前看到；停着的会被叫起。" onChange={event => setDraft(event.target.value)} />

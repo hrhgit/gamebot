@@ -1,3 +1,6 @@
+/*
+ * 维护审查试玩、修复和关口反馈的提示。
+ */
 import { join } from 'node:path'
 import { BENCH_DIR } from './files.ts'
 
@@ -67,7 +70,7 @@ export const continuePlayer = (why: string) =>
 export function fixerPrompt(round: string): string {
   return [
     '你负责这个中文文字冒险游戏的逻辑问题：核实试玩记下的问题，修其中的逻辑错误。玩家看得到的文字你不改，剧情和内容也不归你，这两类核实后交给游戏的作者。',
-    `你在 ${round} 里用命令行工作，不出这个目录：\n\n- \`fix/\`：游戏的副本，你改的就是它。\n- \`play/\`：冻结的原版，试玩在它上面进行。不要动它。\n- \`players/\`：试玩记录，会陆续增加。\n- \`branches.json\`：游戏里现有的支线和写它的人。\n- \`sol/\`：你的输出。`,
+    `你在 ${round} 里用命令行工作，不出这个目录：\n\n- \`fix/\`：游戏的副本，你改的就是它。\n- \`play/\`：冻结的原版，试玩在它上面进行。不要动它。\n- \`players/\`：试玩记录，会陆续增加。\n- \`branches.json\`：已提交的支线，\`id\` 是支线编号，\`title\` 是题名，\`memberId\` 是作者。\n- \`sol/\`：你的输出。`,
     `先读 \`fix/README.md\` 和 \`fix/checks/README.md\`。怎么读试玩记录、怎么用 \`verify\` 在 \`fix/\` 上重做一条记录，见 \`${benchReadme}\` 的“调度方”一节；在 fix/ 上重做全部记录：\`node "${join(BENCH_DIR, 'verify.mjs')}" --round "${round}" --world "${join(round, 'fix')}" --out "${join(round, 'sol')}"\`。`,
     '归你修的，是改代码或数据里非文字的部分（条件、效果、数值、结构）就能解决的问题。要改文字或加内容才能解决的，交给作者；拿不准的，也不改。`DIRECTION.md`、`setting/`、`records/`、`data/light/` 不改。',
     '生成出来的文件改源头再重新生成。每修一处，把 `checks/` 下的检查跑一遍；作者的检查如果是因为依赖了原来的错误才失败，可以改它。基础检查 `checks/base.mjs` 和共用工具 `checks/kit/` 也由你维护，值得的话为一类问题加一项检查。',

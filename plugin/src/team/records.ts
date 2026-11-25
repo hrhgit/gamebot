@@ -1,3 +1,6 @@
+/*
+ * 维护成员记录、决定索引和自动生成的支线清单。
+ */
 import { existsSync, mkdirSync, readFileSync, readdirSync, renameSync, statSync, writeFileSync } from 'node:fs'
 import { basename, join } from 'node:path'
 import { readClassification, splitInvolves } from './branch_classification.ts'
@@ -107,8 +110,7 @@ export class Records {
   /** Every decision, oldest first, as of the last scan. */
   list(): readonly Entry[] { return this.entries }
 
-  writeBranches(branches: readonly BranchRecord[]): void {
-    const state = { writing: '在写', resting: '待机', woken: '被叫起', failed: '没过审', unavailable: '没查成' }
+  writeBranches(branches: readonly BranchRecord[], pending: ReadonlySet<string>): void {
     const conclusion = { passed: '通过', failed: '未通过', unavailable: '没查成（本次未确认走完）' }
     const cell = (value?: string) => (value?.trim() || '—').replace(/\r?\n/g, ' ').replace(/\|/g, '\\|')
     const backfillFile = this.path('records/branch-classifications.json')
@@ -119,15 +121,15 @@ export class Records {
       const { involves, classification: legacy } = splitInvolves(submission?.involves ?? '')
       const prior = backfill[branch.id]
       const form = readClassification(submission) ?? legacy
-        ?? (prior?.title && branch.brief.includes(prior.title) ? readClassification(prior) : undefined)
+        ?? (prior?.title && branch.title.includes(prior.title) ? readClassification(prior) : undefined)
       return [
-        branch.id, branch.memberId, branch.parent, branch.brief, form?.length ?? '待登记', form?.route ?? '待登记',
+        branch.id, branch.memberId, branch.title, form?.length ?? '待登记', form?.route ?? '待登记',
         form?.pacing ?? '待登记', form?.aftermath ?? '待登记', submission?.destination,
-        submission?.entry, submission?.impact, involves, state[branch.state],
+        submission?.entry, submission?.impact, involves, pending.has(branch.id) ? '待验收' : branch.conclusion && conclusion[branch.conclusion],
         [branch.conclusion && conclusion[branch.conclusion], branch.verdict?.notes].filter(Boolean).join(' · '),
       ]
     })
-    const columns = ['编号', '分身', '来自', '支线', '长度', '走法', '分段方式', '收场后的回响', '去向', '入口', '影响或结局', '涉及', '状态', '最近一次结论']
+    const columns = ['编号', '作者', '支线', '长度', '走法', '分段方式', '收场后的回响', '去向', '入口', '影响或结局', '涉及', '状态', '最近一次结论']
     mkdirSync(this.path('records'), { recursive: true })
     this.writeGenerated('records/branches.md', [
       '# 支线清单', '', '这个文件是自动生成的，改它不会留下。', '',
