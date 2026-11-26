@@ -1,5 +1,5 @@
 /*
- * 维护成员记录、决定索引和自动生成的支线清单。
+ * 维护成员记录、决定索引、当前决定文件问题和自动生成的支线清单。
  */
 import { existsSync, lstatSync, mkdirSync, readFileSync, readdirSync, renameSync, statSync, writeFileSync } from 'node:fs'
 import { randomUUID } from 'node:crypto'
@@ -27,10 +27,10 @@ export interface Entry {
   replaces: string[]
 }
 
-/** A problem worth telling a member about, once. */
+/** A decision file problem and the members it concerns. */
 export interface Problem {
   key: string
-  /** The members to tell. */
+  /** The affected members. */
   to: string[]
   text: string
 }
@@ -83,17 +83,22 @@ export class Records {
   private readonly workDir: string
   private readonly statePath: string
   private seen = new Map<string, Seen>()
-  private stamp = ''
+  private absent = new Map<string, Seen>()
+  private stamp: string | undefined
   private reported = new Set<string>()
   private entries: Entry[] = []
+  private problems: Problem[] = []
 
   /** `stateDir` keeps what has been seen, so a disappearance is noticed across restarts. */
   constructor(workDir: string, stateDir: string) {
     this.workDir = workDir
     this.statePath = join(stateDir, 'records.json')
     try {
-      const saved = JSON.parse(readFileSync(this.statePath, 'utf8')) as { seen?: Record<string, Seen>; reported?: string[] }
+      const saved = JSON.parse(readFileSync(this.statePath, 'utf8')) as {
+        seen?: Record<string, Seen>; absent?: Record<string, Seen>; reported?: string[]
+      }
       this.seen = new Map(Object.entries(saved.seen ?? {}))
+      this.absent = new Map(Object.entries(saved.absent ?? {}))
       this.reported = new Set(saved.reported ?? [])
     } catch { /* first run */ }
   }
@@ -197,16 +202,14 @@ export class Records {
 
   /**
    * Reads the decision files if any of them changed since the last look, rewrites the index when it differs, and returns
-   * the problems not reported before. Cheap when nothing changed: only the files' sizes and times are read.
+   * new problems for the log. Keeps all current problems available for a member's next check.
    */
   scan(members: readonly string[]): Problem[] {
     const dir = this.path(DECISIONS_DIR)
-    if (!existsSync(dir)) return []
-    const files = readdirSync(dir).filter(name => name.endsWith('.md')).sort()
+    const files = existsSync(dir) ? readdirSync(dir).filter(name => name.endsWith('.md')).sort() : []
     const stamp = files.map(name => { const info = statSync(join(dir, name)); return `${name}:${info.size}:${info.mtimeMs}` }).join('|')
     // Nothing new in the decisions: only put the index back if somebody changed or removed it.
-    if (stamp === this.stamp) { this.writeIndex(); return [] }
-    this.stamp = stamp
+    if (stamp === this.stamp) { if (existsSync(this.path('records'))) this.writeIndex(); return [] }
 
     const now = localTime(new Date())
     const found: Entry[] = []
@@ -269,8 +272,12 @@ export class Records {
     const ids = new Set(found.map(entry => entry.id))
     for (const [id, was] of this.seen) {
       if (ids.has(id)) continue
-      problems.push({ key: `gone:${id}:${was.firstSeen}`, to: [id.split('-')[0]!], text: `决定 ${id}「${was.title}」不见了，它之前在 ${was.file}。如果是有意删掉的就不用管；如果不是，可能是哪次整段改写时丢了。` })
+      this.absent.set(id, was)
       this.seen.delete(id)
+    }
+    for (const [id, was] of this.absent) {
+      if (ids.has(id)) this.absent.delete(id)
+      else problems.push({ key: `gone:${id}:${was.firstSeen}`, to: [id.split('-')[0]!], text: `决定 ${id}「${was.title}」不见了，它之前在 ${was.file}。如果是有意删掉的就不用管；如果不是，可能是哪次整段改写时丢了。` })
     }
     for (const entry of found) if (!this.seen.has(entry.id)) this.seen.set(entry.id, { file: entry.file, title: entry.title, firstSeen: entry.time })
     for (const entry of found) { const seen = this.seen.get(entry.id)!; seen.file = entry.file; seen.title = entry.title }
@@ -283,12 +290,18 @@ export class Records {
     }
     const fresh = problems.filter(problem => !this.reported.has(problem.key))
     for (const problem of fresh) this.reported.add(problem.key)
-    for (const problem of fresh) problem.to = problem.to.filter(id => members.includes(id))
 
     this.entries = found.sort((a, b) => a.time.localeCompare(b.time) || a.owner.localeCompare(b.owner) || Number(a.id.split('-')[1]) - Number(b.id.split('-')[1]))
-    this.writeIndex()
+    if (existsSync(this.path('records'))) this.writeIndex()
+    this.stamp = stamp
+    this.problems = problems
     this.save()
-    return fresh.filter(problem => problem.to.length > 0)
+    return fresh.map(problem => ({ ...problem, to: problem.to.filter(id => members.includes(id)) }))
+      .filter(problem => problem.to.length > 0)
+  }
+
+  problemsFor(memberId: string): string[] {
+    return this.problems.filter(problem => problem.to.includes(memberId)).map(problem => problem.text)
   }
 
   private writeIndex(): void {
@@ -319,7 +332,9 @@ export class Records {
   private save(): void {
     try {
       const temporary = `${this.statePath}.tmp`
-      writeFileSync(temporary, JSON.stringify({ seen: Object.fromEntries(this.seen), reported: [...this.reported] }, null, 2))
+      writeFileSync(temporary, JSON.stringify({
+        seen: Object.fromEntries(this.seen), absent: Object.fromEntries(this.absent), reported: [...this.reported],
+      }, null, 2))
       renameSync(temporary, this.statePath)
     } catch { /* only costs a repeated or missed notice */ }
   }

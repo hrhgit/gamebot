@@ -463,7 +463,7 @@ test('dsh adapter invites an independent member and isolates its branch reviewer
   assert.ok(actions.includes(`dispose:${reviewerId}`))
   assert.equal(await submit.execute({ branchId: 'b1', title: '渡口的旧铃', startId: 'dock', proofId: 'finish', blockId: 'branch:dock',
     entry: '去渡口', destination: '独立', involves: '船夫', length: '短支线', route: '单线到底', pacing: '一次处理完', aftermath: '当场收束',
-  }, { agent: peer.agent, signal } as ToolRunContext), BRANCH_TEXT.submitted('b1'))
+  }, { agent: peer.agent, signal } as ToolRunContext), BRANCH_TEXT.submitted('b1', false))
   for (let index = 0; index < 400 && team.status().queue.length; index++) await sleep(5)
   const approved = team.status().branches.find(row => row.id === 'b1')!
   const recheck = readFileSync(join(dir, 'branch-reviews/b1/2/transcript.txt'), 'utf8')

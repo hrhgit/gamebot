@@ -1,5 +1,5 @@
 /*
- * 验证后台试玩与创作并行、成员唤醒及支线验收恢复与通知。
+ * 验证后台试玩与创作并行、成员唤醒、支线提交反馈与验收恢复。
  */
 import assert from 'node:assert/strict'
 import fsPromises from 'node:fs/promises'
@@ -563,9 +563,40 @@ test('unclear attribution pauses individual wake counting even when history repl
 })
 
 async function submitAndReview(team: Team, author: string, id = 'b1', input: BranchSubmission & { title: string; branchId?: string } = submission) {
-  assert.equal(team.submitBranch(author, input, signal()), BRANCH_TEXT.submitted(id))
+  assert.equal(team.submitBranch(author, input, signal()), BRANCH_TEXT.submitted(id, !input.branchId))
   await waitForBranchReview(team, id)
 }
+
+test('LIGHT feedback is returned to the first submitter while review starts, and is absent on resubmission', async t => {
+  const f = fixture(t, { initialAgents: 2, maxAwake: 3 })
+  const { team, host } = f.start()
+  await team.start()
+  const release = Promise.withResolvers<void>()
+  t.after(() => release.resolve())
+  host.review = async request => { await release.promise; finish(request, fail) }
+  const returned = team.submitBranch('a1', submission, signal())
+  assert.match(returned, /LIGHT[\s\S]*data\/light\/[\s\S]*角色的话和反应[\s\S]*按原编号重交/)
+  await until(() => host.requests.length === 1 && team.status().queue.some(row => row.active))
+  assert.ok(!host.delivered.some(([, text]) => text.includes('data/light/')))
+  release.resolve()
+  await waitForBranchReview(team, 'b1')
+  assert.equal(branch(team, 'b1').conclusion, 'failed')
+  const retry = team.submitBranch('a1', { ...submission, branchId: 'b1' }, signal())
+  assert.match(retry, /支线 b1 已提交/)
+  assert.doesNotMatch(retry, /LIGHT|data\/light\//)
+  await waitForBranchReview(team, 'b1')
+  assert.equal(host.requests.length, 2)
+})
+
+test('the config validator accepts the retired LIGHT key without declaring an option for it', () => {
+  const result = Config['~standard'].validate({ lightEveryRules: 500, maxRules: 12 })
+  assert.ok(!('then' in result))
+  assert.equal(result.issues, undefined)
+  assert.ok(result.value && typeof result.value === 'object' && 'maxRules' in result.value)
+  assert.equal(result.value.maxRules, 12)
+  assert.ok(Config.dict)
+  assert.ok(!Object.hasOwn(Config.dict, 'lightEveryRules'))
+})
 
 test('branch reviewer configuration is optional and supports a provider, model and effort', () => {
   assert.equal(DEFAULT_TEAM_OPTIONS.maxTeamAuthors, 50)
@@ -1034,7 +1065,7 @@ test('an interrupted review reuses its number after restart and does not count a
     await hold(request.signal).catch(() => {})
   }
   const resend = { ...submission, branchId: 'b1', responses: { h1: { text: '已改', startId: 'dock' } } }
-  assert.equal(first.team.submitBranch('a1', resend, signal()), BRANCH_TEXT.submitted('b1'))
+  assert.equal(first.team.submitBranch('a1', resend, signal()), BRANCH_TEXT.submitted('b1', false))
   await until(() => first.host.requests.length === 2)
   assert.equal(first.host.requests[1]!.attempt, 2)
   assert.equal(f.saved().branches[0].attempts, 1)

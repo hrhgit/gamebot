@@ -42,7 +42,6 @@ export const Config = z.object({
   initialAgents: z.number().default(DEFAULT_TEAM_OPTIONS.initialAgents).description('队伍第一次启动时的成员数'),
   waitMaxMinutes: z.number().default(DEFAULT_TEAM_OPTIONS.waitMaxMinutes).description('成员用 team_wait 等别人回话时最多等多少分钟'),
   maxRules: z.natural().default(DEFAULT_TEAM_OPTIONS.maxRules).description('有效规则达到多少条时停止队伍，种子示例不计；0 表示不限'),
-  lightEveryRules: z.natural().default(DEFAULT_TEAM_OPTIONS.lightEveryRules).description('有效规则每多出这么多条，提醒成员对照一次 LIGHT；0 表示不提醒'),
   reviewEveryBranches: z.natural().default(DEFAULT_TEAM_OPTIONS.reviewEveryBranches).description('第一条支线通过后，每新增多少条首次通过的支线再自动审查，0 表示关闭自动审查'),
   reviewParallel: z.natural().min(1).default(DEFAULT_REVIEW_OPTIONS.reviewParallel).description('同时运行的试玩会话上限'),
   reviewMaxPlayers: z.natural().default(DEFAULT_REVIEW_OPTIONS.reviewMaxPlayers).description('一轮累计派发的试玩会话上限，0 为不限'),
@@ -136,7 +135,7 @@ export async function apply(ctx: Context, config: Config): Promise<void> {
     permission: config.permission, hiddenTools: config.hiddenTools, workspaceTitle: 'gamebot 世界', callTimeoutMs: config.callTimeoutMs, maxTokens: config.maxTokens,
   }, {
     dir: teamDir, workDir, initialAgents: config.initialAgents, waitMaxMinutes: config.waitMaxMinutes,
-    maxRules: config.maxRules, lightEveryRules: config.lightEveryRules, maxHours: config.maxHours, stallMinutes: config.stallMinutes,
+    maxRules: config.maxRules, maxHours: config.maxHours, stallMinutes: config.stallMinutes,
     nudgeSeconds: config.nudgeSeconds, nudgeMaxSeconds: config.nudgeMaxSeconds, digestChars: config.digestChars,
     keepLines: DEFAULT_TEAM_OPTIONS.keepLines, maxSamples: DEFAULT_TEAM_OPTIONS.maxSamples,
     reviewEveryBranches: config.reviewEveryBranches, maintainer: config.maintainer,

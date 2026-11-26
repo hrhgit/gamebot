@@ -1,5 +1,5 @@
 /*
- * 验证大纲查询、读写和手写关系变更后的负责人通知。
+ * 验证大纲查询以及读写、手写关系变更的跨成员通知。
  */
 import assert from 'node:assert/strict'
 import { mkdtempSync, rmSync } from 'node:fs'
@@ -47,6 +47,22 @@ test('a late target and a changed bone notify dependents, unrelated writes stay 
   assert.deepEqual(outlineNotices(after, { ...after, blocks: [{ ...a, writes: ['fact:unrelated'] }, b] }), [])
   const changed = { ...b, owner: 'a3', bones: { ...b.bones, turn: '改走岸边' } }
   assert.match(outlineNotices(after, { ...after, blocks: [a, changed] })[0]!.text, /a2 换成 a3/)
+})
+
+test('outline changes notify other members and omit both manual and data links between their own blocks', () => {
+  const source = block('branch:source', 'a1')
+  const own = { ...block('branch:own', 'a1'), reads: ['fact:open'] }
+  const other = { ...block('branch:other', 'a2'), reads: ['fact:open'] }
+  const before: OutlineGraph = { blocks: [source, own, other], dependencies: [] }
+  const changed = { ...source, writes: ['fact:open'], relations: [own, other].map(row => ({ type: '引出', to: row.id })) }
+  const after: OutlineGraph = { blocks: [changed, own, other], dependencies: [
+    { key: 'fact:open', initial: false, read: true, written: true, readers: [own.id, other.id], writers: [source.id] },
+  ] }
+  const notices = outlineNotices(before, after)
+  assert.deepEqual(notices.map(row => row.to), ['a2'])
+  assert.match(notices[0]!.text, /新增关系 引出/)
+  assert.match(notices[0]!.text, /新增写入 fact:open/)
+  assert.match(describeLinks(after, source.id), /branch:own/)
 })
 
 test('large relation lookups are bounded and continued with an offset', () => {

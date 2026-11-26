@@ -1,5 +1,5 @@
 /*
- * 验证基础检查、受限传输和支线预检的错误分类。
+ * 验证基础检查、主动查询、静默保存和支线预检的错误分类。
  */
 import assert from 'node:assert/strict'
 import { execFile, spawn } from 'node:child_process'
@@ -732,12 +732,12 @@ test('runtime supplements every absent canonical check without replacing checks 
   t.after(() => checks.dispose())
   const path = join(cwd, 'story/consequences.json')
   unlinkSync(path)
-  await checks.run(() => true, () => true)
+  await checks.run(() => true, () => {})
   assert.deepEqual(checks.summary?.failed, ['有影响的选择', '内容读写'])
   assert.equal(checks.summary?.total, 18)
   assert.equal(checks.summary?.counted, 3)
   writeJSON(path, [{ fact: 'refused_at_gate', about: '守卫记得你', check: 'checks/kit/selftest.mjs' }])
-  await checks.run(() => true, () => true)
+  await checks.run(() => true, () => {})
   assert.equal(checks.summary?.passed, 17)
   const recorded = JSON.parse(readFileSync(join(dir, 'checks.json'), 'utf8'))
   assert.deepEqual(recorded.base.checks.slice(0, rows.length), rows)
@@ -760,7 +760,7 @@ function teamFor({ cwd, dir, cleanups }: ReturnType<typeof world>, maxRules: num
   return { team, notices, halted }
 }
 
-test('manual checks run during generation and when stopped', async t => {
+test('manual checks report failures on request without injecting or waking members', async t => {
   const fixture = world(t)
   const { cwd, dir } = fixture
   api(cwd)
@@ -776,8 +776,7 @@ test('manual checks run during generation and when stopped', async t => {
   assert.equal(team.status().checks, null)
   await team.checkNow()
   assert.equal(team.status().checks?.passed, checkNames.length - 1)
-  assert.equal(notices.length, 1)
-  notices.length = 0
+  assert.deepEqual(notices, [])
   const entryCount = () => team.status().log.filter(line => line.includes('检查完成')).length
   const report = readFileSync(join(cwd, 'records/checks.md'), 'utf8')
   assert.match(report, /^<!-- 自动生成，改了会被覆盖 -->/)
@@ -787,20 +786,21 @@ test('manual checks run during generation and when stopped', async t => {
   writeFileSync(join(cwd, 'checks/local.mjs'), 'console.log("检查失败"); process.exitCode = 2')
   team.onModelRequest('a1')
   assert.equal(entryCount(), 1)
-  await team.checkNow()
+  const returned = await team.checkForMember('a1', new AbortController().signal)
   assert.equal(entryCount(), 2)
-  assert.match(notices[0], /^【系统】.*成员的检查有 1 项未通过/)
+  assert.match(returned, /成员检查 0\/1 项通过。\n未通过 local\.mjs。/)
+  assert.deepEqual(notices, [])
   await Promise.all([team.checkNow(), team.checkNow()])
   assert.equal(entryCount(), 3)
-  assert.equal(notices.length, 1)
+  assert.deepEqual(notices, [])
   team.stop()
   api(cwd, { badRule: true })
   team.onModelRequest('a1')
   assert.equal(entryCount(), 3)
   await team.checkNow()
   assert.equal(entryCount(), 4)
-  assert.equal(notices.length, 2)
-  assert.match(notices[1], /规则/)
+  assert.deepEqual(notices, [])
+  assert.ok(team.status().checks?.failed.includes('规则'))
   assert.equal(team.status().running, false)
   assert.equal(JSON.parse(readFileSync(join(dir, 'checks.json'), 'utf8')).members[0].code, 2)
 })
@@ -836,87 +836,8 @@ test('counted rules stop the team without giving members the limit', async t => 
   assert.equal(team.isRunning, false)
   assert.deepEqual(halted, ['a1'])
   assert.match(team.status().reason ?? '', /有效规则 2 条，达到上限 2 条/)
-  assert.equal(notices.length, 1)
-  assert.doesNotMatch(notices[0], /规则|上限|停止|停下/)
+  assert.deepEqual(notices, [])
   assert.doesNotMatch(readFileSync(join(cwd, 'records/checks.md'), 'utf8'), /上限|停止|停下/)
-})
-
-test('a clean check silences notices and clears deduplication for the same failure after a restart', async t => {
-  const fixture = world(t)
-  const { cwd, dir } = fixture
-  api(cwd, { mapMissing: true })
-  const first = teamFor(fixture, 0)
-  await first.team.start()
-  await first.team.checkNow()
-  assert.deepEqual(first.team.status().checks?.failed, ['地图', '内容读写'])
-  assert.match(first.notices[0]!, /地图/)
-  await first.team.checkNow()
-  assert.equal(first.notices.length, 1)
-
-  api(cwd)
-  await first.team.checkNow()
-  assert.equal(first.notices.length, 2)
-  assert.match(readFileSync(join(cwd, 'records/checks.md'), 'utf8'), /通过 · 地图/)
-  assert.ok(JSON.parse(readFileSync(join(dir, 'checks.json'), 'utf8')).notified)
-  first.team.dispose()
-
-  api(cwd, { mapMissing: true })
-  const restarted = teamFor(fixture, 0)
-  await restarted.team.start()
-  await restarted.team.checkNow()
-  assert.deepEqual(restarted.notices, first.notices.slice(0, 1))
-})
-
-test('member-check output changes do not repeat notices but a changed exit code does', async t => {
-  const fixture = world(t)
-  const { cwd } = fixture
-  api(cwd)
-  mkdirSync(join(cwd, 'checks'), { recursive: true })
-  const check = join(cwd, 'checks', 'local.mjs')
-  writeFileSync(check, 'console.log("第一次输出"); process.exitCode = 1')
-  const { team, notices } = teamFor(fixture, 0)
-  await team.start()
-  await team.checkNow()
-  assert.equal(notices.length, 1)
-  writeFileSync(check, 'console.log("第二次输出"); process.exitCode = 1')
-  await team.checkNow()
-  assert.match(readFileSync(join(cwd, 'records/checks.md'), 'utf8'), /第二次输出/)
-  assert.equal(notices.length, 1)
-  writeFileSync(check, 'console.log("第二次输出"); process.exitCode = 2')
-  await team.checkNow()
-  assert.equal(notices.length, 2)
-})
-
-test('each new multiple of lightEveryRules asks the members once to compare with LIGHT, also across restarts', async t => {
-  const fixture = world(t)
-  const { cwd, dir, cleanups } = fixture
-  api(cwd)
-  const delivered: string[] = []
-  const host: TeamHost = {
-    create: async id => id, revive: async () => true, state: () => 'idle',
-    deliver: (_member, text) => { delivered.push(text) }, note: () => {}, halt: () => {},
-  }
-  const make = () => {
-    const team = new Team({ ...DEFAULT_TEAM_OPTIONS, dir, workDir: cwd, initialAgents: 1, lightEveryRules: 2 }, host, {
-      summarize: async () => '', player: async () => '',
-    }, runTestProcess)
-    cleanups.push(() => team.dispose())
-    return team
-  }
-  const light = () => delivered.filter(text => text.includes('data/light/'))
-  const team = make()
-  await team.start()
-  await team.checkNow()
-  assert.equal(light().length, 1)
-  assert.match(light()[0]!, /^【系统】有效规则已经有 2 条了/)
-  assert.ok(team.status().log.some(line => line.includes('提醒成员对照 LIGHT')))
-  await team.checkNow()
-  assert.equal(light().length, 1)
-  team.dispose()
-  const again = make()
-  await again.start()
-  await again.checkNow()
-  assert.equal(light().length, 1)
 })
 
 test('sandbox adapter confines the checker, all API processes, the grammar and member checks', async t => {
@@ -1006,7 +927,7 @@ test('base JSON includes every problem past twenty, while the CLI and team repor
   }
   mkdirSync(dir, { recursive: true })
   const team = new TeamChecks({ ...DEFAULT_TEAM_OPTIONS, dir, workDir: play }, run)
-  await team.run(() => true, () => true)
+  await team.run(() => true, () => {})
   const markdown = readFileSync(join(play, 'records/checks.md'), 'utf8')
   assert.match(markdown, /broken exit 20/)
   assert.doesNotMatch(markdown, /broken exit 21/)

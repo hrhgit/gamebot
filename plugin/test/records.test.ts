@@ -1,5 +1,5 @@
 /*
- * 验证成员大纲、待修镜像和决定索引。
+ * 验证成员大纲、待修镜像、决定索引和主动检查返回的个人问题。
  */
 import assert from 'node:assert/strict'
 import { appendFileSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs'
@@ -91,9 +91,14 @@ test('a collision, a misplaced entry, a heading without a number and a lost entr
 
   // The same collision coming back after it was fixed is reported again; what was seen survives a restart.
   appendFileSync(decisions(work, 'a1'), '\n## a1-1 又一个甲\n')
-  const again = new Records(work, state).scan(['a1', 'a2'])
+  const restarted = new Records(work, state)
+  const again = restarted.scan(['a1', 'a2'])
   assert.equal(again.length, 1)
   assert.match(again[0]!.text, /a1-1 用了 2 次/)
+  assert.ok(restarted.problemsFor('a1').some(text => /a1-3「丁」不见了/.test(text)))
+  appendFileSync(decisions(work, 'a1'), '\n## a1-3 丁\n')
+  assert.deepEqual(restarted.scan(['a1', 'a2']), [])
+  assert.ok(!restarted.problemsFor('a1').some(text => /a1-3「丁」不见了/.test(text)))
 })
 
 class Host implements TeamHost {
@@ -101,26 +106,51 @@ class Host implements TeamHost {
   async create(id: string): Promise<string> { return `s-${id}` }
   async revive(): Promise<boolean> { return true }
   deliver(member: Member, text: string): void { this.delivered.push({ to: member.id, text }) }
-  note(): void {}
+  note(member: Member, text: string): void { this.delivered.push({ to: member.id, text }) }
   halt(): void {}
   state(): MemberState { return 'idle' }
 }
 const models: TeamModels = { summarize: async () => '当前：无', player: async () => '' }
 
-test('the team gives each member its files and tells the member concerned when its decisions need a look', async () => {
+test('team_check returns the caller’s decision problems until fixed, without proactive messages', async t => {
   const { dir, work } = fresh()
   const host = new Host()
-  const team = new Team({ ...DEFAULT_TEAM_OPTIONS, dir, workDir: work, nudgeSeconds: 3600, nudgeMaxSeconds: 7200 }, host, models)
+  const options = { ...DEFAULT_TEAM_OPTIONS, dir, workDir: work, nudgeSeconds: 3600, nudgeMaxSeconds: 7200 }
+  const check = async () => ({ code: 1, stdout: '', stderr: '', timedOut: false, truncated: false })
+  const team = new Team(options, host, models, check)
+  t.after(() => team.dispose())
   await team.start()
   for (const id of ['a1', 'a2', 'a3']) assert.match(readFileSync(decisions(work, id), 'utf8'), new RegExp(`${id} 的决定`))
   host.delivered.length = 0
-  appendFileSync(decisions(work, 'a2'), '\n## a2-1 甲\n\n## a2-1 乙\n')
+  appendFileSync(decisions(work, 'a2'), '\n## a2-1 甲\n\n## a2-1 乙\n\n## 没有编号的决定\n')
+  appendFileSync(decisions(work, 'a3'), '\n## 另一条没有编号的决定\n')
   team.onModelRequest('s-a1')
-  assert.equal(host.delivered.length, 1)
-  assert.equal(host.delivered[0]!.to, 'a2')
-  assert.match(host.delivered[0]!.text, /^【系统】records\/ 的决定文件有个地方要看一下：编号 a2-1 用了 2 次/)
-  team.onModelRequest('s-a2')
-  assert.equal(host.delivered.length, 1)
+  const scanLogs = () => team.status().log.filter(line => line.includes('records:'))
+  assert.equal(scanLogs().length, 3)
+  assert.deepEqual(host.delivered, [])
+  const report = (id: string) => team.checkForMember(id, t.signal)
+  assert.doesNotMatch(await report('a1'), /决定文件/)
+  const first = await report('a2')
+  assert.match(first, /\n\n决定文件有 2 处要看一下。\n- 编号 a2-1 用了 2 次/)
+  assert.match(first, /没有编号的决定/)
+  assert.doesNotMatch(first, /另一条没有编号的决定/)
+  assert.equal(await report('a2'), first)
+  assert.match(await report('a3'), /决定文件有 1 处[\s\S]*另一条没有编号的决定/)
+  writeFileSync(decisions(work, 'a2'), '# a2 的决定\n\n## a2-1 甲\n\n## a2-2 乙\n')
+  assert.doesNotMatch(await report('a2'), /决定文件/)
+  assert.equal(scanLogs().length, 3)
+  assert.deepEqual(host.delivered, [])
   assert.match(index(work), /- a2-1 甲/)
   team.dispose()
+
+  const path = join(dir, 'state.json')
+  const saved = JSON.parse(readFileSync(path, 'utf8'))
+  saved.outbox = [{ memberId: 'a3', text: '【系统】records/ 的决定文件有个地方要看一下：旧告警', wake: true }]
+  writeFileSync(path, JSON.stringify(saved))
+  const restartedHost = new Host()
+  const restarted = new Team(options, restartedHost, models, check)
+  t.after(() => restarted.dispose())
+  await restarted.start()
+  assert.ok(!restartedHost.delivered.some(row => row.text.includes('旧告警')))
+  assert.match(await restarted.checkForMember('a3', t.signal), /另一条没有编号的决定/)
 })

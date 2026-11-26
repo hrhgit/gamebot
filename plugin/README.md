@@ -75,7 +75,7 @@ Gamebot 是 dsh 插件。队伍成员在同一个工作目录里协作、制定�
 
 | 工具 | 作用 |
 |---|---|
-| `team_check` | 宿主在工作目录沙箱跑基础检查和成员检查，回传摘要。完整输出写入 `records/checks.md` |
+| `team_check` | 宿主在工作目录沙箱跑基础检查和成员检查，回传摘要和调用者的决定文件问题。完整检查输出写入 `records/checks.md` |
 | `team_list` | 看成员的分工、状态和当前进展 |
 | `team_look` | 看某个成员的工作：一份自动维护的摘要，加上最近几条还没进摘要的活动 |
 | `team_links` | 用 `block` 查相关大纲块、骨架、最近在写这些块的人和读写缺口。改块前先查 |
@@ -145,6 +145,8 @@ Gamebot 是 dsh 插件。队伍成员在同一个工作目录里协作、制定�
 
 `records/branches.md` 自动列出支线的题名、作者编号、分类、入口、去向、涉及对象和最近结论。用 `team_submit_branch` 提交时须填 `title`、`entry`、`startId`、`destination`（独立、以后影响主线、直接通向结局）、`involves`，以及按 `story/支线的长度与形式.md` 填写的 `length`、`route`、`pacing`、`aftermath`。去向为以后影响主线或直接通向结局时，还须填 `impact` 并和负责相关主线的成员商量。拓展共用世界观或地图前也先商量。首次提交自动分配 `bN` 编号。同一条线修改后带原 `branchId` 和完整资料再交。旧分类仍可按编号和题名回填到清单。
 
+每条支线首次提交时，`team_submit_branch` 的返回会提醒提交者对照 `data/light/`。验收照常安排。
+
 各成员为自己负责的分叉口[登记起点](seed/records/starts/README.md)，一条对应 `records/starts/<编号>.json`。可手写开局种子和有序选项，也可用 `node checks/kit/cli.mjs export` 导出后放进世界目录。支线的 `startId` 填入口文件的编号。验收前在快照重放，走不通直接退回，意见列出断点和当时选项。
 
 全队的支线验收按提交顺序等候，有空位时依次开局。多条线可以同时验收，结果按实际结束顺序送达。同一成员可同时提交多条，每个支线编号只能有一份在途提交。队列会存盘，试玩开始时取当时工作目录的副本。通过、退回和没查成都会发消息给作者，退回附试玩意见。作者离队后，结果照常登记，消息转交仍在队伍里的邀请人。没有可接收的邀请人时，日志会记下这次弃件。
@@ -189,11 +191,9 @@ Gamebot 是 dsh 插件。队伍成员在同一个工作目录里协作、制定�
 
 全量检查由面板手动触发。队伍启动后及日常运行中，每分钟只向游戏的 `api.mjs` 读取规则统计。面板的“跑一次检查”或 `POST /gamebot/api/team/check` 可手动发起一轮，接口返回 202，最新摘要可用 `GET /gamebot/api/team/state` 查看。同一时间只运行一轮检查。
 
-维护者可加强世界目录中的 `checks/base.mjs`，运行环境优先使用它。没有这份文件时，依次查找旧队伍目录和种子。世界版缺少任一标准检查时，用种子版补上对应结果。随后逐个运行工作目录 `checks/` 中除 `base.mjs` 以外的 `.mjs`。检查进程使用 dsh 的 `workspace-write` 沙箱。结果写到工作目录的 `records/checks.md` 和队伍目录的 `checks.json`，运行记录里留一行摘要。有未通过的项，且问题和上次通知不一样时，仍在队伍里的成员会收到一条【系统】消息。全过时只写结果，清空上次通知的记录，之后同样的问题再出现也会通知。检查失败只作提示。
+维护者可加强世界目录中的 `checks/base.mjs`，运行环境优先使用它。没有这份文件时，依次查找旧队伍目录和种子。世界版缺少任一标准检查时，用种子版补上对应结果。随后逐个运行工作目录 `checks/` 中除 `base.mjs` 以外的 `.mjs`。检查进程使用 dsh 的 `workspace-write` 沙箱。结果写到工作目录的 `records/checks.md` 和队伍目录的 `checks.json`，运行记录里留一行摘要。成员用 `team_check` 主动查看结果。
 
 `maxRules` 默认是 0。设为正数后，检查列出的有效规则达到该条数时，队伍会停止，种子自带的示例规则编号不计入。停止原因在面板和队伍运行记录里查看。
-
-`lightEveryRules` 默认是 0。设为正数后，检查列出的有效规则每越过它的一个新倍数（500、1000……），队伍就给每个成员发一条【系统】提醒，请他们停下来对照 `data/light/`，看自己写的地方、角色、对话和反应是否接近真人。每个倍数只提醒一次，记在 `state.json` 里，重启后不会重发；规则条数回落再涨回来也不重发。达到 `maxRules` 的那次检查不再提醒。
 
 ### 在哪里看
 
@@ -205,7 +205,7 @@ Gamebot 是 dsh 插件。队伍成员在同一个工作目录里协作、制定�
 ### 配置
 
 在 `~/.dsh/profiles/gamebot/cordis.patch.yml` 的 `dsh-gamebot-growth` 条目里。队伍的常用项：`autoStart`、`initialAgents`（3）、
-`waitMaxMinutes`（40）、`maxRules`（0，不限）、`lightEveryRules`（0，不提醒）、`maxHours`（0，不限）、`stallMinutes`（0，不按这个停）、`agentPool`、`agentProvider`、`agentModel`、`agentEffort`、`digestModel`（`hy4`）、`fallbackRestMinutes`（30）、`nudgeSeconds`、`nudgeMaxSeconds`、
+`waitMaxMinutes`（40）、`maxRules`（0，不限）、`maxHours`（0，不限）、`stallMinutes`（0，不按这个停）、`agentPool`、`agentProvider`、`agentModel`、`agentEffort`、`digestModel`（`hy4`）、`fallbackRestMinutes`（30）、`nudgeSeconds`、`nudgeMaxSeconds`、
 `digestChars`、`hiddenTools`、`workDir`、`teamDir`。全部配置项及说明见 `src/dsh/plugin.ts`。
 
 ### Windows 上的一点准备

@@ -246,8 +246,6 @@ export interface TeamOptions extends ReviewOptions {
   waitMaxMinutes: number
   /** Count of valid non-example rules that ends a run; 0 disables it. */
   maxRules: number
-  /** Each time the valid rule count passes another multiple of this, the members are asked to compare their work with LIGHT; 0 disables it. */
-  lightEveryRules: number
   /** Hours a run may last, counted from "start" across restarts of the program; 0 means no limit. */
   maxHours: number
   /** Minutes the work directory may go without any change before the run stops; 0 disables it. */
@@ -277,7 +275,7 @@ export interface TeamOptions extends ReviewOptions {
 
 export const DEFAULT_TEAM_OPTIONS: Omit<TeamOptions, 'dir' | 'workDir'> = {
   ...DEFAULT_REVIEW_OPTIONS,
-  initialAgents: 3, waitMaxMinutes: 40, maxRules: 0, lightEveryRules: 0, maxHours: 0, stallMinutes: 0,
+  initialAgents: 3, waitMaxMinutes: 40, maxRules: 0, maxHours: 0, stallMinutes: 0,
   nudgeSeconds: 15, nudgeMaxSeconds: 1200, digestChars: 6000, keepLines: 8, maxSamples: 8,
   maxPlaytestPlayers: 3, playtestParallel: 6, playtestMinutes: 25, playtestPerHour: 6,
   compactIdleMinutes: 30, compactMinutes: 10,

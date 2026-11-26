@@ -1,5 +1,5 @@
 /*
- * 维护成员协作规则、开场与唤醒提示、工具说明和支线验收与故障通知。
+ * 维护成员协作规则、工具反馈、唤醒提示及验收通知。
  */
 
 import type { BranchIssue, BranchSubmission, BranchVerdict, Line, TeamOptions } from './types.ts'
@@ -103,7 +103,8 @@ export const BRANCH_TEXT = {
   invalidSubmission: '写明题名、入口、有效的 startId、去向、涉及对象和四项分类。影响主线或通向结局的支线，还要写明影响或结局。',
   notOwned: '找不到你提交过的这个支线编号。请核对 records/branches.md。',
   pending: (id: string) => `支线 ${id} 已在等候或验收中。收到结论后可以再交。`,
-  submitted: (id: string) => `支线 ${id} 已提交。验收结果会发给你，可以继续做别的事。`,
+  submitted: (id: string, first = true) => `支线 ${id} 已提交。验收结果会发给你，可以继续做别的事。` +
+    (first ? '\n\n把刚交的这条支线和 LIGHT 对照一下。去 data/light/ 找处境相近的条目，看看角色的话和反应像不像真人。差得远的，改好后按原编号重交。' : ''),
 }
 
 export const BRANCH_DESTINATIONS = ['独立', '以后影响主线', '直接通向结局'] as const
@@ -112,17 +113,8 @@ export function nudge(): string {
   return `${SYSTEM_TAG}你停下来有一会儿了。可以接着做，大纲在 records/outlines/，共用设定在 records/story.json。`
 }
 
-export function recordsNotice(text: string): string {
-  return `${SYSTEM_TAG}records/ 的决定文件有个地方要看一下：${text}`
-}
-
-export function checksNotice(failed: string[], memberFailures: number, baseError: string | null): string {
-  const base = baseError ?? `基础检查有 ${failed.length} 项未通过${failed.length ? `（${failed.join('、')}）` : ''}`
-  return `${SYSTEM_TAG}${base}，成员的检查有 ${memberFailures} 项未通过。详细结果见 records/checks.md。`
-}
-
-export function lightNotice(rules: number): string {
-  return `${SYSTEM_TAG}有效规则已经有 ${rules} 条了，停下来对照一下 LIGHT：从 data/light/ 里找和你们最近写的地方、角色、对话、反应处境相近的条目，看自己写的东西是否真实，角色说的话、做出的反应是否接近真人在那种处境下会有的样子。差得远的就改。`
+export function recordsReport(problems: string[]): string {
+  return `决定文件有 ${problems.length} 处要看一下。\n${problems.map(text => '- ' + text).join('\n')}`
 }
 
 export const TOOL_TEXT = {

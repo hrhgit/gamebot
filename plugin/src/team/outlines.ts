@@ -1,5 +1,5 @@
 /*
- * 查大纲关系，比较读写和手写关系的变化，给受影响的块负责人生成通知。
+ * 查大纲关系，比较读写和手写关系的变化，通知受影响的其他成员。
  */
 import { readOutlines, type OutlineBlock, type OutlineGraph } from '../../seed/checks/lib/outlines.mjs'
 
@@ -63,7 +63,7 @@ export function outlineNotices(before: OutlineGraph, after: OutlineGraph): Array
   const notes = new Map<string, Set<string>>()
   const notify = (source: OutlineBlock, targetId: string, text: string) => {
     const target = next.get(targetId) ?? old.get(targetId)
-    if (!target || source.id === targetId) return
+    if (!target || source.id === targetId || source.owner === target.owner) return
     if (!notes.has(target.owner)) notes.set(target.owner, new Set())
     notes.get(target.owner)!.add(`${source.owner} 负责的 ${source.id} 有变化，涉及你的 ${targetId}：${text}。`)
   }

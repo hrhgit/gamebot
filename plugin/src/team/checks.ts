@@ -1,5 +1,5 @@
 /*
- * 运行基础检查、成员检查和规则统计。
+ * 运行基础检查、成员检查和规则统计，保存报告并提供主动查询结果。
  */
 import { createHash, randomUUID } from 'node:crypto'
 import { lstatSync, readFileSync } from 'node:fs'
@@ -85,7 +85,6 @@ export interface CheckSummary {
   counted: number | null
 }
 
-type SavedCheck = CheckResult & { notified: string | null }
 const missing = (error: unknown) => (error as NodeJS.ErrnoException).code === 'ENOENT'
 const dirEntries = (dir: string) => readdir(dir, { withFileTypes: true }).catch(error => { if (missing(error)) return []; throw error })
 
@@ -190,17 +189,6 @@ export function summarizeChecks(result: CheckResult): CheckSummary {
   }
 }
 
-function failureFingerprint(result: CheckResult): string | null {
-  const base = result.base?.checks.filter(check => !check.ok) ?? []
-  const members = result.members.filter(check => !check.ok)
-  if (!result.baseError && !base.length && !members.length) return null
-  return createHash('sha256').update(JSON.stringify([
-    result.baseError,
-    result.base ? base.map(check => [check.name, check.total, [...check.problems].sort()]) : undefined,
-    members.map(check => [check.file, check.ok, check.code]),
-  ])).digest('hex')
-}
-
 function markdown(result: CheckResult): string {
   const lines = ['<!-- 自动生成，改了会被覆盖 -->', '# 检查结果', '', '基础检查的格式和用法见 [base-checks.md](base-checks.md)。', '', `检查时间（UTC） ${result.at}`, '', '## 基础检查', '']
   if (result.baseError) lines.push(result.baseError)
@@ -244,7 +232,7 @@ async function replace(file: string, text: string): Promise<void> {
 }
 
 export class TeamChecks {
-  private saved: SavedCheck | undefined
+  private saved: CheckResult | undefined
   private active: { promise: Promise<void>; abort: AbortController } | undefined
   private disposed = false
   error: string | null = null
@@ -252,7 +240,7 @@ export class TeamChecks {
   constructor(options: TeamOptions, runProcess: RunCheckProcess) {
     this.options = options
     this.runProcess = runProcess
-    try { this.saved = JSON.parse(readFileSync(this.statePath, 'utf8')) as SavedCheck } catch { /* No previous run. */ }
+    try { this.saved = JSON.parse(readFileSync(this.statePath, 'utf8')) as CheckResult } catch { /* No previous run. */ }
   }
 
   private readonly options: TeamOptions
@@ -301,7 +289,7 @@ export class TeamChecks {
     this.active?.abort.abort()
   }
 
-  run(current: () => boolean, complete: (result: CheckResult, shouldNotify: boolean) => boolean): Promise<void> {
+  run(current: () => boolean, complete: (result: CheckResult) => void): Promise<void> {
     if (this.disposed || !current()) return Promise.resolve()
     if (this.active) {
       if (this.active.abort.signal.aborted) return this.active.promise.catch(() => {}).then(() => this.run(current, complete))
@@ -350,21 +338,13 @@ export class TeamChecks {
         }
       }
       const result = { at, base, baseError, members }
-      const signature = failureFingerprint(result)
-      const kept = this.saved?.notified ?? null
       signal.throwIfAborted()
       await replace(report, markdown(result))
       signal.throwIfAborted()
-      const next = { ...result, notified: signature === null ? null : kept }
-      await replace(this.statePath, JSON.stringify(next, null, 2))
+      await replace(this.statePath, JSON.stringify(result, null, 2))
       signal.throwIfAborted()
-      this.saved = next
-      signal.throwIfAborted()
-      if (!current()) return
-      if (complete(result, signature !== null && kept !== signature)) {
-        next.notified = signature
-        await replace(this.statePath, JSON.stringify(next, null, 2))
-      }
+      this.saved = result
+      if (current()) complete(result)
     })().catch(error => {
       if (abort.signal.aborted) return
       this.error = '保存或扫描检查结果失败，详见运行记录。'

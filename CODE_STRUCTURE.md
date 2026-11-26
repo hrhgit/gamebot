@@ -20,16 +20,16 @@
 
 ## 队伍调度
 
-- `plugin/src/team/checks.ts` 运行基础检查、成员检查和规则统计，为产出巡检计算排除协作记录的版本。
+- `plugin/src/team/checks.ts` 运行基础检查、成员检查和规则统计，保存报告与主动查询结果，并计算产出巡检版本。
 - `plugin/src/team/role_models.ts` 持久化并校验角色专用模型。
 - `plugin/src/team/branch_review.ts` 校验支线提交和硬伤，管理世界副本与可重放证据，并定义验收故障类型。
 - `plugin/src/team/playtest_prompt.ts` 维护成员试玩的目标和报告格式。
 - `plugin/src/team/playtests.ts` 调度成员试玩和登记开局，保存并回投报告，清理试玩副本。
-- `plugin/src/team/prompts.ts` 维护成员协作规则、开场与唤醒提示、工具说明和支线验收与故障通知。
-- `plugin/src/team/records.ts` 维护记录和已提交块清单，写入裁定范围并转交离队作者的样板材料。
-- `plugin/src/team/outlines.ts` 分页查询大纲关系，按实际变动的依赖通知负责人。
+- `plugin/src/team/prompts.ts` 维护成员协作规则、工具反馈、唤醒提示及验收通知，首次提交支线时附 LIGHT 对照提醒。
+- `plugin/src/team/records.ts` 维护记录、当前决定文件问题和已提交块清单，写入裁定范围并转交样板材料。
+- `plugin/src/team/outlines.ts` 分页查询大纲关系，按实际变动的依赖通知受影响的其他成员。
 - `plugin/src/team/precedents.ts` 追加裁定判例，并用单独元数据记录回执及合并关系。
-- `plugin/src/team/team.ts` 调度支线和成员争执，区分验收故障重试与内容通知，跟踪产出、唤醒和新人派发。
+- `plugin/src/team/team.ts` 调度支线和成员争执，返回提交与检查反馈，并管理产出、唤醒和新人派发。
 - `plugin/src/team/types.ts` 定义队伍状态、验收重试、调度请求及会话宿主接口。
 
 ## 面板与全队审查
@@ -73,7 +73,7 @@
 - `plugin/test/reader_kit.test.ts` 验证批量命令、独立结论、不可重放证据和试跑裁定。
 - `plugin/test/reader_lifecycle_fixture.ts` 模拟通用审读会话的完成、失败、取消和卸载。
 
-- `plugin/test/checks.test.ts` 验证基础检查、受限传输、登记路线和支线预检的错误分类。
+- `plugin/test/checks.test.ts` 验证基础检查、受限传输、主动查询、静默保存和支线预检的错误分类。
 - `plugin/test/fixtures/check_world.mjs` 提供可配置的基础检查测试世界。
 - `plugin/test/review.test.ts` 验证后台试玩调度、恢复、分叉和按责任分派反馈。
 - `plugin/test/review_fixture.test.ts` 用公开接口验证全局与分组派发、范围准备重试和待修回执。
@@ -84,7 +84,8 @@
 - `plugin/test/team_host.test.ts` 验证队伍 dsh 适配器、独立邀请、预检故障传递和试玩工具隔离。
 - `plugin/test/branch_review.test.ts` 验证分支审查快照一致性与玩家会话清理。
 - `plugin/test/playtests.test.ts` 验证成员试玩调度、结果交付、恢复及玩家会话的清理顺序。
-- `plugin/test/team_review.test.ts` 验证整体试玩、成员唤醒、验收恢复、故障通知和原编号重交。
-- `plugin/test/outlines.test.ts` 验证查块结果、依赖变更通知和队伍巡检。
+- `plugin/test/team_review.test.ts` 验证整体试玩、成员唤醒、支线提交反馈、旧配置兼容和验收恢复。
+- `plugin/test/outlines.test.ts` 验证查块结果、跨成员依赖变更通知和队伍巡检。
+- `plugin/test/records.test.ts` 验证大纲、待修镜像、决定索引和主动检查返回的个人问题。
 - `plugin/seed/checks/lib/production.mjs` 经基础检查入口读取产出，固定验收走法并批量复查已通过的收场。
 - `plugin/test/production_audit.test.ts` 用渡口样板验证统计与重放回归。

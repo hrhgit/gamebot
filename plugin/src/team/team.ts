@@ -1,5 +1,5 @@
 /*
- * 负责成员调度、唤醒、支线验收与故障通知，以及整体试玩反馈分发。
+ * 负责成员调度、唤醒、检查反馈、支线提交与验收和整体试玩反馈分发。
  */
 import { appendFileSync, existsSync, mkdirSync, readFileSync, renameSync, writeFileSync } from 'node:fs'
 import { basename, dirname, join, isAbsolute } from 'node:path'
@@ -10,9 +10,9 @@ import { advisoryOnly, archiveIncompleteReview, BranchContentError, BranchPrefli
 import { appendPrecedent, precedentGuide, type Precedent } from './precedents.ts'
 import { TeamChecks, productionFingerprint, productionVersions, summarizeChecks, workFingerprint, type CheckSummary, type RunCheckProcess } from './checks.ts'
 import {
-  BRANCH_TEXT, DIGEST_SYSTEM, SYSTEM_TAG, afterCompaction, branchArbitration, branchContentErrorNotice, branchRecheck, branchResult, branchReviewerPrompt, checksNotice, digestPrompt,
-  fromPeer, maintainerOpening, lightNotice, listRow, newcomerOpening, nudge, opening, PEER_TEXT, peerOpening,
-  recordsNotice, resumed, TOOL_TEXT, withSharedFilesReminder,
+  BRANCH_TEXT, DIGEST_SYSTEM, SYSTEM_TAG, afterCompaction, branchArbitration, branchContentErrorNotice, branchRecheck, branchResult, branchReviewerPrompt, digestPrompt,
+  fromPeer, maintainerOpening, listRow, newcomerOpening, nudge, opening, PEER_TEXT, peerOpening,
+  recordsReport, resumed, TOOL_TEXT, withSharedFilesReminder,
 } from './prompts.ts'
 import { TeamPlaytests } from './playtests.ts'
 import { Records } from './records.ts'
@@ -39,8 +39,6 @@ interface Saved {
   digests: Record<string, Digest>
   /** When the current run began, kept across restarts of the program so the time limit counts the whole run. */
   runStartedAt?: number | null
-  /** The last multiple of lightEveryRules the members were asked to compare against LIGHT for. */
-  lightMark?: number
   runId?: number
   review?: ReviewState
   nextBranch?: number
@@ -171,7 +169,6 @@ export class Team {
   private starting: Promise<void> | undefined
   private wasRunning = false
   private runStartedAt: number | null = null
-  private lightMark = 0
   private resumeStartedAt: number | null = null
   private lastPrint: string | null = null
   private lastChangeAt = 0
@@ -247,7 +244,6 @@ export class Team {
       this.wasRunning = saved.running
       this.runId = saved.runId ?? 0
       if (saved.running) this.resumeStartedAt = saved.runStartedAt ?? null
-      this.lightMark = saved.lightMark ?? 0
       if (saved.review?.version === 2) this.review = saved.review
       else if (saved.review) this.review.round = saved.review.round
       this.nextBranch = saved.nextBranch ?? 1
@@ -267,7 +263,9 @@ export class Team {
         }
         this.queue.push(job)
       }
-      this.outbox.push(...(saved.outbox ?? []).filter(delivery => delivery.memberId === MAINTAINER || /^a\d+$/.test(delivery.memberId)))
+      this.outbox.push(...(saved.outbox ?? []).filter(delivery =>
+        (delivery.memberId === MAINTAINER || /^a\d+$/.test(delivery.memberId)) &&
+        !delivery.text.startsWith(`${SYSTEM_TAG}records/ 的决定文件有`)))
       for (const branch of this.branches.values()) {
         if (!/^b\d+$/.test(branch.id) || !branch.verdict?.ruling || !Number.isSafeInteger(branch.attempts)) continue
         const root = join(options.dir, 'branch-reviews', branch.id, String(branch.attempts))
@@ -324,7 +322,7 @@ export class Team {
     const live = this.live()
     const saved: Saved = {
       members: live.map(runtime => runtime.member), next: this.next, running: this.running,
-      runStartedAt: this.runStartedAt, runId: this.runId, lightMark: this.lightMark,
+      runStartedAt: this.runStartedAt, runId: this.runId,
       review: this.review, nextBranch: this.nextBranch, branches: [...this.branches.values()], queue: this.queue, outbox: this.outbox,
       outlineGraph: this.outlineGraph,
       growth: this.growth,
@@ -581,57 +579,39 @@ export class Team {
     try { this.records.ensure(id) } catch (error) { this.log(`records for ${id} could not be created: ${error instanceof Error ? error.message : String(error)}`) }
   }
 
-  /** Looks at the decision files and tells the members concerned about collisions, misplaced or lost entries. */
+  /** Refresh decision problems and log new findings. */
   private checkRecords(): void {
     if ([...this.branches.values()].some(branch => branch.pendingIssues?.length)) this.writeBranches()
     let problems
     try { problems = this.records.scan(this.ids()) } catch (error) { this.log(`records check failed: ${error instanceof Error ? error.message : String(error)}`); return }
     for (const problem of problems) {
+      // Keep the existing log line for operators looking up decision problems.
       this.log(`records: ${problem.text} (told ${problem.to.join(', ')})`)
-      for (const id of problem.to) {
-        const runtime = this.find(id)
-        if (runtime) this.outbox.push({ memberId: runtime.member.id, text: recordsNotice(problem.text), wake: true })
-      }
     }
-    if (problems.length) { this.save(); this.drainQueue() }
   }
 
   private async refreshInitialRuleCount(): Promise<void> {
     await this.ruleCountJob
-    await this.refreshRuleCount(true)
+    await this.refreshRuleCount()
   }
 
-  private async refreshRuleCount(quiet = false): Promise<void> {
+  private async refreshRuleCount(): Promise<void> {
     if (!this.checks || this.checks.running || this.ruleCountJob || !this.generating) return
     const run = this.runId
     const job = this.checks.countRules(this.runAbort.signal).then(counted => {
       if (!this.current(run) || !this.generating) return
-      const reached = this.observeRuleCount(counted)
-      this.remindLight(counted, quiet, reached)
+      this.observeRuleCount(counted)
     })
     this.ruleCountJob = job
     try { await job } finally { this.ruleCountJob = undefined }
   }
 
-  private observeRuleCount(counted: number | null): boolean {
+  private observeRuleCount(counted: number | null): void {
     this.countedRules = counted
     const maxRules = this.options.maxRules
-    const reached = counted !== null && maxRules > 0 && counted >= maxRules
-    if (reached && this.running) {
+    if (counted !== null && maxRules > 0 && counted >= maxRules && this.running) {
       this.stopForRules(counted)
     }
-    return reached
-  }
-
-  private remindLight(counted: number | null, quiet: boolean, reached: boolean): void {
-    const every = this.options.lightEveryRules
-    if (counted === null || every <= 0 || quiet || !this.generating || reached) return
-    const mark = Math.floor(counted / every) * every
-    if (mark <= this.lightMark) return
-    this.lightMark = mark
-    this.save()
-    this.note(`规则 ${counted} 条，提醒成员对照 LIGHT`)
-    for (const runtime of this.live()) if (runtime.member.id !== MAINTAINER && !runtime.member.sleeping) this.host.deliver(runtime.member, lightNotice(counted))
   }
 
   async checkNow(): Promise<void> {
@@ -641,10 +621,15 @@ export class Team {
   }
 
   async checkForMember(by: string, signal: AbortSignal): Promise<string> {
-    if (!this.find(by) || !this.checks) return '工作目录检查不可用。'
+    const member = this.find(by)?.member
+    if (!member || !this.checks) return '工作目录检查不可用。'
     const run = this.runId
     await abortable(this.checkNow(), signal)
-    return this.current(run) ? this.checks.memberReport() : '队伍已切换运行，检查中断。'
+    if (!this.current(run)) return '队伍已切换运行，检查中断。'
+    this.checkRecords()
+    const problems = this.records.problemsFor(member.id)
+    const report = this.checks.memberReport()
+    return problems.length ? report + '\n\n' + recordsReport(problems) : report
   }
 
   private async runChecks(): Promise<CheckSummary | null> {
@@ -652,21 +637,12 @@ export class Team {
     const run = this.runId
     let summary: CheckSummary | null = null
     if (this.ruleCountJob) await this.ruleCountJob
-    await this.checks.run(() => this.current(run), (result, shouldNotify) => {
-      if (!this.current(run)) return false
+    await this.checks.run(() => this.current(run), result => {
+      if (!this.current(run)) return
       const checks = summary = summarizeChecks(result)
       const memberFailures = result.members.filter(check => !check.ok).length
       this.note(`检查完成｜${checks.baseError ?? `基础检查 ${checks.passed}/${checks.total} 项通过`}｜规则 ${checks.ruleCount ?? '未取得'} 条｜成员检查 ${memberFailures}/${result.members.length} 项未通过`)
-      const reached = this.observeRuleCount(checks.counted)
-      const targets = shouldNotify
-        ? this.live().filter(({ member }) => member.id !== MAINTAINER) : []
-      const notice = checksNotice(checks.failed, memberFailures, checks.baseError)
-      for (const runtime of targets) {
-        if (this.running && !reached) this.host.deliver(runtime.member, notice)
-        else this.host.note(runtime.member, notice)
-      }
-      this.remindLight(checks.counted, false, reached)
-      return targets.length > 0
+      this.observeRuleCount(checks.counted)
     })
     return this.current(run) ? summary : null
   }
@@ -1873,7 +1849,7 @@ export class Team {
     this.drainQueue()
     const involved = submission.involves.split(/[、，,；;\n]+/u).filter(value => value.trim())
     const oversized = involved.length > 8 || [...submission.involves].length > 120
-    return BRANCH_TEXT.submitted(branch.id) + (oversized ? '\n「涉及」范围较大。请核对这是否是一个冲突、最多两三位主要人物；主线整段请拆成几条。' : '')
+    return BRANCH_TEXT.submitted(branch.id, !previous) + (oversized ? '\n「涉及」范围较大。请核对这是否是一个冲突、最多两三位主要人物；主线整段请拆成几条。' : '')
   }
 
   private drainQueue(now = Date.now()): void {
