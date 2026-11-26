@@ -1,5 +1,5 @@
 /*
- * 负责队伍成员的 dsh 会话、预设、工具、模型分配、消息和卸载。
+ * 管理成员会话、工具、模型分配、消息与卸载，并转交验收环境故障。
  */
 import type { Context } from '@deepseek-ai/cordis'
 import type { Agent, AgentHandle } from '@deepseek-ai/dsh-agent'
@@ -23,7 +23,7 @@ import { MAINTAINER } from '../team/team.ts'
 import { openRoleModels } from '../team/role_models.ts'
 import { sandboxedChecks } from './check_runner.ts'
 import { prepareBranchEntry, runBranchArbiter, runBranchReviewer, verifyRoutes } from './branch_reviewer.ts'
-import { copyWorldSnapshot, validateBranchEvidence } from '../team/branch_review.ts'
+import { BranchReviewUnavailable, copyWorldSnapshot, validateBranchEvidence } from '../team/branch_review.ts'
 import { grantReviewWorkspace } from './grant_workspace.ts'
 import { compactMember } from './member_compaction.ts'
 import { equipMemberTools } from './member_tools.ts'
@@ -403,13 +403,17 @@ export async function mountTeam(ctx: Context, config: TeamHostConfig, options: T
     },
     async reviewBranch(request) {
       // These directories sit under team/, where the account only holds Modify.
-      const prepared = { ...request, prepare: grantReviewWorkspace }
+      const unavailable = (error: unknown): never => {
+        throw new BranchReviewUnavailable(error instanceof Error ? error.message : String(error), { cause: error })
+      }
+      const prepared = { ...request, prepare: (dir: string, signal: AbortSignal) =>
+        grantReviewWorkspace(dir, signal).catch(unavailable) }
       if (!await prepareBranchEntry(ctx, prepared)) return
-      await refreshModels()
+      await refreshModels().catch(unavailable)
       request.signal.throwIfAborted()
       const route = roleModels.read().models.branchReviewer ?? pool.available()[0]
-      if (!route) throw new Error('branch reviewer model unavailable')
-      await runBranchReviewer(ctx, { ...request, structure: prepared.structure }, route, config.agentEffort, fallback, config.executor)
+      if (!route) throw new BranchReviewUnavailable('branch reviewer model unavailable')
+      await runBranchReviewer(ctx, { ...request, structure: prepared.structure }, route, config.agentEffort, fallback, config.executor).catch(unavailable)
     },
     validateBranchEvidence: (author, submission) => validateBranchEvidence(options.workDir, author, submission),
     async recheckDiscussionRoute(route, signal, issue) {

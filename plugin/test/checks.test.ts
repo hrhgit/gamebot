@@ -1,5 +1,5 @@
 /*
- * 验证基础检查及其受限传输、规则计数和判定覆盖。
+ * 验证基础检查、受限传输和支线预检的错误分类。
  */
 import assert from 'node:assert/strict'
 import { execFile, spawn } from 'node:child_process'
@@ -175,6 +175,25 @@ test('the seed sample passes all base checks and submission preflight', async t 
   const { stdout: legacy } = await execute(process.execPath, [kit, 'preflight', cwd, '{"startId":"ferry"}'], { cwd: player })
   assert.deepEqual(JSON.parse(legacy), {})
 
+})
+
+test('preflight preserves errors from loading, route replay and malformed content', async t => {
+  const { cwd } = world(t)
+  cpSync(new URL('content/', seed), join(cwd, 'content'), { recursive: true })
+  cpSync(new URL('records/examples/sample/', seed), cwd, { recursive: true })
+  const api = join(cwd, 'api.mjs')
+  const original = readFileSync(api, 'utf8')
+  const kit = fileURLToPath(new URL('../seed/checks/kit/host.mjs', import.meta.url))
+  const preflight = () => execute(process.execPath, [kit, 'preflight', cwd,
+    JSON.stringify({ startId: 'ferry', proofId: 'ferry-proof', blockId: 'branch:ferry' })])
+  writeFileSync(api, "throw new Error('世界载入失败')")
+  await assert.rejects(preflight(), { code: 5, stderr: /世界载入失败/ })
+  writeFileSync(api, original.replace("if (op !== 'choose')", "if (choice === 'ask') throw new Error('渡口动作抛错')\n  if (op !== 'choose')"))
+  await assert.rejects(preflight(), { code: 5, stderr: /渡口动作抛错/ })
+  writeFileSync(api, original.replace("changes: [{ now: 'asked' }]", "changes: [{ now: 'asked' }, { move: 'player' }]"))
+  await assert.rejects(preflight(), { code: 5, stderr: 'move 缺少去向 to\n' })
+  writeFileSync(api, original.replace("if (op !== 'choose')", "if (choice === 'ask') throw Object.assign(new Error('接口超时'), { code: 'ETIMEDOUT' })\n  if (op !== 'choose')"))
+  await assert.rejects(preflight(), { code: 1, stderr: /接口超时/ })
 })
 
 test('content dependencies separate absence, default numbers, repeated variables and submitted blocks', async t => {

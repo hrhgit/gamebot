@@ -8,7 +8,7 @@
 - `plugin/src/dsh/free_reader.ts` 给三类审读挂载成员预设、私有临时目录和结论工具；支线和整体审读可在真实世界的记录目录留笔记。
 - `plugin/src/dsh/reader_answer.ts` 声明审读结论与讨论回复格式。
 - `plugin/src/dsh/reader_sessions.ts` 管理审读会话的一轮执行、取消及卸载。
-- `plugin/src/dsh/review_kit.ts` 在宿主沙箱和只读 Node 权限下执行批量检查。
+- `plugin/src/dsh/review_kit.ts` 在宿主沙箱和只读 Node 权限下执行批量检查，传递预检错误分类。
 - `plugin/src/dsh/check_runner.ts` 在沙箱内启动检查，转发基础检查 API 请求并收尾子进程。
 - `plugin/src/dsh/member_tools.ts` 注册成员的协作、宿主代跑检查、支线提交和试玩工具。
 - `plugin/src/dsh/owned_sessions.ts` 管理插件持有的会话句柄、预设组合、串行操作、冲突恢复和落盘卸载。
@@ -16,21 +16,21 @@
 - `plugin/src/dsh/review_host.ts` 管理后台试玩与只读整理会话的运行、恢复、工具权限和停止。
 - `plugin/src/dsh/playtest_player.ts` 把共用玩家输出写成成员试玩报告并清理临时会话。
 - `plugin/src/dsh/session_tools.ts` 将成员和玩家工具绑定到活跃会话。
-- `plugin/src/dsh/team_host.ts` 管理队伍成员和维护者的独立会话、权限、模型分配、消息与卸载。
+- `plugin/src/dsh/team_host.ts` 管理队伍成员和维护者的独立会话、权限、模型分配、消息与卸载，转交验收环境故障。
 
 ## 队伍调度
 
 - `plugin/src/team/checks.ts` 运行基础检查、成员检查和规则统计，为产出巡检计算排除协作记录的版本。
 - `plugin/src/team/role_models.ts` 持久化并校验角色专用模型。
-- `plugin/src/team/branch_review.ts` 校验支线提交和硬伤，冻结世界并按生命周期清理副本，保留可重放证据。
+- `plugin/src/team/branch_review.ts` 校验支线提交和硬伤，管理世界副本与可重放证据，并定义验收故障类型。
 - `plugin/src/team/playtest_prompt.ts` 维护成员试玩的目标和报告格式。
 - `plugin/src/team/playtests.ts` 调度成员试玩和登记开局，保存并回投报告，清理试玩副本。
-- `plugin/src/team/prompts.ts` 维护成员协作规则、开场与唤醒提示、工具说明和支线验收消息。
+- `plugin/src/team/prompts.ts` 维护成员协作规则、开场与唤醒提示、工具说明和支线验收与故障通知。
 - `plugin/src/team/records.ts` 维护记录和已提交块清单，写入裁定范围并转交离队作者的样板材料。
 - `plugin/src/team/outlines.ts` 分页查询大纲关系，按实际变动的依赖通知负责人。
 - `plugin/src/team/precedents.ts` 追加裁定判例，并用单独元数据记录回执及合并关系。
-- `plugin/src/team/team.ts` 调度支线和成员争执的裁定，跟踪真实产出、休眠唤醒和新人派发，恢复或唤醒时投递共用文件提醒。
-- `plugin/src/team/types.ts` 定义队伍状态、调度请求及会话宿主接口。
+- `plugin/src/team/team.ts` 调度支线和成员争执，区分验收故障重试与内容通知，跟踪产出、唤醒和新人派发。
+- `plugin/src/team/types.ts` 定义队伍状态、验收重试、调度请求及会话宿主接口。
 
 ## 面板与全队审查
 
@@ -45,7 +45,7 @@
 ## 公开接口与批量审读
 
 - `plugin/seed/checks/kit/cli.mjs` 提供无会话的命令行参数和输出。
-- `plugin/seed/checks/kit/host.mjs` 提供预检、证据重放和分组的宿主入口。
+- `plugin/seed/checks/kit/host.mjs` 提供预检、证据重放和分组的宿主入口，区分内容错误与环境故障。
 - `plugin/seed/checks/kit/inspect.mjs` 批量走路、展开、找路、比较和查引用。
 - `plugin/src/team/reader_verdict.ts` 合并复验和裁定，核对通过观察、重现的公开现场和旧问题处理依据。
 
@@ -62,7 +62,7 @@
 - `plugin/seed/checks/lib/content.mjs` 从公开内容清单检查后果、条件、陌生名字和人物计划。
 - `plugin/seed/checks/lib/outlines.mjs` 读取大纲文件并和公开块登记、内容依赖核对。
 - `plugin/seed/checks/lib/outlines.d.mts` 定义基础检查与成员工具共享的大纲关系图。
-- `plugin/seed/checks/lib/branch.mjs` 重放实走证据，核对收场和相连块的读取，区分见证、覆盖不足与接口失败。
+- `plugin/seed/checks/lib/branch.mjs` 重放实走证据，核对收场与相连块的读取，保留阻止预检的原始错误。
 - `plugin/seed/checks/lib/branch.d.mts` 声明队伍提交工具使用的作者路线校验。
 - `plugin/seed/records/examples/sample/api.mjs` 提供可提交的渡口样板公开接口，演示用共用内容驱动菜单和定时事件。
 - `plugin/seed/records/examples/sample/checks/ferry.mjs` 用共用检查工具从渡口入口走到收场。
@@ -73,7 +73,7 @@
 - `plugin/test/reader_kit.test.ts` 验证批量命令、独立结论、不可重放证据和试跑裁定。
 - `plugin/test/reader_lifecycle_fixture.ts` 模拟通用审读会话的完成、失败、取消和卸载。
 
-- `plugin/test/checks.test.ts` 验证基础检查及其受限传输、规则计数、判定覆盖、位置标识和登记路线。
+- `plugin/test/checks.test.ts` 验证基础检查、受限传输、登记路线和支线预检的错误分类。
 - `plugin/test/fixtures/check_world.mjs` 提供可配置的基础检查测试世界。
 - `plugin/test/review.test.ts` 验证后台试玩调度、恢复、分叉和按责任分派反馈。
 - `plugin/test/review_fixture.test.ts` 用公开接口验证全局与分组派发、范围准备重试和待修回执。
@@ -81,10 +81,10 @@
 - `plugin/test/rules_seed.test.ts` 验证规则、行为和主线种子使用相同的条件和后果。
 - `plugin/test/session_preset.test.ts` 验证 dsh 会话预设、继承工具注册和会话工具隔离。
 - `plugin/test/agent_fixture.ts` 以 dsh 的事件顺序模拟 agent 的发布和卸载。
-- `plugin/test/team_host.test.ts` 验证队伍 dsh 适配器、独立邀请、支线断路直接退回和试玩工具隔离。
+- `plugin/test/team_host.test.ts` 验证队伍 dsh 适配器、独立邀请、预检故障传递和试玩工具隔离。
 - `plugin/test/branch_review.test.ts` 验证分支审查快照一致性与玩家会话清理。
 - `plugin/test/playtests.test.ts` 验证成员试玩调度、结果交付、恢复及玩家会话的清理顺序。
-- `plugin/test/team_review.test.ts` 验证整体试玩与创作并行、维护者名额、反馈分发、成员开场与唤醒及支线验收恢复。
+- `plugin/test/team_review.test.ts` 验证整体试玩、成员唤醒、验收恢复、故障通知和原编号重交。
 - `plugin/test/outlines.test.ts` 验证查块结果、依赖变更通知和队伍巡检。
 - `plugin/seed/checks/lib/production.mjs` 经基础检查入口读取产出，固定验收走法并批量复查已通过的收场。
 - `plugin/test/production_audit.test.ts` 用渡口样板验证统计与重放回归。

@@ -1,5 +1,5 @@
 /*
- * 定义队伍状态、调度请求及会话宿主接口。
+ * 定义队伍状态、验收重试、调度请求及会话宿主接口。
  */
 import type { ModelRoute, PoolModel } from './pool.ts'
 import type { CheckSummary } from './checks.ts'
@@ -146,6 +146,7 @@ export interface TeamQueueEntry {
   kind: 'branchReview'
   branchId: string
   failures: number
+  environmentFailure?: boolean
   arbitration?: { dir: string; verdict: BranchVerdict }
 }
 

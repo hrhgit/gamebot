@@ -1,5 +1,5 @@
 /*
- * 验证后台试玩与创作并行、维护者名额、成员开场与唤醒及支线验收恢复。
+ * 验证后台试玩与创作并行、成员唤醒及支线验收恢复与通知。
  */
 import assert from 'node:assert/strict'
 import fsPromises from 'node:fs/promises'
@@ -15,7 +15,7 @@ import { Config } from '../src/dsh/plugin.ts'
 import { registerHttp, type WebServerLike } from '../src/dsh/http.ts'
 import { DEFAULT_TEAM_OPTIONS, Team } from '../src/team/index.ts'
 import { BRANCH_TEXT, TOOL_TEXT, branchResult, charter } from '../src/team/prompts.ts'
-import { BranchPreflightUnavailable, remainingBranchIssues } from '../src/team/branch_review.ts'
+import { BranchContentError, BranchPreflightUnavailable, remainingBranchIssues } from '../src/team/branch_review.ts'
 import { appendPrecedent } from '../src/team/precedents.ts'
 import type {
   BranchReviewRequest, BranchSubmission, BranchVerdict, Member, MemberState, ReviewRequest, ReviewResult,
@@ -151,6 +151,25 @@ test('resume rejects a verdict from an unverified submission version and retries
   assert.equal(branch(team, 'b1').conclusion, 'unavailable')
   assert.equal(branch(team, 'b1').attempts, 0)
   assert.deepEqual(host.requests.map(row => row.sessionTitle.split(' ')[0]), ['b1', 'b1', 'b2'])
+  assert.ok(!host.heard('a1').some(text => /支线 b1.*验收未完成|接口超时/.test(text)))
+})
+
+test('a world content error notifies the author and maintainer without counting, and the same branch can be resubmitted', async t => {
+  const f = fixture(t, { initialAgents: 1, maintainer: DEFAULT_TEAM_OPTIONS.reviewOrganizer })
+  const { team, host } = f.start()
+  await team.start()
+  host.review = async () => { throw new BranchContentError('move 缺少去向 to') }
+  await submitAndReview(team, 'a1')
+  assert.equal(branch(team, 'b1').conclusion, 'unavailable')
+  assert.equal(branch(team, 'b1').attempts, 0)
+  assert.deepEqual(branch(team, 'b1').history, [])
+  assert.equal(host.requests.length, 1)
+  const notice = '【系统】支线 b1 的世界内容有错，验收未开始、未计数。改好后用 team_submit_branch 按原编号重交。\nmove 缺少去向 to'
+  await until(() => host.heard('a1').includes(notice) && host.heard('maintainer').includes(notice))
+  host.review = async request => { finish(request) }
+  await submitAndReview(team, 'a1', 'b1', { ...submission, branchId: 'b1' })
+  assert.equal(branch(team, 'b1').conclusion, 'passed')
+  assert.deepEqual(host.requests.map(row => row.attempt), [1, 1])
 })
 
 const member = (team: Team, id: string) => team.status().members.find(member => member.id === id)!

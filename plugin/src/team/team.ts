@@ -1,16 +1,16 @@
 /*
- * 负责成员调度、恢复与唤醒、支线验收和后台试玩反馈分发。
+ * 负责成员调度、唤醒、支线验收与故障通知，以及整体试玩反馈分发。
  */
 import { appendFileSync, existsSync, mkdirSync, readFileSync, renameSync, writeFileSync } from 'node:fs'
 import { basename, dirname, join, isAbsolute } from 'node:path'
 import { createHash } from 'node:crypto'
 import { mkdir, rm } from 'node:fs/promises'
 import { LOOKING_TOOLS, clip, lineOf, show, size } from './activity.ts'
-import { advisoryOnly, archiveIncompleteReview, BranchPreflightUnavailable, cleanSubmission, cleanupBranchWorkspace, copyWorldSnapshot, hardReturn, isBranchResponse, isRequired, prepareBranchReview, readVerdict, removeReviewTree, SnapshotChanged, validBranchStart } from './branch_review.ts'
+import { advisoryOnly, archiveIncompleteReview, BranchContentError, BranchPreflightUnavailable, BranchReviewUnavailable, cleanSubmission, cleanupBranchWorkspace, copyWorldSnapshot, hardReturn, isBranchResponse, isRequired, prepareBranchReview, readVerdict, removeReviewTree, SnapshotChanged, validBranchStart } from './branch_review.ts'
 import { appendPrecedent, precedentGuide, type Precedent } from './precedents.ts'
 import { TeamChecks, productionFingerprint, productionVersions, summarizeChecks, workFingerprint, type CheckSummary, type RunCheckProcess } from './checks.ts'
 import {
-  BRANCH_TEXT, DIGEST_SYSTEM, SYSTEM_TAG, afterCompaction, branchArbitration, branchRecheck, branchResult, branchReviewerPrompt, checksNotice, digestPrompt,
+  BRANCH_TEXT, DIGEST_SYSTEM, SYSTEM_TAG, afterCompaction, branchArbitration, branchContentErrorNotice, branchRecheck, branchResult, branchReviewerPrompt, checksNotice, digestPrompt,
   fromPeer, maintainerOpening, lightNotice, listRow, newcomerOpening, nudge, opening, PEER_TEXT, peerOpening,
   recordsNotice, resumed, TOOL_TEXT, withSharedFilesReminder,
 } from './prompts.ts'
@@ -1953,6 +1953,7 @@ export class Team {
     if (job.arbitration && (job.arbitration.dir !== dir || !sameSubmission())) delete job.arbitration
     let verdict: BranchVerdict | undefined = job.arbitration?.verdict
     let activeDiscussion: Discussion | undefined
+    let contentError: BranchContentError | undefined
     while (job.failures < 2 && !verdict) {
       if (signal.aborted) return
       const deadline = playerDeadline(signal, this.options.branchReviewMinutes * 60_000)
@@ -1968,7 +1969,7 @@ export class Team {
           if (recovered) { verdict = recovered; break }
           await archiveIncompleteReview(dir, this.options.cleanupReviewWorkspaces !== false)
         }
-        if (!this.host.reviewBranch) throw new Error('branch reviewer unavailable')
+        if (!this.host.reviewBranch) throw new BranchReviewUnavailable('branch reviewer unavailable')
         await prepareBranchReview(dir, this.options.workDir, this.options.dir, attemptSignal)
         writeFileSync(stamp, version)
         attemptSignal.throwIfAborted()
@@ -2000,7 +2001,14 @@ export class Team {
       } catch (error) {
         if (activeDiscussion) this.closeDiscussion(branch.id, activeDiscussion)
         if (signal.aborted) return
-        if (error instanceof SnapshotChanged || error instanceof BranchPreflightUnavailable) {
+        const delayed = error instanceof SnapshotChanged || error instanceof BranchPreflightUnavailable
+        if (error instanceof BranchContentError && !attemptSignal.aborted) {
+          contentError = error
+          this.log(`branch review ${branch.id}: ${error.message}`)
+          break
+        }
+        job.environmentFailure = delayed || error instanceof BranchReviewUnavailable || attemptSignal.aborted
+        if (delayed) {
           job.failures++
           this.save()
           this.log(`branch review ${branch.id}: ${error.message}`)
@@ -2087,12 +2095,16 @@ export class Team {
     const first = this.outbox.length
     const discussionNotice = verdict && !verdict.pass && !verdict.ruling && this.discussions.has(branch.id)
       ? `\n可用 team_tell 给 r-${branch.id} 发“异议 编号 理由”，或发“接受 编号”。` : ''
-    this.outbox.push({ memberId: branch.memberId, branchId: branch.id, text: branchResult(branch.id, attempt, verdict, pendingIssues) + discussionNotice, wake: true,
-      ...(added.length && { pendingIds: added.map(issue => issue.pendingId) }) })
+    const contentNotice = contentError && branchContentErrorNotice(branch.id, contentError.message)
+    if (verdict || contentNotice || !job.environmentFailure) {
+      this.outbox.push({ memberId: branch.memberId, branchId: branch.id,
+        text: contentNotice || branchResult(branch.id, attempt, verdict, pendingIssues) + discussionNotice, wake: true,
+        ...(added.length && { pendingIds: added.map(issue => issue.pendingId) }) })
+    }
     this.queuePendingNotices(branch, added)
     if (!verdict && (this.options.maintainer || this.find(MAINTAINER))) {
       this.outbox.push({ memberId: MAINTAINER, branchId: branch.id, wake: true,
-        text: `${SYSTEM_TAG}支线 ${branch.id} 验收未完成，已达重试上限。请查看验收记录并协助作者重交。` })
+        text: contentNotice || `${SYSTEM_TAG}支线 ${branch.id} 验收未完成，已达重试上限。请查看验收记录。` })
     }
     if (verdict?.ruling === 'hard' && (this.options.maintainer || this.find(MAINTAINER))) {
       this.outbox.push({ memberId: MAINTAINER, text: `${SYSTEM_TAG}支线 ${branch.id} 裁定有硬伤，请核对是不是引擎问题。\n${verdict.notes}`, wake: true })

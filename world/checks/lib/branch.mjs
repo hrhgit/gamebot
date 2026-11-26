@@ -1,5 +1,5 @@
 /*
- * 核对支线的实走收场及沿途发生的菜单变化。只使用公开接口。
+ * 通过公开接口核对实走收场、沿途菜单变化和阻止预检的错误。
  */
 import { conditionReads, contentAccess, effectWrite, matchesAccess, testCondition } from '../../content/model.mjs'
 import { StartError, listStarts, readStart, replayStart } from './starts.mjs'
@@ -134,7 +134,11 @@ export async function branchPreflight(api, { startId, proofId, blockId }, follow
   const finalChoice = `${screen(visited.at(-1))}/${replayed.actions.at(-1).option.id}`
   const pending = visited.slice(entry.actions.length)
   const seen = new Set()
-  let probes = 0, failed = false
+  let probes = 0, failure
+  const unverified = () => {
+    if (failure) throw failure
+    return { endings: false, gates, meaningful, mainRoute, graph, search: 'coverage-limited' }
+  }
   for (const id of listStarts(api.root)) {
     if (id === proofId || id === startId) continue
     let route
@@ -148,7 +152,7 @@ export async function branchPreflight(api, { startId, proofId, blockId }, follow
           causedClosures(structure, before, choice, next).some(closure => !closed.includes(closure))
         return next
       })
-    } catch (error) { failed ||= !!error.cause; continue }
+    } catch (error) { if (error.cause) failure ??= error; continue }
     if (alternate) return { endings: true, gates, meaningful, mainRoute, graph, search: 'witness' }
   }
   for (const position of pending) {
@@ -159,8 +163,8 @@ export async function branchPreflight(api, { startId, proofId, blockId }, follow
       const row = structure.menus.get(screen(position))?.get(option.id)
       if (option.disabled || (!row && option.kind === 'pick')) continue
       for (const outcome of [undefined, ...option.outcomes?.map(value => value.id) ?? []]) {
-        if (++probes > 240) return { endings: false, gates, meaningful, mainRoute, graph, search: failed ? 'interface-failed' : 'coverage-limited' }
-        const other = await follow(position, option, outcome).catch(() => { failed = true; return null })
+        if (++probes > 240) return unverified()
+        const other = await follow(position, option, outcome).catch(error => { failure ??= error; return null })
         if (!other) continue
         const endings = `${screen(position)}/${option.id}` !== finalChoice && causedClosures(structure, position, option, other).some(id => !closed.includes(id))
         if (endings) return { endings, gates, meaningful, mainRoute, graph, search: 'witness' }
@@ -168,5 +172,5 @@ export async function branchPreflight(api, { startId, proofId, blockId }, follow
       }
     }
   }
-  return { endings: false, gates, meaningful, mainRoute, graph, search: failed ? 'interface-failed' : 'coverage-limited' }
+  return unverified()
 }

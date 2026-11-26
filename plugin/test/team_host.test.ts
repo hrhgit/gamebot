@@ -1,5 +1,5 @@
 /*
- * 验证队伍 dsh 适配器、成员持有、独立邀请和试玩工具隔离。
+ * 验证队伍 dsh 适配器、独立邀请、试玩工具隔离和预检故障传递。
  */
 import assert from 'node:assert/strict'
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, realpathSync, rmSync, writeFileSync } from 'node:fs'
@@ -352,6 +352,7 @@ test('dsh adapter invites an independent member and isolates its branch reviewer
     assert.equal(argv[0], 'sandbox')
     const command = argv.at(-3), input = JSON.parse(readFileSync(argv.at(-1)!.slice(1), 'utf8'))
     const unavailable = command === 'preflight' && input.startId === 'broken'
+    const badContent = command === 'preflight' && input.startId === 'bad-content'
     const insufficient = input.startId === 'insufficient'
     const result = command === 'verify' ? input.routes.map((entry: { route?: { actions: Array<{ choice: string }> }; action?: { choice: string } }) =>
       entry.action?.choice === 'bad' ? { error: '选项消失' } :
@@ -360,9 +361,10 @@ test('dsh adapter invites an independent member and isolates its branch reviewer
       proof: [{ mainId: 'proof' }],
     }
     return {
-      done: Promise.resolve({ exitCode: unavailable ? 4 : 0 }),
+      done: Promise.resolve({ exitCode: badContent ? 5 : unavailable ? 4 : 0 }),
       collected: { stdout: { readFrom: () => ({ text: JSON.stringify(result) }) },
-        stderr: { readFrom: () => ({ text: unavailable ? '起点 broken 第 1 步：选项已不可选。 当时选项：去河边' : '' }) } },
+        stderr: { readFrom: () => ({ text: badContent ? 'move 缺少去向 to'
+          : unavailable ? '起点 broken 第 1 步：选项已不可选。 当时选项：去河边' : '' }) } },
       terminate() {}, async waitForExit() { return true },
     }
   } }
@@ -411,7 +413,7 @@ test('dsh adapter invites an independent member and isolates its branch reviewer
   const starts = join(dir, 'world/records/starts')
   mkdirSync(starts, { recursive: true })
   const routeStart = { author: 'a2', name: '渡口', why: '看渡口', expect: '在渡口。', seed: 1 }
-  for (const id of ['dock', 'broken', 'insufficient', 'finish']) writeFileSync(join(starts, id + '.json'),
+  for (const id of ['dock', 'broken', 'insufficient', 'finish', 'bad-content']) writeFileSync(join(starts, id + '.json'),
     JSON.stringify({ ...routeStart, actions: id === 'finish' ? [{ choice: 'done' }] : [] }))
   await team.checkNow()
   const signal = t.signal
@@ -497,6 +499,16 @@ test('dsh adapter invites an independent member and isolates its branch reviewer
   assert.match(insufficient?.verdict?.effectEvidence?.text ?? '', /fact:bell_returned.*船夫靠岸时的反应/)
   const hintFile = JSON.parse(readFileSync(join(dir, 'branch-reviews/b3/1/review.json'), 'utf8'))
   assert.equal(hintFile.preflightHints.length, 2)
+  const sessionsBeforeContentError = agents.size
+  assert.equal(await submit.execute({
+    title: '有错的渡口', startId: 'bad-content', proofId: 'finish', blockId: 'branch:dock', entry: '去渡口', destination: '独立',
+    involves: '船夫', length: '短支线', route: '单线到底', pacing: '一次处理完', aftermath: '当场收束',
+  }, { agent: peer.agent, signal } as ToolRunContext), BRANCH_TEXT.submitted('b4'))
+  for (let index = 0; index < 400 && team.status().queue.length; index++) await sleep(5)
+  const badContent = team.status().branches.find(row => row.id === 'b4')
+  assert.equal(badContent?.conclusion, 'unavailable')
+  assert.equal(badContent.attempts, 0)
+  assert.equal(agents.size, sessionsBeforeContentError)
 })
 
 test('playtest recovery releases only player workspaces belonging to the removed attempt', async () => {

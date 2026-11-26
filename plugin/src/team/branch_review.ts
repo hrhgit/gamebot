@@ -1,5 +1,5 @@
 /*
- * 校验支线提交与结论，准备隔离的试玩快照。
+ * 校验支线提交与结论，准备隔离快照并定义验收故障类型。
  */
 import { createHash, randomUUID } from 'node:crypto'
 import { createReadStream } from 'node:fs'
@@ -47,7 +47,9 @@ export function validateBranchEvidence(world: string, author: string, submission
 }
 
 export const isRequired = (issue: BranchIssue) => issue.kind === 'hard' && issue.required
-export class BranchPreflightUnavailable extends Error {}
+export class BranchContentError extends Error {}
+export class BranchReviewUnavailable extends Error {}
+export class BranchPreflightUnavailable extends BranchReviewUnavailable {}
 export const isBranchResponse = (value: unknown): value is BranchResponse => {
   const row = value as Partial<BranchResponse> | undefined
   return !!row && typeof row.text === 'string' && !!row.text.trim() && (row.startId === undefined || validBranchStart(row.startId)) &&

@@ -1,5 +1,5 @@
 /*
- * 维护成员协作规则、开场与唤醒提示、工具说明和支线验收消息。
+ * 维护成员协作规则、开场与唤醒提示、工具说明和支线验收与故障通知。
  */
 
 import type { BranchIssue, BranchSubmission, BranchVerdict, Line, TeamOptions } from './types.ts'
@@ -77,6 +77,9 @@ export const afterCompaction = () => SYSTEM_TAG + '大纲在 records/outlines/�
 
 export const maintainerOpening = () =>
   SYSTEM_TAG + '先读 DIRECTION.md，和最初成员一起搭好引擎骨架、接口和检查工具。用 team_list 找协作成员。'
+
+export const branchContentErrorNotice = (id: string, error: string) =>
+  `${SYSTEM_TAG}支线 ${id} 的世界内容有错，验收未开始、未计数。改好后用 team_submit_branch 按原编号重交。\n${error}`
 
 export function branchResult(id: string, attempt: number, verdict?: BranchVerdict, pending: BranchIssue[] = []): string {
   const retry = `用 team_submit_branch 带 branchId: "${id}" 再交。`
