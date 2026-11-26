@@ -5,21 +5,21 @@ import assert from 'node:assert/strict'
 import test from 'node:test'
 import type { Context } from '@deepseek-ai/cordis'
 import type { Agent, CreateAgentOptions } from '@deepseek-ai/dsh-agent'
-import { mkdtempSync, rmdirSync } from 'node:fs'
+import { mkdtempSync, rmSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import type { ToolDefinition, ToolRunContext } from '@deepseek-ai/dsh-tools'
 import { equipMemberTools, type MemberTools } from '../src/dsh/member_tools.ts'
 import { apply } from '../src/dsh/preset_tools.ts'
 import { createReviewHost } from '../src/dsh/review_host.ts'
-import { MEMBER_PRESET, PLAYER_PRESET, requireSessionPreset } from '../src/dsh/session_preset.ts'
+import { MEMBER_PRESET, requireSessionPreset } from '../src/dsh/session_preset.ts'
 import { DEFAULT_REVIEW_OPTIONS } from '../src/review/types.ts'
 
 function context(registry?: object): Context {
   return { get: (name: string) => name === 'agentPresets' ? registry : undefined } as Context
 }
 
-function registrations(role: 'member' | 'player') {
+function registrations(role: 'member') {
   const tools = new Map<string, ToolDefinition>()
   apply({ tools: { register: (definition: ToolDefinition) => tools.set(definition.name, definition) } } as unknown as Context, { tools: role })
   return tools
@@ -27,7 +27,7 @@ function registrations(role: 'member' | 'player') {
 
 test('gamebot requires the named preset to load and never creates a session when it is missing', async t => {
   const ok = context({ async resolve(id: string) { return { id } } })
-  for (const id of [MEMBER_PRESET, PLAYER_PRESET]) assert.equal(await requireSessionPreset(ok, id), id)
+  for (const id of [MEMBER_PRESET]) assert.equal(await requireSessionPreset(ok, id), id)
   const broken = context({ async resolve(id: string) { return { id, broken: 'bad row' } } })
   await assert.rejects(requireSessionPreset(broken, MEMBER_PRESET), /gamebot-member.*bad row/)
   await assert.rejects(requireSessionPreset(context(), MEMBER_PRESET), /gamebot-member.*预设服务不可用/)
@@ -41,12 +41,12 @@ test('gamebot requires the named preset to load and never creates a session when
   const host = createReviewHost(ctx, DEFAULT_REVIEW_OPTIONS, [], 100, 'unused')
   await assert.rejects(host.create({
     role: 'player', roundDir: 'unused', dir: 'unused', name: 'p01', model: DEFAULT_REVIEW_OPTIONS.reviewPlayer,
-  }, t.signal), /Unknown agent preset: gamebot-player/)
+  }, t.signal), /Unknown agent preset: gamebot-member/)
 })
 
 test('a review session dsh finishes creating after cancellation is archived and disposed', async t => {
   const roundDir = mkdtempSync(join(tmpdir(), 'gamebot-review-cancel-'))
-  t.after(() => rmdirSync(roundDir))
+  t.after(() => rmSync(roundDir, { recursive: true }))
   const abort = new AbortController()
   const archived: string[] = []
   const disposed: string[] = []
@@ -54,6 +54,7 @@ test('a review session dsh finishes creating after cancellation is archived and 
   const ctx = {
     ...context({ async resolve(id: string) { return { id } }, async mount() {} }),
     on() {}, effect() {}, logger: { warn() {} },
+    sessions: { async flush() { return true } },
     workspaceRegistry: {
       async create() { return { path: roundDir, async attachSession(id: string) { assert.equal(id, minted) } } },
       async archiveSession(id: string, options: unknown) { assert.deepEqual(options, { stopActivity: true }); archived.push(String(id)) },
@@ -96,7 +97,9 @@ test('gamebot waits for the host loader before looking up a preset during startu
 test('preset tools dispatch through the exact live agent and stop dispatching after unbinding', async t => {
   const definitions = registrations('member')
   const list = definitions.get('team_list')!
-  assert.equal(definitions.size, 8)
+  const check = definitions.get('team_check')!
+  assert.equal(definitions.size, 12)
+  assert.ok(definitions.has('team_resume') && definitions.has('team_dispute'))
   const masks: unknown[] = []
   const agent = { id: 'session-1', ctx: { tools: {
     get: (name: string) => definitions.get(name),
@@ -107,14 +110,18 @@ test('preset tools dispatch through the exact live agent and stop dispatching af
   const other = { agent: { id: agent.id }, signal: t.signal } as ToolRunContext
   const unavailable = '这个工具在这里不可用。'
   assert.equal(await list.execute({}, exec), unavailable)
+  assert.equal(await check.execute({}, exec), unavailable)
   assert.equal(await list.execute({}, { signal: t.signal } as ToolRunContext), unavailable)
-  const team = { list: (id: string) => `列出 ${id} 的队伍` } as MemberTools['team']
+  const team = { list: (id: string) => `列出 ${id} 的队伍`, checkForMember: async (id: string, signal: AbortSignal) => {
+    assert.equal(signal, t.signal)
+    return `检查 ${id}`
+  } } as MemberTools['team']
   const ctx = context({ composedPreset(scope: Context) { assert.equal(scope, agent.ctx); return MEMBER_PRESET } })
   const stop = equipMemberTools(ctx, agent, { id: 'a3', team })
   assert.deepEqual(masks, [])
   assert.equal(await list.execute({}, exec), '列出 a3 的队伍')
+  assert.equal(await check.execute({}, exec), '检查 a3')
   assert.equal(await list.execute({}, other), unavailable)
-  assert.equal(await registrations('player').get('branch_bench_help')!.execute({}, exec), unavailable)
   stop()
   assert.deepEqual(masks, [])
   assert.equal(await list.execute({}, exec), unavailable)
@@ -132,7 +139,7 @@ test('standard members register the same tool definitions, and an existing team_
   const team = { list: (id: string) => id } as MemberTools['team']
   const member = { id: 'a1', team }
   const stop = equipMemberTools(context({ presetForSession: () => 'standard' }), agent, member)
-  assert.equal(installed.size, 8)
+  assert.equal(installed.size, 12)
   for (const [name, definition] of installed) assert.equal(definition, definitions.get(name))
   assert.ok(installed.has('team_submit_branch'))
   assert.ok(installed.has('team_create_peer') && !installed.has('team_fork') && !installed.has('team_rest'))

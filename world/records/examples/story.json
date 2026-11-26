@@ -1,0 +1,15 @@
+{
+  "owner": "a1",
+  "truth": "守卫锁船是因为上游马上放水。",
+  "stages": [{"id":"river","name":"过河"}],
+  "endings": [{"id":"safe","name":"都到对岸"},{"id":"stranded","name":"留在岸上"}],
+  "characters": [{
+    "id":"char:guard",
+    "region":"渡口",
+    "owner":"a1",
+    "goal":"涨水之前不让船离岸",
+    "plans":["找回钥匙","天黑时锁船"],
+    "knows":["上游要放水"],
+    "unknown":["备用船在哪"]
+  }]
+}

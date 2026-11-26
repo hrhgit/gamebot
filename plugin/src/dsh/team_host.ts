@@ -11,16 +11,19 @@ import { BlockAssembler, createUserMessage } from '@deepseek-ai/dsh-llm'
 import { SessionId } from '@deepseek-ai/dsh-session'
 import { setApprovalPolicy } from '@deepseek-ai/dsh-user-approval'
 import { join } from 'node:path'
+import { mkdir, mkdtemp, realpath, rm, writeFile } from 'node:fs/promises'
 import { abortable } from '../review/types.ts'
 import { BLOCKED, EXHAUSTED, Team, charter, createFallback } from '../team/index.ts'
-import type { Member, MemberState, ReviewRunner, TeamHost, TeamModels, TeamOptions } from '../team/index.ts'
+import type { Member, MemberState, ProductionAudit, ReviewRunner, TeamHost, TeamModels, TeamOptions } from '../team/index.ts'
+import { SEED_DIR } from './review_kit.ts'
 import { ModelPool, modelKey, modelLabel } from '../team/pool.ts'
 import type { ModelRoute, PoolModel } from '../team/pool.ts'
 import { PoolFile } from '../team/pool_file.ts'
 import { MAINTAINER } from '../team/team.ts'
 import { openRoleModels } from '../team/role_models.ts'
 import { sandboxedChecks } from './check_runner.ts'
-import { prepareBranchEntry, runBranchReviewer } from './branch_reviewer.ts'
+import { prepareBranchEntry, runBranchArbiter, runBranchReviewer, verifyRoutes } from './branch_reviewer.ts'
+import { copyWorldSnapshot, validateBranchEvidence } from '../team/branch_review.ts'
 import { grantReviewWorkspace } from './grant_workspace.ts'
 import { compactMember } from './member_compaction.ts'
 import { equipMemberTools } from './member_tools.ts'
@@ -110,6 +113,7 @@ export async function mountTeam(ctx: Context, config: TeamHostConfig, options: T
     reviewOrganizer: { ...options.reviewOrganizer, effort: options.reviewOrganizer.effort ?? 'high' },
     maintainer: options.maintainer ?? options.reviewOrganizer,
     branchReviewer: options.branchReviewer ? { ...options.branchReviewer, effort: options.branchReviewer.effort ?? config.agentEffort } : null,
+    branchArbiter: { provider: 'magpie-responses', model: 'codex/gpt-6.2-sol', effort: 'high' },
     memberPlaytest: { ...options.reviewPlayer, effort: options.reviewPlayer.effort ?? config.agentEffort },
     digest: { provider: config.provider, model: config.digestModel, effort: config.toolEffort },
     playerReaction: { provider: config.provider, model: config.playerModel, effort: config.toolEffort },
@@ -181,7 +185,7 @@ export async function mountTeam(ctx: Context, config: TeamHostConfig, options: T
 
   function select(agent: Agent, id: string, route: PoolModel): void {
     const current = agent.model.current()
-    const old = file.assigned(id)
+    const old = id === MAINTAINER ? current : file.assigned(id)
     const effort = reasoning(route.effort ?? config.agentEffort)
     const { reasoningEffort } = effort
     const changed = !current || modelKey(current) !== modelKey(route) || current.reasoningEffort !== reasoningEffort
@@ -299,7 +303,7 @@ export async function mountTeam(ctx: Context, config: TeamHostConfig, options: T
     }, { prepend: true }))
     undo.push(agent.ctx.systemPrompt.section({ name: 'gamebot-team', order: 950, text: charter(id, options), interpolate: false }))
     // dsh rejects names a profile does not mount, and which tools are mounted varies by profile.
-    for (const name of new Set([...config.hiddenTools, ...PRIVATE_TOOLS])) {
+    for (const name of new Set([...config.hiddenTools, ...PRIVATE_TOOLS, ...(id === MAINTAINER ? ['team_wait'] : [])])) {
       try { undo.push(agent.ctx.tools.restrict({ deny: [name] })) } catch (error) { if (!/unknown global tool/.test(describe(error))) throw error }
     }
   }
@@ -367,6 +371,24 @@ export async function mountTeam(ctx: Context, config: TeamHostConfig, options: T
   }
 
   const host: TeamHost = {
+    async productionAudit(branches, signal, snapshot, mode = 'inventory') {
+      const parent = await realpath(options.dir)
+      const world = await realpath(snapshot ?? options.workDir)
+      const scratch = await mkdtemp(join(parent, 'production-audit-'))
+      const script = join(SEED_DIR, 'checks/base.mjs')
+      const input = join(scratch, 'branches.json')
+      try {
+        await writeFile(input, JSON.stringify({ mode, branches }), { signal })
+        await grantReviewWorkspace(scratch, signal)
+        const run = sandboxedChecks(ctx, ['--permission', `--allow-fs-read=${world}`, `--allow-fs-read=${SEED_DIR}`,
+          `--allow-fs-read=${script}`, `--allow-fs-read=${input}`], { workspaceRoot: scratch, outputLimit: 1024 * 1024 })
+        const result = await run([script, '--world', world, '--production-input', input], scratch, mode === 'inventory' ? 8_000 : 30_000, signal, false)
+        if (result.code !== 0 || result.truncated || result.timedOut) throw new Error(result.stderr.trim() || '产出检查未完成')
+        return JSON.parse(result.stdout) as ProductionAudit
+      } finally {
+        if (await realpath(scratch) === scratch) await rm(scratch, { recursive: true, force: true })
+      }
+    },
     async create(id, signal) {
       signal?.throwIfAborted()
       const agentPreset = await requireSessionPreset(ctx, MEMBER_PRESET)
@@ -381,12 +403,35 @@ export async function mountTeam(ctx: Context, config: TeamHostConfig, options: T
     },
     async reviewBranch(request) {
       // These directories sit under team/, where the account only holds Modify.
-      if (!await prepareBranchEntry(ctx, { ...request, prepare: grantReviewWorkspace })) return
+      const prepared = { ...request, prepare: grantReviewWorkspace }
+      if (!await prepareBranchEntry(ctx, prepared)) return
       await refreshModels()
       request.signal.throwIfAborted()
       const route = roleModels.read().models.branchReviewer ?? pool.available()[0]
       if (!route) throw new Error('branch reviewer model unavailable')
-      await runBranchReviewer(ctx, request, route, config.agentEffort, fallback, config.executor)
+      await runBranchReviewer(ctx, { ...request, structure: prepared.structure }, route, config.agentEffort, fallback, config.executor)
+    },
+    validateBranchEvidence: (author, submission) => validateBranchEvidence(options.workDir, author, submission),
+    async recheckDiscussionRoute(route, signal, issue) {
+      const parent = join(options.dir, 'branch-reviews')
+      await mkdir(parent, { recursive: true })
+      const root = await mkdtemp(join(parent, 'discussion-'))
+      try {
+        await copyWorldSnapshot(root, options.workDir, options.dir, signal)
+        const scratch = join(root, 'scratch')
+        await mkdir(scratch)
+        await grantReviewWorkspace(scratch, signal)
+        const [checked] = await verifyRoutes(ctx, join(root, 'world'), scratch, [{ route, action: issue?.action }], signal)
+        return !checked || ('route' in checked ? !issue?.replayFault || !!checked.fault : checked.transient === true)
+      } finally { await rm(root, { recursive: true, force: true }) }
+    },
+    async arbitrateBranch(request) {
+      await refreshModels()
+      const primary = roleModels.read().models.branchArbiter
+      const route = request.alternate ? pool.available().find(row => modelKey(row) !== modelKey(primary)) : primary
+      if (!route || !await modelInfo(route)) throw new Error('branch arbitration model unavailable')
+      request.signal.throwIfAborted()
+      await runBranchArbiter(ctx, request, route, config.executor)
     },
     playtest: request => runPlaytestPlayer(ctx, { ...request, prepare: grantReviewWorkspace }, roleModels.read().models.memberPlaytest, config.agentEffort, config.executor),
     cleanupPlaytest: dir => cleanupPlaytest(ctx, dir),

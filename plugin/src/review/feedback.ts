@@ -16,15 +16,46 @@ export interface Issue {
   place?: { name?: string }
   option?: { targetName?: string; label?: string }
   issue?: string
+  owner?: string
+  block?: string
+  contentId?: string
+  evidence?: unknown
 }
 
 export function issues(dir: string, names: readonly string[], file = 'issues.jsonl'): Array<{ name: string; entry: Issue }> {
-  return names.flatMap(name => readText(localFile(dir, `players/${name}/${file}`)).split(/\r?\n/).flatMap(line => {
-    try {
-      const entry = JSON.parse(line) as Issue
-      return typeof entry?.id === 'string' ? [{ name, entry }] : []
-    } catch { return [] } // Ignore an incomplete append.
-  }))
+  return names.flatMap(name => {
+    const path = `players/${name}`
+    const entries = readText(localFile(dir, `${path}/${file}`)).split(/\r?\n/).flatMap(line => {
+      try {
+        const entry = JSON.parse(line) as Issue
+        return typeof entry?.id === 'string' ? [entry] : []
+      } catch { return [] }
+    })
+    if (file === 'issues.jsonl') entries.push(...summaryIssues(name, readText(localFile(dir, `${path}/summary.md`)), entries))
+    return entries.map(entry => ({ name, entry }))
+  })
+}
+
+/** Keep explicit findings from prose conclusions addressable by their original lines. */
+export function summaryIssues(name: string, summary: string, structured: readonly Issue[]): Issue[] {
+  let problemSection = false
+  return summary.split(/\r?\n/).flatMap((line, index) => {
+    const heading = /^\s*#+\s*(.+)/.exec(line)?.[1]
+    if (heading) {
+      problemSection = /^(问题|硬伤|待修)(?:记录|清单)?[：:]?$/.test(heading.trim())
+      return []
+    }
+    const item = /^\s*(?:[-*+]\s+|\d+[.、]\s*)(\S.*)/.exec(line)?.[1]
+    const explicit = /(?:^|[：:]\s*)(?:硬伤(?:\s*JSON\s*记录)?|问题|待修)[：:]\s*(\S.*)/.exec(line)?.[1]
+    let details = explicit ?? (problemSection ? (item ?? line.trim()) : undefined)
+    if (!details && /(?:复现了|观察到).*(?:仍然?|无法|不能|缺少|没有|接不上|走不通)/.test(line)) details = line.trim()
+    if (!details || /^(?:无|没有)(?:问题|硬伤)?[。.]?$/.test(details)) return []
+    if (details.startsWith('{')) {
+      try { const value = JSON.parse(details); if (typeof value?.text === 'string') details = value.text } catch { /* Keep the source line. */ }
+    }
+    if (structured.some(row => [row.details, row.title].some(value => value && (details!.includes(value) || value.includes(details!))))) return []
+    return [{ id: `players/${name}/summary.md#L${index + 1}`, kind: 'issue' as const, details }]
+  })
 }
 
 // Publish both the issue logs and the snapshots they reference in one rename.
@@ -39,7 +70,7 @@ export function freezeRecords(dir: string, names: string[], destination: string)
       const source = localFile(dir, `players/${name}`)
       const target = localFile(frozen, `players/${name}`)
       mkdirSync(target, { recursive: true })
-      for (const file of ['issues.jsonl', 'good.jsonl', 'summary.md', 'stuck.md']) {
+      for (const file of ['issues.jsonl', 'good.jsonl', 'summary.md', 'stuck.md', 'pending-review.json']) {
         const log = localFile(source, file)
         if (existsSync(log)) copyFileSync(log, localFile(target, file))
       }
@@ -65,10 +96,10 @@ export interface OrganizedFeedback {
 export function parseOrganizedFeedback(value: unknown): OrganizedFeedback | undefined {
   const draft = value as Partial<OrganizedFeedback> | null
   if (!draft || !Array.isArray(draft.issues) || !Array.isArray(draft.good)) return
-  if (!draft.issues.every(row => row && Array.isArray(row.ids) && row.ids.length > 0
-    && row.ids.every(id => typeof id === 'string') && typeof row.text === 'string' && row.text.trim()
+  if (!draft.issues.every(row => row && (row.ids === undefined || (Array.isArray(row.ids)
+    && row.ids.every(id => typeof id === 'string'))) && typeof row.text === 'string' && row.text.trim()
     && typeof row.to === 'string') || !draft.good.every(text => typeof text === 'string')) return
-  return { issues: draft.issues, good: draft.good }
+  return { issues: draft.issues.map(row => ({ ...row, ids: row.ids ?? [] })), good: draft.good }
 }
 
 export function feedback(input: {
@@ -94,13 +125,19 @@ export function feedback(input: {
   }
   for (const row of draft?.issues ?? []) {
     const ids = [...new Set(row.ids)]
-    if (!ids.every(id => remaining.has(id))) continue
-    const target = branches.get(row.to) ?? (row.to === 'maintainer' || characters.has(row.to) ? row.to : 'team')
-    add(target, row.text.trim() + '（' + ids.join('、') + '）')
+    const owners = [...new Set(ids.flatMap(id => remaining.get(id)?.owner ?? []))]
+    const target = branches.get(row.to) ?? (row.to === 'maintainer' || /^a[1-9]\d*$/.test(row.to) || characters.has(row.to) || owners.includes(row.to) ? row.to
+      : row.to === 'team' && owners.length === 1 && owners[0] ? owners[0] : 'team')
+    const witnesses = ids.flatMap(id => {
+      const issue = remaining.get(id)
+      return issue?.contentId && issue.evidence ? [issue.contentId + ' ' + JSON.stringify(issue.evidence)] : []
+    })
+    add(target, row.text.trim() + (ids.length ? '（' + ids.join('、') + '）' : '') + (witnesses.length ? ' · ' + [...new Set(witnesses)].join('；') : ''))
     for (const id of ids) remaining.delete(id)
   }
   for (const issue of remaining.values()) {
-    add('team', [issue.title ?? issue.id, issue.details, issue.place?.name, issue.option?.label].filter(Boolean).join(' · ') + '（' + issue.id + '）')
+    add(issue.owner ?? 'team', [issue.title, issue.details, issue.place?.name, issue.option?.label,
+      issue.evidence && JSON.stringify(issue.evidence)].filter(Boolean).join(' · ') + '（' + issue.id + '）')
   }
   for (const issue of input.startIssues ?? []) add(issue.author ?? 'team', issue.text)
   const good = [...new Set([...(draft?.good.filter(text => text.trim()) ?? []),

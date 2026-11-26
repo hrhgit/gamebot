@@ -1,7 +1,6 @@
 /*
  * 验证审查会话的命令权限、模型及工作进程生命周期。
  */
-import { benchProgramAllowed } from '../src/dsh/bench_program.ts'
 import assert from 'node:assert/strict'
 import { mkdirSync, mkdtempSync, realpathSync, rmSync } from 'node:fs'
 import { tmpdir } from 'node:os'
@@ -14,7 +13,7 @@ import type { Agent, CreateAgentOptions, ResumeAgentOptions } from '@deepseek-ai
 import type { ToolDefinition, ToolRunContext } from '@deepseek-ai/dsh-tools'
 import { createReviewHost, equipOrganizerTools, equipReviewTools, reviewFailure } from '../src/dsh/review_host.ts'
 import { PRIVATE_TOOLS } from '../src/dsh/team_host.ts'
-import { BENCH_DIR, readJSON, writeFile } from '../src/review/files.ts'
+import { readJSON, writeFile } from '../src/review/files.ts'
 import { DEFAULT_REVIEW_OPTIONS, type ReviewSession } from '../src/review/types.ts'
 
 function agentPresets(expected: string) {
@@ -35,40 +34,6 @@ function agentEvents() {
   }
 }
 
-test('player tools hide saved state and enforce the assigned start', async t => {
-  const temp = realpathSync(tmpdir())
-  const root = mkdtempSync(join(temp, 'gamebot-review-tools-'))
-  t.after(() => {
-    assert.equal(realpathSync(root), root)
-    assert.equal(dirname(root), temp)
-    assert.match(basename(root), /^gamebot-review-tools-/)
-    rmSync(root, { recursive: true })
-  })
-  const tools = new Map<string, ToolDefinition>()
-  const agent = { ctx: { tools: {
-    restrict() { return () => {} },
-    guard() { return () => {} },
-    register(tool: ToolDefinition) { tools.set(tool.name, tool); return () => {} },
-  } } } as unknown as Agent
-  const dir = join(root, 'players/p01')
-  const spec: ReviewSession = {
-    role: 'player', roundDir: root, dir, name: 'p01', playMode: 'inspect',
-    model: DEFAULT_REVIEW_OPTIONS.reviewPlayer,
-  }
-  const stop = equipReviewTools({} as Context, agent, spec, t.signal)
-  t.after(stop)
-  const exec = { agent, signal: t.signal } as ToolRunContext
-  const read = tools.get('branch_bench_help')!
-  const node = tools.get('branch_bench')!
-  assert.deepEqual([...tools.keys()], ['branch_bench_help', 'branch_bench', 'player_finish'])
-  assert.match(String(await read.execute({}, exec)), /审查台/)
-  for (const args of [['start', '--world', join(root, 'play')], ['read', 'session.json']]) {
-    await assert.rejects(node.execute({ args }, exec), /已分配/)
-  }
-  await stop()
-  assert.equal(await read.execute({}, exec), '这个工具在这里不可用。')
-})
-
 test('the dsh model lookup treats a provider exception as unavailable and prioritizes structured errors', async () => {
   const ctx = { on() {}, effect() {}, llm: { async resolveModelInfo(provider: string) {
     if (provider === 'missing') throw new Error('not registered')
@@ -82,176 +47,23 @@ test('the dsh model lookup treats a provider exception as unavailable and priori
   assert.equal(reviewFailure({ status: 403, message: 'rate limit' }).kind, 'blocked')
 })
 
-test('the review player keeps the node flags and tool text, and host stop waits for worker exit', async t => {
-  const temp = realpathSync(tmpdir())
-  const team = mkdtempSync(join(temp, 'gamebot-review-worker-test-'))
-  const roundDir = join(team, 'review/r1')
-  const players = join(roundDir, 'players')
-  const dir = join(players, 'p01')
+test('pending review receipts require an observation for fixed or still present', async t => {
+  const root = mkdtempSync(join(tmpdir(), 'gamebot-pending-receipt-'))
+  t.after(() => rmSync(root, { recursive: true, force: true }))
+  const dir = join(root, 'players/p01')
   mkdirSync(dir, { recursive: true })
-  const stdin = new PassThrough()
-  const stdout = new PassThrough()
-  const eof = Promise.withResolvers<void>()
-  const exit = Promise.withResolvers<{ exitCode: number }>()
-  const requests = createInterface({ input: stdin })
-  requests.on('close', () => eof.resolve())
-  const action = Promise.withResolvers<unknown>()
-  const drop = Promise.withResolvers<unknown>()
-  requests.on('line', line => {
-    const frame = JSON.parse(line)
-    if (frame.type === 'drop') drop.resolve(frame)
-    else action.resolve(frame)
-  })
   const tools = new Map<string, ToolDefinition>()
-  let id: string
-  const events = agentEvents()
-  const agent = {
-    get id() { return id }, session: { header: { cwd: roundDir }, append() {} },
-    ctx: { on() {}, tools: {
-      restrict() { return () => {} },
-      guard() { return () => {} },
-      register(tool: ToolDefinition) { tools.set(tool.name, tool); return () => tools.delete(tool.name) },
-    } }, cancel() {}, async whenIdle() {},
-  }
-  const ctx = {
-    on: events.on, effect() {},
-    sessions: { async flush() { return true } },
-    agents: {
-      get() { return undefined },
-      async create(input: CreateAgentOptions) {
-        assert.deepEqual(input.meta, { cwd: roundDir, agentPreset: 'gamebot-player' })
-        assert.equal(input.signal, undefined)
-        assert.equal(Object.hasOwn(input, 'agentOptions'), false)
-        id = input.sessionId
-        await input.setup!(agent.ctx as unknown as Context, agent as unknown as Agent)
-        await events.emit('agent/created', agent)
-        return { agent, dispose: () => events.emit('agent/disposed', agent) }
-      },
-    },
-    get(name: string) {
-      if (name === 'agentPresets') return agentPresets('gamebot-player')
-      if (name === 'sandbox') return { async confine(argv: string[], policy: unknown) {
-        assert.deepEqual(policy, { mode: 'workspace-write', workspaceRoot: players })
-        assert.deepEqual(argv.slice(0, 6), [process.execPath, '--permission', `--allow-fs-read=${roundDir}`,
-          `--allow-fs-read=${BENCH_DIR}`, `--allow-fs-write=${players}`, '--import'])
-        const script = Buffer.from(argv[6]!.split(',')[1]!, 'base64').toString()
-        assert.equal(script, `for (const k of ['TMP','TEMP','TMPDIR']) process.env[k] = ${JSON.stringify(players)}`)
-        assert.deepEqual(argv.slice(7), [`--allow-fs-read=${join(BENCH_DIR, '../../seed/checks/lib/starts.mjs')}`,
-          join(BENCH_DIR, 'serve.mjs'), '65536'])
-        return { argv: ['sandbox', ...argv] }
-      } }
-      if (name === 'subprocess') return { spawn() {
-        return { stdin, stdout, collected: {}, done: exit.promise, terminate() { exit.resolve({ exitCode: 0 }) },
-          async waitForExit() { await exit.promise; return true } }
-      } }
-    },
-    workspaceRegistry: { async create() { return { path: roundDir, async attachSession(session: string) { assert.equal(session, id) } } } },
-  } as unknown as Context
-  const host = createReviewHost(ctx, DEFAULT_REVIEW_OPTIONS, [], 100, team)
-  const session = await host.create({ role: 'player', roundDir, dir, name: 'p01', playMode: 'experience',
-    model: DEFAULT_REVIEW_OPTIONS.reviewPlayer }, t.signal)
-  t.after(async () => {
-    exit.resolve({ exitCode: 0 })
-    await host.stop(session)
-    const actual = realpathSync(team)
-    assert.equal(dirname(actual), temp)
-    assert.match(basename(actual), /^gamebot-review-worker-test-/)
-    rmSync(actual, { recursive: true })
-  })
-  const node = tools.get('branch_bench')!
-  const toolArgs = { args: ['scene'] }
-  const exec = { agent: agent as unknown as Agent, signal: t.signal } as ToolRunContext
-  const request = node.execute(toolArgs, exec)
-  await assert.rejects(node.execute(toolArgs, exec), /请等当前命令结束/)
-  assert.deepEqual(await action.promise, { id: 1, cwd: dir, args: ['scene'] })
-  stdout.write(JSON.stringify({ id: 1, code: 0, stdout: '  场景\n', stderr: '提示\n' }) + '\n')
-  assert.equal(await request, '退出码 0\n场景\n提示')
-  let stopped = false
-  const stopping = host.stop(session).then(() => { stopped = true })
-  assert.deepEqual(await drop.promise, { id: 2, cwd: dir, type: 'drop' })
-  assert.equal(stdin.writableEnded, false)
-  stdout.write(JSON.stringify({ id: 2, code: 0, stdout: '', stderr: '' }) + '\n')
-  await eof.promise
-  assert.equal(stopped, false)
-  exit.resolve({ exitCode: 0 })
-  await stopping
+  const agent = { ctx: { tools: { restrict: () => () => {}, guard: () => () => {},
+    register(tool: ToolDefinition) { tools.set(tool.name, tool); return () => {} } } } } as unknown as Agent
+  const stop = equipReviewTools({} as Context, agent, { role: 'player', name: 'p01', roundDir: root, dir,
+    model: DEFAULT_REVIEW_OPTIONS.reviewPlayer, pending: [{ id: 'H1', pendingId: 'b1:H1' }] }, t.signal)
+  t.after(stop)
+  const exec = { agent, signal: t.signal } as ToolRunContext
+  const finish = tools.get('player_finish')!
+  assert.match(String(await finish.execute({ text: '结果', pending: ['b1:H1 已修'] }, exec)), /附观察/)
+  assert.match(String(await finish.execute({ text: '结果', pending: ['b1:H1 已修 已看到收场选项'] }, exec)), /已提交/)
+  assert.deepEqual(readJSON(join(dir, 'pending-evidence.json')), { 'b1:H1': '已看到收场选项' })
 })
-
-test('a player session that fails to install gives back its lease, so the round worker still closes', async t => {
-  const temp = realpathSync(tmpdir())
-  const team = mkdtempSync(join(temp, 'gamebot-review-lease-test-'))
-  t.after(() => {
-    const actual = realpathSync(team)
-    assert.equal(dirname(actual), temp)
-    assert.match(basename(actual), /^gamebot-review-lease-test-/)
-    rmSync(actual, { recursive: true })
-  })
-  // Exercise install after the factory returns, outside the round path recognized by agent/created.
-  const roundDir = join(team, 'review/manual')
-  for (const name of ['p01', 'p02']) mkdirSync(join(roundDir, 'players', name), { recursive: true })
-  const stdin = new PassThrough()
-  const stdout = new PassThrough()
-  const exit = Promise.withResolvers<{ exitCode: number }>()
-  const requests = createInterface({ input: stdin })
-  requests.on('line', line => stdout.write(JSON.stringify({ id: JSON.parse(line).id, code: 0, stdout: '', stderr: '' }) + '\n'))
-  requests.on('close', () => exit.resolve({ exitCode: 0 }))
-  const tools = new Map<string, ToolDefinition>()
-  const player = (broken: boolean) => ({
-    id: '', session: { header: { cwd: roundDir }, append(type: string) {
-      if (broken && type === 'approval/policy') throw new Error('session closed')
-    } },
-    ctx: { on() {}, tools: {
-      restrict() { return () => {} },
-      guard() { return () => {} },
-      register(tool: ToolDefinition) { tools.set(tool.name, tool); return () => tools.delete(tool.name) },
-    } }, cancel() {}, async whenIdle() {},
-  })
-  const agents = [player(true), player(false)]
-  let opened = 0
-  const events = agentEvents()
-  const actions: string[] = []
-  const ctx = {
-    on: events.on, effect() {}, logger: { info() {}, warn() {} },
-    sessions: { async flush() { return true } },
-    agents: {
-      get() { return undefined },
-      async create(input: CreateAgentOptions) {
-        const agent = agents[opened++]!
-        agent.id = input.sessionId
-        await input.setup!(agent.ctx as unknown as Context, agent as unknown as Agent)
-        await events.emit('agent/created', agent)
-        return { agent, async dispose() { actions.push(`dispose:${agent.id}`); await events.emit('agent/disposed', agent) } }
-      },
-    },
-    get(name: string) {
-      if (name === 'agentPresets') return agentPresets('gamebot-player')
-      if (name === 'sandbox') return { async confine(argv: string[]) { return { argv: ['sandbox', ...argv] } } }
-      if (name === 'subprocess') return { spawn() {
-        return { stdin, stdout, collected: {}, done: exit.promise, terminate() { exit.resolve({ exitCode: 0 }) },
-          async waitForExit() { await exit.promise; return true } }
-      } }
-    },
-    workspaceRegistry: {
-      async create() { return { path: roundDir, async attachSession() {} } },
-      async archiveSession(id: string, options: unknown) {
-        assert.deepEqual(options, { stopActivity: true })
-        actions.push(`archive:${id}`)
-      },
-    },
-  } as unknown as Context
-  const host = createReviewHost(ctx, DEFAULT_REVIEW_OPTIONS, [], 100, team)
-  const spec = (name: string): ReviewSession => ({ role: 'player', roundDir, dir: join(roundDir, 'players', name), name,
-    playMode: 'experience', model: DEFAULT_REVIEW_OPTIONS.reviewPlayer })
-  await assert.rejects(host.create(spec('p01'), t.signal), /session closed/)
-  assert.deepEqual(actions, [`archive:${agents[0]!.id}`, `dispose:${agents[0]!.id}`])
-  assert.equal(tools.size, 0)
-  const session = await host.create(spec('p02'), t.signal)
-  const exec = { agent: agents[1] as unknown as Agent, signal: t.signal } as ToolRunContext
-  assert.equal(await tools.get('branch_bench')!.execute({ args: ['scene'] }, exec), '退出码 0\n')
-  await host.stop(session)
-  assert.equal(stdin.writableEnded, true)
-})
-
 
 
 function sessionFixture(t: import('node:test').TestContext, role: ReviewSession['role'], failInstall = false) {
@@ -271,7 +83,7 @@ function sessionFixture(t: import('node:test').TestContext, role: ReviewSession[
   } = {}
   const mockAgent = (id: string) => ({
     id, status: 'idle', inbox: { nextStep: [], nextTurn: [] },
-    session: { header: { cwd: roundDir }, append(type: string) {
+    session: { header: { cwd: join(spec.dir, 'scratch') }, append(type: string) {
       if (failInstall && type === 'approval/policy') throw new Error('session closed')
     } },
     ctx: { on() {}, tools: { restrict() { return () => {} }, guard() { return () => controls.cleanup?.() }, register() { return () => {} } } },
@@ -313,13 +125,13 @@ function sessionFixture(t: import('node:test').TestContext, role: ReviewSession[
     sessions: { async flush() { actions.push('flush'); return controls.flush?.() ?? true } },
     sessionController: { cancel({ sessionId }: { sessionId: string }) { online.get(sessionId)?.cancel() } },
     get(name: string) {
-      if (name === 'agentPresets') return agentPresets(role === 'player' ? 'gamebot-player' : 'gamebot-player')
+      if (name === 'agentPresets') return agentPresets('gamebot-member')
       if (name === 'permissionPresets') return { set() {} }
       if (name === 'sessionQuery') return { async readSession() { return { inheritedEventCount: 0, events: [] } } }
     },
     agents: { get: (id: string) => online.get(id), create: (input: CreateAgentOptions) => open(input.sessionId, input.setup), resume },
     workspaceRegistry: {
-      async create() { return { path: roundDir, async attachSession() { actions.push('attach'); await controls.attach?.() } } },
+      async create() { return { path: join(spec.dir, 'scratch'), async attachSession() { actions.push('attach'); await controls.attach?.() } } },
       async archiveSession(id: string, options: unknown) {
         assert.equal(online.has(id), true)
         assert.deepEqual(options, { stopActivity: true })
@@ -360,7 +172,7 @@ test('failed player install disposes the owned handle after archiving', async t 
   const { host, spec, online, disposed, actions } = sessionFixture(t, 'player', true)
   await assert.rejects(host.create(spec, t.signal), /session closed/)
   assert.equal(disposed.length, 1)
-  assert.deepEqual(actions, ['published', 'attach', 'archive', 'disposing', 'disposed'])
+  assert.deepEqual(actions, ['published', 'attach', 'archive', 'flush', 'disposing', 'disposed'])
   assert.equal(online.size, 0)
 })
 
@@ -414,17 +226,6 @@ test('whenIdle timeout rejects stop while background disposal blocks the next re
   assert.deepEqual(actions, ['published', 'attach', 'disposing', 'disposed', 'published'])
   controls.whenIdle = undefined
   await host.stop(id)
-})
-
-test('bench cleanup failure rejects stop and still disposes the owned handle', async t => {
-  const { host, spec, controls, online, actions } = sessionFixture(t, 'player')
-  const id = await host.create(spec, t.signal)
-  const failure = new Error('bench cleanup failed')
-  controls.cleanup = () => { throw failure }
-  await assert.rejects(host.stop(id), error => error === failure)
-  await new Promise<void>(resolve => setImmediate(resolve))
-  assert.deepEqual(actions, ['published', 'attach', 'disposing', 'disposed'])
-  assert.equal(online.has(id), false)
 })
 
 test('stop retains the owned agent and warns when flush returns false or throws', async t => {
@@ -483,7 +284,7 @@ for (const failure of ['cancellation', 'attachment error']) {
     controls.attach = async () => {
       const [id] = online.keys()
       assert.ok(id)
-      assert.equal(host.turn(id).status, 'idle')
+      assert.equal(host.turn(id).status, 'failed')
       if (failure === 'attachment error') throw cause
       abort.abort()
     }
@@ -492,47 +293,3 @@ for (const failure of ['cancellation', 'attachment error']) {
     assert.equal(online.size, 0)
   })
 }
-
-test('bench programs can sequence observations and actions within the player tool set', () => {
-  const tools = new Set(['review_read', 'review_node'])
-  assert.equal(benchProgramAllowed('const a = await tools.review_read({path:"guide"}); const b = await tools.review_node({args:["scene"]}); return [a,b]', tools), true)
-  assert.equal(benchProgramAllowed('const r = await tools.review_node({args:["scene"]}); if (!r.startsWith("退出码 0")) return r; return await tools.review_read({path:"guide"})', tools), true)
-  for (const code of ['return process.cwd()', 'return await import("fs")', 'return await tools.read({})',
-    'return tools.review_node.constructor', 'return await tools["review_node"]({})', 'return await tools.review_read({get path(){return process.cwd()}})']) {
-    assert.equal(benchProgramAllowed(code, tools), false)
-  }
-})
-
-test('organizer tools allow evidence reads and feedback only', async t => {
-  const root = mkdtempSync(join(realpathSync(tmpdir()), 'gamebot-organizer-'))
-  t.after(() => {
-    assert.match(basename(root), /^gamebot-organizer-/)
-    rmSync(root, { recursive: true })
-  })
-  const definitions = new Map<string, ToolDefinition>()
-  const agent = { ctx: { tools: {
-    restrict(mask: unknown) { assert.deepEqual(mask, { allow: [] }); return () => {} },
-    guard() { return () => {} },
-    register(tool: ToolDefinition) { definitions.set(tool.name, tool); return () => {} },
-  } } } as unknown as Agent
-  const spec: ReviewSession = {
-    role: 'organizer', name: 'organizer', dir: root, roundDir: root,
-    evidenceDir: join(root, 'evidence'), model: DEFAULT_REVIEW_OPTIONS.reviewOrganizer,
-  }
-  t.after(() => { for (const undo of equip.reverse()) undo() })
-  const equip = equipOrganizerTools(agent, spec, t.signal)
-  writeFile(join(root, 'play/api.mjs'), '冻结世界')
-  writeFile(join(spec.evidenceDir!, 'players/p01/summary.md'), '试玩记录')
-  writeFile(join(root, 'state.json'), '内部状态')
-  const run = { agent, signal: t.signal } as ToolRunContext
-  assert.deepEqual([...definitions.keys()], ['organizer_read', 'organizer_submit'])
-  const read = definitions.get('organizer_read')!
-  assert.equal(await read.execute({ path: 'play/api.mjs' }, run), '冻结世界')
-  assert.equal(await read.execute({ path: 'players/p01/summary.md' }, run), '试玩记录')
-  for (const path of ['state.json', 'play/../state.json', 'play/../../world', join(root, 'state.json')]) {
-    await assert.rejects(read.execute({ path }, run), /只能读取/)
-  }
-  const report = { issues: [], good: ['线索清楚'] }
-  await definitions.get('organizer_submit')!.execute({ json: JSON.stringify(report) }, run)
-  assert.deepEqual(readJSON(join(root, 'organizer.json')), report)
-})

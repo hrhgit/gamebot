@@ -36,7 +36,7 @@
         { "who": "trait:person", "line": "{ask frown: at(char:tax_collector, ?)}", "means": "（皱眉）你知道税吏上哪去了吗？今年他没来。" }
       ],
       "next_when": [
-        { "heard": "{tell: asleep(char:king)}", "meaning": "有人对玩家说了国王不醒的事" }
+        { "remembers": "{tell: asleep(char:king)}", "meaning": "有人对玩家说了国王不醒的事" }
       ]
     },
     {
@@ -75,7 +75,7 @@
         { "who": "trait:person", "line": "{tell wink: not locked(item:kitchen_gate)}", "means": "（眨眼）城堡厨房那道门，夜里不上锁。" }
       ],
       "next_when": [
-        { "saw": "player: look(on=char:king)", "meaning": "玩家亲眼打量了睡着的国王" }
+        { "remembers": "player: look(on=char:king)", "meaning": "玩家亲眼打量了睡着的国王" }
       ]
     },
     {

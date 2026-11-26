@@ -2,7 +2,7 @@
 
 `base.json` 是沟通语法的基础骨架：玩家和角色说话时，一句话由哪些部分组成。`parse.mjs` 是照着它写的解析器。
 
-- 玩家走到一个人跟前按 F，选“说话”，就进入对话（见 `behaviors/`）。这里管的是对话里说出来的每一句话。
+- 玩家走到一个人跟前打开菜单，选“说话”，就进入对话（见 `behaviors/`）。这里管的是对话里说出来的每一句话。
 - 一句话写成 `{句型: 内容}`。内容是一个事实 `名字(词, 词)`，或者一个行为 `谁: 做什么(参数=词)`，前面可以加 `not` 表示“不”。
   例如 `{ask: at(char:smith, ?)}` 是“铁匠在哪？”，`{request: char:ferryman: give(to=player, thing=item:oar)}` 是“请把船桨给我”。
   完整的形状在 `base.json` 的 `skeleton` 里。
@@ -33,7 +33,7 @@ node grammar/parse.mjs --examples                    检查 base.json 里的全�
 node grammar/parse.mjs --file 某个文件                检查文件里的每一行（一行一句）
 ```
 
-引擎和网页里可以直接 `import { parse, format, slots } from './grammar/parse.mjs'`。写得不对的句子会报出第几个字符、哪里不对。
+引擎可以直接 `import { parse, format, slots } from './grammar/parse.mjs'`。写得不对的句子会报出第几个字符、哪里不对。
 `parse(句子, 语法, { speaker, listener })` 给了说的人和听的人，就连主语的规定一起检查（请求的主语必须是听的人，许诺的主语必须是说的人）。
 规则里的写法多两样，传 `{ variables: true }` 才认：词的位置可以写变量（`$self`、`$thing`），整段内容可以是一个变量（`{refuse: $what}`）。
 规则的条件、记忆里记下的事是单独的一段内容，不带句型和花括号，用 `parseContent` 解析。这些怎么用见 `rules/`。

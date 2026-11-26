@@ -1,3 +1,6 @@
+/*
+ * 验证成员大纲、待修镜像和决定索引。
+ */
 import assert from 'node:assert/strict'
 import { appendFileSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
@@ -14,6 +17,24 @@ const fresh = () => {
 const decisions = (work: string, id: string) => join(work, 'records', 'decisions', `${id}.md`)
 const index = (work: string) => readFileSync(join(work, 'records', 'index.md'), 'utf8')
 
+test('pending review records recreate an absent or overwritten outline', () => {
+  const { work, state } = fresh()
+  const records = new Records(work, state)
+  const pending = { id: 'r2-h1', pendingId: 'b1:r2-h1', kind: 'hard' as const, pending: true as const, required: false,
+    text: '等待修复', deliveredTo: ['maintainer'], verification: '仍在' as const, verifiedRound: 3 }
+  const branch = { id: 'b1', memberId: 'a1', title: '渡口', attempts: 2, submission: {
+    entry: '渡口', destination: '独立' as const, involves: '船夫', blockId: 'branch:ferry',
+  }, pendingIssues: [pending] }
+  const file = join(work, 'records/outlines/a1.json')
+  records.writeBranches([branch], new Set())
+  assert.deepEqual(JSON.parse(readFileSync(file, 'utf8')).blocks[0].pendingIssues, [pending])
+  writeFileSync(file, JSON.stringify({ blocks: [], next: ['作者刚修改'] }))
+  records.writeBranches([branch], new Set())
+  const recovered = JSON.parse(readFileSync(file, 'utf8'))
+  assert.deepEqual(recovered.next, ['作者刚修改'])
+  assert.deepEqual(recovered.blocks[0].pendingIssues, [pending])
+})
+
 test('every member gets its own files, and existing ones are left alone', () => {
   const { work, state } = fresh()
   const records = new Records(work, state)
@@ -21,7 +42,8 @@ test('every member gets its own files, and existing ones are left alone', () => 
   const header = readFileSync(decisions(work, 'a1'), 'utf8')
   assert.match(header, /只有 a1 写/)
   assert.match(header, /## a1-序号 标题/)
-  assert.match(readFileSync(join(work, 'records', 'journal', 'a1.md'), 'utf8'), /a1 走过的路/)
+  assert.match(readFileSync(join(work, 'records', 'journal', 'a1.md'), 'utf8'), /a1 走不通的路/)
+  assert.deepEqual(JSON.parse(readFileSync(join(work, 'records/outlines/a1.json'), 'utf8')), { blocks: [], next: [] })
   appendFileSync(decisions(work, 'a1'), '\n## a1-1 用 Python\n')
   records.ensure('a1')
   assert.match(readFileSync(decisions(work, 'a1'), 'utf8'), /a1-1 用 Python/)

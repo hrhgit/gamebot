@@ -16,4 +16,4 @@
 }
 ```
 
-`author` 填你的成员编号，`seed` 填 1 至 4294967295 的整数。按顺序写公开选项 ID，有判定就写公开结果 ID。到达后可用 `save-start <编号> <成员编号> <名称> <理由> <设想>` 导出，把导出的 JSON 放到这里。支线提交时用 `startId` 引用文件名的编号。
+`author` 填实际试玩人的成员编号，`seed` 填 1 至 4294967295 的整数。按顺序写公开选项 ID。指定判定填 `outcome`，自然判定可用 `actualOutcome` 记录实际结果。用 `node checks/kit/cli.mjs export` 导出后放到这里。支线提交时用 `startId` 引用文件名的编号。

@@ -7,9 +7,10 @@ import { syncBuiltinESMExports } from 'node:module'
 import { tmpdir } from 'node:os'
 import { basename, dirname, join } from 'node:path'
 import { test } from 'node:test'
-import { runBranchReviewer } from '../src/dsh/branch_reviewer.ts'
+import { runFreeReader } from '../src/dsh/free_reader.ts'
 import { DEFAULT_TEAM_OPTIONS } from '../src/team/index.ts'
-import { benchLifecycle } from './bench_lifecycle_fixture.ts'
+import type { ReaderContact } from '../src/team/types.ts'
+import { readerLifecycle } from './reader_lifecycle_fixture.ts'
 import { prepareBranchReview, SnapshotChanged } from '../src/team/branch_review.ts'
 
 for (const changes of [1, 3]) {
@@ -51,11 +52,22 @@ for (const changes of [1, 3]) {
   })
 }
 
+test('the current reader is unloaded while waiting and resumes the same dsh session when called', async t => {
+  const { ctx, request, actions } = await readerLifecycle(t, 'complete')
+  let current: ReaderContact | undefined
+  await runFreeReader(ctx, { ...request, retain(contact) { current = contact; return true } }, 'medium',
+    turn => turn(DEFAULT_TEAM_OPTIONS.reviewPlayer))
+  assert.deepEqual(actions, ['attach', 'steer', 'flush', 'dispose'])
+  await current!.send('作者回复。', t.signal)
+  assert.deepEqual(actions.slice(-4), ['resume', 'steer', 'flush', 'dispose'])
+  await current!.close()
+  assert.deepEqual(actions.slice(-2), ['archive', 'delete workspace'])
+})
+
 for (const ending of ['complete', 'error', 'cancel', 'cancel during create', 'archive error'] as const) {
   test(`branch review archives before unloading on ${ending}`, async t => {
-    const { ctx, request, verify } = await benchLifecycle(t, ending)
+    const { ctx, request, verify } = await readerLifecycle(t, ending)
     const route = DEFAULT_TEAM_OPTIONS.reviewPlayer
-    const fallback = { call: (_primary: unknown, turn: (model: typeof route) => Promise<void>) => turn(route) }
-    await verify(runBranchReviewer(ctx, { ...request, workspaceDir: request.dir, sessionTitle: '分支试玩' }, route, 'medium', fallback as never), false)
+    await verify(runFreeReader(ctx, request, 'medium', turn => turn(route)), true)
   })
 }

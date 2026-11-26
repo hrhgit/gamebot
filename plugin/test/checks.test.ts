@@ -11,16 +11,18 @@ import { promisify } from 'node:util'
 import { test, type TestContext } from 'node:test'
 import type { Context } from '@deepseek-ai/cordis'
 import { writeFile, writeJSON } from '../src/review/files.ts'
-import { TeamChecks } from '../src/team/checks.ts'
+import { TeamChecks, runBase } from '../src/team/checks.ts'
 import { sandboxedChecks } from '../src/dsh/check_runner.ts'
 import type { RunCheckProcess } from '../src/team/checks.ts'
 import { DEFAULT_TEAM_OPTIONS, Team, type TeamHost } from '../src/team/index.ts'
+import { validateBranchEvidence } from '../src/team/branch_review.ts'
 
 const seed = new URL('../seed/', import.meta.url)
 const base = fileURLToPath(new URL('checks/base.mjs', seed))
 const fixtureApi = readFileSync(new URL('fixtures/check_world.mjs', import.meta.url), 'utf8')
 const checkNames = [
   'api', 'grammar', 'replay', 'option_effects', 'distinct_effects', 'rules', 'map', 'kit', 'consequences', 'outcome_override', 'position', 'starts',
+  'content', 'option_visibility', 'character_plans', 'outlines',
 ]
 const execute = promisify(execFile)
 
@@ -60,6 +62,8 @@ function api(cwd: string, config: {
   random?: boolean; randomChanges?: boolean; badRule?: boolean; ruleProblems?: string[]; output?: string
   mapMissing?: boolean; map?: unknown
   brokenNew?: boolean; rulesUnavailable?: boolean; ignoreOverride?: boolean; forcedRng?: boolean
+  content?: object; audit?: object
+  slowSampling?: number
 } = {}) {
   writeFileSync(join(cwd, 'api.mjs'), `const config = ${JSON.stringify(config)}\n${fixtureApi}`)
 }
@@ -74,7 +78,7 @@ test('all checks pass, map is seventh and example rules are excluded from counte
   const { cwd } = world(t)
   api(cwd)
   const result = await inspect(cwd)
-  assert.equal(result.ok, true, JSON.stringify(result.checks))
+  assert.deepEqual(Object.values(result.checks).filter((row: any) => !row.ok).map((row: any) => row.name), ['content'])
   assert.deepEqual(Object.keys(result.checks), checkNames)
   assert.deepEqual(result.checks.map, { name: 'map', title: '地图', ok: true, problems: [], total: 0 })
   assert.deepEqual(result.rules, { count: 3, counted: 2 })
@@ -94,6 +98,138 @@ test('base checks report invalid position metadata and each unreplayable registe
   assert.match(checks.starts.problems[0], /起点 broken 第 2 步.*查看柜子（open-cabinet）/)
 })
 
+test('public content reports unread writes, broken reads, menu leaks and unconnected character plans', async t => {
+  const { cwd } = world(t)
+  const origin = { file: 'world/dock.mjs', owner: 'a1', block: 'branch:dock' }
+  const outline = (id: string, kind: string) => ({
+    id, kind, owner: 'a1', title: id, bones: { start: '起因', turn: '转折', ends: [{ choice: '过河', result: '收场' }] },
+    progress: '已写入口', missing: '试玩', links: [],
+  })
+  writeJSON(join(cwd, 'records/outlines/a1.json'), {
+    blocks: [outline('branch:dock', 'branch'), outline('loc:lost', 'place')], next: [],
+  })
+  writeJSON(join(cwd, 'records/branch-blocks.json'), ['branch:dock'])
+  api(cwd, {
+    menus: { cabinet: [
+      { id: 'write', label: '摸一下', changes: ['记下闲章'] },
+      { id: 'idle', label: '闲聊', changes: [] },
+      { id: 'secret', label: '找乌鸦王', changes: ['试着过门'] },
+    ] },
+    audit: { cabinet: { menu: 'cabinet', view: { facts: [], knownNames: [] } } },
+    content: {
+      version: 1, menus: [{ ...origin, id: 'cabinet', options: [
+        { id: 'write', label: '摸一下', changes: [{ now: 'unused' }] },
+        { id: 'idle', label: '闲聊' },
+        { id: 'secret', label: '找乌鸦王', shown_when: { fact: 'door_unlocked' }, changes: [{ now: 'read_later' }] },
+      ] }],
+      rules: [{ ...origin, id: 'reader', who: 'char:other', if: [{ fact: 'read_later' }, { custom: 'unmarked' }], then: [] }],
+      events: [{ ...origin, id: 'tick', character: 'char:dock', at: 2, then: [{ now: 'tick_unread' }] }],
+      names: [{ id: 'char:king', label: '乌鸦王' }],
+      characters: [{ id: 'char:dock', region: '河湾', owner: 'a1', goal: '封渡', plans: ['锁船'], knows: [], unknown: [] }],
+      initial: ['name:char:king'], blocks: [{ id: 'branch:dock', kind: 'branch' }],
+    },
+  })
+  const { checks } = await inspect(cwd)
+  assert.deepEqual(checks.content.access.groups.a1.map((row: { key: string }) => row.key), ['fact:unused', 'fact:tick_unread'])
+  assert.match(checks.content.problems.join('\n'), /读了但没有写入：fact:door_unlocked/)
+  assert.match(checks.content.problems.join('\n'), /unmarked.*没有声明/)
+  assert.match(checks.option_effects.problems.join('\n'), /摸一下、闲聊/)
+  assert.match(checks.option_visibility.problems.join('\n'), /条件不满足.*secret/)
+  assert.match(checks.option_visibility.problems.join('\n'), /没听过的名字/)
+  assert.match(checks.character_plans.problems.join('\n'), /没有会改变选项/)
+  assert.match(checks.outlines.problems.join('\n'), /loc:lost.*找不到/)
+  assert.match(checks.outlines.problems.join('\n'), /char:dock.*未登记/)
+})
+
+test('the seed sample passes all base checks and submission preflight', async t => {
+  const { cwd } = world(t)
+  cpSync(new URL('content/', seed), join(cwd, 'content'), { recursive: true })
+  cpSync(new URL('checks/', seed), join(cwd, 'checks'), { recursive: true })
+  cpSync(new URL('records/examples/sample/', seed), cwd, { recursive: true })
+  writeJSON(join(cwd, 'records/branch-blocks.json'), ['branch:ferry'])
+  const { checks } = await inspect(cwd)
+  assert.deepEqual(Object.values(checks).filter((row: any) => !row.ok), [])
+  const direct = await execute(process.execPath, ['--permission', `--allow-fs-read=${cwd}`, 'checks/ferry.mjs'], { cwd })
+  assert.match(direct.stdout, /经共用检查工具走到收场/)
+  writeFileSync(join(cwd, 'route-test.mjs'), `
+    import { openGame, openRegistered, walk, saveRoute, replayRoute } from './checks/kit/index.mjs'
+    const api = await openGame()
+    const entry = await openRegistered(api, 'ferry')
+    const walked = await walk(api, entry.position, ['ask', 'board'])
+    await saveRoute('saved.json', 1, [...entry.actions, ...walked.actions])
+    console.log((await replayRoute(await openGame(), 'saved.json')).position.menu.position.ending.id)
+  `)
+  const loaded = await execute(process.execPath, ['--permission', `--allow-fs-read=${cwd}`, `--allow-fs-write=${cwd}`, 'route-test.mjs'], { cwd })
+  assert.equal(loaded.stdout.trim(), 'crossed')
+  const player = join(cwd, '..', 'player')
+  mkdirSync(player)
+  assert.equal(validateBranchEvidence(cwd, 'a1', { startId: 'ferry', proofId: 'ferry-proof', blockId: 'branch:ferry',
+    entry: '告示', destination: '独立', involves: '渡口守卫' }), undefined)
+  const kit = fileURLToPath(new URL('../seed/checks/kit/host.mjs', import.meta.url))
+  const { stdout } = await execute(process.execPath, [kit, 'preflight', cwd,
+    JSON.stringify({ startId: 'ferry', proofId: 'ferry-proof', blockId: 'branch:ferry' })], { cwd: player })
+  const result = JSON.parse(stdout)
+  assert.equal(result.search, 'witness')
+  assert.deepEqual([result.endings, result.gates, result.meaningful], [true, true, true])
+  assert.ok(result.proof.length >= 2)
+  const { stdout: legacy } = await execute(process.execPath, [kit, 'preflight', cwd, '{"startId":"ferry"}'], { cwd: player })
+  assert.deepEqual(JSON.parse(legacy), {})
+
+})
+
+test('content dependencies separate absence, default numbers, repeated variables and submitted blocks', async t => {
+  const { cwd } = world(t)
+  const file = 'notes.json', owner = 'a1', block = 'branch:hooks'
+  const audit = { version: 1, menus: [], names: [], events: [], characters: [], initial: [], blocks: [], rules: [
+    { id: 'source', file, owner, then: [{ now: 'not lost' }, { now: 'bond(char:a,char:b)' }] },
+    { id: 'reader', file, owner, block, if: [{ fact: 'lost' }, { fact: 'bond($x,$x)' }, { not: { fact: 'absent' } },
+      { compare: 'trust', op: '=', to: 0 }, { present: 'char:guard' }] },
+  ] }
+  api(cwd, { content: audit })
+  const pending = (await inspect(cwd)).checks.content
+  assert.equal(pending.ok, true)
+  const missing = pending.access.missing.join('\n')
+  assert.match(missing, /bond\(\$x,\$x\)/)
+  assert.match(missing, /fact:lost/)
+  assert.match(missing, /place:player/)
+  assert.doesNotMatch(missing, /absent|trust/)
+  writeJSON(join(cwd, 'records/branch-blocks.json'), [block])
+  assert.equal((await inspect(cwd)).checks.content.ok, false)
+})
+
+test('valid static declarations cannot hide empty runtime changes or missing negated callbacks', async t => {
+  const { cwd } = world(t)
+  const file = 'gate.json', owner = 'a1'
+  const rows = ['one', 'two', 'hidden', 'poor'].map(id => ({ id, label: id, changes: [],
+    ...(id === 'poor' && { disabled: true, reason: '交情差两点' }) }))
+  api(cwd, { menus: { cabinet: rows }, audit: { cabinet: { menu: 'cabinet', view: { facts: [] } } }, content: {
+    version: 1, names: [], characters: [], events: [], blocks: [], initial: [], readers: [{ id: 'after', file, owner, reads: ['fact:one', 'fact:two'] }],
+    rules: [], menus: [{ id: 'cabinet', file, owner, options: [
+      ...rows.slice(0, 2).map(row => ({ ...row, changes: [{ now: row.id }] })),
+      { id: 'hidden', label: 'hidden', shown_when: { not: { custom: 'secret', reads: [] } } },
+      { id: 'poor', label: 'poor', needs: { compare: 'trust', op: '>=', to: 2 } },
+    ] }],
+  } })
+  const { checks } = await inspect(cwd)
+  assert.match(checks.option_effects.problems.join(), /没有后果.*one.*two/)
+  assert.match(checks.option_visibility.problems.join(), /缺少函数条件结果 secret/)
+  assert.doesNotMatch(checks.option_visibility.problems.join(), /poor/)
+})
+
+test('an impossible timer and a story file mismatch cannot satisfy character plans', async t => {
+  const { cwd } = world(t)
+  const file = 'gate.json', owner = 'a1', id = 'char:guard'
+  const characters = [{ id, region: '渡口', owner, goal: '看船', plans: ['敲钟'], knows: [], unknown: [] }]
+  writeJSON(join(cwd, 'records/story.json'), { characters: [] })
+  api(cwd, { content: { version: 1, names: [], characters, initial: [], blocks: [], menus: [],
+    events: [{ file, owner, id: 'bell', at: 1, character: id, if: { fact: 'impossible' }, then: [{ now: 'rang' }] }],
+    rules: [{ file, owner, id: 'heard', who: 'char:boatman', if: { fact: 'rang' } }],
+  } })
+  const { checks } = await inspect(cwd)
+  assert.match(checks.character_plans.problems.join(), /不一致/)
+  assert.match(checks.character_plans.problems.join(), /没有会改变选项/)
+})
+
 test('outcome override accepts every declared result and detects ignored overrides', async t => {
   const { cwd } = world(t)
   const menus = { cabinet: [{ id: 'cross', label: '翻过堤坝', changes: ['过堤'], outcomes: [
@@ -101,7 +237,7 @@ test('outcome override accepts every declared result and detects ignored overrid
   ] }] }
   api(cwd, { menus })
   const good = await inspect(cwd)
-  assert.equal(good.ok, true, JSON.stringify(good.checks))
+  assert.deepEqual(Object.values(good.checks).filter((row: any) => !row.ok).map((row: any) => row.name), ['content'])
   assert.match(good.checks.outcome_override.observation, /2 类选项/)
   api(cwd, { menus, ignoreOverride: true })
   const bad = (await inspect(cwd)).checks.outcome_override
@@ -181,10 +317,9 @@ test('consequences is ninth and checks the array, required fields and file refer
   for (const [contents, failure] of cases) {
     if (contents === undefined) unlinkSync(path)
     else writeFileSync(path, contents)
-    const { ok, checks } = await inspect(cwd)
+    const { checks } = await inspect(cwd)
     assert.equal(Object.keys(checks)[8], 'consequences')
     assert.equal(checks.consequences.ok, !failure)
-    assert.equal(ok, !failure)
     if (failure) assert.match(checks.consequences.problems[0], failure)
   }
 })
@@ -206,12 +341,12 @@ const walk = (from: string, to: string, dir: string) => ({ from: `loc:${from}`, 
 const mapWith = (ways: Array<ReturnType<typeof walk> & { bend?: boolean }>, listed = places) =>
   ({ start: 'loc:a', places: listed, ways })
 
-test('an API without the map request fails only the map check', async t => {
+test('an API without map marks the map check alongside the missing content endpoint', async t => {
   const { cwd } = world(t)
   api(cwd, { mapMissing: true })
   const result = await inspect(cwd)
   assert.equal(result.ok, false)
-  assert.deepEqual(Object.values(result.checks).filter(check => !(check as { ok: boolean }).ok).length, 1)
+  assert.equal(Object.values(result.checks).filter(check => !(check as { ok: boolean }).ok).length, 2)
   assert.deepEqual(result.checks.map.problems, ['api.mjs 还不回答 map 请求（格式见 records/base-checks.md）'])
 })
 
@@ -389,13 +524,13 @@ test('the words spoken by the player do not distinguish identical outcomes', asy
   assert.match(checks.distinct_effects.problems[0], /问她（ask）、告诉她（tell）、读字条（read）$/)
 })
 
-test('both outcome checks require at least one sampled menu', async t => {
+test('no sampled menus is reported as missing coverage', async t => {
   const { cwd } = world(t)
   api(cwd, { emptyWorld: true })
   const result = await inspect(cwd)
   assert.equal(result.checks.api.ok, true)
   for (const name of ['option_effects', 'distinct_effects']) {
-    assert.equal(result.checks[name].ok, false)
+    assert.equal(result.checks[name].ok, true)
     assert.match(result.checks[name].observation, /试了 0 个菜单、0 个选项/)
   }
 })
@@ -413,9 +548,9 @@ test('budgeted requests reach other places and objects despite a regenerating me
   const sampled = chosen.filter(request => request.game === 2).map(request => request.choice)
   for (const id of ['repeat', 'to-garden', 'open-shelf', 'read', 'open-bench', 'sit']) assert.ok(sampled.includes(id), `${id}: ${sampled}`)
   for (const name of ['option_effects', 'distinct_effects']) {
-    assert.equal(result.checks[name].ok, false)
+    assert.equal(result.checks[name].ok, true)
     assert.match(result.checks[name].observation, /预算未试/)
-    assert.match(result.checks[name].problems[0], /预算/)
+    assert.deepEqual(result.checks[name].problems, [])
   }
 })
 
@@ -433,10 +568,10 @@ test('depth truncation counts untried options and preserves uncertainty about un
   assert.ok(chosen.length <= 220)
   assert.match(result.checks.option_effects.observation, /试了 12 个菜单、13 个选项/)
   assert.match(result.checks.option_effects.observation, /限制未试 1 个菜单、1 个已知选项/)
-  assert.deepEqual(result.checks.option_effects.problems, ['抽样受菜单深度或循环限制'])
+  assert.deepEqual(result.checks.option_effects.problems, [])
   unlinkSync(join(cwd, 'requests.jsonl'))
   const tiny = await inspect(cwd, ['--budget', '1'])
-  assert.equal(tiny.checks.option_effects.ok, false)
+  assert.equal(tiny.checks.option_effects.ok, true)
   assert.equal(requests(cwd).filter(request => request.op === 'choose').length, 1)
 })
 
@@ -474,8 +609,9 @@ for (const [patch, message] of [
   [{ choicesPatch: { choices: [{ id: 'north', label: '北', kind: 'move' }] } }, /kind 格式有误/],
   [{ goPatch: { changes: null } }, /changes.*字符串数组/],
   [{ goPatch: { changes: [1] } }, /changes.*字符串数组/],
-  [{ goPatch: { replies: [] } }, /said 或 replies/],
-  [{ goPatch: { said: '{tell: open(item:gate)}' } }, /said 或 replies/],
+  [{ goPatch: { replies: [] } }, /said 和 replies/],
+  [{ goPatch: { said: '{tell: open(item:gate)}' } }, /said 和 replies/],
+  [{ goPatch: { voices: [{ by: 'char:keeper', sentence: '{tell: ready()}', text: 9 }] } }, /voices.*text/],
 ] as const) {
   test(`api rejects ${JSON.stringify(patch)}`, async t => {
     const { cwd } = world(t)
@@ -529,6 +665,29 @@ test('non-JSON output and hung requests fail without hanging the checker', async
   assert.equal(result.checks.grammar.ok, true)
 })
 
+test('the overall sampling timeout reports coverage without blaming the API', async t => {
+  const { cwd } = world(t)
+  api(cwd, { slowSampling: 3000 })
+  const { checks } = await inspect(cwd, ['--time-limit', '2000', '--timeout', '5000'])
+  assert.equal(checks.api.ok, true)
+  assert.equal(checks.option_effects.ok, true)
+  assert.match(checks.option_effects.observation, /总时限.*未覆盖/)
+})
+
+test('a legacy passing choice check cannot hide the bundled content-aware failure', async () => {
+  const rows = checkNames.map(name => ({ name, title: name, ok: true, problems: [], total: 0 }))
+  const run: RunCheckProcess = async args => {
+    const bundled = args[0] === base
+    return { code: 0, stderr: '', timedOut: false, truncated: false, stdout: JSON.stringify({
+      checks: rows.map(row => bundled && row.name === 'option_effects' ? { ...row, ok: false, total: 1, problems: ['两个空选项'] } : row),
+      rules: { count: 2, counted: 1 }, ...(bundled && { contentAuditVersion: 2 }),
+    }) }
+  }
+  const result = await runBase(run, 'legacy.mjs', '.', new AbortController().signal)
+  assert.equal(result.base?.ok, false)
+  assert.deepEqual(result.base?.checks.find(row => row.name === 'option_effects')?.problems, ['两个空选项'])
+})
+
 const runTestProcess: RunCheckProcess = async (args, cwd, timeout, signal) => {
   try {
     const { stdout, stderr } = await execute(process.execPath, args, { cwd, timeout, signal })
@@ -555,12 +714,12 @@ test('runtime supplements every absent canonical check without replacing checks 
   const path = join(cwd, 'story/consequences.json')
   unlinkSync(path)
   await checks.run(() => true, () => true)
-  assert.deepEqual(checks.summary?.failed, ['有影响的选择'])
-  assert.equal(checks.summary?.total, 14)
+  assert.deepEqual(checks.summary?.failed, ['有影响的选择', '内容读写'])
+  assert.equal(checks.summary?.total, 18)
   assert.equal(checks.summary?.counted, 3)
   writeJSON(path, [{ fact: 'refused_at_gate', about: '守卫记得你', check: 'checks/kit/selftest.mjs' }])
   await checks.run(() => true, () => true)
-  assert.equal(checks.summary?.passed, 14)
+  assert.equal(checks.summary?.passed, 17)
   const recorded = JSON.parse(readFileSync(join(dir, 'checks.json'), 'utf8'))
   assert.deepEqual(recorded.base.checks.slice(0, rows.length), rows)
   assert.ok(recorded.base.checks.some((row: { name: string }) => row.name === 'outcome_override'))
@@ -590,13 +749,16 @@ test('manual checks run during generation and when stopped', async t => {
   mkdirSync(join(cwd, 'data'))
   cpSync(base, join(cwd, 'checks/base.mjs'))
   cpSync(new URL('checks/lib/', seed), join(cwd, 'checks/lib'), { recursive: true })
+  cpSync(new URL('checks/kit/routes.mjs', seed), join(cwd, 'checks/kit/routes.mjs'))
+  cpSync(new URL('content/', seed), join(cwd, 'content'), { recursive: true })
   writeFileSync(join(cwd, 'checks/local.mjs'), 'console.log("检查通过")')
   const { team, notices } = teamFor(fixture, 0)
   await team.start()
   assert.equal(team.status().checks, null)
   await team.checkNow()
-  assert.equal(team.status().checks?.passed, checkNames.length)
-  assert.equal(notices.length, 0)
+  assert.equal(team.status().checks?.passed, checkNames.length - 1)
+  assert.equal(notices.length, 1)
+  notices.length = 0
   const entryCount = () => team.status().log.filter(line => line.includes('检查完成')).length
   const report = readFileSync(join(cwd, 'records/checks.md'), 'utf8')
   assert.match(report, /^<!-- 自动生成，改了会被覆盖 -->/)
@@ -619,7 +781,7 @@ test('manual checks run during generation and when stopped', async t => {
   await team.checkNow()
   assert.equal(entryCount(), 4)
   assert.equal(notices.length, 2)
-  assert.match(notices[1], /基础检查有 1 项未通过（规则）/)
+  assert.match(notices[1], /规则/)
   assert.equal(team.status().running, false)
   assert.equal(JSON.parse(readFileSync(join(dir, 'checks.json'), 'utf8')).members[0].code, 2)
 })
@@ -667,23 +829,23 @@ test('a clean check silences notices and clears deduplication for the same failu
   const first = teamFor(fixture, 0)
   await first.team.start()
   await first.team.checkNow()
-  assert.deepEqual(first.team.status().checks?.failed, ['地图'])
+  assert.deepEqual(first.team.status().checks?.failed, ['地图', '内容读写'])
   assert.match(first.notices[0]!, /地图/)
   await first.team.checkNow()
   assert.equal(first.notices.length, 1)
 
   api(cwd)
   await first.team.checkNow()
-  assert.equal(first.notices.length, 1)
+  assert.equal(first.notices.length, 2)
   assert.match(readFileSync(join(cwd, 'records/checks.md'), 'utf8'), /通过 · 地图/)
-  assert.equal(JSON.parse(readFileSync(join(dir, 'checks.json'), 'utf8')).notified, null)
+  assert.ok(JSON.parse(readFileSync(join(dir, 'checks.json'), 'utf8')).notified)
   first.team.dispose()
 
   api(cwd, { mapMissing: true })
   const restarted = teamFor(fixture, 0)
   await restarted.team.start()
   await restarted.team.checkNow()
-  assert.deepEqual(restarted.notices, first.notices)
+  assert.deepEqual(restarted.notices, first.notices.slice(0, 1))
 })
 
 test('member-check output changes do not repeat notices but a changed exit code does', async t => {
@@ -739,7 +901,7 @@ test('each new multiple of lightEveryRules asks the members once to compare with
 })
 
 test('sandbox adapter confines the checker, all API processes, the grammar and member checks', async t => {
-  const { cwd, dir } = world(t)
+  const { cwd, dir, cleanups } = world(t)
   api(cwd)
   for (const id of ['first', 'second']) writeJSON(join(cwd, `records/starts/${id}.json`), {
     author: 'a1', name: id, why: '看看柜子', expect: '玩家在暖房，空手，看到柜子。',
@@ -779,7 +941,7 @@ test('sandbox adapter confines the checker, all API processes, the grammar and m
   const run = sandboxedChecks(ctx)
   const result = await run([base, '--world', cwd, '--json'], cwd, 8000, signal, true)
   const report = JSON.parse(result.stdout)
-  assert.equal(report.ok, true)
+  assert.deepEqual(report.checks.filter((row: { ok: boolean }) => !row.ok).map((row: { name: string }) => row.name), ['content'])
   assert.match(report.checks.find(({ name }: { name: string }) => name === 'starts').observation, /2 条/)
   writeFileSync(join(cwd, 'member.mjs'), 'console.log("成员检查")')
   assert.match((await run(['member.mjs'], cwd, 8000, signal, false)).stdout, /成员检查/)
@@ -790,6 +952,17 @@ test('sandbox adapter confines the checker, all API processes, the grammar and m
   assert.equal(await checks.countRules(signal), 2)
   assert.deepEqual(wrapped.map(argv => argv[1]), [base, 'api.mjs'])
   assert.equal(checks.summary, null)
+  const team = new Team({ ...DEFAULT_TEAM_OPTIONS, dir, workDir: cwd, initialAgents: 1 }, {
+    async create(id) { return id }, async revive() { return true }, state: () => 'idle', deliver() {}, note() {}, halt() {},
+  }, { summarize: async () => '', player: async () => '' }, run)
+  cleanups.push(() => team.dispose())
+  await team.start()
+  writeFileSync(join(cwd, 'checks/member.mjs'), 'console.log("成员检查输出"); process.exitCode = 1')
+  const summary = await team.checkForMember('a1', signal)
+  assert.match(summary, /基础检查 15\/16 项通过/)
+  assert.match(summary, /成员检查 0\/1 项通过[\s\S]*member\.mjs[\s\S]*records\/checks\.md/)
+  assert.match(readFileSync(join(cwd, 'records/checks.md'), 'utf8'), /成员检查输出/)
+  assert.ok(wrapped.some(argv => argv[1] === join(cwd, 'checks/member.mjs')))
   await assert.rejects(sandboxedChecks({ get: () => undefined } as unknown as Context)([base], cwd, 8000, signal, true), /沙箱服务不可用/)
 })
 

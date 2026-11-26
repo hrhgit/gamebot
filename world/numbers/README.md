@@ -16,7 +16,7 @@ node numbers/dice.mjs --check 2 8            属性 2、难度 8，掷一次
 node numbers/dice.mjs --check 2 8 --bonus 2 --seed 42
 ```
 
-引擎和网页里可以直接 `import { makeDice, check, odds } from './numbers/dice.mjs'`。定难度之前先看一眼 `--odds`，知道玩家大概有多大机会。
+引擎可以直接 `import { makeDice, check, odds } from './numbers/dice.mjs'`。定难度之前先看一眼 `--odds`，知道玩家大概有多大机会。
 
 ## 怎么改
 

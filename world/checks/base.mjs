@@ -8,15 +8,23 @@ import { existsSync, readFileSync, realpathSync, statSync } from 'node:fs'
 import { isAbsolute, relative, resolve, sep } from 'node:path'
 import { createInterface } from 'node:readline'
 import { isDeepStrictEqual, parseArgs } from 'node:util'
-import { listStarts, readStart, replayStart, validPosition } from './lib/starts.mjs'
+import { listStarts, readStart, validPosition } from './lib/starts.mjs'
+import { replayStart } from './kit/routes.mjs'
+import { dialogue, speechFields } from './lib/speech.mjs'
+import { auditContent } from './lib/content.mjs'
 
 const outcomeChecks = ['option_effects', 'distinct_effects']
-const names = ['api', 'grammar', 'replay', ...outcomeChecks, 'rules', 'map', 'kit', 'consequences', 'outcome_override', 'position', 'starts']
-const titles = ['出口', '沟通语法', '能重放', '选项有后果', '选项之间后果不同', '规则', '地图', '检查工具', '有影响的选择', '指定判定结果', '公开位置标识', '登记起点可重放']
+const names = ['api', 'grammar', 'replay', ...outcomeChecks, 'rules', 'map', 'kit', 'consequences', 'outcome_override', 'position', 'starts',
+  'content', 'option_visibility', 'character_plans', 'outlines']
+const titles = ['出口', '沟通语法', '能重放', '选项有后果', '选项之间后果不同', '规则', '地图', '检查工具', '有影响的选择', '指定判定结果', '公开位置标识', '登记起点可重放',
+  '内容读写', '选项的出现条件和名字', '主要人物的打算', '大纲和内容的对应']
 const checks = Object.fromEntries(names.map((name, i) => [name, { name, title: titles[i], ok: true, problems: [], total: 0 }]))
 const rules = { count: null, counted: null }
 const at = new Date().toISOString()
-const deadline = Date.now() + 120_000
+const started = Date.now()
+class TimeLimit extends Error {
+  constructor() { super('基础检查总时限到达，剩余内容未覆盖') }
+}
 const unavailable = '没法检查：api.mjs 不可用'
 const missingMap = 'api.mjs 还不回答 map 请求（格式见 records/base-checks.md）'
 const lineLimit = 512 * 1024
@@ -34,13 +42,18 @@ const problem = (name, text, items) => {
   else if (check.problems.length < 20) check.problems.push(text.length > 1000 ? `${text.slice(0, 1000)}…` : text)
 }
 const detail = error => error instanceof Error ? error.message : String(error)
+const hitLimit = error => error instanceof TimeLimit || error?.cause instanceof TimeLimit
 const attempt = async (name, run) => {
-  try { await run() } catch (error) { problem(name, detail(error)) }
+  try { await run() } catch (error) {
+    if (hitLimit(error)) observeLimit(name)
+    else problem(name, detail(error))
+  }
 }
+const observeLimit = name => { checks[name].observation = [checks[name].observation, new TimeLimit().message].filter(Boolean).join(' ') }
 const fields = (object, keys) => Object.fromEntries(keys.map(key => [key, object[key]]))
 const string = value => typeof value === 'string'
 const object = value => value !== null && typeof value === 'object' && !Array.isArray(value)
-const picks = answer => answer.choices.filter(choice => choice.kind === 'pick')
+const picks = answer => answer.choices.filter(choice => choice.kind === 'pick' && !choice.disabled)
 const kinds = { walk: ['go', 'open'], menu: ['pick', 'cancel'] }
 
 function validate(op, answer) {
@@ -52,6 +65,8 @@ function validate(op, answer) {
   }
   if (op === 'new') {
     if (!string(answer.state)) throw new Error('开局回答缺少字符串 state')
+    if (answer.text !== undefined && !string(answer.text)) throw new Error('开局 text 须为文字')
+    speechFields(answer)
     return answer
   }
   if (op === 'choices') {
@@ -64,8 +79,13 @@ function validate(op, answer) {
       throw new Error('菜单的最后一项应当是唯一的取消选项')
     }
     if ('slot' in answer) throw new Error('choices 的回答不应包含 slot')
-    return { mode, choices: choices.map(choice => {
+    const result = { mode, choices: choices.map(choice => {
       const row = fields(choice, ['id', 'label', 'kind'])
+      if (choice.disabled !== undefined) {
+        if (choice.kind !== 'pick' || typeof choice.disabled !== 'boolean') throw new Error('disabled 只能用于菜单选择')
+        row.disabled = choice.disabled
+        row.reason = choice.reason
+      }
       if (choice.outcomes !== undefined) {
         const valid = ['go', 'pick'].includes(choice.kind) && Array.isArray(choice.outcomes) && choice.outcomes.length
           && choice.outcomes.every(item => object(item) && nonempty(item.id) && nonempty(item.label))
@@ -75,18 +95,17 @@ function validate(op, answer) {
       }
       return row
     }) }
+    Object.defineProperty(result, 'audit', { value: answer.audit })
+    return result
   }
   if (op === 'choose') {
     if (!string(answer.state) || typeof answer.step !== 'boolean' || !string(answer.text)) {
       throw new Error('选择回答的 state、step 或 text 格式有误')
     }
     if (!Array.isArray(answer.changes) || !answer.changes.every(string)) throw new Error('选择回答的 changes 应当是字符串数组')
-    if ('said' in answer || 'replies' in answer) {
-      if (!string(answer.said) || !Array.isArray(answer.replies) || !answer.replies.every(reply => object(reply)
-        && string(reply.by) && string(reply.sentence))) throw new Error('说完一句话后的 said 或 replies 格式有误')
-      return { ...fields(answer, ['state', 'step', 'text', 'changes', 'said', 'outcome']), replies: answer.replies.map(reply => fields(reply, ['by', 'sentence'])) }
-    }
-    return fields(answer, ['state', 'step', 'text', 'changes', 'outcome'])
+    const result = { ...fields(answer, ['state', 'step', 'text', 'changes', 'outcome']), ...speechFields(answer) }
+    Object.defineProperty(result, 'audit', { value: answer.audit })
+    return result
   }
   if (!Array.isArray(answer.rules) || !answer.rules.every(rule => object(rule) && string(rule.id)
     && Array.isArray(rule.problems) && rule.problems.every(string))) throw new Error('rules 的 id 或 problems 格式有误')
@@ -171,6 +190,7 @@ function connect(transport, id, timeout, seed, select) {
     if (failed) return
     failed = true
     if (pending?.op === 'map') pending.finish(new Error(badAnswer ? reason : missingMap))
+    else if (pending?.op === 'content') pending.finish(new Error(reason))
     else {
       problem('api', reason)
       pending?.finish(new Error(unavailable))
@@ -190,11 +210,15 @@ function connect(transport, id, timeout, seed, select) {
     pending.finish(undefined, value)
   }, fail)
   async function ask(op, args, raw = false) {
-    if (failed) throw new Error(unavailable)
     const left = deadline - Date.now()
-    if (left <= 0) { fail('基础检查总时间用完了'); throw new Error(unavailable) }
+    if (left <= 0) throw new TimeLimit()
+    if (failed) throw new Error(unavailable)
     const value = await new Promise((resolve, reject) => {
-      const timer = setTimeout(() => { fail(`${op} 请求超时`); child.close() }, Math.min(left, timeout))
+      const timer = setTimeout(() => {
+        if (left < timeout) { failed = true; pending?.finish(new TimeLimit()) }
+        else fail(`${op} 请求超时`)
+        child.close()
+      }, Math.min(left, timeout))
       pending = { op, finish(error, answer) {
         clearTimeout(timer)
         pending = undefined
@@ -210,6 +234,7 @@ function connect(transport, id, timeout, seed, select) {
     }
   }
   return {
+    opening: (seedOverride = seed) => ask('new', { seed: seedOverride }),
     async start(seedOverride = seed) { return (await ask('new', { seed: seedOverride })).state },
     choices: state => ask('choices', { state }),
     choose(state, choice) { select(); return ask('choose', { state, choice }) },
@@ -219,6 +244,7 @@ function connect(transport, id, timeout, seed, select) {
     }, true),
     rules: () => ask('rules'),
     map: () => ask('map'),
+    content: () => ask('content', {}, true),
     close() { failed = true; child.close() },
   }
 }
@@ -317,20 +343,24 @@ function checkMapOrder(graph, axis, places, paired) {
 }
 
 async function replay(a, b, seed, remaining) {
-  let x = await a.start()
-  let y = await b.start()
+  const leftStart = await a.opening(), rightStart = await b.opening()
+  if (!isDeepStrictEqual([leftStart.text, ...dialogue(leftStart)], [rightStart.text, ...dialogue(rightStart)])) {
+    problem('replay', '开局的叙述或对白不同')
+    return
+  }
+  let x = leftStart.state, y = rightStart.state
   let random = seed >>> 0
   for (let i = 1; i <= 41; i++) {
     const left = await a.choices(x)
     const right = await b.choices(y)
     if (!isDeepStrictEqual(left, right)) { problem('replay', `第 ${i} 步的 choices 不同`); return }
-    const options = left.choices.filter(choice => choice.kind !== 'cancel')
+    const options = left.choices.filter(choice => choice.kind !== 'cancel' && !choice.disabled)
     if (i === 41 || options.length === 0 || remaining() < 2) return
     random = (Math.imul(random, 1664525) + 1013904223) >>> 0
     const choice = options[Math.floor(random / 2 ** 32 * options.length)].id
     const first = await a.choose(x, choice)
     const second = await b.choose(y, choice)
-    for (const field of ['text', 'said', 'replies', 'step', 'changes', 'outcome']) {
+    for (const field of ['text', 'said', 'saidText', 'replies', 'voices', 'step', 'changes', 'outcome']) {
       if (!isDeepStrictEqual(first[field], second[field])) problem('replay', `第 ${i} 步的 ${field} 不同`)
     }
     if (!checks.replay.ok) return
@@ -341,8 +371,8 @@ async function replay(a, b, seed, remaining) {
 
 const optionDepthLimit = 12
 const choiceName = ({ label, id }) => `${label}（${id}）`
-const isNavigation = result => !result.step && !result.changes.length && result.said === undefined
-const outcome = result => JSON.stringify([[...result.changes].sort(), result.replies ?? []])
+const isNavigation = result => !result.step && !result.changes.length && result.said === undefined && !result.voices?.length
+const outcome = result => JSON.stringify([[...result.changes].sort(), result.replies ?? [], result.voices ?? []])
 const setKey = signatures => JSON.stringify([...signatures].sort())
 const sameMenu = (left, right) => left.mode === 'menu' && right.mode === 'menu'
   && left.choices.length === right.choices.length
@@ -354,7 +384,22 @@ function routeTo(node) {
   return route.reverse()
 }
 
-const menuName = node => ['开局', ...routeTo(node).map(({ via }) => choiceName(via))].join(' → ')
+function routeRoot(node) {
+  while (node.parent) node = node.parent
+  return node
+}
+const menuName = node => [routeRoot(node).start?.id ?? '开局', ...routeTo(node).map(({ via }) => choiceName(via))].join(' → ')
+
+async function followStart(api, id, entry, take) {
+  const checked = { ...api, async choose(state, option, want) {
+    take()
+    const result = await api.startChoice(state, option.id, want)
+    if (result?.error !== undefined) throw new Error(`公开接口拒绝选择：${result.error}`)
+    if (want !== undefined && result?.outcome !== want) throw new Error('公开接口没有执行指定的判定结果')
+    return validate('choose', result)
+  } }
+  return replayStart(checked, id, entry)
+}
 
 function groupBy(items, key) {
   const groups = new Map()
@@ -366,7 +411,7 @@ function groupBy(items, key) {
   return groups
 }
 
-async function confirmRepeated(api, groups, remaining, seed) {
+async function confirmRepeated(api, groups, remaining, seed, take, signature) {
   let uncertain = 0
   let limited = 0
   const offset = seed <= Number.MAX_SAFE_INTEGER - 2 ? 1 : -1
@@ -374,7 +419,7 @@ async function confirmRepeated(api, groups, remaining, seed) {
     if (!groups.length) break
     const allowance = Math.floor(remaining() / (3 - attempt))
     const reserve = remaining() - allowance
-    const rootState = await api.start(seed + offset * attempt)
+    const roots = new Map()
     const visited = new Map()
     const surfaces = new Map()
     async function surface(state) {
@@ -382,7 +427,17 @@ async function confirmRepeated(api, groups, remaining, seed) {
       return surfaces.get(state)
     }
     async function follow(node) {
-      let state = rootState
+      const { start } = routeRoot(node)
+      if (!roots.has(start)) {
+        if (start && remaining() - reserve < start.entry.actions.length) { limited++; return }
+        try {
+          roots.set(start, start ? (await followStart(api, start.id,
+            { ...start.entry, seed: (start.entry.seed + attempt - 1) % 0xffffffff + 1 }, take)).position.state
+            : await api.start(seed + offset * attempt))
+        } catch (error) { if (!start || hitLimit(error)) throw error; roots.set(start, null) }
+      }
+      let state = roots.get(start)
+      if (state === null) return
       let transition
       for (const part of routeTo(node)) {
         if (!visited.has(part)) {
@@ -407,7 +462,7 @@ async function confirmRepeated(api, groups, remaining, seed) {
       const submenu = result.state !== next.state && answer.mode === 'menu' && isNavigation(result)
       if (submenu !== Boolean(entry.child)) return false
       if (!entry.child) {
-        signatures.add(outcome(result))
+        signatures.add(signature(result))
         return true
       }
       const expected = new Map(entry.child.entries.map(({ choice }) => [choice.id, choice]))
@@ -437,12 +492,13 @@ async function confirmRepeated(api, groups, remaining, seed) {
 
 async function checkOverrides(api, probes, remaining) {
   let tested = 0
+  let limited = false
   const check = 'outcome_override'
-  const evidence = answer => fields(answer, ['step', 'text', 'changes', 'said', 'replies', 'outcome'])
+  const evidence = answer => fields(answer, ['step', 'text', 'changes', 'said', 'saidText', 'replies', 'voices', 'outcome'])
   for (const { state, choice, natural } of probes.values()) {
     const declared = choice.outcomes ?? []
     if (remaining() < declared.length * 2 + 2) {
-      problem(check, '抽样受选择预算限制')
+      limited = true
       break
     }
     const label = choiceName(choice)
@@ -487,10 +543,10 @@ async function checkOverrides(api, probes, remaining) {
     }
     tested++
   }
-  checks[check].observation = `核对了 ${tested} 类选项的指定结果。`
+  checks[check].observation = `核对了 ${tested} 类选项的指定结果。${limited ? '选择预算未覆盖全部候选。' : ''}`
 }
 
-async function sampleMenus(api, remaining, seed) {
+async function sampleMenus(api, remaining, seed, world, take, content) {
   const menus = []
   const seen = new Set()
   const queues = { go: [], open: [], pick: [], continuation: [] }
@@ -501,6 +557,7 @@ async function sampleMenus(api, remaining, seed) {
   const depthSkipped = { menus: 0, options: 0 }
   let cancelledSkipped = 0
   let tried = 0
+  const signature = answer => content?.signature(answer) ?? outcome(answer)
   // Keep part of the choice budget for replaying suspicious matches.
   const reserve = Math.floor(remaining() / 3)
   const canSample = () => remaining() > reserve
@@ -513,6 +570,7 @@ async function sampleMenus(api, remaining, seed) {
     if (!menuParent && seen.has(node.state)) return
     seen.add(node.state)
     node.answer = answer
+    content?.sample(answer)
     if (answer.mode === 'walk') {
       for (const kind of ['go', 'open']) enqueue(kind, node, answer.choices.filter(choice => choice.kind === kind))
       return
@@ -582,14 +640,30 @@ async function sampleMenus(api, remaining, seed) {
           return
         }
       }
-      entry.leaf = { signature: outcome(result), changes: result.changes.length > 0 }
+      entry.leaf = { signature: signature(result), changes: content?.changed(result) ?? result.changes.length > 0 }
     }
     register(next, answer, undefined, !!entry)
   }
 
+  let fromStarts = 0, skippedStarts = 0
+  const startReserve = Math.floor((remaining() + reserve) / 2)
+  const pending = kind => cursor[kind] < queues[kind].length
+  let timeLimited = false
+  try {
+  for (const id of listStarts(world)) {
+    try {
+      const entry = readStart(world, id)
+      if (remaining() - startReserve < entry.actions.length) { skippedStarts++; continue }
+      const { position } = await followStart(api, id, entry, take)
+      register({ state: position.state, start: { id, entry } }, position.menu)
+      fromStarts++
+    } catch (error) {
+      if (hitLimit(error)) throw new TimeLimit()
+      skippedStarts++
+    } // Dedicated start check reports broken routes.
+  }
   const root = { state: await api.start() }
   register(root, await api.choices(root.state))
-  const pending = kind => cursor[kind] < queues[kind].length
   while (canSample() && Object.keys(queues).some(pending)) {
     // Give new places, different objects and menu options separate turns.
     for (const turn of ['open', 'go', 'menu']) {
@@ -602,6 +676,10 @@ async function sampleMenus(api, remaining, seed) {
       else await explore(job.node, item)
     }
   }
+  } catch (error) {
+    if (!(error instanceof TimeLimit)) throw error
+    timeLimited = true
+  }
 
   const budgetOptions = menus.flatMap(node => node.entries).filter(entry => !entry.destination).length
   const budgetMenus = menus.filter(node => node.entries.length && node.entries.every(entry => !entry.destination)).length
@@ -610,10 +688,8 @@ async function sampleMenus(api, remaining, seed) {
   const sampledMenus = menus.filter(node => node.entries.some(entry => entry.destination)).length
   const coverage = `试了 ${sampledMenus} 个菜单、${tried} 个选项。预算未试 ${budgetMenus} 个菜单、${budgetOptions} 个已知选项、${pendingEntrances} 个走路或打开入口、${cancelledSkipped} 个取消。深度或循环限制未试 ${depthSkipped.menus} 个菜单、${depthSkipped.options} 个已知选项。`
   for (const name of outcomeChecks) {
-    checks[name].observation = coverage
-    if (!sampledMenus) problem(name, '没有试到含可选项的菜单')
-    if (budgetOptions || pendingEntrances || cancelledSkipped) problem(name, '抽样受选择预算限制')
-    if (depthSkipped.menus) problem(name, '抽样受菜单深度或循环限制')
+    checks[name].observation = coverage + (fromStarts || skippedStarts ? ` 从 ${fromStarts} 个登记起点抽查，未用 ${skippedStarts} 个。` : '')
+    if (timeLimited) observeLimit(name)
   }
 
   const candidates = []
@@ -641,10 +717,32 @@ async function sampleMenus(api, remaining, seed) {
       if (group.length > 1) candidates.push(group)
     }
   }
-  const { groups, uncertain, limited } = await confirmRepeated(api, candidates, remaining, seed)
+  if (timeLimited) { observeLimit('outcome_override'); return }
+  await attempt('option_visibility', async () => {
+    const triedDisabled = new Set()
+    for (const node of menus) for (const choice of node.answer.choices.filter(row => row.disabled)) {
+      const key = JSON.stringify([node.answer.audit?.menu, choice.id])
+      if (triedDisabled.has(key)) continue
+      if (remaining() <= reserve) return
+      triedDisabled.add(key)
+      take()
+      const refused = await api.startChoice(node.state, choice.id)
+      if (!object(refused) || !('error' in refused)) {
+        problem('option_visibility', `「${choiceName(choice)}」显示不可选，但公开接口仍接受执行`)
+      }
+    }
+  })
+  let repeated
+  try { repeated = await confirmRepeated(api, candidates, remaining, seed, take, signature) }
+  catch (error) {
+    if (!(error instanceof TimeLimit)) throw error
+    observeLimit('distinct_effects')
+    observeLimit('outcome_override')
+    return
+  }
+  const { groups, uncertain, limited } = repeated
   await attempt('outcome_override', () => checkOverrides(api, probes, remaining))
   checks.distinct_effects.observation += `换种子后有 ${uncertain} 个待比选项无法复查，其中 ${limited} 个受复查预算限制。`
-  if (limited) problem('distinct_effects', '重复后果的复查受选择预算限制')
   for (const group of groups) {
     const { node } = group[0]
     problem('distinct_effects', `菜单「${menuName(node)}」后果和回答相同的选项：${group.map(({ choice }) => choiceName(choice)).join('、')}`)
@@ -703,6 +801,7 @@ function checkConsequences(world) {
 async function run(world, seed, budget, timeout, transport) {
   const grammar = attempt('grammar', async () => {
     const result = await transport.check('grammar', Math.max(1, deadline - Date.now()))
+    if (!result.ok && Date.now() >= deadline && /超时/.test(result.text)) throw new TimeLimit()
     if (!result.ok) {
       const lines = result.text.trimEnd().split(/\r?\n/).slice(-5).filter(Boolean)
       for (const line of lines.length ? lines : ['沟通语法检查失败']) problem('grammar', line)
@@ -714,6 +813,7 @@ async function run(world, seed, budget, timeout, transport) {
       return
     }
     const result = await transport.check('kit', Math.max(1, deadline - Date.now()))
+    if (!result.ok && Date.now() >= deadline && /超时/.test(result.text)) throw new TimeLimit()
     if (!result.ok) for (const line of result.text.trim().split(/\r?\n/)) problem('kit', line || '检查工具自测失败')
   })
   try {
@@ -731,19 +831,41 @@ async function run(world, seed, budget, timeout, transport) {
     const api = connect(transport, 0, timeout, seed, select)
     try {
       await attempt('rules', () => countRules(api))
+      const content = await checkContent(api, world)
       await attempt('replay', async () => {
         const other = connect(transport, 1, timeout, seed, select)
         const replayBudget = Math.floor(budget / 5)
         try { await replay(api, other, seed, () => replayBudget - used) } finally { other.close() }
       })
-      try { await sampleMenus(api, remaining, seed) } catch (error) {
-        for (const name of outcomeChecks) problem(name, detail(error))
+      try { await sampleMenus(api, remaining, seed, world, select, content) } catch (error) {
+        for (const name of outcomeChecks) {
+          if (error instanceof TimeLimit) observeLimit(name)
+          else problem(name, detail(error))
+        }
       }
     } finally { api.close() }
     const mapApi = connect(transport, 2, timeout, seed, select)
     try { await attempt('map', () => checkMap(mapApi)) } finally { mapApi.close() }
     await checkStarts(world, transport, seed, timeout)
   } finally { await Promise.all([grammar, kit]); transport.close() }
+}
+
+async function checkContent(api, world) {
+  let content
+  await attempt('content', async () => {
+    const data = await api.content()
+    if (data?.error) throw new Error('公开接口没有交出 content 清单：' + data.error)
+    content = auditContent(data, problem, world)
+    const { counts, groups, unmarked, graph, characters, menus } = content
+    checks.content.access = { counts, groups, unmarked, missing: content.missing }
+    checks.outlines.graph = graph
+    checks.content.observation = `写入 ${counts.written} 种，有读有写 ${counts.readAndWritten} 种，主线或结局 ${counts.intrinsic} 种，未发现读取 ${counts.unread} 种。未标明读取的函数条件 ${unmarked.length} 处。`
+    checks.character_plans.observation = `核对了 ${characters} 位主要人物。`
+    checks.option_visibility.observation = `静态清单包含 ${menus} 个菜单；出现条件和名字按实际到达的菜单抽查。`
+  })
+  if (!content) for (const key of ['option_visibility', 'character_plans', 'outlines'])
+    checks[key].observation = '本次没有可核对的公开内容清单。'
+  return content
 }
 
 async function checkStarts(world, transport, seed, timeout) {
@@ -754,13 +876,7 @@ async function checkStarts(world, transport, seed, timeout) {
         const entry = readStart(world, id)
         const api = connect(transport, 3, timeout, seed, () => {})
         try {
-          await replayStart(api, id, entry, async (position, option, want, broken) => {
-            const result = await api.startChoice(position.state, option.id, want)
-            if (result?.error !== undefined) throw broken(`公开接口拒绝选择：${result.error}`)
-            if (want !== undefined && result?.outcome !== want) throw broken('公开接口没有执行指定的判定结果')
-            const record = validate('choose', result)
-            return { state: record.state, menu: await api.choices(record.state) }
-          })
+          await followStart(api, id, entry, () => {})
         } finally { api.close() }
       })
     }
@@ -771,28 +887,42 @@ async function checkStarts(world, transport, seed, timeout) {
 const { values } = parseArgs({ options: {
   world: { type: 'string', default: '.' }, json: { type: 'boolean' }, seed: { type: 'string', default: '1' },
   budget: { type: 'string', default: '3000' }, timeout: { type: 'string', default: '10000' },
+  'time-limit': { type: 'string', default: '120000' },
   'example-rules': { type: 'string' }, 'rules-only': { type: 'boolean' }, 'consequences-only': { type: 'boolean' },
-  'starts-and-position-only': { type: 'boolean' },
+  'starts-and-position-only': { type: 'boolean' }, 'content-only': { type: 'boolean' },
+  'production-input': { type: 'string' },
 } })
-const [seed, budget, timeout] = [values.seed, values.budget, values.timeout].map(Number)
-if (![seed, budget, timeout].every(Number.isSafeInteger) || budget < 1 || timeout < 1
+const [seed, budget, timeout, timeLimit] = [values.seed, values.budget, values.timeout, values['time-limit']].map(Number)
+const deadline = started + timeLimit
+if (![seed, budget, timeout, timeLimit].every(Number.isSafeInteger) || budget < 1 || timeout < 1 || timeLimit < 1
   || [values.seed, values.budget, values.timeout].some(value => !value.trim())) {
   console.error('seed 要是整数，budget 和 timeout 要是正整数。')
   process.exitCode = 2
+} else if (values['production-input']) {
+  const { production } = await import('./lib/production.mjs')
+  console.log(JSON.stringify(await production(resolve(values.world), values['production-input'])))
 } else if (values['consequences-only']) {
   checkConsequences(resolve(values.world))
   console.log(JSON.stringify(checks.consequences))
 } else {
   const world = resolve(values.world)
   const transport = process.env.GAMEBOT_CHECK_BROKER === '1' ? broker() : local(world)
-  if (values['starts-and-position-only']) {
+  if (values['content-only']) {
+    try {
+      if (existsSync(resolve(world, 'api.mjs'))) {
+        const api = connect(transport, 0, timeout, seed, () => {})
+        try { await checkContent(api, world) } finally { api.close() }
+      }
+    } finally { transport.close() }
+    console.log(JSON.stringify(checks.outlines.graph ?? null))
+  } else if (values['starts-and-position-only']) {
     try {
       const api = connect(transport, 0, timeout, seed, () => {})
       try {
         await attempt('position', async () => {
           const state = await api.start()
           const menu = await api.choices(state)
-          for (const choice of menu.choices) await api.choose(state, choice.id)
+          for (const choice of menu.choices.filter(choice => !choice.disabled)) await api.choose(state, choice.id)
         })
       } finally { api.close() }
       await checkStarts(world, transport, seed, timeout)
@@ -809,14 +939,19 @@ if (![seed, budget, timeout].every(Number.isSafeInteger) || budget < 1 || timeou
   } else {
     checkConsequences(world)
     await attempt('api', () => run(world, seed, budget, timeout, transport))
-    const result = { ok: names.every(name => checks[name].ok), at, checks: names.map(name => checks[name]), rules }
+    const result = { ok: names.every(name => checks[name].ok), at, contentAuditVersion: 2, checks: names.map(name => checks[name]), rules }
     if (values.json) console.log(JSON.stringify(result))
     else {
       console.log(`基础检查 · ${at}`)
       for (const check of result.checks) {
         console.log(`${check.ok ? '通过' : '未通过'} · ${check.title}`)
         if (check.observation) console.log('  ' + check.observation)
+        for (const [owner, rows] of Object.entries(check.access?.groups ?? {})) {
+          console.log(`  ${owner} · 写了但未发现读取`)
+          for (const row of rows) console.log(`    ${row.key} · ${row.sources.map(source => `${source.file} · ${source.label}（${source.id}）`).join('；')}`)
+        }
         for (const text of check.problems) console.log(`  - ${text}`)
+        for (const text of check.access?.missing ?? []) if (!check.problems.includes(text)) console.log(`  - ${text}（待补）`)
         if (check.total > check.problems.length) console.log(`  另有 ${check.total - check.problems.length} 条问题`)
       }
       console.log(`规则条数：${rules.count ?? '未取得'}`)

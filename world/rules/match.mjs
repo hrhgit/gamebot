@@ -1,4 +1,4 @@
-// 规则的参考实现。只用 Node.js 自带的东西，浏览器里也能直接 import。
+// 规则的参考实现。只用 Node.js 自带的东西。
 //
 // 做三件事：
 //   check   检查一批规则写得对不对（每句话能不能解析、主语对不对、变量有没有来历、做的事存不存在）
@@ -14,8 +14,10 @@
 //   node rules/match.mjs --tries            把 base.json 里的几个例子跑一遍，打印每次用了哪条规则、反应是什么
 
 import { parse, parseContent, format, formatContent } from '../grammar/parse.mjs'
+import { bindCondition, conditionReads, effectWrite } from '../content/model.mjs'
 
 const isLine = text => text.trimStart().startsWith('{')
+const isMemoryPattern = text => isLine(text) || /:\s*[^:()]+\(/.test(text)
 
 /** 把规则或记忆里写的一句话、一段内容读成结构。可以带变量。 */
 export function read(text, grammar, context = {}) {
@@ -101,11 +103,6 @@ export function fill(pattern, bindings) {
 
 // ---- 用哪一条 ----
 
-const OPERATORS = {
-  '<': (a, b) => a < b, '<=': (a, b) => a <= b, '>': (a, b) => a > b, '>=': (a, b) => a >= b,
-  '=': (a, b) => a === b, '!=': (a, b) => a !== b,
-}
-
 // 规则里写“谁”的地方（by、to、of）：$变量 换成它的值，别的原样。
 function resolve(text, bound) {
   if (!text.startsWith('$')) return text
@@ -115,49 +112,41 @@ function resolve(text, bound) {
 }
 
 function conditions(rule, start, self, world, grammar) {
-  let bound = start
-  for (const condition of rule.if ?? []) {
-    if (condition.fact !== undefined) {
-      const pattern = read(condition.fact, grammar)
-      const positive = { ...pattern, negated: false }
-      let found = null
-      for (const fact of world.facts ?? []) {
-        found = match(positive, read(fact, grammar), bound)
-        if (found) break
-      }
-      if (pattern.negated ? found : !found) return null
-      if (!pattern.negated) bound = found
-    } else if (condition.remembers !== undefined || condition.not_remembers !== undefined) {
-      const wanted = condition.remembers !== undefined
-      const pattern = read(wanted ? condition.remembers : condition.not_remembers, grammar)
-      const by = condition.by === undefined ? undefined : resolve(condition.by, bound)
-      let found = null
-      for (const entry of [...(world.memory?.[self] ?? [])].reverse()) {
-        const text = pattern.kind === 'line' ? entry.said : entry.saw
-        if (text === undefined || (by !== undefined && entry.by !== by)) continue
-        found = match(pattern, read(text, grammar), bound)
-        if (found) break
-      }
-      if (wanted ? !found : found) return null
-      if (wanted) bound = found
-    } else if (condition.compare !== undefined) {
-      const value = world.numbers?.[`${condition.compare}(${resolve(condition.of, bound)})`] ?? 0
-      if (!OPERATORS[condition.op]?.(value, condition.to)) return null
-    } else {
-      throw new Error(`规则 ${rule.id}：不认识的条件 ${JSON.stringify(condition)}`)
+  const first = (pattern, texts, bound) => {
+    for (const text of texts) {
+      const found = match(pattern, read(text, grammar), bound)
+      if (found) return found
     }
+    return null
   }
-  return bound
+  return bindCondition(rule.if, world, start, {
+    self, custom: world.customConditions,
+    resolve: (value, bound) => substituteFields({ value }, bound).value,
+    matchFact: (key, facts, bound) => key.includes('(') || key.startsWith('$')
+      ? first(read(key, grammar), [...facts].filter(text => text.includes('(')), bound)
+      : [...facts].includes(key) ? bound : null,
+    matchMemory(key, entries, bound) {
+      if (!isMemoryPattern(key)) return entries.some(entry => entry.saw === key || entry.said === key) ? bound : null
+      const pattern = read(key, grammar)
+      return first(pattern, [...entries].reverse().map(entry => pattern.kind === 'line' ? entry.said : entry.saw).filter(Boolean), bound)
+    },
+  })
+}
+
+function substituteFields(row, bound) {
+  return Object.fromEntries(Object.entries(row).map(([key, value]) => [key, typeof value === 'string'
+    ? value.replace(/\$([\p{L}_][\p{L}\p{N}_]*)/gu, name => resolve(name, bound)) : value]))
 }
 
 function reaction(effect, bound, grammar, heard) {
   const to = () => resolve(effect.to ?? (heard ? '$speaker' : ''), bound)
-  if (effect.say !== undefined) return { say: write(fill(read(effect.say, grammar), bound)), to: to() }
-  if (effect.do !== undefined) return { do: write(fill(read(effect.do, grammar), bound)) }
-  if (effect.now !== undefined) return { now: write(fill(read(effect.now, grammar), bound)) }
-  if (effect.add !== undefined) return { add: effect.add, of: resolve(effect.of, bound), by: effect.by }
-  if (effect.lead !== undefined) return { lead: effect.lead, to: to() }
-  throw new Error(`不认识的反应 ${JSON.stringify(effect)}`)
+  const changes = effect.changes ? { changes: effect.changes.map(row => reaction(row, bound, grammar, heard)) } : {}
+  if (effect.say !== undefined) return { say: write(fill(read(effect.say, grammar), bound)), to: to(), ...changes }
+  if (effect.do !== undefined) return { do: write(fill(read(effect.do, grammar), bound)), ...changes }
+  if (effect.now?.includes('(')) return { now: write(fill(read(effect.now, grammar), bound)) }
+  if (effect.lead !== undefined) return { lead: effect.lead, to: to(), ...changes }
+  effectWrite(effect)
+  return substituteFields(effect, bound)
 }
 
 /**
@@ -184,7 +173,7 @@ export function choose(rules, trigger, world, grammar) {
     if (!bound) continue
     bound = conditions(rule, bound, trigger.self, world, grammar)
     if (!bound) continue
-    const score = (own ? 1000 : 0) + (rule.if ?? []).length
+    const score = (own ? 1000 : 0) + (Array.isArray(rule.if) ? rule.if.length : Number(rule.if !== undefined))
     if (!best || score > best.score) best = { rule, bound, score }
   }
   if (!best) return null
@@ -252,8 +241,24 @@ export function check(rules, grammar, behaviors) {
       if (text.startsWith('$')) needs(what, [text.slice(1)])
     }
 
-    for (const condition of rule.if ?? []) {
-      if (condition.fact !== undefined) {
+    function checkConditions(rows) {
+      for (const condition of Array.isArray(rows) ? rows : [rows]) {
+        if (condition.and || condition.or || condition.not) {
+          const original = new Set(bound)
+          const restore = () => { bound.clear(); for (const name of original) bound.add(name) }
+          if (condition.and) checkConditions(condition.and)
+          else if (condition.or) {
+            const branches = condition.or.map(row => {
+              restore()
+              checkConditions([row])
+              return new Set(bound)
+            })
+            restore()
+            for (const name of branches[0] ?? []) if (branches.every(branch => branch.has(name))) bound.add(name)
+          } else { checkConditions([condition.not]); restore() }
+          continue
+        }
+      if (condition.fact?.includes('(') || condition.fact?.startsWith('$')) {
         const fact = attempt('fact', () => read(condition.fact, grammar))
         if (!fact) continue
         if (fact.kind !== 'content' || fact.content.kind !== 'fact') { problem('fact 要写一个事实'); continue }
@@ -261,24 +266,23 @@ export function check(rules, grammar, behaviors) {
         variablesIn(fact, used)
         if (fact.negated) needs('not 的 fact', used)
         else used.forEach(name => bound.add(name))
-      } else if (condition.remembers !== undefined || condition.not_remembers !== undefined) {
-        const wanted = condition.remembers !== undefined
-        const pattern = attempt('remembers', () => read(wanted ? condition.remembers : condition.not_remembers, grammar))
+      } else if (typeof condition.remembers === 'string' && isMemoryPattern(condition.remembers)) {
+        const pattern = attempt('remembers', () => read(condition.remembers, grammar))
         if (condition.by !== undefined) who('by', condition.by)
+        if (condition.of !== undefined) who('of', condition.of)
         if (!pattern) continue
         if (pattern.kind === 'content' && pattern.content.kind !== 'event') { problem('remembers 要写一个行为或者一句话'); continue }
         const used = new Set()
         variablesIn(pattern, used)
-        if (wanted) used.forEach(name => bound.add(name))
-        else needs('not_remembers', used)
-      } else if (condition.compare !== undefined) {
-        who('compare 的 of', condition.of)
-        if (!OPERATORS[condition.op]) problem(`compare 的 op 要是 ${Object.keys(OPERATORS).join('、')} 中的一个`)
-        if (typeof condition.to !== 'number') problem('compare 的 to 要是一个数')
+        used.forEach(name => bound.add(name))
       } else {
-        problem(`不认识的条件 ${JSON.stringify(condition)}`)
+        attempt('不认识的条件或条件格式有误', () => conditionReads(condition, id => problem(`函数条件 ${id} 缺少 reads`)))
+        for (const value of Object.values(condition)) if (typeof value === 'string')
+          needs('条件', [...value.matchAll(/\$([\p{L}_][\p{L}\p{N}_]*)/gu)].map(match => match[1]))
+      }
       }
     }
+    checkConditions(rule.if ?? [])
 
     if (!Array.isArray(rule.then) || rule.then.length === 0) problem('then 里至少要有一个反应')
     for (const effect of rule.then ?? []) {
@@ -299,17 +303,16 @@ export function check(rules, grammar, behaviors) {
         if (known && !known.has(event.content.name)) problem(`do 里的 ${event.content.name} 不是 behaviors/ 里有的事`)
         variablesIn(event, used)
         needs('do', used)
-      } else if (effect.now !== undefined) {
+      } else if (effect.now?.includes('(')) {
         const fact = attempt('now', () => read(effect.now, grammar))
         if (!fact) continue
         if (fact.kind !== 'content' || fact.content.kind !== 'fact') { problem('now 要写一个事实'); continue }
         variablesIn(fact, used)
         needs('now', used)
-      } else if (effect.add !== undefined) {
-        who('add 的 of', effect.of)
-        if (typeof effect.by !== 'number') problem('add 的 by 要是一个数')
       } else {
-        problem(`不认识的反应 ${JSON.stringify(effect)}`)
+        attempt('不认识的反应或后果格式有误', () => effectWrite(effect))
+        for (const value of Object.values(effect)) if (typeof value === 'string')
+          needs('后果', [...value.matchAll(/\$([\p{L}_][\p{L}\p{N}_]*)/gu)].map(match => match[1]))
       }
     }
   }

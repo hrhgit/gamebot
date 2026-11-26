@@ -1,4 +1,4 @@
-// 骰子和判定的参考实现。只用 Node.js 自带的东西，浏览器里也能直接 import。
+// 骰子和判定的参考实现。只用 Node.js 自带的东西。
 //
 // 骰子几个、几面，差多少算“勉强”，都从 base.json 读（dice、check.partial_within）。
 //

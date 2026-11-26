@@ -49,6 +49,7 @@ const MODEL_STATE: Record<ModelView['status'], string> = { available: '可用', 
 const EMPTY_MODEL = { provider: '', model: '', effort: '' }
 const ROLE_LABEL: Record<RoleModelKey, string> = {
   reviewPlayer: '审查试玩者', reviewOrganizer: '试玩整理', maintainer: '维护者', branchReviewer: '支线试玩者',
+  branchArbiter: '支线裁定者',
   memberPlaytest: '成员发起的试玩者', digest: '工作摘要', playerReaction: '玩家反应工具',
 }
 
@@ -339,7 +340,7 @@ export function TeamPanel() {
         {state.members.map(member => <div key={member.id} style={styles.card}>
           <div style={{ display: 'flex', alignItems: 'baseline', gap: 8 }}>
             <span style={styles.name}>{member.maintainer ? '维护者（固定名额）' : member.id}</span>
-            <span style={member.state === 'working' && !member.waitingFor ? undefined : styles.dim}>{member.waitingFor ? `在等 ${member.waitingFor === 'all' ? '任何人' : member.waitingFor} 回话` : member.maintainer && !member.awake ? '已卸载' : STATE[member.state]}</span>
+            <span style={member.state === 'working' && !member.waitingFor ? undefined : styles.dim}>{member.sleeping ? '休眠' : member.waitingFor ? `在等 ${member.waitingFor === 'all' ? '任何人' : member.waitingFor} 回话` : member.maintainer && !member.awake ? '已卸载' : STATE[member.state]}</span>
             <button style={{ ...styles.small, marginLeft: 'auto' }} onClick={() => void look(member.id)}>看</button>
           </div>
           <div style={{ ...styles.dim, fontSize: 12, overflowWrap: 'anywhere' }}>{member.model ? `${member.provider} / ${member.model}` : '还没有分配模型'}</div>
@@ -356,9 +357,13 @@ export function TeamPanel() {
       {state.branches.map(branch => {
         const job = state.queue.find(entry => entry.branchId === branch.id)
         const label = job ? (job.active ? '验收中' : '等待验收')
-          : branch.conclusion === 'passed' ? '通过' : branch.conclusion === 'failed' ? '未通过' : '没查成'
+          : branch.conclusion === 'passed' ? '通过' : branch.conclusion === 'failed' ? '未通过' : '验收未完成'
         return <div key={branch.id} style={{ overflowWrap: 'anywhere' }}>
-          {branch.id} · {branch.title} · <span style={styles.dim}>{branch.memberId} · {label}</span>
+          {branch.id} · {branch.title} · <span style={styles.dim}>{branch.memberId} · {label}{(branch.replayCheck || (branch.everPassed || branch.conclusion === 'passed') && !branch.approvedReplay) && ' · 未纳入巡检'}</span>
+          {!!branch.pendingIssues?.length && <details>
+            <summary>岔路待修 {branch.pendingIssues.length} 条</summary>
+            <ul>{branch.pendingIssues.map(issue => <li key={issue.pendingId ?? issue.id}>{issue.pendingId ?? issue.id} {issue.contentId} {issue.text}（{issue.verification ?? '未核实'}）</li>)}</ul>
+          </details>}
         </div>
       })}
     </section>}

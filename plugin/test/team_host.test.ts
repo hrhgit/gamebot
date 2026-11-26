@@ -24,7 +24,7 @@ import { compactMember } from '../src/dsh/member_compaction.ts'
 import { cleanupPlaytest, runPlaytestPlayer } from '../src/dsh/playtest_player.ts'
 import { runBranchReviewer } from '../src/dsh/branch_reviewer.ts'
 import { DEFAULT_TEAM_OPTIONS, type Member, type Team, type TeamHost } from '../src/team/index.ts'
-import { BRANCH_TEXT } from '../src/team/prompts.ts'
+import { BRANCH_TEXT, charter } from '../src/team/prompts.ts'
 import { openRoleModels } from '../src/team/role_models.ts'
 
 import { publishHandle } from './agent_fixture.ts'
@@ -296,7 +296,7 @@ test('dsh adapter invites an independent member and isolates its branch reviewer
           definitions.set(definition.name, definition)
           return () => {}
         }, get(name: string) { return definitions.get(name) }, guard() { return () => {} },
-          restrict(mask: unknown) { if (reviewer) assert.deepEqual(mask, { allow: [] }); return () => {} } },
+          restrict(mask: unknown) { if (reviewer) assert.ok((mask as { deny: string[] }).deny); return () => {} } },
       },
       inject() {}, async whenIdle() {}, cancel() {},
       steer() {
@@ -308,16 +308,27 @@ test('dsh adapter invites an independent member and isolates its branch reviewer
           try {
             const tool = definitions.get('player_finish')!
             const exec = { agent, signal: new AbortController().signal } as ToolRunContext
-            const verdict = { walkable: true, complete: true, rich: true, text: '走到了收场。' }
-            const attempt = join(cwd, 'b1', '1')
-            const session = join(attempt, 'player', 'session.json')
-            const result = join(attempt, 'verdict.json')
-            assert.match(String(await tool.execute(verdict, exec)), /实际试玩/)
-            assert.equal(existsSync(result), false)
-            writeFileSync(session, JSON.stringify({ version: 2, recent: ['走动 · 去或打开'] }))
-            assert.match(String(await tool.execute({ ...verdict, rich: false, text: '  ' }, exec)), /意见不能为空/)
-            assert.equal(existsSync(result), false)
-            assert.match(String(await tool.execute(verdict, exec)), /已写入/)
+            const branchId = titles.get(id)!.split(' ')[0]
+            const numbered = /第 (\d+) 次/.exec(titles.get(id)!)?.[1] ?? '1'
+            const verdict = { walkable: true, complete: true, rich: true, text: '读完内容。',
+              observation: JSON.stringify({ route: { seed: 1, actions: [{ choice: 'done' }] }, text: '过河后船靠岸了。' }) }
+            const item = (choice: string, text: string) => JSON.stringify({ text, route: { seed: 1, actions: [] },
+              action: { choice }, expected: '有回应', observed: '没有回应' })
+            if (branchId === 'b1' && numbered === '1') {
+              assert.match(String(await tool.execute({ ...verdict, complete: false }, exec)), /验收未完成/)
+              assert.match(String(await tool.execute({ ...verdict, hard: [item('bad', '不成立')] }, exec)), /不能重放/)
+              assert.match(String(await tool.execute({ ...verdict, complete: false, hard: [item('old', '旧硬伤')] }, exec)), /已提交/)
+            } else if (branchId === 'b1') {
+              assert.match(String(await tool.execute({ ...verdict, hard: [item('side', '岔路待补')], resolved: ['r1-h1 旧走法现在有回应'] }, exec)), /已提交/)
+            } else {
+              assert.match(String(await tool.execute(verdict, exec)), /验收未完成.*effectEvidence/)
+              const evidence = { choice: 'done', write: 'fact:bell_returned', reader: '船夫靠岸时的反应' }
+              assert.match(String(await tool.execute({ ...verdict, effectEvidence: JSON.stringify({
+                ...evidence, route: { seed: 1, actions: [{ choice: 'other' }] },
+              }) }, exec)), /没有执行所指的选择/)
+              const effectEvidence = JSON.stringify({ ...evidence, route: { seed: 1, actions: [{ choice: 'done' }] } })
+              assert.match(String(await tool.execute({ ...verdict, effectEvidence }, exec)), /已提交/)
+            }
             events.emit('session/event', agent.session, {
               seq: 1, type: 'assistant/message', time: Date.now(),
               data: { message: { content: [{ type: 'text', text: '在渡口把旧铃交给了船夫。' }] } },
@@ -336,28 +347,30 @@ test('dsh adapter invites an independent member and isolates its branch reviewer
     return { agent, tools, definitions, policies, replayed }
   }
   const sandbox = { async confine(argv: string[]) { return { argv: ['sandbox', ...argv] } } }
+  const notesGrants: string[] = []
   const subprocess = { spawn({ argv }: { argv: string[] }) {
     assert.equal(argv[0], 'sandbox')
-    const stdin = new PassThrough(), stdout = new PassThrough()
-    const wire = createInterface({ input: stdin })
-    wire.on('line', line => {
-      const { id, type, args, cwd } = JSON.parse(line)
-      const unavailable = type !== 'drop' && args.includes('broken')
-      if (type !== 'drop') {
-        assert.deepEqual(args, ['start', '--world', join(dirname(cwd), 'world'), '--mode', 'inspect', '--start',
-          unavailable ? 'broken' : 'dock', '--prepare'])
-        if (!unavailable) writeFileSync(join(cwd, 'session.json'), JSON.stringify({ version: 2, recent: [] }))
-      }
-      stdout.write(JSON.stringify({ id, code: unavailable ? 4 : 0, stdout: '',
-        stderr: unavailable ? '起点 broken 第 1 步：选项已不可选。 当时选项：去河边' : '' }) + '\n')
-    })
-    const done = new Promise<{ exitCode: number }>(resolve => wire.once('close', () => resolve({ exitCode: 0 })))
-    return { stdin, stdout, done, collected: {}, terminate() { wire.close() }, async waitForExit() { await done; return true } }
+    const command = argv.at(-3), input = JSON.parse(readFileSync(argv.at(-1)!.slice(1), 'utf8'))
+    const unavailable = command === 'preflight' && input.startId === 'broken'
+    const insufficient = input.startId === 'insufficient'
+    const result = command === 'verify' ? input.routes.map((entry: { route?: { actions: Array<{ choice: string }> }; action?: { choice: string } }) =>
+      entry.action?.choice === 'bad' ? { error: '选项消失' } :
+        { route: entry.route ?? entry, mainId: entry.action?.choice === 'side' ? 'other-menu' : 'proof' }) : {
+      endings: true, gates: !insufficient, meaningful: !insufficient, search: 'witness', mainRoute: { seed: 1, actions: [{ choice: 'old' }] },
+      proof: [{ mainId: 'proof' }],
+    }
+    return {
+      done: Promise.resolve({ exitCode: unavailable ? 4 : 0 }),
+      collected: { stdout: { readFrom: () => ({ text: JSON.stringify(result) }) },
+        stderr: { readFrom: () => ({ text: unavailable ? '起点 broken 第 1 步：选项已不可选。 当时选项：去河边' : '' }) } },
+      terminate() {}, async waitForExit() { return true },
+    }
   } }
   const ctx = {
     root: events, extend() { return this },
     on: events.on, effect: (apply: () => Cleanup) => cleanup.push(apply()),
     get: (service: string) => service === 'sandbox' ? sandbox : service === 'subprocess' ? subprocess
+      : service === 'sandboxPolicy' ? { registerWritableRoot(_session: unknown, root: string) { notesGrants.push(root); return () => {} } }
       : service === 'agentPresets' ? resolvedPreset : service === 'sessionTitle'
       ? { rename(session: { header: { id: string } }, title: string) { titles.set(session.header.id, title) } }
       : undefined,
@@ -379,7 +392,7 @@ test('dsh adapter invites an independent member and isolates its branch reviewer
     },
     agents: { get: (id: string) => agents.get(id)?.agent, async create(input: CreateAgentOptions) {
       const id = input.sessionId
-      const reviewer = input.meta?.agentPreset === 'gamebot-player'
+      const reviewer = String(input.meta?.cwd).includes('branch-reviews')
       assert.equal(input.seed, undefined)
       if (reviewer) reviewerId = id
       else if (primaryId) peerId = id
@@ -394,12 +407,23 @@ test('dsh adapter invites an independent member and isolates its branch reviewer
     fallbackRestMs: 60_000, permission: 'workspace-write', hiddenTools: [], workspaceTitle: 'world', callTimeoutMs: 100, maxTokens: 0,
   }, { ...DEFAULT_TEAM_OPTIONS, dir, workDir: join(dir, 'world'), initialAgents: 1 })
   await team.start()
+  t.mock.method(team as unknown as { samplePassed(): boolean }, 'samplePassed', () => true)
+  const starts = join(dir, 'world/records/starts')
+  mkdirSync(starts, { recursive: true })
+  const routeStart = { author: 'a2', name: '渡口', why: '看渡口', expect: '在渡口。', seed: 1 }
+  for (const id of ['dock', 'broken', 'insufficient', 'finish']) writeFileSync(join(starts, id + '.json'),
+    JSON.stringify({ ...routeStart, actions: id === 'finish' ? [{ choice: 'done' }] : [] }))
   await team.checkNow()
   const signal = t.signal
   const primary = agents.get(primaryId)!
   const invite = primary.definitions.get('team_create_peer')!
   assert.match(String(await invite.execute({ brief: '写河对岸的村子', character: '老船夫' }, { agent: primary.agent, signal } as ToolRunContext)), /a2 已加入/)
   const peer = agents.get(peerId)!
+  writeFileSync(join(dir, 'world/records/outlines/a2.json'), JSON.stringify({ next: [], blocks: [{
+    id: 'branch:dock', kind: 'branch', owner: 'a2', title: '渡口的旧铃',
+    bones: { start: '船夫丢了旧铃', turn: '有人见到旧铃', ends: [{ choice: '归还', result: '船夫收下了' }] },
+    progress: '已写', missing: '验收', links: [],
+  }] }))
   for (const member of [primary, peer]) {
     assert.ok(member.tools.includes('team_create_peer'))
     assert.ok(member.tools.includes('team_submit_branch'))
@@ -408,26 +432,52 @@ test('dsh adapter invites an independent member and isolates its branch reviewer
   }
   assert.equal(team.memberOfSession(peerId)?.character, '老船夫')
   const submit = peer.definitions.get('team_submit_branch')!
+  assert.match(String(await submit.execute({
+    title: '未走完', startId: 'dock', proofId: 'missing', blockId: 'branch:dock', entry: '去渡口', destination: '独立',
+    involves: '船夫', length: '短支线', route: '单线到底', pacing: '一次处理完', aftermath: '当场收束',
+  }, { agent: peer.agent, signal } as ToolRunContext)), /实走记录未通过.*team_playtest/)
   assert.equal(await submit.execute({
-    title: '渡口的旧铃', startId: 'dock', entry: '去渡口', destination: '独立', involves: '船夫',
+    title: '渡口的旧铃', startId: 'dock', proofId: 'finish', blockId: 'branch:dock', entry: '去渡口', destination: '独立', involves: '船夫',
     length: '短支线', route: '单线到底', pacing: '一次处理完', aftermath: '当场收束',
   }, { agent: peer.agent, signal } as ToolRunContext), BRANCH_TEXT.submitted('b1'))
   for (let index = 0; index < 400 && team.status().queue.length; index++) await sleep(5)
   assert.deepEqual(team.status().branches.map(({ id, memberId, conclusion }) => [id, memberId, conclusion]),
-    [['b1', 'a2', 'passed']])
+    [['b1', 'a2', 'failed']])
+  assert.equal(team.status().branches[0]?.verdict?.complete, false)
   assert.equal(team.canStep(peerId), true)
   assert.equal(verdictToolTested, true)
-  assert.match(readFileSync(join(dir, 'branch-reviews', 'b1', '1', 'transcript.txt'), 'utf8'), /在渡口把旧铃交给了船夫/)
+  assert.match(readFileSync(join(dir, 'branch-reviews', 'b1', '1', 'transcript.txt'), 'utf8'), /只看不改，临时文件放自己的目录/)
+  const notes = join(dir, 'world/records/reviews')
+  assert.ok(existsSync(notes))
+  assert.ok(notesGrants.includes(notes))
+  assert.match(readFileSync(join(dir, 'branch-reviews/b1/1/transcript.txt'), 'utf8'), /b1-1\.md/)
+  writeFileSync(join(notes, 'b1-1.md'), '第一次笔记。')
   const reviewer = agents.get(reviewerId)!
-  assert.equal(workspaces.get('2'), join(dir, 'branch-reviews'))
+  assert.equal(workspaces.get('2'), join(dir, 'branch-reviews/b1/1/scratch'))
   assert.equal(titles.get(reviewerId), 'b1 · 第 1 次试玩')
-  assert.deepEqual(reviewer.tools, ['branch_bench_help', 'branch_bench', 'player_finish'])
-  assert.deepEqual(reviewer.policies[0], ['sandbox/mode', { mode: 'read-only' }])
+  assert.deepEqual(reviewer.tools, ['team_tell', 'player_finish'])
+  assert.deepEqual(reviewer.policies[0], ['sandbox/mode', { mode: 'workspace-write' }])
   assert.equal(team.memberOfSession(reviewerId), undefined)
-  assert.deepEqual(actions.slice(-2), [`archive:${reviewerId}`, `dispose:${reviewerId}`])
+  assert.ok(actions.includes(`dispose:${reviewerId}`))
+  assert.equal(await submit.execute({ branchId: 'b1', title: '渡口的旧铃', startId: 'dock', proofId: 'finish', blockId: 'branch:dock',
+    entry: '去渡口', destination: '独立', involves: '船夫', length: '短支线', route: '单线到底', pacing: '一次处理完', aftermath: '当场收束',
+  }, { agent: peer.agent, signal } as ToolRunContext), BRANCH_TEXT.submitted('b1'))
+  for (let index = 0; index < 400 && team.status().queue.length; index++) await sleep(5)
+  const approved = team.status().branches.find(row => row.id === 'b1')!
+  const recheck = readFileSync(join(dir, 'branch-reviews/b1/2/transcript.txt'), 'utf8')
+  assert.match(recheck, /b1-2\.md/)
+  assert.match(recheck, /以前的笔记在.*b1-\*\.md/)
+  assert.ok(!existsSync(join(dir, 'branch-reviews/b1/2/world/records/reviews/b1-1.md')))
+  assert.equal(readFileSync(join(notes, 'b1-1.md'), 'utf8'), '第一次笔记。')
+  assert.equal(approved.conclusion, 'passed')
+  assert.deepEqual(approved.verdict?.issues?.map(row => [row.id, row.required]), [['r2-h1', false]])
+  assert.equal(approved.pendingIssues?.[0]?.text, '岔路待补')
+  assert.equal(approved.pendingIssues?.[0]?.pendingId, 'b1:r2-h1')
+  assert.match(readFileSync(join(dir, 'world/records/branches.md'), 'utf8'), /岔路待补/)
+  assert.match(readFileSync(join(dir, 'world/records/outlines/a2.json'), 'utf8'), /岔路待补/)
   const reviewersBefore = agents.size
   assert.equal(await submit.execute({
-    title: '另一条路', startId: 'broken', entry: '经河边', destination: '独立', involves: '船夫',
+    title: '另一条路', startId: 'broken', proofId: 'finish', blockId: 'branch:dock', entry: '经河边', destination: '独立', involves: '船夫',
     length: '短支线', route: '单线到底', pacing: '一次处理完', aftermath: '当场收束',
   }, { agent: peer.agent, signal } as ToolRunContext), BRANCH_TEXT.submitted('b2'))
   for (let index = 0; index < 400 && team.status().queue.length; index++) await sleep(5)
@@ -436,184 +486,17 @@ test('dsh adapter invites an independent member and isolates its branch reviewer
   assert.match(rejected.verdict?.notes ?? '', /第 1 步.*去河边/)
   assert.equal(rejected.attempts, 1)
   assert.equal(agents.size, reviewersBefore)
-})
-
-for (const situation of ['played', 'blocked at opening', 'blocked en route']) test(
-  situation === 'played' ? 'member playtest uses a sandbox and releases the workspace after reporting'
-    : `member playtest accepts a report when ${situation}`,
-  async t => {
-  const root = mkdtempSync(join(realpathSync(tmpdir()), 'gamebot-bench-player-'))
-  t.after(() => {
-    const target = realpathSync(root)
-    assert.equal(dirname(target), realpathSync(tmpdir()))
-    assert.match(basename(target), /^gamebot-bench-player-/)
-    rmSync(target, { recursive: true, force: true })
-  })
-  const events = new Context()
-  const dir = join(root, 'players', '1')
-  const players = dirname(dir)
-  const playerDir = join(dir, 'player')
-  const worldDir = join(root, 'world')
-  const benchDir = join(root, 'bench')
-  mkdirSync(playerDir, { recursive: true })
-  mkdirSync(worldDir)
-  mkdirSync(benchDir)
-  writeFileSync(join(benchDir, 'README.md'), '审查台')
-  const tools = new Map<string, ToolDefinition>()
-  const sessionFile = join(playerDir, 'session.json')
-  const model = DEFAULT_TEAM_OPTIONS.reviewPlayer
-  const guardCheck: string[] = []
-  let selected: ModelSelection | undefined
-  let confined = false
-  let prepared = false
-  let dropped = false
-  let exited = false
-  const session = { header: { id: 'pt-session' }, append() {} }
-  const retired: string[] = []
-  const agent = {
-    id: session.header.id, session,
-    ctx: { on: events.on, tools: {
-      restrict: (mask: unknown) => { assert.deepEqual(mask, { allow: [] }); return () => {} },
-      register: (definition: ToolDefinition) => { tools.set(definition.name, definition); return () => {} },
-      guard: (check: (request: { name: string }) => string | undefined) => {
-        assert.equal(check({ name: 'branch_bench' }), undefined)
-        for (const name of ['write', 'pwsh', 'branch_verdict', 'team_playtest']) guardCheck.push(check({ name }) ?? '')
-        return () => {}
-      },
-    } },
-    model: { select: (route: ModelSelection) => { selected = route } },
-    steer() {
-      void play().then(() => {
-        agentEvents(events, agent).emit('agent/status', { status: 'idle' })
-      }, error => {
-        const dispatch = agentEvents(events, agent)
-        dispatch.emit('agent/error', { turn: 1, step: 1, error })
-        dispatch.emit('agent/status', { status: 'idle' })
-      })
-    },
-  } as unknown as Agent
-  async function play() {
-    const exec = { agent, signal: t.signal } as ToolRunContext
-    const input = { text: '把旧铃交给了船夫。' }
-    assert.equal(await tools.get('branch_bench_help')!.execute({}, exec), '审查台')
-    await assert.rejects(tools.get('branch_bench')!.execute({ args: ['start', '--world', 'other'] }, exec), /已分配/)
-    assert.equal(await tools.get('branch_bench')!.execute({ args: ['scene'] }, exec), '退出码 0\n开局')
-    const report = tools.get('player_finish')!
-    assert.match(String(await report.execute(input, exec)), /实际试玩/)
-    assert.match(String(await report.execute({ text: ' ', stuck: true }, exec)), /不能为空/)
-    assert.equal(existsSync(join(dir, 'report.md')), false)
-    if (situation !== 'blocked at opening') writeFileSync(sessionFile, JSON.stringify({ version: 2, recent: ['走动 · 去或打开'] }))
-    assert.match(String(await report.execute(situation === 'played' ? input : { ...input, stuck: true }, exec)), /已写入/)
-    assert.equal((await agentEvents(events, agent).waterfall('agent/pre-step', {
-      turn: 1, step: 1, signal: t.signal, messages: [], modelSelection: selected!,
-    }, async () => ({ kind: 'enter', messages: [] }))).kind, 'reject')
-    events.emit('session/event', agent.session, {
-      seq: 1, type: 'assistant/message', time: Date.now(),
-      data: { message: { content: [{ type: 'text', text: '我已经走到了渡口。' }] } },
-    } as unknown as SessionEvent)
-  }
-  const sandbox = {
-    async confine(argv: string[], options: unknown) {
-      assert.equal(prepared, true)
-      confined = true
-      assert.deepEqual(options, { mode: 'workspace-write', workspaceRoot: players })
-      assert.deepEqual(argv, [process.execPath, '--permission', `--allow-fs-read=${players}`,
-        `--allow-fs-read=${worldDir}`, `--allow-fs-read=${benchDir}`, `--allow-fs-write=${players}`,
-        join(benchDir, 'serve.mjs'), String(64 * 1024)])
-      return { argv: ['sandbox', ...argv] }
-    },
-  }
-  const subprocess = { spawn(spec: { argv: string[]; cwd: string; stdio: { stdin: string; stdout: string } }) {
-    assert.equal(spec.cwd, players)
-    assert.equal(spec.argv[0], 'sandbox')
-    assert.equal(spec.stdio.stdin, 'pipe')
-    assert.equal(spec.stdio.stdout, 'pipe')
-    const stdin = new PassThrough()
-    const stdout = new PassThrough()
-    const wire = createInterface({ input: stdin })
-    wire.on('line', line => {
-      const frame = JSON.parse(line)
-      if (frame.type === 'drop') {
-        assert.deepEqual(frame, { id: 3, cwd: playerDir, type: 'drop' })
-        dropped = true
-        stdout.write(JSON.stringify({ id: frame.id, code: 0, stdout: '', stderr: '' }) + '\n')
-        return
-      }
-      assert.deepEqual(frame, { id: frame.id, cwd: playerDir,
-        args: frame.id === 1 ? ['start', '--world', worldDir, '--mode', 'experience',
-          ...(situation === 'played' ? ['--start', 'dock'] : ['--seed', '1']), '--prepare'] : ['scene'] })
-      stdout.write(JSON.stringify({ id: frame.id, code: 0, stdout: '开局\n', stderr: '' }) + '\n')
-    })
-    const done = new Promise<{ exitCode: number }>(resolve => wire.once('close', () => {
-      exited = true
-      resolve({ exitCode: 0 })
-    }))
-    return { stdin, stdout, done, collected: {}, terminate() { wire.close() }, async waitForExit() { await done; return true } }
-  } }
-  const ctx = {
-    root: events, extend() { return this },
-    on: events.on, effect() {}, logger: { warn() {} },
-    sessions: { async flush() { retired.push('flush'); return true } },
-    get: (name: string) => ({ agentPresets: resolvedPreset, sandbox, subprocess })[name as 'agentPresets' | 'sandbox' | 'subprocess'],
-    workspaceRegistry: {
-      async create(path: string) { return { id: 'workspace', path, sessionIds: [], async attachSession() {} } },
-      async archiveSession(id: string, options: unknown) {
-        assert.deepEqual(options, { stopActivity: true })
-        assert.equal(dropped, true)
-        assert.equal(exited, true)
-        assert.ok(existsSync(join(dir, 'transcript.txt')))
-        retired.push(id)
-      },
-      async delete(id: string) { retired.push(id); return true },
-    },
-    agents: { async create({ sessionId, meta }: CreateAgentOptions) {
-      assert.equal(meta?.agentPreset, 'gamebot-player')
-      session.header.id = sessionId
-      Object.assign(agent, { id: sessionId })
-      return publishHandle(events, agent, 'create', () => { retired.push('dispose') })
-    } },
-    // Also let the old source reach its cleanup, for the regression check.
-    sessionController: { async create({ agentPreset }: { agentPreset: string }) {
-      assert.equal(agentPreset, 'gamebot-player')
-      return { sessionId: session.header.id }
-    }, async resolveAgent() { return { agent } } },
-  } as unknown as Context
-  await runPlaytestPlayer(ctx, { dir, benchDir, worldDir, signal: t.signal, prompt: '试玩',
-    startId: situation === 'played' ? 'dock' : undefined,
-    async prepare(path) { assert.equal(path, players); prepared = true },
-  }, model, 'medium')
-  assert.equal(confined, true)
-  assert.deepEqual([...tools.keys()], ['branch_bench_help', 'branch_bench', 'player_finish'])
-  assert.equal(await tools.get('branch_bench_help')!.execute({}, { agent, signal: t.signal } as ToolRunContext), '这个工具在这里不可用。')
-  assert.equal(guardCheck.every(Boolean), true)
-  assert.deepEqual(selected, { provider: model.provider, model: model.model, reasoningEffort: model.effort })
-  assert.deepEqual(retired, [session.header.id, 'workspace', 'flush', 'dispose'])
-  assert.equal(readFileSync(join(dir, 'report.md'), 'utf8'),
-    (situation === 'played' ? '' : '玩家走不下去了。\n\n') + '把旧铃交给了船夫。')
-  assert.match(readFileSync(join(dir, 'transcript.txt'), 'utf8'), /我已经走到了渡口/)
-})
-
-test('branch review grants its exclusive workspace before registration, while a cancelled member playtest never grants', async () => {
-  for (const kind of ['playtest', 'branch'] as const) {
-    const abort = new AbortController()
-    const steps: string[] = []
-    const ctx = {
-      get: (name: string) => name === 'agentPresets' ? { async resolve(id: string) { return { id } } } : undefined,
-      workspaceRegistry: {
-        async create() { steps.push('workspace'); abort.abort(); return { id: 'workspace', sessionIds: [] } },
-        async archiveSession() {}, async delete() { return true },
-      },
-      agents: { async create() { assert.fail('a cancelled player must not open a session') } },
-    } as unknown as Context
-    const base = { dir: 'attempt', benchDir: 'unused', prompt: '试玩', signal: abort.signal,
-      async prepare(dir: string) { steps.push(`prepare ${dir}`) } }
-    const run = kind === 'playtest'
-      ? runPlaytestPlayer(ctx, { ...base, worldDir: 'unused' }, DEFAULT_TEAM_OPTIONS.reviewPlayer, 'medium')
-      : runBranchReviewer(ctx, { ...base, workspaceDir: 'branch-reviews', sessionTitle: 'b1 · 第 1 次试玩' },
-        DEFAULT_TEAM_OPTIONS.reviewPlayer, 'medium', { call: async () => {} } as never)
-    await assert.rejects(run, { name: 'AbortError' })
-    assert.deepEqual(steps, kind === 'playtest' ? ['workspace'] : ['prepare attempt', 'workspace'], kind)
-  }
+  assert.equal(await submit.execute({
+    title: '缺少后续变化', startId: 'insufficient', proofId: 'finish', blockId: 'branch:dock', entry: '去渡口', destination: '独立',
+    involves: '船夫', length: '标准支线', route: '单线到底', pacing: '一次处理完', aftermath: '当场收束',
+  }, { agent: peer.agent, signal } as ToolRunContext), BRANCH_TEXT.submitted('b3'))
+  for (let index = 0; index < 400 && team.status().queue.length; index++) await sleep(5)
+  const insufficient = team.status().branches.find(row => row.id === 'b3')
+  assert.equal(insufficient?.conclusion, 'passed')
+  assert.deepEqual(insufficient?.verdict?.issues, [])
+  assert.match(insufficient?.verdict?.effectEvidence?.text ?? '', /fact:bell_returned.*船夫靠岸时的反应/)
+  const hintFile = JSON.parse(readFileSync(join(dir, 'branch-reviews/b3/1/review.json'), 'utf8'))
+  assert.equal(hintFile.preflightHints.length, 2)
 })
 
 test('playtest recovery releases only player workspaces belonging to the removed attempt', async () => {
@@ -850,6 +733,35 @@ async function memberSessions(t: import('node:test').TestContext, initialAgents 
 
 const inboxMessage = (text: string) => createUserMessage({ content: [{ type: 'text', text }], source: { kind: 'user' } })
 const nextTick = () => new Promise<void>(resolve => setImmediate(resolve))
+
+test('the maintainer cannot wait, keeps unread input and reloads on a named message', async t => {
+  const born = new Date().toISOString()
+  const id = 'session-maintainer'
+  const { team, online, actions, host } = await memberSessions(t, 1, [
+    { id: 'maintainer', session: id, born }, { id: 'a1', session: 'session-author', born },
+  ])
+  assert.doesNotMatch(charter('maintainer', DEFAULT_TEAM_OPTIONS), /team_wait/)
+  await team.start()
+  team.tell('a1', 'maintainer', '请先核对接口')
+  for (let i = 0; i < 100 && !actions.some(action => action.includes('请先核对接口')); i++) await nextTick()
+  const first = online.get(id)!
+  assert.ok(first)
+  assert.ok([...first.restrictions].some(mask => (mask as { deny?: string[] }).deny?.includes('team_wait')))
+  assert.match(await team.wait('maintainer', 'all', 1, t.signal), /结束这一轮/)
+  first.inbox.nextTurn.push(inboxMessage('还有未读'))
+  team.onState(id, 'idle')
+  await nextTick()
+  assert.equal(online.get(id), first)
+  first.inbox.nextTurn.length = 0
+  team.onState(id, 'idle')
+  for (let i = 0; i < 100 && online.has(id); i++) await nextTick()
+  assert.equal(online.has(id), false)
+  assert.equal(host.online?.(team.roster().find(row => row.id === 'maintainer')!), false)
+  team.tell('a1', 'maintainer', '请再核对接口')
+  for (let i = 0; i < 100 && !actions.some(action => action.includes('请再核对接口')); i++) await nextTick()
+  assert.notEqual(online.get(id), first)
+  assert.ok(actions.some(action => action.startsWith(`deliver:${id}:`) && action.includes('请再核对接口')))
+})
 
 test('the dsh host confirms storage deletion without mistaking unload or a query failure for it', async t => {
   const { team, host, online, actions, missing, control } = await memberSessions(t)

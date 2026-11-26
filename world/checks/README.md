@@ -1,6 +1,6 @@
 # 检查
 
-运行环境会定时检查这个工作目录里的游戏，把结果写进 `records/checks.md`。有问题时通知你们，全过时不通知。检查不通过不会挡住任何事，只是告诉你们哪里还没达到。
+运行环境会定时检查，并把结果写进 `records/checks.md`。成员用 `team_check` 立即跑基础检查和成员检查。有问题时通知你们，全过时不通知。检查不通过不会挡住任何事，只是告诉你们哪里还没达到。
 
 检查分两种：
 
@@ -8,7 +8,7 @@
 - 你们加的检查：这个目录里除了 `base.mjs` 以外的每个 `.mjs` 文件。运行环境会在工作目录里用 `node` 一个一个跑：退出码是 0 算通过，打印出来的内容原样写进结果。检查什么、怎么写由你们定，可以一边做一边加。
 
 ```
-node checks/base.mjs              跑基础检查，打印结果
+node checks/base.mjs              在支持子进程管道的环境跑基础检查
 node checks/base.mjs --json       同上，打印 JSON
 ```
 
@@ -20,13 +20,13 @@ node checks/base.mjs --json       同上，打印 JSON
 - `checks/kit/selftest.mjs` 须能用 `node checks/kit/selftest.mjs` 运行，检查通过时退出码为 0。
 - `story/consequences.json` 必须是数组，可以是 `[]`。每项有非空字符串 `fact`、`about` 和 `check`，其中 `check` 是相对工作目录的路径，须指向 `checks/` 下面实际存在的文件。
 
-`node api.mjs` 启动后，从标准输入一行读一个 JSON 请求，往标准输出写一行 JSON 回答，一问一答，直到标准输入关闭。除了回答，标准输出上不要打印别的东西（调试信息写到标准错误）。出错时回答 `{"error": "原因"}`。
+`node api.mjs` 启动后，从标准输入一行读一个 JSON 请求，往标准输出写一行 JSON 回答。另导出 `createApi()`，每次返回独立的 `respond(request)` 函数，也可返回含该方法的对象。检查工具在同一进程发送同样的请求。导入时不要读标准输入。调试信息写到标准错误。出错时回答 `{"error":"原因"}`。
 
 每次请求默认最多等 10 秒，整轮基础检查最多 120 秒。单行回答从行首到 `\n` 前最多 524,288 个 UTF-16 代码单元（JavaScript 字符串长度）。超时或超出单行上限会记录检查问题。
 
 一局游戏的每个时刻是一个“状态”，用一个字符串编号指代，编号由 `api.mjs` 自己发。在一个状态上做了选择，得到一个新的状态，原来的状态还在、还能接着用：检查要从同一个状态出发试好几种选择。
 
-### 五种请求
+### 公开请求
 
 成功的 `new`、`choices`、`choose` 回答都带 `"position":{"stage":{"id":"river","name":"过河"},"ending":null}`。到了结局，把 `ending` 换成 `{"id":"crossed","name":"抵达对岸"}`。`id` 稳定，`name` 给人看，两者都填写非空字符串。同一状态的标识保持一致。位置用于覆盖统计，结局编号还用来区分分叉。中途开局按[登记路线](../records/starts/README.md)重放。
 
@@ -50,12 +50,14 @@ node checks/base.mjs --json       同上，打印 JSON
 
 | mode | 玩家在做什么 | choices 里是什么 |
 |---|---|---|
-| `walk` | 没开菜单 | 去处（`kind: go`）：这个区里没被挡住的地方、看得到的人和东西，以及通往别的区的路；已经在跟前的人或东西，按 F 打开它的菜单（`kind: open`） |
+| `walk` | 没开菜单 | 去处（`kind: go`）：这个区里没被挡住的地方、看得到的人和东西，以及通往别的区的路；已经在跟前的人或东西，打开它的菜单（`kind: open`） |
 | `menu` | 菜单开着 | 这一级菜单的选项（`kind: pick`），最后是取消（`kind: cancel`） |
 
 对人说的话也是菜单里的选项，没有单独的说话状态。
 
 `id` 只要在这个状态上不重复就行，`label` 是给玩家看的中文。
+
+开局可附 `text` 和 `voices`，显示开场叙述和主动开口。
 
 **选一项**
 
@@ -68,7 +70,7 @@ node checks/base.mjs --json       同上，打印 JSON
 - `text`：这次选择之后给玩家看的文字。
 - `changes`：这次选择让世界变了什么，一项一条：事实的增减、数值的变化、谁记住了什么、玩家知道了什么。写法由你们定，但同样的变化要写成同样的字符串。时间过去本身不算；什么都没变就是 `[]`。只展开下一级菜单、还没做成事的选择也是 `[]`。
 - 打开、展开或取消菜单只改变屏幕，回答应为 `step: false` 和 `changes: []`。取消回到上一级，在第一级取消回到走动。
-- 这次选择是说了一句话时，回答里还要有 `said`（玩家说的这一句，按沟通语法写，比如 `{ask: at(char:smith, ?)}`）和 `replies`（角色跟着说的话，一句一项，比如 `[{"by": "char:ferryman", "sentence": "{tell: at(char:smith, place:forge)}"}]`，没人说话就是 `[]`）。
+- 玩家开口时填 `said`（沟通语法）和 `replies`（角色跟着说的话，无回复填 `[]`），可附中文 `saidText`。角色主动开口填独立的 `voices`，走动或等待时也能出现。这两个台词数组都用 `{"by":"char:ferryman","name":"船夫","sentence":"{tell: at(char:smith, place:forge)}","text":"铁匠在炉房。"}`。可省略 `name` 或 `text`，共用工具分别用 `by` 或 `sentence` 显示。说话人名称填玩家已经知道的称呼。台词放在专用字段里，叙述放 `text`。
 
 **可选能力：指定这一次判定的结果**
 
@@ -122,11 +124,34 @@ node checks/base.mjs --json       同上，打印 JSON
 11. **公开位置标识**：抽查开局、选项和选择回答中的 `position`。
 12. **登记起点可重放**：逐条从种子重放 `records/starts/*.json`。缺失选项或指定结果时列出断点和当时选项。
 
-第 4、5、10 项从开局抽样。选择预算默认共 3,000 次，留出一部分用于重放和换种子复查。菜单最多查 12 级。结果会写明试过的菜单和选项，以及因预算或深度停下的数量。没有试到含可选项的菜单时，第 4、5 项不能通过。
+第 4 项优先用内容清单查可同屏的选项。出现条件、名字、实际后果和指定判定优先从登记起点抽查，再走普通开局。报告写明覆盖与未试范围。预算和抽样边界只记覆盖。
 
 ## 共用检查工具 `checks/kit/`
 
-这是大家共用的一组函数，接上引擎，用来开局、做选择、赶路、展开掷骰、保存和重做一段走法；你们可以在自己写的检查和试玩脚本里使用。审查台通过根目录的 `api.mjs` 试玩，与这组工具的实现无关。工具由你们自己写，怎么用也由你们写在 `checks/kit/README.md`。引擎改了，它也要跟着改，改完用 `node checks/kit/selftest.mjs` 确认还能用。
+种子自带 [checks/kit/](kit/README.md)。成员脚本直接导入根目录的公开 API，审读者和基础检查用同一套路线函数。可以往里加函数，改完跑 `node checks/kit/selftest.mjs`。
+
+## 内容清单
+
+`{"op":"content"}` 返回 `{version:1, menus, rules, events, names, characters, blocks, initial}`。各项都是数组。条件和状态后果沿用 [共同写法](../content/README.md)。
+
+主线块可在 `blocks` 写 `"main":true`，段落和结局也可在 `records/story.json` 填 `block` 或 `blocks` 指向正文。公开清单另有独立定义时，可在 `main` 原样交出段落、阶段和结局的全文。
+
+- `menus` 每项写 `id,file,owner,options`，选项用行为写法。子菜单的 `menu` 给该栏编号。单个选项可覆盖 `file,owner`。若选项通过别人的规则产生后果，用 `triggers:[规则编号]` 指向那些规则。
+- `rules` 每项写 `id,file,owner,who,if,then`。对话和行为触发器照常由引擎处理；`then` 可同时包含反应与状态后果。例如 `[{ "say": "{tell: bell_rang()}" }, { "do": "char:guard: look(on=item:bell)", "changes": [{ "now": "saw_bell" }] }]`。间接产生的状态变化填进反应的 `changes`。见[样板](../records/examples/sample/)。
+- `events` 和规则同样写 `id,file,owner,if,then`。定时事件另写 `character` 和游戏时间 `at`（非负数）。`characters` 原样导出 `records/story.json` 的 characters 数组。
+- `names` 每项写 `{id,label}`，列出事前需要玩家知道的名字；同一个编号在选项的 `names` 数组里也能显式引用。会暴露名字的别称也要检查，可为别称另登记编号。
+- 如果导航、库存等共用逻辑读取了内容，另用 `readers:[{id,file,owner,reads}]` 列出实际读取的键。别把单纯写入、累加或事件自己的防重复条件当成后续。
+- `choices` 的菜单回答附 `audit:{menu,view,custom}`。其中 `menu` 是清单编号，`view` 按 `content/model.mjs` 的状态字段交出测试条件所需的值（`facts,numbers,holders,places,knownNames,knownThings,memory`），`custom` 是该局面下函数条件的布尔结果表。试玩者看到的仍是公开菜单和游戏反馈。
+- `shown_when` 控制显示。`needs` 不满足时显示 `disabled:true` 和非空的 `reason`，公开接口拒绝执行该项。
+
+基础检查第 13 项核对读写并列出未声明读取的函数。写了却没找到读取的记号按负责人列清单，本身不算失败；仅写这类记号的选项算无后果。第 14 项抽查条件和陌生名字，第 15 项核对主要人物的定时事件是否接到了其余内容上。
+
+- `blocks` 每项有 `id,kind`，对应大纲编号和类型。菜单、选项、规则和定时事件用 `block` 标明归哪一块。支线块另写 `closures:[{id,fact}]`；走到收场的选择写入对应事实。验收也会读结束局面的 `audit.view.facts`，走动局面须能交出验收所需的值。
+- `initial` 列出真实存在的初始值、引擎内置的保证来源（如世界按时间提供的数值）。正向读取缺少来源时列出来，只有已提交的块算失败。队伍自动维护 `records/branch-blocks.json`。第 16 项核对内容与大纲。
+
+支线选择用 `choose.audit.changes` 返回由本项选择实际造成的状态变化。定时推进单列在公开反馈里，别把它算作收场动作的直接后果。收场后的 `choices.audit.view.facts` 写出当时事实。
+
+`choose.audit.contentIds` 可列本次确实触发的规则和事件编号，供审读引用。
 
 ## 检查之外
 
@@ -134,5 +159,5 @@ node checks/base.mjs --json       同上，打印 JSON
 
 - 检查只能数后果一样不一样，看不出后果有没有分量。每个选项都应当是玩家值得想一想的一件事。
 - 同一个局面下的几个选项，不能有一个处处不如别的；来硬的也要有它的好处和后续。
-- 选项要有来由：条件没满足的不出现，玩家没见过、没听人提过、没拿过的名字不出现。这两样基础检查查不了，要靠你们自己的检查。
+- 选项要有来由：条件和玩家已知的名字由基础检查抽查，也可为关键菜单加自己的检查。
 - 同一句话，对不同的人说、在不同的时候说、之前发生过不同的事，回答也应当可以不同。

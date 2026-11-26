@@ -5,7 +5,7 @@ import { readFileSync } from 'node:fs'
 import { writeJSON } from '../review/files.ts'
 import { isRoute, type ModelRoute, type PoolModel } from './pool.ts'
 
-export const ROLE_MODEL_KEYS = ['reviewPlayer', 'reviewOrganizer', 'maintainer', 'branchReviewer', 'memberPlaytest', 'digest', 'playerReaction'] as const
+export const ROLE_MODEL_KEYS = ['reviewPlayer', 'reviewOrganizer', 'maintainer', 'branchReviewer', 'branchArbiter', 'memberPlaytest', 'digest', 'playerReaction'] as const
 export type RoleModelKey = typeof ROLE_MODEL_KEYS[number]
 type RoleModels = Record<Exclude<RoleModelKey, 'branchReviewer'>, PoolModel> & { branchReviewer: PoolModel | null }
 type Overrides = Partial<RoleModels>

@@ -1,0 +1,50 @@
+{
+  "blocks": [
+    {
+      "id": "branch:ferry",
+      "kind": "branch",
+      "owner": "a1",
+      "title": "末班渡船",
+      "bones": {
+        "start": "玩家要过河",
+        "turn": "等到渡船归来",
+        "ends": [
+          {
+            "choice": "留下等船",
+            "result": "到对岸"
+          },
+          {
+            "choice": "放弃渡船",
+            "result": "留在渡口"
+          }
+        ]
+      },
+      "progress": "已写",
+      "missing": "验收",
+      "links": []
+    },
+    {
+      "id": "char:guard",
+      "kind": "character",
+      "owner": "a1",
+      "title": "守卫",
+      "bones": {
+        "start": "接到涨水消息",
+        "turn": "渡船回来",
+        "ends": [
+          {
+            "choice": "继续等",
+            "result": "守卫敲钟"
+          }
+        ]
+      },
+      "progress": "已写",
+      "missing": "验收",
+      "links": []
+    }
+  ],
+  "next": [
+    "从入口实走一遍",
+    "提交验收"
+  ]
+}

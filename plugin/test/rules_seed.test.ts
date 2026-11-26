@@ -1,3 +1,6 @@
+/*
+ * 验证种子规则、行为和主线示例可由共享解释器读取。
+ */
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
@@ -14,6 +17,7 @@ const rules = json('rules', 'base.json')
 const story = json('story', 'base.json')
 const { parse, parseContent, format, formatContent } = await import(pathToFileURL(join(seed, 'grammar', 'parse.mjs')).href)
 const { read, write, match, fill, choose, check } = await import(pathToFileURL(join(seed, 'rules', 'match.mjs')).href)
+const { contentAccess, conditionReads, testCondition } = await import(pathToFileURL(join(seed, 'content', 'model.mjs')).href)
 
 interface Rule { id: string; who: string; when: Record<string, unknown>; if?: Record<string, unknown>[]; then: Record<string, unknown>[] }
 const examples = rules.rules_example as Rule[]
@@ -123,13 +127,11 @@ test('every stage of the main line has leads that parse and a readable way to th
     }
     assert.ok(stage.next_when.length > 0, stage.id)
     for (const sign of stage.next_when) {
-      const kind = ['heard', 'saw', 'fact'].find(key => sign[key] !== undefined)
-      assert.ok(kind, `${stage.id}: ${JSON.stringify(sign)}`)
-      assert.equal(read(sign[kind!], grammar).kind, kind === 'heard' ? 'line' : 'content')
+      assert.ok(conditionReads(sign).length, `${stage.id}: ${JSON.stringify(sign)}`)
     }
   }
   // The first sign that moves the story on is one of the first stage's own leads.
-  assert.ok(stages[0].leads.some(lead => match(read(stages[0].next_when[0].heard, grammar), read(lead.line, grammar))))
+  assert.ok(stages[0].leads.some(lead => match(read(stages[0].next_when[0].remembers, grammar), read(lead.line, grammar))))
 })
 
 test('news from the main story changes what people say without tracking player inactivity', () => {
@@ -142,4 +144,25 @@ test('news from the main story changes what people say without tracking player i
   assert.equal(response.id, rule)
   assert.deepEqual(response.then, [{ say: '{tell: at(item:royal_notice, loc:ferry_landing)}', to: 'player' }])
   assert.equal(choose(examples, { ...trigger, self: 'char:smith' }, world, grammar), null)
+})
+
+
+test('rule conditions and public reactions share the behavior interpreter', () => {
+  const rule = { id: 'common', who: 'char:ferryman', when: { tick: true },
+    if: [{ fact: 'gate_open' }, { fact: 'not gate_closed' }],
+    then: [{ now: 'ferry_ready' }, { say: '{tell: at(item:oar, loc:ferry_landing)}', to: 'player' },
+      { do: '$self: look(on=item:oar)', changes: [{ now: 'saw_oar' }] }] }
+  const trigger = { kind: 'tick', self: 'char:ferryman' }
+  for (const facts of [['gate_open'], ['gate_open', 'gate_closed']]) {
+    assert.equal(!!choose([rule], trigger, { facts }, grammar), testCondition(rule.if, { facts }))
+  }
+  assert.deepEqual(contentAccess(rule).writes, ['fact:ferry_ready', 'fact:saw_oar'])
+  for (const example of examples) contentAccess(example)
+  for (const action of Object.values(behaviors.actions)) contentAccess(action)
+  for (const trait of Object.values(behaviors.traits) as Array<{ menu: object[] }>) {
+    for (const option of trait.menu) contentAccess(option)
+  }
+  for (const encounter of Object.values(behaviors.encounters_example)) {
+    if (Array.isArray(encounter)) for (const option of encounter) contentAccess(option)
+  }
 })

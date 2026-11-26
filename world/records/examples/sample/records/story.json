@@ -1,0 +1,38 @@
+{
+  "owner": "a1",
+  "truth": "守卫等船回来是为了避免涨水时逆流。",
+  "stages": [
+    {
+      "id": "river",
+      "name": "渡口"
+    }
+  ],
+  "endings": [
+    {
+      "id": "crossed",
+      "name": "到了对岸"
+    },
+    {
+      "id": "left",
+      "name": "留在渡口"
+    }
+  ],
+  "characters": [
+    {
+      "id": "char:guard",
+      "region": "渡口",
+      "owner": "a1",
+      "goal": "涨水前收船",
+      "plans": [
+        "等渡船归来",
+        "敲钟确认可以登船"
+      ],
+      "knows": [
+        "水会涨"
+      ],
+      "unknown": [
+        "涨到哪一阶"
+      ]
+    }
+  ]
+}

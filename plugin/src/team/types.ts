@@ -14,6 +14,7 @@ export interface Member {
   born: string
   character?: string
   invitedBy?: string
+  sleeping?: boolean
 }
 
 export type MemberState = 'working' | 'idle' | 'gone'
@@ -30,6 +31,9 @@ export interface BranchClassification {
 /** Submissions saved before classification was introduced retain their original shape. */
 export interface BranchSubmission extends Partial<BranchClassification> {
   startId?: string
+  proofId?: string
+  blockId?: string
+  responses?: BranchResponses
   entry: string
   destination: BranchDestination
   impact?: string
@@ -37,16 +41,47 @@ export interface BranchSubmission extends Partial<BranchClassification> {
 }
 
 export interface BranchVerdict {
+  precedent?: import('./precedents.ts').Precedent
   pass: boolean
   walkable: boolean
   complete: boolean
   rich: boolean
   notes: string
+  issues?: BranchIssue[]
+  ruling?: 'pass' | 'trim' | 'hard'
+  entryFailed?: true
+  routesFailed?: true
+  missingRoutes?: string[]
+  resolved?: string[]
+  observations?: string[]
+  basis?: string[]
+  observation?: { route: BranchRoute; text: string; screen?: string[] }
+  effectEvidence?: BranchVerdict['observation']
+  resolvedEvidence?: Record<string, string>
 }
+export interface BranchResponse { text: string; startId?: string; dispute?: boolean }
+export type BranchResponses = Record<string, BranchResponse | string>
+export interface BranchRoute { seed: number; actions: Array<{ choice: string; outcome?: string; actualOutcome?: string }> }
+export interface IssueAction { choice: string; outcome?: string }
+export interface BranchIssue { id: string; kind: 'hard' | 'advice'; required: boolean; text: string; pending?: true; route?: BranchRoute;
+  action?: IssueAction; expected?: string; observed?: string; replayFault?: string; verifiedText?: string[];
+  sceneId?: string; siteId?: string; stateId?: string; contentId?: string; blockId?: string; conditions?: unknown;
+  pendingId?: string; deliveredTo?: string[]; verification?: PendingStatus; verifiedRound?: number }
+export type PendingStatus = '仍在' | '已修' | '未核实'
+export interface BranchReviewHistory { attempt: number; verdict: BranchVerdict; responses?: BranchResponses }
 
 export type BranchConclusion = 'passed' | 'failed' | 'unavailable'
+export interface DiscussionItem {
+  id: string
+  attempt: number
+  state: '待作者' | '待回应' | '已接受' | '已撤回' | '已改判' | '已送裁定' | '结案'
+  objection?: string
+  receipt?: string
+}
 
 export interface BranchRecord {
+  approvedReplay?: ApprovedReplay
+  replayCheck?: '未纳入巡检'
   id: string
   memberId: string
   invitedBy?: string
@@ -54,27 +89,53 @@ export interface BranchRecord {
   submission: BranchSubmission
   attempts: number
   everPassed?: true
+  passedSubmission?: BranchSubmission
+  preservedClosures?: string[]
   conclusion?: BranchConclusion
   verdict?: BranchVerdict
+  history?: BranchReviewHistory[]
+  pendingIssues?: BranchIssue[]
+  discussion?: Array<{ attempt: number; by: string; text: string }>
+  discussionItems?: DiscussionItem[]
 }
 
 export interface BranchReviewRequest {
+  precedentRequired?: boolean
+  memberDispute?: boolean
+  notes?: { file: string; previous?: string }
+  discussion?: BranchRecord['discussion']
+  contact?(reader: ReaderContact): boolean
+  tell?(to: string, text: string): string
+  revise?(changes: string[], insist: string[], signal: AbortSignal): Promise<string>
+  worldDir?: string
   startId?: string
+  proofId?: string
+  blockId?: string
+  author?: string
+  attempt?: number
+  history?: BranchReviewHistory[]
+  responses?: BranchResponses
+  structure?: { endings: boolean; gates: boolean; meaningful: boolean; search?: 'witness' | 'coverage-limited' | 'interface-failed' }
+  requiresRich?: boolean
+  alternate?: boolean
   dir: string
+  priorDir?: string
   workspaceDir: string
   sessionTitle: string
-  benchDir: string
   prompt: string
   model?: PoolModel
   signal: AbortSignal
   /** Host hook run on `dir` before the player's workspace is created (Windows sandbox permissions). */
   prepare?(dir: string, signal: AbortSignal): Promise<void>
 }
+export interface ReaderContact {
+  send(text: string, signal: AbortSignal): Promise<void>
+  close(): Promise<void>
+}
 
 export interface PlaytestRequest {
   startId?: string
   dir: string
-  benchDir: string
   worldDir: string
   prompt: string
   signal: AbortSignal
@@ -85,11 +146,14 @@ export interface TeamQueueEntry {
   kind: 'branchReview'
   branchId: string
   failures: number
+  arbitration?: { dir: string; verdict: BranchVerdict }
 }
 
 export interface CharacterAssignment { memberId: string; character: string }
 
 export interface ReviewRequest {
+  contact?(id: string, send: (text: string, signal: AbortSignal) => Promise<void>): () => void
+  tell?(from: string, to: string, text: string): string
   round: number
   workDir: string
   teamDir: string
@@ -103,6 +167,7 @@ export interface ReviewResult {
   feedbackPath: string
   deliveries: Record<string, string>
   incomplete?: true
+  pending?: Record<string, PendingStatus>
 }
 
 /** Run a background playtest on a snapshot and return its feedback. */
@@ -121,6 +186,11 @@ export interface TeamHost {
   create(id: string, signal?: AbortSignal): Promise<string>
   /** Start a fresh scoped agent and wait for it to stop, including on cancellation. */
   reviewBranch?(request: BranchReviewRequest): Promise<void>
+  recheckDiscussionRoute?(route: BranchRoute, signal: AbortSignal, issue?: BranchIssue): Promise<boolean>
+  validateBranchEvidence?(member: string, submission: BranchSubmission): string | undefined
+  arbitrateBranch?(request: BranchReviewRequest): Promise<void>
+  productionAudit?(branches: Array<{ id: string; submission: BranchSubmission; evidence?: ApprovedReplay }>, signal: AbortSignal,
+    snapshot?: string, mode?: 'inventory' | 'capture' | 'replay'): Promise<ProductionAudit>
   /** Play a snapshot and settle after all writes stop, including on cancellation. */
   playtest?(request: PlaytestRequest): Promise<void>
   /** Release any player workspaces left behind for this attempt before removing its files. */
@@ -159,6 +229,13 @@ export interface TeamModels {
 }
 
 export interface TeamOptions extends ReviewOptions {
+  newcomerCooldownMinutes?: number
+  maxTeamAuthors?: number
+  newcomerIdleWakes?: number
+  newcomersPerTrigger?: number
+  newcomerStallMinutes?: number
+  memberDisputeMinutes?: number
+  precedentLimit?: number
   /** Where the team's own state lives (roster, digests, message log). Agents do not work here. */
   dir: string
   /** The directory the agents share and work in. */
@@ -204,7 +281,16 @@ export const DEFAULT_TEAM_OPTIONS: Omit<TeamOptions, 'dir' | 'workDir'> = {
   maxPlaytestPlayers: 3, playtestParallel: 6, playtestMinutes: 25, playtestPerHour: 6,
   compactIdleMinutes: 30, compactMinutes: 10,
   reviewEveryBranches: 5, maxAwake: 20, branchReviewMinutes: 30,
+  newcomerIdleWakes: 3, newcomersPerTrigger: 1, newcomerStallMinutes: 20, memberDisputeMinutes: 15, precedentLimit: 30,
+  newcomerCooldownMinutes: 5, maxTeamAuthors: 50,
 }
+
+export interface ProductionAudit {
+  inventory: Array<{ id: string; key?: string; owner?: string; file?: string; block?: string }>
+  branches: Array<{ id: string; error?: string; closures?: string[]; unavailable?: true; evidence?: ApprovedReplay }>
+}
+
+export interface ApprovedReplay { entry: BranchRoute; proof: BranchRoute; closures: string[]; scope?: string[] }
 
 /** One thing an agent did or received, cut down to a line. */
 export interface Line {
@@ -221,6 +307,7 @@ export interface Digest { text: string; upto: number; at: string }
 export interface Message { at: string; from: string; to: string; text: string }
 
 export interface MemberView {
+  sleeping?: boolean
   id: string; born: string; session: string
   provider: string | null; model: string | null
   state: MemberState

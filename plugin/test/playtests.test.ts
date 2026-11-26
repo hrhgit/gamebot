@@ -8,7 +8,7 @@ import { basename, dirname, join } from 'node:path'
 import { test, type TestContext } from 'node:test'
 import { setTimeout as sleep } from 'node:timers/promises'
 import { runPlaytestPlayer } from '../src/dsh/playtest_player.ts'
-import { benchLifecycle } from './bench_lifecycle_fixture.ts'
+import { readerLifecycle } from './reader_lifecycle_fixture.ts'
 import { DEFAULT_TEAM_OPTIONS, Team, TOOL_TEXT } from '../src/team/index.ts'
 import type { PlaytestRequest, ReviewRunner, TeamHost, TeamOptions } from '../src/team/index.ts'
 
@@ -92,13 +92,14 @@ test('team_playtest returns before playing, snapshots the world, and returns one
     assert.equal(new Set(requests.map(request => request.dir)).size, 3)
     for (const request of requests) {
       assert.equal(request.worldDir, world)
-      assert.match(request.prompt, /这一局请特别留意：看看渡口/)
+      assert.match(request.prompt, /看看渡口/)
       assert.ok(existsSync(join(request.dir, 'player')))
     }
     assert.equal(delivered.length, 0)
   } finally { release.resolve() }
   await until(() => team.status().playtestsInProgress === 0)
   assert.ok(existsSync(join(root, 'pt-1', 'done.json')))
+  assert.ok(!existsSync(join(root, 'pt-1', 'world')))
   assert.equal(delivered.length, 1)
   assert.equal(delivered[0]!.id, 'a1')
   assert.match(delivered[0]!.text, /第 1 次试玩，3 位玩家，副本取自 \d{4}-\d\d-\d\dT/)
@@ -107,22 +108,33 @@ test('team_playtest returns before playing, snapshots the world, and returns one
     const summary = `看到了旧铃，玩家 ${basename(request.dir)}`
     assert.ok(delivered[0]!.text.includes(summary))
     assert.equal(readFileSync(join(request.dir, 'report.md'), 'utf8'), summary)
-    assert.ok(existsSync(join(request.dir, 'transcript.txt')))
+    assert.ok(!existsSync(join(request.dir, 'transcript.txt')))
+    assert.ok(!existsSync(join(request.dir, 'player')))
   }
 })
 
-test('a member can request a registered start and gets its exact opening failure', async t => {
-  const diagnostic = '起点 dock 第 2 步：选项 ferry 已不可选。当时选项：回家（home）'
-  const { ctx, request, actions } = await benchLifecycle(t, 'complete', diagnostic)
-  const { team, requests, delivered } = fixture(t, async ({ startId }) => {
-    assert.equal(startId, 'dock')
-    await runPlaytestPlayer(ctx, { ...request, startId }, DEFAULT_TEAM_OPTIONS.reviewPlayer, 'medium')
-    writeFileSync(join(requests[0]!.dir, 'report.md'), readFileSync(join(request.dir, 'report.md'), 'utf8'))
+test('turning cleanup off keeps a member playtest workspace for diagnosis', async t => {
+  const f = fixture(t, async request => {
+    mkdirSync(join(request.dir, 'scratch'))
+    report(request)
+  }, { cleanupReviewWorkspaces: false })
+  await f.team.start()
+  f.team.playtest('a1')
+  await until(() => f.team.status().playtestsInProgress === 0)
+  assert.ok(existsSync(join(f.root, 'pt-1/world')))
+  assert.ok(existsSync(join(f.root, 'pt-1/players/1/scratch')))
+  assert.ok(existsSync(join(f.root, 'pt-1/players/1/report.md')))
+})
+
+test('a member can assign a registered start as a free review scope', async t => {
+  const { team, requests, delivered } = fixture(t, async request => {
+    assert.equal(request.startId, 'dock')
+    assert.match(request.prompt, /范围从登记起点 dock/)
+    await report(request)
   })
   await team.start()
   assert.match(team.playtest('a1', '查看渡口', 1, 'dock'), /已派|会发/)
-  await until(() => delivered.some(row => row.id === 'a1' && row.text.includes(diagnostic)))
-  assert.deepEqual(actions, ['delete workspace'])
+  await until(() => requests.length === 1 && delivered.some(row => row.id === 'a1'))
 })
 
 test('team_playtest has a rolling hourly limit per member and can deliver through team_wait', async t => {
@@ -256,7 +268,7 @@ test('team_playtest prunes to twenty and keeps its sequence after a cancelled re
 
 for (const ending of ['complete', 'error', 'cancel', 'cancel during create', 'archive error'] as const) {
   test(`member playtest archives before unloading on ${ending}`, async t => {
-    const { ctx, request, verify } = await benchLifecycle(t, ending)
-    await verify(runPlaytestPlayer(ctx, request, DEFAULT_TEAM_OPTIONS.reviewPlayer, 'medium'), true)
+    const { ctx, request, verify } = await readerLifecycle(t, ending)
+    await verify(runPlaytestPlayer(ctx, { ...request, worldDir: request.world }, DEFAULT_TEAM_OPTIONS.reviewPlayer, 'medium'), true)
   })
 }

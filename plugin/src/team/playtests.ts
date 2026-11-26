@@ -5,7 +5,7 @@ import { randomUUID } from 'node:crypto'
 import { lstatSync, mkdirSync, readFileSync, readdirSync, realpathSync, renameSync, rmSync, writeFileSync } from 'node:fs'
 import { mkdir, readFile, realpath, rm, writeFile } from 'node:fs/promises'
 import { dirname, join } from 'node:path'
-import { BRANCH_BENCH_DIR, copyWorldSnapshot, validBranchStart } from './branch_review.ts'
+import { copyWorldSnapshot, removeReviewTree, validBranchStart } from './branch_review.ts'
 import { playtestPrompt } from './playtest_prompt.ts'
 import { BRANCH_TEXT, TOOL_TEXT } from './prompts.ts'
 import type { TeamHost, TeamOptions } from './types.ts'
@@ -98,8 +98,10 @@ export class TeamPlaytests {
         const dir = join(root, name)
         if ([...this.attempts.values()].some(attempt => attempt.dir === dir)) continue
         try {
-          if (this.completed(dir)) await this.host.cleanupPlaytest?.(dir)
-          else await this.remove(dir)
+          if (this.completed(dir) || this.options.cleanupReviewWorkspaces === false) {
+            await this.host.cleanupPlaytest?.(dir)
+            await this.cleanupPayload(dir)
+          } else await this.remove(dir)
         } catch (error) { this.log(`playtest recovery failed for ${name}: ${String(error)}`) }
       }
       await this.prune(root)
@@ -153,6 +155,20 @@ export class TeamPlaytests {
     return lstatSync(join(dir, 'done.json'), { throwIfNoEntry: false })?.isFile() ?? false
   }
 
+  private async cleanupPayload(dir: string): Promise<void> {
+    if (this.options.cleanupReviewWorkspaces === false) return
+    await removeReviewTree(dir, 'world')
+    const players = join(dir, 'players')
+    if (!lstatSync(players, { throwIfNoEntry: false })?.isDirectory() || realpathSync(players) !== players) return
+    for (const row of readdirSync(players, { withFileTypes: true })) {
+      if (!row.isDirectory() || !/^[1-9]\d*$/.test(row.name)) continue
+      const player = join(players, row.name)
+      await removeReviewTree(player, 'scratch')
+      await removeReviewTree(player, 'player')
+      if (await realpath(player) === player) await rm(join(player, 'transcript.txt'), { force: true })
+    }
+  }
+
   private async prune(root: string): Promise<void> {
     try {
       const completed = this.directories(root).map(({ name }) => join(root, name)).filter(dir => this.completed(dir))
@@ -197,10 +213,11 @@ export class TeamPlaytests {
         }
       }
     } finally {
-      if (!keep) {
-        try { await this.remove(dir) }
-        catch (error) { this.log(`playtest ${sequence} cleanup failed: ${String(error)}`) }
-      }
+      try {
+        if (keep) await this.cleanupPayload(dir)
+        else if (this.options.cleanupReviewWorkspaces !== false) await this.remove(dir)
+        else await this.host.cleanupPlaytest?.(dir)
+      } catch (error) { this.log(`playtest ${sequence} cleanup failed: ${String(error)}`) }
       if (keep) await this.prune(root)
       this.attempts.delete(id)
     }
@@ -229,7 +246,7 @@ export class TeamPlaytests {
     const { signal } = deadline
     this.players++
     try {
-      await this.host.playtest!({ dir, prompt, signal, worldDir: join(attemptDir, 'world'), benchDir: BRANCH_BENCH_DIR, startId })
+      await this.host.playtest!({ dir, prompt, signal, worldDir: join(attemptDir, 'world'), startId })
     } catch (error) {
       if (!signal.aborted) this.log(`playtest player ${dir} failed: ${String(error)}`)
     } finally { deadline.close() }

@@ -1,0 +1,33 @@
+{
+  "blocks": [
+    {
+      "id": "loc:dock",
+      "kind": "place",
+      "owner": "a1",
+      "title": "渡口",
+      "bones": {
+        "start": "涨水前只剩一条船。",
+        "turn": "守卫天黑时要锁船。",
+        "ends": [{"choice":"说服守卫","result":"有人撑船过河。"},{"choice":"拿走钥匙","result":"渡口暂时封住。"}]
+      },
+      "progress": "已写渡口入口。",
+      "missing": "补两条路的后续反应。",
+      "links": [{"type":"引出","to":"branch:boat"}]
+    },
+    {
+      "id": "branch:boat",
+      "kind": "branch",
+      "owner": "a1",
+      "title": "最后一条船",
+      "bones": {
+        "start": "船夫和守卫争用最后一条船。",
+        "turn": "归还钥匙后可以让两人谈。",
+        "ends": [{"choice":"谈成共渡","result":"船夫载两人过河。"},{"choice":"锁船","result":"两人留在岸上。"}]
+      },
+      "progress": "已写归还钥匙。",
+      "missing": "走查锁船收场。",
+      "links": [{"type":"属于","to":"loc:dock"}]
+    }
+  ],
+  "next": ["补锁船收场。", "从渡口入口走完两条路。"]
+}

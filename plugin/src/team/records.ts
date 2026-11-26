@@ -1,10 +1,11 @@
 /*
  * 维护成员记录、决定索引和自动生成的支线清单。
  */
-import { existsSync, mkdirSync, readFileSync, readdirSync, renameSync, statSync, writeFileSync } from 'node:fs'
+import { existsSync, lstatSync, mkdirSync, readFileSync, readdirSync, renameSync, statSync, writeFileSync } from 'node:fs'
+import { randomUUID } from 'node:crypto'
 import { basename, join } from 'node:path'
 import { readClassification, splitInvolves } from './branch_classification.ts'
-import type { BranchClassification, BranchRecord } from './types.ts'
+import type { BranchClassification, BranchRecord, BranchVerdict } from './types.ts'
 
 /**
  * The team's shared records, laid out so that writers never collide: every member has its own decision file and
@@ -49,17 +50,18 @@ const localTime = (date: Date): string => {
 
 export const DECISIONS_DIR = 'records/decisions'
 export const JOURNAL_DIR = 'records/journal'
+export const OUTLINE_DIR = 'records/outlines'
 export const INDEX_FILE = 'records/index.md'
 
 export function decisionHeader(id: string): string {
   return [
-    `# ${id} 的决定`,
+    `# ${id} 的决定理由`,
     '',
     `这个文件只有 ${id} 写，别的成员只读。`,
     '',
     `每条决定一个二级标题：\`## ${id}-序号 标题（时间）\`，例如 \`## ${id}-1 世界文本用简体中文（2026-01-01 10:00）\`。`,
     '序号只在这个文件里从 1 往上数，定下就不改，也不重排；不用管别人用到了几号。',
-    '标题下面写定了什么、为什么。引用别人的决定写它的编号，例如 a1-3。',
+    '只记定了什么、为什么和取代哪条。现在怎样写在大纲和共用设定里。引用别人的决定写编号。',
     '要推翻或合并一条决定（包括别人的），在这里新写一条，正文里写“取代：a1-3”。',
     '',
     `所有人的决定按时间列在 ${INDEX_FILE}，那个文件是自动生成的，改它不会留下。`,
@@ -69,10 +71,10 @@ export function decisionHeader(id: string): string {
 
 export function journalHeader(id: string): string {
   return [
-    `# ${id} 走过的路`,
+    `# ${id} 走不通的路`,
     '',
     `这个文件只有 ${id} 写，别的成员只读。`,
-    '试了什么，结果怎样，哪条路走不通。新的写在最后，每段一个二级标题，标题里写上时间。',
+    '只记走不通的做法和一句教训。进度写进自己的大纲。',
     '',
   ].join('\n')
 }
@@ -105,13 +107,46 @@ export class Records {
       const file = this.path(dir, `${id}.md`)
       if (!existsSync(file)) writeFileSync(file, header, { flag: 'wx' })
     }
+    mkdirSync(this.path(OUTLINE_DIR), { recursive: true })
+    const outline = this.path(OUTLINE_DIR, `${id}.json`)
+    if (!existsSync(outline)) writeFileSync(outline, '{\n  "blocks": [],\n  "next": []\n}\n', { flag: 'wx' })
   }
 
   /** Every decision, oldest first, as of the last scan. */
   list(): readonly Entry[] { return this.entries }
 
+  transferSample(from: string, to: string, blockId: string): () => void {
+    const paths = [`${OUTLINE_DIR}/${from}.json`, `${OUTLINE_DIR}/${to}.json`]
+    for (const dir of ['records', OUTLINE_DIR]) {
+      if (!lstatSync(this.path(dir)).isDirectory()) throw new Error('样板记录位置不是普通目录')
+    }
+    const contents = paths.map(path => {
+      if (!lstatSync(this.path(path)).isFile()) throw new Error('样板记录须为普通文件')
+      return readFileSync(this.path(path), 'utf8')
+    })
+    const [old, current] = contents.map(text => JSON.parse(text))
+    const block = old.blocks.find((row: { id: string; owner: string; kind: string }) =>
+      row.id === blockId && row.owner === from && row.kind === 'branch')
+    if (!block || current.blocks.some((row: { id: string }) => row.id === blockId)) throw new Error('找不到唯一的原样板大纲块')
+    old.blocks = old.blocks.filter((row: unknown) => row !== block)
+    current.blocks.push({ ...block, owner: to })
+    const restore = () => paths.forEach((path, index) => this.writeGenerated(path, contents[index]!))
+    try { [old, current].forEach((value, index) => this.writeGenerated(paths[index]!, JSON.stringify(value, null, 2) + '\n')) }
+    catch (error) { restore(); throw error }
+    return restore
+  }
+
+  noteRuling(owner: string, blockId: string, verdict: BranchVerdict): void {
+    const file = this.path(OUTLINE_DIR, `${owner}.json`)
+    const outline = JSON.parse(readFileSync(file, 'utf8'))
+    const block = outline.blocks?.find((value: { id: string }) => value.id === blockId)
+    if (!block) throw new Error('no matching author outline block')
+    block.ruling = { kind: verdict.ruling, scope: verdict.notes, advice: verdict.issues?.map(issue => issue.text) ?? [] }
+    this.writeGenerated(`${OUTLINE_DIR}/${owner}.json`, JSON.stringify(outline, null, 2) + '\n')
+  }
+
   writeBranches(branches: readonly BranchRecord[], pending: ReadonlySet<string>): void {
-    const conclusion = { passed: '通过', failed: '未通过', unavailable: '没查成（本次未确认走完）' }
+    const conclusion = { passed: '通过', failed: '未通过', unavailable: '验收未完成（未计数）' }
     const cell = (value?: string) => (value?.trim() || '—').replace(/\r?\n/g, ' ').replace(/\|/g, '\\|')
     const backfillFile = this.path('records/branch-classifications.json')
     const backfill: Record<string, BranchClassification & { title: string }> =
@@ -128,16 +163,36 @@ export class Records {
         [submission?.entry, submission?.startId && `起点 ${submission.startId}`].filter(Boolean).join(' · '),
         submission?.impact, involves, pending.has(branch.id) ? '待验收' : branch.conclusion && conclusion[branch.conclusion],
         [branch.conclusion && conclusion[branch.conclusion], branch.verdict?.notes].filter(Boolean).join(' · '),
+        branch.pendingIssues?.map(issue => `${issue.pendingId ?? issue.id} ${issue.contentId ?? ''} ${issue.text}（${issue.verification ?? '未核实'}）`).join('；'),
       ]
     })
-    const columns = ['编号', '作者', '支线', '长度', '走法', '分段方式', '收场后的回响', '去向', '入口', '影响或结局', '涉及', '状态', '最近一次结论']
+    const columns = ['编号', '作者', '支线', '长度', '走法', '分段方式', '收场后的回响', '去向', '入口', '影响或结局', '涉及', '状态', '最近一次结论', '岔路待修']
     mkdirSync(this.path('records'), { recursive: true })
+    this.writeGenerated('records/branch-blocks.json', JSON.stringify(branches.flatMap(branch =>
+      branch.submission?.blockId ? [branch.submission.blockId] : []), null, 2) + '\n')
     this.writeGenerated('records/branches.md', [
       '# 支线清单', '', '这个文件是自动生成的，改它不会留下。', '',
       '四栏记录作者说明或已有路线的分类；试玩结果见最近一次结论。[分类标准](../story/支线的长度与形式.md)', '',
       `| ${columns.join(' | ')} |`, `| ${columns.map(() => '---').join(' | ')} |`,
       ...rows.map(row => `| ${row.map(cell).join(' | ')} |`), '',
     ].join('\n'))
+    for (const branch of branches) {
+      if (!branch.pendingIssues?.length || !branch.submission.blockId) continue
+      const file = `${OUTLINE_DIR}/${branch.memberId}.json`
+      this.ensure(branch.memberId)
+      if (!lstatSync(this.path(file)).isFile()) throw new Error('大纲须为普通文件')
+      const outline = JSON.parse(readFileSync(this.path(file), 'utf8'))
+      let block = outline.blocks.find((row: { id: string }) => row.id === branch.submission.blockId)
+      if (!block) {
+        block = { id: branch.submission.blockId, owner: branch.memberId, kind: 'branch', title: branch.title,
+          bones: { start: branch.submission.entry, turn: '待补大纲', ends: [{ choice: '待补', result: '待补' }] },
+          progress: '已有验收记录', missing: '补齐支线骨架', links: [] }
+        outline.blocks.push(block)
+      }
+      if (JSON.stringify(block.pendingIssues) === JSON.stringify(branch.pendingIssues)) continue
+      block.pendingIssues = branch.pendingIssues
+      this.writeGenerated(file, JSON.stringify(outline, null, 2) + '\n')
+    }
   }
 
   /**
@@ -256,8 +311,8 @@ export class Records {
   private writeGenerated(path: string, text: string): void {
     const file = this.path(path)
     try { if (existsSync(file) && readFileSync(file, 'utf8') === text) return } catch { /* rewritten below */ }
-    const temporary = `${file}.tmp`
-    writeFileSync(temporary, text)
+    const temporary = `${file}.${randomUUID()}.tmp`
+    writeFileSync(temporary, text, { flag: 'wx' })
     renameSync(temporary, file)
   }
 

@@ -1,0 +1,7 @@
+[
+  {
+    "fact": "asked",
+    "about": "留下等船后可以登船",
+    "check": "checks/ferry.mjs"
+  }
+]

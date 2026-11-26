@@ -1,101 +1,103 @@
 /*
- * 用种子世界验证公开接口试玩、重放与反馈。
+ * 用冻结样板测试整体审读范围和可重试准备。
  */
 import assert from 'node:assert/strict'
 import { execFile } from 'node:child_process'
-import { cpSync, mkdirSync, mkdtempSync, readFileSync, realpathSync, rmSync } from 'node:fs'
+import { cpSync, existsSync, mkdirSync, mkdtempSync, rmSync } from 'node:fs'
 import { tmpdir } from 'node:os'
-import { basename, dirname, join } from 'node:path'
-import { fileURLToPath } from 'node:url'
+import { join } from 'node:path'
 import { test } from 'node:test'
-import { BENCH_DIR, readText, writeFile, writeJSON } from '../src/review/files.ts'
+import { readJSON, readText, writeFile, writeJSON } from '../src/review/files.ts'
 import { createReviewRunner } from '../src/review/runner.ts'
 import { DEFAULT_REVIEW_OPTIONS, type ReviewHost, type ReviewSession } from '../src/review/types.ts'
 import type { RunCheckProcess } from '../src/team/checks.ts'
 
-const run: RunCheckProcess = (args, cwd, timeout, signal) => new Promise((done, reject) => {
-  execFile(process.execPath, args, {
-    cwd, signal, timeout, encoding: 'utf8', maxBuffer: 8 * 1024 * 1024, windowsHide: true,
-  }, (error, stdout, stderr) => {
-    if (signal.aborted) { reject(signal.reason); return }
-    done({ code: error ? typeof error.code === 'number' ? error.code : null : 0, stdout, stderr,
-      timedOut: Boolean(error?.killed), truncated: error?.code === 'ERR_CHILD_PROCESS_STDIO_MAXBUFFER' })
-  })
-})
-
-test('a seeded world completes background playtest and replay using the public API', { timeout: 60_000 }, async t => {
-  const parent = realpathSync(tmpdir())
-  const root = mkdtempSync(join(parent, 'gamebot-public-review-'))
-  t.after(() => {
-    assert.equal(dirname(realpathSync(root)), parent)
-    rmSync(root, { recursive: true })
-  })
+test('overall review dispatches a global reader and relation groups, with no opening players', { timeout: 30_000 }, async t => {
+  const root = mkdtempSync(join(tmpdir(), 'gamebot-free-review-'))
+  t.after(() => rmSync(root, { recursive: true, force: true }))
   const workDir = join(root, 'world'), teamDir = join(root, 'team')
-  const seed = new URL('../seed/', import.meta.url)
-  cpSync(seed, workDir, { recursive: true })
-  const api = readFileSync(new URL('fixtures/bench_world.mjs', import.meta.url), 'utf8')
-  writeFile(join(workDir, 'api.mjs'), api)
-  writeFile(join(workDir, 'checks/kit/selftest.mjs'), '')
-  writeJSON(join(workDir, 'story/consequences.json'), [])
-  const entry = { name: '堤坝问话', author: 'a2', why: '查看水势对话', seed: 1,
-    expect: '玩家打开堤坝菜单，空手，看到守堤人在等涨水。' }
-  writeJSON(join(workDir, 'records/starts/levee.json'), { ...entry, actions: [{ choice: 'bank' }, { choice: 'open' }] })
-  writeJSON(join(workDir, 'records/starts/gone.json'), { ...entry, name: '坏入口', actions: [{ choice: 'gone' }] })
-  writeJSON(join(workDir, 'records/starts/bad-format.json'), { ...entry, name: '字段错', actions: '未写路线' })
+  cpSync(new URL('../seed/records/examples/sample/', import.meta.url), workDir, { recursive: true })
+  cpSync(new URL('../seed/content/', import.meta.url), join(workDir, 'content'), { recursive: true })
   mkdirSync(teamDir)
-  const sessions = new Map<string, ReviewSession>()
-  const play = join(teamDir, 'review/r1/play')
-  const script = join(BENCH_DIR, 'bench.mjs')
+  const specs = new Map<string, ReviewSession>(), prompts = new Map<string, string>()
+  let failGlobal = false
   const host: ReviewHost = {
     async hasModel() { return true },
-    async create(spec) { sessions.set(spec.name, spec); return spec.name },
-    async restore(id) { return sessions.has(id) },
-    async send(id, text, signal) {
-      const spec = sessions.get(id)!
+    async create(spec) { specs.set(spec.name, spec); mkdirSync(join(spec.dir, 'scratch'), { recursive: true }); return spec.name },
+    async restore(id) { return specs.has(id) },
+    async send(id, text) {
+      const spec = specs.get(id)!
+      prompts.set(id, text)
       if (spec.role === 'organizer') {
-        const issue = JSON.parse(readText(join(spec.evidenceDir!, 'players/p01/issues.jsonl')).trim())
-        writeJSON(join(spec.roundDir, 'organizer.json'), {
-          issues: [{ ids: [issue.id], text: '询问水势会推进时间。', to: 'maintainer' }],
-          good: ['堤坝入口清楚。'],
-        })
-        return
+        writeJSON(join(spec.roundDir, 'organizer.json'), { issues: [
+          { ids: ['players/p01/summary.md#L1'], to: 'maintainer', text: '对岸到官道接不上。' },
+          { ids: ['players/p03/summary.md#L1'], to: 'b1', text: '锁船后格里姆仍报价。' },
+          { to: 'a2', text: '对话没有解释渡船代价。' },
+        ], good: ['渡口清楚。'] })
+      } else {
+        writeFile(join(spec.dir, 'summary.md'), spec.name === 'p01'
+          ? '硬伤 JSON 记录：{"text":"对岸到官道接不上。"}'
+          : '## 问题\n- 银钱扣掉以后没有回执。')
+        writeJSON(join(spec.dir, 'pending-review.json'), Object.fromEntries((spec.pending ?? []).map(issue => [issue.pendingId, '仍在'])))
       }
-      const command = async (...argv: string[]) => {
-        const result = await run([script, ...argv], spec.dir, 15_000, signal, false)
-        assert.equal(result.code, 0, result.stderr + result.stdout)
-        return result.stdout
-      }
-      const choose = async (screen: string, label: string) => {
-        const token = screen.split('\n').find(line => line.startsWith('  ') && line.includes(label))?.trim().split(' ')[0]
-        assert.ok(token, screen)
-        return command('do', token)
-      }
-      const opening = await command('scene')
-      if (spec.assigned) {
-        assert.match(opening, /作者设想/)
-        assert.match(text, /实际局面/)
-      }
-      const menu = spec.assigned ? opening : await choose(await choose(opening, '去堤坝'), '打开堤坝菜单')
-      await choose(menu, '问守堤人水势如何')
-      if (id === 'p01') await command('note', 'issue', 'last', '询问耗时', '询问使时间推进。')
-      await command('note', 'done', '已经问过水势。')
     },
-    turn: () => ({ status: 'idle' }),
+    turn(id) { return failGlobal && ['p01', 'p03'].includes(id) ? { status: 'failed', error: '全局审读失败' } : { status: 'idle' } },
     async stop() {},
   }
-  const runner = createReviewRunner(DEFAULT_REVIEW_OPTIONS, { host, check: run, pollMs: 10 })
-  const result = await runner({
-    round: 1, workDir, teamDir, signal: t.signal, branches: [],
-  })
-  assert.match(readText(join(dirname(play), 'reports/verify.json')), /相同/)
-  assert.equal(readText(join(workDir, 'api.mjs')), api)
-  assert.match(result.deliveries.maintainer!, /询问水势会推进时间/)
-  assert.match(result.deliveries.a2!, /起点 gone 第 1 步.*去堤坝（bank）/)
-  assert.match(result.deliveries.a2!, /起点 bad-format 的字段格式有误/)
-  const coverage = readText(join(dirname(play), 'reports/coverage.txt'))
-  assert.match(coverage, /过河（river）/)
-  assert.match(coverage, /堤坝问话（levee） · 已从这里试玩/)
-  assert.match(coverage, /坏入口（gone） · 未开局/)
-  assert.equal([...sessions.values()].filter(spec => spec.assigned).length, 1)
-  assert.match(readText(join(workDir, result.feedbackPath)), /堤坝入口清楚/)
+  let failPlan = true
+  const run: RunCheckProcess = (args, cwd, timeout, signal) => {
+    if (failPlan) {
+      failPlan = false
+      return Promise.resolve({ code: 1, stdout: '', stderr: '范围准备失败', timedOut: false, truncated: false })
+    }
+    return new Promise((resolve, reject) => {
+      execFile(process.execPath, args, { cwd, signal, timeout, encoding: 'utf8' }, (error, stdout, stderr) => {
+        if (signal.aborted) { reject(signal.reason); return }
+        resolve({ code: error ? typeof error.code === 'number' ? error.code : 1 : 0, stdout, stderr, timedOut: false, truncated: false })
+      })
+    })
+  }
+  const runner = createReviewRunner({ ...DEFAULT_REVIEW_OPTIONS, reviewParallel: 1 }, { host, check: run, pollMs: 5 })
+  const request = { round: 1, workDir, teamDir, signal: t.signal, branches: [{
+    id: 'b1', memberId: 'a1', title: '渡口', attempts: 1, conclusion: 'passed' as const,
+    submission: { entry: '渡口', destination: '独立' as const, involves: '守卫', blockId: 'branch:ferry' },
+    pendingIssues: [{ id: 'r2-h1', pendingId: 'b1:r2-h1', required: false, pending: true as const, kind: 'hard' as const, text: '岔路待修' }],
+  }] }
+  await assert.rejects(runner(request), /无法准备审读范围/)
+  assert.equal(specs.size, 0)
+  writeFile(join(workDir, 'records/reviews/r1-组1.md'), '审读者手记。')
+  const result = await runner(request)
+  assert.deepEqual([...specs.keys()], ['p01', 'p02', 'organizer'])
+  assert.equal(specs.get('p01')?.notes?.file, join(workDir, 'records/reviews/r1-全局.md'))
+  assert.equal(specs.get('p02')?.notes?.file, join(workDir, 'records/reviews/r1-组1.md'))
+  assert.equal(specs.get('organizer')?.notes, undefined)
+  assert.match(prompts.get('p01')!, /初玩者.*强硬/s)
+  assert.match(prompts.get('p02')!, /branch:ferry/)
+  assert.match(prompts.get('p02')!, /b1:r2-h1/)
+  assert.doesNotMatch(prompts.get('p01')!, /branch_bench|按页/)
+  assert.deepEqual(result.pending, { 'b1:r2-h1': '仍在' })
+  assert.equal(readJSON<unknown[]>(join(teamDir, 'review/r1/reports/ranges.json'))?.length, 2)
+  assert.equal(result.incomplete, undefined)
+  assert.match(result.deliveries.maintainer!, /对岸到官道接不上/)
+  assert.match(result.deliveries.a1!, /锁船后格里姆仍报价/)
+  assert.match(result.deliveries.a2!, /对话没有解释渡船代价/)
+  assert.match(result.deliveries.team!, /银钱扣掉以后没有回执.*summary.md#L2/)
+  assert.match(readText(join(workDir, result.feedbackPath!)), /锁船后格里姆仍报价/)
+  assert.match(readText(join(workDir, 'records/reviews/r1-全局.md')), /对岸到官道接不上/)
+  assert.equal(readText(join(workDir, 'records/reviews/r1-组1.md')), '审读者手记。')
+  assert.ok(!existsSync(join(teamDir, 'review/r1/play')))
+  assert.ok(!existsSync(join(teamDir, 'review/r1/scratch')))
+  assert.ok(!existsSync(join(teamDir, 'review/r1/players/p01/scratch')))
+  assert.ok(existsSync(join(teamDir, 'review/r1/players/p01/summary.md')))
+  specs.clear()
+  failGlobal = true
+  const partial = await runner({ ...request, round: 2 })
+  assert.equal(partial.incomplete, true)
+  assert.ok(specs.has('p02') && specs.has('p03'))
+  assert.match(readText(join(workDir, partial.feedbackPath!)), /缺少审读结论.*reader-0/)
+  assert.ok(!existsSync(join(teamDir, 'review/r2/play')))
+  failGlobal = false
+  await createReviewRunner({ ...DEFAULT_REVIEW_OPTIONS, cleanupReviewWorkspaces: false }, { host, check: run, pollMs: 5 })({ ...request, round: 3 })
+  assert.ok(existsSync(join(teamDir, 'review/r3/play')))
+  assert.ok(existsSync(join(teamDir, 'review/r3/players/p01/scratch')))
 })

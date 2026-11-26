@@ -7,6 +7,7 @@
 import type { PoolModel } from '../team/pool.ts'
 
 export interface ReviewOptions {
+  cleanupReviewWorkspaces?: boolean
   reviewParallel: number
   reviewMaxPlayers: number
   reviewMaxHours: number
@@ -16,6 +17,7 @@ export interface ReviewOptions {
 }
 
 export const DEFAULT_REVIEW_OPTIONS: ReviewOptions = {
+  cleanupReviewWorkspaces: true,
   reviewParallel: 20,
   reviewMaxPlayers: 0,
   reviewMaxHours: 0,
@@ -25,14 +27,15 @@ export const DEFAULT_REVIEW_OPTIONS: ReviewOptions = {
 }
 
 export interface ReviewSession {
+  notes?: { file: string }
   role: 'player' | 'organizer'
   name: string
   roundDir: string
   dir: string
   model: PoolModel
   alternateModel?: PoolModel
-  playMode?: 'experience' | 'inspect'
-  assigned?: boolean
+  pending?: Array<{ id: string; pendingId?: string }>
+  tell?(to: string, text: string): string
   evidenceDir?: string
   roundSignal?: AbortSignal
 }

@@ -4,11 +4,9 @@
 import type { Agent } from '@deepseek-ai/dsh-agent'
 import { defineTool, type DefineToolOptions, type InferArgs, type ParameterSchemaSpec, type ToolRunContext } from '@deepseek-ai/dsh-tools'
 import type { MemberTools } from './member_tools.ts'
-import type { BenchPlayerTools } from './player_tools.ts'
 
 interface ToolBindings {
   member: MemberTools
-  bench: BenchPlayerTools
 }
 
 // Both build entry points import this module. Use the live Agent as the key so a

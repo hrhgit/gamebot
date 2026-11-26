@@ -3,15 +3,14 @@
  */
 import { lstatSync, readdirSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
+import { StartError } from '../kit/routes.mjs'
 
 export const startId = value => typeof value === 'string' && /^[a-z0-9][a-z0-9_-]{0,63}$/.test(value)
 const nonempty = value => typeof value === 'string' && value.trim() !== ''
 const named = value => value && nonempty(value.id) && nonempty(value.name)
 export const validPosition = value => !!(value && named(value.stage) && (value.ending === null || named(value.ending)))
 
-export class StartError extends Error {
-  exitCode = 4
-}
+export { StartError, replayStart } from '../kit/routes.mjs'
 
 function directory(world) {
   const records = join(world, 'records')
@@ -56,34 +55,9 @@ export function readStart(world, id) {
   if (!row || ![row.name, row.why, row.expect].every(nonempty) || !validAuthor(row.author) ||
     !Number.isInteger(row.seed) || row.seed < 1 || row.seed > 0xffffffff ||
     !Array.isArray(row.actions) || !row.actions.every(action => action && nonempty(action.choice) &&
-      (action.outcome === undefined || nonempty(action.outcome)))) {
+      (action.outcome === undefined || nonempty(action.outcome)) &&
+      (action.actualOutcome === undefined || nonempty(action.actualOutcome)))) {
     throw new StartError(`起点 ${id} 的字段格式有误，见 records/starts/README.md`)
   }
   return row
-}
-
-export async function replayStart(api, id, entry, move) {
-  let state, initial
-  try {
-    state = await api.start(entry.seed)
-    initial = await api.choices(state)
-  } catch (error) { throw new StartError(`起点 ${id} 开局失败：${error.message}`, { cause: error }) }
-  let position = { state, menu: initial }
-  const actions = []
-  for (const [index, { choice, outcome }] of entry.actions.entries()) {
-    const option = position.menu.choices.find(row => row.id === choice)
-    const menu = () => position.menu.choices.map(row => `${row.label}（${row.id}${
-      row.outcomes ? `；可指定 ${row.outcomes.map(item => item.id).join('、')}` : ''}）`).join('、') || '无'
-    const broken = reason => new StartError(`起点 ${id} 第 ${index + 1} 步：${reason}。当时选项：${menu()}`)
-    if (!option) throw broken(`选项 ${choice} 已不可选`)
-    if (outcome !== undefined && !option.outcomes?.some(row => row.id === outcome)) {
-      throw broken(`选项 ${choice} 已不能指定 ${outcome}`)
-    }
-    let next
-    try { next = await move(position, option, outcome, broken) }
-    catch (error) { throw error instanceof StartError ? error : broken(error.message) }
-    actions.push({ option, want: outcome, record: next.record })
-    position = next
-  }
-  return { initial, actions, position }
 }

@@ -5,7 +5,6 @@ import type { Context } from '@deepseek-ai/cordis'
 import type { Agent } from '@deepseek-ai/dsh-agent'
 
 export const MEMBER_PRESET = 'gamebot-member'
-export const PLAYER_PRESET = 'gamebot-player'
 
 interface PresetRegistry {
   resolve(id: string): Promise<{ id: string; broken?: string }>
