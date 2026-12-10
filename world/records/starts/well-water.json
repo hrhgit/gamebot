@@ -1,0 +1,70 @@
+{
+  "seed": 1,
+  "actions": [
+    {
+      "choice": "go:loc:liudu_well"
+    },
+    {
+      "choice": "open:loc:liudu_well"
+    },
+    {
+      "choice": "take_rope"
+    },
+    {
+      "choice": "back"
+    },
+    {
+      "choice": "open:char:lian"
+    },
+    {
+      "choice": "talk"
+    },
+    {
+      "choice": "ask_water"
+    },
+    {
+      "choice": "ask_son"
+    },
+    {
+      "choice": "show_rope"
+    },
+    {
+      "choice": "back"
+    },
+    {
+      "choice": "back"
+    },
+    {
+      "choice": "go:loc:liudu_inn"
+    },
+    {
+      "choice": "open:char:marta"
+    },
+    {
+      "choice": "talk"
+    },
+    {
+      "choice": "borrow_marta_line"
+    },
+    {
+      "choice": "back"
+    },
+    {
+      "choice": "back"
+    },
+    {
+      "choice": "go:loc:liudu_well"
+    },
+    {
+      "choice": "open:loc:liudu_well"
+    },
+    {
+      "choice": "descend",
+      "outcome": "success"
+    }
+  ],
+  "author": "a3",
+  "name": "井水回清",
+  "why": "证明型：这条证的是 well_water_back——末步 descend 的 success 档直接写它（写在该档的 changes 里），由不成立变成立。",
+  "expect": "well_water_back 成立，井底的东西被弄上来，玩家知道井里泡着什么。"
+}

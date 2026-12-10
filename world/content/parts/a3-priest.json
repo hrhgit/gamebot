@@ -1,0 +1,700 @@
+{
+  "owner": "a3",
+  "entities": [
+    {
+      "id": "char:bran",
+      "name": "布兰",
+      "at": "loc:liudu_chapel",
+      "menu": "menu:bran"
+    }
+  ],
+  "menus": [
+    {
+      "id": "menu:bran",
+      "block": "branch:lake",
+      "options": [
+        {
+          "id": "look",
+          "label": "打量他",
+          "shown_when": {
+            "not": {
+              "knows": "appearance:char:bran",
+              "kind": "thing"
+            }
+          },
+          "changes": [
+            {
+              "learn": "appearance:char:bran",
+              "kind": "thing"
+            }
+          ],
+          "text": "背驼得厉害，法衣洗得发白，手指一直在数一串磨光的念珠。他说话很慢，中间常停很久，像在挑一个不那么重的词。祭坛下有一块颜色不一样的地板。"
+        },
+        {
+          "id": "talk",
+          "label": "问布兰和这二十一年",
+          "menu": "menu:bran_talk",
+          "options": [
+            {
+              "id": "tell_village",
+              "label": "把村里这几天的事说给他听",
+              "needs": {
+                "or": [
+                  {
+                    "knows": "notice_text",
+                    "kind": "thing"
+                  },
+                  {
+                    "fact": "woman_left_alone"
+                  },
+                  {
+                    "fact": "zhou_left"
+                  },
+                  {
+                    "fact": "well_water_back"
+                  },
+                  {
+                    "fact": "well_sealed"
+                  },
+                  {
+                    "fact": "door_opened"
+                  },
+                  {
+                    "fact": "door_kept"
+                  }
+                ]
+              },
+              "reason": "你还没见过村里这几天真正变了的事（告示、走的人、井、南街的门）。",
+              "shown_when": {
+                "not": {
+                  "fact": "priest_heard_village"
+                }
+              },
+              "said": "{tell: at(char:old_zhou, loc:liudu_gate)}",
+              "saidText": "老周走了。告示是去年的，井台封了，南街的门也钉着。",
+              "changes": [
+                {
+                  "now": "priest_heard_village"
+                },
+                {
+                  "add": "trust",
+                  "of": "char:bran",
+                  "by": 1
+                }
+              ],
+              "text": ""
+            },
+            {
+              "id": "ask_king",
+              "label": "问他国王为什么一直不醒",
+              "shown_when": {
+                "and": [
+                  {
+                    "fact": "priest_heard_village"
+                  },
+                  {
+                    "or": [
+                      {
+                        "knows": "yearbook_gap",
+                        "kind": "thing"
+                      },
+                      {
+                        "knows": "kings_sleep_suspected",
+                        "kind": "thing"
+                      },
+                      {
+                        "knows": "kings_sleep",
+                        "kind": "thing"
+                      },
+                      {
+                        "knows": "flat_marks",
+                        "kind": "thing"
+                      },
+                      {
+                        "knows": "ring_engraving",
+                        "kind": "thing"
+                      },
+                      {
+                        "knows": "covenant",
+                        "kind": "thing"
+                      }
+                    ]
+                  },
+                  {
+                    "or": [
+                      {
+                        "knows": "king_asleep",
+                        "kind": "thing"
+                      },
+                      {
+                        "knows": "kings_sleep_suspected",
+                        "kind": "thing"
+                      },
+                      {
+                        "knows": "king_rumor",
+                        "kind": "thing"
+                      }
+                    ]
+                  },
+                  {
+                    "not": {
+                      "knows": "kings_sleep",
+                      "kind": "thing"
+                    }
+                  }
+                ]
+              },
+              "said": "{ask: asleep(char:king, ?)}",
+              "saidText": "他不是病了，是不是？您知道那一夜。",
+              "changes": [
+                {
+                  "learn": "covenant",
+                  "kind": "thing"
+                },
+                {
+                  "add": "trust",
+                  "of": "char:bran",
+                  "by": 1
+                },
+                {
+                  "learn": "kings_sleep",
+                  "kind": "thing"
+                },
+                {
+                  "stage": "ending"
+                }
+              ],
+              "text": ""
+            },
+            {
+              "id": "ask_ten_years",
+              "label": "告诉他：石板最上头那行我念过了",
+              "shown_when": {
+                "and": [
+                  {
+                    "fact": "slab_read"
+                  },
+                  {
+                    "not": {
+                      "fact": "bran_ten_years"
+                    }
+                  }
+                ]
+              },
+              "said": "{ask: years(char:king, ?)}",
+              "saidText": "石板最上头那行，我念过了。",
+              "changes": [
+                {
+                  "now": "bran_ten_years"
+                }
+              ],
+              "text": ""
+            },
+            {
+              "id": "ask_shrine_saying",
+              "label": "告诉他：雨神庙那块碑上也有这句话",
+              "shown_when": {
+                "and": [
+                  {
+                    "knows": "shrine_old_saying",
+                    "kind": "thing"
+                  },
+                  {
+                    "not": {
+                      "fact": "bran_shrine_saying"
+                    }
+                  }
+                ]
+              },
+              "said": "{ask: saying(loc:rain_shrine, ?)}",
+              "saidText": "雨神庙里那块碑上，也有一句这样的说法。",
+              "changes": [
+                {
+                  "now": "bran_shrine_saying"
+                }
+              ],
+              "text": ""
+            },
+            {
+              "id": "ask_yearbook",
+              "label": "问他那三个月年志",
+              "shown_when": {
+                "and": [
+                  {
+                    "knows": "covenant",
+                    "kind": "thing"
+                  },
+                  {
+                    "not": {
+                      "knows": "priest_yearbook",
+                      "kind": "thing"
+                    }
+                  }
+                ]
+              },
+              "said": "{ask: yearbook(item:yearbook, ?)}",
+              "saidText": "年志上那三个月，是谁撕的？",
+              "changes": [
+                {
+                  "learn": "priest_yearbook",
+                  "kind": "thing"
+                }
+              ],
+              "text": ""
+            },
+            {
+              "id": "ask_undo",
+              "label": "问他要怎样才能把这件事了结",
+              "shown_when": {
+                "and": [
+                  {
+                    "knows": "covenant",
+                    "kind": "thing"
+                  },
+                  {
+                    "not": {
+                      "knows": "undo_hint",
+                      "kind": "thing"
+                    }
+                  }
+                ]
+              },
+              "said": "{ask: undo(loc:lake_flat, ?)}",
+              "saidText": "有没有办法把这笔账还回去？",
+              "changes": [
+                {
+                  "learn": "undo_hint",
+                  "kind": "thing"
+                },
+                {
+                  "learn": "ring_where",
+                  "kind": "thing"
+                }
+              ],
+              "text": ""
+            },
+            {
+              "id": "promise_carry",
+              "label": "答应他：这件事我一个人去办",
+              "shown_when": {
+                "and": [
+                  {
+                    "knows": "undo_hint",
+                    "kind": "thing"
+                  },
+                  {
+                    "not": {
+                      "fact": "priest_promise"
+                    }
+                  }
+                ]
+              },
+              "said": "{promise: player: keep(on=char:bran)}",
+              "saidText": "这件事我一个人去办，不跟村里人说。",
+              "changes": [
+                {
+                  "now": "priest_promise"
+                },
+                {
+                  "add": "trust",
+                  "of": "char:bran",
+                  "by": 1
+                }
+              ],
+              "text": ""
+            },
+            {
+              "id": "chat",
+              "label": "闲聊：问他这屋顶还漏不漏",
+              "said": "{ask: leaks(loc:liudu_chapel, ?)}",
+              "saidText": "这屋顶还漏吗？",
+              "text": ""
+            },
+            {
+              "id": "ask_boat_night",
+              "label": "问他那一夜是不是在船上",
+              "shown_when": {
+                "and": [
+                  {
+                    "knows": "grimm_night_boat",
+                    "kind": "thing"
+                  },
+                  {
+                    "not": {
+                      "fact": "bran_night_boat"
+                    }
+                  }
+                ]
+              },
+              "said": "{ask: at(char:bran, loc:lake_flat)}",
+              "saidText": "二十一年前那一夜，你是不是在船上？",
+              "changes": [
+                {
+                  "now": "bran_night_boat"
+                },
+                {
+                  "add": "trust",
+                  "of": "char:bran",
+                  "by": 1
+                }
+              ],
+              "text": ""
+            },
+            {
+              "id": "ask_wo",
+              "label": "问他沃还在不在",
+              "shown_when": {
+                "and": [
+                  {
+                    "fact": "wo_met"
+                  },
+                  {
+                    "not": {
+                      "fact": "bran_wo"
+                    }
+                  }
+                ]
+              },
+              "said": "{ask: alive(char:wo, ?)}",
+              "saidText": "黑松林里那个人，沃，还活着。您知道吗？",
+              "changes": [
+                {
+                  "now": "bran_wo"
+                },
+                {
+                  "add": "trust",
+                  "of": "char:bran",
+                  "by": 1
+                }
+              ],
+              "text": ""
+            },
+            {
+              "id": "ask_ede",
+              "label": "问他埃德是谁",
+              "shown_when": {
+                "and": [
+                  {
+                    "knows": "ede_name",
+                    "kind": "thing"
+                  },
+                  {
+                    "not": {
+                      "fact": "bran_ede"
+                    }
+                  }
+                ]
+              },
+              "said": "{ask: ede(char:king, ?)}",
+              "saidText": "纸上那个「埃德」，是谁？",
+              "changes": [
+                {
+                  "now": "bran_ede"
+                },
+                {
+                  "add": "trust",
+                  "of": "char:bran",
+                  "by": 1
+                }
+              ],
+              "text": ""
+            },
+            {
+              "id": "ask_alone",
+              "label": "问他这些年一个人守着这间教堂",
+              "shown_when": {
+                "and": [
+                  {
+                    "compare": "trust",
+                    "of": "char:bran",
+                    "op": ">=",
+                    "to": 2
+                  },
+                  {
+                    "not": {
+                      "fact": "bran_alone"
+                    }
+                  }
+                ]
+              },
+              "said": "{ask: alone(char:bran, ?)}",
+              "saidText": "这些年，就你一个人在这儿？",
+              "changes": [
+                {
+                  "now": "bran_alone"
+                }
+              ],
+              "text": ""
+            },
+            {
+              "id": "a25_flag_talk",
+              "label": "说村口那根空旗杆",
+              "shown_when": {
+                "and": [
+                  {
+                    "knows": "flag_rope",
+                    "kind": "thing"
+                  },
+                  {
+                    "fact": "priest_heard_village"
+                  }
+                ]
+              },
+              "menu": "menu:a25_bran_flag"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "rules": [
+    {
+      "id": "a3_bran_hears_village",
+      "who": "char:bran",
+      "block": "branch:lake",
+      "when": {
+        "heard": "{tell: at(char:old_zhou, loc:liudu_gate)}"
+      },
+      "then": [
+        {
+          "say": "{answer: at(char:old_zhou, loc:liudu_gate)}",
+          "text": "他数珠子的手停了。“旗摘了，告示是去年的，老周走了。”他重复了一遍，像在心里记账，“这几件事凑在一起，我就知道这天要来了。”"
+        }
+      ]
+    },
+    {
+      "id": "a3_bran_says_covenant",
+      "who": "char:bran",
+      "block": "branch:lake",
+      "when": {
+        "heard": "{ask: asleep(char:king, ?)}"
+      },
+      "then": [
+        {
+          "say": "{answer: asleep(char:king, mood:sleeping)}",
+          "text": "“二十一年前，大旱第三年。”他很久没说话，“教堂最后几页有一条边区传下来的说法：湖收睡，拿睡换雨。他一个人跪在湖边那块平石上，跪了一整夜。第二天开始下雨。”他停了一下，“那三个月的年志，是他自己从书里撕掉的。我在场。我没有拦。”"
+        }
+      ]
+    },
+    {
+      "id": "a3_bran_says_yearbook",
+      "who": "char:bran",
+      "block": "branch:lake",
+      "when": {
+        "heard": "{ask: yearbook(item:yearbook, ?)}"
+      },
+      "then": [
+        {
+          "say": "{answer: yearbook(item:yearbook, char:king)}",
+          "text": "“他撕的时候手很稳，一页一页从书脊上划下来。”他把念珠绕在手腕上，“撕完他把那几页交给我。我拿着它们走出教堂，没跟任何人说我拿去了哪儿。”他停了一下，“今年有人拿王印条子来取抄本，我知道是同一件事又回来了。我一次也没敢去看他。”"
+        }
+      ]
+    },
+    {
+      "id": "a3_bran_says_undo",
+      "who": "char:bran",
+      "block": "branch:lake",
+      "when": {
+        "heard": "{ask: undo(loc:lake_flat, ?)}"
+      },
+      "then": [
+        {
+          "say": "{answer: undo(loc:lake_flat, item:ring)}",
+          "text": "“换来的东西，要拿同一样换回去。”他说，“押在湖边的是他的一枚素银戒指，内壁刻着名字。它不在水底——在岸上那间小屋里，守湖人收着。要还，得在它收东西的地方、在对的时辰：把戒指搁在平石上，不是扔进水里。”"
+        }
+      ]
+    },
+    {
+      "id": "a3_bran_accepts_promise",
+      "who": "char:bran",
+      "block": "branch:lake",
+      "when": {
+        "heard": "{promise: $speaker: keep(on=$self)}"
+      },
+      "then": [
+        {
+          "say": "{agree: $self: keep(on=$speaker)}",
+          "text": "“你去吧。”他说，“别让村里人知道。知道了，他们会把这件事变成一桩买卖。”他把一串念珠从手腕上取下来，塞进你手里，“这个不换什么，就是个念想。到了湖边，别喊，也别许愿。”"
+        }
+      ]
+    },
+    {
+      "id": "a3_bran_says_roof",
+      "who": "char:bran",
+      "block": "branch:lake",
+      "when": {
+        "heard": "{ask: leaks(loc:liudu_chapel, ?)}"
+      },
+      "then": [
+        {
+          "say": "{answer: leaks(loc:liudu_chapel, mood:yes)}",
+          "text": "“漏了三年。”他抬眼看了一下屋顶，“雨下得再多，也补不上一个洞。这世上很多事都是这样。”"
+        }
+      ]
+    },
+    {
+      "id": "a3_bran_says_covenant_after_queen",
+      "who": "char:bran",
+      "block": "branch:lake",
+      "when": {
+        "heard": "{ask: asleep(char:king, ?)}"
+      },
+      "if": [
+        {
+          "knows": "kings_sleep_suspected",
+          "kind": "thing"
+        }
+      ],
+      "then": [
+        {
+          "say": "{answer: asleep(char:king, mood:sleeping)}",
+          "text": "“王后跟你说了那一句。”他不必问，“别去找我，也别找人救我。”他数珠子的手停了，“你已经猜对一半了。剩下的一半是：他不是病了，是去还一笔账。二十一年前大旱第三年，他一个人跪在湖边那块平石上，拿自己的睡换了雨。那三个月的年志是他自己撕的，我在场，没有拦。”"
+        }
+      ]
+    },
+    {
+      "id": "a3_bran_says_boat_night",
+      "who": "char:bran",
+      "block": "branch:lake",
+      "when": {
+        "heard": "{ask: at(char:bran, loc:lake_flat)}"
+      },
+      "if": [
+        {
+          "knows": "grimm_night_boat",
+          "kind": "thing"
+        }
+      ],
+      "then": [
+        {
+          "say": "{answer: at(char:bran, loc:lake_flat)}",
+          "text": "“他撑船。”他说得很慢，“我坐在他后头，穿黑衣裳的那个是我。提灯的那个没下船——我到现在不知道他是谁，也没问。船到浅处，我下去了。跪在石头上的是他一个人。”"
+        }
+      ]
+    },
+    {
+      "id": "a3_bran_says_covenant_after_slab",
+      "who": "char:bran",
+      "block": "branch:lake",
+      "when": {
+        "heard": "{ask: asleep(char:king, ?)}"
+      },
+      "if": [
+        {
+          "fact": "slab_read"
+        }
+      ],
+      "then": [
+        {
+          "say": "{answer: asleep(char:king, mood:sleeping)}",
+          "text": "“你念过那行字了。”他不必问，只把念珠绕在手腕上，“那行字下面刻着七个名字——那年跟着他的七个人。石板是其中一个人刻的。”他停了一下，“今年他是去履约。二十一年前那一次，也是。”"
+        }
+      ]
+    },
+    {
+      "id": "a3_bran_says_covenant_after_slab_queen",
+      "who": "char:bran",
+      "block": "branch:lake",
+      "when": {
+        "heard": "{ask: asleep(char:king, ?)}"
+      },
+      "if": [
+        {
+          "fact": "slab_read"
+        },
+        {
+          "knows": "kings_sleep_suspected",
+          "kind": "thing"
+        }
+      ],
+      "then": [
+        {
+          "say": "{answer: asleep(char:king, mood:sleeping)}",
+          "text": "“王后跟你说了那句，你又去看了石板。”他闭上眼一会儿，“那行字下面刻着七个名字——那年跟着他的七个人，凿掉了五个。他看见了那句话，第二年开春就自己去了湖边。今年他是去履约——不是病，不是中毒，是他自己走回去的。”"
+        }
+      ]
+    },
+    {
+      "id": "a3_bran_says_wo",
+      "who": "char:bran",
+      "block": "branch:lake",
+      "when": {
+        "heard": "{ask: alive(char:wo, ?)}"
+      },
+      "if": [
+        {
+          "fact": "wo_met"
+        }
+      ],
+      "then": [
+        {
+          "say": "{answer: alive(char:wo, mood:old)}",
+          "text": "“沃。”他念了一遍这个名字，像在试它还能不能用，“那七个人里最后一个。我以为他早死了。”他停了很久，念珠在指间转了一圈，“他还住在林子里？他有没有说……恨我？”没等你答，他又低下头，“他该恨。”"
+        }
+      ]
+    },
+    {
+      "id": "a3_bran_says_ede",
+      "who": "char:bran",
+      "block": "branch:lake",
+      "when": {
+        "heard": "{ask: ede(char:king, ?)}"
+      },
+      "then": [
+        {
+          "say": "{answer: ede(char:king, mood:old)}",
+          "text": "“埃德。”他很久没说话，“那孩子我没见过几回。他生下来的时候，国王抱着他在教堂里站了一下午，一句话没说。”他停了停，“后来就没听人提过了。”"
+        }
+      ]
+    },
+    {
+      "id": "a3_bran_says_ten_years",
+      "who": "char:bran",
+      "block": "branch:lake",
+      "when": {
+        "heard": "{ask: years(char:king, ?)}"
+      },
+      "then": [
+        {
+          "say": "{answer: years(char:king, mood:old)}",
+          "text": "“上头写的是十年。”他说完就停了。念珠还在手腕上，没有再往下转。"
+        }
+      ]
+    },
+    {
+      "id": "a3_bran_says_alone",
+      "who": "char:bran",
+      "block": "branch:lake",
+      "when": {
+        "heard": "{ask: alone(char:bran, ?)}"
+      },
+      "then": [
+        {
+          "say": "{answer: alone(char:bran, mood:old)}",
+          "text": "“一个人。”他把念珠收进袖子里，“教区派的活儿一年比一年少，来的人也一年比一年少。屋顶我自己补过三回，补不住。”他想了想，“有人肯听，我就多说两句。没人，我就把灯点着。”"
+        }
+      ]
+    },
+    {
+      "id": "a3_bran_says_shrine_saying",
+      "who": "char:bran",
+      "block": "branch:lake",
+      "when": {
+        "heard": "{ask: saying(loc:rain_shrine, ?)}"
+      },
+      "then": [
+        {
+          "say": "{answer: saying(loc:rain_shrine, mood:old)}",
+          "text": "“你也听庙里那句话说过了？”他说完就停了。"
+        }
+      ]
+    }
+  ],
+  "blocks": [
+    {
+      "id": "char:bran",
+      "kind": "character",
+      "owner": "a3"
+    }
+  ]
+}

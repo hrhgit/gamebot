@@ -1,0 +1,55 @@
+{
+ "name": "驿亭：在簿子上写假话，再从外层翻到那一行",
+ "why": "前缀型（不是收场）：玩家在簿子最后一页添一行假话（马至 人北去），然后【不走组里那条】，而是从外层直接翻到那一行。这一条证的是「自己写下的假话，自己回头看」——而它记住了那件事（learn book_line_lie）。与 post-halt-lie-line 的区别：那条走的是组内子项 read_written_lie，这条走的是菜单顶层 read_own_lie_line；两个条件相同写同一个 fact，所以只能先到一处。",
+ "author": "a8",
+ "seed": 31,
+ "expect": "玩家写下假话后，从外层翻回那一行，读到「十七 马至 人北去」，并记住了簿子上有一行是假的。",
+ "actions": [
+  {
+   "choice": "go:loc:liudu_shallow"
+  },
+  {
+   "choice": "open:loc:liudu_shallow"
+  },
+  {
+   "choice": "sound_the_ford"
+  },
+  {
+   "choice": "wade",
+   "outcome": "success"
+  },
+  {
+   "choice": "go:loc:road_north"
+  },
+  {
+   "choice": "go:loc:caravan_camp"
+  },
+  {
+   "choice": "go:loc:stone_bridge"
+  },
+  {
+   "choice": "go:loc:post_halt"
+  },
+  {
+   "choice": "open:item:relay_book"
+  },
+  {
+   "choice": "open_book"
+  },
+  {
+   "choice": "write_line"
+  },
+  {
+   "choice": "write_lie"
+  },
+  {
+   "choice": "back"
+  },
+  {
+   "choice": "read_own_lie_line"
+  },
+  {
+   "choice": "back"
+  }
+ ]
+}

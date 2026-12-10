@@ -1,0 +1,70 @@
+{
+  "seed": 1,
+  "actions": [
+    {
+      "choice": "go:loc:liudu_shallow"
+    },
+    {
+      "choice": "open:loc:liudu_shallow"
+    },
+    {
+      "choice": "sound_the_ford"
+    },
+    {
+      "choice": "wade",
+      "outcome": "success"
+    },
+    {
+      "choice": "go:loc:road_north"
+    },
+    {
+      "choice": "go:loc:caravan_camp"
+    },
+    {
+      "choice": "go:loc:stone_bridge"
+    },
+    {
+      "choice": "go:loc:post_halt"
+    },
+    {
+      "choice": "open:item:relay_book"
+    },
+    {
+      "choice": "open_book"
+    },
+    {
+      "choice": "write_line"
+    },
+    {
+      "choice": "write_truth"
+    },
+    {
+      "choice": "back"
+    },
+    {
+      "choice": "back"
+    },
+    {
+      "choice": "open:char:courier"
+    },
+    {
+      "choice": "wrap_feet"
+    },
+    {
+      "choice": "back"
+    },
+    {
+      "choice": "open:item:relay_book"
+    },
+    {
+      "choice": "write_line"
+    },
+    {
+      "choice": "sign_own_name"
+    }
+  ],
+  "author": "a8",
+  "name": "旧驿亭：在簿子上添一行，再签上自己的名字",
+  "why": "证明型：这条证的是：末步「在最后一行后头签上自己的名字」直接写 ledger_signed_by_player、由不成立变成立；名字进了驿簿。",
+  "expect": "ledger_signed_by_player 与 name_in_relay_book 都成立；那本册子有了一个愿意担名字的人。"
+}

@@ -1,0 +1,601 @@
+{
+  "owner": "a1",
+  "menus": [
+    {
+      "id": "menu:ending",
+      "file": "content/parts/a1-ending.json",
+      "owner": "a1",
+      "block": "branch:ending",
+      "options": [
+        {
+          "id": "check_moon",
+          "label": "抬头看月亮升到哪儿了",
+          "shown_when": {
+            "not": {
+              "fact": "moon_rise"
+            }
+          },
+          "text": "你在石滩上站着等。湖只在月亮升到水面上的那些时候收东西——早一夜晚一夜，它都不理你。你看一眼水，再看一眼天。"
+        },
+        {
+          "id": "watch_lake",
+          "label": "站在平石边，看湖面上那点光",
+          "shown_when": {
+            "and": [
+              {
+                "fact": "moon_rise"
+              },
+              {
+                "not": {
+                  "has": "item:ring",
+                  "of": "player"
+                }
+              }
+            ]
+          },
+          "text": "月亮在水面上。湖很静，静得像在等一样东西。你手上什么也没有。"
+        },
+        {
+          "id": "return_ring",
+          "label": "把戒指搁到平石上",
+          "shown_when": {
+            "and": [
+              {
+                "fact": "moon_rise"
+              },
+              {
+                "has": "item:ring",
+                "of": "player"
+              },
+              {
+                "not": {
+                  "fact": "ring_returned"
+                }
+              }
+            ]
+          },
+          "menu": "menu:return_choice",
+          "options": [
+            {
+              "id": "do_return",
+              "label": "搁上去（雨会停，王国回到旱里）",
+              "changes": [
+                {
+                  "now": "ring_returned"
+                },
+                {
+                  "now": "rain_stopped"
+                },
+                {
+                  "give": "item:ring",
+                  "to": null
+                }
+              ],
+              "menuAfter": "close",
+              "text": "你把戒指搁在平石正中，放平，不喊，也许愿。水面上起了一圈纹，很轻，像是有人在水底下接了手。月亮还在的时候，雨停了。停得很干净，没有过渡。你回头看西边，柳渡那几盏灯还亮着——他们不知道雨为什么停。"
+            }
+          ]
+        },
+        {
+          "id": "pay_sleep",
+          "label": "照湖的规矩，把自己押进去换他醒",
+          "shown_when": {
+            "and": [
+              {
+                "and": [
+                  {
+                    "fact": "moon_rise"
+                  },
+                  {
+                    "has": "item:ring",
+                    "of": "player"
+                  },
+                  {
+                    "or": [
+                      {
+                        "knows": "kings_sleep",
+                        "kind": "thing"
+                      },
+                      {
+                        "knows": "kings_sleep_suspected",
+                        "kind": "thing"
+                      }
+                    ]
+                  },
+                  {
+                    "not": {
+                      "fact": "self_paid"
+                    }
+                  }
+                ]
+              },
+              {
+                "or": [
+                  {
+                    "not": {
+                      "fact": "queen_promise"
+                    }
+                  },
+                  {
+                    "fact": "queen_promise"
+                  }
+                ]
+              }
+            ]
+          },
+          "menu": "menu:pay_choice",
+          "options": [
+            {
+              "id": "do_pay",
+              "label": "照做（他醒，你留下）",
+              "changes": [
+                {
+                  "now": "self_paid"
+                },
+                {
+                  "now": "rain_stopped"
+                },
+                {
+                  "ending": "undone"
+                },
+                {
+                  "stage": "ending"
+                }
+              ],
+              "text": "你把戒指搁回原处，然后跪在那两个窝里，把额头贴上去。水先冷，后来就不冷了。第二天有人去湖边看过，说石阶上多了一样东西，都说是骨头；西边城里的钟响了一整天，国王坐了起来，问今天是什么日子。没有人问雨为什么停了。",
+              "shown_when": {
+                "not": {
+                  "fact": "queen_promise"
+                }
+              }
+            },
+            {
+              "id": "do_pay_promise",
+              "label": "照做（你答应过她会回来——你不会回来了）",
+              "shown_when": {
+                "fact": "queen_promise"
+              },
+              "changes": [
+                {
+                  "now": "self_paid"
+                },
+                {
+                  "now": "rain_stopped"
+                },
+                {
+                  "now": "paid_her_waiting"
+                },
+                {
+                  "ending": "undone"
+                },
+                {
+                  "stage": "ending"
+                }
+              ],
+              "text": "你把戒指搁回原处，然后跪进那两个窝里，把额头贴上去。水先冷，后来就不冷了。城堡最上面那间屋子里，有人坐在椅子上叠衣裳，叠完放回椅子，等一个说好要回来的人。第二天有人在石阶上看见一样东西，都说是骨头。雨停了，钟响了一整天，她听见了——她没有下楼。"
+            }
+          ]
+        },
+        {
+          "id": "close_book",
+          "label": "把这件事收在这里，转身走开",
+          "shown_when": {
+            "fact": "ring_returned"
+          },
+          "changes": [
+            {
+              "ending": "king_wakes"
+            },
+            {
+              "stage": "ending"
+            }
+          ],
+          "text": "雨停了。你从平石边站起来，膝盖上沾着水。湖面上什么也没有，像什么也没发生过。"
+        },
+        {
+          "id": "look_hollows",
+          "label": "蹲下来看平石上那两个凹窝",
+          "shown_when": {
+            "and": [
+              {
+                "fact": "slab_read"
+              },
+              {
+                "not": {
+                  "knows": "flat_hollows",
+                  "kind": "thing"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "learn": "flat_hollows",
+              "kind": "thing"
+            }
+          ],
+          "text": "你在洞里看过的那行字还在脑子里：以一人之睡，易一国十年之雨。现在再看石面——两个凹窝，不深，边缘被水磨得圆。跪下去正好一边一个，膝盖刚好落进去。二十一年，只有一个人在这儿跪过，跪到石头认了他的形状。"
+        },
+        {
+          "id": "flag_hoisted_seen",
+          "label": "想起村口那根旗杆",
+          "shown_when": {
+            "and": [
+              {
+                "fact": "flag_hoisted"
+              },
+              {
+                "not": {
+                  "fact": "flag_memory_seen"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "now": "flag_memory_seen"
+            }
+          ],
+          "text": "那面旗又挂回去了——不是摘下来那一刻，是挂回去的那一刻。你在平石边想这件事：旗在杆上的时候是给别人看的，摘下来那一次才是给他自己看的。雨还在下，所以它挂回去也不一定有人抬头。"
+        }
+      ]
+    }
+  ],
+  "rules": [],
+  "events": [
+    {
+      "id": "sky_dusk",
+      "character": "player",
+      "at": 10,
+      "every": 24,
+      "text_at": "loc:lake_flat",
+      "block": "branch:ending",
+      "text": "天还没全黑，西边云缝里透出最后一点灰白。湖面比天色更暗。",
+      "then": [],
+      "if": {
+        "not": {
+          "fact": "rain_stopped"
+        }
+      }
+    },
+    {
+      "id": "sky_beat_11",
+      "character": "player",
+      "at": 11,
+      "every": 24,
+      "text_at": "loc:lake_flat",
+      "block": "branch:ending",
+      "text": "河面上浮着一层薄雾，靠岸的地方浓一些，像有人在水面上呵了口气。",
+      "then": [],
+      "if": {
+        "not": {
+          "fact": "rain_stopped"
+        }
+      }
+    },
+    {
+      "id": "sky_beat_12",
+      "character": "player",
+      "at": 12,
+      "every": 24,
+      "text_at": "loc:lake_flat",
+      "block": "branch:ending",
+      "text": "对岸有一声很长的木头响，像是船板被人踩了一下。再看，什么也没有。水还退在石阶底下，最下面那两级露着干石面。还早。",
+      "then": [],
+      "if": {
+        "not": {
+          "fact": "rain_stopped"
+        }
+      }
+    },
+    {
+      "id": "sky_beat_13",
+      "character": "player",
+      "at": 13,
+      "every": 24,
+      "text_at": "loc:lake_flat",
+      "block": "branch:ending",
+      "text": "蛙声起来一片，只响了几声就停了，像被谁按住了。水漫过最下面一级石阶，水面上浮着一点白沫，慢慢往上挪。",
+      "then": [],
+      "if": {
+        "not": {
+          "fact": "rain_stopped"
+        }
+      }
+    },
+    {
+      "id": "sky_beat_14",
+      "character": "player",
+      "at": 14,
+      "every": 24,
+      "text_at": "loc:lake_flat",
+      "block": "branch:ending",
+      "text": "水边那几根芦苇在动。你看了半天，风是反方向的。水又上来一级，石阶上原来的干印只剩一道窄边。",
+      "then": [],
+      "if": {
+        "not": {
+          "fact": "rain_stopped"
+        }
+      }
+    },
+    {
+      "id": "sky_dark_fall",
+      "character": "player",
+      "at": 15,
+      "every": 24,
+      "text_at": "loc:lake_flat",
+      "block": "branch:ending",
+      "text": "天完全黑下来。河对岸最后一层白没了，芦苇像一排黑线。石阶只剩顶上两级还露着，水声很轻，一直没有停。",
+      "then": [],
+      "if": {
+        "not": {
+          "fact": "rain_stopped"
+        }
+      }
+    },
+    {
+      "id": "sky_beat_16",
+      "character": "player",
+      "at": 16,
+      "every": 24,
+      "text_at": "loc:lake_flat",
+      "block": "branch:ending",
+      "text": "天上没有星。云层压得很低，能看见的只有水面自己的光。露着的只剩顶上一级，边沿一圈亮，水在那儿打转。",
+      "then": [],
+      "if": {
+        "not": {
+          "fact": "rain_stopped"
+        }
+      }
+    },
+    {
+      "id": "sky_beat_17",
+      "character": "player",
+      "at": 17,
+      "every": 24,
+      "text_at": "loc:lake_flat",
+      "block": "branch:ending",
+      "text": "有条鱼在近处跳了一下。你等着第二下，没有第二下。顶上那一级也湿了，水面碰到平石的边。",
+      "then": [],
+      "if": {
+        "not": {
+          "fact": "rain_stopped"
+        }
+      }
+    },
+    {
+      "id": "sky_village_sleeps",
+      "character": "player",
+      "at": 18,
+      "every": 24,
+      "text_at": "loc:lake_flat",
+      "block": "branch:ending",
+      "text": "远处村里传来一两声狗叫，还有人关门的声音。这地方的人开始睡了。水爬上了平石，正往那两个跪出来的窝里淌。半夜还早。",
+      "then": [],
+      "if": {
+        "not": {
+          "fact": "rain_stopped"
+        }
+      }
+    },
+    {
+      "id": "sky_beat_19",
+      "character": "player",
+      "at": 19,
+      "every": 24,
+      "text_at": "loc:lake_flat",
+      "block": "branch:ending",
+      "text": "远处有人咳嗽，咳完就没了。这地方的人睡得早。水到了平石上，靠里那个浅窝刚积起一层底。",
+      "then": [],
+      "if": {
+        "not": {
+          "fact": "rain_stopped"
+        }
+      }
+    },
+    {
+      "id": "sky_beat_20",
+      "character": "player",
+      "at": 20,
+      "every": 24,
+      "text_at": "loc:lake_flat",
+      "block": "branch:ending",
+      "text": "水没有退。你盯着看了一会儿，才看出它在涨。靠里那个浅窝满了，水贴着窝沿，绷着一层薄膜。",
+      "then": [],
+      "if": {
+        "not": {
+          "fact": "rain_stopped"
+        }
+      }
+    },
+    {
+      "id": "sky_lamps_out",
+      "character": "player",
+      "at": 21,
+      "every": 24,
+      "text_at": "loc:lake_flat",
+      "block": "branch:ending",
+      "text": "对岸的灯一盏一盏灭下去，只剩教堂那边一点亮点。水开始往后面那个深窝里灌，窝底那两个膝盖形的印一点一点被填平。",
+      "then": [],
+      "if": {
+        "not": {
+          "fact": "rain_stopped"
+        }
+      }
+    },
+    {
+      "id": "sky_beat_22",
+      "character": "player",
+      "at": 22,
+      "every": 24,
+      "text_at": "loc:lake_flat",
+      "block": "branch:ending",
+      "text": "云往东边走，走得比你数得清的速度还慢一点。后面那个深窝填到一半，水面在窝里轻轻地晃。",
+      "then": [],
+      "if": {
+        "not": {
+          "fact": "rain_stopped"
+        }
+      }
+    },
+    {
+      "id": "sky_wind_stops",
+      "character": "player",
+      "at": 23,
+      "every": 24,
+      "text_at": "loc:lake_flat",
+      "block": "branch:ending",
+      "text": "风停了。湖面平得像一块铁，连雨点落上去的坑都没有。深窝里的水不晃了，平平地铺在窝底上。",
+      "then": [],
+      "if": {
+        "not": {
+          "fact": "rain_stopped"
+        }
+      }
+    },
+    {
+      "id": "sky_beat_24",
+      "character": "player",
+      "at": 24,
+      "every": 24,
+      "text_at": "loc:lake_flat",
+      "block": "branch:ending",
+      "text": "湖心那边起了一圈纹，扩到半路就散了。深窝满了。两个窝连成一片，平石上再没有一块干的地方，只有最右边那个浅浅的凹痕还露着。",
+      "then": [],
+      "if": {
+        "not": {
+          "fact": "rain_stopped"
+        }
+      }
+    },
+    {
+      "id": "sky_beat_25",
+      "character": "player",
+      "at": 25,
+      "every": 24,
+      "text_at": "loc:lake_flat",
+      "block": "branch:ending",
+      "text": "石面凉下来，掌心刚才出的汗一会儿就干了。水从平石上漫过去，最右边那个浅凹痕也湿了半边。快半夜了。",
+      "then": [],
+      "if": {
+        "not": {
+          "fact": "rain_stopped"
+        }
+      }
+    },
+    {
+      "id": "sky_lightens",
+      "character": "player",
+      "at": 26,
+      "every": 24,
+      "text_at": "loc:lake_flat",
+      "block": "branch:ending",
+      "text": "西边那片云散开了一条缝，天边比刚才白一点。风换了方向。平石整个泡在水里，水没再往上，也没有退。",
+      "then": [],
+      "if": {
+        "not": {
+          "fact": "rain_stopped"
+        }
+      }
+    },
+    {
+      "id": "sky_beat_27",
+      "character": "player",
+      "at": 27,
+      "every": 24,
+      "text_at": "loc:lake_flat",
+      "block": "branch:ending",
+      "text": "山脊后头亮了一点，又暗回去。水面停在平石边上不动了，像在等着什么，又像在数什么。",
+      "then": [],
+      "if": {
+        "not": {
+          "fact": "rain_stopped"
+        }
+      }
+    },
+    {
+      "id": "sky_ridge_dark",
+      "character": "player",
+      "at": 28,
+      "every": 24,
+      "text_at": "loc:lake_flat",
+      "block": "branch:ending",
+      "text": "湖对面那道山脊全黑了，水面反倒亮起来——还不到时候。水下有东西在动，很轻，把平石上那层水推得一荡一荡。",
+      "then": [],
+      "if": {
+        "not": {
+          "fact": "rain_stopped"
+        }
+      }
+    },
+    {
+      "id": "sky_water_moves",
+      "character": "player",
+      "at": 29,
+      "every": 24,
+      "text_at": "loc:lake_flat",
+      "block": "branch:ending",
+      "text": "水面上开始有东西在动。不是风。你屏住气看，光还没来。平石上的水已经满到边沿，往外溢了一线。",
+      "then": [],
+      "if": {
+        "not": {
+          "fact": "rain_stopped"
+        }
+      }
+    },
+    {
+      "id": "moon_rises",
+      "character": "player",
+      "at": 30,
+      "every": 24,
+      "block": "branch:ending",
+      "if": {
+        "not": {
+          "fact": "moon_rise"
+        }
+      },
+      "then": [
+        {
+          "now": "moon_rise"
+        }
+      ],
+      "text_at": "loc:lake_flat",
+      "text": "月亮从云里出来了，低低地压在水面上。湖面亮起来，亮得不均匀，像底下有什么东西在动。平石上那层水亮得能照见你的脸，两个窝、那个浅凹痕，全在水底下。"
+    },
+    {
+      "id": "moon_sets",
+      "character": "player",
+      "at": 46,
+      "every": 24,
+      "block": "branch:ending",
+      "if": {
+        "fact": "moon_rise"
+      },
+      "then": [
+        {
+          "now": "not moon_rise"
+        }
+      ],
+      "text_at": "loc:lake_flat",
+      "text": "月亮滑到云后头去了，湖面重新黑下来。水声停了。"
+    }
+  ],
+  "blocks": [
+    {
+      "id": "branch:ending",
+      "kind": "branch",
+      "owner": "a1",
+      "title": "把戒指放回去的那一夜",
+      "closures": [
+        {
+          "id": "king_wakes",
+          "fact": "ring_returned"
+        },
+        {
+          "id": "undone",
+          "fact": "self_paid"
+        }
+      ]
+    }
+  ]
+}

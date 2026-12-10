@@ -1,0 +1,30 @@
+{
+  "seed": 1,
+  "actions": [
+    {
+      "choice": "go:loc:liudu_chapel"
+    },
+    {
+      "choice": "open:item:letter_half"
+    },
+    {
+      "choice": "read"
+    },
+    {
+      "choice": "back"
+    },
+    {
+      "choice": "go:loc:liudu_inn"
+    },
+    {
+      "choice": "open:loc:liudu_inn"
+    },
+    {
+      "choice": "keep_it"
+    }
+  ],
+  "author": "a2",
+  "name": "把信收进怀里",
+  "why": "【证明型】核实收场二：把半张信收起来，不给她；她继续多摆一只碗，给信那一屏从此关上。",
+  "expect": "letter_kept 成立，客栈里只剩坐着听雨，玛尔塔过一拍会说你今天话少。"
+}

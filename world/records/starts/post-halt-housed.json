@@ -1,0 +1,115 @@
+{
+  "seed": 1,
+  "actions": [
+    {
+      "choice": "go:loc:liudu_shallow"
+    },
+    {
+      "choice": "open:loc:liudu_shallow"
+    },
+    {
+      "choice": "sound_the_ford"
+    },
+    {
+      "choice": "wade",
+      "outcome": "success"
+    },
+    {
+      "choice": "go:loc:road_north"
+    },
+    {
+      "choice": "go:loc:caravan_camp"
+    },
+    {
+      "choice": "go:loc:stone_bridge"
+    },
+    {
+      "choice": "go:loc:post_halt"
+    },
+    {
+      "choice": "open:char:courier"
+    },
+    {
+      "choice": "look_courier"
+    },
+    {
+      "choice": "give_coins"
+    },
+    {
+      "choice": "ask_horse"
+    },
+    {
+      "choice": "ask_bundle"
+    },
+    {
+      "choice": "take_bundle"
+    },
+    {
+      "choice": "go:loc:silver_gate"
+    },
+    {
+      "choice": "go:loc:capital_inn"
+    },
+    {
+      "choice": "open:char:tong_sao"
+    },
+    {
+      "choice": "tong_ask_book"
+    },
+    {
+      "choice": "ask_the_grain_book"
+    },
+    {
+      "choice": "tong_takes_the_book"
+    },
+    {
+      "choice": "back"
+    },
+    {
+      "choice": "back"
+    },
+    {
+      "choice": "go:loc:silver_gate"
+    },
+    {
+      "choice": "go:loc:post_halt"
+    },
+    {
+      "choice": "open:item:relay_book"
+    },
+    {
+      "choice": "open_book"
+    },
+    {
+      "choice": "write_line"
+    },
+    {
+      "choice": "write_truth"
+    },
+    {
+      "choice": "sign_own_name"
+    },
+    {
+      "choice": "back"
+    },
+    {
+      "choice": "back"
+    },
+    {
+      "choice": "go:loc:silver_gate"
+    },
+    {
+      "choice": "go:loc:capital_inn"
+    },
+    {
+      "choice": "open:char:tong_sao"
+    },
+    {
+      "choice": "tong_records_the_name"
+    }
+  ],
+  "author": "a8",
+  "name": "旧驿亭：先把册子压在南仓，再回亭子签名，最后南仓记账",
+  "why": "过程型：只证过程中一屏：点了南仓佟嫂的「这枚印认得我」以后，册子从「压着」变成「收在你名下」。**收场由 a4 的选项写、不在我这条路末步上。**",
+  "expect": "grain_book_taken / ledger_signed_by_player / name_in_relay_book / ledger_housed_for_real 四个都成立；签名的印和佟嫂账上按的印缺口对得上。"
+}

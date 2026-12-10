@@ -1,0 +1,54 @@
+{
+  "seed": 1,
+  "actions": [
+    {
+      "choice": "go:loc:marsh_edge"
+    },
+    {
+      "choice": "go:loc:wreck"
+    },
+    {
+      "choice": "open:item:wreck_hold"
+    },
+    {
+      "choice": "look_hold"
+    },
+    {
+      "choice": "climb_in"
+    },
+    {
+      "choice": "kneel_in_water"
+    },
+    {
+      "choice": "take_bailer"
+    },
+    {
+      "choice": "put_bailer_back"
+    },
+    {
+      "choice": "back"
+    },
+    {
+      "choice": "go:loc:marsh_edge"
+    },
+    {
+      "choice": "go:loc:liudu_gate"
+    },
+    {
+      "choice": "go:loc:liudu_ferry"
+    },
+    {
+      "choice": "go:loc:liudu_inn"
+    },
+    {
+      "choice": "open:char:grimm"
+    },
+    {
+      "choice": "show_bailer_home"
+    }
+  ],
+  "author": "a1",
+  "name": "铜舀子又放回舱底了，还是会跟撑船的人说一声",
+  "why": "r1-a2 的修法：放回以后 item:brass_bailer 不在玩家手上，原来那一项就永远不出现。补了一版 show_bailer_home（读 a12 的 wreck_bailer_home + 手上没有舀子）。 ｜ 这条证的是：点了「说已经放回去了」以后，撑船的人还是那句「那就还是它的」。",
+  "expect": "grimm_saw_bailer_home 成立。"
+}

@@ -1,0 +1,46 @@
+{
+  "name": "什么也没碰，站起来退回去",
+  "why": "【收场型】a28_words_left。这一趟玩家一个字都没动，印子原样留着——而世界自己会往前走（第 40 拍水涨上来）。",
+  "author": "a28",
+  "seed": 1,
+  "actions": [
+    {
+      "choice": "go:loc:marsh_edge"
+    },
+    {
+      "choice": "go:loc:marsh_deep"
+    },
+    {
+      "choice": "open:loc:marsh_deep"
+    },
+    {
+      "choice": "look_bubbles"
+    },
+    {
+      "choice": "listen_count"
+    },
+    {
+      "choice": "step_forward",
+      "outcome": "success"
+    },
+    {
+      "choice": "look_steps"
+    },
+    {
+      "choice": "step_back"
+    },
+    {
+      "choice": "go:item:a28_mud_words"
+    },
+    {
+      "choice": "open:item:a28_mud_words"
+    },
+    {
+      "choice": "look_words"
+    },
+    {
+      "choice": "leave_words"
+    }
+  ],
+  "expect": "a28_words_left 成立；再点开只剩「再看一眼，这回没有碰」。"
+}

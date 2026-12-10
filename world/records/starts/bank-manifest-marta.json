@@ -1,0 +1,86 @@
+{
+  "seed": 1,
+  "actions": [
+    {
+      "choice": "go:loc:liudu_shallow"
+    },
+    {
+      "choice": "open:loc:liudu_shallow"
+    },
+    {
+      "choice": "sound_the_ford"
+    },
+    {
+      "choice": "wade",
+      "outcome": "success"
+    },
+    {
+      "choice": "way_lake_east"
+    },
+    {
+      "choice": "go:loc:lake_stones"
+    },
+    {
+      "choice": "go:loc:lake_north"
+    },
+    {
+      "choice": "way_lake_west"
+    },
+    {
+      "choice": "way_bank_in"
+    },
+    {
+      "choice": "way_bank_reeds_path"
+    },
+    {
+      "choice": "way_bank_path_camp"
+    },
+    {
+      "choice": "open:loc:riverbank_camp"
+    },
+    {
+      "choice": "look_camp"
+    },
+    {
+      "choice": "pick_manifest"
+    },
+    {
+      "choice": "back"
+    },
+    {
+      "choice": "way_bank_camp_path"
+    },
+    {
+      "choice": "way_bank_path_reeds"
+    },
+    {
+      "choice": "way_bank_out"
+    },
+    {
+      "choice": "open:loc:east_landing"
+    },
+    {
+      "choice": "wade_back",
+      "outcome": "success"
+    },
+    {
+      "choice": "go:loc:liudu_gate"
+    },
+    {
+      "choice": "go:loc:liudu_inn"
+    },
+    {
+      "choice": "open:char:marta"
+    },
+    {
+      "choice": "talk"
+    },
+    {
+      "choice": "ask_old_camp"
+    }
+  ],
+  "author": "a3",
+  "name": "把旧营的货单拿给玛尔塔看",
+  "why": "过程型：只证「把旧营那页货单拿给玛尔塔看」这一屏（她念出「四车铁料，盐两车」、说这张旧），不证收场。\n这条路线的第一个前提是「一次涉水就过」（第 20 步 wade_back）——那在 seed 1 上成立。别的 seed 下涉水可能 failure/partial，玩家会停在 east_landing 或 liudu_ferry，第 21 步 go:loc:liudu_gate 就不在了；这不是缺陷，是「证一条具体路线」这个形式的边界。",
+  "expect": "玛尔塔回话，写 marta_old_camp。"
+}

@@ -1,0 +1,159 @@
+{
+  "name": "跟老陈说：我上过顶层",
+  "why": "这条证的是：见过国王的人让仓吏撕了封条，三十七袋过秤、湿的七袋折一半，salt_weighed 真的成立。",
+  "author": "a4",
+  "seed": 1,
+  "actions": [
+    {
+      "choice": "go:loc:liudu_shallow"
+    },
+    {
+      "choice": "open:loc:liudu_shallow"
+    },
+    {
+      "choice": "sound_the_ford"
+    },
+    {
+      "choice": "wade",
+      "outcome": "success"
+    },
+    {
+      "choice": "go:loc:road_north"
+    },
+    {
+      "choice": "go:loc:caravan_camp"
+    },
+    {
+      "choice": "open:char:barto"
+    },
+    {
+      "choice": "ask_stop"
+    },
+    {
+      "choice": "back"
+    },
+    {
+      "choice": "go:loc:stone_bridge"
+    },
+    {
+      "choice": "open:char:troll"
+    },
+    {
+      "choice": "pay_toll",
+      "outcome": "success"
+    },
+    {
+      "choice": "back"
+    },
+    {
+      "choice": "go:loc:caravan_camp"
+    },
+    {
+      "choice": "open:char:barto"
+    },
+    {
+      "choice": "lead_over_bridge"
+    },
+    {
+      "choice": "back"
+    },
+    {
+      "choice": "go:loc:stone_bridge"
+    },
+    {
+      "choice": "go:loc:silver_gate"
+    },
+    {
+      "choice": "go:loc:castle_gate"
+    },
+    {
+      "choice": "open:loc:castle_gate"
+    },
+    {
+      "choice": "slip_in",
+      "outcome": "success"
+    },
+    {
+      "choice": "go:loc:king_room"
+    },
+    {
+      "choice": "open:loc:king_room"
+    },
+    {
+      "choice": "look_king"
+    },
+    {
+      "choice": "back"
+    },
+    {
+      "choice": "go:loc:castle_gate"
+    },
+    {
+      "choice": "go:loc:silver_gate"
+    },
+    {
+      "choice": "go:loc:castle_gate"
+    },
+    {
+      "choice": "go:loc:silver_gate"
+    },
+    {
+      "choice": "go:loc:castle_gate"
+    },
+    {
+      "choice": "go:loc:silver_gate"
+    },
+    {
+      "choice": "go:loc:castle_gate"
+    },
+    {
+      "choice": "go:loc:silver_gate"
+    },
+    {
+      "choice": "go:loc:castle_gate"
+    },
+    {
+      "choice": "go:loc:silver_gate"
+    },
+    {
+      "choice": "go:loc:castle_gate"
+    },
+    {
+      "choice": "go:loc:silver_gate"
+    },
+    {
+      "choice": "go:loc:capital_inn"
+    },
+    {
+      "choice": "open:char:tong_sao"
+    },
+    {
+      "choice": "tong_ask_salt"
+    },
+    {
+      "choice": "ask_salt"
+    },
+    {
+      "choice": "back"
+    },
+    {
+      "choice": "back"
+    },
+    {
+      "choice": "open:char:cang_li"
+    },
+    {
+      "choice": "clerk_ask_salt"
+    },
+    {
+      "choice": "ask_weigh"
+    },
+    {
+      "choice": "tell_saw_king"
+    },
+    {
+      "choice": "unseal"
+    }
+  ],
+  "expect": "salt_weighed 成立，clerk_knows_you 成立；盐进仓，盐车下院，老宋留下。"
+}

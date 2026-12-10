@@ -1,0 +1,103 @@
+{
+  "id": "ni-flower-to-child",
+  "author": "a1",
+  "name": "妮从陶罐里挑了一朵花，放在那个孩子膝上",
+  "why": "证明 menu:ni 的 flower_to_mother（条件：ni_windows + child_helped）能走通：她从陶罐里挑了一朵开了一半的、剪短了梗，走过去放在孩子膝上；阿杏抬头看她，她摆手说「不卖，这个不卖」；回来的时候她低声说「我娘那会儿也是这么守着我的。她守了三天，我活了」。这一项从没有起点走过，而最后那句把她自己放进了那件她正在做的事里。本起点接在 market-coin-carry 的前 27 步之后（完整动作仍写齐）。",
+  "seed": 1,
+  "expect": "位置 loc:herb_market；正文里有「挑了一朵开了一半的」「不卖，这个不卖」「她守了三天，我活了」。",
+  "actions": [
+    {
+      "choice": "go:loc:liudu_ferry"
+    },
+    {
+      "choice": "open:char:grimm"
+    },
+    {
+      "choice": "coin"
+    },
+    {
+      "choice": "talk"
+    },
+    {
+      "choice": "ask_price"
+    },
+    {
+      "choice": "back"
+    },
+    {
+      "choice": "back"
+    },
+    {
+      "choice": "go:loc:liudu_forge"
+    },
+    {
+      "choice": "open:char:alma"
+    },
+    {
+      "choice": "pull_bellows"
+    },
+    {
+      "choice": "back"
+    },
+    {
+      "choice": "go:loc:liudu_ferry"
+    },
+    {
+      "choice": "open:char:grimm"
+    },
+    {
+      "choice": "hoop"
+    },
+    {
+      "choice": "cross"
+    },
+    {
+      "choice": "go:loc:road_north"
+    },
+    {
+      "choice": "go:loc:caravan_camp"
+    },
+    {
+      "choice": "go:loc:stone_bridge"
+    },
+    {
+      "choice": "go:loc:silver_gate"
+    },
+    {
+      "choice": "go:loc:herb_market"
+    },
+    {
+      "choice": "open:char:sick_mother"
+    },
+    {
+      "choice": "ask_child"
+    },
+    {
+      "choice": "give_coin"
+    },
+    {
+      "choice": "carry_child"
+    },
+    {
+      "choice": "ask_after_help"
+    },
+    {
+      "choice": "ask_child_name"
+    },
+    {
+      "choice": "ask_after_help_arms"
+    },
+    {
+      "choice": "back"
+    },
+    {
+      "choice": "open:char:ni"
+    },
+    {
+      "choice": "see_ni_daily"
+    },
+    {
+      "choice": "flower_to_mother"
+    }
+  ]
+}

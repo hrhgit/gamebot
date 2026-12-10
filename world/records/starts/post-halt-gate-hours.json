@@ -1,0 +1,77 @@
+{
+ "name": "看过国王再问城里的事",
+ "why": "到外庭等换岗从侧门溜进城堡（敏捷判定 → success）→ 上顶层寝宫看一眼床上那个人（saw_king）→ 回亭子问跑信的人「城里到底出了什么事」（ask_city）→ 就在他那一屏看城墙那头、估一估还进不进得去。这条把「见过国王」和「听过城里的事」叠起来，让 look_gate_hours 从空缺变成可达。⚠ slip_in 是带判定的（敏捷 9），这里写死 success —— 因为这条起点要证的就是「溜进去了之后会怎样」，而不是「能不能溜进去」。 **⚠ 本起点是前缀型**：它停在「看城墙那头」那一屏，末态没有写任何收场事实 —— 它证的是「这条路能走到这里」，不是「走到头了」。",
+ "author": "a8",
+ "seed": 7,
+ "actions": [
+  {
+   "choice": "go:loc:liudu_shallow"
+  },
+  {
+   "choice": "open:loc:liudu_shallow"
+  },
+  {
+   "choice": "sound_the_ford"
+  },
+  {
+   "choice": "wade",
+   "outcome": "success"
+  },
+  {
+   "choice": "go:loc:road_north"
+  },
+  {
+   "choice": "go:loc:caravan_camp"
+  },
+  {
+   "choice": "go:loc:stone_bridge"
+  },
+  {
+   "choice": "go:loc:post_halt"
+  },
+  {
+   "choice": "go:loc:silver_gate"
+  },
+  {
+   "choice": "go:loc:castle_gate"
+  },
+  {
+   "choice": "open:loc:castle_gate"
+  },
+  {
+   "choice": "slip_in",
+   "outcome": "success"
+  },
+  {
+   "choice": "go:loc:king_room"
+  },
+  {
+   "choice": "open:loc:king_room"
+  },
+  {
+   "choice": "look_king"
+  },
+  {
+   "choice": "back"
+  },
+  {
+   "choice": "go:loc:castle_gate"
+  },
+  {
+   "choice": "go:loc:silver_gate"
+  },
+  {
+   "choice": "go:loc:post_halt"
+  },
+  {
+   "choice": "open:char:courier"
+  },
+  {
+   "choice": "ask_city"
+  },
+  {
+   "choice": "look_gate_hours"
+  }
+ ],
+ "expect": "玩家溜进城堡看过床上那个人，回亭子问跑信的人城里出了什么事，然后在他那一屏看城墙那头、估一估还进不进得去。"
+}

@@ -1,0 +1,90 @@
+{
+  "seed": 1,
+  "actions": [
+    {
+      "choice": "go:loc:liudu_ferry"
+    },
+    {
+      "choice": "open:char:grimm"
+    },
+    {
+      "choice": "back"
+    },
+    {
+      "choice": "go:loc:liudu_forge"
+    },
+    {
+      "choice": "open:char:alma"
+    },
+    {
+      "choice": "pull_bellows",
+      "actualOutcome": "partial"
+    },
+    {
+      "choice": "back"
+    },
+    {
+      "choice": "go:loc:liudu_ferry"
+    },
+    {
+      "choice": "open:char:grimm"
+    },
+    {
+      "choice": "hoop"
+    },
+    {
+      "choice": "cross"
+    },
+    {
+      "choice": "way_bank_in"
+    },
+    {
+      "choice": "way_bank_reeds_path"
+    },
+    {
+      "choice": "way_bank_path_camp"
+    },
+    {
+      "choice": "way_bank_camp_south"
+    },
+    {
+      "choice": "open:item:weir"
+    },
+    {
+      "choice": "look_weir"
+    },
+    {
+      "choice": "break_weir",
+      "outcome": "success"
+    },
+    {
+      "choice": "back"
+    },
+    {
+      "choice": "way_bank_south_camp"
+    },
+    {
+      "choice": "way_bank_camp_path"
+    },
+    {
+      "choice": "way_bank_path_reeds"
+    },
+    {
+      "choice": "way_bank_out"
+    },
+    {
+      "choice": "open:loc:east_landing"
+    },
+    {
+      "choice": "wade_back",
+      "actualOutcome": "success"
+    },
+    {
+      "choice": "go:loc:liudu_gate"
+    }
+  ],
+  "author": "a2",
+  "name": "鱼梁拆了，人回到柳渡",
+  "why": "【过程型】这条证的是：走到这一屏，weir_broken 已成立、人在柳渡。（过程型：这条只证「weir_broken 已成立、人在柳渡」，不证收场。）——路上要从芦苇走到河汊南头才够得着那道鱼梁（way_bank_reeds_path → path_camp → camp_south）。",
+  "expect": "fact:weir_broken；位置柳渡村口。"
+}

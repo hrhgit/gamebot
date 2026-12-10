@@ -8,7 +8,7 @@ import { tmpdir } from 'node:os'
 import { basename, dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { test } from 'node:test'
-import type { ProductionAudit } from '../src/team/types.ts'
+import type { ApprovedReplay, ProductionAudit } from '../src/team/types.ts'
 
 test('production audit uses semantic IDs and frozen routes and treats API rejection as inconclusive', t => {
   const temp = realpathSync(tmpdir())
@@ -32,7 +32,10 @@ test('production audit uses semantic IDs and frozen routes and treats API reject
       '--world', world, '--production-input', input], { encoding: 'utf8' }))
   }
   const initial = audit('inventory')
-  const evidence = audit('capture').branches[0]!.evidence!
+  const kit = fileURLToPath(new URL('../seed/checks/kit/host.mjs', import.meta.url))
+  const preflight = JSON.parse(execFileSync(process.execPath,
+    [kit, 'preflight', world, JSON.stringify(branch.submission)], { encoding: 'utf8' })) as { approvedReplay: ApprovedReplay }
+  const evidence = preflight.approvedReplay
   assert.deepEqual(evidence.closures, ['crossed'])
   for (const id of ['block:branch:ferry', 'option:return/board', 'rules:boarded', 'events:bell'])
     assert.ok(initial.inventory.some(row => row.id === id && row.owner === 'a1'), id)

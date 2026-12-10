@@ -1,0 +1,322 @@
+{
+  "owner": "a7",
+  "places": [
+    {
+      "id": "loc:chapel_bell",
+      "name": "大教堂·钟楼",
+      "area": "银冠城",
+      "menu": "menu:chapel_bell",
+      "block": "loc:chapel_bell"
+    },
+    {
+      "id": "loc:chapel_cellar",
+      "name": "大教堂·地窖",
+      "area": "银冠城",
+      "menu": "menu:chapel_cellar",
+      "block": "loc:chapel_cellar"
+    }
+  ],
+  "menus": [
+    {
+      "id": "menu:chapel_bell",
+      "block": "loc:chapel_bell",
+      "options": [
+        {
+          "id": "look_bell",
+          "label": "看这口钟",
+          "shown_when": {
+            "and": [
+              {
+                "not": {
+                  "knows": "bell_seen",
+                  "kind": "thing"
+                }
+              },
+              {
+                "not": {
+                  "fact": "bell_rang_alone"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "learn": "bell_seen",
+              "kind": "thing"
+            }
+          ],
+          "text": "钟楼的门没锁，木门虚掩着。楼梯窄，一级比一级陡，扶手上积着一层薄灰，只有中间那几级被踩得亮。顶层挂着一口钟，钟口朝下，钟舌用麻绳吊着，绳头系在柱子上——一个多月没响过。"
+        },
+        {
+          "id": "look_rope",
+          "label": "试一下钟绳",
+          "shown_when": {
+            "not": {
+              "knows": "rope_seen",
+              "kind": "thing"
+            }
+          },
+          "changes": [
+            {
+              "learn": "rope_seen",
+              "kind": "thing"
+            }
+          ],
+          "text": "钟绳垂到下一层，绳结上也有一层灰。你伸手拉了一下，绳子绷紧，钟上一声闷响都没有——绳子僵了，钟舌让绳勒在一处，动不了。"
+        },
+        {
+          "id": "look_city",
+          "label": "从塔上看城",
+          "shown_when": {
+            "not": {
+              "knows": "city_seen",
+              "kind": "thing"
+            }
+          },
+          "changes": [
+            {
+              "learn": "city_seen",
+              "kind": "thing"
+            }
+          ],
+          "text": "从塔上能看见城：市集的棚子挤成一片，水门那边一道湿亮的光；城堡的墙在更远处，黑着，只有一排窗。城墙外头，西关那条路一直伸进草里。风从四面来，把雨吹成一层薄雾。"
+        },
+        {
+          "id": "look_city_night",
+          "label": "夜里从塔上看城",
+          "shown_when": {
+            "and": [
+              {
+                "fact": "market_night"
+              },
+              {
+                "not": {
+                  "knows": "city_night_seen",
+                  "kind": "thing"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "learn": "city_night_seen",
+              "kind": "thing"
+            }
+          ],
+          "text": "城里的灯一盏一盏亮着：市集那一片最密，水门那边只有一盏，让雨罩着，光落在水上。城堡的墙黑着，一排窗里没有亮的。西关那条路上有一点火，走得很快，一会儿就没了。"
+        },
+        {
+          "id": "look_city_king",
+          "label": "看城堡那一排窗",
+          "shown_when": {
+            "and": [
+              {
+                "fact": "saw_king"
+              },
+              {
+                "not": {
+                  "knows": "city_king_seen",
+                  "kind": "thing"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "learn": "city_king_seen",
+              "kind": "thing"
+            }
+          ],
+          "text": "城堡的墙上有一排窗。你知道其中一扇朝哪边开，也知道那间屋里现在是什么样子——床上的人盖着被子，窗户关着，屋里有股放了很久的水的味道。风把雨吹过来，钟绳在你背后轻轻蹭着柱子。"
+        },
+        {
+          "id": "look_bell_after_ring",
+          "label": "看这口钟",
+          "shown_when": {
+            "and": [
+              {
+                "fact": "bell_rang_alone"
+              },
+              {
+                "not": {
+                  "knows": "bell_after_ring_seen",
+                  "kind": "thing"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "learn": "bell_after_ring_seen",
+              "kind": "thing"
+            }
+          ],
+          "text": "钟还是那口钟，钟口朝下。麻绳绕回柱子上，绳头搭着，没有系回钟舌——钟舌就那么垂在钟里，轻轻跟着风晃。钟口底下那圈铜让手摸过的地方，比其他地方亮一点。"
+        },
+        {
+          "id": "look_rope_after_oil",
+          "label": "再试一下钟绳",
+          "shown_when": {
+            "and": [
+              {
+                "fact": "bell_oiled"
+              },
+              {
+                "not": {
+                  "knows": "rope_oiled_seen",
+                  "kind": "thing"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "learn": "rope_oiled_seen",
+              "kind": "thing"
+            }
+          ],
+          "text": "绳子上有一层油，捏一捏，跟着手走。你拉了一下，绳子顺顺地下去，钟上依旧没有声音——钟舌没系回去的时候，拉绳只是把绳拽直。"
+        }
+      ]
+    },
+    {
+      "id": "menu:chapel_cellar",
+      "block": "loc:chapel_cellar",
+      "options": [
+        {
+          "id": "look_cellar",
+          "label": "看这间地窖",
+          "shown_when": {
+            "not": {
+              "knows": "cellar_seen",
+              "kind": "thing"
+            }
+          },
+          "changes": [
+            {
+              "learn": "cellar_seen",
+              "kind": "thing"
+            }
+          ],
+          "text": "地窖的门在教堂后墙的台阶下，门板厚，门轴是干的。进去一股蜡和旧纸的味道，比别处都干。一排旧木架贴墙立着，最上头一层空着，搁板上一道灰痕——以前放过成摞的本子。楼上书柜那一格不算，这一格空得更久，灰都积成了线。"
+        },
+        {
+          "id": "look_shelf",
+          "label": "看那格空架",
+          "shown_when": {
+            "not": {
+              "knows": "shelf_seen",
+              "kind": "thing"
+            }
+          },
+          "changes": [
+            {
+              "learn": "shelf_seen",
+              "kind": "thing"
+            }
+          ],
+          "text": "那格空架上只剩一小块深色的印子和几粒蜡。旁边一格塞着核对账用的旧本子，还有一木箱蜡烛，长的短的都有，纸包上写着年份，最早那一包已经化在一起。"
+        },
+        {
+          "id": "look_nail",
+          "label": "看墙上的钉子",
+          "shown_when": {
+            "and": [
+              {
+                "not": {
+                  "fact": "edge_taken"
+                }
+              },
+              {
+                "not": {
+                  "knows": "nail_seen",
+                  "kind": "thing"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "learn": "nail_seen",
+              "kind": "thing"
+            }
+          ],
+          "text": "墙上砸着一排钉子，最边上那枚挂着一角纸边，纸色旧，边上撕得毛。钉子底下的灰里有一点红蜡屑。"
+        },
+        {
+          "id": "take_edge",
+          "label": "把那角纸边取下来",
+          "shown_when": {
+            "and": [
+              {
+                "not": {
+                  "fact": "edge_taken"
+                }
+              },
+              {
+                "knows": "nail_seen",
+                "kind": "thing"
+              }
+            ]
+          },
+          "changes": [
+            {
+              "now": "edge_taken"
+            },
+            {
+              "learn": "edge_taken",
+              "kind": "thing"
+            },
+            {
+              "give": "item:torn_paper_edge",
+              "to": "player"
+            }
+          ],
+          "text": "你把那角纸边取下来。上头有半个字，被撕断在下头；背面印着一半的印，只剩下弧线，看不出是什么印。纸很硬，不是城里买得到的那种软纸。拿在手里，边上的毛刺扎了指腹一下。"
+        },
+        {
+          "id": "look_nail_after",
+          "label": "看空了的那枚钉子",
+          "shown_when": {
+            "and": [
+              {
+                "fact": "edge_taken"
+              },
+              {
+                "not": {
+                  "knows": "nail_after_seen",
+                  "kind": "thing"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "learn": "nail_after_seen",
+              "kind": "thing"
+            }
+          ],
+          "text": "最边上那枚钉子空了，钉子尖上还挂着一小片纸毛。灰里那点红蜡屑没有动过。"
+        }
+      ]
+    }
+  ],
+  "blocks": [
+    {
+      "id": "loc:chapel_bell",
+      "kind": "place",
+      "title": "大教堂·钟楼：一个多月没响过的钟"
+    },
+    {
+      "id": "loc:chapel_cellar",
+      "kind": "place",
+      "title": "大教堂·地窖：空得更久的那一格"
+    }
+  ],
+  "names": [
+    {
+      "id": "item:torn_paper_edge",
+      "label": "一角纸边"
+    }
+  ]
+}

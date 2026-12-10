@@ -1,0 +1,25 @@
+{
+  "owner": "a3",
+  "blocks": [
+    {
+      "id": "branch:name",
+      "kind": "branch",
+      "owner": "a3",
+      "title": "石滩上的名字",
+      "closures": [
+        {
+          "id": "girl_rests",
+          "fact": "girl_rests"
+        },
+        {
+          "id": "girl_taken",
+          "fact": "girl_taken"
+        },
+        {
+          "id": "girl_left",
+          "fact": "girl_left"
+        }
+      ]
+    }
+  ]
+}

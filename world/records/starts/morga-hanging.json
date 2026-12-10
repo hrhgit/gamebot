@@ -1,0 +1,30 @@
+{
+  "name": "巫婆屋门梁上那串东西",
+  "why": "【入口型】这条证的是：走到门梁底下、话都问过（她的规矩、绿烟、湖那边），三样都还在——它是 morga-chip、morga-empty、morga-first-word 的公共前缀，不单独证明什么。",
+  "author": "a12",
+  "seed": 1,
+  "actions": [
+    {
+      "choice": "go:loc:marsh_edge"
+    },
+    {
+      "choice": "go:loc:witch_hut"
+    },
+    {
+      "choice": "open:item:morga_bones"
+    },
+    {
+      "choice": "look_hanging"
+    },
+    {
+      "choice": "ask_hanging"
+    },
+    {
+      "choice": "ask_smoke"
+    },
+    {
+      "choice": "ask_keeper"
+    }
+  ],
+  "expect": "玩家在巫婆屋，站在门梁底下；她说过「挂上去的都是换过的」「换的人多了」，说过烟认东西不认人，也说过湖那边有人九年没来挂过东西。手里还没有那一片骨。"
+}

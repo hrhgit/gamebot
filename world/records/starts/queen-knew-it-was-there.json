@@ -1,0 +1,142 @@
+{
+  "id": "queen-knew-it-was-there",
+  "author": "a1",
+  "name": "她一直知道那张纸在袖子里",
+  "why": "证明 menu:queen 的 coat_note 能走通（条件：知道那件外袍的事）：她的手停在袖口上停得很久，说「我知道它在里头。四十天前他脱下这件衣裳，我接过来的时候摸到了」「我没打开。打开了就得知道，知道了就得做点什么」；然后把手收回去说「你要是想看，就拿去。看完了别告诉我」。这一项从没有起点走过，而「打开了就得知道，知道了就得做点什么」是她的整个四十天。本起点接在 queen-folds-his-shape 的 39 步之后（完整动作仍写齐）。 再读那张纸：衬里缝得很密、拆开的时候线一根根断；里头是一张对折的纸，字是国王自己的——若我不醒：印在印匣里，别给塞维尔；年志里那三个月是我撕的、不干别人事；还有一个人叫埃德、名字在戒指里、别找他；纸角有一小块干掉的印泥，像是写完以后按过指头。",
+  "seed": 1,
+  "expect": "位置 loc:king_room；正文里有「若我不醒」「别给塞维尔」「那三个月，是我撕的」「名字在戒指里」「别找他」。",
+  "actions": [
+    {
+      "choice": "go:loc:liudu_ferry"
+    },
+    {
+      "choice": "open:char:grimm"
+    },
+    {
+      "choice": "coin"
+    },
+    {
+      "choice": "talk"
+    },
+    {
+      "choice": "ask_price"
+    },
+    {
+      "choice": "back"
+    },
+    {
+      "choice": "back"
+    },
+    {
+      "choice": "go:loc:liudu_forge"
+    },
+    {
+      "choice": "open:char:alma"
+    },
+    {
+      "choice": "ask_son"
+    },
+    {
+      "choice": "promise_son"
+    },
+    {
+      "choice": "back"
+    },
+    {
+      "choice": "go:loc:liudu_ferry"
+    },
+    {
+      "choice": "open:char:grimm"
+    },
+    {
+      "choice": "hoop"
+    },
+    {
+      "choice": "cross"
+    },
+    {
+      "choice": "go:loc:road_north"
+    },
+    {
+      "choice": "go:loc:caravan_camp"
+    },
+    {
+      "choice": "go:loc:stone_bridge"
+    },
+    {
+      "choice": "go:loc:silver_gate"
+    },
+    {
+      "choice": "go:loc:herb_market"
+    },
+    {
+      "choice": "open:char:cassian"
+    },
+    {
+      "choice": "ask_old_ledger"
+    },
+    {
+      "choice": "back"
+    },
+    {
+      "choice": "go:loc:silver_gate"
+    },
+    {
+      "choice": "go:loc:castle_gate"
+    },
+    {
+      "choice": "open:char:luoen"
+    },
+    {
+      "choice": "tell_alma_promise"
+    },
+    {
+      "choice": "go:loc:king_room"
+    },
+    {
+      "choice": "open:loc:king_room"
+    },
+    {
+      "choice": "look_king"
+    },
+    {
+      "choice": "back"
+    },
+    {
+      "choice": "open:char:queen"
+    },
+    {
+      "choice": "look_queen"
+    },
+    {
+      "choice": "ask_wait"
+    },
+    {
+      "choice": "tell_healer"
+    },
+    {
+      "choice": "ask_what_she_wants"
+    },
+    {
+      "choice": "ask_night"
+    },
+    {
+      "choice": "ask_coat"
+    },
+    {
+      "choice": "back"
+    },
+    {
+      "choice": "open:char:queen"
+    },
+    {
+      "choice": "coat_note"
+    },
+    {
+      "choice": "open_coat"
+    },
+    {
+      "choice": "read_note"
+    }
+  ]
+}

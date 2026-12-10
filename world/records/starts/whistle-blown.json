@@ -1,0 +1,40 @@
+{
+  "name": "把骨哨拔出来吹",
+  "why": "【过程型】接在 whistle-hold 的前 8 步之后（本份仍从开局起写齐整条）。这条证的是：拔出来吹之后，第一声确实响过——它证的是「吹过」，不是「应完了」，所以不当支线证明用。",
+  "author": "a12",
+  "seed": 1,
+  "actions": [
+    {
+      "choice": "go:loc:liudu_shallow"
+    },
+    {
+      "choice": "open:loc:liudu_shallow"
+    },
+    {
+      "choice": "sound_the_ford"
+    },
+    {
+      "choice": "wade",
+      "outcome": "success"
+    },
+    {
+      "choice": "go:loc:road_north"
+    },
+    {
+      "choice": "go:loc:barrow"
+    },
+    {
+      "choice": "open:item:barrow_whistle"
+    },
+    {
+      "choice": "look_whistle"
+    },
+    {
+      "choice": "take_whistle"
+    },
+    {
+      "choice": "blow_it"
+    }
+  ],
+  "expect": "item:barrow_whistle 在背包里，whistle_blown 成立；「就着土吹」那一档从此不再出现。"
+}

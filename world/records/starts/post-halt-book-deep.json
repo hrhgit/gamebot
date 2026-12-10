@@ -1,0 +1,79 @@
+{
+  "seed": 1,
+  "actions": [
+    {
+      "choice": "go:loc:liudu_shallow"
+    },
+    {
+      "choice": "open:loc:liudu_shallow"
+    },
+    {
+      "choice": "sound_the_ford"
+    },
+    {
+      "choice": "wade",
+      "outcome": "success"
+    },
+    {
+      "choice": "go:loc:road_north"
+    },
+    {
+      "choice": "go:loc:caravan_camp"
+    },
+    {
+      "choice": "go:loc:stone_bridge"
+    },
+    {
+      "choice": "go:loc:post_halt"
+    },
+    {
+      "choice": "open:item:relay_book"
+    },
+    {
+      "choice": "open_book"
+    },
+    {
+      "choice": "write_line"
+    },
+    {
+      "choice": "write_truth"
+    },
+    {
+      "choice": "back"
+    },
+    {
+      "choice": "back"
+    },
+    {
+      "choice": "open:char:courier"
+    },
+    {
+      "choice": "wrap_feet"
+    },
+    {
+      "choice": "back"
+    },
+    {
+      "choice": "open:item:relay_book"
+    },
+    {
+      "choice": "write_line"
+    },
+    {
+      "choice": "sign_own_name"
+    },
+    {
+      "choice": "back"
+    },
+    {
+      "choice": "read_deeper"
+    },
+    {
+      "choice": "read_own_truth_line"
+    }
+  ],
+  "author": "a8",
+  "name": "驿亭：签了字以后，把簿子翻深一层、再读自己那一行",
+  "why": "前缀型（不是收场）：签了名、写完那一行字以后，玩家还能把簿子翻深一层（下面压着几十年的驿簿），也能回头读自己写的那一行——字是新的，而纸是旧的。这条停在「都读过了」，**不写收场事实，所以是前缀型**。",
+  "expect": "玩家翻到了簿子底下压着的东西，也回头读了自己写的那一行；两处都落了记号。"
+}

@@ -1,5 +1,5 @@
 /*
- * 验证队伍 dsh 适配器、独立邀请、试玩工具隔离和预检故障传递。
+ * 验证队伍 dsh 适配器、渠道分配、独立邀请、审读写入边界和预检故障传递。
  */
 import assert from 'node:assert/strict'
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, realpathSync, rmSync, writeFileSync } from 'node:fs'
@@ -21,7 +21,6 @@ import { registerHttp } from '../src/dsh/http.ts'
 import type { WebServerLike } from '../src/dsh/http.ts'
 import { mountTeam } from '../src/dsh/team_host.ts'
 import { compactMember } from '../src/dsh/member_compaction.ts'
-import { cleanupPlaytest, runPlaytestPlayer } from '../src/dsh/playtest_player.ts'
 import { runBranchReviewer } from '../src/dsh/branch_reviewer.ts'
 import { DEFAULT_TEAM_OPTIONS, type Member, type Team, type TeamHost } from '../src/team/index.ts'
 import { BRANCH_TEXT, charter } from '../src/team/prompts.ts'
@@ -33,9 +32,11 @@ const resolvedPreset = { async resolve(id?: string) { return { id: id ?? 'standa
 const teamHost = (team: Team) => (team as unknown as { host: TeamHost }).host
 type Cleanup = () => void | Promise<void>
 
-test('team model edits leave a running request alone, and the next admitted step hides the route notice', async t => {
+test('member requests keep their channel and fail over at the next boundary without a route notice', async t => {
   const dir = mkdtempSync(join(tmpdir(), 'gamebot-team-host-'))
   const events = new Context()
+  let clock = Date.now()
+  t.mock.method(Date, 'now', () => clock)
   const a = { provider: 'one', model: 'alpha' }
   const b = { provider: 'two', model: 'beta' }
   let selected: ModelSelection = a
@@ -95,6 +96,17 @@ test('team model edits leave a running request alone, and the next admitted step
     fallbackRestMs: 60_000, permission: 'workspace-write', hiddenTools: [], workspaceTitle: 'world', callTimeoutMs: 100, maxTokens: 0,
   }, { ...DEFAULT_TEAM_OPTIONS, dir, workDir: join(dir, 'world'), initialAgents: 1, waitMaxMinutes: 13, maxSamples: 7, maxPlaytestPlayers: 4 })
   await mounted.team.start()
+  const capture = t.mock.method(mounted.team, 'deferredToolMessages', (id: string) => {
+    assert.equal(id, 'a1')
+    return () => '等待期间的消息'
+  })
+  const fileCall = { name: 'read', agent, signal } as ToolRunContext
+  const fileResult = { isError: false as const, value: 17, content: [{ type: 'text' as const, text: '文件内容' }] }
+  await events.waterfall('tools/execute', fileCall, async () => fileResult)
+  assert.deepEqual(await events.waterfall('tools/post-execute', fileCall, fileResult, async () => ({ kind: 'accept' as const })), {
+    kind: 'accept', content: [...fileResult.content, { type: 'text', text: '等待期间的消息' }],
+  })
+  capture.mock.restore()
   assert.ok(charterText.endsWith('team_wait 最多等 13 分钟；player_reaction 一次最多问 7 次；team_playtest 一次最多派 4 位玩家。'))
   assert.deepEqual(masks[0], { deny: ['list_subagent_models'] })
   type Handler = Parameters<WebServerLike['register']>[0]['handler']
@@ -127,6 +139,13 @@ test('team model edits leave a running request alone, and the next admitted step
   assert.deepEqual(inputRoutes, [{ ...a, reasoningEffort: undefined }])
   const reset = await request('POST', 'role-models', { role: 'reviewPlayer', reset: true })
   assert.deepEqual(reset.data.models.memberPlaytest, defaults.memberPlaytest)
+  const reordered = await request('POST', 'models', { models: [b, a] })
+  assert.equal(reordered.status, 200)
+  assert.deepEqual(reordered.data.assignments, { a1: a })
+  assert.deepEqual(await dispatch.waterfall('agent/pre-step', { ...step, modelSelection: b }, enter), { kind: 'reject' })
+  assert.deepEqual(queued.splice(0), [message])
+  assert.equal(selected.provider, a.provider)
+
   fake.status = 'running'
   assert.equal((await request('POST', 'models', { models: [] })).status, 400)
   const edited = await request('POST', 'models', { models: [{ ...a, enabled: false }, b] })
@@ -169,8 +188,24 @@ test('team model edits leave a running request alone, and the next admitted step
   assert.equal(await dispatch.waterfall('agent/request-error', repeated, async () => ({ kind: 'retry' })), undefined)
   assert.equal((await request('GET', 'state')).data.members[0].error, afterRefusal.data.members[0].error)
 
+  const lastRouteStep = { ...refusedStep, step: refusedStep.step + 1 }
+  assert.deepEqual(await dispatch.waterfall('agent/pre-step', { ...lastRouteStep, modelSelection: c }, enter), await enter())
+  await dispatch.waterfall('agent/request-error', {
+    ...lastRouteStep, provider: c.provider, failure: { code: 'RATE_LIMIT', message: '429' }, retryPolicy: undefined,
+  }, async () => ({ kind: 'retry' }))
+  await mounted.team.checkLimits()
+  assert.equal(mounted.team.status().running, true)
+  const onCooldown = (await request('GET', 'models')).data
+  assert.deepEqual(onCooldown.assignments, { a1: c })
+  assert.deepEqual(onCooldown.models.map((model: { status: string }) => model.status), ['blocked', 'resting', 'resting'])
+  clock += 60_000
+  const recovered = (await request('GET', 'models')).data
+  assert.deepEqual(recovered.models.map((model: { status: string }) => model.status), ['blocked', 'available', 'available'])
+  assert.deepEqual(recovered.assignments, { a1: c })
+
   await request('POST', 'stop')
-  assert.equal((await request('POST', 'check')).status, 202)
+  assert.equal((await request('POST', 'check')).status, 404)
+  assert.equal((await request('POST', 'review')).status, 404)
   await mounted.team.checkNow()
   const checked = await request('GET', 'state')
   assert.equal(checked.data.running, false)
@@ -317,7 +352,7 @@ test('dsh adapter invites an independent member and isolates its branch reviewer
             if (branchId === 'b1' && numbered === '1') {
               assert.match(String(await tool.execute({ ...verdict, complete: false }, exec)), /验收未完成/)
               assert.match(String(await tool.execute({ ...verdict, hard: [item('bad', '不成立')] }, exec)), /不能重放/)
-              assert.match(String(await tool.execute({ ...verdict, complete: false, hard: [item('old', '旧硬伤')] }, exec)), /已提交/)
+              assert.match(String(await tool.execute({ ...verdict, complete: false, hard: [item('old', '旧硬伤')], notes: '第一次笔记。' }, exec)), /已提交/)
             } else if (branchId === 'b1') {
               assert.match(String(await tool.execute({ ...verdict, hard: [item('side', '岔路待补')], resolved: ['r1-h1 旧走法现在有回应'] }, exec)), /已提交/)
             } else {
@@ -394,7 +429,8 @@ test('dsh adapter invites an independent member and isolates its branch reviewer
     },
     agents: { get: (id: string) => agents.get(id)?.agent, async create(input: CreateAgentOptions) {
       const id = input.sessionId
-      const reviewer = String(input.meta?.cwd).includes('branch-reviews')
+      const reviewer = Boolean(peerId)
+      assert.equal(input.meta?.cwd, join(dir, 'world'))
       assert.equal(input.seed, undefined)
       if (reviewer) reviewerId = id
       else if (primaryId) peerId = id
@@ -421,11 +457,11 @@ test('dsh adapter invites an independent member and isolates its branch reviewer
   const invite = primary.definitions.get('team_create_peer')!
   assert.match(String(await invite.execute({ brief: '写河对岸的村子', character: '老船夫' }, { agent: primary.agent, signal } as ToolRunContext)), /a2 已加入/)
   const peer = agents.get(peerId)!
-  writeFileSync(join(dir, 'world/records/outlines/a2.json'), JSON.stringify({ next: [], blocks: [{
-    id: 'branch:dock', kind: 'branch', owner: 'a2', title: '渡口的旧铃',
+  writeFileSync(join(dir, 'world/records/outlines/a2.json'), JSON.stringify({ next: [], blocks: ['dock', 'broken', 'insufficient', 'bad-content'].map(id => ({
+    id: 'branch:' + id, kind: 'branch', owner: 'a2', title: '渡口的旧铃',
     bones: { start: '船夫丢了旧铃', turn: '有人见到旧铃', ends: [{ choice: '归还', result: '船夫收下了' }] },
     progress: '已写', missing: '验收', links: [],
-  }] }))
+  })) }))
   for (const member of [primary, peer]) {
     assert.ok(member.tools.includes('team_create_peer'))
     assert.ok(member.tools.includes('team_submit_branch'))
@@ -438,10 +474,10 @@ test('dsh adapter invites an independent member and isolates its branch reviewer
     title: '未走完', startId: 'dock', proofId: 'missing', blockId: 'branch:dock', entry: '去渡口', destination: '独立',
     involves: '船夫', length: '短支线', route: '单线到底', pacing: '一次处理完', aftermath: '当场收束',
   }, { agent: peer.agent, signal } as ToolRunContext)), /实走记录未通过.*team_playtest/)
-  assert.equal(await submit.execute({
+  assert.match(String(await submit.execute({
     title: '渡口的旧铃', startId: 'dock', proofId: 'finish', blockId: 'branch:dock', entry: '去渡口', destination: '独立', involves: '船夫',
     length: '短支线', route: '单线到底', pacing: '一次处理完', aftermath: '当场收束',
-  }, { agent: peer.agent, signal } as ToolRunContext), BRANCH_TEXT.submitted('b1'))
+  }, { agent: peer.agent, signal } as ToolRunContext)), /支线 b1 已提交/)
   for (let index = 0; index < 400 && team.status().queue.length; index++) await sleep(5)
   assert.deepEqual(team.status().branches.map(({ id, memberId, conclusion }) => [id, memberId, conclusion]),
     [['b1', 'a2', 'failed']])
@@ -451,19 +487,19 @@ test('dsh adapter invites an independent member and isolates its branch reviewer
   assert.match(readFileSync(join(dir, 'branch-reviews', 'b1', '1', 'transcript.txt'), 'utf8'), /只看不改，临时文件放自己的目录/)
   const notes = join(dir, 'world/records/reviews')
   assert.ok(existsSync(notes))
-  assert.ok(notesGrants.includes(notes))
-  assert.match(readFileSync(join(dir, 'branch-reviews/b1/1/transcript.txt'), 'utf8'), /b1-1\.md/)
-  writeFileSync(join(notes, 'b1-1.md'), '第一次笔记。')
+  assert.deepEqual(notesGrants, [])
+  assert.match(readFileSync(join(dir, 'branch-reviews/b1/1/transcript.txt'), 'utf8'), /player_finish 的 notes.*b1-1\.md/)
+  assert.equal(readFileSync(join(notes, 'b1-1.md'), 'utf8'), '第一次笔记。')
   const reviewer = agents.get(reviewerId)!
-  assert.equal(workspaces.get('2'), join(dir, 'branch-reviews/b1/1/scratch'))
+  assert.deepEqual([...workspaces.values()], [join(dir, 'world')])
   assert.equal(titles.get(reviewerId), 'b1 · 第 1 次试玩')
   assert.deepEqual(reviewer.tools, ['team_tell', 'player_finish'])
   assert.deepEqual(reviewer.policies[0], ['sandbox/mode', { mode: 'workspace-write' }])
   assert.equal(team.memberOfSession(reviewerId), undefined)
   assert.ok(actions.includes(`dispose:${reviewerId}`))
-  assert.equal(await submit.execute({ branchId: 'b1', title: '渡口的旧铃', startId: 'dock', proofId: 'finish', blockId: 'branch:dock',
+  assert.match(String(await submit.execute({ branchId: 'b1', title: '渡口的旧铃', startId: 'dock', proofId: 'finish', blockId: 'branch:dock',
     entry: '去渡口', destination: '独立', involves: '船夫', length: '短支线', route: '单线到底', pacing: '一次处理完', aftermath: '当场收束',
-  }, { agent: peer.agent, signal } as ToolRunContext), BRANCH_TEXT.submitted('b1', false))
+  }, { agent: peer.agent, signal } as ToolRunContext)), /支线 b1 已提交/)
   for (let index = 0; index < 400 && team.status().queue.length; index++) await sleep(5)
   const approved = team.status().branches.find(row => row.id === 'b1')!
   const recheck = readFileSync(join(dir, 'branch-reviews/b1/2/transcript.txt'), 'utf8')
@@ -476,22 +512,22 @@ test('dsh adapter invites an independent member and isolates its branch reviewer
   assert.equal(approved.pendingIssues?.[0]?.text, '岔路待补')
   assert.equal(approved.pendingIssues?.[0]?.pendingId, 'b1:r2-h1')
   assert.match(readFileSync(join(dir, 'world/records/branches.md'), 'utf8'), /岔路待补/)
-  assert.match(readFileSync(join(dir, 'world/records/outlines/a2.json'), 'utf8'), /岔路待补/)
+  assert.doesNotMatch(readFileSync(join(dir, 'world/records/outlines/a2.json'), 'utf8'), /岔路待补/)
   const reviewersBefore = agents.size
-  assert.equal(await submit.execute({
-    title: '另一条路', startId: 'broken', proofId: 'finish', blockId: 'branch:dock', entry: '经河边', destination: '独立', involves: '船夫',
+  assert.match(String(await submit.execute({
+    title: '另一条路', startId: 'broken', proofId: 'finish', blockId: 'branch:broken', entry: '经河边', destination: '独立', involves: '船夫',
     length: '短支线', route: '单线到底', pacing: '一次处理完', aftermath: '当场收束',
-  }, { agent: peer.agent, signal } as ToolRunContext), BRANCH_TEXT.submitted('b2'))
+  }, { agent: peer.agent, signal } as ToolRunContext)), /支线 b2 已提交/)
   for (let index = 0; index < 400 && team.status().queue.length; index++) await sleep(5)
   const rejected = team.status().branches.find(row => row.id === 'b2')
   assert.equal(rejected?.conclusion, 'failed')
   assert.match(rejected.verdict?.notes ?? '', /第 1 步.*去河边/)
   assert.equal(rejected.attempts, 1)
   assert.equal(agents.size, reviewersBefore)
-  assert.equal(await submit.execute({
-    title: '缺少后续变化', startId: 'insufficient', proofId: 'finish', blockId: 'branch:dock', entry: '去渡口', destination: '独立',
+  assert.match(String(await submit.execute({
+    title: '缺少后续变化', startId: 'insufficient', proofId: 'finish', blockId: 'branch:insufficient', entry: '去渡口', destination: '独立',
     involves: '船夫', length: '标准支线', route: '单线到底', pacing: '一次处理完', aftermath: '当场收束',
-  }, { agent: peer.agent, signal } as ToolRunContext), BRANCH_TEXT.submitted('b3'))
+  }, { agent: peer.agent, signal } as ToolRunContext)), /支线 b3 已提交/)
   for (let index = 0; index < 400 && team.status().queue.length; index++) await sleep(5)
   const insufficient = team.status().branches.find(row => row.id === 'b3')
   assert.equal(insufficient?.conclusion, 'passed')
@@ -500,34 +536,15 @@ test('dsh adapter invites an independent member and isolates its branch reviewer
   const hintFile = JSON.parse(readFileSync(join(dir, 'branch-reviews/b3/1/review.json'), 'utf8'))
   assert.equal(hintFile.preflightHints.length, 2)
   const sessionsBeforeContentError = agents.size
-  assert.equal(await submit.execute({
-    title: '有错的渡口', startId: 'bad-content', proofId: 'finish', blockId: 'branch:dock', entry: '去渡口', destination: '独立',
+  assert.match(String(await submit.execute({
+    title: '有错的渡口', startId: 'bad-content', proofId: 'finish', blockId: 'branch:bad-content', entry: '去渡口', destination: '独立',
     involves: '船夫', length: '短支线', route: '单线到底', pacing: '一次处理完', aftermath: '当场收束',
-  }, { agent: peer.agent, signal } as ToolRunContext), BRANCH_TEXT.submitted('b4'))
+  }, { agent: peer.agent, signal } as ToolRunContext)), /支线 b4 已提交/)
   for (let index = 0; index < 400 && team.status().queue.length; index++) await sleep(5)
   const badContent = team.status().branches.find(row => row.id === 'b4')
   assert.equal(badContent?.conclusion, 'unavailable')
   assert.equal(badContent.attempts, 0)
   assert.equal(agents.size, sessionsBeforeContentError)
-})
-
-test('playtest recovery releases only player workspaces belonging to the removed attempt', async () => {
-  const root = join(tmpdir(), 'playtest-path-fixture')
-  const attempt = join(root, 'pt-1')
-  const workspaces = [
-    { id: 'p1', path: join(attempt, 'players', '1'), sessionIds: ['s1'] },
-    { id: 'p2', path: join(attempt, 'players', '2'), sessionIds: [] },
-    { id: 'p10', path: join(root, 'pt-10', 'players', '1'), sessionIds: ['s10'] },
-    { id: 'world', path: join(attempt, 'world'), sessionIds: ['ordinary'] },
-  ]
-  const retired: string[] = []
-  const ctx = { workspaceRegistry: {
-    list: () => workspaces,
-    async archiveSession(id: string) { retired.push(id) },
-    async delete(id: string) { retired.push(id); return true },
-  } } as unknown as Context
-  await cleanupPlaytest(ctx, attempt)
-  assert.deepEqual(retired, ['s1', 'p1', 'p2'])
 })
 
 test('member compaction calls the native service only when it will use the current route', async t => {
@@ -725,7 +742,7 @@ async function memberSessions(t: import('node:test').TestContext, initialAgents 
     logger: { info() {}, warn() {} },
     llm: { async resolveModelInfo() { return {} } },
   } as unknown as Context
-  const { team } = await mountTeam(ctx, {
+  const { team, writeModels } = await mountTeam(ctx, {
     provider: 'test', agentPool: [routes], agentEffort: 'high', digestModel: 'd', playerModel: 'p', toolEffort: 'high',
     fallbackRestMs: 60_000, permission: 'workspace-write', hiddenTools: [], workspaceTitle: 'world', callTimeoutMs: 100, maxTokens: 0,
   }, { ...DEFAULT_TEAM_OPTIONS, dir: pathname, workDir: cwd, initialAgents })
@@ -740,11 +757,29 @@ async function memberSessions(t: import('node:test').TestContext, initialAgents 
     await agentEvents(events, fake.agent).serial('agent/created', { source: 'resume' })
     return fake.agent
   }
-  return { team, host: teamHost(team), online, actions, unload, control, webAgent, idleChecks, creations, observation, missing, events, routes }
+  return { team, host: teamHost(team), online, actions, unload, control, webAgent, idleChecks, creations, observation, missing, events, routes, writeModels }
 }
 
 const inboxMessage = (text: string) => createUserMessage({ content: [{ type: 'text', text }], source: { kind: 'user' } })
 const nextTick = () => new Promise<void>(resolve => setImmediate(resolve))
+
+test('concurrent invitations balance Magpie upstreams and keep the inviter on its original route', async t => {
+  const { team, writeModels } = await memberSessions(t)
+  const go = { provider: 'magpie', model: 'opencode-go/deepseek-v4.1-flash' }
+  const goGlm = { provider: 'magpie', model: 'opencode-go/glm-5.3' }
+  const anzhiyu = { provider: 'magpie', model: 'anzhiyu/deepseek-v4.1-flash-1017' }
+  await writeModels({ models: [go] })
+  await team.start()
+  t.mock.method(team as unknown as { samplePassed(): boolean }, 'samplePassed', () => true)
+  await writeModels({ models: [goGlm, go, anzhiyu] })
+
+  const invited = await Promise.all([team.createPeer('a1', '探索渡口'), team.createPeer('a1', '探索市集')])
+  assert.match(invited[0]!, /a2 已加入/)
+  assert.match(invited[1]!, /a3 已加入/)
+  const members = team.status().members
+  assert.equal(members.find(({ id }) => id === 'a1')?.model, go.model)
+  assert.deepEqual(members.filter(({ id }) => id !== 'a1').map(({ model }) => model).sort(), [anzhiyu.model, goGlm.model])
+})
 
 test('the maintainer cannot wait, keeps unread input and reloads on a named message', async t => {
   const born = new Date().toISOString()

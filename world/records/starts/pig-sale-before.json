@@ -1,0 +1,49 @@
+{
+  "seed": 1,
+  "actions": [
+    {
+      "choice": "go:loc:liudu_shallow"
+    },
+    {
+      "choice": "open:loc:liudu_shallow"
+    },
+    {
+      "choice": "sound_the_ford"
+    },
+    {
+      "choice": "wade",
+      "actualOutcome": "partial"
+    },
+    {
+      "choice": "go:loc:road_north"
+    },
+    {
+      "choice": "go:loc:caravan_camp"
+    },
+    {
+      "choice": "go:loc:stone_bridge"
+    },
+    {
+      "choice": "go:loc:silver_gate"
+    },
+    {
+      "choice": "go:loc:market_west"
+    },
+    {
+      "choice": "go:loc:market_butcher"
+    },
+    {
+      "choice": "open:char:greta"
+    },
+    {
+      "choice": "ask_pig"
+    },
+    {
+      "choice": "ask_buyer"
+    }
+  ],
+  "author": "a7",
+  "name": "肉铺：卖猪之前",
+  "why": "走到格蕾塔柜台前，问过猪与罗普的价，还没听她说要走；这一刻可以劝她卖、也可以掏钱留下猪。",
+  "expect": "玩家站在肉铺柜台前，格蕾塔还在；「卖给罗普」与「两枚留下」两条路都还没定。"
+}

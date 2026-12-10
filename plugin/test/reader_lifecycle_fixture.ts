@@ -70,7 +70,8 @@ export async function readerLifecycle(t: TestContext, ending: Ending) {
       return open({ sessionId: input.resumeSessionId, setup: input.setup, meta: { agentPreset: 'gamebot-member' } } as CreateAgentOptions)
     } },
   } as unknown as Context
-  const request = { dir, world: dir, title: '试玩', prompt: '试玩', signal: abort.signal }
+  const workspace = await ctx.workspaceRegistry.create(dir, 'world')
+  const request = { dir, world: dir, workspace, title: '试玩', prompt: '试玩', signal: abort.signal }
   async function verify(run: Promise<void>, deleteWorkspace: boolean) {
     if (ending.startsWith('cancel')) await assert.rejects(run, { name: 'AbortError' })
     else if (ending === 'error') await assert.rejects(run, error => error === failure)

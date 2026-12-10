@@ -1,0 +1,157 @@
+{
+  "id": "flat-watch-lake",
+  "author": "a1",
+  "name": "把戒指还回去之后，站在平石边看湖面上那点光",
+  "why": "证明 menu:ending 的 watch_lake（条件：moon_rise + 玩家手上没有戒指）能走通：月亮在水面上，湖很静，静得像在等一样东西——而你手上什么也没有。这一项从没有起点走过，它是「已经把戒指还了、而湖还没收」的那一瞬。本起点接在 flat-return 的前 46 步之后（完整动作仍写齐）。",
+  "seed": 1,
+  "expect": "位置 loc:lake_flat；正文里有「月亮在水面上」「静得像在等一样东西」「你手上什么也没有」。",
+  "actions": [
+    {
+      "choice": "go:loc:liudu_ferry"
+    },
+    {
+      "choice": "open:char:grimm"
+    },
+    {
+      "choice": "back"
+    },
+    {
+      "choice": "go:loc:liudu_forge"
+    },
+    {
+      "choice": "open:char:alma"
+    },
+    {
+      "choice": "pull_bellows"
+    },
+    {
+      "choice": "back"
+    },
+    {
+      "choice": "go:loc:liudu_ferry"
+    },
+    {
+      "choice": "open:char:grimm"
+    },
+    {
+      "choice": "hoop"
+    },
+    {
+      "choice": "cross"
+    },
+    {
+      "choice": "way_lake_east"
+    },
+    {
+      "choice": "go:loc:lake_flat"
+    },
+    {
+      "choice": "open:loc:lake_flat"
+    },
+    {
+      "choice": "look_flat"
+    },
+    {
+      "choice": "back"
+    },
+    {
+      "choice": "go:loc:lake_hut"
+    },
+    {
+      "choice": "open:char:laoya"
+    },
+    {
+      "choice": "talk"
+    },
+    {
+      "choice": "ask_undo_lake"
+    },
+    {
+      "choice": "back"
+    },
+    {
+      "choice": "back"
+    },
+    {
+      "choice": "open:item:ring"
+    },
+    {
+      "choice": "take_ring"
+    },
+    {
+      "choice": "back"
+    },
+    {
+      "choice": "go:loc:lake_flat"
+    },
+    {
+      "choice": "open:loc:lake_flat"
+    },
+    {
+      "choice": "the_last_night"
+    },
+    {
+      "choice": "check_moon"
+    },
+    {
+      "choice": "check_moon"
+    },
+    {
+      "choice": "check_moon"
+    },
+    {
+      "choice": "check_moon"
+    },
+    {
+      "choice": "check_moon"
+    },
+    {
+      "choice": "check_moon"
+    },
+    {
+      "choice": "check_moon"
+    },
+    {
+      "choice": "check_moon"
+    },
+    {
+      "choice": "check_moon"
+    },
+    {
+      "choice": "check_moon"
+    },
+    {
+      "choice": "check_moon"
+    },
+    {
+      "choice": "check_moon"
+    },
+    {
+      "choice": "check_moon"
+    },
+    {
+      "choice": "check_moon"
+    },
+    {
+      "choice": "check_moon"
+    },
+    {
+      "choice": "check_moon"
+    },
+    {
+      "choice": "return_ring"
+    },
+    {
+      "choice": "do_return"
+    },
+    {
+      "choice": "open:loc:lake_flat"
+    },
+    {
+      "choice": "the_last_night"
+    },
+    {
+      "choice": "watch_lake"
+    }
+  ]
+}

@@ -1,0 +1,112 @@
+{
+  "seed": 1,
+  "actions": [
+    {
+      "choice": "go:loc:liudu_shallow"
+    },
+    {
+      "choice": "open:loc:liudu_shallow"
+    },
+    {
+      "choice": "sound_the_ford"
+    },
+    {
+      "choice": "wade",
+      "outcome": "success"
+    },
+    {
+      "choice": "go:loc:road_north"
+    },
+    {
+      "choice": "go:loc:caravan_camp"
+    },
+    {
+      "choice": "go:loc:stone_bridge"
+    },
+    {
+      "choice": "go:loc:post_halt"
+    },
+    {
+      "choice": "go:loc:silver_gate"
+    },
+    {
+      "choice": "go:loc:post_halt"
+    },
+    {
+      "choice": "go:loc:silver_gate"
+    },
+    {
+      "choice": "go:loc:post_halt"
+    },
+    {
+      "choice": "go:loc:silver_gate"
+    },
+    {
+      "choice": "go:loc:post_halt"
+    },
+    {
+      "choice": "go:loc:silver_gate"
+    },
+    {
+      "choice": "go:loc:post_halt"
+    },
+    {
+      "choice": "go:loc:silver_gate"
+    },
+    {
+      "choice": "go:loc:post_halt"
+    },
+    {
+      "choice": "go:loc:silver_gate"
+    },
+    {
+      "choice": "go:loc:post_halt"
+    },
+    {
+      "choice": "go:loc:silver_gate"
+    },
+    {
+      "choice": "go:loc:post_halt"
+    },
+    {
+      "choice": "go:loc:silver_gate"
+    },
+    {
+      "choice": "go:loc:post_halt"
+    },
+    {
+      "choice": "go:loc:silver_gate"
+    },
+    {
+      "choice": "go:loc:post_halt"
+    },
+    {
+      "choice": "go:loc:silver_gate"
+    },
+    {
+      "choice": "go:loc:post_halt"
+    },
+    {
+      "choice": "go:loc:silver_gate"
+    },
+    {
+      "choice": "go:loc:post_halt"
+    },
+    {
+      "choice": "open:item:left_shoes"
+    },
+    {
+      "choice": "take_left_shoes"
+    },
+    {
+      "choice": "open:loc:post_halt"
+    },
+    {
+      "choice": "put_shoes_back"
+    }
+  ],
+  "author": "a8",
+  "name": "旧驿亭：拿走那双鞋，再把它放回槽底",
+  "why": "过程型：只证过程中一屏：孩子把鞋留在槽底走掉以后，玩家把鞋拿走、再放回去。**shoes_put_back 不是支线收场。**",
+  "expect": "take_left_shoes 后 op:inventory 有 item:left_shoes；put_shoes_back 后 inventory 空、shoes_put_back 成立。"
+}

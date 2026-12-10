@@ -1,0 +1,176 @@
+{
+  "name": "静湖·平石（听过王后那句话的人）",
+  "why": "这次玩家先知道了「他不是病了」：年志缺三个月、国王睡前说别救我。到平石边时，除了还戒指，还多了一条——照湖的规矩把自己押进去。 ｜ 这条证的是：「知道了以后那一屏多出来的项」。 ｜ 回声型：证的是知道真相以后平石那一屏多出来的项，不到收场。 ｜ 【指定判定】pull_bellows 写成 outcome:\"partial\"——它把骰子钉住，所以换种子也走同一条路线（a3 的修法）。代价是这条证明不再反映「换种子会怎样」，那是另一类断言。",
+  "author": "a1",
+  "seed": 1,
+  "actions": [
+    {
+      "choice": "go:loc:liudu_ferry"
+    },
+    {
+      "choice": "open:char:grimm"
+    },
+    {
+      "choice": "coin"
+    },
+    {
+      "choice": "talk"
+    },
+    {
+      "choice": "ask_price"
+    },
+    {
+      "choice": "back"
+    },
+    {
+      "choice": "back"
+    },
+    {
+      "choice": "go:loc:liudu_forge"
+    },
+    {
+      "choice": "open:char:alma"
+    },
+    {
+      "choice": "pull_bellows",
+      "outcome": "partial"
+    },
+    {
+      "choice": "back"
+    },
+    {
+      "choice": "go:loc:liudu_ferry"
+    },
+    {
+      "choice": "open:char:grimm"
+    },
+    {
+      "choice": "hoop"
+    },
+    {
+      "choice": "cross"
+    },
+    {
+      "choice": "go:loc:road_north"
+    },
+    {
+      "choice": "go:loc:caravan_camp"
+    },
+    {
+      "choice": "go:loc:stone_bridge"
+    },
+    {
+      "choice": "go:loc:silver_gate"
+    },
+    {
+      "choice": "go:loc:herb_market"
+    },
+    {
+      "choice": "open:char:cassian"
+    },
+    {
+      "choice": "stop_him",
+      "outcome": "success"
+    },
+    {
+      "choice": "ask_debt"
+    },
+    {
+      "choice": "ask_old_ledger"
+    },
+    {
+      "choice": "back"
+    },
+    {
+      "choice": "go:loc:silver_gate"
+    },
+    {
+      "choice": "go:loc:castle_gate"
+    },
+    {
+      "choice": "open:char:seville"
+    },
+    {
+      "choice": "enter_with_cassian"
+    },
+    {
+      "choice": "go:loc:king_room"
+    },
+    {
+      "choice": "open:loc:king_room"
+    },
+    {
+      "choice": "look_king"
+    },
+    {
+      "choice": "back"
+    },
+    {
+      "choice": "open:char:queen"
+    },
+    {
+      "choice": "ask_wait"
+    },
+    {
+      "choice": "ask_night"
+    },
+    {
+      "choice": "put_together"
+    },
+    {
+      "choice": "back"
+    },
+    {
+      "choice": "go:loc:castle_gate"
+    },
+    {
+      "choice": "go:loc:silver_gate"
+    },
+    {
+      "choice": "go:loc:stone_bridge"
+    },
+    {
+      "choice": "go:loc:caravan_camp"
+    },
+    {
+      "choice": "go:loc:road_north"
+    },
+    {
+      "choice": "go:loc:east_landing"
+    },
+    {
+      "choice": "way_lake_east"
+    },
+    {
+      "choice": "go:loc:lake_flat"
+    },
+    {
+      "choice": "open:loc:lake_flat"
+    },
+    {
+      "choice": "look_flat"
+    },
+    {
+      "choice": "back"
+    },
+    {
+      "choice": "go:loc:lake_hut"
+    },
+    {
+      "choice": "open:item:ring"
+    },
+    {
+      "choice": "take_ring_late"
+    },
+    {
+      "choice": "back"
+    },
+    {
+      "choice": "go:loc:lake_flat"
+    },
+    {
+      "choice": "open:loc:lake_flat"
+    }
+  ],
+  "expect": "玩家站在平石边，怀里有那枚戒指，知道国王是自己睡下去的（kings_sleep_suspected）；月亮还没升上来。"
+}

@@ -1,0 +1,46 @@
+{
+  "name": "银冠城·北门（刚到）",
+  "why": "【入口型】这条证的是：从西门往北走一拍，走到北门，长凳上的葛六、门底下那块石头都在。（不证墙根那头的事，也不证四斤盐）",
+  "author": "a5",
+  "seed": 1,
+  "actions": [
+    {
+      "choice": "go:loc:liudu_shallow"
+    },
+    {
+      "choice": "open:loc:liudu_shallow"
+    },
+    {
+      "choice": "sound_the_ford"
+    },
+    {
+      "choice": "wade",
+      "outcome": "success"
+    },
+    {
+      "choice": "go:loc:road_north"
+    },
+    {
+      "choice": "go:loc:caravan_camp"
+    },
+    {
+      "choice": "open:char:barto"
+    },
+    {
+      "choice": "ask_stop"
+    },
+    {
+      "choice": "back"
+    },
+    {
+      "choice": "go:loc:stone_bridge"
+    },
+    {
+      "choice": "go:loc:silver_gate"
+    },
+    {
+      "choice": "go:loc:north_gate"
+    }
+  ],
+  "expect": "玩家站在北门门洞里，葛六与门底下的石头都在；还没问过墙根的事，坡上那条绕出去的路还没开。"
+}

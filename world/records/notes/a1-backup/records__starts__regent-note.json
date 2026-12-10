@@ -1,0 +1,170 @@
+{
+  "seed": 1,
+  "actions": [
+    {
+      "choice": "go:loc:liudu_ferry"
+    },
+    {
+      "choice": "open:char:grimm"
+    },
+    {
+      "choice": "coin"
+    },
+    {
+      "choice": "talk"
+    },
+    {
+      "choice": "ask_price"
+    },
+    {
+      "choice": "back"
+    },
+    {
+      "choice": "back"
+    },
+    {
+      "choice": "go:loc:liudu_forge"
+    },
+    {
+      "choice": "open:char:alma"
+    },
+    {
+      "choice": "pull_bellows",
+      "actualOutcome": "partial"
+    },
+    {
+      "choice": "back"
+    },
+    {
+      "choice": "go:loc:liudu_ferry"
+    },
+    {
+      "choice": "open:char:grimm"
+    },
+    {
+      "choice": "hoop"
+    },
+    {
+      "choice": "cross"
+    },
+    {
+      "choice": "go:loc:road_north"
+    },
+    {
+      "choice": "go:loc:caravan_camp"
+    },
+    {
+      "choice": "go:loc:stone_bridge"
+    },
+    {
+      "choice": "go:loc:silver_gate"
+    },
+    {
+      "choice": "go:loc:herb_market"
+    },
+    {
+      "choice": "open:char:cassian"
+    },
+    {
+      "choice": "stop_him",
+      "actualOutcome": "success"
+    },
+    {
+      "choice": "ask_debt"
+    },
+    {
+      "choice": "ask_old_ledger"
+    },
+    {
+      "choice": "back"
+    },
+    {
+      "choice": "go:loc:silver_gate"
+    },
+    {
+      "choice": "go:loc:castle_gate"
+    },
+    {
+      "choice": "open:char:seville"
+    },
+    {
+      "choice": "enter_with_cassian"
+    },
+    {
+      "choice": "go:loc:king_room"
+    },
+    {
+      "choice": "open:loc:king_room"
+    },
+    {
+      "choice": "look_king"
+    },
+    {
+      "choice": "back"
+    },
+    {
+      "choice": "open:char:queen"
+    },
+    {
+      "choice": "ask_wait"
+    },
+    {
+      "choice": "ask_night"
+    },
+    {
+      "choice": "put_together"
+    },
+    {
+      "choice": "back"
+    },
+    {
+      "choice": "open:char:queen"
+    },
+    {
+      "choice": "ask_coat"
+    },
+    {
+      "choice": "coat_note"
+    },
+    {
+      "choice": "open_coat"
+    },
+    {
+      "choice": "read_note"
+    },
+    {
+      "choice": "back"
+    },
+    {
+      "choice": "back"
+    },
+    {
+      "choice": "go:loc:castle_gate"
+    },
+    {
+      "choice": "open:char:seville"
+    },
+    {
+      "choice": "show_note"
+    },
+    {
+      "choice": "let_him_rule_note"
+    },
+    {
+      "choice": "new_ruler"
+    },
+    {
+      "choice": "do_new_ruler"
+    },
+    {
+      "choice": "open:char:seville"
+    },
+    {
+      "choice": "close_regent"
+    }
+  ],
+  "author": "a1",
+  "name": "把纸交给他，再让他接着盖印",
+  "why": "核实读过纸以后不同的代价：同屏上有加价卖秘密和交纸让他接位两条，选交纸以后高价那条立刻没了，盖印落 new_ruler。 ｜ 这条证的是：通过字条进了外庭以后，收场由玩家自己走。",
+  "expect": "note_given_up + regent_sealed 成立，ending 是 new_ruler；同屏可见 sell_it_high，交纸后消失。"
+}

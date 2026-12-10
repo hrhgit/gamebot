@@ -1,0 +1,33 @@
+{
+  "name": "放在地上喂那一档（正文删过一句结论）",
+  "why": "覆盖型 · 只覆盖改动，不证收场：证的是点了「放在地上喂」以后 dog_fed 成立、dog_follows 不写（11:40 删掉那句结论的改动）。",
+  "author": "a14",
+  "seed": 1,
+  "actions": [
+    {
+      "choice": "go:loc:liudu_inn"
+    },
+    {
+      "choice": "open:char:marta"
+    },
+    {
+      "choice": "buy_bread"
+    },
+    {
+      "choice": "back"
+    },
+    {
+      "choice": "go:loc:liudu_ferry"
+    },
+    {
+      "choice": "open:char:dog"
+    },
+    {
+      "choice": "look"
+    },
+    {
+      "choice": "feed_away"
+    }
+  ],
+  "expect": "玩家在渡口，dog_fed 成立但不写 dog_follows；正文收在「头朝着河那一头」，没有那句结论。"
+}

@@ -1,0 +1,145 @@
+{
+  "id": "li-sewed-forty",
+  "author": "a1",
+  "name": "告诉莉那件外袍的事，而她说缝了四十次",
+  "why": "证明 menu:li 的 tell_li_coat（条件：外袍已经打开过）能走通：「缝了四十次。」她说，「我数过。缝一次，就当他还会穿一次。」她抬眼看你：「你要是有办法，别让她再缝了。」说完她又把背贴回墙上，像刚才那句话不是她说的。这一项从没有起点走过，而「我数过」是这句的重量：她一直在数。本起点接在 coat-read 的前若干步之后（完整动作仍写齐）。",
+  "seed": 1,
+  "expect": "位置 loc:king_room；正文里有「缝了四十次」「我数过」「缝一次，就当他还会穿一次」「别让她再缝了」。",
+  "actions": [
+    {
+      "choice": "go:loc:liudu_ferry"
+    },
+    {
+      "choice": "open:char:grimm"
+    },
+    {
+      "choice": "coin"
+    },
+    {
+      "choice": "talk"
+    },
+    {
+      "choice": "ask_price"
+    },
+    {
+      "choice": "back"
+    },
+    {
+      "choice": "back"
+    },
+    {
+      "choice": "go:loc:liudu_forge"
+    },
+    {
+      "choice": "open:char:alma"
+    },
+    {
+      "choice": "ask_son"
+    },
+    {
+      "choice": "promise_son"
+    },
+    {
+      "choice": "back"
+    },
+    {
+      "choice": "go:loc:liudu_ferry"
+    },
+    {
+      "choice": "open:char:grimm"
+    },
+    {
+      "choice": "hoop"
+    },
+    {
+      "choice": "cross"
+    },
+    {
+      "choice": "go:loc:road_north"
+    },
+    {
+      "choice": "go:loc:caravan_camp"
+    },
+    {
+      "choice": "go:loc:stone_bridge"
+    },
+    {
+      "choice": "go:loc:silver_gate"
+    },
+    {
+      "choice": "go:loc:herb_market"
+    },
+    {
+      "choice": "open:char:cassian"
+    },
+    {
+      "choice": "ask_old_ledger"
+    },
+    {
+      "choice": "back"
+    },
+    {
+      "choice": "go:loc:silver_gate"
+    },
+    {
+      "choice": "go:loc:castle_gate"
+    },
+    {
+      "choice": "open:char:luoen"
+    },
+    {
+      "choice": "tell_alma_promise"
+    },
+    {
+      "choice": "go:loc:king_room"
+    },
+    {
+      "choice": "open:loc:king_room"
+    },
+    {
+      "choice": "look_king"
+    },
+    {
+      "choice": "back"
+    },
+    {
+      "choice": "open:char:queen"
+    },
+    {
+      "choice": "look_queen"
+    },
+    {
+      "choice": "ask_wait"
+    },
+    {
+      "choice": "ask_night"
+    },
+    {
+      "choice": "ask_coat"
+    },
+    {
+      "choice": "coat_note"
+    },
+    {
+      "choice": "open_coat"
+    },
+    {
+      "choice": "read_note"
+    },
+    {
+      "choice": "back"
+    },
+    {
+      "choice": "back"
+    },
+    {
+      "choice": "open:char:li"
+    },
+    {
+      "choice": "look_li"
+    },
+    {
+      "choice": "tell_li_coat"
+    }
+  ]
+}

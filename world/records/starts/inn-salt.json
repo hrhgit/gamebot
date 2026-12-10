@@ -1,0 +1,113 @@
+{
+  "name": "南仓车马店（两车盐进了院）",
+  "why": "这条证的是：走到车马店首层，盐车、公秤、五个人、四条路都在；这是后面几条的公共前缀，单独不证一件事。",
+  "author": "a4",
+  "seed": 1,
+  "actions": [
+    {
+      "choice": "go:loc:liudu_shallow"
+    },
+    {
+      "choice": "open:loc:liudu_shallow"
+    },
+    {
+      "choice": "sound_the_ford"
+    },
+    {
+      "choice": "wade",
+      "outcome": "success"
+    },
+    {
+      "choice": "go:loc:road_north"
+    },
+    {
+      "choice": "go:loc:caravan_camp"
+    },
+    {
+      "choice": "open:char:barto"
+    },
+    {
+      "choice": "ask_stop"
+    },
+    {
+      "choice": "back"
+    },
+    {
+      "choice": "go:loc:stone_bridge"
+    },
+    {
+      "choice": "open:char:troll"
+    },
+    {
+      "choice": "pay_toll",
+      "outcome": "success"
+    },
+    {
+      "choice": "back"
+    },
+    {
+      "choice": "go:loc:caravan_camp"
+    },
+    {
+      "choice": "open:char:barto"
+    },
+    {
+      "choice": "lead_over_bridge"
+    },
+    {
+      "choice": "back"
+    },
+    {
+      "choice": "go:loc:stone_bridge"
+    },
+    {
+      "choice": "go:loc:silver_gate"
+    },
+    {
+      "choice": "go:loc:castle_gate"
+    },
+    {
+      "choice": "go:loc:silver_gate"
+    },
+    {
+      "choice": "go:loc:castle_gate"
+    },
+    {
+      "choice": "go:loc:silver_gate"
+    },
+    {
+      "choice": "go:loc:castle_gate"
+    },
+    {
+      "choice": "go:loc:silver_gate"
+    },
+    {
+      "choice": "go:loc:castle_gate"
+    },
+    {
+      "choice": "go:loc:silver_gate"
+    },
+    {
+      "choice": "go:loc:castle_gate"
+    },
+    {
+      "choice": "go:loc:silver_gate"
+    },
+    {
+      "choice": "go:loc:castle_gate"
+    },
+    {
+      "choice": "go:loc:silver_gate"
+    },
+    {
+      "choice": "go:loc:castle_gate"
+    },
+    {
+      "choice": "go:loc:silver_gate"
+    },
+    {
+      "choice": "go:loc:capital_inn"
+    }
+  ],
+  "expect": "玩家站在银冠城·南仓车马店的院子里，第四十三拍：两车盐、老宋、仓吏老陈、公秤都在；玩家没见过国王（saw_king 不成立）。"
+}

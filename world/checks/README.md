@@ -1,6 +1,6 @@
 # 检查
 
-运行环境会定时检查，并把结果写进 `records/checks.md`。成员用 `team_check` 立即跑基础检查和成员检查。有问题时通知你们，全过时不通知。检查不通过不会挡住任何事，只是告诉你们哪里还没达到。
+用 `team_check` 跑基础检查和成员检查。它在基础检查后逐份运行成员脚本，每份成员脚本有独立的 60 秒时限。下文的 120 秒只计基础检查。全量调用可能需要数分钟，用 `run_code` 等待时可给 `timeoutMs: 540000`。调用等待超时后，先查看 `records/checks.md` 的运行时间，确认报告是否已经更新。`.team/` 是运行状态，内容扫描只看游戏文件和指定的记录。
 
 检查分两种：
 
@@ -11,6 +11,8 @@
 node checks/base.mjs              在支持子进程管道的环境跑基础检查
 node checks/base.mjs --json       同上，打印 JSON
 ```
+
+基础脚本完成报告时退出码为 0，是否通过看 JSON 的 `ok` 和各项状态。若缺少 `api.mjs` 或无法启动公开接口，依赖该接口的检查标为「未运行」，对应 `ok: false`，并保留启动原因和起点覆盖范围。成员脚本通过与否按退出码判断，摘要中的「通过」或「未通过」应由同一份断言结果生成。
 
 ## 基础检查怎么看游戏：api.mjs
 
@@ -55,7 +57,7 @@ node checks/base.mjs --json       同上，打印 JSON
 
 对人说的话也是菜单里的选项，没有单独的说话状态。
 
-`id` 只要在这个状态上不重复就行，`label` 是给玩家看的中文。
+`id` 只要在这个状态上不重复就行，`label` 是给玩家看的中文。使用内容里的 `goLabel` 时，导航选项另带 `customLabel: true`，表示 `label` 已是完整的导航文字。
 
 开局可附 `text` 和 `voices`，显示开场叙述和主动开口。
 
@@ -63,8 +65,10 @@ node checks/base.mjs --json       同上，打印 JSON
 
 ```
 {"op": "choose", "state": "s0", "choice": "go:loc:well"}
-→ {"state":"s1","step":true,"text":"你到了井台。","changes":["at(player, loc:well)"],"position":{"stage":{"id":"opening","name":"村口"},"ending":null}}
+→ {"state":"s1","step":true,"text":"你到了井台。","changes":["place:player = \"loc:well\""],"position":{"stage":{"id":"opening","name":"村口"},"ending":null}}
 ```
+
+`new` 和 `choose` 可附 `"withChoices":true`。成功回答会附 `screen`，内容与对返回的 `state` 单独请求 `choices` 相同。基础检查可用它减少重放的通信次数，旧接口省略 `screen` 时会退回单独查询。
 
 - `step`：这次选择让世界的时间走了没有。
 - `text`：这次选择之后给玩家看的文字。
@@ -85,6 +89,15 @@ node checks/base.mjs --json       同上，打印 JSON
 省略请求的 `outcome` 时照常判定。声明了 `outcomes` 的选项，无论自然判定还是指定，都在成功回答的 `outcome` 中返回实际结果的 `id`。没有声明的选项省略这个回答字段。指定结果时，随机数的消耗与自然判定相同。只替换这次结果，其他后果正常结算，原状态仍可重用。
 
 没有声明却收到 `outcome`，回答 `{"error":"这个选项不支持指定结果","code":"outcome_unsupported"}`。有声明但指定值不在列表里（包括类型不对），回答 `{"error":"没有这个判定结果","code":"unknown_outcome"}`。错误回答省略 `state`，原状态仍可重用。`error` 的文字可自定，`code` 固定。
+
+**查看背包**
+
+```
+{"op":"inventory","state":"s12"}
+→ {"items":[{"id":"item:iron_hoop","name":"铁箍"}]}
+```
+
+背包从所查局面的持有表派生，只列由玩家持有的 `item:` 编号，按编号排序。空背包返回 `{"items":[]}`。任何仍可查询的局面都可以查看，包括旧分支和终局。查询不走拍，也不生成新状态。铜板仍是现有数值资源。物品的名字优先取实体名或已登记的名字，旧物品可用引擎补充的显示名，未登记名称的新编号直接显示编号。
 
 **有哪些规则**
 
@@ -122,7 +135,9 @@ node checks/base.mjs --json       同上，打印 JSON
 9. **有影响的选择**：`story/consequences.json` 在，是一个数组，每一项有 `fact`、`about` 和 `check`，`check` 指的文件在。
 10. **指定判定结果**：随菜单探索抽查。核对结果声明、自然回答、各档指定能重做、非法指定被拒绝，以及试演后还能从原状态自然判定。没有结果声明的世界也可以通过。
 11. **公开位置标识**：抽查开局、选项和选择回答中的 `position`。
-12. **登记起点可重放**：逐条从种子重放 `records/starts/*.json`。缺失选项或指定结果时列出断点和当时选项。
+12. **登记起点可重放**：按登记种子重放 `records/starts/*.json`。基础检查在同一个 API 进程内复用相同种子和行动前缀的公开回答，每条路线仍核对自己的选项和 `actualOutcome`。复用了前缀的路线若走不通，会从该种子独立重放以定位断点。缺失选项或指定结果时列出断点、路线总步数和当时选项。报告先列已覆盖数和全库总数，实际失败只在已覆盖的起点中统计。未得出结果的起点分别列为接口未验证和超时未覆盖。接口未验证的路线不计为已覆盖，通信或答复格式错误仍记录在接口检查。起点 JSON 对象指纹对已读取并通过格式校验的记录执行 `JSON.stringify`，再取 SHA-256 的前 12 位。
+
+登记起点超时未覆盖时，这部分起点暂无重放结论。可在允许 Node 启动子进程的终端，从世界根目录运行 `node checks/base.mjs --starts-and-position-only`，单独检查公开位置和登记起点。命令输出 JSON 数组，查看 `name` 为 `starts` 的条目的 `ok` 和 `observation`。
 
 第 4 项优先用内容清单查可同屏的选项。出现条件、名字、实际后果和指定判定优先从登记起点抽查，再走普通开局。报告写明覆盖与未试范围。预算和抽样边界只记覆盖。
 
@@ -132,26 +147,51 @@ node checks/base.mjs --json       同上，打印 JSON
 
 ## 内容清单
 
-`{"op":"content"}` 返回 `{version:1, menus, rules, events, names, characters, blocks, initial}`。各项都是数组。条件和状态后果沿用 [共同写法](../content/README.md)。
+`{"op":"content"}` 返回内容清单，带版本 `version:1`，以及 `menus, rules, events, names, characters, blocks, initial` 等数组。条件和状态后果沿用 [共同写法](../content/README.md)。
+
+通过标准输入读取完整清单时，从 `{"op":"content","cursor":0}` 开始。每个回答包含一段 JSON 字符串 `chunk` 和下一个游标 `next`。使用返回的 `next` 继续请求，直到它为 `null`，再拼接所有 `chunk` 并解析一次。基础检查用这个方式读取整份清单。旧的一行请求在清单过长时会省去菜单、规则和定时事件中的 `text`、`saidText`，以便现有检查器继续读到结构。进程内 `respond({op:"content"})` 直接返回完整清单。
 
 主线块可在 `blocks` 写 `"main":true`，段落和结局也可在 `records/story.json` 填 `block` 或 `blocks` 指向正文。公开清单另有独立定义时，可在 `main` 原样交出段落、阶段和结局的全文。
 
 - `menus` 每项写 `id,file,owner,options`，选项用行为写法。子菜单的 `menu` 给该栏编号。单个选项可覆盖 `file,owner`。若选项通过别人的规则产生后果，用 `triggers:[规则编号]` 指向那些规则。
 - `rules` 每项写 `id,file,owner,who,if,then`。对话和行为触发器照常由引擎处理；`then` 可同时包含反应与状态后果。例如 `[{ "say": "{tell: bell_rang()}" }, { "do": "char:guard: look(on=item:bell)", "changes": [{ "now": "saw_bell" }] }]`。间接产生的状态变化填进反应的 `changes`。见[样板](../records/examples/sample/)。
-- `events` 和规则同样写 `id,file,owner,if,then`。定时事件另写 `character` 和游戏时间 `at`（非负数）。`characters` 原样导出 `records/story.json` 的 characters 数组。
+- `events` 和规则同样写 `id,file,owner,if,then`。定时事件另写 `character` 和游戏时间 `at`（非负整数）。周期事件可填 `every`（正整数），在 `at` 及之后每隔 `every` 拍判断条件。`text_at` 可把事件的旁白限定在一个已登记的地点。只显示旁白的定时事件可用 `then: []`，执行时仍会记录事件 ID。`characters` 原样导出 `records/story.json` 的 characters 数组。
 - `names` 每项写 `{id,label}`，列出事前需要玩家知道的名字；同一个编号在选项的 `names` 数组里也能显式引用。会暴露名字的别称也要检查，可为别称另登记编号。
-- 如果导航、库存等共用逻辑读取了内容，另用 `readers:[{id,file,owner,reads}]` 列出实际读取的键。别把单纯写入、累加或事件自己的防重复条件当成后续。
+- 如果导航、库存等共用逻辑读取了内容，另用 `readers:[{id,file,owner,reads}]` 列出实际读取的键。地点、实体或步行路段的导航条件读取可另外标记 `kind:"navigation"`，并附原有 `shown_when` 供检查是否可能显示。别把单纯写入、累加或事件自己的防重复条件当成后续。
 - `choices` 的菜单回答附 `audit:{menu,view,custom}`。其中 `menu` 是清单编号，`view` 按 `content/model.mjs` 的状态字段交出测试条件所需的值（`facts,numbers,holders,places,knownNames,knownThings,memory`），`custom` 是该局面下函数条件的布尔结果表。试玩者看到的仍是公开菜单和游戏反馈。
 - `shown_when` 控制显示。`needs` 不满足时显示 `disabled:true` 和非空的 `reason`，公开接口拒绝执行该项。
 
-基础检查第 13 项核对读写并列出未声明读取的函数。写了却没找到读取的记号按负责人列清单，本身不算失败；仅写这类记号的选项算无后果。第 14 项抽查条件和陌生名字，第 15 项核对主要人物的定时事件是否接到了其余内容上。
+基础检查第 13 项核对读写并列出未声明读取的函数。写了却没找到读取的记号按负责人列清单，本身不算失败；仅写这类记号的选项算无后果。第 14 项抽查条件和陌生名字。第 15 项按 `event.character` 核对主要人物的定时事件，区分缺少有效时间的本人事件，以及有本人事件但未找到可触发且写入会被选项、导航条件或其他角色规则读取的事件。`text_at` 控制旁白出现地点。
 
 - `blocks` 每项有 `id,kind`，对应大纲编号和类型。菜单、选项、规则和定时事件用 `block` 标明归哪一块。支线块另写 `closures:[{id,fact}]`；走到收场的选择写入对应事实。验收也会读结束局面的 `audit.view.facts`，走动局面须能交出验收所需的值。
 - `initial` 列出真实存在的初始值、引擎内置的保证来源（如世界按时间提供的数值）。正向读取缺少来源时列出来，只有已提交的块算失败。队伍自动维护 `records/branch-blocks.json`。第 16 项核对内容与大纲。
 
 支线选择用 `choose.audit.changes` 返回由本项选择实际造成的状态变化。定时推进单列在公开反馈里，别把它算作收场动作的直接后果。收场后的 `choices.audit.view.facts` 写出当时事实。
 
-`choose.audit.contentIds` 可列本次确实触发的规则和事件编号，供审读引用。
+`choose.audit.contentIds` 可列本次确实触发的规则和事件编号，供审读引用。柳渡引擎先应用玩家选项的 `changes` 与结果后果，再匹配角色听见的规则。内容检查会指出 `triggers` 引用的 `heard` 规则是否在各档结果下都被该选项写入的事实阻断。
+
+## 在成员检查里打开登记起点
+
+用 `checks/kit/index.mjs` 的 `openRegistered(api, startId)` 载入并重放起点。如果检查已经有自己的重放代码，可以直接用 `checks/lib/starts.mjs` 的 `readStart(process.cwd(), startId)` 读取。两种写法都会验证登记文件。起点缺失时，错误会带编号和应有的 `records/starts/<编号>.json` 路径。
+
+## 本地预检支线
+
+可以在世界根目录把下面的例子交给 `node --input-type=module`，用公开接口重放入口和证明，并检查收场、选项变化和后续读取。
+
+```js
+import { openGame, choose } from './checks/kit/index.mjs'
+import { branchPreflight } from './checks/lib/branch.mjs'
+
+const api = await openGame()
+const { endings, gates, meaningful, search } = await branchPreflight(api, {
+  startId: 'golden-deer',
+  proofId: 'golden-deer-proof',
+  blockId: 'branch:golden_deer',
+}, (position, option, want) => choose(api, position, option, want))
+console.log({ endings, gates, meaningful, search })
+```
+
+`follow` 是 `branchPreflight` 的第三个参数。它收到当前的 `position`、公开菜单里完整的 `option` 和可省略的指定结果 `want`。直接返回 `choose(api, position, option, want)`，供预检继续读取新局面。结果为本地预检，正式结论由支线审读给出。
 
 ## 检查之外
 

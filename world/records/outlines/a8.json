@@ -1,0 +1,124 @@
+{
+ "blocks": [
+  {
+   "id": "branch:post_halt",
+   "kind": "branch",
+   "owner": "a8",
+   "title": "旧驿亭：三天没换到马的人",
+   "bones": {
+    "start": "石桥往路边绕一站，是一座塌了半边的石亭：墙上还留着门轴的眼，槽里没有马，只铺着草，木匣里有簿子。跑信的人坐在槽沿上补衣襟，脚上缠着渗红的布——他往城里送册子，门房不收，只能往南送回去；三天一站马也没换到。",
+    "turn": "他缺的不是钱，是马和一双干鞋：簿子的空白处有一行孩子的字（送鞋 未遇），他自己不肯等那个孩子。玩家可以把脚给他包上、给他一块铜板、劝他等到晌午；也可以把衣襟里那本册子抢过来。",
+    "ends": [
+     {
+      "choice": "替他包脚，再让他趁天没黑走",
+      "result": "courier_left + note_by_courier：他在簿子上留一行，门框上挂下驿符，人走了。"
+     },
+     {
+      "choice": "劝他等到晌午",
+      "result": "courier_waits：孩子按时上来，把新鞋交到他手上，他穿着新鞋走（courier_went_with_shoes）。"
+     },
+     {
+      "choice": "按住他，把册子撕出来",
+      "result": "letter_taken + courier_robbed：包到手、木戳裂开，玩家知道「三站驿的马凭印北调」；他当场往南走，驿符不挂。"
+     },
+     {
+      "choice": "什么也不做",
+      "result": "第二十六拍他自己走（courier_unseen）；孩子在第二十八拍上来，来晚的人照样见得到孩子和簿子上的字。"
+     },
+     {
+      "choice": "雨停以后再回来",
+      "result": "三版「以后」：石亭不再滴水、草干成末、簿子上的字被墨吃进纸里；最后一页再没有新的一行（halt_seen_after_rain / trough_seen_after_rain / book_seen_after_rain）。"
+     }
+    ]
+   },
+   "progress": "结构数：菜单 8 / 叶子 105 / 组 1 / 规则 8 / 事件 22 / 块 3 / 地点 1 / 对象 7。**（这八个数都能用 node records/audits/a8-partcheck.mjs content/parts/a8-road.json 重算；和 checks/a8-relay.mjs 第 73 条「结构数当锚」对不上就红。）** b20 收官不重交。内容已落：①「自己签」（sign_own_name + signed_the_ledger）；②「南仓记账」（a4 的 tong_records_the_name）；③ 读 a5 的 paper_stands（vouched）；④ a23 的回响（chat_boy_roll）；⑤ 第三层两处说法（look_where_he_sat / 槽底那双鞋）；⑥ 三处「只写不读」补回声——包过脚才有的离场版（send_on_helped）、嘴硬等到的离场版（send_on_with_shoes_grudging）、他第二次回来留下的蹲印（look_where_he_sat_second）、孩子给看过鞋才有的交鞋版（send_boy_home_handed_seen）。 ⑦ 抢来的册子在手上时有回声：新增 read_stolen_ledger（按「身上有册子 + 没还」），三向验过（抢过才有／没抢从来没有）。 ⑧ 鞋能放回去：新增 put_shoes_back（在亭子那一屏，按「身上有鞋」），三向验过（拿走→放回／放回后身上空／没拿过看不到）。 ⑨ 第八十八拍补了证明起点 post-halt-second-line（93 步）：告诉他实话→他往南→88 拍自己回来添炭字→再下去，收在驿亭能开簿子读到「南边没有他。我回来了」。 ⑩ 又补一处「拿走的东西没人说」：驿符摘下来拿在手上以后，一趟再没有一屏说它——可那是「牌子在路就在」的那块牌。新增 look_token_in_hand（亭子那一屏，按「身上有驿符 + 没看过」），三向验过（摘了才看得到／没摘过看不到／看过落 token_in_hand_seen）。 ⑪ 又一处「给了东西没人说」：铜板塞进鞋帮 → 换新鞋走，**旧鞋连里头那枚铜板留在槽底**，原来一个字都没有。新增 item:old_shoes_left + look_old_shoes_left（按「穿了新鞋 + 收过铜板」两条件同真），正文落两处可复用的证据：脚后跟那块补丁是孩子缝的针脚、鞋帮内侧鼓起一小块硬的是那枚铜板。三向验过（给钱又换鞋才看得到／只换鞋看不到／grudging 那条没给钱的起点看不到）。 ⑫ 补「抢来的册子那枚木戳」的回声：木戳裂成两半落在草里，原来没人读它。新增 look_broken_stamp（抢过才有），正文落可复用证据——两半能拼合、断口是新的、缝正好从字中间过，两半加起来仍是一枚章，只是再盖不出一个整字。 ⑬ 补「他那句话」的回声：他告诉玩家「上头的门一天比一天关得早」，而回来以后没有一屏随这句变。新增 look_gate_hours（按 courier_city_said），正文落可观察的对比——门洞里的灯原来一排，现在剩三盏、靠左；门洞里只剩往里的人影。 ⑭ 补一处「他知道是你抢的」之后的话：admit_took 落了 boy_knows_letter，而让他走的六版里没有一版提到这件事——他知道册子是被抢的，走的时候一句都不差。新增 send_boy_home_known（按 boy_knows_letter），他说「别说是从我师傅手里拿的。就说是在亭子里捡的」。 ⑮ 补「人都走光以后」那一屏：原来三版亭子都在说天气和草，没有一版说「人没了」。新增 look_halt_emptied（跑信的走了 + 孩子走了），正文只写留下来的东西——槽沿上那块发亮的、门框上那截垂着的麻线、浅坑里新积的雨。 ⑯ 【今晚的收成，按块记】〔覆盖〕起点 19 → 51 条：`post-halt-look`（把亭子看一遍）、`post-halt-token`（他走时挂在门框上的驿符）、`post-halt-left-shoes`（槽底那双旧鞋，要先给铜板再劝等）、`post-halt-boy-road`（鞋送到之后跟孩子说话，closure）。有实后果的叶子选项 55 个，起点真点过 46 个（基线 25，涨才红）。〔检查〕起点走法指纹（51 条，口径只算 choice+outcome）逐条对得上；断言数由检查自己报（**不写死** —— 写死了只会慢慢变旧，而它正是验收人最先读的东西；a4：让数字可重算比让数字被检查更省事）。〔口径〕这一夜的每一条都记在 records/journal/a8.md 与 records/notes/a8-road-post-halt.md；指纹基线同时写在检查里的 START_FP 常量与 notes 那张表（第二层断言逐条比对，且比抬头写的条数）。 【以上数字核对时刻：2026-12-05 02:11（UTC）；它们会随内容变化而过期 —— 而第 153 节只盯着其中两项（起点条数 / 叶子覆盖），其余几项仍靠我手改。】",
+   "missing": "户曹那边没人收册子——册子暂落在 a4 南仓车马店佟嫂的柜台账上（不算收也不算退）。「册子该交给谁」现有三个落点：①自己签（主路，signed_the_ledger）；②南仓记账（第二路，ledger_housed_for_real）；③还给跑信的人（letter_returned）。**第四路「户曹司」由 a24 设计（records/notes/a24-huco-proposal.md），a9 定这一轮不放新地方，已从真库撤回**——他那两档（ledger_housed_at_the_office / ledger_sent_back）我这边不写回应，等他落了再谈接不接。候选五「转交活着的跑信人」仍空着：等别处有活着的跑信人，不做假路。亭子后墙那片坡没有单独的地方可去。孩子回家以后不会再回来；往南追的那条第八十八拍回来一趟，写一行字就走（已有证明起点 post-halt-second-line）。 【跨家共用（和 a4-salt）：`letter_taken` / `relay_order` / `name_in_relay_book` / `ledger_housed_for_real` 这四个键两边都在读——a4 那边用 `letter_taken ∨ relay_order` 决定佟嫂认不认那本册子，用 `name_in_relay_book` 决定她记不记账；`ledger_housed_for_real` 是他写的、我在簿子上读它。我这边这几处动它们的地方：`take_bundle`（抢，写 letter_taken + relay_order）、`sign_own_name`（写 name_in_relay_book）、`read_book_after_signed`（读 name_in_relay_book）。**要动这四个键的任何一边，先说一声**——两边各自以为对了，玩家看到的就是矛盾。】 【结构性读不到（不是缺口，是前置在别人家）】：我这片**依赖别人家 fact 才能开的选项有 22 个**，而**其中 **14 个我的起点已经走到过****（因为那些别人家的 fact 在我的路径中间态里成立过）——**只剩 8 个从未出现过**：`look_halt_after_rain` / `sit_by_the_trough_after_rain` / `wait_under_roof_after_rain` / `look_from_rise_after_rain`（这四个全要 `rain_stopped`，而它在 a1-ending 的结局里才写）/ `chat_roll_carried`（`a23_roll_carried`）/ `read_book_after_rain` 与 `read_book_after_rain_written`（`rain_stopped`）/ `read_book_after_gate_why_vouched`（`paper_stands`）。**⚠ 而我 2026-12-06 01:5x 核的时候，原话写的是「我这片有 24 个选项要别家的 fact 才开得了」—— 那个数把「走到过」和「没走到过」混成了一个数。** **实测（全部登记起点逐步收集 `choices` 的 id）**：全部出现过 351 个选项，而那 22 个依赖别人 fact 的里面，**14 个出现过 / 8 个从未出现**。**修正后这一句从 24 变成 22 + 14/8 的分法**（口径：`records/starts/` 下 `post-halt*` 全部起点，逐步记录 `respond({op:'choices'})` 返回的 id，含末态）。**这些不是死键 —— 每一个都有写者，只是写者在别人那儿。** 而我不拿假路去凑它们（a3 那条「不做假路」）：等那些线落地了再走一遍，走完把这一条改成「已实走」。\n【组合走不到的（不是缺内容，是两个前置互斥）】：`look_old_shoes_again_after_rain` 要 `rain_stopped` + `courier_went_with_shoes` + `courier_coins` 三件同真 —— 而 `rain_stopped` 由 a1 的湖上线写，那条线走完之后 `courier_left` 而那两个都拿不到。**核实范围**（实测，不是陈述）：全部登记起点逐步记录 `choices` 的 id 与 `audit.view.facts` —— **`rain_stopped` 成立过 10 步；而那 10 步里 `courier_left` 10 步全成立、`courier_went_with_shoes` 0 步、`courier_coins` 0 步、两者同时 0 步；`look_old_shoes_again_after_rain` 出现 0 步。****所以这一版在我这片走不到**；而在「别人先把雨停掉、而在那之前先把鞋那边做完」的世界里是可达的。**我没有为它造假路（a3），只在这里写明。** **⚠ 而这一条的结论在 2026-12-06 02:1x 被我实测过一遍** —— **因为 a4 提醒我「我查了」和「我查的范围够不够」是两件事；而这一条原来只有陈述、没有口径。** **现在它带着「9 步 / 0 步 / 0 步」三个可重算的数。**\n【而剩下的空缺全都跨家】（**具体几个由第 156 节每次实算报出来，这里不写死**）。**按 a4-146 的写法，每一条都写「缺什么 + 什么条件下它才不再缺」**，并按 a4 第四档补一栏「**核实范围**」（`0 处 / 缺 X` 这类结论，旁边写清查的是哪个文件 / 哪层 / 哪几项）：\n\n- `chat_roll_carried`：**缺** `a23_roll_carried`。**写者**：a23-ledger 的 `a23_carry_out`（「带着它出城」），条件 `a23_round_seen` + `not a23_roll_left_under` + `not a23_roll_carried`。**核实范围**：全库 75 分件搜字符串 `a23_roll_carried`（a23-ledger 7 处、a8-road 2 处；写者那处在 a23-ledger 的 now 里）。**不再缺的条件**：a23 那条线能让我在「卡尔还在亭子里」时带着 `a23_round_seen` 进来 —— 即两条线的入口要在同一条公开走法里接上。**归第②类（差一条路）**。\n- `read_book_after_rain_written`：**缺** `rain_stopped`。**写者**：a1-ending 的 `do_return`（搁戒指；**不设 ending**，雨停而世界继续）与 `do_pay`（照做；**设 ending: undone + stage: ending**）。**核实范围**：全库搜 `rain_stopped` 的 now/learn 写者，只有 a1-ending 一家。**不再缺的条件**：有一条公开走法走 `do_return` 之后还能回到我的驿亭翻簿子 —— 即 a1 的结局层要给我留一个「雨停后仍在亭子里」的入口。**归第②类（差一条路）**。\n- `read_book_after_gate_why_vouched`：**缺** `knows paper_stands` **一个**。**写者**：a5-people 的 `menu:nie_wu / stamp_permit`（「替阿桑求一张路引」），条件 `knows sang_no_permit` + `not sang_permit` + `coins >= 1` + `not west_toll_stands`。**核实范围**：全库 75 分件搜 `paper_stands`（a5-people 4 处、a8-road 2 处；写者那处在 a5-people 的 learn 里）。**⚠ 而我原先把写者写成 `stamp_here`、位置写成 loc:post_stop —— 两处都错**（凭印象，没核）。`doorman_refused_because` 我这边已能拿到（`post-halt-signed-gate` 走过，a1 给的路径）。**不再缺的条件**：有一条公开走法能从「在 a5 的 nie_wu 花一枚钱替阿桑求路引」走到「在驿亭翻簿子」。**归第②类（差一条路）**。\n\n**⚠ 三条归类的核实方法（a4 三档 + 第四档，我逐条过了一遍）**：**① 写者不存在** —— 三条都不属于（写者全在）/**② 写者在而那处我到不了** —— **三条全属于**/**③ 写者在、路也有、我的入口把它排除了** —— 三条都不属于（我把每条的 shown_when 逐项对过，没有我这边排除的）/**④ 做了而没成**（a4 第四档：长得像「没做过」而其实已经写好）—— **我这一片没有这一类的缺失记录**（我核了 missing 全部条目，没有一条是「做了而没成」被误写成「没做」）。**——而第④档我记下来，因为它是「不必补」那一类，而它最容易被我写成「待补」。**——⚠ 而这一句我这一夜改过一次**：**`compare_with_order` / `admit_took` / `send_boy_home_known` / `look_gate_hours` / `read_book_after_inn_refused` / `read_book_after_signed` 这六个原来也列在这里，而它们**都不是跨家问题，是我自己没走过**（我加了六条起点就把它们填上了，可达性 95/8 → 100/3）。** **所以「跨家」这个判法要每次重算，不能凭上一次的结论。**。**⚠ 而「本地可补」这个判法我这一轮又踩了一次：它只看了「键是不是我写的」，没看「写它的那条路要不要跨家的东西」—— 那正是「写者有」和「能同真」之间的第二层。**【可达性只到两层，分开写清】：① **每个选项的前置，全库每一个都有写者**（第 155 节在看着）—— 那只是「它存在」。② **它要的几件前置能不能在一次实走里同时为真** —— 这一层我这一夜做了一半：拿**每条起点的每一步**（不是末态）去比，多数选项有至少一步同时满足，**少数几个没有任何一步满足**（**具体数由第 156 节每次实算报出来，这里不写死**）。③ **而那 11 个不等于「永不可达」** —— 我手工核了两个都可达：`close_the_book_again`（关过簿子 + 卡尔没走 → 它就出现在簿子菜单里）和 `ask_boy_foot`（卡尔走后问过孩子「你是谁」→ 它就出现）；`send_boy_home_known` 要 `boy_knows_letter`，由我的 `admit_took` 写 —— **而它需要 `letter_taken`，而 `take_bundle` 又要 `courier_letter`（a1/a5 那一串），所以这一条是「前置在别人家」。** **所以那 11 个里 2 个已手工证明可达、1 个跨家、其余 8 个要的也都是别家的 fact（`courier_city_said` / `a23_roll_carried` / `relay_order` / `nobody_takes_letters` / `grain_book_refused` / `rain_stopped` / `doorman_refused_because` + `paper_stands`）。****所以这 11 个的正确读法是「我的起点覆盖地图上还没有那一步」，不是「逻辑互斥」。** ④ **而真互斥长什么样**（a4 那格）：`look_scale_again_quiet` 要 `seal_torn` 且不要 `salt_sold_quietly`，而 `break_seal` 的每个 outcome 都写 `salt_sold_quietly` —— **两个前置各有写者，而逻辑上永不同真**。**我这边核到的最接近这种的是 `look_old_shoes_again_after_rain`**（要 `rain_stopped` + `courier_went_with_shoes` + `courier_coins`，而雨停那条线走完就 `courier_left` 了）。",
+   "links": [
+    {
+     "type": "需要",
+     "to": "char:courier"
+    },
+    {
+     "type": "需要",
+     "to": "char:relay_boy"
+    },
+    {
+     "type": "需要",
+     "to": "loc:stone_bridge"
+    }
+   ],
+   "length": "长支线",
+   "verified": "【验证程度】这一段有三层，分开写清楚：① 实走验过：51 条起点全通（1558 步），走法指纹 46 条与代码常量、notes 表三方一致（**这两个数由第 153 节每次核对，我不手改**）——由第 107 / 108 / 112 / 113 节看着；② 只验了声明（读内容算出来的）：三档 changes 互不相同（第 80 节）、判定档可达与正文（第 110 / 111 节）、死键（第 114 / 115 / 120 节）、节结构与口径（第 116 / 117 / 118 / 119 节）——**这些都没有一条路线走到那一屏**；③ **不可机判（仍然是零）**：那 11 个没被点过选项的「玩家看见时的读感」；7 条纯中文叙述的 expect。——**这不是「这一段验过了」，是「①② 有断言看着，③ 只能人读」。** 【以上数字核对时刻：2026-12-05 02:11（UTC）；它们会随内容变化而过期 —— 而第 153 节只盯着其中两项（起点条数 / 叶子覆盖），其余几项仍靠我手改。】 【独立读者读到哪儿（a4 那条的落地）】：**我这片正文共 109 段**（含判定档）。**这一夜新写/改写 19 段，而这一夜那十几次试玩里独立读者读过其中约 17 段** —— `wait_a_while` 九档全部、`count_coins` 三档、`sit_by_the_trough_boy_here`、`look_old_shoes_again` 两版、`read_book_after_boy_return`、`sign_own_name`。**而最后 2 段（`wait_no_longer`「你不再等了」/ `sit_by_the_trough_alone` 人都走了那版）在 pt-41 里也被两位独立读者读到了** —— 他们说「收束克制，像是身体先替人结束了等待」「槽沿上雨水洇开的坐痕把刚刚离开的人留在画面里」。**所以这一夜新写的 19 段现在全部有独立读者。** ⚠ **而「读过」不等于「验过」**：pt-39 的玩家 3 抓到空袋版「你没花掉到最后一文」的歧义，pt-40 的玩家 2 把「问他在找谁」读成「你是谁」—— **两次都是独立读者读出来的，而我自己的那些断言一条都没抓到它们。** 所以准确的说法是：**检查不承诺任何一段正文的读感 —— 那 19 段是这一夜那些次试玩的产物（**次数不写死**，因为写死了它只会慢慢变旧），而「读过」只是「有人读过」，不是「验过了」。** 【五条标准命令一起跑过（照 notes 的入口走一遍）】：① `node checks/a8-relay.mjs` → 结构断言全过 exit=0（**这份约 21 秒**，手写走法 / 重放 / 断言数由它自己报）② `node checks/a8-starts.mjs` → 起点重放专项全过 exit=0（**这份约 39 秒**，多 seed 与中间态扫描都在这一份里）③ `node records/audits/a8-start-replay.mjs` → 「全部走得通」（步数由它自己报）④ `node records/notes/a8-backup.mjs` → 「逐字节一致」（份数由它自己报）⑤ `node -e \"import('./engine/data.mjs').then(m=>m.loadWorld())\"` → world ok。**五条全通 —— 所以「新来的人照 notes 走不会撞墙」这一条，我实跑过。** **⚠ 而 ① ② 是这一夜拆开的两份**：拆前是一份 58~62 秒的检查，**贴着面板 60 秒硬时限、三次单跑两次超时**（maintainer 2026-12-05 21:19 拍板拆）。**共用实现在 checks/lib/a8-shared.mjs**；两份各自维护计数与退出码。"
+  },
+  {
+   "id": "char:courier",
+   "kind": "character",
+   "owner": "a8",
+   "title": "跑信的人卡尔：一封送不进去的册子",
+   "bones": {
+    "start": "三天前从南边把册子送进城，门房翻了两遍，说「这个不该往他们那儿送」，让他带回去。他按驿站的规矩不拆封，站站换马，可三站驿的马都凭印往北走了。",
+    "turn": "他的脚烂了，走不快；他带的那个十三岁的孩子今天还来送鞋，他不肯等——等人这事他不在行。",
+    "ends": [
+     {
+      "choice": "替他包脚",
+      "result": "他认这个人情（trust +1），走的时候在簿子上留字、把驿符挂在门框上。"
+     },
+     {
+      "choice": "劝他等到晌午",
+      "result": "他等，孩子把鞋送到；他穿着新鞋往南，孩子按自己知道的事走。"
+     },
+     {
+      "choice": "抢那本册子",
+      "result": "他不还手，只把撕开的衣襟按回去，自己往南走；他会记得是谁的手。"
+     }
+    ]
+   },
+   "progress": "已写：打量、问来处、问马、问油布包、包脚、给铜板、问孩子、劝他等（魅力判定三档）、让他走（两版）、抢册子（力量判定三档）、闲聊、问城里；五条规则（坐着避雨、清槽、孩子到时开口、孩子自己读簿子×2、孩子摘驿符）。",
+   "missing": "往南那两个渡口没有地方；他之后会怎么样，不在这一版。",
+   "links": [
+    {
+     "type": "属于",
+     "to": "branch:post_halt"
+    }
+   ],
+   "verified": "【验证程度】① 实走：卡尔出现/离开的六条路线（第 2 / 3 / 4 / 5 / 6 / 7 节）都走到末步；② 只验了声明：他那几段说的台词与 changes 的对应；③ **不可机判**：玩家第一次看见他蹲在槽沿上那个读感。"
+  },
+  {
+   "id": "char:relay_boy",
+   "kind": "character",
+   "owner": "a8",
+   "title": "跑信的孩子阿桥：他带来一双干鞋",
+   "bones": {
+    "start": "十三四岁，从南边走上坡来，怀里一个油布小包，包里是他娘给师傅做的一双新鞋；他在簿子上留过两回字，都没遇上人。",
+    "turn": "师傅不在亭子里。他自己会去翻墙上那本簿子——玩家的那行人字（写实话还是写假话）决定了他是往南追，还是回家。",
+    "ends": [
+     {
+      "choice": "告诉他师傅往南去了 / 带他看簿子上的实话",
+      "result": "他往南追（boy_went_south），走时把鞋留给驿亭或带走。"
+     },
+     {
+      "choice": "给他看写假的那一行",
+      "result": "他以为马到了、师傅没事，放心回家（boy_went_home）。"
+     },
+     {
+      "choice": "让他回去",
+      "result": "他把鞋摆在槽沿上，鞋头朝门，空手走了（boy_sent_home）。"
+     }
+    ]
+   },
+   "progress": "已写：打量、问找谁、问师傅的脚、告诉他师傅走了、承认/还册子/拒绝、给驿符、让他回去（卡尔在场时改成把鞋递过去再走）、闲聊；孩子读到簿子那一行只有一条路：他不在场、簿子上有字时他自己走过去翻；到点自己走，四种走法各一屏。",
+   "missing": "王家渡、南边那两个渡口都不在地图上；他回家以后还会不会来，不在这一版。",
+   "links": [
+    {
+     "type": "属于",
+     "to": "branch:post_halt"
+    }
+   ],
+   "verified": "【验证程度】① 实走：孩子上来/离开的八条路线（第 2 / 6 / 8 / 13 / 15 / 16 / 19 节）；② 只验了声明：他走的每一版落的键（boy_left_* 五个）；③ **不可机判**：他那句「别说是从我师傅手里拿的」被读到时是什么感觉。"
+  }
+ ],
+ "next": [
+  "b20 不再提交。若日后有人要在改动后的快照上拿一次独立验收，再按原编号交（startId post-halt、proofId post-halt-proof、blockId branch:post_halt），提交时明写「第 49 次结论对应改动前」。",
+  "想接的一头：银冠城西门那道门房为什么把南边的册子退回去——a1 已给 doorman_refused_because；还空着的是「册子该交给谁」。"
+ ]
+}

@@ -1,0 +1,46 @@
+{
+  "name": "顺着印子描一遍：泥把前几段吃了回去",
+  "why": "【收场型】a28_words_traced。描过以后泥回过来把前几段填平，只有最后那段最深的还在——玩家做的事被泥自己吞掉一半。",
+  "author": "a28",
+  "seed": 1,
+  "actions": [
+    {
+      "choice": "go:loc:marsh_edge"
+    },
+    {
+      "choice": "go:loc:marsh_deep"
+    },
+    {
+      "choice": "open:loc:marsh_deep"
+    },
+    {
+      "choice": "look_bubbles"
+    },
+    {
+      "choice": "listen_count"
+    },
+    {
+      "choice": "step_forward",
+      "outcome": "success"
+    },
+    {
+      "choice": "look_steps"
+    },
+    {
+      "choice": "step_back"
+    },
+    {
+      "choice": "go:item:a28_mud_words"
+    },
+    {
+      "choice": "open:item:a28_mud_words"
+    },
+    {
+      "choice": "look_words"
+    },
+    {
+      "choice": "trace_it"
+    }
+  ],
+  "expect": "a28_words_traced 成立、学到 a28_mud_comes_back；再点开那件东西只剩「再低头看一眼」。"
+}

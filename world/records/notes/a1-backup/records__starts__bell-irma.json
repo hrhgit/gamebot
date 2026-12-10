@@ -1,0 +1,71 @@
+{
+  "seed": 1,
+  "actions": [
+    {
+      "choice": "go:loc:liudu_shallow"
+    },
+    {
+      "choice": "open:loc:liudu_shallow"
+    },
+    {
+      "choice": "sound_the_ford"
+    },
+    {
+      "choice": "wade",
+      "outcome": "success"
+    },
+    {
+      "choice": "go:loc:road_north"
+    },
+    {
+      "choice": "go:loc:caravan_camp"
+    },
+    {
+      "choice": "go:loc:stone_bridge"
+    },
+    {
+      "choice": "go:loc:silver_gate"
+    },
+    {
+      "choice": "go:loc:big_chapel"
+    },
+    {
+      "choice": "go:loc:chapel_bell"
+    },
+    {
+      "choice": "open:char:bellringer"
+    },
+    {
+      "choice": "look_man"
+    },
+    {
+      "choice": "ask_duty"
+    },
+    {
+      "choice": "ask_why"
+    },
+    {
+      "choice": "ask_last"
+    },
+    {
+      "choice": "ask_what_happens"
+    },
+    {
+      "choice": "press_ring",
+      "outcome": "success"
+    },
+    {
+      "choice": "back"
+    },
+    {
+      "choice": "go:char:irma"
+    },
+    {
+      "choice": "open:char:irma"
+    }
+  ],
+  "author": "a1",
+  "name": "钟响了一声以后，下楼问伊尔玛",
+  "why": "a19/a17 的钟楼线在下城的回响：常伯敲了一声（bell_rang_alone）以后走到大教堂，伊尔玛听见了。这一条**停在「那一项还在」的那一屏**——证明要给看的人看见被证明的那一项。 ｜ 这条证的是：走到大教堂打开伊尔玛，`irma_heard_bell` 那一项在。 ｜ 回声型：证的是钟响之后伊尔玛菜单里那一项在不在，不到收场。 ｜ **跨家引用（a17）**：第 10 步 go:loc:chapel_bell、第 11 步 open:char:bellringer 都是 a17 的内容；他要改钟楼那些 id/area/菜单之前会先 ref-sweep 并告我。",
+  "expect": "走到大教堂，伊尔玛的菜单里能看到「问他：前些天早上，是不是有一声钟」——**只证它在菜单里，不证点了以后**（点了以后它收起、他真说出那一声，由 `checks/a1-market.mjs` 验）。"
+}

@@ -1,0 +1,157 @@
+{
+  "name": "绳子立起来了，聂五把桌子交给你",
+  "why": "【回声型】这条证的是：第 48 拍绳子立起来以后，走到界碑，麻绳、木桩、过所簿、木箱、聂五都在碑边。（不到收场——不证她过了界）（**这一条走的是「第一次下河就过去了」那一版**：wade 那一步写死 success。要证「容得下判定失败」是另一件事，另记。）",
+  "author": "a5",
+  "seed": 1,
+  "actions": [
+    {
+      "choice": "go:loc:liudu_shallow"
+    },
+    {
+      "choice": "open:loc:liudu_shallow"
+    },
+    {
+      "choice": "sound_the_ford"
+    },
+    {
+      "choice": "wade",
+      "outcome": "success"
+    },
+    {
+      "choice": "go:loc:road_north"
+    },
+    {
+      "choice": "go:loc:caravan_camp"
+    },
+    {
+      "choice": "open:char:barto"
+    },
+    {
+      "choice": "ask_stop"
+    },
+    {
+      "choice": "back"
+    },
+    {
+      "choice": "go:loc:stone_bridge"
+    },
+    {
+      "choice": "go:loc:silver_gate"
+    },
+    {
+      "choice": "go:loc:west_road"
+    },
+    {
+      "choice": "go:loc:milestone"
+    },
+    {
+      "choice": "go:loc:west_road"
+    },
+    {
+      "choice": "go:loc:milestone"
+    },
+    {
+      "choice": "go:loc:west_road"
+    },
+    {
+      "choice": "go:loc:milestone"
+    },
+    {
+      "choice": "go:loc:west_road"
+    },
+    {
+      "choice": "go:loc:milestone"
+    },
+    {
+      "choice": "go:loc:west_road"
+    },
+    {
+      "choice": "go:loc:milestone"
+    },
+    {
+      "choice": "go:loc:west_road"
+    },
+    {
+      "choice": "go:loc:milestone"
+    },
+    {
+      "choice": "go:loc:west_road"
+    },
+    {
+      "choice": "go:loc:milestone"
+    },
+    {
+      "choice": "go:loc:west_road"
+    },
+    {
+      "choice": "go:loc:milestone"
+    },
+    {
+      "choice": "go:loc:west_road"
+    },
+    {
+      "choice": "go:loc:milestone"
+    },
+    {
+      "choice": "go:loc:west_road"
+    },
+    {
+      "choice": "go:loc:milestone"
+    },
+    {
+      "choice": "go:loc:west_road"
+    },
+    {
+      "choice": "go:loc:milestone"
+    },
+    {
+      "choice": "go:loc:west_road"
+    },
+    {
+      "choice": "go:loc:milestone"
+    },
+    {
+      "choice": "go:loc:west_road"
+    },
+    {
+      "choice": "go:loc:milestone"
+    },
+    {
+      "choice": "go:loc:west_road"
+    },
+    {
+      "choice": "go:loc:milestone"
+    },
+    {
+      "choice": "go:loc:west_road"
+    },
+    {
+      "choice": "go:loc:milestone"
+    },
+    {
+      "choice": "go:loc:west_road"
+    },
+    {
+      "choice": "go:loc:milestone"
+    },
+    {
+      "choice": "go:loc:west_road"
+    },
+    {
+      "choice": "go:loc:milestone"
+    },
+    {
+      "choice": "go:loc:west_road"
+    },
+    {
+      "choice": "go:loc:milestone"
+    },
+    {
+      "choice": "go:loc:west_road"
+    },
+    {
+      "choice": "go:loc:milestone"
+    }
+  ],
+  "expect": "玩家站在界碑前，聂五和阿桑都在这一屏；west_toll_stands 与 sang_stopped 成立，车还在西关·驿道（这一局没修车）。打开聂五的菜单就有「替他看一会儿桌子」。"
+}

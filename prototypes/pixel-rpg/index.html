@@ -1,0 +1,440 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>柳渡 · 灰水与银冠</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="app">
+  <!-- 左侧：俯视角像素地图舞台 -->
+  <section id="stage-pane" aria-label="游戏舞台">
+    <canvas id="world"></canvas>
+
+    <!-- 左上角区域、当前位置、天气与阶段标识 -->
+    <div id="stage-hud">
+      <div class="loc-pill">
+        <span id="hud-space" class="space-tag outdoor">室外</span>
+        <span id="hud-area">柳渡</span>
+        <span class="sep">·</span>
+        <strong id="hud-place">……</strong>
+      </div>
+      <span id="hud-weather" class="weather-pill" title="当前天色与气象">🌧 细雨</span>
+      <button id="hud-stage" class="stage-tag" type="button" title="点击查看眼下风声与关键信息"></button>
+    </div>
+
+    <!-- 右上角：声音、雨幕、视野缩放与设置工具 -->
+    <div id="stage-controls">
+      <div class="ctrl-group">
+        <button id="btn-audio" class="ctrl-btn on" type="button" title="开关声音与环境音" aria-label="开关声音">🔊</button>
+        <button id="btn-rain" class="ctrl-btn on" type="button" title="切换细雨显示">雨</button>
+        <button id="btn-zoom-out" class="ctrl-btn" type="button" title="缩小视野">−</button>
+        <span id="zoom-label">3×</span>
+        <button id="btn-zoom-in" class="ctrl-btn" type="button" title="放大视野">+</button>
+        <button id="btn-settings" class="ctrl-btn" type="button" title="设置与按键说明" aria-label="设置与按键说明">⚙</button>
+      </div>
+    </div>
+
+    <!-- 章节幕布横幅（推进主线五阶段时淡入呈现） -->
+    <div id="chapter-banner" class="stage-banner chapter-banner" hidden aria-live="polite">
+      <div class="chapter-rule"></div>
+      <div id="chapter-act" class="chapter-act">第一幕</div>
+      <div id="chapter-title" class="chapter-title">听说</div>
+      <div id="chapter-sub" class="chapter-sub"></div>
+      <div class="chapter-rule"></div>
+    </div>
+
+    <!-- 区域抵达缎带（跨大区或初抵地标时轻提示） -->
+    <div id="location-ribbon" class="stage-banner location-ribbon" hidden aria-live="polite">
+      <span id="loc-ribbon-kicker" class="loc-ribbon-kicker">抵达</span>
+      <strong id="loc-ribbon-name" class="loc-ribbon-name">柳渡</strong>
+      <span id="loc-ribbon-sub" class="loc-ribbon-sub"></span>
+    </div>
+
+    <!-- 右下角：实时像素小地图（点击或按 M 展开大地图） -->
+    <button id="minimap-box" type="button" title="点击展开大地图 (M)" aria-label="展开大地图">
+      <canvas id="minimap" width="184" height="126"></canvas>
+      <div class="minimap-foot">
+        <span id="minimap-name">柳渡</span>
+        <span class="minimap-act">大地图 <kbd>M</kbd></span>
+      </div>
+    </button>
+
+    <!-- 轻引导条（完成或关闭后自动淡出） -->
+    <div id="coach-bar" hidden>
+      <span class="coach-step" id="coach-step">指引</span>
+      <span class="coach-text" id="coach-text"></span>
+      <button id="coach-close" type="button" title="关闭引导">×</button>
+    </div>
+
+    <!-- 左下角极简操作提示 -->
+    <div id="stage-hint">
+      <span><kbd>WASD</kbd> / 点地面 走动</span>
+      <span><kbd>E</kbd> / 点人或门 交互</span>
+      <span><kbd>B</kbd> 背包 · <kbd>M</kbd> 地图</span>
+      <span><kbd>1–9</kbd> 选 · <kbd>Esc</kbd> 退</span>
+    </div>
+
+    <!-- 推门进出室内/切区时的柔暗转场幕布 -->
+    <div id="area-flash"></div>
+  </section>
+
+  <!-- 右侧：四页签常驻菜单（故事 / 背包 / 信息 / 自己） -->
+  <aside id="chronicle-pane" aria-label="叙事与菜单">
+    <header id="panel-head">
+      <div id="quick-stats">
+        <div class="qs-hp" title="生命"><span class="qs-lbl">命</span><span id="qs-hearts"></span></div>
+        <div class="qs-coins" title="铜钱"><span class="qs-lbl">钱</span><strong id="qs-coins">0</strong><small>文</small></div>
+        <div id="qs-attrs" class="qs-attrs"></div>
+      </div>
+      <nav class="tabs" role="tablist">
+        <button data-tab="story" class="on" role="tab" aria-selected="true">故事</button>
+        <button data-tab="bag" id="tab-btn-bag" role="tab" aria-selected="false" title="快捷键 B / I">背包<span id="bag-count" class="tab-badge empty">0</span></button>
+        <button data-tab="info" id="tab-btn-info" role="tab" aria-selected="false">信息<span id="info-count" class="tab-badge empty">0</span></button>
+        <button data-tab="me" role="tab" aria-selected="false">自己</button>
+      </nav>
+    </header>
+
+    <!-- 页签 1：故事流 + 底部常驻交互选项坞 -->
+    <div id="tab-story" class="tab-pane on">
+      <div id="log" aria-live="polite"></div>
+      <section id="action-dock">
+        <div id="dock-head">
+          <img id="dock-avatar" alt="" hidden>
+          <div class="dock-head-text">
+            <div id="dock-title">四周</div>
+            <div id="dock-sub"></div>
+          </div>
+          <button id="dock-back" class="mini-btn" type="button" hidden><kbd>Esc</kbd> 返回</button>
+        </div>
+        <div id="dock-body"></div>
+      </section>
+    </div>
+
+    <!-- 页签 2：背包（右侧内嵌 4x4 像素格子 + 物品检视与情境使用） -->
+    <div id="tab-bag" class="tab-pane scroll-pane">
+      <div class="bag-top-bar">
+        <span id="bag-slot-summary" class="bag-summary">0 / 16 格</span>
+        <span class="bag-coins-pill">随身铜钱 <strong id="bag-coins">0</strong> 文</span>
+      </div>
+      <div id="bag-grid" class="inv-grid" role="listbox" aria-label="背包格子"></div>
+      <div id="bag-inspector" class="inv-inspector"></div>
+    </div>
+
+    <!-- 页签 3：信息（眼下风声 + 人物志入口 + 关键线索与手记） -->
+    <div id="tab-info" class="tab-pane scroll-pane">
+      <div id="stage-lead" class="stage-lead"></div>
+
+      <button id="btn-open-dossier" class="dossier-entry-btn" type="button">
+        <span class="dossier-entry-left">
+          <span class="dossier-entry-icon">📖</span>
+          <span>
+            <strong>人物志</strong>
+            <small id="dossier-entry-sub">查看一路遇见的面孔、行踪与打听来的话</small>
+          </span>
+        </span>
+        <span class="dossier-entry-right">
+          <span id="dossier-count" class="dossier-count-pill">0 人</span>
+          <span class="dossier-arrow">▸</span>
+        </span>
+      </button>
+
+      <div class="info-bar">
+        <input id="info-filter" type="search" placeholder="筛选关键线索、人名、地点或话头…">
+        <div class="info-filter-row">
+          <div id="info-filter-tabs" class="pill-switch" role="group" aria-label="线索分类">
+            <button type="button" data-ifilter="all" class="on">全部</button>
+            <button type="button" data-ifilter="clue">关键线索</button>
+            <button type="button" data-ifilter="manual">手记</button>
+          </div>
+          <select id="info-region-select" class="mini-select" aria-label="按区域筛选线索">
+            <option value="">全部区域</option>
+          </select>
+        </div>
+        <div class="info-sub">影响后续的关键线索会自动收录；故事栏里任意段落也可点 📌 手动记下。</div>
+      </div>
+      <div id="info-list"></div>
+    </div>
+
+    <!-- 页签 4：自己（身世状态、天色气象、属性、名声印象与交情） -->
+    <div id="tab-me" class="tab-pane scroll-pane">
+      <div id="me-env"></div>
+      <div id="me-stats"></div>
+      <div id="me-traits"></div>
+      <div id="me-trust"></div>
+    </div>
+
+    <footer id="panel-foot">
+      <button id="btn-saves" type="button" title="打开存档位与有序重放管理">存档</button>
+      <button id="btn-export" type="button" title="下载按顺序保存的操作记录，供重放与恢复">导出记录</button>
+      <button id="btn-restart" type="button">重新开始</button>
+    </footer>
+  </aside>
+</div>
+
+<!-- 大地图界面（点击右下角小地图或按 M 展开） -->
+<div id="worldmap-modal" class="modal" hidden>
+  <div class="bigmap-window" role="dialog" aria-label="地图">
+    <header class="bigmap-head">
+      <div class="bigmap-title-wrap">
+        <h2 id="bigmap-title">柳渡 · 区域地图</h2>
+        <div id="bigmap-sub" class="bigmap-sub"></div>
+      </div>
+      <div class="bigmap-tools">
+        <div class="seg-switch">
+          <button id="bm-mode-area" class="on" type="button">本区地图</button>
+          <button id="bm-mode-world" type="button">世界路网</button>
+        </div>
+        <button id="btn-map-close" class="mini-btn" type="button"><kbd>Esc</kbd> 关闭</button>
+      </div>
+    </header>
+    <div class="bigmap-body">
+      <div id="bm-area-wrap" class="bm-canvas-wrap">
+        <canvas id="bigmap-canvas"></canvas>
+        <div id="bm-pins" class="bm-pins"></div>
+      </div>
+      <div id="bm-world-wrap" class="bm-world-wrap" hidden>
+        <svg id="bigmap-world-svg" viewBox="-310 -210 620 420" aria-label="世界路网"></svg>
+      </div>
+      <aside id="bm-side" class="bm-side"></aside>
+    </div>
+  </div>
+</div>
+
+<!-- 开场标题与前情序幕 -->
+<div id="prologue-modal" class="modal prologue-backdrop" hidden>
+  <div class="prologue-card" role="dialog" aria-label="序幕与启程">
+    <div class="prologue-kicker">灰水河畔 · 银冠王城</div>
+    <h1 class="prologue-title">连绵秋雨里的旅人</h1>
+    <div class="prologue-lines">
+      <p>收获节的夜里起，雨下了一个多月。不大，也不停。</p>
+      <p>王城银冠城对外称国王在养病，却迟迟不见露面。税吏不来了，商路乱了，林子与沼泽里的东西越来越敢靠近人烟。人人都在猜，没人知道实情。</p>
+      <p class="prologue-accent">你只是个路过的旅人，眼下正沿着<strong>灰水官道</strong>往边境渡口小村<strong>柳渡</strong>走。先去前面破茶棚避避雨，还是直接进村，全凭你拿主意。</p>
+    </div>
+
+    <!-- 若存在上次自动存档，直接提供继续上次旅程入口 -->
+    <div id="prologue-resume-wrap" class="prologue-resume-box" hidden>
+      <div class="prologue-resume-meta">
+        <div class="prologue-resume-label">上次尚未走完的旅程</div>
+        <div id="prologue-resume-desc" class="prologue-resume-desc"></div>
+      </div>
+      <div class="prologue-resume-btns">
+        <button id="btn-prologue-resume" class="prologue-resume-btn" type="button">继续上次旅程 <kbd>Enter</kbd></button>
+        <button id="btn-prologue-saves" class="mini-btn" type="button">存档位 / 导入</button>
+      </div>
+    </div>
+
+    <div class="prologue-controls">
+      <span><kbd>WASD</kbd> / 点地面 走动</span>
+      <span><kbd>E</kbd> / 点人或门 交互</span>
+      <span><kbd>1–9</kbd> 选选项</span>
+      <span><kbd>B</kbd> 背包</span>
+      <span><kbd>M</kbd> 大地图</span>
+    </div>
+    <div class="prologue-actions">
+      <div class="prologue-actions-left">
+        <button id="btn-prologue-skip" class="prologue-skip" type="button">直接进柳渡</button>
+        <button id="btn-prologue-manage" class="prologue-skip" type="button">存档与重放</button>
+      </div>
+      <button id="btn-prologue-enter" class="prologue-enter" type="button">踏上官道（新手引子）</button>
+    </div>
+  </div>
+</div>
+
+<!-- 兼容保留的旧续玩弹窗（默认走统一序幕卡片） -->
+<div id="gate" class="modal" hidden>
+  <div class="modal-card">
+    <h2>上次的旅程还没走完</h2>
+    <p>已按顺序保存了你先前的选择，可以从上次停下的地方继续，或重新踏上旅途。</p>
+    <div class="modal-actions">
+      <button id="btn-resume" class="primary" type="button">继续上次旅程</button>
+      <button id="btn-fresh" type="button">重新开始</button>
+    </div>
+  </div>
+</div>
+
+<!-- 独立界面：存档位与有序重放管理器 -->
+<div id="save-modal" class="modal" hidden>
+  <div class="wide-modal-window" role="dialog" aria-label="存档与旅程记录">
+    <header class="modal-head">
+      <div>
+        <h2>存档与旅程记录</h2>
+        <div class="modal-sub">自动存档 + 3 个手动存档位，均按顺序记录所有选择，可随时导出或导入重放恢复</div>
+      </div>
+      <button id="btn-save-close" class="mini-btn" type="button"><kbd>Esc</kbd> 关闭</button>
+    </header>
+    <div class="wide-modal-body save-modal-body">
+      <div id="save-status-msg" class="inline-notice" hidden></div>
+
+      <section class="save-section">
+        <h3 class="sec-title">本地存档位</h3>
+        <div id="save-slots-list" class="save-slots-grid"></div>
+      </section>
+
+      <section class="save-section replay-io-section">
+        <h3 class="sec-title">有序操作记录 · 导出与导入重放</h3>
+        <p class="replay-io-hint">导出文件只保存随机种子、有序操作序列、随身小物与手记；导入任意记录文件即可按原顺序重放并恢复至对应局面。</p>
+        <div class="replay-io-actions">
+          <button id="btn-save-export" class="opt-btn primary compact-btn" type="button">⬇ 导出当前旅程记录 (JSON)</button>
+          <button id="btn-save-import-file" class="opt-btn compact-btn" type="button">📂 从 JSON 文件导入并重放</button>
+          <button id="btn-save-import-toggle" class="opt-btn compact-btn" type="button">📋 粘贴 JSON 记录重放</button>
+          <input id="save-import-input" type="file" accept=".json,application/json" hidden>
+        </div>
+        <div id="save-import-paste-box" class="paste-import-box" hidden>
+          <textarea id="save-import-textarea" rows="5" placeholder='粘贴包含 {"seed": 1, "actions": [...]} 的旅程记录 JSON…'></textarea>
+          <div class="paste-import-foot">
+            <button id="btn-save-import-run" class="prologue-enter compact-enter" type="button">开始按序重放并恢复</button>
+          </div>
+        </div>
+      </section>
+    </div>
+  </div>
+</div>
+
+<!-- 独立界面：人物志（Character Dossier） -->
+<div id="dossier-modal" class="modal" hidden>
+  <div class="bigmap-window dossier-window" role="dialog" aria-label="人物志">
+    <header class="bigmap-head">
+      <div class="bigmap-title-wrap">
+        <h2>人物志 · 一路所见</h2>
+        <div id="dossier-sub" class="bigmap-sub">记录沿途结识与风闻之人、最后所见地点、深浅交情与打听来的线索</div>
+      </div>
+      <div class="bigmap-tools">
+        <div id="dossier-filter-tabs" class="seg-switch">
+          <button type="button" data-dfilter="met" class="on">已结识</button>
+          <button type="button" data-dfilter="known">风闻所及</button>
+          <button type="button" data-dfilter="all">全境名录</button>
+        </div>
+        <button id="btn-dossier-close" class="mini-btn" type="button"><kbd>Esc</kbd> 关闭</button>
+      </div>
+    </header>
+    <div class="dossier-toolbar">
+      <input id="dossier-search" type="search" placeholder="搜索人名、地点或传闻…">
+      <select id="dossier-region-select" class="mini-select" aria-label="按区域筛选人物">
+        <option value="">全部区域</option>
+      </select>
+    </div>
+    <div class="dossier-body">
+      <div id="dossier-list" class="dossier-list" role="listbox" aria-label="人物名录"></div>
+      <aside id="dossier-detail" class="dossier-detail"></aside>
+    </div>
+  </div>
+</div>
+
+<!-- 独立界面：设置与按键说明 -->
+<div id="settings-modal" class="modal" hidden>
+  <div class="wide-modal-window settings-window" role="dialog" aria-label="设置与操作说明">
+    <header class="modal-head">
+      <div>
+        <h2>设置与操作说明</h2>
+        <div class="modal-sub">音频、演出节奏、画面缩放与常用快捷键（偏好将自动保存）</div>
+      </div>
+      <button id="btn-settings-close" class="mini-btn" type="button"><kbd>Esc</kbd> 关闭</button>
+    </header>
+    <div class="wide-modal-body settings-body">
+      <section class="settings-section">
+        <h3 class="sec-title">声音与环境音</h3>
+        <div class="setting-row">
+          <div class="setting-label">
+            <strong>总开关</strong>
+            <small>开启或静音全部音效与环境音（雨声、室内炉火、对话声效）</small>
+          </div>
+          <button id="set-audio-mute" class="seg-toggle on" type="button">声音已开</button>
+        </div>
+        <div class="setting-row">
+          <div class="setting-label">
+            <strong>音效音量</strong>
+            <small>脚步、对话发声、掷骰、线索与物品提示</small>
+          </div>
+          <div class="slider-wrap">
+            <input id="set-sfx-vol" type="range" min="0" max="100" value="75">
+            <span id="set-sfx-vol-val" class="slider-val">75%</span>
+          </div>
+        </div>
+        <div class="setting-row">
+          <div class="setting-label">
+            <strong>环境音音量</strong>
+            <small>秋雨、风声、室内炉火与城堡回响</small>
+          </div>
+          <div class="slider-wrap">
+            <input id="set-amb-vol" type="range" min="0" max="100" value="55">
+            <span id="set-amb-vol-val" class="slider-val">55%</span>
+          </div>
+        </div>
+      </section>
+
+      <section class="settings-section">
+        <h3 class="sec-title">舞台演出与画面</h3>
+        <div class="setting-row">
+          <div class="setting-label">
+            <strong>演出节奏</strong>
+            <small>调整对话气泡、掷骰、章节横幅与镜头停顿的快慢</small>
+          </div>
+          <div id="set-stage-speed" class="seg-switch">
+            <button type="button" data-speed="normal" class="on">标准演出</button>
+            <button type="button" data-speed="fast">明快演出</button>
+            <button type="button" data-speed="minimal">精简模式</button>
+          </div>
+        </div>
+        <div class="setting-row">
+          <div class="setting-label">
+            <strong>像素缩放</strong>
+            <small>严格整数倍缩放，保持像素边缘锐利</small>
+          </div>
+          <div id="set-zoom-group" class="seg-switch">
+            <button type="button" data-zoom="2">2×</button>
+            <button type="button" data-zoom="3" class="on">3×</button>
+            <button type="button" data-zoom="4">4×</button>
+          </div>
+        </div>
+        <div class="setting-row">
+          <div class="setting-label">
+            <strong>室外雨丝显示</strong>
+            <small>切换像素细雨粒子效果</small>
+          </div>
+          <button id="set-rain-toggle" class="seg-toggle on" type="button">显示雨丝</button>
+        </div>
+      </section>
+
+      <section class="settings-section">
+        <h3 class="sec-title">键盘快捷键</h3>
+        <div class="shortcut-grid">
+          <div class="shortcut-item"><span class="shortcut-keys"><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> / <kbd>↑</kbd><kbd>↓</kbd><kbd>←</kbd><kbd>→</kbd></span><span>在地图上自由走动</span></div>
+          <div class="shortcut-item"><span class="shortcut-keys"><kbd>E</kbd> / <kbd>Space</kbd> / <kbd>Enter</kbd></span><span>与身旁人物或房门交互 / 跳过演出</span></div>
+          <div class="shortcut-item"><span class="shortcut-keys"><kbd>1</kbd> – <kbd>9</kbd></span><span>快速点选下方故事选项</span></div>
+          <div class="shortcut-item"><span class="shortcut-keys"><kbd>B</kbd> / <kbd>I</kbd></span><span>打开或切回随身背包</span></div>
+          <div class="shortcut-item"><span class="shortcut-keys"><kbd>M</kbd></span><span>展开 / 收起大地图与世界路网</span></div>
+          <div class="shortcut-item"><span class="shortcut-keys"><kbd>Esc</kbd></span><span>退回上一层菜单 / 关闭当前弹窗</span></div>
+        </div>
+      </section>
+    </div>
+  </div>
+</div>
+
+<!-- 独立界面：终幕剧场（Ending Theater） -->
+<div id="ending-modal" class="modal ending-backdrop" hidden>
+  <div class="ending-theater" role="dialog" aria-label="终幕剧场">
+    <div class="ending-header">
+      <div id="ending-banner" class="ending-mood-banner">终幕 · 尘埃落定</div>
+      <h2 id="ending-title" class="ending-title"></h2>
+      <div id="ending-subtitle" class="ending-subtitle"></div>
+    </div>
+    <div class="ending-scroll">
+      <div id="ending-desc" class="ending-epilogue"></div>
+      <div id="ending-recap" class="ending-recap"></div>
+    </div>
+    <div class="ending-actions">
+      <div class="ending-actions-left">
+        <button id="btn-end-saves" type="button">回溯存档</button>
+        <button id="btn-end-export" type="button">导出旅程记录</button>
+        <button id="btn-end-close" type="button">留在记录里</button>
+      </div>
+      <button id="btn-end-again" class="prologue-enter" type="button">开启新周目</button>
+    </div>
+  </div>
+</div>
+
+<script type="module" src="./game.js"></script>
+</body>
+</html>

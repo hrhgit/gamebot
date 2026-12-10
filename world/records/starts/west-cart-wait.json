@@ -1,0 +1,213 @@
+{
+  "name": "等车来（田里耗到第 24 拍，车把种粮搬走）",
+  "why": "【证明型】证的是「世界自己走」：`rent_warned` 在起点就已经亮了（问过租），而车是**事件**第 24 拍来的——不是哪一步写的。玩家在田里反复点 idle 把时辰推过去，末步停在车走以后（`seed_taken`）。",
+  "author": "a6",
+  "seed": 1,
+  "actions": [
+    {
+      "choice": "go:loc:west_field"
+    },
+    {
+      "choice": "open:char:lao_jian"
+    },
+    {
+      "choice": "grp_field_rent"
+    },
+    {
+      "choice": "ask_this_year"
+    },
+    {
+      "choice": "ask_the_rent"
+    },
+    {
+      "choice": "back"
+    },
+    {
+      "choice": "back"
+    },
+    {
+      "choice": "open:char:lao_jian"
+    },
+    {
+      "choice": "grp_field_rent"
+    },
+    {
+      "choice": "idle_field"
+    },
+    {
+      "choice": "back"
+    },
+    {
+      "choice": "grp_field_rent"
+    },
+    {
+      "choice": "idle_field_again"
+    },
+    {
+      "choice": "back"
+    },
+    {
+      "choice": "grp_field_rent"
+    },
+    {
+      "choice": "idle_field_again"
+    },
+    {
+      "choice": "back"
+    },
+    {
+      "choice": "grp_field_rent"
+    },
+    {
+      "choice": "idle_field_again"
+    },
+    {
+      "choice": "back"
+    },
+    {
+      "choice": "grp_field_rent"
+    },
+    {
+      "choice": "idle_field_again"
+    },
+    {
+      "choice": "back"
+    },
+    {
+      "choice": "grp_field_rent"
+    },
+    {
+      "choice": "idle_field_again"
+    },
+    {
+      "choice": "back"
+    },
+    {
+      "choice": "grp_field_rent"
+    },
+    {
+      "choice": "idle_field_again"
+    },
+    {
+      "choice": "back"
+    },
+    {
+      "choice": "grp_field_rent"
+    },
+    {
+      "choice": "idle_field_again"
+    },
+    {
+      "choice": "back"
+    },
+    {
+      "choice": "grp_field_rent"
+    },
+    {
+      "choice": "idle_field_again"
+    },
+    {
+      "choice": "back"
+    },
+    {
+      "choice": "grp_field_rent"
+    },
+    {
+      "choice": "idle_field_again"
+    },
+    {
+      "choice": "back"
+    },
+    {
+      "choice": "grp_field_rent"
+    },
+    {
+      "choice": "idle_field_again"
+    },
+    {
+      "choice": "back"
+    },
+    {
+      "choice": "grp_field_rent"
+    },
+    {
+      "choice": "idle_field_again"
+    },
+    {
+      "choice": "back"
+    },
+    {
+      "choice": "grp_field_rent"
+    },
+    {
+      "choice": "idle_field_again"
+    },
+    {
+      "choice": "back"
+    },
+    {
+      "choice": "grp_field_rent"
+    },
+    {
+      "choice": "idle_field_again"
+    },
+    {
+      "choice": "back"
+    },
+    {
+      "choice": "grp_field_rent"
+    },
+    {
+      "choice": "idle_field_again"
+    },
+    {
+      "choice": "back"
+    },
+    {
+      "choice": "grp_field_rent"
+    },
+    {
+      "choice": "idle_field_again"
+    },
+    {
+      "choice": "back"
+    },
+    {
+      "choice": "grp_field_rent"
+    },
+    {
+      "choice": "idle_field_again"
+    },
+    {
+      "choice": "back"
+    },
+    {
+      "choice": "grp_field_rent"
+    },
+    {
+      "choice": "idle_field_again"
+    },
+    {
+      "choice": "back"
+    },
+    {
+      "choice": "grp_field_rent"
+    },
+    {
+      "choice": "idle_field_again"
+    },
+    {
+      "choice": "back"
+    },
+    {
+      "choice": "grp_field_rent"
+    },
+    {
+      "choice": "idle_field_again"
+    },
+    {
+      "choice": "back"
+    }
+  ],
+  "expect": "走到车把种粮搬走以后，玩家已经知道 seed_taken 成立了。"
+}

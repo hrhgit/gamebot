@@ -1,0 +1,989 @@
+{
+  "owner": "a17",
+  "entities": [
+    {
+      "id": "char:bellringer",
+      "name": "守钟的常伯",
+      "at": "loc:chapel_bell",
+      "menu": "menu:bellringer",
+      "block": "char:bellringer",
+      "openLabel": "跟那个眼睛老往楼梯口看的老人说话",
+      "goLabel": "上钟楼找那个守钟的老人"
+    },
+    {
+      "id": "item:bell_oil_can",
+      "name": "钟架角上那只油罐",
+      "at": "loc:chapel_bell",
+      "menu": "menu:bell_oil_can",
+      "block": "branch:bell_tower",
+      "shown_when": {
+        "not": {
+          "present": "char:bellringer",
+          "at": "loc:chapel_bell"
+        }
+      },
+      "openLabel": "看钟架角上那只缺了口的油罐",
+      "goLabel": "走到钟架角那只油罐旁边"
+    }
+  ],
+  "menus": [
+    {
+      "id": "menu:bellringer",
+      "block": "char:bellringer",
+      "options": [
+        {
+          "id": "look_man",
+          "label": "打量这个老人",
+          "shown_when": {
+            "not": {
+              "knows": "appearance:char:bellringer",
+              "kind": "thing"
+            }
+          },
+          "changes": [
+            {
+              "now": "bell_man_seen"
+            },
+            {
+              "learn": "appearance:char:bellringer",
+              "kind": "thing"
+            }
+          ],
+          "text": "六十往上，背是从脖子那儿开始驼的。两只手都是灰的，手背上一道一道的油黑嵌在纹路里，洗不掉；手心反倒干净，指节上有一块地方磨得发亮，比别处浅一号。他坐在钟架的一角上，膝头横着一根短棍，棍头缠着旧布。听见有人上来，他没站起来，只把头偏了一点，看你站到哪一级台阶上。\n「上油的。」他说完这两个字，才补上一句，「吊钟舌这根绳，一天抹一遍油。我姓常，叫我常伯就行。」\n他的眼睛又往楼梯口去了一回。没看见人，他低声说了句：「该上来了。」"
+        },
+        {
+          "id": "ask_duty",
+          "label": "问他：这口钟归谁管",
+          "shown_when": {
+            "and": [
+              {
+                "fact": "bell_man_seen"
+              },
+              {
+                "not": {
+                  "fact": "bell_duty_told"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "now": "bell_duty_told"
+            }
+          ],
+          "text": "「归城里管。」他往西边抬了抬下巴，又改了口，「归城里的一个人管。上油是家里的事，我祖父上油，我爹上油，轮到我。敲不是。」\n他把短棍换到另一只手上，「敲要下头递话上来。一句话，四个字——『敲，一夜』，或者『敲，别停』。」\n你等他说递话的人多久来一回，他没接这个，只说：「四十天里，这楼上除了我，没有别人上来过。」"
+        },
+        {
+          "id": "ask_why",
+          "label": "问他：这口钟一个多月没响，是坏了么",
+          "shown_when": {
+            "and": [
+              {
+                "fact": "bell_duty_told"
+              },
+              {
+                "not": {
+                  "fact": "bell_why_told"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "now": "bell_why_told"
+            }
+          ],
+          "text": "「没坏。」他伸手把吊钟舌的那根麻绳拨了一下，绳绷着，没动，「绳子是我系的。那一声敲完，我下来；第二天再上来，就把它系上了。」\n他把手在裤子上擦了擦，「这绳一天硬一点。我一天揉一回，从四十天前揉到今天，照这个揉法，到开春才软得动。软不了，就得解下来拿肩膀去撞。」\n他没看你，「不是钟的事。钟没坏，绳子也没断。是我系的。」"
+        },
+        {
+          "id": "ask_last",
+          "label": "问他：那一声是什么时候敲的",
+          "shown_when": {
+            "and": [
+              {
+                "fact": "bell_why_told"
+              },
+              {
+                "not": {
+                  "fact": "bell_last_told"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "now": "bell_last_told"
+            }
+          ],
+          "text": "「四十天前。半夜。」他说得很慢，「下头递了话上来：敲，一夜，别停。我就敲了一夜。天快亮的时候我想再问一句，梯子上已经没人了。」\n他把短棍横在膝上，「没有人说停。也没有人说接着敲。我没停手，是因为没人叫我停——手一停下来，我就得想下一步该干什么。」他抬眼看你，「天亮了我自己停的。第二天上来，把绳系上了。」"
+        },
+        {
+          "id": "look_rope_down",
+          "label": "顺着钟绳往下看，它通到哪一层",
+          "shown_when": {
+            "and": [
+              {
+                "fact": "bell_why_told"
+              },
+              {
+                "not": {
+                  "fact": "bell_rope_down_seen"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "now": "bell_rope_down_seen"
+            }
+          ],
+          "text": "钟绳从钟舌上垂下去，穿过楼板上那个磨圆的孔，一直下去。孔边磨得发亮，绳子贴着那一圈转了不知多少年，把木头磨出一道槽。\n往下看不见底，只看得见绳在下面一段一段变细，最后消失在一层楼的暗处。绳子上每隔一人高系着一个结——不是装饰，是数着下去的：他在黑里摸到第几个结，就知道自己到哪一级了。"
+        },
+        {
+          "id": "oil_rope",
+          "label": "替他把吊钟舌的那根麻绳抹一遍油（他一个人得揉到开春）",
+          "shown_when": {
+            "and": [
+              {
+                "fact": "bell_duty_told"
+              },
+              {
+                "fact": "bell_why_told"
+              },
+              {
+                "not": {
+                  "fact": "bell_oiled"
+                }
+              },
+              {
+                "not": {
+                  "fact": "bell_oil_failed"
+                }
+              },
+              {
+                "not": {
+                  "fact": "rain_stopped"
+                }
+              }
+            ]
+          },
+          "check": {
+            "attribute": "agility",
+            "difficulty": 8
+          },
+          "outcomes": {
+            "success": {
+              "label": "绳子软下来了",
+              "changes": [
+                {
+                  "now": "bell_oiled"
+                },
+                {
+                  "add": "trust",
+                  "of": "char:bellringer",
+                  "by": 1
+                }
+              ],
+              "text": "他把油罐递给你，自己往后退了一步，让出地方。麻绳有拇指粗，硬得像一根木头。你捏住它一点一点揉，油渗进去，绳身先发热，再一点一点软下来。揉到第五遍，它在梁上晃了半寸。\n「行了。」他说。他伸手拉了拉，绳子跟着动，「这个冬天它不会再硬。」"
+            },
+            "partial": {
+              "label": "揉开一半，掌心先破了",
+              "changes": [
+                {
+                  "now": "bell_oiled"
+                },
+                {
+                  "add": "trust",
+                  "of": "char:bellringer",
+                  "by": 1
+                },
+                {
+                  "add": "health",
+                  "of": "player",
+                  "by": -1
+                }
+              ],
+              "text": "你揉到第三遍，掌心那层皮先磨破了。绳子软了一半，再往上怎么揉都不动，硬的那一截正卡在梁上。\n「行了行了。」他把油罐收走，「一半也够。剩下的我自个儿慢慢来。」他看了看你的手，「去下面水缸边上冲冲，别让它结住。」"
+            },
+            "failure": {
+              "label": "绳上结了一层壳",
+              "changes": [
+                {
+                  "now": "bell_oil_failed"
+                },
+                {
+                  "add": "health",
+                  "of": "player",
+                  "by": -1
+                }
+              ],
+              "text": "你一使劲，绳上那层陈年的灰和油结成的硬壳被搓下来一小片，底下还是硬的，硬得跟搓之前一样。掌心火辣辣的。\n他把你的手拨开：「别弄了。这绳子认手，不认力气。」他把油罐盖上，「我一天揉一点，到开春也就软了。」"
+            }
+          },
+          "block": "branch:bell_tower"
+        },
+        {
+          "id": "look_rope_oiled",
+          "label": "看那段重新揉过的绳",
+          "shown_when": {
+            "and": [
+              {
+                "fact": "bell_oiled"
+              },
+              {
+                "not": {
+                  "fact": "bell_rope_seen"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "now": "bell_rope_seen"
+            }
+          ],
+          "text": "绳子垂在钟舌旁边，颜色比上面那一截深，油吃进去了，摸上去是润的。绳身上留着几道旋上去的纹，是一遍一遍揉出来的。风一过，它会自己晃半寸再停下。"
+        },
+        {
+          "id": "look_rope_oiled_after_offended",
+          "label": "看揉好的绳，等他自己开口",
+          "shown_when": {
+            "and": [
+              {
+                "fact": "bell_oiled"
+              },
+              {
+                "fact": "bell_offended"
+              },
+              {
+                "not": {
+                  "fact": "bell_after_offended_seen"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "now": "bell_after_offended_seen"
+            },
+            {
+              "add": "trust",
+              "of": "char:bellringer",
+              "by": 1
+            }
+          ],
+          "text": "他伸手试了试那截绳，捏住，上下挪了两寸。\n「手是你出的，我记得。」他说得很短，眼睛还看着绳，「话我不改。你要那一声，我这一回不给。」\n他坐回去，把短棍横在膝上，「绳是软了。软的是绳，不是我的话。」"
+        },
+        {
+          "id": "ask_what_happens",
+          "label": "问他：真敲了，会怎么样",
+          "shown_when": {
+            "and": [
+              {
+                "fact": "bell_last_told"
+              },
+              {
+                "not": {
+                  "fact": "bell_would_told"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "now": "bell_would_told"
+            }
+          ],
+          "text": "「响。」他先说一个字，然后才往下，「城里听得见，城外也听得见。四十天没人听见这口钟，忽然响一下——听见的人会想，是不是有人许了话。下头就得有人上来问。」\n他把短棍横回膝上，「我等的这些天，这一下就白等了。我爹那辈传下来的规矩，到我这儿断一回。」他停了停，「这两样我认。你要那一声，我就敲。」"
+        },
+        {
+          "id": "press_ring",
+          "label": "劝他：等不到那句话，你自己敲一下",
+          "shown_when": {
+            "and": [
+              {
+                "fact": "bell_duty_told"
+              },
+              {
+                "fact": "bell_last_told"
+              },
+              {
+                "fact": "bell_would_told"
+              },
+              {
+                "not": {
+                  "fact": "bell_rang_alone"
+                }
+              },
+              {
+                "not": {
+                  "fact": "bell_pressed_no"
+                }
+              },
+              {
+                "not": {
+                  "fact": "bell_offended"
+                }
+              },
+              {
+                "not": {
+                  "fact": "rain_stopped"
+                }
+              }
+            ]
+          },
+          "check": {
+            "attribute": "charm",
+            "difficulty": 9
+          },
+          "outcomes": {
+            "success": {
+              "label": "他自己解开绳，敲了一下",
+              "changes": [
+                {
+                  "now": "bell_rang_alone"
+                },
+                {
+                  "add": "trust",
+                  "of": "char:bellringer",
+                  "by": 1
+                }
+              ],
+              "text": "他看了你很久。然后他站起来，走过去，把系着钟舌的麻绳一圈一圈解开，绕在手上。\n他先拉了一下钟绳。没有响。他又拉了一下，钟舌荡出去，撞在钟壁上——闷，可是很大，从钟口灌下来，把整座塔灌满，又从窗里出去。\n他站着没动，等声音自己散完。「四十天。」他说，「就这一下。」他把绳头绕回柱子上，钟舌没有重新系住。"
+            },
+            "partial": {
+              "label": "手放上去，又收回来",
+              "changes": [
+                {
+                  "now": "bell_pressed_no"
+                },
+                {
+                  "add": "trust",
+                  "of": "char:bellringer",
+                  "by": 1
+                }
+              ],
+              "text": "他把手搭在钟绳上，站了一会儿，又放下来。「你说得对。」他说，「可我这把年纪，不做没话的事。我爹没做过，我祖父也没做过。」\n他坐回去，把短棍重新横在膝上，没有再说别的。雨声在钟口里转了一圈，下去了。"
+            },
+            "failure": {
+              "label": "他问你上去过几回",
+              "changes": [
+                {
+                  "now": "bell_offended"
+                },
+                {
+                  "add": "trust",
+                  "of": "char:bellringer",
+                  "by": -1
+                }
+              ],
+              "text": "「你上去过几回？」他忽然问，不等你答就接下去，「敲钟不是胆子的事。这城里四十天没几个人夜里踏实。我要是敲了，他们就知道有人在敲；敲了没人上来问，那才叫糟。」\n他把短棍往地上一顿，「你们这些人，来了就想让它响。」他不再看你，转过身去理他那一小罐油。"
+            }
+          },
+          "block": "branch:bell_tower"
+        },
+        {
+          "id": "ask_after_toll",
+          "label": "问他：那一响以后，有人上来问过么",
+          "shown_when": {
+            "and": [
+              {
+                "fact": "bell_rang_alone"
+              },
+              {
+                "not": {
+                  "fact": "bell_after_toll_told"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "now": "bell_after_toll_told"
+            }
+          ],
+          "text": "「门房第二天上来过一趟。」他说，「站在梯子口，没上来，问我是不是我敲的。我说是。他站了一会儿，什么也没说，下去了。」\n他把手放在钟绳上，「后来就再没有人上来。绳头我每天绕，绕到今天，还是我一个人绕。」他停了停，「听见了不算数。听见了，得有人上来说一句。」"
+        },
+        {
+          "id": "ask_gate",
+          "label": "问他：那天你去城门问话，问到了什么",
+          "shown_when": {
+            "and": [
+              {
+                "fact": "bell_gate_asked"
+              },
+              {
+                "not": {
+                  "fact": "bell_gate_told"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "now": "bell_gate_told"
+            }
+          ],
+          "text": "「问到了个门房。」他笑了一下，不太好听，「我说我是钟楼上上油的，想问一句下头有没有话。他让我站到雨里等着，等了半个时辰，回来说：没有话。」\n他把手在裤子上擦了擦，「我又问，是没有话，还是没问上去。他说，是没有话。」他坐回去，「那我就不去了。楼梯我一天上一回，城门我不去了。」"
+        },
+        {
+          "id": "ask_after_regent",
+          "label": "问他：换了人以后，这钟楼有人来么",
+          "shown_when": {
+            "and": [
+              {
+                "fact": "regent_sealed"
+              },
+              {
+                "not": {
+                  "fact": "bell_regent_told"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "now": "bell_regent_told"
+            }
+          ],
+          "text": "「来了个当差的。」他说，「不上来，站在梯子口，问我这口钟还响不响。我说不响。他点点头，下去了。」\n他把手在裤子上擦了擦，「换了人，话还是那句话。没有人递上来，我就不敲。」他停了停，「上油照旧。这楼上的油不归谁管。」"
+        },
+        {
+          "id": "stand_quiet",
+          "label": "陪他在钟架边坐一会儿，谁也不说话",
+          "shown_when": {
+            "not": {
+              "fact": "bell_stood"
+            }
+          },
+          "changes": [
+            {
+              "now": "bell_stood"
+            },
+            {
+              "add": "trust",
+              "of": "char:bellringer",
+              "by": 1
+            }
+          ],
+          "text": "钟架上落着一层灰，只有他坐的那一块是干净的。风从钟口进来，钟绳轻轻蹭着柱子，一下，又一下。他也不说话，隔一会儿伸手把绳上的一粒灰弹掉。\n过了一会儿他开口：「坐久了，听得见城里的声音。听得见的时候，反倒不觉得它静。」他没有再说别的。"
+        },
+        {
+          "id": "stand_quiet_again",
+          "label": "继续坐着，等他自己开口",
+          "shown_when": {
+            "and": [
+              {
+                "fact": "bell_stood"
+              },
+              {
+                "not": {
+                  "fact": "bell_stood_twice"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "now": "bell_stood_twice"
+            },
+            {
+              "add": "trust",
+              "of": "char:bellringer",
+              "by": 1
+            }
+          ],
+          "text": "又坐了一会儿。风把钟绳吹得蹭柱子，蹭一下，停一下。\n「我爹那辈，递话的人换过三茬。」他说得很轻，「换一茬，少一句话。到我这茬，一年能有一句。」\n他偏过头看你，「我知道不会有人来。你别想着替我去要那句话——你要是去了，回来别跟我说『没有话』。那个我自己知道。」"
+        },
+        {
+          "id": "ask_oil_who",
+          "label": "问他：这楼上的油，是谁拎上来的",
+          "shown_when": {
+            "and": [
+              {
+                "fact": "bell_why_told"
+              },
+              {
+                "not": {
+                  "fact": "bell_oil_who_told"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "now": "bell_oil_who_told"
+            }
+          ],
+          "text": "「我拎。」他说，「一罐油三十来斤，我拎了四十年。」\n他指了指墙角那只缺口的罐，「从下头拎上来，一趟一层，中间歇两回。头二十年是给我爹打下手，后二十年我一个人。」\n他停了停，「这楼上的事，就这一件是我自己的。绳是钟上的，钟是城里的，油是我拎的。」"
+        },
+        {
+          "id": "ask_his_wish",
+          "label": "问他：要是能开口要一样东西，你要什么",
+          "shown_when": {
+            "and": [
+              {
+                "compare": "trust",
+                "of": "char:bellringer",
+                "op": ">=",
+                "to": 2
+              },
+              {
+                "not": {
+                  "fact": "bell_wish_told"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "now": "bell_wish_told"
+            }
+          ],
+          "text": "「一句话。」答得很快，像早就想好了，「不是给我的，是给下头那些人的——要敲就说敲，不敲就说不敲。别让人在楼上等。」\n他把短棍放下，「我这三年上油，一句回话没得过。你今天上来，我才说了这么多。」他想了想，改口，「你要真能替我带一句，就带这一句：绳还在这儿。」"
+        },
+        {
+          "id": "look_the_bell_rope_again",
+          "label": "再看看那根绳——它还是那么硬",
+          "shown_when": {
+            "not": {
+              "fact": "bell_rang_alone"
+            }
+          },
+          "changes": [],
+          "text": "绳从钟舌上垂下来，绕过柱脚，绷得很直。你伸手碰了一下，硬的，像一根没煮过的皮带。\n他没有抬头。"
+        },
+        {
+          "id": "look_the_bell_rope_again_twice",
+          "label": "再看看那根绳——它还是那么硬",
+          "shown_when": {
+            "fact": "bell_rang_alone"
+          },
+          "changes": [],
+          "text": "绳又绕回柱子上了，而绕法不一样——绳头压在里面，外面看不见。\n他伸手在绳上蹭了一下，把手指在裤子上擦了。"
+        }
+      ]
+    },
+    {
+      "id": "menu:bell_oil_can",
+      "block": "branch:bell_tower",
+      "options": [
+        {
+          "id": "look_oil_can_alone",
+          "label": "看他不在时，钟架角上留下的东西",
+          "shown_when": {
+            "not": {
+              "fact": "bell_can_seen"
+            }
+          },
+          "changes": [
+            {
+              "now": "bell_can_seen"
+            }
+          ],
+          "text": "油罐搁在钟架角上，缺了一块口，罐口蒙着一层油泥，结成了壳。罐底压着一块叠了两折的旧布，布角补过一块——补的那块颜色深一号，针脚是歪的，走的是斜线。布是干的，油罐却是温的：他刚下去不久。\n钟绳的绳头绕在柱子上，绕得很整齐，一圈压一圈，最后一圈往绳身底下塞了进去。"
+        },
+        {
+          "id": "look_oil_can_cold",
+          "label": "摸一摸那只油罐",
+          "shown_when": {
+            "and": [
+              {
+                "fact": "bell_can_seen"
+              },
+              {
+                "not": {
+                  "fact": "bell_can_cold_seen"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "now": "bell_can_cold_seen"
+            }
+          ],
+          "text": "罐子是凉的。罐底那块布也凉了，边角硬。他走了一阵子了——不会马上回来。\n楼梯下面很静。这楼上平时总有一样东西在响：风过钟口，或者绳蹭柱子。这会儿两样都没有，静到能听见自己踩在灰上的声音。"
+        },
+        {
+          "id": "look_oil_can_again",
+          "label": "再看看钟架角上那一角",
+          "shown_when": {
+            "not": {
+              "fact": "bell_rang_alone"
+            }
+          },
+          "changes": [],
+          "text": "罐口那层油泥壳上有一道新的划痕，斜的，像被什么蹭过。\n罐底那块布还是叠着两折，补的那块颜色深一号。风从钟口进来，布角掀了一下，又落回去。"
+        },
+        {
+          "id": "look_oil_can_again_rung",
+          "label": "再看看钟架角上那一角",
+          "shown_when": {
+            "fact": "bell_rang_alone"
+          },
+          "changes": [],
+          "text": "油罐挪了半尺，往柱子那边靠了靠。罐口那层壳裂开一道口子，边上补过——补的那块油泥颜色更深，还没干透。\n布换过了，这块是整的，没有补丁。"
+        }
+      ]
+    }
+  ],
+  "events": [
+    {
+      "id": "a17_bell_keeper_goes_down",
+      "character": "char:bellringer",
+      "at": 19,
+      "every": 24,
+      "block": "char:bellringer",
+      "if": [
+        {
+          "present": "char:bellringer",
+          "at": "loc:chapel_bell"
+        },
+        {
+          "not": {
+            "fact": "rain_stopped"
+          }
+        }
+      ],
+      "then": [
+        {
+          "move": "char:bellringer",
+          "to": "loc:big_chapel"
+        }
+      ],
+      "text_at": "loc:chapel_bell",
+      "text": "他从钟架上下来，把短棍别在腰后，一级一级下去。走到梯子口又回来一趟，把钟绳的绳头往柱子上绕了一道，才真的下去。楼下传来门轴的一声。"
+    },
+    {
+      "id": "a17_bell_keeper_comes_up",
+      "character": "char:bellringer",
+      "at": 23,
+      "every": 24,
+      "block": "char:bellringer",
+      "if": [
+        {
+          "not": {
+            "present": "char:bellringer",
+            "at": "loc:chapel_bell"
+          }
+        }
+      ],
+      "then": [
+        {
+          "move": "char:bellringer",
+          "to": "loc:chapel_bell"
+        }
+      ],
+      "text_at": "loc:chapel_bell",
+      "text": "楼梯上有脚步上来，不快，一级一级，中间在第十几级上停了一下。他上来，把油罐搁回钟架角上，坐回原来那块干净的地方。"
+    },
+    {
+      "id": "a17_bell_keeper_goes_to_gate",
+      "character": "char:bellringer",
+      "at": 33,
+      "block": "char:bellringer",
+      "if": [
+        {
+          "not": {
+            "fact": "bell_gate_asked"
+          }
+        },
+        {
+          "not": {
+            "fact": "rain_stopped"
+          }
+        }
+      ],
+      "then": [
+        {
+          "now": "bell_gate_asked"
+        },
+        {
+          "move": "char:bellringer",
+          "to": "loc:silver_gate"
+        }
+      ],
+      "text_at": "loc:chapel_bell",
+      "text": "他把油罐放下，把短棍也放下，理了理衣襟，下去了。这一趟他没有回来拿东西——钟绳的绳头就散在柱子上，没绕。"
+    },
+    {
+      "id": "a17_bell_keeper_back_from_gate",
+      "character": "char:bellringer",
+      "at": 35,
+      "block": "char:bellringer",
+      "if": [
+        {
+          "fact": "bell_gate_asked"
+        },
+        {
+          "not": {
+            "present": "char:bellringer",
+            "at": "loc:chapel_bell"
+          }
+        },
+        {
+          "not": {
+            "fact": "rain_stopped"
+          }
+        }
+      ],
+      "then": [
+        {
+          "move": "char:bellringer",
+          "to": "loc:chapel_bell"
+        }
+      ],
+      "text_at": "loc:chapel_bell",
+      "text": "他上来的时候袖子湿了半截，鞋上全是泥，不像是走城门那段石板路走出来的。他在梯子口站了一下，才坐回钟架上，什么也没说。"
+    },
+    {
+      "id": "a17_bell_keeper_back_for_rain",
+      "character": "char:bellringer",
+      "at": 0,
+      "every": 1,
+      "block": "char:bellringer",
+      "if": [
+        {
+          "fact": "rain_stopped"
+        },
+        {
+          "not": {
+            "present": "char:bellringer",
+            "at": "loc:chapel_bell"
+          }
+        }
+      ],
+      "then": [
+        {
+          "move": "char:bellringer",
+          "to": "loc:chapel_bell"
+        }
+      ]
+    }
+  ],
+  "rules": [
+    {
+      "id": "a17_bell_after_rain_rang",
+      "who": "char:bellringer",
+      "block": "char:bellringer",
+      "when": {
+        "tick": true
+      },
+      "if": [
+        {
+          "present": "char:bellringer",
+          "at": "loc:chapel_bell"
+        },
+        {
+          "present": "player",
+          "at": "loc:chapel_bell"
+        },
+        {
+          "fact": "rain_stopped"
+        },
+        {
+          "fact": "bell_rang_alone"
+        },
+        {
+          "not": {
+            "fact": "bell_rain_told"
+          }
+        }
+      ],
+      "then": [
+        {
+          "say": "{tell: is(char:bellringer, role:keeper)}",
+          "to": "player",
+          "text": "他坐在钟架角上，衣服是新换的，袖口还是干净的，眼睛底下发青。\n「雨停的时候我还在楼上。」他说，「绳早就解开了，我拉第一下它就荡出去。后来一响一响，敲到看不见自己的手。」他把钟绳理了理，「刚才还有人在底下听。站了一会儿，走了。」\n他把手收进袖子里，「没有话，也没有人。后来我想，雨都停了，还等谁说。」",
+          "changes": [
+            {
+              "now": "bell_rain_told"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "a17_bell_after_rain_oiled",
+      "who": "char:bellringer",
+      "block": "char:bellringer",
+      "when": {
+        "tick": true
+      },
+      "if": [
+        {
+          "present": "char:bellringer",
+          "at": "loc:chapel_bell"
+        },
+        {
+          "present": "player",
+          "at": "loc:chapel_bell"
+        },
+        {
+          "fact": "rain_stopped"
+        },
+        {
+          "fact": "bell_oiled"
+        },
+        {
+          "not": {
+            "fact": "bell_rang_alone"
+          }
+        },
+        {
+          "not": {
+            "fact": "bell_rain_told"
+          }
+        }
+      ],
+      "then": [
+        {
+          "say": "{tell: is(char:bellringer, role:keeper)}",
+          "to": "player",
+          "text": "「雨停的时候我正在楼上揉绳。」他说，声音是哑的，「绳子软，我一个人扯得动。雨一停我就开始敲。」\n他试着把右胳膊抬到肩上，抬到一半停住，「敲到天黑，手抬不起来。值。」他把胳膊放下，「你那几遍油，揉在正地方。」",
+          "changes": [
+            {
+              "now": "bell_rain_told"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "a17_bell_after_rain_stiff",
+      "who": "char:bellringer",
+      "block": "char:bellringer",
+      "when": {
+        "tick": true
+      },
+      "if": [
+        {
+          "present": "char:bellringer",
+          "at": "loc:chapel_bell"
+        },
+        {
+          "present": "player",
+          "at": "loc:chapel_bell"
+        },
+        {
+          "fact": "rain_stopped"
+        },
+        {
+          "fact": "bell_oil_failed"
+        },
+        {
+          "not": {
+            "fact": "bell_rang_alone"
+          }
+        },
+        {
+          "not": {
+            "fact": "bell_rain_told"
+          }
+        }
+      ],
+      "then": [
+        {
+          "say": "{tell: is(char:bellringer, role:keeper)}",
+          "to": "player",
+          "text": "「绳硬。」他说，「我拿肩膀去撞钟舌，撞一下，回来再撞。撞到后来耳朵里什么都听不见了，才知道自己还在撞。」\n他把右手翻过来给你看，虎口上裂着一道口子，边上结了黑痂。「雨停的那半天，城里都听见了。」他把手收回去，「就是费了我一把老骨头。」",
+          "changes": [
+            {
+              "now": "bell_rain_told"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "a17_bell_after_rain_alone",
+      "who": "char:bellringer",
+      "block": "char:bellringer",
+      "when": {
+        "tick": true
+      },
+      "if": [
+        {
+          "present": "char:bellringer",
+          "at": "loc:chapel_bell"
+        },
+        {
+          "present": "player",
+          "at": "loc:chapel_bell"
+        },
+        {
+          "fact": "rain_stopped"
+        },
+        {
+          "not": {
+            "fact": "bell_oiled"
+          }
+        },
+        {
+          "not": {
+            "fact": "bell_oil_failed"
+          }
+        },
+        {
+          "not": {
+            "fact": "bell_rang_alone"
+          }
+        },
+        {
+          "not": {
+            "fact": "bell_rain_told"
+          }
+        }
+      ],
+      "then": [
+        {
+          "say": "{tell: is(char:bellringer, role:keeper)}",
+          "to": "player",
+          "text": "「雨说停就停了。」他说，「我还在楼上揉那根绳。等我把它扯动，日头已经偏西了。」\n他把手放在钟绳上，绳还横在梁上，钟舌没有系回去，「敲了半日。这楼上的钟，四十天里就今天一天是自己的。」",
+          "changes": [
+            {
+              "now": "bell_rain_told"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "blocks": [
+    {
+      "id": "char:bellringer",
+      "kind": "character",
+      "owner": "a17",
+      "title": "守钟的常伯：上油是家里的事，敲钟不是"
+    },
+    {
+      "id": "branch:bell_tower",
+      "kind": "branch",
+      "owner": "a17",
+      "title": "钟楼上等一句话的人",
+      "closures": [
+        {
+          "id": "bell_oiled",
+          "fact": "bell_oiled"
+        },
+        {
+          "id": "bell_oil_failed",
+          "fact": "bell_oil_failed"
+        },
+        {
+          "id": "bell_rang_alone",
+          "fact": "bell_rang_alone"
+        },
+        {
+          "id": "bell_pressed_no",
+          "fact": "bell_pressed_no"
+        },
+        {
+          "id": "bell_offended",
+          "fact": "bell_offended"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,58 @@
+{
+ "name": "驿亭：玩家先在簿子上写了那一行，再让他趁天没黑走",
+ "why": "收场（写 player_left_the_line，那是收场事实）：玩家先从簿子上读到阿桥那两道横，然后在最后一行添上自己的话；带着那一行回头去劝卡尔别再等、趁天没黑走。他不等天黑了——而这一次他走，是因为簿子上已经有人写了那一行的去处。与 send_on_helped / send_on 的区别：那两条是「替他包脚」「只说等不到了」，这一条是「先写下来再赶他走」。",
+ "author": "a8",
+ "seed": 51,
+ "expect": "玩家在簿子上写下那一行后，回到亭子里劝卡尔趁天没黑走；他走了，而那一行留在簿子上。",
+ "actions": [
+  {
+   "choice": "go:loc:liudu_shallow"
+  },
+  {
+   "choice": "open:loc:liudu_shallow"
+  },
+  {
+   "choice": "sound_the_ford"
+  },
+  {
+   "choice": "wade",
+   "outcome": "success"
+  },
+  {
+   "choice": "go:loc:road_north"
+  },
+  {
+   "choice": "go:loc:caravan_camp"
+  },
+  {
+   "choice": "go:loc:stone_bridge"
+  },
+  {
+   "choice": "go:loc:post_halt"
+  },
+  {
+   "choice": "open:item:relay_book"
+  },
+  {
+   "choice": "open_book"
+  },
+  {
+   "choice": "write_line"
+  },
+  {
+   "choice": "write_truth"
+  },
+  {
+   "choice": "back"
+  },
+  {
+   "choice": "back"
+  },
+  {
+   "choice": "open:char:courier"
+  },
+  {
+   "choice": "send_on_after_note"
+  }
+ ]
+}

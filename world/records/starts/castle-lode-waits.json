@@ -1,0 +1,173 @@
+{
+  "id": "castle-lode-waits",
+  "author": "a1",
+  "name": "告诉他北边有个人，而他决定先不派",
+  "why": "证明 menu:lode 的 lode_holds_back 能走通（它要求 wo_reported 成立、而 lode_asks_search 不成立——所以必须走「告诉他，但不让他派人搜」这一支，与 lode_send_search 互斥）：他说「先不派」「入冬才搜林。现在派出去，回来的人会问是谁让派的」，把本子塞回怀里，这件事就这么放下了——至少今夜是。这一项从没有起点走过，而它和「让他派人搜」是同一处岔口的两边。本起点接在 wo-back 的前若干步之后（完整动作仍写齐）。",
+  "seed": 1,
+  "expect": "位置 loc:castle_gate；正文里有「先不派」「入冬才搜林」「问是谁让派的」「至少今夜是」。",
+  "actions": [
+    {
+      "choice": "go:loc:liudu_ferry"
+    },
+    {
+      "choice": "open:char:grimm"
+    },
+    {
+      "choice": "coin"
+    },
+    {
+      "choice": "talk"
+    },
+    {
+      "choice": "ask_price"
+    },
+    {
+      "choice": "back"
+    },
+    {
+      "choice": "back"
+    },
+    {
+      "choice": "go:loc:liudu_forge"
+    },
+    {
+      "choice": "open:char:alma"
+    },
+    {
+      "choice": "ask_son"
+    },
+    {
+      "choice": "promise_son"
+    },
+    {
+      "choice": "back"
+    },
+    {
+      "choice": "go:loc:liudu_ferry"
+    },
+    {
+      "choice": "open:char:grimm"
+    },
+    {
+      "choice": "hoop"
+    },
+    {
+      "choice": "cross"
+    },
+    {
+      "choice": "go:loc:road_north"
+    },
+    {
+      "choice": "go:loc:caravan_camp"
+    },
+    {
+      "choice": "go:loc:stone_bridge"
+    },
+    {
+      "choice": "go:loc:silver_gate"
+    },
+    {
+      "choice": "go:loc:herb_market"
+    },
+    {
+      "choice": "go:loc:silver_gate"
+    },
+    {
+      "choice": "go:loc:castle_gate"
+    },
+    {
+      "choice": "open:char:luoen"
+    },
+    {
+      "choice": "tell_alma_promise"
+    },
+    {
+      "choice": "go:loc:king_room"
+    },
+    {
+      "choice": "open:loc:king_room"
+    },
+    {
+      "choice": "look_king"
+    },
+    {
+      "choice": "back"
+    },
+    {
+      "choice": "go:loc:castle_gate"
+    },
+    {
+      "choice": "open:char:lode"
+    },
+    {
+      "choice": "ask_lode_roster"
+    },
+    {
+      "choice": "back"
+    },
+    {
+      "choice": "go:loc:silver_gate"
+    },
+    {
+      "choice": "go:loc:stone_bridge"
+    },
+    {
+      "choice": "go:loc:caravan_camp"
+    },
+    {
+      "choice": "go:loc:road_north"
+    },
+    {
+      "choice": "go:loc:pine_camp"
+    },
+    {
+      "choice": "go:loc:pine_hollow"
+    },
+    {
+      "choice": "open:char:wo"
+    },
+    {
+      "choice": "look_wo"
+    },
+    {
+      "choice": "ask_leave"
+    },
+    {
+      "choice": "tell_roster"
+    },
+    {
+      "choice": "swear_not_to_report",
+      "outcome": "success"
+    },
+    {
+      "choice": "persuade_back"
+    },
+    {
+      "choice": "go:loc:pine_camp"
+    },
+    {
+      "choice": "go:loc:road_north"
+    },
+    {
+      "choice": "go:loc:caravan_camp"
+    },
+    {
+      "choice": "go:loc:stone_bridge"
+    },
+    {
+      "choice": "go:loc:silver_gate"
+    },
+    {
+      "choice": "go:loc:castle_gate"
+    },
+    {
+      "choice": "open:char:lode"
+    },
+    {
+      "choice": "tell_lode_about_wo"
+    },
+    {
+      "choice": "lode_holds_back"
+    }
+  ]
+}

@@ -1,0 +1,170 @@
+{
+  "owner": "a19",
+  "blocks": [
+    {
+      "id": "branch:liudu_hunger",
+      "kind": "branch",
+      "owner": "a19",
+      "title": "柳渡断顿：一句话从村口到客栈再回村口",
+      "closures": [
+        {
+          "id": "hunger_answered_at_inn",
+          "fact": "marta_hungry_talked"
+        },
+        {
+          "id": "hunger_answered_at_gate",
+          "fact": "peer_hungry_talked"
+        }
+      ]
+    },
+    {
+      "id": "branch:bell_echo",
+      "kind": "branch",
+      "owner": "a19",
+      "title": "钟楼那一声的回响：伊尔玛在楼下听见了什么"
+    }
+  ],
+  "readers": [],
+  "events": [
+    {
+      "id": "a19_peer_counts_the_doors",
+      "character": "char:peer",
+      "at": 30,
+      "block": "branch:liudu_hunger",
+      "if": {
+        "and": [
+          {
+            "fact": "peer_hungry_talked"
+          },
+          {
+            "not": {
+              "fact": "peer_walked_the_lane"
+            }
+          }
+        ]
+      },
+      "then": [
+        {
+          "now": "peer_walked_the_lane"
+        },
+        {
+          "text": "佩尔把簿子夹在腋下，从界石那儿往村里走。他没有敲门，站在每家门口看一会儿，用指头在簿子上点一下，再往前走。",
+          "say": "{tell: walks(char:peer, loc:liudu_gate)}"
+        }
+      ],
+      "text_at": "loc:liudu_gate"
+    },
+    {
+      "id": "a19_the_page_stays_blank",
+      "character": "char:peer",
+      "at": 44,
+      "block": "branch:liudu_hunger",
+      "if": {
+        "and": [
+          {
+            "not": {
+              "fact": "peer_hungry_talked"
+            }
+          },
+          {
+            "not": {
+              "fact": "marta_hungry_talked"
+            }
+          },
+          {
+            "not": {
+              "fact": "tidy_hungry_told"
+            }
+          },
+          {
+            "present": "char:peer",
+            "at": "loc:liudu_gate"
+          }
+        ]
+      },
+      "then": [
+        {
+          "now": "a19_page_left_blank"
+        },
+        {
+          "text": "佩尔把簿子合上，用那根布条系紧，塞进脚边一只木匣。匣盖扣上时他按了两下，确认扣严了。",
+          "say": "{tell: wraps(item:peer_ledger)}"
+        }
+      ],
+      "text_at": "loc:liudu_gate"
+    }
+  ],
+  "entities": [
+    {
+      "id": "item:gate_stone_flat",
+      "name": "界石边那块石面",
+      "at": "loc:liudu_gate",
+      "menu": "menu:a19_gate_stone",
+      "shown_when": {
+        "or": [
+          {
+            "fact": "peer_walked_the_lane"
+          },
+          {
+            "fact": "a19_page_left_blank"
+          }
+        ]
+      },
+      "openLabel": "看佩尔蹲过的那块石面"
+    }
+  ],
+  "menus": [
+    {
+      "id": "menu:a19_gate_stone",
+      "block": "branch:liudu_hunger",
+      "options": [
+        {
+          "id": "a19_look_stone_flat",
+          "label": "看那块石面上有什么",
+          "shown_when": {
+            "and": [
+              {
+                "not": {
+                  "fact": "a19_stone_flat_seen"
+                }
+              },
+              {
+                "not": {
+                  "fact": "a19_page_left_blank"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "now": "a19_stone_flat_seen"
+            }
+          ],
+          "text": "界石底下背风的那一块，石面被磨出一小块浅印，比旁边干净——他每天蹲在这儿写，身上那件官服的边在那儿蹭的。印子边上还有几个浅浅的点，是笔尖顿出来的，排得不齐。印子是新的。"
+        },
+        {
+          "id": "a19_look_stone_flat_after",
+          "label": "看那块石面上有什么",
+          "shown_when": {
+            "and": [
+              {
+                "not": {
+                  "fact": "a19_stone_flat_seen"
+                }
+              },
+              {
+                "fact": "a19_page_left_blank"
+              }
+            ]
+          },
+          "changes": [
+            {
+              "now": "a19_stone_flat_seen"
+            }
+          ],
+          "text": "界石底下背风的那一块，石面被磨出一小块浅印，比旁边干净。印子边上那几个笔尖顿出来的点还在，旁边多了一小块擦过的痕——手掌抹过去的，把灰压平了，没抹干净。"
+        }
+      ]
+    }
+  ]
+}

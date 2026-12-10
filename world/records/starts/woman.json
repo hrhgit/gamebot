@@ -1,0 +1,33 @@
+{
+  "name": "等船的女人：第四趟（从渡口入口）",
+  "why": "入口型：从渡口走到栈桥，她在那儿、桨上的裂口看得到。不单独证明什么。",
+  "author": "a3",
+  "seed": 1,
+  "expect": "玩家站在渡口栈桥，看过桨上的裂口；阿棠还是第四趟在等，菜单里有『问她等了多久』『闲聊：陪她坐一会儿』『告诉她：船今天不会开』『说船就要回来了』。",
+  "actions": [
+    {
+      "choice": "go:loc:liudu_ferry"
+    },
+    {
+      "choice": "open:char:grimm"
+    },
+    {
+      "choice": "back"
+    },
+    {
+      "choice": "open:item:oar"
+    },
+    {
+      "choice": "crack"
+    },
+    {
+      "choice": "back"
+    },
+    {
+      "choice": "open:char:woman"
+    },
+    {
+      "choice": "talk"
+    }
+  ]
+}

@@ -1,0 +1,109 @@
+{
+  "id": "watch-book-read",
+  "author": "a1",
+  "name": "从堡后那扇小门进厨房，再翻那本值夜簿子",
+  "why": "证明从后楼梯这条进堡路线能一路走到值夜簿子那儿，并读到它：每一页是一夜，写着这一夜当值的人；往回翻，名字越来越少——早几年七八个，后来四五个，最近只剩一个韦七；而月初那一页上头有两行，第二行的墨比别处深、写的时候手压得重，名字是「阿洛」，往后这一个月的每一页这个名字再没出现过。这一项从没有起点走过，而它是洛恩（阿洛）这一整条线的根。",
+  "seed": 1,
+  "expect": "位置 loc:castle_watch；正文里有「最近这些天只剩一个——韦七」「名字是「阿洛」」「这个名字再没出现过」。",
+  "actions": [
+    {
+      "choice": "go:loc:liudu_ferry"
+    },
+    {
+      "choice": "open:char:grimm"
+    },
+    {
+      "choice": "coin"
+    },
+    {
+      "choice": "talk"
+    },
+    {
+      "choice": "ask_price"
+    },
+    {
+      "choice": "back"
+    },
+    {
+      "choice": "back"
+    },
+    {
+      "choice": "go:loc:liudu_forge"
+    },
+    {
+      "choice": "open:char:alma"
+    },
+    {
+      "choice": "ask_son"
+    },
+    {
+      "choice": "promise_son"
+    },
+    {
+      "choice": "back"
+    },
+    {
+      "choice": "go:loc:liudu_ferry"
+    },
+    {
+      "choice": "open:char:grimm"
+    },
+    {
+      "choice": "hoop"
+    },
+    {
+      "choice": "cross"
+    },
+    {
+      "choice": "go:loc:road_north"
+    },
+    {
+      "choice": "go:loc:caravan_camp"
+    },
+    {
+      "choice": "go:loc:stone_bridge"
+    },
+    {
+      "choice": "go:loc:silver_gate"
+    },
+    {
+      "choice": "go:loc:herb_market"
+    },
+    {
+      "choice": "go:loc:silver_gate"
+    },
+    {
+      "choice": "go:loc:castle_gate"
+    },
+    {
+      "choice": "go:loc:castle_backyard"
+    },
+    {
+      "choice": "open:loc:castle_backyard"
+    },
+    {
+      "choice": "see_backyard"
+    },
+    {
+      "choice": "listen_kitchen_song"
+    },
+    {
+      "choice": "wait_until_empty"
+    },
+    {
+      "choice": "back"
+    },
+    {
+      "choice": "go:loc:castle_kitchen"
+    },
+    {
+      "choice": "go:item:watch_book"
+    },
+    {
+      "choice": "open:item:watch_book"
+    },
+    {
+      "choice": "read_book"
+    }
+  ]
+}

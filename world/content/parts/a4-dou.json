@@ -1,0 +1,250 @@
+{
+  "owner": "a4",
+  "entities": [
+    {
+      "id": "char:dou_po",
+      "name": "挑豆子的老太太",
+      "at": "loc:south_alley",
+      "menu": "menu:dou_po",
+      "block": "char:dou_po",
+      "openLabel": "和挑豆子的老太太说话"
+    }
+  ],
+  "menus": [
+    {
+      "id": "menu:dou_po",
+      "block": "char:dou_po",
+      "options": [
+        {
+          "id": "look_dou",
+          "label": "打量她",
+          "shown_when": {
+            "not": {
+              "knows": "appearance:char:dou_po",
+              "kind": "thing"
+            }
+          },
+          "changes": [
+            {
+              "learn": "appearance:char:dou_po",
+              "kind": "thing"
+            }
+          ],
+          "text": "七十上下，坐在门槛里头，膝盖上摊着一块蓝布，布上是豆子。她挑得很慢：捏起一颗，凑到眼前，好的搁左边，坏的往右边一放，右边的堆得很小。她耳朵边上有一道旧疤，头发拿一根木簪别着。"
+        },
+        {
+          "id": "ask_beans",
+          "label": "问她挑豆子挑什么",
+          "shown_when": {
+            "not": {
+              "fact": "dou_beans_known"
+            }
+          },
+          "changes": [
+            {
+              "now": "dou_beans_known"
+            }
+          ],
+          "text": "「挑虫咬的。」她说话很响，像怕你听不见，「咬过的一煮就烂，还带股味。好豆子留着过年。」她捏起一颗给你看，豆子上有一个针眼大的洞，「这种，扔给鸡。鸡不嫌。」"
+        },
+        {
+          "id": "help_pick",
+          "label": "蹲下来帮她挑一把",
+          "shown_when": {
+            "and": [
+              {
+                "fact": "dou_beans_known"
+              },
+              {
+                "not": {
+                  "fact": "dou_helped"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "now": "dou_helped"
+            }
+          ],
+          "text": "你蹲下来，照着她的手势挑。挑到第七八颗，她忽然把布往你这边挪了挪，让你挑得顺手些。挑完一把，她把两边分开的豆子倒进两个不同的口袋，动作很利落。「你手稳。」她说，「比街口那个卖蓑衣的稳。他手也稳，就是坐不住。」"
+        },
+        {
+          "id": "ask_street_past",
+          "label": "问她这条街以前什么样",
+          "shown_when": {
+            "not": {
+              "fact": "street_past_known"
+            }
+          },
+          "changes": [
+            {
+              "now": "street_past_known"
+            }
+          ],
+          "text": "「以前热闹。」她说，「盐行开着，挑担的一早就在门口排队；卖鱼的从东头过来，鱼还在桶里跳。后来盐没了，人就散了。」她把手里的豆子拨了拨，「散了也好。以前我挑豆子，一天到晚有人从我跟前过，我得抬七十回头。现在一天抬三回。」"
+        },
+        {
+          "id": "ask_about_peddler",
+          "label": "问她石阶上那个卖蓑衣的",
+          "shown_when": {
+            "and": [
+              {
+                "fact": "zhou_at_corner"
+              },
+              {
+                "not": {
+                  "fact": "dou_zhou_known"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "now": "dou_zhou_known"
+            }
+          ],
+          "text": "「那个麻子。」她往石阶那边偏了偏头，「他坐那儿，我在这儿，谁也不说话。前天他把一件蓑衣递给我看，我说用不着——我这么大岁数，下雨就不出门了。」她把一颗豆子扔到右边，「他坐得挺直。坐得直的人，心里有事。」"
+        },
+        {
+          "id": "chat_dou_rain",
+          "label": "闲聊：这雨下到什么时候",
+          "shown_when": {
+            "and": [
+              {
+                "not": {
+                  "knows": "dou_rain_talk",
+                  "kind": "thing"
+                }
+              },
+              {
+                "not": {
+                  "fact": "rain_stopped"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "learn": "dou_rain_talk",
+              "kind": "thing"
+            }
+          ],
+          "text": "「我活了七十年，没见过这么下的。」她把蓝布的四角收了收，「雨停了我就把豆子摊到院里晒。晒三天，装袋，冬天煮粥。」她顿了顿，「晒要地方，地方我有。就不知道那时候还有没有豆子剩。」"
+        },
+        {
+          "id": "chat_dou_dry",
+          "label": "闲聊：雨停了",
+          "shown_when": {
+            "and": [
+              {
+                "fact": "rain_stopped"
+              },
+              {
+                "not": {
+                  "knows": "dou_dry_talk",
+                  "kind": "thing"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "learn": "dou_dry_talk",
+              "kind": "thing"
+            }
+          ],
+          "text": "「停了。」她抬起头看了看屋檐，「停了就得晒。豆子已经摊出去了，摊在院里，晚上收，早上再摊。」她指了指门口那一小堆坏豆子，「坏的也晒——坏的煮给鸡，也得是干的。」"
+        },
+        {
+          "id": "ask_dou_night_cart",
+          "label": "问她后半夜街上有没有车",
+          "shown_when": {
+            "and": [
+              {
+                "knows": "street_backdoors",
+                "kind": "thing"
+              },
+              {
+                "not": {
+                  "fact": "dou_night_told"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "now": "dou_night_told"
+            }
+          ],
+          "text": "她把豆子往蓝布中间拢了拢，没有马上答。\n「我睡得少。」她说，「后半夜有车轱辘响，从东头过来。不点灯，走得很慢，一步一步。」她捏起一颗豆子，凑到眼前，「有几个人的脚步声。车不响的时候，就听见脚步。」\n「天亮前出去的。」她把那颗豆子扔到左边，「出去的时候比进来的时候沉。」"
+        },
+        {
+          "id": "ask_dou_old_man",
+          "label": "问她饭铺里靠墙那个老头",
+          "shown_when": {
+            "not": {
+              "fact": "dou_old_man_known"
+            }
+          },
+          "changes": [
+            {
+              "now": "dou_old_man_known"
+            }
+          ],
+          "text": "「天天来。」她说，「一碗汤，一上午。我不跟他说话，他也不跟我说话。」\n她把手里的豆子拨了拨，「有一年冬天，他给我送过一碗汤。就一碗，热的。我问他姓什么，他不说。」她抬眼看你，「你说，一个连姓都不说的人，能坏到哪儿去。」"
+        },
+        {
+          "id": "ask_dou_old_man_gone",
+          "label": "告诉她：靠墙那桌的老头不来了",
+          "shown_when": {
+            "and": [
+              {
+                "fact": "old_soup_gone"
+              },
+              {
+                "not": {
+                  "fact": "dou_gone_told"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "now": "dou_gone_told"
+            }
+          ],
+          "text": "她手里的豆子停了。\n「他不来了。」她说，「我数着日子。三天了。」\n她把蓝布的四角收了收，「有一年冬天他给我送过一碗汤。我一直想还，还没还，他就走了。」\n她抬眼看你，「你说，一碗汤的账，记一辈子，算不算傻？」"
+        },
+        {
+          "id": "look_dou_again_rain",
+          "label": "再蹲一会儿，看她挑豆子",
+          "shown_when": {
+            "not": {
+              "fact": "rain_stopped"
+            }
+          },
+          "text": "檐水顺着瓦口往下滴，滴在她脚边那块青石上，石头上已经有一个浅坑。她把蓝布往门槛里挪了挪，豆子没洒。右边那一堆还是那么小。",
+          "changes": []
+        },
+        {
+          "id": "look_dou_again_dry",
+          "label": "再蹲一会儿，看她挑豆子",
+          "shown_when": {
+            "fact": "rain_stopped"
+          },
+          "text": "青石上那个浅坑干了，剩一圈深色的边。她把布摊到门槛外头，说这样亮些。豆子倒在布上响了一阵，像下了一阵小雨。她捏起一颗，凑到眼前。",
+          "changes": []
+        }
+      ]
+    }
+  ],
+  "blocks": [
+    {
+      "id": "char:dou_po",
+      "kind": "character",
+      "owner": "a4",
+      "title": "挑豆子的老太太：一天抬三回头"
+    }
+  ]
+}

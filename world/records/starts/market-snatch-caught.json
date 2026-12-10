@@ -1,0 +1,80 @@
+{
+  "id": "market-snatch-caught",
+  "author": "a1",
+  "name": "抓药失手，被人记住脸",
+  "why": "证明 snatch_herb 的 failure 档（原来只走过 success/partial）：他一把按住你的手腕、喊「抓贼」、整条街的人都看过来——什么都没拿到，而这条街上有人记得你的脸。这一段从没有起点走过。",
+  "seed": 1,
+  "expect": "位置 loc:herb_market；正文里有「一把按住你的手腕」「整条街的人都看过来」「什么都没拿到」「有人记得你的脸」。",
+  "actions": [
+    {
+      "choice": "go:loc:liudu_ferry"
+    },
+    {
+      "choice": "open:char:grimm"
+    },
+    {
+      "choice": "coin"
+    },
+    {
+      "choice": "talk"
+    },
+    {
+      "choice": "ask_price"
+    },
+    {
+      "choice": "back"
+    },
+    {
+      "choice": "back"
+    },
+    {
+      "choice": "go:loc:liudu_forge"
+    },
+    {
+      "choice": "open:char:alma"
+    },
+    {
+      "choice": "pull_bellows"
+    },
+    {
+      "choice": "back"
+    },
+    {
+      "choice": "go:loc:liudu_ferry"
+    },
+    {
+      "choice": "open:char:grimm"
+    },
+    {
+      "choice": "hoop"
+    },
+    {
+      "choice": "cross"
+    },
+    {
+      "choice": "go:loc:road_north"
+    },
+    {
+      "choice": "go:loc:caravan_camp"
+    },
+    {
+      "choice": "go:loc:stone_bridge"
+    },
+    {
+      "choice": "go:loc:silver_gate"
+    },
+    {
+      "choice": "go:loc:herb_market"
+    },
+    {
+      "choice": "open:item:herb_stall"
+    },
+    {
+      "choice": "ask_price"
+    },
+    {
+      "choice": "snatch_herb",
+      "outcome": "failure"
+    }
+  ]
+}

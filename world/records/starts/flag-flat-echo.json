@@ -1,0 +1,85 @@
+{
+  "name": "旗挂回去以后，走到平石上那一屏",
+  "why": "回声型：证的是 flag_hoisted 之后那一屏在不在，不到收场。旗挂回去以后走到平石、take_ring、the_last_night，a1 在 menu:ending 里那句 flag_hoisted_seen 在不在。走浅滩 + 湖边直接取戒指，25 步，不受第 12 拍收船限制。",
+  "author": "a25",
+  "seed": 1,
+  "actions": [
+    {
+      "choice": "open:item:flagpole"
+    },
+    {
+      "choice": "a25_pole_look"
+    },
+    {
+      "choice": "a25_pole_rope"
+    },
+    {
+      "choice": "back"
+    },
+    {
+      "choice": "go:loc:liudu_chapel"
+    },
+    {
+      "choice": "open:item:royal_banner"
+    },
+    {
+      "choice": "a25_banner_look"
+    },
+    {
+      "choice": "a25_banner_unwrap"
+    },
+    {
+      "choice": "a25_banner_take"
+    },
+    {
+      "choice": "go:loc:liudu_gate"
+    },
+    {
+      "choice": "open:item:flagpole"
+    },
+    {
+      "choice": "a25_pole_hoist"
+    },
+    {
+      "choice": "back"
+    },
+    {
+      "choice": "go:loc:liudu_shallow"
+    },
+    {
+      "choice": "open:loc:liudu_shallow"
+    },
+    {
+      "choice": "sound_the_ford"
+    },
+    {
+      "choice": "wade",
+      "outcome": "success"
+    },
+    {
+      "choice": "way_lake_east"
+    },
+    {
+      "choice": "go:item:ring"
+    },
+    {
+      "choice": "open:item:ring"
+    },
+    {
+      "choice": "take_ring"
+    },
+    {
+      "choice": "back"
+    },
+    {
+      "choice": "go:loc:lake_flat"
+    },
+    {
+      "choice": "open:loc:lake_flat"
+    },
+    {
+      "choice": "the_last_night"
+    }
+  ],
+  "expect": "position 的 stage 是 cause 或之后；facts 有 flag_hoisted；holders 的 item:ring 是 player；menu:ending 的选项里有 flag_hoisted_seen 与 check_moon。"
+}

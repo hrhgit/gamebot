@@ -19,6 +19,18 @@ const conditions = row => row.shown_when === undefined ? [] : [row.shown_when]
 const customIds = condition => Array.isArray(condition) ? condition.flatMap(customIds)
   : !condition ? [] : condition.custom !== undefined ? [condition.custom]
     : customIds(condition.and ?? condition.or ?? condition.not)
+// An explicit write by the player can make a declared heard response impossible on every result.
+function contradicted(condition, facts, expected = true) {
+  const all = Array.isArray(condition) ? condition : condition?.and
+  if (all) return expected ? all.some(row => contradicted(row, facts)) : all.every(row => contradicted(row, facts, false))
+  if (condition?.or) return expected ? condition.or.every(row => contradicted(row, facts)) : condition.or.some(row => contradicted(row, facts, false))
+  if (condition?.not) return contradicted(condition.not, facts, !expected)
+  if (typeof condition?.fact !== 'string' || /[($]/.test(condition.fact)) return false
+  const key = effectWrite({ now: condition.fact })
+  const positive = !/^\s*not\s+/.test(condition.fact)
+  return facts.has(key) && (facts.get(key) === positive) !== expected
+}
+
 const compatible = (a, b) => matches(a, b) || matches(b, a)
 const patternKey = key => /\*|\$[\p{L}_]/u.test(key)
 function lookup(index) {
@@ -56,7 +68,10 @@ export function auditContent(data, problem, world) {
       unmarked.push(entry)
       problem('content', `${show(source)} 的函数条件 ${key} 没有声明 reads`)
     }
-    const { reads: used, writes, required, sources: supplied } = contentAccess(row, visit)
+    let access
+    try { access = contentAccess(row, visit) }
+    catch (error) { throw new Error(`${source.file} · ${source.id}：${error.message}`, { cause: error }) }
+    const { reads: used, writes, required, sources: supplied } = access
     for (const key of writes) {
       if (!writers.has(key)) writers.set(key, [])
       writers.get(key).push(source)
@@ -102,7 +117,8 @@ export function auditContent(data, problem, world) {
   for (const reader of data.readers ?? []) {
     if (![reader?.id, reader.file, reader.owner].every(named) || !Array.isArray(reader.reads) || !reader.reads.every(named))
       throw new Error('readers 需要 id、file、owner 和 reads')
-    for (const key of reader.reads) reads.push({ key, row: reader, kind: 'engine', source: location(reader), required: true })
+    const kind = reader.kind === 'navigation' ? 'navigation' : 'engine'
+    for (const key of reader.reads) reads.push({ key, row: reader, kind, source: location(reader), required: true })
     noteBlock(reader.block, reader.reads, [])
   }
   const byRead = new Map()
@@ -152,23 +168,43 @@ export function auditContent(data, problem, world) {
   const declaredBlocks = list(data.blocks ?? [], 'blocks').concat(characters.filter(row =>
     named(row?.id) && !data.blocks?.some(block => block?.id === row.id)).map(row => ({ id: row.id, kind: 'character' })))
   const graph = world && outlineGraph(world, declaredBlocks, byBlock, dependencies, problem)
-  const hasEffect = option => {
+  function hasEffect(option, visited = new Set()) {
     const keys = contentAccess(option).writes
-    return keys.some(live) || (option.triggers ?? []).some(id => {
+    if (keys.some(live) || (option.triggers ?? []).some(id => {
       const rule = rules.get(id)
       if (!rule) { problem('content', `选项 ${option.id} 引用了不存在的规则 ${id}`); return false }
       return contentAccess(rule).writes.some(live)
-    }) || (option.options ?? []).some(hasEffect)
+    })) return true
+    if (!option.menu || visited.has(option.menu)) return false
+    const children = menus.get(option.menu)?.options ?? []
+    const next = new Set(visited).add(option.menu)
+    return children.some(child => hasEffect(child, next))
+  }
+
+  for (const [menu, { options }] of menus) for (const option of options) {
+    if (!option.triggers?.length) continue
+    const branches = Object.values(option.outcomes ?? {})
+    const factsWritten = (branches.length ? branches : [{}]).map(result => {
+      const effects = [...(option.changes ?? []), ...(result.changes ?? [])]
+      return new Map(effects.filter(row => typeof row.now === 'string').map(row => [effectWrite(row), !/^\s*not\s+/.test(row.now)]))
+    })
+    for (const id of option.triggers) {
+      const rule = rules.get(id)
+      if (rule?.when?.heard && factsWritten.every(facts => facts.size && contradicted(rule.if, facts))) {
+        problem('content', menu + ' 的选项 ' + option.id + ' 先改事实，使听见规则 ' + id + ' 的条件始终不成立')
+      }
+    }
   }
 
   const checkedMenus = new Set()
+  const optionRef = (menu, id) => `${menus.get(menu)?.source.file ?? '未知文件'} · ${menu}/${id}`
   function emptyOptions(menu, options) {
     const empty = options.filter(option => !hasEffect(option))
     if (empty.length < 2) return
     const key = JSON.stringify([menu, empty.map(row => row.id).sort()])
     if (checkedMenus.has(key)) return
     checkedMenus.add(key)
-    problem('option_effects', `菜单「${menu}」没有被读取的后果：${empty.map(row => row.label).join('、')}`)
+    problem('option_effects', `同屏有多个选项没有被读取的后果：${empty.map(row => `${optionRef(menu, row.id)}「${row.label}」`).join('；')}`)
   }
   for (const [id, { options }] of menus) {
     // Options with no gating can always appear together. Conditional siblings are checked on actual screens.
@@ -210,11 +246,17 @@ export function auditContent(data, problem, world) {
     const area = areas.get(row.region) ?? []
     area.push(row)
     areas.set(row.region, area)
-    const advances = [...events.values()].some(event => event.character === row.id && Number.isFinite(event.at) && event.at >= 0 && possible(event.if, true, event) &&
+    const scheduled = [...events.values()].filter(event => event.character === row.id && Number.isFinite(event.at) && event.at >= 0)
+    const advances = scheduled.some(event => possible(event.if, true, event) &&
       contentAccess(event).writes.some(key => reads.some(reader => reader.row !== event && possible(reader.row.shown_when ?? reader.row.if) &&
-        (reader.kind === 'option' || (reader.kind === 'rule' && named(reader.row.who) && reader.row.who !== row.id))
+        (reader.kind === 'option' || reader.kind === 'navigation' || (reader.kind === 'rule' && named(reader.row.who) && reader.row.who !== row.id))
         && matches(reader.key, key))))
-    if (!advances) problem('character_plans', `${row.owner} · ${row.id} 没有会改变选项或其他角色反应的定时事件`)
+    if (!advances) {
+      const reason = scheduled.length
+        ? '已登记定时事件，但检查未找到可触发且写入会被选项、导航条件或其他角色规则读取的事件'
+        : '未登记以此人物为 character 且 at 有效的定时事件'
+      problem('character_plans', `${row.owner} · ${row.id} ${reason}`)
+    }
   }
   for (const [area, rows] of areas) {
     if (rows.length > 5 && rows.some(row => !named(row.reason)))
@@ -229,7 +271,7 @@ export function auditContent(data, problem, world) {
   return {
     counts: { written: writers.size, readAndWritten: [...writers.keys()].filter(used).length,
       intrinsic: [...writers.keys()].filter(key => intrinsic(key) && !used(key)).length, unread: unused.length },
-    groups, unmarked, missing, graph, characters: characters.length, menus: menus.size,
+    groups, unmarked, missing, graph, characters: characters.length, menus: menus.size, optionRef,
     changed(answer) {
       return Array.isArray(answer.audit?.changes) ? answer.audit.changes.some(effect => live(effectWrite(effect))) : answer.changes.length > 0
     },

@@ -1,0 +1,188 @@
+{
+  "id": "luoen-same-lock",
+  "author": "a1",
+  "name": "封印之后问他，而他说换了个人来说封，锁还是这把锁",
+  "why": "证明 menu:luoen 的 ask_luoen_after_seal（条件：封印已下 + 知道他那班的事）能走通：「封。」他说得很干脆，「换了个人来说封，锁还是这把锁」；把枪换了只手说「我夜里还是站这儿。上头灯还点着，我就还站这儿」。这一项从没有起点走过，而这两句是他对整场变更的全部评价——对他来说什么都没变。本起点接在 caravan-after-regent 的前若干步之后（完整动作仍写齐）。",
+  "seed": 1,
+  "expect": "位置 loc:castle_gate；正文里有「他说得很干脆」「换了个人来说封，锁还是这把锁」「我夜里还是站这儿」。",
+  "actions": [
+    {
+      "choice": "go:loc:liudu_ferry"
+    },
+    {
+      "choice": "open:char:grimm"
+    },
+    {
+      "choice": "coin"
+    },
+    {
+      "choice": "talk"
+    },
+    {
+      "choice": "ask_price"
+    },
+    {
+      "choice": "back"
+    },
+    {
+      "choice": "back"
+    },
+    {
+      "choice": "go:loc:liudu_forge"
+    },
+    {
+      "choice": "open:char:alma"
+    },
+    {
+      "choice": "pull_bellows"
+    },
+    {
+      "choice": "back"
+    },
+    {
+      "choice": "go:loc:liudu_ferry"
+    },
+    {
+      "choice": "open:char:grimm"
+    },
+    {
+      "choice": "hoop"
+    },
+    {
+      "choice": "cross"
+    },
+    {
+      "choice": "go:loc:road_north"
+    },
+    {
+      "choice": "go:loc:caravan_camp"
+    },
+    {
+      "choice": "go:loc:stone_bridge"
+    },
+    {
+      "choice": "go:loc:silver_gate"
+    },
+    {
+      "choice": "go:loc:herb_market"
+    },
+    {
+      "choice": "open:char:cassian"
+    },
+    {
+      "choice": "stop_him",
+      "outcome": "success"
+    },
+    {
+      "choice": "ask_debt"
+    },
+    {
+      "choice": "ask_old_ledger"
+    },
+    {
+      "choice": "back"
+    },
+    {
+      "choice": "go:loc:silver_gate"
+    },
+    {
+      "choice": "go:loc:castle_gate"
+    },
+    {
+      "choice": "open:char:seville"
+    },
+    {
+      "choice": "enter_with_cassian"
+    },
+    {
+      "choice": "go:loc:king_room"
+    },
+    {
+      "choice": "open:loc:king_room"
+    },
+    {
+      "choice": "look_king"
+    },
+    {
+      "choice": "back"
+    },
+    {
+      "choice": "open:char:queen"
+    },
+    {
+      "choice": "ask_wait"
+    },
+    {
+      "choice": "ask_night"
+    },
+    {
+      "choice": "put_together"
+    },
+    {
+      "choice": "back"
+    },
+    {
+      "choice": "go:loc:castle_gate"
+    },
+    {
+      "choice": "open:char:seville"
+    },
+    {
+      "choice": "let_him_rule"
+    },
+    {
+      "choice": "new_ruler"
+    },
+    {
+      "choice": "do_new_ruler"
+    },
+    {
+      "choice": "open:char:seville"
+    },
+    {
+      "choice": "back"
+    },
+    {
+      "choice": "go:loc:silver_gate"
+    },
+    {
+      "choice": "go:loc:stone_bridge"
+    },
+    {
+      "choice": "go:loc:caravan_camp"
+    },
+    {
+      "choice": "go:loc:road_north"
+    },
+    {
+      "choice": "open:char:barto"
+    },
+    {
+      "choice": "ask_gate_opened"
+    },
+    {
+      "choice": "back"
+    },
+    {
+      "choice": "go:loc:caravan_camp"
+    },
+    {
+      "choice": "go:loc:stone_bridge"
+    },
+    {
+      "choice": "go:loc:silver_gate"
+    },
+    {
+      "choice": "go:loc:castle_gate"
+    },
+    {
+      "choice": "open:char:luoen"
+    },
+    {
+      "choice": "see_luoen_watch"
+    },
+    {
+      "choice": "ask_luoen_after_seal"
+    }
+  ]
+}

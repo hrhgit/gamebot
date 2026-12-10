@@ -1,0 +1,46 @@
+{
+  "seed": 1,
+  "actions": [
+    {
+      "choice": "go:loc:liudu_shallow"
+    },
+    {
+      "choice": "open:loc:liudu_shallow"
+    },
+    {
+      "choice": "sound_the_ford"
+    },
+    {
+      "choice": "wade",
+      "actualOutcome": "partial"
+    },
+    {
+      "choice": "go:loc:road_north"
+    },
+    {
+      "choice": "go:loc:caravan_camp"
+    },
+    {
+      "choice": "go:loc:stone_bridge"
+    },
+    {
+      "choice": "go:loc:silver_gate"
+    },
+    {
+      "choice": "go:loc:market_west"
+    },
+    {
+      "choice": "go:loc:market_east"
+    },
+    {
+      "choice": "go:loc:south_watergate"
+    },
+    {
+      "choice": "go:loc:south_road"
+    }
+  ],
+  "author": "a7",
+  "name": "水门外那条路",
+  "why": "出城南水门的第一小步：车辙、岔口、被凿掉半边的界石；再往南雨把路搅成一片灰，没有地方。",
+  "expect": "玩家站在水门外的岔口，两道车辙一南一北，界石上只认得出「南」和一道横线；往南那道辙拐进雨里（再往南三日是南塘，路不是我写的）。"
+}

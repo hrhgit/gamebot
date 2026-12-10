@@ -1,0 +1,70 @@
+{
+  "seed": 1,
+  "actions": [
+    {
+      "choice": "go:loc:liudu_shallow"
+    },
+    {
+      "choice": "open:loc:liudu_shallow"
+    },
+    {
+      "choice": "sound_the_ford"
+    },
+    {
+      "choice": "wade",
+      "outcome": "success"
+    },
+    {
+      "choice": "go:loc:road_north"
+    },
+    {
+      "choice": "go:loc:caravan_camp"
+    },
+    {
+      "choice": "go:loc:stone_bridge"
+    },
+    {
+      "choice": "go:loc:post_halt"
+    },
+    {
+      "choice": "open:item:horse_trough"
+    },
+    {
+      "choice": "look_trough"
+    },
+    {
+      "choice": "clear_trough"
+    },
+    {
+      "choice": "look_trough_cleared"
+    },
+    {
+      "choice": "open:loc:post_halt"
+    },
+    {
+      "choice": "look_halt_cleared"
+    },
+    {
+      "choice": "back"
+    },
+    {
+      "choice": "open:char:courier"
+    },
+    {
+      "choice": "look_courier"
+    },
+    {
+      "choice": "give_coins"
+    },
+    {
+      "choice": "ask_horse"
+    },
+    {
+      "choice": "ask_bundle"
+    }
+  ],
+  "author": "a8",
+  "name": "旧驿亭：把槽里的草清出去，再给他一枚铜板",
+  "why": "过程型：只证过程中一屏：点「给他一枚铜板」以后，他记着这份情，问得出怀里那块油布。**不证收场。**",
+  "expect": "trough_seen / trough_cleared / trough_seen_cleared 成立；courier_coins 成立、trust(courier) >= 1；ask_bundle 出现并读到油布包。"
+}

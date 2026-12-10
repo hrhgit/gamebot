@@ -1,7 +1,8 @@
-/* 审读结论和讨论回复的工具参数。 */
+/* 审读结论、可选笔记和讨论回复的工具参数。 */
 export interface PlayerConclusion {
   precedent?: string
   text: string
+  notes?: string
   walkable?: boolean
   complete?: boolean
   rich?: boolean

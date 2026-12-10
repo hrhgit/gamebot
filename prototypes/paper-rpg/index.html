@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>柳渡 · 纸艺 RPG</title>
+<script type="importmap">{ "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.module.js", "papercraft/": "/lake/" } }</script>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<!-- 左上：在哪、到了哪一段 -->
+<div id="where" class="sheet"><b id="area">柳渡</b><span id="place"></span><small id="stage"></small></div>
+<!-- 右上：自己的身体、钱、四项本事、随身的东西 -->
+<div id="me" class="sheet">
+  <div id="hp"></div>
+  <div id="coins"></div>
+  <div id="attrs"></div>
+  <div id="bag"></div>
+</div>
+<!-- 场景里的东西：名字条、头上的气泡、飘起来的变化 -->
+<div id="marks"></div>
+<!-- 打交道时的纸卡：贴在那个人旁边 -->
+<div id="menu" class="sheet"></div>
+<!-- 旁白：一句，从底下浮上来，过一会儿就淡掉 -->
+<div id="caption"></div>
+<!-- 靠近能打交道时的提示 -->
+<div id="hint"></div>
+<!-- 这里能做的别的事（不是人也不是东西） -->
+<div id="here" class="sheet"></div>
+<!-- 走出这张纸：那边的地方只用一张卡说 -->
+<div id="away" class="veil"><div class="card sheet"><h2 id="awayName"></h2><p id="awayText"></p><div id="awayList"></div></div></div>
+<!-- 记录：按 L 打开 -->
+<div id="log" class="sheet"><h3>听到的、看到的 <small>（L 关上）</small></h3><div id="logBody"></div></div>
+<div id="tools"><button id="logBtn" title="L">记录</button><button id="export" title="下载这一局按顺序的操作记录">导出</button><button id="restart">重新开始</button></div>
+<div id="gate" class="veil"><div class="card sheet">上次在柳渡还没走完。<div class="row"><button id="resume">接着玩</button><button id="fresh">从村口重来</button></div></div></div>
+<div id="ending" class="veil"><div class="card sheet"><p id="endText"></p><div class="row"><button id="again">再来一次</button></div></div></div>
+<div id="help" class="sheet">WASD / 点地面 走动　·　E / 空格 / 点人 打交道　·　数字键 选　·　Esc 返回</div>
+<script type="module" src="./scene.js"></script>
+</body>
+</html>

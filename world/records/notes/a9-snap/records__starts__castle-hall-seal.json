@@ -1,0 +1,105 @@
+{
+  "seed": 1,
+  "actions": [
+    {
+      "choice": "go:loc:liudu_ferry"
+    },
+    {
+      "choice": "open:char:grimm"
+    },
+    {
+      "choice": "coin"
+    },
+    {
+      "choice": "talk"
+    },
+    {
+      "choice": "ask_price"
+    },
+    {
+      "choice": "back"
+    },
+    {
+      "choice": "back"
+    },
+    {
+      "choice": "go:loc:liudu_forge"
+    },
+    {
+      "choice": "open:char:alma"
+    },
+    {
+      "choice": "ask_son"
+    },
+    {
+      "choice": "promise_son"
+    },
+    {
+      "choice": "back"
+    },
+    {
+      "choice": "go:loc:liudu_ferry"
+    },
+    {
+      "choice": "open:char:grimm"
+    },
+    {
+      "choice": "hoop"
+    },
+    {
+      "choice": "cross"
+    },
+    {
+      "choice": "go:loc:road_north"
+    },
+    {
+      "choice": "go:loc:caravan_camp"
+    },
+    {
+      "choice": "go:loc:stone_bridge"
+    },
+    {
+      "choice": "go:loc:silver_gate"
+    },
+    {
+      "choice": "go:loc:herb_market"
+    },
+    {
+      "choice": "go:loc:silver_gate"
+    },
+    {
+      "choice": "go:loc:castle_gate"
+    },
+    {
+      "choice": "hall_in_open"
+    },
+    {
+      "choice": "open:loc:castle_hall"
+    },
+    {
+      "choice": "look_hall"
+    },
+    {
+      "choice": "look_seal_table"
+    },
+    {
+      "choice": "back"
+    },
+    {
+      "choice": "open:char:adrian"
+    },
+    {
+      "choice": "ask_paper"
+    },
+    {
+      "choice": "ask_seal"
+    },
+    {
+      "choice": "tell_seal_never"
+    }
+  ],
+  "author": "a9",
+  "name": "大厅：告诉他那枚印不会替他落下来",
+  "why": "核实收场一：先看长案，问出他等一张纸，再问出印在总管袖子里，最后把这句话说给他——他喝完酒走了，空杯留在台子上。",
+  "expect": "adrian_left 成立；大厅柱子底下空着，地上那只空杯杯口朝上；阿德里安不再可搭话。"
+}

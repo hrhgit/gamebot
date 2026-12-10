@@ -1,0 +1,116 @@
+{
+ "name": "客栈不肯收那本册子",
+ "why": "抢包 → 到外庭把册子给门房看 → 回亭子 → 进城到客栈把那本册子给佟嫂看 → 她**不肯收**（走 tong_refuses_the_book 而不是 tong_takes_the_book）→ 回亭子翻开驿簿，把「城里不收这本册子」这件事想一遍。这条让 read_book_after_inn_refused 从空缺变成可达。",
+ "author": "a8",
+ "seed": 7,
+ "actions": [
+  {
+   "choice": "go:loc:liudu_shallow"
+  },
+  {
+   "choice": "open:loc:liudu_shallow"
+  },
+  {
+   "choice": "sound_the_ford"
+  },
+  {
+   "choice": "wade",
+   "outcome": "success"
+  },
+  {
+   "choice": "go:loc:road_north"
+  },
+  {
+   "choice": "go:loc:caravan_camp"
+  },
+  {
+   "choice": "go:loc:stone_bridge"
+  },
+  {
+   "choice": "go:loc:post_halt"
+  },
+  {
+   "choice": "open:char:courier"
+  },
+  {
+   "choice": "look_courier"
+  },
+  {
+   "choice": "give_coins"
+  },
+  {
+   "choice": "ask_horse"
+  },
+  {
+   "choice": "ask_bundle"
+  },
+  {
+   "choice": "take_bundle",
+   "outcome": "success"
+  },
+  {
+   "choice": "go:loc:silver_gate"
+  },
+  {
+   "choice": "go:loc:castle_gate"
+  },
+  {
+   "choice": "open:char:doorman"
+  },
+  {
+   "choice": "doorman_takes_letter"
+  },
+  {
+   "choice": "back"
+  },
+  {
+   "choice": "go:loc:silver_gate"
+  },
+  {
+   "choice": "go:loc:post_halt"
+  },
+  {
+   "choice": "go:loc:stone_bridge"
+  },
+  {
+   "choice": "go:loc:silver_gate"
+  },
+  {
+   "choice": "go:loc:capital_inn"
+  },
+  {
+   "choice": "open:char:tong_sao"
+  },
+  {
+   "choice": "tong_ask_book"
+  },
+  {
+   "choice": "ask_the_grain_book"
+  },
+  {
+   "choice": "tong_refuses_the_book"
+  },
+  {
+   "choice": "back"
+  },
+  {
+   "choice": "back"
+  },
+  {
+   "choice": "go:loc:silver_gate"
+  },
+  {
+   "choice": "go:loc:post_halt"
+  },
+  {
+   "choice": "open:item:relay_book"
+  },
+  {
+   "choice": "open_book"
+  },
+  {
+   "choice": "read_book_after_inn_refused"
+  }
+ ],
+ "expect": "玩家把册子拿到客栈给佟嫂看，她不肯收，玩家回亭子翻开驿簿把这件事想一遍。"
+}

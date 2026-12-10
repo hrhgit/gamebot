@@ -1,0 +1,193 @@
+{
+  "id": "market-after-rain-mother",
+  "author": "a1",
+  "name": "救过孩子、又在平石把那一夜收了场，回来问她雨停了以后怎么样",
+  "why": "证明 menu:sick_mother 的 ask_after_rain（条件：rain_stopped + child_helped + 没问过）能走通，而它需要一条横跨两处收场的长链：先自己买药救孩子，再去静湖那间小屋找老鸦、取回戒指、在平石过一夜、把它还给湖，雨才停，然后走回药市问她。她先说的是「雨停了」，然后才低头看孩子说「他今天喝了半碗粥」，又说「井水我还没敢喝」，把被角掖好，最后说「你别笑——我们这种人，什么都要等一等」。这一项从没有起点走过。",
+  "seed": 1,
+  "expect": "位置 loc:herb_market；正文里有「雨停了」「他今天喝了半碗粥」「井水我还没敢喝」「我们这种人，什么都要等一等」。",
+  "actions": [
+    {
+      "choice": "go:loc:liudu_ferry"
+    },
+    {
+      "choice": "open:char:grimm"
+    },
+    {
+      "choice": "coin"
+    },
+    {
+      "choice": "talk"
+    },
+    {
+      "choice": "ask_price"
+    },
+    {
+      "choice": "back"
+    },
+    {
+      "choice": "back"
+    },
+    {
+      "choice": "go:loc:liudu_forge"
+    },
+    {
+      "choice": "open:char:alma"
+    },
+    {
+      "choice": "pull_bellows"
+    },
+    {
+      "choice": "back"
+    },
+    {
+      "choice": "go:loc:liudu_ferry"
+    },
+    {
+      "choice": "open:char:grimm"
+    },
+    {
+      "choice": "hoop"
+    },
+    {
+      "choice": "cross"
+    },
+    {
+      "choice": "go:loc:road_north"
+    },
+    {
+      "choice": "go:loc:caravan_camp"
+    },
+    {
+      "choice": "go:loc:stone_bridge"
+    },
+    {
+      "choice": "go:loc:silver_gate"
+    },
+    {
+      "choice": "go:loc:herb_market"
+    },
+    {
+      "choice": "open:char:sick_mother"
+    },
+    {
+      "choice": "ask_child"
+    },
+    {
+      "choice": "give_coin"
+    },
+    {
+      "choice": "carry_child"
+    },
+    {
+      "choice": "ask_after_help"
+    },
+    {
+      "choice": "ask_child_name"
+    },
+    {
+      "choice": "ask_after_help_arms"
+    },
+    {
+      "choice": "back"
+    },
+    {
+      "choice": "go:loc:silver_gate"
+    },
+    {
+      "choice": "go:loc:stone_bridge"
+    },
+    {
+      "choice": "go:loc:caravan_camp"
+    },
+    {
+      "choice": "go:loc:road_north"
+    },
+    {
+      "choice": "go:loc:east_landing"
+    },
+    {
+      "choice": "way_lake_east"
+    },
+    {
+      "choice": "go:loc:lake_flat"
+    },
+    {
+      "choice": "open:loc:lake_flat"
+    },
+    {
+      "choice": "look_flat"
+    },
+    {
+      "choice": "back"
+    },
+    {
+      "choice": "go:loc:lake_hut"
+    },
+    {
+      "choice": "open:char:laoya"
+    },
+    {
+      "choice": "talk"
+    },
+    {
+      "choice": "ask_undo_lake"
+    },
+    {
+      "choice": "back"
+    },
+    {
+      "choice": "back"
+    },
+    {
+      "choice": "open:item:ring"
+    },
+    {
+      "choice": "take_ring"
+    },
+    {
+      "choice": "back"
+    },
+    {
+      "choice": "go:loc:lake_flat"
+    },
+    {
+      "choice": "open:loc:lake_flat"
+    },
+    {
+      "choice": "the_last_night"
+    },
+    {
+      "choice": "return_ring"
+    },
+    {
+      "choice": "do_return"
+    },
+    {
+      "choice": "go:loc:lake_north"
+    },
+    {
+      "choice": "way_lake_west"
+    },
+    {
+      "choice": "go:loc:road_north"
+    },
+    {
+      "choice": "go:loc:caravan_camp"
+    },
+    {
+      "choice": "go:loc:stone_bridge"
+    },
+    {
+      "choice": "go:loc:silver_gate"
+    },
+    {
+      "choice": "go:loc:herb_market"
+    },
+    {
+      "choice": "open:char:sick_mother"
+    },
+    {
+      "choice": "ask_after_rain"
+    }
+  ]
+}

@@ -1,0 +1,117 @@
+{
+  "name": "值夜室门口（先听洛恩说过簿子上有他爹的名字）",
+  "why": "【入口型】不单独证明什么。用途：进堡以后「先听洛恩说过」那一版簿子——翻开认得那一行是阿洛。与 dark-watch 成对。",
+  "author": "a6",
+  "seed": 1,
+  "actions": [
+    {
+      "choice": "go:loc:liudu_ferry"
+    },
+    {
+      "choice": "open:char:grimm"
+    },
+    {
+      "choice": "coin"
+    },
+    {
+      "choice": "talk"
+    },
+    {
+      "choice": "ask_price"
+    },
+    {
+      "choice": "back"
+    },
+    {
+      "choice": "back"
+    },
+    {
+      "choice": "go:loc:liudu_forge"
+    },
+    {
+      "choice": "open:char:alma"
+    },
+    {
+      "choice": "ask_son"
+    },
+    {
+      "choice": "promise_son"
+    },
+    {
+      "choice": "back"
+    },
+    {
+      "choice": "go:loc:liudu_ferry"
+    },
+    {
+      "choice": "open:char:grimm"
+    },
+    {
+      "choice": "hoop"
+    },
+    {
+      "choice": "cross"
+    },
+    {
+      "choice": "go:loc:road_north"
+    },
+    {
+      "choice": "go:loc:caravan_camp"
+    },
+    {
+      "choice": "go:loc:stone_bridge"
+    },
+    {
+      "choice": "go:loc:silver_gate"
+    },
+    {
+      "choice": "go:loc:herb_market"
+    },
+    {
+      "choice": "go:loc:silver_gate"
+    },
+    {
+      "choice": "go:loc:castle_gate"
+    },
+    {
+      "choice": "open:char:luoen"
+    },
+    {
+      "choice": "tell_alma_promise"
+    },
+    {
+      "choice": "go:loc:castle_gate"
+    },
+    {
+      "choice": "open:char:luoen"
+    },
+    {
+      "choice": "ask_luoen_name"
+    },
+    {
+      "choice": "back"
+    },
+    {
+      "choice": "go:loc:castle_backyard"
+    },
+    {
+      "choice": "open:loc:castle_backyard"
+    },
+    {
+      "choice": "wait_until_empty"
+    },
+    {
+      "choice": "back"
+    },
+    {
+      "choice": "go:loc:castle_kitchen"
+    },
+    {
+      "choice": "go:loc:castle_watch"
+    },
+    {
+      "choice": "open:item:watch_book"
+    }
+  ],
+  "expect": "玩家在银冠堡·值夜室翻着值夜簿，asked_luoen_name 成立。"
+}

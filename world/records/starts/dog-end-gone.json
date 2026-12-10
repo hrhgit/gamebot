@@ -1,0 +1,30 @@
+{
+  "name": "从狗那屏接着赶开它走到收场",
+  "why": "证明型 · 这条证的是：末步直接写 dog_gone，由不成立变为成立；它从渡口收起。",
+  "author": "a14",
+  "seed": 1,
+  "actions": [
+    {
+      "choice": "go:loc:liudu_inn"
+    },
+    {
+      "choice": "open:char:marta"
+    },
+    {
+      "choice": "buy_bread"
+    },
+    {
+      "choice": "back"
+    },
+    {
+      "choice": "go:loc:liudu_ferry"
+    },
+    {
+      "choice": "open:char:dog"
+    },
+    {
+      "choice": "drive_off"
+    }
+  ],
+  "expect": "玩家在渡口栈桥，dog_gone 成立，渡口不再挂着那条狗。"
+}

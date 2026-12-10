@@ -1,0 +1,1940 @@
+{
+  "owner": "a26",
+  "places": [
+    {
+      "id": "loc:kiln_shed",
+      "name": "柳渡·灰窑棚",
+      "area": "柳渡·灰窑",
+      "menu": "menu:kiln_shed",
+      "block": "loc:kiln_shed"
+    }
+  ],
+  "ways": [
+    {
+      "from": "loc:liudu_gate",
+      "to": "loc:kiln_shed",
+      "dir": "in",
+      "how": "walk",
+      "length": 2,
+      "block": "loc:kiln_shed",
+      "label": "出村口，往东到坡根下的灰窑去",
+      "text": "从界石那儿往东，路顺着坡根走一段，坡上的草让人踩出一条更窄的印子。走到头是半边塌下来的棚子：四根立柱，上头压着草席，席子让雨泡得发黑，一角落下来。棚子后头坡上开着一个拱口，拱口里的黑是干的黑，不是湿的黑。棚前并排两垛东西，一垛盖着席，一垛没盖。没有烟。",
+      "shown_when": {
+        "and": [
+          {
+            "not": {
+              "fact": "kiln_cold_taken"
+            }
+          },
+          {
+            "not": {
+              "fact": "kiln_opened"
+            }
+          },
+          {
+            "not": {
+              "fact": "kiln_lit"
+            }
+          },
+          {
+            "not": {
+              "fact": "kiln_sold"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "from": "loc:kiln_shed",
+      "to": "loc:liudu_gate",
+      "dir": "out",
+      "how": "walk",
+      "length": 2,
+      "block": "loc:kiln_shed",
+      "label": "顺着坡根走回村口",
+      "text": "你顺着坡根往回走。走到能看见界石的地方，身后还是什么声音都没有——没有火声，也没有人声。雨落在草上的声音一直没变过。"
+    },
+    {
+      "from": "loc:liudu_gate",
+      "to": "loc:kiln_shed",
+      "dir": "in",
+      "how": "walk",
+      "length": 2,
+      "block": "loc:kiln_shed",
+      "shown_when": {
+        "and": [
+          {
+            "fact": "kiln_cold_taken"
+          },
+          {
+            "not": {
+              "fact": "kiln_opened"
+            }
+          },
+          {
+            "not": {
+              "fact": "kiln_lit"
+            }
+          }
+        ]
+      },
+      "label": "出村口，往东到坡根下的灰窑去",
+      "text": "从界石那儿往东，路顺着坡根走一段。走到头还是那半边塌下来的棚子，棚前那块空地上什么都没有了，席子叠着搁在柱子边。窑口还是黑的。没有烟。"
+    },
+    {
+      "from": "loc:liudu_gate",
+      "to": "loc:kiln_shed",
+      "dir": "in",
+      "how": "walk",
+      "length": 2,
+      "block": "loc:kiln_shed",
+      "shown_when": {
+        "fact": "kiln_opened"
+      },
+      "label": "出村口，往东到坡根下的灰窑去",
+      "text": "从界石那儿往东。还没走到坡根底下就闻到了——不是烟味，是烧过的土味，混着一点石灰气。棚子还是半边塌着，可窑口那一圈颜色变了：原来被熏得发亮的那一圈外头，又多出一圈新的，浅一点，是把封泥剔掉以后露出来的。棚前的空地上摞着东西，颜色和你见过的所有瓦都不一样。"
+    },
+    {
+      "from": "loc:liudu_gate",
+      "to": "loc:kiln_shed",
+      "dir": "in",
+      "how": "walk",
+      "length": 2,
+      "block": "loc:kiln_shed",
+      "shown_when": {
+        "and": [
+          {
+            "fact": "kiln_lit"
+          },
+          {
+            "not": {
+              "fact": "kiln_opened"
+            }
+          }
+        ]
+      },
+      "label": "出村口，往东到坡根下的灰窑去",
+      "text": "从界石那儿往东。还没走到坡根底下，先看见的是烟——细的一股，从窑口那个拱口里直着上去，走几步才散。棚前的空地让火映得比别处亮一点，那垛没盖的柴矮下去一截。谷四蹲的位置没变，可他手里不再捏坯了。"
+    },
+    {
+      "from": "loc:liudu_gate",
+      "to": "loc:kiln_shed",
+      "dir": "in",
+      "how": "walk",
+      "length": 2,
+      "block": "loc:kiln_shed",
+      "shown_when": {
+        "and": [
+          {
+            "fact": "kiln_sold"
+          },
+          {
+            "not": {
+              "fact": "kiln_lit"
+            }
+          },
+          {
+            "not": {
+              "fact": "kiln_cold_taken"
+            }
+          }
+        ]
+      },
+      "label": "出村口，往东到坡根下的灰窑去",
+      "text": "从界石那儿往东，路顺着坡根走一段。棚前那块空地现在是空的：盖席的坯没了，席子卷起来靠在柱子边。窑口的拱圈拿泥封了一半，封的那一半颜色浅，是新的。谷四坐在没封的那半边底下，手是空的。"
+    }
+  ],
+  "entities": [
+    {
+      "id": "char:kiln_master",
+      "name": "窑主谷四",
+      "at": "loc:kiln_shed",
+      "menu": "menu:kiln_master",
+      "block": "char:kiln_master",
+      "openLabel": "走到窑口边上，跟蹲在那儿的人说话"
+    },
+    {
+      "id": "item:kiln_stack",
+      "name": "盖着席的那垛瓦坯",
+      "at": "loc:kiln_shed",
+      "menu": "menu:kiln_stack",
+      "block": "branch:kiln",
+      "openLabel": "看棚前那垛盖着席的东西"
+    },
+    {
+      "id": "item:kiln_wood",
+      "name": "没盖的那垛柴",
+      "at": "loc:kiln_shed",
+      "menu": "menu:kiln_wood",
+      "block": "branch:kiln",
+      "openLabel": "看另一头那垛没盖的柴"
+    }
+  ],
+  "menus": [
+    {
+      "id": "menu:kiln_shed",
+      "block": "loc:kiln_shed",
+      "options": [
+        {
+          "id": "look_at_the_man",
+          "label": "看蹲在窑口边上的人",
+          "shown_when": {
+            "not": {
+              "knows": "appearance:char:kiln_master",
+              "kind": "thing"
+            }
+          },
+          "changes": [
+            {
+              "learn": "appearance:char:kiln_master",
+              "kind": "thing"
+            }
+          ],
+          "text": "他蹲在拱口边上，膝盖斜撑着，两只手都在动——左手托着一块坯，右手的拇指在坯口上抹。头发上落了一层白，眉毛上也有。他没有抬头，只是在你走近到三步以内的时候说了一句：「别踩那堆碎瓦。」声音是哑的，一句话说一半要清一下嗓子。"
+        },
+        {
+          "id": "look_mouth",
+          "label": "走到拱口跟前看",
+          "shown_when": {
+            "not": {
+              "fact": "kiln_mouth_seen"
+            }
+          },
+          "changes": [
+            {
+              "now": "kiln_mouth_seen"
+            }
+          ],
+          "text": "拱口是石头垒的，券顶那块石头裂了一道，缝里塞着干了的泥。洞口一圈熏得发亮，越往里越黑，靠下三寸的地方有一层碎灰。你把手伸进去，离口两尺就把整只手包住，是凉的——不是雨那种凉，是石头自己存了一整个月的凉。"
+        },
+        {
+          "id": "look_shed",
+          "label": "看这半边塌下来的棚子",
+          "shown_when": {
+            "not": {
+              "fact": "kiln_shed_seen"
+            }
+          },
+          "changes": [
+            {
+              "now": "kiln_shed_seen"
+            }
+          ],
+          "text": "四根柱子，靠坡那两根是新的，木色还浅；靠路那两根底下垫着石头，石头边上压出四个坑。席子从梁上垂下来，摸上去是湿的，往下滴水，滴在中间那块地上，地已经让滴穿了一个指头深的小坑。一角的席子算是不肯挂着了，折下来搭在柱子上。顶上有几道缝，光从缝里漏进来，落在棚子正中间那块压实的空地上。"
+        },
+        {
+          "id": "walk_up_slope",
+          "label": "从棚子后头绕上坡，看窑背",
+          "shown_when": {
+            "not": {
+              "fact": "kiln_back_seen"
+            }
+          },
+          "changes": [
+            {
+              "now": "kiln_back_seen"
+            },
+            {
+              "learn": "kiln_top_hatch",
+              "kind": "thing"
+            }
+          ],
+          "text": "坡不陡，草根把土抓住，走上去不打滑。窑背是一整块夯土，比坡面高出一人，顶上开着一个方口，口上盖着一块石头板，板边拿三块石头压着。板旁边堆着一小堆碎瓦，瓦片看不出是哪一年的。方口边上那道土沿让雨水冲出一道小沟，沟底露出里面的红。"
+        },
+        {
+          "id": "look_way_out",
+          "label": "看坡下那条路往哪去",
+          "shown_when": {
+            "not": {
+              "fact": "kiln_way_seen"
+            }
+          },
+          "changes": [
+            {
+              "now": "kiln_way_seen"
+            }
+          ],
+          "text": "路从棚前过去，往东边接上一条更宽的、车辙压出来的道，再远处就看不见了；往西南那边低下去，就是柳渡的屋脊，一共看得见七处屋顶，有三处是新茅草。路上没有车辙，只有几行脚印，都朝一个方向。"
+        },
+        {
+          "id": "look_mouth_after_open",
+          "label": "看窑口那一圈",
+          "shown_when": {
+            "and": [
+              {
+                "fact": "kiln_opened"
+              },
+              {
+                "not": {
+                  "fact": "kiln_mouth_open_seen"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "now": "kiln_mouth_open_seen"
+            }
+          ],
+          "text": "封泥是整块剔下来的，剔下来的泥块码在拱口边上，一块一块，都带着一个指头的印。拱圈里头那一圈的颜色分了三层：最外是陈年熏的，发黑；往里去一层是这次烧的，发褐；最里头贴着窑膛那圈是白的，像霜。你把手指头伸进去，碰到的还是凉的，可这凉和上次不一样了，是一块烧透了的东西慢慢冷下来的那种。"
+        },
+        {
+          "id": "look_mouth_after_cart",
+          "label": "看窑口那一圈",
+          "shown_when": {
+            "and": [
+              {
+                "fact": "kiln_cold_taken"
+              },
+              {
+                "not": {
+                  "fact": "kiln_lit"
+                }
+              },
+              {
+                "not": {
+                  "fact": "kiln_mouth_cold_seen"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "now": "kiln_mouth_cold_seen"
+            }
+          ],
+          "text": "拱圈还是原来那一圈熏得发亮的，底下三寸那层碎灰没人动过，只是让它自己积了更多。拱口的泥封还在，是干的，没有一点新裂。你把耳朵凑近，什么也听不见——一个停了一个多月的窑，连冷缩的声音都停了。"
+        },
+        {
+          "id": "open_the_mouth",
+          "label": "揭开窑口那层封泥，看看里面",
+          "block": "branch:kiln",
+          "shown_when": {
+            "and": [
+              {
+                "fact": "kiln_lit"
+              },
+              {
+                "not": {
+                  "fact": "kiln_opened"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "now": "kiln_opened"
+            }
+          ],
+          "text": "封泥干得像一块砖，边上先敲，敲出裂纹，再整块剔下来。剔到一半热气扑在脸上，不是烫，是那种从骨头里往外返的暖。谷四从后头伸手扶了一下你的手肘，说了句「慢」，就再没出声。拱口开到底，他趴下去，耳朵贴着边听了很久。站起来的时候他先说的是「响的」，第二句才说「都响」。"
+        },
+        {
+          "id": "stand_under_the_shed_blew",
+          "label": "在棚底下站一会儿",
+          "block": "branch:kiln",
+          "shown_when": {
+            "and": [
+              {
+                "fact": "kiln_blew"
+              },
+              {
+                "not": {
+                  "fact": "kiln_opened"
+                }
+              },
+              {
+                "not": {
+                  "fact": "kiln_lit"
+                }
+              }
+            ]
+          },
+          "changes": [],
+          "text": "窑口边上那堆挑出来的柴还在，白芯的和焦黑的混在一处。谷四蹲在旁边，一根一根往两只手上分。"
+        },
+        {
+          "id": "stand_under_the_shed_fired",
+          "label": "在棚底下站一会儿",
+          "block": "branch:kiln",
+          "shown_when": {
+            "fact": "kiln_opened"
+          },
+          "changes": [],
+          "text": "瓦摞在原先搁坯的地方，青灰色，一摞二十片。风过的时候，摞与摞之间那道缝里有细响，像有人很轻地敲。"
+        },
+        {
+          "id": "stand_under_the_shed_sold",
+          "label": "在棚底下站一会儿",
+          "block": "branch:kiln",
+          "shown_when": {
+            "and": [
+              {
+                "fact": "kiln_sold"
+              },
+              {
+                "not": {
+                  "fact": "kiln_lit"
+                }
+              }
+            ]
+          },
+          "changes": [],
+          "text": "棚前的空地是空的。封了一半的拱口底下积着一小摊水，水面上一片灰。他从柱子边上站起来，又蹲回去。"
+        },
+        {
+          "id": "stand_under_the_shed_taken",
+          "label": "在棚底下站一会儿",
+          "block": "branch:kiln",
+          "shown_when": {
+            "and": [
+              {
+                "fact": "kiln_cold_taken"
+              },
+              {
+                "not": {
+                  "fact": "kiln_lit"
+                }
+              }
+            ]
+          },
+          "changes": [],
+          "text": "空地上只有那道干净印子。他坐在没封的那半边拱口底下，手里没有坯。雨落在席子上，从破口漏下来，滴在同一个地方。"
+        },
+        {
+          "id": "stand_under_the_shed_burning",
+          "label": "在棚底下站一会儿",
+          "block": "branch:kiln",
+          "shown_when": {
+            "and": [
+              {
+                "fact": "kiln_lit"
+              },
+              {
+                "not": {
+                  "fact": "kiln_opened"
+                }
+              },
+              {
+                "not": {
+                  "fact": "kiln_blew"
+                }
+              }
+            ]
+          },
+          "changes": [],
+          "text": "火在拱口里横着烧。你把后背对着坡，让那点热气烘着；雨落在肩上是凉的，两边的温度差得很清楚。他往窑里添了一根柴，火低了一下，又起来。"
+        },
+        {
+          "id": "stand_under_the_shed",
+          "label": "在棚底下站一会儿",
+          "block": "branch:kiln",
+          "shown_when": {
+            "and": [
+              {
+                "not": {
+                  "fact": "kiln_lit"
+                }
+              },
+              {
+                "not": {
+                  "fact": "kiln_blew"
+                }
+              },
+              {
+                "not": {
+                  "fact": "kiln_sold"
+                }
+              },
+              {
+                "not": {
+                  "fact": "kiln_cold_taken"
+                }
+              },
+              {
+                "not": {
+                  "fact": "kiln_opened"
+                }
+              }
+            ]
+          },
+          "changes": [],
+          "text": "你在棚底下站了一会儿。雨从席子的破口落下来，落在那块压实的空地上，声音比外头闷。谷四没抬头，他手里的坯转了一圈，又转了一圈。"
+        }
+      ]
+    },
+    {
+      "id": "menu:kiln_master",
+      "block": "char:kiln_master",
+      "options": [
+        {
+          "id": "look_master",
+          "label": "打量这个蹲在窑口的人",
+          "shown_when": {
+            "not": {
+              "knows": "appearance:char:kiln_master",
+              "kind": "thing"
+            }
+          },
+          "changes": [
+            {
+              "learn": "appearance:char:kiln_master",
+              "kind": "thing"
+            }
+          ],
+          "text": "五十来岁，蹲下去膝盖是斜着撑开的，让一个人在窑口边上蹲惯了的姿势。头发里落了一层白灰，洗不掉，眉毛上也有。手一直在动，捏着块生坯转，拇指在坯口上抹一圈，抹完看看，又抹。手背上的裂口横着一道一道，是干了、裂了、又沾水的那种裂口，指缝里的泥是红的。身上那件褂子前襟也红，红得发暗，袖口磨出来。他说话的嗓子是哑的，一句话说一半要清一下。"
+        },
+        {
+          "id": "ask_cold",
+          "label": "问他这窑冷了多少天了",
+          "shown_when": {
+            "not": {
+              "fact": "kiln_asked_cold"
+            }
+          },
+          "said": "{ask: burns(item:kiln, ?)}",
+          "saidText": "这窑还烧不烧？我看它凉着。",
+          "changes": [
+            {
+              "now": "kiln_asked_cold"
+            },
+            {
+              "learn": "kiln_cold_days",
+              "kind": "thing"
+            }
+          ],
+          "text": "「二十六天。」他说完又清了一下嗓子，「我数着坯，一天数一遍。」他把手里那块坯放下，放在脚边一排坯的最后一个，「这批坯是入秋捏的，晾到十天就能烧。第十一天开始下雨，一直下到现在。」他伸手在拱口边上抹了一把，指头上下来一层灰，「窑是热的，坯是干的，就差一把火。火一停，坯就是泥。」"
+        },
+        {
+          "id": "ask_wood",
+          "label": "问他柴呢",
+          "shown_when": {
+            "and": [
+              {
+                "not": {
+                  "fact": "kiln_asked_wood"
+                }
+              },
+              {
+                "fact": "kiln_asked_cold"
+              }
+            ]
+          },
+          "said": "{ask: wet(item:kiln_wood)}",
+          "saidText": "柴呢？柴不是在那儿堆着吗。",
+          "changes": [
+            {
+              "now": "kiln_asked_wood"
+            },
+            {
+              "learn": "kiln_wood_wet",
+              "kind": "thing"
+            }
+          ],
+          "text": "「在那儿。」他朝棚子另一头抬了抬下巴，「九月里拉来的，拉来的时候是干的，我数过车。第二天雨就来，我没盖。」他没往下说，隔了一会儿才补一句，「湿柴烧不起来。塞进去只出烟，烟是白的，从窑顶方口冒出去，火在底下闷着，闷到最后把窑壁的泥都闷酥了。烧出来一批次品，还不如不烧。」"
+        },
+        {
+          "id": "ask_why_not",
+          "label": "问他：那就没别的法子了吗",
+          "shown_when": {
+            "and": [
+              {
+                "knows": "kiln_wood_wet",
+                "kind": "thing"
+              },
+              {
+                "not": {
+                  "fact": "kiln_why_told"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "now": "kiln_why_told"
+            },
+            {
+              "learn": "kiln_wood_burns_bad",
+              "kind": "thing"
+            }
+          ],
+          "text": "他没立刻答。手在膝盖上擦了一下，擦在手背那些裂口上，像是才想起来疼。「有个法子。」他说得很慢，「窑顶上有个方口，把柴摊在窑背上烤三天，湿气走掉大半，再塞进去就好烧了。」他停了停，「烤的时候人要守着，火不能大，火一大柴就着了，那一垛就没了。」他抬眼看你，「我守不了。我一个人的眼睛，看一窑看不见两头。」"
+        },
+        {
+          "id": "tell_dry_it",
+          "label": "说：那就照这个法子，把柴摊到窑背上去烤",
+          "shown_when": {
+            "and": [
+              {
+                "knows": "kiln_wood_wet",
+                "kind": "thing"
+              },
+              {
+                "knows": "kiln_wood_dry_under",
+                "kind": "thing"
+              },
+              {
+                "not": {
+                  "fact": "kiln_lit"
+                }
+              },
+              {
+                "not": {
+                  "fact": "kiln_sold"
+                }
+              },
+              {
+                "not": {
+                  "fact": "kiln_blew"
+                }
+              }
+            ]
+          },
+          "said": "{request: char:kiln_master: dry(thing=item:kiln_wood)}",
+          "saidText": "把窑背上那个方口打开，柴摊上去烤两天，底下那层本来就是干的。",
+          "check": {
+            "attribute": "wits",
+            "difficulty": 8
+          },
+          "outcomes": {
+            "success": {
+              "label": "两个人守了三天，火起来了",
+              "changes": [
+                {
+                  "now": "kiln_lit"
+                },
+                {
+                  "now": "kiln_dried_right"
+                },
+                {
+                  "add": "trust",
+                  "of": "char:kiln_master",
+                  "by": 2
+                }
+              ],
+              "text": "他站起来的时候膝盖响了一声。你们把方口上的石板挪开，一块一块把柴搬到窑背上摊平，底下一层薄薄地码，留出缝。头一天火压得很小，只够把湿气往上赶，柴的边缘冒白气，白气散了接着冒。第二天柴的颜色变浅。第三天他伸手进去摸了一根，抽出来在你眼前晃了一下——断口是白的，不冒水。那一窑火点起来的时候，先是窑壁上的光，然后才是烟。他站在窑口不动，一直站到拱口整圈都亮了，才回头说：「成了。」"
+            },
+            "partial": {
+              "label": "火起来了，可只来得及烧一层",
+              "changes": [
+                {
+                  "now": "kiln_lit"
+                },
+                {
+                  "now": "kiln_half_batch"
+                },
+                {
+                  "add": "trust",
+                  "of": "char:kiln_master",
+                  "by": 1
+                }
+              ],
+              "text": "柴摊上去烤了一天半，第二天夜里起了风，风向不对，白气从窑背往棚子上压。他不敢再等，把还带着潮气的那一半收了，只把上头一层干透的塞进窑里。火点着了，烧出来的瓦只有靠窑口那几摞是响的，里头几摞一敲是闷声。他一块一块地分，把闷的挑出来单放：「这些只能垫地基，不能上屋顶。」"
+            },
+            "failure": {
+              "label": "柴在窑背上着了，救不回来",
+              "changes": [
+                {
+                  "now": "kiln_blew"
+                },
+                {
+                  "add": "health",
+                  "of": "player",
+                  "by": -1
+                },
+                {
+                  "add": "trust",
+                  "of": "char:kiln_master",
+                  "by": -1
+                }
+              ],
+              "text": "第二天晌午风向转了。摊在窑背上的柴底下一层已经干透，上面那层还在冒水，火从底下走，没走成，倒是在西边那一角窝住了，等你看见的时候那一角已经红了。谷四把石头板摔回去，用湿席子往上压，你跟着压，火燎到小臂上，袖子烧了个洞。柴烧掉近一半，压灭以后他蹲下去，拨了拨剩下的，没说话。"
+            }
+          },
+          "block": "branch:kiln",
+          "needs": {
+            "knows": "kiln_wood_burns_bad",
+            "kind": "thing"
+          },
+          "reason": "你还不知道他为什么自己不能烤——先把那句话问明白。"
+        },
+        {
+          "id": "buy_dry_wood",
+          "label": "给他一枚铜板，让他去买一担干柴",
+          "shown_when": {
+            "and": [
+              {
+                "compare": "coins",
+                "of": "player",
+                "op": ">=",
+                "to": 1
+              },
+              {
+                "not": {
+                  "fact": "kiln_lit"
+                }
+              },
+              {
+                "not": {
+                  "fact": "kiln_sold"
+                }
+              },
+              {
+                "not": {
+                  "fact": "kiln_wood_bought"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "add": "coins",
+              "of": "player",
+              "by": -1
+            },
+            {
+              "now": "kiln_lit"
+            },
+            {
+              "now": "kiln_wood_bought"
+            },
+            {
+              "add": "trust",
+              "of": "char:kiln_master",
+              "by": 1
+            }
+          ],
+          "text": "他把那枚铜板翻过来看背面，看了很久，才塞进腰带里。「东边窑上还有干柴，一担两枚。」他说这个数的时候没看你，「我明说：一枚不够，我自己补一枚。」他去了大半天，回来的时候肩上压着一担，柴是干的，断口发白，捆绳还是新的。第二天窑点着了。他一直没跟你说道谢的话，可收工的时候，把窑口那两摞烧得最好的往边上挪了挪，留着。他把柴捆绳解开的时候，先递给你一根，自己才留一根。",
+          "block": "branch:kiln"
+        },
+        {
+          "id": "tell_sell",
+          "label": "劝他把这垛生坯卖了，别烧了",
+          "shown_when": {
+            "and": [
+              {
+                "fact": "kiln_asked_cold"
+              },
+              {
+                "not": {
+                  "fact": "kiln_lit"
+                }
+              },
+              {
+                "not": {
+                  "fact": "kiln_sold"
+                }
+              }
+            ]
+          },
+          "said": "{request: not char:kiln_master: burn(thing=item:kiln_blanks)}",
+          "saidText": "别烧了。坯卖给收瓦的，多少是一笔钱。",
+          "changes": [
+            {
+              "now": "kiln_sold"
+            },
+            {
+              "add": "trust",
+              "of": "char:kiln_master",
+              "by": -1
+            }
+          ],
+          "text": "他捏着的那块坯在手里停了很久。「卖坯，收瓦的按三折收。」他说，「他们回去自己烧，烧坏了的算他们的，烧好了是他们的瓦。」他站起来，走到坯垛边上，把席子揭开一角，又盖上，「我捏了四十天。」停了一会儿，他说，「也是四十天。」第二天他请了两个人来，一块一块把坯搬上车，按车算钱，数得很慢。窑口的拱口他拿泥封了一半，说是留着挡风。",
+          "block": "branch:kiln"
+        },
+        {
+          "id": "ask_after_fire",
+          "label": "问他这一窑什么时候出",
+          "shown_when": {
+            "and": [
+              {
+                "fact": "kiln_lit"
+              },
+              {
+                "not": {
+                  "fact": "kiln_after_fire_asked"
+                }
+              },
+              {
+                "compare": "trust",
+                "of": "char:kiln_master",
+                "op": "<",
+                "to": 2
+              }
+            ]
+          },
+          "changes": [
+            {
+              "now": "kiln_after_fire_asked"
+            }
+          ],
+          "text": "「三天以后开窑。」他蹲在窑口边上，脸上让火映得一半红一半黑，「开出来要先听声。响的是好的，闷的是烧过了。」"
+        },
+        {
+          "id": "ask_after_sold",
+          "label": "问他接下来打算怎么办",
+          "shown_when": {
+            "and": [
+              {
+                "fact": "kiln_sold"
+              },
+              {
+                "not": {
+                  "fact": "kiln_after_sold_asked"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "now": "kiln_after_sold_asked"
+            }
+          ],
+          "text": "「等雨停。」他坐在封了一半的窑口边上，手空着，没有坯可捏，「东边窑上要人，我去看火。看火的工钱不如自己烧，可看火不用本钱。」他抬头看了一眼棚子，「这四根柱子是新的，是我去年换的。今年没换就成了这样。」他把手在膝盖上擦了一下，「你要是往后打这儿过，别踩那堆碎瓦，底下还压着两块没用完的坯。」"
+        },
+        {
+          "id": "save_the_stack",
+          "label": "趁席子塌的那道缝还没泡透，把坯垛底下的木板垫高",
+          "shown_when": {
+            "and": [
+              {
+                "fact": "kiln_mat_sagged"
+              },
+              {
+                "fact": "kiln_stack_lifted"
+              },
+              {
+                "not": {
+                  "fact": "kiln_lit"
+                }
+              },
+              {
+                "not": {
+                  "fact": "kiln_sold"
+                }
+              },
+              {
+                "not": {
+                  "fact": "kiln_stack_saved"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "now": "kiln_stack_saved"
+            },
+            {
+              "add": "trust",
+              "of": "char:kiln_master",
+              "by": 1
+            }
+          ],
+          "text": "你从棚子后头抽了两根旧木料，垫在坯垛四角底下，垫起来一手高。他在旁边看着，没搭手，也没拦，等你垫完才说：「垫高也不顶事。坯怕的不是水，是水泡着不动。」话是这么说，他还是过去把席子四角重新压了一遍石头，压完退开一步看了看。"
+        },
+        {
+          "id": "chat_kiln",
+          "label": "闲聊：问他这手艺教过谁",
+          "shown_when": {
+            "not": {
+              "fact": "kiln_chatted"
+            }
+          },
+          "said": "{ask: is(char:kiln_master, role:potter)}",
+          "saidText": "这手艺教过人吗？",
+          "text": "",
+          "menuAfter": "close",
+          "changes": [
+            {
+              "now": "kiln_chatted"
+            }
+          ],
+          "block": "branch:kiln"
+        },
+        {
+          "id": "ask_the_cart",
+          "label": "问他刚才推走坯的那两个人是谁",
+          "shown_when": {
+            "and": [
+              {
+                "fact": "kiln_cold_taken"
+              },
+              {
+                "not": {
+                  "fact": "kiln_cart_asked"
+                }
+              }
+            ]
+          },
+          "said": "{ask: is(char:kiln_master, role:buyer)}",
+          "saidText": "刚才那两个人，是谁打发来的？",
+          "changes": [
+            {
+              "now": "kiln_cart_asked"
+            }
+          ],
+          "text": "「收瓦的。」他说，「城里南边那家，专收生坯回去自己烧。」他把手里的东西放下，「他们一年来两趟，雨前一趟，雨后一趟。今年雨前那趟我没卖，想自己烧。这趟他们自己上来了——他们知道窑停着，一停二十六天，他们就知道。」他停了一下，「价钱是他们说的。」"
+        },
+        {
+          "id": "ask_the_mat_sagged",
+          "label": "问他席子是什么时候塌的",
+          "shown_when": {
+            "and": [
+              {
+                "fact": "kiln_mat_sagged"
+              },
+              {
+                "not": {
+                  "fact": "kiln_sag_asked"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "now": "kiln_sag_asked"
+            }
+          ],
+          "text": "「前几天就塌了。」他说，「我搬石头压过一次。」他把手在裤子上蹭了一下，「压不住。席子泡了这么多天，自己沉下去了，压得越紧，水越往中间走。」他回头看了一眼坡上，「底下那一排已经泡软了，我摸过。」"
+        },
+        {
+          "id": "ask_after_open",
+          "label": "问他这一窑能卖多少",
+          "shown_when": {
+            "and": [
+              {
+                "fact": "kiln_opened"
+              },
+              {
+                "not": {
+                  "fact": "kiln_price_asked"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "now": "kiln_price_asked"
+            },
+            {
+              "learn": "kiln_tile_price",
+              "kind": "thing"
+            }
+          ],
+          "text": "「一摞二十片，这一窑一百六十四片。」他算得很快，「上屋顶的不算钱，得先有人肯要。城里收瓦的按摞收，一摞三个铜板。」他顿了顿，「坯是三折，瓦是三折还多一点，可我烧掉一垛柴。」他把自己说笑了，笑得很短，「我算了二十六天，算出来是这么个数。」"
+        },
+        {
+          "id": "ask_after_blow",
+          "label": "问他剩下的柴还够不够",
+          "shown_when": {
+            "and": [
+              {
+                "fact": "kiln_blew"
+              },
+              {
+                "not": {
+                  "fact": "kiln_blew_asked"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "now": "kiln_blew_asked"
+            }
+          ],
+          "text": "「够烧半窑。」他蹲在挑出来的那堆干柴边上，一根一根掂，「半窑也得烧。烧一窑和烧半窑，柴钱是一样的，人工是一样的，差的只是出多少。」他把一根焦黑的拨到一边，「这一把火，烧掉的是我四十天里的二十天。」他抬头看你，「不怪你。风转的时候我在旁边看着，我也没看着。」"
+        },
+        {
+          "id": "ask_fire_held",
+          "label": "问他火还烧着没有",
+          "shown_when": {
+            "and": [
+              {
+                "fact": "kiln_lit"
+              },
+              {
+                "not": {
+                  "fact": "kiln_fire_asked"
+                }
+              }
+            ]
+          },
+          "said": "{ask: is(item:kiln, state:hot)}",
+          "saidText": "火还烧着吗？",
+          "changes": [
+            {
+              "now": "kiln_fire_asked"
+            }
+          ],
+          "text": "",
+          "block": "branch:kiln"
+        },
+        {
+          "id": "tell_the_cart_up",
+          "label": "跟他说：不等了，让收瓦的上来拉走",
+          "block": "branch:kiln",
+          "shown_when": {
+            "and": [
+              {
+                "fact": "kiln_asked_cold"
+              },
+              {
+                "not": {
+                  "fact": "kiln_lit"
+                }
+              },
+              {
+                "not": {
+                  "fact": "kiln_sold"
+                }
+              },
+              {
+                "not": {
+                  "fact": "kiln_cold_taken"
+                }
+              }
+            ]
+          },
+          "said": "{request: char:kiln_master: sell(thing=item:kiln_blanks)}",
+          "saidText": "别等了，让收瓦的上来拉走。",
+          "changes": [
+            {
+              "now": "kiln_cold_taken"
+            },
+            {
+              "add": "trust",
+              "of": "char:kiln_master",
+              "by": -1
+            }
+          ],
+          "text": "他捏着的那块坯停在手里。过了一会儿他说：「他们上来一趟要半天。」又说，「你要是不等，我就叫人。」第二天晌午那两个人推着空车上来，他站在窑口边上没动，从揭席子到装车，一句话都没说。装完车他走过去，把地上那几块磕碎的坯捡起来，一块一块码在柱子底下。"
+        },
+        {
+          "id": "ask_after_fire_warm",
+          "label": "问他这一窑什么时候出",
+          "block": "branch:kiln",
+          "shown_when": {
+            "and": [
+              {
+                "fact": "kiln_lit"
+              },
+              {
+                "not": {
+                  "fact": "kiln_after_fire_asked"
+                }
+              },
+              {
+                "compare": "trust",
+                "of": "char:kiln_master",
+                "op": ">=",
+                "to": 2
+              }
+            ]
+          },
+          "changes": [
+            {
+              "now": "kiln_after_fire_asked"
+            }
+          ],
+          "text": "「三天以后开窑。」他蹲在窑口边上，脸上让火映得一半红一半黑，「开出来要先听声。响的是好的，闷的是烧过了。」他没停，接着说下去——「你要是三天以后还在这条路上，来一趟。开窑我一个人搬不动那一摞，得有人在上头接。」他把手里那块坯翻过来，坯口上已经抹平了，「二十六年了，这是头一窑我烧得心里有底。」"
+        },
+        {
+          "id": "watch_gu_si_hands",
+          "label": "看他的手在做什么",
+          "block": "branch:kiln",
+          "shown_when": {
+            "and": [
+              {
+                "not": {
+                  "fact": "kiln_lit"
+                }
+              },
+              {
+                "not": {
+                  "fact": "kiln_sold"
+                }
+              },
+              {
+                "not": {
+                  "fact": "kiln_cold_taken"
+                }
+              }
+            ]
+          },
+          "changes": [],
+          "text": "他的拇指在坯口上抹一圈，抹完把坯转半圈，再抹。抹到第三圈才把坯放下，从脚边那一排里拿下一块——那一排一直在短，而他每次拿的都是最后一块。"
+        },
+        {
+          "id": "watch_gu_si_hands_fire",
+          "label": "看他的手在做什么",
+          "block": "branch:kiln",
+          "shown_when": {
+            "and": [
+              {
+                "fact": "kiln_lit"
+              },
+              {
+                "not": {
+                  "fact": "kiln_opened"
+                }
+              }
+            ]
+          },
+          "changes": [],
+          "text": "他拿拨火棍在拱口里推了两下，把最里头那根柴拨正。棍子抽出来的时候前头那一小截是红的，他把那截在泥地上蹭了蹭，蹭黑了才放下。"
+        },
+        {
+          "id": "watch_gu_si_hands_fired",
+          "label": "看他的手在做什么",
+          "block": "branch:kiln",
+          "shown_when": {
+            "fact": "kiln_opened"
+          },
+          "changes": [],
+          "text": "他把那一摞瓦一片一片翻过来看底，看完放回去，摞得跟刚才一样齐。翻到第七片的时候停了一下，用指节敲了两下，才继续往下翻。"
+        },
+        {
+          "id": "watch_gu_si_hands_blew",
+          "label": "看他的手在做什么",
+          "block": "branch:kiln",
+          "shown_when": {
+            "fact": "kiln_blew"
+          },
+          "changes": [],
+          "text": "他把挑出来的干柴按长短码，码一层，退开看，再码一层。有一根两头差不多长，他拿在手里比了两回，才把它插进中间那层。"
+        },
+        {
+          "id": "watch_gu_si_hands_sold",
+          "label": "看他的手在做什么",
+          "block": "branch:kiln",
+          "shown_when": {
+            "fact": "kiln_sold"
+          },
+          "changes": [],
+          "text": "他的手空着，两只手在膝盖上摊开，又收拢。过了一会儿他伸手去摸脚边那一排原来放坯的地方——那儿已经没有了，他的手在空处停了一下，收回来。"
+        },
+        {
+          "id": "watch_gu_si_hands_taken",
+          "label": "看他的手在做什么",
+          "block": "branch:kiln",
+          "shown_when": {
+            "fact": "kiln_cold_taken"
+          },
+          "changes": [],
+          "text": "他从柱子底下把那几块磕碎的坯捡起来，一块一块码在墙角。码完站在那里看了一会儿，又走回去把它们重新码了一遍，这一次把碎的那一块放到最上头。"
+        }
+      ]
+    },
+    {
+      "id": "menu:kiln_stack",
+      "block": "branch:kiln",
+      "options": [
+        {
+          "id": "look_mat",
+          "label": "看盖在上面的席子",
+          "shown_when": {
+            "and": [
+              {
+                "not": {
+                  "fact": "kiln_mat_seen"
+                }
+              },
+              {
+                "not": {
+                  "fact": "kiln_lit"
+                }
+              },
+              {
+                "not": {
+                  "fact": "kiln_blew"
+                }
+              },
+              {
+                "not": {
+                  "fact": "kiln_cold_taken"
+                }
+              },
+              {
+                "not": {
+                  "fact": "kiln_sold"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "now": "kiln_mat_seen"
+            }
+          ],
+          "text": "两块席子并排盖着，接缝的地方叠了两层。四角各压一块石头，靠外那两块让雨水泡久了，陷进泥里，席边就从石头底下滑出来了。席面上有一层薄薄的水，风过的时候水面上有细纹，纹从东往西走。"
+        },
+        {
+          "id": "lift_mat",
+          "label": "把滑出来的那一角席子掀起来",
+          "shown_when": {
+            "and": [
+              {
+                "not": {
+                  "fact": "kiln_stack_lifted"
+                }
+              },
+              {
+                "not": {
+                  "fact": "kiln_lit"
+                }
+              },
+              {
+                "not": {
+                  "fact": "kiln_blew"
+                }
+              },
+              {
+                "not": {
+                  "fact": "kiln_cold_taken"
+                }
+              },
+              {
+                "not": {
+                  "fact": "kiln_sold"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "now": "kiln_stack_lifted"
+            }
+          ],
+          "text": "席子底下比外头暖一点，是堆着的坯自己捂着的那点温度。最上面一排坯是灰白的，干，坯口上有他拇指抹过的旋纹，一圈压一圈。往下第二排颜色深了些，第三排边上已经发青。靠外那一排底下，坯和坯之间的缝里有水，水是浑的，一层。你把席子放回去，手上沾的泥是红的。"
+        },
+        {
+          "id": "count_blanks",
+          "label": "数一数这垛有多少块",
+          "shown_when": {
+            "and": [
+              {
+                "not": {
+                  "fact": "kiln_blanks_counted"
+                }
+              },
+              {
+                "not": {
+                  "fact": "kiln_lit"
+                }
+              },
+              {
+                "not": {
+                  "fact": "kiln_blew"
+                }
+              },
+              {
+                "not": {
+                  "fact": "kiln_cold_taken"
+                }
+              },
+              {
+                "not": {
+                  "fact": "kiln_sold"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "now": "kiln_blanks_counted"
+            },
+            {
+              "learn": "kiln_blanks_count",
+              "kind": "thing"
+            }
+          ],
+          "text": "横着排是十二块一排，往上是十九排，靠里那几排看不清，只能从缝里数棱。你数到一半，他在后头说：「一百九十六。」他没回头，「底下一排是碎的，不算。能用的那些，一窑烧得下。」过了一会儿又说，「我数了二十六天，不会数错。」"
+        },
+        {
+          "id": "stack_after_cart",
+          "label": "看棚前那块空出来的地方",
+          "shown_when": {
+            "and": [
+              {
+                "fact": "kiln_cold_taken"
+              },
+              {
+                "not": {
+                  "fact": "kiln_lit"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "now": "kiln_stack_after_seen"
+            }
+          ],
+          "text": "席子叠起来搁在一边，压在上头的那两块石头并排放着，还没搬走。地上那块印子是干净的，比周围低半指，脚印和车辙在边上打了个弯。还剩靠里那半垛，是你那天见过的那垛的一半，坯口朝外，数得清。谷四说过一百九十六块。"
+        },
+        {
+          "id": "stack_after_sold",
+          "label": "看棚前那块空出来的地方",
+          "shown_when": {
+            "and": [
+              {
+                "fact": "kiln_sold"
+              },
+              {
+                "not": {
+                  "fact": "kiln_lit"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "now": "kiln_stack_after_seen"
+            }
+          ],
+          "text": "坯一块不剩。席子卷起来靠在柱子边，绳还捆着。空出来的那块地上留着几道车板压出来的浅沟，沟里积了水；靠外有一摊碎坯，是搬的时候磕下来的，没人扫。"
+        },
+        {
+          "id": "stack_fired",
+          "label": "看那一摞新出的瓦",
+          "shown_when": {
+            "fact": "kiln_opened"
+          },
+          "changes": [
+            {
+              "now": "kiln_tiles_seen"
+            }
+          ],
+          "text": "瓦摞在原先搁坯的那块地方，一摞二十片，摞得比坯垛矮，摞与摞之间留着缝。颜色不一样了：原先的灰白变成青灰，边上带一点暗红。你拿起最上头一片，比想象中轻，敲一下，声音是清的一下——不是戛，也不是闷。他站在旁边看你敲，没说话，等你放下才说：「响的。」"
+        },
+        {
+          "id": "stack_half_batch",
+          "label": "看分成两堆的瓦",
+          "shown_when": {
+            "and": [
+              {
+                "fact": "kiln_half_batch"
+              },
+              {
+                "fact": "kiln_opened"
+              }
+            ]
+          },
+          "changes": [
+            {
+              "now": "kiln_tiles_split_seen"
+            }
+          ],
+          "text": "瓦分成两堆，隔着一臂远。靠窑口那堆是青灰的，敲上去清；靠外那堆颜色偏黄，边上发乌，他拿起一片敲给你听——闷的一声，像敲在一块土上。两堆之间没有隔断，谁走过去都可能碰错。"
+        },
+        {
+          "id": "stack_just_look",
+          "label": "再看一眼这一垛",
+          "block": "branch:kiln",
+          "shown_when": {
+            "and": [
+              {
+                "or": [
+                  {
+                    "fact": "kiln_mat_seen"
+                  },
+                  {
+                    "fact": "kiln_stack_lifted"
+                  },
+                  {
+                    "fact": "kiln_blanks_counted"
+                  }
+                ]
+              },
+              {
+                "not": {
+                  "fact": "kiln_lit"
+                }
+              },
+              {
+                "not": {
+                  "fact": "kiln_sold"
+                }
+              },
+              {
+                "not": {
+                  "fact": "kiln_cold_taken"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "now": "kiln_stack_looked_again"
+            }
+          ],
+          "text": "席子重新压好了，四角石头一块不少，靠外那块从泥里抠出来过，边上带着一圈湿泥。垛还是十九排，最上面一排坯口朝外，旋纹一圈压一圈。雨水顺着席子中间那道接缝往下走，走到席沿停住，在那儿挂成一颗。"
+        },
+        {
+          "id": "look_mat_sagged",
+          "label": "看盖在上面的席子",
+          "block": "branch:kiln",
+          "shown_when": {
+            "and": [
+              {
+                "fact": "kiln_mat_sagged"
+              },
+              {
+                "not": {
+                  "fact": "kiln_stack_saved"
+                }
+              },
+              {
+                "not": {
+                  "fact": "kiln_mat_sagged_seen"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "now": "kiln_mat_sagged_seen"
+            }
+          ],
+          "text": "两块席子中间塌下去一道，塌成一个浅浅的窝，窝底积着一指深的水。水从窝里往下走，走到席沿停住，在那儿挂成一颗，隔一会儿落一滴。四角压的石头一块没动——压得住角，压不住中间。靠外那块石头陷进泥里了，席边从它底下滑出来一截。"
+        },
+        {
+          "id": "look_mat_lifted",
+          "label": "看盖在上面的席子",
+          "block": "branch:kiln",
+          "shown_when": {
+            "and": [
+              {
+                "fact": "kiln_stack_saved"
+              },
+              {
+                "not": {
+                  "fact": "kiln_mat_lifted_seen"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "now": "kiln_mat_lifted_seen"
+            }
+          ],
+          "text": "席子中间那道塌下去的窝，水没了——底下垫起来了一手高，水顺着席面往下走，走到边缘滴空。四角石头还是那些，靠外那块从泥里抠出来过，边上带一圈湿泥印。窝底那一片席子还是湿的，颜色深，按下去能按出一点水来：垫高只是不让水再积，泡过的那一块回不去了。"
+        },
+        {
+          "id": "stack_burning",
+          "label": "看窑里那团火",
+          "block": "branch:kiln",
+          "shown_when": {
+            "and": [
+              {
+                "fact": "kiln_lit"
+              },
+              {
+                "not": {
+                  "fact": "kiln_opened"
+                }
+              },
+              {
+                "not": {
+                  "fact": "kiln_blew"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "now": "kiln_fire_seen"
+            }
+          ],
+          "text": "席子已经撤了，坯垛的位置空出来，靠墙那头新码了一摞还没进窑的。拱口里那团火是横着烧的，不是直着往上蹿——他说这叫「走平」，火走平，窑壁才受得住。火烧到哪儿，拱圈上那一圈的颜色就变到哪儿，像有人拿笔从上往下画了一道。热从口子里出来，贴在脸上是一阵一阵的，不是一直的。"
+        },
+        {
+          "id": "stack_blew_back",
+          "label": "看窑口边上剩的那堆柴",
+          "block": "branch:kiln",
+          "shown_when": {
+            "and": [
+              {
+                "fact": "kiln_blew"
+              },
+              {
+                "not": {
+                  "fact": "kiln_blew_seen"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "now": "kiln_blew_seen"
+            }
+          ],
+          "text": "挑出来的那堆干柴码在拱口边上，一人高的一半。烧成炭的、半截焦黑的、还有几根熏黄了芯子还是白的——他把这三样分开码，说白芯的那几根还能用，剩下的只能垫路。垛底下那层水还在，水上浮着一层黑灰，风一过就聚成一片。"
+        }
+      ]
+    },
+    {
+      "id": "menu:kiln_wood",
+      "block": "branch:kiln",
+      "options": [
+        {
+          "id": "look_wood",
+          "label": "看这垛柴",
+          "shown_when": {
+            "and": [
+              {
+                "not": {
+                  "fact": "kiln_wood_seen"
+                }
+              },
+              {
+                "not": {
+                  "fact": "kiln_blew"
+                }
+              },
+              {
+                "not": {
+                  "fact": "kiln_lit"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "now": "kiln_wood_seen"
+            }
+          ],
+          "text": "柴是砍短的枝子，粗细不匀，两头锯口不平。堆得不高，一人半高，堆法是从下往上收的，越往上越往里缩。柴上全是水，树枝上的皮泡得发亮发黑，一按一个印。底下几根压着，看不见。"
+        },
+        {
+          "id": "feel_wood",
+          "label": "伸手进去摸底下一层",
+          "shown_when": {
+            "and": [
+              {
+                "not": {
+                  "fact": "kiln_wood_felt"
+                }
+              },
+              {
+                "not": {
+                  "fact": "kiln_blew"
+                }
+              },
+              {
+                "not": {
+                  "fact": "kiln_lit"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "now": "kiln_wood_felt"
+            },
+            {
+              "learn": "kiln_wood_dry_under",
+              "kind": "thing"
+            }
+          ],
+          "text": "手伸进去，先碰到上层湿的，凉的；再往里，上一层和下一层之间有一层水膜似的东西；到底下一层，手背上的凉变了，是干木头的凉，不是水的凉。你抽出来一根底下的，断口是白的，指甲刮一下，刮下来的是木屑，不是泥。上头压着的那些，你顺手拨开两根，声音不一样——湿的那根拨开是闷的，干的那根拨开是脆的。"
+        },
+        {
+          "id": "pull_a_log",
+          "label": "从靠外那面抽一根出来看",
+          "shown_when": {
+            "and": [
+              {
+                "not": {
+                  "fact": "kiln_wood_pulled"
+                }
+              },
+              {
+                "not": {
+                  "fact": "kiln_blew"
+                }
+              },
+              {
+                "not": {
+                  "fact": "kiln_lit"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "now": "kiln_wood_pulled"
+            }
+          ],
+          "text": "抽出来的是半截枝子，比手腕细。断口上有一道清楚的界线：外面一圈颜色深、发软，指甲能掐进去；芯子那一小块颜色浅、是硬的。界线不是直的，从断口这一头走到那一头，走成一道弧。你把这一根搁在垛边上，没放回去。"
+        },
+        {
+          "id": "wood_after_blow",
+          "label": "看烧剩下的那半垛",
+          "shown_when": {
+            "fact": "kiln_blew"
+          },
+          "changes": [
+            {
+              "now": "kiln_burnt_wood_seen"
+            }
+          ],
+          "text": "垛矮下去一半，剩下的是点火以外没救回来的那些：外头烧成炭的、半截焦黑的、还有几根只是熏黄了芯子还是白的。焦的那几根断面一捏就碎，碎屑粘在手上。垛底下原来的那层水还在，水上浮着一层黑灰。谷四把能用的挑出来另堆了一堆，不高，看不出能烧几摞。"
+        },
+        {
+          "id": "wood_after_lit",
+          "label": "看烧过以后剩下的柴",
+          "shown_when": {
+            "and": [
+              {
+                "fact": "kiln_lit"
+              },
+              {
+                "not": {
+                  "fact": "kiln_blew"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "now": "kiln_used_wood_seen"
+            }
+          ],
+          "text": "垛空了大半，剩下的是没来得及塞进去的那些。原先在底下、你摸过的那几根干的，现在靠外摆着，上头落了一层窑灰。湿的那堆劈开的断口都朝外，白木头晾了几天，颜色跟你刚摸到时不一样了——那时候是白的，现在发黄。"
+        },
+        {
+          "id": "watch_the_wood_dry",
+          "label": "看那垛柴",
+          "block": "branch:kiln",
+          "shown_when": {
+            "and": [
+              {
+                "not": {
+                  "fact": "kiln_lit"
+                }
+              },
+              {
+                "not": {
+                  "fact": "kiln_blew"
+                }
+              },
+              {
+                "not": {
+                  "fact": "kiln_sold"
+                }
+              },
+              {
+                "not": {
+                  "fact": "kiln_cold_taken"
+                }
+              }
+            ]
+          },
+          "changes": [],
+          "text": "垛还是那个垛。靠外的几根皮泡得发亮，底下一层你看不见，只从缝里知道它还在。雨落在垛顶上不响，落在垛边的积水里有一点声音。"
+        },
+        {
+          "id": "watch_the_wood_burning",
+          "label": "看那垛柴",
+          "block": "branch:kiln",
+          "shown_when": {
+            "and": [
+              {
+                "fact": "kiln_lit"
+              },
+              {
+                "not": {
+                  "fact": "kiln_opened"
+                }
+              }
+            ]
+          },
+          "changes": [],
+          "text": "垛矮下去一半，剩下的靠着柱子码。有雨从席子的破口落进去，落在那几根干透的上面，一下子就被吸进去了，只留下一个深色的小点。"
+        },
+        {
+          "id": "watch_the_wood_after_open",
+          "label": "看那垛柴",
+          "block": "branch:kiln",
+          "shown_when": {
+            "fact": "kiln_opened"
+          },
+          "changes": [],
+          "text": "剩下的那半垛横在墙根，两头锯口朝外。有几根断口被火燎过，颜色变了；没进窑的那些还是白的。"
+        },
+        {
+          "id": "watch_the_wood_after_blew",
+          "label": "看那垛柴",
+          "block": "branch:kiln",
+          "shown_when": {
+            "fact": "kiln_blew"
+          },
+          "changes": [],
+          "text": "墙角那一小堆是挑出来还能用的，剩下的都归到另一边去了。归过去的那堆里有一根还冒着一丝烟，很细。"
+        },
+        {
+          "id": "watch_the_wood_sold",
+          "label": "看那垛柴",
+          "block": "branch:kiln",
+          "shown_when": {
+            "fact": "kiln_sold"
+          },
+          "changes": [],
+          "text": "柴一根没动。它们还在原来的位置，而它们要烧的那一窑已经不在了。"
+        },
+        {
+          "id": "watch_the_wood_taken",
+          "label": "看那垛柴",
+          "block": "branch:kiln",
+          "shown_when": {
+            "fact": "kiln_cold_taken"
+          },
+          "changes": [],
+          "text": "柴一根没动。垛顶上的席子被风掀起来一角，露出底下那层——还是干的，而这一垛今年不会进窑了。"
+        }
+      ]
+    }
+  ],
+  "events": [
+    {
+      "id": "a26_the_mat_sags",
+      "character": "char:kiln_master",
+      "at": 36,
+      "block": "branch:kiln",
+      "if": {
+        "and": [
+          {
+            "not": {
+              "fact": "kiln_stack_lifted"
+            }
+          },
+          {
+            "not": {
+              "fact": "kiln_sold"
+            }
+          },
+          {
+            "not": {
+              "fact": "kiln_lit"
+            }
+          },
+          {
+            "not": {
+              "fact": "kiln_mat_sagged"
+            }
+          }
+        ]
+      },
+      "then": [
+        {
+          "now": "kiln_mat_sagged"
+        }
+      ],
+      "text_at": "loc:kiln_shed",
+      "text": "坡上那边，盖坯的两块席子中间塌下去一道，雨水从缝里直接漏到坯上，漏出一个小窝。谷四过去看了一眼，把外头那块石头搬过来压上，压完站着看了一会儿，又回去蹲着。"
+    },
+    {
+      "id": "a26_the_buyer_comes",
+      "character": "char:kiln_master",
+      "at": 80,
+      "block": "branch:kiln",
+      "if": {
+        "and": [
+          {
+            "not": {
+              "fact": "kiln_lit"
+            }
+          },
+          {
+            "not": {
+              "fact": "kiln_sold"
+            }
+          },
+          {
+            "not": {
+              "fact": "kiln_cold_taken"
+            }
+          }
+        ]
+      },
+      "then": [
+        {
+          "now": "kiln_cold_taken"
+        }
+      ],
+      "text_at": "loc:kiln_shed",
+      "text": "坡下上来两个人，推着一辆空车，车上是空的草包。他们没进棚子，直接到坯垛跟前，揭开席子，看一排，往草包里装一排。谷四站在窑口边上看着，没拦，等装到一半才过去说了两句什么。两句话，那两个人在车上数了钱，数完把钱递过去，钱不多，一把就握住了。车推走的时候，棚前的空地露出一块干净印子。"
+    },
+    {
+      "id": "a26_the_kiln_cools",
+      "character": "char:kiln_master",
+      "at": 120,
+      "block": "branch:kiln",
+      "if": {
+        "and": [
+          {
+            "not": {
+              "fact": "kiln_lit"
+            }
+          },
+          {
+            "not": {
+              "fact": "kiln_sold"
+            }
+          },
+          {
+            "not": {
+              "fact": "kiln_cold_taken"
+            }
+          }
+        ]
+      },
+      "then": [],
+      "text": "棚前的空地上落了一层新灰，是从窑口那边刮过来的。窑口的拱圈上起了一圈白，像霜，又不是霜。谷四蹲在原来那个位置，手里那块坯捏了又抹，抹了又捏。",
+      "text_at": "loc:kiln_shed"
+    },
+    {
+      "id": "a26_the_kiln_opens",
+      "character": "char:kiln_master",
+      "at": 40,
+      "every": 8,
+      "block": "branch:kiln",
+      "if": {
+        "and": [
+          {
+            "fact": "kiln_lit"
+          },
+          {
+            "not": {
+              "or": [
+                {
+                  "fact": "kiln_opened"
+                },
+                {
+                  "fact": "kiln_price_asked"
+                },
+                {
+                  "fact": "kiln_half_batch"
+                },
+                {
+                  "fact": "kiln_blew"
+                }
+              ]
+            }
+          }
+        ]
+      },
+      "then": [
+        {
+          "now": "kiln_opened"
+        }
+      ],
+      "text_at": "loc:kiln_shed",
+      "text": "谷四把窑口的封泥一点点剔开，剔一下停一下，手背贴上去试温度。开到一半他把手抽回来，往里看了一眼，然后整个人趴下去，耳朵贴着拱口。他听了很久。站起来的时候他先说的是「响的」，第二句才说「都响」。"
+    },
+    {
+      "id": "a26_the_seal_cracks",
+      "character": "char:kiln_master",
+      "at": 66,
+      "block": "branch:kiln",
+      "if": {
+        "and": [
+          {
+            "not": {
+              "fact": "kiln_lit"
+            }
+          },
+          {
+            "not": {
+              "fact": "kiln_cold_taken"
+            }
+          },
+          {
+            "not": {
+              "fact": "kiln_seal_cracked"
+            }
+          }
+        ]
+      },
+      "then": [
+        {
+          "now": "kiln_seal_cracked"
+        }
+      ],
+      "text_at": "loc:kiln_shed",
+      "text": "窑口那层封泥上裂了一道，是从上往下裂的，裂缝里能看见一点红，是封泥后面的窑壁。谷四蹲下去看了看，用指头把裂缝抹平了，抹完站起来，又低头看了一眼——抹上的那一块颜色跟旁边的对不上。"
+    }
+  ],
+  "blocks": [
+    {
+      "id": "loc:kiln_shed",
+      "kind": "place",
+      "owner": "a26",
+      "title": "柳渡·灰窑棚：一个月没点过火的窑",
+      "missing": "这地方只有一件事（这一窑还烧不烧）。坡上窑背、棚子、坯垛、柴垛四处是布景兼物证；不设第二个冲突。不写：窑是谁建的、这坡上的土从哪儿来、往东那条路通向哪儿。"
+    },
+    {
+      "id": "char:kiln_master",
+      "kind": "character",
+      "owner": "a26",
+      "title": "窑主谷四：捏了四十天的坯"
+    },
+    {
+      "id": "branch:kiln",
+      "kind": "branch",
+      "owner": "a26",
+      "title": "灰窑：这一窑还烧不烧",
+      "closures": [
+        {
+          "id": "fire_lit",
+          "fact": "kiln_lit"
+        },
+        {
+          "id": "wood_bought",
+          "fact": "kiln_wood_bought"
+        },
+        {
+          "id": "blanks_sold",
+          "fact": "kiln_sold"
+        },
+        {
+          "id": "cart_took_them",
+          "fact": "kiln_cold_taken"
+        }
+      ],
+      "missing": "不写：雨什么时候停、这一窑的瓦最后上了谁家的屋顶、收瓦的那家姓什么、东边窑上现在谁在看火。谷四不答任何主线的事（契约、国王、湖、戒指、年志）。与 a3 布兰那句「屋顶漏了三年、补不住」之间**没有接缝**——两边都没写对方的键，按 a3 的口径各自记账。"
+    }
+  ],
+  "rules": [
+    {
+      "id": "a26_gu_si_says_who_taught",
+      "who": "char:kiln_master",
+      "block": "char:kiln_master",
+      "when": {
+        "heard": "{ask: is(char:kiln_master, role:potter)}"
+      },
+      "then": [
+        {
+          "say": "{answer: is(char:kiln_master, role:potter)}",
+          "text": "「教过一个。」他把手里那块坯翻了个面，「我兄弟家的老二，学了三年，能自己看火了。去年他去了东边窑上，那边一天烧两窑，工钱是这儿的三倍。」他停了一下，「他走的时候我骂过他。骂完自己蹲在这儿想了想，他没错。」"
+        }
+      ]
+    },
+    {
+      "id": "a26_gu_si_tells_the_fire_held",
+      "who": "char:kiln_master",
+      "block": "char:kiln_master",
+      "when": {
+        "heard": "{ask: is(item:kiln, state:hot)}"
+      },
+      "then": [
+        {
+          "say": "{answer: is(item:kiln, state:hot)}",
+          "text": "「烧住了。」他侧过身，让你看见拱口里那圈光，「头一天最难，火一大窑壁就裂，火一小米就烧不透。这一窑没裂。」他把手里那根拨火棍放下，「你要是明后天还在这条路上，来看开窑。」"
+        }
+      ]
+    }
+  ]
+}

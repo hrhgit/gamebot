@@ -1,0 +1,300 @@
+{
+  "name": "把今晚给老简写的话都问一遍（覆盖起点）",
+  "why": "【回声型】不到收场。**这一条是为了覆盖**：我按「起点点过哪些叶子」反向查，发现老简那一屏有 45 条从没被点过（最多的一处）。这条先问碑（jian_stone_why_known），再把他那一组里今晚新写的全点一遍：一个人在这块地上 / 你自己种了多少年 / 那道垄是什么时候开的 / 你去过那个堡没有 / 信任那条。",
+  "author": "a6",
+  "seed": 1,
+  "actions": [
+    {
+      "choice": "go:loc:west_field"
+    },
+    {
+      "choice": "open:char:lao_jian"
+    },
+    {
+      "choice": "grp_field_rent"
+    },
+    {
+      "choice": "ask_this_year"
+    },
+    {
+      "choice": "ask_the_rent"
+    },
+    {
+      "choice": "back"
+    },
+    {
+      "choice": "back"
+    },
+    {
+      "choice": "open:loc:west_field"
+    },
+    {
+      "choice": "look_the_stone"
+    },
+    {
+      "choice": "back"
+    },
+    {
+      "choice": "open:char:lao_jian"
+    },
+    {
+      "choice": "grp_himself"
+    },
+    {
+      "choice": "ask_about_the_stone"
+    },
+    {
+      "choice": "back"
+    },
+    {
+      "choice": "back"
+    },
+    {
+      "choice": "open:loc:west_field"
+    },
+    {
+      "choice": "look_the_stone_again"
+    },
+    {
+      "choice": "back"
+    },
+    {
+      "choice": "open:char:lao_jian"
+    },
+    {
+      "choice": "grp_himself"
+    },
+    {
+      "choice": "ask_why_ground_it"
+    },
+    {
+      "choice": "back"
+    },
+    {
+      "choice": "back"
+    },
+    {
+      "choice": "open:char:lao_jian"
+    },
+    {
+      "choice": "grp_himself"
+    },
+    {
+      "choice": "ask_about_being_alone"
+    },
+    {
+      "choice": "ask_about_the_thirty_years"
+    },
+    {
+      "choice": "ask_about_the_castle"
+    },
+    {
+      "choice": "ask_about_the_east_ridge"
+    },
+    {
+      "choice": "ask_after_trust"
+    },
+    {
+      "choice": "idle_jian"
+    },
+    {
+      "choice": "look_jian"
+    },
+    {
+      "choice": "ask_about_his_wife"
+    },
+    {
+      "choice": "ask_whose_name"
+    },
+    {
+      "choice": "ask_where_is_his_father"
+    },
+    {
+      "choice": "ask_about_that_year"
+    },
+    {
+      "choice": "ask_her_name"
+    },
+    {
+      "choice": "ask_how_he_died"
+    },
+    {
+      "choice": "ask_about_his_mother"
+    },
+    {
+      "choice": "ask_about_that_number"
+    },
+    {
+      "choice": "ask_about_his_house"
+    },
+    {
+      "choice": "ask_about_the_mirror_after"
+    },
+    {
+      "choice": "ask_who_pulled_him_out"
+    },
+    {
+      "choice": "back"
+    },
+    {
+      "choice": "grp_son"
+    },
+    {
+      "choice": "ask_what_he_looked_like"
+    },
+    {
+      "choice": "ask_his_son_name"
+    },
+    {
+      "choice": "back"
+    },
+    {
+      "choice": "grp_himself"
+    },
+    {
+      "choice": "ask_about_the_low_wall"
+    },
+    {
+      "choice": "ask_about_the_garden"
+    },
+    {
+      "choice": "ask_about_the_yard"
+    },
+    {
+      "choice": "ask_what_the_village_says"
+    },
+    {
+      "choice": "back"
+    },
+    {
+      "choice": "grp_field_rent"
+    },
+    {
+      "choice": "ask_when_they_ask"
+    },
+    {
+      "choice": "back"
+    },
+    {
+      "choice": "grp_himself"
+    },
+    {
+      "choice": "ask_about_his_back"
+    },
+    {
+      "choice": "ask_what_it_smells_like"
+    },
+    {
+      "choice": "ask_what_it_sounds_like"
+    },
+    {
+      "choice": "ask_what_colour_the_field_is"
+    },
+    {
+      "choice": "ask_about_the_harvest"
+    },
+    {
+      "choice": "ask_about_the_axe"
+    },
+    {
+      "choice": "back"
+    },
+    {
+      "choice": "grp_himself"
+    },
+    {
+      "choice": "ask_where_his_house_is"
+    },
+    {
+      "choice": "ask_did_he_ever_enter"
+    },
+    {
+      "choice": "ask_about_the_scissors"
+    },
+    {
+      "choice": "ask_about_the_trunk"
+    },
+    {
+      "choice": "ask_about_the_tiles"
+    },
+    {
+      "choice": "ask_what_his_name_is"
+    },
+    {
+      "choice": "ask_what_he_asked_you"
+    },
+    {
+      "choice": "ask_how_old_he_is"
+    },
+    {
+      "choice": "ask_what_kind_of_thing_is_waiting"
+    },
+    {
+      "choice": "ask_how_he_gets_through_winter"
+    },
+    {
+      "choice": "ask_about_the_spring_rain"
+    },
+    {
+      "choice": "ask_how_the_accounts_balance"
+    },
+    {
+      "choice": "ask_about_the_fingerprint"
+    },
+    {
+      "choice": "ask_about_the_market"
+    },
+    {
+      "choice": "back"
+    },
+    {
+      "choice": "grp_himself"
+    },
+    {
+      "choice": "ask_about_the_money"
+    },
+    {
+      "choice": "back"
+    },
+    {
+      "choice": "grp_himself"
+    },
+    {
+      "choice": "ask_what_is_he_worth"
+    },
+    {
+      "choice": "ask_how_many_years_left"
+    },
+    {
+      "choice": "say_nothing"
+    },
+    {
+      "choice": "ask_how_big_the_field_is"
+    },
+    {
+      "choice": "ask_about_the_neighbors"
+    },
+    {
+      "choice": "ask_what_he_borrowed"
+    },
+    {
+      "choice": "ask_about_the_bowl"
+    },
+    {
+      "choice": "ask_about_the_driver"
+    },
+    {
+      "choice": "back"
+    },
+    {
+      "choice": "grp_after"
+    },
+    {
+      "choice": "ask_about_the_harvest_done"
+    },
+    {
+      "choice": "ask_about_the_land_allotted"
+    }
+  ],
+  "expect": "停在老简的自述那一组，今晚给他写的那些话（婆娘 / 她的名字 / 那一年 / 地契上是谁的名字 / 他爹埋在哪儿）都点过了。"
+}

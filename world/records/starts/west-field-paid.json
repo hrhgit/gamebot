@@ -1,0 +1,67 @@
+{
+  "name": "替老简垫租（入口走到收场）",
+  "why": "【证明型】这条证的是：替他垫租（末步 pay_his_rent 直接写 seed_kept、由不成立变成立），铜板进账、田还是空的。",
+  "author": "a6",
+  "seed": 1,
+  "actions": [
+    {
+      "choice": "go:loc:west_field"
+    },
+    {
+      "choice": "open:loc:west_field"
+    },
+    {
+      "choice": "see_west_field"
+    },
+    {
+      "choice": "look_the_scarecrow"
+    },
+    {
+      "choice": "look_the_stone"
+    },
+    {
+      "choice": "back"
+    },
+    {
+      "choice": "open:char:lao_jian"
+    },
+    {
+      "choice": "grp_field_rent"
+    },
+    {
+      "choice": "ask_this_year"
+    },
+    {
+      "choice": "ask_the_seed"
+    },
+    {
+      "choice": "back"
+    },
+    {
+      "choice": "grp_son"
+    },
+    {
+      "choice": "ask_the_scarecrow"
+    },
+    {
+      "choice": "back"
+    },
+    {
+      "choice": "grp_field_rent"
+    },
+    {
+      "choice": "ask_the_rent"
+    },
+    {
+      "choice": "back"
+    },
+    {
+      "choice": "grp_settle"
+    },
+    {
+      "choice": "pay_his_rent",
+      "outcome": "success"
+    }
+  ],
+  "expect": "seed_kept 成立，coins 少二，老简说「这算我借你的」。"
+}

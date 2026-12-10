@@ -1,0 +1,103 @@
+{
+  "seed": 1,
+  "actions": [
+    {
+      "choice": "go:loc:liudu_ferry"
+    },
+    {
+      "choice": "open:char:grimm"
+    },
+    {
+      "choice": "coin"
+    },
+    {
+      "choice": "talk"
+    },
+    {
+      "choice": "ask_price"
+    },
+    {
+      "choice": "back"
+    },
+    {
+      "choice": "back"
+    },
+    {
+      "choice": "go:loc:liudu_forge"
+    },
+    {
+      "choice": "open:char:alma"
+    },
+    {
+      "choice": "ask_son"
+    },
+    {
+      "choice": "promise_son"
+    },
+    {
+      "choice": "back"
+    },
+    {
+      "choice": "go:loc:liudu_ferry"
+    },
+    {
+      "choice": "open:char:grimm"
+    },
+    {
+      "choice": "hoop"
+    },
+    {
+      "choice": "cross"
+    },
+    {
+      "choice": "go:loc:road_north"
+    },
+    {
+      "choice": "go:loc:caravan_camp"
+    },
+    {
+      "choice": "go:loc:stone_bridge"
+    },
+    {
+      "choice": "go:loc:silver_gate"
+    },
+    {
+      "choice": "go:loc:herb_market"
+    },
+    {
+      "choice": "go:loc:silver_gate"
+    },
+    {
+      "choice": "go:loc:castle_gate"
+    },
+    {
+      "choice": "go:loc:castle_backyard"
+    },
+    {
+      "choice": "open:loc:castle_backyard"
+    },
+    {
+      "choice": "wait_until_empty"
+    },
+    {
+      "choice": "back"
+    },
+    {
+      "choice": "go:loc:castle_kitchen"
+    },
+    {
+      "choice": "open:loc:castle_kitchen"
+    },
+    {
+      "choice": "climb_back_stairs",
+      "outcome": "success"
+    },
+    {
+      "choice": "go:loc:king_room"
+    }
+  ],
+  "author": "a1",
+  "name": "绕到堡后，等到没人，从厨房后楼梯上去",
+  "why": "a6 的夜班路线与我外庭的接缝：外庭 → 堡后 → 等堡后没人 → 厨房 → 爬后楼梯 → 楼梯（stage 进 castle、castle_inside_by_night）→ 寝宫。用来证明两片接得上，且看国王仍由 a1 的 look_king 写。 ｜ 这条证的是：走到寝宫，夜班那条路到底能到。 ｜ 到达型：证的是夜班那条路能走到寝宫，不到收场。",
+  "expect": "到楼梯时 stage 为 castle、castle_inside_by_night 为真，寝宫可见。"
+}

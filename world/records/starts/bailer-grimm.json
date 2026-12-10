@@ -1,0 +1,48 @@
+{
+  "seed": 1,
+  "actions": [
+    {
+      "choice": "go:loc:marsh_edge"
+    },
+    {
+      "choice": "go:loc:wreck"
+    },
+    {
+      "choice": "open:item:wreck_hold"
+    },
+    {
+      "choice": "look_hold"
+    },
+    {
+      "choice": "climb_in"
+    },
+    {
+      "choice": "kneel_in_water"
+    },
+    {
+      "choice": "take_bailer"
+    },
+    {
+      "choice": "back"
+    },
+    {
+      "choice": "go:loc:marsh_edge"
+    },
+    {
+      "choice": "go:loc:liudu_gate"
+    },
+    {
+      "choice": "go:loc:liudu_ferry"
+    },
+    {
+      "choice": "open:char:grimm"
+    },
+    {
+      "choice": "show_bailer"
+    }
+  ],
+  "author": "a1",
+  "name": "从沉船里捡的铜舀子，拿给撑船的人看",
+  "why": "a9 派的跨线第一处「新东西在旧地方被认出来」：a12 的铜舀子拿到渡口，格里姆认得它是船上用的（斗沿磨在外头是刮舱底刮出来的），只问一句在哪儿捡的，不问第二句。 ｜ 这条证的是：点了「把那只铜舀子给他看」以后，格里姆认得出它是船上用的、并反问你在哪儿捡的。",
+  "expect": "grimm_saw_bailer 成立。"
+}

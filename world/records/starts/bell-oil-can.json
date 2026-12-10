@@ -1,0 +1,70 @@
+{
+  "name": "钟楼：他下楼去了，钟架角上留着油罐",
+  "why": "【过程型】只证过程中一屏，不证收场：他不在楼上时（第 19—23 拍之间）这一屏不是空屋子——钟架角上有一只缺口的油罐和绕好的绳头，先摸是温的、再看是凉的。主证明 bell-rang 走的时候他都在楼上，走不到这一屏。",
+  "author": "a17",
+  "seed": 1,
+  "actions": [
+    {
+      "choice": "go:loc:liudu_shallow"
+    },
+    {
+      "choice": "open:loc:liudu_shallow"
+    },
+    {
+      "choice": "sound_the_ford"
+    },
+    {
+      "choice": "wade",
+      "outcome": "success"
+    },
+    {
+      "choice": "go:loc:road_north"
+    },
+    {
+      "choice": "go:loc:caravan_camp"
+    },
+    {
+      "choice": "go:loc:stone_bridge"
+    },
+    {
+      "choice": "go:loc:silver_gate"
+    },
+    {
+      "choice": "go:loc:big_chapel"
+    },
+    {
+      "choice": "go:loc:chapel_bell"
+    },
+    {
+      "choice": "go:loc:chapel_cellar"
+    },
+    {
+      "choice": "go:loc:chapel_bell"
+    },
+    {
+      "choice": "go:loc:chapel_cellar"
+    },
+    {
+      "choice": "go:loc:chapel_bell"
+    },
+    {
+      "choice": "go:loc:chapel_cellar"
+    },
+    {
+      "choice": "go:loc:chapel_bell"
+    },
+    {
+      "choice": "go:loc:chapel_cellar"
+    },
+    {
+      "choice": "go:loc:chapel_bell"
+    },
+    {
+      "choice": "open:item:bell_oil_can"
+    },
+    {
+      "choice": "look_oil_can_alone"
+    }
+  ],
+  "expect": "玩家在钟楼，char:bellringer 不在楼上；界面里有「查看钟架角上那只油罐」，点开能看温的那一版，再看是凉的那一版。"
+}

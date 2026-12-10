@@ -1,0 +1,285 @@
+{
+  "owner": "a4",
+  "places": [
+    {
+      "id": "loc:south_alley",
+      "name": "银冠城·南仓口",
+      "area": "银冠城·南仓巷",
+      "menu": "menu:south_alley",
+      "block": "loc:south_alley",
+      "openLabel": "看看这条街"
+    }
+  ],
+  "ways": [
+    {
+      "from": "loc:capital_inn",
+      "to": "loc:south_alley",
+      "dir": "out",
+      "how": "walk",
+      "length": 1,
+      "label": "从豁口出去，走到巷口那条街",
+      "text": "巷子走到头，土墙换成了一排临街的门面。街不宽，两边屋檐对着，雨从两边檐口一起往下落。靠墙有一段三级石阶，石阶被人坐得发亮；石阶旁边一根木桩，桩上挂着一盏没点的灯。对面对着三家门面。门板上的字被雨泡得只剩半边——「盐」字还看得清。"
+    },
+    {
+      "from": "loc:south_alley",
+      "to": "loc:capital_inn",
+      "dir": "in",
+      "how": "walk",
+      "length": 1,
+      "label": "回巷子里去",
+      "text": "你从街口拐进巷子。土墙上的水一道一道往下淌，巷子深处是那个院子，檐下还亮着灶火。"
+    }
+  ],
+  "menus": [
+    {
+      "id": "menu:south_alley",
+      "block": "loc:south_alley",
+      "options": [
+        {
+          "id": "look_alley",
+          "label": "看这条街",
+          "shown_when": {
+            "not": {
+              "knows": "south_alley_seen",
+              "kind": "thing"
+            }
+          },
+          "changes": [
+            {
+              "learn": "south_alley_seen",
+              "kind": "thing"
+            }
+          ],
+          "text": "街上没有几个人。一个挑担的从东头过来，担子一头是空筐，一头盖着湿布，底下的东西把布顶起一块；对面门槛里坐着个老太太，膝盖上摊着一把豆子，在挑坏的。雨水顺着街心的石缝往低处走，走到石阶那儿堵住了，积成一小片，映着两边屋檐。"
+        },
+        {
+          "id": "look_step",
+          "label": "看那段石阶",
+          "shown_when": {
+            "not": {
+              "knows": "south_alley_step",
+              "kind": "thing"
+            }
+          },
+          "changes": [
+            {
+              "learn": "south_alley_step",
+              "kind": "thing"
+            }
+          ],
+          "text": "三级石阶，最上一级磨得最厉害，中间凹下去一块。台阶底下堆着些碎草和烂菜叶，还有几根棕毛——有人在这儿坐了很久，也拆过一件旧蓑衣。"
+        },
+        {
+          "id": "look_shop",
+          "label": "看那扇锁着的铺面",
+          "shown_when": {
+            "and": [
+              {
+                "not": {
+                  "knows": "south_alley_shop",
+                  "kind": "thing"
+                }
+              },
+              {
+                "not": {
+                  "or": [
+                    {
+                      "fact": "salt_weighed"
+                    },
+                    {
+                      "fact": "salt_sold_quietly"
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "learn": "south_alley_shop",
+              "kind": "thing"
+            }
+          ],
+          "text": "门板厚，缝里透不出一线光。锁是新的，锁鼻上挂着一个小小的木牌：「南仓盐行·暂行歇业」。木牌下头还有一行更小的字，被人抠掉了一半，只剩「待仓里有」。门槛上落着一层灰，灰上有几枚指印，是从外往里按的。"
+        },
+        {
+          "id": "look_shop_later",
+          "label": "再看那扇铺面",
+          "shown_when": {
+            "and": [
+              {
+                "or": [
+                  {
+                    "fact": "salt_weighed"
+                  },
+                  {
+                    "fact": "salt_sold_quietly"
+                  }
+                ]
+              },
+              {
+                "not": {
+                  "knows": "south_alley_shop_open",
+                  "kind": "thing"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "learn": "south_alley_shop_open",
+              "kind": "thing"
+            }
+          ],
+          "text": "锁换成了旧的那把，门开了一条缝，缝里挂着一杆小秤。门牌子取下来了，靠在门框边，反面写着「今日有盐」。里头有人在小声讲价，讲到一半停了，像是在听外头的雨。"
+        },
+        {
+          "id": "look_shop_empty",
+          "label": "再看那扇铺面",
+          "shown_when": {
+            "and": [
+              {
+                "or": [
+                  {
+                    "fact": "salt_hauled_away"
+                  },
+                  {
+                    "fact": "salt_seized"
+                  },
+                  {
+                    "fact": "salt_dumped"
+                  }
+                ]
+              },
+              {
+                "not": {
+                  "knows": "south_alley_shop_empty",
+                  "kind": "thing"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "learn": "south_alley_shop_empty",
+              "kind": "thing"
+            }
+          ],
+          "text": "门锁还是那把新的。门板缝里塞进了一张纸，纸上写着「问盐的，去别处」；底下又有人用炭补了一句：「别处也没有。」炭字被雨打花了一半。"
+        },
+        {
+          "id": "night_on_the_street",
+          "label": "夜里在街口站一会儿",
+          "shown_when": {
+            "and": [
+              {
+                "fact": "south_night"
+              },
+              {
+                "not": {
+                  "knows": "street_night",
+                  "kind": "thing"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "learn": "street_night",
+              "kind": "thing"
+            }
+          ],
+          "text": "铺子都上了门板，只有箍桶铺那边漏出一条黄光，偶尔有敲打声。石阶上没有人——卖蓑衣的夜里收车走了，石阶上的水一行一行往下淌。盐行的门缝黑着，门牌看不见。"
+        },
+        {
+          "id": "look_lamp_night",
+          "label": "看木桩上那盏灯",
+          "shown_when": {
+            "and": [
+              {
+                "fact": "south_night"
+              },
+              {
+                "not": {
+                  "knows": "lamp_night_seen",
+                  "kind": "thing"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "learn": "lamp_night_seen",
+              "kind": "thing"
+            }
+          ],
+          "text": "灯点着了。木桩上那盏灯不大，罩子上一层油烟，光只照到石阶和半条街面。灯下摆着一个小罐，罐口拿布塞着。\n你问街口那挑担的，灯是谁点的。他正把扁担横在膝上：「我点的。收摊前点一次，油钱我自己出。」他把绳子收好，「这条街上夜里没有灯，挑担的容易踩空。踩空一回，半个月的脚钱就没了。」"
+        },
+        {
+          "id": "look_lamp_jar",
+          "label": "看那盏灯下面的小罐",
+          "shown_when": {
+            "and": [
+              {
+                "fact": "south_night"
+              },
+              {
+                "not": {
+                  "knows": "lamp_jar_seen",
+                  "kind": "thing"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "learn": "lamp_jar_seen",
+              "kind": "thing"
+            }
+          ],
+          "text": "罐是粗陶的，口上拿布塞着，布角压着一块小石头防风吹。掀开布，一股热气顶上来——里头是热水，还温着，水面上浮着一片姜。\n街口挑担的没回头：「饭铺那位放的。她说夜里过路的人，总要有一口热的。」他把扁担换了个肩，「我点灯，她放水。谁也没跟谁说过。」"
+        }
+      ]
+    }
+  ],
+  "events": [
+    {
+      "id": "a4_zhou_reaches_the_corner",
+      "character": "char:zhou_mazi",
+      "at": 0,
+      "every": 1,
+      "block": "char:zhou_mazi",
+      "if": {
+        "and": [
+          {
+            "fact": "zhou_cart_pushed"
+          },
+          {
+            "not": {
+              "fact": "zhou_at_corner"
+            }
+          }
+        ]
+      },
+      "text_at": "loc:south_alley",
+      "text": "巷口那段石阶上坐着一个瘦高的人，独轮车靠在木桩边上，车上的蓑衣用绳子重新捆过。他把车推到这个位置，正好是挑担的、买菜的、躲雨的都得从这儿过的地方。",
+      "then": [
+        {
+          "move": "char:zhou_mazi",
+          "to": "loc:south_alley"
+        },
+        {
+          "now": "zhou_at_corner"
+        }
+      ]
+    }
+  ],
+  "blocks": [
+    {
+      "id": "loc:south_alley",
+      "kind": "place",
+      "owner": "a4",
+      "title": "南仓口：锁着的盐行和那段石阶"
+    }
+  ]
+}

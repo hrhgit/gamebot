@@ -1,0 +1,100 @@
+{
+  "id": "market-healed-look",
+  "author": "a1",
+  "name": "孩子救过来以后，再走一圈这个药市",
+  "why": "证明 menu:herb_market 的 look_market_healed 能走通（条件：她还在 + child_helped）：二十来张草席、药味混着湿泥的腥气、卖花的妮在最外头；而靠墙那个拐角女人坐在席子角上，孩子睡着了脸不红了——她不再抬头看街口，只低头看着孩子，一只手压在被角上怕风把它掀开。这一项从没有起点走过，而它是「她每隔一会儿抬头看看街口」那句的反面。本起点接在 market-coin-carry 的前 27 步之后（完整动作仍写齐）。",
+  "seed": 1,
+  "expect": "位置 loc:herb_market；正文里有「孩子睡着了，脸不红了」「她不再抬头看街口」「一只手压在被角上，怕风把它掀开」。",
+  "actions": [
+    {
+      "choice": "go:loc:liudu_ferry"
+    },
+    {
+      "choice": "open:char:grimm"
+    },
+    {
+      "choice": "coin"
+    },
+    {
+      "choice": "talk"
+    },
+    {
+      "choice": "ask_price"
+    },
+    {
+      "choice": "back"
+    },
+    {
+      "choice": "back"
+    },
+    {
+      "choice": "go:loc:liudu_forge"
+    },
+    {
+      "choice": "open:char:alma"
+    },
+    {
+      "choice": "pull_bellows"
+    },
+    {
+      "choice": "back"
+    },
+    {
+      "choice": "go:loc:liudu_ferry"
+    },
+    {
+      "choice": "open:char:grimm"
+    },
+    {
+      "choice": "hoop"
+    },
+    {
+      "choice": "cross"
+    },
+    {
+      "choice": "go:loc:road_north"
+    },
+    {
+      "choice": "go:loc:caravan_camp"
+    },
+    {
+      "choice": "go:loc:stone_bridge"
+    },
+    {
+      "choice": "go:loc:silver_gate"
+    },
+    {
+      "choice": "go:loc:herb_market"
+    },
+    {
+      "choice": "open:char:sick_mother"
+    },
+    {
+      "choice": "ask_child"
+    },
+    {
+      "choice": "give_coin"
+    },
+    {
+      "choice": "carry_child"
+    },
+    {
+      "choice": "ask_after_help"
+    },
+    {
+      "choice": "ask_child_name"
+    },
+    {
+      "choice": "ask_after_help_arms"
+    },
+    {
+      "choice": "back"
+    },
+    {
+      "choice": "open:loc:herb_market"
+    },
+    {
+      "choice": "look_market_healed"
+    }
+  ]
+}

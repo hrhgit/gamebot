@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>柳渡 · 文字试玩</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="app">
+  <main id="book">
+    <header id="scene">
+      <!-- 这一条是插画位：以后放每个地方的纸艺小景，现在只按区换个底色 -->
+      <div id="rain" aria-hidden="true"></div>
+      <div class="scene-text">
+        <div id="area"></div>
+        <h1 id="where">……</h1>
+        <div id="stage"></div>
+      </div>
+    </header>
+    <section id="log" aria-live="polite"></section>
+    <section id="act">
+      <div id="act-title"></div>
+      <ol id="act-list"></ol>
+      <div id="act-hint"></div>
+    </section>
+  </main>
+
+  <aside id="side">
+    <nav class="tabs">
+      <button data-tab="go" class="on">去处</button>
+      <button data-tab="me">自己</button>
+      <button data-tab="heard">听来的话</button>
+    </nav>
+    <div class="pane on" id="pane-go">
+      <svg id="map" viewBox="-175 -115 350 230" aria-label="附近的地方"></svg>
+      <div id="places"></div>
+      <div id="roads"></div>
+    </div>
+    <div class="pane" id="pane-me">
+      <div id="stats"></div>
+      <div id="bag"></div>
+      <div id="trust"></div>
+    </div>
+    <div class="pane" id="pane-heard">
+      <div id="heard"></div>
+    </div>
+    <footer id="tools">
+      <button id="restart">重新开局</button>
+      <button id="export">导出记录</button>
+    </footer>
+  </aside>
+</div>
+<script type="module" src="app.js"></script>
+</body>
+</html>

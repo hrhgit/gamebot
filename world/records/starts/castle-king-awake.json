@@ -1,0 +1,192 @@
+{
+  "id": "castle-king-awake",
+  "author": "a1",
+  "name": "雨停以后溜进城堡，看见国王坐起来了",
+  "why": "证明 menu:king_room 的 look_king_awake（条件：rain_stopped + saw_king）能走通，而它要一条很长的链：先在平石把那一夜收了场（雨停）、再走回城堡、溜侧门（此时 inside_castle 已清、slip_in 又可用）、上楼、进寝宫、看床上那个人（saw_king）、再看一次。正文：他坐起来了，毯子堆在腰上，两手撑着床沿，像刚从很远的地方回来，还没弄清自己在哪儿；他问「今天是什么日子」，声音很哑；床边那个女人终于转过身，什么也没说，走过去把毯子往上拉了拉。这一项从没有起点走过。",
+  "seed": 1,
+  "expect": "位置 loc:king_room；正文里有「他坐起来了」「像刚从很远的地方回来」「今天是什么日子」「把毯子往上拉了拉」。",
+  "actions": [
+    {
+      "choice": "go:loc:liudu_ferry"
+    },
+    {
+      "choice": "open:char:grimm"
+    },
+    {
+      "choice": "back"
+    },
+    {
+      "choice": "go:loc:liudu_forge"
+    },
+    {
+      "choice": "open:char:alma"
+    },
+    {
+      "choice": "pull_bellows",
+      "actualOutcome": "partial"
+    },
+    {
+      "choice": "back"
+    },
+    {
+      "choice": "go:loc:liudu_ferry"
+    },
+    {
+      "choice": "open:char:grimm"
+    },
+    {
+      "choice": "hoop"
+    },
+    {
+      "choice": "cross"
+    },
+    {
+      "choice": "way_lake_east"
+    },
+    {
+      "choice": "go:loc:lake_flat"
+    },
+    {
+      "choice": "open:loc:lake_flat"
+    },
+    {
+      "choice": "look_flat"
+    },
+    {
+      "choice": "back"
+    },
+    {
+      "choice": "go:loc:lake_hut"
+    },
+    {
+      "choice": "open:char:laoya"
+    },
+    {
+      "choice": "talk"
+    },
+    {
+      "choice": "ask_undo_lake"
+    },
+    {
+      "choice": "back"
+    },
+    {
+      "choice": "back"
+    },
+    {
+      "choice": "open:item:ring"
+    },
+    {
+      "choice": "take_ring"
+    },
+    {
+      "choice": "back"
+    },
+    {
+      "choice": "go:loc:lake_flat"
+    },
+    {
+      "choice": "open:loc:lake_flat"
+    },
+    {
+      "choice": "the_last_night"
+    },
+    {
+      "choice": "check_moon"
+    },
+    {
+      "choice": "check_moon"
+    },
+    {
+      "choice": "check_moon"
+    },
+    {
+      "choice": "check_moon"
+    },
+    {
+      "choice": "check_moon"
+    },
+    {
+      "choice": "check_moon"
+    },
+    {
+      "choice": "check_moon"
+    },
+    {
+      "choice": "check_moon"
+    },
+    {
+      "choice": "check_moon"
+    },
+    {
+      "choice": "check_moon"
+    },
+    {
+      "choice": "check_moon"
+    },
+    {
+      "choice": "check_moon"
+    },
+    {
+      "choice": "check_moon"
+    },
+    {
+      "choice": "check_moon"
+    },
+    {
+      "choice": "check_moon"
+    },
+    {
+      "choice": "check_moon"
+    },
+    {
+      "choice": "return_ring"
+    },
+    {
+      "choice": "do_return"
+    },
+    {
+      "choice": "go:loc:lake_north"
+    },
+    {
+      "choice": "way_lake_west"
+    },
+    {
+      "choice": "go:loc:road_north"
+    },
+    {
+      "choice": "go:loc:caravan_camp"
+    },
+    {
+      "choice": "go:loc:stone_bridge"
+    },
+    {
+      "choice": "go:loc:silver_gate"
+    },
+    {
+      "choice": "go:loc:castle_gate"
+    },
+    {
+      "choice": "open:loc:castle_gate"
+    },
+    {
+      "choice": "look_yard_after_rain"
+    },
+    {
+      "choice": "slip_in",
+      "outcome": "success"
+    },
+    {
+      "choice": "go:loc:king_room"
+    },
+    {
+      "choice": "open:loc:king_room"
+    },
+    {
+      "choice": "look_king"
+    },
+    {
+      "choice": "look_king_awake"
+    }
+  ]
+}

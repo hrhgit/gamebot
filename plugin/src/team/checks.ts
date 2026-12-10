@@ -1,5 +1,5 @@
 /*
- * 运行基础检查、成员检查和规则统计，保存报告并提供主动查询结果。
+ * 运行基础检查、成员检查和规则统计，保存报告并区分无法确认退出的检查。
  */
 import { createHash, randomUUID } from 'node:crypto'
 import { lstatSync, readFileSync } from 'node:fs'
@@ -14,16 +14,20 @@ const baseFile = fileURLToPath(new URL(import.meta.url.endsWith('.ts') ? '../../
 const examples = join(dirname(baseFile), '..', 'rules', 'base.json')
 const reportFile = 'records/checks.md'
 const baseGuideFile = 'records/base-checks.md'
-const skipped = new Set(['data', 'node_modules', '.git'])
+const publicationSuffix = /\.[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}\.tmp$/i
+const skipped = new Set(['data', 'node_modules', '.git', '.team'])
 const requiredChecks = ['api', 'grammar', 'replay', 'option_effects', 'distinct_effects', 'rules', 'map', 'kit',
   'consequences', 'outcome_override', 'position', 'starts', 'content', 'option_visibility', 'character_plans', 'outlines']
 
-function enforcedBase(world: string, teamDir: string): string {
-  for (const root of [world, teamDir]) {
-    const path = join(root, 'checks', 'base.mjs')
-    if (lstatSync(path, { throwIfNoEntry: false })?.isFile()) return path
-  }
-  return baseFile
+/** Recognize the two generated world reports and the temporary files used to publish them. */
+export function isGeneratedCheckReport(relativePath: string): boolean {
+  const path = relativePath.toLowerCase().replace(publicationSuffix, '')
+  return path === reportFile || path === baseGuideFile
+}
+
+function enforcedBase(world: string): string {
+  const path = join(world, 'checks', 'base.mjs')
+  return lstatSync(path, { throwIfNoEntry: false })?.isFile() ? path : baseFile
 }
 
 export function baseArgs(script: string, world: string): string[] {
@@ -58,6 +62,12 @@ export interface CheckProcess {
 }
 
 export type RunCheckProcess = (args: string[], cwd: string, timeoutMs: number, signal: AbortSignal, base: boolean) => Promise<CheckProcess>
+
+export class CheckCleanupError extends Error {
+  constructor(name: string, cause: unknown) {
+    super(`基础检查无法确认 ${name} 已退出，本轮结果未采用。`, { cause })
+  }
+}
 
 interface MemberCheck {
   file: string
@@ -271,17 +281,6 @@ export class TeamChecks {
   }
   async whenIdle(): Promise<void> { await this.active?.promise.catch(() => {}) }
 
-  async countRules(signal: AbortSignal): Promise<number | null> {
-    const { workDir } = this.options
-    try {
-      // Use the bundled checker because installed review revisions may predate this option.
-      const result = await this.runProcess([...baseArgs(baseFile, workDir), '--rules-only'], workDir, 15_000, signal, true)
-      if (result.code !== 0 || result.truncated || result.timedOut) return null
-      const rules = JSON.parse(result.stdout) as BaseResult['rules']
-      return validRuleCounts(rules) ? rules.counted : null
-    } catch { return null }
-  }
-
   cancel(): void { this.active?.abort.abort() }
 
   dispose(): void {
@@ -318,10 +317,12 @@ export class TeamChecks {
       let base: BaseResult | null = null
       let baseError: string | null = null
       try {
-        const checked = await runBase(this.runProcess, enforcedBase(workDir, this.options.dir), workDir, signal)
+        const checked = await runBase(this.runProcess, enforcedBase(workDir), workDir, signal)
         base = checked.base
         if (!base) baseError = checked.execution.timedOut ? '基础检查运行超时' : '基础检查未返回完整结果'
-      } catch { baseError = '无法在工作目录沙箱内运行基础检查' }
+      } catch (error) {
+        baseError = error instanceof CheckCleanupError ? error.message : '无法在工作目录沙箱内运行基础检查'
+      }
       const members: MemberCheck[] = []
       const checksDir = join(workDir, 'checks')
       const stat = await lstat(checksDir).catch(error => { if (missing(error)) return null; throw error })

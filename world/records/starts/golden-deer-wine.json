@@ -1,0 +1,96 @@
+{
+  "name": "金鹿客栈：买一壶酒（给大厅那条线留的来处）",
+  "why": "**跨线入口起点**：点了「向柜台上买一壶酒」以后，item:wine_flask 真的进背包、铜板少一枚、店堂多出「把酒壶搁在柜台上」。**这条不单独证明收场**，它是给别的线供「一壶酒」这个来处。",
+  "author": "a11",
+  "seed": 1,
+  "actions": [
+    {
+      "choice": "go:loc:liudu_ferry"
+    },
+    {
+      "choice": "open:char:grimm"
+    },
+    {
+      "choice": "coin"
+    },
+    {
+      "choice": "talk"
+    },
+    {
+      "choice": "ask_price"
+    },
+    {
+      "choice": "back"
+    },
+    {
+      "choice": "back"
+    },
+    {
+      "choice": "go:loc:liudu_forge"
+    },
+    {
+      "choice": "open:char:alma"
+    },
+    {
+      "choice": "ask_son"
+    },
+    {
+      "choice": "promise_son"
+    },
+    {
+      "choice": "back"
+    },
+    {
+      "choice": "go:loc:liudu_ferry"
+    },
+    {
+      "choice": "open:char:grimm"
+    },
+    {
+      "choice": "hoop"
+    },
+    {
+      "choice": "cross"
+    },
+    {
+      "choice": "go:loc:road_north"
+    },
+    {
+      "choice": "go:loc:caravan_camp"
+    },
+    {
+      "choice": "go:loc:stone_bridge"
+    },
+    {
+      "choice": "go:loc:silver_gate"
+    },
+    {
+      "choice": "go:loc:herb_market"
+    },
+    {
+      "choice": "go:loc:silver_gate"
+    },
+    {
+      "choice": "go:loc:castle_gate"
+    },
+    {
+      "choice": "go:loc:silver_gate"
+    },
+    {
+      "choice": "golden_deer_in_early"
+    },
+    {
+      "choice": "open:char:chip"
+    },
+    {
+      "choice": "back"
+    },
+    {
+      "choice": "open:loc:golden_deer"
+    },
+    {
+      "choice": "buy_wine"
+    }
+  ],
+  "expect": "玩家手上有一壶酒（item:wine_flask），铜板少一枚；店堂里多出「把酒壶搁在柜台上」那一项。"
+}

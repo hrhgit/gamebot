@@ -1,0 +1,165 @@
+{
+  "name": "三棵树·第 2 次审读后的三处改动",
+  "why": "【覆盖型起点，不是证明】这条接着 tt-both 的 46 步往下走 5 步，证的是「各分一半那一局，水轮换成半开那一版」。b35 通过后改过的三处之一就落在这里——而 b35 的短证明要求这一段单独可走，所以它登记成一条起点而不是塞进证明里。它不证任何收场：tt_both_lean 在它的第 46 步（give_both）就已经成立，而这条的末步是 look_both_below，只写 tt_below_seen。 判定是钉住的：wade / cut_plank / make_gate 三处写了 outcome: success。 自然判定下（去掉 outcome）200 个种子会断 61/200 次（都断在 wade 失败以后玩家不在原处这一屏）——所以它不是「不依赖骰子」，是这条路把判定钉成了 success。",
+  "author": "a18",
+  "seed": 1,
+  "actions": [
+    {
+      "choice": "go:loc:liudu_shallow"
+    },
+    {
+      "choice": "open:loc:liudu_shallow"
+    },
+    {
+      "choice": "sound_the_ford"
+    },
+    {
+      "choice": "wade",
+      "outcome": "success"
+    },
+    {
+      "choice": "go:loc:road_north"
+    },
+    {
+      "choice": "go:loc:caravan_camp"
+    },
+    {
+      "choice": "open:char:barto"
+    },
+    {
+      "choice": "ask_stop"
+    },
+    {
+      "choice": "back"
+    },
+    {
+      "choice": "go:loc:stone_bridge"
+    },
+    {
+      "choice": "go:loc:silver_gate"
+    },
+    {
+      "choice": "go:loc:west_road"
+    },
+    {
+      "choice": "go:loc:milestone"
+    },
+    {
+      "choice": "go:loc:three_trees"
+    },
+    {
+      "choice": "go:loc:tt_mill"
+    },
+    {
+      "choice": "open:char:tt_quan"
+    },
+    {
+      "choice": "look_quan"
+    },
+    {
+      "choice": "ask_mill"
+    },
+    {
+      "choice": "ask_why_stay"
+    },
+    {
+      "choice": "ask_start_mill"
+    },
+    {
+      "choice": "back"
+    },
+    {
+      "choice": "open:loc:tt_mill"
+    },
+    {
+      "choice": "look_mill"
+    },
+    {
+      "choice": "look_quern_idle"
+    },
+    {
+      "choice": "cut_plank",
+      "outcome": "success"
+    },
+    {
+      "choice": "back"
+    },
+    {
+      "choice": "go:loc:three_trees"
+    },
+    {
+      "choice": "go:loc:tt_head"
+    },
+    {
+      "choice": "open:char:tt_ran"
+    },
+    {
+      "choice": "look_ran"
+    },
+    {
+      "choice": "ask_ran_water"
+    },
+    {
+      "choice": "ask_ran_field"
+    },
+    {
+      "choice": "ask_ran_boy"
+    },
+    {
+      "choice": "ask_ran_rule"
+    },
+    {
+      "choice": "back"
+    },
+    {
+      "choice": "open:loc:tt_head"
+    },
+    {
+      "choice": "look_head"
+    },
+    {
+      "choice": "look_leak"
+    },
+    {
+      "choice": "back"
+    },
+    {
+      "choice": "open:char:tt_ran"
+    },
+    {
+      "choice": "ask_ran_gate"
+    },
+    {
+      "choice": "back"
+    },
+    {
+      "choice": "open:item:tt_headgate"
+    },
+    {
+      "choice": "make_gate",
+      "outcome": "success"
+    },
+    {
+      "choice": "divide_water"
+    },
+    {
+      "choice": "give_both"
+    },
+    {
+      "choice": "back"
+    },
+    {
+      "choice": "go:loc:three_trees"
+    },
+    {
+      "choice": "go:loc:tt_mill"
+    },
+    {
+      "choice": "open:loc:tt_mill"
+    },
+    {
+      "choice": "look_both_below"
+    }
+  ],
+  "expect": "水已分成一半的那一局，站在磨坊菜单：有 wait_mill_both（半开那一版）、look_both_below（水轮一阵一停）；停磨那版 look_quern_idle、轮不动那版 look_below 都不在。这一局斗八已经开口过（tt_dou_spoke），因为他第 24 拍才出现——present 不看实体 shown_when 那处改动就落在这里。"
+}

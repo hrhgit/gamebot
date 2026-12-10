@@ -1,0 +1,22 @@
+{
+  "seed": 1,
+  "id": "ferry-says-changes",
+  "name": "问桨的事：say、text、changes 三个键同行",
+  "why": "跟格里姆说「这船怎么不开了」。｜ 这条证的是：`say` 与 `changes` 写在同一行时，learn 和交情都生效、而那段话落在他接的那一句里（不是丢了）。",
+  "expect": "oar_needs_hoop 学到、trust(char:grimm) = 1、record.replies[0].text 是他的回答。",
+  "author": "a1",
+  "actions": [
+    {
+      "choice": "go:loc:liudu_ferry"
+    },
+    {
+      "choice": "open:char:grimm"
+    },
+    {
+      "choice": "talk"
+    },
+    {
+      "choice": "ask_stopped"
+    }
+  ]
+}

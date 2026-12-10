@@ -55,7 +55,7 @@
     "typecheck": "tsc --noEmit",
     "test": "node --test test/*.test.ts",
     "setup": "node scripts/setup-dsh.mjs",
-    "start": "tsdown && node scripts/setup-dsh.mjs && node scripts/dsh.mjs --profile gamebot"
+    "start": "pnpm install --frozen-lockfile && tsdown && node scripts/setup-dsh.mjs && node scripts/dsh.mjs --profile gamebot"
   },
   "devDependencies": {
     "@deepseek-ai/cordis": "4.1.0",

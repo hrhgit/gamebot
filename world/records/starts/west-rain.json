@@ -1,0 +1,169 @@
+{
+  "name": "雨停以后回到西关外",
+  "why": "【回声型】这条证的是：还了戒指、雨停以后，从静湖一路走回西关外，走到驿道，干的那一版看路与人物都在。（不证雨停以前的入口，也不证三棵树那头）（**这一条走的是「第一次拉风箱就成」那一版**：pull_bellows 那一步写死 success。要证「容得下判定失败」是另一件事，另记。）",
+  "author": "a5",
+  "seed": 1,
+  "actions": [
+    {
+      "choice": "go:loc:liudu_ferry"
+    },
+    {
+      "choice": "open:char:grimm"
+    },
+    {
+      "choice": "back"
+    },
+    {
+      "choice": "go:loc:liudu_forge"
+    },
+    {
+      "choice": "open:char:alma"
+    },
+    {
+      "choice": "pull_bellows",
+      "outcome": "success"
+    },
+    {
+      "choice": "back"
+    },
+    {
+      "choice": "go:loc:liudu_ferry"
+    },
+    {
+      "choice": "open:char:grimm"
+    },
+    {
+      "choice": "hoop"
+    },
+    {
+      "choice": "cross"
+    },
+    {
+      "choice": "way_lake_east"
+    },
+    {
+      "choice": "go:loc:lake_flat"
+    },
+    {
+      "choice": "open:loc:lake_flat"
+    },
+    {
+      "choice": "look_flat"
+    },
+    {
+      "choice": "back"
+    },
+    {
+      "choice": "go:loc:lake_hut"
+    },
+    {
+      "choice": "open:char:laoya"
+    },
+    {
+      "choice": "talk"
+    },
+    {
+      "choice": "ask_undo_lake"
+    },
+    {
+      "choice": "back"
+    },
+    {
+      "choice": "back"
+    },
+    {
+      "choice": "open:item:ring"
+    },
+    {
+      "choice": "take_ring"
+    },
+    {
+      "choice": "back"
+    },
+    {
+      "choice": "go:loc:lake_flat"
+    },
+    {
+      "choice": "open:loc:lake_flat"
+    },
+    {
+      "choice": "the_last_night"
+    },
+    {
+      "choice": "check_moon"
+    },
+    {
+      "choice": "check_moon"
+    },
+    {
+      "choice": "check_moon"
+    },
+    {
+      "choice": "check_moon"
+    },
+    {
+      "choice": "check_moon"
+    },
+    {
+      "choice": "check_moon"
+    },
+    {
+      "choice": "check_moon"
+    },
+    {
+      "choice": "check_moon"
+    },
+    {
+      "choice": "check_moon"
+    },
+    {
+      "choice": "check_moon"
+    },
+    {
+      "choice": "check_moon"
+    },
+    {
+      "choice": "check_moon"
+    },
+    {
+      "choice": "check_moon"
+    },
+    {
+      "choice": "check_moon"
+    },
+    {
+      "choice": "check_moon"
+    },
+    {
+      "choice": "check_moon"
+    },
+    {
+      "choice": "return_ring"
+    },
+    {
+      "choice": "do_return"
+    },
+    {
+      "choice": "go:loc:lake_north"
+    },
+    {
+      "choice": "way_lake_west"
+    },
+    {
+      "choice": "go:loc:road_north"
+    },
+    {
+      "choice": "go:loc:caravan_camp"
+    },
+    {
+      "choice": "go:loc:stone_bridge"
+    },
+    {
+      "choice": "go:loc:silver_gate"
+    },
+    {
+      "choice": "go:loc:west_road"
+    }
+  ],
+  "expect": "玩家在驿道上，rain_stopped 成立、没有结局；出关钱还没立（west_toll_stands 不成立），阿桑还在驿道边、车没修；聂五菜单里有「问他雨停了以后这条路」，老焦菜单里也有；驿道的看路只有干的那一版。"
+}

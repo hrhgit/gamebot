@@ -1,0 +1,30 @@
+{
+  "name": "纤道上的那个人",
+  "why": "这条证的是：走到沿河·小径，那根旧木桩、拖绳的人和这一屏的路都在（这是四条收场线的共同入口，**不单独证明什么**——四条收场各由 tow-pulled / tow-sent-home / tow-taken / tow-line-gone 证）。",
+  "author": "a20",
+  "seed": 1,
+  "actions": [
+    {
+      "choice": "go:loc:liudu_shallow"
+    },
+    {
+      "choice": "open:loc:liudu_shallow"
+    },
+    {
+      "choice": "sound_the_ford"
+    },
+    {
+      "choice": "wade"
+    },
+    {
+      "choice": "way_bank_in"
+    },
+    {
+      "choice": "way_bank_reeds_path"
+    },
+    {
+      "choice": "open:char:tow_five"
+    }
+  ],
+  "expect": "玩家站在小径上，陶五的菜单开着，里面有打量、问话、等着几项。"
+}

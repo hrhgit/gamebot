@@ -1,0 +1,67 @@
+{
+ "name": "驿亭：雨里等到天黑，最后不再等了",
+ "why": "前缀型（不是收场）：玩家到亭子，雨没停，人没来。他一次一次地等——九次，每次读到一段新的（影子挪 → 风换了向 → 车辙泡软 → 预判滴水落点 → 腿发麻天光暗了 → 不再数水滴 → 雨小了想起自己本来要去哪儿 → 天快黑了 → 天已黑透，数不清站了多久）。到第十二次，等待这件事自己到了头，「不再等了」出现，他点了它：不是想通了什么，也不是听见了脚步，只是站着这件事忽然到了头，他转身往亭子里走。这一条证的是「等有一个尽头」——而点完之后亭子里还剩五样东西，路没有变窄。",
+ "author": "a8",
+ "seed": 91,
+ "expect": "玩家在雨里连等十二次，最后不再等了，看到「只是站着这件事忽然到了头」；点完之后亭子里还有别的可做。",
+ "actions": [
+  {
+   "choice": "go:loc:liudu_shallow"
+  },
+  {
+   "choice": "open:loc:liudu_shallow"
+  },
+  {
+   "choice": "sound_the_ford"
+  },
+  {
+   "choice": "wade",
+   "outcome": "success"
+  },
+  {
+   "choice": "go:loc:road_north"
+  },
+  {
+   "choice": "go:loc:caravan_camp"
+  },
+  {
+   "choice": "go:loc:stone_bridge"
+  },
+  {
+   "choice": "go:loc:post_halt"
+  },
+  {
+   "choice": "open:loc:post_halt"
+  },
+  {
+   "choice": "wait_a_while"
+  },
+  {
+   "choice": "wait_a_while_2"
+  },
+  {
+   "choice": "wait_a_while_3"
+  },
+  {
+   "choice": "wait_a_while_4"
+  },
+  {
+   "choice": "wait_a_while_5"
+  },
+  {
+   "choice": "wait_a_while_6"
+  },
+  {
+   "choice": "wait_a_while_7"
+  },
+  {
+   "choice": "wait_a_while_8"
+  },
+  {
+   "choice": "wait_a_while_9"
+  },
+  {
+   "choice": "wait_no_longer"
+  }
+ ]
+}

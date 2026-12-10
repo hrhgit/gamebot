@@ -1,0 +1,99 @@
+{
+  "name": "广场议事：把井台那件事当众说出来（场子提前散）",
+  "why": "【证明型】这条证的是：井台那边的事都走过（钉井），再在广场上把这件事当众说出来（tell_well），**末步落在写 square_told_well 的那个动作上**。",
+  "author": "a21",
+  "seed": 1,
+  "expect": "玩家把井台那件事说出来以后人群提前散了（square_told_well + square_meeting_over），广场上只剩印子，菜单里是「听全了的那一版」印子（after_listened）。",
+  "actions": [
+    {
+      "choice": "go:loc:liudu_well"
+    },
+    {
+      "choice": "open:loc:liudu_well"
+    },
+    {
+      "choice": "take_rope"
+    },
+    {
+      "choice": "seal_well"
+    },
+    {
+      "choice": "back"
+    },
+    {
+      "choice": "go:loc:liudu_ferry"
+    },
+    {
+      "choice": "go:loc:liudu_square"
+    },
+    {
+      "choice": "go:loc:liudu_ferry"
+    },
+    {
+      "choice": "go:loc:liudu_gate"
+    },
+    {
+      "choice": "go:loc:marsh_edge"
+    },
+    {
+      "choice": "go:loc:liudu_gate"
+    },
+    {
+      "choice": "go:loc:marsh_edge"
+    },
+    {
+      "choice": "go:loc:liudu_gate"
+    },
+    {
+      "choice": "go:loc:marsh_edge"
+    },
+    {
+      "choice": "go:loc:liudu_gate"
+    },
+    {
+      "choice": "go:loc:marsh_edge"
+    },
+    {
+      "choice": "go:loc:liudu_gate"
+    },
+    {
+      "choice": "go:loc:marsh_edge"
+    },
+    {
+      "choice": "go:loc:liudu_gate"
+    },
+    {
+      "choice": "go:loc:marsh_edge"
+    },
+    {
+      "choice": "go:loc:liudu_gate"
+    },
+    {
+      "choice": "go:loc:marsh_edge"
+    },
+    {
+      "choice": "go:loc:liudu_gate"
+    },
+    {
+      "choice": "go:loc:liudu_ferry"
+    },
+    {
+      "choice": "go:loc:liudu_gate"
+    },
+    {
+      "choice": "go:loc:liudu_square"
+    },
+    {
+      "choice": "open:char:square_crowd"
+    },
+    {
+      "choice": "look_crowd"
+    },
+    {
+      "choice": "listen_well"
+    },
+    {
+      "choice": "tell_well"
+    }
+  ]
+}

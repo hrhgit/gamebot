@@ -1,0 +1,952 @@
+{
+  "owner": "a9",
+  "places": [
+    {
+      "id": "loc:castle_hall",
+      "name": "银冠堡·大厅",
+      "area": "银冠堡·大厅",
+      "menu": "menu:hall",
+      "block": "loc:castle_hall"
+    }
+  ],
+  "ways": [
+    {
+      "from": "loc:castle_hall",
+      "to": "loc:castle_gate",
+      "dir": "out",
+      "how": "walk",
+      "length": 1,
+      "block": "loc:castle_hall",
+      "label": "从大厅出去，回外庭",
+      "text": "你从大厅出来，把那两扇门在身后合上。外庭的雨声一下子灌满耳朵，台阶下有人在挪一只木箱。"
+    },
+    {
+      "from": "loc:castle_gate",
+      "to": "loc:castle_hall",
+      "dir": "in",
+      "how": "walk",
+      "length": 1,
+      "block": "loc:castle_hall",
+      "label": "推开外庭那两扇门，进大厅",
+      "id": "hall_in_open",
+      "shown_when": {
+        "not": {
+          "or": [
+            {
+              "fact": "adrian_left"
+            },
+            {
+              "fact": "adrian_gone"
+            },
+            {
+              "fact": "adrian_waits"
+            }
+          ]
+        }
+      },
+      "text": "你从外庭推开那两扇门。大厅里比外头还冷，雨声落在很高的一排窗子上。两排柱子一直排到尽头，尽头的台子上摆着一张长案，案上压着三张纸，没有一张有印。离门最近的那根柱子底下站着一个人，手里端着一杯酒，没有喝。"
+    },
+    {
+      "from": "loc:castle_gate",
+      "to": "loc:castle_hall",
+      "dir": "in",
+      "how": "walk",
+      "length": 1,
+      "block": "loc:castle_hall",
+      "label": "推开外庭那两扇门，进大厅",
+      "id": "hall_in_waits",
+      "shown_when": {
+        "and": [
+          {
+            "fact": "adrian_waits"
+          },
+          {
+            "not": {
+              "fact": "adrian_gone"
+            }
+          }
+        ]
+      },
+      "text": "你从外庭推开那两扇门。大厅里点着的灯只剩两盏，光落在柱子底下——那个人靠着柱子坐在地上，酒放在脚边，没有端起来。尽头的长案上还是那三张纸。"
+    },
+    {
+      "from": "loc:castle_gate",
+      "to": "loc:castle_hall",
+      "dir": "in",
+      "how": "walk",
+      "length": 1,
+      "block": "loc:castle_hall",
+      "label": "推开外庭那两扇门，进大厅",
+      "id": "hall_in_empty",
+      "shown_when": {
+        "or": [
+          {
+            "fact": "adrian_left"
+          },
+          {
+            "fact": "adrian_gone"
+          }
+        ]
+      },
+      "text": "你从外庭推开那两扇门。大厅里没有人。柱子底下空着，石板上有一小片没干的水。尽头的长案上，那三张纸还压在铜镇底下。"
+    }
+  ],
+  "entities": [
+    {
+      "id": "char:adrian",
+      "name": "阿德里安",
+      "at": "loc:castle_hall",
+      "menu": "menu:adrian",
+      "block": "char:adrian",
+      "shown_when": {
+        "not": {
+          "fact": "adrian_gone"
+        }
+      }
+    }
+  ],
+  "menus": [
+    {
+      "id": "menu:hall",
+      "block": "loc:castle_hall",
+      "options": [
+        {
+          "id": "look_hall",
+          "label": "看这间大厅",
+          "shown_when": {
+            "not": {
+              "knows": "hall_seen",
+              "kind": "thing"
+            }
+          },
+          "changes": [
+            {
+              "learn": "hall_seen",
+              "kind": "thing"
+            }
+          ],
+          "text": "地上铺着石板，接缝里渗着水汽。柱子上的壁灯点着一半，另一半乌着，灯脚积着黑。案后那把椅子空着，椅背上搭着一件没人来取的斗篷，肩头落了灰。大厅里说话有回声，所以到这儿来的人都不大声。"
+        },
+        {
+          "id": "look_seal_table",
+          "label": "看台子上那张长案",
+          "shown_when": {
+            "and": [
+              {
+                "knows": "hall_seen",
+                "kind": "thing"
+              },
+              {
+                "not": {
+                  "knows": "seal_table_seen",
+                  "kind": "thing"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "learn": "seal_table_seen",
+              "kind": "thing"
+            },
+            {
+              "learn": "char:adrian",
+              "kind": "name"
+            }
+          ],
+          "text": "案上摆着一只印盒，盒盖开着，里头那层红绒上压出过一个方印的形，棱角还很清。墨是干的。三张纸压在一块铜镇底下：《本年秋税》《北门军械》《王后用度》，每张最后都留着一行空白，等一个印。台子边上有一圈深色的水印，是有人端着杯子在那儿站了很久。"
+        },
+        {
+          "id": "wait_hall",
+          "label": "在大厅里站一会儿",
+          "changes": [],
+          "text": "你在大厅里站了一会儿。灯芯爆了一下，影子跟着晃。案上那三张纸一动不动。",
+          "shown_when": {
+            "and": [
+              {
+                "not": {
+                  "or": [
+                    {
+                      "fact": "adrian_gone"
+                    },
+                    {
+                      "fact": "adrian_waits"
+                    }
+                  ]
+                }
+              }
+            ]
+          }
+        },
+        {
+          "id": "wait_hall_sits",
+          "label": "在柱子旁边站一会儿",
+          "shown_when": {
+            "and": [
+              {
+                "fact": "adrian_waits"
+              },
+              {
+                "not": {
+                  "fact": "adrian_gone"
+                }
+              }
+            ]
+          },
+          "changes": [],
+          "text": "你在他旁边站了一会儿。他没有动，只是把脚往回收了一点，让开石阶上一层积的水。灯芯爆了一下，他也没有抬眼看。"
+        },
+        {
+          "id": "wait_hall_after",
+          "label": "在大厅里等一会儿",
+          "shown_when": {
+            "fact": "adrian_gone"
+          },
+          "changes": [],
+          "text": "你在大厅里等了一会儿。柱子底下空着。门口的风把案上那三张纸的一角掀起来，又落下。"
+        },
+        {
+          "id": "look_corner_left",
+          "label": "看柱子底下那个角落",
+          "shown_when": {
+            "and": [
+              {
+                "fact": "adrian_left"
+              },
+              {
+                "not": {
+                  "fact": "adrian_gone"
+                }
+              },
+              {
+                "not": {
+                  "fact": "adrian_corner_seen"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "now": "adrian_corner_seen"
+            }
+          ],
+          "text": "柱子底下空着。石板上有一小片没干的水。台子上那只杯子还留在原处，没有人来收。"
+        },
+        {
+          "id": "look_corner_gone",
+          "label": "看柱子底下那个角落",
+          "shown_when": {
+            "and": [
+              {
+                "fact": "adrian_gone"
+              },
+              {
+                "not": {
+                  "fact": "adrian_corner_seen"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "now": "adrian_corner_seen"
+            }
+          ],
+          "text": "角落空着。台子上那只杯子还在，杯口朝上，摆得很正。没有人来收，也没有人擦台子边上那圈水印。"
+        },
+        {
+          "id": "a10_hall_public",
+          "label": "把台子上那三张纸挪开，把「满」那个字说给厅里的人听",
+          "shown_when": {
+            "and": [
+              {
+                "knows": "granary_hand",
+                "kind": "thing"
+              },
+              {
+                "not": {
+                  "fact": "granary_exposed"
+                }
+              },
+              {
+                "not": {
+                  "fact": "granary_abandoned"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "now": "granary_exposed"
+            }
+          ],
+          "block": "branch:granary",
+          "text": "你把案上那三张纸往边上一挪，铜镇底下露出一圈水印。你说：这三年的账，年志后头那个「满」，是照厅里报上来的数抄的；报数的人，就在门外。厅里没有一个人应声。靠门那根柱子底下，有人把杯子放下了。"
+        },
+        {
+          "id": "a10_queen_in_hall",
+          "label": "看门边站着的那个女人",
+          "shown_when": {
+            "fact": "queen_goes_hall"
+          },
+          "changes": [
+            {
+              "learn": "queen_in_hall_seen",
+              "kind": "thing"
+            }
+          ],
+          "text": "门边站着一个穿素色衣服的女人，袖口磨得发白，手上没有戒指。她没有往前走，也没看案上那几张纸，只看着门口——像在等这间屋子里的人先开口。没有人开口。她站得很直，像已经在那儿站了很久。"
+        },
+        {
+          "id": "look_petition",
+          "block": "branch:petition",
+          "label": "把手里那张纸摊在案上比一比",
+          "shown_when": {
+            "and": [
+              {
+                "has": "item:petition_blank",
+                "of": "player"
+              },
+              {
+                "not": {
+                  "knows": "petition_blank_seen",
+                  "kind": "thing"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "learn": "petition_blank_seen",
+              "kind": "thing"
+            }
+          ],
+          "text": "你把那张纸摊开，压在铜镇边上，跟案上那三张并排放。同一种纸，同样的厚薄，最后都留着一行空白。不一样的地方只有一处：三张上写着事由，《本年秋税》《北门军械》《王后用度》；你手里这张只写着两个字——「河沿」。"
+        }
+      ]
+    },
+    {
+      "id": "menu:adrian",
+      "block": "char:adrian",
+      "options": [
+        {
+          "id": "look_adrian",
+          "label": "打量他",
+          "shown_when": {
+            "and": [
+              {
+                "not": {
+                  "knows": "adrian_seen",
+                  "kind": "thing"
+                }
+              },
+              {
+                "not": {
+                  "or": [
+                    {
+                      "fact": "adrian_left"
+                    },
+                    {
+                      "fact": "adrian_waits"
+                    },
+                    {
+                      "fact": "adrian_alone"
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "learn": "adrian_seen",
+              "kind": "thing"
+            }
+          ],
+          "text": "中年男人，衣裳讲究，袖口起了球。他站在离门最近的地方，背靠着柱子，像随时要走。那杯酒一直在手里，酒面上浮着一层薄灰。他看你一眼，先笑了一下——笑得像先算过。"
+        },
+        {
+          "id": "ask_paper",
+          "label": "问他在这儿等什么",
+          "shown_when": {
+            "and": [
+              {
+                "not": {
+                  "knows": "adrian_paper",
+                  "kind": "thing"
+                }
+              },
+              {
+                "not": {
+                  "or": [
+                    {
+                      "fact": "adrian_left"
+                    },
+                    {
+                      "fact": "adrian_waits"
+                    },
+                    {
+                      "fact": "adrian_alone"
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "learn": "adrian_paper",
+              "kind": "thing"
+            }
+          ],
+          "text": "“一张纸。”他把杯子转了半圈，“河沿那块地是我父亲留下来的。他在这间屋子里站着的时候，还没有这排柱子。”他抿了一下嘴，“今年我一粒粮也没收上来。我要一张免赋的纸，有人签了，我这一季就过去了。”他停了一下，“总管说等印。王后说她不用印。”"
+        },
+        {
+          "id": "ask_why_stay",
+          "label": "问他为什么不走",
+          "shown_when": {
+            "and": [
+              {
+                "not": {
+                  "knows": "adrian_why",
+                  "kind": "thing"
+                }
+              },
+              {
+                "not": {
+                  "or": [
+                    {
+                      "fact": "adrian_left"
+                    },
+                    {
+                      "fact": "adrian_waits"
+                    },
+                    {
+                      "fact": "adrian_alone"
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "learn": "adrian_why",
+              "kind": "thing"
+            }
+          ],
+          "text": "“我站了三个星期。”他往门那边偏了一下头，“不是因为国王。”他看着你，“走了就等于我认了。认了，那张纸就永远是废纸。”"
+        },
+        {
+          "id": "ask_player_business",
+          "label": "反问他：你看我是来办什么的",
+          "shown_when": {
+            "and": [
+              {
+                "and": [
+                  {
+                    "knows": "adrian_paper",
+                    "kind": "thing"
+                  },
+                  {
+                    "not": {
+                      "knows": "adrian_asks_back",
+                      "kind": "thing"
+                    }
+                  }
+                ]
+              },
+              {
+                "not": {
+                  "or": [
+                    {
+                      "fact": "adrian_left"
+                    },
+                    {
+                      "fact": "adrian_waits"
+                    },
+                    {
+                      "fact": "adrian_alone"
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "learn": "adrian_asks_back",
+              "kind": "thing"
+            }
+          ],
+          "text": "“我？”他笑了一下，笑意收得很快，“我看人是看鞋。你的鞋上有官道的白灰，没有马粪，也没有随从。”他把杯子换到另一只手，“跑这么远进这道门的人，多半是来讨一句话的。你要讨的那一句，可能比我这句还难签。”"
+        },
+        {
+          "id": "ask_seal",
+          "label": "问他印在谁手上",
+          "shown_when": {
+            "and": [
+              {
+                "and": [
+                  {
+                    "knows": "adrian_paper",
+                    "kind": "thing"
+                  },
+                  {
+                    "not": {
+                      "knows": "adrian_seal",
+                      "kind": "thing"
+                    }
+                  }
+                ]
+              },
+              {
+                "not": {
+                  "or": [
+                    {
+                      "fact": "adrian_left"
+                    },
+                    {
+                      "fact": "adrian_waits"
+                    },
+                    {
+                      "fact": "adrian_alone"
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "learn": "adrian_seal",
+              "kind": "thing"
+            }
+          ],
+          "text": "“在总管袖子里。”他说得很轻，“他揣着，谁的字都不签。他要的不是签一张纸，是他自己的名分。”他抿了一口那杯温的，“兵在门外，印在袖子里，钱在纸面上。这地方现在谁也不欠谁，也没有一个人能办事。”"
+        },
+        {
+          "id": "tell_seal_never",
+          "label": "告诉他：那枚印不会替你落下来",
+          "shown_when": {
+            "and": [
+              {
+                "knows": "adrian_seal",
+                "kind": "thing"
+              },
+              {
+                "not": {
+                  "or": [
+                    {
+                      "fact": "adrian_left"
+                    },
+                    {
+                      "fact": "adrian_waits"
+                    },
+                    {
+                      "fact": "adrian_alone"
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "now": "adrian_left"
+            }
+          ],
+          "text": "他把杯子端到嘴边，又放下，最后仰头喝完了。空杯放在柱脚的台子上，摆得很正。“那我这杯酒，白温了。”他往门口走，走了两步回头，“河边那块地，今年就不要了。明年种不种，看谁还肯签。”",
+          "block": "branch:petition"
+        },
+        {
+          "id": "tell_king_wont_wake",
+          "label": "告诉他：国王不会醒",
+          "shown_when": {
+            "and": [
+              {
+                "fact": "saw_king"
+              },
+              {
+                "not": {
+                  "or": [
+                    {
+                      "fact": "adrian_left"
+                    },
+                    {
+                      "fact": "adrian_waits"
+                    },
+                    {
+                      "fact": "adrian_alone"
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "now": "adrian_waits"
+            }
+          ],
+          "text": "他听完，把杯子放到脚边，走到柱子底下靠着坐下，像个不打算再站起来的人。“那我等着。”他说，“等印落到谁手里，我就找谁。这门里总要有人办事。”那杯酒他没有再端起来。",
+          "block": "branch:petition"
+        },
+        {
+          "id": "tell_someone_rules",
+          "label": "告诉他：这地方已经有人接手了",
+          "shown_when": {
+            "and": [
+              {
+                "fact": "regent_sealed"
+              },
+              {
+                "not": {
+                  "or": [
+                    {
+                      "fact": "adrian_left"
+                    },
+                    {
+                      "fact": "adrian_waits"
+                    },
+                    {
+                      "fact": "adrian_alone"
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "now": "adrian_left"
+            }
+          ],
+          "text": "“有人接了。”他把三个字念了一遍，像在核一件旧账。“接的是印，不是名分。”他把酒喝完，杯子留在台子上，“我那块地，明年再种，也还是这个说法。”他走出门去，靴跟在大厅里响了两下就没了。",
+          "block": "branch:petition"
+        },
+        {
+          "id": "say_nothing",
+          "label": "什么都不说，陪他站一会儿",
+          "shown_when": {
+            "not": {
+              "or": [
+                {
+                  "fact": "adrian_left"
+                },
+                {
+                  "fact": "adrian_waits"
+                },
+                {
+                  "fact": "adrian_alone"
+                }
+              ]
+            }
+          },
+          "changes": [
+            {
+              "now": "adrian_alone"
+            }
+          ],
+          "text": "你什么也没说，他也没有问，只把杯子换到另一只手，让开半步，好让你从柱子旁边过去。灯芯又爆了一下。他先开口：“你要是有话，现在说也一样。”你没有说。过了一会儿，他把酒重新端起来，像刚才那半句话没有出去过。",
+          "block": "branch:petition"
+        },
+        {
+          "id": "look_at_door",
+          "label": "看他站在门口",
+          "shown_when": {
+            "and": [
+              {
+                "fact": "adrian_left"
+              },
+              {
+                "not": {
+                  "fact": "adrian_gone"
+                }
+              },
+              {
+                "not": {
+                  "knows": "adrian_at_door",
+                  "kind": "thing"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "learn": "adrian_at_door",
+              "kind": "thing"
+            }
+          ],
+          "text": "他已经走到门口，一只手搭在门上，没有回头。台子上那只杯子还留在原处。走廊里有风，把他下摆吹起来一点。"
+        },
+        {
+          "id": "ask_paper_dead",
+          "label": "告诉他：厅里那些数已经有人点破了",
+          "shown_when": {
+            "and": [
+              {
+                "fact": "granary_exposed"
+              },
+              {
+                "not": {
+                  "knows": "adrian_paper_dead",
+                  "kind": "thing"
+                }
+              },
+              {
+                "not": {
+                  "or": [
+                    {
+                      "fact": "adrian_left"
+                    },
+                    {
+                      "fact": "adrian_gone"
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "learn": "adrian_paper_dead",
+              "kind": "thing"
+            }
+          ],
+          "text": "“挪开了？”他把杯子放下，问了一句，随即自己笑了一下，“那三张纸，本来就是给门外的人看的。”他把手在袖口上抹了一抹，“报数是他们报的，签字的也是他们。我这张纸，现在谁签都一样——签了也没人认。”他往门那边看了一眼，“地我卖了。卖的时候没提免赋两个字。”"
+        },
+        {
+          "id": "ask_waiting",
+          "label": "问他那三张纸后来签了没有",
+          "shown_when": {
+            "and": [
+              {
+                "fact": "adrian_waits"
+              },
+              {
+                "not": {
+                  "fact": "regent_sealed"
+                }
+              },
+              {
+                "not": {
+                  "knows": "adrian_still_waiting",
+                  "kind": "thing"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "learn": "adrian_still_waiting",
+              "kind": "thing"
+            }
+          ],
+          "text": "“还没有人下来。”他抬眼看你，“三张纸还在案上。今天又多了一张，压在底下，我数过。”"
+        },
+        {
+          "id": "ask_waiting_after",
+          "label": "问他：接手的人签了没有",
+          "shown_when": {
+            "and": [
+              {
+                "fact": "adrian_waits"
+              },
+              {
+                "fact": "regent_sealed"
+              },
+              {
+                "not": {
+                  "knows": "adrian_paper_dead",
+                  "kind": "thing"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "learn": "adrian_paper_dead",
+              "kind": "thing"
+            }
+          ],
+          "text": "“有人接了。”他把杯子往上举了举，又放下，“可我这三张纸，还是没人签。新来的人先要立自己的名分，我这个不算事。”他看了看案上，“我大概会把地卖了。卖给谁都一样，签字的那个不认得我。”"
+        },
+        {
+          "id": "give_wine",
+          "block": "branch:petition",
+          "label": "把在店里买的那壶酒推给他",
+          "shown_when": {
+            "and": [
+              {
+                "has": "item:wine_flask",
+                "of": "player"
+              },
+              {
+                "not": {
+                  "or": [
+                    {
+                      "fact": "adrian_left"
+                    },
+                    {
+                      "fact": "adrian_waits"
+                    },
+                    {
+                      "fact": "adrian_alone"
+                    },
+                    {
+                      "fact": "adrian_gave_paper"
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "give": "item:wine_flask",
+              "to": "char:adrian"
+            },
+            {
+              "now": "adrian_gave_paper"
+            },
+            {
+              "give": "item:petition_blank",
+              "to": "player"
+            },
+            {
+              "learn": "item:petition_blank",
+              "kind": "name"
+            }
+          ],
+          "text": "你把那只扁陶壶推过去。他看了它一眼，先问「哪一家」，听你说了店名，才把壶口的布拔了。他喝得很慢，一口一口，像在算什么。喝到一半，他从怀里抽出一张折成四折的纸，抹平，推回来：“这纸我拿了三个星期，一个字也没上来。你要就拿去。”他停了停，“签不了的字，换个人签也一样。你拿着，当是我买了你的酒。”"
+        }
+      ]
+    }
+  ],
+  "events": [
+    {
+      "id": "a9_adrian_leaves_unasked",
+      "character": "char:adrian",
+      "block": "branch:petition",
+      "at": 56,
+      "if": [
+        {
+          "fact": "adrian_alone"
+        },
+        {
+          "not": {
+            "fact": "adrian_gone"
+          }
+        }
+      ],
+      "then": [
+        {
+          "now": "adrian_gone"
+        }
+      ],
+      "text": "柱子底下那个人走了。没有人问他，也没有人替他递一句话。大厅里只剩灯芯爆的那一声。",
+      "text_at": "loc:castle_hall"
+    }
+  ],
+  "blocks": [
+    {
+      "id": "branch:petition",
+      "kind": "branch",
+      "owner": "a9",
+      "title": "银冠堡大厅：一张没人签的免赋纸",
+      "closures": [
+        {
+          "id": "adrian_left",
+          "fact": "adrian_left"
+        },
+        {
+          "id": "adrian_waits",
+          "fact": "adrian_waits"
+        },
+        {
+          "id": "adrian_alone",
+          "fact": "adrian_alone"
+        },
+        {
+          "id": "adrian_gave_paper",
+          "fact": "adrian_gave_paper"
+        }
+      ]
+    },
+    {
+      "id": "char:adrian",
+      "kind": "character",
+      "owner": "a9",
+      "title": "阿德里安：在门边站了三个星期的贵族"
+    },
+    {
+      "id": "loc:castle_hall",
+      "kind": "place",
+      "owner": "a9",
+      "title": "银冠堡·大厅：案上三张等印的纸"
+    }
+  ],
+  "rules": [
+    {
+      "id": "a9_adrian_first_step",
+      "who": "char:adrian",
+      "block": "branch:petition",
+      "when": {
+        "tick": true
+      },
+      "if": [
+        {
+          "fact": "adrian_left"
+        },
+        {
+          "not": {
+            "fact": "adrian_gone"
+          }
+        },
+        {
+          "compare": "adrian_turns",
+          "of": "char:adrian",
+          "op": "<",
+          "to": 1
+        }
+      ],
+      "then": [
+        {
+          "add": "adrian_turns",
+          "of": "char:adrian",
+          "by": 1
+        }
+      ]
+    },
+    {
+      "id": "a9_adrian_leaves_the_hall",
+      "who": "char:adrian",
+      "block": "branch:petition",
+      "when": {
+        "tick": true
+      },
+      "if": [
+        {
+          "fact": "adrian_left"
+        },
+        {
+          "not": {
+            "fact": "adrian_gone"
+          }
+        },
+        {
+          "compare": "adrian_turns",
+          "of": "char:adrian",
+          "op": ">=",
+          "to": 1
+        }
+      ],
+      "then": [
+        {
+          "now": "adrian_gone"
+        }
+      ]
+    }
+  ]
+}

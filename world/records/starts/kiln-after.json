@@ -1,0 +1,70 @@
+{
+  "name": "灰窑：点火以后回来",
+  "why": "烤柴点火成功、走几趟让窑开，然后揭封泥、看新瓦、问他这一窑能卖多少。这是「做了以后会怎样」那一半。",
+  "author": "a26",
+  "seed": 1,
+  "actions": [
+    {
+      "choice": "go:loc:kiln_shed"
+    },
+    {
+      "choice": "open:char:kiln_master"
+    },
+    {
+      "choice": "ask_cold"
+    },
+    {
+      "choice": "ask_wood"
+    },
+    {
+      "choice": "ask_why_not"
+    },
+    {
+      "choice": "back"
+    },
+    {
+      "choice": "open:item:kiln_wood"
+    },
+    {
+      "choice": "feel_wood"
+    },
+    {
+      "choice": "back"
+    },
+    {
+      "choice": "open:char:kiln_master"
+    },
+    {
+      "choice": "tell_dry_it",
+      "outcome": "success"
+    },
+    {
+      "choice": "back"
+    },
+    {
+      "choice": "open:loc:kiln_shed"
+    },
+    {
+      "choice": "open_the_mouth"
+    },
+    {
+      "choice": "back"
+    },
+    {
+      "choice": "open:item:kiln_stack"
+    },
+    {
+      "choice": "stack_fired"
+    },
+    {
+      "choice": "back"
+    },
+    {
+      "choice": "open:char:kiln_master"
+    },
+    {
+      "choice": "ask_after_open"
+    }
+  ],
+  "expect": "kiln_lit / kiln_opened / kiln_tiles_seen / kiln_price_asked 依次成立；坯垛那一屏只剩「看那一摞新出的瓦」。"
+}

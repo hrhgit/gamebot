@@ -1,0 +1,238 @@
+diff --git a/lib/index.js b/lib/index.js
+index 55a7343..2e61b1d 100644
+--- a/lib/index.js
++++ b/lib/index.js
+@@ -1361,7 +1361,6 @@ var EventListener = class {
+ 					this.recordFirst(event.seq);
+ 					input.append({
+ 						type: "event",
+-						session,
+ 						event
+ 					});
+ 				});
+@@ -1369,11 +1368,16 @@ var EventListener = class {
+ 			this.disposes.push(ctx.on("session/created", (session) => {
+ 				if (session.id !== target) return;
+ 				buffer.capture(() => {
+-					if (session.firstLiveSeq < session.seq) this.recordFirst(session.firstLiveSeq);
++					const start = this.nextExpectedSeq ?? 0;
++					const end = session.seq;
++					if (start >= end) return;
++					if (session.firstLiveSeq < end) this.recordFirst(session.firstLiveSeq);
+ 					input.prepend({
+ 						type: "created",
+-						session,
+-						end: session.seq
++						firstLiveSeq: session.firstLiveSeq,
++						start,
++						end,
++						events: session.snapshotEvents(SessionLogOffset(start), SessionLogOffset(end))
+ 					});
+ 				});
+ 			}, { global: true }));
+@@ -1439,12 +1443,12 @@ function eventItem(item, next) {
+ 			next: item.event.seq + 1
+ 		};
+ 	}
+-	const start = next ?? item.session.firstLiveSeq;
++	const start = next ?? item.firstLiveSeq;
+ 	if (start >= item.end) return {
+ 		events: [],
+ 		next
+ 	};
+-	const events = item.session.snapshotEvents(SessionLogOffset(start), SessionLogOffset(item.end));
++	const events = item.events.slice(start - item.start);
+ 	for (const event of events) {
+ 		if (next !== void 0 && event.seq !== next) throw new RemoteError("gateway/internal", `session event stream skipped seq ${String(next)}`, {});
+ 		next = event.seq + 1;
+@@ -1500,16 +1504,29 @@ var ProjectionListener = class {
+ 	}
+ };
+ /** Owns buffering, callback failure and registration cleanup for one consumer. */
++const WEB_FOLLOW_BUFFER_MAX_ITEMS = 512;
++const WEB_FOLLOW_BUFFER_MAX_BYTES = 4 * 1024 * 1024;
++function followItemBytes(item) {
++	const values = item.type === "created" ? item.events : [item.event ?? item.frame];
++	let bytes = 64;
++	for (const value of values) {
++		bytes += Buffer.byteLength(JSON.stringify(value));
++		if (bytes > WEB_FOLLOW_BUFFER_MAX_BYTES) break;
++	}
++	return bytes;
++}
+ var ListenerBuffer = class {
+ 	values = new Deque();
+-	transformIds = new Deque();
++	pendingBytes = 0;
++	bounded;
+ 	transforms = [];
+ 	cleanup = [];
+ 	wake;
+ 	closed = false;
+ 	failure;
+ 	consumed = false;
+-	constructor(ctx, signal) {
++	constructor(ctx, signal, bounded = false) {
++		this.bounded = bounded;
+ 		signal.throwIfAborted();
+ 		const close = () => {
+ 			this[Symbol.dispose]();
+@@ -1560,20 +1577,24 @@ var ListenerBuffer = class {
+ 		const transformId = this.transforms.length;
+ 		this.transforms.push((value) => transform(value));
+ 		return {
+-			append: (item) => {
+-				if (this.closed) return;
+-				this.values.pushBack(item);
+-				this.transformIds.pushBack(transformId);
+-				this.notify();
+-			},
+-			prepend: (item) => {
+-				if (this.closed) return;
+-				this.values.pushFront(item);
+-				this.transformIds.pushFront(transformId);
+-				this.notify();
+-			}
++			append: (item) => this.enqueue(item, transformId, false),
++			prepend: (item) => this.enqueue(item, transformId, true)
+ 		};
+ 	}
++	enqueue(value, transformId, first) {
++		if (this.closed) return;
++		const bytes = this.bounded ? followItemBytes(value) : 0;
++		if (this.bounded && (this.values.size >= WEB_FOLLOW_BUFFER_MAX_ITEMS || this.pendingBytes + bytes > WEB_FOLLOW_BUFFER_MAX_BYTES)) {
++			// EOF after the opening snapshot makes the client reopen at a fresh durable cut.
++			this[Symbol.dispose]();
++			return;
++		}
++		const item = { value, transformId, bytes };
++		if (first) this.values.pushFront(item);
++		else this.values.pushBack(item);
++		this.pendingBytes += bytes;
++		this.notify();
++	}
+ 	/**
+ 	* Consume queued values once, releasing the buffer when iteration ends.
+ 	* @returns transformed output values.
+@@ -1585,14 +1606,14 @@ var ListenerBuffer = class {
+ 			for (;;) {
+ 				if (this.failure !== void 0) throw this.failure.error;
+ 				if (this.closed) return;
+-				if (this.transformIds.size === 0) {
++				if (this.values.size === 0) {
+ 					await new Promise((resolve) => {
+ 						this.wake = resolve;
+ 					});
+ 					continue;
+ 				}
+-				const transformId = this.transformIds.popFront();
+-				const value = this.values.popFront();
++				const { value, transformId, bytes } = this.values.popFront();
++				this.pendingBytes -= bytes;
+ 				for (const item of this.transforms[transformId](value)) {
+ 					this.throwIfFailed();
+ 					if (this.isClosed()) return;
+@@ -1619,7 +1640,7 @@ var ListenerBuffer = class {
+ 		if (this.closed) return;
+ 		this.closed = true;
+ 		this.values.clear();
+-		this.transformIds.clear();
++		this.pendingBytes = 0;
+ 		this.transforms.length = 0;
+ 		this.notify();
+ 		for (const dispose of this.cleanup.splice(0).reverse()) dispose();
+@@ -1767,7 +1788,6 @@ var AssistantStreamListener = class {
+ 					} : frame;
+ 					input.append({
+ 						type: "assistant-stream",
+-						session: agent.session,
+ 						frame: wire,
+ 						ordinal: ++this.ordinal
+ 					});
+@@ -2584,44 +2604,13 @@ var WebController = class {
+ 		try {
+ 			const sessionId = addressId(request.address);
+ 			const spec = resolveHistoryRequest(request);
+-			const queue = __addDisposableResource$2(env_1, new ListenerBuffer(this.ctx, signal), false);
+-			const listener = __addDisposableResource$2(env_1, new EventListener(this.ctx, sessionId, signal, queue), false);
++			const queue = __addDisposableResource$2(env_1, new ListenerBuffer(this.ctx, signal, true), false);
++			const listener = new EventListener(this.ctx, sessionId, signal, queue);
++			queue.own(() => listener[Symbol.dispose]());
+ 			const streams = this.historyController.streamsListener;
+-			const assistantListener = __addDisposableResource$2(env_1, request.assistantStream === true ? streams.bind(sessionId, signal, queue) : void 0, false);
+-			const observation = __addDisposableResource$2(env_1, await this.historyController.usingObservation({
+-				sessionId,
+-				projection: true
+-			}, signal).catch((error) => {
+-				if (remoteErrorOf(error)?.code === "session/not-found") rejectNotFound(request.address);
+-				throw error;
+-			}), false);
+-			validateObservationAddress(request.address, observation);
+-			let opening = {
+-				type: "snapshot",
+-				header: { ...observation.header },
+-				projections: projections(observation),
+-				...history(observation, spec)
+-			};
+-			listener.setCursor(opening.cursor);
+-			if (assistantListener !== void 0) {
+-				const { baseline: assistantStream, ordinal } = assistantListener.snapshot();
+-				opening = {
+-					...opening,
+-					assistantStream
+-				};
+-				assistantListener.setOrdinalCut(ordinal);
+-			}
+-			if (request.activate === true && !signal.aborted && observation.header.origin !== "subagent" && observation.source === "prepared") {
+-				const promotion = observation.retain();
+-				observation[Symbol.dispose]();
+-				try {
+-					this.promote(promotion);
+-				} catch (error) {
+-					promotion[Symbol.dispose]();
+-					throw error;
+-				}
+-			} else observation[Symbol.dispose]();
+-			yield opening;
++			const assistantListener = request.assistantStream === true ? streams.bind(sessionId, signal, queue) : void 0;
++			if (assistantListener !== void 0) queue.own(() => assistantListener[Symbol.dispose]());
++			yield await this.openSnapshot(request, spec, sessionId, signal, listener, assistantListener);
+ 			yield* queue.items();
+ 		} catch (e_1) {
+ 			env_1.error = e_1;
+@@ -2630,6 +2619,35 @@ var WebController = class {
+ 			__disposeResources$2(env_1);
+ 		}
+ 	}
++	async openSnapshot(request, spec, sessionId, signal, listener, assistantListener) {
++		let promotion;
++		try {
++			const opening = await this.historyController.usingObservation({ sessionId, projection: true }, signal, (observation) => {
++				validateObservationAddress(request.address, observation);
++				const frame = {
++					type: "snapshot",
++					header: { ...observation.header },
++					projections: projections(observation),
++					...history(observation, spec)
++				};
++				listener.setCursor(frame.cursor);
++				if (assistantListener !== void 0) {
++					const { baseline, ordinal } = assistantListener.snapshot();
++					frame.assistantStream = baseline;
++					assistantListener.setOrdinalCut(ordinal);
++				}
++				if (request.activate === true && !signal.aborted && observation.header.origin !== "subagent" && observation.source === "prepared") promotion = observation.retain();
++				return frame;
++			});
++			signal.throwIfAborted();
++			if (promotion !== void 0) this.promote(promotion);
++			return opening;
++		} catch (error) {
++			promotion?.[Symbol.dispose]();
++			if (remoteErrorOf(error)?.code === "session/not-found") rejectNotFound(request.address);
++			throw error;
++		}
++	}
+ };
+ //#endregion
+ //#region lib/types/file-references.js

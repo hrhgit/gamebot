@@ -1,0 +1,32 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "lake",
+      "runtimeExecutable": "node",
+      "runtimeArgs": [
+        "prototypes/lake/serve.mjs"
+      ],
+      "port": 8131,
+      "url": "http://127.0.0.1:8131"
+    },
+    {
+      "name": "text",
+      "runtimeExecutable": "node",
+      "runtimeArgs": [
+        "prototypes/text/serve.mjs"
+      ],
+      "port": 8132,
+      "url": "http://127.0.0.1:8132"
+    },
+    {
+      "name": "paper-rpg",
+      "runtimeExecutable": "node",
+      "runtimeArgs": [
+        "prototypes/paper-rpg/serve.mjs"
+      ],
+      "port": 8133,
+      "url": "http://127.0.0.1:8133"
+    }
+  ]
+}

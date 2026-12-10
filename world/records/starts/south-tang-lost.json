@@ -1,0 +1,75 @@
+{
+  "name": "south-tang-lost",
+  "why": "走开这一条收场的入口：看见过泥滩里那东西，回栏屋跟鲁五说这栏今晚不能再睡人。世界自己往下走（栏里接着少、他赶走牲口、泥滩塌成坑）由 checks/a24-south.mjs 从那以后等几拍验。 【证明型：末步落在收场 south_beast_lost。】",
+  "author": "a24",
+  "seed": 1,
+  "expect": "south_beast_lost 成立；栏里还在少，鲁五还在栏屋。",
+  "actions": [
+    {
+      "choice": "go:loc:liudu_shallow"
+    },
+    {
+      "choice": "open:loc:liudu_shallow"
+    },
+    {
+      "choice": "sound_the_ford"
+    },
+    {
+      "choice": "wade"
+    },
+    {
+      "choice": "go:loc:road_north"
+    },
+    {
+      "choice": "go:loc:caravan_camp"
+    },
+    {
+      "choice": "go:loc:stone_bridge"
+    },
+    {
+      "choice": "go:loc:silver_gate"
+    },
+    {
+      "choice": "go:loc:market_west"
+    },
+    {
+      "choice": "go:loc:market_east"
+    },
+    {
+      "choice": "go:loc:south_watergate"
+    },
+    {
+      "choice": "go:loc:south_road"
+    },
+    {
+      "choice": "go:loc:south_tang"
+    },
+    {
+      "choice": "go:loc:mud_flat"
+    },
+    {
+      "choice": "open:loc:mud_flat"
+    },
+    {
+      "choice": "m_look"
+    },
+    {
+      "choice": "m_follow"
+    },
+    {
+      "choice": "back"
+    },
+    {
+      "choice": "go:loc:south_tang"
+    },
+    {
+      "choice": "open:char:lu_wu"
+    },
+    {
+      "choice": "l_leave_it"
+    },
+    {
+      "choice": "back"
+    }
+  ]
+}

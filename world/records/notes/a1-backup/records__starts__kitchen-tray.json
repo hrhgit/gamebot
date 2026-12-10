@@ -1,0 +1,109 @@
+{
+  "id": "kitchen-tray",
+  "author": "a1",
+  "name": "问厨房里那个女人，那只托盘是怎么回事",
+  "why": "证明 menu:ji 的 ask_tray 能走通：她把布掀开一角又赶紧盖上（怕汤凉得更快），说「门口那张小几，我闭着眼也摸得到」，用指腹在碗沿一道缺口上蹭了蹭说「端上去，搁下，退出来。过一会儿我再去收，布一掀，汤还是满的，勺子都没挪窝」，然后想了想说「这活儿本来是三个人的。现在我做。端上去的也是我，端下来的也是我」。这一项从没有起点走过，而「汤还是满的，勺子都没挪窝」是整个城堡夜里最冷的一句话。",
+  "seed": 1,
+  "expect": "位置 loc:castle_kitchen；正文里有「闭着眼也摸得到」「汤还是满的，勺子都没挪窝」「这活儿本来是三个人的」。",
+  "actions": [
+    {
+      "choice": "go:loc:liudu_ferry"
+    },
+    {
+      "choice": "open:char:grimm"
+    },
+    {
+      "choice": "coin"
+    },
+    {
+      "choice": "talk"
+    },
+    {
+      "choice": "ask_price"
+    },
+    {
+      "choice": "back"
+    },
+    {
+      "choice": "back"
+    },
+    {
+      "choice": "go:loc:liudu_forge"
+    },
+    {
+      "choice": "open:char:alma"
+    },
+    {
+      "choice": "ask_son"
+    },
+    {
+      "choice": "promise_son"
+    },
+    {
+      "choice": "back"
+    },
+    {
+      "choice": "go:loc:liudu_ferry"
+    },
+    {
+      "choice": "open:char:grimm"
+    },
+    {
+      "choice": "hoop"
+    },
+    {
+      "choice": "cross"
+    },
+    {
+      "choice": "go:loc:road_north"
+    },
+    {
+      "choice": "go:loc:caravan_camp"
+    },
+    {
+      "choice": "go:loc:stone_bridge"
+    },
+    {
+      "choice": "go:loc:silver_gate"
+    },
+    {
+      "choice": "go:loc:herb_market"
+    },
+    {
+      "choice": "go:loc:silver_gate"
+    },
+    {
+      "choice": "go:loc:castle_gate"
+    },
+    {
+      "choice": "go:loc:castle_backyard"
+    },
+    {
+      "choice": "open:loc:castle_backyard"
+    },
+    {
+      "choice": "see_backyard"
+    },
+    {
+      "choice": "listen_kitchen_song"
+    },
+    {
+      "choice": "wait_until_empty"
+    },
+    {
+      "choice": "back"
+    },
+    {
+      "choice": "go:loc:castle_kitchen"
+    },
+    {
+      "choice": "open:char:ji"
+    },
+    {
+      "choice": "look_ji"
+    },
+    {
+      "choice": "ask_tray"
+    }
+  ]
+}

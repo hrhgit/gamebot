@@ -1,0 +1,20 @@
+diff --git a/lib/index.js b/lib/index.js
+index 5bf4aec..63c9182 100644
+--- a/lib/index.js
++++ b/lib/index.js
+@@ -412,12 +412,14 @@ function grepSearchMeta(retained, maxMetaBytes) {
+ * @returns the `paths`-shaped search metadata.
+ */
+ function globSearchMeta(retained, maxMetaBytes) {
+-	return capMetaBytes({
++	const meta = capMetaBytes({
+ 		shape: "paths",
+ 		paths: retained.items,
+ 		truncated: retained.truncated,
+ 		total: retained.seen
+ 	}, maxMetaBytes);
++	// Copy the displayed paths so the log releases the complete ripgrep output.
++	return structuredClone(meta);
+ }
+ /** Whether `value` is a valid {@link SearchLineMatch} (defensive narrowing from opaque `meta`). */
+ function isSearchLineMatch(value) {

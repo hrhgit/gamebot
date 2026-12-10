@@ -1,0 +1,79 @@
+{
+  "owner": "a3",
+  "places": [
+    {
+      "id": "loc:liudu_square",
+      "name": "柳渡·广场",
+      "area": "柳渡",
+      "menu": "menu:square"
+    }
+  ],
+  "menus": [
+    {
+      "id": "menu:square",
+      "options": [
+        {
+          "id": "look",
+          "label": "看看这个空着的广场",
+          "shown_when": {
+            "not": {
+              "knows": "appearance:loc:liudu_square",
+              "kind": "thing"
+            }
+          },
+          "changes": [
+            {
+              "learn": "appearance:loc:liudu_square",
+              "kind": "thing"
+            }
+          ],
+          "text": "被脚踩平的一块空地，中间低下去一点，雨积在里头，亮着。周围是几户人家的墙根，靠墙搁着一条长凳，凳面磨得发亮。议事的时候人就站在这块地上，今天一个人也没有。"
+        },
+        {
+          "id": "watch_water",
+          "label": "看广场中间那两桶水",
+          "shown_when": {
+            "and": [
+              {
+                "fact": "well_water_back"
+              },
+              {
+                "not": {
+                  "fact": "square_water_seen"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "now": "square_water_seen"
+            }
+          ],
+          "text": "井水打上来了，有人挑了两桶摆在广场中间，桶上搁着一只碗。路过的人自己舀，喝完把碗搁回去。没有人守着，也没有人说话——挑水的人已经走了。"
+        },
+        {
+          "id": "watch_dry",
+          "label": "看广场中间那只空碗",
+          "shown_when": {
+            "and": [
+              {
+                "fact": "well_sealed"
+              },
+              {
+                "not": {
+                  "fact": "square_dry_seen"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "now": "square_dry_seen"
+            }
+          ],
+          "text": "广场中间搁着一只碗，空的。以前这地方摆的是井里打上来的水；现在没有人挑，碗就搁在那儿，也没人收。雨落在碗里，落满一点，又被人倒掉一点。"
+        }
+      ]
+    }
+  ]
+}

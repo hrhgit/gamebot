@@ -1,0 +1,142 @@
+{
+  "id": "queen-hears-healer",
+  "author": "a1",
+  "name": "把御医查出来的那三十七天告诉她",
+  "why": "证明 menu:queen 的 tell_healer 能走通（条件：知道年志缺三个月）：你说「三十七天。没病，没毒，没伤」，还没说完她就点了一下头——「我知道。他查完那天就站在这个门口，站了一刻钟，没进来」；然后她看着你问「他还跟你说了年志缺三个月的事」。这一项从没有起点走过，而她点那一下头把「她不知道」这件事推翻了：她早就知道。本起点接在 coat-queen 的前若干步之后（完整动作仍写齐）。",
+  "seed": 1,
+  "expect": "位置 loc:king_room；正文里有「三十七天。没病，没毒，没伤」「站了一刻钟，没进来」「他还跟你说了年志缺三个月的事」。",
+  "actions": [
+    {
+      "choice": "go:loc:liudu_ferry"
+    },
+    {
+      "choice": "open:char:grimm"
+    },
+    {
+      "choice": "coin"
+    },
+    {
+      "choice": "talk"
+    },
+    {
+      "choice": "ask_price"
+    },
+    {
+      "choice": "back"
+    },
+    {
+      "choice": "back"
+    },
+    {
+      "choice": "go:loc:liudu_forge"
+    },
+    {
+      "choice": "open:char:alma"
+    },
+    {
+      "choice": "ask_son"
+    },
+    {
+      "choice": "promise_son"
+    },
+    {
+      "choice": "back"
+    },
+    {
+      "choice": "go:loc:liudu_ferry"
+    },
+    {
+      "choice": "open:char:grimm"
+    },
+    {
+      "choice": "hoop"
+    },
+    {
+      "choice": "cross"
+    },
+    {
+      "choice": "go:loc:road_north"
+    },
+    {
+      "choice": "go:loc:caravan_camp"
+    },
+    {
+      "choice": "go:loc:stone_bridge"
+    },
+    {
+      "choice": "go:loc:silver_gate"
+    },
+    {
+      "choice": "go:loc:herb_market"
+    },
+    {
+      "choice": "open:char:cassian"
+    },
+    {
+      "choice": "ask_old_ledger"
+    },
+    {
+      "choice": "back"
+    },
+    {
+      "choice": "go:loc:silver_gate"
+    },
+    {
+      "choice": "go:loc:castle_gate"
+    },
+    {
+      "choice": "open:char:luoen"
+    },
+    {
+      "choice": "tell_alma_promise"
+    },
+    {
+      "choice": "go:loc:king_room"
+    },
+    {
+      "choice": "open:loc:king_room"
+    },
+    {
+      "choice": "look_king"
+    },
+    {
+      "choice": "back"
+    },
+    {
+      "choice": "open:char:queen"
+    },
+    {
+      "choice": "look_queen"
+    },
+    {
+      "choice": "ask_wait"
+    },
+    {
+      "choice": "ask_night"
+    },
+    {
+      "choice": "ask_coat"
+    },
+    {
+      "choice": "coat_note"
+    },
+    {
+      "choice": "open_coat"
+    },
+    {
+      "choice": "give_her_note"
+    },
+    {
+      "choice": "back"
+    },
+    {
+      "choice": "back"
+    },
+    {
+      "choice": "open:char:queen"
+    },
+    {
+      "choice": "tell_healer"
+    }
+  ]
+}

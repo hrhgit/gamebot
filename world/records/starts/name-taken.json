@@ -1,0 +1,94 @@
+{
+  "seed": 1,
+  "actions": [
+    {
+      "choice": "go:loc:liudu_shallow"
+    },
+    {
+      "choice": "open:loc:liudu_shallow"
+    },
+    {
+      "choice": "sound_the_ford"
+    },
+    {
+      "choice": "wade",
+      "outcome": "success"
+    },
+    {
+      "choice": "way_lake_east"
+    },
+    {
+      "choice": "go:loc:lake_stones"
+    },
+    {
+      "choice": "open:item:hairband"
+    },
+    {
+      "choice": "look"
+    },
+    {
+      "choice": "back"
+    },
+    {
+      "choice": "open:char:girl"
+    },
+    {
+      "choice": "talk"
+    },
+    {
+      "choice": "ask_wait"
+    },
+    {
+      "choice": "ask_name"
+    },
+    {
+      "choice": "back"
+    },
+    {
+      "choice": "back"
+    },
+    {
+      "choice": "go:loc:lake_hut"
+    },
+    {
+      "choice": "open:char:laoya"
+    },
+    {
+      "choice": "talk"
+    },
+    {
+      "choice": "ask_lake"
+    },
+    {
+      "choice": "show_band"
+    },
+    {
+      "choice": "back"
+    },
+    {
+      "choice": "back"
+    },
+    {
+      "choice": "go:loc:lake_stones"
+    },
+    {
+      "choice": "open:char:girl"
+    },
+    {
+      "choice": "talk"
+    },
+    {
+      "choice": "call_name"
+    },
+    {
+      "choice": "call_laoya"
+    },
+    {
+      "choice": "take_girl"
+    }
+  ],
+  "author": "a3",
+  "name": "带她走",
+  "why": "证明型：这条证的是 girl_taken——末步「把她带到客栈」直接写它。末态里另有 crossed_river 与 woman_left_alone，那是过河那条线的。",
+  "expect": "girl_taken 成立，她在客栈。"
+}

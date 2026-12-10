@@ -13,7 +13,7 @@ import type { Agent, CreateAgentOptions, ResumeAgentOptions } from '@deepseek-ai
 import type { ToolDefinition, ToolRunContext } from '@deepseek-ai/dsh-tools'
 import { createReviewHost, equipOrganizerTools, equipReviewTools, reviewFailure } from '../src/dsh/review_host.ts'
 import { PRIVATE_TOOLS } from '../src/dsh/team_host.ts'
-import { readJSON, writeFile } from '../src/review/files.ts'
+import { writeJSON, readJSON, writeFile } from '../src/review/files.ts'
 import { DEFAULT_REVIEW_OPTIONS, type ReviewSession } from '../src/review/types.ts'
 
 function agentPresets(expected: string) {
@@ -40,11 +40,12 @@ test('the dsh model lookup treats a provider exception as unavailable and priori
     return { name: 'Model' }
   } } } as unknown as Context
   const options = DEFAULT_REVIEW_OPTIONS
-  const host = createReviewHost(ctx, options, [{ provider: 'missing', model: 'model' }], 100, 'E:/fake-team')
+  const host = createReviewHost(ctx, options, [{ provider: 'missing', model: 'model' }], 100, 'E:/fake-team', 'E:/fake-world')
   assert.equal(await host.hasModel(options.reviewPlayer), true)
   assert.equal(await host.hasModel({ provider: 'missing', model: 'model' }), false)
   assert.equal(reviewFailure({ status: 429, message: 'forbidden' }).kind, 'quota')
   assert.equal(reviewFailure({ status: 403, message: 'rate limit' }).kind, 'blocked')
+  assert.equal(reviewFailure({ status: 403, message: 'The domain DNS records point to a prohibited IP address' }).kind, 'temporary')
 })
 
 test('pending review receipts require an observation for fixed or still present', async t => {
@@ -83,7 +84,7 @@ function sessionFixture(t: import('node:test').TestContext, role: ReviewSession[
   } = {}
   const mockAgent = (id: string) => ({
     id, status: 'idle', inbox: { nextStep: [], nextTurn: [] },
-    session: { header: { cwd: join(spec.dir, 'scratch') }, append(type: string) {
+    session: { header: { cwd: team }, append(type: string) {
       if (failInstall && type === 'approval/policy') throw new Error('session closed')
     } },
     ctx: { on() {}, tools: { restrict() { return () => {} }, guard() { return () => controls.cleanup?.() }, register() { return () => {} } } },
@@ -131,7 +132,7 @@ function sessionFixture(t: import('node:test').TestContext, role: ReviewSession[
     },
     agents: { get: (id: string) => online.get(id), create: (input: CreateAgentOptions) => open(input.sessionId, input.setup), resume },
     workspaceRegistry: {
-      async create() { return { path: join(spec.dir, 'scratch'), async attachSession() { actions.push('attach'); await controls.attach?.() } } },
+      async create() { return { path: team, async attachSession() { actions.push('attach'); await controls.attach?.() } } },
       async archiveSession(id: string, options: unknown) {
         assert.equal(online.has(id), true)
         assert.deepEqual(options, { stopActivity: true })
@@ -139,8 +140,9 @@ function sessionFixture(t: import('node:test').TestContext, role: ReviewSession[
       },
     },
   } as unknown as Context
-  const host = createReviewHost(ctx, { ...DEFAULT_REVIEW_OPTIONS, reviewStopSeconds: 0.02 }, [], 100, team)
-  return { host, spec, mockAgent, online, disposed, actions, warnings, resume, controls, publish }
+  const host = createReviewHost(ctx, { ...DEFAULT_REVIEW_OPTIONS, reviewStopSeconds: 0.02 }, [], 100, team, team)
+  const register = (id: string) => writeJSON(join(team, 'reader-sessions', id + '.json'), spec.dir)
+  return { host, spec, register, mockAgent, online, disposed, actions, warnings, resume, controls, publish }
 }
 
 test('player stop disposes the handle and drops ownership', async t => {
@@ -157,9 +159,12 @@ test('player stop disposes the handle and drops ownership', async t => {
 
 
 test('restore reuses a web-owned online agent and stop leaves it registered', async t => {
-  const { host, spec, mockAgent, online, disposed, resume, publish } = sessionFixture(t, 'organizer')
+  const { host, spec, mockAgent, online, disposed, resume, publish, register } = sessionFixture(t, 'organizer')
   const agent = mockAgent('session-web-fixer')
   await publish(agent)
+  assert.equal(await host.restore(agent.id, spec, t.signal), false)
+  register(agent.id)
+  assert.equal(await host.restore(agent.id, { ...spec, dir: spec.dir + '-other' }, t.signal), false)
   assert.equal(await host.restore(agent.id, spec, t.signal), true)
   await host.stop(agent.id)
   assert.ok(agent.cancel.mock.callCount() > 0)
@@ -177,8 +182,9 @@ test('failed player install disposes the owned handle after archiving', async t 
 })
 
 test('overlapping restores wait for cancelled restore cleanup before reusing the session id', async t => {
-  const { host, spec, controls, online, disposed, resume } = sessionFixture(t, 'organizer')
+  const { host, spec, controls, online, disposed, resume, register } = sessionFixture(t, 'organizer')
   const id = 'session-overlap'
+  register(id)
   const firstSignal = new AbortController()
   const published = Promise.withResolvers<void>()
   const returnHandle = Promise.withResolvers<void>()
@@ -206,7 +212,7 @@ test('overlapping restores wait for cancelled restore cleanup before reusing the
 })
 
 test('whenIdle timeout rejects stop while background disposal blocks the next restore', async t => {
-  const { host, spec, controls, online, actions, resume } = sessionFixture(t, 'organizer')
+  const { host, spec, controls, online, actions, resume, register } = sessionFixture(t, 'organizer')
   const id = await host.create(spec, t.signal)
   const original = online.get(id)
   const finishDisposal = Promise.withResolvers<void>()
@@ -247,8 +253,9 @@ test('stop retains the owned agent and warns when flush returns false or throws'
 })
 
 test('resume writer conflict waits for the web agent and stop leaves it registered', async t => {
-  const { host, spec, controls, mockAgent, publish, online, actions, resume } = sessionFixture(t, 'organizer')
+  const { host, spec, controls, mockAgent, publish, online, actions, resume, register } = sessionFixture(t, 'organizer')
   const id = 'session-writer-held'
+  register(id)
   controls.beforeResume = () => {
     throw Object.assign(new Error('writer held'), { name: 'SessionAlreadyOwnedError' })
   }
@@ -265,8 +272,9 @@ test('resume writer conflict waits for the web agent and stop leaves it register
 })
 
 test('resume exposes other errors with the session id and original cause', async t => {
-  const { host, spec, controls } = sessionFixture(t, 'organizer')
+  const { host, spec, controls, register } = sessionFixture(t, 'organizer')
   const id = 'session-missing'
+  register(id)
   const cause = new Error('session file not found')
   controls.beforeResume = () => { throw cause }
   await assert.rejects(host.restore(id, spec, t.signal), (error: Error) => {

@@ -1,0 +1,31 @@
+{
+  "seed": 1,
+  "actions": [
+    {
+      "choice": "go:loc:liudu_shallow"
+    },
+    {
+      "choice": "open:loc:liudu_shallow"
+    },
+    {
+      "choice": "sound_the_ford"
+    },
+    {
+      "choice": "wade",
+      "outcome": "success"
+    },
+    {
+      "choice": "go:loc:road_north"
+    },
+    {
+      "choice": "go:loc:barrow"
+    },
+    {
+      "choice": "go:loc:barrow_pit"
+    }
+  ],
+  "author": "a2",
+  "name": "荒丘·地洞",
+  "why": "【入口型】这条证的是：走到这一屏，从这儿可以看水洼、看毯子、往里走到石板；解法的第三条来源就在最里面。（入口型：这条不证收场，只证「三样都在最里面」。）",
+  "expect": "玩家站在洞里，前厅有水洼和旧物，里面一条缝通向那块石板。"
+}

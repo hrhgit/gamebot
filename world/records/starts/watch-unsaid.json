@@ -1,0 +1,150 @@
+{
+  "name": "把名字告诉洛恩以后，回堡里问三个人各自那句没说出口的",
+  "why": "【回声型】不到收场。告诉洛恩之后，韦七从值夜室搬到了堡后柴院——**那一步是引擎自己做的（他被送出去了）**。这条依次点三个人的「没说出口的那句」：韦七怕报了那笔钱就不算他儿子的、蓟想说「你爹当年在门口站过」而说不上来他站那儿做什么、贝恩差点说「那你爹那匹我也喂好了」而怕像是在要什么。",
+  "author": "a6",
+  "seed": 1,
+  "actions": [
+    {
+      "choice": "go:loc:liudu_ferry"
+    },
+    {
+      "choice": "open:char:grimm"
+    },
+    {
+      "choice": "coin"
+    },
+    {
+      "choice": "talk"
+    },
+    {
+      "choice": "ask_price"
+    },
+    {
+      "choice": "back"
+    },
+    {
+      "choice": "back"
+    },
+    {
+      "choice": "go:loc:liudu_forge"
+    },
+    {
+      "choice": "open:char:alma"
+    },
+    {
+      "choice": "ask_son"
+    },
+    {
+      "choice": "promise_son"
+    },
+    {
+      "choice": "back"
+    },
+    {
+      "choice": "go:loc:liudu_ferry"
+    },
+    {
+      "choice": "open:char:grimm"
+    },
+    {
+      "choice": "hoop"
+    },
+    {
+      "choice": "cross"
+    },
+    {
+      "choice": "go:loc:road_north"
+    },
+    {
+      "choice": "go:loc:caravan_camp"
+    },
+    {
+      "choice": "go:loc:stone_bridge"
+    },
+    {
+      "choice": "go:loc:silver_gate"
+    },
+    {
+      "choice": "go:loc:herb_market"
+    },
+    {
+      "choice": "go:loc:silver_gate"
+    },
+    {
+      "choice": "go:loc:castle_gate"
+    },
+    {
+      "choice": "go:loc:castle_backyard"
+    },
+    {
+      "choice": "open:loc:castle_backyard"
+    },
+    {
+      "choice": "wait_until_empty"
+    },
+    {
+      "choice": "back"
+    },
+    {
+      "choice": "go:loc:castle_kitchen"
+    },
+    {
+      "choice": "go:loc:castle_watch"
+    },
+    {
+      "choice": "open:item:watch_book"
+    },
+    {
+      "choice": "read_book"
+    },
+    {
+      "choice": "back"
+    },
+    {
+      "choice": "open:char:wei_qi"
+    },
+    {
+      "choice": "ask_who_is_that_name"
+    },
+    {
+      "choice": "press_the_name"
+    },
+    {
+      "choice": "tell_luoen"
+    },
+    {
+      "choice": "go:loc:castle_backyard"
+    },
+    {
+      "choice": "open:char:wei_qi"
+    },
+    {
+      "choice": "ask_what_he_did_not_say"
+    },
+    {
+      "choice": "back"
+    },
+    {
+      "choice": "go:loc:castle_kitchen"
+    },
+    {
+      "choice": "open:char:ji"
+    },
+    {
+      "choice": "ask_her_unsaid"
+    },
+    {
+      "choice": "back"
+    },
+    {
+      "choice": "go:loc:castle_stable"
+    },
+    {
+      "choice": "open:char:bei_en"
+    },
+    {
+      "choice": "ask_him_unsaid"
+    }
+  ],
+  "expect": "走到马厩，贝恩那一屏多出「问他：你跟洛恩说什么没说」——而三个人都答过这一问，答的不是同一件事。"
+}

@@ -17,24 +17,6 @@ const fresh = () => {
 const decisions = (work: string, id: string) => join(work, 'records', 'decisions', `${id}.md`)
 const index = (work: string) => readFileSync(join(work, 'records', 'index.md'), 'utf8')
 
-test('pending review records recreate an absent or overwritten outline', () => {
-  const { work, state } = fresh()
-  const records = new Records(work, state)
-  const pending = { id: 'r2-h1', pendingId: 'b1:r2-h1', kind: 'hard' as const, pending: true as const, required: false,
-    text: '等待修复', deliveredTo: ['maintainer'], verification: '仍在' as const, verifiedRound: 3 }
-  const branch = { id: 'b1', memberId: 'a1', title: '渡口', attempts: 2, submission: {
-    entry: '渡口', destination: '独立' as const, involves: '船夫', blockId: 'branch:ferry',
-  }, pendingIssues: [pending] }
-  const file = join(work, 'records/outlines/a1.json')
-  records.writeBranches([branch], new Set())
-  assert.deepEqual(JSON.parse(readFileSync(file, 'utf8')).blocks[0].pendingIssues, [pending])
-  writeFileSync(file, JSON.stringify({ blocks: [], next: ['作者刚修改'] }))
-  records.writeBranches([branch], new Set())
-  const recovered = JSON.parse(readFileSync(file, 'utf8'))
-  assert.deepEqual(recovered.next, ['作者刚修改'])
-  assert.deepEqual(recovered.blocks[0].pendingIssues, [pending])
-})
-
 test('every member gets its own files, and existing ones are left alone', () => {
   const { work, state } = fresh()
   const records = new Records(work, state)
@@ -126,7 +108,7 @@ test('team_check returns the caller’s decision problems until fixed, without p
   appendFileSync(decisions(work, 'a3'), '\n## 另一条没有编号的决定\n')
   team.onModelRequest('s-a1')
   const scanLogs = () => team.status().log.filter(line => line.includes('records:'))
-  assert.equal(scanLogs().length, 3)
+  assert.equal(scanLogs().length, 0)
   assert.deepEqual(host.delivered, [])
   const report = (id: string) => team.checkForMember(id, t.signal)
   assert.doesNotMatch(await report('a1'), /决定文件/)
@@ -145,12 +127,16 @@ test('team_check returns the caller’s decision problems until fixed, without p
 
   const path = join(dir, 'state.json')
   const saved = JSON.parse(readFileSync(path, 'utf8'))
-  saved.outbox = [{ memberId: 'a3', text: '【系统】records/ 的决定文件有个地方要看一下：旧告警', wake: true }]
+  saved.outbox = [
+    { memberId: 'a3', text: '【系统】records/ 的决定文件有个地方要看一下：旧告警', wake: true },
+    { memberId: 'a3', text: '【a2 对你说】\n留着的成员消息', wake: true },
+  ]
   writeFileSync(path, JSON.stringify(saved))
   const restartedHost = new Host()
   const restarted = new Team(options, restartedHost, models, check)
   t.after(() => restarted.dispose())
   await restarted.start()
   assert.ok(!restartedHost.delivered.some(row => row.text.includes('旧告警')))
+  assert.ok(restartedHost.delivered.some(row => row.text.includes('留着的成员消息')))
   assert.match(await restarted.checkForMember('a3', t.signal), /另一条没有编号的决定/)
 })

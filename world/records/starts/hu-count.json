@@ -1,0 +1,36 @@
+{
+  "name": "柳渡村口 → 佩尔：这一本他要不要背",
+  "why": "这条证的是：点了「这一次你还数得完么」以后，佩尔真的把这一年的账接到自己头上。",
+  "author": "a19",
+  "seed": 1,
+  "actions": [
+    {
+      "choice": "open:char:tidy"
+    },
+    {
+      "choice": "talk"
+    },
+    {
+      "choice": "coin"
+    },
+    {
+      "choice": "ask_hungry"
+    },
+    {
+      "choice": "back"
+    },
+    {
+      "choice": "back"
+    },
+    {
+      "choice": "open:char:peer"
+    },
+    {
+      "choice": "talk"
+    },
+    {
+      "choice": "ask_autumn_count"
+    }
+  ],
+  "expect": "玩家在村口佩尔的说话组里，已经把那件事说给他，他答「数得完才难办」（peer_hungry_talked）。"
+}

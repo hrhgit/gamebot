@@ -1,0 +1,115 @@
+{
+  "id": "chapel-irma-shelf",
+  "author": "a1",
+  "name": "让那个修士相信你，然后问她那格空的",
+  "why": "证明 irma_shelf（条件 trust(char:irma) >= 2）能实走到：玩家先问蜡烛（信任 +1）、再把地窖里撕下来的那一角纸边给她看（信任 +1），她才肯说那一格是空的——今年夏天来了一辆车、带着盖印的条子把那一本拿走了，「他们翻得很快，只拿走那一本」，而她抄了三十年，「头一回觉得，抄下来的东西比原件还轻」。这一项从没有起点走过，而它需要两件事都做到才够得上信任 2。本起点接在 market 的前 20 步之后（完整动作仍写齐）。",
+  "seed": 1,
+  "expect": "位置 loc:big_chapel；正文里有「空的」「带着一张盖印的条子，把那一本拿走了」「他们翻得很快，只拿走那一本」「抄下来的东西比原件还轻」。",
+  "actions": [
+    {
+      "choice": "go:loc:liudu_ferry"
+    },
+    {
+      "choice": "open:char:grimm"
+    },
+    {
+      "choice": "coin"
+    },
+    {
+      "choice": "talk"
+    },
+    {
+      "choice": "ask_price"
+    },
+    {
+      "choice": "back"
+    },
+    {
+      "choice": "back"
+    },
+    {
+      "choice": "go:loc:liudu_forge"
+    },
+    {
+      "choice": "open:char:alma"
+    },
+    {
+      "choice": "pull_bellows"
+    },
+    {
+      "choice": "back"
+    },
+    {
+      "choice": "go:loc:liudu_ferry"
+    },
+    {
+      "choice": "open:char:grimm"
+    },
+    {
+      "choice": "hoop"
+    },
+    {
+      "choice": "cross"
+    },
+    {
+      "choice": "go:loc:road_north"
+    },
+    {
+      "choice": "go:loc:caravan_camp"
+    },
+    {
+      "choice": "go:loc:stone_bridge"
+    },
+    {
+      "choice": "go:loc:silver_gate"
+    },
+    {
+      "choice": "go:loc:herb_market"
+    },
+    {
+      "choice": "go:loc:silver_gate"
+    },
+    {
+      "choice": "open:char:beggar"
+    },
+    {
+      "choice": "give_food"
+    },
+    {
+      "choice": "back"
+    },
+    {
+      "choice": "go:loc:big_chapel"
+    },
+    {
+      "choice": "go:loc:chapel_cellar"
+    },
+    {
+      "choice": "open:loc:chapel_cellar"
+    },
+    {
+      "choice": "look_nail"
+    },
+    {
+      "choice": "take_edge"
+    },
+    {
+      "choice": "back"
+    },
+    {
+      "choice": "go:char:irma"
+    },
+    {
+      "choice": "open:char:irma"
+    },
+    {
+      "choice": "ask_candle"
+    },
+    {
+      "choice": "show_ira_edge"
+    },
+    {
+      "choice": "irma_shelf"
+    }
+  ]
+}

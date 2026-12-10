@@ -1,0 +1,78 @@
+{
+  "seed": 1,
+  "id": "market-theft-cassian",
+  "name": "偷了药以后，卡西安点了点摊子",
+  "why": "偷走药摊一包以后回到御医那边问他——他不问谁拿的，只说「我每天数」。｜ 这条证的是：偷过药以后，卡西安菜单里多出「问他摊上是不是少了一包」，点了以后他答得出他每天数。",
+  "expect": "stole_herb 成立；menu:cassian 里有 ask_cassian_theft；点了以后他说「少了一包」并收到 cassian_counts_the_stall。",
+  "author": "a1",
+  "actions": [
+    {
+      "choice": "go:loc:liudu_ferry"
+    },
+    {
+      "choice": "open:char:grimm"
+    },
+    {
+      "choice": "back"
+    },
+    {
+      "choice": "go:loc:liudu_forge"
+    },
+    {
+      "choice": "open:char:alma"
+    },
+    {
+      "choice": "pull_bellows",
+      "outcome": "success"
+    },
+    {
+      "choice": "back"
+    },
+    {
+      "choice": "go:loc:liudu_ferry"
+    },
+    {
+      "choice": "open:char:grimm"
+    },
+    {
+      "choice": "hoop"
+    },
+    {
+      "choice": "cross"
+    },
+    {
+      "choice": "go:loc:road_north"
+    },
+    {
+      "choice": "go:loc:caravan_camp"
+    },
+    {
+      "choice": "go:loc:stone_bridge"
+    },
+    {
+      "choice": "go:loc:silver_gate"
+    },
+    {
+      "choice": "go:loc:herb_market"
+    },
+    {
+      "choice": "open:item:herb_stall"
+    },
+    {
+      "choice": "ask_price"
+    },
+    {
+      "choice": "snatch_herb",
+      "outcome": "success"
+    },
+    {
+      "choice": "back"
+    },
+    {
+      "choice": "open:char:cassian"
+    },
+    {
+      "choice": "ask_cassian_theft"
+    }
+  ]
+}

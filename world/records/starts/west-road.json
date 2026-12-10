@@ -1,0 +1,46 @@
+{
+  "name": "西关·驿道（刚出西门）",
+  "why": "【入口型】这条证的是：第一次走进西关外，走到驿道，板车、阿桑、小满、往西的人都在。（不证三条过界路各自的收场）",
+  "author": "a5",
+  "seed": 1,
+  "actions": [
+    {
+      "choice": "go:loc:liudu_shallow"
+    },
+    {
+      "choice": "open:loc:liudu_shallow"
+    },
+    {
+      "choice": "sound_the_ford"
+    },
+    {
+      "choice": "wade",
+      "outcome": "success"
+    },
+    {
+      "choice": "go:loc:road_north"
+    },
+    {
+      "choice": "go:loc:caravan_camp"
+    },
+    {
+      "choice": "open:char:barto"
+    },
+    {
+      "choice": "ask_stop"
+    },
+    {
+      "choice": "back"
+    },
+    {
+      "choice": "go:loc:stone_bridge"
+    },
+    {
+      "choice": "go:loc:silver_gate"
+    },
+    {
+      "choice": "go:loc:west_road"
+    }
+  ],
+  "expect": "玩家站在西关·驿道上，西关外这一区的三个地方和六样东西都认得；阿桑的车还没修，界上还没有绳子，聂五手里还没有条子。"
+}

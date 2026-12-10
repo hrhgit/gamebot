@@ -1,0 +1,149 @@
+{
+  "seed": 1,
+  "actions": [
+    {
+      "choice": "go:loc:liudu_ferry"
+    },
+    {
+      "choice": "open:char:grimm"
+    },
+    {
+      "choice": "coin"
+    },
+    {
+      "choice": "talk"
+    },
+    {
+      "choice": "ask_price"
+    },
+    {
+      "choice": "back"
+    },
+    {
+      "choice": "back"
+    },
+    {
+      "choice": "go:loc:liudu_forge"
+    },
+    {
+      "choice": "open:char:alma"
+    },
+    {
+      "choice": "pull_bellows",
+      "actualOutcome": "partial"
+    },
+    {
+      "choice": "back"
+    },
+    {
+      "choice": "go:loc:liudu_ferry"
+    },
+    {
+      "choice": "open:char:grimm"
+    },
+    {
+      "choice": "hoop"
+    },
+    {
+      "choice": "cross"
+    },
+    {
+      "choice": "go:loc:road_north"
+    },
+    {
+      "choice": "go:loc:caravan_camp"
+    },
+    {
+      "choice": "go:loc:stone_bridge"
+    },
+    {
+      "choice": "go:loc:silver_gate"
+    },
+    {
+      "choice": "go:loc:herb_market"
+    },
+    {
+      "choice": "open:char:cassian"
+    },
+    {
+      "choice": "stop_him",
+      "actualOutcome": "success"
+    },
+    {
+      "choice": "ask_debt"
+    },
+    {
+      "choice": "ask_old_ledger"
+    },
+    {
+      "choice": "back"
+    },
+    {
+      "choice": "go:loc:silver_gate"
+    },
+    {
+      "choice": "go:loc:castle_gate"
+    },
+    {
+      "choice": "open:char:seville"
+    },
+    {
+      "choice": "enter_with_cassian"
+    },
+    {
+      "choice": "go:loc:king_room"
+    },
+    {
+      "choice": "open:loc:king_room"
+    },
+    {
+      "choice": "look_king"
+    },
+    {
+      "choice": "back"
+    },
+    {
+      "choice": "open:char:queen"
+    },
+    {
+      "choice": "ask_wait"
+    },
+    {
+      "choice": "ask_night"
+    },
+    {
+      "choice": "put_together"
+    },
+    {
+      "choice": "back"
+    },
+    {
+      "choice": "go:loc:castle_gate"
+    },
+    {
+      "choice": "open:char:seville"
+    },
+    {
+      "choice": "let_him_rule"
+    },
+    {
+      "choice": "new_ruler"
+    },
+    {
+      "choice": "do_new_ruler"
+    },
+    {
+      "choice": "go:loc:silver_gate"
+    },
+    {
+      "choice": "open:loc:silver_gate"
+    },
+    {
+      "choice": "look_gate_notice_after"
+    }
+  ],
+  "author": "a1",
+  "name": "换主以后城门口多了一块板子",
+  "why": "核实换主以后普通人的代价：西门上钉了新的条目，按车收钱、带牲口加一成，印是新的。 ｜ 这条证的是：换了主以后回到城门口，新板子看得见。",
+  "expect": "gate_notice_after 学到。"
+}

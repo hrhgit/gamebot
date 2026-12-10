@@ -1,0 +1,1481 @@
+{
+  "owner": "a2",
+  "menus": [
+    {
+      "id": "menu:alma",
+      "block": "char:alma",
+      "options": [
+        {
+          "id": "ask_iron",
+          "label": "问她还有没有铁",
+          "said": "{ask: holder(item:iron, char:alma)}",
+          "saidText": "你手上还有铁吗？",
+          "changes": [
+            {
+              "now": "knows_scrap"
+            },
+            {
+              "learn": "supply_cut",
+              "kind": "thing"
+            }
+          ],
+          "text": "她把锤子往砧子上一搁。“铁？两个月没进过料了。”她朝砧子底下努了努嘴，“就剩那一块，还是别人订的。你要打什么，先说得出来，我再看看能不能匀。”",
+          "shown_when": {
+            "and": [
+              {
+                "not": {
+                  "fact": "knows_scrap"
+                }
+              },
+              {
+                "not": {
+                  "fact": "iron_arrived"
+                }
+              }
+            ]
+          }
+        },
+        {
+          "id": "ask_son",
+          "label": "问她自己想要什么",
+          "said": "{ask: wants(char:alma, ?)}",
+          "saidText": "那你想要什么？",
+          "changes": [
+            {
+              "now": "heard_son"
+            },
+            {
+              "add": "trust",
+              "of": "char:alma",
+              "by": 1
+            }
+          ],
+          "text": "她把风箱杆放下来，看了你一眼。“你要问的是我想要什么，还是想让我给你打东西？”她笑了一下，不等你答，“我想要的，这铺子给不了。”她朝门外抬了抬下巴，“王城那边，我有个儿子。”",
+          "shown_when": {
+            "not": {
+              "fact": "heard_son"
+            }
+          }
+        },
+        {
+          "id": "grimm_sent_me",
+          "label": "提一句：格里姆说铁在你这儿",
+          "shown_when": {
+            "and": [
+              {
+                "knows": "alma_has_iron",
+                "kind": "thing"
+              },
+              {
+                "not": {
+                  "fact": "knows_scrap"
+                }
+              }
+            ]
+          },
+          "said": "{tell: wants(char:grimm, item:oar)}",
+          "saidText": "格里姆说，他想要一支桨，铁在你这儿。",
+          "changes": [
+            {
+              "now": "knows_scrap"
+            },
+            {
+              "add": "trust",
+              "of": "char:alma",
+              "by": 1
+            }
+          ],
+          "text": "她把火钳往水桶里一插，嗤的一声。“他倒会说。”她看了你一眼，“铁是真的，砧子底下压着一块。你比他实诚，自己来了。”"
+        },
+        {
+          "id": "promise_son",
+          "label": "答应到了王城替她看一眼她儿子",
+          "shown_when": {
+            "and": [
+              {
+                "fact": "heard_son"
+              },
+              {
+                "knows": "char:luoen",
+                "kind": "name"
+              },
+              {
+                "not": {
+                  "fact": "promised_son"
+                }
+              }
+            ]
+          },
+          "said": "{promise: player: look(on=char:luoen)}",
+          "saidText": "我去王城，替你去看他一眼。",
+          "changes": [
+            {
+              "now": "promised_son"
+            },
+            {
+              "add": "trust",
+              "of": "char:alma",
+              "by": 1
+            },
+            {
+              "give": "item:iron_hoop",
+              "to": "player"
+            },
+            {
+              "now": "iron_hoop_made"
+            }
+          ],
+          "text": "她看了你一会儿，没说好也没说不好。弯腰从砧子底下抽出那块铁，炉子亮起来，锤声快而短。敲完，她把箍塞进你手里，手很烫。"
+        },
+        {
+          "id": "pull_bellows",
+          "label": "替她拉半天风箱",
+          "shown_when": {
+            "and": [
+              {
+                "not": {
+                  "fact": "iron_hoop_made"
+                }
+              },
+              {
+                "not": {
+                  "fact": "bellows_broken"
+                }
+              }
+            ]
+          },
+          "check": {
+            "attribute": "strength",
+            "difficulty": 8
+          },
+          "outcomes": {
+            "success": {
+              "label": "火拉旺了",
+              "changes": [
+                {
+                  "give": "item:iron_hoop",
+                  "to": "player"
+                },
+                {
+                  "now": "iron_hoop_made"
+                },
+                {
+                  "add": "trust",
+                  "of": "char:alma",
+                  "by": 1
+                }
+              ],
+              "text": "炉火烧得发白。她三下两下把那块边料敲成一个箍，扔给你。“拿去吧。看你能把它箍到什么地方。”"
+            },
+            "partial": {
+              "label": "手臂发酸",
+              "changes": [
+                {
+                  "give": "item:iron_hoop",
+                  "to": "player"
+                },
+                {
+                  "now": "iron_hoop_made"
+                },
+                {
+                  "add": "trust",
+                  "of": "char:alma",
+                  "by": 1
+                },
+                {
+                  "add": "health",
+                  "of": "player",
+                  "by": -1
+                }
+              ],
+              "text": "火总算够旺，可你的手掌磨破了。她把箍扔过来，看了一眼你的手，没说什么，往你手里按了一块布。"
+            },
+            "failure": {
+              "label": "风箱杆断了",
+              "changes": [
+                {
+                  "now": "bellows_broken"
+                }
+              ],
+              "menuAfter": "close",
+              "text": "风箱杆在你手里断成两截，火塌下去。她一把把断杆抢过去，骂了一句很长的，半天没再理你。"
+            }
+          }
+        },
+        {
+          "id": "press_her",
+          "label": "跟她说，那块铁今晚就得用",
+          "shown_when": {
+            "and": [
+              {
+                "fact": "knows_scrap"
+              },
+              {
+                "not": {
+                  "fact": "iron_hoop_made"
+                }
+              },
+              {
+                "not": {
+                  "fact": "alma_offended"
+                }
+              }
+            ]
+          },
+          "said": "{request stare: char:alma: give(to=player, thing=item:iron_hoop)}",
+          "saidText": "（盯着她）那块铁，今晚得用。",
+          "check": {
+            "attribute": "charm",
+            "difficulty": 10
+          },
+          "outcomes": {
+            "success": {
+              "label": "她把铁推了过来",
+              "changes": [
+                {
+                  "give": "item:iron_hoop",
+                  "to": "player"
+                },
+                {
+                  "now": "iron_hoop_made"
+                },
+                {
+                  "add": "trust",
+                  "of": "char:alma",
+                  "by": -2
+                },
+                {
+                  "now": "alma_forced"
+                }
+              ],
+              "text": "“那块铁今晚就得用。”她盯着你看了很久，久到火苗矮下去一截。然后把那块铁从砧子底下推过来。“拿去。别再来找我要东西。”"
+            },
+            "partial": {
+              "label": "给你了，一句话不说",
+              "changes": [
+                {
+                  "give": "item:iron_hoop",
+                  "to": "player"
+                },
+                {
+                  "now": "iron_hoop_made"
+                },
+                {
+                  "add": "trust",
+                  "of": "char:alma",
+                  "by": -2
+                },
+                {
+                  "now": "alma_forced"
+                },
+                {
+                  "now": "alma_remembers_press"
+                }
+              ],
+              "text": "“那块铁今晚就得用。”她从砧子底下摸出那块铁，塞给你，扭过脸去继续敲她的钉子。锤声比刚才重。你把铁拿在手里，她没回头；那一下锤子落了空，砸在砧子边上，她也没停。"
+            },
+            "failure": {
+              "label": "她抄起了锤子",
+              "changes": [
+                {
+                  "add": "trust",
+                  "of": "char:alma",
+                  "by": -1
+                },
+                {
+                  "now": "alma_offended"
+                }
+              ],
+              "menuAfter": "close",
+              "text": "她把锤子从砧子上提起来，横在你和她之间。“出去。”你把后面的话咽了回去。"
+            }
+          }
+        },
+        {
+          "id": "ask_new_iron",
+          "label": "问新到的铁要打什么",
+          "shown_when": {
+            "and": [
+              {
+                "fact": "iron_arrived"
+              },
+              {
+                "not": {
+                  "fact": "heard_new_iron"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "now": "heard_new_iron"
+            },
+            {
+              "add": "trust",
+              "of": "char:alma",
+              "by": 1
+            }
+          ],
+          "text": "她从铁堆里挑了根长的，掂了掂。“先给洛恩打一把小刀。他小时候跟我要过，我没给，说铁留着打钉子。”她把铁放回去，“现在有铁了。”"
+        },
+        {
+          "id": "word_from_luoen",
+          "label": "把洛恩的话带给她",
+          "shown_when": {
+            "and": [
+              {
+                "knows": "luoen_word",
+                "kind": "thing"
+              },
+              {
+                "not": {
+                  "fact": "alma_heard_word"
+                }
+              }
+            ]
+          },
+          "said": "{tell: at(char:luoen, loc:castle_gate)}",
+          "saidText": "我见到洛恩了。他说，他一顿吃三碗。",
+          "changes": [
+            {
+              "now": "alma_heard_word"
+            },
+            {
+              "add": "trust",
+              "of": "char:alma",
+              "by": 1
+            }
+          ],
+          "text": "她手里的锤子停在半空。“他吃三碗？”她笑了一下，只笑到一半，“他小时候一顿四碗。”钉子敲完，她背对着你问：“护腕他戴上了没有？”"
+        },
+        {
+          "id": "chat",
+          "label": "看门框上刻的那几道痕",
+          "changes": [],
+          "text": "门框上有两道刻痕，一高一低，中间隔着一大截。阿尔玛头也没抬：“他十岁那年到这。”锤子落了一下，“十二岁到这。”又落了一下，“再没长过。”"
+        },
+        {
+          "id": "look",
+          "label": "打量她",
+          "shown_when": {
+            "not": {
+              "knows": "appearance:char:alma",
+              "kind": "thing"
+            }
+          },
+          "changes": [
+            {
+              "learn": "appearance:char:alma",
+              "kind": "thing"
+            }
+          ],
+          "event": "player: look(on=char:alma)",
+          "text": "胳膊粗壮，围裙上烧出好几个洞，头发用一根铁钉别着。砧子边搁着一只小木碗，碗底剩着半口水。她看人的时候先看手。"
+        },
+        {
+          "id": "old_log",
+          "label": "跟她说，格里姆要一根半截的木头",
+          "shown_when": {
+            "and": [
+              {
+                "knows": "grimm_needs_log",
+                "kind": "thing"
+              },
+              {
+                "not": {
+                  "fact": "old_log_given"
+                }
+              }
+            ]
+          },
+          "said": "{request: char:alma: give(to=player, thing=item:old_log)}",
+          "saidText": "格里姆的桨没了，他说你这儿兴许有半截旧木头。",
+          "changes": [
+            {
+              "give": "item:old_log",
+              "to": "player"
+            },
+            {
+              "now": "old_log_given"
+            }
+          ],
+          "text": "她往铺子后面走了一趟，抱出一截旧桨，木头干得发白，一头还留着铁箍勒出来的印子。“放了好些年了，一直靠着墙。”她把木头横在你手上，指了指那个印子，“让他拿这个接。接不上，河滩那边水浅，走得过去——就是别指望着再撑第二回。”"
+        },
+        {
+          "id": "parcel",
+          "label": "问她有没有要给洛恩带的东西",
+          "shown_when": {
+            "and": [
+              {
+                "fact": "iron_arrived"
+              },
+              {
+                "fact": "promised_son"
+              },
+              {
+                "not": {
+                  "fact": "parcel_taken"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "give": "item:alma_parcel",
+              "to": "player"
+            },
+            {
+              "now": "parcel_taken"
+            }
+          ],
+          "text": "她从新到的铁料里挑了一小块，打成一枚扁扁的护身牌，边上还留着毛刺没磨。“带给他。就说是……就说是城里买的。”"
+        },
+        {
+          "id": "ask_bellows_again",
+          "label": "提一句：那根风箱杆是哪儿来的",
+          "shown_when": {
+            "and": [
+              {
+                "not": {
+                  "fact": "bellows_broken"
+                }
+              },
+              {
+                "fact": "bellows_was_broken"
+              },
+              {
+                "not": {
+                  "fact": "alma_said_rod"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "now": "alma_said_rod"
+            }
+          ],
+          "text": "“隔壁木匠削的。”她往炉子那边抬了抬下巴，“他自己送来的，没要钱，说是我这炉子灭了，他那边的锯末也没处卖。”她顿了顿，“我欠他一回。”"
+        },
+        {
+          "id": "ask_about_the_hammer",
+          "label": "问她刚才那一下是不是砸偏了",
+          "shown_when": {
+            "and": [
+              {
+                "fact": "alma_remembers_press"
+              },
+              {
+                "not": {
+                  "fact": "alma_hammer_asked"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "now": "alma_hammer_asked"
+            }
+          ],
+          "text": "她手上的活没停。“砸偏了。”她说，“手滑。”她把锤子在砧子边上磕了一下，磕得很轻。“你要的东西你拿到了。别的话，就别问了。”"
+        }
+      ]
+    },
+    {
+      "id": "menu:shallow",
+      "block": "branch:ferry-oar",
+      "options": [
+        {
+          "id": "sound_the_ford",
+          "label": "挽起裤脚，往浅滩里走两步",
+          "shown_when": {
+            "not": {
+              "fact": "ford_known"
+            }
+          },
+          "changes": [
+            {
+              "now": "ford_known"
+            }
+          ],
+          "text": "水才到小腿。你走一步，踩实一步：底下是卵石，不是淤泥，对岸看着近，其实要走十几步。这一段比看上去浅得多，只是没人会想到从这儿过河。"
+        },
+        {
+          "id": "wade",
+          "label": "涉水过河",
+          "check": {
+            "attribute": "agility",
+            "difficulty": 10,
+            "bonus": [
+              {
+                "when": {
+                  "fact": "ford_known"
+                },
+                "add": 2
+              }
+            ]
+          },
+          "outcomes": {
+            "success": {
+              "label": "一步没滑",
+              "changes": [
+                {
+                  "move": "player",
+                  "to": "loc:east_landing"
+                },
+                {
+                  "now": "crossed_river"
+                },
+                {
+                  "stage": "road"
+                },
+                {
+                  "add": "health",
+                  "of": "player",
+                  "by": -1
+                }
+              ],
+              "text": "你数着步子走，脚落在石头上，一步也没滑。水到腰的时候停了一下，再往前就浅了。对岸是一片芦苇，泥是软的；有人踩出一条小路，往北去了。你在岸边站了一会儿，等腿不抖了才往前走。"
+            },
+            "partial": {
+              "label": "膝盖磕在石头上",
+              "changes": [
+                {
+                  "move": "player",
+                  "to": "loc:east_landing"
+                },
+                {
+                  "now": "crossed_river"
+                },
+                {
+                  "stage": "road"
+                },
+                {
+                  "add": "health",
+                  "of": "player",
+                  "by": -2
+                }
+              ],
+              "text": "走到河心，一块石头在脚底翻了个面。你整个人一沉，膝盖撞在卵石上，水灌进领子里。你还是爬到了对岸，坐在芦苇边上抖了很久。"
+            },
+            "failure": {
+              "label": "河心的水比看上去急",
+              "changes": [
+                {
+                  "add": "health",
+                  "of": "player",
+                  "by": -1
+                }
+              ],
+              "text": "走到一半，水突然到胸口，推着你往下游。你抓住一块石头站了一会儿，没敢再往前，退回岸上。裤腿冻在腿上。"
+            }
+          }
+        },
+        {
+          "id": "feel_the_bottom",
+          "label": "伸手下去摸摸河底",
+          "shown_when": {
+            "not": {
+              "fact": "ford_bottom_felt"
+            }
+          },
+          "changes": [
+            {
+              "now": "ford_bottom_felt"
+            }
+          ],
+          "text": "水不冷，是温的。手插下去一尺就到卵石，卵石底下是细沙，细沙里混着碎瓦——这里以前大概有座桥，或者有个渡口。你摸到一块石头的边是直的，像是被人凿过。"
+        },
+        {
+          "id": "cross_in_the_dark",
+          "label": "摸黑下水，用手摸着河底过去",
+          "shown_when": {
+            "and": [
+              {
+                "fact": "ferry_closed_for_night"
+              },
+              {
+                "not": {
+                  "fact": "crossed_river"
+                }
+              }
+            ]
+          },
+          "check": {
+            "attribute": "wits",
+            "difficulty": 8
+          },
+          "outcomes": {
+            "success": {
+              "changes": [
+                {
+                  "move": "player",
+                  "to": "loc:east_landing"
+                },
+                {
+                  "now": "crossed_river"
+                },
+                {
+                  "stage": "road"
+                },
+                {
+                  "add": "health",
+                  "of": "player",
+                  "by": -1
+                },
+                {
+                  "now": "crossed_in_dark"
+                }
+              ],
+              "text": "你不敢用脚试，蹲下去用手一寸一寸摸。石头是凉的，水在手腕上打着转。摸到对岸那块平石头的时候，你已经半跪在水里了。芦苇那边一点光都没有，可你上来了。",
+              "label": "摸着过去了"
+            },
+            "partial": {
+              "changes": [
+                {
+                  "move": "player",
+                  "to": "loc:east_landing"
+                },
+                {
+                  "now": "crossed_river"
+                },
+                {
+                  "stage": "road"
+                },
+                {
+                  "add": "health",
+                  "of": "player",
+                  "by": -2
+                },
+                {
+                  "now": "crossed_in_dark"
+                }
+              ],
+              "text": "手摸到一半摸空了，整个人栽进水里。你在黑里扑腾了好久，最后是抓着芦苇根爬上对岸的。躺在泥上喘气的时候，你听见河面上有东西漂过去——看不见是什么。",
+              "label": "栽进水里，但还是过去了"
+            },
+            "failure": {
+              "changes": [
+                {
+                  "add": "health",
+                  "of": "player",
+                  "by": -3
+                },
+                {
+                  "now": "dark_crossing_failed"
+                }
+              ],
+              "text": "你摸出去七八步，前面忽然没有底了。手抓不住，脚也踩不着。等你退回这岸，已经不知道自己在河里转了多少圈，冷得牙齿撞在一起。对岸还在那边，一点光都没有。",
+              "label": "前面没有底，退回这岸"
+            }
+          },
+          "text": "没有船，也没有月。河是一整片黑，只有靠近脚下那儿能看出一点水面的形状。"
+        },
+        {
+          "id": "try_again_in_the_morning",
+          "label": "等天亮一点再说",
+          "shown_when": {
+            "and": [
+              {
+                "fact": "dark_crossing_failed"
+              },
+              {
+                "not": {
+                  "fact": "waited_for_light"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "now": "waited_for_light"
+            },
+            {
+              "add": "health",
+              "of": "player",
+              "by": 1
+            }
+          ],
+          "text": "你蹲在岸上等。雨还在下，可东边那片黑慢慢地不那么黑了。你搓了搓手，把湿衣服拧了一遍——能再试一次了。"
+        }
+      ]
+    },
+    {
+      "id": "menu:east_landing",
+      "block": "branch:ferry-oar",
+      "options": [
+        {
+          "id": "call_back",
+          "label": "冲西岸喊一声，让格里姆撑过来",
+          "shown_when": {
+            "and": [
+              {
+                "fact": "oar_hooped"
+              },
+              {
+                "not": {
+                  "fact": "boat_upstream"
+                }
+              },
+              {
+                "not": {
+                  "fact": "ferry_closed_for_night"
+                }
+              },
+              {
+                "not": {
+                  "fact": "ferry_broken"
+                }
+              },
+              {
+                "present": "char:grimm",
+                "at": "loc:liudu_ferry"
+              }
+            ]
+          },
+          "changes": [
+            {
+              "move": "player",
+              "to": "loc:liudu_ferry"
+            }
+          ],
+          "text": "你朝对岸喊了一声。格里姆听见了，把竹篙从水里拔出来，船头慢慢横过来。他没说话，只抬了抬下巴让你站稳——船底蹭到卵石，响了一下。"
+        },
+        {
+          "id": "wade_back",
+          "label": "从浅滩涉水回去",
+          "text": "你又涉了一次水。这一次知道哪几块石头是活的，踩上去会翻，就绕着走。上岸的时候手在抖，掌心里全是河底的沙。",
+          "check": {
+            "attribute": "agility",
+            "difficulty": 10,
+            "bonus": [
+              {
+                "when": {
+                  "fact": "ford_known"
+                },
+                "add": 2
+              }
+            ]
+          },
+          "outcomes": {
+            "success": {
+              "label": "摸黑也过去了",
+              "changes": [
+                {
+                  "move": "player",
+                  "to": "loc:liudu_ferry"
+                },
+                {
+                  "add": "health",
+                  "of": "player",
+                  "by": -1
+                }
+              ],
+              "text": "你又涉了一次水。上岸的时候手在抖，河底那几块石头你记住了。"
+            },
+            "partial": {
+              "label": "膝盖磕在石头上",
+              "changes": [
+                {
+                  "move": "player",
+                  "to": "loc:liudu_ferry"
+                },
+                {
+                  "add": "health",
+                  "of": "player",
+                  "by": -2
+                }
+              ],
+              "text": "河心一块石头在脚底翻了面，你整个人沉下去一下，膝盖撞得发麻。你还是爬回了柳渡这一岸。"
+            },
+            "failure": {
+              "label": "水把你推回去",
+              "changes": [
+                {
+                  "add": "health",
+                  "of": "player",
+                  "by": -1
+                }
+              ],
+              "text": "走到一半水到胸口，推着你往下游。你退回对岸，坐在芦苇里，裤腿冻在腿上。"
+            }
+          }
+        },
+        {
+          "id": "look_shore",
+          "label": "看看对岸这边是什么地方",
+          "shown_when": {
+            "not": {
+              "fact": "looked_east_shore"
+            }
+          },
+          "changes": [
+            {
+              "now": "looked_east_shore"
+            }
+          ],
+          "text": "比柳渡那个埠头小得多。几根木桩，绳子泡得发绿，泥地上有车辙，压得很深，像是好几辆车一起陷过；再往前就是芦苇，芦苇后面有烟。你在柳渡这半天，从没人提过这边还有人。"
+        },
+        {
+          "id": "look_shore_after_dark",
+          "label": "回头看刚才游过来的那片黑",
+          "shown_when": {
+            "and": [
+              {
+                "fact": "crossed_in_dark"
+              },
+              {
+                "not": {
+                  "fact": "looked_back_at_dark"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "now": "looked_back_at_dark"
+            }
+          ],
+          "text": "回头看，河是一整片平的，什么也看不出来。你刚才摸过来的那几块石头全在底下。天没在亮，只是黑得比刚才淡了一点。"
+        }
+      ]
+    }
+  ],
+  "rules": [
+    {
+      "id": "alma_tells_scrap",
+      "who": "char:alma",
+      "block": "char:alma",
+      "when": {
+        "heard": "{ask: holder(item:iron, $self)}"
+      },
+      "then": [
+        {
+          "say": "{tell: holder(item:iron, $self)}",
+          "to": "player",
+          "text": "“铁？两个月没进过料了。商队堵在河那边，我拿什么打？砧子底下还压着一块，留着给儿子打点东西。”"
+        }
+      ]
+    },
+    {
+      "id": "alma_tells_about_son",
+      "who": "char:alma",
+      "block": "char:alma",
+      "when": {
+        "heard": "{ask: wants($self, ?)}"
+      },
+      "then": [
+        {
+          "say": "{tell: at(char:luoen, loc:castle)}",
+          "to": "player",
+          "text": "“我那个小子，洛恩，在银冠堡当差。一年回来两趟。上回回来瘦得我认不出，问他什么，他只说门一天比一天关得早。”她停了一下，“我连他现在什么样都不知道。”",
+          "changes": [
+            {
+              "learn": "char:luoen",
+              "kind": "name"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "alma_accepts_promise",
+      "who": "char:alma",
+      "block": "char:alma",
+      "when": {
+        "heard": "{promise: $speaker: look(on=char:luoen)}"
+      },
+      "then": [
+        {
+          "say": "{agree nod: $self: give(to=$speaker, thing=item:iron_hoop)}",
+          "to": "$speaker",
+          "text": "“铁我给你敲好了。到了城里，别让他知道是我叫你去的。”"
+        }
+      ]
+    },
+    {
+      "id": "alma_sees_iron_partly_lost",
+      "who": "char:alma",
+      "block": "char:alma",
+      "when": {
+        "tick": true
+      },
+      "if": [
+        {
+          "present": "char:alma"
+        },
+        {
+          "fact": "iron_partly_lost"
+        },
+        {
+          "not": {
+            "fact": "alma_heard_partial"
+          }
+        }
+      ],
+      "then": [
+        {
+          "say": "{ask: at(item:iron, ?)}",
+          "to": "player",
+          "text": "“沉了一半？”她把手里的铁放下，“那就少打一半。人还在，铁没了可以再等。”",
+          "changes": [
+            {
+              "now": "alma_heard_partial"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "alma_sees_iron_come",
+      "who": "char:alma",
+      "block": "char:alma",
+      "when": {
+        "tick": true
+      },
+      "if": [
+        {
+          "present": "char:alma"
+        },
+        {
+          "fact": "iron_arrived"
+        },
+        {
+          "not": {
+            "fact": "caravan_turned_back"
+          }
+        },
+        {
+          "not": {
+            "fact": "alma_forge_alive"
+          }
+        }
+      ],
+      "then": [
+        {
+          "say": "{tell: at(item:iron, loc:liudu_forge)}",
+          "to": "player",
+          "text": "北边有人赶着车下来，把铁料卸在铺子门口。她翻过一块看了看：“这成色，能用。”炉子重新烧起来了。",
+          "changes": [
+            {
+              "now": "alma_forge_alive"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "alma_snuffs_the_forge",
+      "who": "char:alma",
+      "block": "char:alma",
+      "when": {
+        "tick": true
+      },
+      "if": [
+        {
+          "present": "char:alma"
+        },
+        {
+          "fact": "caravan_turned_back"
+        },
+        {
+          "not": {
+            "fact": "iron_arrived"
+          }
+        },
+        {
+          "not": {
+            "fact": "alma_forge_cold"
+          }
+        }
+      ],
+      "then": [
+        {
+          "say": "{tell: not at(item:iron, loc:liudu_forge)}",
+          "to": "player",
+          "text": "她把炉口一块一块堵上，堵完坐在门槛上，手在围裙上擦了擦。“今年就这样了。”",
+          "changes": [
+            {
+              "now": "alma_forge_cold"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "alma_talks_about_the_rain_stopping",
+      "who": "char:alma",
+      "block": "char:alma",
+      "when": {
+        "tick": true
+      },
+      "if": [
+        {
+          "present": "char:alma"
+        },
+        {
+          "fact": "rain_stopped"
+        },
+        {
+          "not": {
+            "fact": "alma_noted_dry"
+          }
+        }
+      ],
+      "then": [
+        {
+          "say": "{tell: not at(item:water, loc:liudu_forge)}",
+          "to": "player",
+          "text": "她把一桶水舀起来看了看，又倒回去。“雨停了是好事。”她顿了顿，“可我淬火的水要是也这么一天天浅下去，这铺子早晚得搬到河边。”",
+          "changes": [
+            {
+              "now": "alma_noted_dry"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "alma_gripes_about_iron",
+      "who": "char:alma",
+      "block": "char:alma",
+      "when": {
+        "tick": true
+      },
+      "if": [
+        {
+          "present": "char:alma"
+        },
+        {
+          "knows": "supply_cut",
+          "kind": "thing"
+        },
+        {
+          "not": {
+            "fact": "alma_said_iron"
+          }
+        }
+      ],
+      "then": [
+        {
+          "say": "{tell: not at(item:iron, loc:liudu_forge)}",
+          "to": "player",
+          "text": "“你听，”她敲了一下砧子，声音是空的，“铁匠没铁，跟犁地没牛一样。”",
+          "changes": [
+            {
+              "now": "alma_said_iron"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "alma_waits_for_word",
+      "who": "char:alma",
+      "block": "char:alma",
+      "when": {
+        "tick": true
+      },
+      "if": [
+        {
+          "present": "char:alma"
+        },
+        {
+          "fact": "promised_son"
+        },
+        {
+          "not": {
+            "fact": "alma_gave_word"
+          }
+        }
+      ],
+      "then": [
+        {
+          "say": "{request: player: look(on=char:luoen)}",
+          "to": "player",
+          "text": "她压低声音：“到了王城，替我看看他。别让他知道是我说的。”",
+          "changes": [
+            {
+              "now": "alma_gave_word"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "alma_hears_of_broken_boat",
+      "who": "char:alma",
+      "block": "char:alma",
+      "when": {
+        "tick": true
+      },
+      "if": [
+        {
+          "present": "char:alma"
+        },
+        {
+          "fact": "ferry_broken"
+        },
+        {
+          "not": {
+            "fact": "alma_heard_break"
+          }
+        }
+      ],
+      "then": [
+        {
+          "say": "{ask: at(item:boat, ?)}",
+          "to": "player",
+          "text": "她从铺子里出来，锤子还握在手上。“船断了？桨上的箍是我敲的，木头是你看着的。”",
+          "changes": [
+            {
+              "now": "alma_heard_break"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "alma_notes_closed_ferry",
+      "who": "char:alma",
+      "block": "char:alma",
+      "when": {
+        "tick": true
+      },
+      "if": [
+        {
+          "present": "char:alma"
+        },
+        {
+          "fact": "ferry_closed_for_night"
+        },
+        {
+          "not": {
+            "fact": "alma_noted_close"
+          }
+        }
+      ],
+      "then": [
+        {
+          "say": "{tell: not at(char:grimm, loc:liudu_ferry)}",
+          "to": "player",
+          "text": "“格里姆今天收得早。”她往河那边看了一眼，“这么早收船，他是在躲什么。”",
+          "changes": [
+            {
+              "now": "alma_noted_close"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "alma_notes_woman_left",
+      "who": "char:alma",
+      "block": "char:alma",
+      "when": {
+        "tick": true
+      },
+      "if": [
+        {
+          "present": "char:alma"
+        },
+        {
+          "fact": "woman_left_alone"
+        },
+        {
+          "not": {
+            "fact": "alma_noted_woman"
+          }
+        }
+      ],
+      "then": [
+        {
+          "say": "{ask: at(char:woman, ?)}",
+          "to": "player",
+          "text": "“等船的那个今天没来。”她想了想，“不等了也好。人不能一辈子站在水边上。”",
+          "changes": [
+            {
+              "now": "alma_noted_woman"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "alma_needs_new_bellows",
+      "who": "char:alma",
+      "block": "char:alma",
+      "when": {
+        "tick": true
+      },
+      "if": [
+        {
+          "present": "char:alma"
+        },
+        {
+          "fact": "bellows_broken"
+        },
+        {
+          "not": {
+            "fact": "alma_fixed_bellows"
+          }
+        }
+      ],
+      "then": [
+        {
+          "say": "{tell: broken(item:bellows)}",
+          "to": "player",
+          "text": "“风箱杆断了。明天我去借一根，今天这炉火就到这儿了。”她蹲下去捡那两截木头，捡了一半又扔回去。",
+          "changes": [
+            {
+              "now": "alma_fixed_bellows"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "alma_notices_bruises",
+      "who": "char:alma",
+      "block": "char:alma",
+      "when": {
+        "tick": true
+      },
+      "if": [
+        {
+          "present": "char:alma"
+        },
+        {
+          "compare": "health",
+          "of": "player",
+          "op": "<=",
+          "to": 8
+        },
+        {
+          "not": {
+            "fact": "alma_noted_health"
+          }
+        }
+      ],
+      "then": [
+        {
+          "say": "{ask: feels(player, ?)}",
+          "to": "player",
+          "text": "“你手怎么了？”她抓过你的手腕翻过来看了一眼，往你手里倒了点凉水，“别用这只手拉东西。”",
+          "changes": [
+            {
+              "now": "alma_noted_health"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "alma_hears_the_oar_is_gone",
+      "who": "char:alma",
+      "block": "char:alma",
+      "when": {
+        "tick": true
+      },
+      "if": [
+        {
+          "present": "char:alma"
+        },
+        {
+          "fact": "oar_lost"
+        },
+        {
+          "not": {
+            "fact": "alma_heard_oar_lost"
+          }
+        }
+      ],
+      "then": [
+        {
+          "say": "{ask: at(item:oar, ?)}",
+          "to": "player",
+          "text": "“桨没了？”她把锤子放下，“船也没了？那你这箍拿着吧，留个念想。等格里姆弄到新木头，还箍得上。”",
+          "changes": [
+            {
+              "now": "alma_heard_oar_lost"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "alma_notices_hooped",
+      "who": "char:alma",
+      "block": "char:alma",
+      "when": {
+        "tick": true
+      },
+      "if": [
+        {
+          "present": "char:alma"
+        },
+        {
+          "fact": "oar_hooped"
+        },
+        {
+          "not": {
+            "fact": "alma_heard_hooped"
+          }
+        }
+      ],
+      "then": [
+        {
+          "say": "{tell: holder(item:iron_hoop, char:grimm)}",
+          "to": "player",
+          "text": "她头也没抬。“箍上了？那他就肯划了。”锤子停了一下，“木头是木头，箍是箍。箍好了也别指望它撑一辈子。”",
+          "changes": [
+            {
+              "now": "alma_heard_hooped"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "alma_offers_bread",
+      "who": "char:alma",
+      "block": "char:alma",
+      "when": {
+        "tick": true
+      },
+      "if": [
+        {
+          "present": "char:alma"
+        },
+        {
+          "compare": "trust",
+          "of": "char:alma",
+          "op": ">=",
+          "to": 2
+        },
+        {
+          "not": {
+            "fact": "alma_fed_player"
+          }
+        }
+      ],
+      "then": [
+        {
+          "say": "{tell smile: likes(char:alma, player)}",
+          "to": "player",
+          "text": "她往你手里塞了半块干面包。“路上吃。别跟人说我给的。”",
+          "changes": [
+            {
+              "now": "alma_fed_player"
+            },
+            {
+              "add": "health",
+              "of": "player",
+              "by": 1
+            },
+            {
+              "give": "item:bread",
+              "to": "player"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "alma_keeps_distance",
+      "who": "char:alma",
+      "block": "char:alma",
+      "when": {
+        "tick": true
+      },
+      "if": [
+        {
+          "present": "char:alma"
+        },
+        {
+          "fact": "alma_forced"
+        },
+        {
+          "not": {
+            "fact": "alma_kept_distance"
+          }
+        }
+      ],
+      "then": [
+        {
+          "say": "{tell: not likes(char:alma, player)}",
+          "to": "player",
+          "text": "她把锤子放回砧子上，没看你。“铁我给你了。以后要什么，按规矩来，带东西来换。”",
+          "changes": [
+            {
+              "now": "alma_kept_distance"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "names": [
+    {
+      "id": "char:luoen",
+      "label": "洛恩"
+    }
+  ],
+  "blocks": [
+    {
+      "id": "char:alma",
+      "kind": "character",
+      "owner": "a2",
+      "title": "铁匠阿尔玛：砧子底下那块铁"
+    },
+    {
+      "id": "loc:liudu_forge",
+      "kind": "place",
+      "owner": "a2",
+      "title": "铁匠铺"
+    },
+    {
+      "id": "loc:liudu_shallow",
+      "kind": "place",
+      "owner": "a2",
+      "title": "河滩浅水"
+    },
+    {
+      "id": "loc:east_landing",
+      "kind": "place",
+      "owner": "a2",
+      "title": "对岸渡口"
+    }
+  ],
+  "events": [
+    {
+      "id": "alma_borrows_a_bellows_rod",
+      "character": "char:alma",
+      "at": 16,
+      "block": "char:alma",
+      "if": {
+        "fact": "bellows_broken"
+      },
+      "text": "隔壁的木匠把一根新削的风箱杆送过来。阿尔玛装上，试了两下，火又起来了。",
+      "then": [
+        {
+          "now": "not bellows_broken"
+        },
+        {
+          "now": "bellows_was_broken"
+        }
+      ]
+    }
+  ],
+  "ways": [
+    {
+      "id": "way_landing_back",
+      "from": "loc:east_landing",
+      "to": "loc:liudu_ferry",
+      "dir": "west",
+      "how": "walk",
+      "length": 2,
+      "label": "沿东岸往下游走到渡口那一侧，看他有没有船"
+    }
+  ]
+}

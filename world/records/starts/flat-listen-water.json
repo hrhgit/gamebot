@@ -1,0 +1,154 @@
+{
+  "id": "flat-listen-water",
+  "author": "a1",
+  "name": "雨停之后在平石边听水",
+  "why": "证明 menu:lake_flat 里 listen_water 能走通（它要 rain_stopped，雨停之前那一屏只有 look_flat）：水面上什么也没有，连你的影子都映得不太清楚；你站久了，会觉得水底下有一块地方比别处暗，而且它在跟着你转。它不说话。这一项从没有起点走过。本起点接在 flat-return 的前 46 步之后（完整动作仍写齐）。",
+  "seed": 1,
+  "expect": "位置 loc:lake_flat；正文里有「连你的影子都映得不太清楚」「水底下有一块地方比别处暗」「它在跟着你转」「它不说话」。",
+  "actions": [
+    {
+      "choice": "go:loc:liudu_ferry"
+    },
+    {
+      "choice": "open:char:grimm"
+    },
+    {
+      "choice": "back"
+    },
+    {
+      "choice": "go:loc:liudu_forge"
+    },
+    {
+      "choice": "open:char:alma"
+    },
+    {
+      "choice": "pull_bellows"
+    },
+    {
+      "choice": "back"
+    },
+    {
+      "choice": "go:loc:liudu_ferry"
+    },
+    {
+      "choice": "open:char:grimm"
+    },
+    {
+      "choice": "hoop"
+    },
+    {
+      "choice": "cross"
+    },
+    {
+      "choice": "way_lake_east"
+    },
+    {
+      "choice": "go:loc:lake_flat"
+    },
+    {
+      "choice": "open:loc:lake_flat"
+    },
+    {
+      "choice": "look_flat"
+    },
+    {
+      "choice": "back"
+    },
+    {
+      "choice": "go:loc:lake_hut"
+    },
+    {
+      "choice": "open:char:laoya"
+    },
+    {
+      "choice": "talk"
+    },
+    {
+      "choice": "ask_undo_lake"
+    },
+    {
+      "choice": "back"
+    },
+    {
+      "choice": "back"
+    },
+    {
+      "choice": "open:item:ring"
+    },
+    {
+      "choice": "take_ring"
+    },
+    {
+      "choice": "back"
+    },
+    {
+      "choice": "go:loc:lake_flat"
+    },
+    {
+      "choice": "open:loc:lake_flat"
+    },
+    {
+      "choice": "the_last_night"
+    },
+    {
+      "choice": "check_moon"
+    },
+    {
+      "choice": "check_moon"
+    },
+    {
+      "choice": "check_moon"
+    },
+    {
+      "choice": "check_moon"
+    },
+    {
+      "choice": "check_moon"
+    },
+    {
+      "choice": "check_moon"
+    },
+    {
+      "choice": "check_moon"
+    },
+    {
+      "choice": "check_moon"
+    },
+    {
+      "choice": "check_moon"
+    },
+    {
+      "choice": "check_moon"
+    },
+    {
+      "choice": "check_moon"
+    },
+    {
+      "choice": "check_moon"
+    },
+    {
+      "choice": "check_moon"
+    },
+    {
+      "choice": "check_moon"
+    },
+    {
+      "choice": "check_moon"
+    },
+    {
+      "choice": "check_moon"
+    },
+    {
+      "choice": "return_ring"
+    },
+    {
+      "choice": "do_return"
+    },
+    {
+      "choice": "open:loc:lake_flat"
+    },
+    {
+      "choice": "listen_water"
+    }
+  ]
+}

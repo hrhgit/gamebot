@@ -1,0 +1,87 @@
+{
+  "id": "market-haggle-herb",
+  "author": "a1",
+  "name": "跟他讲讲价，他没少钱可多给了一把药",
+  "why": "证明 haggle_herb（跟他讲讲价）的 partial 档：他不肯少钱，可从罐子底下又抓了一把塞进纸包，还嘱咐「多了会拉肚子，别整包倒」。这一项要 knows herb_price（stop_him 的 partial 档学到），而全库 67 个带 check 的选项里它一档都没被走过。",
+  "seed": 1,
+  "expect": "位置 loc:herb_market；正文里有「不肯少钱」「又抓了一把」「多了会拉肚子，别整包倒」。",
+  "actions": [
+    {
+      "choice": "go:loc:liudu_ferry"
+    },
+    {
+      "choice": "open:char:grimm"
+    },
+    {
+      "choice": "coin"
+    },
+    {
+      "choice": "talk"
+    },
+    {
+      "choice": "ask_price"
+    },
+    {
+      "choice": "back"
+    },
+    {
+      "choice": "back"
+    },
+    {
+      "choice": "go:loc:liudu_forge"
+    },
+    {
+      "choice": "open:char:alma"
+    },
+    {
+      "choice": "pull_bellows"
+    },
+    {
+      "choice": "back"
+    },
+    {
+      "choice": "go:loc:liudu_ferry"
+    },
+    {
+      "choice": "open:char:grimm"
+    },
+    {
+      "choice": "hoop"
+    },
+    {
+      "choice": "cross"
+    },
+    {
+      "choice": "go:loc:road_north"
+    },
+    {
+      "choice": "go:loc:caravan_camp"
+    },
+    {
+      "choice": "go:loc:stone_bridge"
+    },
+    {
+      "choice": "go:loc:silver_gate"
+    },
+    {
+      "choice": "go:loc:herb_market"
+    },
+    {
+      "choice": "open:char:cassian"
+    },
+    {
+      "choice": "stop_him",
+      "outcome": "partial"
+    },
+    {
+      "choice": "back"
+    },
+    {
+      "choice": "open:item:herb_stall"
+    },
+    {
+      "choice": "haggle_herb",
+      "outcome": "partial"
+    }
+  ]
+}

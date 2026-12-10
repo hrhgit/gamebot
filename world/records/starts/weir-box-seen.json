@@ -1,0 +1,66 @@
+{
+  "name": "沿河·南头：鱼梁上那只没进水的匣子",
+  "why": "B 类。这条证的是：点了「看搁在梁架上那只方匣」以后，玩家真的看见了匣子——匣底是干的、封条还在、四个角跟两根桩子对得很齐。三条路（拿走／劝他送驿铺／拆梁）从这一屏分开。",
+  "author": "a15",
+  "seed": 1,
+  "actions": [
+    {
+      "choice": "go:loc:liudu_ferry"
+    },
+    {
+      "choice": "open:char:grimm"
+    },
+    {
+      "choice": "back"
+    },
+    {
+      "choice": "go:loc:liudu_forge"
+    },
+    {
+      "choice": "open:char:alma"
+    },
+    {
+      "choice": "pull_bellows"
+    },
+    {
+      "choice": "back"
+    },
+    {
+      "choice": "go:loc:liudu_ferry"
+    },
+    {
+      "choice": "open:char:grimm"
+    },
+    {
+      "choice": "hoop"
+    },
+    {
+      "choice": "cross"
+    },
+    {
+      "choice": "way_bank_in"
+    },
+    {
+      "choice": "way_bank_reeds_path"
+    },
+    {
+      "choice": "way_bank_path_camp"
+    },
+    {
+      "choice": "way_bank_camp_south"
+    },
+    {
+      "choice": "open:item:weir"
+    },
+    {
+      "choice": "look_weir"
+    },
+    {
+      "choice": "count_drift"
+    },
+    {
+      "choice": "look_box"
+    }
+  ],
+  "expect": "menu:weir 里同时有 take_box、leave_box、break_weir，还没有任何收场事实。"
+}

@@ -1,0 +1,34 @@
+{
+  "name": "静湖北岸那排石头（入口）",
+  "why": "【入口型】只证明「从这条路线走进来，玩家站在北岸、石头菜单开着」，不单独证明任何收场；本文件末步是点开石头菜单（不走拍），所以它不能当证明用。",
+  "author": "a27",
+  "seed": 1,
+  "actions": [
+    {
+      "choice": "go:loc:liudu_shallow"
+    },
+    {
+      "choice": "open:loc:liudu_shallow"
+    },
+    {
+      "choice": "feel_the_bottom"
+    },
+    {
+      "choice": "wade",
+      "outcome": "success"
+    },
+    {
+      "choice": "way_lake_east"
+    },
+    {
+      "choice": "open:item:lake_shore_stones"
+    },
+    {
+      "choice": "look_the_row"
+    },
+    {
+      "choice": "look_the_ends"
+    }
+  ],
+  "expect": "玩家站在静湖·北岸，石头那一排看过两遍：知道它是从水里捞上来摆的，也知道西头断了一截。手上什么都没拿。"
+}

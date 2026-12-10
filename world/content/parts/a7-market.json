@@ -1,0 +1,4012 @@
+{
+  "owner": "a7",
+  "places": [
+    {
+      "id": "loc:market_west",
+      "name": "银冠城·市集西头",
+      "area": "银冠城市集",
+      "menu": "menu:market_west",
+      "block": "branch:pig_barrels"
+    },
+    {
+      "id": "loc:market_butcher",
+      "name": "银冠城·肉铺",
+      "area": "银冠城市集",
+      "menu": "menu:market_butcher",
+      "block": "branch:pig_barrels"
+    },
+    {
+      "id": "loc:market_east",
+      "name": "银冠城·市集东头",
+      "area": "银冠城市集",
+      "menu": "menu:market_east",
+      "block": "branch:pig_barrels"
+    },
+    {
+      "id": "loc:cooper",
+      "name": "银冠城·箍桶铺",
+      "area": "银冠城市集",
+      "menu": "menu:cooper",
+      "block": "branch:pig_barrels"
+    },
+    {
+      "id": "loc:market_fountain",
+      "name": "银冠城·广场喷泉",
+      "area": "银冠城市集",
+      "menu": "menu:market_fountain",
+      "block": "branch:pig_barrels"
+    }
+  ],
+  "ways": [
+    {
+      "from": "loc:market_west",
+      "to": "loc:silver_gate",
+      "dir": "out",
+      "how": "walk",
+      "length": 1,
+      "label": "走回西门",
+      "text": "你退回门洞底下，守门的兵换了个脚站着。雨从门洞里灌进来。",
+      "block": "branch:pig_barrels"
+    },
+    {
+      "from": "loc:silver_gate",
+      "to": "loc:market_west",
+      "dir": "in",
+      "how": "walk",
+      "length": 1,
+      "label": "从西门里侧拐进市集西头",
+      "text": "你从西门的门洞底下往里走。守门的兵在你背后把包袱又捏了一遍，没抬头。右手边是一条街，棚子一间挨一间，雨从棚檐上往下挂，把街切成一条一条。最近的棚子底下压着雨布，绳子一头拴在木桩上。",
+      "block": "branch:pig_barrels"
+    }
+  ],
+  "entities": [
+    {
+      "id": "char:lu",
+      "name": "布摊的卢婶",
+      "at": "loc:market_west",
+      "menu": "menu:lu",
+      "block": "branch:pig_barrels",
+      "openLabel": "跟卢婶说话"
+    },
+    {
+      "id": "char:greta",
+      "name": "屠户格蕾塔",
+      "at": "loc:market_butcher",
+      "menu": "menu:greta",
+      "block": "char:greta",
+      "shown_when": {
+        "not": {
+          "fact": "greta_left"
+        }
+      },
+      "openLabel": "跟格蕾塔说话"
+    },
+    {
+      "id": "char:ende",
+      "name": "箍桶匠恩德",
+      "at": "loc:cooper",
+      "menu": "menu:ende",
+      "block": "char:ende",
+      "shown_when": {
+        "not": {
+          "fact": "ende_nailed"
+        }
+      },
+      "openLabel": "跟恩德说话"
+    },
+    {
+      "id": "char:rop",
+      "name": "卖旧货的罗普",
+      "at": "loc:market_east",
+      "menu": "menu:rop",
+      "block": "char:rop",
+      "openLabel": "跟罗普说话"
+    },
+    {
+      "id": "item:pig",
+      "name": "最后一头猪",
+      "at": "loc:market_butcher",
+      "menu": "menu:pig",
+      "openLabel": "看那头猪",
+      "block": "branch:pig_barrels",
+      "shown_when": {
+        "and": [
+          {
+            "not": {
+              "fact": "pig_kept"
+            }
+          },
+          {
+            "not": {
+              "fact": "cart_gone"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "item:barrels",
+      "name": "十二只新桶",
+      "at": "loc:cooper",
+      "menu": "menu:barrels",
+      "openLabel": "看那些桶",
+      "block": "branch:pig_barrels",
+      "shown_when": {
+        "not": {
+          "fact": "pig_kept"
+        }
+      }
+    },
+    {
+      "id": "item:cage",
+      "name": "柳条笼",
+      "at": "loc:market_east",
+      "menu": "menu:cage",
+      "openLabel": "看那只笼子",
+      "block": "branch:pig_barrels"
+    },
+    {
+      "id": "item:fountain",
+      "name": "池子",
+      "at": "loc:market_fountain",
+      "menu": "menu:market_fountain",
+      "openLabel": "看池子里的水",
+      "block": "branch:pig_barrels"
+    },
+    {
+      "id": "char:tim",
+      "name": "喷泉边的提姆",
+      "at": "loc:market_fountain",
+      "menu": "menu:tim",
+      "block": "char:tim",
+      "openLabel": "跟提姆说话"
+    }
+  ],
+  "menus": [
+    {
+      "id": "menu:market_west",
+      "block": "branch:pig_barrels",
+      "options": [
+        {
+          "id": "look_west",
+          "label": "看西头这一排棚子",
+          "shown_when": {
+            "and": [
+              {
+                "not": {
+                  "fact": "market_night"
+                }
+              },
+              {
+                "not": {
+                  "knows": "street_west_seen",
+                  "kind": "thing"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "learn": "street_west_seen",
+              "kind": "thing"
+            }
+          ],
+          "text": "棚子有一半收了。卖布的摊子把布卷起来，只留一截挂在绳上，雨布压着，风一吹，布角往下坠。地上垫了三块砖，砖缝里的水被踩成泥。再往里，能看见肉铺的招牌歪着，箍桶铺的门半开。"
+        },
+        {
+          "id": "listen_west",
+          "label": "站在棚檐底下听",
+          "shown_when": {
+            "and": [
+              {
+                "not": {
+                  "fact": "market_night"
+                }
+              },
+              {
+                "not": {
+                  "knows": "street_gossip",
+                  "kind": "thing"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "learn": "street_gossip",
+              "kind": "thing"
+            }
+          ],
+          "text": "两个挑担的人从你身边过去，说话没停脚：「肉铺的钩子今天空了一半。」「罗普要来拉东西。」后面一句被雨打散了。你只听见「拉东西」。"
+        },
+        {
+          "id": "look_west_night",
+          "label": "夜里在棚子底下站一会儿",
+          "shown_when": {
+            "and": [
+              {
+                "fact": "market_night"
+              },
+              {
+                "not": {
+                  "knows": "west_night_seen",
+                  "kind": "thing"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "learn": "west_night_seen",
+              "kind": "thing"
+            }
+          ],
+          "text": "棚子全收了，雨布压着砖，绳子一头拴在木桩上。街面上只有一处亮：肉铺的门缝里透出一条黄光，照在门口的泥水上。别的门都是黑的。"
+        }
+      ]
+    },
+    {
+      "id": "menu:lu",
+      "block": "branch:pig_barrels",
+      "options": [
+        {
+          "id": "look_lu",
+          "label": "打量她",
+          "shown_when": {
+            "not": {
+              "knows": "appearance:char:lu",
+              "kind": "thing"
+            }
+          },
+          "changes": [
+            {
+              "learn": "appearance:char:lu",
+              "kind": "thing"
+            }
+          ],
+          "text": "四十来岁，蓝布围裙上染着深浅不一的色，手指头是靛青的。她把一匹没染的白布搭在胳膊上，另一只手一直压着雨布，像怕风把布掀走。"
+        },
+        {
+          "id": "ask_cloth",
+          "label": "问她今年布卖得怎么样",
+          "shown_when": {
+            "not": {
+              "fact": "lu_cloth_known"
+            }
+          },
+          "changes": [
+            {
+              "now": "lu_cloth_known"
+            }
+          ],
+          "text": "「布？」她把雨布往下一压，「今年没人做新衣裳。衣裳新了给谁看？」她朝隔壁抬了抬下巴，「蓑衣倒好卖——人人都得在雨里走。」"
+        },
+        {
+          "id": "ask_greta",
+          "label": "问她肉铺今天怎么关得早",
+          "shown_when": {
+            "not": {
+              "fact": "greta_leaving_known"
+            }
+          },
+          "said": "{ask: leaving(char:greta)}",
+          "saidText": "肉铺今天怎么关得早？",
+          "changes": [
+            {
+              "now": "greta_buyer_known"
+            },
+            {
+              "now": "greta_deposit_known"
+            },
+            {
+              "now": "greta_leaving_known"
+            }
+          ],
+          "text": "卢婶往肉铺那边抬了抬下巴，手里的布没放下。"
+        },
+        {
+          "id": "ask_saw_coins",
+          "label": "她看见你在池边蹲下了",
+          "shown_when": {
+            "and": [
+              {
+                "fact": "street_watched"
+              },
+              {
+                "not": {
+                  "fact": "lu_saw_coins"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "now": "lu_saw_coins"
+            }
+          ],
+          "text": "卢婶没抬头，把布卷往怀里拢了一下：「池子里的钱，是给孩子扔着玩的。」她顿了顿，「你要真缺，我也拦不住你。就是别当着人了。」"
+        },
+        {
+          "id": "ask_after_kept",
+          "label": "问她街坊怎么说肉铺的事",
+          "shown_when": {
+            "and": [
+              {
+                "fact": "pig_kept"
+              },
+              {
+                "not": {
+                  "fact": "lu_after_kept"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "now": "lu_after_kept"
+            }
+          ],
+          "text": "「都说她今年不走了。」卢婶把布匹抱起来，「有人看见恩德往肉铺搬桶，一趟一趟的。她要腌肉，我就等着——我家那口子爱吃咸的。」她想了想，「罗普那边的脸色，你别去惹。」"
+        },
+        {
+          "id": "ask_after_left",
+          "label": "问她肉铺怎么拴上了",
+          "shown_when": {
+            "and": [
+              {
+                "fact": "greta_left"
+              },
+              {
+                "not": {
+                  "fact": "lu_after_left"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "now": "lu_after_left"
+            }
+          ],
+          "text": "「走了。」卢婶看着那扇门，「昨天还跟我借绳子捆箱子。她说南边有亲戚，我说南边也下雨，她说下雨也去。」她把雨布重新压好，「这条街少一个人，就是少一个人。布也卖不动了。」"
+        },
+        {
+          "id": "ask_boy_back",
+          "label": "跟她说：水门外那孩子回来了",
+          "shown_when": {
+            "and": [
+              {
+                "fact": "boy_found"
+              },
+              {
+                "not": {
+                  "fact": "lu_boy_back"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "now": "lu_boy_back"
+            }
+          ],
+          "text": "「回来了？」卢婶把手里的布放下，「我见过他，夜里睡在板车底下，卷着半张席子。回来就好。」她想了想，「可他手背上那两道……算了，我一个卖布的，管不了水门外头的事。」"
+        },
+        {
+          "id": "ask_boy_gone",
+          "label": "跟她说：水门外那孩子没回来",
+          "shown_when": {
+            "and": [
+              {
+                "fact": "boy_lost"
+              },
+              {
+                "not": {
+                  "fact": "lu_boy_gone"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "now": "lu_boy_gone"
+            }
+          ],
+          "text": "卢婶停了手里的活。「那个睡车底下的孩子？」她压低声音，「他有一回在我摊子前站了半天，看一匹染坏的蓝布。我没舍得给他。」她把那块布抽出来，抚了抚，「现在也没处给了。」"
+        },
+        {
+          "id": "ask_child_helped",
+          "label": "跟她说：药市那个孩子退了烧",
+          "shown_when": {
+            "and": [
+              {
+                "fact": "child_helped"
+              },
+              {
+                "not": {
+                  "fact": "lu_child_helped"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "now": "lu_child_helped"
+            }
+          ],
+          "text": "「药市那边抱孩子的女人，我见过她在我摊前站了半天，没开口。」卢婶把手里的布叠了叠，「听说退了烧。这条街今年没几件能说的事，这个算一件。」"
+        },
+        {
+          "id": "ask_child_gone",
+          "label": "跟她说：药市那个抱孩子的女人没再来",
+          "shown_when": {
+            "and": [
+              {
+                "fact": "child_gone"
+              },
+              {
+                "not": {
+                  "fact": "lu_child_gone"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "now": "lu_child_gone"
+            }
+          ],
+          "text": "「今天没来，昨天也没有。」卢婶把一匹布卷起来，卷到一半停住，「抱着孩子走的。这种天，抱着孩子走。」她把布塞回摊子底下，没再说话。"
+        },
+        {
+          "id": "ask_king_saw",
+          "label": "跟她说：你去过城堡那边",
+          "shown_when": {
+            "and": [
+              {
+                "fact": "saw_king"
+              },
+              {
+                "not": {
+                  "fact": "lu_king_saw"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "now": "lu_king_saw"
+            }
+          ],
+          "text": "「你去过那边？」卢婶把手里的布放下，往街两头各看了一眼，「我男人说，城里现在说话都得先看看左右。你看见了什么，别在我这摊子前说——布摊后面风大，话传得快。」"
+        },
+        {
+          "id": "show_cloth_lu",
+          "label": "把那截布条拿给她看",
+          "shown_when": {
+            "and": [
+              {
+                "knows": "ditch_cloth",
+                "kind": "thing"
+              },
+              {
+                "not": {
+                  "fact": "lu_cloth_told"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "now": "lu_cloth_told"
+            }
+          ],
+          "text": "卢婶接过布条，翻过来看了看那个绳结。「裹脚的。」她说，「他脚上那只鞋早没了，就用这个缠着，麻绳一绑，走多远都磨。」她把布条还给你，手在围裙上擦了两下，「你留着吧。我这儿没有他的东西。」"
+        },
+        {
+          "id": "buy_cloth",
+          "label": "买下那块染坏的蓝布",
+          "shown_when": {
+            "not": {
+              "fact": "cloth_bought"
+            }
+          },
+          "needs": {
+            "compare": "coins",
+            "of": "player",
+            "op": ">=",
+            "to": 1
+          },
+          "reason": "一枚铜板，你身上没有。",
+          "changes": [
+            {
+              "now": "cloth_bought"
+            },
+            {
+              "add": "coins",
+              "of": "player",
+              "by": -1
+            }
+          ],
+          "text": "「这块染坏的蓝布，我本来想扔。」她把它抖开，一角有深有浅，像让雨洇过，「你要就拿去，一枚铜板。」你接过布，她把钱扔进摊子底下的罐子里，没再看。"
+        },
+        {
+          "id": "ask_flood",
+          "label": "跟她说：水门底下那两间进了水",
+          "shown_when": {
+            "and": [
+              {
+                "fact": "rooms_flooded"
+              },
+              {
+                "not": {
+                  "fact": "lu_flood_told"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "now": "lu_flood_told"
+            }
+          ],
+          "text": "「水门底下那两间？」卢婶把手里的布放下，「我听说水进了灶房。柴泡了得晒——这种天，晒不干。」她想了想，「石头他娘没来找我。没来，就是还撑得住。」"
+        },
+        {
+          "id": "ask_flood_saved",
+          "label": "跟她说：水门底下那两间没淹",
+          "shown_when": {
+            "and": [
+              {
+                "fact": "rooms_saved"
+              },
+              {
+                "not": {
+                  "fact": "lu_flood_saved"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "now": "lu_flood_saved"
+            }
+          ],
+          "text": "「没淹？」她把手里的布卷起来，「我男人早起看见水门那边有人垒沙袋，说垒得歪。」她笑了一下，「歪也管用。石头他娘嘴紧，不会谢人，你别往心里去。」"
+        },
+        {
+          "id": "ask_lake",
+          "label": "跟她说：东岸沿河再往里有个湖",
+          "shown_when": {
+            "and": [
+              {
+                "knows": "lake_dark",
+                "kind": "thing"
+              },
+              {
+                "not": {
+                  "fact": "lu_lake_told"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "now": "lu_lake_told"
+            }
+          ],
+          "text": "「东岸沿河再往里，是有个湖。」卢婶把手里的布放下，「水静得连波纹都没有。老辈人说那湖收东西——收了就不还。谁知道呢。」她低头把布重新叠起来，「我们做布的，不去那儿洗布。」"
+        },
+        {
+          "id": "ask_regent_lu",
+          "label": "跟她说：城里换了人坐那张椅子",
+          "shown_when": {
+            "and": [
+              {
+                "fact": "regent_sealed"
+              },
+              {
+                "not": {
+                  "fact": "lu_regent_told"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "now": "lu_regent_told"
+            }
+          ],
+          "text": "卢婶把手里的布放下，往街两头看了一眼。「换就换吧。」她把布重新叠起来，「布价没变，买布的人少了——都在等。等新规矩下来，看这匹布要交几个钱。」"
+        },
+        {
+          "id": "ask_weir_down",
+          "label": "跟她说：沿河那道鱼梁让人拆了",
+          "shown_when": {
+            "fact": "weir_broken"
+          },
+          "changes": [
+            {
+              "learn": "weir_down_known",
+              "kind": "thing"
+            }
+          ],
+          "text": "卢婶把手里的布放下，往西边看了一眼。「拆了？」她把布重新叠起来，叠得很齐，「那道梁挡了几十年，水到这儿就慢下来。现在一路往下走，河里的东西也带不住了——漂下来的木头今年就少。」她停了停，「染布要水。水急了，颜色挂不住。明年这布怕是要涨价。」"
+        }
+      ]
+    },
+    {
+      "id": "menu:cooper",
+      "block": "branch:pig_barrels",
+      "options": [
+        {
+          "id": "look_cooper",
+          "label": "看这间箍桶铺",
+          "shown_when": {
+            "not": {
+              "knows": "cooper_seen",
+              "kind": "thing"
+            }
+          },
+          "changes": [
+            {
+              "learn": "cooper_seen",
+              "kind": "thing"
+            }
+          ],
+          "text": "铺子里堆着几十只桶，一直码到房梁底下。桶都箍好了，箍是新的，木头还是白的。一只猫睡在最上面那只桶里，尾巴垂下来。地上刨花混着雨水，踩上去发软。"
+        },
+        {
+          "id": "look_cooper_gap",
+          "label": "看空出来的那一块",
+          "shown_when": {
+            "and": [
+              {
+                "fact": "pig_kept"
+              },
+              {
+                "not": {
+                  "knows": "cooper_gap",
+                  "kind": "thing"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "learn": "cooper_gap",
+              "kind": "thing"
+            }
+          ],
+          "text": "靠门那一排空了，地上留下十二个圆印，边上是刨花和木屑。猫换到了另一只桶里睡。恩德在空出来的地方坐着，手里拿着一只还没上箍的桶。"
+        },
+        {
+          "id": "look_cooper_night",
+          "label": "看还亮着灯的箍桶铺",
+          "shown_when": {
+            "and": [
+              {
+                "fact": "market_night"
+              },
+              {
+                "not": {
+                  "knows": "cooper_night_seen",
+                  "kind": "thing"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "learn": "cooper_night_seen",
+              "kind": "thing"
+            }
+          ],
+          "text": "铺子里还亮着灯，刨木头的声一下一下传出来。门缝里看得见恩德的袖子，一截一截地动。门口的水洼里浮着一层刨花。"
+        },
+        {
+          "id": "ask_ende_night",
+          "label": "问他夜里怎么还在做",
+          "shown_when": {
+            "and": [
+              {
+                "fact": "market_night"
+              },
+              {
+                "not": {
+                  "fact": "ende_night_told"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "now": "ende_night_told"
+            }
+          ],
+          "text": "「白天要送，晚上才做得成。」他把桶转了个圈，看桶口平不平，「她要是腌肉，这些桶就得在入冬前送过去。要是不腌……」他没说完，拿刨子刮了一下桶沿，木屑卷起来，落在地上。"
+        },
+        {
+          "id": "a10_barrels",
+          "label": "看桶上那些新箍",
+          "shown_when": {
+            "not": {
+              "knows": "granary_cooper",
+              "kind": "thing"
+            }
+          },
+          "changes": [
+            {
+              "learn": "granary_cooper",
+              "kind": "thing"
+            }
+          ],
+          "text": "桶箍是新的，敲得很齐，桶口一只只朝下扣着——都是空的，桶底干净。墙上记工的一行写着：「订货：堡里，入冬前，三百只」。粮没进仓，桶倒先做好了。"
+        },
+        {
+          "id": "a10_cooper_nailed",
+          "label": "看那扇钉死的门",
+          "shown_when": {
+            "fact": "granary_abandoned"
+          },
+          "changes": [
+            {
+              "learn": "granary_nailed_seen",
+              "kind": "thing"
+            }
+          ],
+          "text": "门从外面钉着，三根木条，钉子敲得很深。门缝里塞着一张纸，纸上按了一个手印，字是别人代写的：「铺子里的桶都是空的，因为粮都叫我卖了。」纸角被雨打湿，手印晕开了一点。"
+        },
+        {
+          "id": "a10_cooper_open",
+          "label": "看开着门的铺子",
+          "shown_when": {
+            "fact": "granary_exposed"
+          },
+          "changes": [
+            {
+              "learn": "granary_cooper_after",
+              "kind": "thing"
+            }
+          ],
+          "text": "门口那块地扫过了，刨花堆在一边。墙上记工的那行还写着「订货：堡里，入冬前，三百只」，后头没有添新数。桶一直摞到房梁，箍还是新的，都是空的。"
+        }
+      ]
+    },
+    {
+      "id": "menu:market_butcher",
+      "block": "branch:pig_barrels",
+      "options": [
+        {
+          "id": "look_butcher",
+          "label": "看这间肉铺",
+          "shown_when": {
+            "and": [
+              {
+                "not": {
+                  "knows": "butcher_seen",
+                  "kind": "thing"
+                }
+              },
+              {
+                "not": {
+                  "or": [
+                    {
+                      "fact": "pig_kept"
+                    },
+                    {
+                      "fact": "pig_hauled_away"
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "learn": "butcher_seen",
+              "kind": "thing"
+            }
+          ],
+          "text": "钩子空了一大半，只剩最里头两扇肉，用布盖着。案板擦得发白，磨刀石搁在水盆边上，水是浑的。铺子后面的木栏里趴着一头猪，听见脚步，抬起头。"
+        },
+        {
+          "id": "look_scale",
+          "label": "看案台边那杆秤",
+          "shown_when": {
+            "not": {
+              "knows": "butcher_scale",
+              "kind": "thing"
+            }
+          },
+          "changes": [
+            {
+              "learn": "butcher_scale",
+              "kind": "thing"
+            }
+          ],
+          "text": "秤杆背面刻着一行小字：「短一两，减一命」；底下还有一行更小的：「祖上传下来的规矩」。秤砣擦得很亮，秤盘里空着，一滴水也没有。"
+        },
+        {
+          "id": "look_barrels_after",
+          "label": "看墙根排着的桶",
+          "shown_when": {
+            "and": [
+              {
+                "fact": "pig_kept"
+              },
+              {
+                "not": {
+                  "knows": "butcher_barrels_seen",
+                  "kind": "thing"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "learn": "butcher_barrels_seen",
+              "kind": "thing"
+            }
+          ],
+          "text": "十二只桶排在墙根，桶口压着石头，最上头那只盖着木板。板缝里渗出来的水带着盐味。案台边上搁着一把沾了盐粒的刀。"
+        },
+        {
+          "id": "look_empty_after",
+          "label": "看拴上的门",
+          "shown_when": {
+            "and": [
+              {
+                "fact": "greta_left"
+              },
+              {
+                "not": {
+                  "knows": "butcher_empty_seen",
+                  "kind": "thing"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "learn": "butcher_empty_seen",
+              "kind": "thing"
+            }
+          ],
+          "text": "门从里头拴着，推不动。门缝里能看见钩子全拔了，只剩木杆上一排洞。门口的石阶上有一圈湿印，是放过什么东西又拿走了。"
+        },
+        {
+          "id": "look_butcher_after",
+          "label": "看这间铺子",
+          "shown_when": {
+            "and": [
+              {
+                "and": [
+                  {
+                    "not": {
+                      "knows": "butcher_seen_after",
+                      "kind": "thing"
+                    }
+                  },
+                  {
+                    "or": [
+                      {
+                        "fact": "pig_kept"
+                      },
+                      {
+                        "fact": "pig_hauled_away"
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "not": {
+                  "fact": "greta_left"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "learn": "butcher_seen_after",
+              "kind": "thing"
+            }
+          ],
+          "text": "铺子里静下来。钩子上那两扇肉还挂着，布角被风掀起来又落下。案板擦得干净，磨刀石收在墙根，水盆倒空了。后栏的门开着，里面是干的。"
+        },
+        {
+          "id": "look_butcher_night",
+          "label": "看夜里亮着灯的铺子",
+          "shown_when": {
+            "and": [
+              {
+                "fact": "market_night"
+              },
+              {
+                "not": {
+                  "or": [
+                    {
+                      "fact": "pig_kept"
+                    },
+                    {
+                      "fact": "pig_hauled_away"
+                    },
+                    {
+                      "fact": "greta_left"
+                    }
+                  ]
+                }
+              },
+              {
+                "not": {
+                  "knows": "butcher_night_seen",
+                  "kind": "thing"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "learn": "butcher_night_seen",
+              "kind": "thing"
+            }
+          ],
+          "text": "门虚掩着，一盏灯搁在案台角上。她在灯下磨刀，磨一会儿，把刀举到眼前看刃。后栏那边有东西在动，影子投在墙上，大得不像一头猪。"
+        },
+        {
+          "id": "look_butcher_night_kept",
+          "label": "看灯下的桶和肉",
+          "shown_when": {
+            "and": [
+              {
+                "fact": "market_night"
+              },
+              {
+                "fact": "pig_kept"
+              },
+              {
+                "not": {
+                  "knows": "butcher_night_kept",
+                  "kind": "thing"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "learn": "butcher_night_kept",
+              "kind": "thing"
+            }
+          ],
+          "text": "灯搁在墙根那排桶上。她坐在小凳上，一层盐一层肉地码，手背上全是盐粒。桶盖半开着，屋里有股咸味，混着雨水的潮气。"
+        },
+        {
+          "id": "look_butcher_night_sold",
+          "label": "看拴着门、熄了灯的铺子",
+          "shown_when": {
+            "and": [
+              {
+                "fact": "market_night"
+              },
+              {
+                "fact": "greta_left"
+              },
+              {
+                "not": {
+                  "knows": "butcher_night_sold",
+                  "kind": "thing"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "learn": "butcher_night_sold",
+              "kind": "thing"
+            }
+          ],
+          "text": "门从里头拴着，灯灭了。门口的石阶让雨打得发亮，上面那圈放过东西的湿印已经淡了。"
+        },
+        {
+          "id": "look_butcher_night_after_sale",
+          "label": "看夜里亮着灯的铺子",
+          "shown_when": {
+            "and": [
+              {
+                "fact": "market_night"
+              },
+              {
+                "fact": "pig_hauled_away"
+              },
+              {
+                "not": {
+                  "fact": "greta_left"
+                }
+              },
+              {
+                "not": {
+                  "knows": "butcher_night_after_sale",
+                  "kind": "thing"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "learn": "butcher_night_after_sale",
+              "kind": "thing"
+            }
+          ],
+          "text": "灯搁在案台角上。她在灯下磨刀，磨一会儿，把刀举到眼前看刃。后栏空着，栏门半开，地上有一道拖过的痕，从栏里一直拖到门口。"
+        },
+        {
+          "id": "a10_slip",
+          "label": "看案板边钉着的送货条子",
+          "shown_when": {
+            "not": {
+              "knows": "granary_butcher",
+              "kind": "thing"
+            }
+          },
+          "changes": [
+            {
+              "learn": "granary_butcher",
+              "kind": "thing"
+            }
+          ],
+          "text": "条子钉在案板侧面，一个月的，一张压一张。每一张都写着三扇，收头写「堡里」。案板上的刀刚停——今天只宰了一头猪，钩子空着大半。"
+        },
+        {
+          "id": "a10_slip_after_exposed",
+          "label": "看案板边那块木板",
+          "shown_when": {
+            "and": [
+              {
+                "knows": "granary_butcher",
+                "kind": "thing"
+              },
+              {
+                "fact": "granary_exposed"
+              }
+            ]
+          },
+          "changes": [
+            {
+              "learn": "granary_slip_gone",
+              "kind": "thing"
+            }
+          ],
+          "text": "条子被撕下来了，钉子上留着一条纸边。钩子上只剩一扇肉。后院里没有车，车辙被雨冲平了。"
+        },
+        {
+          "id": "a10_slip_after_hidden",
+          "label": "看新钉上的条子",
+          "shown_when": {
+            "and": [
+              {
+                "knows": "granary_butcher",
+                "kind": "thing"
+              },
+              {
+                "fact": "granary_hidden"
+              }
+            ]
+          },
+          "changes": [
+            {
+              "learn": "granary_slip_new",
+              "kind": "thing"
+            }
+          ],
+          "text": "条子换了一张新的，收头还是「堡里」，字比先前潦草。三扇照旧摆在车板上，盖着的布角压着一块石头。"
+        }
+      ]
+    },
+    {
+      "id": "menu:market_east",
+      "block": "branch:pig_barrels",
+      "options": [
+        {
+          "id": "look_east",
+          "label": "看东头这一片摊子",
+          "shown_when": {
+            "and": [
+              {
+                "not": {
+                  "knows": "east_seen",
+                  "kind": "thing"
+                }
+              },
+              {
+                "not": {
+                  "fact": "cart_gone"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "learn": "east_seen",
+              "kind": "thing"
+            }
+          ],
+          "text": "旧货摊上摆着刀、扣子、没有配对的靴子，都让雨浇得发乌。摊子旁边停着一辆板车，车轱辘陷在泥里。再往里是一只柳条笼，笼门开着，草是新换的。"
+        },
+        {
+          "id": "look_cart_loaded",
+          "label": "看那辆装了东西的板车",
+          "shown_when": {
+            "and": [
+              {
+                "and": [
+                  {
+                    "fact": "pig_hauled_away"
+                  },
+                  {
+                    "not": {
+                      "fact": "cart_gone"
+                    }
+                  },
+                  {
+                    "not": {
+                      "knows": "east_cart_loaded",
+                      "kind": "thing"
+                    }
+                  }
+                ]
+              },
+              {
+                "not": {
+                  "fact": "boy_warned"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "learn": "east_cart_loaded",
+              "kind": "thing"
+            }
+          ],
+          "text": "板车上捆着一头猪，绳子从车辕绕到车尾，打了个死结。猪侧躺着，一动不动，眼睛睁着。赶车的孩子坐在车辕上，用一根草棍剔指甲。"
+        },
+        {
+          "id": "look_cart_empty",
+          "label": "看那辆空了的板车",
+          "shown_when": {
+            "and": [
+              {
+                "fact": "pig_kept"
+              },
+              {
+                "not": {
+                  "knows": "east_cart_empty",
+                  "kind": "thing"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "learn": "east_cart_empty",
+              "kind": "thing"
+            }
+          ],
+          "text": "板车空着，绳头垂在车辕上。车斗里有几根猪毛和一层泥。罗普把摊上的刀一把一把收进布里，没往这边看。"
+        },
+        {
+          "id": "look_east_night",
+          "label": "看收了的旧货摊",
+          "shown_when": {
+            "and": [
+              {
+                "and": [
+                  {
+                    "fact": "market_night"
+                  },
+                  {
+                    "not": {
+                      "fact": "cart_gone"
+                    }
+                  },
+                  {
+                    "not": {
+                      "knows": "east_night_seen",
+                      "kind": "thing"
+                    }
+                  }
+                ]
+              },
+              {
+                "not": {
+                  "fact": "pig_hauled_away"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "learn": "east_night_seen",
+              "kind": "thing"
+            }
+          ],
+          "text": "旧货摊收了，刀和扣子都卷进布里，绳子在上面绕了三道。板车停在原处，车斗里积了半指深的水。柳条笼搁在车边，笼门扣上了。"
+        },
+        {
+          "id": "wait_by_the_cart",
+          "label": "在板车边上等一会儿",
+          "shown_when": {
+            "and": [
+              {
+                "and": [
+                  {
+                    "fact": "market_night"
+                  },
+                  {
+                    "not": {
+                      "fact": "cart_gone"
+                    }
+                  },
+                  {
+                    "not": {
+                      "fact": "cart_boy_met"
+                    }
+                  }
+                ]
+              },
+              {
+                "not": {
+                  "fact": "boy_warned"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "now": "cart_boy_met"
+            }
+          ],
+          "text": "你退到车影里站着。过了好一会儿，巷子那头出来一个人影，是那个赶车的半大孩子。他手里端着一只碗，蹲下去把碗搁在笼子旁边，学了一声鸟叫，又学了一声。笼子里没有动静。他把碗往前推了推，一抬头，看见了你。"
+        },
+        {
+          "id": "look_cart_gone",
+          "label": "看板车原来停的地方",
+          "shown_when": {
+            "and": [
+              {
+                "fact": "cart_gone"
+              },
+              {
+                "not": {
+                  "knows": "east_cart_gone",
+                  "kind": "thing"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "learn": "east_cart_gone",
+              "kind": "thing"
+            }
+          ],
+          "text": "板车原来停的地方只剩两道车辙，车辙里积着水，水上浮着几根草。罗普的摊子还在原处，刀和扣子照旧摆着。"
+        },
+        {
+          "id": "look_east_after",
+          "label": "看这一片摊子",
+          "shown_when": {
+            "and": [
+              {
+                "fact": "cart_gone"
+              },
+              {
+                "not": {
+                  "knows": "east_seen_after",
+                  "kind": "thing"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "learn": "east_seen_after",
+              "kind": "thing"
+            }
+          ],
+          "text": "旧货摊上的刀、扣子、没配对的靴子都还摆着，用布半盖着。摊子旁边那块空地只剩两道车辙，辙里积着水。柳条笼搁在车辙边上。"
+        },
+        {
+          "id": "look_cart_loaded_alone",
+          "label": "看车上的猪",
+          "shown_when": {
+            "and": [
+              {
+                "fact": "pig_hauled_away"
+              },
+              {
+                "not": {
+                  "fact": "cart_gone"
+                }
+              },
+              {
+                "fact": "boy_warned"
+              },
+              {
+                "not": {
+                  "knows": "east_cart_alone",
+                  "kind": "thing"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "learn": "east_cart_alone",
+              "kind": "thing"
+            }
+          ],
+          "text": "板车上捆着一头猪，绳子从车辕绕到车尾，打了个死结。车辕空着，草棍落在泥里，踩断了一半。猪侧躺着，一动不动，眼睛睁着。"
+        },
+        {
+          "id": "look_east_ground",
+          "label": "看东头这片地",
+          "changes": [],
+          "text": "地是夯过的，让车轮压出两道浅沟，沟里积着水。摊子边角有几处让东西压出的方印，草屑和一根断绳头散在印子边上。"
+        }
+      ]
+    },
+    {
+      "id": "menu:greta",
+      "block": "branch:pig_barrels",
+      "options": [
+        {
+          "id": "look_greta",
+          "label": "打量她",
+          "shown_when": {
+            "not": {
+              "knows": "appearance:char:greta",
+              "kind": "thing"
+            }
+          },
+          "changes": [
+            {
+              "learn": "appearance:char:greta",
+              "kind": "thing"
+            }
+          ],
+          "text": "四十上下，袖子挽到肘上，手背上一道旧刀口。围裙是油布做的，洗得发灰。她一边说话一边磨刀，磨一会儿，用拇指在刀背上试一下。"
+        },
+        {
+          "id": "ask_pig",
+          "label": "问她铺子里怎么只剩这一头猪",
+          "shown_when": {
+            "and": [
+              {
+                "not": {
+                  "fact": "greta_pig_known"
+                }
+              },
+              {
+                "not": {
+                  "fact": "greta_left"
+                }
+              },
+              {
+                "not": {
+                  "fact": "pig_kept"
+                }
+              },
+              {
+                "not": {
+                  "fact": "pig_hauled_away"
+                }
+              }
+            ]
+          },
+          "said": "{ask: sold(char:greta, item:pig)}",
+          "saidText": "案板上怎么没肉了？那头猪卖了吗？",
+          "changes": [
+            {
+              "now": "greta_pig_known"
+            }
+          ],
+          "text": "她把手里的刀往案板上一搁。"
+        },
+        {
+          "id": "ask_buyer",
+          "label": "问她这头猪谁要",
+          "shown_when": {
+            "and": [
+              {
+                "fact": "greta_pig_known"
+              },
+              {
+                "not": {
+                  "fact": "greta_buyer_known"
+                }
+              }
+            ]
+          },
+          "said": "{ask: buyer(char:greta, ?)}",
+          "saidText": "这头猪谁要？",
+          "changes": [
+            {
+              "now": "greta_buyer_known"
+            }
+          ],
+          "text": "她朝东头抬了抬下巴。"
+        },
+        {
+          "id": "ask_deposit",
+          "label": "问她收了定钱没有",
+          "shown_when": {
+            "and": [
+              {
+                "fact": "greta_buyer_known"
+              },
+              {
+                "not": {
+                  "fact": "greta_deposit_known"
+                }
+              }
+            ]
+          },
+          "said": "{ask: paid(char:greta, char:rop)}",
+          "saidText": "你收了他的定钱？",
+          "changes": [
+            {
+              "now": "greta_deposit_known"
+            }
+          ],
+          "text": "她把刀放下，在围裙上擦了擦手。"
+        },
+        {
+          "id": "ask_leaving",
+          "label": "问她是不是要离开城里",
+          "shown_when": {
+            "and": [
+              {
+                "fact": "greta_buyer_known"
+              },
+              {
+                "not": {
+                  "fact": "greta_leaving_known"
+                }
+              }
+            ]
+          },
+          "said": "{ask: leaving(char:greta)}",
+          "saidText": "你要走？",
+          "changes": [
+            {
+              "now": "greta_leaving_known"
+            }
+          ],
+          "text": "她停下手里的活，看了你一会儿。"
+        },
+        {
+          "id": "tell_resale",
+          "label": "告诉她：罗普转手卖七枚",
+          "shown_when": {
+            "and": [
+              {
+                "fact": "rop_resale_known"
+              },
+              {
+                "not": {
+                  "fact": "greta_knows_resale"
+                }
+              }
+            ]
+          },
+          "said": "{tell: char:rop: sell(thing=item:pig, for=item:coin)}",
+          "saidText": "罗普三枚买你的猪，转手卖给城外来的贩子，七枚。",
+          "changes": [
+            {
+              "now": "greta_knows_resale"
+            }
+          ],
+          "text": "你把罗普的话说了一遍。她听完，没马上接。"
+        },
+        {
+          "id": "tell_barrels",
+          "label": "告诉她：恩德箍了十二只桶等她腌肉",
+          "shown_when": {
+            "and": [
+              {
+                "fact": "ende_barrels_known"
+              },
+              {
+                "not": {
+                  "fact": "greta_knows_barrels"
+                }
+              }
+            ]
+          },
+          "said": "{tell: char:ende: make(thing=item:barrels, for=char:greta)}",
+          "saidText": "恩德箍了十二只桶，说是等你腌过冬的肉。",
+          "changes": [
+            {
+              "now": "greta_knows_barrels"
+            }
+          ],
+          "text": "你把恩德箍桶的事说了。她手里的刀停了停。"
+        },
+        {
+          "id": "buy_street",
+          "label": "把两枚铜板放在案板上：这猪我买下",
+          "shown_when": {
+            "and": [
+              {
+                "fact": "greta_leaving_known"
+              },
+              {
+                "fact": "greta_knows_resale"
+              },
+              {
+                "fact": "greta_knows_barrels"
+              },
+              {
+                "not": {
+                  "fact": "pig_kept"
+                }
+              },
+              {
+                "not": {
+                  "fact": "pig_hauled_away"
+                }
+              },
+              {
+                "not": {
+                  "fact": "greta_left"
+                }
+              }
+            ]
+          },
+          "needs": {
+            "compare": "coins",
+            "of": "player",
+            "op": ">=",
+            "to": 2
+          },
+          "reason": "你身上不到两枚铜板。她不肯赊。",
+          "changes": [
+            {
+              "now": "not pig_hauled_away"
+            },
+            {
+              "now": "pig_kept"
+            },
+            {
+              "add": "coins",
+              "of": "player",
+              "by": -2
+            },
+            {
+              "add": "trust",
+              "of": "char:greta",
+              "by": 1
+            },
+            {
+              "add": "trust",
+              "of": "char:ende",
+              "by": 1
+            },
+            {
+              "add": "trust",
+              "of": "char:rop",
+              "by": -1
+            },
+            {
+              "move": "item:barrels",
+              "to": "loc:market_butcher"
+            }
+          ],
+          "event": "player: give(to=char:greta, thing=item:coin)",
+          "text": "你把两枚铜板放在案板上，推到她手边。她没马上拿，先看了看钱，又看了看你。「两枚。」她说，「正好还他定钱。猪留下，账两清。」你把话说完：罗普转手卖七枚，恩德一冬天箍了十二只桶。她的手在围裙上擦了两下，才把钱收起来。「行。这猪我宰了，腌上。他来了我挡着。」"
+        },
+        {
+          "id": "push_sale",
+          "label": "帮她把猪认给罗普，早点收钱",
+          "shown_when": {
+            "and": [
+              {
+                "and": [
+                  {
+                    "fact": "greta_leaving_known"
+                  },
+                  {
+                    "not": {
+                      "fact": "pig_kept"
+                    }
+                  },
+                  {
+                    "not": {
+                      "fact": "pig_hauled_away"
+                    }
+                  },
+                  {
+                    "not": {
+                      "fact": "greta_left"
+                    }
+                  }
+                ]
+              },
+              {
+                "not": {
+                  "fact": "greta_knows_resale"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "now": "pig_hauled_away"
+            },
+            {
+              "add": "coins",
+              "of": "player",
+              "by": 1
+            },
+            {
+              "add": "trust",
+              "of": "char:rop",
+              "by": 1
+            },
+            {
+              "move": "item:pig",
+              "to": "loc:market_east"
+            }
+          ],
+          "event": "player: tell(on=char:greta)",
+          "text": "你替她把话说出口：三枚，讲好了的，早给晚给都是给。她听你说完，把刀插回架子上，走过去把后栏的门打开。「你说得对。」她说，「留着也是留着。」罗普从巷口过来，把猪赶上板车，临走在门口数了一枚铜板塞给你：「会说话。」"
+        },
+        {
+          "id": "ask_after_kept",
+          "label": "问她今年腌多少肉",
+          "shown_when": {
+            "and": [
+              {
+                "fact": "pig_kept"
+              },
+              {
+                "compare": "trust",
+                "of": "char:greta",
+                "op": ">=",
+                "to": 1
+              },
+              {
+                "not": {
+                  "fact": "greta_salts_known"
+                }
+              },
+              {
+                "not": {
+                  "fact": "greta_left"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "now": "greta_salts_known"
+            }
+          ],
+          "text": "「整头都腌。」她指了指墙根，「十二只桶，恩德一只没留。盐不够就少放，肉切小一点，一块能炖一锅。」她忽然笑了一下，「今年街上总算有点咸味。那两枚铜板，我记着。」"
+        },
+        {
+          "id": "help_salt",
+          "label": "留下来，帮她往肉上抹盐",
+          "shown_when": {
+            "and": [
+              {
+                "fact": "market_night"
+              },
+              {
+                "fact": "pig_kept"
+              },
+              {
+                "not": {
+                  "fact": "helped_salt"
+                }
+              },
+              {
+                "not": {
+                  "fact": "greta_left"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "add": "trust",
+              "of": "char:greta",
+              "by": 1
+            },
+            {
+              "now": "helped_salt"
+            }
+          ],
+          "text": "你抓一把盐，往肉上抹。她没抬头，只说：「别抹太厚，盐化了会苦。」你们一个码肉一个撒盐，桶底压石头的声在夜里很清楚。她忽然说：「明年这时候，这铺子要还在，我就再腌一头。」"
+        },
+        {
+          "id": "chat_greta",
+          "label": "问她这铺子、盐价和往后的事",
+          "menu": "menu:greta_chat",
+          "options": [
+            {
+              "id": "ask_why",
+              "label": "问她为什么不把猪卖给街坊",
+              "shown_when": {
+                "and": [
+                  {
+                    "and": [
+                      {
+                        "fact": "greta_leaving_known"
+                      },
+                      {
+                        "not": {
+                          "fact": "greta_why_known"
+                        }
+                      }
+                    ]
+                  },
+                  {
+                    "not": {
+                      "fact": "pig_hauled_away"
+                    }
+                  }
+                ]
+              },
+              "said": "{ask: feels(char:greta, ?)}",
+              "saidText": "为什么不卖给街坊？",
+              "changes": [
+                {
+                  "now": "greta_why_known"
+                }
+              ],
+              "text": "她把刀往案板上一放。"
+            },
+            {
+              "id": "ask_after_sold",
+              "label": "问她哪天走",
+              "shown_when": {
+                "and": [
+                  {
+                    "fact": "pig_hauled_away"
+                  },
+                  {
+                    "not": {
+                      "fact": "greta_left"
+                    }
+                  },
+                  {
+                    "not": {
+                      "fact": "greta_leaves_soon"
+                    }
+                  }
+                ]
+              },
+              "changes": [
+                {
+                  "now": "greta_leaves_soon"
+                }
+              ],
+              "text": "「我把这几副钩子拆了就走。」她踮脚够最上面那副，「房东那边说好了，钥匙压在门槛底下。」她把手放下来，「你别跟恩德说我走得这么快。他那人，一冬天箍了桶，会站在门口等。」"
+            },
+            {
+              "id": "ask_next_winter",
+              "label": "问她明年还腌不腌",
+              "shown_when": {
+                "and": [
+                  {
+                    "fact": "helped_salt"
+                  },
+                  {
+                    "not": {
+                      "fact": "next_winter_known"
+                    }
+                  }
+                ]
+              },
+              "changes": [
+                {
+                  "now": "next_winter_known"
+                }
+              ],
+              "text": "「腌。要是猪买得着。」她把最后一块肉按进桶里，用手背擦了一下额角，「你明年还从这儿过吗？过的话，我给你留一块。」"
+            },
+            {
+              "id": "ask_salt_settled",
+              "label": "问她南仓的盐价定了没有",
+              "shown_when": {
+                "and": [
+                  {
+                    "fact": "pig_kept"
+                  },
+                  {
+                    "fact": "salt_weighed"
+                  },
+                  {
+                    "not": {
+                      "fact": "greta_salt_settled"
+                    }
+                  }
+                ]
+              },
+              "changes": [
+                {
+                  "now": "greta_salt_settled"
+                }
+              ],
+              "text": "「南仓的秤开过了，价就定下来了。」她把盐罐掂了掂，「干盐一个价，湿盐一个价。我这半罐够腌半头，剩下的切了当天卖——腌肉这事，盐比肉金贵。」"
+            },
+            {
+              "id": "ask_salt_cheap",
+              "label": "问她街上买着的半价盐腌出来行不行",
+              "shown_when": {
+                "and": [
+                  {
+                    "fact": "pig_kept"
+                  },
+                  {
+                    "fact": "salt_dumped"
+                  },
+                  {
+                    "not": {
+                      "fact": "greta_salt_cheap"
+                    }
+                  }
+                ]
+              },
+              "changes": [
+                {
+                  "now": "greta_salt_cheap"
+                }
+              ],
+              "text": "「半价的湿盐，我劝他们少放。」她把手在围裙上擦了一下，「水汽重的盐腌出来的肉发苦，可总比没有咸味强。今年冬天，街上的咸肉会有点苦，你别说破。」"
+            },
+            {
+              "id": "ask_king_pig",
+              "label": "问她王上睡着跟这铺子有没有关系",
+              "shown_when": {
+                "and": [
+                  {
+                    "fact": "saw_king"
+                  },
+                  {
+                    "not": {
+                      "fact": "greta_king_pig"
+                    }
+                  }
+                ]
+              },
+              "changes": [
+                {
+                  "now": "greta_king_pig"
+                }
+              ],
+              "text": "「王上醒不醒，猪该宰还得宰。」她把刀在布上抹了一下，「他睡着，雨不停，客人少了一半；他醒了，雨停了，客人也不一定回来。我这铺子看的是路上有没有人，不是床上有没有人。」"
+            },
+            {
+              "id": "ask_after_sale",
+              "label": "问她刚才那笔买卖",
+              "shown_when": {
+                "and": [
+                  {
+                    "fact": "pig_hauled_away"
+                  },
+                  {
+                    "not": {
+                      "fact": "greta_sale_reviewed"
+                    }
+                  }
+                ]
+              },
+              "changes": [
+                {
+                  "now": "greta_sale_reviewed"
+                }
+              ],
+              "text": "「刚才那笔买卖。」她把手里拆下来的钩子放到案上，钩尖朝里，「三枚是车钱，你问过，我也说过。猪走了，车钱也就散了。」她抬眼看了看空了的后栏，「街坊买不起整头——这句话现在说，也没用了。」"
+            }
+          ],
+          "shown_when": {
+            "or": [
+              {
+                "and": [
+                  {
+                    "and": [
+                      {
+                        "fact": "greta_leaving_known"
+                      },
+                      {
+                        "not": {
+                          "fact": "greta_why_known"
+                        }
+                      }
+                    ]
+                  },
+                  {
+                    "not": {
+                      "fact": "pig_hauled_away"
+                    }
+                  }
+                ]
+              },
+              {
+                "and": [
+                  {
+                    "fact": "pig_hauled_away"
+                  },
+                  {
+                    "not": {
+                      "fact": "greta_left"
+                    }
+                  },
+                  {
+                    "not": {
+                      "fact": "greta_leaves_soon"
+                    }
+                  }
+                ]
+              },
+              {
+                "and": [
+                  {
+                    "fact": "helped_salt"
+                  },
+                  {
+                    "not": {
+                      "fact": "next_winter_known"
+                    }
+                  }
+                ]
+              },
+              {
+                "and": [
+                  {
+                    "fact": "pig_kept"
+                  },
+                  {
+                    "fact": "salt_weighed"
+                  },
+                  {
+                    "not": {
+                      "fact": "greta_salt_settled"
+                    }
+                  }
+                ]
+              },
+              {
+                "and": [
+                  {
+                    "fact": "pig_kept"
+                  },
+                  {
+                    "fact": "salt_dumped"
+                  },
+                  {
+                    "not": {
+                      "fact": "greta_salt_cheap"
+                    }
+                  }
+                ]
+              },
+              {
+                "and": [
+                  {
+                    "fact": "saw_king"
+                  },
+                  {
+                    "not": {
+                      "fact": "greta_king_pig"
+                    }
+                  }
+                ]
+              },
+              {
+                "and": [
+                  {
+                    "fact": "pig_hauled_away"
+                  },
+                  {
+                    "not": {
+                      "fact": "greta_sale_reviewed"
+                    }
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "menu:rop",
+      "block": "branch:pig_barrels",
+      "options": [
+        {
+          "id": "look_rop",
+          "label": "打量他",
+          "shown_when": {
+            "not": {
+              "knows": "appearance:char:rop",
+              "kind": "thing"
+            }
+          },
+          "changes": [
+            {
+              "learn": "appearance:char:rop",
+              "kind": "thing"
+            }
+          ],
+          "text": "五十来岁，一件油亮的旧袍子，袖口磨破了，用线缝过。他坐在一张倒扣的箱子上，手边一把刀、一串扣子，眼睛半闭着，你走近了他才睁开一条缝。"
+        },
+        {
+          "id": "ask_price",
+          "label": "问他收肉铺那头猪出几枚",
+          "shown_when": {
+            "and": [
+              {
+                "fact": "greta_buyer_known"
+              },
+              {
+                "not": {
+                  "fact": "rop_price_known"
+                }
+              },
+              {
+                "not": {
+                  "fact": "pig_hauled_away"
+                }
+              },
+              {
+                "not": {
+                  "fact": "pig_kept"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "now": "rop_price_known"
+            }
+          ],
+          "text": "「三枚。」他伸三根手指，「讲好了的，定钱都给了。她那种铺子，钩子空了一半，猪留着也是瘦。」他把手收回去，「你要替她说价？免了。」"
+        },
+        {
+          "id": "ask_resale",
+          "label": "问他这猪转手能卖几枚",
+          "shown_when": {
+            "and": [
+              {
+                "fact": "rop_price_known"
+              },
+              {
+                "not": {
+                  "fact": "rop_resale_known"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "now": "rop_resale_known"
+            }
+          ],
+          "text": "他笑了一声，笑得肩膀抖：「七枚。城外来的贩子，在河边等着，肉价一天一个样。」他朝肉铺那边看了一眼，「三枚买进，四枚是走路。这话你别跟她说——她要是知道了，我这车就白套了。」"
+        },
+        {
+          "id": "ask_cage_after",
+          "label": "告诉罗普：夜里看见那孩子在喂笼子",
+          "shown_when": {
+            "and": [
+              {
+                "fact": "cart_boy_met"
+              },
+              {
+                "not": {
+                  "fact": "cage_explained"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "now": "cage_explained"
+            }
+          ],
+          "text": "「你看见他了。」罗普把手里那把扣子倒回盒子里，「那孩子夜里睡在车底下，我不撵他。笼子是南边贩子订的，装活的，路上不叫才值钱。」他停了一下，「里头原来那只黄的，前天就让他带走了。草是新换的——笼子空着也得换草，下回还要装。」"
+        },
+        {
+          "id": "ask_cart_where",
+          "label": "问他那趟车往哪儿去",
+          "shown_when": {
+            "and": [
+              {
+                "fact": "cart_gone"
+              },
+              {
+                "not": {
+                  "fact": "cart_where_known"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "now": "cart_where_known"
+            }
+          ],
+          "text": "「城南水门外头。」他把手里的扣子数完，揣进怀里，「他把猪往水门外的营里带，今晚在那儿扎营，明早再往南走——三天到河沿那头。路上死了就折价，折多少得看贩子的心情。」他抬眼看你，「你不用惦记那头猪了。」"
+        },
+        {
+          "id": "ask_boy",
+          "label": "问他那孩子还来不来",
+          "shown_when": {
+            "and": [
+              {
+                "fact": "boy_warned"
+              },
+              {
+                "not": {
+                  "fact": "rop_boy_known"
+                }
+              },
+              {
+                "not": {
+                  "or": [
+                    {
+                      "fact": "boy_found"
+                    },
+                    {
+                      "fact": "boy_hidden"
+                    },
+                    {
+                      "fact": "boy_freed"
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "now": "rop_boy_known"
+            }
+          ],
+          "text": "「今天没来。」罗普把摊上的布掀开又盖上，「笼子没人换水了。车底下那卷席子也卷走了。」他抬眼看你，「你跟他说了什么？」你把话说了一遍。他听完，把手里的扣子放下，没接话。"
+        },
+        {
+          "id": "ask_boy_found",
+          "label": "问他那孩子回来没有",
+          "shown_when": {
+            "and": [
+              {
+                "fact": "boy_found"
+              },
+              {
+                "not": {
+                  "fact": "rop_boy_found"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "now": "rop_boy_found"
+            }
+          ],
+          "text": "「回来了。」罗普把摊上的布正了正，「手背上多了两道印子，走路一瘸一拐。他今天没来喂笼子。」他想了想，「活儿总得有人干，可这活儿不是孩子干的。」"
+        },
+        {
+          "id": "ask_boy_hidden",
+          "label": "问他水门外头的车走了没有",
+          "shown_when": {
+            "and": [
+              {
+                "fact": "boy_hidden"
+              },
+              {
+                "not": {
+                  "fact": "trader_gone"
+                }
+              },
+              {
+                "not": {
+                  "fact": "rop_boy_hidden"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "now": "rop_boy_hidden"
+            }
+          ],
+          "text": "「车还没走。顾三今天自己套车——车夫没找着。」他把一把扣子倒进盒子里，「那孩子要是回来，你让他别往水门那边去。顾三嘴上说工钱不要了，可我认识他。」"
+        },
+        {
+          "id": "ask_boy_freed",
+          "label": "问他那孩子有没有再露面",
+          "shown_when": {
+            "and": [
+              {
+                "fact": "boy_freed"
+              },
+              {
+                "not": {
+                  "fact": "rop_boy_freed"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "now": "rop_boy_freed"
+            }
+          ],
+          "text": "「露面了，在摊子前站了一会儿，没说话。」罗普笑了一下，不像笑，「顾三跟我念叨，说有人替他底下那个还了工钱。你倒是会管闲事。」他把一把扣子往你这边推了推，又收回去，「算了。你也不缺这个。」"
+        },
+        {
+          "id": "ask_boy_lost",
+          "label": "问他那个车夫到底回来没有",
+          "shown_when": {
+            "and": [
+              {
+                "fact": "boy_lost"
+              },
+              {
+                "not": {
+                  "fact": "rop_boy_lost"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "now": "rop_boy_lost"
+            }
+          ],
+          "text": "「没回来。」罗普把摊上的布卷起来，又展开，「顾三走了，车辕上一直没人。没人再提那个孩子——你也别提了。」"
+        },
+        {
+          "id": "chat_rop",
+          "label": "问他收什么、那只笼子和车边的事",
+          "menu": "menu:rop_chat",
+          "options": [
+            {
+              "id": "ask_junk",
+              "label": "问他摊子上收些什么",
+              "shown_when": {
+                "not": {
+                  "fact": "rop_junk_known"
+                }
+              },
+              "changes": [
+                {
+                  "now": "rop_junk_known"
+                }
+              ],
+              "text": "「什么都收。」他踢了踢脚边的靴子，「刀、扣子、没配对的靴、死人身上的扣子。不问来路。」他抬眼看你，「你要卖东西，先让我看看；你要买东西，这里的价是死的。」"
+            },
+            {
+              "id": "ask_cage",
+              "label": "问那只空笼子是谁的",
+              "shown_when": {
+                "not": {
+                  "fact": "rop_cage_known"
+                }
+              },
+              "changes": [
+                {
+                  "now": "rop_cage_known"
+                }
+              ],
+              "text": "「别人订的。」他用手背敲了敲笼子，草是新换的，笼底粘着几根黄毛，「笼子先放我这儿，等主家来取。」你再问，他把脸转开去理扣子，不接话了。"
+            },
+            {
+              "id": "ask_hooks",
+              "label": "问他肉铺的钩子收不收",
+              "shown_when": {
+                "and": [
+                  {
+                    "fact": "pig_hauled_away"
+                  },
+                  {
+                    "not": {
+                      "fact": "rop_hooks_known"
+                    }
+                  }
+                ]
+              },
+              "changes": [
+                {
+                  "now": "rop_hooks_known"
+                }
+              ],
+              "text": "「收了。两枚，连架子上的洞一起。」他拿脚尖点了点摊上的钩子，「她拆之前先问的价——手挺稳，数钱也稳。」"
+            },
+            {
+              "id": "ask_after_kept",
+              "label": "跟他搭话",
+              "shown_when": {
+                "and": [
+                  {
+                    "fact": "pig_kept"
+                  },
+                  {
+                    "compare": "trust",
+                    "of": "char:rop",
+                    "op": "<=",
+                    "to": 0
+                  },
+                  {
+                    "not": {
+                      "fact": "rop_after_kept_known"
+                    }
+                  }
+                ]
+              },
+              "changes": [
+                {
+                  "now": "rop_after_kept_known"
+                }
+              ],
+              "text": "他坐在箱子上没动，把摊上的刀一把一把往布里卷。「没货。」他说，「你要买什么，去别家。」你站着没走，他才抬了一下眼，「那车我白套了。」他把摊上的刀一把一把收进布里，收得很慢，一把擦一遍。"
+            },
+            {
+              "id": "ask_rop_enemy",
+              "label": "跟他搭一句：那天的事",
+              "shown_when": {
+                "and": [
+                  {
+                    "fact": "rop_enemy"
+                  },
+                  {
+                    "not": {
+                      "fact": "rop_enemy_spoken"
+                    }
+                  }
+                ]
+              },
+              "changes": [
+                {
+                  "now": "rop_enemy_spoken"
+                }
+              ],
+              "text": "他从布里抽出一把刀，又慢慢插回去。「你要是买东西，我就卖。你要是说话，我不听。」他把摊子往自己那边拉了一寸，「这条街就这么宽，我们绕得开。」"
+            },
+            {
+              "id": "ask_boy_hidden_after",
+              "label": "问他水门外的营空了没有",
+              "shown_when": {
+                "and": [
+                  {
+                    "fact": "boy_hidden"
+                  },
+                  {
+                    "fact": "trader_gone"
+                  },
+                  {
+                    "not": {
+                      "fact": "rop_boy_hidden_after"
+                    }
+                  }
+                ]
+              },
+              "changes": [
+                {
+                  "now": "rop_boy_hidden_after"
+                }
+              ],
+              "text": "「空了。棚子都拆走了。」罗普把手里的布卷起来，「车夫到最后也没找着。那孩子要是回来，这条街上没人再认得他——也好。」"
+            },
+            {
+              "id": "ask_night_rop",
+              "label": "夜里问他怎么不回去睡",
+              "shown_when": {
+                "and": [
+                  {
+                    "fact": "market_night"
+                  },
+                  {
+                    "not": {
+                      "fact": "boy_warned"
+                    }
+                  },
+                  {
+                    "not": {
+                      "fact": "rop_night_known"
+                    }
+                  }
+                ]
+              },
+              "changes": [
+                {
+                  "now": "rop_night_known"
+                }
+              ],
+              "text": "「收摊就睡车上，货看着。」他把一块布往车斗上一搭，「这条街上夜里不锁门的东西，都是有人睡在旁边。」"
+            },
+            {
+              "id": "ask_night_rop_boy",
+              "label": "夜里问他车底下怎么空着",
+              "shown_when": {
+                "and": [
+                  {
+                    "fact": "market_night"
+                  },
+                  {
+                    "fact": "boy_warned"
+                  },
+                  {
+                    "not": {
+                      "fact": "rop_night_boy"
+                    }
+                  }
+                ]
+              },
+              "changes": [
+                {
+                  "now": "rop_night_boy"
+                }
+              ],
+              "text": "「以前那孩子睡车底下，我睡车上。」他拍了拍车斗，「现在底下空着。雨打进去，积了半指深。」他把布往车斗上一搭，「那半张席子，倒是我给过的。」"
+            },
+            {
+              "id": "ask_king_not_sick",
+              "label": "问他城里在传的那句话",
+              "shown_when": {
+                "and": [
+                  {
+                    "knows": "kings_sleep_suspected",
+                    "kind": "thing"
+                  },
+                  {
+                    "not": {
+                      "fact": "rop_king_told"
+                    }
+                  }
+                ]
+              },
+              "changes": [
+                {
+                  "now": "rop_king_told"
+                }
+              ],
+              "text": "「睡下去，不是病。」他把这六个字说得很轻，像在试一块石头的分量，「这话城里传了几天，没人敢接。你从我这儿走开以后，也别说是我说的。」他低头去理扣子，「有些话知道的人都少，说出来的人就更少。」"
+            },
+            {
+              "id": "show_cloth_rop",
+              "label": "把那截布条拿给他看",
+              "shown_when": {
+                "and": [
+                  {
+                    "knows": "ditch_cloth",
+                    "kind": "thing"
+                  },
+                  {
+                    "not": {
+                      "fact": "rop_cloth_told"
+                    }
+                  }
+                ]
+              },
+              "changes": [
+                {
+                  "now": "rop_cloth_told"
+                }
+              ],
+              "text": "罗普把布条在指间捻了捻，没接过去。「水门台阶底下捞的？」他问，没等你答，又低头去理扣子，「那地方水溜，站不住。他半夜起来，踩滑了也说不定。」他把一枚扣子摆正，「别拿这个去问顾三。他那人，账上算得清，心里也算得清。」"
+            },
+            {
+              "id": "ask_regent_rop",
+              "label": "问他换了人以后这摊子怎么摆",
+              "shown_when": {
+                "and": [
+                  {
+                    "fact": "regent_sealed"
+                  },
+                  {
+                    "not": {
+                      "fact": "rop_regent_told"
+                    }
+                  }
+                ]
+              },
+              "changes": [
+                {
+                  "now": "rop_regent_told"
+                }
+              ],
+              "text": "「换了人，收旧货的还是收旧货。」他把一把扣子倒在布上，又一颗一颗收起来，「新来的人不认得我这张脸，这是好事；可他也不认得这条街上谁欠谁的——往后少一样：没人替谁说话了。」"
+            },
+            {
+              "id": "a7_rop_chip",
+              "label": "把那片骨头拿给罗普看",
+              "shown_when": {
+                "has": "item:morga_chip"
+              },
+              "changes": [
+                {
+                  "now": "rop_chip_priced"
+                }
+              ],
+              "text": "「这个能卖两枚。」他掂了掂，没对着光照，「卖不卖？」你问他哪儿来的，他把骨片翻过来又翻回去，「旧东西不问来路。我收东西，不问谁丢的。」"
+            },
+            {
+              "id": "a7_rop_bailer",
+              "label": "把那把铜舀子拿给罗普看",
+              "shown_when": {
+                "has": "item:brass_bailer"
+              },
+              "changes": [
+                {
+                  "now": "rop_bailer_priced"
+                }
+              ],
+              "text": "「铜的，值三枚。」他把木柄拨到一边，「木柄我不要，你留着——铜是铜，木是木，卖东西得分开算。」"
+            },
+            {
+              "id": "a7_sell_chip",
+              "label": "照他说的价，把骨片卖给他",
+              "shown_when": {
+                "and": [
+                  {
+                    "has": "item:morga_chip"
+                  },
+                  {
+                    "fact": "rop_chip_priced"
+                  }
+                ]
+              },
+              "changes": [
+                {
+                  "to": "char:rop",
+                  "give": "item:morga_chip"
+                },
+                {
+                  "add": "coins",
+                  "of": "player",
+                  "by": 2
+                }
+              ],
+              "text": "他把两枚铜板一枚一枚数在摊布上，数完才伸手接骨片。骨片进了他那个布口袋，袋口一收，什么也看不见了。"
+            },
+            {
+              "id": "a7_sell_bailer",
+              "label": "照他说的价，把铜舀子卖给他",
+              "shown_when": {
+                "and": [
+                  {
+                    "has": "item:brass_bailer"
+                  },
+                  {
+                    "fact": "rop_bailer_priced"
+                  }
+                ]
+              },
+              "changes": [
+                {
+                  "to": "char:rop",
+                  "give": "item:brass_bailer"
+                },
+                {
+                  "add": "coins",
+                  "of": "player",
+                  "by": 3
+                }
+              ],
+              "text": "他数了三枚，把铜舀子搁在摊上，木柄那边朝外推了推：「你的，拿走。」"
+            },
+            {
+              "id": "a7_rop_pins",
+              "label": "把三根铜针摊在他摊布上",
+              "shown_when": {
+                "and": [
+                  {
+                    "fact": "pins_taken"
+                  },
+                  {
+                    "not": {
+                      "fact": "rop_pins_priced"
+                    }
+                  }
+                ]
+              },
+              "changes": [
+                {
+                  "now": "rop_pins_priced"
+                }
+              ],
+              "text": "罗普用两根指头拨了拨，把三根并齐，看了半眼就推开。「铜的，细，有刃——不值钱。」他拿起一枚在指间转了转，「真要卖，我给你一枚。三根我拆不开，一起算。」"
+            }
+          ],
+          "shown_when": {
+            "or": [
+              {
+                "not": {
+                  "fact": "rop_junk_known"
+                }
+              },
+              {
+                "not": {
+                  "fact": "rop_cage_known"
+                }
+              },
+              {
+                "and": [
+                  {
+                    "fact": "pig_hauled_away"
+                  },
+                  {
+                    "not": {
+                      "fact": "rop_hooks_known"
+                    }
+                  }
+                ]
+              },
+              {
+                "and": [
+                  {
+                    "fact": "pig_kept"
+                  },
+                  {
+                    "compare": "trust",
+                    "of": "char:rop",
+                    "op": "<=",
+                    "to": 0
+                  },
+                  {
+                    "not": {
+                      "fact": "rop_after_kept_known"
+                    }
+                  }
+                ]
+              },
+              {
+                "and": [
+                  {
+                    "fact": "rop_enemy"
+                  },
+                  {
+                    "not": {
+                      "fact": "rop_enemy_spoken"
+                    }
+                  }
+                ]
+              },
+              {
+                "and": [
+                  {
+                    "fact": "boy_hidden"
+                  },
+                  {
+                    "fact": "trader_gone"
+                  },
+                  {
+                    "not": {
+                      "fact": "rop_boy_hidden_after"
+                    }
+                  }
+                ]
+              },
+              {
+                "and": [
+                  {
+                    "fact": "market_night"
+                  },
+                  {
+                    "not": {
+                      "fact": "boy_warned"
+                    }
+                  },
+                  {
+                    "not": {
+                      "fact": "rop_night_known"
+                    }
+                  }
+                ]
+              },
+              {
+                "and": [
+                  {
+                    "fact": "market_night"
+                  },
+                  {
+                    "fact": "boy_warned"
+                  },
+                  {
+                    "not": {
+                      "fact": "rop_night_boy"
+                    }
+                  }
+                ]
+              },
+              {
+                "and": [
+                  {
+                    "knows": "kings_sleep_suspected",
+                    "kind": "thing"
+                  },
+                  {
+                    "not": {
+                      "fact": "rop_king_told"
+                    }
+                  }
+                ]
+              },
+              {
+                "and": [
+                  {
+                    "knows": "ditch_cloth",
+                    "kind": "thing"
+                  },
+                  {
+                    "not": {
+                      "fact": "rop_cloth_told"
+                    }
+                  }
+                ]
+              },
+              {
+                "and": [
+                  {
+                    "fact": "regent_sealed"
+                  },
+                  {
+                    "not": {
+                      "fact": "rop_regent_told"
+                    }
+                  }
+                ]
+              },
+              {
+                "has": "item:morga_chip"
+              },
+              {
+                "has": "item:brass_bailer"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "menu:ende",
+      "block": "branch:pig_barrels",
+      "options": [
+        {
+          "id": "look_ende",
+          "label": "打量他",
+          "shown_when": {
+            "not": {
+              "knows": "appearance:char:ende",
+              "kind": "thing"
+            }
+          },
+          "changes": [
+            {
+              "learn": "appearance:char:ende",
+              "kind": "thing"
+            }
+          ],
+          "text": "三十多岁，围裙上全是木屑，手指头关节粗，右手虎口一道新裂口。他把一只桶翻过来看底，看完了，用掌心把桶口抹一圈。"
+        },
+        {
+          "id": "ask_work",
+          "label": "问他今年怎么没活",
+          "shown_when": {
+            "not": {
+              "fact": "ende_work_known"
+            }
+          },
+          "changes": [
+            {
+              "now": "ende_work_known"
+            }
+          ],
+          "text": "「没人存粮。」他朝铺子里那一片桶扬了扬下巴，「粮都卖了，桶箍好了没东西装。木料钱还欠着。」他低头接着抹桶口，「雨这么下，木料再搁就霉了。」"
+        },
+        {
+          "id": "ask_barrels",
+          "label": "问他这些桶给谁箍的",
+          "shown_when": {
+            "not": {
+              "fact": "ende_barrels_known"
+            }
+          },
+          "changes": [
+            {
+              "now": "ende_barrels_known"
+            }
+          ],
+          "text": "「肉铺的。」他说得很轻，「十二只。她说今年过冬要腌肉，让我先箍出来，冬天再给钱。」他把手里那只桶放到最里头，「我等她一冬天。她要是腌，总得有人箍桶。」"
+        },
+        {
+          "id": "ask_greta",
+          "label": "告诉他：格蕾塔收了定钱，要往南边去",
+          "shown_when": {
+            "and": [
+              {
+                "fact": "ende_barrels_known"
+              },
+              {
+                "fact": "greta_leaving_known"
+              },
+              {
+                "not": {
+                  "fact": "ende_knows_leaving"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "now": "ende_knows_leaving"
+            }
+          ],
+          "text": "他手里的刨子停在半空，好一会儿才放下。「收了定钱。」他重复了一遍，像在确认这三个字，「她说要腌肉，我信了。」他弯腰去捡地上的木屑，捡了两把又站起来，「我这儿还有点钱。不多。她要是差，我给她添上。」"
+        },
+        {
+          "id": "ask_after_sold",
+          "label": "跟他说肉铺的事",
+          "shown_when": {
+            "and": [
+              {
+                "fact": "pig_hauled_away"
+              },
+              {
+                "not": {
+                  "fact": "ende_grief_known"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "now": "ende_grief_known"
+            }
+          ],
+          "text": "他没有回头，手里那只桶的箍敲了半天没敲紧。「我知道。」他说，「板车从门口过，我听见了。」他把桶放下，「她说要腌，我还当她真腌。桶还在，就先放着吧。」"
+        },
+        {
+          "id": "ask_after_kept",
+          "label": "跟他说肉铺今年腌上了",
+          "shown_when": {
+            "and": [
+              {
+                "fact": "pig_kept"
+              },
+              {
+                "compare": "trust",
+                "of": "char:ende",
+                "op": ">=",
+                "to": 1
+              },
+              {
+                "not": {
+                  "fact": "ende_glad_known"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "now": "ende_glad_known"
+            }
+          ],
+          "text": "「十二只都送过去了。」他把手在围裙上擦了擦，「最后那只桶口还没上箍，她拿石头压着盖，等我明天去箍。这个冬天，总算有东西装了。」"
+        },
+        {
+          "id": "ask_why_here",
+          "label": "问他站在肉铺门口做什么",
+          "shown_when": {
+            "and": [
+              {
+                "fact": "ende_visits_done"
+              },
+              {
+                "not": {
+                  "fact": "ende_asked_at_door"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "now": "ende_asked_at_door"
+            }
+          ],
+          "text": "「我来问问桶。」他把蓑衣的帽檐往上推了一点，「她说要腌肉。我怕她忘了。」他朝那扇门看了一眼，「门上没锁。我听见里头有动静。那我就先回去。」"
+        },
+        {
+          "id": "ask_plan",
+          "label": "问他知道她要走以后打算怎么办",
+          "shown_when": {
+            "and": [
+              {
+                "fact": "ende_knows_leaving"
+              },
+              {
+                "not": {
+                  "fact": "ende_plan_known"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "now": "ende_plan_known"
+            }
+          ],
+          "text": "「我把钱数了两遍。」他从围裙兜里摸出两枚铜板，又放回去，「不够。桶倒是够——她要是肯留下，我十二只都给她。」"
+        },
+        {
+          "id": "ask_back",
+          "label": "问他回来的时候肉铺门开着没有",
+          "shown_when": {
+            "and": [
+              {
+                "fact": "ende_back"
+              },
+              {
+                "not": {
+                  "fact": "ende_back_known"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "now": "ende_back_known"
+            }
+          ],
+          "text": "「门虚掩着。」他把手在围裙上擦了擦，「我站了一会儿，没敲。她要是想让我知道，会喊一声。」"
+        }
+      ]
+    },
+    {
+      "id": "menu:pig",
+      "block": "branch:pig_barrels",
+      "options": [
+        {
+          "id": "look_pig",
+          "label": "看这头猪",
+          "shown_when": {
+            "and": [
+              {
+                "not": {
+                  "knows": "appearance:item:pig",
+                  "kind": "thing"
+                }
+              },
+              {
+                "not": {
+                  "fact": "pig_hauled_away"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "learn": "appearance:item:pig",
+              "kind": "thing"
+            }
+          ],
+          "text": "一头半大的猪，脊背上的毛被雨打得一撮一撮立着，耳朵缺了一角。它趴在栏里，看见你，先把鼻子从栏杆缝里伸出来，闻了闻，又缩回去。"
+        },
+        {
+          "id": "unload_pig",
+          "label": "抓住车上的绳子，把猪硬卸下来",
+          "shown_when": {
+            "and": [
+              {
+                "fact": "pig_hauled_away"
+              },
+              {
+                "not": {
+                  "fact": "pig_kept"
+                }
+              },
+              {
+                "fact": "ende_barrels_known"
+              },
+              {
+                "not": {
+                  "fact": "greta_left"
+                }
+              }
+            ]
+          },
+          "check": {
+            "attribute": "strength",
+            "difficulty": 9
+          },
+          "outcomes": {
+            "success": {
+              "label": "猪卸下来了",
+              "changes": [
+                {
+                  "now": "not pig_hauled_away"
+                },
+                {
+                  "now": "pig_kept"
+                },
+                {
+                  "now": "rop_enemy"
+                },
+                {
+                  "add": "health",
+                  "of": "player",
+                  "by": -1
+                },
+                {
+                  "add": "trust",
+                  "of": "char:rop",
+                  "by": -2
+                },
+                {
+                  "add": "trust",
+                  "of": "char:greta",
+                  "by": 1
+                },
+                {
+                  "add": "trust",
+                  "of": "char:ende",
+                  "by": 1
+                },
+                {
+                  "move": "item:barrels",
+                  "to": "loc:market_butcher"
+                }
+              ],
+              "text": "你一脚踩住车辕，一手攥住绳头往下拽。那头猪比看上去沉，绳子勒进掌心，你把它拖下车，摔在泥里。赶车的孩子松了手往后躲。罗普站在摊子后头，脸一点点白下去：「你行。你等着。」猪爬起来，自己往肉铺那边走。"
+            },
+            "partial": {
+              "label": "车翻了，猪留下",
+              "changes": [
+                {
+                  "now": "not pig_hauled_away"
+                },
+                {
+                  "now": "pig_kept"
+                },
+                {
+                  "now": "rop_enemy"
+                },
+                {
+                  "add": "health",
+                  "of": "player",
+                  "by": -2
+                },
+                {
+                  "add": "trust",
+                  "of": "char:rop",
+                  "by": -2
+                },
+                {
+                  "add": "trust",
+                  "of": "char:greta",
+                  "by": 1
+                },
+                {
+                  "add": "trust",
+                  "of": "char:ende",
+                  "by": 1
+                },
+                {
+                  "move": "item:barrels",
+                  "to": "loc:market_butcher"
+                }
+              ],
+              "text": "你抓住绳子往后拽，板车一晃，整个翻进泥里。你和那个孩子一起摔下去，猪从车上滚出来，四只蹄子在泥里乱蹬，最后站起来，往肉铺跑。罗普没过来扶车，只站在原地看着你，一句话没说。"
+            },
+            "failure": {
+              "label": "猪还是被拉走了",
+              "changes": [
+                {
+                  "now": "rop_enemy"
+                },
+                {
+                  "add": "health",
+                  "of": "player",
+                  "by": -2
+                },
+                {
+                  "add": "trust",
+                  "of": "char:rop",
+                  "by": -2
+                }
+              ],
+              "text": "你刚抓住绳子，赶车的一甩鞭子，车辕一压，把你带倒在泥里。板车歪着往前走了几步，又正过来。罗普跟上去扶住车把，回头看了你一眼。猪在车上，没有再叫。"
+            }
+          },
+          "event": "player: take(thing=item:pig)",
+          "text": ""
+        },
+        {
+          "id": "look_pig_hauled",
+          "label": "看车上的这头猪",
+          "shown_when": {
+            "and": [
+              {
+                "not": {
+                  "knows": "appearance:item:pig_hauled",
+                  "kind": "thing"
+                }
+              },
+              {
+                "fact": "pig_hauled_away"
+              },
+              {
+                "not": {
+                  "fact": "pig_kept"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "learn": "appearance:item:pig_hauled",
+              "kind": "thing"
+            }
+          ],
+          "text": "猪侧躺在车斗里，四条腿捆在一起，绳子从车辕绕到车尾，打了个死结。它没叫，眼睛睁着，肋下一鼓一鼓。耳朵上那道缺角沾着泥。"
+        }
+      ]
+    },
+    {
+      "id": "menu:barrels",
+      "block": "branch:pig_barrels",
+      "options": [
+        {
+          "id": "look_barrels",
+          "label": "看这些桶",
+          "shown_when": {
+            "not": {
+              "knows": "barrels_seen",
+              "kind": "thing"
+            }
+          },
+          "changes": [
+            {
+              "learn": "barrels_seen",
+              "kind": "thing"
+            }
+          ],
+          "text": "十二只新桶，箍打得很紧，木头还是白的。桶底用粉笔写着两个字：「肉铺」。最后一只桶口上压着块木板，里头还是空的。"
+        },
+        {
+          "id": "look_salted",
+          "label": "看桶里腌上的肉",
+          "shown_when": {
+            "and": [
+              {
+                "fact": "pig_kept"
+              },
+              {
+                "not": {
+                  "knows": "barrels_salted",
+                  "kind": "thing"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "learn": "barrels_salted",
+              "kind": "thing"
+            }
+          ],
+          "text": "桶里一层盐一层肉，最上面压着一块洗干净的石头。盐粒还没化透，肉色发暗。桶沿上搭着一块布，布角垂到地上。"
+        }
+      ]
+    },
+    {
+      "id": "menu:cage",
+      "block": "branch:pig_barrels",
+      "options": [
+        {
+          "id": "look_cage",
+          "label": "看笼子里面",
+          "shown_when": {
+            "not": {
+              "knows": "cage_seen",
+              "kind": "thing"
+            }
+          },
+          "changes": [
+            {
+              "learn": "cage_seen",
+              "kind": "thing"
+            }
+          ],
+          "text": "笼门开着，扣子没扣。草是新换的，还带着干草的气味；笼底粘着几根黄毛，比猫毛粗。笼子四角没有被啃过的痕迹，像是有谁把它擦得很勤。"
+        },
+        {
+          "id": "look_cage_night",
+          "label": "夜里再看一眼笼子",
+          "shown_when": {
+            "and": [
+              {
+                "fact": "market_night"
+              },
+              {
+                "not": {
+                  "knows": "cage_night_seen",
+                  "kind": "thing"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "learn": "cage_night_seen",
+              "kind": "thing"
+            }
+          ],
+          "text": "笼子是空的，笼门上多了一只小铜扣，扣着。笼子旁边搁着一只浅碗，碗底有一层湿，像刚被谁舔过。"
+        },
+        {
+          "id": "look_cage_after",
+          "label": "再看一眼那只空笼子",
+          "shown_when": {
+            "and": [
+              {
+                "fact": "cage_explained"
+              },
+              {
+                "not": {
+                  "knows": "cage_after_seen",
+                  "kind": "thing"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "learn": "cage_after_seen",
+              "kind": "thing"
+            }
+          ],
+          "text": "碗还在，里头的水是新换的。笼门开着，草已经塌下去了。笼底那几根黄毛粘在篾条上，被雨打湿了，贴在原处。"
+        },
+        {
+          "id": "tell_boy",
+          "label": "把罗普的话说给那孩子听",
+          "shown_when": {
+            "and": [
+              {
+                "fact": "cage_explained"
+              },
+              {
+                "not": {
+                  "fact": "cart_gone"
+                }
+              },
+              {
+                "not": {
+                  "fact": "boy_warned"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "now": "boy_warned"
+            }
+          ],
+          "text": "孩子听完，把碗放下，看了车斗一眼。他站起来，卷起车底下的半张席子夹在腋下，一句话没说，往巷子外走了。碗还搁在车边，里头剩着半口。"
+        },
+        {
+          "id": "look_cage_straw",
+          "label": "蹲下来看笼底的草",
+          "shown_when": {
+            "knows": "cage_seen",
+            "kind": "thing"
+          },
+          "changes": [],
+          "text": "笼底铺的草是新换的，可让什么东西踩塌过一块——中间一块压得很实，草杆都折了，边上还散着。笼条最下一圈有一道浅浅的锈印，像有什么东西天天贴在那儿磨的。"
+        }
+      ]
+    },
+    {
+      "id": "menu:market_fountain",
+      "block": "branch:pig_barrels",
+      "options": [
+        {
+          "id": "look_fountain",
+          "label": "看这池水",
+          "shown_when": {
+            "not": {
+              "knows": "fountain_seen",
+              "kind": "thing"
+            }
+          },
+          "changes": [
+            {
+              "learn": "fountain_seen",
+              "kind": "thing"
+            }
+          ],
+          "text": "喷泉还在喷，水是浑的，落到池子里看不出个响。池底沉着铜板，一层青苔盖上去，没有人捞。池沿上有几枚被雨打得发亮——那是这一带的人许愿扔的，扔了就不拿。"
+        },
+        {
+          "id": "take_coins",
+          "label": "蹲下去，把池底的铜板摸两枚上来",
+          "shown_when": {
+            "not": {
+              "fact": "fountain_coins_taken"
+            }
+          },
+          "changes": [
+            {
+              "add": "coins",
+              "of": "player",
+              "by": 2
+            },
+            {
+              "now": "fountain_coins_taken"
+            },
+            {
+              "now": "street_watched"
+            }
+          ],
+          "event": "player: take(thing=item:coin)",
+          "text": "你蹲在池边，袖子挽到肘上，把手伸进水里。水凉得刺骨，池底的铜板滑，摸了两回才捏住。你摸出两枚，擦掉上面的青苔。铜板是旧的，边磨圆了。你把它们揣进怀里的时候，听见布摊那边有人把雨布压了一下。"
+        },
+        {
+          "id": "toss_coin",
+          "label": "往池子里扔一枚铜板",
+          "shown_when": {
+            "not": {
+              "fact": "coin_tossed"
+            }
+          },
+          "needs": {
+            "compare": "coins",
+            "of": "player",
+            "op": ">=",
+            "to": 1
+          },
+          "reason": "扔一枚要一枚铜板，你身上没有。",
+          "changes": [
+            {
+              "now": "coin_tossed"
+            },
+            {
+              "add": "coins",
+              "of": "player",
+              "by": -1
+            }
+          ],
+          "text": "你把一枚铜板在指间转了两下，扔进池子。铜板落水，沉下去，翻了个面，青苔里多了一点亮。你没许愿——或者说，想说的那句在心里过了一遍，没说出口。"
+        },
+        {
+          "id": "look_your_coin",
+          "label": "找找你自己扔的那一枚",
+          "shown_when": {
+            "and": [
+              {
+                "and": [
+                  {
+                    "fact": "coin_tossed"
+                  },
+                  {
+                    "not": {
+                      "knows": "own_coin_seen",
+                      "kind": "thing"
+                    }
+                  }
+                ]
+              },
+              {
+                "not": {
+                  "fact": "rain_stopped"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "learn": "own_coin_seen",
+              "kind": "thing"
+            }
+          ],
+          "text": "池底的铜板一层压一层，青苔把边都盖住了。你认得自己那一枚——它落在一道石缝边上，比别的都亮一点。水面上雨点一直在打，把它打得一闪一闪。"
+        },
+        {
+          "id": "look_your_coin_after_rain",
+          "label": "找找你自己扔的那一枚",
+          "shown_when": {
+            "and": [
+              {
+                "fact": "coin_tossed"
+              },
+              {
+                "fact": "rain_stopped"
+              },
+              {
+                "not": {
+                  "knows": "own_coin_rain_seen",
+                  "kind": "thing"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "learn": "own_coin_rain_seen",
+              "kind": "thing"
+            }
+          ],
+          "text": "池底一层铜板压着一层青苔，水面静着，没有雨点。你认得自己那一枚——它落在石缝边上，比别的都亮一点，亮的地方没有水纹。"
+        }
+      ]
+    },
+    {
+      "id": "menu:tim",
+      "block": "char:tim",
+      "options": [
+        {
+          "id": "look_tim",
+          "label": "打量这孩子",
+          "shown_when": {
+            "not": {
+              "knows": "appearance:char:tim",
+              "kind": "thing"
+            }
+          },
+          "changes": [
+            {
+              "learn": "appearance:char:tim",
+              "kind": "thing"
+            }
+          ],
+          "text": "七八岁，瘦，赤脚，膝盖上一块结了痂的伤。他手里一直握着一枚铜扣子，边磨得发亮。说话又快又绕，像怕你走开。"
+        },
+        {
+          "id": "ask_gate",
+          "label": "问他天天在池子边做什么",
+          "shown_when": {
+            "not": {
+              "fact": "tim_gate_known"
+            }
+          },
+          "changes": [
+            {
+              "now": "tim_gate_known"
+            }
+          ],
+          "text": "「等我爹！」他说得飞快，「他在城外做活，回来得晚。城门一关，他就进不来——你知道城门几点关吗？你知道关了以后喊有没有用吗？」没等你答，他又说，「管门的人听见小孩喊，会开的。我喊过。」"
+        },
+        {
+          "id": "ask_button",
+          "label": "问他手里那枚铜扣子",
+          "shown_when": {
+            "not": {
+              "fact": "tim_button_known"
+            }
+          },
+          "changes": [
+            {
+              "now": "tim_button_known"
+            }
+          ],
+          "text": "「捡的。」他把扣子攥紧，「在城门底下捡的，不是偷的。」他把手背到身后，「这个不给你。这个要还的。」再问是谁的，他就不说了，眼睛看着别处。"
+        },
+        {
+          "id": "give_coin",
+          "label": "给他一枚铜板，让他替你扔",
+          "shown_when": {
+            "not": {
+              "fact": "tim_tossed"
+            }
+          },
+          "needs": {
+            "compare": "coins",
+            "of": "player",
+            "op": ">=",
+            "to": 1
+          },
+          "reason": "给他一枚要一枚铜板，你身上没有。",
+          "changes": [
+            {
+              "now": "tim_tossed"
+            },
+            {
+              "add": "coins",
+              "of": "player",
+              "by": -1
+            }
+          ],
+          "text": "他接过铜板，跑到池边，踮脚，扔进去。水花很小。「我替你许了。」他说，又补一句，「不告诉你许的什么——说出来就不灵了。」"
+        },
+        {
+          "id": "ask_wish",
+          "label": "问他替你许了什么",
+          "shown_when": {
+            "and": [
+              {
+                "fact": "tim_tossed"
+              },
+              {
+                "not": {
+                  "fact": "tim_wish_known"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "now": "tim_wish_known"
+            }
+          ],
+          "text": "他抿着嘴摇头，摇得很用力。过了一会儿，他小声说：「晚上回来，城门关了就喊一声。管门的人听见小孩喊，会开的。」说完就去看池子，好像刚才那句话不是他说的。"
+        },
+        {
+          "id": "ask_after_taken",
+          "label": "问他池底那些铜板",
+          "shown_when": {
+            "and": [
+              {
+                "fact": "fountain_coins_taken"
+              },
+              {
+                "not": {
+                  "fact": "tim_after_taken"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "now": "tim_after_taken"
+            }
+          ],
+          "text": "「我看见了。」他蹲在池边，拿手指头划水，「你捞的时候我在。」他把手缩回来，「我不管。那些是我扔的，我许过愿了。捞走就捞走吧。」他想了想，「反正也没灵过。」"
+        },
+        {
+          "id": "ask_counting",
+          "label": "问他晚上在数什么",
+          "shown_when": {
+            "and": [
+              {
+                "fact": "tim_counting"
+              },
+              {
+                "not": {
+                  "fact": "tim_counting_known"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "now": "tim_counting_known"
+            }
+          ],
+          "text": "「数人。」他往城门那边指，「关门前回来几个，关了就少了。我数到过十七个，也数到过九个。九个的那天，我爹没回来。」"
+        },
+        {
+          "id": "ask_rain_tim",
+          "label": "问他雨停了以后还数不数",
+          "shown_when": {
+            "and": [
+              {
+                "fact": "rain_stopped"
+              },
+              {
+                "not": {
+                  "fact": "tim_rain_told"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "now": "tim_rain_told"
+            }
+          ],
+          "text": "「还数。」他把铜扣子换了个手，「雨停了以后，回来的人多。我数到十九个。」他顿了顿，「就是不知道管门的那个人还在不在。他要是给换了，喊也没用——换人就不算数了。」"
+        },
+        {
+          "id": "ask_soup_kids",
+          "label": "问他水门底下那两家的孩子",
+          "shown_when": {
+            "not": {
+              "fact": "tim_soup_told"
+            }
+          },
+          "changes": [
+            {
+              "now": "tim_soup_told"
+            }
+          ],
+          "text": "「石头他们？」他往南边看了一眼，「天黑就去水门底下，那边有锅底。我也去过一回。」他把铜扣子翻了个面，「他们娘不让他们在城门那边玩，说城门底下人多。」"
+        }
+      ]
+    }
+  ],
+  "rules": [
+    {
+      "id": "a7_greta_says_no_sale_yet",
+      "who": "char:greta",
+      "block": "char:greta",
+      "when": {
+        "heard": "{ask: sold(char:greta, item:pig)}"
+      },
+      "then": [
+        {
+          "say": "{answer: not sold(char:greta, item:pig)}",
+          "text": "「还没。」她没停手，把刀在布上拖了两下，「钩子上就剩那两扇，明天一早也宰。」她朝后栏抬了抬下巴，「整头猪有人要。」"
+        }
+      ]
+    },
+    {
+      "id": "a7_greta_says_buyer",
+      "who": "char:greta",
+      "block": "char:greta",
+      "when": {
+        "heard": "{ask: buyer(char:greta, ?)}"
+      },
+      "then": [
+        {
+          "say": "{answer: buyer(char:greta, char:rop)}",
+          "text": "「东头收旧货的罗普。」她说，「三枚。讲好了的。」"
+        }
+      ]
+    },
+    {
+      "id": "a7_greta_says_deposit",
+      "who": "char:greta",
+      "block": "char:greta",
+      "when": {
+        "heard": "{ask: paid(char:greta, char:rop)}"
+      },
+      "then": [
+        {
+          "say": "{answer: paid(char:greta, char:rop)}",
+          "text": "「两枚定钱，收了。」她把刀放下，「花在车钱上了。他要是来拉，我不能不给——除非有人替我把定钱还回去。」"
+        }
+      ]
+    },
+    {
+      "id": "a7_greta_says_leaving",
+      "who": "char:greta",
+      "block": "char:greta",
+      "when": {
+        "heard": "{ask: leaving(char:greta)}"
+      },
+      "then": [
+        {
+          "say": "{answer: leaving(char:greta)}",
+          "text": "她看了你一会儿：「嗯。铺子租到年底，我不等到年底。」她把案板上的布叠起来，「往南边投亲。车钱就是那三枚。」"
+        }
+      ]
+    },
+    {
+      "id": "a7_greta_says_why",
+      "who": "char:greta",
+      "block": "char:greta",
+      "when": {
+        "heard": "{ask: feels(char:greta, ?)}"
+      },
+      "then": [
+        {
+          "say": "{answer: feels(char:greta, mood:tired)}",
+          "text": "「街坊买不起整头。」她说得很平，「一块两块地切着卖，收到开春也凑不齐三枚。三枚是车钱，这铺子还欠着数。我不怪他们，他们也吃不起。」"
+        }
+      ]
+    },
+    {
+      "id": "a7_greta_hears_the_resale",
+      "who": "char:greta",
+      "block": "char:greta",
+      "when": {
+        "heard": "{tell: char:rop: sell(thing=item:pig, for=item:coin)}"
+      },
+      "then": [
+        {
+          "say": "{refuse: $self: sell(to=char:rop, thing=item:pig)}",
+          "text": "「七枚？」她的手停在半空，「他给我三枚。」她把刀往案板上一放，声音不大，「……我不卖给他。」她看了你一眼，「可我得把定钱还他。你有别的买主？」"
+        }
+      ]
+    },
+    {
+      "id": "a7_greta_hears_the_barrels",
+      "who": "char:greta",
+      "block": "char:greta",
+      "when": {
+        "heard": "{tell: char:ende: make(thing=item:barrels, for=char:greta)}"
+      },
+      "then": [
+        {
+          "say": "{tell: char:ende: make(thing=item:barrels)}",
+          "text": "她没说话，先把手里的布放下。「十二只……他箍了一冬天。」她低下头，「我跟他说过，过冬要腌肉。」隔了一会儿，她才补了一句，「他那人，不会问我为什么。」"
+        }
+      ]
+    },
+    {
+      "id": "a7_lu_says_greta_leaving",
+      "who": "char:lu",
+      "block": "loc:market_west",
+      "when": {
+        "heard": "{ask: leaving(char:greta)}"
+      },
+      "then": [
+        {
+          "say": "{tell: leaving(char:greta)}",
+          "text": "「你也看出来了。」卢婶往肉铺那边瞟了一眼，「她收了罗普两枚定钱，说好三枚把猪给他。铺子租到年底，她不等了。」她把布卷紧，「她跟我说过，往南边投亲。我说南边也在下雨。」"
+        }
+      ]
+    }
+  ],
+  "events": [
+    {
+      "id": "a7_cart_comes_for_the_pig",
+      "character": "char:rop",
+      "block": "branch:pig_barrels",
+      "at": 26,
+      "if": [
+        {
+          "not": {
+            "or": [
+              {
+                "fact": "pig_hauled_away"
+              },
+              {
+                "fact": "pig_kept"
+              }
+            ]
+          }
+        }
+      ],
+      "then": [
+        {
+          "now": "pig_hauled_away"
+        },
+        {
+          "move": "item:pig",
+          "to": "loc:market_east"
+        }
+      ],
+      "text": "罗普的板车停在肉铺门口。一个人从车上下来，把猪从后栏里赶出来，猪不肯走，绳子绷得笔直。格蕾塔站在门口，手在围裙上擦了一下，没有出来看。",
+      "text_at": "loc:market_butcher"
+    },
+    {
+      "id": "a7_greta_leaves_the_market",
+      "character": "char:greta",
+      "block": "char:greta",
+      "at": 38,
+      "if": [
+        {
+          "fact": "pig_hauled_away"
+        },
+        {
+          "not": {
+            "fact": "pig_kept"
+          }
+        },
+        {
+          "not": {
+            "fact": "greta_left"
+          }
+        }
+      ],
+      "then": [
+        {
+          "now": "greta_left"
+        }
+      ],
+      "text": "肉铺的门从里头拴上了。门缝里透不出光。门口的石阶上放着一卷麻绳，是捆过箱子的那种。",
+      "text_at": "loc:market_butcher"
+    },
+    {
+      "id": "a7_ende_asks_about_the_barrels",
+      "character": "char:ende",
+      "block": "char:ende",
+      "at": 34,
+      "if": [
+        {
+          "not": {
+            "or": [
+              {
+                "fact": "greta_left"
+              },
+              {
+                "fact": "pig_kept"
+              },
+              {
+                "fact": "ende_visits_done"
+              }
+            ]
+          }
+        }
+      ],
+      "then": [
+        {
+          "now": "ende_visits_done"
+        },
+        {
+          "move": "char:ende",
+          "to": "loc:market_butcher"
+        }
+      ],
+      "text": "恩德把铺子的门掩上，从门后拿了件旧蓑衣披上，往街上去了。",
+      "text_at": "loc:cooper"
+    },
+    {
+      "id": "a7_ende_comes_back",
+      "character": "char:ende",
+      "block": "char:ende",
+      "at": 42,
+      "if": [
+        {
+          "fact": "ende_visits_done"
+        },
+        {
+          "not": {
+            "fact": "ende_back"
+          }
+        }
+      ],
+      "then": [
+        {
+          "now": "ende_back"
+        },
+        {
+          "move": "char:ende",
+          "to": "loc:cooper"
+        }
+      ],
+      "text": "恩德在肉铺门口站了一会儿，没有敲门，转身往回走。蓑衣上的水一路滴到街心。",
+      "text_at": "loc:market_butcher"
+    },
+    {
+      "id": "a7_market_night_falls",
+      "character": "player",
+      "block": "branch:pig_barrels",
+      "at": 15,
+      "every": 24,
+      "if": [],
+      "then": [
+        {
+          "now": "market_night"
+        }
+      ],
+      "text": "市集上的灯一盏一盏亮起来。摊子都收了雨布，绳头在风里打桩。",
+      "text_at": "loc:market_west"
+    },
+    {
+      "id": "a7_market_day_breaks",
+      "character": "player",
+      "block": "branch:pig_barrels",
+      "at": 26,
+      "every": 24,
+      "if": [],
+      "then": [
+        {
+          "now": "not market_night"
+        }
+      ],
+      "text": "市集上又有了动静：雨布一块一块掀开，摊主们回来了，有人在棚子底下支起桌板，水从布角上滴下来。",
+      "text_at": "loc:market_west"
+    },
+    {
+      "id": "a7_cart_leaves_the_market",
+      "character": "char:rop",
+      "block": "branch:pig_barrels",
+      "at": 48,
+      "if": [
+        {
+          "fact": "pig_hauled_away"
+        },
+        {
+          "not": {
+            "fact": "pig_kept"
+          }
+        },
+        {
+          "not": {
+            "fact": "cart_gone"
+          }
+        }
+      ],
+      "then": [
+        {
+          "now": "cart_gone"
+        }
+      ],
+      "text": "罗普把板车从巷口赶出去，车轱辘在泥里碾出两道沟，很快让雨填平。",
+      "text_at": "loc:market_east"
+    },
+    {
+      "id": "a7_tim_counts_the_gate",
+      "character": "char:tim",
+      "block": "loc:market_fountain",
+      "at": 46,
+      "if": [
+        {
+          "not": {
+            "fact": "tim_counting"
+          }
+        }
+      ],
+      "then": [
+        {
+          "now": "tim_counting"
+        }
+      ],
+      "text": "提姆蹲在池子边，手指头一个一个点着城门方向回来的人，嘴里念念有词。",
+      "text_at": "loc:market_fountain"
+    }
+  ],
+  "blocks": [
+    {
+      "id": "branch:pig_barrels",
+      "kind": "branch",
+      "title": "一头猪，十二只桶",
+      "closures": [
+        {
+          "id": "pig_hauled_away",
+          "fact": "pig_hauled_away"
+        },
+        {
+          "id": "pig_kept",
+          "fact": "pig_kept"
+        }
+      ]
+    },
+    {
+      "id": "char:greta",
+      "kind": "character",
+      "title": "屠户格蕾塔：定钱已经花在车钱上"
+    },
+    {
+      "id": "char:ende",
+      "kind": "character",
+      "title": "箍桶匠恩德：十二只桶等着装东西"
+    },
+    {
+      "id": "char:rop",
+      "kind": "character",
+      "title": "旧货罗普：三枚买进，七枚卖出"
+    },
+    {
+      "id": "loc:market_west",
+      "kind": "place",
+      "title": "市集西头：收了半边的布摊"
+    },
+    {
+      "id": "loc:market_butcher",
+      "kind": "place",
+      "title": "肉铺：空了一半的钩子"
+    },
+    {
+      "id": "loc:market_east",
+      "kind": "place",
+      "title": "市集东头：旧货摊与板车"
+    },
+    {
+      "id": "loc:cooper",
+      "kind": "place",
+      "title": "箍桶铺：几十只空桶"
+    },
+    {
+      "id": "loc:market_fountain",
+      "kind": "place",
+      "title": "广场喷泉：池底没人捞的铜板"
+    },
+    {
+      "id": "char:tim",
+      "kind": "character",
+      "title": "提姆：池子边数城门的孩子"
+    }
+  ]
+}

@@ -1,0 +1,311 @@
+{
+  "owner": "a12",
+  "menus": [
+    {
+      "id": "menu:barrow_whistle",
+      "block": "branch:barrow_whistle",
+      "options": [
+        {
+          "id": "look_whistle",
+          "label": "看土堆边上那截东西",
+          "shown_when": {
+            "not": {
+              "fact": "whistle_seen"
+            }
+          },
+          "changes": [
+            {
+              "now": "whistle_seen"
+            }
+          ],
+          "text": "土堆边上插着一小截东西，露出来两指宽，颜色和土差不了多少。你把它周围的土拨开一点：是一截骨头，一头被削平了，削平的那头中间钻了个孔。孔边那一圈磨得发亮，亮得不像是新磨的。它不是插在这儿给人看的——是插在这儿被风吹，或者被谁吹过很多回。"
+        },
+        {
+          "id": "take_whistle",
+          "label": "把它从土里拔出来",
+          "shown_when": {
+            "and": [
+              {
+                "fact": "whistle_seen"
+              },
+              {
+                "not": {
+                  "fact": "whistle_taken"
+                }
+              },
+              {
+                "not": {
+                  "fact": "whistle_blown_in_ground"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "give": "item:barrow_whistle",
+              "to": "player"
+            },
+            {
+              "now": "whistle_taken"
+            }
+          ],
+          "text": "你捏着露出来的那一头，左右晃了两下，它才松。拔出来比看上去长，小指那么长，另一头是空的。孔里塞着一点土，你把它在裤子上磕了两下，磕出来一小截干透的草茎。"
+        },
+        {
+          "id": "blow_it",
+          "label": "对着孔吹一下",
+          "shown_when": {
+            "and": [
+              {
+                "has": "item:barrow_whistle",
+                "of": "player"
+              },
+              {
+                "not": {
+                  "fact": "whistle_blown"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "now": "whistle_blown"
+            }
+          ],
+          "text": "你把削平的那头贴在嘴唇上，吹了一口气。出来的不是调子，是一声很窄的响，像有人从很远的地方往回喊了半声，到半路就断了。风从坡上下来，草伏下去一片，又立起来。四下里再没有别的动静。"
+        },
+        {
+          "id": "blow_it_again",
+          "label": "再对着孔吹一次",
+          "shown_when": {
+            "and": [
+              {
+                "has": "item:barrow_whistle",
+                "of": "player"
+              },
+              {
+                "fact": "whistle_blown"
+              },
+              {
+                "not": {
+                  "fact": "whistle_quiet"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "now": "whistle_quiet"
+            }
+          ],
+          "text": "你又吹了一次。什么也没有。不是堵住了——孔是通的，你能看见土从另一头掉出去。你换了个角度，屏住气，再吹。还是没有。像是这一截东西已经把该应的都应完了，而你来得太晚，或者来得正好。"
+        },
+        {
+          "id": "blow_left_in_ground",
+          "label": "不拔出来，就着插着的地方吹",
+          "shown_when": {
+            "and": [
+              {
+                "fact": "whistle_seen"
+              },
+              {
+                "not": {
+                  "fact": "whistle_taken"
+                }
+              },
+              {
+                "not": {
+                  "fact": "whistle_blown_in_ground"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "now": "whistle_blown_in_ground"
+            }
+          ],
+          "text": "你蹲下去，把孔对着自己，吹了一口气。土把下半截声音吃掉了，只剩一点很闷的响——不像哨子，像土里有什么东西翻了个身。你等了一会儿再吹，还是那一声，连长短都一样。"
+        },
+        {
+          "id": "blow_left_till_quiet",
+          "label": "蹲着再吹，一直吹到它不应",
+          "shown_when": {
+            "and": [
+              {
+                "fact": "whistle_blown_in_ground"
+              },
+              {
+                "not": {
+                  "fact": "whistle_quiet_ground"
+                }
+              },
+              {
+                "not": {
+                  "fact": "whistle_taken"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "now": "whistle_quiet_ground"
+            }
+          ],
+          "text": "你又蹲下去吹。土里那一声没有来。你换了好几个角度，脸都贴到地上了，还是没有。你又试着把耳朵贴上去——土是土的动静，草是草的动静。刚才应你的那个东西，现在不在这儿了。"
+        },
+        {
+          "id": "put_it_back",
+          "label": "把它插回原来的土里",
+          "shown_when": {
+            "and": [
+              {
+                "has": "item:barrow_whistle",
+                "of": "player"
+              },
+              {
+                "not": {
+                  "fact": "whistle_back"
+                }
+              },
+              {
+                "not": {
+                  "fact": "whistle_blown"
+                }
+              },
+              {
+                "not": {
+                  "fact": "whistle_blown_in_ground"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "give": "item:barrow_whistle",
+              "to": null
+            },
+            {
+              "now": "whistle_back"
+            }
+          ],
+          "text": "你把它插回原来的位置，按进去，按到露出两指宽，跟刚才一样。你退开两步回头看：那一小截东西还是不起眼，风从坡上下来，它没有响。"
+        },
+        {
+          "id": "put_it_back_after",
+          "label": "把它插回原来的土里",
+          "shown_when": {
+            "and": [
+              {
+                "has": "item:barrow_whistle",
+                "of": "player"
+              },
+              {
+                "not": {
+                  "fact": "whistle_back"
+                }
+              },
+              {
+                "or": [
+                  {
+                    "fact": "whistle_blown"
+                  },
+                  {
+                    "fact": "whistle_quiet"
+                  }
+                ]
+              }
+            ]
+          },
+          "changes": [
+            {
+              "give": "item:barrow_whistle",
+              "to": null
+            },
+            {
+              "now": "whistle_back"
+            }
+          ],
+          "text": "你把它插回原来的位置，按进去，按到露出两指宽，跟刚才一样。你退开两步回头看：那一小截东西还是不起眼。风从坡上下来，它没有再响——你刚才听见的那一声，现在只剩你一个人记着了。"
+        },
+        {
+          "id": "listen_after",
+          "label": "在坡上等一会儿，听还有没有第二声",
+          "shown_when": {
+            "and": [
+              {
+                "fact": "whistle_blown"
+              },
+              {
+                "not": {
+                  "fact": "whistle_listened"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "now": "whistle_listened"
+            }
+          ],
+          "text": "你站着等。草一直动，天一直是那个灰。没有第二声。你等到觉得再站下去就是自己跟自己耗着，才走。"
+        },
+        {
+          "id": "stand_again",
+          "label": "再站一会儿，看一眼那一排土堆",
+          "shown_when": {
+            "not": {
+              "fact": "whistle_stood_twice"
+            }
+          },
+          "changes": [
+            {
+              "now": "whistle_stood_twice"
+            }
+          ],
+          "text": "你往回走之前又回头看了一眼。土堆一个挨一个，最近的那几个塌了半截，草从缺口里长出来。风把草压倒一片，又立起来，来回都是那个方向。"
+        },
+        {
+          "id": "stand_still",
+          "label": "在坡上站着，等这阵风过去",
+          "changes": [],
+          "text": "天色比刚才沉了一点。风还是从坡上下来，草还是那样倒下去又立起来。土堆边上那截东西露出来的两指宽，跟谁没来过的时候一样。"
+        }
+      ]
+    }
+  ],
+  "names": [
+    {
+      "id": "item:barrow_whistle",
+      "label": "一截骨哨"
+    }
+  ],
+  "entities": [
+    {
+      "id": "item:barrow_whistle",
+      "name": "一截骨哨",
+      "at": "loc:barrow",
+      "menu": "menu:barrow_whistle",
+      "openLabel": "看土堆边上那截骨哨",
+      "goLabel": "去荒丘看土堆边上那截骨哨"
+    }
+  ],
+  "blocks": [
+    {
+      "id": "branch:barrow_whistle",
+      "kind": "branch",
+      "owner": "a12",
+      "title": "荒丘上那截骨哨：吹与不吹",
+      "closures": [
+        {
+          "id": "whistle_quiet",
+          "fact": "whistle_quiet"
+        },
+        {
+          "id": "whistle_quiet_ground",
+          "fact": "whistle_quiet_ground"
+        }
+      ]
+    }
+  ]
+}

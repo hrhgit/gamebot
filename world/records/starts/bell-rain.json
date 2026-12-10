@@ -1,0 +1,177 @@
+{
+  "name": "钟楼：雨停以后，他一个人把钟敲了半日",
+  "why": "【过程型】只证过程中一屏，不证收场：雨停以后走到钟楼，他会主动说一版雨停的话——rain_stopped 与 bell_rain_told 成立、只说一次（A 类：末步是 go:）。56 步里前 40 步是借 a1 的还戒指流程带出 rain_stopped（16 次 check_moon），那不证钟楼的任何事，只是把它先凑出来；钟楼那 16 步才是本条的主体。",
+  "author": "a17",
+  "seed": 1,
+  "actions": [
+    {
+      "choice": "go:loc:liudu_ferry"
+    },
+    {
+      "choice": "open:char:grimm"
+    },
+    {
+      "choice": "back"
+    },
+    {
+      "choice": "go:loc:liudu_forge"
+    },
+    {
+      "choice": "open:char:alma"
+    },
+    {
+      "choice": "pull_bellows"
+    },
+    {
+      "choice": "back"
+    },
+    {
+      "choice": "go:loc:liudu_ferry"
+    },
+    {
+      "choice": "open:char:grimm"
+    },
+    {
+      "choice": "hoop"
+    },
+    {
+      "choice": "cross"
+    },
+    {
+      "choice": "way_lake_east"
+    },
+    {
+      "choice": "go:loc:lake_flat"
+    },
+    {
+      "choice": "open:loc:lake_flat"
+    },
+    {
+      "choice": "look_flat"
+    },
+    {
+      "choice": "back"
+    },
+    {
+      "choice": "go:loc:lake_hut"
+    },
+    {
+      "choice": "open:char:laoya"
+    },
+    {
+      "choice": "talk"
+    },
+    {
+      "choice": "ask_undo_lake"
+    },
+    {
+      "choice": "back"
+    },
+    {
+      "choice": "back"
+    },
+    {
+      "choice": "open:item:ring"
+    },
+    {
+      "choice": "take_ring"
+    },
+    {
+      "choice": "back"
+    },
+    {
+      "choice": "go:loc:lake_flat"
+    },
+    {
+      "choice": "open:loc:lake_flat"
+    },
+    {
+      "choice": "the_last_night"
+    },
+    {
+      "choice": "check_moon"
+    },
+    {
+      "choice": "check_moon"
+    },
+    {
+      "choice": "check_moon"
+    },
+    {
+      "choice": "check_moon"
+    },
+    {
+      "choice": "check_moon"
+    },
+    {
+      "choice": "check_moon"
+    },
+    {
+      "choice": "check_moon"
+    },
+    {
+      "choice": "check_moon"
+    },
+    {
+      "choice": "check_moon"
+    },
+    {
+      "choice": "check_moon"
+    },
+    {
+      "choice": "check_moon"
+    },
+    {
+      "choice": "check_moon"
+    },
+    {
+      "choice": "check_moon"
+    },
+    {
+      "choice": "check_moon"
+    },
+    {
+      "choice": "check_moon"
+    },
+    {
+      "choice": "check_moon"
+    },
+    {
+      "choice": "return_ring"
+    },
+    {
+      "choice": "do_return"
+    },
+    {
+      "choice": "go:loc:lake_north"
+    },
+    {
+      "choice": "way_lake_west"
+    },
+    {
+      "choice": "go:loc:road_north"
+    },
+    {
+      "choice": "go:loc:caravan_camp"
+    },
+    {
+      "choice": "go:loc:stone_bridge"
+    },
+    {
+      "choice": "go:loc:silver_gate"
+    },
+    {
+      "choice": "go:loc:west_road"
+    },
+    {
+      "choice": "go:loc:silver_gate"
+    },
+    {
+      "choice": "go:loc:big_chapel"
+    },
+    {
+      "choice": "go:loc:chapel_bell"
+    }
+  ],
+  "expect": "rain_stopped 与 bell_rain_told 成立；上钟楼时他主动说一版雨停的话，且只说一次。"
+}

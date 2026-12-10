@@ -1,5 +1,5 @@
 /*
- * 预检冻结快照、核对公开走法，并为支线验收和裁定提供只读工作区。
+ * 预检冻结快照、核对公开走法，接收支线验收笔记和裁定。
  */
 import type { Context } from '@deepseek-ai/cordis'
 import { mkdir, readFile, writeFile } from 'node:fs/promises'
@@ -9,7 +9,8 @@ import type { createFallback } from '../team/fallback.ts'
 import type { PoolModel } from '../team/pool.ts'
 import { BranchPreflightUnavailable, isRequired } from '../team/branch_review.ts'
 import { atMain, parseHard, parseResolutions, readerVerdict } from '../team/reader_verdict.ts'
-import { runFreeReader } from './free_reader.ts'
+import type { WorldWorkspace } from './review_workspaces.ts'
+import { runFreeReader, saveReaderNotes } from './free_reader.ts'
 import { validPrecedent } from '../team/precedents.ts'
 import { runReviewKit, type RouteCheck, type RouteInput } from './review_kit.ts'
 
@@ -77,14 +78,14 @@ export const verifyRoutes = (ctx: Context, world: string, scratch: string, route
 
 export async function runBranchReviewer(
   ctx: Context, request: BranchReviewRequest, primary: PoolModel, defaultEffort: string,
-  fallback: ReturnType<typeof createFallback>, executor?: import('@deepseek-ai/dsh-tools').ToolExecutor,
+  fallback: ReturnType<typeof createFallback>, workspace: WorldWorkspace, executor?: import('@deepseek-ai/dsh-tools').ToolExecutor,
 ): Promise<void> {
   const { dir, signal } = request, world = worldOf(request)
   const context = join(dir, 'review.json')
   const pack = JSON.parse(await readFile(context, 'utf8')) as Preparation
   let submitted = false
   await runFreeReader(ctx, {
-    ...request, world, context, title: request.sessionTitle, executor, tell: request.tell, retain: request.contact,
+    ...request, workspace, world, context, title: request.sessionTitle, executor, tell: request.tell, retain: request.contact,
     prompt: pack.meaningful === false ? request.prompt + '\n' + effectPrompt : request.prompt,
     async finish(answer, toolSignal) {
       if (submitted) {
@@ -100,6 +101,7 @@ export async function runBranchReviewer(
           verify: routes => verifyRoutes(ctx, world, join(dir, 'scratch'), routes, toolSignal),
       })
       await writeFile(join(dir, 'verdict.json'), JSON.stringify(verdict, null, 2), { signal: toolSignal })
+      saveReaderNotes(ctx, request.notes, answer.notes)
       submitted = true
       return '已提交验收结论。'
     },
@@ -107,14 +109,14 @@ export async function runBranchReviewer(
 }
 
 export async function runBranchArbiter(
-  ctx: Context, request: BranchReviewRequest, model: PoolModel, executor?: import('@deepseek-ai/dsh-tools').ToolExecutor,
+  ctx: Context, request: BranchReviewRequest, model: PoolModel, workspace: WorldWorkspace, executor?: import('@deepseek-ai/dsh-tools').ToolExecutor,
 ): Promise<void> {
   const world = request.worldDir ?? join(dirname(request.dir), 'world')
   const scratch = join(request.dir, 'scratch')
   const context = join(dirname(request.dir), 'review.json')
   const pack = await readFile(context, 'utf8').then(text => JSON.parse(text) as Preparation).catch(() => ({} as Preparation))
   await runFreeReader(ctx, {
-    ...request, world, context, title: request.memberDispute ? '成员争执裁定' : '支线裁定', executor,
+    ...request, workspace, world, context, title: request.memberDispute ? '成员争执裁定' : '支线裁定', executor,
     async finish({ text, ruling, resolved = [], hard = [], precedent }, signal) {
       if (!['pass', 'trim', 'hard'].includes(ruling ?? '') || !text.trim()) return '请填写 ruling 和裁定理由。'
       const record: unknown = precedent ? JSON.parse(precedent) : undefined

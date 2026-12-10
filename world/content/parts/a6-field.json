@@ -1,0 +1,4451 @@
+{
+  "owner": "a6",
+  "blocks": [
+    {
+      "id": "branch:west_field",
+      "kind": "branch",
+      "owner": "a6",
+      "title": "西野那块没种成的田：一袋明年种粮",
+      "closures": [
+        {
+          "id": "paid",
+          "fact": "seed_kept"
+        },
+        {
+          "id": "handed",
+          "fact": "seed_sold"
+        },
+        {
+          "id": "buried",
+          "fact": "seed_hidden"
+        },
+        {
+          "id": "taken",
+          "fact": "seed_taken"
+        }
+      ]
+    },
+    {
+      "id": "char:lao_jian",
+      "kind": "character",
+      "owner": "a6",
+      "title": "佃户老简：留给明年的一袋种粮"
+    },
+    {
+      "id": "loc:west_field",
+      "kind": "place",
+      "owner": "a6",
+      "title": "柳渡·西野：没种成的田与穿好衣裳的稻草人"
+    }
+  ],
+  "places": [
+    {
+      "id": "loc:west_field",
+      "name": "柳渡·西野",
+      "area": "柳渡·西野",
+      "menu": "menu:west_field",
+      "block": "loc:west_field"
+    }
+  ],
+  "ways": [
+    {
+      "from": "loc:liudu_gate",
+      "to": "loc:west_field",
+      "dir": "west",
+      "how": "walk",
+      "length": 2,
+      "label": "往西野去",
+      "text": "从村口往西，土路先经过两畦菜地，再往里去就没有篱笆了。翻起来的土被雨泡出一层薄壳，踩上去软，底下还是硬的。田当中立着一个稻草人，穿的是件靛蓝短褂。田尽头有个窝棚，门开着，门口一块石头。"
+    },
+    {
+      "from": "loc:west_field",
+      "to": "loc:liudu_gate",
+      "dir": "east",
+      "how": "walk",
+      "length": 2,
+      "label": "回村里去",
+      "text": "你沿着田埂走回土路。背后那件靛蓝的袖子还在动，风停了才停。"
+    }
+  ],
+  "entities": [
+    {
+      "id": "char:lao_jian",
+      "name": "佃户老简",
+      "at": "loc:west_field",
+      "menu": "menu:lao_jian",
+      "block": "char:lao_jian",
+      "traits": [
+        "farmer"
+      ]
+    },
+    {
+      "id": "item:seed_sack",
+      "name": "一袋种粮",
+      "at": "loc:west_field",
+      "menu": "menu:seed_sack",
+      "block": "branch:west_field",
+      "openLabel": "看那只麻袋"
+    }
+  ],
+  "menus": [
+    {
+      "id": "menu:west_field",
+      "block": "loc:west_field",
+      "options": [
+        {
+          "id": "see_west_field",
+          "label": "看这块田",
+          "shown_when": {
+            "and": [
+              {
+                "not": {
+                  "fact": "west_field_seen"
+                }
+              },
+              {
+                "not": {
+                  "fact": "rain_stopped"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "now": "west_field_seen"
+            }
+          ],
+          "text": "田是空的。垄沟翻过一半就停了，翻过来的土堆在一边，让雨泡成一层薄壳。断了的篱笆往一边倒，桩子还立在土里。田当中立着一个稻草人，穿的是件半新的靛蓝短褂，袖子挽过，肩头被人一遍遍拍平了。再往那头，田尽头立着一块石碑，是从谁家矮墙上拆下来的。"
+        },
+        {
+          "id": "see_west_field_dry",
+          "label": "看这块田",
+          "shown_when": {
+            "and": [
+              {
+                "not": {
+                  "fact": "west_field_seen"
+                }
+              },
+              {
+                "fact": "rain_stopped"
+              }
+            ]
+          },
+          "changes": [
+            {
+              "now": "west_field_seen"
+            }
+          ],
+          "text": "田是空的。垄沟翻过一半就停了，翻过来的土堆在一边，那层被雨泡出来的薄壳已经在裂——裂纹是一小片一小片的，踩上去会碎成块，底下还是湿的。\n断了的篱笆往一边倒，桩子还立在土里。田当中立着那个稻草人，穿的还是那件靛蓝短褂，袖子挽过，肩头被拍平过。太阳出来以后，那件衣裳大概会干得快些。\n再往那头，田尽头那块石碑还立着。碑面上有一道水痕，从顶上下来，停在「先妣」两个字的当中——那是这四十天里积的，还没干。"
+        },
+        {
+          "id": "look_the_scarecrow",
+          "label": "走到稻草人跟前",
+          "shown_when": {
+            "not": {
+              "fact": "scarecrow_seen"
+            }
+          },
+          "changes": [
+            {
+              "now": "scarecrow_seen"
+            }
+          ],
+          "text": "衣裳是真的衣裳，不是破布。领口用麻绳系过，系得很整；草从袖口露出来一点，被塞回去了。短褂前襟上有一块洗不掉的东西，像是油。稻草人站的这个位置，正好是把人从田头看过去的第一眼。风一过，袖子先动，草才动。"
+        },
+        {
+          "id": "untie_the_scarecrow",
+          "label": "把稻草人领口那根麻绳解开",
+          "shown_when": {
+            "and": [
+              {
+                "fact": "scarecrow_seen"
+              },
+              {
+                "not": {
+                  "fact": "scarecrow_untied"
+                }
+              },
+              {
+                "not": {
+                  "or": [
+                    {
+                      "fact": "seed_hidden"
+                    },
+                    {
+                      "fact": "seed_taken"
+                    },
+                    {
+                      "fact": "seed_sold"
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "now": "scarecrow_untied"
+            }
+          ],
+          "text": "绳结打得很死，指甲抠进去才松开一点。解开的时候草从领口往外冒了一截，你把它按回去。\n衣裳是两件套着的：外头那件短褂，里头还有一件，领子已经磨掉了，看不出原来的颜色。里外两件都往草里塞着，塞得紧，不让风灌进去。\n把绳重新系上的时候，系不到原来那么整。你系完退开一步看，草人的肩膀还是原先那个斜度——倒是衣裳底下那件露了个边，翻不出来，也塞不回去。"
+        },
+        {
+          "id": "look_the_stone",
+          "label": "看田尽头那块碑",
+          "shown_when": {
+            "not": {
+              "fact": "west_stone_seen"
+            }
+          },
+          "changes": [
+            {
+              "now": "west_stone_seen"
+            }
+          ],
+          "text": "碑是从矮墙上拆下来的，背面还留着砌过的白灰。正面刻着字，认得出「先妣」两个字，底下的名字被磨得只剩一个偏旁。碑前没有香灰，只有一小块被坐平的草。"
+        },
+        {
+          "id": "look_the_stone_again",
+          "label": "再看那块碑一眼",
+          "shown_when": {
+            "and": [
+              {
+                "fact": "jian_stone_known"
+              },
+              {
+                "not": {
+                  "fact": "west_stone_seen_again"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "now": "west_stone_seen_again"
+            }
+          ],
+          "text": "你走回碑前。现在知道那个磨掉的地方是他用手指按住过的，看的时候就不一样了：那块光滑的地方不大，正好是一只手能按住的宽度，边缘比中间更亮——按了很多年，边才会先亮起来。\n「先妣」。底下那个偏旁是「女」。\n碑前那一小块被坐平的草，你刚才以为是放香的。现在看，是坐出来的。"
+        },
+        {
+          "id": "look_the_field",
+          "label": "再往田里看一眼",
+          "shown_when": {
+            "and": [
+              {
+                "not": {
+                  "fact": "seed_taken"
+                }
+              },
+              {
+                "not": {
+                  "fact": "rain_stopped"
+                }
+              }
+            ]
+          },
+          "text": "田是空的。垄沟翻过一半就停了，翻过来的土让雨泡成一层薄壳。田当中那个稻草人还在，袖子被风掀起来，又落下。",
+          "changes": []
+        },
+        {
+          "id": "look_the_field_dry",
+          "label": "看田里",
+          "shown_when": {
+            "and": [
+              {
+                "not": {
+                  "fact": "seed_taken"
+                }
+              },
+              {
+                "fact": "rain_stopped"
+              }
+            ]
+          },
+          "changes": [],
+          "text": "田是空的。垄沟翻过一半就停了，翻过来的土上那层薄壳在裂，裂纹细而密。田当中那个稻草人还在，袖子被风掀起来，又落下——风比下雨那几天干，掀得也轻。\n你踩了一脚，土壳碎了，底下还是湿的。四十天的雨，太阳一时半会儿晒不透。"
+        },
+        {
+          "id": "look_the_field_taken",
+          "label": "再往田里看一眼",
+          "shown_when": {
+            "fact": "seed_taken"
+          },
+          "text": "田当中有两道车辙，从村道上切进来，停了一下，又掉头出去——拐弯的地方泥被踢得最烂，一路拖到篱笆缺口。\n车轮没往田埂里去，也没轧过旁边那几家的地界；除这两道，田里再没有别的印子。\n门槛上坐着老简，手里端着一只空碗。他没抬头：「车走了。」",
+          "changes": []
+        },
+        {
+          "id": "knead_the_soil",
+          "label": "蹲下去捏一把土",
+          "check": {
+            "attribute": "wits",
+            "difficulty": 8
+          },
+          "outcomes": {
+            "success": {
+              "label": "捏开了",
+              "text": "一捏就散，散下去比留在手心里的多。土是凉的，手心是热的，散的时候手心有点痒。垄沟翻到的那一层底下，还是松的。",
+              "changes": [
+                {
+                  "now": "soil_loose"
+                }
+              ]
+            },
+            "partial": {
+              "label": "只捏开一层",
+              "text": "表面那层给雨泡软了，一捏就碎；再往下一寸就顶住，指头压不进去。明年开春，得先翻两遍。",
+              "changes": [
+                {
+                  "now": "soil_tight_below"
+                }
+              ]
+            },
+            "failure": {
+              "label": "捏不开",
+              "text": "捏了半天只捏下来一层薄壳。指甲缝里塞满土，搓也不掉。他把这地翻了一半就不翻了，不是懒——是翻不动。",
+              "changes": [
+                {
+                  "now": "soil_hard_pan"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "id": "look_the_road_before",
+          "label": "看村道上的车辙",
+          "shown_when": {
+            "not": {
+              "fact": "road_looked_before"
+            }
+          },
+          "changes": [
+            {
+              "now": "road_looked_before"
+            }
+          ],
+          "text": "路上还没有车辙。\n土是软的，昨夜的潮气还在上头。\n老简站在田埂上，往村道的方向看了一眼。\n「还没来。」他说。\n他抬脚把路边的土踢平了一处。\n「踢平了，看着干净。」他说，「车来的时候，我看得见新印子。」"
+        },
+        {
+          "id": "walk_the_field",
+          "label": "走，走到田里",
+          "shown_when": {
+            "and": [
+              {
+                "fact": "road_looked_before"
+              },
+              {
+                "not": {
+                  "fact": "walked_the_field"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "now": "walked_the_field"
+            }
+          ],
+          "text": "他蹲下去，把土从指缝里漏下去。\n「今年地里的麦子，是我的。」他说。\n「一垄一垄，我翻了三十二年。」"
+        }
+      ]
+    },
+    {
+      "id": "menu:lao_jian",
+      "block": "char:lao_jian",
+      "options": [
+        {
+          "id": "grp_field_rent",
+          "label": "问他这块田和今年的租",
+          "menu": "menu:lao_jian_field",
+          "options": [
+            {
+              "id": "ask_this_year",
+              "label": "问他今年怎么没种",
+              "shown_when": {
+                "not": {
+                  "fact": "jian_this_year_known"
+                }
+              },
+              "changes": [
+                {
+                  "now": "jian_this_year_known"
+                }
+              ],
+              "text": "「今年没种。」他说得很干脆，像是早说过很多遍。\n「开春那阵子天一直晴，等下雨，等到日子过了。后来补种了一回，出得稀，一垄里冒几棵。」他往田那头看了一眼，「再往后就不敢下种了——种下去出不来，连种子也搭进去。」\n他蹲下去抓了一把土，搓了搓，松开手：「去年那季是好的。去年收的我都留着，挑最好的留下。可谷子放陈了出不了芽，这我知道。」\n「知道归知道。」他站起来，拍了拍手上的土，「今年这一季，只能靠它。」"
+            },
+            {
+              "id": "ask_the_seed",
+              "label": "问他那袋种粮打算怎么办",
+              "shown_when": {
+                "and": [
+                  {
+                    "fact": "jian_this_year_known"
+                  },
+                  {
+                    "not": {
+                      "fact": "jian_seed_known"
+                    }
+                  },
+                  {
+                    "not": {
+                      "or": [
+                        {
+                          "fact": "seed_sold"
+                        },
+                        {
+                          "fact": "seed_hidden"
+                        },
+                        {
+                          "fact": "seed_taken"
+                        }
+                      ]
+                    }
+                  },
+                  {
+                    "not": {
+                      "fact": "seed_spilled"
+                    }
+                  },
+                  {
+                    "not": {
+                      "fact": "seed_gathered"
+                    }
+                  }
+                ]
+              },
+              "changes": [
+                {
+                  "now": "jian_seed_known"
+                }
+              ],
+              "text": "「留着。」他说，「一开春就下地。」他把手从腰上放下来，蹲到那袋种粮旁边，解开最上面那道绳，抓出一把给你看：谷粒都饱满，颜色发暗。「我跟我婆娘一粒一粒挑的，挑了三遍——那是我婆娘还在的时候。瘪的、虫咬过的，都拣出去了。」他把谷子倒回袋里，重新扎上，「今年冬天不好过。可卖了它，明年拿什么下地。」"
+            },
+            {
+              "id": "ask_when_they_ask",
+              "label": "问他：村里人问起那袋种粮你怎么答",
+              "shown_when": {
+                "and": [
+                  {
+                    "fact": "jian_rent_known"
+                  },
+                  {
+                    "not": {
+                      "fact": "jian_ask_answer_said"
+                    }
+                  }
+                ]
+              },
+              "changes": [
+                {
+                  "now": "jian_ask_answer_said"
+                }
+              ],
+              "text": "「村里会有人问起来。」他说。\n「问那袋种粮怎么了。」他说，「问的人不会问得那么直——他们会说，今年收成怎么样。」\n他把手插回袖口里。\n「那时候我怎么答？」\n他停了停。\n「要是保住了，我就说保住了。」他说，「要是没了，我就说没了。」\n「可要是他们追问一句，」他说，「我就答不上来了。」\n过了一会儿，他补了一句。\n「我最怕的不是没种上。」他说，「是别人问起的时候，我不知道该说哪个。」"
+            },
+            {
+              "id": "ask_the_seed_spilled",
+              "label": "问他那袋种粮还剩多少",
+              "shown_when": {
+                "and": [
+                  {
+                    "fact": "seed_spilled"
+                  },
+                  {
+                    "not": {
+                      "fact": "seed_gathered"
+                    }
+                  },
+                  {
+                    "not": {
+                      "fact": "jian_seed_known"
+                    }
+                  },
+                  {
+                    "not": {
+                      "or": [
+                        {
+                          "fact": "seed_sold"
+                        },
+                        {
+                          "fact": "seed_hidden"
+                        },
+                        {
+                          "fact": "seed_taken"
+                        }
+                      ]
+                    }
+                  }
+                ]
+              },
+              "changes": [
+                {
+                  "now": "jian_seed_known"
+                }
+              ],
+              "text": "「剩一半。」他蹲下去，把袋口拢起来看了一眼，没往里伸手，「底下那道口子早就有了，我没舍得换袋子。」他把袋口放下，「一半也够种两垄。明年少种两垄，就当我婆娘少挑了一遍。」"
+            },
+            {
+              "id": "ask_the_seed_gathered",
+              "label": "问他袋底那点还够不够",
+              "shown_when": {
+                "and": [
+                  {
+                    "fact": "seed_gathered"
+                  },
+                  {
+                    "not": {
+                      "fact": "jian_seed_known"
+                    }
+                  },
+                  {
+                    "not": {
+                      "or": [
+                        {
+                          "fact": "seed_sold"
+                        },
+                        {
+                          "fact": "seed_hidden"
+                        },
+                        {
+                          "fact": "seed_taken"
+                        }
+                      ]
+                    }
+                  }
+                ]
+              },
+              "changes": [
+                {
+                  "now": "jian_seed_known"
+                }
+              ],
+              "text": "「够种一垄。」他把袋子提起来掂了掂，又放下，「谷壳多，谷子少。撒出去的那些，捡回来就是这个分量。」他看了看田，「一垄也是种。少种一垄，我少挑一遍种，也少弯一天腰。」"
+            },
+            {
+              "id": "ask_the_rent",
+              "label": "问他东家那边怎么说",
+              "shown_when": {
+                "and": [
+                  {
+                    "fact": "jian_this_year_known"
+                  },
+                  {
+                    "not": {
+                      "fact": "jian_rent_known"
+                    }
+                  }
+                ]
+              },
+              "changes": [
+                {
+                  "now": "jian_rent_known"
+                }
+              ],
+              "text": "「东家秋天要来人。」他说，「今年说是不收钱，收种。要拿钱顶也行——两枚铜板顶一袋。铜板又不能下地。」他把袋口的绳头捻了捻，朝稻草人身上那件靛蓝短褂瞥了一眼，才慢慢松开，「他们倒算得清。我也算得清：交了这一袋，明年我拿什么下地。」"
+            },
+            {
+              "id": "idle_field",
+              "label": "看今年这块田",
+              "text": "垄沟翻了一半，翻起来的土上有一层薄壳，一脚踩下去，底下还是湿的。他站在旁边看着你的脚，什么也没说。",
+              "changes": [
+                {
+                  "add": "trust",
+                  "of": "char:lao_jian",
+                  "by": 1
+                },
+                {
+                  "now": "jian_idle_field_once"
+                }
+              ],
+              "shown_when": {
+                "and": [
+                  {
+                    "not": {
+                      "fact": "jian_idle_field_once"
+                    }
+                  },
+                  {
+                    "not": {
+                      "fact": "rain_stopped"
+                    }
+                  }
+                ]
+              }
+            },
+            {
+              "id": "idle_field_dry",
+              "label": "看他在垄上站着",
+              "shown_when": {
+                "and": [
+                  {
+                    "not": {
+                      "fact": "jian_idle_field_once"
+                    }
+                  },
+                  {
+                    "fact": "rain_stopped"
+                  }
+                ]
+              },
+              "changes": [
+                {
+                  "now": "jian_idle_field_once"
+                },
+                {
+                  "add": "trust",
+                  "of": "char:lao_jian",
+                  "by": 1
+                }
+              ],
+              "text": "垄沟翻了一半就停了，翻起来的土上那些土块已经被太阳晒出一层硬皮，一脚踩下去，硬皮碎了，底下还是湿的。\n他站在旁边看着你的脚，什么也没说。过了一会儿他弯腰，也用手抠了一块起来，掰开看里头。\n「晒三天。」他说，「三天以后才能踩。现在踩，它就板了。」"
+            },
+            {
+              "id": "walk_the_field",
+              "label": "顺着垄沟走到田那头",
+              "shown_when": {
+                "and": [
+                  {
+                    "fact": "jian_rent_known"
+                  },
+                  {
+                    "not": {
+                      "fact": "field_walked"
+                    }
+                  }
+                ]
+              },
+              "changes": [
+                {
+                  "now": "field_walked"
+                },
+                {
+                  "add": "trust",
+                  "of": "char:lao_jian",
+                  "by": 1
+                }
+              ],
+              "text": "你顺着没翻的那半边垄沟往西走。土是硬的，踩上去响。走到界石那儿回过身，老简还站在原处，没动，也没看你——他看的是田。\n这边地界挨着一道矮坡，坡上有几棵野树，枝子被人砍过，茬口发白。再往西，田就到头了，接着是别人的地，界石压在那儿，两头都没人动过。\n你走回来的时候，他把脚底下那块土踢平了。「界石没挪。」他说，「我爹那会儿在哪儿，现在还在哪儿。」"
+            },
+            {
+              "id": "idle_field_again",
+              "label": "看今年这块田",
+              "shown_when": {
+                "and": [
+                  {
+                    "fact": "jian_idle_field_once"
+                  },
+                  {
+                    "not": {
+                      "fact": "rain_stopped"
+                    }
+                  }
+                ]
+              },
+              "text": "垄沟翻了一半，翻起来的土让雨泡出一层薄壳，一脚踩下去，底下还是湿的。他站在旁边看着你的脚，什么也没说。\n他蹲下去，也拿脚在垄上踩了一下，踩完看那个印。「比早上硬了一点点。」他说，「也就是一点点。」",
+              "changes": [
+                {
+                  "add": "trust",
+                  "of": "char:lao_jian",
+                  "by": 1
+                }
+              ]
+            },
+            {
+              "id": "idle_field_dry_again",
+              "label": "再在垄上站一会儿",
+              "shown_when": {
+                "and": [
+                  {
+                    "fact": "jian_idle_field_once"
+                  },
+                  {
+                    "fact": "rain_stopped"
+                  }
+                ]
+              },
+              "changes": [],
+              "text": "垄沟翻了一半就停了，土上的硬皮一天比一天厚。\n他又拿脚在垄上踩了一下，踩完看那个印。「今天硬得多了。」他说，「昨天只是一点点。」\n他把踩出来的印抹平了。「雨要是不再来，这块地到开春就得重新翻一遍。翻一遍也不算白翻——翻过的土，冬天冻一冻，春天就酥了。」"
+            },
+            {
+              "id": "ask_about_soil_loose",
+              "label": "跟他说：我捏过这地里的土",
+              "shown_when": {
+                "and": [
+                  {
+                    "fact": "soil_loose"
+                  },
+                  {
+                    "not": {
+                      "fact": "soil_told_loose"
+                    }
+                  }
+                ]
+              },
+              "text": "「一捏就散。」他说，「散下去比留在手心里的多——那种土才叫能种。」\n他往田那头看了一眼：「今年这地不是不能种。是种了收不回来。一季的粮，得从开春撑到秋天，而秋天还隔着租、隔着东家、隔着路上那辆车。」\n他把手里的土搓掉：「你捏的是上头那层。上头这层年年翻，翻得动。翻不动的在下头。」",
+              "changes": [
+                {
+                  "now": "soil_told_loose"
+                }
+              ]
+            },
+            {
+              "id": "ask_about_soil_tight",
+              "label": "跟他说：我捏过这地里的土",
+              "shown_when": {
+                "and": [
+                  {
+                    "fact": "soil_tight_below"
+                  },
+                  {
+                    "not": {
+                      "fact": "soil_told_tight"
+                    }
+                  }
+                ]
+              },
+              "text": "「下头那寸顶住了。」他点点头，「年年都是这样。上头的给雨泡软，一捏就碎；再往下一寸，指头压不进去。」\n「明年开春得先翻两遍。头一遍破壳，第二遍才下得去种。翻一遍的，种下去的谷子都窝在壳上头，出不了芽——我头一年就是这么错的。」",
+              "changes": [
+                {
+                  "now": "soil_told_tight"
+                }
+              ]
+            },
+            {
+              "id": "ask_about_soil_pan",
+              "label": "跟他说：我捏过这地里的土",
+              "shown_when": {
+                "and": [
+                  {
+                    "fact": "soil_hard_pan"
+                  },
+                  {
+                    "not": {
+                      "fact": "soil_told_pan"
+                    }
+                  }
+                ]
+              },
+              "text": "「捏了半天，只捏下来一层薄壳。」他说，「这就是了。」\n他把锄头从墙边提起来，掂了掂，又靠回去：「这地翻了一半我就不翻了。不是懒。是翻不动。你再往下使力，锄头弹回来，弹得虎口发麻。」\n他看了看自己的手：「今年这一季，我本来就当它没种。」",
+              "changes": [
+                {
+                  "now": "soil_told_pan"
+                }
+              ]
+            },
+            {
+              "id": "watch_him_weed",
+              "label": "看他蹲下去拔草",
+              "shown_when": {
+                "fact": "jian_rent_known"
+              },
+              "changes": [],
+              "text": "他蹲下去，在垄沟边上拔草。不是一根一根拔，是一把一把掐——掐住一把，往上一提，根就出来了。\n拔了半垄，他停下来，把手里那把草抖了抖土，抖下来的土落回垄上。然后他把那把草扔到田埂外头，不是扔在垄里。\n接着他又蹲下去。膝盖响了一声。他没停。\n垄沟里剩下的草不多，都是矮的，贴着地长。他拔到那儿就停手了——不是没看见，是那些矮的不碍事，他不拔。\n他站起来的时候扶了一下腰。站起来以后，拍了两下手，把掌心的土拍掉。整个过程他一句话没说。"
+            },
+            {
+              "id": "ask_after_all_rent",
+              "label": "问他：这块田你都问遍了，还有什么没说",
+              "shown_when": {
+                "and": [
+                  {
+                    "fact": "jian_rent_known"
+                  },
+                  {
+                    "fact": "jian_idle_field_once"
+                  },
+                  {
+                    "not": {
+                      "or": [
+                        {
+                          "fact": "seed_kept"
+                        },
+                        {
+                          "fact": "seed_sold"
+                        },
+                        {
+                          "fact": "seed_hidden"
+                        },
+                        {
+                          "fact": "seed_taken"
+                        }
+                      ]
+                    }
+                  }
+                ]
+              },
+              "changes": [],
+              "text": "他把手在裤子上擦了擦。\n「有。」他说，「今年开春，我在东边地头刨出一块石头，没棱没角，圆的。我认得它——我爹活着的时候跟我说过，那是老坟的压石，谁家刨出来，谁家埋回去。」他顿了一下，「我埋了。可我没埋在原处——我埋到界石底下了。」\n他不再看你，看田。「要是地收回去，并地的人翻一遍，翻到那块石头，就知道这块地原来是谁家的。」"
+            },
+            {
+              "id": "ask_after_land_settled",
+              "label": "问他：那块压石，你埋的深浅有讲究吗",
+              "shown_when": {
+                "and": [
+                  {
+                    "fact": "jian_rent_known"
+                  },
+                  {
+                    "fact": "jian_idle_field_once"
+                  },
+                  {
+                    "or": [
+                      {
+                        "fact": "seed_kept"
+                      },
+                      {
+                        "fact": "seed_sold"
+                      },
+                      {
+                        "fact": "seed_hidden"
+                      },
+                      {
+                        "fact": "seed_taken"
+                      }
+                    ]
+                  },
+                  {
+                    "not": {
+                      "fact": "jian_stone_why_known"
+                    }
+                  }
+                ]
+              },
+              "changes": [],
+              "text": "「有。」他说，「压石不能平放。平放，翻地的人一犁就翻出来了。要斜着埋，斜四十五度，犁尖过去，从它边上滑。」\n他用脚在地上划了一道。「我埋的时候试了三回。第三回那个角度，我躺下去看过——从这个方向看，看不见它。」\n「可从东边那条垄看，看得见。」他说，「留一点。全藏了，那就不像话了。」"
+            },
+            {
+              "id": "ask_after_land_taken_back",
+              "label": "问他：并地的人来翻了，那压石怎么办",
+              "shown_when": {
+                "and": [
+                  {
+                    "fact": "jian_rent_known"
+                  },
+                  {
+                    "fact": "jian_idle_field_once"
+                  },
+                  {
+                    "fact": "jian_stone_why_known"
+                  }
+                ]
+              },
+              "changes": [],
+              "text": "「翻就翻吧。」他说，「斜着埋的，犁不一定带得出来。带出来了，他也就看一眼——他不认得那是压石，只当是块碍事的石头，扔到地头。」\n他想了想，又说：「扔到地头也好。地头也是这块地的地头。」"
+            },
+            {
+              "id": "ask_how_much_he_owes",
+              "label": "问他：你欠多少",
+              "shown_when": {
+                "and": [
+                  {
+                    "fact": "coins_from_said"
+                  },
+                  {
+                    "not": {
+                      "fact": "owes_said"
+                    }
+                  }
+                ]
+              },
+              "changes": [
+                {
+                  "now": "owes_said"
+                }
+              ],
+              "text": "「我欠东家的，不是两枚。」他说。\n「从前年欠起，一共六枚。」\n他把手在裤子上擦了擦。\n「今年要是再欠，就是八枚。」\n他停了停。\n「八枚，我这辈子还不清。」"
+            },
+            {
+              "id": "ask_when_the_cart_comes",
+              "label": "问他：车几时来",
+              "shown_when": {
+                "and": [
+                  {
+                    "fact": "jian_rent_known"
+                  },
+                  {
+                    "not": {
+                      "fact": "cart_day_said"
+                    }
+                  }
+                ]
+              },
+              "changes": [
+                {
+                  "now": "cart_day_said"
+                }
+              ],
+              "text": "「车几时来？」你问。\n「说不准。」他说。\n他把手在裤子上擦了擦。\n「前年是霜降后第三天。」他说，「去年是第五天。」\n他停了停。\n「今年大概也是这几天。」他说，「我天天在田埂上站着，就为这个。」"
+            },
+            {
+              "id": "ask_what_he_says_when_they_come",
+              "label": "问他：车来了你说什么",
+              "shown_when": {
+                "and": [
+                  {
+                    "fact": "cart_day_said"
+                  },
+                  {
+                    "not": {
+                      "fact": "cart_words_said"
+                    }
+                  }
+                ]
+              },
+              "changes": [
+                {
+                  "now": "cart_words_said"
+                }
+              ],
+              "text": "「车来了，你说什么？」你问。\n「不说。」他说。\n他停了停。\n「他们也不说。」\n「他们把袋子抬上车，我把手垂着。」他说，「两边都不说话。」\n「抬完了，他们上车。」\n「我站着。」他说，「等车拐过弯，我才走。」"
+            }
+          ]
+        },
+        {
+          "id": "grp_settle",
+          "label": "替他拿个主意：这袋种粮怎么办",
+          "menu": "menu:lao_jian_settle",
+          "options": [
+            {
+              "id": "pay_his_rent",
+              "label": "替他把今年的租钱垫上",
+              "shown_when": {
+                "and": [
+                  {
+                    "fact": "jian_rent_known"
+                  },
+                  {
+                    "not": {
+                      "or": [
+                        {
+                          "fact": "seed_kept"
+                        },
+                        {
+                          "fact": "seed_sold"
+                        },
+                        {
+                          "fact": "seed_hidden"
+                        },
+                        {
+                          "fact": "seed_taken"
+                        }
+                      ]
+                    }
+                  }
+                ]
+              },
+              "needs": {
+                "compare": "coins",
+                "of": "player",
+                "op": ">=",
+                "to": 2
+              },
+              "check": {
+                "attribute": "charm",
+                "difficulty": 6
+              },
+              "outcomes": {
+                "success": {
+                  "label": "他收下了",
+                  "changes": [
+                    {
+                      "now": "seed_kept"
+                    },
+                    {
+                      "add": "coins",
+                      "of": "player",
+                      "by": -2
+                    },
+                    {
+                      "add": "trust",
+                      "of": "char:lao_jian",
+                      "by": 2
+                    }
+                  ],
+                  "text": "他先不肯接，手背在身后，说「我不欠外人的钱」。你把铜板放在那袋种粮上，他看了很久，才一枚一枚捡起来，收进贴身的那个口袋。「这算我借你的。」他说，「明年收了，我还你。多还一成。」"
+                },
+                "partial": {
+                  "label": "他收下了，话说得不痛快",
+                  "changes": [
+                    {
+                      "now": "seed_kept"
+                    },
+                    {
+                      "add": "coins",
+                      "of": "player",
+                      "by": -2
+                    },
+                    {
+                      "add": "trust",
+                      "of": "char:lao_jian",
+                      "by": 1
+                    },
+                    {
+                      "now": "seed_kept_hard"
+                    }
+                  ],
+                  "text": "他把铜板接了，没数，直接塞进口袋。「记着，这不是给的。」他说，语气硬了一下，又软下来，「我这个人，一辈子没跟人开过口。你今天这事，我记着。」"
+                },
+                "failure": {
+                  "label": "他把铜板推回来",
+                  "changes": [
+                    {
+                      "now": "jian_refused_money"
+                    }
+                  ],
+                  "text": "他把铜板推回你手边。「你走吧。」他说，「我这块田，还轮不到外人拿钱来填。」他背过身去，站在田埂上，一只手又按回腰上。"
+                }
+              },
+              "block": "branch:west_field",
+              "reason": "顶一年的租要两枚铜板，你身上不够。"
+            },
+            {
+              "id": "let_him_hand_it_over",
+              "label": "跟他说：交了种，人先过这个冬",
+              "shown_when": {
+                "and": [
+                  {
+                    "fact": "jian_rent_known"
+                  },
+                  {
+                    "not": {
+                      "or": [
+                        {
+                          "fact": "seed_kept"
+                        },
+                        {
+                          "fact": "seed_sold"
+                        },
+                        {
+                          "fact": "seed_hidden"
+                        },
+                        {
+                          "fact": "seed_taken"
+                        }
+                      ]
+                    }
+                  },
+                  {
+                    "not": {
+                      "fact": "seed_spilled"
+                    }
+                  }
+                ]
+              },
+              "changes": [
+                {
+                  "now": "seed_sold"
+                },
+                {
+                  "now": "rent_cleared"
+                },
+                {
+                  "add": "trust",
+                  "of": "char:lao_jian",
+                  "by": 1
+                }
+              ],
+              "text": "他看着那袋种粮，看了很久。「你说得对。」他说，「人先过这个冬。」他把袋子往门口挪了挪，挪完站在那里，两只手撑着膝盖，「东家在册子上会把我这一笔划掉。今年冬天我不用躲着赶车的人走了。」他直起腰来的时候，比刚才矮了一点。",
+              "block": "branch:west_field"
+            },
+            {
+              "id": "let_him_hand_it_over_spilled",
+              "label": "跟他说：交了这半袋，人先过这个冬",
+              "shown_when": {
+                "and": [
+                  {
+                    "fact": "jian_rent_known"
+                  },
+                  {
+                    "fact": "seed_spilled"
+                  },
+                  {
+                    "not": {
+                      "fact": "seed_gathered"
+                    }
+                  },
+                  {
+                    "not": {
+                      "or": [
+                        {
+                          "fact": "seed_kept"
+                        },
+                        {
+                          "fact": "seed_sold"
+                        },
+                        {
+                          "fact": "seed_hidden"
+                        },
+                        {
+                          "fact": "seed_taken"
+                        }
+                      ]
+                    }
+                  }
+                ]
+              },
+              "changes": [
+                {
+                  "now": "seed_sold"
+                },
+                {
+                  "now": "rent_cleared"
+                },
+                {
+                  "add": "trust",
+                  "of": "char:lao_jian",
+                  "by": 1
+                }
+              ],
+              "text": "他看着袋底那半截，看了很久。「半袋也是交。」他说，「东家那边……少半袋，我得挨一顿说。」他把那块破口拢起来，用麻绳绕了两道，往门口挪的时候袋底又漏了一小把，「人先过这个冬。挨说就挨说。」",
+              "block": "branch:west_field"
+            },
+            {
+              "id": "let_him_hand_it_over_gathered",
+              "label": "跟他说：这点够种一垄，交上去吧",
+              "shown_when": {
+                "and": [
+                  {
+                    "fact": "seed_gathered"
+                  },
+                  {
+                    "not": {
+                      "or": [
+                        {
+                          "fact": "seed_kept"
+                        },
+                        {
+                          "fact": "seed_sold"
+                        },
+                        {
+                          "fact": "seed_hidden"
+                        },
+                        {
+                          "fact": "seed_taken"
+                        }
+                      ]
+                    }
+                  }
+                ]
+              },
+              "changes": [
+                {
+                  "now": "seed_sold"
+                },
+                {
+                  "now": "rent_cleared"
+                },
+                {
+                  "add": "trust",
+                  "of": "char:lao_jian",
+                  "by": 1
+                }
+              ],
+              "text": "他把袋底那点捧起来看，倒回去，又捧起来。「这点抵不上一袋。」他说，「一垄的种，换一年清静。」他把袋口扎上，扎了两道，「他们拿走了，说今年就这样。剩下的，明年来收。」",
+              "block": "branch:west_field"
+            },
+            {
+              "id": "hide_the_seed",
+              "label": "帮他把种粮藏到稻草人里头",
+              "shown_when": {
+                "and": [
+                  {
+                    "fact": "jian_rent_known"
+                  },
+                  {
+                    "or": [
+                      {
+                        "fact": "scarecrow_seen"
+                      },
+                      {
+                        "fact": "jian_son_known"
+                      }
+                    ]
+                  },
+                  {
+                    "not": {
+                      "or": [
+                        {
+                          "fact": "seed_kept"
+                        },
+                        {
+                          "fact": "seed_sold"
+                        },
+                        {
+                          "fact": "seed_hidden"
+                        },
+                        {
+                          "fact": "seed_taken"
+                        }
+                      ]
+                    }
+                  },
+                  {
+                    "not": {
+                      "fact": "seed_gathered"
+                    }
+                  },
+                  {
+                    "not": {
+                      "fact": "seed_spilled"
+                    }
+                  }
+                ]
+              },
+              "check": {
+                "attribute": "wits",
+                "difficulty": 7
+              },
+              "outcomes": {
+                "success": {
+                  "label": "藏好了",
+                  "changes": [
+                    {
+                      "now": "seed_hidden"
+                    },
+                    {
+                      "add": "trust",
+                      "of": "char:lao_jian",
+                      "by": 1
+                    }
+                  ],
+                  "text": "稻草人的身子是草扎的，中间空。你们把袋子解开，一半倒进稻草人的腰里，一半压在草底下。\n塞是塞得进去的——草是软的，往两边让。他把衣裳拢回来，把绳重新系上：系得到位，可系不到原来那么整，绳头翘着。他拍了拍，拍了拍又拍了一下。\n他退开两步看，忽然说：「这衣裳是我儿子的。把粮食藏在里头，他要是回来，会不会不高兴。」问完他自己摇了摇头，「不会。他小时候就爱把吃的藏在被子里。」"
+                },
+                "partial": {
+                  "label": "藏了，但不全像",
+                  "changes": [
+                    {
+                      "now": "seed_hidden"
+                    },
+                    {
+                      "now": "seed_hidden_rough"
+                    }
+                  ],
+                  "text": "藏是藏进去了，稻草人却比刚才鼓了一圈，肩也歪了。他把绳又紧了一道，紧到头，那道绳还是翘着。他站在田埂上端详了半天，最后说：「来的人要是站近了看，就看得出来。算了。看出来就看出来，我就说这是草。」"
+                },
+                "failure": {
+                  "label": "袋子破了，撒了一地",
+                  "changes": [
+                    {
+                      "now": "seed_spilled"
+                    }
+                  ],
+                  "text": "袋子底下有一道旧口子，一提起来就开了，谷子撒在田埂上，一半掺进了泥。他蹲下去，用手把还干净的往手心里捧，捧一把，拣半天。你没有再说话，他也没有。"
+                }
+              },
+              "block": "branch:west_field"
+            },
+            {
+              "id": "hide_the_seed_after_spill",
+              "label": "把袋底剩下的再藏进稻草人",
+              "shown_when": {
+                "and": [
+                  {
+                    "fact": "seed_gathered"
+                  },
+                  {
+                    "not": {
+                      "or": [
+                        {
+                          "fact": "seed_sold"
+                        },
+                        {
+                          "fact": "seed_hidden"
+                        },
+                        {
+                          "fact": "seed_taken"
+                        },
+                        {
+                          "fact": "seed_kept"
+                        }
+                      ]
+                    }
+                  }
+                ]
+              },
+              "changes": [
+                {
+                  "now": "seed_hidden"
+                },
+                {
+                  "add": "trust",
+                  "of": "char:lao_jian",
+                  "by": 1
+                }
+              ],
+              "text": "只剩下浅浅一层，倒进草人的腰里，连一半都没填满。他伸进去按了按，把草塞回去，「这点够种一垄。一垄也算。」他退开看了看，草人几乎看不出比先前鼓——撒掉的那些，最后只换来这一点。",
+              "block": "branch:west_field"
+            },
+            {
+              "id": "gather_the_spilled",
+              "label": "蹲下去帮他把撒了的谷子捧回来",
+              "shown_when": {
+                "and": [
+                  {
+                    "fact": "seed_spilled"
+                  },
+                  {
+                    "not": {
+                      "fact": "seed_gathered"
+                    }
+                  },
+                  {
+                    "not": {
+                      "or": [
+                        {
+                          "fact": "seed_sold"
+                        },
+                        {
+                          "fact": "seed_hidden"
+                        },
+                        {
+                          "fact": "seed_taken"
+                        }
+                      ]
+                    }
+                  }
+                ]
+              },
+              "changes": [
+                {
+                  "now": "seed_gathered"
+                },
+                {
+                  "add": "trust",
+                  "of": "char:lao_jian",
+                  "by": 1
+                }
+              ],
+              "text": "泥里的拣不出来了，你们只捧田埂上面那层。捧一把，吹一下，谷壳飞出去，剩下的倒回袋里。两个人捧了小半个时辰，袋底铺了一层。他站起来，捶了捶腰：「够种一垄了。一垄也是种。」"
+            },
+            {
+              "id": "ask_why_refused",
+              "label": "问他为什么不肯接这个钱",
+              "shown_when": {
+                "and": [
+                  {
+                    "fact": "jian_refused_money"
+                  },
+                  {
+                    "not": {
+                      "fact": "jian_refused_told"
+                    }
+                  },
+                  {
+                    "not": {
+                      "fact": "seed_kept"
+                    }
+                  },
+                  {
+                    "not": {
+                      "or": [
+                        {
+                          "fact": "seed_sold"
+                        },
+                        {
+                          "fact": "seed_hidden"
+                        },
+                        {
+                          "fact": "seed_taken"
+                        }
+                      ]
+                    }
+                  }
+                ]
+              },
+              "changes": [
+                {
+                  "now": "jian_refused_told"
+                }
+              ],
+              "text": "「我欠了东家一年，欠了你，明年我拿什么还？」他说得很慢，「你给了钱，我心里就多一块东西。人老了，背不动那么多块东西。」他把手按回腰上，「你要真想帮，就别替我付。这袋种是我的，这趟车也是冲我来的。你站在这儿看着就行。」"
+            },
+            {
+              "id": "stand_and_watch",
+              "label": "站在这儿，看他自己怎么应付",
+              "shown_when": {
+                "and": [
+                  {
+                    "fact": "jian_refused_told"
+                  },
+                  {
+                    "not": {
+                      "fact": "jian_watched"
+                    }
+                  },
+                  {
+                    "not": {
+                      "or": [
+                        {
+                          "fact": "seed_kept"
+                        },
+                        {
+                          "fact": "seed_sold"
+                        },
+                        {
+                          "fact": "seed_hidden"
+                        },
+                        {
+                          "fact": "seed_taken"
+                        }
+                      ]
+                    }
+                  }
+                ]
+              },
+              "changes": [
+                {
+                  "now": "jian_watched"
+                }
+              ],
+              "text": "你没有再提钱。他也没再说话，把袋口重新拢了一回，拢完抬头看了看日头。\n过了一会儿，田那头过来一个人，赶着一辆空车。他把腰上那只手放下来，迎上去两步，先开口——话说得比你料想的低。你听不清他讲了什么，只看见他一直在点头，点得很勤。\n那个人拿鞭杆在车帮上敲了两下，又敲了两下。他退了半步，把手按回腰上。车走了。他站在原地没动，等你走过去，才说：「今年就这样了。明年再说。」\n他说完这句，才像是想起你还在旁边，看了你一眼——那一眼里没有刚才那种硬。"
+            },
+            {
+              "id": "ask_about_the_two_coins",
+              "label": "问他：两枚铜板",
+              "shown_when": {
+                "and": [
+                  {
+                    "fact": "jian_rent_known"
+                  },
+                  {
+                    "not": {
+                      "fact": "jian_two_coins_said"
+                    }
+                  }
+                ]
+              },
+              "changes": [
+                {
+                  "now": "jian_two_coins_said"
+                }
+              ],
+              "text": "「两枚。」他说。\n「两枚铜板，顶一年的租。」\n他把手在裤子上擦了擦。\n「一年，两枚。」他说，「一天不到一个铜板的一半。」\n「我爹那会儿，也是这个数。」"
+            }
+          ],
+          "shown_when": {
+            "and": [
+              {
+                "fact": "jian_rent_known"
+              },
+              {
+                "not": {
+                  "or": [
+                    {
+                      "fact": "seed_kept"
+                    },
+                    {
+                      "fact": "seed_sold"
+                    },
+                    {
+                      "fact": "seed_hidden"
+                    },
+                    {
+                      "fact": "seed_taken"
+                    }
+                  ]
+                }
+              }
+            ]
+          }
+        },
+        {
+          "id": "grp_after",
+          "label": "问他：这事过去以后怎么办",
+          "menu": "menu:lao_jian_after",
+          "options": [
+            {
+              "id": "ask_after_kept",
+              "label": "问他今年的租算是过去了？",
+              "shown_when": {
+                "and": [
+                  {
+                    "fact": "seed_kept"
+                  },
+                  {
+                    "not": {
+                      "fact": "jian_kept_said"
+                    }
+                  }
+                ]
+              },
+              "changes": [
+                {
+                  "now": "jian_kept_said"
+                }
+              ],
+              "text": "「过去了。」他说，可脸上没松下来，「种粮还在，明年的指望还在。」他弯腰把袋子口重新扎紧，「就是欠了人。我这一辈子，最怕欠人。」"
+            },
+            {
+              "id": "ask_after_sold",
+              "label": "问他袋空了以后晚上做什么",
+              "shown_when": {
+                "and": [
+                  {
+                    "fact": "seed_sold"
+                  },
+                  {
+                    "not": {
+                      "fact": "jian_sold_said"
+                    }
+                  }
+                ]
+              },
+              "changes": [
+                {
+                  "now": "jian_sold_said"
+                }
+              ],
+              "text": "「睡觉。」他说得很短，「以前晚上还要起来看看那袋东西有没有受潮。现在不用起来了。」他把空出来的那块地扫了扫，「空着也好。空着不招老鼠。」"
+            },
+            {
+              "id": "ask_after_hidden",
+              "label": "问他藏起来的种粮打算什么时候拿出来",
+              "shown_when": {
+                "and": [
+                  {
+                    "fact": "seed_hidden"
+                  },
+                  {
+                    "not": {
+                      "fact": "jian_hidden_said"
+                    }
+                  }
+                ]
+              },
+              "changes": [
+                {
+                  "now": "jian_hidden_said"
+                }
+              ],
+              "text": "「开春。」他说，「开春头一件事，就是把稻草人拆了。」他想了想，「拆的时候得把那件衣裳先脱下来，叠好。粮食藏在里头，他不高兴；可衣裳不能跟着草一起烧了。」"
+            },
+            {
+              "id": "ask_after_hidden_check",
+              "label": "问他：收租的人要是来查呢",
+              "shown_when": {
+                "and": [
+                  {
+                    "fact": "seed_hidden"
+                  },
+                  {
+                    "not": {
+                      "fact": "jian_hidden_check_said"
+                    }
+                  }
+                ]
+              },
+              "changes": [
+                {
+                  "now": "jian_hidden_check_said"
+                }
+              ],
+              "text": "「查就查。」他说得很慢，「他们从来不进田里查，站田埂上一看就走了。草人还是草人，肩还是那个斜度。」\n他停了停。「要是真有那么一天，有人拿手去按草人的腰——按下去是软的，那就完了。」\n「所以我不让它软。」他说，「草晒得干，塞得紧，粮食在里头是硬的。谁按都得使点劲。」\n「使劲的那个人，手会先停一下。」他说，「停那一下，我就看见了。」"
+            },
+            {
+              "id": "ask_after_hidden_winter",
+              "label": "问他：这个冬天你吃什么",
+              "shown_when": {
+                "and": [
+                  {
+                    "fact": "seed_hidden"
+                  },
+                  {
+                    "not": {
+                      "fact": "jian_hidden_winter_said"
+                    }
+                  }
+                ]
+              },
+              "changes": [
+                {
+                  "now": "jian_hidden_winter_said"
+                }
+              ],
+              "text": "「有存粮。」他说，「不多，够我一个人吃。冬天我不吃干的，喝稀的——稀的顶饱，还省。」\n「开春要是种不下去，我就把这些稀的再种下去。」他指了指草人的方向，「种下去的东西，明年它自己会长。我这个冬天难过一点，值。」\n他想了想，又加一句：「再说，我一个人，难过一点也没什么。」"
+            },
+            {
+              "id": "ask_after_taken",
+              "label": "问他车走了以后呢",
+              "shown_when": {
+                "and": [
+                  {
+                    "and": [
+                      {
+                        "fact": "seed_taken"
+                      },
+                      {
+                        "not": {
+                          "fact": "jian_taken_said"
+                        }
+                      },
+                      {
+                        "not": {
+                          "fact": "seed_spilled"
+                        }
+                      }
+                    ]
+                  },
+                  {
+                    "not": {
+                      "fact": "jian_stone_why_known"
+                    }
+                  }
+                ]
+              },
+              "changes": [
+                {
+                  "now": "jian_taken_said"
+                }
+              ],
+              "text": "「车走了，我就在门槛上坐着。」他说，「坐到晚。」他抬手指了指田当中的一个位置，「明年那块地，我照样翻。没有种，我也翻。翻过来晒一个冬天，明年要是有种了，地是松的。」"
+            },
+            {
+              "id": "ask_after_taken_spilled",
+              "label": "问他车走了以后呢",
+              "shown_when": {
+                "and": [
+                  {
+                    "and": [
+                      {
+                        "fact": "seed_taken"
+                      },
+                      {
+                        "fact": "seed_spilled"
+                      },
+                      {
+                        "not": {
+                          "fact": "jian_taken_said"
+                        }
+                      },
+                      {
+                        "not": {
+                          "fact": "seed_gathered"
+                        }
+                      }
+                    ]
+                  },
+                  {
+                    "not": {
+                      "fact": "jian_stone_why_known"
+                    }
+                  }
+                ]
+              },
+              "changes": [
+                {
+                  "now": "jian_taken_said"
+                }
+              ],
+              "text": "「他们连破袋子一起搬走了。」他说，「田埂上撒的那些，他们没捡——掺了泥，也不值当捡。」他顿了顿，「袋底那半袋，也跟着车走了。」他抬手指了指田当中，「明年那块地，我照样翻。翻过来晒一个冬天，地是松的。」"
+            },
+            {
+              "id": "ask_after_taken_gathered",
+              "label": "问他车走了以后呢",
+              "shown_when": {
+                "and": [
+                  {
+                    "and": [
+                      {
+                        "fact": "seed_taken"
+                      },
+                      {
+                        "fact": "seed_gathered"
+                      },
+                      {
+                        "not": {
+                          "fact": "jian_taken_said"
+                        }
+                      }
+                    ]
+                  },
+                  {
+                    "not": {
+                      "fact": "jian_stone_why_known"
+                    }
+                  }
+                ]
+              },
+              "changes": [
+                {
+                  "now": "jian_taken_said"
+                }
+              ],
+              "text": "「我捧回来的那些，他们也收走了。」他说，「够种一垄的那点，一垄也没留下。」他抬手指了指田当中，「明年那块地，我照样翻。翻过来晒一个冬天，地是松的。」"
+            },
+            {
+              "id": "ask_after_handed",
+              "label": "问他明年打算怎么办",
+              "shown_when": {
+                "and": [
+                  {
+                    "fact": "seed_sold"
+                  },
+                  {
+                    "not": {
+                      "fact": "jian_next_year_known"
+                    }
+                  }
+                ]
+              },
+              "changes": [
+                {
+                  "now": "jian_next_year_known"
+                },
+                {
+                  "now": "rent_route_known"
+                }
+              ],
+              "text": "「求人。」他说得很干脆，「东家在河西还有几户，开春会往下匀种。匀不到的，就得去借。借种不难，难的是还——借一斗，秋天还两斗。」他从窝棚里摸出一张折得发软的纸，给你看，「这是收租的走法。秋天他们先到河东，再绕过来，最后才到我们这一片。谁家先交，谁家排在册子前头。」他把纸折回去，「今年轮到我在后头。后头的人，能多挨几天。」"
+            },
+            {
+              "id": "ask_after_cleared",
+              "label": "问他今年冬天还躲不躲人",
+              "shown_when": {
+                "and": [
+                  {
+                    "fact": "rent_cleared"
+                  },
+                  {
+                    "not": {
+                      "fact": "jian_cleared_said"
+                    }
+                  }
+                ]
+              },
+              "changes": [
+                {
+                  "now": "jian_cleared_said"
+                }
+              ],
+              "text": "「不躲了。」他说，「以前听见车响，我就往窝棚后头站。今年不用了。」他顿了顿，「不躲人，人也未必来。可门是开着的，和门关着，睡起来不一样。」"
+            },
+            {
+              "id": "ask_about_the_route",
+              "label": "问他纸上那几户人家",
+              "shown_when": {
+                "and": [
+                  {
+                    "fact": "rent_route_known"
+                  },
+                  {
+                    "not": {
+                      "fact": "jian_route_said"
+                    }
+                  }
+                ]
+              },
+              "changes": [
+                {
+                  "now": "jian_route_said"
+                }
+              ],
+              "text": "「河东三户，河湾两户，我们这一片四户。」他一样一样数，「东家不自己来。赶车的是个外乡人，一年换一个。头几年我跟他们递过话，后来不递了——递话的人，第二年就换了。」"
+            },
+            {
+              "id": "set_water_for_the_cart",
+              "label": "跟他说：他们先到河东，再绕过来",
+              "shown_when": {
+                "and": [
+                  {
+                    "fact": "rent_route_known"
+                  },
+                  {
+                    "not": {
+                      "fact": "water_set"
+                    }
+                  }
+                ]
+              },
+              "changes": [
+                {
+                  "now": "water_set"
+                }
+              ],
+              "text": "他听完，回窝棚里端出一只碗，搁在门口那块石头上，倒满水。「河东那几户走完，再到我们这儿，就晌午了。」他把碗摆正，「赶车的人不收钱，可水他总是喝的。」他退开半步看了看那只碗，又摆正了一次。「车走以后这碗我不收。」他补了一句，「摆着，明年还得用。」"
+            },
+            {
+              "id": "ask_about_the_water",
+              "label": "问门口那碗水",
+              "shown_when": {
+                "and": [
+                  {
+                    "fact": "water_set"
+                  },
+                  {
+                    "not": {
+                      "fact": "water_said"
+                    }
+                  }
+                ]
+              },
+              "changes": [
+                {
+                  "now": "water_said"
+                }
+              ],
+              "text": "碗还在石头上，水面上落了一层灰。老简走过去看了一眼，把它端起来朝田边一泼，泼完把碗扣在石头上。「今天不来了。」他说。停了一下，「明年再摆。」"
+            },
+            {
+              "id": "turn_the_bowl_over",
+              "label": "把扣在石头上那只碗翻过来",
+              "shown_when": {
+                "and": [
+                  {
+                    "fact": "water_said"
+                  },
+                  {
+                    "not": {
+                      "fact": "bowl_turned"
+                    }
+                  }
+                ]
+              },
+              "changes": [
+                {
+                  "now": "bowl_turned"
+                }
+              ],
+              "text": "碗底朝着天，底上有一圈磨白的痕，比碗口小一圈——是搁在石头上蹭出来的。翻过来的时候，碗里还沾着一点湿，抹一下就没。\n碗沿上有一个小豁口，朝外，不碍事。\n你把它重新扣回去。扣的时候没有摆正，歪了一点，风从底下过，碗响了一声。"
+            },
+            {
+              "id": "idle_after",
+              "label": "问他还在这儿站着做什么",
+              "text": "「站着。」他说，「站到该回去的时候。」他换了一条腿撑着，还是没坐。\n过了一会儿，你说要走。他点点头，没留。走出几步回头看，他还在那儿站着，姿势没变——只是那只按在腰上的手，换了个地方按。",
+              "changes": [
+                {
+                  "add": "trust",
+                  "of": "char:lao_jian",
+                  "by": 1
+                },
+                {
+                  "now": "jian_idle_after_once"
+                }
+              ],
+              "shown_when": {
+                "not": {
+                  "fact": "jian_idle_after_once"
+                }
+              }
+            },
+            {
+              "id": "idle_after_again",
+              "label": "问他还在这儿站着做什么",
+              "shown_when": {
+                "fact": "jian_idle_after_once"
+              },
+              "text": "「站着。」他说，「站到该回去的时候。」他换了一条腿撑着，还是没坐。\n「站着就是站着。」他过了一会儿又说，「人啊，一辈子总得有几个下午是没事干的。我这些年，这样的下午数得出来。」",
+              "changes": [
+                {
+                  "add": "trust",
+                  "of": "char:lao_jian",
+                  "by": 1
+                }
+              ]
+            },
+            {
+              "id": "ask_after_kept_hard",
+              "label": "问他：这钱你收得不情愿吧",
+              "shown_when": {
+                "and": [
+                  {
+                    "fact": "seed_kept_hard"
+                  },
+                  {
+                    "not": {
+                      "fact": "jian_kept_hard_said"
+                    }
+                  }
+                ]
+              },
+              "changes": [
+                {
+                  "now": "jian_kept_hard_said"
+                }
+              ],
+              "text": "「不情愿。」他没绕，「收了人的钱，腰上就多一块东西。」他把手按回腰上，按得比先前重，「可我今天早上看了一眼那袋种——它在。这就够了。」\n他想了想，又说：「你那两枚，我记着。明年这时候我还你，连本带你这趟的脚力。」\n他说完转过身，去把袋口那道旧绳重新绕了一遍。绕到一半停下：「你要是明年还来，这块田我不一定还种得动。但那时候我至少不欠人。」"
+            },
+            {
+              "id": "ask_after_land_taken",
+              "label": "问他：地都没了，你还翻它做什么",
+              "shown_when": {
+                "and": [
+                  {
+                    "fact": "seed_taken"
+                  },
+                  {
+                    "fact": "jian_stone_why_known"
+                  },
+                  {
+                    "not": {
+                      "fact": "jian_land_taken_said"
+                    }
+                  }
+                ]
+              },
+              "changes": [
+                {
+                  "now": "jian_land_taken_said"
+                }
+              ],
+              "text": "他没急着答，先把脚底下那截烟蒂踩灭了。\n「翻不翻，它都是东家的了。」他说，「可我在这块地上翻了三十二年。它今年不归我，我这手也停不下来——冬天不翻，开春它硬，我路过看着心里更硬。」\n他往田当中指了指。「再说，翻地这件事跟地是谁的没关系。你翻它，它就松；你不翻，它就板着。地不管你叫什么名字。」"
+            },
+            {
+              "id": "ask_about_the_harvest_done",
+              "label": "问他：今年收完了",
+              "shown_when": {
+                "and": [
+                  {
+                    "fact": "jian_rent_known"
+                  },
+                  {
+                    "not": {
+                      "fact": "jian_harvest_done"
+                    }
+                  }
+                ]
+              },
+              "changes": [
+                {
+                  "now": "jian_harvest_done"
+                }
+              ],
+              "text": "「今年种的，都收完了。」他说。\n他把手在裤子上擦了擦。\n「种了三十几年，头一回，一垄一垄收得干净。」\n他蹲下去，抓了一把土。\n「地还是那块地。」他说，「可我站起来了，能直着腰看它。」\n他停了停。\n「明年的种，留出来了。」"
+            },
+            {
+              "id": "ask_about_the_land_allotted",
+              "label": "问他：这地是分给你的",
+              "shown_when": {
+                "and": [
+                  {
+                    "fact": "jian_rent_known"
+                  },
+                  {
+                    "not": {
+                      "fact": "jian_land_allotted"
+                    }
+                  }
+                ]
+              },
+              "changes": [
+                {
+                  "now": "jian_land_allotted"
+                }
+              ],
+              "text": "「我这地，是分到的。」他说。\n「分地那年，我爹还在。」\n他把手扶在腰上。\n「一亩七分，是分给我自己的。」他说。\n「可这地是我爹开出来的。」他说，「分地那年，我爹也在这块地上站着。」\n他停了停。\n「我爹说，这地分给你了，你就得种好它。」"
+            },
+            {
+              "id": "ask_about_the_land_allotted_again",
+              "label": "请他：这地是分给你的吗",
+              "shown_when": {
+                "and": [
+                  {
+                    "fact": "jian_rent_known"
+                  },
+                  {
+                    "not": {
+                      "fact": "jian_land_allotted_again"
+                    }
+                  }
+                ]
+              },
+              "changes": [
+                {
+                  "now": "jian_land_allotted_again"
+                }
+              ],
+              "text": "「分地那年，我爹还在。」他说。\n「可这地，是我爹开出来的。」\n「我爹说，这地分给你了。」"
+            }
+          ],
+          "shown_when": {
+            "or": [
+              {
+                "fact": "seed_kept"
+              },
+              {
+                "fact": "seed_sold"
+              },
+              {
+                "fact": "seed_hidden"
+              },
+              {
+                "fact": "seed_taken"
+              },
+              {
+                "fact": "rent_cleared"
+              }
+            ]
+          }
+        },
+        {
+          "id": "grp_son",
+          "label": "问他儿子和那个草人",
+          "menu": "menu:lao_jian_son",
+          "options": [
+            {
+              "id": "ask_the_scarecrow",
+              "label": "问他稻草人身上那件衣裳",
+              "shown_when": {
+                "and": [
+                  {
+                    "or": [
+                      {
+                        "fact": "scarecrow_seen"
+                      },
+                      {
+                        "fact": "jian_this_year_known"
+                      }
+                    ]
+                  },
+                  {
+                    "not": {
+                      "fact": "jian_son_known"
+                    }
+                  }
+                ]
+              },
+              "changes": [
+                {
+                  "now": "jian_son_known"
+                }
+              ],
+              "text": "他先没答，走过去把稻草人的肩头又拍了一下。「我儿子的。」他说，「两年前跟人去城里做工，年里捎过一回钱，后来就没有信了。」他退开半步看了看，「我给他留着。他回来那天，总得有件干衣裳换。」"
+            },
+            {
+              "id": "ask_about_the_bulge",
+              "label": "问他稻草人鼓起来那件事",
+              "shown_when": {
+                "and": [
+                  {
+                    "fact": "seed_hidden_rough"
+                  },
+                  {
+                    "not": {
+                      "fact": "jian_bulge_told"
+                    }
+                  }
+                ]
+              },
+              "changes": [
+                {
+                  "now": "jian_bulge_told"
+                }
+              ],
+              "text": "「明天我再塞一遍。」他绕着稻草人走了一圈，从背后把一把草往里按了按，「塞草人会。塞粮食不会。」他看了看那个凸出来的地方，「来的人要是不瞎，一眼看得出来。看出来了也有看出来的说法——我就说，我在草人里头藏了明年的种，等他回来吃。」"
+            },
+            {
+              "id": "idle_son",
+              "label": "看田边的草人",
+              "text": "两个人站在田埂上。风把草人的袖子吹起来，又放下。他看了一会儿，说：「风大的时候，它像是要走。」",
+              "changes": [
+                {
+                  "add": "trust",
+                  "of": "char:lao_jian",
+                  "by": 1
+                },
+                {
+                  "now": "jian_idle_son_once"
+                }
+              ],
+              "shown_when": {
+                "not": {
+                  "fact": "jian_idle_son_once"
+                }
+              }
+            },
+            {
+              "id": "idle_son_again",
+              "label": "看田边的草人",
+              "shown_when": {
+                "fact": "jian_idle_son_once"
+              },
+              "text": "两个人站在田埂上。风把草人的袖子吹起来，又放下。他看了一会儿，说：「风大的时候，它像是要走。」\n「他走那年，草人是我一个人扎的。」他忽然说，「扎得歪。他一直没回来，我也没再扎第二个。」",
+              "changes": [
+                {
+                  "add": "trust",
+                  "of": "char:lao_jian",
+                  "by": 1
+                }
+              ]
+            },
+            {
+              "id": "look_the_scarecrow_again",
+              "label": "走过去看草人那身衣裳",
+              "shown_when": {
+                "and": [
+                  {
+                    "fact": "jian_son_known"
+                  },
+                  {
+                    "not": {
+                      "fact": "scarecrow_cloth_seen"
+                    }
+                  }
+                ]
+              },
+              "changes": [
+                {
+                  "now": "scarecrow_cloth_seen"
+                }
+              ],
+              "text": "你走到草人跟前。那件靛蓝短褂还搭在它肩上，肩线塌了，袖子被风吹得朝西。\n近看才看出是件改过的：腋下那道缝拆了重缝，针脚一大一小——不是裁缝做的活。前襟缺了两颗扣子，剩下的两颗是骨头磨的。\n老简在田埂上没跟过来。他从那边说：「那件我留着。冬天穿它的人太单薄，不合身。」"
+            },
+            {
+              "id": "ask_son_never_returned",
+              "label": "问他：那个人一直没回来吗",
+              "shown_when": {
+                "and": [
+                  {
+                    "fact": "jian_son_known"
+                  },
+                  {
+                    "not": {
+                      "fact": "seed_taken"
+                    }
+                  }
+                ]
+              },
+              "changes": [],
+              "text": "他把草人的袖子按下去，风又把它吹起来。\n「没回来。」他说，「头两年我还去渡口问过，后来不问了。」他蹲下，把草人脚底下的土培了培，「扎这个的时候我想过，他要是回来，看见草人穿他衣裳，会笑。后来我想，他要是回来，看见我还扎着，可能就不笑了。」"
+            },
+            {
+              "id": "ask_what_he_never_said",
+              "label": "问他：你有没有一句没跟他说过",
+              "shown_when": {
+                "and": [
+                  {
+                    "fact": "jian_son_known"
+                  },
+                  {
+                    "not": {
+                      "fact": "jian_unsaid_said"
+                    }
+                  }
+                ]
+              },
+              "changes": [
+                {
+                  "now": "jian_unsaid_said"
+                }
+              ],
+              "text": "他很久没说话。\n「他走那天早上，我起得早。」他说，「他还在睡。」\n「我在灶前头站了一会儿。」\n「想说一句。」他停了停，「想说什么，我到现在也不知道。」\n「想说的太多了。」他说，「说哪一句，剩下那些就都得咽回去。」\n「所以我什么也没说。」\n他把手在裤子上擦了擦。\n「他起来吃了两个饼，说他走了。」他说，「我说好。」\n「就这么一个字。」\n过了一会儿，他补了一句。\n「那天早上灶里的火，是我烧的。」他说，「走的那个人吃的是热饼。」"
+            },
+            {
+              "id": "ask_what_he_looked_like",
+              "label": "问他：你儿子长什么样",
+              "shown_when": {
+                "and": [
+                  {
+                    "fact": "jian_trust_said"
+                  },
+                  {
+                    "not": {
+                      "fact": "jian_son_look_said"
+                    }
+                  }
+                ]
+              },
+              "changes": [
+                {
+                  "now": "jian_son_look_said"
+                }
+              ],
+              "text": "「他左边眉毛上有道疤。」他说。\n「七岁那年，他爬树掏鸟窝，摔下来磕的。」\n他用手在自己眉骨上比了一下。\n「这里是斜的，往上一挑。」他说，「他娘说这疤像一片叶子。」\n他停了停。\n「他娘走后，他照镜子照得少了。」他说，「我说你疤不难看。」\n「他说，不是这个。」\n过了一会儿，他补了一句。\n「他走的那年，个子比我高了。」他说，「我就没再比过。」"
+            },
+            {
+              "id": "ask_his_son_name",
+              "label": "问他：你儿子叫什么",
+              "shown_when": {
+                "and": [
+                  {
+                    "fact": "jian_son_look_said"
+                  },
+                  {
+                    "not": {
+                      "fact": "jian_son_name_said"
+                    }
+                  }
+                ]
+              },
+              "changes": [
+                {
+                  "now": "jian_son_name_said"
+                }
+              ],
+              "text": "「他叫阿砚。」他说。\n他停了停。\n「这名字是他娘起的。」他说，「她说孩子该有个能磨的东西。」\n「砚台磨墨。」他说，「我不识字。」\n他把手在裤子上擦了擦。\n「东家来收租，要写名字。」他说，「我写不了，都是他来写。」\n「他写完，把笔搁下，跟我说：爹，写好了。」\n他抬了抬下巴，指着碑的方向。\n「所以那块碑上的字，不是我刻的。」他说，「是阿砚刻的。」\n过了一会儿，他补了一句。\n「我磨掉的那些，是他刻的。」"
+            },
+            {
+              "id": "ask_son_after_cart",
+              "label": "问他：车来过了，那个草人还立着吗",
+              "shown_when": {
+                "and": [
+                  {
+                    "fact": "jian_son_known"
+                  },
+                  {
+                    "fact": "seed_taken"
+                  },
+                  {
+                    "not": {
+                      "fact": "jian_stone_why_known"
+                    }
+                  }
+                ]
+              },
+              "changes": [],
+              "text": "「立着。」他说，「车从田埂上过，轮子压了我一垄。草人没事——我前一天把它往里挪了两步。」\n他看了一眼，「挪的时候我想，车要是真把它撞倒了，我也得重新扎一个。可我又想，扎第二个，那话就不一样了。」"
+            },
+            {
+              "id": "ask_son_after_land_back",
+              "label": "问他：地并过去了，草人还扎在那儿吗",
+              "shown_when": {
+                "and": [
+                  {
+                    "fact": "jian_son_known"
+                  },
+                  {
+                    "fact": "jian_stone_why_known"
+                  }
+                ]
+              },
+              "changes": [],
+              "text": "「还扎着。」他说，「并地是并地，扎个草人又不碍他的事。」\n他顿了顿。「不过他要是让我拔，我就拔。拔了那件衣裳我留着——衣裳是他的。」"
+            },
+            {
+              "id": "ask_about_the_son_reading",
+              "label": "问他：阿砚识字吗",
+              "shown_when": {
+                "and": [
+                  {
+                    "fact": "jian_son_name_said"
+                  },
+                  {
+                    "not": {
+                      "fact": "son_reading_said"
+                    }
+                  }
+                ]
+              },
+              "changes": [
+                {
+                  "now": "son_reading_said"
+                }
+              ],
+              "text": "「阿砚识字。」他说。\n「他不像我。」\n他把手在裤子上擦了擦。\n「他跟着村学的先生认了两年字。」他说，「认得能写信。」\n他停了停。\n「他走以后，来过一封信。」\n「我看不懂。」他说，「我拿着去问人，看了一遍，就烧了。」"
+            },
+            {
+              "id": "ask_about_the_money_he_sent",
+              "label": "问他：他捎回来的钱",
+              "shown_when": {
+                "and": [
+                  {
+                    "fact": "son_reading_said"
+                  },
+                  {
+                    "not": {
+                      "fact": "son_money_said"
+                    }
+                  }
+                ]
+              },
+              "changes": [
+                {
+                  "now": "son_money_said"
+                }
+              ],
+              "text": "「多少钱？」你问。\n「四枚。」他说。\n他把手在裤子上擦了擦。\n「四枚铜板，夹在信里。」他说，「信我看不懂，钱我认得。」\n他停了停。\n「那年的租，我就是拿这两枚交的。」他说，「剩两枚，我给他留着。」\n「留到今年，还在。」"
+            },
+            {
+              "id": "ask_where_the_letter_is",
+              "label": "问他：那封信呢",
+              "shown_when": {
+                "and": [
+                  {
+                    "fact": "son_money_said"
+                  },
+                  {
+                    "not": {
+                      "fact": "letter_gone_said"
+                    }
+                  }
+                ]
+              },
+              "changes": [
+                {
+                  "now": "letter_gone_said"
+                }
+              ],
+              "text": "「信呢？」你问。\n「烧了。」他说。\n他停了停。\n「不是气烧的。」他说，「是看懂了才烧的。」\n「我不敢留着。」\n「留着，我一天要摸一回。」他说，「摸多了，纸就烂。」"
+            },
+            {
+              "id": "ask_where_the_two_coins_are",
+              "label": "问他：那两枚放着",
+              "shown_when": {
+                "and": [
+                  {
+                    "fact": "letter_gone_said"
+                  },
+                  {
+                    "not": {
+                      "fact": "two_coins_place_said"
+                    }
+                  }
+                ]
+              },
+              "changes": [
+                {
+                  "now": "two_coins_place_said"
+                }
+              ],
+              "text": "「那两枚，你放在哪儿？」你问。\n他指了指稻草人。\n「塞在里头。」他说，「和粮一块。」\n他停了停。\n「他要回来，我就拆开给他。」\n「他要是不回来，」他说，「就跟着粮，一块烂在地里。」"
+            },
+            {
+              "id": "ask_what_else_is_in_the_scarecrow",
+              "label": "问他：草人里还有什么",
+              "shown_when": {
+                "and": [
+                  {
+                    "fact": "two_coins_place_said"
+                  },
+                  {
+                    "not": {
+                      "fact": "scarecrow_else_said"
+                    }
+                  }
+                ]
+              },
+              "changes": [
+                {
+                  "now": "scarecrow_else_said"
+                }
+              ],
+              "text": "「草人里除了粮和两枚，还有什么？」你问。\n他没马上答。\n「一件衣裳。」他说，「他走的时候留下的。」\n「靛蓝的短褂。」他说，「我给他洗过，晒过，叠了。」\n他停了停。\n「现在套在草人身上。」\n「风一吹，袖子就动。」他说，「像个活人。」"
+            },
+            {
+              "id": "ask_whether_he_talks_to_it",
+              "label": "问他：你跟它说话吗",
+              "shown_when": {
+                "and": [
+                  {
+                    "fact": "scarecrow_else_said"
+                  },
+                  {
+                    "not": {
+                      "fact": "talk_to_it_said"
+                    }
+                  }
+                ]
+              },
+              "changes": [
+                {
+                  "now": "talk_to_it_said"
+                }
+              ],
+              "text": "「你站在这儿，跟它说话吗？」你问。\n「不说话。」他说。\n他停了停。\n「我站着。」\n「站一会儿，就走。」\n他想了想。\n「有一回我说了一句。」他说，「就一句。」\n「我说，风大，你回屋里去。」"
+            },
+            {
+              "id": "ask_how_often_he_stands",
+              "label": "问他：一天站几回",
+              "shown_when": {
+                "and": [
+                  {
+                    "fact": "talk_to_it_said"
+                  },
+                  {
+                    "not": {
+                      "fact": "stand_often_said"
+                    }
+                  }
+                ]
+              },
+              "changes": [
+                {
+                  "now": "stand_often_said"
+                }
+              ],
+              "text": "「一天站几回？」你问。\n「两回。」他说。\n「早上一回，傍晚一回。」\n他把手在裤子上擦了擦。\n「早上看它一夜没被风吹倒。」他说，「傍晚看它一天没被人拔走。」\n他停了停。\n「村里有小孩，爱拔草人的胳膊。」"
+            },
+            {
+              "id": "ask_whether_it_was_pulled",
+              "label": "问他：拔过没有",
+              "shown_when": {
+                "and": [
+                  {
+                    "fact": "stand_often_said"
+                  },
+                  {
+                    "not": {
+                      "fact": "pulled_said"
+                    }
+                  }
+                ]
+              },
+              "changes": [
+                {
+                  "now": "pulled_said"
+                }
+              ],
+              "text": "「拔过没有？」你问。\n「拔过一回。」他说。\n他把手在裤子上擦了擦。\n「拔了一只胳膊，扔在地里。」\n「我捡回来，又扎上了。」他说，「扎了半个时辰。」\n他停了停。\n「扎的时候我想，他要是在，也会这么扎。」"
+            }
+          ]
+        },
+        {
+          "id": "grp_himself",
+          "label": "问他自己的事",
+          "menu": "menu:lao_jian_self",
+          "options": [
+            {
+              "id": "look_jian",
+              "label": "打量他",
+              "shown_when": {
+                "not": {
+                  "knows": "appearance:char:lao_jian",
+                  "kind": "thing"
+                }
+              },
+              "changes": [
+                {
+                  "learn": "appearance:char:lao_jian",
+                  "kind": "thing"
+                }
+              ],
+              "text": "六十上下，裤脚卷到膝盖以上，小腿上沾着干了的泥。他手里没有锄头，两只手空着，站着的时候一只手总按在腰上。褂子是补过的，补丁的颜色比褂子深，一看就是从别的旧衣裳上剪的。"
+            },
+            {
+              "id": "ask_after_trust",
+              "label": "问他今年冬天一个人怎么过",
+              "shown_when": {
+                "and": [
+                  {
+                    "compare": "trust",
+                    "of": "char:lao_jian",
+                    "op": ">=",
+                    "to": 2
+                  },
+                  {
+                    "not": {
+                      "fact": "jian_trust_said"
+                    }
+                  }
+                ]
+              },
+              "changes": [
+                {
+                  "now": "jian_trust_said"
+                }
+              ],
+              "text": "「烧一炉，煮一锅，吃到开春。」他说，「我婆娘在的时候，冬天要腌一缸菜。现在就我一个人，腌了也吃不完。」他看了看田那头，「你要是哪天从这儿过，进来坐。锅里有热的。」"
+            },
+            {
+              "id": "tell_him_about_the_stakes",
+              "label": "跟他说：堡里那辆车上装过界桩",
+              "shown_when": {
+                "and": [
+                  {
+                    "fact": "bei_land_told"
+                  },
+                  {
+                    "fact": "jian_stone_why_known"
+                  },
+                  {
+                    "not": {
+                      "fact": "jian_stakes_told"
+                    }
+                  }
+                ]
+              },
+              "changes": [
+                {
+                  "now": "jian_stakes_told"
+                }
+              ],
+              "text": "他听完，很久没说话。\n「界桩。」他后来才说，「我认得界桩。」\n他指着田东边那条路。「去年秋天，那条路上过去两回，车走得比平常重。我当时以为是拉石头的。」\n「石灰也有。」他说，「我刨地的时候刨出来过一小块，白的，一捏就散。我以为是谁家修墙掉的。」\n他停了停。\n「他们早就来了。」他说，声音很平，「我在这块地上，一直不知道。」"
+            },
+            {
+              "id": "ask_stakes_and_the_name",
+              "label": "问他：那界桩，和你磨的名字是一回事吗",
+              "shown_when": {
+                "and": [
+                  {
+                    "fact": "jian_stakes_told"
+                  },
+                  {
+                    "not": {
+                      "fact": "jian_two_things_said"
+                    }
+                  }
+                ]
+              },
+              "changes": [
+                {
+                  "now": "jian_two_things_said"
+                }
+              ],
+              "text": "「两回事。」他说，然后停了停，「也是一回事。」\n他蹲下去，用指头在土上划了两道。「这道是界桩，东家划的，划在地里。这道是我磨的，磨在石头上。」\n「东家划一道，我磨一道。」他说，「他划在后面，我磨在前面。他划的时候我已经磨完了。」\n他把那两道用手抹平。「我磨了十年名字。」他说，「磨的时候想，磨完了就有人看见。他划了那一回，划完就走了。」\n「看见的人是你们。」他说，「不是他们。」"
+            },
+            {
+              "id": "ask_about_his_wife",
+              "label": "问他：你婆娘呢",
+              "shown_when": {
+                "and": [
+                  {
+                    "fact": "jian_rent_known"
+                  },
+                  {
+                    "not": {
+                      "fact": "jian_wife_said"
+                    }
+                  }
+                ]
+              },
+              "changes": [
+                {
+                  "now": "jian_wife_said"
+                }
+              ],
+              "text": "「我婆娘在三年前走的。」他说。\n「那年的种，是我们俩一块挑的。」\n「她挑得比我细。」他说，「她把每一粒放在指头上转一下，看那头有没有虫眼。」\n「我挑不快。」他说，「我挑一斗，她能挑三斗。」\n他停了停。\n「今年这袋，是我一个人挑的。」\n「挑了三天。」他说，「挑完了我倒在手心里看——没有她挑得好。」\n「可我还挑三遍。」他说，「她挑三遍，我也挑三遍。」\n他把手在裤子上擦了擦。\n「今年冬天我自己腌一缸。」他说，「腌了吃不完，就搁着。搁到开春，倒了也比没有强。」\n过了一会儿，他说：「她走后的第二年，我儿子也走了。」\n「去城里。」他说，「他说家里没意思了。」\n他停了停。\n「我没拦。」他说，「那会儿我自己也觉得，这家里没意思了。」\n「他走那天，我送到田埂上。」他说，「他说，爹你回去吧。我说，我看着你走。」\n「他走到路那头拐弯。」他说，「我还在那儿站着。」\n「后来我想，」他说，「我那天要是留他一句，他也许就不走了。」\n「可我没留。」他说，「因为我不知道留他下来能给他什么。」"
+            },
+            {
+              "id": "ask_about_that_year",
+              "label": "问他：她走那年冬天你怎么过的",
+              "shown_when": {
+                "and": [
+                  {
+                    "fact": "jian_wife_said"
+                  },
+                  {
+                    "not": {
+                      "fact": "jian_that_year_said"
+                    }
+                  }
+                ]
+              },
+              "changes": [
+                {
+                  "now": "jian_that_year_said"
+                }
+              ],
+              "text": "「她走那年冬天，我还是腌了一缸菜。」他说。\n「照她法子腌的。」他说，「一层菜一层盐，压石压住，缸口拿泥封了。」\n「腌完了，我站在缸前头。」\n「我这才想明白，这缸菜是我一个人吃的。」\n他停了停。\n「那缸菜我吃到开春还剩半缸。」他说，「剩下的我用布盖了，搁在灶边。」\n「第二年夏天，我去看，上面那层白了。」\n「我把它倒了。」他说，「倒的时候我想，这是最后一回了。」\n过了一会儿，他补了一句。\n「今年冬天我又要腌一缸。」他说，「这回我腌少一半。」"
+            },
+            {
+              "id": "ask_about_his_house",
+              "label": "问他：你那屋什么样",
+              "shown_when": {
+                "and": [
+                  {
+                    "fact": "jian_wife_said"
+                  },
+                  {
+                    "not": {
+                      "fact": "jian_house_said"
+                    }
+                  }
+                ]
+              },
+              "changes": [
+                {
+                  "now": "jian_house_said"
+                }
+              ],
+              "text": "「屋是土坯的。」他说，「我爹垒的墙，我上的梁。」\n「两间。」他说，「外头那间搁粮、搁农具，里头那间睡。」\n「炕在东头。」他说，「炕的石头是从河里捞的，一块一块背上来的。」\n他停了停。\n「西头那面墙有块地方颜色不一样。」他说，「那是从前挂镜子的地方。」\n「阿珉的镜子。」他说，「她走以后我摘下来，搁在柜子里。」\n「镜子上有她的指印。」他说，「我没擦。」\n过了一会儿，他补了一句。\n「去年我把镜子拿出来了。」他说，「不是挂回去——是立在柜子顶上。」\n「立着，能看到屋里的另一半。」"
+            },
+            {
+              "id": "ask_about_the_mirror_after",
+              "label": "问他：那面镜子你擦了吗",
+              "shown_when": {
+                "and": [
+                  {
+                    "fact": "jian_house_said"
+                  },
+                  {
+                    "not": {
+                      "fact": "jian_mirror_after_said"
+                    }
+                  }
+                ]
+              },
+              "changes": [
+                {
+                  "now": "jian_mirror_after_said"
+                }
+              ],
+              "text": "「镜子我擦了。」他说。\n他停了停，像是要解释什么，又没说。\n「擦的时候我拿布兜着，从边上往里擦。」他说，「怕把指印擦坏了，先看了一会儿。」\n「看了一会儿我才明白，」他说，「那是她最后一次照镜子留下的。」\n他把手在裤子上擦了擦。\n「我擦了。」他说，「擦完镜子里就只有我了。」\n过了一会儿，他补了一句。\n「我不是要她走。」他说，「我是怕那印子落灰，落久了看不出是印子。」"
+            },
+            {
+              "id": "ask_her_name",
+              "label": "问她叫什么",
+              "shown_when": {
+                "and": [
+                  {
+                    "fact": "jian_wife_said"
+                  },
+                  {
+                    "not": {
+                      "fact": "jian_her_name_said"
+                    }
+                  }
+                ]
+              },
+              "changes": [
+                {
+                  "now": "jian_her_name_said"
+                }
+              ],
+              "text": "「她叫阿珉。」他说。\n「我没跟人提过这个名字。」他说，「提了，人家就要问【她是谁】。」\n他停了停。\n「我这块地，是我爹租的。」\n「她是河西那头的。」他说，「嫁过来那年，她带了一床被、一口锅、两只鸡。」\n「鸡没养成。」他说，「头年冬天冻死一只，第二年另一只自己跑了。」\n他笑了一下。\n「她说，鸡都知道这地方不好待。」他说，「她说完自己也笑了。」\n过了一会儿，他说：「阿珉这个名字，我四年没说过。」"
+            },
+            {
+              "id": "ask_about_his_mother",
+              "label": "问他：你娘呢（碑上那个）",
+              "shown_when": {
+                "and": [
+                  {
+                    "fact": "jian_her_name_said"
+                  },
+                  {
+                    "not": {
+                      "fact": "jian_mother_said"
+                    }
+                  }
+                ]
+              },
+              "changes": [
+                {
+                  "now": "jian_mother_said"
+                }
+              ],
+              "text": "「我娘死得早。」他说，「我九岁那年她就没了。」\n「我娘没看见我娶媳妇。」\n他把手里的土拍了拍。\n「阿珉进门那年，我二十二。」他说，「我娘走了十三年。」\n「我领阿珉去看过那块碑。」他说，「我跟她说，这是我娘。」\n「她站在那儿，什么也没说。」\n过了一会儿，他补了一句。\n「后来她死的时候，我第一件事就是想到那块碑。」\n「我想，碑上能刻两个名字。」他说，「两块碑并在一起，或者一块上刻两行。」\n「可我又想，」他说，「阿珉是嫁过来的。她的名字，该刻在她自己家那边。」\n他停了停。\n「我没再想下去。」"
+            },
+            {
+              "id": "ask_about_that_number",
+              "label": "问他：你老说三十二年",
+              "shown_when": {
+                "and": [
+                  {
+                    "fact": "jian_whose_name_said"
+                  },
+                  {
+                    "not": {
+                      "fact": "jian_number_said"
+                    }
+                  }
+                ]
+              },
+              "changes": [
+                {
+                  "now": "jian_number_said"
+                }
+              ],
+              "text": "他忽然停了。\n「我是不是老提这个数。」他说。\n你告诉他：你已经听过几回了。\n他想了想。\n「我在心里数。」他说，「夜里睡不着就数——从十一数到今年。」\n「数完一遍，天就差不多亮了。」\n他把手从袖口里抽出来，看了看。\n「这数没什么用。」他说，「数完了地还是那块地，我还是我。」\n他停了一会儿。\n「可我不数，就不知道这些年是哪儿去了。」"
+            },
+            {
+              "id": "ask_about_being_alone",
+              "label": "问他：这些年就你一个人在这块地上",
+              "shown_when": {
+                "and": [
+                  {
+                    "fact": "jian_rent_known"
+                  },
+                  {
+                    "not": {
+                      "fact": "jian_alone_said"
+                    }
+                  }
+                ]
+              },
+              "changes": [
+                {
+                  "now": "jian_alone_said"
+                }
+              ],
+              "text": "「这块地上就我一个。」他说。\n他没有马上往下说。田那头风过来，草人的袖子动了一下。\n「种地这活，一个人也能种。」他说，「犁地要两个人，可借一头牛的时候就有人了。收的时候要人，可换工的时候也有人。」\n「一年里有人来找我的日子，两只手数得过来。」他说。\n「其余的时候，我跟这块地。」他把手往下一按，像是按着什么，「地不会说话。可它有反应。」\n「你捏它一下，它硬还是软，它当场就告诉你。」他说，「这个堡里没有一件事是这样的。」\n——他说完自己愣了一下，像是刚听清自己刚才那句话。"
+            },
+            {
+              "id": "ask_about_the_stone",
+              "label": "问他田尽头那块碑",
+              "shown_when": {
+                "and": [
+                  {
+                    "fact": "west_stone_seen"
+                  },
+                  {
+                    "not": {
+                      "fact": "jian_stone_known"
+                    }
+                  }
+                ]
+              },
+              "changes": [
+                {
+                  "now": "jian_stone_known"
+                },
+                {
+                  "add": "trust",
+                  "of": "char:lao_jian",
+                  "by": 1
+                }
+              ],
+              "text": "「拆的。」他说，「从矮墙上拆下来——矮墙是我爹垒的，碑是他弄来的。」他把手里的土拍掉，「先妣。我娘。」\n停了一会儿，他说：「名字是我磨的。」\n你等他说下去。他没说，只伸手在碑上那个被磨掉的地方按了一下。那块比周围的光，也比周围的平。"
+            },
+            {
+              "id": "ask_about_the_low_wall",
+              "label": "问他：那堵矮墙呢",
+              "shown_when": {
+                "and": [
+                  {
+                    "fact": "jian_stone_why_known"
+                  },
+                  {
+                    "not": {
+                      "fact": "jian_wall_said"
+                    }
+                  }
+                ]
+              },
+              "changes": [
+                {
+                  "now": "jian_wall_said"
+                }
+              ],
+              "text": "「那堵矮墙还在。」他说。\n「就在这碑后头不远，围着一小片菜地。」\n「拆了一块以后，那墙就矮下去一截。」他说，「有个豁口。」\n他停了停。\n「我娘在的时候，那墙是齐的。」他说，「她种的葱，就在墙里那一片。」\n「后来她不在了，那片地我也不种了。」他说，「墙就那么豁着。」\n过了一会儿，他补了一句。\n「我爹弄碑那次，是从豁口里又拆了一块。」他说，「墙更矮了。」\n「他没说为什么拆第二个。」他说，「而我那时候也不问。」"
+            },
+            {
+              "id": "ask_about_the_garden",
+              "label": "问他：那片菜地呢",
+              "shown_when": {
+                "and": [
+                  {
+                    "fact": "jian_wall_said"
+                  },
+                  {
+                    "not": {
+                      "fact": "jian_garden_said"
+                    }
+                  }
+                ]
+              },
+              "changes": [
+                {
+                  "now": "jian_garden_said"
+                }
+              ],
+              "text": "「那片地现在长草。」他说。\n「草比葱长得快。」他说，「一个夏天就压过去了。」\n「去年我拔过一回。」他说，「拔到墙根底下，手碰着那块空出来的石头印。」\n他停了停。\n「我就没再拔。」\n过了一会儿，他补了一句。\n「我娘种葱不拔草。」他说，「她说草留着也碍不着葱。」\n「她说，葱自己能顶上去。」"
+            },
+            {
+              "id": "ask_about_the_yard",
+              "label": "问他：你这院子",
+              "shown_when": {
+                "and": [
+                  {
+                    "fact": "jian_house_said"
+                  },
+                  {
+                    "not": {
+                      "fact": "jian_yard_said"
+                    }
+                  }
+                ]
+              },
+              "changes": [
+                {
+                  "now": "jian_yard_said"
+                }
+              ],
+              "text": "「院子就这么大。」他说，手从门槛那头划到墙这头。\n「靠墙一个水缸。」他说，「下雨接水，不下雨去河里挑。」\n「缸沿上有个豁。」他说，「我娘洗衣裳磕的。」\n他停了停。\n「柴堆在墙那一头。」他说，「够烧一个冬天，多了不存——存多了潮。」\n「院当中原来有棵梨树。」他说，「死了。」\n「死了我刨出来，坑填了。」他说，「填完踩了两脚，现在还看得出那块沉。」\n过了一会儿，他补了一句。\n「阿砚小时候老爬那棵树。」他说，「就是摔下来磕了眉毛的那一回。」"
+            },
+            {
+              "id": "ask_what_the_village_says",
+              "label": "问他：村里人怎么说你",
+              "shown_when": {
+                "and": [
+                  {
+                    "fact": "jian_trust_said"
+                  },
+                  {
+                    "not": {
+                      "fact": "jian_village_said"
+                    }
+                  }
+                ]
+              },
+              "changes": [
+                {
+                  "now": "jian_village_said"
+                }
+              ],
+              "text": "「村里人怎么说我，我知道。」他说。\n「他们说我这人犟，说东家收地我还守着。」\n他停了停。\n「还有人说，我把种粮藏起来，是跟东家对着干。」\n「那不是。」他说，「那是我明年的种。」\n他把手在裤子上擦了擦。\n「他们没种过这块地。」他说，「他们不知道这地里能出多少。」\n过了一会儿，他补了一句。\n「可我要是搬走了，」他说，「他们也会说我搬得对。」\n「说什么都对。」他说，「而地不会说话。」"
+            },
+            {
+              "id": "ask_about_his_back",
+              "label": "问他：你这腰",
+              "shown_when": {
+                "and": [
+                  {
+                    "fact": "jian_trust_said"
+                  },
+                  {
+                    "not": {
+                      "fact": "jian_back_said"
+                    }
+                  }
+                ]
+              },
+              "changes": [
+                {
+                  "now": "jian_back_said"
+                }
+              ],
+              "text": "「我这腰不行了。」他说。\n他一手扶着腰，一手撑着门槛。\n「弯下去还好，直起来要慢。」他说，「得先撑一下，再站。」\n他停了一会儿。\n「前年头一回这样的时候，我以为是累着了。」他说，「歇两天没歇过来。」\n「后来我知道它不是歇得了的。」\n他把手在裤子上擦了擦。\n「我爹死那年，他也这么撑着站过。」他说，「我那时候不懂。」\n过了一会儿，他补了一句。\n「现在懂了，而我已经比他那时候老二十多年。」"
+            },
+            {
+              "id": "ask_what_it_smells_like",
+              "label": "问他：这地什么味儿",
+              "shown_when": {
+                "and": [
+                  {
+                    "fact": "jian_back_said"
+                  },
+                  {
+                    "not": {
+                      "fact": "jian_smell_said"
+                    }
+                  }
+                ]
+              },
+              "changes": [
+                {
+                  "now": "jian_smell_said"
+                }
+              ],
+              "text": "「这地有味儿。」他说。\n「雨后是土腥的。」他说，「太阳晒两天以后，是甜的。」\n他蹲下去抓了一把。\n「现在是硬的。」他说，「硬的时候没有味儿——你要是闻见什么，那是我手心出了汗。」\n他把土从指缝里漏下去。\n「我一个人在这儿，闻的是这个。」他说，「不是草、不是花、不是牲口。」\n过了一会儿，他补了一句。\n「我进城那年，闻见街上那股味儿，」他说，「站了半天才缓过来。」\n「那味儿不是不好闻。」他说，「是没有一样东西我认得。」"
+            },
+            {
+              "id": "ask_what_it_sounds_like",
+              "label": "问他：这儿有多静",
+              "shown_when": {
+                "and": [
+                  {
+                    "fact": "jian_smell_said"
+                  },
+                  {
+                    "not": {
+                      "fact": "jian_sound_said"
+                    }
+                  }
+                ]
+              },
+              "changes": [
+                {
+                  "now": "jian_sound_said"
+                }
+              ],
+              "text": "「这儿静。」他说。\n「不是没声。」他说，「是声都远。」\n他抬手往东边指了一下。\n「渡口那边有船响，」他说，「早上一次，傍晚一次。」\n「村口那边有狗，」他说，「夜里叫，叫一阵就停。」\n「再远就听不见了。」\n他停了停。\n「静的时候，我能听见我自己喘。」他说，「那不好听。」\n「我年轻时候没这动静。」"
+            },
+            {
+              "id": "ask_what_colour_the_field_is",
+              "label": "问他：这地什么色",
+              "shown_when": {
+                "and": [
+                  {
+                    "fact": "jian_sound_said"
+                  },
+                  {
+                    "not": {
+                      "fact": "jian_colour_said"
+                    }
+                  }
+                ]
+              },
+              "changes": [
+                {
+                  "now": "jian_colour_said"
+                }
+              ],
+              "text": "「你看见那边没有。」他说，抬手指向地头。\n「去年春天，那儿是青的。」\n「青得发黑。」他说，「你站在那儿，光都透不下来。」\n他把手放下了。\n「今年那儿是黄的。」他说，「黄得发白。」\n「同一个地方，同一天。」\n他停了一会儿。\n「我爹说过，地里的颜色，比收成先到。」\n「他说收成是秋天的事，颜色是春天的事。」\n「而人总是等到秋天，才肯信春天。」"
+            },
+            {
+              "id": "ask_about_the_harvest",
+              "label": "问他：今年地里的麦子",
+              "shown_when": {
+                "and": [
+                  {
+                    "fact": "jian_colour_said"
+                  },
+                  {
+                    "not": {
+                      "fact": "jian_harvest_said"
+                    }
+                  }
+                ]
+              },
+              "changes": [
+                {
+                  "now": "jian_harvest_said"
+                }
+              ],
+              "text": "「今年地里的麦子，是我割的。」他说。\n「一垄一垄割、一担一担挑。」\n他把手在裤子上擦了擦。\n「割麦的天气，得趁晌午。」他说，「晌午麦芒炸开，一碰就掉。」\n他停了一会儿。\n「我爹割麦的时候，我跟在后面拾穗。」\n「他割得快。」他说，「我跟不上。」\n他把手放在额头上搭了个凉棚。\n「今年地里的麦子，我割了三天。」"
+            },
+            {
+              "id": "ask_about_the_axe",
+              "label": "问他：你家里劈柴的那个",
+              "shown_when": {
+                "and": [
+                  {
+                    "fact": "jian_harvest_said"
+                  },
+                  {
+                    "not": {
+                      "fact": "jian_axe_said"
+                    }
+                  }
+                ]
+              },
+              "changes": [
+                {
+                  "now": "jian_axe_said"
+                }
+              ],
+              "text": "「柴火劈好了。」他说。\n「一斧一斧劈的。」他说，「劈柴有劈柴的规矩。」\n他把斧头往地上一插。\n「你甭管是谁的柴火。」他说，「只要斧头是我的，就劈得动。」\n「我爹劈了一辈子柴。」他说，「他劈的柴，够我们一家烧一冬。」\n「到他死那天，他那把斧头还是亮的。」\n他把斧头拔起来，扛在肩上。\n「我接着劈。」"
+            },
+            {
+              "id": "ask_where_his_house_is",
+              "label": "问他：你这儿算哪儿",
+              "shown_when": {
+                "and": [
+                  {
+                    "fact": "jian_axe_said"
+                  },
+                  {
+                    "not": {
+                      "fact": "jian_place_said"
+                    }
+                  }
+                ]
+              },
+              "changes": [
+                {
+                  "now": "jian_place_said"
+                }
+              ],
+              "text": "「从这儿到渡口，得走小半个时辰。」他说。\n「从渡口到村口，再小半个。」\n他抬手往东指了指。\n「我这儿算【西野】。」他说，「西野就是渡口西边那一片。」\n「村里人管我们叫【西野那几户】。」他说，「其实就我一户了。」\n他停了一会儿。\n「从前有四户。」他说，「一家搬走了，一家绝了，一家进了城。」\n「现在这西野，就我一个人。」\n「所以我这地名，是我一个人撑着的。」"
+            },
+            {
+              "id": "ask_whose_name",
+              "label": "问他：地契上是谁的名字",
+              "shown_when": {
+                "and": [
+                  {
+                    "fact": "jian_stone_why_known"
+                  },
+                  {
+                    "not": {
+                      "fact": "jian_whose_name_said"
+                    }
+                  }
+                ]
+              },
+              "changes": [
+                {
+                  "now": "jian_whose_name_said"
+                }
+              ],
+              "text": "「地契是我爹的名字。」他说。\n「而地是我娘种的。」\n他把手从袖口里抽出来，比了一下。\n「那三十年，我爹在地头上站着。」他说，「他管着契、管着租、管着跟东家那边说话。」\n「地里的事，是我娘的。」\n「她天没亮就下去。」他说，「她认得每一垄的土性，知道哪一垄该先翻。」\n「我爹不知道这些。」他说，「他到地里来，是来站着看的。」\n他停了停。\n「碑上刻的是她的名字。」他说，「那块碑是我爹弄来的——他知道该刻谁的名字。」"
+            },
+            {
+              "id": "ask_where_is_his_father",
+              "label": "问他：你爹埋在哪儿",
+              "shown_when": {
+                "and": [
+                  {
+                    "fact": "jian_whose_name_said"
+                  },
+                  {
+                    "not": {
+                      "fact": "jian_father_grave_said"
+                    }
+                  }
+                ]
+              },
+              "changes": [
+                {
+                  "now": "jian_father_grave_said"
+                }
+              ],
+              "text": "「我爹没在这块碑上。」他说。\n「他埋在河东那边。」他说，「那边有我们家的老坟。」\n「我爹死那年我十一，抬不动。」他说，「是村里几个人帮着抬过去的。」\n他停了停。\n「后来我娘说，她也要回去。」他说，「可她没回成。」\n「她死的时候，东家那边正好要收地。」他说，「出殡的头一天，东家托人来说话——说了半个时辰。」\n「那天我没去成河东。」\n他抬了抬下巴，指着碑的方向。\n「所以我爹在这边，我娘在那边。」他说，「隔一条河。」\n过了一会儿，他补了一句。\n「碑立在这儿，是因为这块地最近。」他说，「不是因为她是这儿的人。」"
+            },
+            {
+              "id": "ask_how_he_died",
+              "label": "问他：你爹是怎么没的",
+              "shown_when": {
+                "and": [
+                  {
+                    "fact": "jian_father_grave_said"
+                  },
+                  {
+                    "not": {
+                      "fact": "jian_father_death_said"
+                    }
+                  }
+                ]
+              },
+              "changes": [
+                {
+                  "now": "jian_father_death_said"
+                }
+              ],
+              "text": "「他是掉进河里没的。」他说。\n「不是淹死的。」他说得快了点，「是掉进去，头磕在石头上，捞上来的时候人已经没了。」\n「那条河不深。」他说，「我们那儿的人都不怕它。」\n他停了停。\n「是他自己喝多了。」他说。\n「那天是集，他从集上回来，天有点黑。」\n「有人看见他在河边站了一会儿。」他说，「看见的人说，他在那儿站着，像在想什么。」\n过了一会儿，他补了一句。\n「我一直想，他那会儿要是往家走就好了。」"
+            },
+            {
+              "id": "ask_who_pulled_him_out",
+              "label": "问他：谁把你爹捞上来的",
+              "shown_when": {
+                "and": [
+                  {
+                    "fact": "jian_father_death_said"
+                  },
+                  {
+                    "not": {
+                      "fact": "jian_pulled_out_said"
+                    }
+                  }
+                ]
+              },
+              "changes": [
+                {
+                  "now": "jian_pulled_out_said"
+                }
+              ],
+              "text": "「捞他的人里有个撑船的。」他说。\n「柳渡那边的。」他说，「那几天他在我们这河段跑渡。」\n「是他先把人摸到的。」他说，「他伸下去，摸着衣裳，拽上来。」\n他停了停。\n「他姓什么我不知道。」他说，「那时候我十一，什么都不懂。」\n「我只记得他把人搁在岸上，然后坐在旁边，没走。」\n「他坐到我爹那两个儿子都哭不动了，才走。」\n过了一会儿，他补了一句。\n「后来我常想，那条河上撑船的人，一个也不认得我爹。」\n「可有个不认得的，那晚上坐了很久。」"
+            },
+            {
+              "id": "ask_about_the_thirty_years",
+              "label": "问他：你自己种了多少年",
+              "shown_when": {
+                "and": [
+                  {
+                    "fact": "jian_rent_known"
+                  },
+                  {
+                    "not": {
+                      "fact": "jian_thirty_said"
+                    }
+                  }
+                ]
+              },
+              "changes": [
+                {
+                  "now": "jian_thirty_said"
+                }
+              ],
+              "text": "「我爹攥着这张地契三十年。」\n「他死那年我十一。」他说，「地还是那块地，租子还得交。」\n「我接着交。」他说，「一年一年地续，续到今年。」\n他停了停。\n「我这三十二年。」他说，然后没往下说。\n过了一会儿他才说：「头几年我按他教的那样种。后来就自己看了。」\n「土硬还是软，」他说，「我爹教过我，可他没教过我这块地到底种什么好。」\n「那种事得自己一垄一垄试。」他说，「试错的那些垄，都算我的。」\n「去年那季是好的。」他说，「我爹在的时候没好过。」\n「所以我不能走。」他说。"
+            },
+            {
+              "id": "ask_about_the_east_ridge",
+              "label": "问他：那道垄是什么时候开的",
+              "shown_when": {
+                "and": [
+                  {
+                    "fact": "jian_stone_why_known"
+                  },
+                  {
+                    "not": {
+                      "fact": "jian_ridge_said"
+                    }
+                  }
+                ]
+              },
+              "changes": [
+                {
+                  "now": "jian_ridge_said"
+                }
+              ],
+              "text": "他往田东边指了一下。\n「最东边那道。」他说，「靠界石那一头。」\n「我十六那年开的。」他说，「我爹说那道斜，水一过就冲。」\n「我说我给它垫直。」他说，「他不让。他说地是东家的，动一道垄得先问。」\n他停了停。\n「他没问，我也没问。」他说，「我等他去问。」\n「等了一年，他没问。」他说，「第二年春天我自己开了。」\n「开了一个半月。」他说，「一个人。土硬，挖不动，就先浇三天水，再挖。」\n「他看见的时候已经开完了。」他说，「他站在田埂上看了一会儿，回去没说什么。」\n「那道垄到现在是直的。」他说。\n过了一会儿，他忽然说：「他那天说了一句话。」\n「他站在田埂上说：这垄你开得比我直。」他说。\n「就这一句。」他说，「他没夸过我别的。」\n他停了停。\n「我这些年遇上拿不准的事，」他说，「就会想他那句话。」\n「他要是还在，」他说，「这道垄他要改，我也不让。」"
+            },
+            {
+              "id": "ask_about_the_castle",
+              "label": "问他：你去过那个堡没有",
+              "shown_when": {
+                "and": [
+                  {
+                    "fact": "jian_stone_why_known"
+                  },
+                  {
+                    "not": {
+                      "fact": "jian_castle_said"
+                    }
+                  }
+                ]
+              },
+              "changes": [
+                {
+                  "now": "jian_castle_said"
+                }
+              ],
+              "text": "「城堡里的事，我都是听来的。」他说。\n「赶车的路过田埂，说两句；隔壁地里的说两句；东家托来捎话的人，也说两句。」\n「我没进过那个堡。」他说，「门朝哪边开，我都不知道。」\n他停了停。\n「可我知道一件事。」他说，「堡里换人，地价就变。」\n「上一回换人，」他说，「租子涨了两成。我爹那会儿还说，忍忍就过去了。」\n「这一年一年地忍，」他说，「忍了三十二年。」\n「这回他们不涨租了。」他说，「他们要收地。」"
+            },
+            {
+              "id": "ask_did_he_ever_enter",
+              "label": "问他：你真没进过那座堡",
+              "shown_when": {
+                "and": [
+                  {
+                    "fact": "jian_place_said"
+                  },
+                  {
+                    "not": {
+                      "fact": "jian_enter_said"
+                    }
+                  }
+                ]
+              },
+              "changes": [
+                {
+                  "now": "jian_enter_said"
+                }
+              ],
+              "text": "「我这辈子，真没进过那座堡？」他说。\n他自己问了，又自己答。\n「去过一回。」他说，「我六岁那年，我爹带我去的。」\n他停了停。\n「我们隔着外庭的墙，往里头望了一眼。」\n「我记不清那墙是什么样了。」他说，「光记得那墙很高。」\n他把手在裤子上擦了擦。\n「我爹说，你看，这就是东家的地方。」\n「我以为他还要说点什么。」他说，「而他没再说。」\n过了一会儿，他补了一句。\n「那是我唯一一次进去。」他说，「而我在那儿站了多久，我也不记得了。」"
+            },
+            {
+              "id": "ask_about_the_scissors",
+              "label": "问他：你这把剪刀",
+              "shown_when": {
+                "and": [
+                  {
+                    "fact": "jian_axe_said"
+                  },
+                  {
+                    "not": {
+                      "fact": "jian_scissors_said"
+                    }
+                  }
+                ]
+              },
+              "changes": [
+                {
+                  "now": "jian_scissors_said"
+                }
+              ],
+              "text": "「我这把剪刀，是借的。」他说。\n「借的是隔壁那家的。」他说，「他家的剪刀，剪鞋样。」\n他把剪刀放在桌上。\n「我娘不在了，剪刀也没人用了。」\n「我留着它，是想着有一天能用上。」"
+            },
+            {
+              "id": "ask_about_the_trunk",
+              "label": "问他：那口箱子",
+              "shown_when": {
+                "and": [
+                  {
+                    "fact": "jian_scissors_said"
+                  },
+                  {
+                    "not": {
+                      "fact": "jian_trunk_said"
+                    }
+                  }
+                ]
+              },
+              "changes": [
+                {
+                  "now": "jian_trunk_said"
+                }
+              ],
+              "text": "「这口箱子，是我娘留下的。」他说。\n「箱子放在柜顶上。」他说，「我够不着。」\n他把凳子搬过来。\n「我踩上去，打开箱子。」\n「箱子里，是一件衣裳。」他说，「我娘的。」\n「我拿出来，又放回去。」"
+            },
+            {
+              "id": "ask_about_the_tiles",
+              "label": "问他：你爹是做什么的",
+              "shown_when": {
+                "and": [
+                  {
+                    "fact": "jian_trunk_said"
+                  },
+                  {
+                    "not": {
+                      "fact": "jian_tiles_said"
+                    }
+                  }
+                ]
+              },
+              "changes": [
+                {
+                  "now": "jian_tiles_said"
+                }
+              ],
+              "text": "「我爹是瓦匠。」他说。\n「烧瓦的，砌墙的。」\n他把手在裤子上擦了擦。\n「我爹说，瓦匠的活，是给人盖房的。」\n「而他烧的瓦，砌的墙，都是给别人家的。」\n「我爹一辈子没给自己家砌过一面墙。」"
+            },
+            {
+              "id": "ask_what_his_name_is",
+              "label": "问他：你叫什么",
+              "shown_when": {
+                "and": [
+                  {
+                    "fact": "jian_tiles_said"
+                  },
+                  {
+                    "not": {
+                      "fact": "jian_name_said"
+                    }
+                  }
+                ]
+              },
+              "changes": [
+                {
+                  "now": "jian_name_said"
+                }
+              ],
+              "text": "「我叫简。」他说。\n「后来他们叫老简。」\n他把手在裤子上擦了擦。\n「我爹叫简。」他说，「他一辈子也叫老简。」\n「我儿子叫阿砚。」\n他停了停。\n「阿砚不姓简。」他说，「他随他娘姓。」\n「当年他娘说，砚台是她家的东西，孩子得随她。」\n「我就没争。」他说，「我那时候觉得不重要。」\n过了一会儿，他补了一句。\n「现在我知道了。」他说，「简家的名，到我这儿就断了。」"
+            },
+            {
+              "id": "ask_what_he_asked_you",
+              "label": "他问你：你叫什么",
+              "shown_when": {
+                "and": [
+                  {
+                    "fact": "jian_name_said"
+                  },
+                  {
+                    "not": {
+                      "fact": "jian_ask_said"
+                    }
+                  }
+                ]
+              },
+              "changes": [
+                {
+                  "now": "jian_ask_said"
+                }
+              ],
+              "text": "「你叫什么名字？」他说。\n「你从哪儿来？」\n他把手在裤子上擦了擦。\n「你见过东家没有？」\n他停了停。\n「你那边，今年收成怎么样？」\n「你说，我是不是该搬？」"
+            },
+            {
+              "id": "ask_how_old_he_is",
+              "label": "问他：你今年多大",
+              "shown_when": {
+                "and": [
+                  {
+                    "fact": "jian_ask_said"
+                  },
+                  {
+                    "not": {
+                      "fact": "jian_age_said"
+                    }
+                  }
+                ]
+              },
+              "changes": [
+                {
+                  "now": "jian_age_said"
+                }
+              ],
+              "text": "「我今年四十三。」他说。「十一岁那年我爹没了，我就下地了。」「三十二年。」他把手在裤子上擦了擦。「这地我种了三十二年。」他说，「我爹种了几年，我不记得了。」「我儿子七岁那年，我教他认垄。」「他说，爹，这垄怎么是歪的？」"
+            },
+            {
+              "id": "ask_what_kind_of_thing_is_waiting",
+              "label": "问他：你在等什么",
+              "shown_when": {
+                "and": [
+                  {
+                    "fact": "jian_age_said"
+                  },
+                  {
+                    "not": {
+                      "fact": "jian_wait_said"
+                    }
+                  }
+                ]
+              },
+              "changes": [
+                {
+                  "now": "jian_wait_said"
+                }
+              ],
+              "text": "「我在等。」他说。\n「等什么？」你问。\n「等它干。」他说，「等它干一干，我就能翻了。」\n「等了一年。」\n他停了停。\n「等了一年，我没等来。」\n「可我还是在等。」他说，「等它干。」"
+            },
+            {
+              "id": "ask_how_he_gets_through_winter",
+              "label": "问他：这个冬天怎么过",
+              "shown_when": {
+                "and": [
+                  {
+                    "fact": "jian_wait_said"
+                  },
+                  {
+                    "not": {
+                      "fact": "jian_winter_said"
+                    }
+                  }
+                ]
+              },
+              "changes": [
+                {
+                  "now": "jian_winter_said"
+                }
+              ],
+              "text": "「这个冬天不好过。」他说。\n「去年冬天我没生火。」他说，「柴够，可我没烧。」\n「屋里冷。」他说，「我躺下就蜷着，天亮才伸直。」\n他停了一会儿。\n「我娘在的时候，冬天过得快。」\n「她一冷就说冷，一说冷就有话说。」\n「现在冷是我一个人的，没人说。」"
+            },
+            {
+              "id": "ask_about_the_spring_rain",
+              "label": "问他：今年开春的雨",
+              "shown_when": {
+                "and": [
+                  {
+                    "fact": "jian_winter_said"
+                  },
+                  {
+                    "not": {
+                      "fact": "jian_rain_said"
+                    }
+                  }
+                ]
+              },
+              "changes": [
+                {
+                  "now": "jian_rain_said"
+                }
+              ],
+              "text": "「今年开春，一滴雨没下。」他说。\n「不是下得少。」他说，「是没下。」\n他蹲下去抓了一把土。\n「我等到三月。」他说，「等到四月初，我才知道今年没雨。」\n「四月初，我看着天，看着看着就看见了秋后的那袋种粮。」\n他停了停。\n「三十二年，头一回。」"
+            },
+            {
+              "id": "ask_how_the_accounts_balance",
+              "label": "问他：今年的账怎么平",
+              "shown_when": {
+                "and": [
+                  {
+                    "fact": "jian_rain_said"
+                  },
+                  {
+                    "not": {
+                      "fact": "jian_account_said"
+                    }
+                  }
+                ]
+              },
+              "changes": [
+                {
+                  "now": "jian_account_said"
+                }
+              ],
+              "text": "「今年收了？」你问。\n「没。」他说。\n「那明年的收呢？」\n「也没。」\n「那账怎么平？」\n「账是平的。」他说，「只我一个人的账，平不了。」"
+            },
+            {
+              "id": "ask_about_the_fingerprint",
+              "label": "问他：你不识字，那地契怎么签",
+              "shown_when": {
+                "and": [
+                  {
+                    "fact": "jian_account_said"
+                  },
+                  {
+                    "not": {
+                      "fact": "jian_finger_said"
+                    }
+                  }
+                ]
+              },
+              "changes": [
+                {
+                  "now": "jian_finger_said"
+                }
+              ],
+              "text": "「租地那年，得画个押。」他说。\n「我不识字，可我会画。」\n他伸出食指，在桌上画了一个圈。\n「我画的这个，就是我的名字。」他说，「三十二年，一直画这个。」\n他停了停。\n「东家那张纸上，我画过三十二个圈。」"
+            },
+            {
+              "id": "ask_about_the_market",
+              "label": "问他：你也不去集上",
+              "shown_when": {
+                "and": [
+                  {
+                    "fact": "jian_finger_said"
+                  },
+                  {
+                    "not": {
+                      "fact": "jian_market_said"
+                    }
+                  }
+                ]
+              },
+              "changes": [
+                {
+                  "now": "jian_market_said"
+                }
+              ],
+              "text": "「集上我不去。」他说。\n「一个月两回，我不去。」\n他把手在裤子上擦了擦。\n「去了也没啥买的。」他说，「盐有了，针有了，剩下的钱得留着。」\n他停了停。\n「集上人多。」他说，「人多我就站不住。」\n「我去了就站墙根下，站到日头偏西就回。」"
+            },
+            {
+              "id": "ask_about_the_money",
+              "label": "问他：那钱",
+              "shown_when": {
+                "and": [
+                  {
+                    "fact": "jian_finger_said"
+                  },
+                  {
+                    "not": {
+                      "fact": "jian_money_said"
+                    }
+                  }
+                ]
+              },
+              "changes": [
+                {
+                  "now": "jian_money_said"
+                }
+              ],
+              "text": "「我那钱，是……」，他说。\n「那是我的钱。」他说。\n「我爹死那年攒起。」他说，「一枚一枚攒的。」\n「我爹死那年，我开始攒。」\n「一枚给我的，一枚给阿砚的。」\n他停了停。\n「这钱我留给阿砚。」他说，「可他不姓简。」"
+            },
+            {
+              "id": "ask_what_is_he_worth",
+              "label": "问他：你凭什么",
+              "shown_when": {
+                "and": [
+                  {
+                    "fact": "jian_money_said"
+                  },
+                  {
+                    "not": {
+                      "fact": "jian_worth_said"
+                    }
+                  }
+                ]
+              },
+              "changes": [
+                {
+                  "now": "jian_worth_said"
+                }
+              ],
+              "text": "「我不配。」他说。\n「我凭什么？」\n他蹲下去，把土从指缝里漏下去。\n「我爹死那年。」他说，「我十一，我娘也没了。」\n「我种了三十多年。」他说，「这块地还是别人的。」\n他停了停。\n「我不配。」他又说一遍。"
+            },
+            {
+              "id": "ask_how_many_years_left",
+              "label": "问他：你还能种几年",
+              "shown_when": {
+                "and": [
+                  {
+                    "fact": "jian_worth_said"
+                  },
+                  {
+                    "not": {
+                      "fact": "jian_years_left_said"
+                    }
+                  }
+                ]
+              },
+              "changes": [
+                {
+                  "now": "jian_years_left_said"
+                }
+              ],
+              "text": "「我还能种几年？」他说。\n「我四十三。」他说，「我爹四十几就没的。」\n他把手扶在腰上。\n「我这腰，今年比去年差。」他说，「去年能弯一天，今年弯半天。」\n「照这么下去，明年弯两个时辰，后年一个。」\n他停了停。\n「我不怕种不动。」他说，「我怕种不动那天，没人说一声。」"
+            },
+            {
+              "id": "say_nothing",
+              "label": "（什么也不说）",
+              "shown_when": {
+                "and": [
+                  {
+                    "fact": "jian_ask_said"
+                  },
+                  {
+                    "not": {
+                      "fact": "jian_silent_said"
+                    }
+                  }
+                ]
+              },
+              "changes": [
+                {
+                  "now": "jian_silent_said"
+                }
+              ],
+              "text": "你没说。\n他等了等。\n「不说也行。」他说，「我这儿也没什么事。」\n他把手插回袖口里。\n过了一会儿，他自己又开口。\n「你这不说话，倒像是个人。」他说，「话多的人，我见得多。」"
+            },
+            {
+              "id": "ask_how_big_the_field_is",
+              "label": "问他：这块地有多大",
+              "shown_when": {
+                "and": [
+                  {
+                    "fact": "jian_silent_said"
+                  },
+                  {
+                    "not": {
+                      "fact": "jian_size_said"
+                    }
+                  }
+                ]
+              },
+              "changes": [
+                {
+                  "now": "jian_size_said"
+                }
+              ],
+              "text": "「这块地一亩七分。」他说。\n「不多。」他说，「我爹那会儿也是这一亩七分。」\n「一亩七分，三个人吃，够。」\n他停了停。\n「现在就我一个人吃。」他说，「可我种的还是一亩七分。」"
+            },
+            {
+              "id": "ask_about_the_neighbors",
+              "label": "问他：隔壁那家",
+              "shown_when": {
+                "and": [
+                  {
+                    "fact": "jian_size_said"
+                  },
+                  {
+                    "not": {
+                      "fact": "jian_neighbor_said"
+                    }
+                  }
+                ]
+              },
+              "changes": [
+                {
+                  "now": "jian_neighbor_said"
+                }
+              ],
+              "text": "「隔壁那家，姓陈。」他说。\n「陈家的老太太在。」他说，「六十多。」\n「她家地比我这大，可她家没人种。」\n他停了停。\n「她家地荒着，我家地没种成。」他说，「你看，两家的地，一块荒一块空。」\n「她家那儿子跟我儿子一块走的。」他说，「她也不问回不回来。」"
+            },
+            {
+              "id": "ask_what_he_borrowed",
+              "label": "问他：你借过谁的东西",
+              "shown_when": {
+                "and": [
+                  {
+                    "fact": "jian_neighbor_said"
+                  },
+                  {
+                    "not": {
+                      "fact": "jian_borrow_said"
+                    }
+                  }
+                ]
+              },
+              "changes": [
+                {
+                  "now": "jian_borrow_said"
+                }
+              ],
+              "text": "「借的东西，我都记着。」他说。\n他伸出左手，一根一根数。\n「陈家的剪刀。」\n「西头老杨的一副犁。」\n「还有一副绳。」\n他停了停。\n「三样。」他说，「一样也没还。」\n「不是不还。」他说，「是还不了——还了，就没有下回借的理由。」"
+            },
+            {
+              "id": "ask_about_the_bowl",
+              "label": "他说：她来",
+              "shown_when": {
+                "and": [
+                  {
+                    "fact": "jian_borrow_said"
+                  },
+                  {
+                    "not": {
+                      "fact": "jian_bowl_said"
+                    }
+                  }
+                ]
+              },
+              "changes": [
+                {
+                  "now": "jian_bowl_said"
+                }
+              ],
+              "text": "「她来。」他说。\n他把手在裤子上擦了擦。\n「她端着一碗来，搁在我门槛上。」他说，「不说要还，也不说别的。」\n他停了停。\n「就是搁下。」他说，「搁下就走。」\n「她家那碗，跟我家那碗，不一样高。」"
+            },
+            {
+              "id": "ask_about_the_driver",
+              "label": "问他：赶车的呢",
+              "shown_when": {
+                "and": [
+                  {
+                    "fact": "jian_bowl_said"
+                  },
+                  {
+                    "not": {
+                      "fact": "jian_driver_said"
+                    }
+                  }
+                ]
+              },
+              "changes": [
+                {
+                  "now": "jian_driver_said"
+                }
+              ],
+              "text": "「赶车的，我一个也没记住。」他说。\n「一年换一个。」他说，「今年这个，明年那个。」\n他把手搁在门槛上。\n「去年那个，说话带南边口音。」他说，「前年那个，不说话。」\n他停了停。\n「今年这个，我还没见着。」他说，「车还没来。」"
+            },
+            {
+              "id": "tell_him_the_castle_three",
+              "label": "跟他说：堡里那三个人，都没见过你",
+              "shown_when": {
+                "and": [
+                  {
+                    "fact": "ji_farmer_said"
+                  },
+                  {
+                    "not": {
+                      "fact": "jian_castle_three_said"
+                    }
+                  }
+                ]
+              },
+              "changes": [
+                {
+                  "now": "jian_castle_three_said"
+                }
+              ],
+              "text": "他听完了，很久没说话。\n「三个人。」他后来才说，「都没见过我。」\n他把手从袖口里抽出来，又插回去。\n「我种了三十二年地。」他说，「而这堡里三个人，一个数出谁进来过，一个说隔着三样东西，一个……怎么说？」\n你告诉他：那个值夜的说，他看得见每一个人从门口过——而他从没看见过种地的。\n「他也看得见。」他说。\n他站在那里，往田那头看了一眼。\n「我这块地，」他说，「在堡里是【那条路】上的东西。」\n过了一会儿，他补了一句。\n「可这条路，」他说，「咱俩走过。」"
+            },
+            {
+              "id": "ask_why_ground_it",
+              "label": "问他：那个名字为什么要磨掉",
+              "shown_when": {
+                "and": [
+                  {
+                    "fact": "west_stone_seen_again"
+                  },
+                  {
+                    "not": {
+                      "fact": "jian_stone_why_known"
+                    }
+                  }
+                ]
+              },
+              "changes": [
+                {
+                  "now": "jian_stone_why_known"
+                },
+                {
+                  "add": "trust",
+                  "of": "char:lao_jian",
+                  "by": 1
+                }
+              ],
+              "text": "他没马上答。手从袖口里出来，又插回去。\n「这块地是我爹租的。」他说，「租了三十年，一年一年续。今年东家托人捎话：不想续了，要收回自己种。」他抬了抬下巴，指着碑的方向，「收回以后，这一片要并到别人的地里去。并地的时候，碑得挪。挪的人不会认得这个名字——磨掉了，就没人认得。」\n他停了一会儿。「我爹死那年我十一。我娘的名字是他刻的，刻了两天。他说刻慢一点，笔画才立得住。」\n「后来我把它磨掉了。磨了半个时辰。」他说，「磨的时候手不抖。磨完了才抖。」"
+            },
+            {
+              "id": "he_went_to_look_again",
+              "label": "看他朝田那头走过去",
+              "shown_when": {
+                "and": [
+                  {
+                    "fact": "jian_stone_why_known"
+                  },
+                  {
+                    "not": {
+                      "fact": "jian_stone_echo_once"
+                    }
+                  }
+                ]
+              },
+              "changes": [
+                {
+                  "now": "jian_stone_echo_once"
+                }
+              ],
+              "text": "他忽然不说了，转身往田那头走。走了十几步，在碑跟前停下。\n他没有蹲下去看。只是站着，侧着身子——那个角度，正是他磨名字的时候坐的位置。\n他站了一会儿，伸手在碑面上摸了一下，摸的是他磨过的那一块。\n然后他回来，站到你旁边，像是没发生过什么。「我说到哪儿了。」他说。\n——你注意到他回来以后，手在袖口里擦了两下。"
+            },
+            {
+              "id": "ask_after_the_land",
+              "label": "问他：地要是真收回去，你打算怎么办",
+              "shown_when": {
+                "and": [
+                  {
+                    "fact": "jian_stone_why_known"
+                  },
+                  {
+                    "not": {
+                      "fact": "jian_land_said"
+                    }
+                  }
+                ]
+              },
+              "changes": [
+                {
+                  "now": "jian_land_said"
+                },
+                {
+                  "add": "trust",
+                  "of": "char:lao_jian",
+                  "by": 1
+                }
+              ],
+              "text": "「没打算。」他说得很平，「地不是我的，我打算什么也没用。」\n他把手插回袖口里，站着没动。过了一会儿才说：「要说不甘心，也不是因为这块地。这地薄，种不出多少，我娘那三十年也就是混个不饿。我不甘心的是那块碑——碑在，我娘就在那儿；碑挪了、名字磨了，我娘就没了。」\n他抬起头看你。「你别劝我。劝我的人来过两回了，一回是东家托的，一回是隔壁的。他们都说，往前看。」他顿了顿，「往前看，看不见他俩。」"
+            },
+            {
+              "id": "ask_after_regent",
+              "label": "问他换了人以后有没有什么不一样",
+              "shown_when": {
+                "and": [
+                  {
+                    "fact": "regent_sealed"
+                  },
+                  {
+                    "not": {
+                      "fact": "jian_regent_told"
+                    }
+                  }
+                ]
+              },
+              "changes": [
+                {
+                  "now": "jian_regent_told"
+                }
+              ],
+              "text": "「换主不换东家。」他说，「册子还是那本册子，数还是那个数。来收车的人换了个面孔，说话比以前客气，客气完了照样伸手。」他顿了顿，「我听说上头的人换了，也听说城堡里换了印。可我这块地该翻还是得翻，谁坐那把椅子，我这一垄也不多长一寸。」"
+            },
+            {
+              "id": "ask_after_rain",
+              "label": "问他雨停了以后",
+              "shown_when": {
+                "and": [
+                  {
+                    "fact": "rain_stopped"
+                  },
+                  {
+                    "not": {
+                      "fact": "jian_rain_said"
+                    }
+                  }
+                ]
+              },
+              "changes": [
+                {
+                  "now": "jian_rain_said"
+                }
+              ],
+              "text": "「雨停了。」他抬头看了看，眼睛眯起来，「停了就好。再下下去，土里的水排不掉，开春翻地，翻出来的土是烂的。」他走到田埂上，用脚碾了碾那块土壳，「等它干一干，我就能翻了。」"
+            },
+            {
+              "id": "idle_jian",
+              "label": "陪他在田埂上站一会儿",
+              "changes": [
+                {
+                  "add": "trust",
+                  "of": "char:lao_jian",
+                  "by": 1
+                },
+                {
+                  "now": "jian_idle_jian_once"
+                }
+              ],
+              "text": "风从田那头过来，稻草人的袖子先动，草才跟着动。他蹲下去，捏起一块土壳，在手里捻碎了，让土从指缝里漏下去。「今年是水的事。」他说，「水的事，怪不到地上。」",
+              "shown_when": {
+                "not": {
+                  "fact": "jian_idle_jian_once"
+                }
+              }
+            },
+            {
+              "id": "idle_jian_again",
+              "label": "陪他在田埂上站一会儿",
+              "shown_when": {
+                "fact": "jian_idle_jian_once"
+              },
+              "text": "风从田那头过来，稻草人的袖子先动，草才跟着动。他蹲下去，捏起一块土壳，在手里捻碎了，让土从指缝里漏下去。「今年是水的事。」他说，「水的事，怪不到地上。」\n站到后来，风换了方向，从背后过来。他先把领子拢了一下，才想起旁边还有人——那个动作做得像个习惯，不是给谁看的。",
+              "changes": [
+                {
+                  "add": "trust",
+                  "of": "char:lao_jian",
+                  "by": 1
+                }
+              ]
+            },
+            {
+              "id": "ask_his_own_end",
+              "label": "问他：你自己往后打算怎么过",
+              "shown_when": {
+                "and": [
+                  {
+                    "fact": "jian_trust_said"
+                  },
+                  {
+                    "not": {
+                      "fact": "seed_taken"
+                    }
+                  }
+                ]
+              },
+              "changes": [],
+              "text": "「过一天算一天。」他说得很平，「我这样的人，打算多了没用。」\n他弯下腰，把那袋种粮的口绳重新系了一道。「不过今年我要是不种了，开春也得来田里站站。地空了，人也得来看它一眼——不看，第二年就真的荒了。」他直起腰，「你看，我这也算是打算。」"
+            },
+            {
+              "id": "ask_his_own_end_after",
+              "label": "问他：种都没了，你的打算变了吗",
+              "shown_when": {
+                "and": [
+                  {
+                    "fact": "jian_trust_said"
+                  },
+                  {
+                    "fact": "seed_taken"
+                  },
+                  {
+                    "not": {
+                      "fact": "jian_stone_why_known"
+                    }
+                  }
+                ]
+              },
+              "changes": [],
+              "text": "「变了。」他说，「先前我说开春还来田里站站。现在车把种都拉走了，来站也没用——地是别人的了。」\n他想了想。「不过我大概还是会来。不看地，看那道垄。垄是我开的，谁种都还是那道垄。」"
+            },
+            {
+              "id": "ask_his_own_end_back",
+              "label": "问他：地不是你的了，那道垄你还看吗",
+              "shown_when": {
+                "and": [
+                  {
+                    "fact": "jian_trust_said"
+                  },
+                  {
+                    "fact": "jian_stone_why_known"
+                  }
+                ]
+              },
+              "changes": [],
+              "text": "「看不看，它都在。」他说，「并地的头一件事是改垄，他要把小垄并成大垄，水道才好走。改完了，那道垄就没了。」\n他把手插回袖口。「所以我趁现在多看几眼。看的时候我知道这不是我的地，可我知道这道垄是我开的——这两件事不打架。」"
+            },
+            {
+              "id": "ask_about_the_clothes_after",
+              "label": "问他：那件衣裳，开春真脱下来吗",
+              "shown_when": {
+                "and": [
+                  {
+                    "fact": "seed_hidden"
+                  },
+                  {
+                    "not": {
+                      "fact": "jian_clothes_asked"
+                    }
+                  }
+                ]
+              },
+              "changes": [
+                {
+                  "now": "jian_clothes_asked"
+                }
+              ],
+              "text": "「脱。」他说得很快，然后慢下来，「脱下来叠好，搁在柜子最上头。」\n他想了想。「他要是回来，我不说粮食藏在过里头。我就说，衣裳我一直收着。」\n「他会问那草人呢。」他说，「草人没了，地也没了。我就说，这块地不归我种了。」\n他忽然看我一眼。「你说的那些，我一句都不会跟他提。」\n——他说完自己也静了一下。过了一会儿才补一句：「他要是问起你，我也没什么可说的。」"
+            },
+            {
+              "id": "give_him_the_bread",
+              "label": "把堡里那块面包给他",
+              "shown_when": {
+                "and": [
+                  {
+                    "has": "item:bread"
+                  },
+                  {
+                    "not": {
+                      "fact": "jian_bread_given"
+                    }
+                  }
+                ]
+              },
+              "changes": [
+                {
+                  "now": "jian_bread_given"
+                }
+              ],
+              "text": "你把那块面包拿出来。\n他看了看，没伸手。\n「堡里的。」他说。\n你说：厨房那位给的。\n「那位厨娘。」他说，「烧了一辈子火那位。」\n他伸手接过去，掂了一下。\n「这面白。」他说，「我们这儿的面，磨三遍也没这么白。」\n他没吃。\n「我带回去。」他说，「搁在柜上。」\n「我爹娘都没吃过这样的面。」他说，「搁着，就当他们也见过。」\n过了一会儿，他补了一句。\n「你别笑话我。」他说，「一块面搁坏了，我知道。」"
+            },
+            {
+              "id": "ask_about_the_bread_after",
+              "label": "问他：那块面包呢",
+              "shown_when": {
+                "and": [
+                  {
+                    "fact": "jian_bread_given"
+                  },
+                  {
+                    "not": {
+                      "fact": "jian_bread_after_said"
+                    }
+                  }
+                ]
+              },
+              "changes": [
+                {
+                  "now": "jian_bread_after_said"
+                }
+              ],
+              "text": "过了几天，你从他门前过。\n他没在田里。他坐在门槛上，手里拿着块东西，正对着光看。\n是那块面包。\n「没坏。」他说，「我天天拿出来看一眼。」\n他把面包举起来，对着太阳。\n「你瞧，里头是亮的。」他说，「我们这儿的面，对着日头是灰的。」\n他把它放回袖子里。\n「我给它找了个地方。」他说，「柜上那个位置，原来是放我娘的牌位的。」\n他停了停。\n「牌位我挪到里屋去了。」他说，「挪的时候我说了一声。」\n过了一会儿，他补了一句。\n「我说：娘，这面是从堡里来的。」"
+            },
+            {
+              "id": "ask_about_his_siblings",
+              "label": "问他：你有兄弟没有",
+              "shown_when": {
+                "and": [
+                  {
+                    "fact": "jian_place_said"
+                  },
+                  {
+                    "not": {
+                      "fact": "jian_siblings_said"
+                    }
+                  }
+                ]
+              },
+              "changes": [
+                {
+                  "now": "jian_siblings_said"
+                }
+              ],
+              "text": "「我没有兄弟。」他说。\n「也没有姐妹。」\n他把手在裤子上擦了擦。\n「我娘就生了我一个。」\n「那时候人都说，一个不够。」他说，「说一个顶不住事。」\n 他停了停。\n「一个顶不住。」他说，「而顶不住也得顶。」"
+            },
+            {
+              "id": "ask_where_the_coins_come_from",
+              "label": "问他：钱哪来的",
+              "shown_when": {
+                "and": [
+                  {
+                    "fact": "jian_two_coins_said"
+                  },
+                  {
+                    "not": {
+                      "fact": "coins_from_said"
+                    }
+                  }
+                ]
+              },
+              "changes": [
+                {
+                  "now": "coins_from_said"
+                }
+              ],
+              "text": "「钱是哪来的？」你问。\n「卖粮。」他说。\n「今年种的不够吃，卖不出。」\n他把手在裤子上擦了擦。\n「从前攒的。」他说，「一枚一枚。」\n「攒到两枚，就交租。」"
+            },
+            {
+              "id": "ask_about_the_grass",
+              "label": "问他：草也吃地",
+              "shown_when": {
+                "and": [
+                  {
+                    "fact": "stretch_said"
+                  },
+                  {
+                    "not": {
+                      "fact": "grass_said"
+                    }
+                  }
+                ]
+              },
+              "changes": [
+                {
+                  "now": "grass_said"
+                }
+              ],
+              "text": "「草也吃地。」他说，「这话是我爹说的。」\n他把手放在膝上。\n「他说，地就这些，草吃了，粮就少吃。」\n「草比粮长得快。」他说，「你不拔，它就占满了。」\n他停了停。\n「我这辈子，拔了三十几年的草。」"
+            },
+            {
+              "id": "ask_about_the_chickens",
+              "label": "问他：你养鸡",
+              "shown_when": {
+                "and": [
+                  {
+                    "fact": "jian_place_said"
+                  },
+                  {
+                    "not": {
+                      "fact": "chickens_said"
+                    }
+                  }
+                ]
+              },
+              "changes": [
+                {
+                  "now": "chickens_said"
+                }
+              ],
+              "text": "「鸡，三只。」他说。\n「一只公的，两只母的。」\n他把手在裤子上擦了擦。\n「母的下蛋，一只一天一个。」\n他停了停。\n「蛋不卖。」他说，「留着。」\n「留着做什么？」你问。\n「留着换盐。」他说。"
+            },
+            {
+              "id": "ask_about_the_oil",
+              "label": "问他：油呢",
+              "shown_when": {
+                "and": [
+                  {
+                    "fact": "chickens_said"
+                  },
+                  {
+                    "not": {
+                      "fact": "oil_said"
+                    }
+                  }
+                ]
+              },
+              "changes": [
+                {
+                  "now": "oil_said"
+                }
+              ],
+              "text": "「油，一罐。」他说，「吃一年。」\n他把手在裤子上擦了擦。\n「油比盐贵。」他说，「盐三斤，油一斤。」\n他停了停。\n「菜不搁油，也吃得下。」\n「而盐不搁，人就没力气。」"
+            },
+            {
+              "id": "ask_where_the_water_comes_from",
+              "label": "问他：水哪来的",
+              "shown_when": {
+                "and": [
+                  {
+                    "fact": "oil_said"
+                  },
+                  {
+                    "not": {
+                      "fact": "field_water_said"
+                    }
+                  }
+                ]
+              },
+              "changes": [
+                {
+                  "now": "field_water_said"
+                }
+              ],
+              "text": "「水，挑的。」他说。\n「村东头有口井，挑一趟小半个时辰。」\n他把手在裤子上擦了擦。\n「一天两趟。」\n他停了停。\n「从前我婆娘挑。」他说，「后来她挑不动，我挑。」"
+            },
+            {
+              "id": "ask_how_long_he_ground",
+              "label": "问他：磨的时候你在想什么",
+              "shown_when": {
+                "and": [
+                  {
+                    "fact": "jian_stone_why_known"
+                  },
+                  {
+                    "not": {
+                      "fact": "ground_count_said"
+                    }
+                  }
+                ]
+              },
+              "changes": [
+                {
+                  "now": "ground_count_said"
+                }
+              ],
+              "text": "「磨的时候，我数着。」他说。\n「一下，两下。」\n他把手在裤子上擦了擦。\n「数到九十，字就没了。」他说，「笔画是先没的，名字是最后没的。」\n他停了停。\n「磨完了，我坐了半天。」\n「坐着看那块石。」"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "menu:seed_sack",
+      "block": "branch:west_field",
+      "options": [
+        {
+          "id": "look_the_sack",
+          "label": "看看这袋种粮",
+          "shown_when": {
+            "and": [
+              {
+                "not": {
+                  "or": [
+                    {
+                      "fact": "seed_sold"
+                    },
+                    {
+                      "fact": "seed_hidden"
+                    },
+                    {
+                      "fact": "seed_taken"
+                    }
+                  ]
+                }
+              },
+              {
+                "not": {
+                  "fact": "seed_gathered"
+                }
+              },
+              {
+                "not": {
+                  "fact": "seed_spilled"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "now": "seed_sack_seen"
+            }
+          ],
+          "text": "麻袋是旧的，口上用麻绳扎了三道，绳子压出深深的印。袋身上有一块补丁，针脚很密。你隔着袋子抓了一把，谷粒是干的，抓起来有响声，倒回去的时候声音更实。"
+        },
+        {
+          "id": "look_the_sack_spilled",
+          "label": "看看袋子里还剩多少",
+          "shown_when": {
+            "and": [
+              {
+                "fact": "seed_spilled"
+              },
+              {
+                "not": {
+                  "fact": "seed_gathered"
+                }
+              },
+              {
+                "not": {
+                  "or": [
+                    {
+                      "fact": "seed_sold"
+                    },
+                    {
+                      "fact": "seed_hidden"
+                    },
+                    {
+                      "fact": "seed_taken"
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "now": "seed_sack_seen"
+            }
+          ],
+          "text": "袋口开着，袋底只剩一半，靠着袋子内壁低低地堆着。袋身底下那道旧口子张着，边上还挂着几粒。田埂上那摊谷子已经让人踩过，一半掺在泥里。"
+        },
+        {
+          "id": "look_the_sack_gone",
+          "label": "看看那只袋子",
+          "shown_when": {
+            "and": [
+              {
+                "fact": "seed_sold"
+              },
+              {
+                "not": {
+                  "fact": "seed_spilled"
+                }
+              }
+            ]
+          },
+          "text": "袋子空着，口还扎着，只是松了一圈。袋子放倒在地上，底下一圈干谷壳，是倒干净以后留下的。你隔着布抓了一把，抓不起东西来，布从指缝里滑出去。"
+        },
+        {
+          "id": "look_the_sack_taken",
+          "label": "看看那只袋子",
+          "shown_when": {
+            "fact": "seed_taken"
+          },
+          "text": "挂袋子的钉子上空着。窝棚里没有袋子，地上有一道拖过的痕，从袋子原先放的地方一直拖到田头——车就停在那儿。"
+        },
+        {
+          "id": "look_the_sack_buried",
+          "label": "看看那只袋子",
+          "shown_when": {
+            "and": [
+              {
+                "fact": "seed_hidden"
+              },
+              {
+                "not": {
+                  "fact": "seed_gathered"
+                }
+              }
+            ]
+          },
+          "text": "袋口朝下挂在窝棚的木钉上，袋身还是鼓过的不平。地上扫得很干净，只剩几粒从缝里漏出来的谷子。田里那个稻草人比先前粗了一圈——粮食在外头，人往里塞的时候没留神。"
+        },
+        {
+          "id": "look_the_sack_buried_thin",
+          "label": "看看那只袋子",
+          "shown_when": {
+            "and": [
+              {
+                "fact": "seed_hidden"
+              },
+              {
+                "fact": "seed_gathered"
+              }
+            ]
+          },
+          "text": "袋口挂在木钉上，袋子里只剩几粒，抖一抖才掉出来。地上扫过，扫不干净的那点谷壳嵌在泥里。田里的草人看着和先前差不多——只剩这一点，塞进去也撑不起来。"
+        },
+        {
+          "id": "look_the_sack_gathered",
+          "label": "看看袋底剩下的",
+          "shown_when": {
+            "and": [
+              {
+                "fact": "seed_gathered"
+              },
+              {
+                "not": {
+                  "or": [
+                    {
+                      "fact": "seed_sold"
+                    },
+                    {
+                      "fact": "seed_hidden"
+                    },
+                    {
+                      "fact": "seed_taken"
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "now": "seed_sack_seen"
+            }
+          ],
+          "text": "袋里只剩浅浅一层，捧起来一小把。谷壳比谷子多，颜色也杂——撒过一回，捡回来的就是这个样子。袋口重新扎过，扎得比原先松。"
+        },
+        {
+          "id": "ask_about_the_seed",
+          "label": "问老简：这袋种子是哪年的",
+          "shown_when": {
+            "and": [
+              {
+                "fact": "seed_sack_seen"
+              },
+              {
+                "not": {
+                  "fact": "jian_seed_known"
+                }
+              },
+              {
+                "not": {
+                  "or": [
+                    {
+                      "fact": "seed_sold"
+                    },
+                    {
+                      "fact": "seed_hidden"
+                    },
+                    {
+                      "fact": "seed_taken"
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "now": "jian_seed_known"
+            }
+          ],
+          "text": "「去年的。」他说，「去年的收成里挑最好的留着。谷子放陈了出不了芽，我知道。可今年这一季，只能靠它。」他把手在袋子上按了按，「一开春就下地。下早了，倒春寒；下晚了，收不回来。」"
+        },
+        {
+          "id": "look_the_sack_gone_spilled",
+          "label": "看看那只袋子",
+          "shown_when": {
+            "and": [
+              {
+                "fact": "seed_sold"
+              },
+              {
+                "fact": "seed_spilled"
+              }
+            ]
+          },
+          "text": "袋子空了，口上用麻绳绕了两道，底下那道旧口子还张着。袋子里没有东西，抖一抖只掉出几粒。窝棚外田埂上那摊谷子还在，一半掺在泥里。"
+        },
+        {
+          "id": "ask_how_many_dou",
+          "label": "问他：这袋有多少",
+          "shown_when": {
+            "and": [
+              {
+                "fact": "seed_sack_seen"
+              },
+              {
+                "not": {
+                  "fact": "sack_dou_said"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "now": "sack_dou_said"
+            }
+          ],
+          "text": "「这袋，七斗。」他说。\n他把袋子口拢了拢。\n「一亩七分，一亩下四斗。」\n他停了停。\n「七斗，刚够。」他说，「紧巴。」\n「不够就拿土顶着。」"
+        },
+        {
+          "id": "ask_how_to_stretch",
+          "label": "问他：怎么拿土顶着",
+          "shown_when": {
+            "and": [
+              {
+                "fact": "sack_dou_said"
+              },
+              {
+                "not": {
+                  "fact": "stretch_said"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "now": "stretch_said"
+            }
+          ],
+          "text": "「怎么顶。」你问。\n「稀着下。」他说。\n「一亩四斗，改成三斗。」\n「一亩七分，五斗一。」他说，「还剩一点。」\n他把手在裤子上擦了擦。\n「出苗少。」他说，「可苗少，还出得齐。」\n他停了停。\n「稀着下，地里长草。」他说，「草也吃地。」"
+        }
+      ]
+    }
+  ],
+  "events": [
+    {
+      "id": "a6_the_rent_man_comes",
+      "character": "char:lao_jian",
+      "at": 24,
+      "every": 8,
+      "block": "branch:west_field",
+      "if": {
+        "and": [
+          {
+            "fact": "rent_warned"
+          },
+          {
+            "not": {
+              "fact": "seed_spilled"
+            }
+          },
+          {
+            "not": {
+              "or": [
+                {
+                  "fact": "seed_kept"
+                },
+                {
+                  "fact": "seed_sold"
+                },
+                {
+                  "fact": "seed_hidden"
+                }
+              ]
+            }
+          },
+          {
+            "not": {
+              "fact": "seed_taken"
+            }
+          }
+        ]
+      },
+      "text_at": "loc:west_field",
+      "text": "一辆两轮车从村道上岔过来，赶车的人把车停在田头，没下车。老简从窝棚那边走过来，两个人说了几句，声音都不高。然后他转身进去，把那只扎着三道绳的麻袋抱出来，放进车斗。赶车的人拿脚把袋子往里踢了踢，说：「东家说了，今年就这么算。」",
+      "then": [
+        {
+          "now": "seed_taken"
+        },
+        {
+          "now": "rent_cleared"
+        }
+      ]
+    },
+    {
+      "id": "a6_the_rent_man_comes_spilled",
+      "character": "char:lao_jian",
+      "at": 24,
+      "every": 8,
+      "block": "branch:west_field",
+      "if": {
+        "and": [
+          {
+            "fact": "rent_warned"
+          },
+          {
+            "fact": "seed_spilled"
+          },
+          {
+            "not": {
+              "or": [
+                {
+                  "fact": "seed_kept"
+                },
+                {
+                  "fact": "seed_sold"
+                },
+                {
+                  "fact": "seed_hidden"
+                }
+              ]
+            }
+          },
+          {
+            "not": {
+              "fact": "seed_taken"
+            }
+          }
+        ]
+      },
+      "text_at": "loc:west_field",
+      "text": "车停在田头。老简把那只破了口的袋子抱出来——底下那道口子还张着，他用麻绳绕了两道。赶车的人接过去掂了掂，掀起袋口看了一眼，说：「就这点？」两个人说了几句，声音都不高。赶车的人把袋子扔进车斗，说：「东家说了，今年就这么算。」",
+      "then": [
+        {
+          "now": "seed_taken"
+        },
+        {
+          "now": "rent_cleared"
+        }
+      ]
+    }
+  ],
+  "rules": [
+    {
+      "id": "a6_lao_jian_speaks_to_the_scarecrow",
+      "who": "char:lao_jian",
+      "block": "char:lao_jian",
+      "when": {
+        "tick": true
+      },
+      "if": [
+        {
+          "present": "char:lao_jian"
+        },
+        {
+          "fact": "jian_son_known"
+        },
+        {
+          "not": {
+            "fact": "jian_talks_to_it"
+          }
+        }
+      ],
+      "then": [
+        {
+          "say": "{tell: at(char:lao_jian, loc:west_field)}",
+          "to": "player",
+          "text": "他忽然对着稻草人说起话来：「今天有人来了。你别跟人说。」说完自己笑了一下，不太像笑，伸手把短褂被风吹歪的袖口抻平。「它嘴严。」",
+          "changes": [
+            {
+              "now": "jian_talks_to_it"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "a6_rent_warning_tick",
+      "who": "char:lao_jian",
+      "block": "branch:west_field",
+      "when": {
+        "tick": true
+      },
+      "if": [
+        {
+          "present": "char:lao_jian"
+        },
+        {
+          "fact": "jian_rent_known"
+        },
+        {
+          "not": {
+            "fact": "rent_warned"
+          }
+        }
+      ],
+      "then": [
+        {
+          "now": "rent_warned"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,49 @@
+{
+  "id": "ferry-dog-who",
+  "author": "a1",
+  "name": "喂过那条狗以后，问撑船的人它跟过谁",
+  "why": "证明 menu:grimm 的 ask_dog_who（条件：grimm_noticed_dog）能走通：他没看你，看的是水面——「跟过几个。都上了船。」「上了船的人，不回头。」「你今天要上船，它明天就不在这儿了。」这一项从没有起点走过，而要先从小炉匠那儿要来半块面包、喂了狗、让格里姆注意到它。",
+  "seed": 1,
+  "expect": "位置 loc:liudu_ferry；正文里有「跟过几个。都上了船」「上了船的人，不回头」「它明天就不在这儿了」。",
+  "actions": [
+    {
+      "choice": "go:loc:liudu_ferry"
+    },
+    {
+      "choice": "go:loc:liudu_forge"
+    },
+    {
+      "choice": "open:char:alma"
+    },
+    {
+      "choice": "ask_son"
+    },
+    {
+      "choice": "pull_bellows"
+    },
+    {
+      "choice": "back"
+    },
+    {
+      "choice": "go:loc:liudu_ferry"
+    },
+    {
+      "choice": "open:char:dog"
+    },
+    {
+      "choice": "feed_close"
+    },
+    {
+      "choice": "back"
+    },
+    {
+      "choice": "open:char:grimm"
+    },
+    {
+      "choice": "grimm_notices_dog"
+    },
+    {
+      "choice": "ask_dog_who"
+    }
+  ]
+}

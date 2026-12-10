@@ -1,0 +1,43 @@
+{
+  "name": "驿亭：把这座亭子看一遍（石亭本身和豁口外的路）",
+  "why": "前缀型（不是收场）：亭子里能看的两样东西——这座石头亭子本身（四根柱子、两个门轴的眼、铁环上的灯芯）和从后墙豁口往外看的官道。两样都不推进剧情，都是「你在这儿看见了什么」；这条起点停在「都看过了」，不指向收场。",
+  "author": "a8",
+  "seed": 1,
+  "expect": "玩家看清了这座亭子（塌顶、草、槽、漏雨的浅坑），也看清了豁口外那条官道；两处都落了 seen 记号。",
+  "actions": [
+    {
+      "choice": "go:loc:liudu_shallow"
+    },
+    {
+      "choice": "open:loc:liudu_shallow"
+    },
+    {
+      "choice": "sound_the_ford"
+    },
+    {
+      "choice": "wade",
+      "outcome": "success"
+    },
+    {
+      "choice": "go:loc:road_north"
+    },
+    {
+      "choice": "go:loc:caravan_camp"
+    },
+    {
+      "choice": "go:loc:stone_bridge"
+    },
+    {
+      "choice": "go:loc:post_halt"
+    },
+    {
+      "choice": "open:loc:post_halt"
+    },
+    {
+      "choice": "look_halt"
+    },
+    {
+      "choice": "look_from_rise"
+    }
+  ]
+}

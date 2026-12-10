@@ -1,0 +1,77 @@
+{
+  "id": "market-cassian-look",
+  "author": "a1",
+  "name": "在药市上第一次看清那个御医",
+  "why": "证明 menu:cassian 里最先出现、也是最基础的那一项能走通：打量这个御医。这一项从没有起点走过——而它说的是一个人怎么在药市上走路：不看人，只看账，看见有人挡在路上就绕。本起点接在 market 的前 20 步之后（完整动作仍写齐，重放只按本份 seed/actions 开局）。",
+  "seed": 1,
+  "expect": "位置 loc:herb_market；正文里有「灰斗篷的边磨白了」「手指上是墨」「看见有人挡在路上，他就绕」「腰上挂着一只小布袋，很瘪，走一步响一下」。",
+  "actions": [
+    {
+      "choice": "go:loc:liudu_ferry"
+    },
+    {
+      "choice": "open:char:grimm"
+    },
+    {
+      "choice": "coin"
+    },
+    {
+      "choice": "talk"
+    },
+    {
+      "choice": "ask_price"
+    },
+    {
+      "choice": "back"
+    },
+    {
+      "choice": "back"
+    },
+    {
+      "choice": "go:loc:liudu_forge"
+    },
+    {
+      "choice": "open:char:alma"
+    },
+    {
+      "choice": "pull_bellows",
+      "outcome": "partial"
+    },
+    {
+      "choice": "back"
+    },
+    {
+      "choice": "go:loc:liudu_ferry"
+    },
+    {
+      "choice": "open:char:grimm"
+    },
+    {
+      "choice": "hoop"
+    },
+    {
+      "choice": "cross"
+    },
+    {
+      "choice": "go:loc:road_north"
+    },
+    {
+      "choice": "go:loc:caravan_camp"
+    },
+    {
+      "choice": "go:loc:stone_bridge"
+    },
+    {
+      "choice": "go:loc:silver_gate"
+    },
+    {
+      "choice": "go:loc:herb_market"
+    },
+    {
+      "choice": "open:char:cassian"
+    },
+    {
+      "choice": "look_cassian"
+    }
+  ]
+}

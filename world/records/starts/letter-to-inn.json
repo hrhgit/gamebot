@@ -1,0 +1,95 @@
+{
+  "name": "把那本秋粮册带到南仓",
+  "why": "这条证的是：把册子给佟嫂看、她说「就先压在这儿」以后，账上真记了一个日子、`grain_book_taken` 成立；末屏只剩「看她放哪儿了」那条读物。这是跨线回响（册子来自 a8 的 letter_taken），它证的是这本册子的收场，不是 branch:salt / branch:rent 的收场——不单独证我这两条支线。",
+  "author": "a4",
+  "seed": 1,
+  "actions": [
+    {
+      "choice": "go:loc:liudu_shallow"
+    },
+    {
+      "choice": "open:loc:liudu_shallow"
+    },
+    {
+      "choice": "sound_the_ford"
+    },
+    {
+      "choice": "wade",
+      "outcome": "success"
+    },
+    {
+      "choice": "go:loc:road_north"
+    },
+    {
+      "choice": "go:loc:caravan_camp"
+    },
+    {
+      "choice": "go:loc:stone_bridge"
+    },
+    {
+      "choice": "go:loc:post_halt"
+    },
+    {
+      "choice": "open:char:courier"
+    },
+    {
+      "choice": "look_courier"
+    },
+    {
+      "choice": "give_coins"
+    },
+    {
+      "choice": "ask_horse"
+    },
+    {
+      "choice": "ask_bundle"
+    },
+    {
+      "choice": "take_bundle",
+      "outcome": "success"
+    },
+    {
+      "choice": "go:loc:silver_gate"
+    },
+    {
+      "choice": "go:loc:castle_gate"
+    },
+    {
+      "choice": "open:char:doorman"
+    },
+    {
+      "choice": "doorman_takes_letter"
+    },
+    {
+      "choice": "back"
+    },
+    {
+      "choice": "go:loc:silver_gate"
+    },
+    {
+      "choice": "go:loc:post_halt"
+    },
+    {
+      "choice": "go:loc:stone_bridge"
+    },
+    {
+      "choice": "go:loc:silver_gate"
+    },
+    {
+      "choice": "go:loc:capital_inn"
+    },
+    {
+      "choice": "open:char:tong_sao"
+    },
+    {
+      "choice": "tong_ask_book"
+    },
+    {
+      "choice": "ask_the_grain_book"
+    },
+    {
+      "choice": "tong_takes_the_book"
+    }
+  ],
+  "expect": "玩家从旧驿亭走到银冠城南仓车马店，把那本秋粮册给佟嫂看，她翻到最后一页，说这东西该归户曹，然后收进柜台那本账里。"
+}

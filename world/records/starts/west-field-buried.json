@@ -1,0 +1,67 @@
+{
+  "name": "把种藏进稻草人（入口走到收场）",
+  "why": "【证明型】这条证的是：藏到稻草人里（末步 hide_the_seed 直接写 seed_hidden、由不成立变成立），稻草人鼓起来、界面上留那道痕。",
+  "author": "a6",
+  "seed": 1,
+  "actions": [
+    {
+      "choice": "go:loc:west_field"
+    },
+    {
+      "choice": "open:loc:west_field"
+    },
+    {
+      "choice": "see_west_field"
+    },
+    {
+      "choice": "look_the_scarecrow"
+    },
+    {
+      "choice": "look_the_stone"
+    },
+    {
+      "choice": "back"
+    },
+    {
+      "choice": "open:char:lao_jian"
+    },
+    {
+      "choice": "grp_field_rent"
+    },
+    {
+      "choice": "ask_this_year"
+    },
+    {
+      "choice": "ask_the_seed"
+    },
+    {
+      "choice": "back"
+    },
+    {
+      "choice": "grp_son"
+    },
+    {
+      "choice": "ask_the_scarecrow"
+    },
+    {
+      "choice": "back"
+    },
+    {
+      "choice": "grp_field_rent"
+    },
+    {
+      "choice": "ask_the_rent"
+    },
+    {
+      "choice": "back"
+    },
+    {
+      "choice": "grp_settle"
+    },
+    {
+      "choice": "hide_the_seed",
+      "outcome": "success"
+    }
+  ],
+  "expect": "seed_hidden 成立。"
+}

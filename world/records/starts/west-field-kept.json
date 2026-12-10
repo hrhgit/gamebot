@@ -1,0 +1,24 @@
+{
+  "name": "西野·老简的菜单（问过今年与东家）",
+  "why": "【入口型】不单独证明什么。用途：问过今年怎么没种、又问了东家秋天要收种——三条路摆着、还没选。",
+  "author": "a6",
+  "seed": 1,
+  "actions": [
+    {
+      "choice": "go:loc:west_field"
+    },
+    {
+      "choice": "open:char:lao_jian"
+    },
+    {
+      "choice": "grp_field_rent"
+    },
+    {
+      "choice": "ask_this_year"
+    },
+    {
+      "choice": "ask_the_rent"
+    }
+  ],
+  "expect": "玩家在佃户老简的菜单里，jian_this_year_known 与 jian_rent_known 成立。"
+}

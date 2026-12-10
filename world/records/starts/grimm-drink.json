@@ -1,0 +1,73 @@
+{
+  "seed": 1,
+  "actions": [
+    {
+      "choice": "go:loc:liudu_ferry"
+    },
+    {
+      "choice": "open:char:grimm"
+    },
+    {
+      "choice": "ask_who_watches"
+    },
+    {
+      "choice": "back"
+    },
+    {
+      "choice": "go:loc:liudu_forge"
+    },
+    {
+      "choice": "open:char:alma"
+    },
+    {
+      "choice": "pull_bellows",
+      "outcome": "success"
+    },
+    {
+      "choice": "back"
+    },
+    {
+      "choice": "go:loc:liudu_ferry"
+    },
+    {
+      "choice": "open:char:grimm"
+    },
+    {
+      "choice": "talk"
+    },
+    {
+      "choice": "chat"
+    },
+    {
+      "choice": "back"
+    },
+    {
+      "choice": "hoop"
+    },
+    {
+      "choice": "cross"
+    },
+    {
+      "choice": "open:loc:east_landing"
+    },
+    {
+      "choice": "call_back"
+    },
+    {
+      "choice": "open:char:grimm"
+    },
+    {
+      "choice": "talk"
+    },
+    {
+      "choice": "drink_with_grimm"
+    },
+    {
+      "choice": "ask_who_that_night"
+    }
+  ],
+  "author": "a1",
+  "name": "陪他喝一口",
+  "why": "核实格里姆酒后那段：过河、喊船回来、又跟他喝上，他说出二十一年前那一夜的船。 ｜ 这条证的是：点了「问那一夜」以后，他说出船上那件事。",
+  "expect": "grimm_night_boat + grimm_night_two 学到。"
+}

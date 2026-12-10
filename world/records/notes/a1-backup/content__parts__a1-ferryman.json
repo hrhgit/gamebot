@@ -1,0 +1,1725 @@
+{
+  "owner": "a1",
+  "entities": [
+    {
+      "id": "item:boat",
+      "name": "渡船",
+      "at": "loc:liudu_ferry",
+      "menu": "menu:boat",
+      "block": "branch:ferry-oar",
+      "shown_when": {
+        "not": {
+          "or": [
+            {
+              "fact": "oar_lost"
+            },
+            {
+              "fact": "boat_upstream"
+            },
+            {
+              "fact": "deck_closed"
+            }
+          ]
+        }
+      },
+      "openLabel": "看看那条渡船"
+    }
+  ],
+  "menus": [
+    {
+      "id": "menu:grimm",
+      "file": "content/parts/a1-ferryman.json",
+      "owner": "a1",
+      "block": "branch:ferry-oar",
+      "options": [
+        {
+          "id": "talk",
+          "label": "说话",
+          "menu": "menu:grimm_talk",
+          "options": [
+            {
+              "id": "ask_stopped",
+              "label": "问他这船怎么不开了",
+              "shown_when": {
+                "and": [
+                  {
+                    "not": {
+                      "fact": "oar_lost"
+                    }
+                  },
+                  {
+                    "not": {
+                      "knows": "oar_needs_hoop",
+                      "kind": "thing"
+                    }
+                  }
+                ]
+              },
+              "said": "{ask frown: broken(item:oar)}",
+              "saidText": "（皱眉）这桨怎么了？怎么不开了。",
+              "text": "",
+              "triggers": [
+                "grimm_says_ferry_days"
+              ]
+            },
+            {
+              "id": "ask_price",
+              "label": "问他到底想要什么",
+              "shown_when": {
+                "and": [
+                  {
+                    "not": {
+                      "fact": "oar_lost"
+                    }
+                  },
+                  {
+                    "not": {
+                      "knows": "grimm_wants_oar",
+                      "kind": "thing"
+                    }
+                  }
+                ]
+              },
+              "said": "{ask: wants(char:grimm, ?)}",
+              "saidText": "那你想要什么？",
+              "text": "",
+              "triggers": [
+                "grimm_says_wants_oar"
+              ]
+            },
+            {
+              "id": "ask_money",
+              "label": "问他船板底下那包钱",
+              "shown_when": {
+                "and": [
+                  {
+                    "knows": "grimm_purse",
+                    "kind": "thing"
+                  },
+                  {
+                    "not": {
+                      "knows": "upstream_order",
+                      "kind": "thing"
+                    }
+                  },
+                  {
+                    "not": {
+                      "knows": "grimm_purse_reason",
+                      "kind": "thing"
+                    }
+                  }
+                ]
+              },
+              "said": "{ask sigh: holder(item:coin, char:grimm)}",
+              "saidText": "（叹气）你手上那些钱，是谁给的？",
+              "text": "",
+              "triggers": [
+                "grimm_says_upstream_order"
+              ]
+            },
+            {
+              "id": "ask_woman",
+              "label": "替那个等船的女人说一句话",
+              "shown_when": {
+                "and": [
+                  {
+                    "not": {
+                      "fact": "woman_taken_upstream"
+                    }
+                  },
+                  {
+                    "not": {
+                      "fact": "boat_upstream"
+                    }
+                  },
+                  {
+                    "or": [
+                      {
+                        "compare": "trust",
+                        "of": "char:grimm",
+                        "op": ">=",
+                        "to": 1
+                      },
+                      {
+                        "knows": "grimm_purse",
+                        "kind": "thing"
+                      }
+                    ]
+                  },
+                  {
+                    "not": {
+                      "fact": "woman_left_alone"
+                    }
+                  },
+                  {
+                    "present": "char:woman",
+                    "at": "loc:liudu_ferry"
+                  },
+                  {
+                    "not": {
+                      "fact": "ferry_broken"
+                    }
+                  },
+                  {
+                    "not": {
+                      "fact": "oar_lost"
+                    }
+                  },
+                  {
+                    "not": {
+                      "fact": "ferry_closed_for_night"
+                    }
+                  }
+                ]
+              },
+              "said": "{request: char:grimm: ferry(to=char:woman, thing=item:boat)}",
+              "saidText": "先送她上去吧。她等了四趟了。",
+              "changes": [
+                {
+                  "now": "woman_taken_upstream"
+                },
+                {
+                  "now": "boat_upstream"
+                },
+                {
+                  "add": "trust",
+                  "of": "char:grimm",
+                  "by": 1
+                }
+              ],
+              "text": "「你上去以后，替我带句话给她男人。」你说。格里姆看了她很久，解开缆。船载着两个人往上游去，桨声一直到看不见。天要黑了，今天你自己过不了河了——要过去，只能往下游的河滩去。"
+            },
+            {
+              "id": "ask_after",
+              "label": "问他桨没了打算怎么办",
+              "shown_when": {
+                "fact": "oar_lost"
+              },
+              "said": "{ask sigh: wants(char:grimm, ?)}",
+              "saidText": "（叹气）桨没了，你打算怎么办？",
+              "triggers": [
+                "grimm_says_needs_log"
+              ]
+            },
+            {
+              "id": "ask_purse",
+              "label": "问他那包钱打算怎么办",
+              "shown_when": {
+                "and": [
+                  {
+                    "knows": "grimm_purse",
+                    "kind": "thing"
+                  },
+                  {
+                    "not": {
+                      "knows": "grimm_purse_reason",
+                      "kind": "thing"
+                    }
+                  }
+                ]
+              },
+              "said": "{ask ponder: holder(item:purse, char:grimm)}",
+              "saidText": "（叹气）那包钱，你打算怎么办？",
+              "triggers": [
+                "grimm_says_purse"
+              ]
+            },
+            {
+              "id": "take_purse",
+              "label": "替他把钱带走，见到王城的人就交出去",
+              "shown_when": {
+                "and": [
+                  {
+                    "knows": "grimm_purse_reason",
+                    "kind": "thing"
+                  },
+                  {
+                    "not": {
+                      "fact": "carrying_purse"
+                    }
+                  }
+                ]
+              },
+              "changes": [
+                {
+                  "give": "item:purse",
+                  "to": "player"
+                },
+                {
+                  "now": "carrying_purse"
+                },
+                {
+                  "add": "trust",
+                  "of": "char:grimm",
+                  "by": 2
+                }
+              ],
+              "event": "player: take(thing=item:purse)",
+              "text": "他把船板掀开，把那块布拿出来，放在你手上——轻得不像钱。「见了王城的人，就说渡口那个撑船的，钱没花。」他顿了一下，「你要是自己花了也行。我拦不住你，就当没这回事。」"
+            },
+            {
+              "id": "ask_what_now",
+              "label": "问他这一带往后会怎么样",
+              "shown_when": {
+                "and": [
+                  {
+                    "or": [
+                      {
+                        "fact": "rain_stopped"
+                      },
+                      {
+                        "fact": "regent_sealed"
+                      },
+                      {
+                        "fact": "secret_sold"
+                      }
+                    ]
+                  },
+                  {
+                    "not": {
+                      "knows": "after_story",
+                      "kind": "thing"
+                    }
+                  }
+                ]
+              },
+              "said": "{ask: takes(loc:liudu_ferry, ?)}",
+              "saidText": "这一带往后会怎么样？",
+              "changes": [
+                {
+                  "learn": "after_story",
+                  "kind": "thing"
+                }
+              ],
+              "text": "格里姆把绳子在手里绕了两圈，没打结。「雨要是停了，河就一年比一年浅。我这船再撑五年，就得换成一根竹篙。」「要是城堡那边换了人——」他往城里那边抬了抬下巴，「路上车会多起来。车多，我的渡钱就多；可车多，桥上的东西也会多。」他说完就去看水，不再说了。"
+            },
+            {
+              "id": "drink_with_grimm",
+              "label": "陪他喝一口",
+              "shown_when": {
+                "and": [
+                  {
+                    "fact": "crossed_river"
+                  },
+                  {
+                    "compare": "trust",
+                    "of": "char:grimm",
+                    "op": ">=",
+                    "to": 2
+                  },
+                  {
+                    "not": {
+                      "knows": "grimm_night_boat",
+                      "kind": "thing"
+                    }
+                  }
+                ]
+              },
+              "changes": [
+                {
+                  "learn": "grimm_night_boat",
+                  "kind": "thing"
+                }
+              ],
+              "event": "player: drink(with=char:grimm)",
+              "text": "他摸出一只扁酒壶，拧开，自己先抿一口，递过来。「你不喝就拿着，别还我。」第二口下去，他眼睛看着水面：「二十一年前，大旱第三年，有人半夜来找我。三个人。一个年轻的，一个穿黑衣裳的，一个提着灯。」「给的钱够我半年不撑船。叫我送到湖那头，送到了就回来，别靠岸，别回头。」他顿了顿，「我回头了。」「我什么也没看清。就看见那个人跪在水边。跪了多久我不知道——我回去以后再没往那边走过。第二天早上，雨来了。」"
+            },
+            {
+              "id": "chat",
+              "label": "陪他看一会儿河",
+              "said": "{ask: is(char:grimm, ?)}",
+              "saidText": "你一直在这条河上摆渡？",
+              "text": ""
+            },
+            {
+              "id": "ask_who_that_night",
+              "label": "问他那一夜另外两个人是谁",
+              "shown_when": {
+                "and": [
+                  {
+                    "knows": "grimm_night_boat",
+                    "kind": "thing"
+                  },
+                  {
+                    "not": {
+                      "knows": "grimm_night_two",
+                      "kind": "thing"
+                    }
+                  }
+                ]
+              },
+              "changes": [
+                {
+                  "learn": "grimm_night_two",
+                  "kind": "thing"
+                },
+                {
+                  "add": "trust",
+                  "of": "char:grimm",
+                  "by": 1
+                }
+              ],
+              "text": "「穿黑衣裳的那个我认得。」他把酒壶盖拧回去，「教堂的人。现在还活着，老了，说话越来越省。」「提灯的那个没下船。」他想了想，「他一直在看我。我要不是回头，就看不见他在看我。」"
+            }
+          ]
+        },
+        {
+          "id": "ask_who_watches",
+          "label": "问他刚才在看谁",
+          "shown_when": {
+            "not": {
+              "knows": "grimm_noticed",
+              "kind": "thing"
+            }
+          },
+          "changes": [
+            {
+              "learn": "grimm_noticed",
+              "kind": "thing"
+            },
+            {
+              "add": "trust",
+              "of": "char:grimm",
+              "by": 1
+            }
+          ],
+          "event": "player: ask_who_watches(on=char:grimm)",
+          "text": "他抬了抬下巴，指的是村口那边。「那个孩子，从你进村就跟着你，一直跟到这儿。」「她等谁？」你说不知道。他没有再问，只是把绳子在手里绕了一圈：「那你最好知道。」"
+        },
+        {
+          "id": "splice_oar",
+          "label": "把这根旧木头拿来，请他接回去",
+          "shown_when": {
+            "and": [
+              {
+                "fact": "oar_lost"
+              },
+              {
+                "has": "item:old_log",
+                "of": "player"
+              },
+              {
+                "not": {
+                  "fact": "oar_spliced"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "give": "item:old_log",
+              "to": null
+            },
+            {
+              "now": "oar_spliced"
+            },
+            {
+              "now": "not oar_lost"
+            },
+            {
+              "now": "oar_hooped"
+            }
+          ],
+          "event": "player: mend(thing=item:oar)",
+          "text": "他接过那根旧木头，先在膝上比了比长短，又用指甲在木头上来回刮。活做得很快，铁箍砸下去的声音闷闷的，一下一下。接好的桨递回你手里，比原来短了一截。「能用。」他说，「别指望它撑第二次——真断了，这回连木头都没了。」"
+        },
+        {
+          "id": "look",
+          "label": "打量他",
+          "shown_when": {
+            "not": {
+              "knows": "appearance:char:grimm",
+              "kind": "thing"
+            }
+          },
+          "changes": [
+            {
+              "learn": "appearance:char:grimm",
+              "kind": "thing"
+            }
+          ],
+          "event": "player: look(on=char:grimm)",
+          "text": "瘦高，手上的茧比渔夫还厚。你说话的时候他一直看着河，绳子在手里绕来绕去。腰上挂着一只扁酒壶，壶身被手磨得发亮。"
+        },
+        {
+          "id": "coin",
+          "label": "给他一枚铜币",
+          "shown_when": {
+            "and": [
+              {
+                "compare": "coins",
+                "of": "player",
+                "op": ">=",
+                "to": 1
+              },
+              {
+                "not": {
+                  "fact": "paid_grimm"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "add": "coins",
+              "of": "player",
+              "by": -1
+            },
+            {
+              "now": "paid_grimm"
+            },
+            {
+              "add": "trust",
+              "of": "char:grimm",
+              "by": 1
+            }
+          ],
+          "event": "player: pay(to=char:grimm, thing=item:coin)",
+          "text": "他收下，掂了掂，塞进腰里，没有道谢。看你的眼神松了一点。"
+        },
+        {
+          "id": "hoop",
+          "label": "把铁箍给他，一起把桨箍上",
+          "shown_when": {
+            "and": [
+              {
+                "has": "item:iron_hoop",
+                "of": "player"
+              },
+              {
+                "fact": "oar_cracked"
+              },
+              {
+                "not": {
+                  "fact": "oar_hooped"
+                }
+              },
+              {
+                "not": {
+                  "or": [
+                    {
+                      "fact": "oar_lost"
+                    }
+                  ]
+                }
+              },
+              {
+                "present": "char:grimm"
+              },
+              {
+                "present": "item:oar"
+              },
+              {
+                "not": {
+                  "fact": "boat_upstream"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "give": "item:iron_hoop",
+              "to": "char:grimm"
+            },
+            {
+              "now": "oar_hooped"
+            },
+            {
+              "add": "trust",
+              "of": "char:grimm",
+              "by": 1
+            }
+          ],
+          "event": "player: hoop(on=item:oar)",
+          "text": "铁箍套上去，格里姆用膝盖压着，一锤一锤砸紧。他把桨举起来对着天看了看，说：这回能划了。"
+        },
+        {
+          "id": "cross",
+          "label": "让他撑你过河",
+          "shown_when": {
+            "and": [
+              {
+                "fact": "oar_hooped"
+              },
+              {
+                "not": {
+                  "fact": "boat_upstream"
+                }
+              },
+              {
+                "not": {
+                  "fact": "crossed_river"
+                }
+              },
+              {
+                "not": {
+                  "fact": "locked(item:boat)"
+                }
+              },
+              {
+                "not": {
+                  "or": [
+                    {
+                      "fact": "oar_lost"
+                    },
+                    {
+                      "fact": "oar_taken"
+                    }
+                  ]
+                }
+              },
+              {
+                "present": "char:grimm"
+              },
+              {
+                "present": "item:boat"
+              },
+              {
+                "not": {
+                  "fact": "ferry_closed_for_night"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "now": "crossed_river"
+            },
+            {
+              "move": "player",
+              "to": "loc:east_landing"
+            },
+            {
+              "learn": "upstream_order",
+              "kind": "thing"
+            },
+            {
+              "stage": "road"
+            }
+          ],
+          "event": "player: row(thing=item:boat)",
+          "text": "船离了栈桥。到河心他停了桨，说：王城来了个当差的，给了我一小把钱，叫我别再往上游去。他没说为什么，我也没敢问。船头压进浅水里，船底蹭着泥靠岸。对岸是滩芦苇和软泥，木桩上系着别人的一根绿绳，往北有一条被车辙压得很深的小路——官道的方向。"
+        },
+        {
+          "id": "force",
+          "label": "夺过船桨自己撑过去",
+          "shown_when": {
+            "and": [
+              {
+                "not": {
+                  "fact": "crossed_river"
+                }
+              },
+              {
+                "not": {
+                  "fact": "ferry_broken"
+                }
+              },
+              {
+                "not": {
+                  "fact": "boat_upstream"
+                }
+              },
+              {
+                "not": {
+                  "or": [
+                    {
+                      "fact": "oar_lost"
+                    }
+                  ]
+                }
+              },
+              {
+                "present": "char:grimm"
+              },
+              {
+                "present": "item:boat"
+              },
+              {
+                "not": {
+                  "fact": "ferry_closed_for_night"
+                }
+              },
+              {
+                "not": {
+                  "fact": "boat_upstream"
+                }
+              }
+            ]
+          },
+          "check": {
+            "attribute": "strength",
+            "difficulty": 9
+          },
+          "outcomes": {
+            "success": {
+              "label": "抢到手，自己撑了过去",
+              "changes": [
+                {
+                  "stage": "road"
+                },
+                {
+                  "now": "crossed_river"
+                },
+                {
+                  "move": "player",
+                  "to": "loc:east_landing"
+                },
+                {
+                  "now": "oar_taken"
+                },
+                {
+                  "add": "trust",
+                  "of": "char:grimm",
+                  "by": -3
+                },
+                {
+                  "give": "item:oar",
+                  "to": "player"
+                }
+              ],
+              "text": "你一把夺过桨。他站着没拦，脸绷得像块木板。船歪歪斜斜到了对岸，桨还在你手里——他不追过来。"
+            },
+            "partial": {
+              "label": "桨在河心断了",
+              "changes": [
+                {
+                  "now": "ferry_broken"
+                },
+                {
+                  "now": "oar_lost"
+                },
+                {
+                  "add": "health",
+                  "of": "player",
+                  "by": -2
+                }
+              ],
+              "text": "桨在河心咔嚓一声断了。船打横被水带下去，你抓着一块船板爬回岸上，浑身湿透。格里姆一声不吭地看着那条船往下游去。"
+            },
+            "failure": {
+              "label": "没抢到，还翻进河里",
+              "changes": [
+                {
+                  "now": "ferry_broken"
+                },
+                {
+                  "now": "oar_lost"
+                },
+                {
+                  "add": "health",
+                  "of": "player",
+                  "by": -3
+                }
+              ],
+              "text": "你踩空了半步。他没跟你抢，只是把桨往船板上一横，桨在中间裂开的那一声很轻。船被水带着旋了半圈，他伸手去抓缆绳没抓住，船头慢慢转开，顺着水往下游去，越走越远。"
+            }
+          },
+          "text": "你伸手去抢桨，他往后一让。"
+        },
+        {
+          "id": "show_bailer",
+          "label": "把那只铜舀子给他看",
+          "shown_when": {
+            "and": [
+              {
+                "has": "item:brass_bailer",
+                "of": "player"
+              },
+              {
+                "fact": "wreck_taken"
+              },
+              {
+                "not": {
+                  "fact": "grimm_saw_bailer"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "now": "grimm_saw_bailer"
+            }
+          ],
+          "text": "他接过去，翻过来看了看斗沿。「船上用的。」他说，「斗沿磨在外头，是刮舱底刮出来的。」「你在哪儿捡的？」问完他就不问了，把舀子递回你手里。"
+        },
+        {
+          "id": "grimm_notices_dog",
+          "label": "（那条狗跟过来了）",
+          "shown_when": {
+            "and": [
+              {
+                "fact": "dog_fed"
+              },
+              {
+                "not": {
+                  "fact": "grimm_noticed_dog"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "now": "grimm_noticed_dog"
+            }
+          ],
+          "text": "他看了一眼那条趴在草垫上的狗：「它挑人。」"
+        },
+        {
+          "id": "ask_dog_who",
+          "label": "问他：它从前跟过谁",
+          "shown_when": {
+            "and": [
+              {
+                "fact": "grimm_noticed_dog"
+              },
+              {
+                "not": {
+                  "fact": "asked_dog_who"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "now": "asked_dog_who"
+            }
+          ],
+          "text": "他没看你，看的是水面。「跟过几个。都上了船。」「上了船的人，不回头。」「你今天要上船，它明天就不在这儿了。」"
+        },
+        {
+          "id": "show_bailer_home",
+          "label": "告诉他：那只舀子你又放回去了",
+          "shown_when": {
+            "and": [
+              {
+                "fact": "wreck_bailer_home"
+              },
+              {
+                "not": {
+                  "has": "item:brass_bailer",
+                  "of": "player"
+                }
+              },
+              {
+                "not": {
+                  "fact": "grimm_saw_bailer_home"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "now": "grimm_saw_bailer_home"
+            }
+          ],
+          "text": "他听你说完，往沼泽那边看了一眼。「放回去了。」他把手里的绳子绕了一圈，「那就还是它的。」问完他就不问了。"
+        },
+        {
+          "id": "grimm_knows_you_looked",
+          "label": "（他知道你掀过船板了）",
+          "shown_when": {
+            "and": [
+              {
+                "knows": "grimm_purse",
+                "kind": "thing"
+              },
+              {
+                "not": {
+                  "fact": "grimm_saw_you_looked"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "now": "grimm_saw_you_looked"
+            }
+          ],
+          "text": "他看了你一会儿，没有问。\n「掀过了。」他说得很平，像在说天气，「船板松，一掀就开，我没钉死。」他把绳子在手里换了个方向，「底下那点钱，是我收了不该收的。你要是想拿去，现在就拿去——我不会拦。」他停了一下，「拦了，就等于我还想拿它换什么。」"
+        },
+        {
+          "id": "ask_grimm_upstream",
+          "label": "问他：上游那一趟，她到了没有",
+          "shown_when": {
+            "and": [
+              {
+                "fact": "grimm_came_back_alone"
+              },
+              {
+                "not": {
+                  "fact": "asked_grimm_upstream"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "now": "asked_grimm_upstream"
+            },
+            {
+              "learn": "grimm_on_village_upstream",
+              "kind": "thing"
+            }
+          ],
+          "text": "他正在收缆，手上没停。\n「到了。」他说，「我是看着她进的村口才回头的。」\n他把缆绳在桩子上绕了两圈，停下来。\n「她男人不在。她进院子的时候，院里晒着的衣裳是别人的。」\n他重新弯下腰去，「这话我没跟她说。我只是把她放下，就回来了。」"
+        }
+      ]
+    },
+    {
+      "id": "menu:oar",
+      "file": "content/parts/a1-ferryman.json",
+      "owner": "a1",
+      "block": "branch:ferry-oar",
+      "options": [
+        {
+          "id": "crack",
+          "label": "看那道裂口",
+          "shown_when": {
+            "and": [
+              {
+                "not": {
+                  "knows": "oar_cracked_spot",
+                  "kind": "thing"
+                }
+              },
+              {
+                "not": {
+                  "or": [
+                    {
+                      "fact": "oar_lost"
+                    }
+                  ]
+                }
+              },
+              {
+                "present": "item:oar"
+              },
+              {
+                "not": {
+                  "fact": "boat_upstream"
+                }
+              },
+              {
+                "not": {
+                  "fact": "oar_spliced"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "learn": "oar_cracked_spot",
+              "kind": "thing"
+            },
+            {
+              "now": "oar_cracked"
+            }
+          ],
+          "text": "裂口从桨叶一直爬到桨柄，木头是干的，一碰就掉渣。这不是一天两天的事。要再用它，得先拿铁箍箍住。"
+        },
+        {
+          "id": "look_mended_oar",
+          "label": "看那根接好的桨",
+          "shown_when": {
+            "fact": "oar_spliced"
+          },
+          "changes": [
+            {
+              "learn": "oar_joint",
+              "kind": "thing"
+            }
+          ],
+          "text": "接缝在中间偏下，铁箍勒得很紧，木头挤出来一圈毛刺。掂在手里比原来短，也轻——划起来大概得多使点劲。"
+        },
+        {
+          "id": "weigh_oar",
+          "label": "把桨竖起来比一比",
+          "shown_when": {
+            "not": {
+              "knows": "oar_length",
+              "kind": "thing"
+            }
+          },
+          "changes": [
+            {
+              "learn": "oar_length",
+              "kind": "thing"
+            }
+          ],
+          "text": "桨立起来比你高出一个头。桨叶磨得只剩原来的一半厚，边上一道一道都是磕出来的。这不是一根好桨，是一根用得很久的桨——久到撑船的人都懒得换。",
+          "menuAfter": "close"
+        }
+      ]
+    },
+    {
+      "id": "menu:boat",
+      "file": "content/parts/a1-ferryman.json",
+      "owner": "a1",
+      "block": "branch:ferry-oar",
+      "options": [
+        {
+          "id": "lift",
+          "label": "掀开船板看看",
+          "shown_when": {
+            "and": [
+              {
+                "not": {
+                  "knows": "grimm_purse",
+                  "kind": "thing"
+                }
+              },
+              {
+                "not": {
+                  "or": [
+                    {
+                      "fact": "oar_lost"
+                    }
+                  ]
+                }
+              },
+              {
+                "present": "item:boat"
+              },
+              {
+                "not": {
+                  "fact": "boat_upstream"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "learn": "grimm_purse",
+              "kind": "thing"
+            }
+          ],
+          "text": "船板底下压着一小块布，包的是一把钱，早就压得没了形状。钱一枚也没花，边角上沾着河泥。"
+        },
+        {
+          "id": "close_deck",
+          "label": "把船板盖回去",
+          "menuAfter": "close",
+          "shown_when": {
+            "and": [
+              {
+                "knows": "grimm_purse",
+                "kind": "thing"
+              },
+              {
+                "not": {
+                  "fact": "deck_closed"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "now": "deck_closed"
+            }
+          ],
+          "text": "你把船板放回去，用脚尖踩了踩，让它和别处一样平。雨落在上面，响声和别处一样了。"
+        }
+      ]
+    },
+    {
+      "id": "menu:road_north",
+      "file": "content/parts/a1-ferryman.json",
+      "owner": "a1",
+      "block": "branch:ferry-oar",
+      "options": [
+        {
+          "id": "look_bridge",
+          "label": "往前看看桥那边",
+          "shown_when": {
+            "and": [
+              {
+                "not": {
+                  "or": [
+                    {
+                      "fact": "caravan_crossed_bridge"
+                    },
+                    {
+                      "fact": "caravan_forded"
+                    },
+                    {
+                      "fact": "caravan_turned_back"
+                    }
+                  ]
+                }
+              },
+              {
+                "not": {
+                  "knows": "bridge_blocked",
+                  "kind": "thing"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "learn": "bridge_blocked",
+              "kind": "thing"
+            }
+          ],
+          "text": "这段官道被雨水冲出好几道沟。再往北，车辙上了坡，坡下就是石桥；桥当中坐着一个比门还高的东西，像一段桥栏，一动不动。坡下的泥里堵着八辆车，赶车的人蹲在车边，谁也不说话。路是通的，眼下过不去。"
+        },
+        {
+          "id": "look_bridge_after",
+          "label": "往前看看桥那边",
+          "shown_when": {
+            "and": [
+              {
+                "or": [
+                  {
+                    "fact": "caravan_crossed_bridge"
+                  },
+                  {
+                    "fact": "caravan_forded"
+                  },
+                  {
+                    "fact": "caravan_turned_back"
+                  }
+                ]
+              },
+              {
+                "not": {
+                  "knows": "bridge_cleared",
+                  "kind": "thing"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "learn": "bridge_cleared",
+              "kind": "thing"
+            }
+          ],
+          "text": "这段官道被雨水冲出好几道沟。再往北，车辙上了坡，坡下就是石桥；桥当中坐着一个比门还高的东西，像一段桥栏，一动不动。坡下的泥地空着，只剩几道压得很深的车辙和几块垫车的石头——车走了，辙还在。桥这边还是过不去。"
+        },
+        {
+          "id": "rest_here",
+          "label": "在路边站一会儿，听雨",
+          "text": "雨打在车辙里的水面上，一个点一个点。远处有人在桥那头喊什么，听不清，只听见回声。"
+        },
+        {
+          "id": "look_road_after_rain",
+          "label": "雨停了以后再看这条路",
+          "shown_when": {
+            "and": [
+              {
+                "fact": "rain_stopped"
+              },
+              {
+                "not": {
+                  "knows": "road_after_rain",
+                  "kind": "thing"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "learn": "road_after_rain",
+              "kind": "thing"
+            }
+          ],
+          "text": "路面硬了。车辙里的水一天就干了，露出底下的碎瓦和一层被雨泡烂的草根。挑水的人从村口往河边走，一趟一趟，桶比上个月小。有人在路边蹲着，用手抠那几道沟里的泥，抠出来又放回去。"
+        },
+        {
+          "id": "look_road_after_seal",
+          "label": "看看换了人以后这条路上多了什么",
+          "shown_when": {
+            "and": [
+              {
+                "fact": "regent_sealed"
+              },
+              {
+                "not": {
+                  "knows": "road_after_seal",
+                  "kind": "thing"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "learn": "road_after_seal",
+              "kind": "thing"
+            }
+          ],
+          "text": "路上一下子有了车。四辆拉着木箱往城里去，赶车的是生面孔，鞭子甩得很响。坡下那几道压深的车辙上又压了新辙，一进一出。有人在路边支了个摊，卖水和干饼——这是这半年头一个摊子。"
+        },
+        {
+          "id": "look_west",
+          "label": "往西看一眼那片荒坡",
+          "shown_when": {
+            "not": {
+              "knows": "west_field",
+              "kind": "thing"
+            }
+          },
+          "changes": [
+            {
+              "learn": "west_field",
+              "kind": "thing"
+            }
+          ],
+          "text": "往西看，坡上有一片地比别处平，草长得高，颜色也深。风过去的时候，草一起伏，底下的土露出来一块——是被人翻过的。你站在这儿看了会儿，没往那边走。"
+        }
+      ]
+    },
+    {
+      "id": "menu:liudu_ferry",
+      "file": "content/parts/a1-ferryman.json",
+      "owner": "a1",
+      "block": "char:grimm",
+      "options": [
+        {
+          "id": "look_landing",
+          "label": "看看这座栈桥",
+          "shown_when": {
+            "not": {
+              "knows": "landing_seen",
+              "kind": "thing"
+            }
+          },
+          "changes": [
+            {
+              "learn": "landing_seen",
+              "kind": "thing"
+            }
+          ],
+          "text": "栈桥的木头被水泡得发黑，踩上去一处软一处硬。靠岸那一头钉着一排桩子，桩子上的旧绳头还在，磨得起了毛。水低得能看见桥底下的石头，石头上长着一层绿。往上走几步，水声就变了——上游那一段还在跑，这一段已经慢了。"
+        },
+        {
+          "id": "look_landing_after_rain",
+          "label": "雨停了以后再看这条栈桥",
+          "shown_when": {
+            "and": [
+              {
+                "fact": "rain_stopped"
+              },
+              {
+                "not": {
+                  "fact": "landing_after_rain_seen"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "now": "landing_after_rain_seen"
+            }
+          ],
+          "text": "桩子上的旧绳头还挂着，绳是干的——捏上去硬邦邦的，像一根晒过的麻。桥板缝里的绿苔退到了缝底，边上那圈白得发亮。河水比先前低下去半尺，露出来的石头已经开始发灰。"
+        },
+        {
+          "id": "look_far_bank",
+          "label": "看对岸",
+          "shown_when": {
+            "not": {
+              "knows": "far_bank_seen",
+              "kind": "thing"
+            }
+          },
+          "changes": [
+            {
+              "learn": "far_bank_seen",
+              "kind": "thing"
+            }
+          ],
+          "text": "对岸的芦苇只露着穗子，杆子大半泡在水里。再往北，河床上一层一层的沙，是被水一年一年推出来的纹路——今年推得比往年远。"
+        },
+        {
+          "id": "look_landing_again",
+          "label": "再站一会儿，看看水面",
+          "shown_when": {
+            "and": [
+              {
+                "knows": "landing_seen",
+                "kind": "thing"
+              },
+              {
+                "not": {
+                  "fact": "rain_stopped"
+                }
+              }
+            ]
+          },
+          "changes": [],
+          "text": "水面上浮着几片叶子，打一个旋就往下游去了。对岸的芦苇一直没动。你把脚底那处软木头又踩了踩，它还软着，可是没塌。"
+        },
+        {
+          "id": "look_landing_again_after",
+          "label": "再站一会儿，看看水面",
+          "shown_when": {
+            "and": [
+              {
+                "knows": "landing_seen",
+                "kind": "thing"
+              },
+              {
+                "fact": "rain_stopped"
+              }
+            ]
+          },
+          "changes": [],
+          "text": "雨停之后水面沉下去一截，露出桩子底下那个绳结，泡得发白发胖。叶子还在打旋，可是不快了。上游那一段的水声反而更清楚了。"
+        }
+      ]
+    }
+  ],
+  "rules": [
+    {
+      "id": "grimm_says_ferry_days",
+      "who": "char:grimm",
+      "block": "branch:ferry-oar",
+      "when": {
+        "heard": "{ask frown: broken(item:oar)}"
+      },
+      "then": [
+        {
+          "say": "{answer: broken(item:oar)}",
+          "text": "桨是我自己弄裂的。那天三条船挤一条，我踹了它一脚。现在划到河心就往里进水，我不敢拿它载人。",
+          "changes": [
+            {
+              "learn": "oar_needs_hoop",
+              "kind": "thing"
+            },
+            {
+              "add": "trust",
+              "of": "char:grimm",
+              "by": 1
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "grimm_says_wants_oar",
+      "who": "char:grimm",
+      "block": "branch:ferry-oar",
+      "when": {
+        "heard": "{ask: wants(char:grimm, ?)}"
+      },
+      "then": [
+        {
+          "say": "{answer: wants(char:grimm, item:oar)}",
+          "text": "一支好桨。箍得住的那种。铁在阿尔玛手里，可她不白给。",
+          "changes": [
+            {
+              "learn": "grimm_wants_oar",
+              "kind": "thing"
+            },
+            {
+              "learn": "alma_has_iron",
+              "kind": "thing"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "grimm_says_upstream_order",
+      "who": "char:grimm",
+      "block": "branch:ferry-oar",
+      "when": {
+        "heard": "{ask sigh: holder(item:coin, char:grimm)}"
+      },
+      "if": {
+        "knows": "grimm_purse",
+        "kind": "thing"
+      },
+      "then": [
+        {
+          "say": "{answer: holder(item:coin, char:grimm)}",
+          "text": "王城来了个当差的。给了钱，叫我别再往上游去。没说为什么。收了他的钱，我就等于答应了。",
+          "changes": [
+            {
+              "learn": "upstream_order",
+              "kind": "thing"
+            },
+            {
+              "add": "trust",
+              "of": "char:grimm",
+              "by": -1
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "grimm_agrees_woman_up",
+      "who": "char:grimm",
+      "block": "branch:ferry-oar",
+      "when": {
+        "heard": "{request: $self: ferry(to=char:woman, thing=item:boat)}"
+      },
+      "if": {
+        "and": [
+          {
+            "fact": "woman_taken_upstream"
+          },
+          {
+            "not": {
+              "fact": "crossed_river"
+            }
+          }
+        ]
+      },
+      "then": [
+        {
+          "say": "{agree: $self: ferry(to=char:woman, thing=item:boat)}",
+          "text": "……就这一趟。上来吧。",
+          "changes": [
+            {
+              "move": "char:grimm",
+              "to": "loc:upstream_landing"
+            },
+            {
+              "move": "char:woman",
+              "to": "loc:upstream_landing"
+            },
+            {
+              "move": "item:boat",
+              "to": "loc:east_landing"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "grimm_chat_river",
+      "who": "char:grimm",
+      "block": "branch:ferry-oar",
+      "when": {
+        "heard": "{ask: is(char:grimm, ?)}"
+      },
+      "then": [
+        {
+          "say": "{answer: is(char:grimm, role:ferryman)}",
+          "text": "早些年这船得撑二十下才到对岸，现在十二下就到。水一年比一年浅。"
+        }
+      ]
+    },
+    {
+      "id": "grimm_says_needs_log",
+      "who": "char:grimm",
+      "block": "char:grimm",
+      "when": {
+        "heard": "{ask sigh: wants(char:grimm, ?)}"
+      },
+      "if": {
+        "fact": "oar_lost"
+      },
+      "then": [
+        {
+          "say": "{answer: wants(char:grimm, item:log)}",
+          "text": "另找一根木头。阿尔玛那儿兴许还有半截旧的，可她那人，你得先替她办点事。",
+          "changes": [
+            {
+              "learn": "grimm_needs_log",
+              "kind": "thing"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "grimm_says_purse",
+      "who": "char:grimm",
+      "block": "char:grimm",
+      "when": {
+        "heard": "{ask ponder: holder(item:purse, char:grimm)}"
+      },
+      "if": {
+        "knows": "grimm_purse",
+        "kind": "thing"
+      },
+      "then": [
+        {
+          "say": "{answer: holder(item:coin, char:grimm)}",
+          "text": "「收了钱就等于答应了。」他的手在绳子上打结又解开，「还不回去。还回去，就等于说我没答应过。」",
+          "changes": [
+            {
+              "learn": "grimm_purse_reason",
+              "kind": "thing"
+            },
+            {
+              "add": "trust",
+              "of": "char:grimm",
+              "by": 1
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "events": [
+    {
+      "id": "grimm_puts_boat_away",
+      "character": "char:grimm",
+      "at": 12,
+      "block": "char:grimm",
+      "if": {
+        "and": [
+          {
+            "not": {
+              "fact": "crossed_river"
+            }
+          },
+          {
+            "not": {
+              "fact": "boat_upstream"
+            }
+          },
+          {
+            "not": {
+              "fact": "ferry_broken"
+            }
+          },
+          {
+            "not": {
+              "fact": "woman_taken_upstream"
+            }
+          },
+          {
+            "not": {
+              "fact": "oar_lost"
+            }
+          }
+        ]
+      },
+      "then": [
+        {
+          "now": "locked(item:boat)"
+        },
+        {
+          "now": "ferry_closed_for_night"
+        }
+      ]
+    },
+    {
+      "id": "grimm_leaves_at_dusk",
+      "character": "char:grimm",
+      "at": 12,
+      "block": "char:grimm",
+      "if": {
+        "and": [
+          {
+            "fact": "ferry_closed_for_night"
+          },
+          {
+            "present": "char:grimm"
+          }
+        ]
+      },
+      "then": [
+        {
+          "say": "{tell sigh: locked(item:boat)}",
+          "text": "天黑了。格里姆把缆绳在桩子上绕了三圈，系死。"
+        },
+        {
+          "do": "$self: tie(on=item:boat)"
+        },
+        {
+          "move": "char:grimm",
+          "to": "loc:liudu_inn"
+        }
+      ]
+    },
+    {
+      "id": "grimm_brings_boat_back",
+      "character": "char:grimm",
+      "at": 14,
+      "block": "char:grimm",
+      "if": {
+        "fact": "boat_upstream"
+      },
+      "then": [
+        {
+          "move": "char:grimm",
+          "to": "loc:liudu_ferry"
+        },
+        {
+          "move": "item:boat",
+          "to": "loc:liudu_ferry"
+        },
+        {
+          "now": "not boat_upstream"
+        }
+      ]
+    },
+    {
+      "id": "grimm_brings_boat_back_says",
+      "character": "char:grimm",
+      "at": 14,
+      "block": "char:grimm",
+      "if": {
+        "and": [
+          {
+            "not": {
+              "fact": "boat_upstream"
+            }
+          },
+          {
+            "present": "char:grimm"
+          },
+          {
+            "fact": "woman_taken_upstream"
+          }
+        ]
+      },
+      "then": [
+        {
+          "say": "{tell sigh: at(item:boat, loc:liudu_ferry)}",
+          "text": "上游水浅，船夜里撑回来了。他一个人回来的，没提那个女人。"
+        },
+        {
+          "now": "grimm_came_back_alone"
+        }
+      ]
+    },
+    {
+      "id": "upstream_place_off",
+      "character": "player",
+      "at": 0,
+      "block": "char:grimm",
+      "if": {
+        "not": {
+          "fact": "upstream_closed"
+        }
+      },
+      "then": [
+        {
+          "now": "upstream_closed"
+        }
+      ]
+    },
+    {
+      "id": "hear_square_king",
+      "character": "player",
+      "at": 0,
+      "every": 1,
+      "block": "branch:ferry-oar",
+      "if": {
+        "and": [
+          {
+            "fact": "square_said_king_at_square"
+          },
+          {
+            "not": {
+              "fact": "inn_square_king_talked"
+            }
+          },
+          {
+            "present": "player",
+            "at": "loc:liudu_ferry"
+          }
+        ]
+      },
+      "then": [
+        {
+          "now": "inn_square_king_talked"
+        }
+      ],
+      "text_at": "loc:liudu_ferry",
+      "text": "“广场上有人把话说明白了。”蹲在跳板边上搓碗的那个抬起头，“说不是病，是他自己走进去的。”他端着碗站了一会儿，没再说什么。"
+    },
+    {
+      "id": "grimm_still_punts_after_rain",
+      "character": "char:grimm",
+      "at": 20,
+      "every": 24,
+      "text_at": "loc:liudu_ferry",
+      "block": "char:grimm",
+      "if": {
+        "fact": "rain_stopped"
+      },
+      "then": [
+        {
+          "move": "char:grimm",
+          "to": "loc:liudu_ferry"
+        }
+      ],
+      "text": "雨停的第三天，他还是把船撑出去了。没有要过河的人，他就一个人划到河心，停一会儿，再划回来。\n「船放着会朽。」这话他说过不止一次，语气像在说一件跟谁都没关系的事，「一天不动，缝里就进水。进了水，冬天一冻，明年就散。」\n他把船拴好，弯腰把缆绳又紧了一道。「雨不下了，河还在。」"
+    }
+  ],
+  "blocks": [
+    {
+      "id": "char:grimm",
+      "kind": "character",
+      "owner": "a1",
+      "title": "摆渡人：答应过的话"
+    },
+    {
+      "id": "branch:ferry-oar",
+      "kind": "branch",
+      "owner": "a1",
+      "title": "一条船，三个人要它去三个方向",
+      "closures": [
+        {
+          "id": "crossed_river",
+          "fact": "crossed_river"
+        },
+        {
+          "id": "woman_taken_upstream",
+          "fact": "woman_taken_upstream"
+        },
+        {
+          "id": "ferry_broken",
+          "fact": "ferry_broken"
+        },
+        {
+          "id": "woman_left_alone",
+          "fact": "woman_left_alone"
+        }
+      ]
+    },
+    {
+      "id": "loc:road_north",
+      "kind": "place",
+      "owner": "a1",
+      "title": "官道·柳渡北段"
+    }
+  ],
+  "places": [
+    {
+      "id": "loc:road_north",
+      "name": "官道·柳渡北段",
+      "area": "官道",
+      "menu": "menu:road_north",
+      "recovery": true
+    },
+    {
+      "id": "loc:upstream_landing",
+      "name": "上游石埠",
+      "area": "柳渡",
+      "shown_when": {
+        "not": {
+          "fact": "upstream_closed"
+        }
+      }
+    }
+  ],
+  "ways": [
+    {
+      "from": "loc:east_landing",
+      "to": "loc:road_north",
+      "dir": "north",
+      "how": "walk",
+      "length": 2,
+      "label": "沿着车辙往北去官道"
+    },
+    {
+      "from": "loc:road_north",
+      "to": "loc:east_landing",
+      "dir": "south",
+      "how": "walk",
+      "length": 2,
+      "label": "回车辙那边，回渡口"
+    }
+  ]
+}

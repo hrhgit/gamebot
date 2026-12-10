@@ -1,0 +1,214 @@
+{
+  "id": "seville-ledger-after-rain",
+  "author": "a1",
+  "name": "封印之后再让雨停，他那本账要重记",
+  "why": "证明 menu:seville 的 ask_seville_ledger_after_rain（要 regent_sealed ∧ rain_stopped）能走通。我把它判成「时序锁，不可达」—— 那是错的：do_new_ruler 的入口要 ¬rain_stopped，但它自己不设 ending，所以「先封印、再走到平石让雨停、再回来」是完好的一条路，只是不能反过来。实测封印之后世界还在动（regent_sealed=true, rain_stopped=true, ending=null）。注意 new-ruler 那条起点末两步是 open:char:seville + close_regent（一按就结局），所以这里只取前 43 步。",
+  "seed": 1,
+  "expect": "位置 loc:castle_gate；正文里有「三十七年我记的是进和出」「这一页要记的是」「我这一辈子第一次记一件我不知道怎么算的事」。",
+  "actions": [
+    {
+      "choice": "go:loc:liudu_ferry"
+    },
+    {
+      "choice": "open:char:grimm"
+    },
+    {
+      "choice": "coin"
+    },
+    {
+      "choice": "talk"
+    },
+    {
+      "choice": "ask_price"
+    },
+    {
+      "choice": "back"
+    },
+    {
+      "choice": "back"
+    },
+    {
+      "choice": "go:loc:liudu_forge"
+    },
+    {
+      "choice": "open:char:alma"
+    },
+    {
+      "choice": "pull_bellows"
+    },
+    {
+      "choice": "back"
+    },
+    {
+      "choice": "go:loc:liudu_ferry"
+    },
+    {
+      "choice": "open:char:grimm"
+    },
+    {
+      "choice": "hoop"
+    },
+    {
+      "choice": "cross"
+    },
+    {
+      "choice": "go:loc:road_north"
+    },
+    {
+      "choice": "go:loc:caravan_camp"
+    },
+    {
+      "choice": "go:loc:stone_bridge"
+    },
+    {
+      "choice": "go:loc:silver_gate"
+    },
+    {
+      "choice": "go:loc:herb_market"
+    },
+    {
+      "choice": "open:char:cassian"
+    },
+    {
+      "choice": "stop_him"
+    },
+    {
+      "choice": "ask_debt"
+    },
+    {
+      "choice": "ask_old_ledger"
+    },
+    {
+      "choice": "back"
+    },
+    {
+      "choice": "go:loc:silver_gate"
+    },
+    {
+      "choice": "go:loc:castle_gate"
+    },
+    {
+      "choice": "open:char:seville"
+    },
+    {
+      "choice": "enter_with_cassian"
+    },
+    {
+      "choice": "go:loc:king_room"
+    },
+    {
+      "choice": "open:loc:king_room"
+    },
+    {
+      "choice": "look_king"
+    },
+    {
+      "choice": "back"
+    },
+    {
+      "choice": "open:char:queen"
+    },
+    {
+      "choice": "ask_wait"
+    },
+    {
+      "choice": "ask_night"
+    },
+    {
+      "choice": "put_together"
+    },
+    {
+      "choice": "back"
+    },
+    {
+      "choice": "go:loc:castle_gate"
+    },
+    {
+      "choice": "open:char:seville"
+    },
+    {
+      "choice": "let_him_rule"
+    },
+    {
+      "choice": "new_ruler"
+    },
+    {
+      "choice": "do_new_ruler"
+    },
+    {
+      "choice": "go:loc:silver_gate"
+    },
+    {
+      "choice": "go:loc:stone_bridge"
+    },
+    {
+      "choice": "go:loc:caravan_camp"
+    },
+    {
+      "choice": "go:loc:road_north"
+    },
+    {
+      "choice": "go:loc:east_landing"
+    },
+    {
+      "choice": "way_lake_east"
+    },
+    {
+      "choice": "go:loc:lake_flat"
+    },
+    {
+      "choice": "go:item:ring"
+    },
+    {
+      "choice": "open:item:ring"
+    },
+    {
+      "choice": "take_ring_late"
+    },
+    {
+      "choice": "back"
+    },
+    {
+      "choice": "go:loc:lake_flat"
+    },
+    {
+      "choice": "open:loc:lake_flat"
+    },
+    {
+      "choice": "the_last_night"
+    },
+    {
+      "choice": "return_ring"
+    },
+    {
+      "choice": "do_return"
+    },
+    {
+      "choice": "go:loc:lake_north"
+    },
+    {
+      "choice": "way_lake_west"
+    },
+    {
+      "choice": "go:loc:road_north"
+    },
+    {
+      "choice": "go:loc:caravan_camp"
+    },
+    {
+      "choice": "go:loc:stone_bridge"
+    },
+    {
+      "choice": "go:loc:silver_gate"
+    },
+    {
+      "choice": "go:loc:castle_gate"
+    },
+    {
+      "choice": "open:char:seville"
+    },
+    {
+      "choice": "ask_seville_ledger_after_rain"
+    }
+  ]
+}

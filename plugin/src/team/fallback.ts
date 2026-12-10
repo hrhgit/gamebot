@@ -1,15 +1,8 @@
 import { modelKey, modelLabel } from './pool.ts'
 import type { ModelPool, PoolModel } from './pool.ts'
+import { classifyModelFailure } from './model_failure.ts'
 
-/** What a provider answers when a model's allowance is used up, as opposed to a call that merely failed. */
-export const EXHAUSTED = /quota|usage limit|rate[_ -]limit|too many requests|weekly|insufficient|billing|\b429\b|额度/i
-export const BLOCKED = new RegExp([
-  String.raw`\b(?:permission|authentication)_error\b`,
-  String.raw`\baccount\s+(?:(?:has been|is|was)\s+)?(?:(?:temporarily|permanently)\s+)?(?:suspended|disabled|banned|deactivated)\b`,
-  String.raw`\binvalid[ _-]api[ _-]key\b`,
-  String.raw`\bHTTP(?:/\d+(?:\.\d+)?)?\s+(?:401|403|405)\b`,
-  String.raw`^\s*(?:PI_AI_ERROR:\s*)?(?:401|403|405)(?=\s*(?:$|[:{])|\s+(?:Unauthorized|Forbidden|Method Not Allowed)\b)`,
-].join('|'), 'i')
+export { BLOCKED, EXHAUSTED } from './model_failure.ts'
 
 /** Runs a history-free call on its preferred route or on the first usable stand-in. */
 export function createFallback(pool: ModelPool, refresh: () => Promise<void>, note: (text: string) => void) {
@@ -29,10 +22,9 @@ export function createFallback(pool: ModelPool, refresh: () => Promise<void>, no
         }
         try { return await run(route) } catch (error) {
           signal?.throwIfAborted()
-          const reason = error instanceof Error ? error.message : String(error)
-          if (BLOCKED.test(reason)) pool.block(route, reason)
-          else if (EXHAUSTED.test(reason)) pool.rest(route)
-          else throw error
+          const kind = classifyModelFailure(error)
+          if (!kind) throw error
+          pool.recordFailure(route, kind, error instanceof Error ? error.message : String(error))
           failure = error
           route = undefined
           await refresh()

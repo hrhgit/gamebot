@@ -1,0 +1,92 @@
+{
+  "id": "stair-look-below",
+  "author": "a1",
+  "name": "在楼梯上往下看一眼，而门房正抬头看你",
+  "why": "证明 menu:castle_stair 的 check_below（条件：溜进来的时候被他看见了）能走通：楼梯底下门房站住了，没上来也没走；他抬头看了你一会儿，转身回去接着翻文书——你听见他对旁边的人说了两个字，没听清。这一项从没有起点走过，而「没听清」是这一段的全部——门房在那一秒钟里做了什么决定，玩家不知道。本起点接在 castle-slip-seen 的前若干步之后（完整动作仍写齐）。",
+  "seed": 1,
+  "expect": "位置 loc:castle_stair；正文里有「站住了，没上来，也没走」「抬头看了你一会儿」「说了两个字，没听清」。",
+  "actions": [
+    {
+      "choice": "go:loc:liudu_ferry"
+    },
+    {
+      "choice": "open:char:grimm"
+    },
+    {
+      "choice": "coin"
+    },
+    {
+      "choice": "talk"
+    },
+    {
+      "choice": "ask_price"
+    },
+    {
+      "choice": "back"
+    },
+    {
+      "choice": "back"
+    },
+    {
+      "choice": "go:loc:liudu_forge"
+    },
+    {
+      "choice": "open:char:alma"
+    },
+    {
+      "choice": "ask_son"
+    },
+    {
+      "choice": "promise_son"
+    },
+    {
+      "choice": "back"
+    },
+    {
+      "choice": "go:loc:liudu_ferry"
+    },
+    {
+      "choice": "open:char:grimm"
+    },
+    {
+      "choice": "hoop"
+    },
+    {
+      "choice": "cross"
+    },
+    {
+      "choice": "go:loc:road_north"
+    },
+    {
+      "choice": "go:loc:caravan_camp"
+    },
+    {
+      "choice": "go:loc:stone_bridge"
+    },
+    {
+      "choice": "go:loc:silver_gate"
+    },
+    {
+      "choice": "go:loc:herb_market"
+    },
+    {
+      "choice": "go:loc:silver_gate"
+    },
+    {
+      "choice": "go:loc:castle_gate"
+    },
+    {
+      "choice": "open:loc:castle_gate"
+    },
+    {
+      "choice": "slip_in",
+      "outcome": "partial"
+    },
+    {
+      "choice": "open:loc:castle_stair"
+    },
+    {
+      "choice": "check_below"
+    }
+  ]
+}

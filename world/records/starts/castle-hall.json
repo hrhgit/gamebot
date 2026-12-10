@@ -1,0 +1,90 @@
+{
+  "seed": 1,
+  "actions": [
+    {
+      "choice": "go:loc:liudu_ferry"
+    },
+    {
+      "choice": "open:char:grimm"
+    },
+    {
+      "choice": "coin"
+    },
+    {
+      "choice": "talk"
+    },
+    {
+      "choice": "ask_price"
+    },
+    {
+      "choice": "back"
+    },
+    {
+      "choice": "back"
+    },
+    {
+      "choice": "go:loc:liudu_forge"
+    },
+    {
+      "choice": "open:char:alma"
+    },
+    {
+      "choice": "ask_son"
+    },
+    {
+      "choice": "promise_son"
+    },
+    {
+      "choice": "back"
+    },
+    {
+      "choice": "go:loc:liudu_ferry"
+    },
+    {
+      "choice": "open:char:grimm"
+    },
+    {
+      "choice": "hoop"
+    },
+    {
+      "choice": "cross"
+    },
+    {
+      "choice": "go:loc:road_north"
+    },
+    {
+      "choice": "go:loc:caravan_camp"
+    },
+    {
+      "choice": "go:loc:stone_bridge"
+    },
+    {
+      "choice": "go:loc:silver_gate"
+    },
+    {
+      "choice": "go:loc:herb_market"
+    },
+    {
+      "choice": "go:loc:silver_gate"
+    },
+    {
+      "choice": "go:loc:castle_gate"
+    },
+    {
+      "choice": "hall_in_open"
+    },
+    {
+      "choice": "open:loc:castle_hall"
+    },
+    {
+      "choice": "look_hall"
+    },
+    {
+      "choice": "look_seal_table"
+    }
+  ],
+  "author": "a9",
+  "name": "银冠堡大厅：一张没人签的免赋纸",
+  "why": "外庭推门进大厅：案上三张等印的纸、印盒开着，柱子底下站着阿德里安，手里那杯酒已经温了。这里是两条收场的分岔口：知道印在谁手上以后，告诉他哪一句话，结果不同。",
+  "expect": "玩家在银冠堡·大厅，认识长案与阿德里安，知道案上三张纸一张也没签。"
+}

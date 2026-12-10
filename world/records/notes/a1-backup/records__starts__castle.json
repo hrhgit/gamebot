@@ -1,0 +1,78 @@
+{
+  "name": "银冠堡外庭（门房、洛恩、总管）",
+  "why": "这里有三条进门的路：洛恩认了你答应过阿尔玛的事、总管认卡西安那句人情、或者等换岗溜侧门。这条起点先把答应过的事办了。 ｜ 这条证的是：「第一屏能看清」。 ｜ 到达型：证的是外庭第一屏能看清、那五个人和两条路都在，不到收场。",
+  "author": "a1",
+  "seed": 1,
+  "actions": [
+    {
+      "choice": "go:loc:liudu_ferry"
+    },
+    {
+      "choice": "open:char:grimm"
+    },
+    {
+      "choice": "coin"
+    },
+    {
+      "choice": "talk"
+    },
+    {
+      "choice": "ask_price"
+    },
+    {
+      "choice": "back"
+    },
+    {
+      "choice": "back"
+    },
+    {
+      "choice": "go:loc:liudu_forge"
+    },
+    {
+      "choice": "open:char:alma"
+    },
+    {
+      "choice": "ask_son"
+    },
+    {
+      "choice": "promise_son"
+    },
+    {
+      "choice": "back"
+    },
+    {
+      "choice": "go:loc:liudu_ferry"
+    },
+    {
+      "choice": "open:char:grimm"
+    },
+    {
+      "choice": "hoop"
+    },
+    {
+      "choice": "cross"
+    },
+    {
+      "choice": "go:loc:road_north"
+    },
+    {
+      "choice": "go:loc:caravan_camp"
+    },
+    {
+      "choice": "go:loc:stone_bridge"
+    },
+    {
+      "choice": "go:loc:silver_gate"
+    },
+    {
+      "choice": "go:loc:herb_market"
+    },
+    {
+      "choice": "go:loc:silver_gate"
+    },
+    {
+      "choice": "go:loc:castle_gate"
+    }
+  ],
+  "expect": "玩家站在银冠堡外庭：两排兵、门房、一个眼睛红着的年轻守卫、一个在看雨的总管。顶层封着，进不去。"
+}

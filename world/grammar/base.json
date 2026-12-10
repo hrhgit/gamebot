@@ -132,7 +132,9 @@
       { "name": "is", "shape": "is(谁, 身份)", "meaning": "是谁、做什么的", "example": "is(char:ferryman, role:ferryman)" },
       { "name": "wants", "shape": "wants(谁, 什么)", "meaning": "想要什么东西，或者想找谁", "example": "wants(char:beggar, item:seeds)" },
       { "name": "feels", "shape": "feels(谁, 心情)", "meaning": "现在觉得怎样", "example": "feels(player, mood:tired)" },
-      { "name": "likes", "shape": "likes(谁, 对谁或对什么)", "meaning": "喜欢；前面加 not 就是不喜欢", "example": "likes(char:ferryman, char:smith)" }
+      { "name": "likes", "shape": "likes(谁, 对谁或对什么)", "meaning": "喜欢；前面加 not 就是不喜欢", "example": "likes(char:ferryman, char:smith)" },
+      { "name": "broken", "shape": "broken(东西)", "meaning": "坏了、裂了、不能用了；前面加 not 就是还能用", "example": "broken(item:oar)" },
+      { "name": "holder", "shape": "holder(东西, 谁)", "meaning": "这样东西在谁手上；不知道是谁的时候第二项写 unknown", "example": "holder(item:repair_hoop, char:grimm)" }
     ]
   },
 

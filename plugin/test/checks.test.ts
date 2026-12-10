@@ -1,5 +1,5 @@
 /*
- * 验证基础检查、主动查询、静默保存和支线预检的错误分类。
+ * 验证基础检查、清理失败的报告、主动查询、静默保存和支线预检的错误分类。
  */
 import assert from 'node:assert/strict'
 import { execFile, spawn } from 'node:child_process'
@@ -11,7 +11,7 @@ import { promisify } from 'node:util'
 import { test, type TestContext } from 'node:test'
 import type { Context } from '@deepseek-ai/cordis'
 import { writeFile, writeJSON } from '../src/review/files.ts'
-import { TeamChecks, runBase } from '../src/team/checks.ts'
+import { CheckCleanupError, TeamChecks, runBase } from '../src/team/checks.ts'
 import { sandboxedChecks } from '../src/dsh/check_runner.ts'
 import type { RunCheckProcess } from '../src/team/checks.ts'
 import { DEFAULT_TEAM_OPTIONS, Team, type TeamHost } from '../src/team/index.ts'
@@ -718,9 +718,11 @@ const runTestProcess: RunCheckProcess = async (args, cwd, timeout, signal) => {
 }
 
 test('runtime supplements every absent canonical check without replacing checks supplied by the world', async t => {
-  const { cwd, dir } = world(t)
+  const { cwd } = world(t)
+  const dir = join(cwd, '.team')
+  mkdirSync(dir, { recursive: true })
   api(cwd)
-  const script = join(dir, 'checks/base.mjs')
+  const script = join(cwd, 'checks/base.mjs')
   const legacyNames = ['api', 'grammar', 'talk_slots', 'talk_replies', 'rules', 'map', 'kit']
   const rows = legacyNames.map(name => ({ name, title: name, ok: true, problems: [], total: 0 }))
   writeFile(script, `console.log(${JSON.stringify(JSON.stringify({ ok: true, checks: rows, rules: { count: 4, counted: 3 } }))})`)
@@ -732,6 +734,7 @@ test('runtime supplements every absent canonical check without replacing checks 
   t.after(() => checks.dispose())
   const path = join(cwd, 'story/consequences.json')
   unlinkSync(path)
+  writeFile(join(cwd, '.team/checks/never.mjs'), 'throw new Error("运行时文件不能当检查执行")')
   await checks.run(() => true, () => {})
   assert.deepEqual(checks.summary?.failed, ['有影响的选择', '内容读写'])
   assert.equal(checks.summary?.total, 18)
@@ -832,12 +835,26 @@ test('counted rules stop the team without giving members the limit', async t => 
   await team.start()
   assert.equal(team.isRunning, true)
   api(cwd)
-  await team.checkNow()
+  assert.match(await team.checkForMember('a1', t.signal), /基础检查/)
+  await new Promise<void>(resolve => setImmediate(resolve))
   assert.equal(team.isRunning, false)
   assert.deepEqual(halted, ['a1'])
   assert.match(team.status().reason ?? '', /有效规则 2 条，达到上限 2 条/)
   assert.deepEqual(notices, [])
   assert.doesNotMatch(readFileSync(join(cwd, 'records/checks.md'), 'utf8'), /上限|停止|停下/)
+})
+
+test('team report records unconfirmed base cleanup with no passing checks or rule count', async t => {
+  const { cwd, dir } = world(t)
+  mkdirSync(dir, { recursive: true })
+  const failure = new CheckCleanupError('主检查', new Error('write EPIPE'))
+  const checks = new TeamChecks({ ...DEFAULT_TEAM_OPTIONS, dir, workDir: cwd }, async () => { throw failure })
+  await checks.run(() => true, () => {})
+  assert.equal(checks.summary?.baseError, failure.message)
+  assert.equal(checks.summary?.passed, 0)
+  assert.equal(checks.summary?.counted, null)
+  assert.ok(readFileSync(join(cwd, 'records/checks.md'), 'utf8').includes(failure.message))
+  assert.equal(JSON.parse(readFileSync(join(dir, 'checks.json'), 'utf8')).base, null)
 })
 
 test('sandbox adapter confines the checker, all API processes, the grammar and member checks', async t => {
@@ -888,10 +905,6 @@ test('sandbox adapter confines the checker, all API processes, the grammar and m
   assert.deepEqual(wrapped.map(argv => argv[1]).sort(), [base, ...Array(5).fill('api.mjs'),
     'grammar/parse.mjs', 'checks/kit/selftest.mjs', 'member.mjs'].sort())
   wrapped.length = 0
-  const checks = new TeamChecks({ ...DEFAULT_TEAM_OPTIONS, dir, workDir: cwd }, run)
-  assert.equal(await checks.countRules(signal), 2)
-  assert.deepEqual(wrapped.map(argv => argv[1]), [base, 'api.mjs'])
-  assert.equal(checks.summary, null)
   const team = new Team({ ...DEFAULT_TEAM_OPTIONS, dir, workDir: cwd, initialAgents: 1 }, {
     async create(id) { return id }, async revive() { return true }, state: () => 'idle', deliver() {}, note() {}, halt() {},
   }, { summarize: async () => '', player: async () => '' }, run)

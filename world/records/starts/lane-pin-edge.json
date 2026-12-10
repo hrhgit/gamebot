@@ -1,0 +1,70 @@
+{
+  "name": "巷子里的金匠：把这一根的刃磨出来",
+  "why": "这条证的是：pin_edge_kept（末步「出两枚，今天就把这一根的刃磨出来」直接写它、由不成立变成立）。**不证的是**：刃口该不该长那样（内容判断）、「三根一起做」那条路（由 lane-pin-set 证）、以及后面所有世界自走的推移（在 checks/a22-lane.mjs 里验）。",
+  "author": "a22",
+  "seed": 1,
+  "actions": [
+    {
+      "choice": "go:loc:liudu_shallow"
+    },
+    {
+      "choice": "open:loc:liudu_shallow"
+    },
+    {
+      "choice": "sound_the_ford"
+    },
+    {
+      "choice": "wade",
+      "outcome": "success"
+    },
+    {
+      "choice": "go:loc:road_north"
+    },
+    {
+      "choice": "go:loc:caravan_camp"
+    },
+    {
+      "choice": "go:loc:stone_bridge"
+    },
+    {
+      "choice": "go:loc:silver_gate"
+    },
+    {
+      "choice": "go:loc:herb_market"
+    },
+    {
+      "choice": "go:loc:pawnshop"
+    },
+    {
+      "choice": "go:loc:back_lane"
+    },
+    {
+      "choice": "open:item:pin_blank"
+    },
+    {
+      "choice": "pick_pin"
+    },
+    {
+      "choice": "open:char:pinner"
+    },
+    {
+      "choice": "look_pinner"
+    },
+    {
+      "choice": "look_sign"
+    },
+    {
+      "choice": "ask_work"
+    },
+    {
+      "choice": "ask_hand"
+    },
+    {
+      "choice": "ask_price_edge"
+    },
+    {
+      "choice": "pay_edge"
+    }
+  ],
+  "expect": "手里有磨出刃的铜针，钱包少两枚；套里另外两根仍在他手上。"
+}

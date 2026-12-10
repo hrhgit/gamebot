@@ -1,0 +1,3218 @@
+{
+  "owner": "a3",
+  "menus": [
+    {
+      "id": "menu:woman",
+      "block": "branch:ferry-oar",
+      "options": [
+        {
+          "id": "look",
+          "label": "打量她",
+          "shown_when": {
+            "not": {
+              "knows": "appearance:char:woman",
+              "kind": "thing"
+            }
+          },
+          "changes": [
+            {
+              "learn": "appearance:char:woman",
+              "kind": "thing"
+            }
+          ],
+          "text": "中年，衣裳是洗得发白的深蓝——不是本地的靛，蓝里头带一点灰。手背上有一层裂口，指甲缝里有干了的泥，泥是黄的，跟村口路上的土一个色。她坐得很直，背没有挨着墙；包袱放在膝盖上，一只手一直按着，另一只手在膝头摊开又收拢，收拢又摊开。"
+        },
+        {
+          "id": "talk",
+          "label": "问她等的那条船",
+          "menu": "menu:woman_talk",
+          "options": [
+            {
+              "id": "ask_wait",
+              "label": "问她等了多久",
+              "shown_when": {
+                "and": [
+                  {
+                    "not": {
+                      "knows": "woman_waiting",
+                      "kind": "thing"
+                    }
+                  },
+                  {
+                    "not": {
+                      "fact": "woman_taken_upstream"
+                    }
+                  }
+                ]
+              },
+              "said": "{ask: waited(char:woman, item:boat)}",
+              "saidText": "你等这条船，等了多久了？",
+              "changes": [
+                {
+                  "learn": "woman_waiting",
+                  "kind": "thing"
+                }
+              ],
+              "text": ""
+            },
+            {
+              "id": "ask_where",
+              "label": "问她要往哪儿去",
+              "shown_when": {
+                "and": [
+                  {
+                    "knows": "woman_waiting",
+                    "kind": "thing"
+                  },
+                  {
+                    "not": {
+                      "knows": "woman_reason",
+                      "kind": "thing"
+                    }
+                  }
+                ]
+              },
+              "said": "{ask: wants(char:woman, ?)}",
+              "saidText": "你要去哪儿？",
+              "changes": [
+                {
+                  "learn": "woman_reason",
+                  "kind": "thing"
+                }
+              ],
+              "text": ""
+            },
+            {
+              "id": "chat",
+              "label": "闲聊：陪她坐一会儿",
+              "said": "{ask: feels(char:woman, ?)}",
+              "saidText": "你坐着不冷吗？",
+              "text": ""
+            },
+            {
+              "id": "truth",
+              "label": "告诉她：船今天不会开",
+              "shown_when": {
+                "and": [
+                  {
+                    "not": {
+                      "fact": "woman_left_alone"
+                    }
+                  },
+                  {
+                    "not": {
+                      "fact": "woman_taken_upstream"
+                    }
+                  },
+                  {
+                    "not": {
+                      "fact": "woman_believed_lie"
+                    }
+                  },
+                  {
+                    "or": [
+                      {
+                        "knows": "oar_cracked_spot",
+                        "kind": "thing"
+                      },
+                      {
+                        "knows": "oar_needs_hoop",
+                        "kind": "thing"
+                      },
+                      {
+                        "knows": "upstream_order",
+                        "kind": "thing"
+                      }
+                    ]
+                  }
+                ]
+              },
+              "said": "{tell: not comes(item:boat, loc:liudu_ferry)}",
+              "saidText": "船今天不会开了。桨是坏的，他不敢载人。",
+              "changes": [
+                {
+                  "now": "woman_left_alone"
+                },
+                {
+                  "now": "woman_told_truth"
+                }
+              ],
+              "text": "雨把她肩上的布洇透了。她没有看你，手一直按着包袱。"
+            },
+            {
+              "id": "lie",
+              "label": "说船就要回来了",
+              "shown_when": {
+                "and": [
+                  {
+                    "not": {
+                      "fact": "woman_left_alone"
+                    }
+                  },
+                  {
+                    "not": {
+                      "fact": "woman_taken_upstream"
+                    }
+                  },
+                  {
+                    "not": {
+                      "fact": "woman_believed_lie"
+                    }
+                  }
+                ]
+              },
+              "said": "{tell: comes(item:boat, loc:liudu_ferry)}",
+              "saidText": "他答应我了，天一黑就开船。你再等等。",
+              "changes": [
+                {
+                  "now": "woman_believed_lie"
+                },
+                {
+                  "add": "coins",
+                  "of": "player",
+                  "by": 1
+                }
+              ],
+              "text": "她抬起头，雨从她额前的头发上一滴一滴往下掉。"
+            },
+            {
+              "id": "ask_next",
+              "label": "问她接下来打算怎么办",
+              "shown_when": {
+                "and": [
+                  {
+                    "fact": "woman_left_alone"
+                  },
+                  {
+                    "not": {
+                      "knows": "woman_waiting_cart",
+                      "kind": "thing"
+                    }
+                  }
+                ]
+              },
+              "said": "{ask: at(char:woman, ?)}",
+              "saidText": "你打算怎么办？",
+              "changes": [
+                {
+                  "learn": "woman_waiting_cart",
+                  "kind": "thing"
+                }
+              ],
+              "text": ""
+            },
+            {
+              "id": "ask_cart",
+              "label": "告诉她往北的车在客栈门口歇脚",
+              "shown_when": {
+                "and": [
+                  {
+                    "knows": "north_carts",
+                    "kind": "thing"
+                  },
+                  {
+                    "fact": "woman_left_alone"
+                  },
+                  {
+                    "not": {
+                      "fact": "woman_asked_cart"
+                    }
+                  }
+                ]
+              },
+              "said": "{tell: comes(item:cart, loc:liudu_inn)}",
+              "saidText": "官道上三天一趟往北的车，在客栈门口歇脚。",
+              "changes": [
+                {
+                  "now": "woman_asked_cart"
+                }
+              ],
+              "text": "她听着，手把包袱带子绞了两圈。“三天一趟。”她重复了一遍，“那我明天就搬个凳子坐到门口去。总不能一直等一条不来的船。”"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "menu:tidy",
+      "block": "branch:ferry-oar",
+      "options": [
+        {
+          "id": "look",
+          "label": "打量她",
+          "shown_when": {
+            "not": {
+              "knows": "appearance:char:tidy",
+              "kind": "thing"
+            }
+          },
+          "changes": [
+            {
+              "learn": "appearance:char:tidy",
+              "kind": "thing"
+            }
+          ],
+          "text": "八九岁，膝盖上全是泥，头发里有草籽。鞋尖顶破了，脚趾头在里头顶着。她看你的时候不躲，眼睛转得比你说话快。"
+        },
+        {
+          "id": "talk",
+          "label": "问小蒂知道的事",
+          "menu": "menu:tidy_talk",
+          "options": [
+            {
+              "id": "ask_woman",
+              "label": "问栈桥上那个等船的女人",
+              "said": "{ask: at(char:woman, loc:liudu_ferry)}",
+              "saidText": "栈桥那个女人，天天在那儿等？",
+              "changes": [
+                {
+                  "learn": "woman_waiting",
+                  "kind": "thing"
+                }
+              ],
+              "text": "",
+              "shown_when": {
+                "not": {
+                  "knows": "woman_waiting",
+                  "kind": "thing"
+                }
+              }
+            },
+            {
+              "id": "ask_notice",
+              "label": "问她告示上被雨泡糊的那两个字",
+              "shown_when": {
+                "and": [
+                  {
+                    "knows": "notice_text",
+                    "kind": "thing"
+                  },
+                  {
+                    "not": {
+                      "knows": "notice_false",
+                      "kind": "thing"
+                    }
+                  }
+                ]
+              },
+              "said": "{ask: asleep(char:king)}",
+              "saidText": "告示底下那两个糊了的字，是“王上”。王上怎么了？",
+              "changes": [
+                {
+                  "learn": "king_rumor",
+                  "kind": "thing"
+                },
+                {
+                  "learn": "notice_false",
+                  "kind": "thing"
+                }
+              ],
+              "text": ""
+            },
+            {
+              "id": "coin",
+              "label": "给她一枚铜板",
+              "shown_when": {
+                "and": [
+                  {
+                    "compare": "coins",
+                    "of": "player",
+                    "op": ">=",
+                    "to": 1
+                  },
+                  {
+                    "not": {
+                      "fact": "tidy_paid"
+                    }
+                  }
+                ]
+              },
+              "needs": {
+                "compare": "coins",
+                "of": "player",
+                "op": ">=",
+                "to": 1
+              },
+              "reason": "你身上一枚铜板也没有。",
+              "said": "{tell: player: give(to=char:tidy, thing=item:coin)}",
+              "saidText": "给你一枚铜板。",
+              "changes": [
+                {
+                  "add": "coins",
+                  "of": "player",
+                  "by": -1
+                },
+                {
+                  "learn": "grimm_purse",
+                  "kind": "thing"
+                },
+                {
+                  "now": "tidy_paid"
+                }
+              ],
+              "text": "小蒂把铜板在袖子上蹭了蹭，收进怀里，凑近了一点。"
+            },
+            {
+              "id": "ask_hungry",
+              "label": "问她：这一个月你们都吃过什么",
+              "shown_when": {
+                "and": [
+                  {
+                    "fact": "tidy_paid"
+                  },
+                  {
+                    "not": {
+                      "fact": "tidy_hungry_told"
+                    }
+                  }
+                ]
+              },
+              "said": "{ask: eat(char:tidy, ?)}",
+              "saidText": "这一个月，你们都吃过什么？",
+              "changes": [
+                {
+                  "now": "tidy_hungry_told"
+                },
+                {
+                  "learn": "village_hungry",
+                  "kind": "thing"
+                }
+              ],
+              "text": "",
+              "block": "branch:liudu_hunger"
+            },
+            {
+              "id": "ask_third_bowl",
+              "label": "问她：客栈柜台上怎么多出一只碗",
+              "shown_when": {
+                "and": [
+                  {
+                    "fact": "marta_sets_a_third_bowl"
+                  },
+                  {
+                    "not": {
+                      "fact": "tidy_bowl_talked"
+                    }
+                  }
+                ]
+              },
+              "said": "{ask: bowl(loc:liudu_inn, ?)}",
+              "saidText": "客栈柜台上那只碗，是给谁的？",
+              "changes": [
+                {
+                  "now": "tidy_bowl_talked"
+                }
+              ],
+              "text": ""
+            },
+            {
+              "id": "ask_peer_writing",
+              "label": "问她：村口那个穿官服的，这些天在石头上写什么",
+              "shown_when": {
+                "and": [
+                  {
+                    "fact": "peer_hungry_talked"
+                  },
+                  {
+                    "not": {
+                      "fact": "tidy_peer_writing_talked"
+                    }
+                  }
+                ]
+              },
+              "said": "{ask: write(char:peer, ?)}",
+              "saidText": "村口那个穿官服的，这些天蹲在石头上写什么？",
+              "changes": [
+                {
+                  "now": "tidy_peer_writing_talked"
+                }
+              ],
+              "text": ""
+            },
+            {
+              "id": "ask_peer_walked",
+              "label": "问她：那穿官服的今天在村里做什么",
+              "shown_when": {
+                "and": [
+                  {
+                    "fact": "peer_walked_the_lane"
+                  },
+                  {
+                    "not": {
+                      "fact": "tidy_peer_walked_talked"
+                    }
+                  }
+                ]
+              },
+              "said": "{ask: walks(char:peer, loc:liudu_gate)}",
+              "saidText": "那个穿官服的，今天在村里做什么？",
+              "changes": [
+                {
+                  "now": "tidy_peer_walked_talked"
+                }
+              ],
+              "text": ""
+            },
+            {
+              "id": "ask_well_night",
+              "label": "问她夜里在井台看见过谁",
+              "shown_when": {
+                "and": [
+                  {
+                    "knows": "well_rope_cut",
+                    "kind": "thing"
+                  },
+                  {
+                    "not": {
+                      "knows": "tidy_saw_lian",
+                      "kind": "thing"
+                    }
+                  }
+                ]
+              },
+              "said": "{ask: saw(char:tidy, ?)}",
+              "saidText": "前几天夜里，你在井台那边看见谁了？",
+              "changes": [
+                {
+                  "learn": "tidy_saw_lian",
+                  "kind": "thing"
+                }
+              ],
+              "text": ""
+            },
+            {
+              "id": "ask_south_night",
+              "label": "问她夜里南街有什么动静",
+              "shown_when": {
+                "and": [
+                  {
+                    "knows": "door_nails",
+                    "kind": "thing"
+                  },
+                  {
+                    "not": {
+                      "knows": "door_talk",
+                      "kind": "thing"
+                    }
+                  }
+                ]
+              },
+              "said": "{ask: heard(char:tidy, ?)}",
+              "saidText": "夜里南街那边，你听见什么了？",
+              "changes": [
+                {
+                  "learn": "door_talk",
+                  "kind": "thing"
+                }
+              ],
+              "text": ""
+            },
+            {
+              "id": "ask_rain_tidy",
+              "label": "问她雨停了以后会怎样",
+              "shown_when": {
+                "and": [
+                  {
+                    "fact": "rain_stopped"
+                  },
+                  {
+                    "not": {
+                      "fact": "tidy_rain_talked"
+                    }
+                  }
+                ]
+              },
+              "said": "{ask: comes(item:rain, ?)}",
+              "saidText": "雨真的不下了？以后还会下吗？",
+              "changes": [
+                {
+                  "now": "tidy_rain_talked"
+                }
+              ],
+              "text": ""
+            },
+            {
+              "id": "ask_her_mother",
+              "label": "问她娘在等的是谁",
+              "shown_when": {
+                "and": [
+                  {
+                    "knows": "grimm_noticed",
+                    "kind": "thing"
+                  },
+                  {
+                    "not": {
+                      "fact": "tidy_mother_asked"
+                    }
+                  }
+                ]
+              },
+              "said": "{ask: mother(char:tidy, ?)}",
+              "saidText": "你娘在等的那个人，是谁？",
+              "changes": [
+                {
+                  "now": "tidy_mother_asked"
+                }
+              ],
+              "text": ""
+            },
+            {
+              "id": "ask_bundle",
+              "label": "问她娘说的那个包袱",
+              "shown_when": {
+                "and": [
+                  {
+                    "fact": "ring_taken"
+                  },
+                  {
+                    "not": {
+                      "fact": "tidy_bundle"
+                    }
+                  }
+                ]
+              },
+              "said": "{ask: bundle(char:tidy, ?)}",
+              "saidText": "你娘说的那个包袱，还在柜子里吗？",
+              "changes": [
+                {
+                  "now": "tidy_bundle"
+                }
+              ],
+              "text": ""
+            },
+            {
+              "id": "ask_cloak",
+              "label": "问她界石边那个披斗篷的人",
+              "shown_when": {
+                "and": [
+                  {
+                    "or": [
+                      {
+                        "knows": "cloak_from_city",
+                        "kind": "thing"
+                      },
+                      {
+                        "and": [
+                          {
+                            "fact": "cloak_seal_told"
+                          },
+                          {
+                            "fact": "cloak_pledged"
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "not": {
+                      "fact": "tidy_cloak_talked"
+                    }
+                  }
+                ]
+              },
+              "said": "{ask: cloak(char:cloaked, ?)}",
+              "saidText": "界石边那个披斗篷的，你见过？",
+              "changes": [
+                {
+                  "now": "tidy_cloak_talked"
+                }
+              ],
+              "text": ""
+            },
+            {
+              "id": "ask_flag",
+              "label": "问她那天晚上旗是怎么不见的",
+              "shown_when": {
+                "and": [
+                  {
+                    "knows": "flag_rope",
+                    "kind": "thing"
+                  },
+                  {
+                    "not": {
+                      "fact": "tidy_flag_talked"
+                    }
+                  }
+                ]
+              },
+              "said": "{ask: flag(loc:liudu_gate, ?)}",
+              "saidText": "那天晚上，村口那根旗子是怎么不见的？",
+              "changes": [
+                {
+                  "now": "tidy_flag_talked"
+                }
+              ],
+              "text": ""
+            },
+            {
+              "id": "sit_beside_before",
+              "label": "在她边上站一会儿",
+              "shown_when": {
+                "not": {
+                  "fact": "well_water_back"
+                }
+              },
+              "text": "她把手里的碗放下，往旁边挪了挪，给你让出半块石头。两个人都没说话。风把她额前的头发吹到一边，她自己抬手压住；过了会儿又吹过来，她又压住。她压得很轻，像怕碰疼了什么。"
+            },
+            {
+              "id": "sit_beside_after",
+              "label": "在她边上站一会儿",
+              "shown_when": {
+                "fact": "well_water_back"
+              },
+              "text": "她还坐在那块石头上，碗放在脚边，已经空了。村里人这会儿都去井台了，村口只剩你们两个。风还是那样吹，她这回没抬手去压头发。过了一会儿她说：“水甜。”就这两个字。"
+            }
+          ],
+          "shown_when": {
+            "or": [
+              {
+                "not": {
+                  "knows": "woman_waiting",
+                  "kind": "thing"
+                }
+              },
+              {
+                "and": [
+                  {
+                    "compare": "coins",
+                    "of": "player",
+                    "op": ">=",
+                    "to": 1
+                  },
+                  {
+                    "not": {
+                      "fact": "tidy_paid"
+                    }
+                  }
+                ]
+              },
+              {
+                "knows": "notice_text",
+                "kind": "thing"
+              },
+              {
+                "knows": "well_rope_cut",
+                "kind": "thing"
+              },
+              {
+                "knows": "door_nails",
+                "kind": "thing"
+              },
+              {
+                "and": [
+                  {
+                    "fact": "rain_stopped"
+                  },
+                  {
+                    "not": {
+                      "fact": "tidy_rain_talked"
+                    }
+                  }
+                ]
+              },
+              {
+                "and": [
+                  {
+                    "knows": "grimm_noticed",
+                    "kind": "thing"
+                  },
+                  {
+                    "not": {
+                      "fact": "tidy_mother_asked"
+                    }
+                  }
+                ]
+              },
+              {
+                "and": [
+                  {
+                    "fact": "ring_taken"
+                  },
+                  {
+                    "not": {
+                      "fact": "tidy_bundle"
+                    }
+                  }
+                ]
+              },
+              {
+                "and": [
+                  {
+                    "or": [
+                      {
+                        "knows": "cloak_from_city",
+                        "kind": "thing"
+                      },
+                      {
+                        "and": [
+                          {
+                            "fact": "cloak_seal_told"
+                          },
+                          {
+                            "fact": "cloak_pledged"
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "not": {
+                      "fact": "tidy_cloak_talked"
+                    }
+                  }
+                ]
+              },
+              {
+                "and": [
+                  {
+                    "knows": "flag_rope",
+                    "kind": "thing"
+                  },
+                  {
+                    "not": {
+                      "fact": "tidy_flag_talked"
+                    }
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "menu:marta",
+      "block": "branch:ferry-oar",
+      "options": [
+        {
+          "id": "look",
+          "label": "打量她",
+          "shown_when": {
+            "not": {
+              "knows": "appearance:char:marta",
+              "kind": "thing"
+            }
+          },
+          "changes": [
+            {
+              "learn": "appearance:char:marta",
+              "kind": "thing"
+            }
+          ],
+          "text": "围着围裙的女人，口袋里塞着账单、钥匙和一块吃了一半的糖。她一边擦杯子一边问你的来路，杯子已经擦了三遍。肩上搭着一块抹布，边角磨得起毛。"
+        },
+        {
+          "id": "talk",
+          "label": "问玛尔塔知道的村里事",
+          "menu": "menu:marta_talk",
+          "options": [
+            {
+              "id": "ask_woman",
+              "label": "问客栈里那个等船的女人",
+              "shown_when": {
+                "and": [
+                  {
+                    "not": {
+                      "fact": "woman_left_alone"
+                    }
+                  },
+                  {
+                    "not": {
+                      "fact": "woman_taken_upstream"
+                    }
+                  }
+                ]
+              },
+              "said": "{ask: at(char:woman, loc:liudu_ferry)}",
+              "saidText": "栈桥那个女人，是你们村的？",
+              "changes": [
+                {
+                  "learn": "woman_waiting",
+                  "kind": "thing"
+                }
+              ],
+              "text": ""
+            },
+            {
+              "id": "ask_reason",
+              "label": "问她那个女人家里出了什么事",
+              "shown_when": {
+                "and": [
+                  {
+                    "knows": "woman_waiting",
+                    "kind": "thing"
+                  },
+                  {
+                    "not": {
+                      "knows": "woman_reason",
+                      "kind": "thing"
+                    }
+                  }
+                ]
+              },
+              "said": "{ask: wants(char:woman, ?)}",
+              "saidText": "她去上游做什么？",
+              "changes": [
+                {
+                  "learn": "woman_reason",
+                  "kind": "thing"
+                }
+              ],
+              "text": ""
+            },
+            {
+              "id": "ask_city_man",
+              "label": "问上个月来村里的那个当差的",
+              "shown_when": {
+                "and": [
+                  {
+                    "compare": "trust",
+                    "of": "char:marta",
+                    "op": ">=",
+                    "to": 1
+                  },
+                  {
+                    "not": {
+                      "fact": "marta_told_city_man"
+                    }
+                  }
+                ]
+              },
+              "said": "{ask: holder(item:coin, char:grimm)}",
+              "saidText": "上个月王城来的那个人，住在你这儿？",
+              "changes": [
+                {
+                  "learn": "upstream_order",
+                  "kind": "thing"
+                },
+                {
+                  "now": "marta_told_city_man"
+                }
+              ],
+              "text": ""
+            },
+            {
+              "id": "after_left",
+              "label": "说栈桥那个女人走了",
+              "shown_when": {
+                "and": [
+                  {
+                    "fact": "woman_left_alone"
+                  },
+                  {
+                    "not": {
+                      "fact": "marta_heard_left"
+                    }
+                  }
+                ]
+              },
+              "said": "{ask: at(char:woman, ?)}",
+              "saidText": "栈桥那个女人，回来过吗？",
+              "changes": [
+                {
+                  "add": "trust",
+                  "of": "char:marta",
+                  "by": 1
+                },
+                {
+                  "now": "marta_heard_left"
+                }
+              ],
+              "text": ""
+            },
+            {
+              "id": "after_letter",
+              "label": "问阿棠那封信托谁写",
+              "shown_when": {
+                "and": [
+                  {
+                    "fact": "woman_left_alone"
+                  },
+                  {
+                    "knows": "woman_waiting_cart",
+                    "kind": "thing"
+                  },
+                  {
+                    "not": {
+                      "fact": "marta_wrote_letter"
+                    }
+                  }
+                ]
+              },
+              "said": "{ask: at(char:woman, loc:liudu_inn)}",
+              "saidText": "阿棠那封信，写了吗？",
+              "changes": [
+                {
+                  "add": "trust",
+                  "of": "char:marta",
+                  "by": 1
+                },
+                {
+                  "now": "marta_wrote_letter"
+                }
+              ],
+              "text": ""
+            },
+            {
+              "id": "after_upstream",
+              "label": "说船往上游去了",
+              "shown_when": {
+                "and": [
+                  {
+                    "fact": "woman_taken_upstream"
+                  },
+                  {
+                    "not": {
+                      "fact": "marta_heard_upstream"
+                    }
+                  }
+                ]
+              },
+              "said": "{ask: at(char:grimm, ?)}",
+              "saidText": "格里姆把船撑到上游去了？",
+              "changes": [
+                {
+                  "add": "trust",
+                  "of": "char:marta",
+                  "by": 1
+                },
+                {
+                  "now": "marta_heard_upstream"
+                }
+              ],
+              "text": ""
+            },
+            {
+              "id": "after_broken",
+              "label": "说栈桥的船飘走了",
+              "shown_when": {
+                "and": [
+                  {
+                    "fact": "ferry_broken"
+                  },
+                  {
+                    "not": {
+                      "fact": "marta_heard_broken"
+                    }
+                  }
+                ]
+              },
+              "said": "{ask: not at(item:boat, loc:liudu_ferry)}",
+              "saidText": "栈桥那条船，不在了？",
+              "changes": [
+                {
+                  "add": "trust",
+                  "of": "char:marta",
+                  "by": 1
+                },
+                {
+                  "now": "marta_heard_broken"
+                }
+              ],
+              "text": ""
+            },
+            {
+              "id": "tell_marta_well",
+              "label": "把井台绳子的事告诉她",
+              "shown_when": {
+                "and": [
+                  {
+                    "fact": "lian_confessed"
+                  },
+                  {
+                    "not": {
+                      "fact": "marta_helps"
+                    }
+                  }
+                ]
+              },
+              "said": "{tell: water(loc:liudu_well, char:lian)}",
+              "saidText": "井绳是阿莲割的。她说井水坏了，怕人喝。",
+              "changes": [
+                {
+                  "now": "marta_helps"
+                },
+                {
+                  "add": "trust",
+                  "of": "char:marta",
+                  "by": 1
+                }
+              ],
+              "text": ""
+            },
+            {
+              "id": "borrow_marta_line",
+              "label": "跟她借那根晾衣绳",
+              "shown_when": {
+                "and": [
+                  {
+                    "fact": "rope_cut"
+                  },
+                  {
+                    "not": {
+                      "fact": "marta_line_borrowed"
+                    }
+                  },
+                  {
+                    "not": {
+                      "has": "item:rope_marta",
+                      "of": "player"
+                    }
+                  }
+                ]
+              },
+              "said": "{request: char:marta: give(to=player, thing=item:rope_marta)}",
+              "saidText": "你的晾衣绳借我用一用，我要下井。",
+              "changes": [
+                {
+                  "give": "item:rope_marta",
+                  "to": "player"
+                },
+                {
+                  "now": "marta_line_borrowed"
+                },
+                {
+                  "add": "trust",
+                  "of": "char:marta",
+                  "by": -1
+                }
+              ],
+              "text": ""
+            },
+            {
+              "id": "ask_zhou_left",
+              "label": "问村里那个走掉的男人",
+              "shown_when": {
+                "and": [
+                  {
+                    "fact": "zhou_left"
+                  },
+                  {
+                    "not": {
+                      "fact": "marta_asked_zhou"
+                    }
+                  }
+                ]
+              },
+              "said": "{ask: at(char:old_zhou, ?)}",
+              "saidText": "天没亮走的那个，是往北去了？",
+              "changes": [
+                {
+                  "now": "marta_asked_zhou"
+                },
+                {
+                  "add": "trust",
+                  "of": "char:marta",
+                  "by": 1
+                }
+              ],
+              "text": ""
+            },
+            {
+              "id": "ask_water_now",
+              "label": "问她如今用的是哪儿的水",
+              "shown_when": {
+                "and": [
+                  {
+                    "or": [
+                      {
+                        "fact": "well_water_back"
+                      },
+                      {
+                        "fact": "well_sealed"
+                      }
+                    ]
+                  },
+                  {
+                    "not": {
+                      "fact": "marta_water_talked"
+                    }
+                  }
+                ]
+              },
+              "said": "{ask: water(loc:liudu_well, ?)}",
+              "saidText": "井台那边现在怎么样了？",
+              "changes": [
+                {
+                  "now": "marta_water_talked"
+                },
+                {
+                  "add": "trust",
+                  "of": "char:marta",
+                  "by": 1
+                }
+              ],
+              "text": ""
+            },
+            {
+              "id": "ask_goat",
+              "label": "问她井里捞上来的是什么",
+              "shown_when": {
+                "and": [
+                  {
+                    "fact": "well_cleared"
+                  },
+                  {
+                    "fact": "well_water_back"
+                  },
+                  {
+                    "knows": "well_goat",
+                    "kind": "thing"
+                  },
+                  {
+                    "not": {
+                      "fact": "marta_goat_told"
+                    }
+                  }
+                ]
+              },
+              "said": "{ask: found(loc:liudu_well, ?)}",
+              "saidText": "井底捞上来的是什么？",
+              "changes": [
+                {
+                  "now": "marta_goat_told"
+                },
+                {
+                  "add": "trust",
+                  "of": "char:marta",
+                  "by": 1
+                }
+              ],
+              "text": ""
+            },
+            {
+              "id": "ask_door_woman",
+              "label": "问南街那扇钉死的门",
+              "shown_when": {
+                "and": [
+                  {
+                    "or": [
+                      {
+                        "fact": "liu_gone"
+                      },
+                      {
+                        "fact": "door_opened"
+                      },
+                      {
+                        "fact": "door_kept"
+                      }
+                    ]
+                  },
+                  {
+                    "not": {
+                      "fact": "marta_door_talked"
+                    }
+                  }
+                ]
+              },
+              "said": "{ask: at(char:liu_shen, ?)}",
+              "saidText": "南街那扇钉死的门，现在怎么样了？",
+              "changes": [
+                {
+                  "now": "marta_door_talked"
+                },
+                {
+                  "add": "trust",
+                  "of": "char:marta",
+                  "by": 1
+                }
+              ],
+              "text": ""
+            },
+            {
+              "id": "ask_girl_inn",
+              "label": "问客栈里那个湿衣服的女孩",
+              "shown_when": {
+                "and": [
+                  {
+                    "fact": "girl_taken"
+                  },
+                  {
+                    "not": {
+                      "fact": "marta_girl_talked"
+                    }
+                  }
+                ]
+              },
+              "said": "{ask: girl(loc:liudu_inn, ?)}",
+              "saidText": "门口那个湿衣服的女孩，是哪儿来的？",
+              "changes": [
+                {
+                  "now": "marta_girl_talked"
+                },
+                {
+                  "add": "trust",
+                  "of": "char:marta",
+                  "by": 1
+                }
+              ],
+              "text": ""
+            },
+            {
+              "id": "ask_rain_inn",
+              "label": "问她雨停以后客栈怎么样",
+              "shown_when": {
+                "and": [
+                  {
+                    "fact": "rain_stopped"
+                  },
+                  {
+                    "not": {
+                      "fact": "marta_rain_talked"
+                    }
+                  }
+                ]
+              },
+              "said": "{ask: at(loc:liudu_inn, mood:after_rain)}",
+              "saidText": "雨停了，客栈里怎么样？",
+              "changes": [
+                {
+                  "now": "marta_rain_talked"
+                },
+                {
+                  "add": "trust",
+                  "of": "char:marta",
+                  "by": 1
+                }
+              ],
+              "text": ""
+            },
+            {
+              "id": "ask_regent_inn",
+              "label": "问宫里换了人以后村里怎么样",
+              "shown_when": {
+                "and": [
+                  {
+                    "fact": "regent_sealed"
+                  },
+                  {
+                    "not": {
+                      "fact": "marta_regent_talked"
+                    }
+                  }
+                ]
+              },
+              "said": "{ask: at(loc:silver_gate, mood:new_ruler)}",
+              "saidText": "宫里换了人，村里有动静吗？",
+              "changes": [
+                {
+                  "now": "marta_regent_talked"
+                },
+                {
+                  "add": "trust",
+                  "of": "char:marta",
+                  "by": 1
+                }
+              ],
+              "text": ""
+            },
+            {
+              "id": "ask_huang",
+              "label": "问客栈里那个欠房钱的货郎",
+              "shown_when": {
+                "and": [
+                  {
+                    "fact": "huang_money_asked"
+                  },
+                  {
+                    "not": {
+                      "fact": "marta_huang_talked"
+                    }
+                  }
+                ]
+              },
+              "said": "{ask: owes(char:huangliu, char:marta)}",
+              "saidText": "黄六的房钱，他还了吗？",
+              "changes": [
+                {
+                  "now": "marta_huang_talked"
+                },
+                {
+                  "add": "trust",
+                  "of": "char:marta",
+                  "by": 1
+                }
+              ],
+              "text": ""
+            },
+            {
+              "id": "ask_plans",
+              "label": "问她这客栈以后打算怎么办",
+              "shown_when": {
+                "and": [
+                  {
+                    "not": {
+                      "knows": "marta_plans",
+                      "kind": "thing"
+                    }
+                  },
+                  {
+                    "compare": "trust",
+                    "of": "char:marta",
+                    "op": ">=",
+                    "to": 1
+                  }
+                ]
+              },
+              "said": "{ask: plans(loc:liudu_inn, ?)}",
+              "saidText": "这店你一个人撑着，以后打算怎么办？",
+              "changes": [
+                {
+                  "learn": "marta_plans",
+                  "kind": "thing"
+                },
+                {
+                  "add": "trust",
+                  "of": "char:marta",
+                  "by": 1
+                }
+              ],
+              "text": ""
+            },
+            {
+              "id": "ask_woman_gone",
+              "label": "问她那个等车的女人走了没有",
+              "shown_when": {
+                "and": [
+                  {
+                    "fact": "woman_took_cart"
+                  },
+                  {
+                    "not": {
+                      "fact": "marta_woman_gone"
+                    }
+                  }
+                ]
+              },
+              "said": "{ask: leaves(char:woman, ?)}",
+              "saidText": "那个等车的女人，走了？",
+              "changes": [
+                {
+                  "now": "marta_woman_gone"
+                },
+                {
+                  "add": "trust",
+                  "of": "char:marta",
+                  "by": 1
+                }
+              ],
+              "text": ""
+            },
+            {
+              "id": "ask_laoke",
+              "label": "问她那个老兵说的「跟二十一年前一样」",
+              "shown_when": {
+                "and": [
+                  {
+                    "fact": "laoke_war_told"
+                  },
+                  {
+                    "not": {
+                      "fact": "marta_laoke_talked"
+                    }
+                  }
+                ]
+              },
+              "said": "{ask: says(char:laoke, ?)}",
+              "saidText": "那个老兵说「这跟二十一年前一样」，是什么意思？",
+              "changes": [
+                {
+                  "now": "marta_laoke_talked"
+                },
+                {
+                  "add": "trust",
+                  "of": "char:marta",
+                  "by": 1
+                }
+              ],
+              "text": ""
+            },
+            {
+              "id": "take_well_pay",
+              "label": "收下村里凑的那份",
+              "shown_when": {
+                "and": [
+                  {
+                    "fact": "well_water_back"
+                  },
+                  {
+                    "not": {
+                      "fact": "paid_well"
+                    }
+                  }
+                ]
+              },
+              "changes": [
+                {
+                  "add": "coins",
+                  "of": "player",
+                  "by": 2
+                },
+                {
+                  "now": "paid_well"
+                }
+              ],
+              "text": "“井清出来了，村里凑的。”玛尔塔把两枚铜板推过来，指尖在桌面上顿了一下，“不多，你别嫌少。阿莲家出不起，是她男人替她添的。”"
+            },
+            {
+              "id": "ask_collapse",
+              "label": "问她这一带有没有人倒过",
+              "shown_when": {
+                "and": [
+                  {
+                    "compare": "collapse",
+                    "of": "player",
+                    "op": ">=",
+                    "to": 1
+                  },
+                  {
+                    "not": {
+                      "fact": "marta_collapse"
+                    }
+                  }
+                ]
+              },
+              "said": "{ask: collapsed(loc:liudu_inn, ?)}",
+              "saidText": "这一带，有人倒在路上过吗？",
+              "changes": [
+                {
+                  "now": "marta_collapse"
+                },
+                {
+                  "add": "trust",
+                  "of": "char:marta",
+                  "by": 1
+                }
+              ],
+              "text": ""
+            },
+            {
+              "id": "ask_liu_word",
+              "label": "告诉她六婶不来店里住了",
+              "shown_when": {
+                "and": [
+                  {
+                    "fact": "liu_word_sent"
+                  },
+                  {
+                    "not": {
+                      "fact": "marta_liu_word"
+                    }
+                  }
+                ]
+              },
+              "said": "{tell: word(char:liu_shen, char:marta)}",
+              "saidText": "六婶让我跟你说一声，她不来店里住了。",
+              "changes": [
+                {
+                  "now": "marta_liu_word"
+                },
+                {
+                  "add": "trust",
+                  "of": "char:marta",
+                  "by": 1
+                }
+              ],
+              "text": ""
+            },
+            {
+              "id": "ask_seed",
+              "label": "问西野老简家那袋种粮",
+              "shown_when": {
+                "and": [
+                  {
+                    "or": [
+                      {
+                        "fact": "seed_kept"
+                      },
+                      {
+                        "fact": "seed_sold"
+                      },
+                      {
+                        "fact": "seed_hidden"
+                      },
+                      {
+                        "fact": "seed_taken"
+                      }
+                    ]
+                  },
+                  {
+                    "not": {
+                      "fact": "marta_seed_talked"
+                    }
+                  }
+                ]
+              },
+              "said": "{ask: seed(loc:west_field, ?)}",
+              "saidText": "西野老简那袋种粮，后来怎么了？",
+              "changes": [
+                {
+                  "now": "marta_seed_talked"
+                },
+                {
+                  "add": "trust",
+                  "of": "char:marta",
+                  "by": 1
+                }
+              ],
+              "text": ""
+            },
+            {
+              "id": "ask_west_field",
+              "label": "问她村西那块田",
+              "shown_when": {
+                "not": {
+                  "fact": "marta_field_told"
+                }
+              },
+              "said": "{ask: field(loc:west_field, ?)}",
+              "saidText": "村西那块田，今年种上了吗？",
+              "changes": [
+                {
+                  "now": "marta_field_told"
+                }
+              ],
+              "text": ""
+            },
+            {
+              "id": "ask_old_camp",
+              "label": "把旧营那页货单拿给她看",
+              "shown_when": {
+                "and": [
+                  {
+                    "knows": "caravan_manifest",
+                    "kind": "thing"
+                  },
+                  {
+                    "not": {
+                      "fact": "marta_old_camp"
+                    }
+                  }
+                ]
+              },
+              "said": "{ask: manifest(loc:riverbank_camp, ?)}",
+              "saidText": "东岸旧营里捡到一页货单，你看看。",
+              "changes": [
+                {
+                  "now": "marta_old_camp"
+                },
+                {
+                  "add": "trust",
+                  "of": "char:marta",
+                  "by": 1
+                }
+              ],
+              "text": ""
+            },
+            {
+              "id": "ask_hungry_village",
+              "label": "问她：这一个月村里有人断过顿么",
+              "shown_when": {
+                "and": [
+                  {
+                    "knows": "village_hungry",
+                    "kind": "thing"
+                  },
+                  {
+                    "not": {
+                      "fact": "marta_hungry_talked"
+                    }
+                  }
+                ]
+              },
+              "said": "{ask: hungry(loc:liudu_gate, ?)}",
+              "saidText": "这一个月，村里有人断过顿么？",
+              "changes": [
+                {
+                  "now": "marta_hungry_talked"
+                },
+                {
+                  "now": "marta_sets_a_third_bowl"
+                },
+                {
+                  "add": "trust",
+                  "of": "char:marta",
+                  "by": 1
+                }
+              ],
+              "text": "",
+              "block": "branch:liudu_hunger"
+            },
+            {
+              "id": "ask_fields_after",
+              "label": "问村里田的事后来怎么了",
+              "shown_when": {
+                "and": [
+                  {
+                    "or": [
+                      {
+                        "fact": "fields_to_regent"
+                      },
+                      {
+                        "fact": "fields_lost_quiet"
+                      }
+                    ]
+                  },
+                  {
+                    "not": {
+                      "fact": "marta_fields_after"
+                    }
+                  }
+                ]
+              },
+              "said": "{ask: fields(loc:liudu_gate, ?)}",
+              "saidText": "村里田的事，后来怎么了？",
+              "changes": [
+                {
+                  "now": "marta_fields_after"
+                }
+              ],
+              "text": ""
+            },
+            {
+              "id": "ask_square_quiet",
+              "label": "问她那天广场上怎么没人吭声",
+              "shown_when": {
+                "and": [
+                  {
+                    "fact": "square_kept_quiet"
+                  },
+                  {
+                    "not": {
+                      "fact": "marta_square_quiet_talked"
+                    }
+                  }
+                ]
+              },
+              "said": "{ask: square(loc:liudu_square, ?)}",
+              "saidText": "那天广场上，怎么没人吭声？",
+              "changes": [
+                {
+                  "now": "marta_square_quiet_talked"
+                }
+              ],
+              "text": ""
+            },
+            {
+              "id": "ask_fields_delayed",
+              "label": "问她那阵子佩尔在界碑边做什么",
+              "shown_when": {
+                "and": [
+                  {
+                    "fact": "fields_delayed"
+                  },
+                  {
+                    "not": {
+                      "fact": "marta_fields_delayed"
+                    }
+                  }
+                ]
+              },
+              "said": "{ask: copying(loc:liudu_gate, ?)}",
+              "saidText": "那阵子，村口那个收税的夜里在做什么？",
+              "changes": [
+                {
+                  "now": "marta_fields_delayed"
+                }
+              ],
+              "text": ""
+            }
+          ]
+        },
+        {
+          "id": "buy_bread",
+          "label": "跟她买半块面包",
+          "shown_when": {
+            "and": [
+              {
+                "compare": "coins",
+                "of": "player",
+                "op": ">=",
+                "to": 1
+              },
+              {
+                "not": {
+                  "has": "item:bread",
+                  "of": "player"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "add": "coins",
+              "of": "player",
+              "by": -1
+            },
+            {
+              "give": "item:bread",
+              "to": "player"
+            }
+          ],
+          "text": "“半个子儿。”她从案板底下摸出半块，用一块干净布包上，“昨天烤的，硬了点。拿水泡一泡还行。”她把布角掖好，才递过来。"
+        }
+      ]
+    },
+    {
+      "id": "menu:notice",
+      "block": "branch:ferry-oar",
+      "options": [
+        {
+          "id": "read",
+          "label": "蹲下来辨认被雨泡糊的字",
+          "shown_when": {
+            "not": {
+              "knows": "notice_text",
+              "kind": "thing"
+            }
+          },
+          "changes": [
+            {
+              "learn": "notice_text",
+              "kind": "thing"
+            }
+          ],
+          "text": "告示是官府写的：本年秋税，缓至来年开春；各户照旧耕作，不得擅离田地。底下另有一行小字，被雨泡糊了，只认得出“王上”两个字。纸角都卷起来了，浆糊是新刷的。"
+        },
+        {
+          "id": "read_again",
+          "label": "再念一遍那张告示",
+          "shown_when": {
+            "knows": "notice_text",
+            "kind": "thing"
+          },
+          "text": "字被雨泡得发白，还是那几句：今年的税缓到明年。纸边卷起来，底下一层浆糊已经干成一片黄。有人用指甲在这行字底下划过一道。"
+        },
+        {
+          "id": "read_after_regent",
+          "label": "再看一眼那张告示",
+          "shown_when": {
+            "and": [
+              {
+                "knows": "notice_text",
+                "kind": "thing"
+              },
+              {
+                "fact": "regent_sealed"
+              },
+              {
+                "not": {
+                  "knows": "notice_after",
+                  "kind": "thing"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "learn": "notice_after",
+              "kind": "thing"
+            }
+          ],
+          "text": "还是那张纸，上头的字一句没改。底下又贴了一张窄的，新纸，浆糊还软：写的是「今上安，诸事如旧」。两张纸的浆糊新旧差着一大截，窄的压在宽的上面，把「缓至来年」那个「缓」字压掉了一半。"
+        }
+      ]
+    }
+  ],
+  "rules": [
+    {
+      "id": "a3_woman_says_wait",
+      "who": "char:woman",
+      "block": "branch:ferry-oar",
+      "when": {
+        "heard": "{ask: waited(char:woman, item:boat)}"
+      },
+      "then": [
+        {
+          "say": "{answer: waited(char:woman, item:boat)}",
+          "text": "“第四趟了。”她把手从包袱上拿开，又放回去，“我娘托人捎话，说想见我一面。船要是不开，我也不知道该怎么办。”",
+          "changes": [
+            {
+              "learn": "woman_waiting",
+              "kind": "thing"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "a3_woman_says_reason",
+      "who": "char:woman",
+      "block": "branch:ferry-oar",
+      "when": {
+        "heard": "{ask: wants(char:woman, ?)}"
+      },
+      "then": [
+        {
+          "say": "{answer: wants(char:woman, item:boat)}",
+          "text": "“娘家在上游，隔着两个渡口。我娘病了，躺半个月了。”她把包袱往身边拢了拢，“我不识字。信是托人念的——念的人说，趁早。”",
+          "changes": [
+            {
+              "learn": "woman_reason",
+              "kind": "thing"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "a3_woman_says_feels",
+      "who": "char:woman",
+      "block": "branch:ferry-oar",
+      "when": {
+        "heard": "{ask: feels(char:woman, ?)}"
+      },
+      "then": [
+        {
+          "say": "{answer: feels(char:woman, mood:tired)}",
+          "text": "“坐久了麻。”她动了动脚，又说，“坐着等，比在家等强。坐着，至少看得见水。”"
+        }
+      ]
+    },
+    {
+      "id": "a3_woman_says_next",
+      "who": "char:woman",
+      "block": "branch:ferry-oar",
+      "when": {
+        "heard": "{ask: at(char:woman, ?)}"
+      },
+      "if": [
+        {
+          "fact": "woman_left_alone"
+        }
+      ],
+      "then": [
+        {
+          "say": "{answer: at(char:woman, loc:liudu_inn)}",
+          "text": "“在这儿等顺路的车。总有往上游去的。”她把包袱换了个肩，“玛尔塔说，能替我给家里写封信。写也就写一句。”",
+          "changes": [
+            {
+              "learn": "woman_waiting_cart",
+              "kind": "thing"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "a3_tidy_says_woman",
+      "who": "char:tidy",
+      "block": "branch:ferry-oar",
+      "when": {
+        "heard": "{ask: at(char:woman, loc:liudu_ferry)}"
+      },
+      "then": [
+        {
+          "say": "{answer: at(char:woman, loc:liudu_ferry)}",
+          "text": "“阿棠。”小蒂压低声音，“她天天来，坐在西头，不动。今天第四趟了，船还是没开。她要是走了，你告诉我一声。”",
+          "changes": [
+            {
+              "learn": "woman_waiting",
+              "kind": "thing"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "a3_tidy_says_king",
+      "who": "char:tidy",
+      "block": "branch:ferry-oar",
+      "when": {
+        "heard": "{ask: asleep(char:king)}"
+      },
+      "then": [
+        {
+          "say": "{answer: asleep(char:king)}",
+          "text": "小蒂先指了指纸角：“这纸是去年的。今年一直没人来对账，缓到开春，开春还要再缓一次。”然后她压低声音：“底下那两个字，是‘王上’。王上睡着啦。我娘跟我爹夜里说的，我听见了。城堡不让说。”她回头看了一眼村口，“‘王上安好’，安好的人，用得着写在上头让人念吗？”",
+          "changes": [
+            {
+              "learn": "king_rumor",
+              "kind": "thing"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "a3_tidy_says_coin",
+      "who": "char:tidy",
+      "block": "branch:ferry-oar",
+      "when": {
+        "heard": "{tell: player: give(to=char:tidy, thing=item:coin)}"
+      },
+      "then": [
+        {
+          "say": "{agree smile: $self: take(thing=item:coin)}",
+          "text": "“我告诉你一件事，你别跟别人说。”她把铜板收好，“格里姆的船底有块板，能掀起来。他每天掀一回，摸一摸，再盖上。底下是布包的。”"
+        }
+      ]
+    },
+    {
+      "id": "a3_marta_says_woman",
+      "who": "char:marta",
+      "block": "branch:ferry-oar",
+      "when": {
+        "heard": "{ask: at(char:woman, loc:liudu_ferry)}"
+      },
+      "then": [
+        {
+          "say": "{answer: at(char:woman, loc:liudu_ferry)}",
+          "text": "“阿棠。她在我这儿坐过两回，都是等船。”玛尔塔把抹布搭在肩上，“每回坐到最后，她都问我一句：今天会不会开。我总是说会。”",
+          "changes": [
+            {
+              "learn": "woman_waiting",
+              "kind": "thing"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "a3_marta_says_reason",
+      "who": "char:marta",
+      "block": "branch:ferry-oar",
+      "when": {
+        "heard": "{ask: wants(char:woman, ?)}"
+      },
+      "then": [
+        {
+          "say": "{answer: wants(char:woman, item:boat)}",
+          "text": "“她娘在上游，隔着两个渡口。病着。”玛尔塔停了一下，“她不识字。上回她托人念信，念的人念完了，她坐着没动，半天才说‘我知道了’。”",
+          "changes": [
+            {
+              "learn": "woman_reason",
+              "kind": "thing"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "a3_marta_says_city_man",
+      "who": "char:marta",
+      "block": "branch:ferry-oar",
+      "when": {
+        "heard": "{ask: holder(item:coin, char:grimm)}"
+      },
+      "then": [
+        {
+          "say": "{answer: holder(item:coin, char:grimm)}",
+          "text": "玛尔塔往柜台那边看了一眼，声音低了。“上个月来了个穿官服的，在我这儿坐了一晚上，一壶水，没喝酒。第二天他就去了栈桥。再往后，格里姆的船就不往上游去了。你别说是我说的。”",
+          "changes": [
+            {
+              "learn": "upstream_order",
+              "kind": "thing"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "a3_marta_says_woman_left_truth",
+      "who": "char:marta",
+      "block": "branch:ferry-oar",
+      "when": {
+        "heard": "{ask: at(char:woman, ?)}"
+      },
+      "if": [
+        {
+          "fact": "woman_told_truth"
+        }
+      ],
+      "then": [
+        {
+          "say": "{answer: at(char:woman, loc:liudu_inn)}",
+          "text": "“她刚在门边坐下，鞋都没脱。”玛尔塔往火塘那边抬了抬下巴，“她走前跟我说，栈桥上那男人天天掀船板。我说那你还等。她说，不等能怎么办呢。”",
+          "changes": [
+            {
+              "learn": "grimm_purse",
+              "kind": "thing"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "a3_marta_says_woman_left_lie",
+      "who": "char:marta",
+      "block": "branch:ferry-oar",
+      "when": {
+        "heard": "{ask: at(char:woman, ?)}"
+      },
+      "if": [
+        {
+          "fact": "woman_deceived"
+        }
+      ],
+      "then": [
+        {
+          "say": "{answer: at(char:woman, loc:liudu_inn)}",
+          "text": "“她回来的时候在门口站了一会儿，没进来。我问她怎么了，她只说了一句‘他说船就要回来的’。然后她就要了一碗热水，坐着，一句话再没有。”玛尔塔把抹布放下，“你今天在栈桥那边，是不是跟她说了什么？”"
+        }
+      ]
+    },
+    {
+      "id": "a3_marta_says_woman_left_alone",
+      "who": "char:marta",
+      "block": "branch:ferry-oar",
+      "when": {
+        "heard": "{ask: at(char:woman, ?)}"
+      },
+      "then": [
+        {
+          "say": "{answer: at(char:woman, loc:liudu_inn)}",
+          "text": "“她自己走的。”玛尔塔说，“今天早上还问我船开不开。我说开——我哪天不说开？”她往火塘里添了块柴，“人等到自己不想等了，就走了。”"
+        }
+      ]
+    },
+    {
+      "id": "a3_marta_says_letter",
+      "who": "char:marta",
+      "block": "branch:ferry-oar",
+      "when": {
+        "heard": "{ask: at(char:woman, loc:liudu_inn)}"
+      },
+      "if": [
+        {
+          "fact": "woman_left_alone"
+        }
+      ],
+      "then": [
+        {
+          "say": "{answer: at(char:woman, loc:liudu_inn)}",
+          "text": "“写了。”玛尔塔把一块布叠了两折，“她口述，我写。写到‘娘’那个字，她停了半天，说那个字写大一点。我就把那个字写大了。”"
+        }
+      ]
+    },
+    {
+      "id": "a3_marta_says_boat_gone",
+      "who": "char:marta",
+      "block": "branch:ferry-oar",
+      "when": {
+        "heard": "{ask: at(char:grimm, ?)}"
+      },
+      "if": [
+        {
+          "fact": "boat_upstream"
+        }
+      ],
+      "then": [
+        {
+          "say": "{answer: at(char:grimm, loc:east_landing)}",
+          "text": "“船出去了，还没回来。”玛尔塔把一盏灯推到桌子中间，“栈桥空着，桨也在船上。他要是回来了，船会靠在那儿。”"
+        }
+      ]
+    },
+    {
+      "id": "a3_marta_says_boat_drift",
+      "who": "char:marta",
+      "block": "branch:ferry-oar",
+      "when": {
+        "heard": "{ask: not at(item:boat, loc:liudu_ferry)}"
+      },
+      "if": [
+        {
+          "fact": "ferry_broken"
+        }
+      ],
+      "then": [
+        {
+          "say": "{answer: not at(item:boat, loc:liudu_ferry)}",
+          "text": "“飘走了。”玛尔塔说，“往下游，或者卡在哪个滩上。格里姆今天没来吃饭。”她给你倒了半碗汤，“这条河一年比一年浅，一条船漂了两天，还不知道要搁在哪。”"
+        }
+      ]
+    },
+    {
+      "id": "a3_woman_takes_truth",
+      "who": "char:woman",
+      "block": "branch:ferry-oar",
+      "when": {
+        "heard": "{tell: not comes(item:boat, loc:liudu_ferry)}"
+      },
+      "then": [
+        {
+          "say": "{answer: not comes(item:boat, loc:liudu_ferry)}",
+          "text": "“你不哄我。”她站起来，把包袱托上肩，“栈桥上那男人天天掀船板，摸一摸，再盖上。你要过河，不如先去摸摸那块板。”她往村里走，走得不快，也没有回头。",
+          "changes": [
+            {
+              "move": "char:woman",
+              "to": "loc:liudu_inn"
+            },
+            {
+              "learn": "grimm_purse",
+              "kind": "thing"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "a3_woman_believes_lie",
+      "who": "char:woman",
+      "block": "branch:ferry-oar",
+      "when": {
+        "heard": "{tell: comes(item:boat, loc:liudu_ferry)}"
+      },
+      "then": [
+        {
+          "say": "{answer: comes(item:boat, loc:liudu_ferry)}",
+          "text": "“真的？”她把攥了一上午的铜板按进你手心里，“那你替我盯着。看见他解绳子，就喊我一声。”她坐回去，坐得比刚才直。"
+        }
+      ]
+    },
+    {
+      "id": "a3_woman_says_feels_across",
+      "who": "char:woman",
+      "block": "branch:ferry-oar",
+      "when": {
+        "heard": "{ask: feels(char:woman, ?)}"
+      },
+      "if": [
+        {
+          "fact": "woman_taken_upstream"
+        }
+      ],
+      "then": [
+        {
+          "say": "{answer: feels(char:woman, mood:tired)}",
+          "text": "“他把我送到这儿就上不去了，说再往上水太浅。”她望着上游，手还按着包袱，“明天再想办法。总归比在栈桥上坐着，离得近了。”"
+        }
+      ]
+    },
+    {
+      "id": "a3_marta_hears_well",
+      "who": "char:marta",
+      "block": "branch:well",
+      "when": {
+        "heard": "{tell: water(loc:liudu_well, char:lian)}"
+      },
+      "then": [
+        {
+          "say": "{answer: water(loc:liudu_well, char:lian)}",
+          "text": "玛尔塔把抹布往柜台上一放，坐了下来。“她怕人喝坏水，就把绳子割了，让人骂她偷绳子。”她想了想，“明天天一亮，你把人都叫到井台去。这事儿得当着人说。”"
+        }
+      ]
+    },
+    {
+      "id": "a3_marta_lends_line",
+      "who": "char:marta",
+      "block": "branch:well",
+      "when": {
+        "heard": "{request: $self: give(to=player, thing=item:rope_marta)}"
+      },
+      "then": [
+        {
+          "say": "{agree: $self: give(to=player, thing=item:rope_marta)}",
+          "text": "“晾衣绳？”她看了你一眼，还是从后堂把绳子解了下来，“拿去。洗完的衣裳我摊在桌上晾。要是断了，你赔我一根新的。”"
+        }
+      ]
+    },
+    {
+      "id": "a3_marta_says_zhou_left",
+      "who": "char:marta",
+      "block": "branch:well",
+      "when": {
+        "heard": "{ask: at(char:old_zhou, ?)}"
+      },
+      "then": [
+        {
+          "say": "{answer: at(char:old_zhou, loc:road_north)}",
+          "text": "“走了。”她说，“天没亮就听见车响。他在这儿住了三十七年，走的时候没跟谁打招呼。车是借的，不知道他怎么跟人家交代。”"
+        }
+      ]
+    },
+    {
+      "id": "a3_tidy_says_well_night",
+      "who": "char:tidy",
+      "block": "branch:well",
+      "when": {
+        "heard": "{ask: saw(char:tidy, ?)}"
+      },
+      "then": [
+        {
+          "say": "{answer: saw(char:tidy, char:lian)}",
+          "text": "小蒂把声音压得很低。“井台那边蹲着一个人，围巾是灰的，头发别着根木簪。夜里有风，我看了两眼就跑了。”她抬头看你，“我没看清脸。可我们村披灰围巾的，就一个。”"
+        }
+      ]
+    },
+    {
+      "id": "a3_marta_says_water_clean",
+      "who": "char:marta",
+      "block": "branch:well",
+      "when": {
+        "heard": "{ask: water(loc:liudu_well, ?)}"
+      },
+      "if": [
+        {
+          "fact": "well_water_back"
+        }
+      ],
+      "then": [
+        {
+          "say": "{answer: water(loc:liudu_well, mood:clear)}",
+          "text": "“清了。”玛尔塔提起水壶晃了晃，声音是满的，“今天早上我打了一壶，水是甜的。阿莲也来了，她站在井边看了很久，没提桶。”"
+        }
+      ]
+    },
+    {
+      "id": "a3_marta_says_water_sealed",
+      "who": "char:marta",
+      "block": "branch:well",
+      "when": {
+        "heard": "{ask: water(loc:liudu_well, ?)}"
+      },
+      "if": [
+        {
+          "fact": "well_sealed"
+        }
+      ],
+      "then": [
+        {
+          "say": "{answer: water(loc:liudu_well, state:sealed)}",
+          "text": "“钉死了。”她把抹布搭在肩上，“我现在做汤用河里的水，得先澄一遍。阿莲再没来过客栈。她家的烟囱还冒烟，人还在。”"
+        }
+      ]
+    },
+    {
+      "id": "a3_marta_says_goat",
+      "who": "char:marta",
+      "block": "branch:well",
+      "when": {
+        "heard": "{ask: found(loc:liudu_well, ?)}"
+      },
+      "then": [
+        {
+          "say": "{answer: found(loc:liudu_well, item:goat)}",
+          "text": "“是只羊。”玛尔塔把声音放低，“泡了不知道多少天了，卡在井底石头缝里。阿莲闻得出来，她天天喝那口井的水。”她顿了顿，“她要是早说，不至于这样。”"
+        }
+      ]
+    },
+    {
+      "id": "a3_marta_says_door_opened",
+      "who": "char:marta",
+      "block": "branch:door",
+      "when": {
+        "heard": "{ask: at(char:liu_shen, ?)}"
+      },
+      "if": [
+        {
+          "fact": "door_opened"
+        }
+      ],
+      "then": [
+        {
+          "say": "{answer: at(char:liu_shen, loc:liudu_south)}",
+          "text": "“进去了。”玛尔塔说，“她把那张纸压在碗底下，把靴子摆到床边。门开着，她坐在屋里，不再坐门口了。街坊走过都放轻脚步。”"
+        }
+      ]
+    },
+    {
+      "id": "a3_marta_says_door_gone",
+      "who": "char:marta",
+      "block": "branch:door",
+      "when": {
+        "heard": "{ask: at(char:liu_shen, ?)}"
+      },
+      "if": [
+        {
+          "fact": "liu_gone"
+        }
+      ],
+      "then": [
+        {
+          "say": "{answer: at(char:liu_shen, loc:liudu_inn)}",
+          "text": "“她在我这儿住下了。”玛尔塔往楼上抬了抬下巴，“带着那双靴子。她说等开春还回去坐着。门口的坐痕还没被雨冲掉。”"
+        }
+      ]
+    },
+    {
+      "id": "a3_marta_says_door_kept",
+      "who": "char:marta",
+      "block": "branch:door",
+      "when": {
+        "heard": "{ask: at(char:liu_shen, ?)}"
+      },
+      "if": [
+        {
+          "fact": "door_kept"
+        }
+      ],
+      "then": [
+        {
+          "say": "{answer: at(char:liu_shen, loc:liudu_south)}",
+          "text": "“还坐着。”玛尔塔叹了口气，“这村里总算有个人没去拆她的门。她今天跟我说了一句话，说你们问过她，可谁也没去开。”"
+        }
+      ]
+    },
+    {
+      "id": "a3_tidy_says_door_talk",
+      "who": "char:tidy",
+      "block": "branch:door",
+      "when": {
+        "heard": "{ask: heard(char:tidy, ?)}"
+      },
+      "then": [
+        {
+          "say": "{answer: heard(char:tidy, char:liu_shen)}",
+          "text": "小蒂把声音压得更低。“她夜里跟门说话。”她说，“我起夜听见的。她说‘今天有人从街上过，不是你’。说完就不说了。我娘叫我别学她。”"
+        }
+      ]
+    },
+    {
+      "id": "a3_marta_says_door_opened_late",
+      "who": "char:marta",
+      "block": "branch:door",
+      "when": {
+        "heard": "{ask: at(char:liu_shen, ?)}"
+      },
+      "if": [
+        {
+          "fact": "door_opened"
+        },
+        {
+          "fact": "liu_gone"
+        }
+      ],
+      "then": [
+        {
+          "say": "{answer: at(char:liu_shen, loc:liudu_inn)}",
+          "text": "“她在我这儿住下了。”玛尔塔把声音放低，“你今天把她的门撬了？她刚在楼上坐着，一句话没说。那双靴子还在她床边摆着。”"
+        }
+      ]
+    },
+    {
+      "id": "a3_marta_says_girl_inn",
+      "who": "char:marta",
+      "block": "branch:name",
+      "when": {
+        "heard": "{ask: girl(loc:liudu_inn, ?)}"
+      },
+      "then": [
+        {
+          "say": "{answer: girl(loc:liudu_inn, mood:dry)}",
+          "text": "“她说她叫小禾。”玛尔塔往火塘那边看了一眼，“衣服干了以后，她坐在最靠火的位置，一动不动。我给她一碗汤，她说谢谢，声音像刚学会用。”她停了一下，“她爹呢？”"
+        }
+      ]
+    },
+    {
+      "id": "a3_marta_says_rain_inn",
+      "who": "char:marta",
+      "block": "branch:ferry-oar",
+      "when": {
+        "heard": "{ask: at(loc:liudu_inn, mood:after_rain)}"
+      },
+      "then": [
+        {
+          "say": "{answer: at(loc:liudu_inn, mood:after_rain)}",
+          "text": "“雨停了，来住的人反倒少了。”玛尔塔把窗支起来，“路上干了，谁也肯多走两步，不在这破店里歇了。只有一件好事：被褥晒得干，闻着像太阳。”"
+        }
+      ],
+      "if": [
+        {
+          "fact": "rain_stopped"
+        }
+      ]
+    },
+    {
+      "id": "a3_marta_says_regent_inn",
+      "who": "char:marta",
+      "block": "branch:ferry-oar",
+      "when": {
+        "heard": "{ask: at(loc:silver_gate, mood:new_ruler)}"
+      },
+      "then": [
+        {
+          "say": "{answer: at(loc:silver_gate, mood:new_ruler)}",
+          "text": "“宫里换了人，官道上一下子有车了。”她把一块抹布搭在肩上，“阿尔玛的炉子这个月没停过。她说，铁总算来了，可做出来的东西不知道是谁要。”"
+        }
+      ],
+      "if": [
+        {
+          "fact": "iron_arrived"
+        }
+      ]
+    },
+    {
+      "id": "a3_tidy_says_rain",
+      "who": "char:tidy",
+      "block": "branch:ferry-oar",
+      "when": {
+        "heard": "{ask: comes(item:rain, ?)}"
+      },
+      "then": [
+        {
+          "say": "{answer: comes(item:rain, mood:stopped)}",
+          "text": "“停了。”小蒂仰头看了一会儿天，没抬手挡眼睛，“我娘说雨停了才好。可我们家的井还是干的，她说这两件事不是一件事。”她踢了踢界石底下的泥，“那水到底去哪儿了？”"
+        }
+      ]
+    },
+    {
+      "id": "a3_marta_says_huang",
+      "who": "char:marta",
+      "block": "branch:ferry-oar",
+      "when": {
+        "heard": "{ask: owes(char:huangliu, char:marta)}"
+      },
+      "then": [
+        {
+          "say": "{answer: owes(char:huangliu, char:marta)}",
+          "text": "“十一枚。”玛尔塔把抹布往柜台上一放，“他那个扣子在我这儿。银的，他说的是真的。”她停了一下，“我不赶他。这店里有个活人说话，比空着强。”"
+        }
+      ]
+    },
+    {
+      "id": "a3_woman_hears_carts",
+      "who": "char:woman",
+      "block": "branch:ferry-oar",
+      "when": {
+        "heard": "{tell: comes(item:cart, loc:liudu_inn)}"
+      },
+      "then": [
+        {
+          "say": "{answer: comes(item:cart, loc:liudu_inn)}",
+          "text": "“真的三天一趟？”她把包袱往腿上挪了挪，“那我不等船了。船什么时候来，我问过三个人，三个人说三个日子。”"
+        }
+      ]
+    },
+    {
+      "id": "a3_tidy_says_mother",
+      "who": "char:tidy",
+      "block": "branch:ferry-oar",
+      "when": {
+        "heard": "{ask: mother(char:tidy, ?)}"
+      },
+      "if": [
+        {
+          "fact": "tidy_mother_asked"
+        }
+      ],
+      "then": [
+        {
+          "say": "{answer: mother(char:tidy, unknown)}",
+          "text": "“我娘说不能跟你说太多。”她把脚边的界石踢了一下，“她把一个包袱收在柜子最里面，我偷偷看过，没打开。她说等那个人来了再拿出来。”她看了看你背上的包袱，“她说那个人背着包袱。”"
+        }
+      ]
+    },
+    {
+      "id": "a3_marta_says_plans",
+      "who": "char:marta",
+      "block": "branch:ferry-oar",
+      "when": {
+        "heard": "{ask: plans(loc:liudu_inn, ?)}"
+      },
+      "then": [
+        {
+          "say": "{answer: plans(loc:liudu_inn)}",
+          "text": "“楼上那两间空着。”她把抹布往肩上一搭，“等路上车多起来，我就把它们收拾出来，给赶车的住。他们不挑，只要有口热的。”她想了想，“门口那块招牌也该换了，三只鸦画得不像。”"
+        }
+      ]
+    },
+    {
+      "id": "a3_marta_says_woman_gone",
+      "who": "char:marta",
+      "block": "branch:ferry-oar",
+      "when": {
+        "heard": "{ask: leaves(char:woman, ?)}"
+      },
+      "then": [
+        {
+          "say": "{answer: leaves(char:woman, mood:gone)}",
+          "text": "“走了。”玛尔塔把她的碗收走，“走之前把房钱结了，还多留了一枚，说替她谢谢我。”她停了一下，“往北的车三天一趟，她赶上的是第一趟。”"
+        }
+      ]
+    },
+    {
+      "id": "a3_marta_says_laoke",
+      "who": "char:marta",
+      "block": "branch:ferry-oar",
+      "when": {
+        "heard": "{ask: says(char:laoke, ?)}"
+      },
+      "then": [
+        {
+          "say": "{answer: says(char:laoke, mood:quiet)}",
+          "text": "“他记性好。”玛尔塔把杯子擦了擦，“二十一年前他从坡上回来，一半的人不记得自己那一夜在哪儿过的。他记得。记得的不是打仗。”她把杯子放下，“我给他添半杯，他就不说了。”"
+        }
+      ]
+    },
+    {
+      "id": "a3_marta_says_boat_back",
+      "who": "char:marta",
+      "block": "branch:ferry-oar",
+      "when": {
+        "heard": "{ask: at(char:grimm, ?)}"
+      },
+      "if": [
+        {
+          "fact": "woman_taken_upstream"
+        },
+        {
+          "not": {
+            "fact": "boat_upstream"
+          }
+        }
+      ],
+      "then": [
+        {
+          "say": "{answer: at(char:grimm, loc:liudu_ferry)}",
+          "text": "“他回来了，船也回来了。”玛尔塔往窗外偏了一下头，“阿棠没回来。他一个人把船拴好，绳结打得比平时紧，像是怕谁再把船撑走。”"
+        }
+      ]
+    },
+    {
+      "id": "a3_tidy_gives_bundle",
+      "who": "char:tidy",
+      "block": "branch:ferry-oar",
+      "when": {
+        "heard": "{ask: bundle(char:tidy, ?)}"
+      },
+      "if": [
+        {
+          "fact": "ring_taken"
+        }
+      ],
+      "then": [
+        {
+          "say": "{answer: bundle(char:tidy, player)}",
+          "text": "她跑进屋，又跑出来，怀里抱着一个蓝布包袱，搁在界石上，没有递给你。“我娘说，你要是回来了，就把这个给你。”她退开两步，“她还说，别现在打开。”包袱很轻，里面像是一张叠了几折的纸。"
+        }
+      ]
+    },
+    {
+      "id": "a3_marta_says_collapse",
+      "who": "char:marta",
+      "block": "branch:ferry-oar",
+      "when": {
+        "heard": "{ask: collapsed(loc:liudu_inn, ?)}"
+      },
+      "then": [
+        {
+          "say": "{answer: collapsed(loc:liudu_inn, mood:calm)}",
+          "text": "“倒过一个。就在客栈门口，天没亮。”她把抹布搭在肩上，“我拖进来的，灌了半碗热汤。他说没钱。我说没钱也得先坐着——我这儿又不是只收有钱人的钱。”"
+        }
+      ]
+    },
+    {
+      "id": "a3_marta_says_regent_inn_no_iron",
+      "who": "char:marta",
+      "block": "branch:ferry-oar",
+      "when": {
+        "heard": "{ask: at(loc:silver_gate, mood:new_ruler)}"
+      },
+      "if": [
+        {
+          "not": {
+            "fact": "iron_arrived"
+          }
+        }
+      ],
+      "then": [
+        {
+          "say": "{answer: at(loc:silver_gate, mood:new_ruler)}",
+          "text": "“宫里换了人，官道上一下子有车了。”她把抹布搭在肩上，“可那些车都是从南边过路的，铁没到我们这儿。阿尔玛的炉子还封着，她说等——”她停了一下，“她说的那个等，我不爱听。”"
+        }
+      ]
+    },
+    {
+      "id": "a3_marta_says_liu_word",
+      "who": "char:marta",
+      "block": "branch:door",
+      "when": {
+        "heard": "{tell: word(char:liu_shen, char:marta)}"
+      },
+      "then": [
+        {
+          "say": "{answer: word(char:liu_shen, char:marta)}",
+          "text": "“她说她不来了。”玛尔塔把杯子放下，“她把门开了，可她不打算再住店。她说她男人的东西都在那屋里，她得看着。”她停了一下，“我给她留一副碗筷。来不来由她。”"
+        }
+      ]
+    },
+    {
+      "id": "a3_marta_says_seed_kept",
+      "who": "char:marta",
+      "block": "branch:ferry-oar",
+      "when": {
+        "heard": "{ask: seed(loc:west_field, ?)}"
+      },
+      "if": [
+        {
+          "fact": "seed_kept"
+        }
+      ],
+      "then": [
+        {
+          "say": "{answer: seed(loc:west_field)}",
+          "text": "“留下的那袋，老简说明年收了把钱还上。”玛尔塔擦着杯子，“他去年也这么说。可种留下了，钱的事明年再说。”"
+        }
+      ]
+    },
+    {
+      "id": "a3_marta_says_seed_sold",
+      "who": "char:marta",
+      "block": "branch:ferry-oar",
+      "when": {
+        "heard": "{ask: seed(loc:west_field, ?)}"
+      },
+      "if": [
+        {
+          "fact": "seed_sold"
+        }
+      ],
+      "then": [
+        {
+          "say": "{answer: seed(loc:west_field)}",
+          "text": "“他把种粮交了租。”她往窗外看了一眼，“今年冬天他过得下去，明年开春他就得去求人。”"
+        }
+      ]
+    },
+    {
+      "id": "a3_marta_says_seed_hidden",
+      "who": "char:marta",
+      "block": "branch:ferry-oar",
+      "when": {
+        "heard": "{ask: seed(loc:west_field, ?)}"
+      },
+      "if": [
+        {
+          "fact": "seed_hidden"
+        }
+      ],
+      "then": [
+        {
+          "say": "{answer: seed(loc:west_field)}",
+          "text": "“老简把种粮藏起来了。”她把声音压低，“藏在草人里头。开春他得把草人拆了——他儿子那件衣裳也在里头。”"
+        }
+      ]
+    },
+    {
+      "id": "a3_marta_says_seed_taken",
+      "who": "char:marta",
+      "block": "branch:ferry-oar",
+      "when": {
+        "heard": "{ask: seed(loc:west_field, ?)}"
+      },
+      "if": [
+        {
+          "fact": "seed_taken"
+        }
+      ],
+      "then": [
+        {
+          "say": "{answer: seed(loc:west_field)}",
+          "text": "“车来把种粮搬走了。”她没抬头，“老简坐在门槛上，一直看到车辙拐上村道。他一句话没说。”"
+        }
+      ]
+    },
+    {
+      "id": "a3_marta_says_west_field",
+      "who": "char:marta",
+      "block": "branch:ferry-oar",
+      "when": {
+        "heard": "{ask: field(loc:west_field, ?)}"
+      },
+      "then": [
+        {
+          "say": "{answer: field(loc:west_field)}",
+          "text": "“没种上。”她往西边偏了一下头，“雨来得太晚，种粮得留到明年。老简一个人在那儿，跟个草人作伴。”她把杯子放下，“你要往西去，路过就看他一眼。”"
+        }
+      ]
+    },
+    {
+      "id": "a3_marta_says_old_camp",
+      "who": "char:marta",
+      "block": "branch:ferry-oar",
+      "when": {
+        "heard": "{ask: manifest(loc:riverbank_camp, ?)}"
+      },
+      "then": [
+        {
+          "say": "{answer: manifest(loc:riverbank_camp)}",
+          "text": "“四车铁料，盐两车。”她念得很慢，把纸还给你，“往北去的队，拉的都是这两样。他那一队走的时候，也说的是这两样。”她停了停，又把纸拿回去看了看日期，“这张旧。不是他们那趟留下的。”"
+        }
+      ]
+    },
+    {
+      "id": "a3_tidy_says_cloak_city",
+      "who": "char:tidy",
+      "block": "branch:ferry-oar",
+      "when": {
+        "heard": "{ask: cloak(char:cloaked, ?)}"
+      },
+      "if": [
+        {
+          "knows": "cloak_from_city",
+          "kind": "thing"
+        }
+      ],
+      "then": [
+        {
+          "say": "{answer: cloak(char:cloaked)}",
+          "text": "“他问过我几句话。”小蒂把袖子往上撸了撸，“问村里这几天有没有人从北边下来。我说没有。他就站那儿不动了。”她想了想，“靴子上全是白灰。走了好多路。”"
+        }
+      ]
+    },
+    {
+      "id": "a3_tidy_says_cloak_seal",
+      "who": "char:tidy",
+      "block": "branch:ferry-oar",
+      "when": {
+        "heard": "{ask: cloak(char:cloaked, ?)}"
+      },
+      "if": [
+        {
+          "and": [
+            {
+              "fact": "cloak_seal_told"
+            },
+            {
+              "fact": "cloak_pledged"
+            },
+            {
+              "not": {
+                "knows": "cloak_from_city",
+                "kind": "thing"
+              }
+            }
+          ]
+        }
+      ],
+      "then": [
+        {
+          "say": "{answer: cloak(char:cloaked)}",
+          "text": "“他说上头又封上了。”小蒂压低声音，“连他自己的人都不许上。他说这话的时候，是笑着说的。”"
+        }
+      ]
+    },
+    {
+      "id": "a3_marta_says_fields_to_regent",
+      "who": "char:marta",
+      "block": "branch:ferry-oar",
+      "when": {
+        "heard": "{ask: fields(loc:liudu_gate, ?)}"
+      },
+      "if": [
+        {
+          "fact": "fields_to_regent"
+        }
+      ],
+      "then": [
+        {
+          "say": "{answer: fields(loc:liudu_gate)}",
+          "text": "“佩尔把簿子送进城了。”她把杯子放下，“从今往后这村的田归总管的人管。种还是我们种，可对账的时候跟谁说，说不清了。”"
+        }
+      ]
+    },
+    {
+      "id": "a3_marta_says_fields_lost",
+      "who": "char:marta",
+      "block": "branch:ferry-oar",
+      "when": {
+        "heard": "{ask: fields(loc:liudu_gate, ?)}"
+      },
+      "if": [
+        {
+          "fact": "fields_lost_quiet"
+        }
+      ],
+      "then": [
+        {
+          "say": "{answer: fields(loc:liudu_gate)}",
+          "text": "“佩尔把簿子包起来，走了。”她往窗外看了一眼，“今年不收，明年也一样。账不对上，田就慢慢不姓柳了。谁也拦不住，谁也没拦。”"
+        }
+      ]
+    },
+    {
+      "id": "a3_tidy_says_hungry",
+      "who": "char:tidy",
+      "block": "char:tidy",
+      "when": {
+        "heard": "{ask: eat(char:tidy, ?)}"
+      },
+      "then": [
+        {
+          "say": "{answer: eat(char:tidy, char:tidy)}",
+          "text": "小蒂想了一下，掰着手指头：「早上喝粥。粥是米汤，米粒捞出来给我爹留着。晌午有时候有，有时候没有。」她把手指收回去，「我娘说，今年地里没种出东西，仓里的人也没来收，可粮还要往上交。她说先紧着小的吃——我是家里最小的，可我不饿。」她停了停，「阿棠走的那天，我娘把最后半块饼给了她。」"
+        }
+      ]
+    },
+    {
+      "id": "a3_tidy_says_rain_after_hungry",
+      "who": "char:tidy",
+      "block": "char:tidy",
+      "when": {
+        "heard": "{ask: comes(item:rain, ?)}"
+      },
+      "if": [
+        {
+          "knows": "village_hungry",
+          "kind": "thing"
+        }
+      ],
+      "then": [
+        {
+          "say": "{answer: comes(item:rain, item:rain)}",
+          "text": "“停了。”她又仰头看了看天。“可我娘说，停了也不够——地里这一个月没动，光有天上那点水，压不出粮来。”她用鞋尖在界石底下蹭了一下，抹开一层泥，泥只有薄薄一层。“你看，就湿了这么一层。”她说。"
+        }
+      ]
+    },
+    {
+      "id": "a3_tidy_says_hungry_after_rain",
+      "who": "char:tidy",
+      "block": "char:tidy",
+      "when": {
+        "heard": "{ask: eat(char:tidy, ?)}"
+      },
+      "if": [
+        {
+          "fact": "rain_stopped"
+        }
+      ],
+      "then": [
+        {
+          "say": "{answer: eat(char:tidy, char:tidy)}",
+          "text": "“还是那样。”小蒂掰着手指头，“早上粥，晌午有时候有。雨停了也不多一口——地里这一个月没动。”她抬起头，“我娘说，雨是老天爷的事，粮是仓里的事。”"
+        }
+      ]
+    },
+    {
+      "id": "a3_marta_says_hungry",
+      "who": "char:marta",
+      "block": "char:marta",
+      "when": {
+        "heard": "{ask: hungry(loc:liudu_gate, ?)}"
+      },
+      "then": [
+        {
+          "say": "{answer: hungry(loc:liudu_gate, loc:liudu_gate)}",
+          "text": "她把抹布搭在肩上，想了很久才开口：「断顿的没有。可你要问谁家锅里还有干的，我说不出几家。」她往柜台那边偏了偏头，「我这儿的规矩是：进门的先给一碗汤，不问钱。这一个月，喝汤的人比吃饭的多。」她顿了顿，「你别跟人说是我说的。这村里最怕的不是饿，是让人知道自家饿了。」"
+        }
+      ]
+    },
+    {
+      "id": "a3_tidy_says_third_bowl",
+      "who": "char:tidy",
+      "block": "char:tidy",
+      "when": {
+        "heard": "{ask: bowl(loc:liudu_inn, ?)}"
+      },
+      "then": [
+        {
+          "say": "{answer: bowl(loc:liudu_inn, loc:liudu_inn)}",
+          "text": "“柜台上原来摆两只碗。”小蒂用脚趾在泥里划了一下，“一只给住店的，一只给我娘——她夜里去喝口热的。”她抬头，“昨天我看见三只了。玛尔塔婶没说给谁的。她摆碗的时候不看人，摆完就去看门外。”"
+        }
+      ]
+    },
+    {
+      "id": "a3_tidy_says_peer_writing",
+      "who": "char:tidy",
+      "block": "char:tidy",
+      "when": {
+        "heard": "{ask: write(char:peer, ?)}"
+      },
+      "then": [
+        {
+          "say": "{answer: write(char:peer, char:peer)}",
+          "text": "“他这些天天天来。”小蒂压低声音，“蹲在界石上写，一写半天。我问他写什么，他说写名字。我说写名字做什么，他没说。”她想了想，“他写一个，就要抬头往村里看一眼，像在数谁家还有人。”"
+        }
+      ]
+    },
+    {
+      "id": "a3_tidy_says_peer_writing_after",
+      "who": "char:tidy",
+      "block": "char:tidy",
+      "when": {
+        "heard": "{ask: write(char:peer, ?)}"
+      },
+      "if": [
+        {
+          "fact": "peer_walked_the_lane"
+        }
+      ],
+      "then": [
+        {
+          "say": "{answer: write(char:peer, char:peer)}",
+          "text": "“以前天天来。”小蒂说，“蹲在界石上写，一写半天。我问他写什么，他说写名字。今天他没蹲，走了。”她想了想，“他写一个，就要抬头往村里看一眼，像在数谁家还有人。”"
+        }
+      ]
+    },
+    {
+      "id": "a3_tidy_says_peer_walked",
+      "who": "char:tidy",
+      "block": "char:tidy",
+      "when": {
+        "heard": "{ask: walks(char:peer, loc:liudu_gate)}"
+      },
+      "then": [
+        {
+          "say": "{answer: walks(char:peer, loc:liudu_gate)}",
+          "text": "“他今天没蹲在石头上。”小蒂往村里那边抬了抬下巴，“一家一家走过去，站门口看一会儿，在簿子上点一下。我娘叫他，他没应。”她想了想，“他走到我家门口，站得比别处久。”"
+        }
+      ]
+    },
+    {
+      "id": "a3_tidy_bowl_greeting",
+      "who": "char:tidy",
+      "block": "char:tidy",
+      "when": {
+        "tick": true
+      },
+      "if": [
+        {
+          "present": "char:tidy"
+        },
+        {
+          "fact": "tidy_bowl_talked"
+        },
+        {
+          "not": {
+            "fact": "tidy_bowl_greeted"
+          }
+        }
+      ],
+      "then": [
+        {
+          "say": "{tell: at(char:tidy, loc:liudu_gate)}",
+          "to": "player",
+          "text": "小蒂还蹲在界石底下，见你过来，先说：“那只碗我数过了，柜台上多出来一只。”",
+          "changes": [
+            {
+              "now": "tidy_bowl_greeted"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "a3_tidy_writing_greeting",
+      "who": "char:tidy",
+      "block": "char:tidy",
+      "when": {
+        "tick": true
+      },
+      "if": [
+        {
+          "present": "char:tidy"
+        },
+        {
+          "fact": "tidy_peer_writing_talked"
+        },
+        {
+          "not": {
+            "fact": "tidy_writing_greeted"
+          }
+        }
+      ],
+      "then": [
+        {
+          "say": "{tell: at(char:tidy, loc:liudu_gate)}",
+          "to": "player",
+          "text": "小蒂抬头看了你一眼，压低声音：“那个人今天又在石头上写。写完了用袖子擦掉。”",
+          "changes": [
+            {
+              "now": "tidy_writing_greeted"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "a3_marta_says_square_quiet",
+      "who": "char:marta",
+      "block": "char:marta",
+      "when": {
+        "heard": "{ask: square(loc:liudu_square, ?)}"
+      },
+      "then": [
+        {
+          "say": "{answer: square(loc:liudu_square)}",
+          "text": "“我不在场，听人说的。”她把手巾搭在肩上，“说是有人问了一句城里那位——没人往下接。”说到这里她自己也停了停，“我们这儿的人，问不出来的话就不问了。”"
+        }
+      ]
+    },
+    {
+      "id": "a3_marta_says_fields_delayed",
+      "who": "char:marta",
+      "block": "char:marta",
+      "when": {
+        "heard": "{ask: copying(loc:liudu_gate, ?)}"
+      },
+      "then": [
+        {
+          "say": "{answer: copying(loc:liudu_gate)}",
+          "text": "“夜里界碑边还有灯。”她把灯芯剪了剪，“他天天在那儿抄东西，抄到半夜。我问他抄什么，他说抄账。可账不是抄的，账是记的。”"
+        }
+      ]
+    },
+    {
+      "id": "a3_tidy_says_flag",
+      "who": "char:tidy",
+      "block": "char:tidy",
+      "when": {
+        "heard": "{ask: flag(loc:liudu_gate, ?)}"
+      },
+      "then": [
+        {
+          "say": "{answer: flag(loc:liudu_gate)}",
+          "text": "“不是风刮走的。”她说，“绳子是割断的，不是解开的。断口斜着，跟旗上穿绳那一头对得上。”她把手里那截绳子收了收，“第二天旗杆上多了一道新痕，比原来那道低一掌。新痕的绳子是新绳，还带着股蜡味。”"
+        }
+      ]
+    }
+  ],
+  "events": [
+    {
+      "id": "a3_woman_leaves_ferry",
+      "character": "char:woman",
+      "at": 10,
+      "block": "branch:ferry-oar",
+      "if": {
+        "and": [
+          {
+            "not": {
+              "fact": "woman_left_alone"
+            }
+          },
+          {
+            "not": {
+              "fact": "woman_taken_upstream"
+            }
+          },
+          {
+            "not": {
+              "fact": "boat_upstream"
+            }
+          },
+          {
+            "not": {
+              "fact": "ferry_closed_for_night"
+            }
+          },
+          {
+            "not": {
+              "fact": "woman_believed_lie"
+            }
+          }
+        ]
+      },
+      "then": [
+        {
+          "say": "{tell: not comes(item:boat, loc:liudu_ferry)}",
+          "text": "“我不等了。”她把包袱背回肩上，沿着河往村里走，走得很慢，像还在等谁喊她一声。",
+          "changes": [
+            {
+              "now": "woman_left_alone"
+            },
+            {
+              "move": "char:woman",
+              "to": "loc:liudu_inn"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "a3_woman_hears_the_boat_never_came",
+      "character": "char:woman",
+      "at": 16,
+      "block": "branch:ferry-oar",
+      "if": {
+        "and": [
+          {
+            "fact": "woman_believed_lie"
+          },
+          {
+            "not": {
+              "fact": "woman_left_alone"
+            }
+          },
+          {
+            "not": {
+              "fact": "woman_taken_upstream"
+            }
+          },
+          {
+            "not": {
+              "fact": "boat_upstream"
+            }
+          }
+        ]
+      },
+      "then": [
+        {
+          "say": "{tell: not comes(item:boat, loc:liudu_ferry)}",
+          "text": "天黑了，船还拴在栈桥，缆绳一圈也没有动过。阿棠看了很久，站起来，把包袱背好，一句话没说，沿着河往村里走了。",
+          "changes": [
+            {
+              "now": "woman_left_alone"
+            },
+            {
+              "move": "char:woman",
+              "to": "loc:liudu_inn"
+            },
+            {
+              "now": "woman_deceived"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "a3_woman_takes_cart",
+      "character": "char:woman",
+      "at": 30,
+      "block": "branch:ferry-oar",
+      "if": {
+        "and": [
+          {
+            "fact": "woman_asked_cart"
+          },
+          {
+            "not": {
+              "fact": "woman_took_cart"
+            }
+          }
+        ]
+      },
+      "then": [
+        {
+          "say": "{tell: leaves(char:woman)}",
+          "text": "客栈门口停了一辆往北的车。她把包袱甩上车尾，跟赶车的说了两句，回头看了一眼这条街，然后爬上去。车走的时候，她没再回头。",
+          "changes": [
+            {
+              "now": "woman_took_cart"
+            },
+            {
+              "move": "char:woman",
+              "to": "loc:road_north_gone"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "blocks": [
+    {
+      "id": "char:woman",
+      "kind": "character",
+      "owner": "a3",
+      "title": "等船的女人：第四趟"
+    },
+    {
+      "id": "loc:liudu_gate",
+      "kind": "place",
+      "owner": "a3"
+    },
+    {
+      "id": "char:tidy",
+      "kind": "character",
+      "owner": "a3",
+      "title": "小蒂：蹲在界石底下认字的孩子"
+    },
+    {
+      "id": "char:marta",
+      "kind": "character",
+      "owner": "a3",
+      "title": "玛尔塔：三只鸦客栈"
+    }
+  ]
+}

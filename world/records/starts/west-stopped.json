@@ -1,0 +1,160 @@
+{
+  "name": "绳子立起来了，她坐在界碑边上",
+  "why": "【回声型】这条证的是：一直不回来到第 48 拍，走到阿桑那一屏，她被拦在碑边（扣着车），替她交钱那一项在。（不到收场——不证替她交钱之后的收场）",
+  "author": "a5",
+  "seed": 1,
+  "actions": [
+    {
+      "choice": "go:loc:liudu_shallow"
+    },
+    {
+      "choice": "open:loc:liudu_shallow"
+    },
+    {
+      "choice": "sound_the_ford"
+    },
+    {
+      "choice": "wade",
+      "outcome": "success"
+    },
+    {
+      "choice": "go:loc:road_north"
+    },
+    {
+      "choice": "go:loc:caravan_camp"
+    },
+    {
+      "choice": "open:char:barto"
+    },
+    {
+      "choice": "ask_stop"
+    },
+    {
+      "choice": "back"
+    },
+    {
+      "choice": "go:loc:stone_bridge"
+    },
+    {
+      "choice": "go:loc:silver_gate"
+    },
+    {
+      "choice": "go:loc:west_road"
+    },
+    {
+      "choice": "go:loc:milestone"
+    },
+    {
+      "choice": "go:loc:west_road"
+    },
+    {
+      "choice": "go:loc:milestone"
+    },
+    {
+      "choice": "go:loc:west_road"
+    },
+    {
+      "choice": "go:loc:milestone"
+    },
+    {
+      "choice": "go:loc:west_road"
+    },
+    {
+      "choice": "go:loc:milestone"
+    },
+    {
+      "choice": "go:loc:west_road"
+    },
+    {
+      "choice": "go:loc:milestone"
+    },
+    {
+      "choice": "go:loc:west_road"
+    },
+    {
+      "choice": "go:loc:milestone"
+    },
+    {
+      "choice": "go:loc:west_road"
+    },
+    {
+      "choice": "go:loc:milestone"
+    },
+    {
+      "choice": "go:loc:west_road"
+    },
+    {
+      "choice": "go:loc:milestone"
+    },
+    {
+      "choice": "go:loc:west_road"
+    },
+    {
+      "choice": "go:loc:milestone"
+    },
+    {
+      "choice": "go:loc:west_road"
+    },
+    {
+      "choice": "go:loc:milestone"
+    },
+    {
+      "choice": "go:loc:west_road"
+    },
+    {
+      "choice": "go:loc:milestone"
+    },
+    {
+      "choice": "go:loc:west_road"
+    },
+    {
+      "choice": "go:loc:milestone"
+    },
+    {
+      "choice": "go:loc:west_road"
+    },
+    {
+      "choice": "go:loc:milestone"
+    },
+    {
+      "choice": "go:loc:west_road"
+    },
+    {
+      "choice": "go:loc:milestone"
+    },
+    {
+      "choice": "go:loc:west_road"
+    },
+    {
+      "choice": "go:loc:milestone"
+    },
+    {
+      "choice": "go:loc:west_road"
+    },
+    {
+      "choice": "go:loc:milestone"
+    },
+    {
+      "choice": "go:loc:west_road"
+    },
+    {
+      "choice": "go:loc:milestone"
+    },
+    {
+      "choice": "go:loc:west_road"
+    },
+    {
+      "choice": "go:loc:milestone"
+    },
+    {
+      "choice": "go:loc:west_road"
+    },
+    {
+      "choice": "go:loc:milestone"
+    },
+    {
+      "choice": "open:char:a_sang"
+    }
+  ],
+  "expect": "玩家在界碑、阿桑的菜单开着；west_toll_stands 与 sang_stopped 成立，车还在西关·驿道上（这一局没修车）。"
+}

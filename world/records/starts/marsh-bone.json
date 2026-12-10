@@ -1,0 +1,65 @@
+{
+  "seed": 1,
+  "actions": [
+    {
+      "choice": "go:loc:liudu_shallow"
+    },
+    {
+      "choice": "open:loc:liudu_shallow"
+    },
+    {
+      "choice": "sound_the_ford"
+    },
+    {
+      "choice": "wade",
+      "outcome": "success"
+    },
+    {
+      "choice": "go:loc:road_north"
+    },
+    {
+      "choice": "go:loc:barrow"
+    },
+    {
+      "choice": "open:item:grave"
+    },
+    {
+      "choice": "dig_bone"
+    },
+    {
+      "choice": "back"
+    },
+    {
+      "choice": "go:loc:road_north"
+    },
+    {
+      "choice": "go:loc:east_landing"
+    },
+    {
+      "choice": "open:loc:east_landing"
+    },
+    {
+      "choice": "wade_back",
+      "outcome": "success"
+    },
+    {
+      "choice": "go:loc:liudu_gate"
+    },
+    {
+      "choice": "go:loc:marsh_edge"
+    },
+    {
+      "choice": "go:loc:witch_hut"
+    },
+    {
+      "choice": "open:char:morga"
+    },
+    {
+      "choice": "pay_bone"
+    }
+  ],
+  "author": "a2",
+  "name": "从丘上带来的一截骨头",
+  "why": "【过程型】核实沼泽那条交易：在荒丘挖一截骨头，带给莫尔佳，她不道谢，只说挖过的地方别再去了。（过程型：这条只证「挖骨头给她、她说那句话」，不证收场。）",
+  "expect": "holder:item:bone → char:morga；fact:morga_bone_taken。"
+}

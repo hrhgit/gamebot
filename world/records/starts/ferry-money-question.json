@@ -1,0 +1,49 @@
+{
+  "id": "ferry-money-question",
+  "author": "a1",
+  "name": "掀开船板以后，问他那包钱",
+  "why": "证明 menu:grimm 的 ask_money（条件：知道 grimm_purse 且还不知道 upstream_order）能走通：先掀船板看见那包钱，再问他钱。他说「王城来了个当差的。给了钱，叫我别再往上游去。没说为什么。收了他的钱，我就等于答应了。」——这一句把上游那条线的来源说清了：不是命令，是收了钱。本起点接在 ferry-look-again 的 23 步之后（完整动作仍写齐）。",
+  "seed": 1,
+  "expect": "位置 loc:liudu_ferry；replies 里有「王城来了个当差的」「收了他的钱，我就等于答应了」。",
+  "actions": [
+    {
+      "choice": "go:loc:liudu_ferry"
+    },
+    {
+      "choice": "open:loc:liudu_ferry"
+    },
+    {
+      "choice": "look_landing"
+    },
+    {
+      "choice": "look_far_bank"
+    },
+    {
+      "choice": "look_landing_again"
+    },
+    {
+      "choice": "look_landing_again"
+    },
+    {
+      "choice": "back"
+    },
+    {
+      "choice": "open:item:boat"
+    },
+    {
+      "choice": "lift"
+    },
+    {
+      "choice": "back"
+    },
+    {
+      "choice": "open:char:grimm"
+    },
+    {
+      "choice": "talk"
+    },
+    {
+      "choice": "ask_money"
+    }
+  ]
+}

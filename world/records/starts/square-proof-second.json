@@ -1,0 +1,264 @@
+{
+  "name": "短证明：第二次议事（人少了一半）",
+  "why": "【证明型】这条证的是：主证明在第 64 拍就结束了，走不到第 76 拍那场第二次议事。这条专走那一处：那一屏开着 → 听全 → 问踩水的那个怎么没来。",
+  "author": "a21",
+  "seed": 1,
+  "expect": "第二次议事开着，听全以后问得出「他昨天说了一句话——反正去了也不顶事」（square_second_asked）。",
+  "actions": [
+    {
+      "choice": "go:loc:liudu_square"
+    },
+    {
+      "choice": "go:loc:liudu_well"
+    },
+    {
+      "choice": "go:loc:liudu_square"
+    },
+    {
+      "choice": "go:loc:liudu_well"
+    },
+    {
+      "choice": "go:loc:liudu_square"
+    },
+    {
+      "choice": "go:loc:liudu_well"
+    },
+    {
+      "choice": "go:loc:liudu_square"
+    },
+    {
+      "choice": "go:loc:liudu_well"
+    },
+    {
+      "choice": "go:loc:liudu_square"
+    },
+    {
+      "choice": "go:loc:liudu_well"
+    },
+    {
+      "choice": "go:loc:liudu_square"
+    },
+    {
+      "choice": "go:loc:liudu_well"
+    },
+    {
+      "choice": "go:loc:liudu_square"
+    },
+    {
+      "choice": "go:loc:liudu_well"
+    },
+    {
+      "choice": "go:loc:liudu_square"
+    },
+    {
+      "choice": "go:loc:liudu_well"
+    },
+    {
+      "choice": "go:loc:liudu_square"
+    },
+    {
+      "choice": "go:loc:liudu_well"
+    },
+    {
+      "choice": "go:loc:liudu_square"
+    },
+    {
+      "choice": "go:loc:liudu_well"
+    },
+    {
+      "choice": "go:loc:liudu_square"
+    },
+    {
+      "choice": "go:loc:liudu_well"
+    },
+    {
+      "choice": "go:loc:liudu_square"
+    },
+    {
+      "choice": "go:loc:liudu_well"
+    },
+    {
+      "choice": "go:loc:liudu_square"
+    },
+    {
+      "choice": "go:loc:liudu_well"
+    },
+    {
+      "choice": "go:loc:liudu_square"
+    },
+    {
+      "choice": "go:loc:liudu_well"
+    },
+    {
+      "choice": "go:loc:liudu_square"
+    },
+    {
+      "choice": "go:loc:liudu_well"
+    },
+    {
+      "choice": "go:loc:liudu_square"
+    },
+    {
+      "choice": "go:loc:liudu_well"
+    },
+    {
+      "choice": "go:loc:liudu_square"
+    },
+    {
+      "choice": "open:char:square_crowd"
+    },
+    {
+      "choice": "look_crowd"
+    },
+    {
+      "choice": "listen_plain"
+    },
+    {
+      "choice": "leave_early"
+    },
+    {
+      "choice": "go:loc:liudu_well"
+    },
+    {
+      "choice": "go:loc:liudu_square"
+    },
+    {
+      "choice": "go:loc:liudu_well"
+    },
+    {
+      "choice": "go:loc:liudu_square"
+    },
+    {
+      "choice": "go:loc:liudu_well"
+    },
+    {
+      "choice": "go:loc:liudu_square"
+    },
+    {
+      "choice": "go:loc:liudu_well"
+    },
+    {
+      "choice": "go:loc:liudu_square"
+    },
+    {
+      "choice": "go:loc:liudu_well"
+    },
+    {
+      "choice": "go:loc:liudu_square"
+    },
+    {
+      "choice": "go:loc:liudu_well"
+    },
+    {
+      "choice": "go:loc:liudu_square"
+    },
+    {
+      "choice": "go:loc:liudu_well"
+    },
+    {
+      "choice": "go:loc:liudu_square"
+    },
+    {
+      "choice": "go:loc:liudu_well"
+    },
+    {
+      "choice": "go:loc:liudu_square"
+    },
+    {
+      "choice": "go:loc:liudu_well"
+    },
+    {
+      "choice": "go:loc:liudu_square"
+    },
+    {
+      "choice": "go:loc:liudu_well"
+    },
+    {
+      "choice": "go:loc:liudu_square"
+    },
+    {
+      "choice": "go:loc:liudu_well"
+    },
+    {
+      "choice": "go:loc:liudu_square"
+    },
+    {
+      "choice": "go:loc:liudu_well"
+    },
+    {
+      "choice": "go:loc:liudu_square"
+    },
+    {
+      "choice": "go:loc:liudu_well"
+    },
+    {
+      "choice": "go:loc:liudu_square"
+    },
+    {
+      "choice": "go:loc:liudu_well"
+    },
+    {
+      "choice": "go:loc:liudu_square"
+    },
+    {
+      "choice": "go:loc:liudu_well"
+    },
+    {
+      "choice": "go:loc:liudu_square"
+    },
+    {
+      "choice": "go:loc:liudu_well"
+    },
+    {
+      "choice": "go:loc:liudu_square"
+    },
+    {
+      "choice": "go:loc:liudu_well"
+    },
+    {
+      "choice": "go:loc:liudu_square"
+    },
+    {
+      "choice": "go:loc:liudu_well"
+    },
+    {
+      "choice": "go:loc:liudu_square"
+    },
+    {
+      "choice": "go:loc:liudu_well"
+    },
+    {
+      "choice": "go:loc:liudu_square"
+    },
+    {
+      "choice": "go:loc:liudu_well"
+    },
+    {
+      "choice": "go:loc:liudu_square"
+    },
+    {
+      "choice": "go:loc:liudu_well"
+    },
+    {
+      "choice": "go:loc:liudu_square"
+    },
+    {
+      "choice": "go:loc:liudu_well"
+    },
+    {
+      "choice": "go:loc:liudu_square"
+    },
+    {
+      "choice": "open:char:square_few"
+    },
+    {
+      "choice": "look_few_saw"
+    },
+    {
+      "choice": "listen_second"
+    },
+    {
+      "choice": "ask_who_missing"
+    }
+  ]
+}

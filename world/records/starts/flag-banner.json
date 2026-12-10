@@ -1,0 +1,48 @@
+{
+  "name": "flag-banner",
+  "why": "过程型：只证过程中一屏，不证收场。停在「布已经解开、旗还没拿走」这一屏；证的是条件满足后那卷东西出现在可开列表、解开以后断口和杆子底下那截对得上。",
+  "author": "a25",
+  "seed": 1,
+  "actions": [
+    {
+      "choice": "open:item:notice"
+    },
+    {
+      "choice": "read"
+    },
+    {
+      "choice": "back"
+    },
+    {
+      "choice": "open:item:flagpole"
+    },
+    {
+      "choice": "a25_pole_look"
+    },
+    {
+      "choice": "a25_pole_rope"
+    },
+    {
+      "choice": "a25_pole_base"
+    },
+    {
+      "choice": "back"
+    },
+    {
+      "choice": "go:loc:liudu_chapel"
+    },
+    {
+      "choice": "open:item:royal_banner"
+    },
+    {
+      "choice": "a25_banner_look"
+    },
+    {
+      "choice": "a25_banner_unwrap"
+    },
+    {
+      "choice": "back"
+    }
+  ],
+  "expect": "facts 里有 banner_unwrapped、没有 banner_taken；地点是 loc:liudu_chapel；背上没有 item:royal_banner。"
+}

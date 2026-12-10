@@ -1,0 +1,148 @@
+{
+  "name": "巷子里的金匠：等他把三根一起做完",
+  "why": "这条证的是：pins_taken（末步「凭手上的铜丝把三根取回来」直接写它、由不成立变成立）。**不证的是**：等几拍会出现（见 checks/a22-lane.mjs 里报的那个数）、三根该不该这样长短不一（内容判断）、以及「当天开刃」那条路（由 lane-pin-edge 证）。",
+  "author": "a22",
+  "seed": 1,
+  "actions": [
+    {
+      "choice": "go:loc:liudu_shallow"
+    },
+    {
+      "choice": "open:loc:liudu_shallow"
+    },
+    {
+      "choice": "sound_the_ford"
+    },
+    {
+      "choice": "wade",
+      "outcome": "success"
+    },
+    {
+      "choice": "go:loc:road_north"
+    },
+    {
+      "choice": "go:loc:caravan_camp"
+    },
+    {
+      "choice": "go:loc:stone_bridge"
+    },
+    {
+      "choice": "go:loc:silver_gate"
+    },
+    {
+      "choice": "go:loc:herb_market"
+    },
+    {
+      "choice": "go:loc:pawnshop"
+    },
+    {
+      "choice": "go:loc:back_lane"
+    },
+    {
+      "choice": "open:item:pin_blank"
+    },
+    {
+      "choice": "pick_pin"
+    },
+    {
+      "choice": "open:char:pinner"
+    },
+    {
+      "choice": "look_pinner"
+    },
+    {
+      "choice": "look_sign"
+    },
+    {
+      "choice": "ask_work"
+    },
+    {
+      "choice": "ask_hand"
+    },
+    {
+      "choice": "ask_price_edge"
+    },
+    {
+      "choice": "pay_three"
+    },
+    {
+      "choice": "idle_watch"
+    },
+    {
+      "choice": "idle_watch"
+    },
+    {
+      "choice": "idle_watch"
+    },
+    {
+      "choice": "idle_watch"
+    },
+    {
+      "choice": "idle_watch"
+    },
+    {
+      "choice": "idle_watch"
+    },
+    {
+      "choice": "idle_watch"
+    },
+    {
+      "choice": "idle_watch"
+    },
+    {
+      "choice": "idle_watch"
+    },
+    {
+      "choice": "idle_watch"
+    },
+    {
+      "choice": "idle_watch"
+    },
+    {
+      "choice": "idle_watch"
+    },
+    {
+      "choice": "idle_watch"
+    },
+    {
+      "choice": "idle_watch"
+    },
+    {
+      "choice": "idle_watch"
+    },
+    {
+      "choice": "idle_watch"
+    },
+    {
+      "choice": "idle_watch"
+    },
+    {
+      "choice": "idle_watch"
+    },
+    {
+      "choice": "idle_watch"
+    },
+    {
+      "choice": "idle_watch"
+    },
+    {
+      "choice": "idle_watch"
+    },
+    {
+      "choice": "idle_watch"
+    },
+    {
+      "choice": "idle_watch"
+    },
+    {
+      "choice": "idle_watch"
+    },
+    {
+      "choice": "ask_pins_ready"
+    },
+    {
+      "choice": "take_ordered_pins"
+    }
+  ],
+  "expect": "手里有磨出刃的铜针（整套三根的凭证），pins_ready 与 pins_taken 成立。"
+}

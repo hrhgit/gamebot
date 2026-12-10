@@ -1,0 +1,161 @@
+{
+  "seed": 1,
+  "actions": [
+    {
+      "choice": "go:loc:liudu_ferry"
+    },
+    {
+      "choice": "open:char:grimm"
+    },
+    {
+      "choice": "coin"
+    },
+    {
+      "choice": "talk"
+    },
+    {
+      "choice": "ask_price"
+    },
+    {
+      "choice": "back"
+    },
+    {
+      "choice": "back"
+    },
+    {
+      "choice": "go:loc:liudu_forge"
+    },
+    {
+      "choice": "open:char:alma"
+    },
+    {
+      "choice": "pull_bellows",
+      "actualOutcome": "partial"
+    },
+    {
+      "choice": "back"
+    },
+    {
+      "choice": "go:loc:liudu_ferry"
+    },
+    {
+      "choice": "open:char:grimm"
+    },
+    {
+      "choice": "hoop"
+    },
+    {
+      "choice": "cross"
+    },
+    {
+      "choice": "go:loc:road_north"
+    },
+    {
+      "choice": "go:loc:caravan_camp"
+    },
+    {
+      "choice": "go:loc:stone_bridge"
+    },
+    {
+      "choice": "go:loc:silver_gate"
+    },
+    {
+      "choice": "go:loc:market_west"
+    },
+    {
+      "choice": "go:loc:market_butcher"
+    },
+    {
+      "choice": "open:loc:market_butcher"
+    },
+    {
+      "choice": "a10_slip"
+    },
+    {
+      "choice": "back"
+    },
+    {
+      "choice": "go:loc:cooper"
+    },
+    {
+      "choice": "open:loc:cooper"
+    },
+    {
+      "choice": "a10_barrels"
+    },
+    {
+      "choice": "back"
+    },
+    {
+      "choice": "go:loc:market_west"
+    },
+    {
+      "choice": "go:loc:silver_gate"
+    },
+    {
+      "choice": "go:loc:castle_gate"
+    },
+    {
+      "choice": "open:char:seville"
+    },
+    {
+      "choice": "a10_ask_ledger"
+    },
+    {
+      "choice": "see_roll"
+    },
+    {
+      "choice": "back"
+    },
+    {
+      "choice": "back"
+    },
+    {
+      "choice": "go:loc:silver_gate"
+    },
+    {
+      "choice": "go:loc:big_chapel"
+    },
+    {
+      "choice": "open:loc:big_chapel"
+    },
+    {
+      "choice": "a10_read_years"
+    },
+    {
+      "choice": "read_years"
+    },
+    {
+      "choice": "back"
+    },
+    {
+      "choice": "back"
+    },
+    {
+      "choice": "go:loc:silver_gate"
+    },
+    {
+      "choice": "go:loc:castle_gate"
+    },
+    {
+      "choice": "open:loc:castle_gate"
+    },
+    {
+      "choice": "slip_in",
+      "outcome": "success"
+    },
+    {
+      "choice": "go:loc:king_room"
+    },
+    {
+      "choice": "open:char:li"
+    },
+    {
+      "choice": "tell_li_granary"
+    }
+  ],
+  "author": "a10",
+  "name": "空仓：告诉侍女莉（收场已落）",
+  "why": "核实第三条揭发入口的收场：在寝宫把总管那卷纸的事告诉莉。她不多问，写 granary_exposed 并把王后请下楼。",
+  "expect": "granary_exposed 与 queen_goes_hall 都已成立；回大厅能看见王后站在门边。"
+}

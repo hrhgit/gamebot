@@ -1,0 +1,2730 @@
+{
+  "owner": "a4",
+  "places": [
+    {
+      "id": "loc:eatery",
+      "name": "银冠城·南仓饭铺",
+      "area": "银冠城·饭铺",
+      "menu": "menu:eatery",
+      "block": "loc:eatery",
+      "openLabel": "看看这间铺子"
+    }
+  ],
+  "ways": [
+    {
+      "from": "loc:south_alley",
+      "to": "loc:eatery",
+      "dir": "in",
+      "how": "walk",
+      "length": 1,
+      "label": "推门进饭铺",
+      "text": "门一推，一股热气扑出来：不是厨房的热，是屋里人的热。四张矮桌，两张坐了人；靠门那张空着，桌面擦得发白。灶在里侧，锅上盖着半边木盖，缝里冒白汽。墙上挂着一块木牌，牌上写「饭」「面」「汤」，字是拿刀刻的，刻得很深，底下被手摸得发亮。"
+    },
+    {
+      "from": "loc:eatery",
+      "to": "loc:south_alley",
+      "dir": "out",
+      "how": "walk",
+      "length": 1,
+      "label": "出门，回街上",
+      "text": "你出门的时候，背后那口锅的汽还在冒。街上雨没停，石阶上有人在等。"
+    },
+    {
+      "from": "loc:back_alley",
+      "to": "loc:eatery",
+      "dir": "in",
+      "how": "walk",
+      "length": 1,
+      "label": "从后巷推进饭铺的后门",
+      "text": "后门是两扇薄板，一推，中缝里漏出一线光。进去是灶房的背面：一张长案，案上摆着鱼、姜、一把刀，刀口朝里。有人在外头喊了一声，案边的人应了一句，回过头来。"
+    },
+    {
+      "from": "loc:eatery",
+      "to": "loc:back_alley",
+      "dir": "out",
+      "how": "walk",
+      "length": 1,
+      "label": "从灶房的后门出去",
+      "text": "你从灶房后门出去，薄板门在身后合上。后巷里的冷气一下子贴到脸上。",
+      "shown_when": {
+        "knows": "street_backdoors",
+        "kind": "thing"
+      }
+    }
+  ],
+  "entities": [
+    {
+      "id": "char:han_sao",
+      "name": "饭铺掌勺的 韩嫂",
+      "at": "loc:eatery",
+      "menu": "menu:han_sao",
+      "block": "char:han_sao",
+      "openLabel": "和掌勺的韩嫂说话"
+    },
+    {
+      "id": "char:old_soup",
+      "name": "只要一碗汤的老头",
+      "at": "loc:eatery",
+      "menu": "menu:old_soup",
+      "block": "char:old_soup",
+      "openLabel": "和靠墙那桌的老头说话",
+      "shown_when": {
+        "not": {
+          "fact": "old_soup_gone"
+        }
+      }
+    },
+    {
+      "id": "char:a_gui",
+      "name": "脚夫 阿贵",
+      "at": "loc:eatery",
+      "menu": "menu:a_gui",
+      "block": "char:a_gui",
+      "openLabel": "和脚夫阿贵说话"
+    },
+    {
+      "id": "char:xiao_liu",
+      "name": "脚夫 小六",
+      "at": "loc:eatery",
+      "menu": "menu:xiao_liu",
+      "block": "char:xiao_liu",
+      "openLabel": "和脚夫小六说话"
+    },
+    {
+      "id": "char:da_shun",
+      "name": "脚夫 大顺",
+      "at": "loc:eatery",
+      "menu": "menu:da_shun",
+      "block": "char:da_shun",
+      "openLabel": "和脚夫大顺说话"
+    }
+  ],
+  "menus": [
+    {
+      "id": "menu:eatery",
+      "block": "loc:eatery",
+      "options": [
+        {
+          "id": "eatery_look",
+          "label": "看这间铺子",
+          "menu": "menu:eatery_look",
+          "options": [
+            {
+              "id": "look_eatery",
+              "label": "看这间饭铺",
+              "shown_when": {
+                "not": {
+                  "knows": "eatery_seen",
+                  "kind": "thing"
+                }
+              },
+              "changes": [
+                {
+                  "learn": "eatery_seen",
+                  "kind": "thing"
+                }
+              ],
+              "text": "四张桌子，两张有人：靠里那桌坐着三个脚夫，一人一碗面，吃得很快；靠墙那桌坐着一个老头，面前只有一小碟豆子和半碗汤。灶边堆着柴，柴上搭着一条抹布，布角在滴水。屋角有一口缸，缸里泡着碗，水面上浮着一层油花。"
+            },
+            {
+              "id": "chat_eatery",
+              "label": "闲聊：屋里那口泡碗的缸",
+              "shown_when": {
+                "not": {
+                  "knows": "eatery_jar",
+                  "kind": "thing"
+                }
+              },
+              "changes": [
+                {
+                  "learn": "eatery_jar",
+                  "kind": "thing"
+                }
+              ],
+              "text": "「泡着。」她说，「碗不泡，油腻洗不掉。泡到晚上，一把草木灰，搓两下就干净。」她往缸里看了一眼，「这缸水一天一换。换的时候我往下看，看见底下全是碎的——碗沿碰碗沿，一年要碎十几个。」"
+            },
+            {
+              "id": "look_the_corner_table",
+              "label": "看靠墙那张空桌子",
+              "shown_when": {
+                "and": [
+                  {
+                    "fact": "old_soup_gone"
+                  },
+                  {
+                    "not": {
+                      "knows": "corner_table_seen",
+                      "kind": "thing"
+                    }
+                  }
+                ]
+              },
+              "changes": [
+                {
+                  "learn": "corner_table_seen",
+                  "kind": "thing"
+                }
+              ],
+              "text": "碗还在。碟子压在碗口上，豆子一颗没动，油光已经没了，蒙了一层薄灰。\n桌子擦过，四边都擦到了，只有碗底下那圈没擦——她绕着擦的。"
+            }
+          ],
+          "shown_when": {
+            "or": [
+              {
+                "not": {
+                  "knows": "eatery_seen",
+                  "kind": "thing"
+                }
+              },
+              {
+                "not": {
+                  "knows": "eatery_jar",
+                  "kind": "thing"
+                }
+              },
+              {
+                "and": [
+                  {
+                    "fact": "old_soup_gone"
+                  },
+                  {
+                    "not": {
+                      "knows": "corner_table_seen",
+                      "kind": "thing"
+                    }
+                  }
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "id": "eatery_eat",
+          "label": "吃一碗",
+          "menu": "menu:eatery_eat",
+          "options": [
+            {
+              "id": "ask_whats_cooking",
+              "label": "问今天有什么",
+              "shown_when": {
+                "not": {
+                  "fact": "eatery_menu_known"
+                }
+              },
+              "changes": [
+                {
+                  "now": "eatery_menu_known"
+                }
+              ],
+              "text": "「面、汤、饭。」她手不离锅，「面里搁咸鱼丁，汤是骨头汤，饭配腌菜。鱼是早上挑担的送来的。」她用勺子在锅沿上敲了一下，「价钱都写在牌子上，我不二价，也不赊账——赊账的都去车马店。」"
+            },
+            {
+              "id": "eat_here",
+              "label": "要一碗汤，坐着吃（一枚铜板）",
+              "shown_when": {
+                "and": [
+                  {
+                    "not": {
+                      "fact": "ate_here"
+                    }
+                  },
+                  {
+                    "not": {
+                      "fact": "regent_sealed"
+                    }
+                  }
+                ]
+              },
+              "needs": {
+                "compare": "coins",
+                "of": "player",
+                "op": ">=",
+                "to": 1
+              },
+              "changes": [
+                {
+                  "add": "coins",
+                  "of": "player",
+                  "by": -1
+                },
+                {
+                  "add": "health",
+                  "of": "player",
+                  "by": 1
+                },
+                {
+                  "now": "ate_here"
+                }
+              ],
+              "text": "汤端上来，碗沿有一道缺。汤是浑的，上头飘着几点油，底下沉着两片腌菜。你喝下去，从喉咙一直热到胃里，肩膀松下来。屋里的人说话都不看你，可你都听得见。",
+              "reason": "一碗汤要一枚铜板，你手上没有。"
+            },
+            {
+              "id": "eat_here_raised",
+              "label": "要一碗汤，坐着吃（两枚铜板）",
+              "shown_when": {
+                "and": [
+                  {
+                    "not": {
+                      "fact": "ate_here"
+                    }
+                  },
+                  {
+                    "fact": "regent_sealed"
+                  }
+                ]
+              },
+              "needs": {
+                "compare": "coins",
+                "of": "player",
+                "op": ">=",
+                "to": 2
+              },
+              "reason": "按门收钱以后，一碗汤要两枚铜板，你手上不够。",
+              "changes": [
+                {
+                  "add": "coins",
+                  "of": "player",
+                  "by": -2
+                },
+                {
+                  "add": "health",
+                  "of": "player",
+                  "by": 1
+                },
+                {
+                  "now": "ate_here"
+                }
+              ],
+              "text": "汤还是那碗汤，碗沿还是那道缺。她把碗放下的时候说了一句：「两块。」——以前是一块。你付了钱，汤是热的，可屋里比上个月冷清：靠门那张桌子空着，脚夫那桌只剩两个人。"
+            },
+            {
+              "id": "work_for_soup",
+              "label": "说手上只有一枚铜板，能不能搬柴换一碗",
+              "shown_when": {
+                "and": [
+                  {
+                    "not": {
+                      "fact": "ate_here"
+                    }
+                  },
+                  {
+                    "compare": "coins",
+                    "of": "player",
+                    "op": "<",
+                    "to": 2
+                  },
+                  {
+                    "not": {
+                      "or": [
+                        {
+                          "fact": "gave_salt"
+                        },
+                        {
+                          "fact": "paid_jiang_debt"
+                        },
+                        {
+                          "fact": "han_spare_given"
+                        }
+                      ]
+                    }
+                  }
+                ]
+              },
+              "changes": [
+                {
+                  "now": "ate_here"
+                },
+                {
+                  "now": "worked_for_soup"
+                },
+                {
+                  "add": "health",
+                  "of": "player",
+                  "by": 1
+                }
+              ],
+              "text": "「一枚就一枚。」她把锅盖揭开，「灶边那堆柴，你搬到里墙码好。垛两道高，横的压竖的。」你搬完，手上全是木屑；她拿抹布给你擦了擦，盛了一碗汤，碗底比平时厚一点，「搬柴不值一碗汤。可我看你不像装的。」"
+            },
+            {
+              "id": "soup_on_house",
+              "label": "说手上只有一枚铜板（她认得你）",
+              "shown_when": {
+                "and": [
+                  {
+                    "not": {
+                      "fact": "ate_here"
+                    }
+                  },
+                  {
+                    "compare": "coins",
+                    "of": "player",
+                    "op": "<",
+                    "to": 2
+                  },
+                  {
+                    "or": [
+                      {
+                        "fact": "gave_salt"
+                      },
+                      {
+                        "fact": "paid_jiang_debt"
+                      },
+                      {
+                        "fact": "han_spare_given"
+                      }
+                    ]
+                  }
+                ]
+              },
+              "changes": [
+                {
+                  "now": "ate_here"
+                },
+                {
+                  "now": "soup_on_house"
+                },
+                {
+                  "add": "health",
+                  "of": "player",
+                  "by": 1
+                }
+              ],
+              "text": "她看了你一眼，把锅盖揭开：「今天这碗我请。」你还没说话，她已经盛好放过来，「别推。这条街上，我记着谁替谁垫过钱。」她转身去翻鱼，「你要是过意不去，就替我把门口那堆柴挪一挪——挪不挪都行。」"
+            }
+          ],
+          "shown_when": {
+            "or": [
+              {
+                "not": {
+                  "fact": "eatery_menu_known"
+                }
+              },
+              {
+                "and": [
+                  {
+                    "not": {
+                      "fact": "ate_here"
+                    }
+                  },
+                  {
+                    "not": {
+                      "fact": "regent_sealed"
+                    }
+                  }
+                ]
+              },
+              {
+                "and": [
+                  {
+                    "not": {
+                      "fact": "ate_here"
+                    }
+                  },
+                  {
+                    "fact": "regent_sealed"
+                  }
+                ]
+              },
+              {
+                "and": [
+                  {
+                    "not": {
+                      "fact": "ate_here"
+                    }
+                  },
+                  {
+                    "compare": "coins",
+                    "of": "player",
+                    "op": "<",
+                    "to": 2
+                  },
+                  {
+                    "not": {
+                      "or": [
+                        {
+                          "fact": "gave_salt"
+                        },
+                        {
+                          "fact": "paid_jiang_debt"
+                        },
+                        {
+                          "fact": "han_spare_given"
+                        }
+                      ]
+                    }
+                  }
+                ]
+              },
+              {
+                "and": [
+                  {
+                    "not": {
+                      "fact": "ate_here"
+                    }
+                  },
+                  {
+                    "compare": "coins",
+                    "of": "player",
+                    "op": "<",
+                    "to": 2
+                  },
+                  {
+                    "or": [
+                      {
+                        "fact": "gave_salt"
+                      },
+                      {
+                        "fact": "paid_jiang_debt"
+                      },
+                      {
+                        "fact": "han_spare_given"
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "id": "eatery_listen",
+          "label": "听邻桌说话",
+          "menu": "menu:eatery_listen",
+          "options": [
+            {
+              "id": "listen_tables",
+              "label": "听邻桌说话",
+              "shown_when": {
+                "and": [
+                  {
+                    "fact": "ate_here"
+                  },
+                  {
+                    "not": {
+                      "fact": "tables_heard"
+                    }
+                  }
+                ]
+              },
+              "changes": [
+                {
+                  "now": "tables_heard"
+                },
+                {
+                  "learn": "table_talk",
+                  "kind": "thing"
+                }
+              ],
+              "text": "脚夫那桌在算一天跑几趟：「上午四趟，下午两趟，比昨天少一趟。少一趟就少四文。」靠墙那个老头一直没说话，直到有人问他汤够不够，他才说：「够。我就要这一碗。」\n另一桌有人提了一句盐行：「门上那块牌子取下来了没有？」没人接话。"
+            },
+            {
+              "id": "listen_tables_tax",
+              "label": "听邻桌在算什么",
+              "shown_when": {
+                "and": [
+                  {
+                    "fact": "regent_sealed"
+                  },
+                  {
+                    "not": {
+                      "fact": "tables_tax_heard"
+                    }
+                  }
+                ]
+              },
+              "changes": [
+                {
+                  "now": "tables_tax_heard"
+                },
+                {
+                  "learn": "table_tax_talk",
+                  "kind": "thing"
+                }
+              ],
+              "text": "靠里那桌只剩两个人。小六在拨碗底的汤，大顺把筷子横在碗上。\n「四块。」小六说，「两顿四块，一个月一百二十。」\n「你算过没有，一百二十是什么？」\n「是半条命。」\n大顺不说话。过了一会儿才说：「我明天带两个窝头。」\n小六说：「我也带。」\n掌勺的在外头听见了，没回头，把锅盖往下压了压。"
+            }
+          ],
+          "shown_when": {
+            "or": [
+              {
+                "and": [
+                  {
+                    "fact": "ate_here"
+                  },
+                  {
+                    "not": {
+                      "fact": "tables_heard"
+                    }
+                  }
+                ]
+              },
+              {
+                "and": [
+                  {
+                    "fact": "regent_sealed"
+                  },
+                  {
+                    "not": {
+                      "fact": "tables_tax_heard"
+                    }
+                  }
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "id": "eatery_salt",
+          "label": "问今年的汤",
+          "menu": "menu:eatery_salt",
+          "options": [
+            {
+              "id": "ask_salt_soup",
+              "label": "问今年的汤怎么这么淡",
+              "shown_when": {
+                "and": [
+                  {
+                    "fact": "ate_here"
+                  },
+                  {
+                    "or": [
+                      {
+                        "fact": "salt_hauled_away"
+                      },
+                      {
+                        "fact": "salt_seized"
+                      }
+                    ]
+                  },
+                  {
+                    "not": {
+                      "fact": "soup_known"
+                    }
+                  }
+                ]
+              },
+              "changes": [
+                {
+                  "now": "soup_known"
+                }
+              ],
+              "text": "「不放盐。」她把锅盖掀开又盖上，「盐行关了，我这一锅就拿酱油顶着。酱油贵，可总比没味强。」她压低声音，「往年我不放酱油，客人嫌淡我就说：淡的汤才见骨头。」"
+            },
+            {
+              "id": "ask_salt_soup_salt",
+              "label": "问今年的汤是不是咸了",
+              "shown_when": {
+                "and": [
+                  {
+                    "fact": "ate_here"
+                  },
+                  {
+                    "or": [
+                      {
+                        "fact": "salt_weighed"
+                      },
+                      {
+                        "fact": "salt_sold_quietly"
+                      }
+                    ]
+                  },
+                  {
+                    "not": {
+                      "fact": "soup_salted"
+                    }
+                  }
+                ]
+              },
+              "changes": [
+                {
+                  "now": "soup_salted"
+                }
+              ],
+              "text": "「咸了。」她说得很平，「盐行开了，我就舍得放。放多了，客人不说，我自己知道。」她把抹布甩到肩上，「盐这东西，便宜的时候没人夸，贵的时候人人都尝得出来。」"
+            },
+            {
+              "id": "ask_han_spare_salt",
+              "label": "问她还有没有剩的盐（给腌菜的蒋嫂）",
+              "shown_when": {
+                "and": [
+                  {
+                    "or": [
+                      {
+                        "fact": "salt_hauled_away"
+                      },
+                      {
+                        "fact": "salt_seized"
+                      }
+                    ]
+                  },
+                  {
+                    "fact": "han_jiang_known"
+                  },
+                  {
+                    "not": {
+                      "fact": "han_spare_given"
+                    }
+                  }
+                ]
+              },
+              "changes": [
+                {
+                  "now": "han_spare_given"
+                },
+                {
+                  "give": "item:salt_packet",
+                  "to": "player"
+                }
+              ],
+              "text": "她把手在围裙上擦了擦，掀开灶边那口小缸——缸底铺着一层布，布上是一小堆盐，白得发暗。「去年的。我一直没舍得用完。」她拿勺子舀了一勺，用一张纸包了，往你手里一放，「你替我给腌菜的那位。别说是我的——她那个人，不肯白拿。」她把缸盖重新压下，「我这儿还剩两勺。够我用到开春了。」"
+            }
+          ],
+          "shown_when": {
+            "or": [
+              {
+                "and": [
+                  {
+                    "fact": "ate_here"
+                  },
+                  {
+                    "or": [
+                      {
+                        "fact": "salt_hauled_away"
+                      },
+                      {
+                        "fact": "salt_seized"
+                      }
+                    ]
+                  },
+                  {
+                    "not": {
+                      "fact": "soup_known"
+                    }
+                  }
+                ]
+              },
+              {
+                "and": [
+                  {
+                    "fact": "ate_here"
+                  },
+                  {
+                    "or": [
+                      {
+                        "fact": "salt_weighed"
+                      },
+                      {
+                        "fact": "salt_sold_quietly"
+                      }
+                    ]
+                  },
+                  {
+                    "not": {
+                      "fact": "soup_salted"
+                    }
+                  }
+                ]
+              },
+              {
+                "and": [
+                  {
+                    "or": [
+                      {
+                        "fact": "salt_hauled_away"
+                      },
+                      {
+                        "fact": "salt_seized"
+                      }
+                    ]
+                  },
+                  {
+                    "fact": "han_jiang_known"
+                  },
+                  {
+                    "not": {
+                      "fact": "han_spare_given"
+                    }
+                  }
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "id": "eatery_sit",
+          "label": "在铺子里坐一会儿",
+          "menu": "menu:eatery_sit",
+          "options": [
+            {
+              "id": "sit_eatery",
+              "label": "在铺子里坐一会儿",
+              "shown_when": {
+                "not": {
+                  "fact": "eatery_sit"
+                }
+              },
+              "changes": [
+                {
+                  "now": "eatery_sit"
+                }
+              ],
+              "text": "你在靠门那张桌子边坐下。灶上的火压小了，屋里的人一拨一拨来、一拨一拨走。掌勺的隔一会儿就往门口看一眼，看一眼天。"
+            },
+            {
+              "id": "sit_eatery_2",
+              "label": "在铺子里坐一会儿",
+              "shown_when": {
+                "fact": "eatery_sit"
+              },
+              "changes": [
+                {
+                  "now": "not eatery_sit"
+                }
+              ],
+              "text": "你还坐着。雨落在门外的石阶上，声音一直一样。灶上那口锅的汽小下去，掌勺的把火往外拨了一点。"
+            },
+            {
+              "id": "night_eatery",
+              "label": "夜里在饭铺坐一会儿",
+              "shown_when": {
+                "and": [
+                  {
+                    "fact": "south_night"
+                  },
+                  {
+                    "not": {
+                      "knows": "eatery_night",
+                      "kind": "thing"
+                    }
+                  }
+                ]
+              },
+              "changes": [
+                {
+                  "learn": "eatery_night",
+                  "kind": "thing"
+                }
+              ],
+              "text": "四张桌子有三张倒扣着凳子。灶上的火封了，锅盖压着，缝里还冒一点汽。掌勺的在水缸边洗碗，一只一只，洗完扣在架子上，水从架子上流到地上，地上垫着草。靠墙那桌空着，桌上什么也没留。她把最后一只碗扣好，直起腰，说了句：「关门前最后一碗，总是给赶夜路的人留的。」"
+            },
+            {
+              "id": "night_kids",
+              "label": "天黑以后，看灶边那口锅",
+              "shown_when": {
+                "and": [
+                  {
+                    "fact": "south_night"
+                  },
+                  {
+                    "fact": "da_shun_kids_told"
+                  },
+                  {
+                    "not": {
+                      "fact": "kids_took_the_bottom"
+                    }
+                  }
+                ]
+              },
+              "changes": [
+                {
+                  "now": "kids_took_the_bottom"
+                }
+              ],
+              "text": "收摊前，灶上那口锅只剩一层稠的。两个小孩从门缝里侧身进来，大的牵着小的，手里端着一只碗——不是这铺子的碗。掌勺的没抬头，从锅底刮了两勺，把碗填满，又拿抹布把碗沿擦了一遍。两个孩子没说谢，端着碗出去。\n门外雨里站着一个人，没进门，接过碗，往水门那边走。\n你问掌勺的：「那是大顺？」她正把锅刷干净，头也没抬：「不认识。」"
+            }
+          ],
+          "shown_when": {
+            "or": [
+              {
+                "not": {
+                  "fact": "eatery_sit"
+                }
+              },
+              {
+                "fact": "eatery_sit"
+              },
+              {
+                "and": [
+                  {
+                    "fact": "south_night"
+                  },
+                  {
+                    "not": {
+                      "knows": "eatery_night",
+                      "kind": "thing"
+                    }
+                  }
+                ]
+              },
+              {
+                "and": [
+                  {
+                    "fact": "south_night"
+                  },
+                  {
+                    "fact": "da_shun_kids_told"
+                  },
+                  {
+                    "not": {
+                      "fact": "kids_took_the_bottom"
+                    }
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "menu:han_sao",
+      "block": "char:han_sao",
+      "options": [
+        {
+          "id": "han_person",
+          "label": "问她这间铺子和她自己",
+          "menu": "menu:han_person",
+          "options": [
+            {
+              "id": "look_han",
+              "label": "打量她",
+              "shown_when": {
+                "not": {
+                  "knows": "appearance:char:han_sao",
+                  "kind": "thing"
+                }
+              },
+              "changes": [
+                {
+                  "learn": "appearance:char:han_sao",
+                  "kind": "thing"
+                }
+              ],
+              "text": "四十多，胳膊粗，袖子挽到肘上，小臂上有一道旧烫伤，颜色比别处浅。她说话的时候手不停：翻鱼、添柴、擦锅沿。围裙下摆湿了一截，油渍一层压一层。"
+            },
+            {
+              "id": "ask_han_business",
+              "label": "问她这雨天生意怎么样",
+              "shown_when": {
+                "not": {
+                  "fact": "han_business_known"
+                }
+              },
+              "changes": [
+                {
+                  "now": "han_business_known"
+                }
+              ],
+              "text": "「雨天好。」她随口答，答得让人意外，「干活的人没处去，就都来吃碗热的。天好的时候他们在外头跑，一天见不着。」她把一条鱼翻过来，「就是鱼不好买。雨天挑担的走得慢，早上说好送两条，送到的常常是一条半。」"
+            },
+            {
+              "id": "ask_han_tax",
+              "label": "问她这灶怎么涨了",
+              "shown_when": {
+                "and": [
+                  {
+                    "fact": "regent_sealed"
+                  },
+                  {
+                    "not": {
+                      "fact": "han_tax_known"
+                    }
+                  }
+                ]
+              },
+              "changes": [
+                {
+                  "now": "han_tax_known"
+                }
+              ],
+              "text": "「两块。」她把抹布搭回肩上，没看你的脸，「门上的钱涨了。我这一间，前头后头都算一份。」她伸手把锅盖揭开一条缝，又盖上，「我总不能自己吞下去。可我也不敢涨——涨一文，就有人不来了。」她把手在围裙上擦了擦，「不涨，这个月连柴都买不起。」"
+            },
+            {
+              "id": "ask_han_regent",
+              "label": "问她换主以后有什么不一样",
+              "shown_when": {
+                "and": [
+                  {
+                    "fact": "regent_sealed"
+                  },
+                  {
+                    "not": {
+                      "fact": "han_regent_told"
+                    }
+                  }
+                ]
+              },
+              "changes": [
+                {
+                  "now": "han_regent_told"
+                }
+              ],
+              "text": "她把锅盖掀开，白气冲上来，又盖上。\n「换主？」她想了想，「我这儿只换价。涨一文就有人不来，降一文就有人多坐一会儿。」她把灶台擦了一遍，「上头换谁，我这儿还是这四张桌子。倒是有一件——新来的人还没下来吃过饭。」\n「没下来过。」她说，「也不知道他吃不吃辣。」"
+            },
+            {
+              "id": "ask_han_wood",
+              "label": "问她里墙那垛柴",
+              "shown_when": {
+                "and": [
+                  {
+                    "fact": "worked_for_soup"
+                  },
+                  {
+                    "not": {
+                      "fact": "han_wood_told"
+                    }
+                  }
+                ]
+              },
+              "changes": [
+                {
+                  "now": "han_wood_told"
+                }
+              ],
+              "text": "她往灶后头看了一眼。\n「码得好。」她说，「横的压竖的，垛到今天还没塌。」\n「你手上有木屑那天，我就在想，这人不是装的。」她把锅盖盖上，「这条街上装的人多。饿着还说吃过了，冷着还说不要紧。」"
+            },
+            {
+              "id": "look_han_again",
+              "label": "再看她一会儿",
+              "shown_when": {
+                "not": {
+                  "fact": "salt_weighed"
+                }
+              },
+              "text": "她把一条鱼翻过来，刮了刮鳞，又翻回去。锅里的水开着，她把火压小了一点。围裙下摆那截湿的地方变大了些，她没管。",
+              "changes": []
+            }
+          ],
+          "shown_when": {
+            "or": [
+              {
+                "not": {
+                  "knows": "appearance:char:han_sao",
+                  "kind": "thing"
+                }
+              },
+              {
+                "not": {
+                  "fact": "han_business_known"
+                }
+              },
+              {
+                "and": [
+                  {
+                    "fact": "regent_sealed"
+                  },
+                  {
+                    "not": {
+                      "fact": "han_tax_known"
+                    }
+                  }
+                ]
+              },
+              {
+                "and": [
+                  {
+                    "fact": "regent_sealed"
+                  },
+                  {
+                    "not": {
+                      "fact": "han_regent_told"
+                    }
+                  }
+                ]
+              },
+              {
+                "and": [
+                  {
+                    "fact": "worked_for_soup"
+                  },
+                  {
+                    "not": {
+                      "fact": "han_wood_told"
+                    }
+                  }
+                ]
+              },
+              {
+                "not": {
+                  "fact": "salt_weighed"
+                }
+              }
+            ]
+          }
+        },
+        {
+          "id": "han_pot",
+          "label": "问她这锅汤",
+          "menu": "menu:han_pot",
+          "options": [
+            {
+              "id": "ask_soup_bottom",
+              "label": "问她能不能给脚夫们留半碗",
+              "shown_when": {
+                "and": [
+                  {
+                    "fact": "regent_sealed"
+                  },
+                  {
+                    "fact": "gui_tax_known"
+                  },
+                  {
+                    "not": {
+                      "fact": "soup_bottom_known"
+                    }
+                  }
+                ]
+              },
+              "changes": [
+                {
+                  "now": "soup_bottom_known"
+                }
+              ],
+              "text": "「半碗不卖。」她先把这句说死，然后把抹布往肩上一搭，「可我这锅到晚上收摊前，锅底总剩一层。稠的都沉在底下。」她往锅里看了一眼，把抹布又拉正，没再往下说。"
+            },
+            {
+              "id": "ask_han_on_house",
+              "label": "问她那天请的那碗汤",
+              "shown_when": {
+                "and": [
+                  {
+                    "fact": "soup_on_house"
+                  },
+                  {
+                    "not": {
+                      "fact": "han_house_told"
+                    }
+                  }
+                ]
+              },
+              "changes": [
+                {
+                  "now": "han_house_told"
+                }
+              ],
+              "text": "「一碗汤。」她把勺子插回锅里，「你不用记着。」\n「我记着。」她说，「这条街上，有人替我垫过钱，有人替我搬过柴。我记着谁是谁，不是为了让谁还。」\n她把火压小，「往后你要是吃不上饭，进来坐着就行。坐着不说话也行。」"
+            },
+            {
+              "id": "ask_han_pickles_soup",
+              "label": "问她那坛萝卜进了汤没有",
+              "shown_when": {
+                "and": [
+                  {
+                    "fact": "han_got_pickles"
+                  },
+                  {
+                    "not": {
+                      "fact": "han_pickles_soup_told"
+                    }
+                  }
+                ]
+              },
+              "changes": [
+                {
+                  "now": "han_pickles_soup_told"
+                }
+              ],
+              "text": "「进了。」她把锅盖掀开一点，白气冲上来，「切碎了，起锅前撒一把。咸味能顶一阵子盐。」\n她把锅盖盖上，「这四十天，头一回有人把咸的送到灶台上来。」"
+            },
+            {
+              "id": "give_pickles_to_han",
+              "label": "把蒋嫂那坛萝卜给她",
+              "shown_when": {
+                "and": [
+                  {
+                    "has": "item:pickle_jar"
+                  },
+                  {
+                    "not": {
+                      "fact": "han_got_pickles"
+                    }
+                  }
+                ]
+              },
+              "changes": [
+                {
+                  "now": "han_got_pickles"
+                },
+                {
+                  "add": "coins",
+                  "of": "player",
+                  "by": 1
+                }
+              ],
+              "text": "你把坛子放在灶台上。「蒋嫂腌的。」\n她掀开布看了一眼，拿指头捏出一块，吹了吹，放进嘴里嚼。「咸的。」她说，「汤里能用。」她把坛子挪到灶边，「多少钱买的？」「一枚。」\n她从围裙里摸出一枚铜板，放在灶台上推过来。"
+            }
+          ],
+          "shown_when": {
+            "or": [
+              {
+                "and": [
+                  {
+                    "fact": "regent_sealed"
+                  },
+                  {
+                    "fact": "gui_tax_known"
+                  },
+                  {
+                    "not": {
+                      "fact": "soup_bottom_known"
+                    }
+                  }
+                ]
+              },
+              {
+                "and": [
+                  {
+                    "fact": "soup_on_house"
+                  },
+                  {
+                    "not": {
+                      "fact": "han_house_told"
+                    }
+                  }
+                ]
+              },
+              {
+                "and": [
+                  {
+                    "fact": "han_got_pickles"
+                  },
+                  {
+                    "not": {
+                      "fact": "han_pickles_soup_told"
+                    }
+                  }
+                ]
+              },
+              {
+                "and": [
+                  {
+                    "has": "item:pickle_jar"
+                  },
+                  {
+                    "not": {
+                      "fact": "han_got_pickles"
+                    }
+                  }
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "id": "han_folk",
+          "label": "问街坊和那几个常客",
+          "menu": "menu:han_folk",
+          "options": [
+            {
+              "id": "ask_han_jiang",
+              "label": "问她认不认得腌菜的蒋嫂",
+              "shown_when": {
+                "not": {
+                  "fact": "han_jiang_known"
+                }
+              },
+              "changes": [
+                {
+                  "now": "han_jiang_known"
+                }
+              ],
+              "text": "「认得。」她把刀在案上放了放，「她腌的菜我买过，咸得正好，不酸。」她想了想，「今年她没送来。往年这个时候，她已经送过两回坛子了。」她擦了一下刀，「她那个人，不送就是不腌了。不腌，是没盐。」"
+            },
+            {
+              "id": "ask_han_qian",
+              "label": "问她跟盐行熟不熟",
+              "shown_when": {
+                "and": [
+                  {
+                    "or": [
+                      {
+                        "fact": "salt_weighed"
+                      },
+                      {
+                        "fact": "salt_sold_quietly"
+                      }
+                    ]
+                  },
+                  {
+                    "not": {
+                      "fact": "han_qian_known"
+                    }
+                  }
+                ]
+              },
+              "changes": [
+                {
+                  "now": "han_qian_known"
+                }
+              ],
+              "text": "「熟。」她说，「我这灶上一年要吃他家两包盐。他不多收我钱，可也不让我欠。」她笑了一下，「有一回我少带了两文，他让我下回补——补了。他记着，我也记着。」"
+            },
+            {
+              "id": "ask_han_old_man",
+              "label": "问她靠墙那桌的老头",
+              "shown_when": {
+                "not": {
+                  "fact": "han_old_known"
+                }
+              },
+              "changes": [
+                {
+                  "now": "han_old_known"
+                }
+              ],
+              "text": "「他天天来。」她把柴往里推了推，「一碗汤，一碟豆子，钱是一文一文数的，数完放在桌角上，我才收。」她把抹布搭到肩上，「他不欠，我也不催。有一回下雨，他没来，我给他留了一碗——他第二天来了，说那碗凉了，他还是喝了。」"
+            },
+            {
+              "id": "ask_han_gui",
+              "label": "问她阿贵为什么没来",
+              "shown_when": {
+                "and": [
+                  {
+                    "fact": "gui_tax_known"
+                  },
+                  {
+                    "not": {
+                      "fact": "han_gui_known"
+                    }
+                  }
+                ]
+              },
+              "changes": [
+                {
+                  "now": "han_gui_known"
+                }
+              ],
+              "text": "她手里的勺子停了一下。「我知道。」她把勺子放下，「他昨天把碗洗得干干净净，放在桌上，说了句『下回』。」她把那只碗拿起来，扣在架子上，「我不追着问。他要来，我这儿有热的；他不来，我少烧一把火。」她顿了顿，「他那句话不是跟我说的，是跟他自己说的。」"
+            },
+            {
+              "id": "ask_han_twenty",
+              "label": "问她听见他们算的那一百二十没有",
+              "shown_when": {
+                "and": [
+                  {
+                    "knows": "table_tax_talk",
+                    "kind": "thing"
+                  },
+                  {
+                    "not": {
+                      "fact": "han_twenty_told"
+                    }
+                  }
+                ]
+              },
+              "changes": [
+                {
+                  "now": "han_twenty_told"
+                }
+              ],
+              "text": "她把勺子搁在锅沿上。\n「听见了。」\n「两顿四块，一个月一百二十。」她说，「他们算得没错。就是没算下雨——下雨他们跑不了那么多趟。」\n她想了想，「明天他们来，汤里我多添一勺。不记账。」"
+            },
+            {
+              "id": "ask_han_the_half_packet",
+              "label": "问她：盐行那半包盐的事",
+              "shown_when": {
+                "and": [
+                  {
+                    "fact": "three_times_known"
+                  },
+                  {
+                    "not": {
+                      "fact": "han_packet_known"
+                    }
+                  }
+                ]
+              },
+              "changes": [
+                {
+                  "now": "han_packet_known"
+                }
+              ],
+              "text": "她的手停了。「他说了？」她把刀放下，在围裙上擦了擦，「那天我把箱子挪开一条缝，拿了半包。第二天我送回去，连纸角都没折——我知道他会数。」她抬眼看你，「他没问。他要是问了，我就得说为什么。可我没为什么，那一晚我就是想看看箱子里到底有什么。」"
+            },
+            {
+              "id": "ask_han_salt_price",
+              "label": "问她盐价的事听说了没有",
+              "shown_when": {
+                "and": [
+                  {
+                    "fact": "qian_price_told"
+                  },
+                  {
+                    "not": {
+                      "fact": "han_salt_price_told"
+                    }
+                  }
+                ]
+              },
+              "changes": [
+                {
+                  "now": "han_salt_price_told"
+                }
+              ],
+              "text": "她把勺子插回锅里。\n「听说了。」她说，「涨两文，一碗汤涨一文，就有人不来了——这个账他算得比谁都清楚。」\n她把火压小，「可他要是涨了，我就少放一撮。汤淡一点，人还坐得住。」"
+            },
+            {
+              "id": "ask_han_folk_again",
+              "label": "再问问这条街上的人",
+              "shown_when": {
+                "not": {
+                  "fact": "salt_weighed"
+                }
+              },
+              "text": "「都还在。」她把柴往里推了推，「就是来得少了。雨天还能坐下吃一碗，天好了全往外跑。」她把锅盖掀开一条缝，白气上来又盖上，「去年这时候，这屋里坐不下。今年——」她没往下说，把抹布搭到肩上。",
+              "changes": []
+            }
+          ],
+          "shown_when": {
+            "or": [
+              {
+                "not": {
+                  "fact": "han_jiang_known"
+                }
+              },
+              {
+                "and": [
+                  {
+                    "or": [
+                      {
+                        "fact": "salt_weighed"
+                      },
+                      {
+                        "fact": "salt_sold_quietly"
+                      }
+                    ]
+                  },
+                  {
+                    "not": {
+                      "fact": "han_qian_known"
+                    }
+                  }
+                ]
+              },
+              {
+                "not": {
+                  "fact": "han_old_known"
+                }
+              },
+              {
+                "and": [
+                  {
+                    "fact": "gui_tax_known"
+                  },
+                  {
+                    "not": {
+                      "fact": "han_gui_known"
+                    }
+                  }
+                ]
+              },
+              {
+                "and": [
+                  {
+                    "knows": "table_tax_talk",
+                    "kind": "thing"
+                  },
+                  {
+                    "not": {
+                      "fact": "han_twenty_told"
+                    }
+                  }
+                ]
+              },
+              {
+                "and": [
+                  {
+                    "fact": "three_times_known"
+                  },
+                  {
+                    "not": {
+                      "fact": "han_packet_known"
+                    }
+                  }
+                ]
+              },
+              {
+                "and": [
+                  {
+                    "fact": "qian_price_told"
+                  },
+                  {
+                    "not": {
+                      "fact": "han_salt_price_told"
+                    }
+                  }
+                ]
+              },
+              {
+                "not": {
+                  "fact": "salt_weighed"
+                }
+              }
+            ]
+          }
+        },
+        {
+          "id": "han_debts",
+          "label": "问那几笔账",
+          "menu": "menu:han_debts",
+          "options": [
+            {
+              "id": "ask_han_blame",
+              "label": "问她锅底那件事后来怎么了",
+              "shown_when": {
+                "and": [
+                  {
+                    "knows": "gui_took_the_blame",
+                    "kind": "thing"
+                  },
+                  {
+                    "not": {
+                      "fact": "han_blame_told"
+                    }
+                  }
+                ]
+              },
+              "changes": [
+                {
+                  "now": "han_blame_told"
+                }
+              ],
+              "text": "她把火压小，锅里的响动轻下来。\n「他说是他放出去的。」她说，「两碗锅底，一个孩子端不了。他没说是谁去的，可他也没问我。」\n她把锅盖盖上，「他这个人，替人担事，从来不说是替谁担。」"
+            },
+            {
+              "id": "pay_old_soup_debt",
+              "label": "替靠墙那桌把那年那碗汤的账还了",
+              "shown_when": {
+                "and": [
+                  {
+                    "fact": "old_winter_told"
+                  },
+                  {
+                    "not": {
+                      "fact": "old_soup_paid"
+                    }
+                  }
+                ]
+              },
+              "needs": {
+                "compare": "coins",
+                "of": "player",
+                "op": ">=",
+                "to": 1
+              },
+              "reason": "你手上一枚铜板也没有。",
+              "changes": [
+                {
+                  "now": "old_soup_paid"
+                },
+                {
+                  "add": "coins",
+                  "of": "player",
+                  "by": -1
+                }
+              ],
+              "text": "你把一枚铜板放在灶台上。\n她看了一眼，没有马上拿。「你要替他还？」\n「那年那碗。」你说。\n她把铜板推进围裙口袋，没有说话，转身去翻鱼。过了一会儿才说：「他不欠了。」"
+            }
+          ],
+          "shown_when": {
+            "or": [
+              {
+                "and": [
+                  {
+                    "knows": "gui_took_the_blame",
+                    "kind": "thing"
+                  },
+                  {
+                    "not": {
+                      "fact": "han_blame_told"
+                    }
+                  }
+                ]
+              },
+              {
+                "and": [
+                  {
+                    "fact": "old_winter_told"
+                  },
+                  {
+                    "not": {
+                      "fact": "old_soup_paid"
+                    }
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "menu:old_soup",
+      "block": "char:old_soup",
+      "options": [
+        {
+          "id": "look_old_soup",
+          "label": "打量他",
+          "shown_when": {
+            "not": {
+              "knows": "appearance:char:old_soup",
+              "kind": "thing"
+            }
+          },
+          "changes": [
+            {
+              "learn": "appearance:char:old_soup",
+              "kind": "thing"
+            }
+          ],
+          "text": "靠墙那桌，一个人。灰布衫洗得发白，袖口拿线锁过；手背上斑很多，指节粗。他那碗汤喝得很慢：端起来，不急着喝，先在桌上转半圈，等碗沿那个缺口转到另一边，才凑到嘴边。碟子里的豆子一颗没动。"
+        },
+        {
+          "id": "ask_old_soup_why",
+          "label": "问他就喝一碗汤够不够",
+          "shown_when": {
+            "not": {
+              "fact": "soup_enough_known"
+            }
+          },
+          "changes": [
+            {
+              "now": "soup_enough_known"
+            }
+          ],
+          "text": "他抬眼看了你一下，没有不悦，也没有答话的意思，过了一会儿才说：「够。汤是热的。」他把碗转了半圈，「面吃不动了。豆子留着，回去当下饭的菜。」他抬了抬下巴，指向碟子，「我不舍得一顿吃完。」"
+        },
+        {
+          "id": "ask_old_soup_name",
+          "label": "问他姓什么",
+          "shown_when": {
+            "and": [
+              {
+                "fact": "soup_enough_known"
+              },
+              {
+                "not": {
+                  "fact": "old_soup_name_asked"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "now": "old_soup_name_asked"
+            }
+          ],
+          "text": "「姓什么。」他重复了半句，像在嘴里称了称重量，「这条街上，叫我『那老头』的人比叫我名字的多。」他把碗放下，「你就那么叫。叫得顺口。」"
+        },
+        {
+          "id": "ask_old_soup_sweep",
+          "label": "问他后巷那道扫到一半的印子",
+          "shown_when": {
+            "and": [
+              {
+                "fact": "soup_enough_known"
+              },
+              {
+                "knows": "back_alley_tracks",
+                "kind": "thing"
+              },
+              {
+                "not": {
+                  "fact": "sweep_known"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "now": "sweep_known"
+            },
+            {
+              "learn": "old_soup_sweeps",
+              "kind": "thing"
+            }
+          ],
+          "text": "他没有马上说话，先把碗转了半圈，缺口转到另一边。「巷子是我扫的。」他说，「扫到一半，后门开了，有人从里头出来。三个人，两副担子。」他停了一下，「我就把扫帚收了。有些东西，看见一半就够了——看见全了，就得说；说了，就得有人问我怎么知道的。」他抬起眼，「你看见我扫到哪儿了？」\n你说：扫到仓门口就断了。\n他点点头，「那你就知道到哪儿为止。」"
+        },
+        {
+          "id": "ask_old_soup_rain",
+          "label": "问他雨停了会不会还来",
+          "shown_when": {
+            "and": [
+              {
+                "fact": "rain_stopped"
+              },
+              {
+                "not": {
+                  "fact": "old_soup_rain_known"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "now": "old_soup_rain_known"
+            }
+          ],
+          "text": "「来。」他把碟子往自己那边挪了挪，「雨停了，路上人多了，我这碗汤就贵了。」他想了想，「也不一定。人多了，韩嫂的鱼就好买，汤反而更厚。」他笑了一下，笑得很少，「你看，我这把年纪，还是天天在算这个。」"
+        },
+        {
+          "id": "ask_old_soup_winter",
+          "label": "问他有一年冬天那碗汤",
+          "shown_when": {
+            "and": [
+              {
+                "fact": "dou_old_man_known"
+              },
+              {
+                "not": {
+                  "fact": "old_winter_told"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "now": "old_winter_told"
+            }
+          ],
+          "text": "他把碗转了半圈，缺口转到另一边才开口。\n「记性。」他说，「就一碗。」\n他看着门口，看了一会儿，「那年冷。她坐在门槛上挑豆子，手是青的。我端过去，她问多少钱，我说不要钱——她就不接。」他停了一下，「后来我说，那就赊着。」"
+        },
+        {
+          "id": "ask_old_soup_paid",
+          "label": "问他那碗汤的账",
+          "shown_when": {
+            "and": [
+              {
+                "fact": "old_soup_paid"
+              },
+              {
+                "not": {
+                  "fact": "old_soup_paid_told"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "now": "old_soup_paid_told"
+            }
+          ],
+          "text": "他把碗转了半圈，缺口转到另一边，没有喝。\n「还了。」他说，「一枚铜板。」\n他抬眼看你，看了很久，「那就不欠了。」\n他把碗推远了一点，「不欠，我就不来了。」"
+        },
+        {
+          "id": "look_old_soup_again_rain",
+          "label": "再看他一会儿",
+          "shown_when": {
+            "not": {
+              "fact": "rain_stopped"
+            }
+          },
+          "text": "他把碗端起来，没喝，转了半圈，又转回来——缺口转到你自己这一边，他就不凑过去。檐水在门外滴，滴得慢。他用拇指在碗沿上抹了一下，抹掉一点汤渍。",
+          "changes": []
+        },
+        {
+          "id": "look_old_soup_again_dry",
+          "label": "再看他一会儿",
+          "shown_when": {
+            "fact": "rain_stopped"
+          },
+          "text": "门外的水汽散了，他坐得直了点。碗里的汤还是那么多——他喝一口，转半圈，隔一会儿再喝一口。袖口那个线头松了，他捏了捏，没剪。",
+          "changes": []
+        }
+      ]
+    },
+    {
+      "id": "menu:a_gui",
+      "block": "char:a_gui",
+      "options": [
+        {
+          "id": "gui_eyes",
+          "label": "看他眼前这几样",
+          "menu": "menu:gui_eyes",
+          "options": [
+            {
+              "id": "look_a_gui",
+              "label": "打量他",
+              "shown_when": {
+                "not": {
+                  "knows": "appearance:char:a_gui",
+                  "kind": "thing"
+                }
+              },
+              "changes": [
+                {
+                  "learn": "appearance:char:a_gui",
+                  "kind": "thing"
+                }
+              ],
+              "text": "二十七八，个子不高，肩上的衣裳磨出两条深色的带痕，是背绳勒的。他吃面吃得很快，吃完把碗往桌角一推，手在裤子上擦两下。脚边放着一根背绳，绳头打着结。"
+            },
+            {
+              "id": "ask_a_gui_load",
+              "label": "问他门口那堆东西是什么",
+              "shown_when": {
+                "and": [
+                  {
+                    "fact": "gui_work_known"
+                  },
+                  {
+                    "not": {
+                      "fact": "gui_load_known"
+                    }
+                  }
+                ]
+              },
+              "changes": [
+                {
+                  "now": "gui_load_known"
+                }
+              ],
+              "text": "「箍桶铺的木片，三捆。」他往门里抬了抬下巴，「吃完饭就得背过去。放在门口，我吃饭的时候眼睛得一直盯着——这条街上，顺手的人不多，可有。」他笑了一下，「你要是肯在门口站一会儿，我就能吃完这碗面。」"
+            },
+            {
+              "id": "watch_a_gui_load",
+              "label": "在门口替他看着那三捆木片",
+              "shown_when": {
+                "and": [
+                  {
+                    "fact": "gui_load_known"
+                  },
+                  {
+                    "not": {
+                      "fact": "gui_load_watched"
+                    }
+                  }
+                ]
+              },
+              "changes": [
+                {
+                  "now": "gui_load_watched"
+                }
+              ],
+              "text": "你站在门口。三捆木片拿麻绳捆着，最外层的木片被雨打湿了边。他吃完出来，先数了数，才把背绳穿过去。「没少。」他说，把绳子在肩上绕了两圈，「去年这条街上丢过一捆。后来那个人来吃饭，我看着他吃，吃完了才跟他说：你拿的那捆，是我这一天。他把木片抱回来了。」"
+            },
+            {
+              "id": "chat_a_gui",
+              "label": "闲聊：他脚边那根背绳",
+              "shown_when": {
+                "not": {
+                  "knows": "gui_rope",
+                  "kind": "thing"
+                }
+              },
+              "changes": [
+                {
+                  "learn": "gui_rope",
+                  "kind": "thing"
+                }
+              ],
+              "text": "「这根是自己搓的。」他把绳子拎起来给你看，绳股粗细不匀，「买的贵，还滑。自己搓的糙，勒肩膀，可勒得住。」他指着绳上一个结，「这个结叫死扣，东西滑下来的时候一拉就紧。我师傅教我的，他说背东西的人，命都在这根绳上。」"
+            },
+            {
+              "id": "look_a_gui_again",
+              "label": "再看他一会儿",
+              "shown_when": {
+                "not": {
+                  "fact": "salt_weighed"
+                }
+              },
+              "text": "他把面吃完了，碗推到桌角，手在裤子上擦了两下。背绳还在脚边，绳头那个死扣朝上。他没急着走，坐着看门口。",
+              "changes": []
+            }
+          ],
+          "shown_when": {
+            "or": [
+              {
+                "not": {
+                  "knows": "appearance:char:a_gui",
+                  "kind": "thing"
+                }
+              },
+              {
+                "and": [
+                  {
+                    "fact": "gui_work_known"
+                  },
+                  {
+                    "not": {
+                      "fact": "gui_load_known"
+                    }
+                  }
+                ]
+              },
+              {
+                "and": [
+                  {
+                    "fact": "gui_load_known"
+                  },
+                  {
+                    "not": {
+                      "fact": "gui_load_watched"
+                    }
+                  }
+                ]
+              },
+              {
+                "not": {
+                  "knows": "gui_rope",
+                  "kind": "thing"
+                }
+              },
+              {
+                "not": {
+                  "fact": "salt_weighed"
+                }
+              }
+            ]
+          }
+        },
+        {
+          "id": "gui_work",
+          "label": "问他的活计",
+          "menu": "menu:gui_work",
+          "options": [
+            {
+              "id": "ask_a_gui_work",
+              "label": "问他一天跑几趟",
+              "shown_when": {
+                "not": {
+                  "fact": "gui_work_known"
+                }
+              },
+              "changes": [
+                {
+                  "now": "gui_work_known"
+                }
+              ],
+              "text": "「六趟。」他抹了下嘴，「一趟四文。比挑担的多两文——背上的东西比筐子沉，还得上台阶。」他拍了拍胸口，「上台阶最伤。挑担的走平路，我们走仓门口那三级石阶。」"
+            },
+            {
+              "id": "ask_a_gui_salt",
+              "label": "问他今年的面贵不贵",
+              "shown_when": {
+                "and": [
+                  {
+                    "or": [
+                      {
+                        "fact": "salt_weighed"
+                      },
+                      {
+                        "fact": "salt_sold_quietly"
+                      },
+                      {
+                        "fact": "salt_dumped"
+                      },
+                      {
+                        "fact": "salt_hauled_away"
+                      },
+                      {
+                        "fact": "salt_seized"
+                      }
+                    ]
+                  },
+                  {
+                    "not": {
+                      "fact": "gui_price_known"
+                    }
+                  }
+                ]
+              },
+              "changes": [
+                {
+                  "now": "gui_price_known"
+                }
+              ],
+              "text": "「面没涨。」他把碗里剩下的一点汤喝干净，「咸鱼少了两片。她不说，我也不问。」他把碗放稳，「我一天四文的饭钱，涨一文就得少吃一顿。她要真涨了，我只能不来——可我不来，她的灶也得开着。」"
+            },
+            {
+              "id": "ask_gui_tax",
+              "label": "问他面涨了还来不来",
+              "shown_when": {
+                "and": [
+                  {
+                    "fact": "regent_sealed"
+                  },
+                  {
+                    "not": {
+                      "fact": "gui_tax_known"
+                    }
+                  }
+                ]
+              },
+              "changes": [
+                {
+                  "now": "gui_tax_known"
+                }
+              ],
+              "text": "「不来了。」他把碗推远了一点，「两块一顿，一天两顿，四块。我一天挣二十四文，还要养两个。」他低头看了看那碗面，「今天这碗我还是吃了。明天开始，我带干粮，蹲在墙根吃。」他顿了顿，「你别跟她说是我说的。她要是知道我不来了，会给我留一碗——留一碗，她就少卖一碗。」"
+            },
+            {
+              "id": "ask_a_gui_others",
+              "label": "问他同坐一桌的那两个是谁",
+              "shown_when": {
+                "not": {
+                  "fact": "gui_others_known"
+                }
+              },
+              "changes": [
+                {
+                  "now": "gui_others_known"
+                }
+              ],
+              "text": "「拨汤那个叫小六，刚从西关下来，一个人，没成家。」他往那边抬了抬下巴，「横筷子的叫大顺，有老婆，两个孩子，住在水门那边。」他把碗转了半圈，「我们仨不是一伙的，就是天天在这个时辰撞上。撞上一年，也就算一桌了。」"
+            },
+            {
+              "id": "ask_gui_work_again",
+              "label": "再问他背的活儿",
+              "shown_when": {
+                "not": {
+                  "fact": "salt_weighed"
+                }
+              },
+              "text": "「今天六趟。」他抹了下嘴，「三趟在仓门口，三趟往上头。上台阶的时候绳要往肩上挪半寸，不挪就磨破了。」他把背绳拎起来给你看绳股，「你看这儿，磨得发亮。」",
+              "changes": []
+            }
+          ],
+          "shown_when": {
+            "or": [
+              {
+                "not": {
+                  "fact": "gui_work_known"
+                }
+              },
+              {
+                "and": [
+                  {
+                    "or": [
+                      {
+                        "fact": "salt_weighed"
+                      },
+                      {
+                        "fact": "salt_sold_quietly"
+                      },
+                      {
+                        "fact": "salt_dumped"
+                      },
+                      {
+                        "fact": "salt_hauled_away"
+                      },
+                      {
+                        "fact": "salt_seized"
+                      }
+                    ]
+                  },
+                  {
+                    "not": {
+                      "fact": "gui_price_known"
+                    }
+                  }
+                ]
+              },
+              {
+                "and": [
+                  {
+                    "fact": "regent_sealed"
+                  },
+                  {
+                    "not": {
+                      "fact": "gui_tax_known"
+                    }
+                  }
+                ]
+              },
+              {
+                "not": {
+                  "fact": "gui_others_known"
+                }
+              },
+              {
+                "not": {
+                  "fact": "salt_weighed"
+                }
+              }
+            ]
+          }
+        },
+        {
+          "id": "gui_hard",
+          "label": "跟他说几句要紧的",
+          "menu": "menu:gui_hard",
+          "options": [
+            {
+              "id": "ask_gui_bottom",
+              "label": "跟他说：晚上锅底那层不要钱",
+              "shown_when": {
+                "and": [
+                  {
+                    "fact": "soup_bottom_known"
+                  },
+                  {
+                    "not": {
+                      "fact": "gui_bottom_told"
+                    }
+                  }
+                ]
+              },
+              "changes": [
+                {
+                  "now": "gui_bottom_told"
+                }
+              ],
+              "text": "他愣了一下，然后摇头：「我不去。」他把背绳收起来，「去了就是让人看见我端那一层。我这一天四块出不起，可我还没到要端锅底。」他把绳子绕好，站起来，「不过——」他停了一下，「大顺家那两个孩子，可以去。他俩不知道这是锅底。」"
+            },
+            {
+              "id": "tell_gui_kids",
+              "label": "跟他说：昨晚两个孩子来端了锅底那碗",
+              "shown_when": {
+                "and": [
+                  {
+                    "fact": "kids_took_the_bottom"
+                  },
+                  {
+                    "not": {
+                      "fact": "gui_kids_told"
+                    }
+                  }
+                ]
+              },
+              "changes": [
+                {
+                  "now": "gui_kids_told"
+                },
+                {
+                  "learn": "gui_took_the_blame",
+                  "kind": "thing"
+                }
+              ],
+              "text": "他先问：「几碗？」你答两碗。他低头把背绳从肩上拿下来，绕了两圈，「两碗就是两个孩子都去了。大的牵着小的，她知道怎么走。」他把绳子收好，抬眼看你，「这话是我放出去的。他要是问起来，你就说是我说的——不是你说的。」"
+            },
+            {
+              "id": "ask_gui_liu",
+              "label": "问他小六去哪儿了",
+              "shown_when": {
+                "and": [
+                  {
+                    "fact": "liu_goes"
+                  },
+                  {
+                    "not": {
+                      "fact": "gui_liu_told"
+                    }
+                  }
+                ]
+              },
+              "changes": [
+                {
+                  "now": "gui_liu_told"
+                }
+              ],
+              "text": "「走了。」他把背绳从肩上拿下来，绕了两圈，「他把绳子留给我了。人走了，绳子留在这儿。」他掂了掂那根绳，「他说上头有活。上头当然有活，活从来不少。少的是腰。」"
+            },
+            {
+              "id": "ask_gui_liu_message",
+              "label": "把官道上那句话带给他",
+              "shown_when": {
+                "and": [
+                  {
+                    "fact": "liu_message_taken"
+                  },
+                  {
+                    "not": {
+                      "fact": "gui_message_delivered"
+                    }
+                  }
+                ]
+              },
+              "changes": [
+                {
+                  "now": "gui_message_delivered"
+                }
+              ],
+              "text": "「绳子不是白留的。」他重复了一遍，把手里那根绳抬起来看了看。「这话我记得。」他没有多说，低头把绳子在手上绕了三圈，「他要是在上头站住了，明年捎个字下来；站不住，就别捎。」他抬起头，「他说别等——我等着。」"
+            },
+            {
+              "id": "ask_gui_overheard",
+              "label": "跟他说：刚才那些我都听见了",
+              "shown_when": {
+                "and": [
+                  {
+                    "knows": "table_talk",
+                    "kind": "thing"
+                  },
+                  {
+                    "not": {
+                      "fact": "gui_overheard_told"
+                    }
+                  }
+                ]
+              },
+              "changes": [
+                {
+                  "now": "gui_overheard_told"
+                }
+              ],
+              "text": "他把碗往前推了推，笑了一下，笑得很短。\n「听见就听见了。」他说，「我们在这儿说话，从来不怕人听。怕的是有人记住——记住了，往后就成了话柄。」\n他压低声音，「你要是记住，就记一句：这四十天里，饭铺的汤没涨过价。这一句是真的。」"
+            }
+          ],
+          "shown_when": {
+            "or": [
+              {
+                "and": [
+                  {
+                    "fact": "soup_bottom_known"
+                  },
+                  {
+                    "not": {
+                      "fact": "gui_bottom_told"
+                    }
+                  }
+                ]
+              },
+              {
+                "and": [
+                  {
+                    "fact": "kids_took_the_bottom"
+                  },
+                  {
+                    "not": {
+                      "fact": "gui_kids_told"
+                    }
+                  }
+                ]
+              },
+              {
+                "and": [
+                  {
+                    "fact": "liu_goes"
+                  },
+                  {
+                    "not": {
+                      "fact": "gui_liu_told"
+                    }
+                  }
+                ]
+              },
+              {
+                "and": [
+                  {
+                    "fact": "liu_message_taken"
+                  },
+                  {
+                    "not": {
+                      "fact": "gui_message_delivered"
+                    }
+                  }
+                ]
+              },
+              {
+                "and": [
+                  {
+                    "knows": "table_talk",
+                    "kind": "thing"
+                  },
+                  {
+                    "not": {
+                      "fact": "gui_overheard_told"
+                    }
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "menu:xiao_liu",
+      "block": "char:xiao_liu",
+      "options": [
+        {
+          "id": "look_xiao_liu",
+          "label": "打量他",
+          "shown_when": {
+            "not": {
+              "knows": "appearance:char:xiao_liu",
+              "kind": "thing"
+            }
+          },
+          "changes": [
+            {
+              "learn": "appearance:char:xiao_liu",
+              "kind": "thing"
+            }
+          ],
+          "text": "比阿贵瘦，也年轻些，下巴上还没长出硬胡。衣裳是从上往下传的那种：肩膀处补过，补丁的颜色比别处新。他吃面的时候两只手都扶着碗，像怕碗跑了。"
+        },
+        {
+          "id": "ask_xiao_liu_west",
+          "label": "问他西关上头什么样",
+          "shown_when": {
+            "not": {
+              "fact": "xiao_liu_west_known"
+            }
+          },
+          "changes": [
+            {
+              "now": "xiao_liu_west_known"
+            }
+          ],
+          "text": "「石头。」他先说了一个字，想了想又添，「过了那块碑，再往西就没有好路了。木板车走两天，轮子坏三回。上头的风比城里硬。」他把碗扶了扶，「我在那儿背了半年石头，腰就坏了。背石头的人腰一坏，就只能下来。」"
+        },
+        {
+          "id": "ask_xiao_liu_toll",
+          "label": "问他下来的时候关口收不收钱",
+          "shown_when": {
+            "and": [
+              {
+                "fact": "xiao_liu_west_known"
+              },
+              {
+                "fact": "west_toll_stands"
+              },
+              {
+                "not": {
+                  "fact": "xiao_liu_toll_known"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "now": "xiao_liu_toll_known"
+            }
+          ],
+          "text": "「收。」他答得很快，「两文。我下来的时候身上只有两文，全给了关口。」他把筷子放下，「那天排队的人里有个婆娘，抱着孩子，身上一文也没有。关口的人让她等着。我看着她等，等了半个时辰，后来不知道怎么样了——我先走了。我只有两文。」"
+        },
+        {
+          "id": "buy_xiao_liu_bowl",
+          "label": "给他添一碗（一枚铜板）",
+          "shown_when": {
+            "not": {
+              "fact": "xiao_liu_bowl_bought"
+            }
+          },
+          "needs": {
+            "compare": "coins",
+            "of": "player",
+            "op": ">=",
+            "to": 1
+          },
+          "reason": "添一碗要一枚铜板，你手上没有。",
+          "changes": [
+            {
+              "add": "coins",
+              "of": "player",
+              "by": -1
+            },
+            {
+              "now": "xiao_liu_bowl_bought"
+            }
+          ],
+          "text": "你把铜板放在灶台上，指了指靠里那桌。掌勺的没问，添了一碗端过去。小六先看你，再看碗，最后低下头吃，吃得比刚才慢。吃完他把碗推到桌角，站起来，走过来，「我没什么能给你的。」他想了想，「西边的事你要问什么，问我。我在上头背了半年石头。」"
+        },
+        {
+          "id": "ask_liu_go_west",
+          "label": "问他腰这样了，还回不回西边",
+          "shown_when": {
+            "and": [
+              {
+                "fact": "xiao_liu_west_known"
+              },
+              {
+                "not": {
+                  "fact": "liu_asked_plan"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "now": "liu_asked_plan"
+            }
+          ],
+          "text": "他把碗放下，两只手还扶着。「想过。」他说得很慢，「上头一天挣得比这儿多。可我这条腰，我自己知道——再背半年，我就得躺着下来。」他抬眼看你，「你说呢？我没问过别人。」"
+        },
+        {
+          "id": "advise_liu_stay",
+          "label": "跟他说：留下，这行当还能背两年",
+          "shown_when": {
+            "and": [
+              {
+                "fact": "liu_asked_plan"
+              },
+              {
+                "not": {
+                  "or": [
+                    {
+                      "fact": "liu_stays"
+                    },
+                    {
+                      "fact": "liu_goes"
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "now": "liu_stays"
+            }
+          ],
+          "text": "他点点头，像早就在等这句话。「我也这么想。」他把碗端起来，「这儿一顿饭两块，上头一顿饭四块。可我在这儿躺下的时候，有人在旁边。」他喝了一口汤，「你说话像我哥。他也这么说。」"
+        },
+        {
+          "id": "advise_liu_go",
+          "label": "跟他说：趁腰还没完全坏，回上头去",
+          "shown_when": {
+            "and": [
+              {
+                "fact": "liu_asked_plan"
+              },
+              {
+                "not": {
+                  "or": [
+                    {
+                      "fact": "liu_stays"
+                    },
+                    {
+                      "fact": "liu_goes"
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "now": "liu_goes"
+            },
+            {
+              "move": "char:xiao_liu",
+              "to": "loc:road_north"
+            }
+          ],
+          "text": "他愣了一会儿，忽然站起来，把碗往桌角一推。「对。」他说，「我自己也知道该走，就是没人说过。」他把椅子推回桌下，走到门口又回头，「我在上头背石头的时候，最怕的不是腰坏。是坏了以后没人告诉我该下来。」他推开门，雨立刻落到他身上，「我走啦。」"
+        },
+        {
+          "id": "look_liu_road",
+          "label": "在官道上打量他",
+          "shown_when": {
+            "and": [
+              {
+                "present": "char:xiao_liu",
+                "at": "loc:road_north"
+              },
+              {
+                "not": {
+                  "knows": "liu_road_seen",
+                  "kind": "thing"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "learn": "liu_road_seen",
+              "kind": "thing"
+            }
+          ],
+          "text": "他站在路边，肩上没有担子，只背着一个小包袱。他把包袱换到另一边肩上，像还没习惯肩上没有绳子。路往西去，走一段就上坡。"
+        },
+        {
+          "id": "ask_liu_road_message",
+          "label": "问他有没有话要带给饭铺里的人",
+          "shown_when": {
+            "and": [
+              {
+                "present": "char:xiao_liu",
+                "at": "loc:road_north"
+              },
+              {
+                "not": {
+                  "fact": "liu_message_taken"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "now": "liu_message_taken"
+            }
+          ],
+          "text": "他想了很久。「你跟他们说——」他停了一下，「算了。你只说一句：绳子不是白留的。他会懂。」他把包袱又换了个肩，「我要是能站住，明年这个时候，我从上头捎个字下来。站不住就算了，别等。」"
+        },
+        {
+          "id": "ask_liu_road_folk",
+          "label": "问他路上那些人靠什么活",
+          "shown_when": {
+            "and": [
+              {
+                "knows": "road_folk",
+                "kind": "thing"
+              },
+              {
+                "not": {
+                  "fact": "liu_road_folk_told"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "now": "liu_road_folk_told"
+            }
+          ],
+          "text": "「看谁肯让你跟一段。」他说，「挑担的跟挑担的，赶车的跟赶车的。跟错了，半路让你下场。」\n他把碗里的汤喝干净，把碗倒扣在桌上，「我头一回上路，跟错了一队人。走了两天，他们把我身上那件褂子换了去，说是一样的换一样的。」他笑了一下，「是挺一样的。」"
+        },
+        {
+          "id": "look_xiao_liu_again_eating",
+          "label": "再看他一会儿",
+          "shown_when": {
+            "not": {
+              "fact": "liu_goes"
+            }
+          },
+          "text": "碗里的面见了底，他把碗端起来喝汤，喝到一半停下，从袖口摸出一小块饼，掰碎了泡进去。饼是硬的，泡了好一会儿才软。他吃得慢，一只手始终扶着碗。",
+          "changes": []
+        },
+        {
+          "id": "look_xiao_liu_again_gone",
+          "label": "看看他坐过的那张桌子",
+          "shown_when": {
+            "fact": "liu_goes"
+          },
+          "text": "那张桌子空着，碗推到桌角，筷子横在碗上。椅子没推回去，还朝门口那边偏着。伙计过来收，收了碗，抹了桌子，椅子留了一会儿才推回去。",
+          "changes": []
+        }
+      ]
+    },
+    {
+      "id": "menu:da_shun",
+      "block": "char:da_shun",
+      "options": [
+        {
+          "id": "look_da_shun",
+          "label": "打量他",
+          "shown_when": {
+            "not": {
+              "knows": "appearance:char:da_shun",
+              "kind": "thing"
+            }
+          },
+          "changes": [
+            {
+              "learn": "appearance:char:da_shun",
+              "kind": "thing"
+            }
+          ],
+          "text": "三十出头，比阿贵壮，脖子后头一层薄汗。他吃得比谁都快，吃完也不走，就坐在那儿看别人吃。腰上系着一根旧布带，带子上挂着一把家门钥匙，钥匙磨得只剩下一个豁口。"
+        },
+        {
+          "id": "ask_da_shun_family",
+          "label": "问他家里几口人",
+          "shown_when": {
+            "not": {
+              "fact": "da_shun_family_known"
+            }
+          },
+          "changes": [
+            {
+              "now": "da_shun_family_known"
+            }
+          ],
+          "text": "「四口。我在外头吃，她们在家吃。」他把碗往远处推了推，「水门底下那两间，一间住人，一间堆柴。潮，可我一年一块钱租得起。」他顿了一下，「大的叫石头，六岁。小的还没名——她娘说等养活了再起。」他把钥匙在指头上绕了一圈，「孩子小，潮就潮吧。等他们大了再想办法。」"
+        },
+        {
+          "id": "ask_da_shun_work",
+          "label": "问他怎么开始背货的",
+          "shown_when": {
+            "and": [
+              {
+                "fact": "da_shun_family_known"
+              },
+              {
+                "not": {
+                  "fact": "da_shun_work_known"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "now": "da_shun_work_known"
+            }
+          ],
+          "text": "「以前在码头上扛。」他伸手比了比，「水门一关，船就不来了，码头就散了。背货是阿贵带我进来的。」他指了指靠里那桌，「他先来的，我后来的。这行当不看年纪，看腰。」"
+        },
+        {
+          "id": "ask_da_shun_kids",
+          "label": "跟他说：晚上锅底那层不要钱，孩子可以去",
+          "shown_when": {
+            "and": [
+              {
+                "fact": "gui_bottom_told"
+              },
+              {
+                "not": {
+                  "fact": "da_shun_kids_told"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "now": "da_shun_kids_told"
+            }
+          ],
+          "text": "他先没说话，把钥匙在指头上绕了一圈。「不去。」他说，「孩子去了，人家就认得了。认得以后，我在这儿吃饭就更不像话。」他把碗推回来，又推远，「……不过你说得对，锅里那层本来就倒掉。」他站起来，「我让他们天黑以后去，我在门外等着。」"
+        },
+        {
+          "id": "ask_da_shun_flooded",
+          "label": "问他水门那边淹了没有",
+          "shown_when": {
+            "and": [
+              {
+                "fact": "rooms_flooded"
+              },
+              {
+                "not": {
+                  "fact": "da_shun_flood_told"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "now": "da_shun_flood_told"
+            }
+          ],
+          "text": "「漫进来了。」他把碗推远了一点，「柴先浮起来，撞在灶台上，一根一根捞出来晾着。家什全挪高了。」他伸手比了一下高度，「石头把一只碗端到床上，没洒。」\n他停了一下，「晒不干的柴，就买。买不起，就烧劈开的桌腿。这种事我做过一回，不丢人。」"
+        },
+        {
+          "id": "ask_da_shun_dam",
+          "label": "问他门口那两排沙袋",
+          "shown_when": {
+            "and": [
+              {
+                "fact": "water_rose"
+              },
+              {
+                "not": {
+                  "fact": "rooms_flooded"
+                }
+              },
+              {
+                "not": {
+                  "fact": "da_shun_dam_told"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "now": "da_shun_dam_told"
+            }
+          ],
+          "text": "「水到门槛就停了。」他说，「沙袋是隔壁几家一起垒的，垒到半夜。我出了两趟力气，她们出了三袋米。」他把钥匙在指头上绕了一圈，「水门底下住着的人，涨水的时候反倒是一处。」"
+        },
+        {
+          "id": "look_da_shun_again_dry",
+          "label": "再看他一会儿",
+          "shown_when": {
+            "not": {
+              "fact": "water_rose"
+            }
+          },
+          "text": "他把那把豁了口的钥匙从布带上解下来，搁在桌面上转，转到豁口朝上就按住。碗里还剩半碗，汤面上结了一层薄的。他不喝，只看。",
+          "changes": []
+        },
+        {
+          "id": "look_da_shun_again_wet",
+          "label": "再看他一会儿",
+          "shown_when": {
+            "fact": "water_rose"
+          },
+          "text": "钥匙还挂在布带上，他没解。吃完他把碗端起来，对着亮处看碗底那圈，看了很久——像是想认出这碗是哪一只。灶台上的柴堆矮了一截，劈开的桌腿在边上摞着。",
+          "changes": []
+        }
+      ]
+    }
+  ],
+  "blocks": [
+    {
+      "id": "loc:eatery",
+      "kind": "place",
+      "owner": "a4",
+      "title": "南仓饭铺：汤里的盐和邻桌的话"
+    },
+    {
+      "id": "char:han_sao",
+      "kind": "character",
+      "owner": "a4",
+      "title": "韩嫂：盐贵的时候人人都尝得出来"
+    },
+    {
+      "id": "char:old_soup",
+      "kind": "character",
+      "owner": "a4",
+      "title": "只要一碗汤的老头：看见一半就够了"
+    },
+    {
+      "id": "char:a_gui",
+      "kind": "character",
+      "owner": "a4",
+      "title": "脚夫阿贵：一天六趟，一趟四文"
+    },
+    {
+      "id": "char:xiao_liu",
+      "kind": "character",
+      "owner": "a4",
+      "title": "小六：从上头下来的那个人"
+    },
+    {
+      "id": "char:da_shun",
+      "kind": "character",
+      "owner": "a4",
+      "title": "大顺：水门那边两个孩子"
+    }
+  ],
+  "events": [
+    {
+      "id": "a4_old_man_stops_coming",
+      "character": "char:old_soup",
+      "at": 26,
+      "every": 24,
+      "block": "char:old_soup",
+      "if": {
+        "and": [
+          {
+            "fact": "old_soup_paid"
+          },
+          {
+            "not": {
+              "fact": "old_soup_gone"
+            }
+          },
+          {
+            "present": "player",
+            "at": "loc:eatery"
+          }
+        ]
+      },
+      "text_at": "loc:eatery",
+      "text": "第二天晌午，靠墙那张桌子空着。\n碗还摆在桌上，碟子压在碗口上，豆子一颗没动。韩嫂过去看了一眼，没有收。\n「他说了。」她说，「不来了。」",
+      "then": [
+        {
+          "now": "old_soup_gone"
+        },
+        {
+          "move": "char:old_soup",
+          "to": "loc:road_north"
+        }
+      ]
+    }
+  ]
+}

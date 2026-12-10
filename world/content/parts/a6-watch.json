@@ -1,0 +1,5544 @@
+{
+  "owner": "a6",
+  "blocks": [
+    {
+      "id": "branch:night_watch",
+      "kind": "branch",
+      "owner": "a6",
+      "title": "值夜簿上那个名字：夜里从厨房门进堡",
+      "closures": [
+        {
+          "id": "kept",
+          "fact": "watch_name_kept"
+        },
+        {
+          "id": "told",
+          "fact": "watch_name_told_luoen"
+        },
+        {
+          "id": "sold",
+          "fact": "watch_name_sold"
+        },
+        {
+          "id": "struck",
+          "fact": "watch_name_struck"
+        },
+        {
+          "id": "left",
+          "fact": "watch_name_left"
+        }
+      ]
+    },
+    {
+      "id": "loc:castle_backyard",
+      "kind": "place",
+      "owner": "a6",
+      "title": "银冠堡·堡后（柴院与厨房门）"
+    },
+    {
+      "id": "loc:castle_kitchen",
+      "kind": "place",
+      "owner": "a6",
+      "title": "银冠堡·厨房：四十天不断火的那口锅"
+    },
+    {
+      "id": "loc:castle_watch",
+      "kind": "place",
+      "owner": "a6",
+      "title": "银冠堡·值夜室：翻倒的空印盒"
+    },
+    {
+      "id": "loc:castle_stable",
+      "kind": "place",
+      "owner": "a6",
+      "title": "银冠堡·马厩：一只太大的皮手套"
+    },
+    {
+      "id": "char:ji",
+      "kind": "character",
+      "owner": "a6",
+      "title": "厨娘蓟：那锅没人吃的汤"
+    },
+    {
+      "id": "char:wei_qi",
+      "kind": "character",
+      "owner": "a6",
+      "title": "老值夜韦七：替死人签了十一年到"
+    },
+    {
+      "id": "char:bei_en",
+      "kind": "character",
+      "owner": "a6",
+      "title": "马夫贝恩：蓝线系着的钱袋"
+    }
+  ],
+  "places": [
+    {
+      "id": "loc:castle_backyard",
+      "name": "银冠堡·堡后",
+      "area": "银冠堡·堡后",
+      "menu": "menu:castle_backyard",
+      "block": "loc:castle_backyard"
+    },
+    {
+      "id": "loc:castle_kitchen",
+      "name": "银冠堡·厨房",
+      "area": "银冠堡·后廊",
+      "menu": "menu:castle_kitchen",
+      "block": "loc:castle_kitchen",
+      "goLabel": "去银冠堡·厨房（蓟在那儿）"
+    },
+    {
+      "id": "loc:castle_watch",
+      "name": "银冠堡·值夜室",
+      "area": "银冠堡·后廊",
+      "menu": "menu:castle_watch",
+      "block": "loc:castle_watch"
+    },
+    {
+      "id": "loc:castle_stable",
+      "name": "银冠堡·马厩",
+      "area": "银冠堡·后廊",
+      "menu": "menu:castle_stable",
+      "block": "loc:castle_stable",
+      "goLabel": "去银冠堡·马厩（贝恩在那儿）"
+    }
+  ],
+  "ways": [
+    {
+      "from": "loc:castle_gate",
+      "to": "loc:castle_backyard",
+      "dir": "in",
+      "how": "walk",
+      "length": 1,
+      "label": "绕到堡后去",
+      "text": "你绕过外庭的台阶，沿墙根往堡后走。这边的石头缝里长着草，鞋子踩上去有泥。转过墙角，先看见一堆盖着油布的柴，再看见墙根三只接雨的桶，后墙上一盏灯罩糊了纸的灯。灯旁边有一扇小铁门，门轴亮得像一道线。"
+    },
+    {
+      "from": "loc:castle_backyard",
+      "to": "loc:castle_gate",
+      "dir": "out",
+      "how": "walk",
+      "length": 1,
+      "label": "绕回外庭",
+      "text": "你沿墙根绕回外庭。台阶底下的兵还站在那里，谁也没看你。"
+    },
+    {
+      "from": "loc:castle_backyard",
+      "to": "loc:castle_kitchen",
+      "dir": "in",
+      "how": "walk",
+      "length": 1,
+      "label": "从厨房的小铁门进去",
+      "shown_when": {
+        "fact": "night_back_waited"
+      },
+      "text": "小铁门比看上去轻，一推就开，门轴上那层油把声音吃掉了。灶膛里的火压着，锅盖半掩，热气一层一层往上走。长桌上搁着一只盖了布的托盘，一个中年女人背对着门站着，袖子上沾着面粉。"
+    },
+    {
+      "from": "loc:castle_kitchen",
+      "to": "loc:castle_backyard",
+      "dir": "out",
+      "how": "walk",
+      "length": 1,
+      "label": "从厨房门出去",
+      "text": "你从厨房门出去。堡后的灯还亮着，雨落进桶里，一下一下。"
+    },
+    {
+      "from": "loc:castle_kitchen",
+      "to": "loc:castle_stair",
+      "dir": "up",
+      "how": "action",
+      "length": 1,
+      "label": "从后楼梯上去"
+    }
+  ],
+  "entities": [
+    {
+      "id": "char:ji",
+      "name": "厨娘蓟",
+      "at": "loc:castle_kitchen",
+      "menu": "menu:ji",
+      "block": "char:ji",
+      "traits": [
+        "cook"
+      ],
+      "goLabel": "去找蓟这个人"
+    },
+    {
+      "id": "char:wei_qi",
+      "name": "老值夜韦七",
+      "at": "loc:castle_watch",
+      "menu": "menu:wei_qi",
+      "block": "char:wei_qi",
+      "traits": [
+        "night_watch"
+      ]
+    },
+    {
+      "id": "char:bei_en",
+      "name": "马夫贝恩",
+      "at": "loc:castle_stable",
+      "menu": "menu:bei_en",
+      "block": "char:bei_en",
+      "traits": [
+        "stablehand"
+      ],
+      "goLabel": "去找贝恩这个人"
+    },
+    {
+      "id": "item:watch_book",
+      "name": "值夜簿",
+      "at": "loc:castle_watch",
+      "menu": "menu:watch_book",
+      "block": "loc:castle_watch",
+      "openLabel": "翻一翻挂在钉子上的簿子"
+    }
+  ],
+  "menus": [
+    {
+      "id": "menu:castle_backyard",
+      "block": "loc:castle_backyard",
+      "options": [
+        {
+          "id": "see_backyard",
+          "label": "看看这个院子",
+          "shown_when": {
+            "and": [
+              {
+                "not": {
+                  "fact": "backyard_seen"
+                }
+              },
+              {
+                "not": {
+                  "fact": "rain_stopped"
+                }
+              },
+              {
+                "not": {
+                  "fact": "regent_sealed"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "now": "backyard_seen"
+            }
+          ],
+          "text": "柴堆上盖着油布，油布上积了一汪水，正一点一点往下滴。墙根摆着三只接雨的桶，最满的那只已经往外淌。后墙上一盏灯，灯罩糊了纸，光只够照亮自己脚下一小块。厨房那扇小铁门就在灯旁边，门轴刚上过油，油没干，亮得像一道线。"
+        },
+        {
+          "id": "listen_kitchen_song",
+          "label": "听厨房里那个唱歌的",
+          "shown_when": {
+            "not": {
+              "fact": "kitchen_song_heard"
+            }
+          },
+          "changes": [
+            {
+              "now": "kitchen_song_heard"
+            }
+          ],
+          "text": "门里有人唱两句，停下来，过一会儿又接上。调子听着像哄孩子的那种，词听不清。唱到一半，有人把什么东西放回灶上，铁碰铁，响了一声，歌声就断了。"
+        },
+        {
+          "id": "see_backyard_from_kitchen",
+          "label": "从厨房门口往回看院子",
+          "shown_when": {
+            "and": [
+              {
+                "fact": "kitchen_seen"
+              },
+              {
+                "fact": "castle_inside_by_night"
+              },
+              {
+                "not": {
+                  "fact": "backyard_from_kitchen_seen"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "now": "backyard_from_kitchen_seen"
+            }
+          ],
+          "text": "小铁门开着，热气从你背后出来，往前扑了半步就散。\n从这一头往回看，院子比从外头看要宽——因为你把墙根那排接雨的桶看成了排，而不是三只。柴堆在最里头，油布上是那汪水，还在一点一点往下滴，滴声隔了这么远，反而清楚了。\n后墙那盏灯从这头看只照得亮墙，照不到地。地上那一片是黑的。\n——你在厨房里觉得这院子小，站到门口就知道它不小；你在院子里觉得这院子深，往厨房里退一步就知道它也不深。这两样都对，只是看的站的地方不一样。"
+        },
+        {
+          "id": "wait_until_empty",
+          "label": "缩到柴堆后面，等到堡后没人",
+          "shown_when": {
+            "not": {
+              "fact": "night_back_waited"
+            }
+          },
+          "changes": [
+            {
+              "now": "night_back_waited"
+            }
+          ],
+          "text": "你把身子往下缩了缩，靠着柴堆。堡后的灯先熄了一盏，又熄一盏。唱歌的人停了。有人在里面把锅盖放下，声音很闷。等到最后一点水声也没有了，那扇小铁门还留着一条缝——白天它是关严的。"
+        },
+        {
+          "id": "listen_in_the_dark",
+          "label": "在黑里再站一会儿",
+          "shown_when": {
+            "fact": "night_back_waited"
+          },
+          "changes": [
+            {
+              "now": "backyard_dark_stood"
+            }
+          ],
+          "text": "檐上的水一滴一滴落进桶里，隔一会儿响一下，像是有人在很远的地方数数。堡里没有别的声音。你想不出这座堡里还有哪一处像这里，安静得像已经没人住了。"
+        },
+        {
+          "id": "see_backyard_dry",
+          "label": "看看这个院子",
+          "shown_when": {
+            "and": [
+              {
+                "not": {
+                  "fact": "backyard_seen"
+                }
+              },
+              {
+                "fact": "rain_stopped"
+              },
+              {
+                "not": {
+                  "fact": "regent_sealed"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "now": "backyard_seen"
+            }
+          ],
+          "text": "柴堆上的油布掀开了一角，柴正一块块往外搬着晾。墙根那三只桶不再滴水，桶壁上留着一圈一圈的印子，最深的那道快到桶口。后墙上一盏灯，灯罩上的纸干脆了，边缘卷起来。厨房那扇小铁门就在灯旁边，门轴上那层油已经干成一条黑线。"
+        },
+        {
+          "id": "see_backyard_regent",
+          "label": "看看这个院子",
+          "shown_when": {
+            "and": [
+              {
+                "not": {
+                  "fact": "backyard_seen"
+                }
+              },
+              {
+                "not": {
+                  "fact": "rain_stopped"
+                }
+              },
+              {
+                "fact": "regent_sealed"
+              }
+            ]
+          },
+          "changes": [
+            {
+              "now": "backyard_seen"
+            }
+          ],
+          "text": "柴堆上盖着油布，压油布的那几块石头换成了砖——砖是新砖，边上还带着砌墙时的灰。墙根那三只接雨的桶只剩两只，空出来的位置上搁着一只新的，铁的，比旧的高出一截。\n后墙那一盏灯换成了两盏：一盏照脚下，一盏朝院子中间照。厨房那扇小铁门旁边的墙上钉了一块木牌，字是新漆的，漆味还没散尽：「非当值者不得入内」。\n门轴上那层油没了，换成一道细细的划痕，像是有人反复拿什么东西试过它锁没锁。"
+        },
+        {
+          "id": "see_backyard_dry_regent",
+          "label": "看这个院子",
+          "shown_when": {
+            "and": [
+              {
+                "not": {
+                  "fact": "backyard_seen"
+                }
+              },
+              {
+                "fact": "rain_stopped"
+              },
+              {
+                "fact": "regent_sealed"
+              }
+            ]
+          },
+          "changes": [
+            {
+              "now": "backyard_seen"
+            }
+          ],
+          "text": "柴堆上的油布掀着，柴晒得发白。压油布的那几块石头换成了砖，新砖，边上还带着砌墙的灰。墙根那三只接雨的桶只剩两只，空出来的地方搁着一只新的，铁的，比旧的高出一截。\n后墙的灯换成两盏。厨房那扇小铁门旁边钉了一块木牌，字是新漆的：「非当值者不得入内」。\n门轴上那层油没了，换成一道细细的划痕。地上是干的，那道划痕在干地上显得比在湿的时候深。"
+        },
+        {
+          "id": "knock_three_times",
+          "label": "在厨房后头敲三下",
+          "shown_when": {
+            "and": [
+              {
+                "fact": "watch_name_sold"
+              },
+              {
+                "not": {
+                  "fact": "fed_by_ji"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "now": "fed_by_ji"
+            },
+            {
+              "add": "trust",
+              "of": "char:ji",
+              "by": 1
+            },
+            {
+              "give": "item:bread",
+              "to": "player"
+            }
+          ],
+          "text": "你照着数敲了三下。门里先是一声勺子搁下的响，然后是门槛，再然后是门闩。「谁？」里面问。你说不出名字，只说了一句「韦七说这儿有热的」。门开了一条缝，蓟把半块面包和一只碗从缝里递出来，碗里是汤。「进来坐。」她说，「站着吃凉的伤胃。」"
+        },
+        {
+          "id": "look_at_the_lamp_on_the_wall",
+          "label": "看墙上那盏灯",
+          "shown_when": {
+            "and": [
+              {
+                "fact": "backyard_seen"
+              },
+              {
+                "not": {
+                  "fact": "backyard_lamp_seen"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "now": "backyard_lamp_seen"
+            }
+          ],
+          "text": "纸糊的，糊得厚，边上糊歪了。\n「谁糊的？」你问。\n「不知道。」韦七后来跟你说过，「我只知道它一直亮着。」\n他停了停，「这灯不用添油。有人添。」"
+        },
+        {
+          "id": "ask_who_fills_the_lamp",
+          "label": "问韦七：那盏灯谁添的油",
+          "shown_when": {
+            "and": [
+              {
+                "fact": "backyard_lamp_seen"
+              },
+              {
+                "not": {
+                  "fact": "lamp_oil_said"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "now": "lamp_oil_said"
+            }
+          ],
+          "text": "「那盏灯，」他说，「添油的是门房。」\n他停了停。\n「门房添了二十年。」他说，「后来他不添了。」\n「而他走了以后，灯还亮。」\n「我没问。」他说，「我不问这种事。」"
+        },
+        {
+          "id": "ask_why_not_fill_the_lamp",
+          "label": "问他：门房为什么不再添油",
+          "shown_when": {
+            "and": [
+              {
+                "fact": "lamp_oil_said"
+              },
+              {
+                "not": {
+                  "fact": "why_not_fill_said"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "now": "why_not_fill_said"
+            }
+          ],
+          "text": "「他添了二十年，不添了。」他说。\n「为什么？」你问。\n「不知道。」他说，「我只知道，后来那油就不够亮了。」\n他停了停。\n「而灯还亮着。」他说，「不是他添的。」"
+        },
+        {
+          "id": "use_the_rain_water",
+          "label": "俯身舀一瓢桶里的水",
+          "shown_when": {
+            "and": [
+              {
+                "fact": "backyard_seen"
+              },
+              {
+                "not": {
+                  "fact": "rain_water_used"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "now": "rain_water_used"
+            }
+          ],
+          "text": "水面上浮着一层灰，瓢撇开才舀得上来。\n「这水浇菜。」她说，「不喝。」\n「为什么？」你问。\n「檐上的水，经过瓦。」她说，「瓦上有鸟。」\n她停了停。「浇菜行。人喝，宁可去河上挑。」"
+        },
+        {
+          "id": "ask_who_fetches_the_water",
+          "label": "问她：河上的水谁挑",
+          "shown_when": {
+            "and": [
+              {
+                "fact": "rain_water_used"
+              },
+              {
+                "not": {
+                  "fact": "water_carrier_said"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "now": "water_carrier_said"
+            }
+          ],
+          "text": "「从前是我挑。」她说。\n「一天两趟，一趟小半个时辰。」\n「后来马厩那位说，他挑。」\n她停了停。\n「他挑了三年。」她说，「有一年他病了，我接着挑。」\n「现在他挑。我烧。」"
+        },
+        {
+          "id": "ask_where_the_doorman_is",
+          "label": "问韦七：门房呢",
+          "shown_when": {
+            "and": [
+              {
+                "fact": "why_not_fill_said"
+              },
+              {
+                "not": {
+                  "fact": "doorman_gone_said"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "now": "doorman_gone_said"
+            }
+          ],
+          "text": "「门房。」他说。\n「他不在。」\n他把手从灯上收回来。\n「从前他在门房里，一坐一夜。」他说，「后来他不坐了。」\n「门房那间屋子还锁着，钥匙挂在门框上。」\n他停了停。\n「钥匙没人取。」"
+        },
+        {
+          "id": "open_the_doorman_room",
+          "label": "用门框上那把钥匙开门房那间",
+          "shown_when": {
+            "and": [
+              {
+                "fact": "doorman_gone_said"
+              },
+              {
+                "not": {
+                  "fact": "doorman_room_opened"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "now": "doorman_room_opened"
+            }
+          ],
+          "text": "你把钥匙摘下来，插进锁孔。\n锁里没有响声——也上过油。\n门开了。\n屋里一张床，一张桌，桌上摆着一副碗筷。\n碗里是干的。\n「他走以前，还摆了一副。」韦七后来跟你说。"
+        },
+        {
+          "id": "look_at_the_bowl_and_chopsticks",
+          "label": "看那副碗筷",
+          "shown_when": {
+            "and": [
+              {
+                "fact": "doorman_room_opened"
+              },
+              {
+                "not": {
+                  "fact": "chopsticks_seen"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "now": "chopsticks_seen"
+            }
+          ],
+          "text": "那副碗筷，你没碰。\n筷子搁在碗沿上，一头搭在碗外。\n「他不吃。」韦七后来跟你说。\n「碗摆着，筷子摆着。」\n「他不吃。」他说，「可他一夜一夜那么摆着。」"
+        },
+        {
+          "id": "look_at_the_nails_on_the_wall",
+          "label": "看墙上那排钉子",
+          "shown_when": {
+            "and": [
+              {
+                "fact": "doorman_room_opened"
+              },
+              {
+                "not": {
+                  "fact": "nails_seen"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "now": "nails_seen"
+            }
+          ],
+          "text": "墙上钉着一排钉子——六七个，空的。\n最左边那个还挂着一串东西：\n一根绳，一把小刀，一块磨石。\n「那是他的。」韦七后来跟你说。\n「他走的时候只带了钥匙。」\n「别的东西，全在墙上。」"
+        },
+        {
+          "id": "look_at_the_three_things",
+          "label": "细看那三样东西",
+          "shown_when": {
+            "and": [
+              {
+                "fact": "nails_seen"
+              },
+              {
+                "not": {
+                  "fact": "three_things_seen"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "now": "three_things_seen"
+            }
+          ],
+          "text": "你伸手碰了一下那串东西。\n绳子是根旧麻绳，打过三个结——每个结都不一样。\n小刀的木柄磨得发亮，刀背上有几道细槽。\n磨石薄得像一片瓦，边上是圆的。\n「绳子打结，是记数的。」韦七后来跟你说。\n「刀和磨石，是修锁的。」"
+        }
+      ]
+    },
+    {
+      "id": "menu:castle_kitchen",
+      "block": "loc:castle_kitchen",
+      "options": [
+        {
+          "id": "see_kitchen",
+          "label": "看这间厨房",
+          "shown_when": {
+            "and": [
+              {
+                "not": {
+                  "fact": "kitchen_seen"
+                }
+              },
+              {
+                "not": {
+                  "fact": "rain_stopped"
+                }
+              },
+              {
+                "not": {
+                  "fact": "regent_sealed"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "now": "kitchen_seen"
+            }
+          ],
+          "text": "灶膛里的火压着，锅盖半掩，热气一层一层往上走，撞到房梁就散了。长桌上摆着两只碗，一只扣着，一只空着。靠门的地方搁着一只木托盘，上面盖着布。墙上挂着一排铜勺，从大到小排过去。一个中年女人背对着门，袖子挽到手肘。左胳膊上沾着面粉，右胳膊是干净的。"
+        },
+        {
+          "id": "look_tray",
+          "label": "掀开托盘上的布看一眼",
+          "shown_when": {
+            "not": {
+              "fact": "tray_looked"
+            }
+          },
+          "changes": [
+            {
+              "now": "tray_looked"
+            }
+          ],
+          "text": "布底下是一碗汤、两片面包、一小碟盐。汤面上结了一层薄皮，是热过又凉、凉了又热的那种结法。面包是软的——这厨房里最不缺的就是热和耐心。你把布重新掖好，掖得和刚才一样。"
+        },
+        {
+          "id": "climb_back_stairs",
+          "label": "趁没人，从后楼梯上去",
+          "shown_when": {
+            "not": {
+              "fact": "castle_inside_by_night"
+            }
+          },
+          "check": {
+            "attribute": "agility",
+            "difficulty": 8,
+            "bonus": [
+              {
+                "when": {
+                  "fact": "watch_key_taken"
+                },
+                "add": 2
+              },
+              {
+                "when": {
+                  "compare": "trust",
+                  "of": "char:ji",
+                  "op": ">=",
+                  "to": 1
+                },
+                "add": 1
+              }
+            ]
+          },
+          "outcomes": {
+            "success": {
+              "label": "上去了",
+              "changes": [
+                {
+                  "stage": "castle"
+                },
+                {
+                  "now": "castle_inside_by_night"
+                },
+                {
+                  "now": "climbed_back_stairs"
+                },
+                {
+                  "move": "player",
+                  "to": "loc:castle_stair"
+                }
+              ],
+              "text": "后楼梯比你想的窄，一级比一级高。墙上的火把隔很远才插一支，你走在两支之间的时候，脚下的路要自己数。走到上头，门是虚掩的，门缝里透出光。"
+            },
+            "partial": {
+              "label": "上去了，脚下出了一声",
+              "changes": [
+                {
+                  "stage": "castle"
+                },
+                {
+                  "now": "castle_inside_by_night"
+                },
+                {
+                  "now": "climbed_back_stairs"
+                },
+                {
+                  "move": "player",
+                  "to": "loc:castle_stair"
+                },
+                {
+                  "now": "stair_creaked"
+                }
+              ],
+              "text": "你走到楼梯拐角，脚底下有一级是松的，木头往下一沉，响了一声。你停住，等了一会儿。下面没有人问，也没有人跟上来。你接着往上走，走得比刚才慢，每一步都先试一下。"
+            },
+            "failure": {
+              "label": "被看见了",
+              "changes": [
+                {
+                  "now": "caught_on_stairs"
+                }
+              ],
+              "text": "你刚踩上第三级，身后的门开了。蓟站在门口，手里还拿着那只托盘，看了你一会儿，什么也没问，只把门让开了一点，等你下来。「上头这会儿没人醒着。」她说，「你要上去，得挑个有人醒着的时候。」"
+            }
+          }
+        },
+        {
+          "id": "carry_tray_up",
+          "label": "跟蓟说：这趟托盘我替你端上去",
+          "shown_when": {
+            "or": [
+              {
+                "compare": "trust",
+                "of": "char:ji",
+                "op": ">=",
+                "to": 1
+              },
+              {
+                "fact": "ji_tray_known"
+              }
+            ]
+          },
+          "changes": [
+            {
+              "stage": "castle"
+            },
+            {
+              "now": "castle_inside_by_night"
+            },
+            {
+              "now": "tray_carried"
+            },
+            {
+              "move": "player",
+              "to": "loc:castle_stair"
+            }
+          ],
+          "text": "蓟看了你一会儿，把托盘递过来，又收回去，把布重新掖了一遍才给你。「搁在门口那张小几上。」她说，「别往里看。看也看不出来什么。」托盘是温的。你端着它上后楼梯，一级一级，汤没有晃出来。"
+        },
+        {
+          "id": "use_watch_key",
+          "label": "用韦七那把钥匙开后楼梯的门",
+          "shown_when": {
+            "fact": "watch_key_taken"
+          },
+          "changes": [
+            {
+              "stage": "castle"
+            },
+            {
+              "now": "castle_inside_by_night"
+            },
+            {
+              "move": "player",
+              "to": "loc:castle_stair"
+            }
+          ],
+          "text": "钥匙插进去的时候没有一点响——锁里上过油。门开了一条缝，楼上的光漏下来一条，落在你手背上。你把钥匙抽出来，捏在手心里，上了楼。"
+        },
+        {
+          "id": "see_kitchen_dry",
+          "label": "看雨停以后的灶间",
+          "shown_when": {
+            "and": [
+              {
+                "not": {
+                  "fact": "kitchen_seen"
+                }
+              },
+              {
+                "fact": "rain_stopped"
+              },
+              {
+                "not": {
+                  "fact": "regent_sealed"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "now": "kitchen_seen"
+            }
+          ],
+          "text": "窗纸干了，靠窗那面墙上原来洇着的一片水痕淡成一圈边。柴堆不再冒潮气，抓一把是脆的。锅盖半掩着，热气比以前细，直直地往上走，不往横里散。灶膛里的火还是压着——她还是没让它旺起来。"
+        },
+        {
+          "id": "see_the_pot_after",
+          "label": "看灶上那口锅",
+          "shown_when": {
+            "and": [
+              {
+                "fact": "regent_sealed"
+              },
+              {
+                "fact": "kitchen_seen"
+              },
+              {
+                "not": {
+                  "fact": "pot_after_seen"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "now": "pot_after_seen"
+            }
+          ],
+          "text": "灶上那口锅还在。\n火没了。锅底那层黑还在，摸上去是凉的。\n锅盖歪着搁在沿上，盖里积了一点灰。\n新来的人用另一口锅——那口在灶的另一头，锃亮，锅沿上连一点烟灰都没有。\n旧锅被人推到最里头，靠着墙。\n锅底那道缝还在，缝里发灰的东西也还在，抹得平。\n而从今天起，没有人会一年看它一回了。"
+        },
+        {
+          "id": "see_kitchen_regent",
+          "label": "看换主以后的灶间",
+          "shown_when": {
+            "and": [
+              {
+                "not": {
+                  "fact": "kitchen_seen"
+                }
+              },
+              {
+                "not": {
+                  "fact": "rain_stopped"
+                }
+              },
+              {
+                "fact": "regent_sealed"
+              }
+            ]
+          },
+          "changes": [
+            {
+              "now": "kitchen_seen"
+            }
+          ],
+          "text": "灶膛里的火还是压着，可锅换了一口大的，盖子上多了一道铜箍。墙上那排铜勺挪了位置——从大到小还是那样排，只是最末那把不见了，空出来的钩子上挂着一把没开刃的小刀。\n长桌上摆着三只碗，都扣着。靠门那只木托盘还在，布换成新的，四个角都用别针别住了。\n她还是站在灶前，手背在身后，看着那口新锅。你走近了她才说：「新来的那位说，往后一天要烧四锅水，楼上楼下都得喝上。」她顿了顿，「锅是新的，火还是我烧。」"
+        },
+        {
+          "id": "see_kitchen_dry_regent",
+          "label": "看这间厨房",
+          "shown_when": {
+            "and": [
+              {
+                "not": {
+                  "fact": "kitchen_seen"
+                }
+              },
+              {
+                "fact": "rain_stopped"
+              },
+              {
+                "fact": "regent_sealed"
+              }
+            ]
+          },
+          "changes": [
+            {
+              "now": "kitchen_seen"
+            }
+          ],
+          "text": "窗纸干了，透进来的是白的。柴堆不冒潮气，码得比先前齐，靠墙那一头多了三捆新的。\n灶上那口锅还在，火压着。锅边的勺子换了一把，木头的，柄上缠了一圈布条。先前那把铁勺搁在墙钩上，没人动。\n案板上摊着一小把切好的菜，切得比蓟的粗。\n你站在门口，屋里的热气没有往你脸上扑——火是压着的，可这屋子里没有人一直在看着它。"
+        },
+        {
+          "id": "look_at_her_window",
+          "label": "看那扇窗",
+          "shown_when": {
+            "and": [
+              {
+                "fact": "kitchen_seen"
+              },
+              {
+                "not": {
+                  "fact": "her_window_seen"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "now": "her_window_seen"
+            }
+          ],
+          "text": "窗不大，框子上过油，摸上去滑。\n窗台磨掉了一角——是胳膊肘常年搁在上头。\n「二十九年。」她后来才说。\n「我在这窗底下站累了，就把胳膊搁上去。」\n「窗台凉。」她说，「凉的那一下，人醒。」"
+        }
+      ]
+    },
+    {
+      "id": "menu:castle_watch",
+      "block": "loc:castle_watch",
+      "options": [
+        {
+          "id": "see_watch_room_regent",
+          "label": "看这间屋子",
+          "shown_when": {
+            "and": [
+              {
+                "not": {
+                  "fact": "watch_room_seen"
+                }
+              },
+              {
+                "not": {
+                  "fact": "rain_stopped"
+                }
+              },
+              {
+                "fact": "regent_sealed"
+              }
+            ]
+          },
+          "changes": [
+            {
+              "now": "watch_room_seen"
+            }
+          ],
+          "text": "屋子还是这间屋子，东西换了：桌上那只翻倒的旧印盒不见了，换了一只上了漆的；钉子空着，柜子上挂着一把新锁；排班表重抄过一张，字比原来小，名字都是生面孔。一个二十来岁的年轻守卫坐在椅子上打瞌睡，听见门响就直起腰来，手先摸枪，摸到一半才看清是你。\n桌角空着。先前那儿积着一小堆剪下来的灯芯，黑硬的线头，一小截一小截——扫干净了，连印子都没留。"
+        },
+        {
+          "id": "see_watch_room",
+          "label": "看这间屋子",
+          "shown_when": {
+            "and": [
+              {
+                "not": {
+                  "fact": "watch_room_seen"
+                }
+              },
+              {
+                "not": {
+                  "fact": "rain_stopped"
+                }
+              },
+              {
+                "not": {
+                  "fact": "regent_sealed"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "now": "watch_room_seen"
+            }
+          ],
+          "text": "一张桌子，两把椅子，桌上那盏灯是屋里唯一的光。墙上钉着这个月的排班表，往上数第七格被人用指甲划掉了，纸都起了毛。桌角一只印盒翻倒着，盒盖内侧一圈干掉的印泥，红得发黑。钉子上挂着一本簿子，绳子在钉子上绕了两圈，打的是活结，一抽就开。"
+        },
+        {
+          "id": "look_roster",
+          "label": "看墙上那张排班表",
+          "shown_when": {
+            "and": [
+              {
+                "not": {
+                  "fact": "roster_seen"
+                }
+              },
+              {
+                "not": {
+                  "fact": "regent_sealed"
+                }
+              },
+              {
+                "not": {
+                  "fact": "wei_qi_dismissed"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "now": "roster_seen"
+            }
+          ],
+          "text": "一格里一个名字，笔画都很硬。同一行上有两个名字被人用指甲划掉了，划得很用力，纸背都透出痕。这个月剩下的格子几乎全是同一个名字：韦七。他这个月值了十二夜。"
+        },
+        {
+          "id": "look_roster_after_dismissed",
+          "label": "看墙上的排班表",
+          "shown_when": {
+            "and": [
+              {
+                "not": {
+                  "fact": "roster_seen"
+                }
+              },
+              {
+                "not": {
+                  "fact": "regent_sealed"
+                }
+              },
+              {
+                "fact": "wei_qi_dismissed"
+              }
+            ]
+          },
+          "changes": [
+            {
+              "now": "roster_seen"
+            }
+          ],
+          "text": "墙上的表没换。这个月剩下的格子几乎全是同一个名字：韦七。他这个月值了十二夜。\n而最后一格里添了一个新名字，墨色比别的淡，是后填的。\n你数了数日子——那个名字是从韦七不来的那一夜开始的。表上没写为什么，也没在那格上划掉谁。"
+        },
+        {
+          "id": "look_roster_regent",
+          "label": "看墙上那张排班表",
+          "shown_when": {
+            "and": [
+              {
+                "not": {
+                  "fact": "roster_seen"
+                }
+              },
+              {
+                "fact": "regent_sealed"
+              }
+            ]
+          },
+          "changes": [
+            {
+              "now": "roster_seen"
+            }
+          ],
+          "text": "还是那张表，格子里还是那些硬笔画的名字。可这个月的格子被重新抄过一遍——墨色新，字迹不是韦七的。\n「韦七」那三个字不见了。原来他在的那几格换成了一个你看不出是谁的名字，写得很小，挤在一起。\n被人用指甲划掉的那两个名字还在，划痕没动过。新抄的人没去管它们——像是把旧的连划痕一起抄了过来，只是把最上面那一行抹平了。\n纸角上多了一行小字：「本月起夜班由值夜长排定」。没有落款。"
+        },
+        {
+          "id": "look_ink_box",
+          "label": "看桌上那只翻倒的印盒",
+          "shown_when": {
+            "and": [
+              {
+                "not": {
+                  "fact": "regent_sealed"
+                }
+              },
+              {
+                "not": {
+                  "fact": "ink_box_seen"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "now": "ink_box_seen"
+            }
+          ],
+          "text": "盒盖翻在一边，内侧印着一圈月牙形的红，是印泥干在铜上的样子。盒子里是空的，底上垫着一块旧布，布上有一个方形的压痕，压得很深。\n盖子没扣严，一边翘着；压痕底下那层布是展平的，不是随手一塞。"
+        },
+        {
+          "id": "look_ink_box_new",
+          "label": "看桌上那只印盒",
+          "shown_when": {
+            "and": [
+              {
+                "fact": "regent_sealed"
+              },
+              {
+                "not": {
+                  "fact": "ink_box_new_seen"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "now": "ink_box_new_seen"
+            }
+          ],
+          "text": "原来那只旧的不知道被收到哪儿去了，桌上换了一只新的，漆还发亮，印泥是满的。值夜簿也换了新的一本，绳子是新绳。换主以后，这间屋子倒像才刚有人开始用它。"
+        },
+        {
+          "id": "see_watch_room_rain",
+          "label": "看雨停了以后的值夜室",
+          "shown_when": {
+            "and": [
+              {
+                "fact": "rain_stopped"
+              },
+              {
+                "not": {
+                  "fact": "regent_sealed"
+                }
+              },
+              {
+                "not": {
+                  "fact": "watch_rain_seen"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "now": "watch_rain_seen"
+            }
+          ],
+          "text": "窗纸干了，透进来的是白的，不是雨天的灰。桌上那盏灯不用点了。钉子上的簿子翻着晾在桌上——纸受了四十天潮，一页一页都翘着边。墙角多了一只空盆，盆底一层泥，是这些天从屋檐上接水留下来的。"
+        },
+        {
+          "id": "see_watch_room_rain_regent",
+          "label": "看雨停了以后的值夜室",
+          "shown_when": {
+            "and": [
+              {
+                "fact": "rain_stopped"
+              },
+              {
+                "fact": "regent_sealed"
+              },
+              {
+                "not": {
+                  "fact": "watch_rain_regent_seen"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "now": "watch_rain_regent_seen"
+            }
+          ],
+          "text": "窗纸干了，透进来的是白的。桌上那盏灯不用点了——而换主时新上的那只漆盒还摆在原处，盖严着，擦得很亮。\n钉子上的簿子翻着晾在桌上，纸受了四十天潮，一页一页翘着边。而这一回晾的不是原来那本：封皮换了新的，边上压着一行小字，墨还新。\n墙角那只空盆还在，盆底一层泥。旁边多了一把扫帚，靠在墙根，穗子上沾着干了的土——有人扫过这间屋子了。\n窗外天是白的，屋里也亮。只有门轴上那道新划痕，在亮里显得比原来深。"
+        },
+        {
+          "id": "trim_the_wick",
+          "label": "把灯芯剪一剪",
+          "shown_when": {
+            "and": [
+              {
+                "fact": "watch_room_seen"
+              },
+              {
+                "not": {
+                  "fact": "wick_trimmed"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "now": "wick_trimmed"
+            }
+          ],
+          "text": "灯芯上结了一小截，黑硬，像一根烧过的线头。你用桌上那把剪子剪掉它，火一下直起来，屋子亮了一格，墙上那些照不到的地方往里退。\n桌上早积着一小堆剪下来的——黑硬的线头，一小截一小截，是他每天剪的。"
+        },
+        {
+          "id": "stand_in_the_watch_room",
+          "label": "在值夜室里站一会儿",
+          "text": "屋里只有灯。灯照到的地方是桌面、钉子和那本簿子，照不到的地方是墙。坐一会儿，能听见自己耳朵里的响；站久了，灯芯爆一下，你会吓一跳。",
+          "shown_when": {
+            "not": {
+              "fact": "regent_sealed"
+            }
+          }
+        },
+        {
+          "id": "stand_in_the_watch_room_regent",
+          "label": "在值夜室里站一会儿",
+          "shown_when": {
+            "and": [
+              {
+                "fact": "regent_sealed"
+              },
+              {
+                "not": {
+                  "fact": "stood_in_watch_regent"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "now": "stood_in_watch_regent"
+            }
+          ],
+          "text": "屋里只有灯。新换的那只印盒摆得正，灯照上去，漆上有一块亮。\n站久了，灯芯爆一下，你会吓一跳——和先前一样。\n变的是别处：先前那面墙上照不到的地方，现在照得到了，因为柜子挪过。可柜子摆回原处以后，那块地方又暗下去。\n有人在的时候这屋子不像空的；人走了以后，它又像空的。"
+        },
+        {
+          "id": "trace_the_scratched_names",
+          "label": "用指甲顺着那两道划痕描一遍",
+          "shown_when": {
+            "and": [
+              {
+                "fact": "roster_seen"
+              },
+              {
+                "not": {
+                  "fact": "scratches_traced"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "now": "scratches_traced"
+            }
+          ],
+          "text": "划痕是两道，比墨线粗，边缘毛。指甲伸进去的时候能卡住——是先用指甲划，划不破，才换的别的什么东西，或者反复划了很多遍。\n两道痕的间距只有半个指头宽，紧挨着。划的时候这个人没有挪手。\n你把手指拿开，纸上留下一点你自己的压痕，很浅，和那两道比像没划过。"
+        },
+        {
+          "id": "look_at_the_dark",
+          "label": "看天黑",
+          "shown_when": {
+            "and": [
+              {
+                "fact": "watch_room_seen"
+              },
+              {
+                "not": {
+                  "fact": "dark_seen"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "now": "dark_seen"
+            }
+          ],
+          "text": "天快黑的时候，堡里就静了。\n先是狗不叫了，后来是人。\n「白天堡里有人走。」韦七说，「天黑就没了。」\n他停了停。\n「而夜里，就剩这几间屋子有火。」"
+        },
+        {
+          "id": "listen_to_the_cart_going_out",
+          "label": "听后门外的车",
+          "shown_when": {
+            "and": [
+              {
+                "fact": "watch_room_seen"
+              },
+              {
+                "not": {
+                  "fact": "cart_heard_said"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "now": "cart_heard_said"
+            }
+          ],
+          "text": "车出后门，走的是城墙根那条土路。\n「从这一间，看不见。」韦七说。\n他把手拢在灯边。\n「听得见。」\n「车轱辘压在土上，声音不一样。」他说，「空的响，满的不响。」\n他停了停。\n「我这十九年，听见的多，看见的少。」"
+        }
+      ]
+    },
+    {
+      "id": "menu:castle_stable",
+      "block": "loc:castle_stable",
+      "options": [
+        {
+          "id": "see_stable",
+          "label": "看这个马厩",
+          "shown_when": {
+            "and": [
+              {
+                "not": {
+                  "fact": "stable_seen"
+                }
+              },
+              {
+                "not": {
+                  "fact": "rain_stopped"
+                }
+              },
+              {
+                "not": {
+                  "fact": "regent_sealed"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "now": "stable_seen"
+            }
+          ],
+          "text": "槽里的草堆得很高，马却没有几匹，一匹在阴影里嚼草，头也不抬。最里面那一格空着，门开了一半，槽是干净的，草也是新铺的。墙钉上挂着刷子和一块旧布。屋里有马的气味，还有很淡的、干草被潮气压住的味道。"
+        },
+        {
+          "id": "see_stable_dry",
+          "label": "看这个马厩",
+          "shown_when": {
+            "and": [
+              {
+                "not": {
+                  "fact": "stable_seen"
+                }
+              },
+              {
+                "fact": "rain_stopped"
+              },
+              {
+                "not": {
+                  "fact": "regent_sealed"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "now": "stable_seen"
+            }
+          ],
+          "text": "槽里的草堆得很高，马却没有几匹，一匹在阴影里嚼草。最里面那一格空着，门开了一半，槽是干净的，草也是新铺的。\n屋里的气味变了：马的气味还在，那层「干草被潮气压住」的味道没了——草是干的，抓一把簌簌地响，没有先前那种闷。\n棚顶那处漏不滴了。底下那一片地还是深色，可踩上去是硬的。"
+        },
+        {
+          "id": "look_empty_stall",
+          "label": "看那格空着的马厩",
+          "shown_when": {
+            "not": {
+              "fact": "empty_stall_seen"
+            }
+          },
+          "changes": [
+            {
+              "now": "empty_stall_seen"
+            }
+          ],
+          "text": "槽里铺着新草，可这草是干透了的，不像别处那样潮。门闩上有一道细细的磨痕，是常年开着又关上留下的。这一格不是没马，是马被牵走了，而且牵走以后还有人每天来换草。"
+        },
+        {
+          "id": "smooth_the_latch",
+          "label": "伸手把那道磨痕摸一遍",
+          "shown_when": {
+            "and": [
+              {
+                "fact": "empty_stall_seen"
+              },
+              {
+                "not": {
+                  "fact": "latch_felt"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "now": "latch_felt"
+            }
+          ],
+          "text": "磨痕在最吃力的地方最深，两头浅——门闩不是来回蹭出来的，是每回都从那一处起手。闩是铁的，摸着不凉，被手带得有点温。\n你把手拿开，那道痕还在，比边上亮一点。"
+        },
+        {
+          "id": "a10_board",
+          "label": "看槽边那块木牌",
+          "shown_when": {
+            "not": {
+              "knows": "granary_stable",
+              "kind": "thing"
+            }
+          },
+          "changes": [
+            {
+              "learn": "granary_stable",
+              "kind": "thing"
+            }
+          ],
+          "text": "槽边钉着一块小木牌，粉笔写的「有」，描过不止一遍，新粉压着旧粉。牌子底下钉着这格的账：每月草料照记，一笔没断。"
+        },
+        {
+          "id": "a10_board_after",
+          "label": "看槽边那块木牌",
+          "shown_when": {
+            "and": [
+              {
+                "knows": "granary_stable",
+                "kind": "thing"
+              },
+              {
+                "fact": "granary_exposed"
+              }
+            ]
+          },
+          "text": "木牌被摘了，钉子上挂着一小截粉笔。牌子底下那个钉眼还是新的——摘的时候没费什么劲。这格的账停在上个月。"
+        },
+        {
+          "id": "stand_in_the_stable",
+          "label": "在槽边站一会儿",
+          "text": "马在吃草，吃得很慢，嚼两下停一下。草料的水汽从槽里升上来，落回草上。棚顶有一处漏，水滴在同一个地方，间隔很长——长到你以为不滴了，它又滴一下。",
+          "shown_when": {
+            "and": [
+              {
+                "not": {
+                  "fact": "rain_stopped"
+                }
+              },
+              {
+                "not": {
+                  "fact": "regent_sealed"
+                }
+              }
+            ]
+          }
+        },
+        {
+          "id": "see_stable_regent",
+          "label": "看这个马厩",
+          "shown_when": {
+            "and": [
+              {
+                "not": {
+                  "fact": "stable_seen"
+                }
+              },
+              {
+                "not": {
+                  "fact": "rain_stopped"
+                }
+              },
+              {
+                "fact": "regent_sealed"
+              }
+            ]
+          },
+          "changes": [
+            {
+              "now": "stable_seen"
+            }
+          ],
+          "text": "槽里的草换过一遍，草色比先前新。最里面那一格也不再空着——一匹小马站在里头，个头还不到槽沿，见人进来不躲，只把头低下去，又抬起来。那一格的草是湿的，别的格都不是。"
+        },
+        {
+          "id": "see_stable_dry_regent",
+          "label": "看这个马厩",
+          "shown_when": {
+            "and": [
+              {
+                "not": {
+                  "fact": "stable_seen"
+                }
+              },
+              {
+                "fact": "rain_stopped"
+              },
+              {
+                "fact": "regent_sealed"
+              }
+            ]
+          },
+          "changes": [
+            {
+              "now": "stable_seen"
+            }
+          ],
+          "text": "槽里的草换过一遍，草色比先前新。最里面那一格不再空着——一匹小马站在里头，个头还不到槽沿，见人进来不躲，只把头低下去，又抬起来。\n那一格的草是湿的，别的格都不是。\n棚顶那处漏补过了，一块新瓦。雨停以后地面上那一片深色还在，只是不再扩了——它不长了，慢慢会干成一块印。小马就站在那块印边上。"
+        },
+        {
+          "id": "stand_in_the_stable_regent",
+          "label": "在槽边站一会儿",
+          "shown_when": {
+            "and": [
+              {
+                "fact": "regent_sealed"
+              },
+              {
+                "not": {
+                  "fact": "rain_stopped"
+                }
+              }
+            ]
+          },
+          "text": "小马吃两口，就抬头看你一眼。栏杆是新换的，木头还是白的，被它啃过的地方已经起了毛。风从门口进来，把槽里的草吹得动了一动，它又低头去。"
+        },
+        {
+          "id": "stand_in_the_stable_dry_regent",
+          "label": "在这匹马厩里站一会儿",
+          "shown_when": {
+            "and": [
+              {
+                "fact": "regent_sealed"
+              },
+              {
+                "fact": "rain_stopped"
+              }
+            ]
+          },
+          "changes": [],
+          "text": "小马吃两口，抬头看你一眼。栏杆是新换的，木头还白。\n地上没有水痕了——先前棚顶那处漏，换主以后补过，补丁是一块新瓦，比周围的深。补得不算仔细，边上留着指甲缝宽的一道没封严。\n风从门口进来，干的风，把槽里的草吹得动一动。它低头去。\n你站在那儿，听见的只有它嚼草的声音。四十天里这声音一直有，只是那时候还混着滴水的响。"
+        },
+        {
+          "id": "stand_in_the_stable_dry",
+          "label": "在槽边站一会儿",
+          "shown_when": {
+            "and": [
+              {
+                "fact": "rain_stopped"
+              },
+              {
+                "not": {
+                  "fact": "regent_sealed"
+                }
+              }
+            ]
+          },
+          "text": "马在吃草，吃得很慢。槽里的草没有水汽往上走了，抓一把是干的。棚顶那处漏不滴了，底下那一片地还留着一块深色的圆印，边上已经干出硬壳。"
+        }
+      ]
+    },
+    {
+      "id": "menu:watch_book",
+      "block": "loc:castle_watch",
+      "options": [
+        {
+          "id": "read_book",
+          "label": "翻开值夜簿",
+          "shown_when": {
+            "and": [
+              {
+                "and": [
+                  {
+                    "not": {
+                      "fact": "watch_book_seen"
+                    }
+                  },
+                  {
+                    "not": {
+                      "fact": "asked_luoen_name"
+                    }
+                  }
+                ]
+              },
+              {
+                "not": {
+                  "fact": "regent_sealed"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "now": "watch_book_seen"
+            }
+          ],
+          "text": "每一页是一夜，纸上分行，写着这一夜当值的人。往回翻，一页上的名字越来越少：早几年七八个，后来四五个，最近这些天只剩一个——韦七。翻到月初那一页，上头有两行。第二行的墨比别处深，写的时候手压得重，名字是「阿洛」。往后这一个月的每一页，这个名字再没出现过。"
+        },
+        {
+          "id": "read_book_luoen",
+          "label": "翻开值夜簿",
+          "shown_when": {
+            "and": [
+              {
+                "and": [
+                  {
+                    "not": {
+                      "fact": "watch_book_seen"
+                    }
+                  },
+                  {
+                    "fact": "asked_luoen_name"
+                  }
+                ]
+              },
+              {
+                "not": {
+                  "fact": "regent_sealed"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "now": "watch_book_seen"
+            },
+            {
+              "now": "watch_name_known"
+            }
+          ],
+          "text": "每一页是一夜，写着这一夜当值的人。往回翻，名字一页比一页少，最近这些天只剩韦七一个。翻到月初那一页，上头有两行。第二行是「阿洛」——洛恩说过他爹叫这个名字，说过他上个月在这本簿子上看见过它。这一行不是旧字：墨色是新的，手压得重，写完墨还没干透，纸就合上了。"
+        },
+        {
+          "id": "count_the_pages",
+          "label": "数一数这一页上有几个名字",
+          "shown_when": {
+            "and": [
+              {
+                "fact": "watch_book_seen"
+              },
+              {
+                "not": {
+                  "fact": "regent_sealed"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "now": "book_pages_counted"
+            }
+          ],
+          "text": "月初那一页上头两行，往下一天一天翻，就只剩韦七。你数了数，这个月他值了十二夜。最后空着的格子里，还留着上一个人笔尖点出来的墨点——写字的人在那儿停过，又跳过去了。"
+        },
+        {
+          "id": "read_rain_page",
+          "label": "翻到雨停那天那一页",
+          "shown_when": {
+            "and": [
+              {
+                "fact": "rain_stopped"
+              },
+              {
+                "fact": "watch_book_seen"
+              },
+              {
+                "not": {
+                  "fact": "rain_page_seen"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "now": "rain_page_seen"
+            }
+          ],
+          "text": "那一页只写了一行：夜里当值，韦七。下面还有一行小字，写的是时辰。再往下是空的。雨停的那一夜和别的一夜没有分别——他照旧写了一行，写完把笔搁回筒里，就再没写别的。"
+        },
+        {
+          "id": "read_book_regent",
+          "label": "翻新换的值夜簿",
+          "shown_when": {
+            "and": [
+              {
+                "fact": "regent_sealed"
+              },
+              {
+                "not": {
+                  "fact": "regent_book_seen"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "now": "regent_book_seen"
+            }
+          ],
+          "text": "新簿子的纸是硬的，还没被潮气泡软。前面的页几乎全是空的；这个月只填了头几夜，名字是一个你不认识的年轻守卫，一个名字填一整页。旧簿子和上面那些字——包括月初那一行——都不在了，柜子上了锁，锁是新的。"
+        },
+        {
+          "id": "read_book_again_luoen",
+          "label": "翻回月初那一页再看一眼",
+          "shown_when": {
+            "and": [
+              {
+                "fact": "watch_book_seen"
+              },
+              {
+                "fact": "asked_luoen_name"
+              },
+              {
+                "not": {
+                  "fact": "watch_name_known"
+                }
+              },
+              {
+                "not": {
+                  "fact": "regent_sealed"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "now": "watch_name_known"
+            }
+          ],
+          "text": "你翻回月初那一页。那一行还在，墨比别处深。洛恩说过他爹叫这个名字——刚才你只当是个陌生的名字，这会儿才落到底：这是洛恩他爹，十一年前就没了的人，这个月还在簿子上签了一次到。"
+        },
+        {
+          "id": "turn_to_the_last_page",
+          "label": "往后一直翻到最后",
+          "shown_when": {
+            "and": [
+              {
+                "fact": "watch_book_seen"
+              },
+              {
+                "not": {
+                  "fact": "last_page_seen"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "now": "last_page_seen"
+            }
+          ],
+          "text": "你一页一页往后翻。名字越来越稀，纸越来越硬——后面的页几乎没被翻过。\n翻到最后，是一张空白的表格，格子画好了，一个字没写。有人在这张表的最上头用很轻的笔写了一个日期，墨已经黄透了。\n再往后就没有了。这本簿子还没写完。"
+        },
+        {
+          "id": "turn_the_book_over",
+          "label": "把簿子翻过来，看封底",
+          "shown_when": {
+            "and": [
+              {
+                "fact": "watch_book_seen"
+              },
+              {
+                "not": {
+                  "fact": "book_back_seen"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "now": "book_back_seen"
+            }
+          ],
+          "text": "封底上有一道折痕，斜的，从右上角一直压到左下角。\n折痕里有一行极淡的铅笔印，擦过，没擦干净。\n凑近看，是两个数字，前面一个被擦掉了一半。\n「这不是我写的。」韦七后来只说了一句。"
+        },
+        {
+          "id": "ask_about_the_pencil_marks",
+          "label": "问韦七：封底那行字",
+          "shown_when": {
+            "and": [
+              {
+                "fact": "book_back_seen"
+              },
+              {
+                "not": {
+                  "fact": "pencil_said"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "now": "pencil_said"
+            }
+          ],
+          "text": "「铅笔。」他说，「不是墨。」\n「墨擦不掉。铅笔能擦。」\n他把簿子合上，压在桌上。\n「写那行字的人，想的是【以后能擦掉】。」他说，\n「而写簿子的人，想的是【一直留着】。」\n他停了停。「两回事。」"
+        },
+        {
+          "id": "ask_about_the_half_number",
+          "label": "问他：那半行数字是什么",
+          "shown_when": {
+            "and": [
+              {
+                "fact": "pencil_said"
+              },
+              {
+                "not": {
+                  "fact": "half_number_said"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "now": "half_number_said"
+            }
+          ],
+          "text": "「那不是月钱。」他说。\n「月钱的数我记在纸上，不记在簿子背面。」\n他把灯挪近了些。\n「那是什么，我不知道。」他说，「而我不问。」\n过了一会儿。\n「可我把它擦了。」他说，「擦了一半，就停了。」\n「剩的那一半，留给别人看。」"
+        }
+      ]
+    },
+    {
+      "id": "menu:ji",
+      "block": "char:ji",
+      "options": [
+        {
+          "id": "look_ji",
+          "label": "打量她",
+          "shown_when": {
+            "not": {
+              "knows": "appearance:char:ji",
+              "kind": "thing"
+            }
+          },
+          "changes": [
+            {
+              "learn": "appearance:char:ji",
+              "kind": "thing"
+            }
+          ],
+          "text": "五十出头，头发用一根布条扎在脑后，袖子挽到手肘。手背上有一道烫出来的旧疤，颜色比别处浅，像一层蜡。她做活的时候不说话，说话的时候不看你——不是躲，是手上停不下来。"
+        },
+        {
+          "id": "look_ji_again",
+          "label": "再看她一眼",
+          "shown_when": {
+            "knows": "appearance:char:ji",
+            "kind": "thing"
+          },
+          "text": "她一直在动，所以看第二遍看到的东西不一样：围裙带子在腰后打了个活结，尾端垂着，磨得发毛；右手腕内侧有一小块颜色更浅，像常年在袖口里被护着，晒不到。\n她抬头：「看什么。」不是问句，手里没停。"
+        },
+        {
+          "id": "ask_soup",
+          "label": "问她那锅汤是给谁做的",
+          "shown_when": {
+            "not": {
+              "fact": "ji_soup_known"
+            }
+          },
+          "changes": [
+            {
+              "now": "ji_soup_known"
+            }
+          ],
+          "text": "「四十天了。」她把勺子从锅里提起来，看了看，又放回去，「头几天照三顿做，后来两顿，现在一天就这一锅。柴还没干透，火压不旺，一锅要烧一个多时辰。」她用袖子擦了一下额头，面粉抹开一道，「工钱照发。发工钱的人也没说什么，我总不能自己把这锅撤了。」"
+        },
+        {
+          "id": "ask_about_the_pot",
+          "label": "问她：这口锅用了多久",
+          "shown_when": {
+            "not": {
+              "fact": "ji_pot_said"
+            }
+          },
+          "changes": [
+            {
+              "now": "ji_pot_said"
+            }
+          ],
+          "text": "她掀开锅盖，指着锅底。\n「看见这道没。」她说。锅底上有一条细缝，缝里填着一种发灰的东西，抹得平。\n「裂过。」她说，「我来这儿第七年。」\n「那天早上添水，水从底下渗，一滴一滴。」她说，「我就知道裂了。」\n「管事的说换一口。我说不用。」\n「我拿铁末子和着米汤，一点一点填进去，填了三天。」她说，「填完了烧一锅水，试。」\n「那三天我没烧别的。」她说，「这屋里的人吃了三天冷食。」\n「没人说什么。」她说，「他们都吃了。」\n「这口锅现在比新的好用。」她说，「新锅薄，火一旺就变色。这一口，火多大它都这样。」\n「那道缝到现在没再裂过。」她说。\n「三十年了。」她说，「我一年看它一回，就在它跟前站一会儿。」\n「看什么呢。」她自己接了一句，「什么也不看。就是站一会儿。」"
+        },
+        {
+          "id": "ask_tray",
+          "label": "问她端下来的汤为什么总是满的",
+          "shown_when": {
+            "or": [
+              {
+                "fact": "ji_soup_known"
+              },
+              {
+                "fact": "ji_tray_up_seen"
+              }
+            ]
+          },
+          "changes": [
+            {
+              "now": "ji_tray_known"
+            }
+          ],
+          "text": "她把布掀开一角，又赶紧盖上，像怕汤凉得更快。「门口那张小几，我闭着眼也摸得到。」她用指腹在碗沿一道缺口上蹭了蹭，「端上去，搁下，退出来。过一会儿我再去收，布一掀，汤还是满的，勺子都没挪窝。」她想了想，「这活儿本来是三个人的。现在我做。端上去的也是我，端下来的也是我。」"
+        },
+        {
+          "id": "help_firewood",
+          "label": "帮她把柴劈细一点",
+          "shown_when": {
+            "not": {
+              "fact": "firewood_cut"
+            }
+          },
+          "check": {
+            "attribute": "strength",
+            "difficulty": 8
+          },
+          "outcomes": {
+            "success": {
+              "label": "劈好了",
+              "changes": [
+                {
+                  "now": "firewood_cut"
+                },
+                {
+                  "add": "trust",
+                  "of": "char:ji",
+                  "by": 1
+                }
+              ],
+              "text": "柴是湿的，刀下去不出声，得多压一下才裂。你劈了半堆，手心里起了热。蓟没过来看，只是把你劈好的那堆挪到灶边，挪的时候说了一句：「你比我想的有劲。」"
+            },
+            "partial": {
+              "label": "劈了一些，虎口蹭破了",
+              "changes": [
+                {
+                  "now": "firewood_cut"
+                },
+                {
+                  "now": "hand_skinned"
+                },
+                {
+                  "add": "trust",
+                  "of": "char:ji",
+                  "by": 1
+                }
+              ],
+              "text": "柴上有节，你使了蛮劲，刀一滑，虎口蹭掉一层皮。血没出来，只是烫。蓟看见了，从灶边拿了块干净布扔给你：「湿柴挑细的劈。粗的留给男人——留给有劲又不怕疼的。」"
+            },
+            "failure": {
+              "label": "刀卡在柴里",
+              "changes": [
+                {
+                  "now": "firewood_stuck"
+                }
+              ],
+              "text": "刀卡在一截带节的柴里，拔了两下没拔动，反而更紧。蓟走过来，一只手扶着柴，一只手把刀往上一提，就出来了。她把刀接过去，什么也没说，回灶边去了。"
+            }
+          }
+        },
+        {
+          "id": "ask_watchman",
+          "label": "问她值夜室那个老头",
+          "shown_when": {
+            "and": [
+              {
+                "fact": "watch_book_seen"
+              },
+              {
+                "not": {
+                  "fact": "ji_weiqi_known"
+                }
+              },
+              {
+                "not": {
+                  "fact": "wei_qi_dismissed"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "now": "ji_weiqi_known"
+            }
+          ],
+          "text": "她停下手里的活。「韦七啊。」她说，「我进门那年他就在了。每夜来端一碗，站在门边上吃，吃完把碗搁在水缸沿上就走。」她把锅盖盖上，「那本簿子我不看。我不识字。可我知道他夜里写字的时候，手是抖的。端碗倒稳。」"
+        },
+        {
+          "id": "ask_shop_phrase",
+          "label": "跟她说：值夜室那个老头不肯开口",
+          "shown_when": {
+            "and": [
+              {
+                "fact": "wei_qi_closed"
+              },
+              {
+                "not": {
+                  "fact": "shop_phrase_learned"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "now": "shop_phrase_learned"
+            }
+          ],
+          "text": "她把抹布搭在锅沿上，想了很久。「你跟他说：城西那间铺子。」她说完自己愣了一下，像是被自己的话吓着了，「他准骂我。骂就骂吧。那间铺子不是他一个人的事。」"
+        },
+        {
+          "id": "ask_after_kept",
+          "label": "问她韦七今天来过没有",
+          "shown_when": {
+            "and": [
+              {
+                "fact": "watch_name_kept"
+              },
+              {
+                "not": {
+                  "fact": "ji_kept_said"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "now": "ji_kept_said"
+            }
+          ],
+          "text": "「来过。端碗的时候手不抖了。」她往灶里添了一根柴，「我跟他说，你这把年纪还怕什么。他说，怕的不是他自己。」她停了停，「我不知道他说的是谁。你也别告诉我。」"
+        },
+        {
+          "id": "ask_after_told",
+          "label": "问她值夜室换了人没有",
+          "shown_when": {
+            "and": [
+              {
+                "fact": "watch_name_told_luoen"
+              },
+              {
+                "not": {
+                  "fact": "ji_told_said"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "now": "ji_told_said"
+            }
+          ],
+          "text": "「换了个年轻的来值夜。」她说，「我给他留了一碗，搁在他手边。他没吃，说值夜不吃东西。」她把那碗端回来，倒回锅里，「韦七在的时候，碗是空的。人要是不吃，这一锅就真是白烧了。」"
+        },
+        {
+          "id": "ask_her_unsaid",
+          "label": "问她：你跟洛恩说什么没说",
+          "shown_when": {
+            "and": [
+              {
+                "fact": "watch_name_told_luoen"
+              },
+              {
+                "not": {
+                  "fact": "ji_unsaid_said"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "now": "ji_unsaid_said"
+            }
+          ],
+          "text": "「有一句话我没跟他说。」她说。\n「我想说，你爹当年在门口站过。」\n她把围裙解下来，叠了两折。\n「可他要是问【我爹站那儿做什么】，我怎么答？」她说，「我说不上来。」\n「我在那个窗口看了二十九年。」她说，「我认得那两双鞋，认得他们走的步子。」\n「可我不认得他们想什么。」\n她把叠好的围裙搭在椅背上。\n「所以我没说。」她说，「说了他也只能站到窗口去站一会儿。」"
+        },
+        {
+          "id": "ask_after_sold",
+          "label": "问她韦七这两天来不来",
+          "shown_when": {
+            "and": [
+              {
+                "fact": "watch_name_sold"
+              },
+              {
+                "not": {
+                  "fact": "ji_sold_said"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "now": "ji_sold_said"
+            }
+          ],
+          "text": "她没有马上答。「今天没来端碗。」她说，声音平得像在报时辰，「昨天也没来。」她把抹布拧干，搭在锅沿上，「他这个人，认钱的时候比认人的时候少。你要他的钱，他不怪你；你要了钱还站在这儿，他才难受。」"
+        },
+        {
+          "id": "ask_after_struck",
+          "label": "跟她说：簿子上那一行没了",
+          "shown_when": {
+            "and": [
+              {
+                "fact": "watch_name_struck"
+              },
+              {
+                "not": {
+                  "fact": "ji_struck_said"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "now": "ji_struck_said"
+            }
+          ],
+          "text": "她听完，把火压小了一点。「这个月的钱，他没送出去。」她说，「昨天他在柴堆边上坐了一夜，我给他端了碗热的，他没动。」她看着那口锅，「一个名字划掉了，簿子上就少一个人。簿子上少一个人，夜里就少一个人守着。你们识字的人，划一道就完了。」"
+        },
+        {
+          "id": "ask_after_rain",
+          "label": "问她雨停了灶上有什么不一样",
+          "shown_when": {
+            "and": [
+              {
+                "fact": "rain_stopped"
+              },
+              {
+                "not": {
+                  "fact": "ji_rain_said"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "now": "ji_rain_said"
+            }
+          ],
+          "text": "「雨停了，楼上要多喝水。」她说得很实在，「这些天雨水有的是，井里反而浑。我一天烧两锅水，一锅给人喝，一锅留着擦。」她顿了顿，「汤我倒是不敢停了。停了四十天，忽然停，像是我先放弃的。」"
+        },
+        {
+          "id": "idle_ji",
+          "label": "问她这灶用了多少年",
+          "changes": [
+            {
+              "add": "trust",
+              "of": "char:ji",
+              "by": 1
+            },
+            {
+              "now": "ji_idle_once"
+            }
+          ],
+          "text": "「这灶比我岁数大。」她说，「灶王爷的画让烟熏没了，我也没再贴。贴给谁看呢，这屋里白天就我一个。」她把手在围裙上擦干，「你要是不急着走，锅底有热水。别的地方我不敢说，这间屋子里的水是干净的。」",
+          "shown_when": {
+            "not": {
+              "fact": "ji_idle_once"
+            }
+          }
+        },
+        {
+          "id": "ask_about_stairs",
+          "label": "跟她说：你从后楼梯上去过",
+          "shown_when": {
+            "and": [
+              {
+                "fact": "climbed_back_stairs"
+              },
+              {
+                "not": {
+                  "fact": "stair_creaked"
+                }
+              },
+              {
+                "not": {
+                  "fact": "ji_stairs_told"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "now": "ji_stairs_told"
+            }
+          ],
+          "text": "她把火钩子挂回墙上。「我知道。」她说，「后楼梯第三级松，踩上去会响。我在这屋里听得出是谁的脚。」她转过身来看着你，「你要是上去，就白天上。夜里我拦不住你，可我不想在楼梯底下捡人。」"
+        },
+        {
+          "id": "tell_her_about_the_beds",
+          "label": "跟她说：楼上那七张床去哪了",
+          "shown_when": {
+            "and": [
+              {
+                "fact": "ji_weiqi_known"
+              },
+              {
+                "not": {
+                  "fact": "ji_beds_told"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "now": "ji_beds_told"
+            }
+          ],
+          "text": "「楼上那间我上去过。」她说，「送汤的时候。」\n「从前那屋里有八张床。」她说，「人走路得侧着身。」\n「现在只剩一张。」\n她把托盘搁在桌上。\n「去年我去擦楼板。」她说，「擦到楼梯口那块，木头是新的。」\n「我问他，这块怎么换了。」她说，「他说，是别的床拆下来的。」\n她停了停。\n「我没再问。」\n过了一会儿，她补了一句。\n「他要是肯说那些床是谁的，我就肯听。」她说，「可他不说。」"
+        },
+        {
+          "id": "ask_her_nights",
+          "label": "问她：夜里你睡不睡",
+          "shown_when": {
+            "and": [
+              {
+                "fact": "ji_pot_said"
+              },
+              {
+                "not": {
+                  "fact": "ji_nights_said"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "now": "ji_nights_said"
+            }
+          ],
+          "text": "「我睡在三楼楼梯口那间。」她说。\n「那间没有窗。」她说，「黑得看不见手指头。」\n「可我醒了几十年。」\n她把围裙解下来，又系上。\n「这堡里的响动我全知道。」她说，「夜里楼板上那一下，是值夜的换班。」\n「后门开的声音轻，那是马厩那位牵马出去。」\n「沉一点的，是东家。」\n她停了停。\n「我醒了就听，听明白了再睡。」\n「有时候听一晚上。」\n过了一会儿，她补了一句。\n「这些响动我都能作证。」她说，「可没有人来问我。」"
+        },
+        {
+          "id": "ask_about_the_day",
+          "label": "问她：白天这堡里",
+          "shown_when": {
+            "and": [
+              {
+                "fact": "ji_own_silence_said"
+              },
+              {
+                "not": {
+                  "fact": "ji_day_said"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "now": "ji_day_said"
+            }
+          ],
+          "text": "「白天这堡里没什么声音。」她说。\n「东家不在，管事不在，年轻的也都不在。」\n她把一块柴塞进灶膛。\n「就剩我，还有门口那位，还有马厩那位。」\n「三个人。」她说，「这个堡里有三个人的时候，一天就跟一年一样长。」\n她停了停。\n「我一天擦三回锅沿。」她说，「擦完再从头擦。」\n「不擦我也知道它干净。」她说，「可我得有件事做。」"
+        },
+        {
+          "id": "ask_her_years_in_the_kitchen",
+          "label": "问她：你在这厨房多少年了",
+          "shown_when": {
+            "and": [
+              {
+                "fact": "ji_own_silence_said"
+              },
+              {
+                "not": {
+                  "fact": "ji_years_said"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "now": "ji_years_said"
+            }
+          ],
+          "text": "「我五十一。」她说。\n「十四岁进这厨房。」她说，「三十七年。」\n她把一捧柴塞进灶膛。\n「头一个东家，我给他端过汤。」她说，「第二个，第三个，我都没端过。」\n「换了主，厨房就少一个人端汤。」\n她停了停。\n「我这三十七年，端汤的时间加起来，不到十四年。」"
+        },
+        {
+          "id": "ask_about_stairs_creaked",
+          "label": "跟她说：你从后楼梯上去过",
+          "shown_when": {
+            "and": [
+              {
+                "fact": "climbed_back_stairs"
+              },
+              {
+                "fact": "stair_creaked"
+              },
+              {
+                "not": {
+                  "fact": "ji_stairs_creaked_told"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "now": "ji_stairs_creaked_told"
+            }
+          ],
+          "text": "她没有回头。「第三级。」她说，「你踩上去那一下，我在灶前听见了。」\n她把火钩子挂好，转过来：「我说过我听得出是谁的脚。你上去的时候脚步是先试再落，跟贝恩不一样——他上来是一路踩着。你不是他，也不是来搬东西的。」\n她看了你一眼：「所以我没上去。你要真拿了什么，我在这儿等着也一样。」"
+        },
+        {
+          "id": "ask_about_tray_run",
+          "label": "跟她说：我端下来的时候布还是掖着的",
+          "shown_when": {
+            "and": [
+              {
+                "fact": "tray_carried"
+              },
+              {
+                "not": {
+                  "fact": "ji_tray_run_told"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "now": "ji_tray_run_told"
+            }
+          ],
+          "text": "「布是掖着的。」她说，「我搁上去什么样，你端下来还是什么样。别的人端过一回，布角掀开了一寸——我没说，可我看见了。」她伸手把灶膛边的柴拨正，「你这样的人，这堡里不多。」"
+        },
+        {
+          "id": "ask_about_caught",
+          "label": "问她刚才是不是看见你了",
+          "shown_when": {
+            "and": [
+              {
+                "fact": "caught_on_stairs"
+              },
+              {
+                "not": {
+                  "fact": "ji_caught_told"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "now": "ji_caught_told"
+            }
+          ],
+          "text": "「看见了。」她答得很快，「我端着托盘，站在门里，看你一只脚踩在第三级上。」她把锅盖挪了挪，「我没喊。喊了，来的就不是我了。」"
+        },
+        {
+          "id": "ask_about_firewood",
+          "label": "跟她说刚才那堆柴不好劈",
+          "shown_when": {
+            "and": [
+              {
+                "fact": "firewood_stuck"
+              },
+              {
+                "not": {
+                  "fact": "ji_firewood_told"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "now": "ji_firewood_told"
+            }
+          ],
+          "text": "「湿柴都这样。」她说，「你使的劲全让水吃了。」她从灶边摸出一块干布递过来，「下回挑细的。粗的搁着，等天晴——总会晴的。那时候一劈就开。」"
+        },
+        {
+          "id": "ask_about_the_hand",
+          "label": "让她看你的手",
+          "shown_when": {
+            "and": [
+              {
+                "fact": "hand_skinned"
+              },
+              {
+                "not": {
+                  "fact": "ji_firewood_told"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "now": "ji_firewood_told"
+            }
+          ],
+          "text": "她抓过你的手看了看，翻过来又翻过去。\n「磨破了。」她说，语气没什么起伏，「这种磨法不对——你是攥着劈的。攥着，劲全在自己手上，柴一点也不动。」\n她从灶边摸出一块布，倒了点水，把布按在你掌心最红的那块上。\n「劈柴要松着手。」她说，「手松了，柴才裂。」\n布按上去凉了一下。她按了一会儿，松开，把布叠好搁在灶边。「明天还得磨。」她说，「磨两天，那块皮就硬了，以后就不破了。」"
+        },
+        {
+          "id": "ask_about_the_bowl",
+          "label": "问她门里那只碗是谁的",
+          "shown_when": {
+            "and": [
+              {
+                "or": [
+                  {
+                    "fact": "bei_trip_known"
+                  },
+                  {
+                    "fact": "purse_out_seen"
+                  }
+                ]
+              },
+              {
+                "not": {
+                  "fact": "ji_bowl_told"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "now": "ji_bowl_told"
+            }
+          ],
+          "text": "「我搁的。」她说得很平常，「他夜里出后门，一趟来回要一个多时辰，外头没有热的东西。我给他搁在门里，他出门前吃，回来把碗搁回原处。」她想了想，「他从来不剩。剩了我也不知道他是不想吃还是不敢说。」"
+        },
+        {
+          "id": "ask_after_told_bowl",
+          "label": "问她那只碗还有人端吗",
+          "shown_when": {
+            "and": [
+              {
+                "fact": "watch_name_told_luoen"
+              },
+              {
+                "fact": "ji_bowl_told"
+              },
+              {
+                "not": {
+                  "fact": "ji_bowl_gone_told"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "now": "ji_bowl_gone_told"
+            }
+          ],
+          "text": "「他不出去了。」她把那只碗从门里收回来，搁在灶台上，「现在是他自己去送，走得比我搁碗还早。碗我没撤——搁着吧，万一哪夜他又要跑一趟。」她擦了擦碗沿，「搁着的东西，久了就成了个念想。」"
+        },
+        {
+          "id": "ask_after_regent_bowl",
+          "label": "问她换主以后那只碗怎么办",
+          "shown_when": {
+            "and": [
+              {
+                "fact": "regent_sealed"
+              },
+              {
+                "fact": "ji_bowl_told"
+              },
+              {
+                "not": {
+                  "fact": "ji_bowl_regent_told"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "now": "ji_bowl_regent_told"
+            }
+          ],
+          "text": "「新来的人不吃这个。」她把碗往橱里放，「他说夜里不当值的人不准进厨房。我就把碗收了，收在橱最里头。」她关橱门的时候轻了一点，「不知道哪天他会不会问起——问起我就说，这是以前值夜的那个人用的。」"
+        },
+        {
+          "id": "ask_her_after_regent",
+          "label": "问她：换主以后你怎么办",
+          "shown_when": {
+            "and": [
+              {
+                "fact": "regent_sealed"
+              },
+              {
+                "not": {
+                  "fact": "ji_regent_self_said"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "now": "ji_regent_self_said"
+            }
+          ],
+          "text": "她还在烧火。\n「新来的人带了自己的厨子。」她说，「可那厨子使不惯这灶。」\n「他烧出来的东西有烟味。」她说，「灶膛的深浅他不知道，柴塞得太满，火压不住。」\n她把手在围裙上擦了擦。\n「他们让我留下。」她说，「不是让我做饭，是让我看这个灶。」\n「他说，这灶你熟。你在这儿留着，那厨子有事问你。」\n她停了停。\n「我留下了。」她说，「而这屋里已经不是我的了。」\n「我还是每天擦一遍锅沿。」她说，「擦完回头看那口新锅——那口我不敢碰。」"
+        },
+        {
+          "id": "ask_about_the_night_door",
+          "label": "问她夜里听见后门没有",
+          "shown_when": {
+            "and": [
+              {
+                "fact": "luoen_went_out"
+              },
+              {
+                "not": {
+                  "fact": "ji_night_door_told"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "now": "ji_night_door_told"
+            }
+          ],
+          "text": "「开过一回。」她把火钩子放下，「脚步重，不是贝恩的。我没出去看——这堡里半夜走路的人，不是我这号人能站在门口看的。」她想了想，「以前他走的时候，脚步也重。他爹那会儿就是。」"
+        },
+        {
+          "id": "ask_about_the_lamp",
+          "label": "问她：值夜室那盏灯",
+          "shown_when": {
+            "and": [
+              {
+                "fact": "wick_trimmed"
+              },
+              {
+                "not": {
+                  "fact": "ji_lamp_told"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "now": "ji_lamp_told"
+            }
+          ],
+          "text": "「亮了。」她说，没抬头，「我从前头过的时候，看见那扇窗比先前亮。」\n她把火钩子挂好。「他剪灯芯剪了几十年。我头一回看见那窗这么亮。」\n「亮了也好。」她说，「夜里走那段楼梯的人，看得见脚底下。」\n她想了想，又说：「不过他剪得这么勤，说明他心里有事。他这个人，一有事就剪灯芯，剪得那一小堆黑线头儿能从桌上堆到桌边。」"
+        },
+        {
+          "id": "ask_about_the_stall_cleared",
+          "label": "问她：贝恩那格草撤了",
+          "shown_when": {
+            "and": [
+              {
+                "fact": "stall_cleared"
+              },
+              {
+                "not": {
+                  "fact": "ji_stall_cleared_told"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "now": "ji_stall_cleared_told"
+            }
+          ],
+          "text": "「我看出来了。」她说，「他从这儿过的时候，那双手空着。」\n她把勺子放下。「他戴那只手套戴了十一年。头一回不戴，我看着不习惯——手太小了。」\n停了停，她忽然说：「上回有人从这儿过、手是空的，是他爹出殡那天。那天他也这样走，两只手都空着，摆在两边。」\n「他要是哪天想戴回去，别劝他。」她说，「他自己知道。」"
+        },
+        {
+          "id": "ask_about_those_two",
+          "label": "问她：这堡里那两个人",
+          "shown_when": {
+            "not": {
+              "fact": "ji_two_men_said"
+            }
+          },
+          "changes": [
+            {
+              "now": "ji_two_men_said"
+            }
+          ],
+          "text": "「一个值夜，一个守马厩。」她说，「都是一个人在的活。」\n她把抹布搭在锅沿上。「我这儿也是一个人。」\n「三个人，三个屋子，各干各的。」她说，「从这门口过的时候，他们会点个头。」\n「就点头。」她说，「没有一个进来说过话。」\n她想了想。「我也没有叫过他们。」\n「这堡里安静了这么多年，不是没人。」她说，「是三个人都很会安静。」"
+        },
+        {
+          "id": "ask_ji_own_silence",
+          "label": "问她：你自己呢",
+          "shown_when": {
+            "and": [
+              {
+                "fact": "ji_two_men_said"
+              },
+              {
+                "not": {
+                  "fact": "ji_own_silence_said"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "now": "ji_own_silence_said"
+            }
+          ],
+          "text": "她把手在围裙上擦了擦，没有马上说话。\n「我说过，这堡里三个人都很会安静。」她说。\n「而我刚才说的是别人。」她说，「轮到我自己，也是一样的。」\n「那个瘦的，夜里来端汤。他来了大概有一年。」她说。\n「有一回他的手冻裂了，端着碗直抖。」她说，「我看见了。」\n「我什么也没说。」她说，「我把汤盛满了些，想着热一点。」\n她停了停。\n「第二天他还是那样。」她说，「第三天也是。」\n「到后来天暖了，他的手自己好了。」她说，「而我还是什么也没说。」\n「我不是不想说。」她说，声音低下去，「我是怕说错了，他就不来了。」"
+        },
+        {
+          "id": "tell_her_about_bei_en_wonder",
+          "label": "跟她说：贝恩想，你是不是也让",
+          "shown_when": {
+            "and": [
+              {
+                "fact": "bei_bowl_person_said"
+              },
+              {
+                "not": {
+                  "fact": "ji_bei_wonder_said"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "now": "ji_bei_wonder_said"
+            }
+          ],
+          "text": "她把抹布放下。\n「他这样想？」她说，然后又问了一遍，「他真的这样想？」\n她没有马上接下去。锅里的水汽往上走，照得她脸上有一层光。\n「我进这堡那年，」她后来才说，「头一回从这门口过，看见一个人蹲在那儿修车。」\n「我让了。」她说，「我绕到另一边走。」\n「后来我一直绕。」她说，「绕了二十九年。」\n她把手在围裙上擦干。\n「你回去跟他说，」她说，「就说：我让的。不是躲他。」"
+        },
+        {
+          "id": "tell_her_the_farmer_never_entered",
+          "label": "跟她说：那块地的人没进过这座堡",
+          "shown_when": {
+            "and": [
+              {
+                "fact": "bei_farmer_said"
+              },
+              {
+                "not": {
+                  "fact": "ji_farmer_said"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "now": "ji_farmer_said"
+            }
+          ],
+          "text": "她把手里的柴放下。\n「没进过。」她说，「他要是进来，得从我这门口过。」\n「这堡里就这一个进出的口，」她说，「外庭那扇大门的钥匙不在我这儿，可小铁门是我开的。」\n「谁进来，我都知道。」她说。\n「一天里进来的，送柴的、送水的、修东西的。」她说，「我闭上眼也能数出来。」\n「没有一个种地的。」她说。\n过了一会儿，她补了一句。\n「东家收租，是车出去。」她说，「人不进来。」\n「粮顺着车进来，」她说，「人没跟着来。」"
+        },
+        {
+          "id": "ask_who_was_the_other_watchman",
+          "label": "问她：值夜的是不是换过人",
+          "shown_when": {
+            "and": [
+              {
+                "fact": "aluo_who_said"
+              },
+              {
+                "not": {
+                  "fact": "ji_aluo_remembered"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "now": "ji_aluo_remembered"
+            }
+          ],
+          "text": "「换过。」她说得很快，像是这算账她早就想过了。\n「原来那个，瘦，走路有点岔。夜里来端汤，碗端得低。」\n「后来那个，」她说，「高一点，走路稳，碗端得高。」\n她停了停。\n「换的时候我不在。」她说，「有一年冬天，先是瘦的那个不来了。过了几天，高的那个来了。」\n「我没问。」她说，「这屋里的人，来了就来了，走了就走了。我只管那碗汤。」\n她低头看了看锅。\n「可我记着。」她说，「瘦的那个，碗沿上从来没有汤印子。高的那个，每回都有。」"
+        },
+        {
+          "id": "ask_about_the_stall",
+          "label": "问她马厩最里面那一格",
+          "shown_when": {
+            "and": [
+              {
+                "or": [
+                  {
+                    "fact": "stall_cleared"
+                  },
+                  {
+                    "fact": "hay_changed"
+                  }
+                ]
+              },
+              {
+                "not": {
+                  "fact": "ji_stall_told"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "now": "ji_stall_told"
+            }
+          ],
+          "text": "「贝恩那格草啊。」她手上没停，「他天天换，换了十一年。有一年冬天草不够，他把自己的铺草匀了一半过去，自己睡在干草垛上。」她把锅盖盖上，「你们要是动了那一格，他嘴上不说，心里记着。他这个人，只记不说话的事。」"
+        },
+        {
+          "id": "ask_about_the_price",
+          "label": "跟她说：总管想用三枚铜板把这事买下去",
+          "shown_when": {
+            "and": [
+              {
+                "fact": "seville_ledger_priced"
+              },
+              {
+                "not": {
+                  "fact": "ji_price_told"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "now": "ji_price_told"
+            }
+          ],
+          "text": "她手里的勺子停在锅沿上。「三枚。」她说，「三枚铜板，买一本簿子上的名字。他一辈子替人算账，算到最后连人多少钱都定得下来。」她把勺子放回锅里，「钱你收了没有？收了就别告诉我。这屋里我烧了二十九年火，有些事我宁可不知道。」"
+        },
+        {
+          "id": "ask_about_the_lock",
+          "label": "跟她说：值夜室的锁换了",
+          "shown_when": {
+            "and": [
+              {
+                "fact": "seville_ledger_shut"
+              },
+              {
+                "not": {
+                  "fact": "ji_lock_told"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "now": "ji_lock_told"
+            }
+          ],
+          "text": "她往值夜室那边看了一眼，隔着两堵墙什么也看不见。「换了就换了。」她说，「那间屋子里的东西，本来也不该让我这样的人看着。」她掀开锅盖，热气冒上来，「话是这么说。夜里我还是给他留了一碗，搁在门里。没人来端。」"
+        },
+        {
+          "id": "ask_after_fed",
+          "label": "跟她说：那天在门后敲三下的是我",
+          "shown_when": {
+            "and": [
+              {
+                "fact": "fed_by_ji"
+              },
+              {
+                "not": {
+                  "fact": "ji_fed_said"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "now": "ji_fed_said"
+            }
+          ],
+          "text": "她把锅盖掀开一条缝看了看火，才说话。「我猜着了。」她说，「韦七不会让人空着手走。」她把锅盖盖回去，「他年轻时候也饿过。饿过的人才记得给人留一口。」"
+        },
+        {
+          "id": "idle_ji_again",
+          "label": "问她这灶用了多少年",
+          "shown_when": {
+            "fact": "ji_idle_once"
+          },
+          "text": "「这灶比我岁数大。」她说，「灶王爷的画让烟熏没了，我也没再贴。贴给谁看呢，这屋里白天就我一个。」她把手在围裙上擦干，「你要是不急着走，锅底有热水。别的地方我不敢说，这间屋子里的水是干净的。」\n她说完低头抓了一把柴，添进灶膛，火苗往上探了一截，照出她手背上的一道旧疤。「这道是刚来那年烫的。」她说，「那年我十六。」",
+          "changes": [
+            {
+              "add": "trust",
+              "of": "char:ji",
+              "by": 1
+            }
+          ]
+        },
+        {
+          "id": "ask_why_she_came",
+          "label": "问她：你怎么来的这儿",
+          "shown_when": {
+            "and": [
+              {
+                "fact": "ji_own_silence_said"
+              },
+              {
+                "not": {
+                  "fact": "ji_came_said"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "now": "ji_came_said"
+            }
+          ],
+          "text": "「我不是这儿的人。」她说。\n「北边有个庄子，比这小。」她说，「我爹在那儿给人看果园。」\n「那年歉收，果园不值钱。」她说，「东家把他辞了，他就把我送出来了。」\n她把手在围裙上按了按。\n「他说，这堡里能吃饱。」\n「他没说错。」她说，「这二十九年，我一天没饿过。」\n过了一会儿，她补了一句。\n「可我爹后来饿过。」\n「我托人捎过两次粮。」她说，「第一次他收了，第二次他叫人退回来。」\n「退回来那回，」她说，「捎话的人说，他让我别管他。」\n她停了停。\n「我后来就没再捎。」"
+        },
+        {
+          "id": "ask_her_father_now",
+          "label": "问她：你爹现在呢",
+          "shown_when": {
+            "and": [
+              {
+                "fact": "ji_came_said"
+              },
+              {
+                "not": {
+                  "fact": "ji_father_now_said"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "now": "ji_father_now_said"
+            }
+          ],
+          "text": "「他还活着。」她说。\n「去年有人从北边来，捎了句话。」她说，「说他还住在那庄子上，看得动果园。」\n她停了一会儿。\n「那庄子的东家换了两回。」她说，「第二回的人不认得我爹，可他留下了——因为没人比他更认那些树。」\n「他八十二了。」她说。\n她把手在围裙上按了按。\n「我想过回去。」她说，「想过去看看那些树，看看他。」\n「可我要是回去，他准得说：你怎么回来了。」\n「他不会问我过得好不好。」她说，「他会说，这堡里能吃饱，你回来做什么。」\n她笑了一下，很短。\n「所以我没回去。」她说，「他就当我还在那儿吃饱。」"
+        },
+        {
+          "id": "ask_about_her_own_place",
+          "label": "问她：你自己那个窝",
+          "shown_when": {
+            "and": [
+              {
+                "fact": "her_window_seen"
+              },
+              {
+                "not": {
+                  "fact": "ji_place_said"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "now": "ji_place_said"
+            }
+          ],
+          "text": "「我在堡后那间。」她说。\n「一张床，一只箱子，一口锅。」\n她把火拨了拨。\n「锅是我自己的。」她说，「小的。」\n「我这辈子烧的都是大锅。」她说，「小的那口，我一次没用过。」"
+        },
+        {
+          "id": "ask_who_gave_her_the_pot",
+          "label": "问她：那口小锅谁给的",
+          "shown_when": {
+            "and": [
+              {
+                "fact": "ji_place_said"
+              },
+              {
+                "not": {
+                  "fact": "ji_pot_from_said"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "now": "ji_pot_from_said"
+            }
+          ],
+          "text": "「我娘给的。」她说。\n「她嫁过来那年带的。」\n她把火拨小了。\n「她说，大的给一屋人，小的给自己。」\n「我一直记着这句话。」她说，「而我一直没给自己做过饭。」"
+        },
+        {
+          "id": "ask_whether_she_would_go_back",
+          "label": "问她：回去一趟",
+          "shown_when": {
+            "and": [
+              {
+                "fact": "ji_father_now_said"
+              },
+              {
+                "not": {
+                  "fact": "ji_no_back_said"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "now": "ji_no_back_said"
+            }
+          ],
+          "text": "「你要是有个假，回去一趟？」你问。\n她没马上答。\n「我走不开。」她说。\n「这灶一天不烧，堡里就冷一天。」\n她把手在围裙上按了按。\n「再说，我回去，他准得给我做饭。」她说，「他八十二了。」\n「我不忍心。」"
+        },
+        {
+          "id": "ask_whether_she_could_stop",
+          "label": "问她：这锅汤能不烧吗",
+          "shown_when": {
+            "and": [
+              {
+                "fact": "ji_no_back_said"
+              },
+              {
+                "not": {
+                  "fact": "ji_could_stop_said"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "now": "ji_could_stop_said"
+            }
+          ],
+          "text": "「这锅汤，能不能不烧？」你问。\n她把火拨小了。\n「能。」她说。\n「火灭了就灭了。」\n她停了停。\n「可火灭了，这堡里就凉透了。」她说，「凉透了，就没人肯进来。」\n「没人肯进来，」她说，「那楼上那间，就更没人了。」"
+        },
+        {
+          "id": "ask_what_the_room_is_like",
+          "label": "问她：那间屋什么样",
+          "shown_when": {
+            "and": [
+              {
+                "fact": "ji_could_stop_said"
+              },
+              {
+                "not": {
+                  "fact": "room_look_said"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "now": "room_look_said"
+            }
+          ],
+          "text": "「那间屋，是什么样？」你问。\n「大。」她说。\n「门在里头，插着。」\n她把手在围裙上按了按。\n「我送进去，搁在门口那张几上。」她说，「退出来，门自己就关上了。」\n她停了停。\n「二十九年，我没进去过。」"
+        }
+      ]
+    },
+    {
+      "id": "menu:wei_qi",
+      "block": "char:wei_qi",
+      "options": [
+        {
+          "id": "look_wei_qi",
+          "label": "打量他",
+          "shown_when": {
+            "and": [
+              {
+                "not": {
+                  "knows": "appearance:char:wei_qi",
+                  "kind": "thing"
+                }
+              },
+              {
+                "not": {
+                  "fact": "wei_qi_dismissed"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "learn": "appearance:char:wei_qi",
+              "kind": "thing"
+            }
+          ],
+          "text": "五十多，背有点驼，站着的时候两只手总在身前扣着。虎口到腕子上有一道旧疤，很长，收口很粗，是没好好养过的那种伤。他那件值夜的褂子洗得发白，领子却还是硬的。"
+        },
+        {
+          "id": "look_wei_qi_again",
+          "label": "再看他一眼",
+          "shown_when": {
+            "and": [
+              {
+                "knows": "appearance:char:wei_qi",
+                "kind": "thing"
+              },
+              {
+                "not": {
+                  "fact": "wei_qi_dismissed"
+                }
+              }
+            ]
+          },
+          "text": "第二遍看的是手：扣在身前的那两只手，右手食指第二节比别处粗，指节上有一层硬皮，是常年握笔压出来的。左手的指甲修得齐，一点不毛。\n他注意到你在看，把手往袖子里收了收，没说话。"
+        },
+        {
+          "id": "ask_shift",
+          "label": "问他今夜谁值",
+          "shown_when": {
+            "and": [
+              {
+                "not": {
+                  "fact": "wei_shift_known"
+                }
+              },
+              {
+                "not": {
+                  "fact": "regent_sealed"
+                }
+              },
+              {
+                "not": {
+                  "fact": "wei_qi_dismissed"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "now": "wei_shift_known"
+            }
+          ],
+          "text": "「就我一个。」他把桌上的灯挪了挪，挪到自己手边，「值夜的从前三十个，后来减到三个，再后来剩我一个。上头说夜里不会有事。」他停了一下，「夜里确实没出过事。出事的是早上。」"
+        },
+        {
+          "id": "ask_about_the_lamp_here",
+          "label": "问他：这盏灯",
+          "shown_when": {
+            "and": [
+              {
+                "fact": "ji_weiqi_known"
+              },
+              {
+                "not": {
+                  "fact": "weiqi_lamp_said"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "now": "weiqi_lamp_said"
+            }
+          ],
+          "text": "「这盏灯。」他把灯往自己这边挪了挪，像是挪一件自己的东西。\n「堡里的灯，每一间都有一盏。」他说，「值夜这间的这一盏，是换过灯芯的。」\n「原来那根灯芯，」他说，「烧了三十年，剩不了多少。」\n「我接班的时候，就剩一根短的。」他说，「管事的说，换一根。我换了。」\n「可那根短的，我没扔。」他说，「我收在抽屉里了。」\n他拉开抽屉，里面有一根黑的、细的、烧过的灯芯。\n「我剪了一年。」他说，「剪到短得没法剪了，才换。」\n他把灯芯放回去，关上抽屉。\n「不是舍不得。」他说，「是——」\n他没说完。\n「这间屋子静。」他后来才说，「静的时候，东西就都有了名字。」"
+        },
+        {
+          "id": "ask_about_the_wick_before",
+          "label": "问他：那根灯芯，是阿洛剪过的",
+          "shown_when": {
+            "and": [
+              {
+                "fact": "weiqi_lamp_said"
+              },
+              {
+                "fact": "aluo_who_said"
+              },
+              {
+                "not": {
+                  "fact": "weiqi_wick_before_said"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "now": "weiqi_wick_before_said"
+            }
+          ],
+          "text": "「我接班的时候，」他说，然后想了想，「比那件事早。」\n「早几年。」他说，「我在这一间坐下的头一年，那根灯芯还没换过。」\n「所以头几年，」他说，「我剪的是别人剩下的。」\n他停了停。\n「他来了以后，」他说，「我们一起剪。」\n「他手巧。」他说，「他剪得比我细。他说，剪得细，火就稳。」\n「后来他死了，」他说，「我一个人剪了十一年。」\n「而那一根我留着，」他说，指了指抽屉，「是他剪过的最后一段。」"
+        },
+        {
+          "id": "ask_what_he_wrote",
+          "label": "问他刚才在簿子上写的是什么",
+          "shown_when": {
+            "and": [
+              {
+                "fact": "saw_wei_qi_sign"
+              },
+              {
+                "not": {
+                  "fact": "watch_book_seen"
+                }
+              },
+              {
+                "not": {
+                  "fact": "wei_qi_denied"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "now": "wei_qi_denied"
+            }
+          ],
+          "text": "他把笔搁回筒里，手在袖口上擦了擦。「一个名字。」他说，「写了三十年，都是名字。」他把簿子往怀里收了收，「这上头写谁，不关你的事。你要查账，去找门房。」"
+        },
+        {
+          "id": "ask_who_is_that_name",
+          "label": "问他簿子上那个名字是谁",
+          "shown_when": {
+            "and": [
+              {
+                "fact": "watch_book_seen"
+              },
+              {
+                "not": {
+                  "fact": "watch_name_reason_known"
+                }
+              },
+              {
+                "not": {
+                  "fact": "wei_qi_denied"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "now": "wei_qi_denied"
+            }
+          ],
+          "text": "他的手停了一下，然后才抬头。「簿子上写谁，不关你的事。」他把簿子从钉子上摘下来，抱在怀里，「这上头每一行都有人签，签了几十年了。你要查账，去找门房。要从这儿上楼，走外庭那道门。」"
+        },
+        {
+          "id": "press_the_name",
+          "label": "盯着他：那一行是你写的",
+          "shown_when": {
+            "and": [
+              {
+                "and": [
+                  {
+                    "fact": "wei_qi_denied"
+                  },
+                  {
+                    "not": {
+                      "fact": "watch_name_reason_known"
+                    }
+                  },
+                  {
+                    "not": {
+                      "fact": "wei_qi_closed"
+                    }
+                  }
+                ]
+              },
+              {
+                "not": {
+                  "fact": "regent_sealed"
+                }
+              }
+            ]
+          },
+          "check": {
+            "attribute": "charm",
+            "difficulty": 8
+          },
+          "outcomes": {
+            "success": {
+              "label": "他说了",
+              "changes": [
+                {
+                  "now": "watch_name_reason_known"
+                },
+                {
+                  "add": "trust",
+                  "of": "char:wei_qi",
+                  "by": 1
+                }
+              ],
+              "text": "他抱着簿子坐了一会儿，灯芯爆了一下。他把灯芯剪了，手在剪子上停着，好一会儿才开口。「他叫阿洛。」他说，「十一年前那一夜，他替我站的岗。我那天发烧，站不住，他说就一夜。」他把簿子转过来一点，推给你看，拇指压在那行字上，纸角已经磨毛了。「这一行是我的字。一月写一次。不写，账上就不发那份钱。」他压低声音，「钱我送到城西布铺后头——阿洛的婆娘如今在那儿帮人染布，袖口总是蓝的。我把钱搁在门槛上，转身就走，没敢回头。」他抬眼看你，「你问这些做什么？你要说出去，我拦不住。」"
+            },
+            "partial": {
+              "label": "他只认了一半",
+              "changes": [
+                {
+                  "now": "watch_name_reason_known"
+                },
+                {
+                  "add": "trust",
+                  "of": "char:wei_qi",
+                  "by": -1
+                }
+              ],
+              "text": "「是我的字。」他只承认了这一句，声音低下去，「别的你别问。这间屋子里的东西，你看见多少都是白看见。」他把簿子扣在桌上，手压在上面，「你要是明天还站在这儿，我就当你没来过。」他不再看你，可也没赶你走。"
+            },
+            "failure": {
+              "label": "他请你出去",
+              "changes": [
+                {
+                  "now": "wei_qi_closed"
+                }
+              ],
+              "text": "「出去。」他站起来，个子比你高半个头，「这间屋子不是给人看的。」他把簿子挂回钉子上，绳子绕了两圈，「你要是不走，我就去叫门房。门房这会儿醒着。」"
+            }
+          }
+        },
+        {
+          "id": "say_luoen_spoke",
+          "label": "跟他说：洛恩说这簿子上有他爹的名字",
+          "shown_when": {
+            "and": [
+              {
+                "and": [
+                  {
+                    "fact": "asked_luoen_name"
+                  },
+                  {
+                    "fact": "watch_book_seen"
+                  },
+                  {
+                    "not": {
+                      "fact": "watch_name_reason_known"
+                    }
+                  }
+                ]
+              },
+              {
+                "not": {
+                  "fact": "regent_sealed"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "now": "watch_name_reason_known"
+            },
+            {
+              "add": "trust",
+              "of": "char:wei_qi",
+              "by": 1
+            }
+          ],
+          "text": "他听见「洛恩」两个字，肩膀就塌下去。「他看见了。」他说，不是问句，「上个月他来给他爹烧纸，从那扇门过去，站了一会儿。我就知道他看见了。」他把簿子翻开，又合上，「那一行不是旧字——是我的。十一年了，我每个月添一遍。」他抬眼看你，没再往下说。"
+        },
+        {
+          "id": "say_the_shop",
+          "label": "跟他说：城西那间铺子",
+          "shown_when": {
+            "and": [
+              {
+                "and": [
+                  {
+                    "fact": "shop_phrase_learned"
+                  },
+                  {
+                    "not": {
+                      "fact": "watch_name_reason_known"
+                    }
+                  }
+                ]
+              },
+              {
+                "not": {
+                  "fact": "regent_sealed"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "now": "watch_name_reason_known"
+            },
+            {
+              "add": "trust",
+              "of": "char:wei_qi",
+              "by": 1
+            }
+          ],
+          "text": "他看了你一会儿，忽然笑了一下，比哭还难看。「她跟你说的。」他坐下来，把灯往中间推了推，「行。你要听，我就说一遍，说一遍就完了。」他讲了十一年前那一夜，讲了那笔月钱，讲到一半停下来，问了一句：「她还留我那一碗吗？」"
+        },
+        {
+          "id": "ask_the_purse",
+          "label": "问他那笔钱怎么送出去的",
+          "shown_when": {
+            "and": [
+              {
+                "fact": "watch_name_reason_known"
+              },
+              {
+                "not": {
+                  "fact": "purse_route_known"
+                }
+              },
+              {
+                "not": {
+                  "fact": "regent_sealed"
+                }
+              },
+              {
+                "not": {
+                  "fact": "wei_qi_dismissed"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "now": "purse_route_known"
+            },
+            {
+              "now": "purse_weiqi_knew_age"
+            }
+          ],
+          "text": "「马夫每月十五夜里出去一趟。」他说，「西门夜里不开，他从后头绕。钱袋上系一根蓝线。这是我跟他说好的——蓝线的是给那家的，别的线是别的账。」他顿了顿，「他识字不多，认线。」\n「头一回派给他的时候，他才十五。」他说，声音低了一点，「他爹还在。我跟他爹说，这孩子太小。他爹说，小也得认路。」\n「认路那年他十五。」他说，「而我今年才知道，他记得那个数。」"
+        },
+        {
+          "id": "keep_the_name",
+          "label": "跟他说：这件事我不会说出去",
+          "shown_when": {
+            "and": [
+              {
+                "and": [
+                  {
+                    "fact": "watch_name_reason_known"
+                  },
+                  {
+                    "not": {
+                      "or": [
+                        {
+                          "fact": "watch_name_kept"
+                        },
+                        {
+                          "fact": "watch_name_told_luoen"
+                        },
+                        {
+                          "fact": "watch_name_sold"
+                        },
+                        {
+                          "fact": "watch_name_struck"
+                        },
+                        {
+                          "fact": "watch_name_left"
+                        }
+                      ]
+                    }
+                  }
+                ]
+              },
+              {
+                "not": {
+                  "fact": "regent_sealed"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "now": "watch_name_kept"
+            },
+            {
+              "now": "watch_key_taken"
+            },
+            {
+              "add": "trust",
+              "of": "char:wei_qi",
+              "by": 2
+            }
+          ],
+          "text": "他盯着灯看了一会儿，从腰上解下一把钥匙放在桌上。「值夜室的。」他说，「你要上楼，从后楼梯走。白天也没人拦，拦你的是那把锁。」他把簿子挂回钉子上，绳子还是绕两圈。「我不用你替我签。你只要别说。」他补了一句，声音很轻，「要是哪天你自己想说，别挑我在的时候说。」",
+          "block": "branch:night_watch"
+        },
+        {
+          "id": "tell_luoen",
+          "label": "回外庭，把这件事告诉洛恩",
+          "shown_when": {
+            "and": [
+              {
+                "and": [
+                  {
+                    "fact": "watch_name_reason_known"
+                  },
+                  {
+                    "not": {
+                      "or": [
+                        {
+                          "fact": "watch_name_kept"
+                        },
+                        {
+                          "fact": "watch_name_told_luoen"
+                        },
+                        {
+                          "fact": "watch_name_sold"
+                        },
+                        {
+                          "fact": "watch_name_struck"
+                        },
+                        {
+                          "fact": "watch_name_left"
+                        }
+                      ]
+                    }
+                  }
+                ]
+              },
+              {
+                "not": {
+                  "fact": "regent_sealed"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "now": "watch_name_told_luoen"
+            },
+            {
+              "now": "wei_qi_dismissed"
+            },
+            {
+              "move": "char:wei_qi",
+              "to": "loc:castle_backyard"
+            },
+            {
+              "move": "player",
+              "to": "loc:castle_gate"
+            }
+          ],
+          "text": "韦七没有拦你。你带上厨房门，绕回外庭的时候，夜里的风是湿的。洛恩还站在门边，看见你从后头过来，先皱了一下眉；等你说完，他没说话，手在枪杆上握了又松。你回头看堡后那一线灯，灯还亮着，只是没人再进那间屋子。",
+          "block": "branch:night_watch"
+        },
+        {
+          "id": "sell_the_name",
+          "label": "跟他说：这件事能值几个钱",
+          "shown_when": {
+            "and": [
+              {
+                "and": [
+                  {
+                    "fact": "watch_name_reason_known"
+                  },
+                  {
+                    "not": {
+                      "or": [
+                        {
+                          "fact": "watch_name_kept"
+                        },
+                        {
+                          "fact": "watch_name_told_luoen"
+                        },
+                        {
+                          "fact": "watch_name_sold"
+                        },
+                        {
+                          "fact": "watch_name_struck"
+                        },
+                        {
+                          "fact": "watch_name_left"
+                        }
+                      ]
+                    }
+                  }
+                ]
+              },
+              {
+                "not": {
+                  "fact": "regent_sealed"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "now": "watch_name_sold"
+            },
+            {
+              "add": "trust",
+              "of": "char:wei_qi",
+              "by": -3
+            },
+            {
+              "add": "coins",
+              "of": "player",
+              "by": 4
+            }
+          ],
+          "text": "他先是不信，然后明白过来，明白得很慢。他从桌子底下摸出一只小布袋，把里面的铜板全倒在桌上，数了数，又添上一枚，推过来——四枚，在潮气里发暗。「就这些。」他说，「我一个月也攒不下几个。」他把空布袋收回去，动作很稳，「你以后别来这间屋子。你要上楼，走外庭；你要是饿，去厨房后头敲三下，蓟会给。」",
+          "block": "branch:night_watch"
+        },
+        {
+          "id": "strike_the_name",
+          "label": "把那一行划掉，让这笔假账到此为止",
+          "shown_when": {
+            "and": [
+              {
+                "and": [
+                  {
+                    "fact": "watch_name_reason_known"
+                  },
+                  {
+                    "not": {
+                      "or": [
+                        {
+                          "fact": "watch_name_kept"
+                        },
+                        {
+                          "fact": "watch_name_told_luoen"
+                        },
+                        {
+                          "fact": "watch_name_sold"
+                        },
+                        {
+                          "fact": "watch_name_struck"
+                        },
+                        {
+                          "fact": "watch_name_left"
+                        }
+                      ]
+                    }
+                  }
+                ]
+              },
+              {
+                "not": {
+                  "fact": "regent_sealed"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "now": "watch_name_struck"
+            },
+            {
+              "add": "trust",
+              "of": "char:wei_qi",
+              "by": -2
+            }
+          ],
+          "text": "你把簿子从钉子上摘下来，翻到今夜那一页。那一行写得很平，一笔一笔都收得很规矩。你用桌上的笔在那行上划了一道。墨是新的，划过去的时候把纸带起一点毛。他没有拦，也没有站起来，只是把两只手在膝上摊开，看着它们。你把簿子挂回去，绳子绕了两圈。他看着你把绳子绕过那个结，没说话。",
+          "block": "branch:night_watch"
+        },
+        {
+          "id": "leave_the_room",
+          "label": "什么都不说，退出去",
+          "shown_when": {
+            "and": [
+              {
+                "and": [
+                  {
+                    "fact": "watch_name_reason_known"
+                  },
+                  {
+                    "not": {
+                      "or": [
+                        {
+                          "fact": "watch_name_kept"
+                        },
+                        {
+                          "fact": "watch_name_told_luoen"
+                        },
+                        {
+                          "fact": "watch_name_sold"
+                        },
+                        {
+                          "fact": "watch_name_struck"
+                        },
+                        {
+                          "fact": "watch_name_left"
+                        }
+                      ]
+                    }
+                  }
+                ]
+              },
+              {
+                "not": {
+                  "fact": "regent_sealed"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "now": "watch_name_left"
+            },
+            {
+              "move": "player",
+              "to": "loc:castle_kitchen"
+            }
+          ],
+          "text": "你把门带上。灯还在桌子中间亮着，簿子挂在钉子上，绳子绕了两圈。走到厨房那一段，你听见身后有人把椅子挪了一下，坐下去的声音很沉。",
+          "block": "branch:night_watch"
+        },
+        {
+          "id": "ask_after_sold",
+          "label": "问他今天怎么不说话了",
+          "shown_when": {
+            "and": [
+              {
+                "fact": "watch_name_sold"
+              },
+              {
+                "not": {
+                  "fact": "wei_qi_sold_said"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "now": "wei_qi_sold_said"
+            }
+          ],
+          "text": "「我没什么好说的。」他不看你，「钱你拿了，事你没说。这就完了。」他把灯芯拨短了一点，「我这把年纪，丢不起的不是差事。你要是还想再要一回，我也给不出第二回——柜里就那些，还是我自己的。」"
+        },
+        {
+          "id": "ask_after_struck",
+          "label": "问他那一行划掉以后怎么样",
+          "shown_when": {
+            "and": [
+              {
+                "fact": "watch_name_struck"
+              },
+              {
+                "not": {
+                  "fact": "wei_qi_struck_said"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "now": "wei_qi_struck_said"
+            }
+          ],
+          "text": "「簿子上少一行，账房那边就少一个人。」他说得很慢，「这个月送不出去，下个月也不会有人补上。她知道钱是谁送的才有鬼——她连钱是谁给的都不问，接了就往里屋走。」他把灯罩摆正，「你划的时候，我在想：我这十一年，到底是替谁在写。」"
+        },
+        {
+          "id": "ask_after_kept",
+          "label": "问他钥匙还在不在他那儿",
+          "shown_when": {
+            "and": [
+              {
+                "fact": "watch_name_kept"
+              },
+              {
+                "not": {
+                  "fact": "wei_qi_kept_said"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "now": "wei_qi_kept_said"
+            }
+          ],
+          "text": "「钥匙给你了就是你的。」他说，「后楼梯那道门，我值了这么多年，从来没锁过——锁上的是上头，不是我。」他看了你一眼，「你要是哪天上去看见什么，别跟我说。我夜里只剩这点事做了。」"
+        },
+        {
+          "id": "idle_wei_qi",
+          "label": "陪他在灯边坐一会儿",
+          "changes": [
+            {
+              "add": "trust",
+              "of": "char:wei_qi",
+              "by": 1
+            },
+            {
+              "now": "wei_qi_idle_once"
+            }
+          ],
+          "text": "他把手拢在灯边烤，烤一会儿翻一面。「这间屋子冬天最难熬。」他说，「不是冷，是静。静得你能听见自己耳朵里的响。」他往门外偏了偏头，「有声音倒还好。夜里有点响动，夜就短一点。」",
+          "shown_when": {
+            "and": [
+              {
+                "not": {
+                  "fact": "wei_qi_idle_once"
+                }
+              },
+              {
+                "not": {
+                  "fact": "wei_qi_dismissed"
+                }
+              }
+            ]
+          }
+        },
+        {
+          "id": "ask_after_told",
+          "label": "问他现在夜里做什么",
+          "shown_when": {
+            "and": [
+              {
+                "fact": "watch_name_told_luoen"
+              },
+              {
+                "not": {
+                  "fact": "wei_qi_told_said"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "now": "wei_qi_told_said"
+            }
+          ],
+          "text": "「我夜里还是醒。」他坐在柴堆边，手里捏着一根草，「醒了就起来，走到门口，看见那扇门不是我的了，再回去躺下。一晚上两三回。」他把草折成两段，「他今天来找我了。他管我叫韦叔，跟小时候一样。他要我把钱的事从头说一遍，我就说了一遍，一句没瞒。」"
+        },
+        {
+          "id": "ask_what_he_did_not_say",
+          "label": "问他：你跟洛恩说了什么没说的",
+          "shown_when": {
+            "and": [
+              {
+                "fact": "watch_name_told_luoen"
+              },
+              {
+                "not": {
+                  "fact": "weiqi_unsaid_said"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "now": "weiqi_unsaid_said"
+            }
+          ],
+          "text": "「有一句我没说。」他后来才讲。\n「他说，那笔钱你为什么不早报。」他说，「我说，我怕是假的。」\n「其实不是。」他说。\n他把手里那两段草捏在一起，捏成一个团，又松开。\n「实情是，我怕报了，那笔钱就不算他的了。」他说。\n「只要我不说，我就还能当它是他的工钱。」\n「我一说，它就变成堡里的账、东家的账、要走册子的账。」\n他停了很久。\n「我一直知道那是假的。」他说，「可我不知道我能撑多久。」"
+        },
+        {
+          "id": "ask_who_is_aluo",
+          "label": "问他阿洛是谁",
+          "shown_when": {
+            "and": [
+              {
+                "and": [
+                  {
+                    "fact": "watch_name_known"
+                  },
+                  {
+                    "not": {
+                      "fact": "watch_name_reason_known"
+                    }
+                  }
+                ]
+              },
+              {
+                "not": {
+                  "fact": "regent_sealed"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "now": "watch_name_reason_known"
+            },
+            {
+              "add": "trust",
+              "of": "char:wei_qi",
+              "by": 1
+            }
+          ],
+          "text": "他先看门，再看你。「你从簿子上看的。」他把灯捻小了一点，「阿洛。十一年前那一夜，他替我站的岗——我那天发烧，他让我回去睡，说就一夜。」他停了一下，「早上人抬下来，脚上还穿着我的鞋。他那双鞋小，我那双大。抬的人没注意。」他把手按在簿子上，没翻开，「你要问的，问完了吧。」"
+        },
+        {
+          "id": "ask_after_aluo",
+          "label": "问他：那一夜之后",
+          "shown_when": {
+            "and": [
+              {
+                "fact": "watch_name_reason_known"
+              },
+              {
+                "not": {
+                  "fact": "weiqi_aluo_after_said"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "now": "weiqi_aluo_after_said"
+            }
+          ],
+          "text": "他没有马上答。他把灯芯拨长了一点。\n「问完了。」他说，然后停了停，「而没有。」\n他低头看那盏灯。\n「你要问的，我在簿子上写过。」他说，「你看到的那些，是我写下来的。」\n「而我没写下来的那些，」他说，「你问不出来。」\n他把手从灯上收回来。\n「他死的那天，」他说，「我去看了。」\n「他躺在那儿，脚上穿着我的鞋。」他说，「我想把鞋脱下来。而我没脱。」\n他停了很久。\n「因为我要是脱了，」他说，「他就是穿着自己的鞋走的。」\n「而他穿着我的鞋，」他说，「就是替我走的。」"
+        },
+        {
+          "id": "ask_who_was_aluo_to_you",
+          "label": "问他：阿洛是你什么人",
+          "shown_when": {
+            "and": [
+              {
+                "fact": "watch_name_reason_known"
+              },
+              {
+                "not": {
+                  "fact": "aluo_who_said"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "now": "aluo_who_said"
+            }
+          ],
+          "text": "「什么人。」他把这三个字重复了一遍，像是在称它。\n「一起值了九年夜。」他说，「九年里，我们说过的话，加起来大概不够你现在问的这几句。」\n「他睡我下铺。他打呼。我从来没过说过什么。」他说，「打呼这事，说过一次，第二天还是照打。」\n他停了停。\n「他有一回跟我说，他要是先死了，让我把名字写在他那一行上头。」他说，「我说别瞎说。」\n「后来我没写。我写的是我的名字。」他说，\n「因为我怕那一行要是空着，管事来查，问这人是谁，然后把他划掉。」\n「而我的名字在上头，那一行就有人认。」他说，「可这样一来，就没人知道那是他了。」\n他把灯又捻小了一点。\n「九年。」他说，「我连他打呼都没说过一句。」"
+        },
+        {
+          "id": "tell_him_ji_saw_the_bowl",
+          "label": "跟他说：厨房那位说，瘦的那个碗端得低",
+          "shown_when": {
+            "and": [
+              {
+                "fact": "ji_aluo_remembered"
+              },
+              {
+                "not": {
+                  "fact": "weiqi_bowl_said"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "now": "weiqi_bowl_said"
+            }
+          ],
+          "text": "他把手停在灯罩上，没有挪。\n「碗端得低。」他说，声音很轻，「他是怕洒。」\n「他这个人，做一件事就做得没有声响。」他说，「端个碗也这样。」\n他低头看那盏灯。\n「她记着他的碗。」他说，「我不知道她记着。」\n他停了一下。\n「我们仨。」他说，「在这堡里。一个守夜，一个烧火，一个守马厩。谁也没跟谁说全过一句。」\n「可她记着他的碗。」他说，「而我记着他打呼。」\n他把灯捻小了一点。\n「这就够了吧。」他说。"
+        },
+        {
+          "id": "ask_about_the_blank_pages",
+          "label": "问他：后面那些空页",
+          "shown_when": {
+            "and": [
+              {
+                "fact": "last_page_seen"
+              },
+              {
+                "not": {
+                  "fact": "weiqi_blank_said"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "now": "weiqi_blank_said"
+            }
+          ],
+          "text": "他没有马上接话。灯放在桌子中间，照着他半边脸。\n「那些空页，」他说，「是留给后头的。」\n他把手放在簿子上，没翻。「这本簿子是三十年前领的。领的时候一整本都是空的。我签了三十年，签不满它。」\n「签不满正好。」他说，「签满了，就得再领一本。」\n——而他这句话说完，屋子里静了一下。他自己也听出来了，低下头去看灯。"
+        },
+        {
+          "id": "ask_about_the_wick",
+          "label": "问他：灯芯是你自己剪的",
+          "shown_when": {
+            "and": [
+              {
+                "fact": "wick_trimmed"
+              },
+              {
+                "not": {
+                  "fact": "weiqi_wick_said"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "now": "weiqi_wick_said"
+            }
+          ],
+          "text": "他把手往灯那边伸了伸，又收回来。\n「你剪过了。」他说，不是问句。\n他低头看那截灯芯——剪得齐，火直着往上走。\n「我自己剪的时候，剪得没这么齐。」他说，「我剪了几十年，手稳。可我这几年剪，剪着剪着就走神。剪完了才看见剪歪了。」\n他把灯往自己手边挪了挪，挪完又推回中间。\n「亮一点好。」他说，「亮一点，进来的人看得清我这张脸。他看清了，回去说的时候，说得清楚。」"
+        },
+        {
+          "id": "ask_about_bei_en",
+          "label": "问他：马厩那个贝恩",
+          "shown_when": {
+            "not": {
+              "fact": "weiqi_bei_en_said"
+            }
+          },
+          "changes": [
+            {
+              "now": "weiqi_bei_en_said"
+            }
+          ],
+          "text": "他没有马上答。他把灯往自己手边挪了挪。\n「他爹在的时候，我就在这儿了。」他说，「他爹拉车，我值夜。夜里车回来，我开门。」\n「后来他爹没了，他接了他爹的活。」他说，「接活那天，他在马厩里站了一夜。我在这间屋子里坐着，也一夜。」\n「我们俩隔着一堵墙。」他说，「而他没过来，我也没过去。」\n他停了停。\n「第二年有一回，他抱着一捆草从这儿过。我说，这天冷。他说，是啊。」\n「然后他就走了。」他说，「那是我跟他说过的最后一句。」"
+        },
+        {
+          "id": "ask_where_he_came_from",
+          "label": "问他：你是哪儿的人",
+          "shown_when": {
+            "and": [
+              {
+                "fact": "weiqi_bei_en_said"
+              },
+              {
+                "not": {
+                  "fact": "weiqi_origin_said"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "now": "weiqi_origin_said"
+            }
+          ],
+          "text": "「我是柳渡那边的人。」他说。\n「不是西野。」他说得快了点，「是柳渡——渡口那头。」\n「我爹撑船。」\n他把灯芯剪了一下。\n「我十五那年，他叫我跟他撑。」他说，「我撑了三年，撑得比他还稳。」\n「十八那年，我说我想进城去看看。」他说，「他骂了我一顿，说撑船是能一直做的事。」\n他停了停。\n「我还是走了。」他说，「走的时候他在岸边站着。」\n「我在车上回头看了一眼，他还站着。」\n过了一会儿，他补了一句。\n「后来我进这堡，值夜，一直到现在。」他说，「这三十六年，我一次也没撑过船。」"
+        },
+        {
+          "id": "ask_where_he_sleeps",
+          "label": "问他：你睡在哪儿",
+          "shown_when": {
+            "and": [
+              {
+                "fact": "weiqi_bei_en_said"
+              },
+              {
+                "not": {
+                  "fact": "weiqi_sleeps_said"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "now": "weiqi_sleeps_said"
+            }
+          ],
+          "text": "「值夜的屋子在楼上。」他说。\n「柜边那张床是我的。」他说，「铺了十几年，中间塌下去一块。」\n他把灯往那方向挪了挪。\n「从前住八个人。」他说，「八张床。现在只剩我这一张。」\n「其余七张都拆了。」他说，「拆下来的木头，拿去修了后门的门槛。」\n他停了停。\n「我每天从那些地方过去。」他说，「一块门槛，一块楼板。」\n「踩上去没有声音。」他说，「木头是老的，压得实了。」"
+        },
+        {
+          "id": "ask_what_he_sees_at_night",
+          "label": "问他：值夜的时候，你都看得见什么",
+          "shown_when": {
+            "and": [
+              {
+                "fact": "ji_two_men_said"
+              },
+              {
+                "not": {
+                  "fact": "weiqi_night_said"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "now": "weiqi_night_said"
+            }
+          ],
+          "text": "「看得见的。」他说，「这堡里夜里有人走动，都从我这门口过。」\n「厨房那位，半夜起来添火。她走路轻，可门槛高，过的时候脚抬得比白天高一点。」\n「马厩那位，夜里给那格添草。他走过的时候身上有草味，风一吹我这屋里就有。」\n他停了停。\n「我从这门口看见他们每一个。」他说，「可他们不知道我看得见。」\n「我也没跟谁说过。」他说，「说了就像是——」\n他没说完。\n「就像是我在盯着他们。」他后来才说，「而我不是。我只是坐着，而他们正好从这儿过。」"
+        },
+        {
+          "id": "ask_what_kind_of_watch",
+          "label": "问他：你在这堡里值什么",
+          "shown_when": {
+            "and": [
+              {
+                "fact": "weiqi_origin_said"
+              },
+              {
+                "not": {
+                  "fact": "weiqi_what_watch_said"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "now": "weiqi_what_watch_said"
+            }
+          ],
+          "text": "「我是这堡的值夜。」他说。\n「十九年了。」\n他停了停。\n「十九年来我没问过一句多余的话。」他说，「东家换了三任，管事换了两个，而我还是这个。」\n他把簿子往前推了推。\n「你知道为什么我没被换掉？」他说，「因为我只记，不判。」\n「谁半夜出了门，谁半夜回来，谁家来人了 —— 记下，不写理由。」\n过了一会儿，他补了一句。\n「理由写多了，就有人来查。」他说，「而我不喜欢有人来查。」"
+        },
+        {
+          "id": "ask_has_he_seen_the_landlord",
+          "label": "问他：你见过东家没有",
+          "shown_when": {
+            "and": [
+              {
+                "fact": "weiqi_what_watch_said"
+              },
+              {
+                "not": {
+                  "fact": "weiqi_landlord_said"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "now": "weiqi_landlord_said"
+            }
+          ],
+          "text": "「东家我没见过。」他说。\n「三任都没见过。」\n他把手搁在簿子上。\n「第一任的管事来交代过一回。」他说，「说东家不问夜里的事，只管账。」\n「第二任的管事来说，东家说夜里的簿子要看。」\n「第三任的管事什么也没说。」他说，「而账还是月月来收。」\n过了一会儿，他补了一句。\n「我这十九年，是给三个没见过的人记的。」"
+        },
+        {
+          "id": "ask_about_pages",
+          "label": "问他簿子为什么写不满",
+          "shown_when": {
+            "and": [
+              {
+                "fact": "book_pages_counted"
+              },
+              {
+                "not": {
+                  "fact": "wei_pages_told"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "now": "wei_pages_told"
+            }
+          ],
+          "text": "「以前一页写七八个，值夜的轮着来。」他手指在桌面上点着数，「后来上头说夜里不用那么多人，一个就够。一个就够，一页就写不满。」他把手收回去，「写不满的格子，我空着。空着也不写别人——写了，账上就要多一份钱，那钱是假的。」"
+        },
+        {
+          "id": "ask_shift_regent",
+          "label": "问他现在值哪一班",
+          "shown_when": {
+            "and": [
+              {
+                "fact": "regent_sealed"
+              },
+              {
+                "not": {
+                  "fact": "wei_regent_told"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "now": "wei_regent_told"
+            }
+          ],
+          "text": "「不值了。」他坐在那把椅子上，帽子搁在桌上，「新来的人带了三个年轻的，说夜里有他们就够。我留在这儿是因为这间屋子还没人来收钥匙。」他看了一眼钉子，「簿子也收了，柜子锁着，锁是新的。」"
+        },
+        {
+          "id": "ask_after_regent",
+          "label": "问他那一行现在在哪儿",
+          "shown_when": {
+            "and": [
+              {
+                "fact": "regent_sealed"
+              },
+              {
+                "not": {
+                  "fact": "wei_regent_line_told"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "now": "wei_regent_line_told"
+            }
+          ],
+          "text": "「在柜里，跟旧簿子一起。」他说得很慢，「新来的人说，账要重抄，不认的字一律不算。」他把帽子拿起来又放下，「我跟他讲，那一行底下是个人的名字。他说，名字也要按新的册子来。」"
+        },
+        {
+          "id": "ask_the_three_after_regent",
+          "label": "问他：换主以后他们三个",
+          "shown_when": {
+            "and": [
+              {
+                "fact": "regent_sealed"
+              },
+              {
+                "not": {
+                  "fact": "weiqi_three_regent_said"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "now": "weiqi_three_regent_said"
+            }
+          ],
+          "text": "「换主以后，我们仨都还在。」他说得慢。\n「厨房那位留下看灶，马厩那位认得新来那三匹马。」他说，「而我等他们来收钥匙。」\n他停了停。\n「三个人，三件不一样的事。」他说，「而三件事都是【留下来的事】。」\n「从前我以为，留下来是因为有用。」他说，「现在看，不一定。」\n他往门那边看了一眼。\n「他们留我，是因为这间屋子还没来得及安排。」他说，「不是因为我有用。」\n「而有用的那两个，」他说，「也一样在等。」"
+        },
+        {
+          "id": "ask_who_knew",
+          "label": "问他这十一年跟谁说过这件事",
+          "shown_when": {
+            "and": [
+              {
+                "compare": "trust",
+                "of": "char:wei_qi",
+                "op": ">=",
+                "to": 2
+              },
+              {
+                "not": {
+                  "fact": "wei_knew_told"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "now": "wei_knew_told"
+            }
+          ],
+          "text": "「没人。」他说得很轻，「这间屋子夜里就我一个，话说出来没人接。」他把手放在簿子上，「有几年我想跟门房说。走到门口，听见他在数人，就回来了。」他停了一下，「你是头一个。说完我反倒……不那么怕了。」"
+        },
+        {
+          "id": "ask_he_knew",
+          "label": "跟他说：我在柴堆后面站了很久",
+          "shown_when": {
+            "and": [
+              {
+                "fact": "backyard_dark_stood"
+              },
+              {
+                "not": {
+                  "fact": "wei_knew_you_came"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "now": "wei_knew_you_came"
+            },
+            {
+              "add": "trust",
+              "of": "char:wei_qi",
+              "by": 1
+            }
+          ],
+          "text": "他抬眼看你，眼睛在灯下眯了一下。「我知道。」他说，「你在门外站的那会儿，我听见你在动。」他把剪子放下，「我没喊人。」他想了想，补一句，「那天晚上我不想喊人。」"
+        },
+        {
+          "id": "look_wei_qi_dismissed",
+          "label": "打量他",
+          "shown_when": {
+            "and": [
+              {
+                "fact": "wei_qi_dismissed"
+              },
+              {
+                "not": {
+                  "fact": "wei_qi_dismissed_seen"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "now": "wei_qi_dismissed_seen"
+            }
+          ],
+          "text": "五十多，背有点驼。他站在后门边上，两只手在身前扣着——还是那个姿势，可身上那件褂子换过了，是件没有领子的旧衣，袖口短了一截。虎口那道旧疤还在，露在外头，没人管它。"
+        },
+        {
+          "id": "idle_wei_qi_again",
+          "label": "陪他在灯边坐一会儿",
+          "shown_when": {
+            "fact": "wei_qi_idle_once"
+          },
+          "text": "他把手拢在灯边烤，烤一会儿翻一面。「这间屋子冬天最难熬。」他说，「不是冷，是静。静得你能听见自己耳朵里的响。」他往门外偏了偏头，「有声音倒还好。夜里有点响动，夜就短一点。」\n他没马上接话。过了一会儿才说：「我在这儿坐了十九年。前十年我数着更鼓，后九年不用数了——身子自己知道。\"他把灯芯拨短了一点，\"、\"你坐久了也会知道。\"",
+          "changes": [
+            {
+              "add": "trust",
+              "of": "char:wei_qi",
+              "by": 1
+            }
+          ]
+        },
+        {
+          "id": "ask_about_his_siblings_too",
+          "label": "问他：你有兄弟没有",
+          "shown_when": {
+            "and": [
+              {
+                "fact": "weiqi_origin_said"
+              },
+              {
+                "not": {
+                  "fact": "weiqi_siblings_said"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "now": "weiqi_siblings_said"
+            }
+          ],
+          "text": "「我没有兄弟。」他说。\n「也没有姐妹。」\n他把灯芯剪了一下。\n「我爹撑船，就我一个跟着撑。」\n他停了停。\n「我十八那年走的时候，他没留我。」\n「他说，一个也够。」"
+        },
+        {
+          "id": "ask_about_his_family",
+          "label": "问他：你家里呢",
+          "shown_when": {
+            "and": [
+              {
+                "fact": "weiqi_siblings_said"
+              },
+              {
+                "not": {
+                  "fact": "weiqi_family_said"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "now": "weiqi_family_said"
+            }
+          ],
+          "text": "「你家里呢？」你问。\n他把灯芯剪了一下。\n「没有家。」他说。\n「我十八那年走的时候，我爹在岸边站着。」\n他停了停。\n「后来我托人捎过一回信。」他说，「捎信的人回来说，我爹过世了，船给了别人。」\n「我没回去。」"
+        },
+        {
+          "id": "ask_why_he_never_rowed",
+          "label": "问他：为什么不撑船了",
+          "shown_when": {
+            "and": [
+              {
+                "fact": "weiqi_family_said"
+              },
+              {
+                "not": {
+                  "fact": "why_no_boat_said"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "now": "why_no_boat_said"
+            }
+          ],
+          "text": "「那三十六年，你一次也没撑过船。」你说。\n他把灯芯剪了一下。\n「撑船要先会水。」他说。\n「我会。」\n他停了停。\n「可撑船的人，得知道岸在哪边。」他说，「我不知道。」\n「所以我坐在这儿，点灯。」"
+        },
+        {
+          "id": "ask_whether_he_regrets",
+          "label": "问他：你恨不恨这堡",
+          "shown_when": {
+            "and": [
+              {
+                "fact": "why_no_boat_said"
+              },
+              {
+                "not": {
+                  "fact": "weiqi_no_blame_said"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "now": "weiqi_no_blame_said"
+            }
+          ],
+          "text": "「你恨不恨这堡？」你问。\n他把灯芯剪了一下。\n「恨什么。」他说。\n他停了停。\n「我爹没拦我。」他说，「我走了，他没拦。」\n「他骂过我一句，说撑船是能一直做的事。」\n他抬眼看那盏灯。\n「他说得对。」他说，「而我不认岸。」"
+        }
+      ]
+    },
+    {
+      "id": "menu:bei_en",
+      "block": "char:bei_en",
+      "options": [
+        {
+          "id": "ask_about_the_whip",
+          "label": "问他：槽底下那个洞里还有什么",
+          "shown_when": {
+            "and": [
+              {
+                "fact": "stall_cleared"
+              },
+              {
+                "not": {
+                  "fact": "bei_whip_said"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "now": "bei_whip_said"
+            }
+          ],
+          "text": "他把草叉靠好，蹲下去，把手伸进槽底下那个洞。\n他摸出来一根鞭子。\n鞭杆是木的，包着一层旧皮，握的地方磨得发亮。鞭梢断了，只留下三股皮条，长短不齐。\n「我爹的。」他说。\n「他使这根的时候，鞭梢还在。」他说，「那会儿这格有两匹马。」\n「后来一匹牵走了，一匹也没了。」他说，「鞭梢是哪年断的，我不记得。」\n「我没修。」他说，「修了就不是他那根了。」\n他把鞭子递过来。\n「你摸摸这上头。」他说，「握的地方是光的。」\n「那是他的手磨的。」他说，「我握过几回，握不出那个光。」"
+        },
+        {
+          "id": "ask_about_that_bowl_person",
+          "label": "问他：搁碗的那个人，你见过几回",
+          "shown_when": {
+            "and": [
+              {
+                "fact": "bei_bowl_told"
+              },
+              {
+                "not": {
+                  "fact": "bei_bowl_person_said"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "now": "bei_bowl_person_said"
+            }
+          ],
+          "text": "「见过几回。」他说，「都是夜里。」\n「我回来晚，碗已经搁在槽沿上了。」他说，「有时候还温的。」\n他想了想。\n「有一回我起得早，看见她进马厩。」他说，「天还没亮。她把碗搁下，站了一会儿，看了看那匹马。」\n「然后她走了。」他说，「她没看见我。我在草垛后头。」\n「那回以后我就想，」他说，然后停了停，\n「她是不是也像我一样，听见别人走过来，就往边上让一让。」"
+        },
+        {
+          "id": "ask_about_the_other_watchman",
+          "label": "问他：值夜的是不是换过人",
+          "shown_when": {
+            "and": [
+              {
+                "fact": "bei_bowl_person_said"
+              },
+              {
+                "not": {
+                  "fact": "bei_watchman_said"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "now": "bei_watchman_said"
+            }
+          ],
+          "text": "他把草叉靠好。\n「值夜的换过。」他说，不是问句。\n「原来那个，走路有点岔。」他说，「夜里他从这条路过去，我在这格都听得见。」\n「后来那个，走路稳。」他说，「夜里听不见了吗？不是。是我听惯了。」\n他停了停。\n「有一年冬天，先是岔的那个不来了。」他说，「我以为是歇几天。」\n「后来稳的那个来了。」他说，「我就知道换了。」\n他把手套脱下来，看了看，又戴上。\n「我没问。」他说，「我爹教过我，别问别人的差事。」\n「可我认得那两个人的脚步。」他说，「一个岔，一个稳。」"
+        },
+        {
+          "id": "tell_him_wei_qi_shoes",
+          "label": "跟他说：韦七说，那双鞋是替他走的",
+          "shown_when": {
+            "and": [
+              {
+                "fact": "weiqi_aluo_after_said"
+              },
+              {
+                "fact": "bei_watchman_said"
+              },
+              {
+                "not": {
+                  "fact": "bei_shoes_said"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "now": "bei_shoes_said"
+            }
+          ],
+          "text": "他把手套摘下来，捏在手里。\n「鞋。」他说，像是这个字比别的都重。\n「岔的那个，穿的是小鞋。」他说，「我认得那个声音——不是响，是拖。鞋跟磨偏了，走起来有一点点拖。」\n「后来稳的那个，」他说，「不拖。」\n他停了一下。\n「我这十一年听的都是那个稳的。」他说，「而那个拖的，我一直以为是走了。」\n「人走了和人不在了，」他说，「脚步上是一样的——都没有了。」\n他把手套重新戴上，戴得很慢。\n「我早该问的。」他说。"
+        },
+        {
+          "id": "tell_him_the_soup",
+          "label": "跟他说：厨房那位说，她只是把汤盛满了些",
+          "shown_when": {
+            "and": [
+              {
+                "fact": "ji_own_silence_said"
+              },
+              {
+                "not": {
+                  "fact": "bei_soup_said"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "now": "bei_soup_said"
+            }
+          ],
+          "text": "他听完，很久没说话。\n「盛满些。」他后来才说，「这个我懂。」\n「我这格草，」他说，「也是天天换。」\n「那马不在了。」他说，「槽里干着，跟湿着，它都不会回来。」\n「可我换。」他说，「我不换，它就更不回来了。」\n他把草叉放下，靠在墙上。\n「她盛满些，我换草。」他说，「我们俩做的是同一件事——做给一个不会回来的人看。」\n他停了停。\n「而她做那个的时候，」他说，「她也不知道我看得见。」"
+        },
+        {
+          "id": "tell_him_ji_said_she_yielded",
+          "label": "跟他说：她说我让的，不是躲他",
+          "shown_when": {
+            "and": [
+              {
+                "fact": "ji_bei_wonder_said"
+              },
+              {
+                "not": {
+                  "fact": "bei_wonder_answered"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "now": "bei_wonder_answered"
+            }
+          ],
+          "text": "他把草叉往地上一插，插稳了才说话。\n「让的。」他说，声音很慢，像是在称这个字。\n「我爹在的时候，也有人让过我。」他说，「我那时候不懂，以为人家嫌我。」\n他低头看自己的手。\n「我们这一行，」他说，「让人是常事。让了还说出来，就少了。」\n「她说了。」他说，「她让人知道她让了。」\n他停了停。\n「我明天从这儿过的时候，」他说，「我也让一让。」"
+        },
+        {
+          "id": "look_bei_en",
+          "label": "打量他",
+          "shown_when": {
+            "not": {
+              "knows": "appearance:char:bei_en",
+              "kind": "thing"
+            }
+          },
+          "changes": [
+            {
+              "learn": "appearance:char:bei_en",
+              "kind": "thing"
+            }
+          ],
+          "text": "二十五六岁，头发被潮气压塌了，贴在额头上，贴在额头上。他不戴帽子，戴手套——右手那只明显不是他的，大出一圈，手指那几节空着，垂下来。他添草的时候用左手，右手只是扶着槽沿。"
+        },
+        {
+          "id": "look_bei_en_again",
+          "label": "再看他一眼",
+          "shown_when": {
+            "knows": "appearance:char:bei_en",
+            "kind": "thing"
+          },
+          "text": "再看时是那双不一样的手套：右手那只大出一圈，指头那几节是空的，斜斜地垂着。他用左手干活，右手只是扶着东西——扶槽沿、扶门框、扶马脖子，扶着，不抓。\n他察觉了，把那只看不见手的手套往身后背了背。"
+        },
+        {
+          "id": "ask_the_horse",
+          "label": "问他这马是谁的",
+          "shown_when": {
+            "not": {
+              "fact": "bei_horse_known"
+            }
+          },
+          "changes": [
+            {
+              "now": "bei_horse_known"
+            }
+          ],
+          "text": "「堡里的。」他把草抖开，「这些天没人骑，可没人骑也得喂。我给它添草，它给我一口热气。这买卖划算。」他拍了拍那匹马的脖子，很轻，「它认得我。这堡里认得我的，就它一个。」"
+        },
+        {
+          "id": "ask_about_the_ledger",
+          "label": "问他：值夜那本簿子",
+          "shown_when": {
+            "and": [
+              {
+                "fact": "ji_weiqi_known"
+              },
+              {
+                "not": {
+                  "fact": "bei_ledger_said"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "now": "bei_ledger_said"
+            }
+          ],
+          "text": "他把草叉靠好，往值夜室那一头看了一眼。\n「他有一本簿子。」他说，「上头写着夜里谁来过，谁值了。」\n「我没看过。」他说，「那是他的。」\n「可我有一回夜里送草回来，看见他屋里亮着灯。」\n「他坐着，低着头，一笔一笔地写。」他说，「写得很慢。」\n他停了停。\n「我那会儿想，」他说，「夜里没什么事，他写什么。」\n「后来我明白了。」他说，「他不是在写夜里的事。」\n「他是在写那些不会回来的人。」"
+        },
+        {
+          "id": "ask_the_glove",
+          "label": "问他那只太大的手套",
+          "shown_when": {
+            "and": [
+              {
+                "fact": "bei_horse_known"
+              },
+              {
+                "not": {
+                  "fact": "bei_glove_known"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "now": "bei_glove_known"
+            }
+          ],
+          "text": "他把手套往上提了提。「我爹的。」他说，「他生前也是马夫，就在这一格。他死那年，管事把这一格的工钱结了，结到当天——手套是我自己留下的，不是给的。」\n他张开右手，手指在里头空着半截，「太大了。可戴上它，马认。马认的是这个。」"
+        },
+        {
+          "id": "ask_how_his_father_died",
+          "label": "问他：你爹是怎么没的",
+          "shown_when": {
+            "and": [
+              {
+                "fact": "stall_story_known"
+              },
+              {
+                "not": {
+                  "fact": "bei_father_death_said"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "now": "bei_father_death_said"
+            }
+          ],
+          "text": "「他是给马踢的。」他说。\n「不是那格里的马。」他说，「是外头一匹过路的，不认识他。」\n他把草叉换了个手。\n「那年冬天，南边来的一队要在堡里歇一夜。」他说，「马多，厩里挤不下，就把两匹拴在后门里头。」\n「他夜里去给那两匹添草。」他说，「他弯下去，那匹抬起后腿。」\n「就一下。」\n他停了停。\n「那天我不在。」他说，「我在河东那边的集上，跟我娘买布。」\n「回来的时候，人已经搁在柴院的板上了。」\n过了一会儿，他补了一句。\n「他添了半辈子草，没让马踢过一回。」他说，「最后那一回，踢他的是不认得他的马。」"
+        },
+        {
+          "id": "ask_the_trip",
+          "label": "问他十五夜里骑马出去做什么",
+          "shown_when": {
+            "and": [
+              {
+                "or": [
+                  {
+                    "fact": "purse_route_known"
+                  },
+                  {
+                    "fact": "purse_out_seen"
+                  },
+                  {
+                    "fact": "purse_stayed_home"
+                  }
+                ]
+              },
+              {
+                "not": {
+                  "fact": "bei_trip_known"
+                }
+              },
+              {
+                "not": {
+                  "fact": "wei_qi_dismissed"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "now": "bei_trip_known"
+            }
+          ],
+          "text": "他把草叉往槽边一靠，叉子没靠稳，倒下来，他扶了一把。「韦七让我跑一趟。」他说，「西门夜里不开，我从后头绕，走城墙根。钱袋上系一根蓝线。我不识几个字，就认那根蓝线。」他低头看手套，「城西那间布铺后头，有个女人接。她不说话，接了就往里屋走。我头一回送的时候才十五，那会儿这手套还晃荡。」他停了停，「一晃十一年了。」\n他把叉子扶正了。「差事还在。」他说，「哪个月跑、哪个月不跑，我等他一句话。」"
+        },
+        {
+          "id": "ask_after_told",
+          "label": "问他这个月谁出城",
+          "shown_when": {
+            "and": [
+              {
+                "fact": "watch_name_told_luoen"
+              },
+              {
+                "not": {
+                  "fact": "bei_told_said"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "now": "bei_told_said"
+            }
+          ],
+          "text": "「现在是他自己去。」他说，语气里有点说不清的东西，「他把蓝线解了，说以后不用记号了。他走以前在我这格站了一会儿，摸了摸马脖子，跟我说：你把它喂好就行。」他停了停，「他走路的样儿跟他爹一样，肩膀不晃。」"
+        },
+        {
+          "id": "ask_him_unsaid",
+          "label": "问他：你跟洛恩说什么没说",
+          "shown_when": {
+            "and": [
+              {
+                "fact": "watch_name_told_luoen"
+              },
+              {
+                "not": {
+                  "fact": "bei_unsaid_said"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "now": "bei_unsaid_said"
+            }
+          ],
+          "text": "「有一句我没说。」他说。\n「他跟我说，你把它喂好就行。」\n他站在那一格前头，手在门框上。\n「我差点说：那你爹那匹我也喂好了。」他说，「那匹马我喂了十一年。」\n「可那匹马不是我的。」他说，「这话说出来，像是在跟他要什么。」\n他停了停。\n「所以我只说了好。」他说，「他走的时候，我说好。」"
+        },
+        {
+          "id": "ask_after_sold",
+          "label": "问他：这个月还跑吗",
+          "shown_when": {
+            "and": [
+              {
+                "fact": "watch_name_sold"
+              },
+              {
+                "not": {
+                  "fact": "bei_sold_said"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "now": "bei_sold_said"
+            }
+          ],
+          "text": "「没跑。」他说，声音比平常低，「他昨天没来。我在这儿等到后半夜。」\n他把草叉靠好，又拿起来，又靠好。「他没说往后跑不跑。他就站在后门口，看了我一会儿，什么也没说，走了。」\n「钱袋还在钉子上挂着。」他说，「他要是不跑了，这袋钱就不是我的事了——可我也不敢动它。」\n他想了想，补一句：「你要是碰上他，别问他这个月怎么了。他这个人，问了他也不说。」"
+        },
+        {
+          "id": "ask_after_struck",
+          "label": "问他十五那天出去了没有",
+          "shown_when": {
+            "and": [
+              {
+                "or": [
+                  {
+                    "fact": "watch_name_struck"
+                  },
+                  {
+                    "fact": "purse_stayed_home"
+                  }
+                ]
+              },
+              {
+                "not": {
+                  "fact": "bei_struck_said"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "now": "bei_struck_said"
+            }
+          ],
+          "text": "「没出去。」他把空着的钱袋从钉子上取下来，蓝线还系着，「韦七说这个月不用。他坐在后门口，坐到天亮，一句话没说。」他把钱袋卷起来塞进草里，「我问他下个月呢。他说，下个月再说。他这个人说下个月，你听着就知道没有下个月。」"
+        },
+        {
+          "id": "idle_bei_en",
+          "label": "陪他给马添一遍草",
+          "changes": [
+            {
+              "add": "trust",
+              "of": "char:bei_en",
+              "by": 1
+            },
+            {
+              "now": "bei_en_idle_once"
+            }
+          ],
+          "text": "他递给你一把草，自己抓了一把，两个人一左一右往槽里放。「你听见没有。」他说，「它吃草有声音。这堡里，夜里就这个声音是真的。」",
+          "shown_when": {
+            "not": {
+              "fact": "bei_en_idle_once"
+            }
+          }
+        },
+        {
+          "id": "ask_the_bowl",
+          "label": "问他门里那只碗",
+          "shown_when": {
+            "and": [
+              {
+                "or": [
+                  {
+                    "fact": "purse_out_seen"
+                  },
+                  {
+                    "fact": "bei_trip_known"
+                  }
+                ]
+              },
+              {
+                "not": {
+                  "fact": "bei_bowl_told"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "now": "bei_bowl_told"
+            }
+          ],
+          "text": "他愣了一下，然后笑了。「那是蓟搁的。」他说，「我出门前吃，回来把碗搁回去。她从来没问过我吃饱没有。」他把碗往门里推了推，「有一回我回来晚了，碗还在门里，凉的。凉我也吃。她第二天照旧搁。」"
+        },
+        {
+          "id": "ask_after_struck_bowl",
+          "label": "问他这个月门里那只碗",
+          "shown_when": {
+            "and": [
+              {
+                "fact": "watch_name_struck"
+              },
+              {
+                "fact": "bei_bowl_told"
+              },
+              {
+                "not": {
+                  "fact": "bei_bowl_struck_told"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "now": "bei_bowl_struck_told"
+            }
+          ],
+          "text": "「碗还在门里。」他说，「这个月我没出去，可我没动它。韦七也没动。」他低头看了看自己的手，「有时候我想，我是不是该把它端回去。可那是蓟搁的，不是我的。她不说撤，我就不撤。」"
+        },
+        {
+          "id": "ask_the_empty_stall",
+          "label": "问他最里面那一格空着的是谁的",
+          "shown_when": {
+            "and": [
+              {
+                "or": [
+                  {
+                    "fact": "empty_stall_seen"
+                  },
+                  {
+                    "fact": "bei_glove_known"
+                  }
+                ]
+              },
+              {
+                "not": {
+                  "fact": "stall_story_known"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "now": "stall_story_known"
+            }
+          ],
+          "text": "他把草叉往地上一插，插稳了才说话。「我爹的。」他说，「他在这儿养了十几年马。他没了以后，那匹也牵走了，卖给南边的贩子，说老马留着费草。」\n「那一格空下来，管事来问我要不要接。我说接。接了就还是这一格——我爹在这格站了十年，我在这一格站了十一年。」\n他往那一格看了一眼，「草我天天换。它回来的时候槽里得有干的。」"
+        },
+        {
+          "id": "ask_where_he_sleeps",
+          "label": "问他：你睡在哪儿",
+          "shown_when": {
+            "and": [
+              {
+                "fact": "stall_story_known"
+              },
+              {
+                "not": {
+                  "fact": "bei_sleeps_said"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "now": "bei_sleeps_said"
+            }
+          ],
+          "text": "「我睡在厩边上那间。」他说，「挨着草料房。」\n「那间有窗。」他说，「朝厩那边开，窄窄一条。」\n「夜里马动一下，我听得见。」\n他把草叉靠好。\n「我爹睡那间，我也睡那间。」他说，「我十一岁那年就搬进去了。」\n过了一会儿，他说：「睡那儿有个好处。」\n「躺在里头，能闻见草。」他说，「草是干的，人就不慌。」"
+        },
+        {
+          "id": "change_the_hay",
+          "label": "帮他把那一格的草换一遍",
+          "shown_when": {
+            "and": [
+              {
+                "fact": "stall_story_known"
+              },
+              {
+                "not": {
+                  "fact": "hay_changed"
+                }
+              },
+              {
+                "not": {
+                  "fact": "stall_cleared"
+                }
+              },
+              {
+                "not": {
+                  "fact": "regent_sealed"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "now": "hay_changed"
+            },
+            {
+              "add": "trust",
+              "of": "char:bei_en",
+              "by": 1
+            }
+          ],
+          "text": "草是干的，抓一把有灰。你跟他一人一边，把旧的抱出来，新的抖开铺平，压了压。他站在门口看了一会儿，说：「这活儿我干了十一年，头一回是两个人干的。」过了一会儿他又开口，声音低下去：「它要是今年还不回来，明年这时候我大概就搬不动草了。」"
+        },
+        {
+          "id": "clear_the_hay",
+          "label": "问他要不要把这格草撤了",
+          "shown_when": {
+            "and": [
+              {
+                "fact": "stall_story_known"
+              },
+              {
+                "not": {
+                  "fact": "stall_cleared"
+                }
+              },
+              {
+                "not": {
+                  "fact": "hay_changed"
+                }
+              },
+              {
+                "not": {
+                  "fact": "regent_sealed"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "now": "stall_cleared"
+            },
+            {
+              "add": "trust",
+              "of": "char:bei_en",
+              "by": 1
+            }
+          ],
+          "text": "「撤吗？」他反问了一句，没等你答，「撤了，它就真没了。」他把草叉从地上拔起来，站在那一格前面，站了很久，然后自己动手把草抱了出去。一抱一抱，抱到柴房去，码得比柴还整齐。槽空了，他把槽底的木刺摸了一遍，摘下手套递给你看：右手少了半截无名指，断口早就长平了。「我爹的手套，我戴着它添了十一年草。现在能摘了。」"
+        },
+        {
+          "id": "ask_after_hay",
+          "label": "问他那一格还换草吗",
+          "shown_when": {
+            "and": [
+              {
+                "fact": "hay_changed"
+              },
+              {
+                "not": {
+                  "fact": "bei_hay_after_told"
+                }
+              },
+              {
+                "not": {
+                  "fact": "regent_sealed"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "now": "bei_hay_after_told"
+            }
+          ],
+          "text": "「换。」他答得很快，「你搭过手那回，我后来自己换，换得比以前快。」他低头把草叉摆正，「我爹要是知道有人帮着换过一回，大概会说，这格草总算有人看重。」"
+        },
+        {
+          "id": "ask_after_clear",
+          "label": "问他槽空了以后夜里做什么",
+          "shown_when": {
+            "and": [
+              {
+                "fact": "stall_cleared"
+              },
+              {
+                "not": {
+                  "fact": "bei_clear_after_told"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "now": "bei_clear_after_told"
+            }
+          ],
+          "text": "「睡前还是走一趟。」他说，「走到那一格，看一眼，空着，再回去。」他抬起右手看了看，那只手现在空着，「手套收在槽底下那个洞里头，跟我爹的马鞭放在一起。空着也有空着的好处——不用怕草潮了，也不用怕它回来吃不着。」"
+        },
+        {
+          "id": "ask_stall_regent",
+          "label": "问他那一格后来怎么样了",
+          "shown_when": {
+            "and": [
+              {
+                "fact": "regent_sealed"
+              },
+              {
+                "fact": "stall_story_known"
+              },
+              {
+                "not": {
+                  "fact": "bei_stall_regent_told"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "now": "bei_stall_regent_told"
+            }
+          ],
+          "text": "「堆东西了。」他说，「新来的管事说，空槽占地方，放草料袋正好。」他抬起那只空着的左手看了看，「草我不换了。换也没地方放。」他顿了顿，「我爹那匹马，牵走那天也是这么说的——占地方。」"
+        },
+        {
+          "id": "ask_him_after_regent",
+          "label": "问他：换主以后你怎么办",
+          "shown_when": {
+            "and": [
+              {
+                "fact": "regent_sealed"
+              },
+              {
+                "not": {
+                  "fact": "bei_regent_self_said"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "now": "bei_regent_self_said"
+            }
+          ],
+          "text": "「马还在。」他说，「新来的带了三匹，加上这一匹，四匹。」\n「四匹我一个人管。」他说，「从前六匹也一个人管，那不一样。」\n他往那一格看了一眼。\n「从前那几匹我认得。」他说，「哪匹夜里爱踢，哪匹走起来爱偏，我都知道。」\n「新的三匹我还不认得。」他说，「它们也不认得我。」\n「有一匹昨天咬我。」他伸出手背给你看，上面有一道红痕，「它不是坏，是怕。」\n他停了停。\n「从前我在这儿，是因为我爹在这儿。」他说，「现在我在这儿，是因为我认得他们的马。」\n「等我也认得这三匹了，」他说，「我就不只是个管草的了。」"
+        },
+        {
+          "id": "ask_about_the_courier",
+          "label": "跟他说：北边来的人在驿亭换不到马",
+          "shown_when": {
+            "and": [
+              {
+                "fact": "courier_no_horse"
+              },
+              {
+                "not": {
+                  "fact": "bei_courier_told"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "now": "bei_courier_told"
+            }
+          ],
+          "text": "他把草叉插进草里，停了一会儿。「马凭印往北走，」他说，「走的时候连槽里的草都刮干净。」他走到槽边，把手伸进去又抽出来，「我这儿的马也少了。剩下这几匹都是老马，跑不动远路，才留得下。」他看了看最里面那一格，「换不到马的人走过来，会看见这一格的草是新的。他们会以为这儿还有马。」"
+        },
+        {
+          "id": "ask_has_he_seen_the_landlord",
+          "label": "问他：你见过东家没有",
+          "shown_when": {
+            "and": [
+              {
+                "fact": "bei_road_said"
+              },
+              {
+                "not": {
+                  "fact": "bei_landlord_said"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "now": "bei_landlord_said"
+            }
+          ],
+          "text": "「东家我见过。」他说。\n「见过一回，隔着半个院子。」\n他把草叉靠好。\n「那回是东家来验马。」他说，「他要看那匹新来的。」\n「我牵过去，他看了两眼，说了一句【还行】。」\n「然后他就走了。」\n过了一会儿，他补了一句。\n「我爹在的时候，东家也来过一回。」他说，「那回他说的是【这匹马不错】。」\n「两句话，隔了二十几年。」他说。"
+        },
+        {
+          "id": "ask_about_the_landlord_words",
+          "label": "问他：东家那两个字",
+          "shown_when": {
+            "and": [
+              {
+                "fact": "bei_landlord_said"
+              },
+              {
+                "not": {
+                  "fact": "bei_landlord_words_said"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "now": "bei_landlord_words_said"
+            }
+          ],
+          "text": "「他那回说【还行】的时候，」他说，「语气跟【不错】不一样。」\n他把草叉靠在墙上。\n「还行」他说，「是不太满意，但也没说不满意。」\n「不错」他说，「那也是不太满意——同一句话，隔了二十几年说，就是【不错】了。」\n「我后来才明白，」他说，「东家不是在说马。」\n「他是在说【这地方还能撑】。」"
+        },
+        {
+          "id": "ask_how_far_he_went",
+          "label": "问他：你走了多远",
+          "shown_when": {
+            "and": [
+              {
+                "fact": "bei_landlord_words_said"
+              },
+              {
+                "not": {
+                  "fact": "bei_road_far_said"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "now": "bei_road_far_said"
+            }
+          ],
+          "text": "「走了多远？」你问。\n「二十里。」他说，「不多。」\n他把草叉靠在墙上。\n「那不算远。」他说，「半路。」\n他停了停。\n「我那天走了五十里。」他说，「可我只在二十里处停。」\n「因为我认识那地方。」"
+        },
+        {
+          "id": "tell_bei_en_land",
+          "label": "跟他说：老简那块地，东家要收回去了",
+          "shown_when": {
+            "and": [
+              {
+                "fact": "jian_stone_why_known"
+              },
+              {
+                "not": {
+                  "fact": "bei_land_told"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "now": "bei_land_told"
+            }
+          ],
+          "text": "他手里的草叉停了一下。\n「收地？」他说，「我只管拉。单子上写多少，我拉多少——没写过『收地』这两个字。」他把草叉靠稳，「不过去年秋天有一回，车不是空的。上头装着一捆界桩，还有石灰。我问他那是做什么的，他说不关我的事。」\n他想了想。「今年开春又有一回，也是界桩。我当时还以为是谁家要圈院子。」"
+        },
+        {
+          "id": "ask_about_the_road_south",
+          "label": "问他：你出过这堡没有",
+          "shown_when": {
+            "and": [
+              {
+                "fact": "stall_story_known"
+              },
+              {
+                "not": {
+                  "fact": "bei_road_said"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "now": "bei_road_said"
+            }
+          ],
+          "text": "「河西那边我去过。」他说。\n「替堡里送过一回马。」他说，「马走到半路病了，我在一户人家院里歇了一夜。」\n他把草叉换了手。\n「那户人家的院子，比这厩大不了多少。」他说，「可他们家有井、有鸡、有一棵梨树。」\n「第二天早上那家的女人给我端了一碗粥。」他说，「我就着门槛喝的。」\n他停了停。\n「我喝完把碗递回去，她说搁着吧。」他说，「我到现在还记得那句话。」\n过了一会儿，他补了一句。\n「我们这儿的人不说这种话。」他说，「这儿的人说：碗拿回去，我有数。」"
+        },
+        {
+          "id": "ask_what_he_means_by_knowing",
+          "label": "问他：你说你认识他",
+          "shown_when": {
+            "and": [
+              {
+                "fact": "stall_story_known"
+              },
+              {
+                "not": {
+                  "fact": "bei_knowing_said"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "now": "bei_knowing_said"
+            }
+          ],
+          "text": "「我说我认识他。」他说。\n「其实我没见过他。」\n他把草叉靠在墙上。\n「我知道他姓什么、种哪块地、交多少租。」他说，「这些单子上都有。」\n「可我不知道他长什么样。」\n他停了停。\n「我这十一年，从堡里出去五十多回。」他说，「每一回都从他那边过。」\n「我知道那块地什么样子。」他说，「春天水漫到哪儿，秋天秸秆堆在哪儿。」\n「就是没见过人。」\n过了一会儿，他补了一句。\n「我现在想，那些界桩是我拉的。」他说，「而我不知道他叫什么。」"
+        },
+        {
+          "id": "tell_him_wei_qi_remembers",
+          "label": "跟他说：韦七记得你那年多大",
+          "shown_when": {
+            "and": [
+              {
+                "fact": "purse_weiqi_knew_age"
+              },
+              {
+                "fact": "bei_trip_known"
+              },
+              {
+                "not": {
+                  "fact": "bei_age_told"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "now": "bei_age_told"
+            }
+          ],
+          "text": "他把草叉放下了。\n「他说他跟我爹说过，我太小。」他说，声音很慢，「他不记得我爹怎么答的，我记得。」\n「我爹说，小也得认路。」他说，「他说完就去装车了，没再看我。」\n他往那一格看了一眼。\n「我十五岁那年记的，是我爹那句话。」他说，「而他记的是他自己那句话。」\n「我们俩记的是同一回。」他说，「记的两头。」"
+        },
+        {
+          "id": "ask_bei_en_who_else_knew",
+          "label": "问他：那次你问的时候，还有别人在场吗",
+          "shown_when": {
+            "and": [
+              {
+                "fact": "bei_land_told"
+              },
+              {
+                "not": {
+                  "fact": "bei_who_knew_said"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "now": "bei_who_knew_said"
+            }
+          ],
+          "text": "他想了想。\n「车夫在。还有一个人，站在车后头，一直没说话。」\n「我当时以为他是跟车的。」他说，「现在想，他是看着我们俩。」\n他把草叉换了个手。\n「我问他那是做什么的，他说不关我的事。」他说，「而你问的那句话，我后来也没再想过。」\n「一块地收不收，跟我拉车有什么关系。」他说，然后停了停，\n「跟那个种地的人有关系。而我认识他。」"
+        },
+        {
+          "id": "tell_him_the_farmer_never_entered",
+          "label": "跟他说：那块地的人没进过这座堡",
+          "shown_when": {
+            "and": [
+              {
+                "fact": "bei_land_told"
+              },
+              {
+                "not": {
+                  "fact": "bei_farmer_said"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "now": "bei_farmer_said"
+            }
+          ],
+          "text": "他没有马上接话。\n「没进过。」他后来才说，「他当然没进过。」\n「我这格草，」他说，「是给马吃的。那匹马，是给堡里拉车的。」\n「车出去，拉回来的是粮。」他说，「粮从他那块地来。」\n「可我这辈子没见过他。」他说。\n他低头看自己的手。\n「我跟他中间隔着三样东西。」他说，「一匹马，一辆车，一堵墙。」\n「我天天喂马，」他说，「可马不知道粮是谁种的。」"
+        },
+        {
+          "id": "ask_whether_to_stay",
+          "label": "问他有没有想过不在这儿干了",
+          "shown_when": {
+            "and": [
+              {
+                "compare": "trust",
+                "of": "char:bei_en",
+                "op": ">=",
+                "to": 1
+              },
+              {
+                "not": {
+                  "fact": "bei_stay_told"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "now": "bei_stay_told"
+            }
+          ],
+          "text": "「想过。」他把草叉靠好，「我想过拿这十一年攒的工钱，去南边买一匹小马，自己给人家驮货。」他低头看那只太大的手套，「后来算了。马认人，人认地方。我认这儿。」"
+        },
+        {
+          "id": "idle_bei_en_again",
+          "label": "陪他给马添一遍草",
+          "shown_when": {
+            "fact": "bei_en_idle_once"
+          },
+          "text": "他递给你一把草，自己抓了一把，两个人一左一右往槽里放。「你听见没有。」他说，「它吃草有声音。这堡里，夜里就这个声音是真的。」\n他忽然停了手，侧着头听。「今天它吃得慢。」他说，「白天有人来过后头，它认得脚步。不熟的人来了，它就慢。」",
+          "changes": [
+            {
+              "add": "trust",
+              "of": "char:bei_en",
+              "by": 1
+            }
+          ]
+        },
+        {
+          "id": "ask_about_the_water_run",
+          "label": "问他：你担水",
+          "shown_when": {
+            "and": [
+              {
+                "fact": "water_carrier_said"
+              },
+              {
+                "not": {
+                  "fact": "bei_water_said"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "now": "bei_water_said"
+            }
+          ],
+          "text": "「一天两趟。」他说。\n「早一趟，晚一趟。」\n他把手套往上提了提。\n「两趟都不空。」他说，「回来那趟水是满的，肩上沉。」\n「回来那趟，水是满的。」他说，「肩上沉。」"
+        },
+        {
+          "id": "ask_what_he_calls_himself",
+          "label": "问他：你算什么",
+          "shown_when": {
+            "and": [
+              {
+                "fact": "bei_water_said"
+              },
+              {
+                "not": {
+                  "fact": "bei_calls_said"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "now": "bei_calls_said"
+            }
+          ],
+          "text": "「马夫。」他说。\n他把草叉在手里掂了掂。\n「我爹是马夫。」他说，「我也是。」\n「这格，他站了十年，我站了十一年。」\n他停了停。\n「马夫这活儿，一匹马，一槽草，一天。」他说，「一样也不能少。」\n「少了哪一样，马就知道。」"
+        },
+        {
+          "id": "ask_why_feed_an_empty_stall",
+          "label": "问他：那格空着，为什么还添草",
+          "shown_when": {
+            "and": [
+              {
+                "fact": "bei_calls_said"
+              },
+              {
+                "not": {
+                  "fact": "empty_stall_why_said"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "now": "empty_stall_why_said"
+            }
+          ],
+          "text": "「那一格空着。」他说。\n「从我爹没了那天起，就那么空着。」\n他把手搁在门框上。\n「我每天还是给它添草。」他说，「添了十一年。」\n「草搁在那儿，第二天还在。」\n他停了停。\n「而我还是添。」"
+        },
+        {
+          "id": "ask_whether_the_stall_changed",
+          "label": "问他：那一格有人动过",
+          "shown_when": {
+            "and": [
+              {
+                "fact": "empty_stall_why_said"
+              },
+              {
+                "not": {
+                  "fact": "stall_changed_said"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "now": "stall_changed_said"
+            }
+          ],
+          "text": "「那一格，有人动过没有？」你问。\n「动过一回。」他说，「新来的那个管事。」\n他把手套往上提了提。\n「他说，空着的格子留着没用，改成堆草。」\n「我说，堆草行。」他说，「那一格别动。」\n「他没说什么。」"
+        },
+        {
+          "id": "ask_about_his_siblings_bei",
+          "label": "问他：你兄弟呢",
+          "changes": [
+            {
+              "now": "bei_siblings_said"
+            }
+          ],
+          "text": "「我爹，就我一个。」他说。\n「也没有兄弟。」\n他把草叉靠好。\n「马夫这活儿，就我一个。」",
+          "shown_when": {
+            "and": [
+              {
+                "fact": "bei_water_said"
+              },
+              {
+                "not": {
+                  "fact": "bei_siblings_said"
+                }
+              }
+            ]
+          }
+        },
+        {
+          "id": "ask_whether_he_rides",
+          "label": "问他：你骑马吗",
+          "shown_when": {
+            "and": [
+              {
+                "fact": "bei_calls_said"
+              },
+              {
+                "not": {
+                  "fact": "bei_ride_said"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "now": "bei_ride_said"
+            }
+          ],
+          "text": "「你骑马吗？」你问。\n「不骑。」他说。\n他把手套往上提了提。\n「马是马。」他说，「我是我。」\n「牵它走行。」\n他停了停。\n「我一骑上去，它就知道我不识它。」"
+        }
+      ]
+    }
+  ],
+  "events": [
+    {
+      "id": "a6_ji_carries_the_tray_up",
+      "character": "char:ji",
+      "at": 16,
+      "every": 24,
+      "block": "char:ji",
+      "if": {
+        "not": {
+          "fact": "rain_stopped"
+        }
+      },
+      "text_at": "loc:castle_kitchen",
+      "text": "蓟把托盘端起来，布掖好，出了厨房。过了一会儿她回来，托盘还是那个样子，布还是掖着的。她把托盘搁回长桌上，掀开看了一眼，又盖上，什么也没说。",
+      "then": [
+        {
+          "now": "ji_tray_up_seen"
+        }
+      ]
+    },
+    {
+      "id": "a6_bei_en_leads_the_horse_out",
+      "character": "char:bei_en",
+      "at": 30,
+      "every": 24,
+      "block": "char:bei_en",
+      "if": {
+        "and": [
+          {
+            "and": [
+              {
+                "not": {
+                  "fact": "watch_name_struck"
+                }
+              },
+              {
+                "not": {
+                  "fact": "watch_name_told_luoen"
+                }
+              }
+            ]
+          },
+          {
+            "present": "player",
+            "at": "loc:castle_backyard"
+          }
+        ]
+      },
+      "text_at": "loc:castle_backyard",
+      "text": "后门开了。一个人牵着马出来，走得很慢，马蹄踩在湿土上没有声音。他经过灯底下，你看清他右手那只太大的手套，还有马鞍前头挂着的一只小袋子——袋口系着一根蓝线。",
+      "then": [
+        {
+          "move": "char:bei_en",
+          "to": "loc:castle_backyard"
+        },
+        {
+          "now": "purse_out_seen"
+        }
+      ]
+    },
+    {
+      "id": "a6_bei_en_stays_home",
+      "character": "char:bei_en",
+      "at": 30,
+      "every": 24,
+      "block": "char:bei_en",
+      "if": {
+        "and": [
+          {
+            "fact": "watch_name_struck"
+          },
+          {
+            "present": "player",
+            "at": "loc:castle_backyard"
+          }
+        ]
+      },
+      "text_at": "loc:castle_backyard",
+      "text": "后门整夜没开。马在厩里刨了两下蹄子，又安静了。灯底下没有人经过，只有檐上偶尔一滴水落进桶里。",
+      "then": [
+        {
+          "now": "purse_stayed_home"
+        }
+      ]
+    },
+    {
+      "id": "a6_wei_qi_signs_the_book",
+      "character": "char:wei_qi",
+      "at": 14,
+      "every": 6,
+      "block": "char:wei_qi",
+      "if": {
+        "and": [
+          {
+            "not": {
+              "fact": "wei_qi_dismissed"
+            }
+          },
+          {
+            "not": {
+              "fact": "regent_sealed"
+            }
+          },
+          {
+            "present": "player",
+            "at": "loc:castle_watch"
+          }
+        ]
+      },
+      "text_at": "loc:castle_watch",
+      "text": "韦七把簿子从钉子上摘下来，铺在桌上，从笔筒里挑了一支最细的。他写得很慢，写完抬起来对着灯看了一眼，又放下，把簿子挂回去，绳子照样绕两圈。",
+      "then": [
+        {
+          "now": "saw_wei_qi_sign"
+        }
+      ]
+    },
+    {
+      "id": "a6_luoen_walks_out_at_night",
+      "character": "char:luoen",
+      "at": 30,
+      "every": 6,
+      "block": "char:wei_qi",
+      "if": {
+        "and": [
+          {
+            "fact": "watch_name_told_luoen"
+          },
+          {
+            "not": {
+              "fact": "luoen_went_out"
+            }
+          },
+          {
+            "present": "player",
+            "at": "loc:castle_backyard"
+          }
+        ]
+      },
+      "text_at": "loc:castle_backyard",
+      "text": "后门开了。出去的脚步声比贝恩的重，也稳，过了门槛还要顿一下，像是回头看了一眼那条黑着灯的楼梯。门合上以后，柴院里只剩檐水一滴一滴落进桶里的声音。",
+      "then": [
+        {
+          "now": "luoen_went_out"
+        }
+      ]
+    },
+    {
+      "id": "a6_bei_en_comes_back_in",
+      "character": "char:bei_en",
+      "at": 36,
+      "every": 24,
+      "block": "char:bei_en",
+      "if": {
+        "and": [
+          {
+            "fact": "purse_out_seen"
+          },
+          {
+            "not": {
+              "fact": "watch_name_struck"
+            }
+          }
+        ]
+      },
+      "then": [
+        {
+          "move": "char:bei_en",
+          "to": "loc:castle_stable"
+        }
+      ],
+      "text_at": "loc:castle_backyard",
+      "text": "后门又开了。\n还是那个人，还是牵着那匹马，回来的步子比出去的时候慢。\n他从灯底下过，右手那只太大的手套摘了，掖在鞍边。马在门槛外头停了一下，他轻轻拉了拉缰绳，它才踏进来。\n他把马牵回那一格，卸了鞍，摸了摸马脖子。\n鞍前头那个小袋子不在了。"
+    }
+  ],
+  "rules": [
+    {
+      "id": "a6_wei_qi_asks_what_you_want",
+      "who": "char:wei_qi",
+      "block": "char:wei_qi",
+      "when": {
+        "tick": true
+      },
+      "if": [
+        {
+          "present": "char:wei_qi"
+        },
+        {
+          "fact": "watch_name_left"
+        },
+        {
+          "not": {
+            "fact": "wei_qi_left_noticed"
+          }
+        }
+      ],
+      "then": [
+        {
+          "say": "{ask: wants(player, ?)}",
+          "to": "player",
+          "text": "「你又来了。」他说，把椅子往外挪了挪，「上回你一句话没说就走了。我当你没看见。」他把灯推过来一点，「你想要什么，说出来。我这把年纪，猜不动了。」",
+          "changes": [
+            {
+              "now": "wei_qi_left_noticed"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "a6_ji_speaks_to_the_empty_chair",
+      "who": "char:ji",
+      "block": "char:ji",
+      "when": {
+        "tick": true
+      },
+      "if": [
+        {
+          "present": "char:ji"
+        },
+        {
+          "fact": "watch_name_told_luoen"
+        },
+        {
+          "not": {
+            "fact": "ji_told_noticed"
+          }
+        }
+      ],
+      "then": [
+        {
+          "say": "{tell: at(char:wei_qi, loc:castle_backyard)}",
+          "to": "player",
+          "text": "「他今天在柴堆边上坐着，没进来。」蓟说，「我把一碗搁在门里，他没端。」她把锅盖盖上，「这门他走了三十年，头一天走岔了。」",
+          "changes": [
+            {
+              "now": "ji_told_noticed"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

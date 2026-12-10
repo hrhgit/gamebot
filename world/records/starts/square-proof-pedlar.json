@@ -1,0 +1,24 @@
+{
+  "name": "货郎：问生意 → 告诉他今年不会有人来",
+  "why": "【证明型】这条证的是：看摊子 → 问生意 → 告诉他今年不会有人来——末步直接写 pedlar_told（由不成立变成立），同一步还写 pedlar_gone。",
+  "author": "a21",
+  "seed": 1,
+  "expect": "货郎收摊走了（pedlar_told + pedlar_gone），广场上只剩方印。",
+  "actions": [
+    {
+      "choice": "go:loc:liudu_square"
+    },
+    {
+      "choice": "open:char:pedlar"
+    },
+    {
+      "choice": "look_pedlar"
+    },
+    {
+      "choice": "ask_business"
+    },
+    {
+      "choice": "tell_no_one"
+    }
+  ]
+}

@@ -1,0 +1,52 @@
+{
+  "name": "三棵树：过了界碑的第一眼",
+  "why": "【入口起点，不单独证明收场】这条证的是：走到三棵树那一屏，磨坊、水闸两条路都在，斗八还不在（他要第 24 拍才来）。 判定是钉住的：wade 一处写了 outcome: success。 自然判定下（去掉 outcome）200 个种子会断 21/200 次（都断在 wade 失败以后玩家不在原处这一屏）——所以它不是「不依赖骰子」，是这条路把判定钉成了 success。",
+  "author": "a18",
+  "seed": 1,
+  "actions": [
+    {
+      "choice": "go:loc:liudu_shallow"
+    },
+    {
+      "choice": "open:loc:liudu_shallow"
+    },
+    {
+      "choice": "sound_the_ford"
+    },
+    {
+      "choice": "wade",
+      "outcome": "success"
+    },
+    {
+      "choice": "go:loc:road_north"
+    },
+    {
+      "choice": "go:loc:caravan_camp"
+    },
+    {
+      "choice": "open:char:barto"
+    },
+    {
+      "choice": "ask_stop"
+    },
+    {
+      "choice": "back"
+    },
+    {
+      "choice": "go:loc:stone_bridge"
+    },
+    {
+      "choice": "go:loc:silver_gate"
+    },
+    {
+      "choice": "go:loc:west_road"
+    },
+    {
+      "choice": "go:loc:milestone"
+    },
+    {
+      "choice": "go:loc:three_trees"
+    }
+  ],
+  "expect": "玩家站在三棵树；磨坊与渠首都能去；斗八还不在；没有写任何 tt_ 收场事实。"
+}

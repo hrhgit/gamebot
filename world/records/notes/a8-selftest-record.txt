@@ -1,0 +1,17 @@
+✓ 该在的一句（假输出里确实有） —— 期待 true / 实得 true　【来源：synthetic】
+✓ 该在的一句（假输出里确实有） —— 期待 true / 实得 true　【来源：synthetic】
+✓ 该在的一句（假输出里确实没有） —— 期待 false / 实得 false　【来源：synthetic】
+✓ 不该在的一句（假输出里确实没有） —— 期待 false / 实得 false　【来源：synthetic】
+✓ 带前缀的一句（避开引用） —— 期待 true / 实得 true　【来源：synthetic】
+✓ 真输出的片段「— 手写走法 」在不在那份抓稿里 —— true　【来源：captured: records/notes/a8-real-output.txt】
+✓ 真输出的片段「，全部通过 —」在不在那份抓稿里 —— true　【来源：captured: records/notes/a8-real-output.txt】
+· 真输出的片段「叶子覆盖」在不在那份抓稿里 —— false　【来源：captured: records/notes/a8-real-output.txt】
+· 真输出的片段「兜底三句各验各的」在不在那份抓稿里 —— false　【来源：captured: records/notes/a8-real-output.txt】
+
+**那个比例（a17：它比「5/5 通过」有用得多）**：**synthetic（我造的）5 条 / captured（真输出抄的）4 条**
+  ——**synthetic 的「阳性」是恒等式**（它一定在，因为我刚写进去）；**只有 captured 的算真对照**。
+  ——**而这个比例本身是可读的数**：造得越多，「5/5 通过」证明的东西越少。
+
+✓ 筛子自检过：**它对确定存在的说「在」，对确定不存在的说「不在」**
+⚠ 而它守不住：**编码 / 换行 / 全角半角** —— 这三种只在真输出上才显形，而自检用的是我造的字面串。
+# 抓自 checks/a8-relay.mjs 哈希 f3b9eba34e6f

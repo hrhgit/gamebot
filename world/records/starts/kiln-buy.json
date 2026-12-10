@@ -1,0 +1,18 @@
+{
+  "name": "灰窑：一枚铜板买干柴",
+  "why": "手里有铜板时可以不等人、不走判定：给一枚，他自己补一枚去买干柴，第二天点火。这是「用钱把难处买过去」那一档。",
+  "author": "a26",
+  "seed": 1,
+  "actions": [
+    {
+      "choice": "go:loc:kiln_shed"
+    },
+    {
+      "choice": "open:char:kiln_master"
+    },
+    {
+      "choice": "buy_dry_wood"
+    }
+  ],
+  "expect": "铜板从 2 变成 1，kiln_lit 与 kiln_wood_bought 都成立，但没有 kiln_dried_right。"
+}

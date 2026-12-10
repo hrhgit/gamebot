@@ -1,0 +1,73 @@
+{
+  "seed": 1,
+  "actions": [
+    {
+      "choice": "go:loc:liudu_shallow"
+    },
+    {
+      "choice": "open:loc:liudu_shallow"
+    },
+    {
+      "choice": "sound_the_ford"
+    },
+    {
+      "choice": "wade",
+      "outcome": "success"
+    },
+    {
+      "choice": "go:loc:road_north"
+    },
+    {
+      "choice": "go:loc:pine_camp"
+    },
+    {
+      "choice": "go:loc:road_north"
+    },
+    {
+      "choice": "go:loc:barrow"
+    },
+    {
+      "choice": "go:loc:barrow_pit"
+    },
+    {
+      "choice": "go:loc:barrow_deep"
+    },
+    {
+      "choice": "open:item:slab"
+    },
+    {
+      "choice": "read_slab"
+    },
+    {
+      "choice": "back"
+    },
+    {
+      "choice": "go:loc:barrow_pit"
+    },
+    {
+      "choice": "go:loc:barrow"
+    },
+    {
+      "choice": "go:loc:road_north"
+    },
+    {
+      "choice": "go:loc:pine_camp"
+    },
+    {
+      "choice": "go:loc:pine_hollow"
+    },
+    {
+      "choice": "open:char:wo"
+    },
+    {
+      "choice": "look_wo"
+    },
+    {
+      "choice": "ask_slab"
+    }
+  ],
+  "author": "a2",
+  "name": "石板是他刻的",
+  "why": "【过程型】这条证的是：先摸过石板的人，再来问沃，他才承认石板是他刻的、字也是他凿断的。（过程型：只证「他会承认」，不证收场。）",
+  "expect": "wo_slab_admitted 写上；他只承认刻和凿，不带路。"
+}

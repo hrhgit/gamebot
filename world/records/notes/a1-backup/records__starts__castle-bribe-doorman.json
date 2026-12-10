@@ -1,0 +1,85 @@
+{
+  "id": "castle-bribe-doorman",
+  "author": "a1",
+  "name": "给门房一块铜板，他退开半步",
+  "why": "证明 menu:doorman 的 bribe_doorman 能走通：他把铜板捏在手心里掂了掂，没有还给你也没有看你——「我什么也没看见」；说完他往门洞旁边退了半步，正好让出一个人的宽度。这一项从没有起点走过，而它换来的不是「放行」，是「他退开半步」。本起点接在 castle 的前若干步之后（完整动作仍写齐）。",
+  "seed": 1,
+  "expect": "位置 loc:castle_gate；正文里有「我什么也没看见」「退了半步」「正好让出一个人的宽度」。",
+  "actions": [
+    {
+      "choice": "go:loc:liudu_ferry"
+    },
+    {
+      "choice": "open:char:grimm"
+    },
+    {
+      "choice": "coin"
+    },
+    {
+      "choice": "talk"
+    },
+    {
+      "choice": "ask_price"
+    },
+    {
+      "choice": "back"
+    },
+    {
+      "choice": "back"
+    },
+    {
+      "choice": "go:loc:liudu_forge"
+    },
+    {
+      "choice": "open:char:alma"
+    },
+    {
+      "choice": "ask_son"
+    },
+    {
+      "choice": "promise_son"
+    },
+    {
+      "choice": "back"
+    },
+    {
+      "choice": "go:loc:liudu_ferry"
+    },
+    {
+      "choice": "open:char:grimm"
+    },
+    {
+      "choice": "hoop"
+    },
+    {
+      "choice": "cross"
+    },
+    {
+      "choice": "go:loc:road_north"
+    },
+    {
+      "choice": "go:loc:caravan_camp"
+    },
+    {
+      "choice": "go:loc:stone_bridge"
+    },
+    {
+      "choice": "go:loc:silver_gate"
+    },
+    {
+      "choice": "go:loc:herb_market"
+    },
+    {
+      "choice": "go:loc:silver_gate"
+    },
+    {
+      "choice": "go:loc:castle_gate"
+    },
+    {
+      "choice": "open:char:doorman"
+    },
+    {
+      "choice": "bribe_doorman"
+    }
+  ]
+}

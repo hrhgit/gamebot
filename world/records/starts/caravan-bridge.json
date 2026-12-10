@@ -1,0 +1,59 @@
+{
+  "seed": 1,
+  "actions": [
+    {
+      "choice": "go:loc:liudu_shallow"
+    },
+    {
+      "choice": "open:loc:liudu_shallow"
+    },
+    {
+      "choice": "sound_the_ford"
+    },
+    {
+      "choice": "wade",
+      "outcome": "success"
+    },
+    {
+      "choice": "go:loc:road_north"
+    },
+    {
+      "choice": "go:loc:caravan_camp"
+    },
+    {
+      "choice": "open:char:barto"
+    },
+    {
+      "choice": "ask_stop"
+    },
+    {
+      "choice": "back"
+    },
+    {
+      "choice": "go:loc:stone_bridge"
+    },
+    {
+      "choice": "open:char:troll"
+    },
+    {
+      "choice": "pay_toll",
+      "outcome": "success"
+    },
+    {
+      "choice": "back"
+    },
+    {
+      "choice": "go:loc:caravan_camp"
+    },
+    {
+      "choice": "open:char:barto"
+    },
+    {
+      "choice": "lead_over_bridge"
+    }
+  ],
+  "author": "a2",
+  "name": "谈下石桥",
+  "why": "【证明型】核实收场一：一枚铜币把戈姆说动，八辆车过桥，铁料回到柳渡。",
+  "expect": "桥开了，车队过桥，铁料到了柳渡；玩家手里少一枚铜币。"
+}

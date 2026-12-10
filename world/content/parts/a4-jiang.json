@@ -1,0 +1,791 @@
+{
+  "owner": "a4",
+  "entities": [
+    {
+      "id": "char:jiang_sao",
+      "name": "腌菜的蒋嫂",
+      "at": "loc:capital_inn",
+      "menu": "menu:jiang_sao",
+      "block": "char:jiang_sao",
+      "openLabel": "和门口等盐的蒋嫂说话"
+    }
+  ],
+  "menus": [
+    {
+      "id": "menu:jiang_sao",
+      "block": "char:jiang_sao",
+      "options": [
+        {
+          "id": "jiang_with_tong",
+          "label": "问她的来历和这个冬天",
+          "menu": "menu:jiang_her",
+          "options": [
+            {
+              "id": "look_jiang",
+              "label": "打量她",
+              "shown_when": {
+                "not": {
+                  "knows": "appearance:char:jiang_sao",
+                  "kind": "thing"
+                }
+              },
+              "changes": [
+                {
+                  "learn": "appearance:char:jiang_sao",
+                  "kind": "thing"
+                }
+              ],
+              "text": "四十上下，袖子挽到胳膊肘，胳膊上一道腌出来的旧疤。她一只手拎着一只空陶罐，罐口磨得发亮；另一只手在掂罐子的分量，掂一会儿换一只手。"
+            },
+            {
+              "id": "ask_wait",
+              "label": "问她杵在这儿等什么",
+              "shown_when": {
+                "and": [
+                  {
+                    "fact": "jiang_pickles_known"
+                  },
+                  {
+                    "not": {
+                      "fact": "jiang_wait_known"
+                    }
+                  }
+                ]
+              },
+              "changes": [
+                {
+                  "now": "jiang_wait_known"
+                },
+                {
+                  "now": "jiang_waits"
+                }
+              ],
+              "text": "「等盐进仓。」她说，「仓里一称，价就定下来了。我在门口站着，是因为站在门口的人才买得着第一批——后头来的，都是别人挑剩下的。」她往秤棚那边看了一眼，「这几天我就没走远。」"
+            },
+            {
+              "id": "ask_after_none",
+              "label": "问她今年冬天怎么办",
+              "shown_when": {
+                "and": [
+                  {
+                    "or": [
+                      {
+                        "fact": "salt_hauled_away"
+                      },
+                      {
+                        "fact": "salt_seized"
+                      }
+                    ]
+                  },
+                  {
+                    "not": {
+                      "fact": "jiang_none_told"
+                    }
+                  }
+                ]
+              },
+              "changes": [
+                {
+                  "now": "jiang_none_told"
+                }
+              ],
+              "text": "「没盐就腌不成。」她把空罐子倒过来磕了磕，磕出几粒盐，「萝卜可以晒干，可以埋在土里，埋到开春也还是萝卜。」她把罐子抱回怀里，「我回去跟我男人说，今年少腌一坛。他说行，他没问为什么。」"
+            },
+            {
+              "id": "look_jiang_again",
+              "label": "再看她一会儿",
+              "shown_when": {
+                "not": {
+                  "fact": "salt_weighed"
+                }
+              },
+              "text": "她把陶罐换到另一只手，掂了掂，又换回来。罐口的布被风掀开一角，她伸手按下去。",
+              "changes": []
+            }
+          ],
+          "shown_when": {
+            "or": [
+              {
+                "not": {
+                  "knows": "appearance:char:jiang_sao",
+                  "kind": "thing"
+                }
+              },
+              {
+                "and": [
+                  {
+                    "fact": "jiang_pickles_known"
+                  },
+                  {
+                    "not": {
+                      "fact": "jiang_wait_known"
+                    }
+                  }
+                ]
+              },
+              {
+                "and": [
+                  {
+                    "or": [
+                      {
+                        "fact": "salt_hauled_away"
+                      },
+                      {
+                        "fact": "salt_seized"
+                      }
+                    ]
+                  },
+                  {
+                    "not": {
+                      "fact": "jiang_none_told"
+                    }
+                  }
+                ]
+              },
+              {
+                "not": {
+                  "fact": "salt_weighed"
+                }
+              }
+            ]
+          }
+        },
+        {
+          "id": "jiang_pickles",
+          "label": "问她这坛腌菜",
+          "menu": "menu:jiang_pickles",
+          "options": [
+            {
+              "id": "ask_pickles",
+              "label": "问她今年腌什么",
+              "shown_when": {
+                "not": {
+                  "fact": "jiang_pickles_known"
+                }
+              },
+              "changes": [
+                {
+                  "now": "jiang_pickles_known"
+                }
+              ],
+              "text": "「腌萝卜。」她说，「白菜今年别想了——四十天雨，根在地里就烂了。萝卜经得住，就是得要盐。」她把陶罐往上提了提，「去年一罐盐三枚铜板，今年问了一圈，没人敢报价。」"
+            },
+            {
+              "id": "ask_after_rain",
+              "label": "问她雨停了腌什么",
+              "shown_when": {
+                "and": [
+                  {
+                    "fact": "rain_stopped"
+                  },
+                  {
+                    "not": {
+                      "fact": "jiang_rain_told"
+                    }
+                  }
+                ]
+              },
+              "changes": [
+                {
+                  "now": "jiang_rain_told"
+                }
+              ],
+              "text": "「雨停了，太阳出来，萝卜能晒了。」她说得很快，又慢下来，「晒干的萝卜不用那么多盐。可晒东西要有地方摊，我家院里那两排架子，去年被风刮倒了。」她想了想，「今年先修架子。盐——先买半罐。」"
+            },
+            {
+              "id": "buy_her_pickles",
+              "label": "问她腌好的萝卜卖不卖",
+              "shown_when": {
+                "and": [
+                  {
+                    "or": [
+                      {
+                        "fact": "man_pickles_told"
+                      },
+                      {
+                        "fact": "man_pickles_full"
+                      }
+                    ]
+                  },
+                  {
+                    "not": {
+                      "or": [
+                        {
+                          "fact": "bought_pickles"
+                        },
+                        {
+                          "fact": "han_got_pickles"
+                        }
+                      ]
+                    }
+                  }
+                ]
+              },
+              "needs": {
+                "compare": "coins",
+                "of": "player",
+                "op": ">=",
+                "to": 1
+              },
+              "reason": "她看了看你手里，没说话。",
+              "changes": [
+                {
+                  "now": "bought_pickles"
+                },
+                {
+                  "add": "coins",
+                  "of": "player",
+                  "by": -1
+                },
+                {
+                  "give": "item:pickle_jar",
+                  "to": "player"
+                }
+              ],
+              "text": "她看了你一眼，把陶罐盖揭开一条缝。一股酸味顶出来。「卖。」她说，「一枚。」\n她从罐子里夹出半罐萝卜，装进一个粗瓷坛，拿布蒙口、拿草绳捆上，把坛子推过来。"
+            },
+            {
+              "id": "eat_pickles_here",
+              "label": "当场吃两筷子",
+              "shown_when": {
+                "and": [
+                  {
+                    "fact": "bought_pickles"
+                  },
+                  {
+                    "not": {
+                      "fact": "pickles_eaten"
+                    }
+                  }
+                ]
+              },
+              "changes": [
+                {
+                  "now": "pickles_eaten"
+                },
+                {
+                  "add": "health",
+                  "of": "player",
+                  "by": 1
+                }
+              ],
+              "text": "你掀开布，就着她的筷子夹了两筷子。咸、脆，酸味在舌根后面留了一下。\n她看着你吃，没催。「萝卜要腌够日子才这么脆。」她说，「腌不够的，嚼一口就知道。」"
+            },
+            {
+              "id": "ask_jiang_river_fish",
+              "label": "问她：河那边的梁拆了以后呢",
+              "shown_when": {
+                "and": [
+                  {
+                    "fact": "weir_broken"
+                  },
+                  {
+                    "not": {
+                      "fact": "jiang_river_fish_told"
+                    }
+                  }
+                ]
+              },
+              "changes": [
+                {
+                  "now": "jiang_river_fish_told"
+                }
+              ],
+              "text": "她把坛口的布掀开一角，又压回去。「鱼倒是下得来。」她说，「往年得等他们放水，一年就那么两回；今年水一直在走，鱼也跟着走。」她把坛子往墙根那边挪了挪，「可盐还是那个价。鱼多，盐不够，我腌不起两坛——就得挑哪一坛先腌。」"
+            },
+            {
+              "id": "ask_jiang_pickles_again",
+              "label": "再问问她的萝卜",
+              "shown_when": {
+                "not": {
+                  "fact": "salt_weighed"
+                }
+              },
+              "text": "「今年这一坛，我不指望跟往年一样。」她把陶罐往怀里抱了抱，「够就行了。够了就不算白腌。」",
+              "changes": []
+            }
+          ],
+          "shown_when": {
+            "and": [
+              {
+                "or": [
+                  {
+                    "not": {
+                      "fact": "jiang_pickles_known"
+                    }
+                  },
+                  {
+                    "and": [
+                      {
+                        "fact": "rain_stopped"
+                      },
+                      {
+                        "not": {
+                          "fact": "jiang_rain_told"
+                        }
+                      }
+                    ]
+                  },
+                  {
+                    "and": [
+                      {
+                        "or": [
+                          {
+                            "fact": "man_pickles_told"
+                          },
+                          {
+                            "fact": "man_pickles_full"
+                          }
+                        ]
+                      },
+                      {
+                        "not": {
+                          "or": [
+                            {
+                              "fact": "bought_pickles"
+                            },
+                            {
+                              "fact": "han_got_pickles"
+                            }
+                          ]
+                        }
+                      }
+                    ]
+                  },
+                  {
+                    "and": [
+                      {
+                        "fact": "bought_pickles"
+                      },
+                      {
+                        "not": {
+                          "fact": "pickles_eaten"
+                        }
+                      }
+                    ]
+                  },
+                  {
+                    "not": {
+                      "fact": "salt_weighed"
+                    }
+                  }
+                ]
+              },
+              {
+                "or": [
+                  {
+                    "not": {
+                      "fact": "jiang_pickles_known"
+                    }
+                  },
+                  {
+                    "and": [
+                      {
+                        "fact": "rain_stopped"
+                      },
+                      {
+                        "not": {
+                          "fact": "jiang_rain_told"
+                        }
+                      }
+                    ]
+                  },
+                  {
+                    "and": [
+                      {
+                        "or": [
+                          {
+                            "fact": "man_pickles_told"
+                          },
+                          {
+                            "fact": "man_pickles_full"
+                          }
+                        ]
+                      },
+                      {
+                        "not": {
+                          "or": [
+                            {
+                              "fact": "bought_pickles"
+                            },
+                            {
+                              "fact": "han_got_pickles"
+                            }
+                          ]
+                        }
+                      }
+                    ]
+                  },
+                  {
+                    "and": [
+                      {
+                        "fact": "bought_pickles"
+                      },
+                      {
+                        "not": {
+                          "fact": "pickles_eaten"
+                        }
+                      }
+                    ]
+                  },
+                  {
+                    "and": [
+                      {
+                        "fact": "weir_broken"
+                      },
+                      {
+                        "not": {
+                          "fact": "jiang_river_fish_told"
+                        }
+                      }
+                    ]
+                  },
+                  {
+                    "not": {
+                      "fact": "salt_weighed"
+                    }
+                  }
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "id": "jiang_salt",
+          "label": "问她这些盐的事",
+          "menu": "menu:jiang_salt",
+          "options": [
+            {
+              "id": "ask_buy_wet",
+              "label": "跟她说：湿的盐要不要",
+              "shown_when": {
+                "and": [
+                  {
+                    "fact": "salt_known"
+                  },
+                  {
+                    "not": {
+                      "fact": "wet_buyer_ready"
+                    }
+                  },
+                  {
+                    "not": {
+                      "or": [
+                        {
+                          "fact": "salt_weighed"
+                        },
+                        {
+                          "fact": "salt_sold_quietly"
+                        },
+                        {
+                          "fact": "salt_dumped"
+                        },
+                        {
+                          "fact": "salt_hauled_away"
+                        },
+                        {
+                          "fact": "salt_seized"
+                        }
+                      ]
+                    }
+                  }
+                ]
+              },
+              "changes": [
+                {
+                  "now": "wet_buyer_ready"
+                },
+                {
+                  "now": "jiang_waits"
+                }
+              ],
+              "text": "「湿的？」她先把陶罐换了个手，「湿的要折价，折了价我才买得起。去年我也买过一回湿的——腌出来的萝卜发苦，我家那口子说，苦的也是盐。」她说完又补一句，「你要是能说到让他们肯按湿的卖，我跟你说一声：我这儿有铜板，当场给。」"
+            },
+            {
+              "id": "ask_after_wet",
+              "label": "问她半价买的盐腌出来怎么样",
+              "shown_when": {
+                "and": [
+                  {
+                    "fact": "salt_dumped"
+                  },
+                  {
+                    "not": {
+                      "fact": "jiang_wet_told"
+                    }
+                  }
+                ]
+              },
+              "changes": [
+                {
+                  "now": "jiang_wet_told"
+                }
+              ],
+              "text": "「腌上了。」她把陶罐夹在胳膊底下，「半价的盐，水汽重，一层萝卜一层盐，压了三块石头才出水。」她顿了顿，「我跟你说实话：今年这罐萝卜会苦。苦也得腌——冬天总得有点咸的。」"
+            },
+            {
+              "id": "ask_after_full",
+              "label": "问她第一批盐买到没有",
+              "shown_when": {
+                "and": [
+                  {
+                    "or": [
+                      {
+                        "fact": "salt_weighed"
+                      },
+                      {
+                        "fact": "salt_sold_quietly"
+                      }
+                    ]
+                  },
+                  {
+                    "not": {
+                      "fact": "jiang_full_told"
+                    }
+                  }
+                ]
+              },
+              "changes": [
+                {
+                  "now": "jiang_full_told"
+                }
+              ],
+              "text": "「买着了。」她把罐子给你看了一眼，底下铺着一层盐，「价是干盐的价，一枚也不肯让。我这一罐，够腌两坛萝卜，腌不到第三坛。」她算得很平静，「今年冬天，咸菜要省着吃。」"
+            },
+            {
+              "id": "ask_jiang_gift",
+              "label": "跟她说：盐放在你家缸边了",
+              "shown_when": {
+                "and": [
+                  {
+                    "fact": "gave_salt"
+                  },
+                  {
+                    "not": {
+                      "fact": "jiang_gift_told"
+                    }
+                  }
+                ]
+              },
+              "changes": [
+                {
+                  "now": "jiang_gift_told"
+                }
+              ],
+              "text": "她愣在那里，手里的陶罐往下滑了一点，赶紧又抱住。「你这是……」她把话咽下去，低头看了看罐子，又抬头，「我拿什么还你。我没有钱。」她想了一会儿，忽然说，「明年开春，我给你留一坛。头一坛。你别嫌苦。」"
+            },
+            {
+              "id": "ask_jiang_debt",
+              "label": "跟她说：去年那两包盐的钱，已经还了",
+              "shown_when": {
+                "and": [
+                  {
+                    "fact": "paid_jiang_debt"
+                  },
+                  {
+                    "not": {
+                      "fact": "jiang_debt_cleared"
+                    }
+                  }
+                ]
+              },
+              "changes": [
+                {
+                  "now": "jiang_debt_cleared"
+                }
+              ],
+              "text": "她的手在罐口停住了。「你……」她把陶罐抱得更紧，「你怎么知道的。我没跟人说过。」她缓了一下，「钱四那个人，欠他一枚他都记着。去年我拿了两包，说开春还，开春没还上，后来就不敢从那条街走了。」她抬眼看你，「你还了。我拿什么还你？」你没答，她把罐子放下，理了理围裙，「那我今年就敢从他门口过了。」"
+            },
+            {
+              "id": "ask_jiang_sack",
+              "label": "问她后巷那个空盐袋",
+              "shown_when": {
+                "and": [
+                  {
+                    "fact": "sack_in_the_gutter"
+                  },
+                  {
+                    "not": {
+                      "fact": "jiang_sack_told"
+                    }
+                  }
+                ]
+              },
+              "changes": [
+                {
+                  "now": "jiang_sack_told"
+                }
+              ],
+              "text": "她看了一眼，没有伸手。「我的。」她说，「洗过了，晾过，还是有一层白。」\n她把陶罐往上提了提，「空袋子不敢留在门口。留在门口，人家就知道你今年腌了几缸。」"
+            },
+            {
+              "id": "ask_jiang_salt_again",
+              "label": "再问问盐",
+              "shown_when": {
+                "not": {
+                  "fact": "salt_weighed"
+                }
+              },
+              "text": "「盐没来。」她把陶罐提起来又放下，「没来我就等着。反正雨一天一天地下，我也一天一天地站。」",
+              "changes": []
+            }
+          ],
+          "shown_when": {
+            "or": [
+              {
+                "and": [
+                  {
+                    "fact": "salt_known"
+                  },
+                  {
+                    "not": {
+                      "fact": "wet_buyer_ready"
+                    }
+                  },
+                  {
+                    "not": {
+                      "or": [
+                        {
+                          "fact": "salt_weighed"
+                        },
+                        {
+                          "fact": "salt_sold_quietly"
+                        },
+                        {
+                          "fact": "salt_dumped"
+                        },
+                        {
+                          "fact": "salt_hauled_away"
+                        },
+                        {
+                          "fact": "salt_seized"
+                        }
+                      ]
+                    }
+                  }
+                ]
+              },
+              {
+                "and": [
+                  {
+                    "fact": "salt_dumped"
+                  },
+                  {
+                    "not": {
+                      "fact": "jiang_wet_told"
+                    }
+                  }
+                ]
+              },
+              {
+                "and": [
+                  {
+                    "or": [
+                      {
+                        "fact": "salt_weighed"
+                      },
+                      {
+                        "fact": "salt_sold_quietly"
+                      }
+                    ]
+                  },
+                  {
+                    "not": {
+                      "fact": "jiang_full_told"
+                    }
+                  }
+                ]
+              },
+              {
+                "and": [
+                  {
+                    "fact": "gave_salt"
+                  },
+                  {
+                    "not": {
+                      "fact": "jiang_gift_told"
+                    }
+                  }
+                ]
+              },
+              {
+                "and": [
+                  {
+                    "fact": "paid_jiang_debt"
+                  },
+                  {
+                    "not": {
+                      "fact": "jiang_debt_cleared"
+                    }
+                  }
+                ]
+              },
+              {
+                "and": [
+                  {
+                    "fact": "sack_in_the_gutter"
+                  },
+                  {
+                    "not": {
+                      "fact": "jiang_sack_told"
+                    }
+                  }
+                ]
+              },
+              {
+                "not": {
+                  "fact": "salt_weighed"
+                }
+              }
+            ]
+          }
+        }
+      ]
+    }
+  ],
+  "rules": [
+    {
+      "id": "a4_jiang_asks_about_the_price",
+      "who": "char:jiang_sao",
+      "block": "char:jiang_sao",
+      "when": {
+        "tick": true
+      },
+      "if": [
+        {
+          "present": "char:jiang_sao"
+        },
+        {
+          "not": {
+            "fact": "jiang_asked_price"
+          }
+        },
+        {
+          "not": {
+            "fact": "rain_stopped"
+          }
+        }
+      ],
+      "then": [
+        {
+          "say": "{ask: wants(player, ?)}",
+          "to": "player",
+          "text": "蒋嫂在门口挪了挪脚，忽然对你说：「你要是不等着用盐，能不能替我问一句——今年这价，到底谁定？」她说完自己摆了摆手，「算了。问谁都是这句话。」",
+          "changes": [
+            {
+              "now": "jiang_asked_price"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "blocks": [
+    {
+      "id": "char:jiang_sao",
+      "kind": "character",
+      "owner": "a4",
+      "title": "腌菜的蒋嫂：苦的也是盐"
+    }
+  ]
+}

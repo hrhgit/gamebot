@@ -1,0 +1,1528 @@
+{
+  "owner": "a3",
+  "places": [
+    {
+      "id": "loc:liudu_well",
+      "name": "柳渡·井台",
+      "area": "柳渡",
+      "menu": "menu:well",
+      "recovery": {
+        "local": true,
+        "text": "你在井沿上醒过来。有人在你身上盖了一件旧衣裳，不知道是谁。井绳还在石头上绕了两圈，没有解开。"
+      }
+    }
+  ],
+  "entities": [
+    {
+      "id": "char:lian",
+      "name": "阿莲",
+      "at": "loc:liudu_well",
+      "menu": "menu:lian"
+    },
+    {
+      "id": "char:old_zhou",
+      "name": "老周",
+      "at": "loc:liudu_gate",
+      "menu": "menu:old_zhou",
+      "openLabel": "跟井台边套车的老周说话"
+    },
+    {
+      "id": "item:old_zhou_cart",
+      "name": "老周的车",
+      "at": "loc:liudu_gate",
+      "menu": "menu:cart",
+      "shown_when": {
+        "fact": "zhou_left"
+      }
+    }
+  ],
+  "menus": [
+    {
+      "id": "menu:well",
+      "block": "branch:well",
+      "options": [
+        {
+          "id": "look_down",
+          "label": "朝井里看看",
+          "shown_when": {
+            "not": {
+              "knows": "well_dark",
+              "kind": "thing"
+            }
+          },
+          "changes": [
+            {
+              "learn": "well_dark",
+              "kind": "thing"
+            }
+          ],
+          "text": "井口比看上去深。水面低得只剩井底一小片，黑得像一块放久了的油。水上浮着什么东西，白的，贴着井壁，看不真切。"
+        },
+        {
+          "id": "take_rope",
+          "label": "把断绳拉上来看",
+          "shown_when": {
+            "not": {
+              "fact": "rope_cut"
+            }
+          },
+          "changes": [
+            {
+              "now": "rope_cut"
+            },
+            {
+              "learn": "well_rope_cut",
+              "kind": "thing"
+            }
+          ],
+          "text": "断口齐得像一刀切下去的，麻绳的股还翻着白茬。井边的石头上有一道浅浅的刀痕。这不是拽断的。"
+        },
+        {
+          "id": "draw_water",
+          "label": "用剩下的绳头打一桶上来",
+          "shown_when": {
+            "and": [
+              {
+                "fact": "rope_cut"
+              },
+              {
+                "not": {
+                  "knows": "water_turned_bad",
+                  "kind": "thing"
+                }
+              },
+              {
+                "not": {
+                  "fact": "well_sealed"
+                }
+              },
+              {
+                "not": {
+                  "fact": "well_water_back"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "learn": "water_turned_bad",
+              "kind": "thing"
+            }
+          ],
+          "text": "桶底只舀上来半瓢。水是浑的，凑近了有一股烂草和铁锈混在一起的味道。你想起村里那些提着空桶的人。"
+        },
+        {
+          "id": "descend",
+          "label": "拴好绳子，下去把井底的东西弄上来",
+          "shown_when": {
+            "and": [
+              {
+                "fact": "lian_confessed"
+              },
+              {
+                "not": {
+                  "fact": "well_water_back"
+                }
+              },
+              {
+                "not": {
+                  "fact": "well_sealed"
+                }
+              },
+              {
+                "or": [
+                  {
+                    "has": "item:rope_zhou",
+                    "of": "player"
+                  },
+                  {
+                    "has": "item:rope_marta",
+                    "of": "player"
+                  }
+                ]
+              }
+            ]
+          },
+          "check": {
+            "attribute": "agility",
+            "difficulty": 8,
+            "bonus": [
+              {
+                "when": {
+                  "has": "item:rope_zhou",
+                  "of": "player"
+                },
+                "add": 2
+              },
+              {
+                "when": {
+                  "fact": "zhou_stays"
+                },
+                "add": 2
+              }
+            ]
+          },
+          "outcomes": {
+            "success": {
+              "label": "你把井底的东西拖了上来",
+              "changes": [
+                {
+                  "now": "well_water_back"
+                },
+                {
+                  "now": "well_cleared"
+                },
+                {
+                  "learn": "well_goat",
+                  "kind": "thing"
+                },
+                {
+                  "add": "health",
+                  "of": "player",
+                  "by": -1
+                }
+              ],
+              "text": "是一只泡胀了的羊，卡在井底的石头缝里。你把它拖上来，井水先是黑了一下，接着有细细的一股清水从石缝里往上冒。到了傍晚，桶里的水是清的。"
+            },
+            "partial": {
+              "label": "上来了，肩膀也拉伤了",
+              "changes": [
+                {
+                  "now": "well_water_back"
+                },
+                {
+                  "now": "well_cleared"
+                },
+                {
+                  "learn": "well_goat",
+                  "kind": "thing"
+                },
+                {
+                  "add": "health",
+                  "of": "player",
+                  "by": -2
+                }
+              ],
+              "text": "你用绳子把那只羊兜上来，自己最后一步滑了手，靠胳膊挂在井口。肩膀上有一道火辣辣的印子，但井里冒出了清水。"
+            },
+            "failure": {
+              "label": "绳子打滑，你退回井口",
+              "changes": [
+                {
+                  "add": "health",
+                  "of": "player",
+                  "by": -1
+                }
+              ],
+              "text": "下到一半，绳子在井沿上磨得发滑，你抓着石缝爬了回来。手肘蹭破了，井底还是那股味道。"
+            }
+          },
+          "text": "你把绳子在井沿的石头上绕了两圈，打了一个死结。"
+        },
+        {
+          "id": "call_village",
+          "label": "让玛尔塔去把村里人叫来，一起清井",
+          "shown_when": {
+            "and": [
+              {
+                "fact": "lian_confessed"
+              },
+              {
+                "fact": "marta_helps"
+              },
+              {
+                "not": {
+                  "fact": "well_water_back"
+                }
+              },
+              {
+                "not": {
+                  "fact": "well_sealed"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "now": "well_water_back"
+            },
+            {
+              "now": "well_cleared"
+            },
+            {
+              "learn": "well_goat",
+              "kind": "thing"
+            },
+            {
+              "now": "lian_forgiven"
+            }
+          ],
+          "text": "玛尔塔来了，后头跟着客栈里那几个客人、铁匠铺的阿尔玛、还有小蒂。绳子和木杠凑到一起，井底那只羊被拽了上来。没有人问是谁割的绳子——阿尔玛只说了一句：“水是活的，就还能喝。”阿莲站在人群外面，第一次没有提着桶。"
+        },
+        {
+          "id": "seal_well",
+          "label": "找木板把井台钉死",
+          "shown_when": {
+            "and": [
+              {
+                "fact": "rope_cut"
+              },
+              {
+                "not": {
+                  "fact": "well_water_back"
+                }
+              },
+              {
+                "not": {
+                  "fact": "well_sealed"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "now": "well_sealed"
+            }
+          ],
+          "text": "你从南街那户人家门口借了锤子和几块旧板，把井口钉死了。木板底下还压着半截断绳。村里人从河边挑水走过，看了你一眼，没有人说话。"
+        },
+        {
+          "id": "rain_after",
+          "label": "雨停以后，再到井台看看",
+          "shown_when": {
+            "and": [
+              {
+                "fact": "rain_stopped"
+              },
+              {
+                "not": {
+                  "fact": "well_sealed"
+                }
+              },
+              {
+                "not": {
+                  "knows": "well_after_rain",
+                  "kind": "thing"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "learn": "well_after_rain",
+              "kind": "thing"
+            }
+          ],
+          "text": "雨停了。柳渡这口井的井沿上留着一圈一圈干下去的水印，土腥味还在。挑水的人从村口往河边去，桶比上个月小，来回的次数多了。阿莲来摇过一次井绳，没摇上水来，站在那儿听了一会儿井底。"
+        },
+        {
+          "id": "rain_after_sealed",
+          "label": "雨停以后，到封着的井台看看",
+          "shown_when": {
+            "and": [
+              {
+                "fact": "rain_stopped"
+              },
+              {
+                "fact": "well_sealed"
+              },
+              {
+                "not": {
+                  "knows": "well_after_rain",
+                  "kind": "thing"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "learn": "well_after_rain",
+              "kind": "thing"
+            }
+          ],
+          "text": "雨停了。柳渡这口井的井口用木板封着，木板被雨水泡得发黑，钉子还牢。没有人来摇绳。挑水的人从村口往河边去，桶比上个月小，来回的次数多了。"
+        }
+      ]
+    },
+    {
+      "id": "menu:lian",
+      "block": "branch:well",
+      "options": [
+        {
+          "id": "look",
+          "label": "打量她",
+          "shown_when": {
+            "not": {
+              "knows": "appearance:char:lian",
+              "kind": "thing"
+            }
+          },
+          "changes": [
+            {
+              "learn": "appearance:char:lian",
+              "kind": "thing"
+            }
+          ],
+          "text": "四十来岁，头发用一根削尖的木簪别着，围巾是深灰的，边角磨得起了毛。她的桶是空的，桶底垫着一圈干草。她站在井台边上，像站了很久。围裙上沾着井泥，干了以后发白。"
+        },
+        {
+          "id": "talk",
+          "label": "问阿莲和这口井",
+          "menu": "menu:lian_talk",
+          "options": [
+            {
+              "id": "ask_water",
+              "label": "问她这井的水怎么了",
+              "shown_when": {
+                "not": {
+                  "knows": "water_turned_bad",
+                  "kind": "thing"
+                }
+              },
+              "said": "{ask: water(loc:liudu_well, ?)}",
+              "saidText": "这井的水，什么时候变成这样的？",
+              "changes": [
+                {
+                  "learn": "water_turned_bad",
+                  "kind": "thing"
+                },
+                {
+                  "add": "trust",
+                  "of": "char:lian",
+                  "by": 1
+                }
+              ],
+              "text": ""
+            },
+            {
+              "id": "ask_rope",
+              "label": "问她绳子是怎么回事",
+              "shown_when": {
+                "and": [
+                  {
+                    "fact": "rope_cut"
+                  },
+                  {
+                    "not": {
+                      "fact": "lian_confessed"
+                    }
+                  }
+                ]
+              },
+              "said": "{ask: cut(item:well_rope, ?)}",
+              "saidText": "这绳子是被人割断的。你看见过吗？",
+              "changes": [
+                {
+                  "now": "lian_denies"
+                }
+              ],
+              "text": ""
+            },
+            {
+              "id": "ask_son",
+              "label": "问她一个人来打水做什么",
+              "shown_when": {
+                "and": [
+                  {
+                    "compare": "trust",
+                    "of": "char:lian",
+                    "op": ">=",
+                    "to": 1
+                  },
+                  {
+                    "not": {
+                      "knows": "lian_son",
+                      "kind": "thing"
+                    }
+                  }
+                ]
+              },
+              "said": "{ask: waits(char:lian, ?)}",
+              "saidText": "你每天来这儿，是在等谁吗？",
+              "changes": [
+                {
+                  "learn": "lian_son",
+                  "kind": "thing"
+                },
+                {
+                  "add": "trust",
+                  "of": "char:lian",
+                  "by": 1
+                }
+              ],
+              "text": ""
+            },
+            {
+              "id": "show_rope",
+              "label": "把断绳放在她面前",
+              "shown_when": {
+                "and": [
+                  {
+                    "fact": "rope_cut"
+                  },
+                  {
+                    "not": {
+                      "fact": "lian_confessed"
+                    }
+                  },
+                  {
+                    "knows": "lian_son",
+                    "kind": "thing"
+                  },
+                  {
+                    "not": {
+                      "knows": "tidy_saw_lian",
+                      "kind": "thing"
+                    }
+                  },
+                  {
+                    "not": {
+                      "knows": "zhou_saw_lian",
+                      "kind": "thing"
+                    }
+                  }
+                ]
+              },
+              "said": "{tell: cut(item:well_rope, loc:liudu_well)}",
+              "saidText": "绳子是割断的。你儿子的事又摆在眼前——我只能想到你。是不是你，你说。",
+              "changes": [
+                {
+                  "now": "lian_confessed"
+                },
+                {
+                  "now": "well_rope_cut"
+                },
+                {
+                  "add": "trust",
+                  "of": "char:lian",
+                  "by": 1
+                }
+              ],
+              "text": ""
+            },
+            {
+              "id": "promise_quiet",
+              "label": "答应不把这事说出去",
+              "shown_when": {
+                "and": [
+                  {
+                    "fact": "lian_confessed"
+                  },
+                  {
+                    "not": {
+                      "fact": "lian_trusts"
+                    }
+                  },
+                  {
+                    "not": {
+                      "fact": "lian_exposed"
+                    }
+                  }
+                ]
+              },
+              "said": "{promise: player: keep(on=char:lian)}",
+              "saidText": "我不跟别人说。井我来想办法。",
+              "changes": [
+                {
+                  "now": "lian_trusts"
+                },
+                {
+                  "add": "trust",
+                  "of": "char:lian",
+                  "by": 1
+                }
+              ],
+              "text": ""
+            },
+            {
+              "id": "expose_lian",
+              "label": "让她自己去跟村里人说清楚",
+              "shown_when": {
+                "and": [
+                  {
+                    "fact": "lian_confessed"
+                  },
+                  {
+                    "not": {
+                      "fact": "lian_exposed"
+                    }
+                  },
+                  {
+                    "not": {
+                      "fact": "well_water_back"
+                    }
+                  },
+                  {
+                    "not": {
+                      "fact": "well_sealed"
+                    }
+                  }
+                ]
+              },
+              "said": "{request: char:lian: tell(to=char:marta)}",
+              "saidText": "你自己去跟村里说。瞒着，他们只会拿你当偷绳子的。",
+              "changes": [
+                {
+                  "now": "lian_exposed"
+                },
+                {
+                  "now": "well_sealed"
+                }
+              ],
+              "text": ""
+            },
+            {
+              "id": "ask_hurt",
+              "label": "问她胳膊怎么了",
+              "shown_when": {
+                "and": [
+                  {
+                    "fact": "lian_hurt"
+                  },
+                  {
+                    "not": {
+                      "fact": "lian_hurt_talked"
+                    }
+                  }
+                ]
+              },
+              "said": "{ask: feels(char:lian, ?)}",
+              "saidText": "你的胳膊怎么了？",
+              "changes": [
+                {
+                  "add": "trust",
+                  "of": "char:lian",
+                  "by": 1
+                },
+                {
+                  "now": "lian_hurt_talked"
+                }
+              ],
+              "text": ""
+            },
+            {
+              "id": "chat_lian",
+              "label": "闲聊：陪她站一会儿",
+              "said": "{ask: feels(char:lian, mood:tired)}",
+              "saidText": "站着不累吗？",
+              "text": ""
+            },
+            {
+              "id": "ask_after_rain",
+              "label": "问她雨停了井怎么样",
+              "shown_when": {
+                "and": [
+                  {
+                    "knows": "well_after_rain",
+                    "kind": "thing"
+                  },
+                  {
+                    "not": {
+                      "fact": "lian_after_rain_talked"
+                    }
+                  }
+                ]
+              },
+              "said": "{ask: water(loc:liudu_well, mood:after_rain)}",
+              "saidText": "雨停了，井里还是没水？",
+              "changes": [
+                {
+                  "add": "trust",
+                  "of": "char:lian",
+                  "by": 1
+                },
+                {
+                  "now": "lian_after_rain_talked"
+                }
+              ],
+              "text": ""
+            },
+            {
+              "id": "show_rope_witness",
+              "label": "把断绳放在她面前（有人看见过她）",
+              "shown_when": {
+                "and": [
+                  {
+                    "fact": "rope_cut"
+                  },
+                  {
+                    "not": {
+                      "fact": "lian_confessed"
+                    }
+                  },
+                  {
+                    "or": [
+                      {
+                        "knows": "tidy_saw_lian",
+                        "kind": "thing"
+                      },
+                      {
+                        "knows": "zhou_saw_lian",
+                        "kind": "thing"
+                      }
+                    ]
+                  }
+                ]
+              },
+              "said": "{tell: cut(item:well_rope, loc:liudu_well)}",
+              "saidText": "那天夜里有人看见你在井台边。这条绳子断在你手里。",
+              "changes": [
+                {
+                  "now": "lian_confessed"
+                },
+                {
+                  "now": "well_rope_cut"
+                },
+                {
+                  "add": "trust",
+                  "of": "char:lian",
+                  "by": 1
+                }
+              ],
+              "text": ""
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "menu:old_zhou",
+      "block": "branch:well",
+      "options": [
+        {
+          "id": "look",
+          "label": "打量他",
+          "shown_when": {
+            "not": {
+              "knows": "appearance:char:old_zhou",
+              "kind": "thing"
+            }
+          },
+          "changes": [
+            {
+              "learn": "appearance:char:old_zhou",
+              "kind": "thing"
+            }
+          ],
+          "text": "蹲在车边的男人，手背上一道旧疤。车已经绑好了，锅扣在绳子上，锅沿磨得发亮。他给车轴上油，上得很慢，像舍不得上完。"
+        },
+        {
+          "id": "open_cart",
+          "label": "看他的车",
+          "text": "一口锅、两床卷起来的被子、一袋没吃完的种粮。车帮上盘着一根长绳，绳头新打过结。车是借的，车辕上刻着别人的名字。"
+        },
+        {
+          "id": "talk",
+          "label": "问老周和他的车",
+          "menu": "menu:old_zhou_talk",
+          "options": [
+            {
+              "id": "ask_cart",
+              "label": "问他车上绑的是什么",
+              "shown_when": {
+                "not": {
+                  "fact": "zhou_leaving"
+                }
+              },
+              "said": "{ask: holds(item:old_zhou_cart, ?)}",
+              "saidText": "车上装的什么，要往哪儿去？",
+              "changes": [
+                {
+                  "now": "zhou_leaving"
+                }
+              ],
+              "text": ""
+            },
+            {
+              "id": "ask_night_well",
+              "label": "问他夜里看没看见井台上有人",
+              "shown_when": {
+                "knows": "well_rope_cut",
+                "kind": "thing"
+              },
+              "said": "{ask: saw(char:old_zhou, char:lian)}",
+              "saidText": "这几天夜里，你在井台那边看见过人吗？",
+              "changes": [
+                {
+                  "learn": "zhou_saw_lian",
+                  "kind": "thing"
+                }
+              ],
+              "text": ""
+            },
+            {
+              "id": "buy_rope",
+              "label": "跟他买车上那盘绳子",
+              "shown_when": {
+                "and": [
+                  {
+                    "compare": "coins",
+                    "of": "player",
+                    "op": ">=",
+                    "to": 1
+                  },
+                  {
+                    "not": {
+                      "fact": "zhou_sold_rope"
+                    }
+                  },
+                  {
+                    "not": {
+                      "fact": "zhou_lends"
+                    }
+                  }
+                ]
+              },
+              "said": "{request: char:old_zhou: give(to=player, thing=item:rope_zhou)}",
+              "saidText": "车帮上那盘绳子，卖给我吧。",
+              "changes": [
+                {
+                  "add": "coins",
+                  "of": "player",
+                  "by": -1
+                },
+                {
+                  "give": "item:rope_zhou",
+                  "to": "player"
+                },
+                {
+                  "now": "zhou_sold_rope"
+                }
+              ],
+              "text": ""
+            },
+            {
+              "id": "borrow_rope",
+              "label": "告诉他井里泡着东西，借他的绳子用一用",
+              "shown_when": {
+                "and": [
+                  {
+                    "knows": "water_turned_bad",
+                    "kind": "thing"
+                  },
+                  {
+                    "not": {
+                      "fact": "zhou_sold_rope"
+                    }
+                  },
+                  {
+                    "not": {
+                      "fact": "zhou_lends"
+                    }
+                  },
+                  {
+                    "not": {
+                      "fact": "well_water_back"
+                    }
+                  },
+                  {
+                    "not": {
+                      "fact": "well_sealed"
+                    }
+                  }
+                ]
+              },
+              "said": "{request: char:old_zhou: help(on=item:well_rope)}",
+              "saidText": "井里泡着东西。车上的绳子借我用一用，天黑前还你。",
+              "changes": [
+                {
+                  "give": "item:rope_zhou",
+                  "to": "player"
+                },
+                {
+                  "now": "zhou_lends"
+                },
+                {
+                  "add": "trust",
+                  "of": "char:old_zhou",
+                  "by": 1
+                }
+              ],
+              "text": ""
+            },
+            {
+              "id": "ask_stay",
+              "label": "请他多留一天，一起把井清出来",
+              "shown_when": {
+                "and": [
+                  {
+                    "knows": "water_turned_bad",
+                    "kind": "thing"
+                  },
+                  {
+                    "not": {
+                      "fact": "zhou_stays"
+                    }
+                  },
+                  {
+                    "not": {
+                      "fact": "well_sealed"
+                    }
+                  },
+                  {
+                    "not": {
+                      "fact": "well_water_back"
+                    }
+                  }
+                ]
+              },
+              "said": "{request: char:old_zhou: stay(on=char:lian)}",
+              "saidText": "再留一天。井清出来，村里这个秋天就不用去河里挑水了。",
+              "changes": [
+                {
+                  "now": "zhou_stays"
+                },
+                {
+                  "add": "trust",
+                  "of": "char:old_zhou",
+                  "by": 1
+                }
+              ],
+              "text": ""
+            },
+            {
+              "id": "chat_zhou",
+              "label": "闲聊：问他今年的收成",
+              "said": "{ask: is(char:old_zhou, ?)}",
+              "saidText": "你在这儿住了多少年？",
+              "text": ""
+            },
+            {
+              "id": "ask_cart_waiting",
+              "label": "问他车怎么还没走",
+              "shown_when": {
+                "and": [
+                  {
+                    "fact": "fields_kept"
+                  },
+                  {
+                    "not": {
+                      "fact": "zhou_cart_talked"
+                    }
+                  }
+                ]
+              },
+              "said": "{ask: cart(item:old_zhou_cart, ?)}",
+              "saidText": "田保住了，车怎么还没走？",
+              "changes": [
+                {
+                  "add": "trust",
+                  "of": "char:old_zhou",
+                  "by": 1
+                },
+                {
+                  "now": "zhou_cart_talked"
+                }
+              ],
+              "text": ""
+            },
+            {
+              "id": "ask_thirty_seven",
+              "label": "问他这三十七年",
+              "shown_when": {
+                "and": [
+                  {
+                    "compare": "trust",
+                    "of": "char:old_zhou",
+                    "op": ">=",
+                    "to": 2
+                  },
+                  {
+                    "not": {
+                      "fact": "zhou_thirty_seven"
+                    }
+                  }
+                ]
+              },
+              "said": "{ask: years(char:old_zhou, ?)}",
+              "saidText": "你在这儿住了三十七年，这井一直这样？",
+              "changes": [
+                {
+                  "now": "zhou_thirty_seven"
+                }
+              ],
+              "text": ""
+            }
+          ]
+        },
+        {
+          "id": "watch_leave",
+          "label": "看着他套车，不拦",
+          "shown_when": {
+            "and": [
+              {
+                "fact": "zhou_leaving"
+              },
+              {
+                "not": {
+                  "fact": "zhou_left"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "now": "zhou_left"
+            },
+            {
+              "move": "char:old_zhou",
+              "to": "loc:road_north"
+            },
+            {
+              "move": "item:old_zhou_cart",
+              "to": "loc:road_north"
+            }
+          ],
+          "text": "他把最后一根绳头塞进车帮，跳上车辕，没有回头。车轮碾过村道上的水洼，声音一直响到听不见。北边官道口只剩两道车辙。"
+        }
+      ]
+    },
+    {
+      "id": "menu:cart",
+      "block": "branch:well",
+      "options": [
+        {
+          "id": "look_load",
+          "label": "看车上绑的东西",
+          "shown_when": {
+            "not": {
+              "fact": "zhou_leaving"
+            }
+          },
+          "changes": [
+            {
+              "now": "zhou_leaving"
+            },
+            {
+              "learn": "zhou_cart_load",
+              "kind": "thing"
+            }
+          ],
+          "text": "一口锅、两床卷起来的被子、一袋没吃完的种粮。车帮上盘着一根长绳，绳头新打过结。车是借的，车辕上刻着别人的名字。"
+        },
+        {
+          "id": "look_yoke_name",
+          "label": "看车辕上刻的那个名字",
+          "shown_when": {
+            "knows": "zhou_cart_load",
+            "kind": "thing"
+          },
+          "text": "车辕侧面刻着两个字，笔画很深，是拿刀刻的，不是写上去的。你不认得这两个字——它不像这村里任何一家的姓，倒像是车行伙计的编号。刻痕里嵌着陈年的泥。"
+        },
+        {
+          "id": "look_rope_knot",
+          "label": "摸车帮上那根绳的结",
+          "shown_when": {
+            "knows": "zhou_cart_load",
+            "kind": "thing"
+          },
+          "text": "绳是新打过结的，结打得紧，还带着一点湿。绳的另一头拴在车尾的环上，绕了两圈才系。这不是随手一系——这样系，路上不会松。"
+        }
+      ]
+    }
+  ],
+  "rules": [
+    {
+      "id": "a3_lian_says_water",
+      "who": "char:lian",
+      "block": "branch:well",
+      "when": {
+        "heard": "{ask: water(loc:liudu_well, ?)}"
+      },
+      "then": [
+        {
+          "say": "{answer: water(loc:liudu_well, unknown)}",
+          "text": "“打收获节那夜起。”她没有回头，“第二天我打上来一桶，水上浮着一层东西。我以为是雨。雨下了这么多天，还是这样。”"
+        }
+      ]
+    },
+    {
+      "id": "a3_lian_says_rope",
+      "who": "char:lian",
+      "block": "branch:well",
+      "when": {
+        "heard": "{ask: cut(item:well_rope, ?)}"
+      },
+      "then": [
+        {
+          "say": "{answer: cut(item:well_rope, unknown)}",
+          "text": "“我没看见。”她说得很快，快得不像她，“井台上夜里没人来。”她的手在围巾的边上来回搓。"
+        }
+      ]
+    },
+    {
+      "id": "a3_lian_says_son",
+      "who": "char:lian",
+      "block": "branch:well",
+      "when": {
+        "heard": "{ask: waits(char:lian, ?)}"
+      },
+      "then": [
+        {
+          "say": "{answer: waits(char:lian, char:azhu)}",
+          "text": "“我儿子。”她看着北边，“去年冬天跟人往北去做工，说开春回来。开春没有回来，我就每天来打一桶水。他回来那天，总得有水喝。”"
+        }
+      ]
+    },
+    {
+      "id": "a3_lian_confesses",
+      "who": "char:lian",
+      "block": "branch:well",
+      "when": {
+        "heard": "{tell: cut(item:well_rope, loc:liudu_well)}"
+      },
+      "then": [
+        {
+          "say": "{answer: cut(item:well_rope, player)}",
+          "text": "她看了你很久，围巾在手里绞成一团。“是我割的。”她说，“水坏了。他们照喝，我说不出为什么，就只能把绳子弄断。宁可叫他们骂偷绳子的。”她顿了一下，“井底下有东西。我闻得出来。”",
+          "changes": [
+            {
+              "now": "lian_confessed"
+            },
+            {
+              "now": "well_rope_cut"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "a3_lian_promise_quiet",
+      "who": "char:lian",
+      "block": "branch:well",
+      "when": {
+        "heard": "{promise: $speaker: keep(on=$self)}"
+      },
+      "then": [
+        {
+          "say": "{agree: $self: keep(on=$speaker)}",
+          "text": "“你别为了这个沾上事。”她把围巾重新围好，“井要是真没法用了，就让它封着。我拿河水也能过。”"
+        }
+      ]
+    },
+    {
+      "id": "a3_lian_exposed",
+      "who": "char:lian",
+      "block": "branch:well",
+      "when": {
+        "heard": "{request: $self: tell(to=char:marta)}"
+      },
+      "then": [
+        {
+          "say": "{agree: $self: tell(to=char:marta)}",
+          "text": "她站着没有动，然后点了下头。那天傍晚，井台边围了一圈人。她把话说完，有人骂了一句，也有人没说话。第二天早上，井口上多了几块钉死的木板。"
+        }
+      ]
+    },
+    {
+      "id": "a3_lian_hurt",
+      "who": "char:lian",
+      "block": "branch:well",
+      "when": {
+        "heard": "{ask: feels(char:lian, ?)}"
+      },
+      "then": [
+        {
+          "say": "{answer: hurts(char:lian, mood:hurt)}",
+          "text": "“不碍事。”她把袖子往下拉了拉，露出一截布条，“我自己结了个套子下去，绳子中间滑了。井底的东西在动，是白的，我够不着。”"
+        }
+      ]
+    },
+    {
+      "id": "a3_lian_chat",
+      "who": "char:lian",
+      "block": "branch:well",
+      "when": {
+        "heard": "{ask: feels(char:lian, mood:tired)}"
+      },
+      "then": [
+        {
+          "say": "{answer: feels(char:lian, mood:tired)}",
+          "text": "“站着不累。”她换了个脚，“提水才累。井绳在的时候，我一天提四桶。现在提不了，就来站着。”"
+        }
+      ]
+    },
+    {
+      "id": "a3_zhou_says_cart",
+      "who": "char:old_zhou",
+      "block": "branch:well",
+      "when": {
+        "heard": "{ask: holds(item:old_zhou_cart, ?)}"
+      },
+      "then": [
+        {
+          "say": "{answer: holds(item:old_zhou_cart, item:goods)}",
+          "text": "“锅、被子、一袋种粮。”他拍了拍绳子，“车是借的，说好了天亮还回去。我在这儿住了三十七年，走的时候能带走的就这些。”"
+        }
+      ]
+    },
+    {
+      "id": "a3_zhou_saw_lian",
+      "who": "char:old_zhou",
+      "block": "branch:well",
+      "when": {
+        "heard": "{ask: saw(char:old_zhou, char:lian)}"
+      },
+      "then": [
+        {
+          "say": "{answer: saw(char:old_zhou, char:lian)}",
+          "text": "他停下手里的油布。“前天夜里，我起来给车盖雨布。”他压低声音，“井台上蹲着个人，围巾是深灰的。我没过去。这村里快没人了，谁夜里做什么，我都不想问。”",
+          "changes": [
+            {
+              "learn": "zhou_saw_lian",
+              "kind": "thing"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "a3_zhou_sells_rope",
+      "who": "char:old_zhou",
+      "block": "branch:well",
+      "when": {
+        "heard": "{request: $self: give(to=player, thing=item:rope_zhou)}"
+      },
+      "then": [
+        {
+          "say": "{agree: $self: give(to=player, thing=item:rope_zhou)}",
+          "text": "他伸手把车帮上那盘绳子解下来，塞给你。“新的，编了三天。”他收下铜板，掂了掂，“你用完了别扔，绳子是好绳子。”"
+        }
+      ]
+    },
+    {
+      "id": "a3_zhou_lends_rope",
+      "who": "char:old_zhou",
+      "block": "branch:well",
+      "when": {
+        "heard": "{request: $self: help(on=item:well_rope)}"
+      },
+      "then": [
+        {
+          "say": "{agree: $self: give(to=player, thing=item:rope_zhou)}",
+          "text": "他望着村子的方向看了一会儿，然后解下绳子。“天黑前还我。”他说，“井里的东西我就不问了。我娘要还在，也是从这口井里喝的水。”"
+        }
+      ]
+    },
+    {
+      "id": "a3_zhou_stays_one_more_day",
+      "who": "char:old_zhou",
+      "block": "branch:well",
+      "when": {
+        "heard": "{request: $self: stay(on=char:lian)}"
+      },
+      "then": [
+        {
+          "say": "{agree: $self: stay(on=char:lian)}",
+          "text": "他没有马上说话，把油布在车轴上来回擦了两遍。“车是借的，明天还就得还了。”他把油布放下，“就一天。井清不出来，我照走。”"
+        }
+      ]
+    },
+    {
+      "id": "a3_zhou_chat",
+      "who": "char:old_zhou",
+      "block": "branch:well",
+      "when": {
+        "heard": "{ask: is(char:old_zhou, ?)}"
+      },
+      "then": [
+        {
+          "say": "{answer: is(char:old_zhou, role:farmer)}",
+          "text": "“三十七年。”他说，“头十年还种得动，后来地一年比一年薄。今年连种都没下。你别看这车，装得满，走得慢，其实没一样值钱的。”"
+        }
+      ]
+    },
+    {
+      "id": "a3_lian_chat_forgiven",
+      "who": "char:lian",
+      "block": "branch:well",
+      "when": {
+        "heard": "{ask: feels(char:lian, mood:tired)}"
+      },
+      "if": [
+        {
+          "fact": "lian_forgiven"
+        }
+      ],
+      "then": [
+        {
+          "say": "{answer: feels(char:lian, mood:better)}",
+          "text": "“他们没骂我。”她把桶往井沿上一放，桶底磕出一声空响，“阿尔玛说水是活的，就还能喝。我儿子回来那天，我给他打一桶。”"
+        }
+      ]
+    },
+    {
+      "id": "a3_lian_confesses_after_denial",
+      "who": "char:lian",
+      "block": "branch:well",
+      "when": {
+        "heard": "{tell: cut(item:well_rope, loc:liudu_well)}"
+      },
+      "if": [
+        {
+          "fact": "lian_denies"
+        }
+      ],
+      "then": [
+        {
+          "say": "{answer: cut(item:well_rope, player)}",
+          "text": "“我说过我没看见。”她的手停下来，“骗你一句，我心里好过一点。”她看着井口，“是我割的。水坏了，他们照喝。井底下有东西，我闻得出来。”",
+          "changes": [
+            {
+              "now": "lian_confessed"
+            },
+            {
+              "now": "well_rope_cut"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "a3_lian_says_after_rain",
+      "who": "char:lian",
+      "block": "branch:well",
+      "when": {
+        "heard": "{ask: water(loc:liudu_well, mood:after_rain)}"
+      },
+      "then": [
+        {
+          "say": "{answer: water(loc:liudu_well, mood:after_rain)}",
+          "text": "“雨停了，井还是这样。”她拍了拍柳渡这口井的井沿，“地底下的水不跟着雨走。我娘说，天上掉下来的东西，三天以后才能信。”她把手在围裙上擦了擦，“河里的水我挑得动。就是远。”"
+        }
+      ]
+    },
+    {
+      "id": "a3_lian_says_after_rain_sealed",
+      "who": "char:lian",
+      "block": "branch:well",
+      "when": {
+        "heard": "{ask: water(loc:liudu_well, mood:after_rain)}"
+      },
+      "if": [
+        {
+          "fact": "well_sealed"
+        }
+      ],
+      "then": [
+        {
+          "say": "{answer: water(loc:liudu_well, mood:after_rain)}",
+          "text": "“封着。”她看了一眼那几块木板，“雨停了也不开。底下的东西不跟着雨走。”她把手在围裙上擦了擦，“河里的水我挑得动。就是远。”"
+        }
+      ]
+    },
+    {
+      "id": "a3_lian_confesses_to_witness",
+      "who": "char:lian",
+      "block": "branch:well",
+      "when": {
+        "heard": "{tell: cut(item:well_rope, loc:liudu_well)}"
+      },
+      "if": [
+        {
+          "or": [
+            {
+              "knows": "tidy_saw_lian",
+              "kind": "thing"
+            },
+            {
+              "knows": "zhou_saw_lian",
+              "kind": "thing"
+            }
+          ]
+        }
+      ],
+      "then": [
+        {
+          "say": "{answer: cut(item:well_rope, player)}",
+          "text": "“有人看见我了？”她没等你答，“看见了也好。我一直不敢自己说。”她低下头，“是我割的。水坏了，他们照喝。井底下有东西，我闻得出来。”"
+        }
+      ]
+    },
+    {
+      "id": "a3_zhou_says_cart_waiting",
+      "who": "char:old_zhou",
+      "block": "branch:well",
+      "when": {
+        "heard": "{ask: cart(item:old_zhou_cart, ?)}"
+      },
+      "then": [
+        {
+          "say": "{answer: cart(item:old_zhou_cart)}",
+          "text": "“田保住了。”他把车轴上的油擦掉，“田还在自己名下，今年就不走了。明年再说。”"
+        }
+      ]
+    },
+    {
+      "id": "a3_zhou_says_thirty_seven",
+      "who": "char:old_zhou",
+      "block": "branch:well",
+      "when": {
+        "heard": "{ask: years(char:old_zhou, ?)}"
+      },
+      "then": [
+        {
+          "say": "{answer: years(char:old_zhou, mood:plain)}",
+          "text": "“一直这样。”他把绳子盘好，“水甜过一阵子，那年雨来得早。后来就没有了。挖井的人说这井打到石头，石头底下有水，可那水不肯上来。”他抬头看了一眼天，“雨什么时候来，谁说得准。可井的样子，我看得准。”"
+        }
+      ]
+    }
+  ],
+  "events": [
+    {
+      "id": "a3_zhou_leaves_at_dawn",
+      "character": "char:old_zhou",
+      "at": 18,
+      "block": "branch:well",
+      "if": {
+        "and": [
+          {
+            "not": {
+              "fact": "zhou_stays"
+            }
+          },
+          {
+            "not": {
+              "fact": "zhou_left"
+            }
+          },
+          {
+            "not": {
+              "fact": "fields_kept"
+            }
+          }
+        ]
+      },
+      "then": [
+        {
+          "say": "{tell: goes(char:old_zhou, loc:road_north)}",
+          "text": "天蒙蒙亮，村道上响起车轴的声音。老周的车往北去了，装得满，走得慢，没有人问他什么时候回来。",
+          "changes": [
+            {
+              "now": "zhou_left"
+            },
+            {
+              "move": "char:old_zhou",
+              "to": "loc:road_north"
+            },
+            {
+              "move": "item:old_zhou_cart",
+              "to": "loc:road_north"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "a3_zhou_leaves_late",
+      "character": "char:old_zhou",
+      "at": 26,
+      "block": "branch:well",
+      "if": {
+        "and": [
+          {
+            "fact": "zhou_stays"
+          },
+          {
+            "not": {
+              "fact": "zhou_left"
+            }
+          },
+          {
+            "not": {
+              "fact": "fields_kept"
+            }
+          }
+        ]
+      },
+      "then": [
+        {
+          "say": "{tell: goes(char:old_zhou, loc:road_north)}",
+          "text": "天没亮，井台边有车轴的声音。老周套好了车，把没用完的绳子重新盘回车帮上，往北去了。他在井沿上留了一只空碗，碗底朝上。",
+          "changes": [
+            {
+              "now": "zhou_left"
+            },
+            {
+              "move": "char:old_zhou",
+              "to": "loc:road_north"
+            },
+            {
+              "move": "item:old_zhou_cart",
+              "to": "loc:road_north"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "a3_lian_tries_herself",
+      "character": "char:lian",
+      "at": 14,
+      "block": "branch:well",
+      "if": {
+        "and": [
+          {
+            "fact": "lian_confessed"
+          },
+          {
+            "not": {
+              "fact": "well_water_back"
+            }
+          },
+          {
+            "not": {
+              "fact": "well_sealed"
+            }
+          },
+          {
+            "not": {
+              "fact": "lian_hurt"
+            }
+          }
+        ]
+      },
+      "then": [
+        {
+          "say": "{tell: hurts(char:lian, mood:hurt)}",
+          "text": "你回到井台时，阿莲正坐在井沿上，一条床单结成的套子垂在井里。她的胳膊上缠着布条，布条渗了血。“我想自己下去。”她说，“你忙你的，我够得着。”",
+          "changes": [
+            {
+              "now": "lian_hurt"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "blocks": [
+    {
+      "id": "branch:well",
+      "kind": "branch",
+      "owner": "a3",
+      "title": "柳渡的井台：水是怎么坏的",
+      "closures": [
+        {
+          "id": "well_water_back",
+          "fact": "well_water_back"
+        },
+        {
+          "id": "well_sealed",
+          "fact": "well_sealed"
+        }
+      ]
+    },
+    {
+      "id": "char:lian",
+      "kind": "character",
+      "owner": "a3",
+      "title": "阿莲：等儿子回来的人"
+    },
+    {
+      "id": "char:old_zhou",
+      "kind": "character",
+      "owner": "a3",
+      "title": "老周：天不亮就走的人"
+    }
+  ]
+}

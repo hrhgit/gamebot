@@ -1,0 +1,3386 @@
+{
+  "owner": "a16",
+  "names": [
+    {
+      "id": "item:shrine_lamp",
+      "label": "供台前那盏陶灯"
+    },
+    {
+      "id": "item:shrine_slab",
+      "label": "断了的那块碑"
+    },
+    {
+      "id": "item:shrine_trough",
+      "label": "庙里的长石槽"
+    }
+  ],
+  "places": [
+    {
+      "id": "loc:rain_shrine",
+      "name": "雨神庙",
+      "area": "河东·雨神庙",
+      "menu": "menu:rain_shrine",
+      "shown_when": {
+        "fact": "crossed_river"
+      }
+    }
+  ],
+  "ways": [
+    {
+      "id": "way_shrine_in",
+      "from": "loc:east_landing",
+      "to": "loc:rain_shrine",
+      "dir": "north",
+      "how": "walk",
+      "length": 1,
+      "block": "branch:rain_shrine",
+      "label": "往北去那座塌了半边的庙",
+      "shown_when": {
+        "and": [
+          {
+            "fact": "crossed_river"
+          },
+          {
+            "not": {
+              "fact": "shrine_door_nailed"
+            }
+          }
+        ]
+      },
+      "text": "往北走出几十步，芦苇矮下去，然后是一道石阶。石阶被雨冲得发亮，缝里长着草。走到顶上，屋顶塌了一角，露出半截黑梁；檐下挂着一条断绳，绳头打着死结。门开着，里头有一点火。"
+    },
+    {
+      "id": "way_shrine_out",
+      "from": "loc:rain_shrine",
+      "to": "loc:east_landing",
+      "dir": "south",
+      "how": "walk",
+      "length": 1,
+      "block": "branch:rain_shrine",
+      "label": "沿石阶下去，回渡口",
+      "text": "石阶往下，草把台阶磨圆了。走到半截能看见河，河边那段绿绳和木桩认得出是渡口。"
+    },
+    {
+      "id": "way_shrine_in_nailed",
+      "from": "loc:east_landing",
+      "to": "loc:rain_shrine",
+      "dir": "north",
+      "how": "walk",
+      "length": 1,
+      "block": "branch:rain_shrine",
+      "label": "往北去那座庙（门钉着）",
+      "shown_when": {
+        "and": [
+          {
+            "fact": "crossed_river"
+          },
+          {
+            "fact": "shrine_door_nailed"
+          }
+        ]
+      },
+      "text": "石阶还在，草更长了些。走到顶上，门从里头用一条木板钉住了，钉帽在外头。门缝底下有光，很稳，是灯。檐下那条断绳换了新结。"
+    }
+  ],
+  "entities": [
+    {
+      "id": "char:shrine_keeper",
+      "name": "庙祝",
+      "at": "loc:rain_shrine",
+      "menu": "menu:shrine_keeper",
+      "block": "char:shrine_keeper",
+      "openLabel": "跟看庙的老头说话",
+      "shown_when": {
+        "not": {
+          "fact": "shrine_door_nailed"
+        }
+      }
+    },
+    {
+      "id": "item:shrine_lamp",
+      "name": "陶灯",
+      "at": "loc:rain_shrine",
+      "menu": "menu:shrine_lamp",
+      "block": "branch:rain_shrine",
+      "openLabel": "看那盏灯",
+      "shown_when": {
+        "not": {
+          "fact": "shrine_door_nailed"
+        }
+      }
+    },
+    {
+      "id": "item:shrine_slab",
+      "name": "半截碑",
+      "at": "loc:rain_shrine",
+      "menu": "menu:shrine_slab",
+      "block": "branch:rain_shrine",
+      "openLabel": "看那半截碑",
+      "shown_when": {
+        "not": {
+          "fact": "shrine_door_nailed"
+        }
+      }
+    },
+    {
+      "id": "item:shrine_trough",
+      "name": "石槽",
+      "at": "loc:rain_shrine",
+      "menu": "menu:shrine_trough",
+      "block": "branch:rain_shrine",
+      "openLabel": "看门边那只石槽",
+      "shown_when": {
+        "not": {
+          "fact": "shrine_door_nailed"
+        }
+      }
+    }
+  ],
+  "menus": [
+    {
+      "id": "menu:rain_shrine",
+      "block": "branch:rain_shrine",
+      "owner": "a16",
+      "options": [
+        {
+          "id": "look_shrine",
+          "label": "看供台和墙根",
+          "shown_when": {
+            "and": [
+              {
+                "not": {
+                  "fact": "shrine_door_nailed"
+                }
+              },
+              {
+                "not": {
+                  "knows": "appearance:loc:rain_shrine",
+                  "kind": "thing"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "learn": "appearance:loc:rain_shrine",
+              "kind": "thing"
+            }
+          ],
+          "text": "屋顶塌了一角，雨从缺口落进来，在青砖地上砸出一个浅坑；坑里的水是活的，一直有细小的涟漪。供台上没有神像，只剩一个空座，座上积着水。地上湿了一大片，只有灯座周围那一圈是干的。\n墙根起了几处灰皮。靠外的那几处一按就落，靠里的那几处按不动——一样是墙，这道墙里头和外头的潮不一样。"
+        },
+        {
+          "id": "look_leak",
+          "label": "抬头看那个缺口",
+          "shown_when": {
+            "and": [
+              {
+                "not": {
+                  "fact": "shrine_door_nailed"
+                }
+              },
+              {
+                "knows": "appearance:loc:rain_shrine",
+                "kind": "thing"
+              },
+              {
+                "not": {
+                  "knows": "shrine_leak",
+                  "kind": "thing"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "learn": "shrine_leak",
+              "kind": "thing"
+            }
+          ],
+          "text": "缺口正对着供台。雨落下来不直，风一吹就斜，可无论怎么斜，都落不到灯座上。你换了个角度又看了一遍：水一路绕过灯座那条边，拐到地上去了。"
+        },
+        {
+          "id": "look_nailed",
+          "label": "看那扇从里头钉上的门",
+          "shown_when": {
+            "fact": "shrine_door_nailed"
+          },
+          "text": "半扇门从里头用一条木板钉住了，钉子进去了半截，外面看得见钉帽。钉帽是斜着朝下的——从里头顶的时候，人手抬不高，锤子是往下斜着抡的。木板一端还带着原来那两个钉眼。\n门缝底下有光，很稳，是那盏灯。你抬手敲了两下，里头没有动静，光也没晃。石阶上的水顺着台阶往下流，一行一行。\n靠门框那一侧的槛上，有一小块被擦干净了，别处都积着泥。"
+        },
+        {
+          "id": "touch_the_dry_ring",
+          "label": "蹲下去摸地上那一圈",
+          "shown_when": {
+            "and": [
+              {
+                "not": {
+                  "fact": "touch_the_dry_ring_seen"
+                }
+              },
+              {
+                "not": {
+                  "fact": "shrine_door_nailed"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "now": "touch_the_dry_ring_seen"
+            }
+          ],
+          "text": "你蹲下去，手掌按在灯座边上那一圈地上。砖是干的，干得发涩，指腹蹭过去有一点粉。往外挪半掌，手一贴上去就凉，砖缝里立刻渗出水来，把掌心洇湿了一片。界线清楚得像有人用尺子划过。\n再往外，湿的地方是深色的；那一圈是浅的。"
+        },
+        {
+          "id": "touch_the_dry_ring_again",
+          "label": "再摸一遍地上那一圈",
+          "shown_when": {
+            "and": [
+              {
+                "and": [
+                  {
+                    "fact": "touch_the_dry_ring_seen"
+                  },
+                  {
+                    "not": {
+                      "fact": "touch_the_dry_ring_again_done"
+                    }
+                  }
+                ]
+              },
+              {
+                "not": {
+                  "fact": "shrine_door_nailed"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "now": "touch_the_dry_ring_again_done"
+            }
+          ],
+          "text": "你又蹲下去摸了一遍。那一圈还是干的，界线还在原来的位置。干的那一圈，边上有几处被蹭掉了，露出底下颜色更深的砖。"
+        },
+        {
+          "id": "watch_the_leak",
+          "label": "在缺口底下站一会儿",
+          "shown_when": {
+            "and": [
+              {
+                "not": {
+                  "fact": "shrine_door_nailed"
+                }
+              },
+              {
+                "compare": "leak_watch",
+                "of": "player",
+                "op": "<",
+                "to": 1
+              }
+            ]
+          },
+          "changes": [
+            {
+              "add": "leak_watch",
+              "of": "player",
+              "by": 1
+            }
+          ],
+          "text": "你站在缺口底下。雨落进来，落得很匀。看久了会发现它不是一直这么匀——有时候密一阵，有时候稀一阵，像是上头有人把水一点点往外倒。地上的浅坑跟着涨一点，又退一点。"
+        },
+        {
+          "id": "watch_the_leak_2",
+          "label": "再站一会儿",
+          "shown_when": {
+            "and": [
+              {
+                "not": {
+                  "fact": "shrine_door_nailed"
+                }
+              },
+              {
+                "compare": "leak_watch",
+                "of": "player",
+                "op": ">=",
+                "to": 1
+              },
+              {
+                "compare": "leak_watch",
+                "of": "player",
+                "op": "<",
+                "to": 2
+              }
+            ]
+          },
+          "changes": [
+            {
+              "add": "leak_watch",
+              "of": "player",
+              "by": 1
+            }
+          ],
+          "text": "你又站了一会儿。这一回你盯着浅坑看：水涨到某个位置会停一下，像是底下有个口子，一口气咽下去，再慢慢满上来。你数着，它一共咽了三次。"
+        },
+        {
+          "id": "watch_the_leak_more",
+          "label": "还站一会儿",
+          "shown_when": {
+            "and": [
+              {
+                "not": {
+                  "fact": "shrine_door_nailed"
+                }
+              },
+              {
+                "compare": "leak_watch",
+                "of": "player",
+                "op": ">=",
+                "to": 2
+              }
+            ]
+          },
+          "changes": [
+            {
+              "add": "leak_watch",
+              "of": "player",
+              "by": 1
+            }
+          ],
+          "text": "你站到腿有点发酸。雨声听久了会变成一种背景，反倒听得见别的东西：梁上木头干裂时极轻的一声，墙角有细土落下来的声音。屋里没别人，只有这些。"
+        },
+        {
+          "id": "watch_the_leak_out",
+          "label": "在缺口底下站一会儿",
+          "shown_when": {
+            "and": [
+              {
+                "fact": "shrine_lamp_out"
+              },
+              {
+                "compare": "leak_watch",
+                "of": "player",
+                "op": "<",
+                "to": 1
+              }
+            ]
+          },
+          "changes": [
+            {
+              "add": "leak_watch",
+              "of": "player",
+              "by": 1
+            }
+          ],
+          "text": "你站在缺口底下。屋里黑着，只有门缝那一条灰白。雨落进来的声音比刚才清楚——黑下来以后，耳朵先替眼睛干活。你数到第十七下，有一只虫在梁上叫了一声。"
+        },
+        {
+          "id": "watch_the_leak_nailed",
+          "label": "在缺口底下站一会儿",
+          "shown_when": {
+            "and": [
+              {
+                "fact": "shrine_door_nailed"
+              },
+              {
+                "compare": "leak_watch",
+                "of": "player",
+                "op": "<",
+                "to": 1
+              }
+            ]
+          },
+          "changes": [
+            {
+              "add": "leak_watch",
+              "of": "player",
+              "by": 1
+            }
+          ],
+          "text": "缺口还在，雨照旧落进来。门钉上以后，屋里更暗了，只有门缝底下那一条光。你站着，听见水滴在同一个地方，跟那天一样匀。"
+        },
+        {
+          "id": "stand_outside_nailed",
+          "label": "在门口站一会儿",
+          "shown_when": {
+            "and": [
+              {
+                "fact": "shrine_door_nailed"
+              },
+              {
+                "compare": "nailed_wait",
+                "of": "player",
+                "op": "<",
+                "to": 1
+              }
+            ]
+          },
+          "changes": [
+            {
+              "add": "nailed_wait",
+              "of": "player",
+              "by": 1
+            }
+          ],
+          "text": "你在门口站着。门缝底下那一条光是黄的，宽度跟你的手掌差不多。里面偶尔有极轻的响动——不是人走动，是水滴在什么东西上的声音。你把耳朵贴到门上，木头顶着你的额头，温的。"
+        },
+        {
+          "id": "stand_outside_nailed_more",
+          "label": "再站一会儿",
+          "shown_when": {
+            "and": [
+              {
+                "fact": "shrine_door_nailed"
+              },
+              {
+                "compare": "nailed_wait",
+                "of": "player",
+                "op": ">=",
+                "to": 1
+              }
+            ]
+          },
+          "changes": [
+            {
+              "add": "nailed_wait",
+              "of": "player",
+              "by": 1
+            }
+          ],
+          "text": "你又站了一会儿。雨落在肩上，肩头那块布早就透了。石阶上的水还在往下流，一行一行，流得比刚才慢——雨小了些，或者只是你的错觉。"
+        },
+        {
+          "id": "look_shrine_after_rain",
+          "label": "雨停了以后再看这座庙",
+          "shown_when": {
+            "and": [
+              {
+                "fact": "rain_stopped"
+              },
+              {
+                "not": {
+                  "fact": "shrine_door_nailed"
+                }
+              },
+              {
+                "not": {
+                  "fact": "shrine_after_rain_seen"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "now": "shrine_after_rain_seen"
+            }
+          ],
+          "text": "缺口还是那个缺口，可底下空了——浅坑里的水缩下去，只剩底上一层泥，泥面裂成小块，边往里卷。梁上那道水痕停住了，成了白的，像一条画上去的线。\n供台那个空座里也没水了。座上留着一圈湿过的印，印里有一层细沙，是雨带来的。屋里的地一大片一大片地干，只有墙根还阴着。"
+        }
+      ]
+    },
+    {
+      "id": "menu:shrine_lamp",
+      "block": "branch:rain_shrine",
+      "owner": "a16",
+      "options": [
+        {
+          "id": "look_lamp",
+          "label": "看这盏灯",
+          "shown_when": {
+            "and": [
+              {
+                "not": {
+                  "knows": "appearance:item:shrine_lamp",
+                  "kind": "thing"
+                }
+              },
+              {
+                "not": {
+                  "fact": "shrine_lamp_out"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "learn": "appearance:item:shrine_lamp",
+              "kind": "thing"
+            }
+          ],
+          "text": "一只粗陶灯，沿上磕掉了一块。灯芯只有一指高，火烧得很稳，不旺，也不摇。灯座底下垫着一块砖，砖是干的，旁边的地是湿的。油是新的，面上浮着一层细灰，没人动过。"
+        },
+        {
+          "id": "look_lamp_waiting",
+          "label": "看灯芯",
+          "shown_when": {
+            "and": [
+              {
+                "fact": "shrine_vigil_promised"
+              },
+              {
+                "compare": "vigil",
+                "of": "player",
+                "op": "<",
+                "to": 4
+              },
+              {
+                "not": {
+                  "fact": "shrine_lamp_kept"
+                }
+              },
+              {
+                "not": {
+                  "fact": "shrine_vigil_left"
+                }
+              }
+            ]
+          },
+          "changes": [],
+          "text": "灯芯还是那么高，火很稳。你已经看过两回，它一次也没变。檐外雨声很匀，屋里静得能听见油在芯里走。"
+        },
+        {
+          "id": "look_lamp_4",
+          "label": "看灯芯烧到哪儿了",
+          "shown_when": {
+            "and": [
+              {
+                "compare": "vigil",
+                "of": "player",
+                "op": ">=",
+                "to": 4
+              },
+              {
+                "compare": "vigil",
+                "of": "player",
+                "op": "<",
+                "to": 8
+              },
+              {
+                "not": {
+                  "fact": "shrine_lamp_kept"
+                }
+              },
+              {
+                "not": {
+                  "fact": "shrine_vigil_left"
+                }
+              }
+            ]
+          },
+          "changes": [],
+          "text": "灯芯比你刚答应的时候短了一截。火没有暗下去，反而站得更直了。檐外的雨一阵一阵，密的时候，火苗跟着往里弯一点。"
+        },
+        {
+          "id": "look_lamp_8",
+          "label": "看灯芯烧到哪儿了",
+          "shown_when": {
+            "and": [
+              {
+                "compare": "vigil",
+                "of": "player",
+                "op": ">=",
+                "to": 8
+              },
+              {
+                "compare": "vigil",
+                "of": "player",
+                "op": "<",
+                "to": 12
+              },
+              {
+                "not": {
+                  "fact": "shrine_lamp_kept"
+                }
+              },
+              {
+                "not": {
+                  "fact": "shrine_vigil_left"
+                }
+              }
+            ]
+          },
+          "changes": [],
+          "text": "梁上开始滴水，滴在你脚边那个浅坑里，一声一声，跟檐外不是同一个节奏。灯芯又短了一截，你数得清它短了多少。"
+        },
+        {
+          "id": "look_lamp_12",
+          "label": "看灯芯烧到哪儿了",
+          "shown_when": {
+            "and": [
+              {
+                "compare": "vigil",
+                "of": "player",
+                "op": ">=",
+                "to": 12
+              },
+              {
+                "compare": "vigil",
+                "of": "player",
+                "op": "<",
+                "to": 16
+              },
+              {
+                "not": {
+                  "fact": "shrine_lamp_kept"
+                }
+              },
+              {
+                "not": {
+                  "fact": "shrine_vigil_left"
+                }
+              }
+            ]
+          },
+          "changes": [],
+          "text": "灯芯短到第二截。火小了一圈，可还是那样直。屋里黑得只剩这一小点光，光外面湿的那一片，好像往里收了一点。"
+        },
+        {
+          "id": "look_lamp_out",
+          "label": "看这盏灯",
+          "shown_when": {
+            "and": [
+              {
+                "fact": "shrine_lamp_out"
+              },
+              {
+                "not": {
+                  "fact": "shrine_lamp_out_seen"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "now": "shrine_lamp_out_seen"
+            }
+          ],
+          "text": "灯又亮着，可他点的那一版跟你吹灭的不是同一处火：灯芯短了许多，焰头像被谁按住了，一直往一边歪。灯座底下垫的那块砖湿了一圈——上一回灭的时候，油泼出来了，他没擦。\n灯盏的沿上新沾了一点灰，指印在靠外那一侧——他是从外面伸手进来点的，人没进殿。"
+        },
+        {
+          "id": "feel_the_brick",
+          "label": "摸灯座底下垫的那块砖",
+          "shown_when": {
+            "not": {
+              "fact": "feel_the_brick_seen"
+            }
+          },
+          "changes": [
+            {
+              "now": "feel_the_brick_seen"
+            }
+          ],
+          "text": "你把手伸进灯座底下。垫着的那块砖是温的，不是被火烤热的那种温，像是刚从人身上拿开的手。砖面上一层细灰，灰底下有指甲刮过的痕，一道挨着一道，刮得很密。\n砖底下压着什么，手伸不进去。"
+        },
+        {
+          "id": "feel_the_brick_again",
+          "label": "再摸一次那块砖",
+          "shown_when": {
+            "and": [
+              {
+                "fact": "feel_the_brick_seen"
+              },
+              {
+                "not": {
+                  "fact": "feel_the_brick_again_done"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "now": "feel_the_brick_again_done"
+            }
+          ],
+          "text": "你又把手伸进去。砖还是温的。这一次摸到砖面靠里那头有一条缺口，硌手，像被什么东西磕过。"
+        },
+        {
+          "id": "wait_by_the_lamp",
+          "label": "在灯边站一会儿",
+          "shown_when": {
+            "and": [
+              {
+                "not": {
+                  "fact": "shrine_lamp_out"
+                }
+              },
+              {
+                "compare": "lamp_wait",
+                "of": "player",
+                "op": "<",
+                "to": 1
+              }
+            ]
+          },
+          "changes": [
+            {
+              "add": "lamp_wait",
+              "of": "player",
+              "by": 1
+            }
+          ],
+          "text": "你在灯边站着。火苗有一指高，不走也不跳。看久了会发现它其实在动：不是晃，是每隔一会儿自己往里收一下，像有人远远地吹了一口气，又不吹到。你数了七下，收了五次。"
+        },
+        {
+          "id": "wait_by_the_lamp_more",
+          "label": "再站一会儿",
+          "shown_when": {
+            "and": [
+              {
+                "not": {
+                  "fact": "shrine_lamp_out"
+                }
+              },
+              {
+                "compare": "lamp_wait",
+                "of": "player",
+                "op": ">=",
+                "to": 1
+              }
+            ]
+          },
+          "changes": [
+            {
+              "add": "lamp_wait",
+              "of": "player",
+              "by": 1
+            }
+          ],
+          "text": "你又站了一会儿。灯油的味道很淡，闻久了反倒闻不见。靠着灯的那面墙上，光是一个圆圈，圈的边上不太齐——墙皮在那里鼓起了一小块。"
+        },
+        {
+          "id": "look_lamp_after_rain",
+          "label": "雨停了以后再看这盏灯",
+          "shown_when": {
+            "and": [
+              {
+                "fact": "rain_stopped"
+              },
+              {
+                "not": {
+                  "fact": "shrine_lamp_out"
+                }
+              },
+              {
+                "not": {
+                  "fact": "shrine_lamp_after_rain_seen"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "now": "shrine_lamp_after_rain_seen"
+            }
+          ],
+          "text": "火还是那一指高。不一样的是添油的次数：灯盏沿上多了两道新油痕，一层压一层，比从前密。他这几天添得勤。\n屋里没有雨声压着了，火苗的声音这才露出来——很轻的一层，像布在摩擦。"
+        }
+      ]
+    },
+    {
+      "id": "menu:shrine_slab",
+      "block": "branch:rain_shrine",
+      "owner": "a16",
+      "options": [
+        {
+          "id": "look_slab_words",
+          "label": "认碑上还剩下的字",
+          "shown_when": {
+            "not": {
+              "knows": "shrine_slab_words",
+              "kind": "thing"
+            }
+          },
+          "changes": [
+            {
+              "learn": "shrine_slab_words",
+              "kind": "thing"
+            }
+          ],
+          "text": "碑断了，上头半截倒在庙外的泥里，字朝下。剩在座上这一小段磨得只剩几个字的边：「……易……」再往右，隔着一大片被凿掉的空处，才又一个字：「雨」。剩下的都是断笔，认不出。石面是重新磨过的，磨得很平——像是有人不想让谁再读第二遍。"
+        },
+        {
+          "id": "ask_slab_words",
+          "label": "问他这碑上原来写的是什么",
+          "shown_when": {
+            "and": [
+              {
+                "fact": "shrine_ask_lamp"
+              },
+              {
+                "not": {
+                  "fact": "shrine_slab_asked"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "now": "shrine_slab_asked"
+            }
+          ],
+          "said": "{ask: is(item:shrine_slab, ?)}",
+          "saidText": "这碑上原来写的是什么？",
+          "text": "他站起来走过来，手在断口上摸了一遍。「我接手的时候就认不全。」他说，「上一任说，认不全是对的。认全了就轮不到我在这儿。」他把手收回去，「我只认得出一个『雨』字。」"
+        },
+        {
+          "id": "feel_the_chiseled_hollow",
+          "label": "摸被凿掉的那一片",
+          "shown_when": {
+            "and": [
+              {
+                "not": {
+                  "fact": "feel_the_chiseled_hollow_seen"
+                }
+              },
+              {
+                "not": {
+                  "fact": "shrine_door_nailed"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "now": "feel_the_chiseled_hollow_seen"
+            }
+          ],
+          "text": "你伸手按在那一大片空处上。凿过的石面是粗的，一道一道的凿痕斜着走，深的地方能塞进半个指节。凿子是横着推的，不是竖着敲的——推出来的槽一头深一头浅。\n凿掉之前那上头有过字。字的边还留着一点：石头被刀锋带过的地方，比旁边亮。"
+        },
+        {
+          "id": "feel_the_hollow_again",
+          "label": "再摸一遍被凿掉的那片",
+          "shown_when": {
+            "and": [
+              {
+                "and": [
+                  {
+                    "fact": "feel_the_chiseled_hollow_seen"
+                  },
+                  {
+                    "not": {
+                      "fact": "feel_the_hollow_again_done"
+                    }
+                  }
+                ]
+              },
+              {
+                "not": {
+                  "fact": "shrine_door_nailed"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "now": "feel_the_hollow_again_done"
+            }
+          ],
+          "text": "你又摸了一遍那一片。凿痕的方向没变。这一次在空处最下沿摸到一小段横线，是字最后一笔的下缘，被凿子削掉了一半。"
+        },
+        {
+          "id": "wait_at_the_slab",
+          "label": "在碑前站一会儿",
+          "shown_when": {
+            "and": [
+              {
+                "not": {
+                  "fact": "shrine_door_nailed"
+                }
+              },
+              {
+                "compare": "slab_wait",
+                "of": "player",
+                "op": "<",
+                "to": 1
+              }
+            ]
+          },
+          "changes": [
+            {
+              "add": "slab_wait",
+              "of": "player",
+              "by": 1
+            }
+          ],
+          "text": "你在碑前站着。雨落在断口上，顺着凿面往下走，走到一半被一道横槽接住，积成一小汪。石头上有些地方是干的——凿得深的地方不存水。"
+        },
+        {
+          "id": "wait_at_the_slab_more",
+          "label": "再站一会儿",
+          "shown_when": {
+            "and": [
+              {
+                "not": {
+                  "fact": "shrine_door_nailed"
+                }
+              },
+              {
+                "compare": "slab_wait",
+                "of": "player",
+                "op": ">=",
+                "to": 1
+              }
+            ]
+          },
+          "changes": [
+            {
+              "add": "slab_wait",
+              "of": "player",
+              "by": 1
+            }
+          ],
+          "text": "你又站了一会儿。风吹进来的时候，碑不会响，倒是有别的什么在响：檐下那条断绳，绳头打在木头上，一下，隔很久又一下。"
+        }
+      ]
+    },
+    {
+      "id": "menu:shrine_trough",
+      "block": "branch:rain_shrine",
+      "owner": "a16",
+      "options": [
+        {
+          "id": "look_trough",
+          "label": "看门边那只压着东西的石槽",
+          "shown_when": {
+            "not": {
+              "knows": "appearance:item:shrine_trough",
+              "kind": "thing"
+            }
+          },
+          "changes": [
+            {
+              "learn": "appearance:item:shrine_trough",
+              "kind": "thing"
+            }
+          ],
+          "text": "一口长石槽，靠近门槛，一半在檐下、一半在雨里。檐下那一半是干的，雨那一半一直泡着。槽底压着东西，看不见是什么，只看见槽沿上有一道被绳勒出来的槽——很旧，也很深。绳子没有了。"
+        },
+        {
+          "id": "lift_trough",
+          "label": "试着抬一下石槽",
+          "shown_when": {
+            "and": [
+              {
+                "not": {
+                  "fact": "shrine_slot_seen"
+                }
+              },
+              {
+                "not": {
+                  "fact": "shrine_trough_lifted"
+                }
+              },
+              {
+                "not": {
+                  "fact": "shrine_door_nailed"
+                }
+              }
+            ]
+          },
+          "check": {
+            "attribute": "strength",
+            "difficulty": 12
+          },
+          "outcomes": {
+            "success": {
+              "label": "掀起一道缝",
+              "changes": [
+                {
+                  "now": "shrine_slot_seen"
+                },
+                {
+                  "now": "shrine_trough_lifted"
+                }
+              ],
+              "text": "石槽比看着轻。掀起一线就看见底下压着一层黑土和一根断绳，还来不及看清，槽就落回去，砸出一声闷响。庙祝在门口说：「那不是我压的。」他没过来。"
+            },
+            "partial": {
+              "label": "只挪动一点，手心破了",
+              "changes": [
+                {
+                  "now": "shrine_trough_lifted"
+                },
+                {
+                  "now": "shrine_slot_seen"
+                },
+                {
+                  "add": "health",
+                  "of": "player",
+                  "by": -1
+                }
+              ],
+              "text": "石槽纹丝不动，只往旁边蹭了一点。槽底压着的那层黑土露出了一线，还没看清就没了。你的手心被石沿磨破了。庙祝看了一眼你的手，没说话，从袖子里摸出一块旧布递过来。"
+            },
+            "failure": {
+              "label": "抬不动，腰闪了",
+              "changes": [
+                {
+                  "add": "health",
+                  "of": "player",
+                  "by": -2
+                }
+              ],
+              "text": "你双手扣住槽沿使劲，槽一点没动——腰上那一声脆响是从你自己身上来的。你松手退了半步，槽沿上连个印子都没留下。庙祝看着你：「一个人抬不动它。」他没有过来扶。"
+            }
+          }
+        },
+        {
+          "id": "look_slot",
+          "label": "看石槽底下那一道缝",
+          "shown_when": {
+            "fact": "shrine_slot_seen"
+          },
+          "text": "缝里是黑土，土上压出来的痕是两道，很规整，像搁过什么硬的东西，大小跟巴掌差不多。断绳的断口是齐的。你把手指伸进去，碰到一点凉——是石头。"
+        }
+      ]
+    },
+    {
+      "id": "menu:shrine_keeper",
+      "block": "char:shrine_keeper",
+      "owner": "a16",
+      "options": [
+        {
+          "id": "look_keeper",
+          "label": "打量这个老人",
+          "shown_when": {
+            "and": [
+              {
+                "and": [
+                  {
+                    "not": {
+                      "knows": "appearance:char:shrine_keeper",
+                      "kind": "thing"
+                    }
+                  },
+                  {
+                    "not": {
+                      "fact": "shrine_keeper_silent"
+                    }
+                  }
+                ]
+              },
+              {
+                "not": {
+                  "and": [
+                    {
+                      "or": [
+                        {
+                          "fact": "shrine_vigil_promised"
+                        },
+                        {
+                          "fact": "shrine_vigil_promised2"
+                        }
+                      ]
+                    },
+                    {
+                      "not": {
+                        "fact": "shrine_lamp_kept"
+                      }
+                    },
+                    {
+                      "not": {
+                        "fact": "shrine_vigil_left"
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "learn": "appearance:char:shrine_keeper",
+              "kind": "thing"
+            }
+          ],
+          "text": "六十上下，坐在门槛里侧那个位置，背靠着门框。膝头一只粗陶碗，豆子在碗里翻。手背是干的，指甲缝里是黑的——外头雨下得这么密，他的手一天到晚没沾过水。眼白有点黄，像浸过茶。\n脚边一块旧草垫，垫子中间凹下去一块，正好是一只脚的形状——他坐着的时候总把一只脚搁在那儿。\n「客人。」他先说这两个字，才抬眼。"
+        },
+        {
+          "id": "look_keeper_door",
+          "label": "看他在门口站着的背影",
+          "shown_when": {
+            "and": [
+              {
+                "fact": "shrine_keeper_at_door"
+              },
+              {
+                "not": {
+                  "and": [
+                    {
+                      "or": [
+                        {
+                          "fact": "shrine_vigil_promised"
+                        },
+                        {
+                          "fact": "shrine_vigil_promised2"
+                        }
+                      ]
+                    },
+                    {
+                      "not": {
+                        "fact": "shrine_lamp_kept"
+                      }
+                    },
+                    {
+                      "not": {
+                        "fact": "shrine_vigil_left"
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "now": "shrine_keeper_door_seen"
+            }
+          ],
+          "text": "他站在门口，不出去，只把半张脸搁在门框外头看天。雨落在他手背上，他也不擦。槛外的水线一直涨到第三级台阶，又退回去。"
+        },
+        {
+          "id": "ask_door_watch",
+          "label": "问他刚才在门口看什么",
+          "shown_when": {
+            "and": [
+              {
+                "and": [
+                  {
+                    "and": [
+                      {
+                        "fact": "shrine_keeper_door_seen"
+                      },
+                      {
+                        "not": {
+                          "fact": "shrine_door_asked"
+                        }
+                      }
+                    ]
+                  },
+                  {
+                    "not": {
+                      "fact": "shrine_keeper_silent"
+                    }
+                  }
+                ]
+              },
+              {
+                "not": {
+                  "and": [
+                    {
+                      "or": [
+                        {
+                          "fact": "shrine_vigil_promised"
+                        },
+                        {
+                          "fact": "shrine_vigil_promised2"
+                        }
+                      ]
+                    },
+                    {
+                      "not": {
+                        "fact": "shrine_lamp_kept"
+                      }
+                    },
+                    {
+                      "not": {
+                        "fact": "shrine_vigil_left"
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "now": "shrine_door_asked"
+            }
+          ],
+          "said": "{ask: is(char:shrine_keeper, ?)}",
+          "saidText": "刚才在门口看什么？",
+          "text": "「看雨。」他说，「也看石阶。」他把碗沿上的一颗豆子拨回去，「有人上来的时候，台阶最上面那一级会湿得快一点。石头被踩多了，不存水。」\n「你在等谁来？」\n「不等。」他抬起眼看你，「我上来的头一年，天天看。看到第三年不看了。今年又开始看。」"
+        },
+        {
+          "id": "ask_pay",
+          "label": "问他：灭了要赔，赔什么",
+          "shown_when": {
+            "and": [
+              {
+                "and": [
+                  {
+                    "and": [
+                      {
+                        "not": {
+                          "fact": "shrine_ask_pay"
+                        }
+                      },
+                      {
+                        "not": {
+                          "fact": "shrine_keeper_silent"
+                        }
+                      }
+                    ]
+                  },
+                  {
+                    "not": {
+                      "and": [
+                        {
+                          "or": [
+                            {
+                              "fact": "shrine_vigil_promised"
+                            },
+                            {
+                              "fact": "shrine_vigil_promised2"
+                            }
+                          ]
+                        },
+                        {
+                          "not": {
+                            "fact": "shrine_lamp_kept"
+                          }
+                        },
+                        {
+                          "not": {
+                            "fact": "shrine_vigil_left"
+                          }
+                        }
+                      ]
+                    }
+                  }
+                ]
+              },
+              {
+                "not": {
+                  "fact": "shrine_told"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "now": "shrine_ask_pay"
+            }
+          ],
+          "said": "{ask: feels(char:shrine_keeper, mood:careful)}",
+          "saidText": "灭了要赔——赔什么？",
+          "text": "碗停了。他想了想才说：「赔这庙里剩下的那一点。」\n「哪一点？」\n「我答不上来。」他把一颗坏豆子挑出来扔进火里，「我接手的时候，上一任也没跟我说。他只说：别让它灭。我问他为什么，他说：你去问灯。」"
+        },
+        {
+          "id": "ask_lamp",
+          "label": "问他这盏灯是怎么来的",
+          "shown_when": {
+            "and": [
+              {
+                "and": [
+                  {
+                    "and": [
+                      {
+                        "and": [
+                          {
+                            "fact": "shrine_ask_pay"
+                          },
+                          {
+                            "not": {
+                              "fact": "shrine_ask_lamp"
+                            }
+                          }
+                        ]
+                      },
+                      {
+                        "not": {
+                          "fact": "shrine_keeper_silent"
+                        }
+                      }
+                    ]
+                  },
+                  {
+                    "not": {
+                      "and": [
+                        {
+                          "or": [
+                            {
+                              "fact": "shrine_vigil_promised"
+                            },
+                            {
+                              "fact": "shrine_vigil_promised2"
+                            }
+                          ]
+                        },
+                        {
+                          "not": {
+                            "fact": "shrine_lamp_kept"
+                          }
+                        },
+                        {
+                          "not": {
+                            "fact": "shrine_vigil_left"
+                          }
+                        }
+                      ]
+                    }
+                  }
+                ]
+              },
+              {
+                "not": {
+                  "fact": "shrine_told"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "now": "shrine_ask_lamp"
+            }
+          ],
+          "said": "{ask: is(item:shrine_lamp, ?)}",
+          "saidText": "这盏灯呢？",
+          "text": "「从那年到现在，没灭过。」他说，「我给它添油，一天两回。刮风的时候我拿身子挡，怕它歪。」他把碗放回膝上，「它不旺，可它不灭，这就够了。」\n「灭了会怎么样？」\n他没答。过了一会儿才说：「你问的是会怎么样。我答的是我不让它灭。」"
+        },
+        {
+          "id": "ask_year",
+          "label": "问他：哪一年",
+          "shown_when": {
+            "and": [
+              {
+                "and": [
+                  {
+                    "and": [
+                      {
+                        "and": [
+                          {
+                            "fact": "shrine_ask_lamp"
+                          },
+                          {
+                            "not": {
+                              "fact": "shrine_ask_year"
+                            }
+                          }
+                        ]
+                      },
+                      {
+                        "not": {
+                          "fact": "shrine_keeper_silent"
+                        }
+                      }
+                    ]
+                  },
+                  {
+                    "not": {
+                      "and": [
+                        {
+                          "or": [
+                            {
+                              "fact": "shrine_vigil_promised"
+                            },
+                            {
+                              "fact": "shrine_vigil_promised2"
+                            }
+                          ]
+                        },
+                        {
+                          "not": {
+                            "fact": "shrine_lamp_kept"
+                          }
+                        },
+                        {
+                          "not": {
+                            "fact": "shrine_vigil_left"
+                          }
+                        }
+                      ]
+                    }
+                  }
+                ]
+              },
+              {
+                "not": {
+                  "fact": "shrine_told"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "now": "shrine_ask_year"
+            }
+          ],
+          "said": "{ask: is(char:shrine_keeper, ?)}",
+          "saidText": "哪一年？",
+          "text": "「记不清了。」他把豆子倒回袋子里。\n「我上来那年，雨已经在下了。」他想了想，「再往前，老人们说停过。停了多久，说不上来——地上裂口子，井里能照见人，这个我记得。」\n「那年来求雨的人多，排到石阶底下。一队一队上来，磕完了下去。」他把碗搁在膝上，「后来有一天雨又来了。就没有再停过。」\n「是他们求来的？」\n「不知道。」他说，「这么多年了，谁还数得清。」\n他补了一句，「这些年没人来了。雨不停，求什么。」"
+        },
+        {
+          "id": "ask_lamp_rule",
+          "label": "问他：灭了还能再点着吗",
+          "shown_when": {
+            "and": [
+              {
+                "and": [
+                  {
+                    "and": [
+                      {
+                        "and": [
+                          {
+                            "fact": "shrine_ask_pay"
+                          },
+                          {
+                            "not": {
+                              "fact": "shrine_lamp_rule_known"
+                            }
+                          }
+                        ]
+                      },
+                      {
+                        "not": {
+                          "fact": "shrine_keeper_silent"
+                        }
+                      }
+                    ]
+                  },
+                  {
+                    "not": {
+                      "and": [
+                        {
+                          "or": [
+                            {
+                              "fact": "shrine_vigil_promised"
+                            },
+                            {
+                              "fact": "shrine_vigil_promised2"
+                            }
+                          ]
+                        },
+                        {
+                          "not": {
+                            "fact": "shrine_lamp_kept"
+                          }
+                        },
+                        {
+                          "not": {
+                            "fact": "shrine_vigil_left"
+                          }
+                        }
+                      ]
+                    }
+                  }
+                ]
+              },
+              {
+                "not": {
+                  "fact": "shrine_told"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "now": "shrine_lamp_rule_known"
+            },
+            {
+              "learn": "shrine_lamp_rule",
+              "kind": "thing"
+            }
+          ],
+          "said": "{ask: is(item:shrine_lamp, mood:broken)}",
+          "saidText": "灭了还能再点着吗？",
+          "text": "「能。」他答得很快，「点得着。」他顿了一下，声音低下去，「就是——灭过一回，得有人替它熬一夜。守着，不许睡，不许走开。那一夜过去了，它就还是原来那盏。」\n「要是熬不住？」\n「那我也说不上来。」他把你从头看到脚，「我熬过一回。熬到天亮，什么也没发生。我就是从那时候起，不再问它为什么。」"
+        },
+        {
+          "id": "agree_vigil",
+          "label": "答应替他守这一夜的灯",
+          "shown_when": {
+            "and": [
+              {
+                "and": [
+                  {
+                    "fact": "shrine_lamp_rule_known"
+                  },
+                  {
+                    "not": {
+                      "fact": "shrine_vigil_promised"
+                    }
+                  },
+                  {
+                    "not": {
+                      "fact": "shrine_lamp_out"
+                    }
+                  },
+                  {
+                    "not": {
+                      "fact": "shrine_told"
+                    }
+                  }
+                ]
+              },
+              {
+                "not": {
+                  "and": [
+                    {
+                      "or": [
+                        {
+                          "fact": "shrine_vigil_promised"
+                        },
+                        {
+                          "fact": "shrine_vigil_promised2"
+                        }
+                      ]
+                    },
+                    {
+                      "not": {
+                        "fact": "shrine_lamp_kept"
+                      }
+                    },
+                    {
+                      "not": {
+                        "fact": "shrine_vigil_left"
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "now": "shrine_vigil_promised"
+            },
+            {
+              "now": "not shrine_vigil_left"
+            },
+            {
+              "set": "vigil",
+              "of": "player",
+              "to": 0
+            }
+          ],
+          "text": "他看了你很久，久到你以为他要拒绝。「我三天没合眼了。」他最后说，「今晚你守。守到天要亮——梁上那滴水会停，停了就成了。你要是走开，就当没这一夜，明晚再来。」\n他把油罐放在你脚边，退到庙里头去了。草垫上很快传出很轻的鼾声。"
+        },
+        {
+          "id": "keep_the_vigil",
+          "label": "守着这盏灯",
+          "shown_when": {
+            "and": [
+              {
+                "or": [
+                  {
+                    "fact": "shrine_vigil_promised"
+                  },
+                  {
+                    "fact": "shrine_vigil_promised2"
+                  }
+                ]
+              },
+              {
+                "not": {
+                  "fact": "shrine_lamp_kept"
+                }
+              },
+              {
+                "not": {
+                  "fact": "shrine_vigil_left"
+                }
+              },
+              {
+                "not": {
+                  "fact": "shrine_told"
+                }
+              }
+            ]
+          },
+          "options": [
+            {
+              "id": "watch_1",
+              "label": "守着这盏灯",
+              "shown_when": {
+                "and": [
+                  {
+                    "compare": "vigil",
+                    "of": "player",
+                    "op": "=",
+                    "to": 0
+                  },
+                  {
+                    "not": {
+                      "fact": "shrine_lamp_kept"
+                    }
+                  },
+                  {
+                    "not": {
+                      "fact": "shrine_vigil_left"
+                    }
+                  }
+                ]
+              },
+              "changes": [
+                {
+                  "add": "vigil",
+                  "of": "player",
+                  "by": 1
+                }
+              ],
+              "text": "你守着灯。檐外的雨声很匀，火苗一动不动，像画上去的。"
+            },
+            {
+              "id": "watch_2",
+              "label": "继续守着",
+              "shown_when": {
+                "and": [
+                  {
+                    "compare": "vigil",
+                    "of": "player",
+                    "op": "=",
+                    "to": 1
+                  },
+                  {
+                    "not": {
+                      "fact": "shrine_lamp_kept"
+                    }
+                  },
+                  {
+                    "not": {
+                      "fact": "shrine_vigil_left"
+                    }
+                  }
+                ]
+              },
+              "changes": [
+                {
+                  "add": "vigil",
+                  "of": "player",
+                  "by": 1
+                }
+              ],
+              "text": "你把油罐挪到脚边，手放在罐口上。灯芯没有变，火色是黄的，中间一点白。"
+            },
+            {
+              "id": "watch_3",
+              "label": "继续守着",
+              "shown_when": {
+                "and": [
+                  {
+                    "compare": "vigil",
+                    "of": "player",
+                    "op": "=",
+                    "to": 2
+                  },
+                  {
+                    "not": {
+                      "fact": "shrine_lamp_kept"
+                    }
+                  },
+                  {
+                    "not": {
+                      "fact": "shrine_vigil_left"
+                    }
+                  }
+                ]
+              },
+              "changes": [
+                {
+                  "add": "vigil",
+                  "of": "player",
+                  "by": 1
+                }
+              ],
+              "text": "殿里开始有回声。你动一下，声音跟着响一下，慢半拍。灯芯没有动，火苗在回声里显得更小。"
+            },
+            {
+              "id": "watch_4",
+              "label": "继续守着",
+              "shown_when": {
+                "and": [
+                  {
+                    "compare": "vigil",
+                    "of": "player",
+                    "op": "=",
+                    "to": 3
+                  },
+                  {
+                    "not": {
+                      "fact": "shrine_lamp_kept"
+                    }
+                  },
+                  {
+                    "not": {
+                      "fact": "shrine_vigil_left"
+                    }
+                  }
+                ]
+              },
+              "changes": [
+                {
+                  "add": "vigil",
+                  "of": "player",
+                  "by": 1
+                }
+              ],
+              "text": "梁上那处旧水痕往边上洇开了一点，还没滴下来。灯芯短了一截。"
+            },
+            {
+              "id": "watch_5",
+              "label": "继续守着",
+              "shown_when": {
+                "and": [
+                  {
+                    "compare": "vigil",
+                    "of": "player",
+                    "op": "=",
+                    "to": 4
+                  },
+                  {
+                    "not": {
+                      "fact": "shrine_lamp_kept"
+                    }
+                  },
+                  {
+                    "not": {
+                      "fact": "shrine_vigil_left"
+                    }
+                  }
+                ]
+              },
+              "changes": [
+                {
+                  "add": "vigil",
+                  "of": "player",
+                  "by": 1
+                }
+              ],
+              "text": "一滴水落在梁下的浅坑里。第二滴隔了很久才落。你数着，火苗在数的时候直了一下。"
+            },
+            {
+              "id": "watch_6",
+              "label": "继续守着",
+              "shown_when": {
+                "and": [
+                  {
+                    "compare": "vigil",
+                    "of": "player",
+                    "op": "=",
+                    "to": 5
+                  },
+                  {
+                    "not": {
+                      "fact": "shrine_lamp_kept"
+                    }
+                  },
+                  {
+                    "not": {
+                      "fact": "shrine_vigil_left"
+                    }
+                  }
+                ]
+              },
+              "changes": [
+                {
+                  "add": "vigil",
+                  "of": "player",
+                  "by": 1
+                }
+              ],
+              "text": "供台上那个空座里积的水少了一点。你没看清是渗下去的还是别的。灯更稳了。"
+            },
+            {
+              "id": "watch_7",
+              "label": "继续守着",
+              "shown_when": {
+                "and": [
+                  {
+                    "compare": "vigil",
+                    "of": "player",
+                    "op": "=",
+                    "to": 6
+                  },
+                  {
+                    "not": {
+                      "fact": "shrine_lamp_kept"
+                    }
+                  },
+                  {
+                    "not": {
+                      "fact": "shrine_vigil_left"
+                    }
+                  }
+                ]
+              },
+              "changes": [
+                {
+                  "add": "vigil",
+                  "of": "player",
+                  "by": 1
+                }
+              ],
+              "text": "他睡沉了，鼾声很轻。你听见他梦里念了一个数字，没念完。油罐在你脚边，罐口的油光映着一点火。"
+            },
+            {
+              "id": "watch_8",
+              "label": "继续守着",
+              "shown_when": {
+                "and": [
+                  {
+                    "compare": "vigil",
+                    "of": "player",
+                    "op": "=",
+                    "to": 7
+                  },
+                  {
+                    "not": {
+                      "fact": "shrine_lamp_kept"
+                    }
+                  },
+                  {
+                    "not": {
+                      "fact": "shrine_vigil_left"
+                    }
+                  }
+                ]
+              },
+              "changes": [
+                {
+                  "add": "vigil",
+                  "of": "player",
+                  "by": 1
+                }
+              ],
+              "text": "你又添了一次油。油线落进灯盏，火苗没有跳。"
+            },
+            {
+              "id": "watch_9",
+              "label": "继续守着",
+              "shown_when": {
+                "and": [
+                  {
+                    "compare": "vigil",
+                    "of": "player",
+                    "op": "=",
+                    "to": 8
+                  },
+                  {
+                    "not": {
+                      "fact": "shrine_lamp_kept"
+                    }
+                  },
+                  {
+                    "not": {
+                      "fact": "shrine_vigil_left"
+                    }
+                  }
+                ]
+              },
+              "changes": [
+                {
+                  "add": "vigil",
+                  "of": "player",
+                  "by": 1
+                }
+              ],
+              "text": "雨声密起来，密到像一堵墙。灯在墙里头，不受影响。"
+            },
+            {
+              "id": "watch_10",
+              "label": "继续守着",
+              "shown_when": {
+                "and": [
+                  {
+                    "compare": "vigil",
+                    "of": "player",
+                    "op": "=",
+                    "to": 9
+                  },
+                  {
+                    "not": {
+                      "fact": "shrine_lamp_kept"
+                    }
+                  },
+                  {
+                    "not": {
+                      "fact": "shrine_vigil_left"
+                    }
+                  }
+                ]
+              },
+              "changes": [
+                {
+                  "add": "vigil",
+                  "of": "player",
+                  "by": 1
+                }
+              ],
+              "text": "石槽那边有一声轻响，像有什么东西挪了半寸。你没有过去看。灯还亮着，火苗没有偏。"
+            },
+            {
+              "id": "watch_11",
+              "label": "继续守着",
+              "shown_when": {
+                "and": [
+                  {
+                    "compare": "vigil",
+                    "of": "player",
+                    "op": "=",
+                    "to": 10
+                  },
+                  {
+                    "not": {
+                      "fact": "shrine_lamp_kept"
+                    }
+                  },
+                  {
+                    "not": {
+                      "fact": "shrine_vigil_left"
+                    }
+                  }
+                ]
+              },
+              "changes": [
+                {
+                  "add": "vigil",
+                  "of": "player",
+                  "by": 1
+                }
+              ],
+              "text": "灯芯短到第二截。屋里黑得只剩这一小点光，光外面湿的那一片往里收了一点。"
+            },
+            {
+              "id": "watch_12",
+              "label": "继续守着",
+              "shown_when": {
+                "and": [
+                  {
+                    "compare": "vigil",
+                    "of": "player",
+                    "op": "=",
+                    "to": 11
+                  },
+                  {
+                    "not": {
+                      "fact": "shrine_lamp_kept"
+                    }
+                  },
+                  {
+                    "not": {
+                      "fact": "shrine_vigil_left"
+                    }
+                  }
+                ]
+              },
+              "changes": [
+                {
+                  "add": "vigil",
+                  "of": "player",
+                  "by": 1
+                }
+              ],
+              "text": "你把手拢在灯前。手心是热的，墙那边是冷的，界线很清楚。火苗被你的手挡了一下，又直起来。"
+            },
+            {
+              "id": "watch_13",
+              "label": "继续守着",
+              "shown_when": {
+                "and": [
+                  {
+                    "compare": "vigil",
+                    "of": "player",
+                    "op": "=",
+                    "to": 12
+                  },
+                  {
+                    "not": {
+                      "fact": "shrine_lamp_kept"
+                    }
+                  },
+                  {
+                    "not": {
+                      "fact": "shrine_vigil_left"
+                    }
+                  }
+                ]
+              },
+              "changes": [
+                {
+                  "add": "vigil",
+                  "of": "player",
+                  "by": 1
+                }
+              ],
+              "text": "梁上的水滴得慢了，隔很久才一声。你数到第七下，停了。"
+            },
+            {
+              "id": "watch_14",
+              "label": "继续守着",
+              "shown_when": {
+                "and": [
+                  {
+                    "compare": "vigil",
+                    "of": "player",
+                    "op": "=",
+                    "to": 13
+                  },
+                  {
+                    "not": {
+                      "fact": "shrine_lamp_kept"
+                    }
+                  },
+                  {
+                    "not": {
+                      "fact": "shrine_vigil_left"
+                    }
+                  }
+                ]
+              },
+              "changes": [
+                {
+                  "add": "vigil",
+                  "of": "player",
+                  "by": 1
+                }
+              ],
+              "text": "只剩一线了，线是白的，火却是黄的，稳得不像在烧油。"
+            },
+            {
+              "id": "watch_15",
+              "label": "继续守着",
+              "shown_when": {
+                "and": [
+                  {
+                    "compare": "vigil",
+                    "of": "player",
+                    "op": "=",
+                    "to": 14
+                  },
+                  {
+                    "not": {
+                      "fact": "shrine_lamp_kept"
+                    }
+                  },
+                  {
+                    "not": {
+                      "fact": "shrine_vigil_left"
+                    }
+                  }
+                ]
+              },
+              "changes": [
+                {
+                  "add": "vigil",
+                  "of": "player",
+                  "by": 1
+                }
+              ],
+              "text": "你听见自己的心跳。屋里除了这个和火，没有别的声音。"
+            },
+            {
+              "id": "watch_16",
+              "label": "继续守着",
+              "shown_when": {
+                "and": [
+                  {
+                    "compare": "vigil",
+                    "of": "player",
+                    "op": "=",
+                    "to": 15
+                  },
+                  {
+                    "not": {
+                      "fact": "shrine_lamp_kept"
+                    }
+                  },
+                  {
+                    "not": {
+                      "fact": "shrine_vigil_left"
+                    }
+                  }
+                ]
+              },
+              "changes": [
+                {
+                  "now": "shrine_lamp_kept"
+                },
+                {
+                  "add": "vigil",
+                  "of": "player",
+                  "by": 1
+                },
+                {
+                  "now": "not shrine_vigil_left"
+                }
+              ],
+              "text": "天边开始泛一点灰。梁沿上挂着一滴水，悬着，不落。\n梁上那一滴水停在梁沿上，没有再落下来。雨声变了，变得很薄，像是离这儿很远。灯还是那一线，没有烧完。\n他在黑暗里睁开眼，先看灯，再看你。「守到了。」他说，声音哑得厉害，「那年来求雨的人里，也有一个像你这么大。」",
+              "block": "branch:rain_shrine",
+              "menuAfter": "close"
+            },
+            {
+              "id": "step_out",
+              "label": "走出去透一口气，马上回来",
+              "shown_when": {
+                "and": [
+                  {
+                    "not": {
+                      "fact": "shrine_lamp_kept"
+                    }
+                  },
+                  {
+                    "not": {
+                      "fact": "shrine_vigil_left"
+                    }
+                  }
+                ]
+              },
+              "changes": [
+                {
+                  "now": "shrine_vigil_left"
+                }
+              ],
+              "text": "你走到门外站了一步。雨点落在肩上，很凉。庙里有光，光没有动。\n身后那点鼾声停了。你没有回头。",
+              "menuAfter": "close"
+            },
+            {
+              "id": "look_around",
+              "label": "看看殿里别的地方",
+              "shown_when": {
+                "and": [
+                  {
+                    "not": {
+                      "fact": "shrine_lamp_kept"
+                    }
+                  },
+                  {
+                    "not": {
+                      "fact": "shrine_vigil_left"
+                    }
+                  }
+                ]
+              },
+              "changes": [],
+              "text": "殿里只剩这一小片光。供台后面的墙上有旧烟的痕，一层压一层。地砖有几块颜色浅一些，边角还方。"
+            }
+          ],
+          "menu": "menu:vigil_beats",
+          "block": "branch:rain_shrine"
+        },
+        {
+          "id": "promise_again",
+          "label": "跟他说：再守一次",
+          "shown_when": {
+            "and": [
+              {
+                "and": [
+                  {
+                    "fact": "shrine_vigil_left"
+                  },
+                  {
+                    "not": {
+                      "fact": "shrine_lamp_kept"
+                    }
+                  },
+                  {
+                    "not": {
+                      "fact": "shrine_vigil_promised2"
+                    }
+                  },
+                  {
+                    "not": {
+                      "fact": "shrine_told"
+                    }
+                  }
+                ]
+              },
+              {
+                "not": {
+                  "and": [
+                    {
+                      "or": [
+                        {
+                          "fact": "shrine_vigil_promised"
+                        },
+                        {
+                          "fact": "shrine_vigil_promised2"
+                        }
+                      ]
+                    },
+                    {
+                      "not": {
+                        "fact": "shrine_lamp_kept"
+                      }
+                    },
+                    {
+                      "not": {
+                        "fact": "shrine_vigil_left"
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "now": "shrine_vigil_promised2"
+            },
+            {
+              "now": "not shrine_vigil_left"
+            },
+            {
+              "set": "vigil",
+              "of": "player",
+              "to": 0
+            }
+          ],
+          "said": "{promise: player: keep(on=item:shrine_lamp)}",
+          "saidText": "再让我守一次。",
+          "text": "「你走的时候它没人看着。」他说这话不像责备，「灯不知道你去做什么了。它只知道没人。」\n他把油罐又推过来，「再守一次。这一回守到天真正亮。」他想了想，补了一句，「上一回你不在，我就没讲碑上那些字。这一回要是守到了，我也讲不了。你自己看。」"
+        },
+        {
+          "id": "ask_after_vigil",
+          "label": "问他：守到了会怎么样",
+          "shown_when": {
+            "and": [
+              {
+                "and": [
+                  {
+                    "fact": "shrine_vigil_left"
+                  },
+                  {
+                    "not": {
+                      "fact": "shrine_after_vigil_asked"
+                    }
+                  }
+                ]
+              },
+              {
+                "not": {
+                  "and": [
+                    {
+                      "or": [
+                        {
+                          "fact": "shrine_vigil_promised"
+                        },
+                        {
+                          "fact": "shrine_vigil_promised2"
+                        }
+                      ]
+                    },
+                    {
+                      "not": {
+                        "fact": "shrine_lamp_kept"
+                      }
+                    },
+                    {
+                      "not": {
+                        "fact": "shrine_vigil_left"
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "now": "shrine_after_vigil_asked"
+            }
+          ],
+          "said": "{ask: wants(char:shrine_keeper, ?)}",
+          "saidText": "守到了，会怎么样？",
+          "text": "「会有一句话。」他说，「不是对我说的。那年来求雨的人里，也有一个像你这么大。他跪在外头，跪了一夜，第二天雨就来了。后来的人都说灵。我不这么想。」\n「你怎么想？」\n「我想，那大概是笔账。」他把碗搁下，「账总要还。还的时候，来的人不一定还是原来那个人。」"
+        },
+        {
+          "id": "ask_slot",
+          "label": "问他石槽底下压着什么",
+          "shown_when": {
+            "and": [
+              {
+                "and": [
+                  {
+                    "and": [
+                      {
+                        "fact": "shrine_lamp_rule_known"
+                      },
+                      {
+                        "not": {
+                          "fact": "shrine_slot_asked"
+                        }
+                      }
+                    ]
+                  },
+                  {
+                    "not": {
+                      "fact": "shrine_keeper_silent"
+                    }
+                  }
+                ]
+              },
+              {
+                "not": {
+                  "and": [
+                    {
+                      "or": [
+                        {
+                          "fact": "shrine_vigil_promised"
+                        },
+                        {
+                          "fact": "shrine_vigil_promised2"
+                        }
+                      ]
+                    },
+                    {
+                      "not": {
+                        "fact": "shrine_lamp_kept"
+                      }
+                    },
+                    {
+                      "not": {
+                        "fact": "shrine_vigil_left"
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "now": "shrine_slot_asked"
+            }
+          ],
+          "said": "{ask: holds(item:shrine_trough, ?)}",
+          "saidText": "石槽底下压的是什么？",
+          "text": "「不知道。」他说得很干脆，「压的人不是我。」\n「你守了这么久，就没看过？」\n「看过一回。」他抬头看屋顶那个缺口，「掀开一条缝。那天晚上我睡不着。」他没再说下去，把碗端起来喝了一口。"
+        },
+        {
+          "id": "carry_words",
+          "label": "把碑上认得的那几个字记下来",
+          "shown_when": {
+            "and": [
+              {
+                "and": [
+                  {
+                    "knows": "shrine_slab_words",
+                    "kind": "thing"
+                  },
+                  {
+                    "not": {
+                      "fact": "shrine_told"
+                    }
+                  },
+                  {
+                    "not": {
+                      "fact": "shrine_lamp_out"
+                    }
+                  },
+                  {
+                    "not": {
+                      "fact": "shrine_lamp_kept"
+                    }
+                  }
+                ]
+              },
+              {
+                "not": {
+                  "and": [
+                    {
+                      "or": [
+                        {
+                          "fact": "shrine_vigil_promised"
+                        },
+                        {
+                          "fact": "shrine_vigil_promised2"
+                        }
+                      ]
+                    },
+                    {
+                      "not": {
+                        "fact": "shrine_lamp_kept"
+                      }
+                    },
+                    {
+                      "not": {
+                        "fact": "shrine_vigil_left"
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "now": "shrine_told"
+            },
+            {
+              "learn": "shrine_old_saying",
+              "kind": "thing"
+            }
+          ],
+          "text": "你又在碑前蹲了一会儿，把那几个字的边记在心里：「……易……」和那个「雨」。断笔的地方记不住，因为它们本来就不成形。\n庙祝在门口坐着，看你记，没拦。「记这个做什么？」他问了一句，也没等你答。他把你送到门边，「认不全才好。」",
+          "block": "branch:rain_shrine"
+        },
+        {
+          "id": "blow_lamp",
+          "label": "把那盏灯吹灭",
+          "shown_when": {
+            "and": [
+              {
+                "and": [
+                  {
+                    "not": {
+                      "fact": "shrine_lamp_out"
+                    }
+                  },
+                  {
+                    "not": {
+                      "fact": "shrine_lamp_kept"
+                    }
+                  },
+                  {
+                    "not": {
+                      "fact": "shrine_vigil_promised"
+                    }
+                  },
+                  {
+                    "not": {
+                      "fact": "shrine_told"
+                    }
+                  }
+                ]
+              },
+              {
+                "not": {
+                  "and": [
+                    {
+                      "or": [
+                        {
+                          "fact": "shrine_vigil_promised"
+                        },
+                        {
+                          "fact": "shrine_vigil_promised2"
+                        }
+                      ]
+                    },
+                    {
+                      "not": {
+                        "fact": "shrine_lamp_kept"
+                      }
+                    },
+                    {
+                      "not": {
+                        "fact": "shrine_vigil_left"
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          "menu": "menu:blow_lamp",
+          "options": [
+            {
+              "id": "do_blow",
+              "label": "蹲下去，一口气吹灭",
+              "changes": [
+                {
+                  "now": "shrine_lamp_out"
+                },
+                {
+                  "now": "shrine_slot_seen"
+                },
+                {
+                  "now": "shrine_keeper_silent"
+                }
+              ],
+              "text": "灯芯一歪，灭了。庙里一下子黑下去——外头还是白天，这间屋子黑得比外头深。你听见豆子落在碗底，一声一声，停了。\n他坐着没动，也没骂你。很久以后他说：「你去看吧。」\n石槽底下那道缝里，黑土上压出来的痕有两道，很规整；断绳是新的。这些你在灯灭以后才看清。",
+              "block": "branch:rain_shrine",
+              "menuAfter": "close"
+            },
+            {
+              "id": "stop_hand",
+              "label": "手停在灯前，没吹",
+              "changes": [],
+              "text": "你把手拢在灯前挡风，火苗歪了一下，又立起来。他在背后咳了一声，什么也没说。你在灯前蹲了一会儿，站起来。",
+              "menuAfter": "close",
+              "block": "branch:rain_shrine"
+            }
+          ],
+          "block": "branch:rain_shrine"
+        },
+        {
+          "id": "light_again",
+          "label": "问他灯是怎么又亮起来的",
+          "shown_when": {
+            "and": [
+              {
+                "and": [
+                  {
+                    "fact": "shrine_lamp_out"
+                  },
+                  {
+                    "not": {
+                      "fact": "shrine_relit_asked"
+                    }
+                  }
+                ]
+              },
+              {
+                "not": {
+                  "and": [
+                    {
+                      "or": [
+                        {
+                          "fact": "shrine_vigil_promised"
+                        },
+                        {
+                          "fact": "shrine_vigil_promised2"
+                        }
+                      ]
+                    },
+                    {
+                      "not": {
+                        "fact": "shrine_lamp_kept"
+                      }
+                    },
+                    {
+                      "not": {
+                        "fact": "shrine_vigil_left"
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "now": "shrine_relit_asked"
+            }
+          ],
+          "said": "{ask: is(item:shrine_lamp, mood:lit)}",
+          "saidText": "灯是怎么又亮起来的？",
+          "text": "他慢慢抬头，看了你一会儿才说：「我点的。」\n「那一夜呢？」\n「没有那一夜。」他说，「我灭过一次，就得再守一回。你走以后我守的。这一回算我自己的，不算你们的。」他把碗放下，「你要是还想守，明晚来。今夜我不睡。」"
+        },
+        {
+          "id": "ask_him_sleep",
+          "label": "问他要不要歇一晚",
+          "shown_when": {
+            "and": [
+              {
+                "and": [
+                  {
+                    "fact": "shrine_lamp_out"
+                  },
+                  {
+                    "not": {
+                      "fact": "shrine_sleep_asked"
+                    }
+                  }
+                ]
+              },
+              {
+                "not": {
+                  "and": [
+                    {
+                      "or": [
+                        {
+                          "fact": "shrine_vigil_promised"
+                        },
+                        {
+                          "fact": "shrine_vigil_promised2"
+                        }
+                      ]
+                    },
+                    {
+                      "not": {
+                        "fact": "shrine_lamp_kept"
+                      }
+                    },
+                    {
+                      "not": {
+                        "fact": "shrine_vigil_left"
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "now": "shrine_sleep_asked"
+            }
+          ],
+          "said": "{ask: wants(char:shrine_keeper, ?)}",
+          "saidText": "你要不要歇一晚？",
+          "text": "「不歇。」他答得很快，「我歇过了。歇过了才知道不该歇。」"
+        },
+        {
+          "id": "sit_with",
+          "label": "在他旁边坐一会儿，不说话",
+          "shown_when": {
+            "and": [
+              {
+                "and": [
+                  {
+                    "not": {
+                      "fact": "shrine_door_nailed"
+                    }
+                  },
+                  {
+                    "not": {
+                      "fact": "shrine_sat_once"
+                    }
+                  },
+                  {
+                    "not": {
+                      "fact": "shrine_keeper_silent"
+                    }
+                  }
+                ]
+              },
+              {
+                "not": {
+                  "and": [
+                    {
+                      "or": [
+                        {
+                          "fact": "shrine_vigil_promised"
+                        },
+                        {
+                          "fact": "shrine_vigil_promised2"
+                        }
+                      ]
+                    },
+                    {
+                      "not": {
+                        "fact": "shrine_lamp_kept"
+                      }
+                    },
+                    {
+                      "not": {
+                        "fact": "shrine_vigil_left"
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "now": "shrine_sat_once"
+            }
+          ],
+          "text": "你在门槛另一侧坐下来。檐水在脚边滴成一排，滴得很匀。他把碗里的豆子挑了一遍，坏豆子一颗一颗扔进火里，爆开一声，很轻。\n屋里只剩这两个声音：水，豆子。过了很久他说：「你坐着，我就不用捡那些话说了。」"
+        },
+        {
+          "id": "sit_twice",
+          "label": "再坐一会儿",
+          "shown_when": {
+            "and": [
+              {
+                "and": [
+                  {
+                    "not": {
+                      "fact": "shrine_door_nailed"
+                    }
+                  },
+                  {
+                    "fact": "shrine_sat_once"
+                  },
+                  {
+                    "not": {
+                      "fact": "shrine_sat_twice"
+                    }
+                  }
+                ]
+              },
+              {
+                "not": {
+                  "and": [
+                    {
+                      "or": [
+                        {
+                          "fact": "shrine_vigil_promised"
+                        },
+                        {
+                          "fact": "shrine_vigil_promised2"
+                        }
+                      ]
+                    },
+                    {
+                      "not": {
+                        "fact": "shrine_lamp_kept"
+                      }
+                    },
+                    {
+                      "not": {
+                        "fact": "shrine_vigil_left"
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "now": "shrine_sat_twice"
+            }
+          ],
+          "text": "你又坐回门槛另一侧。这回他没说话，只把碗往你这边挪了一点。你伸手捏了一颗豆子，是生的——他剥的这些不是给自己吃的。"
+        },
+        {
+          "id": "feed_the_lamp",
+          "label": "往灯里添一点油",
+          "shown_when": {
+            "and": [
+              {
+                "and": [
+                  {
+                    "not": {
+                      "fact": "shrine_door_nailed"
+                    }
+                  },
+                  {
+                    "fact": "shrine_sat_twice"
+                  },
+                  {
+                    "not": {
+                      "fact": "shrine_fed_once"
+                    }
+                  },
+                  {
+                    "not": {
+                      "fact": "shrine_lamp_kept"
+                    }
+                  }
+                ]
+              },
+              {
+                "not": {
+                  "and": [
+                    {
+                      "or": [
+                        {
+                          "fact": "shrine_vigil_promised"
+                        },
+                        {
+                          "fact": "shrine_vigil_promised2"
+                        }
+                      ]
+                    },
+                    {
+                      "not": {
+                        "fact": "shrine_lamp_kept"
+                      }
+                    },
+                    {
+                      "not": {
+                        "fact": "shrine_vigil_left"
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "now": "shrine_fed_once"
+            }
+          ],
+          "text": "你把油罐倾了一点，油线落进灯盏，火苗没有跳，像早知道会有这一下。油面合上，什么也看不出来。他在黑暗里说：「添得对。多了它呛，少了它短。」"
+        },
+        {
+          "id": "count_beans",
+          "label": "替他数剩下的豆子",
+          "shown_when": {
+            "and": [
+              {
+                "and": [
+                  {
+                    "not": {
+                      "fact": "shrine_door_nailed"
+                    }
+                  },
+                  {
+                    "fact": "shrine_fed_once"
+                  },
+                  {
+                    "not": {
+                      "fact": "shrine_counted"
+                    }
+                  },
+                  {
+                    "not": {
+                      "fact": "shrine_lamp_kept"
+                    }
+                  }
+                ]
+              },
+              {
+                "not": {
+                  "and": [
+                    {
+                      "or": [
+                        {
+                          "fact": "shrine_vigil_promised"
+                        },
+                        {
+                          "fact": "shrine_vigil_promised2"
+                        }
+                      ]
+                    },
+                    {
+                      "not": {
+                        "fact": "shrine_lamp_kept"
+                      }
+                    },
+                    {
+                      "not": {
+                        "fact": "shrine_vigil_left"
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "now": "shrine_counted"
+            }
+          ],
+          "text": "你接过碗，一颗一颗数。数到四十七的时候他开口：「够了。」你把碗还回去。他伸手在碗里摸了一遍，又添上一小把。"
+        },
+        {
+          "id": "ask_after_kept",
+          "label": "问他：那个像我这多大的人",
+          "shown_when": {
+            "and": [
+              {
+                "and": [
+                  {
+                    "fact": "shrine_lamp_kept"
+                  },
+                  {
+                    "not": {
+                      "fact": "shrine_after_kept_asked"
+                    }
+                  }
+                ]
+              },
+              {
+                "not": {
+                  "and": [
+                    {
+                      "or": [
+                        {
+                          "fact": "shrine_vigil_promised"
+                        },
+                        {
+                          "fact": "shrine_vigil_promised2"
+                        }
+                      ]
+                    },
+                    {
+                      "not": {
+                        "fact": "shrine_lamp_kept"
+                      }
+                    },
+                    {
+                      "not": {
+                        "fact": "shrine_vigil_left"
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "now": "shrine_after_kept_asked"
+            }
+          ],
+          "said": "{ask: is(char:shrine_keeper, ?)}",
+          "saidText": "那个像我这多大的人，后来怎么了？",
+          "text": "「不知道。」他说得很慢，「雨来了以后他就下山了。那几天来的人多，谁也没记住他。后来有人说是他求来的，也有人说是庙里的灯。」\n他把碗收进袖子，「我只记得他跪的姿势——膝盖并得很紧，两只手放在膝上，跟我们不一样。我们跪的时候手是摊开的。」\n「你今晚也是并着跪的。」他说完，不再看你。"
+        },
+        {
+          "id": "look_keeper_silent",
+          "label": "看他现在的样子",
+          "shown_when": {
+            "and": [
+              {
+                "and": [
+                  {
+                    "fact": "shrine_keeper_silent"
+                  },
+                  {
+                    "not": {
+                      "fact": "shrine_keeper_silent_seen"
+                    }
+                  }
+                ]
+              },
+              {
+                "not": {
+                  "and": [
+                    {
+                      "or": [
+                        {
+                          "fact": "shrine_vigil_promised"
+                        },
+                        {
+                          "fact": "shrine_vigil_promised2"
+                        }
+                      ]
+                    },
+                    {
+                      "not": {
+                        "fact": "shrine_lamp_kept"
+                      }
+                    },
+                    {
+                      "not": {
+                        "fact": "shrine_vigil_left"
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "now": "shrine_keeper_silent_seen"
+            }
+          ],
+          "text": "他换了个坐法：不靠门框了，两只手搁在膝上，眼睛看着供台那个空座。豆子还在膝头那只碗里，他没再剥。灯又亮着——他自己点的。他听见你进来，没有抬头。"
+        },
+        {
+          "id": "sit_with_silent",
+          "label": "在他旁边坐一会儿，不说话",
+          "shown_when": {
+            "and": [
+              {
+                "and": [
+                  {
+                    "fact": "shrine_keeper_silent"
+                  },
+                  {
+                    "not": {
+                      "fact": "shrine_sat_silent"
+                    }
+                  },
+                  {
+                    "not": {
+                      "fact": "shrine_door_nailed"
+                    }
+                  }
+                ]
+              },
+              {
+                "not": {
+                  "and": [
+                    {
+                      "or": [
+                        {
+                          "fact": "shrine_vigil_promised"
+                        },
+                        {
+                          "fact": "shrine_vigil_promised2"
+                        }
+                      ]
+                    },
+                    {
+                      "not": {
+                        "fact": "shrine_lamp_kept"
+                      }
+                    },
+                    {
+                      "not": {
+                        "fact": "shrine_vigil_left"
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "now": "shrine_sat_silent"
+            }
+          ],
+          "text": "你在门槛另一侧坐下。他没有看你，也没有赶你。檐水一滴一滴，落到脚边那个浅坑里。坐到后来，他把碗往你这边推了半寸，又收回去。"
+        },
+        {
+          "id": "sit_again_more",
+          "label": "再陪他坐一会儿",
+          "shown_when": {
+            "and": [
+              {
+                "not": {
+                  "fact": "shrine_door_nailed"
+                }
+              },
+              {
+                "not": {
+                  "fact": "shrine_keeper_silent"
+                }
+              },
+              {
+                "fact": "shrine_sat_twice"
+              },
+              {
+                "not": {
+                  "and": [
+                    {
+                      "or": [
+                        {
+                          "fact": "shrine_vigil_promised"
+                        },
+                        {
+                          "fact": "shrine_vigil_promised2"
+                        }
+                      ]
+                    },
+                    {
+                      "not": {
+                        "fact": "shrine_lamp_kept"
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          "changes": [],
+          "text": "你坐回去。这一回他没剥豆子，碗搁在膝上不动。过了一会儿他说了一句很轻的：「雨天久了，人也跟着潮。」说完又没了声。檐水还在滴，一滴一滴。"
+        },
+        {
+          "id": "keeper_asleep",
+          "label": "他睡着了，别出声",
+          "shown_when": {
+            "and": [
+              {
+                "or": [
+                  {
+                    "fact": "shrine_vigil_promised"
+                  },
+                  {
+                    "fact": "shrine_vigil_promised2"
+                  }
+                ]
+              },
+              {
+                "not": {
+                  "fact": "shrine_lamp_kept"
+                }
+              },
+              {
+                "not": {
+                  "fact": "shrine_vigil_left"
+                }
+              },
+              {
+                "compare": "asleep_watch",
+                "of": "player",
+                "op": "<",
+                "to": 1
+              }
+            ]
+          },
+          "changes": [
+            {
+              "add": "asleep_watch",
+              "of": "player",
+              "by": 1
+            }
+          ],
+          "text": "他缩在草垫上，背对着门。鼾声很轻，一停一顿。油罐在你脚边。殿里只有檐水和灯芯这两个声音。"
+        },
+        {
+          "id": "keeper_asleep_2",
+          "label": "再听一会儿他的鼾声",
+          "shown_when": {
+            "and": [
+              {
+                "or": [
+                  {
+                    "fact": "shrine_vigil_promised"
+                  },
+                  {
+                    "fact": "shrine_vigil_promised2"
+                  }
+                ]
+              },
+              {
+                "not": {
+                  "fact": "shrine_lamp_kept"
+                }
+              },
+              {
+                "not": {
+                  "fact": "shrine_vigil_left"
+                }
+              },
+              {
+                "compare": "asleep_watch",
+                "of": "player",
+                "op": ">=",
+                "to": 1
+              },
+              {
+                "compare": "asleep_watch",
+                "of": "player",
+                "op": "<",
+                "to": 2
+              }
+            ]
+          },
+          "changes": [
+            {
+              "add": "asleep_watch",
+              "of": "player",
+              "by": 1
+            }
+          ],
+          "text": "你又听了一会儿。他的鼾声里头有一处不顺：吸气到一半会停一下，然后才接上。停的那一下，屋里静得能听见自己的心跳。他想是睡得不深。"
+        },
+        {
+          "id": "keeper_asleep_more",
+          "label": "守着，不出声",
+          "shown_when": {
+            "and": [
+              {
+                "or": [
+                  {
+                    "fact": "shrine_vigil_promised"
+                  },
+                  {
+                    "fact": "shrine_vigil_promised2"
+                  }
+                ]
+              },
+              {
+                "not": {
+                  "fact": "shrine_lamp_kept"
+                }
+              },
+              {
+                "not": {
+                  "fact": "shrine_vigil_left"
+                }
+              },
+              {
+                "compare": "asleep_watch",
+                "of": "player",
+                "op": ">=",
+                "to": 2
+              },
+              {
+                "compare": "asleep_watch",
+                "of": "player",
+                "op": "<",
+                "to": 5
+              }
+            ]
+          },
+          "changes": [
+            {
+              "add": "asleep_watch",
+              "of": "player",
+              "by": 1
+            }
+          ],
+          "text": "你没有再听他的鼾声，只听着灯。火苗的声音极轻，像布在摩擦。脚边的油罐是冷的，罐口摸上去有一点滑。"
+        },
+        {
+          "id": "keeper_asleep_late",
+          "label": "守到夜里最深的时候",
+          "shown_when": {
+            "and": [
+              {
+                "or": [
+                  {
+                    "fact": "shrine_vigil_promised"
+                  },
+                  {
+                    "fact": "shrine_vigil_promised2"
+                  }
+                ]
+              },
+              {
+                "not": {
+                  "fact": "shrine_lamp_kept"
+                }
+              },
+              {
+                "not": {
+                  "fact": "shrine_vigil_left"
+                }
+              },
+              {
+                "compare": "asleep_watch",
+                "of": "player",
+                "op": ">=",
+                "to": 5
+              }
+            ]
+          },
+          "changes": [
+            {
+              "add": "asleep_watch",
+              "of": "player",
+              "by": 1
+            }
+          ],
+          "text": "夜到最深的时候，檐外的雨声会忽然变薄，薄得像隔了一层。你坐着没有动。他的手在梦里动了一下，像在拨什么。过了一会儿又静了。"
+        },
+        {
+          "id": "ask_rain_stopped",
+          "label": "问他：雨停了",
+          "shown_when": {
+            "and": [
+              {
+                "fact": "rain_stopped"
+              },
+              {
+                "not": {
+                  "fact": "shrine_rain_stopped_asked"
+                }
+              },
+              {
+                "not": {
+                  "fact": "shrine_keeper_silent"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "now": "shrine_rain_stopped_asked"
+            }
+          ],
+          "said": "{ask: is(item:shrine_lamp, ?)}",
+          "saidText": "雨停了。",
+          "text": "他先没说话，起身走到门槛外头，站了一会儿，手伸出去，手心朝上。\n「停了。」他回来说，声音很平常，「我上来那年也停过。停了我就得改一回。」\n他把碗放下，「添油要添得勤了。雨天里它烧得慢，天晴了它烧得快。」\n「别的不归我管。」他补了一句，「我管的就这一盏。」"
+        }
+      ],
+      "text": "他坐在门槛里侧，膝头一只粗陶碗，豆子在碗里翻。「客人。」他先说这两个字，才抬眼看你。"
+    }
+  ],
+  "rules": [],
+  "events": [
+    {
+      "id": "a16_keeper_to_the_door",
+      "character": "char:shrine_keeper",
+      "at": 20,
+      "every": 24,
+      "block": "char:shrine_keeper",
+      "if": {
+        "and": [
+          {
+            "present": "char:shrine_keeper",
+            "at": "loc:rain_shrine"
+          },
+          {
+            "not": {
+              "fact": "shrine_door_nailed"
+            }
+          }
+        ]
+      },
+      "then": [
+        {
+          "now": "shrine_keeper_at_door"
+        }
+      ],
+      "text_at": "loc:rain_shrine",
+      "text": "老头把碗放下，站起来走到门口，把半张脸搁在门框外头看天。雨落在他手背上，他不擦。站了一会儿他回来了，坐下，草垫上那个凹又被踩实一点。"
+    },
+    {
+      "id": "a16_door_nailed_later",
+      "character": "char:shrine_keeper",
+      "at": 76,
+      "every": 24,
+      "block": "char:shrine_keeper",
+      "if": {
+        "and": [
+          {
+            "fact": "shrine_told"
+          },
+          {
+            "not": {
+              "fact": "shrine_door_nailed"
+            }
+          },
+          {
+            "not": {
+              "present": "player",
+              "at": "loc:rain_shrine"
+            }
+          }
+        ]
+      },
+      "then": [
+        {
+          "now": "shrine_door_nailed"
+        }
+      ],
+      "text_at": "loc:east_landing",
+      "text": "河边的人说，庙里那个老头今天上午不知从哪儿找了一条木板，从里头把门钉上了。他钉了很久，钉完就没再出来。庙里的灯还亮着，隔着门缝能看见。"
+    },
+    {
+      "id": "a16_keeper_back_inside",
+      "character": "char:shrine_keeper",
+      "at": 21,
+      "every": 24,
+      "block": "char:shrine_keeper",
+      "if": {
+        "and": [
+          {
+            "fact": "shrine_keeper_at_door"
+          },
+          {
+            "present": "char:shrine_keeper",
+            "at": "loc:rain_shrine"
+          }
+        ]
+      },
+      "then": [
+        {
+          "now": "not shrine_keeper_at_door"
+        }
+      ],
+      "text_at": "loc:rain_shrine",
+      "text": "老头从门口回来，坐下，把草垫上那个凹又踩实一点。"
+    }
+  ],
+  "blocks": [
+    {
+      "id": "branch:rain_shrine",
+      "kind": "branch",
+      "title": "雨神庙：一盏不许灭的灯",
+      "closures": [
+        {
+          "id": "shrine_lamp_out",
+          "fact": "shrine_lamp_out"
+        },
+        {
+          "id": "shrine_lamp_kept",
+          "fact": "shrine_lamp_kept"
+        },
+        {
+          "id": "shrine_told",
+          "fact": "shrine_told"
+        }
+      ]
+    },
+    {
+      "id": "char:shrine_keeper",
+      "kind": "character",
+      "title": "雨神庙的庙祝：只答一半的人"
+    }
+  ]
+}

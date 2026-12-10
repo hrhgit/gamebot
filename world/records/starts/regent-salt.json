@@ -1,0 +1,248 @@
+{
+  "name": "接过位又等到盐车：盐行的两道门",
+  "why": "这条证的是回声：接了位、撕了封条（salt_weighed 在第 71 步成立，由不成立变为成立）之后，回到盐行还能看见那一屏——钱四说「我这间前后都得算」、问出按门收钱，两样都在。它证的是收场之后那一屏在不在，末步不是收场。",
+  "author": "a4",
+  "seed": 1,
+  "actions": [
+    {
+      "choice": "go:loc:liudu_shallow"
+    },
+    {
+      "choice": "open:loc:liudu_shallow"
+    },
+    {
+      "choice": "sound_the_ford"
+    },
+    {
+      "choice": "back"
+    },
+    {
+      "choice": "go:loc:liudu_ferry"
+    },
+    {
+      "choice": "open:char:grimm"
+    },
+    {
+      "choice": "coin"
+    },
+    {
+      "choice": "talk"
+    },
+    {
+      "choice": "ask_price"
+    },
+    {
+      "choice": "back"
+    },
+    {
+      "choice": "back"
+    },
+    {
+      "choice": "go:loc:liudu_forge"
+    },
+    {
+      "choice": "open:char:alma"
+    },
+    {
+      "choice": "pull_bellows",
+      "outcome": "partial",
+      "actualOutcome": "partial"
+    },
+    {
+      "choice": "back"
+    },
+    {
+      "choice": "go:loc:liudu_ferry"
+    },
+    {
+      "choice": "open:char:grimm"
+    },
+    {
+      "choice": "hoop"
+    },
+    {
+      "choice": "cross"
+    },
+    {
+      "choice": "go:loc:road_north"
+    },
+    {
+      "choice": "go:loc:caravan_camp"
+    },
+    {
+      "choice": "open:char:barto"
+    },
+    {
+      "choice": "ask_stop"
+    },
+    {
+      "choice": "tell_ford",
+      "outcome": "success"
+    },
+    {
+      "choice": "back"
+    },
+    {
+      "choice": "go:loc:stone_bridge"
+    },
+    {
+      "choice": "go:loc:silver_gate"
+    },
+    {
+      "choice": "go:loc:herb_market"
+    },
+    {
+      "choice": "open:char:cassian"
+    },
+    {
+      "choice": "stop_him",
+      "outcome": "success",
+      "actualOutcome": "success"
+    },
+    {
+      "choice": "ask_debt"
+    },
+    {
+      "choice": "ask_old_ledger"
+    },
+    {
+      "choice": "back"
+    },
+    {
+      "choice": "go:loc:silver_gate"
+    },
+    {
+      "choice": "go:loc:castle_gate"
+    },
+    {
+      "choice": "open:char:seville"
+    },
+    {
+      "choice": "enter_with_cassian"
+    },
+    {
+      "choice": "go:loc:king_room"
+    },
+    {
+      "choice": "open:loc:king_room"
+    },
+    {
+      "choice": "look_king"
+    },
+    {
+      "choice": "back"
+    },
+    {
+      "choice": "open:char:queen"
+    },
+    {
+      "choice": "ask_wait"
+    },
+    {
+      "choice": "ask_night"
+    },
+    {
+      "choice": "put_together"
+    },
+    {
+      "choice": "back"
+    },
+    {
+      "choice": "go:loc:castle_gate"
+    },
+    {
+      "choice": "open:char:seville"
+    },
+    {
+      "choice": "let_him_rule"
+    },
+    {
+      "choice": "new_ruler"
+    },
+    {
+      "choice": "do_new_ruler"
+    },
+    {
+      "choice": "go:loc:silver_gate"
+    },
+    {
+      "choice": "open:loc:silver_gate"
+    },
+    {
+      "choice": "look_gate_notice_after"
+    },
+    {
+      "choice": "back"
+    },
+    {
+      "choice": "go:loc:capital_inn"
+    },
+    {
+      "choice": "open:loc:capital_inn"
+    },
+    {
+      "choice": "inn_look"
+    },
+    {
+      "choice": "look_yard_regent"
+    },
+    {
+      "choice": "back"
+    },
+    {
+      "choice": "back"
+    },
+    {
+      "choice": "open:char:tong_sao"
+    },
+    {
+      "choice": "tong_ask_rent"
+    },
+    {
+      "choice": "ask_rent_new"
+    },
+    {
+      "choice": "back"
+    },
+    {
+      "choice": "back"
+    },
+    {
+      "choice": "open:char:cang_li"
+    },
+    {
+      "choice": "clerk_ask_salt"
+    },
+    {
+      "choice": "ask_weigh"
+    },
+    {
+      "choice": "tell_saw_king"
+    },
+    {
+      "choice": "unseal"
+    },
+    {
+      "choice": "go:loc:south_alley"
+    },
+    {
+      "choice": "go:loc:salt_shop"
+    },
+    {
+      "choice": "open:char:qian_si"
+    },
+    {
+      "choice": "qian_trade"
+    },
+    {
+      "choice": "ask_price"
+    },
+    {
+      "choice": "ask_qian_tax"
+    },
+    {
+      "choice": "back"
+    }
+  ],
+  "expect": "玩家在银冠城·南仓盐行里，看过那一季的账：接位已经定下（regent_sealed），今年的盐已经称进仓（salt_weighed），钱四正说着按门收钱那两句。"
+}

@@ -1,0 +1,88 @@
+{
+  "id": "market-buy-herb-give",
+  "author": "a1",
+  "name": "自己买一包药，递给那个抱着孩子的女人",
+  "why": "证明 menu:sick_mother 的 give_herb（需要玩家手上有一包药）能走通，而它是「自己买药」那条路的收场：她拆开纸包闻了一下，把药倒进随身带的陶碗兑了水，喂到第三口孩子呛了一下睁开眼，而她一直说谢谢，说到孩子把碗喝空。这一项从没有起点走过。本起点接在 market 的前 20 步之后（完整动作仍写齐）。",
+  "seed": 1,
+  "expect": "位置 loc:herb_market；正文里有「她拆开纸包」「喂到第三口，孩子呛了一下，睁开了眼」「她一直说谢谢，说到孩子把碗喝空」。",
+  "actions": [
+    {
+      "choice": "go:loc:liudu_ferry"
+    },
+    {
+      "choice": "open:char:grimm"
+    },
+    {
+      "choice": "coin"
+    },
+    {
+      "choice": "talk"
+    },
+    {
+      "choice": "ask_price"
+    },
+    {
+      "choice": "back"
+    },
+    {
+      "choice": "back"
+    },
+    {
+      "choice": "go:loc:liudu_forge"
+    },
+    {
+      "choice": "open:char:alma"
+    },
+    {
+      "choice": "pull_bellows"
+    },
+    {
+      "choice": "back"
+    },
+    {
+      "choice": "go:loc:liudu_ferry"
+    },
+    {
+      "choice": "open:char:grimm"
+    },
+    {
+      "choice": "hoop"
+    },
+    {
+      "choice": "cross"
+    },
+    {
+      "choice": "go:loc:road_north"
+    },
+    {
+      "choice": "go:loc:caravan_camp"
+    },
+    {
+      "choice": "go:loc:stone_bridge"
+    },
+    {
+      "choice": "go:loc:silver_gate"
+    },
+    {
+      "choice": "go:loc:herb_market"
+    },
+    {
+      "choice": "open:item:herb_stall"
+    },
+    {
+      "choice": "ask_price"
+    },
+    {
+      "choice": "buy_herb"
+    },
+    {
+      "choice": "back"
+    },
+    {
+      "choice": "open:char:sick_mother"
+    },
+    {
+      "choice": "give_herb"
+    }
+  ]
+}

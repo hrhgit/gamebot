@@ -1,0 +1,568 @@
+{
+  "blocks": [
+    {
+      "id": "loc:liudu_gate",
+      "kind": "place",
+      "owner": "a3",
+      "title": "柳渡村口：界石、告示与来往的人",
+      "bones": {
+        "start": "开局就在界石边：雨下了一个多月，河低得露出石头，告示被泡得发白，小蒂蹲在界石底下。",
+        "turn": "村里的事一件件在这里汇合——告示、佩尔的簿子、往西野去的岔口、披斗篷的人、被谁留下的包袱；同一个地方，第几拍来看到的人不一样。",
+        "ends": [
+          {
+            "choice": "问小蒂",
+            "result": "知道她在这儿等一个背包袱的人，也知道告示上写的不是真的。"
+          },
+          {
+            "choice": "看告示",
+            "result": "learn notice_text：今年的税缓到明年。"
+          },
+          {
+            "choice": "和佩尔打交道",
+            "result": "一页账从这里开始（branch:ledger）。"
+          }
+        ]
+      },
+      "progress": "村口是本片所有线的入口，也承接别人的落点（a6 的往西野岔口、a13 的披斗篷的人、a3 的蓝布包袱）。",
+      "missing": "无。",
+      "links": [
+        {
+          "type": "引出",
+          "to": "branch:ledger"
+        }
+      ]
+    },
+    {
+      "id": "char:woman",
+      "kind": "character",
+      "owner": "a3",
+      "title": "等船的女人：第四趟",
+      "bones": {
+        "start": "阿棠每天到栈桥等船，今天是第四趟；她娘在上游病了，她只等得及船。",
+        "turn": "船不开成了定局：玩家先弄清船况，才说得上实话；也可以骗她。",
+        "ends": [
+          {
+            "choice": "把实话告诉她",
+            "result": "她不再等船，回客栈等人捎信；走前说出船板底下的钱。"
+          },
+          {
+            "choice": "骗她船马上就来",
+            "result": "她留下等，把攥着的铜板给了你；船修好后还能先送她上去。"
+          },
+          {
+            "choice": "什么都不做",
+            "result": "第十拍她自己离开栈桥，到客栈等顺路的车。"
+          }
+        ]
+      },
+      "progress": "样板 b1 已通过。四种离开状态的台词与位置都对得上。",
+      "missing": "等待修项里 a1 的船位/玛尔塔那句/boat_upstream 收尾。",
+      "links": [
+        {
+          "type": "属于",
+          "to": "branch:ferry-oar"
+        }
+      ]
+    },
+    {
+      "id": "branch:well",
+      "kind": "branch",
+      "owner": "a3",
+      "title": "柳渡的井台：水是怎么坏的",
+      "bones": {
+        "start": "井绳断了，井水发浑；提水的阿莲不肯说是谁割的，老周的车绑好了等天亮。",
+        "turn": "断口是刀割的；有人半夜看见披灰围巾的女人；阿莲承认她割了绳子，因为井里有东西。",
+        "ends": [
+          {
+            "choice": "拴绳下井，把井底的东西弄上来",
+            "result": "井水回清（well_water_back），村里改喝井水。"
+          },
+          {
+            "choice": "让她自己跟村里说清楚，或直接钉死井台",
+            "result": "井台封了（well_sealed），整个秋天从河里挑水。"
+          }
+        ]
+      },
+      "progress": "b3 通过；清井/钉死两个收场、断绳推断/目击两版、清井后老周借绳与留人两处入口都收；a9 复核 b3 的旧待修（draw_water、trust 双加）在当前版本不复现。",
+      "missing": "无（a9 已核，旧待修划掉）。 （有意不登记：它没有自己的块声明、也没有独立收场——按 outlines.mjs 判据只有 character/branch 必须登记；且 kind:item 不被接受）（item:old_zhou_cart） 【判定档的可读性】menu:lian 的 descend（agility 对难度 8）三档概率：agility1 = 58/25/17，agility3 = 83/14/3，agility4 起 failure 消失，agility6 只剩 success。所以 partial 与 failure 两段正文只对低敏捷玩家可见——这是设计（高敏捷的人确实不会受伤），但写明了，后面读的人才知道。",
+      "links": [
+        {
+          "type": "需要",
+          "to": "char:lian"
+        }
+      ]
+    },
+    {
+      "id": "char:lian",
+      "kind": "character",
+      "owner": "a3",
+      "title": "阿莲：等儿子回来的人",
+      "bones": {
+        "start": "每天来井台站一会儿；井水坏了，她就割断井绳，不让人喝。",
+        "turn": "有人拿断绳和夜里的目击对上她；她承认，然后等人替她做决定。",
+        "ends": [
+          {
+            "choice": "替她瞒着并把井清出来",
+            "result": "水回来了，她的秘密留在玩家这里；儿子回来那天有清水喝。"
+          },
+          {
+            "choice": "让她自己去说",
+            "result": "井台被钉死，她不再提桶来；村里人秋天从河里挑水。"
+          }
+        ]
+      },
+      "progress": "内容：content/parts/a3-well.json（menu:lian）。已登记为 character 块；at:14 的事件与事后那一屏都由 a3-well 第五节走到。",
+      "missing": "无（at:14 她自己下井那一下已实走确认：她结的套子、井底那个东西是白的，都在 ask_hurt 里）。",
+      "links": [
+        {
+          "type": "属于",
+          "to": "branch:well"
+        }
+      ]
+    },
+    {
+      "id": "char:old_zhou",
+      "kind": "character",
+      "owner": "a3",
+      "title": "老周：天不亮就走的人",
+      "bones": {
+        "start": "车绑好了，锅扣在绳子上；他说天亮还车，就走。",
+        "turn": "他夜里见过井台上的人；他的绳子是下井最稳的那根；玩家可以请他多留一天。",
+        "ends": [
+          {
+            "choice": "让他走",
+            "result": "天亮车走，村道只剩两道车辙；井台的事他不再知道。"
+          },
+          {
+            "choice": "请他多留一天",
+            "result": "他帮着把井清出来，第二天还了车再走。"
+          }
+        ]
+      },
+      "progress": "内容：content/parts/a3-well.json（menu:old_zhou，4 项）。已登记为 character 块；两处离开事件（at:18 天亮 / at:26 迟一天）都走 a3-worker 之外的路，a3-well 第二、三节各走一遍。",
+      "missing": "无（at:18 之后迟到的玩家已实走：老周走时留一只倒扣的空碗在井沿，井台照样能清出来——a3-well 第三节走的就是这条路）。",
+      "links": [
+        {
+          "type": "属于",
+          "to": "branch:well"
+        }
+      ]
+    },
+    {
+      "id": "branch:door",
+      "kind": "branch",
+      "owner": "a3",
+      "title": "南街钉死的门",
+      "bones": {
+        "start": "南街一扇门从外面钉死，门前一双刷干净的靴子；六婶每天坐在门口。",
+        "turn": "门是她自己钉的（儿子三年前去王城做工，说开春就回）；她信你以后才肯让你开门；不然天黑了就去客栈住下。",
+        "ends": [
+          {
+            "choice": "当她的面把门打开",
+            "result": "door_opened：屋里照他走时摆着，纸上写着“别等我。开春就回。”她进屋坐下。"
+          },
+          {
+            "choice": "答应她门就这么钉着",
+            "result": "door_kept：她继续坐在门口，玩家是村里唯一不问她的人。"
+          }
+        ]
+      },
+      "progress": "b5 第 4 次验收通过（walkable/complete/rich）。r4 的一条待修与三条意见已收口：屋里的选项加了地点闸、屋里有自己的菜单、open_door 改成站在门口念纸、她进门后多一句问门开了以后的事。",
+      "missing": "无（通过后收口已完成）。 （有意不登记：它没有自己的块声明、也没有独立收场——按 outlines.mjs 判据只有 character/branch 必须登记；且 kind:item 不被接受）（item:door / char:liu_shen）",
+      "links": []
+    },
+    {
+      "id": "branch:lake",
+      "kind": "branch",
+      "owner": "a3",
+      "title": "静湖：换来的东西要还",
+      "bones": {
+        "start": "国王睡着，柳渡的小礼拜堂里有个知道他为什么睡的老神父；河东再往里，湖平得像一块放着的金属。",
+        "turn": "布兰说出旧约（睡换雨）和解约要还的东西；湖畔的平石、石滩上的女孩、守湖人手里的素银戒指，把同一件事从三个方向对起来。",
+        "ends": [
+          {
+            "choice": "把戒指收进怀里",
+            "result": "ring_taken：戒指到手，守湖人知道，也知道你拿了。"
+          },
+          {
+            "choice": "答应他不动那枚戒指",
+            "result": "ring_left：戒指留在屋里，他第一次说出九年前给出去的是什么。"
+          }
+        ]
+      },
+      "progress": "b8 第 2 次验收通过（walkable/complete/rich）。两条硬伤与四条意见已收口：拿走/答应不动互斥、他走到水线后打量与闲聊换两版、戒指拿走以后不再答拿走前的话、平石多了去结局的入口（a1 的 menu:ending）。checks/a3-lake.mjs 与 team_check 16/16、成员 12/12。",
+      "missing": "等 a1 的 b9（两个结局）验收；结局我不写。 （有意不登记：它没有自己的块声明、也没有独立收场——按 outlines.mjs 判据只有 character/branch 必须登记；且 kind:item 不被接受）（item:ring / item:hairband） 【共用物件合同】item:ring 与 a1-ending（ring_returned 那条收场）共用同一枚戒指；我这边动它只有两处（take_ring 拿到手上 / leave_ring 答应不动），我没有第二处会把它从玩家手里拿走；所以「玩家能带着戒指离开静湖」是两边一起没做的事。有意不声明成独立块（它不是「有自己打算的人」或「一条有收场的线」）。 【可达但本地走不到】我读 148 个 fact，其中 24 个只有别人写（caravan_turned_back←a2 / south_beast_dead,south_beast_fed←a24 / sifted_ash←a2 / coat_opened_player←a1 / rain_stopped←a1 / regent_sealed←a1 / granary_exposed←a1,a9 / granary_hidden←a10 / cloak_seal_told←a13 / slab_read←a2 / wo_met←a2 等）。在我的 23 条起点里只有 slab_read 真走到过，其余 11 个没走到——它们不是死项，是别家线的状态，我在这里读它们是为了让这一屏跟着变。",
+      "links": [
+        {
+          "type": "需要",
+          "to": "char:laoya"
+        }
+      ]
+    },
+    {
+      "id": "char:laoya",
+      "kind": "character",
+      "owner": "a3",
+      "title": "守湖人老鸦：手上有湖的一样东西",
+      "bones": {
+        "start": "九年不靠近水，只在屋门口数湖拿走多少；桌上收着一枚不是他的素银戒指。",
+        "turn": "有人来问戒指，或者来拼那个女孩的名字；他要么把戒指交出去，要么看着湖来数他。",
+        "ends": [
+          {
+            "choice": "让玩家拿走戒指",
+            "result": "他知道拦不住，只说拿了就别再回来问他怎么办。"
+          },
+          {
+            "choice": "把戒指留着",
+            "result": "他第一次说出九年前给了湖一个女儿。"
+          }
+        ]
+      },
+      "progress": "菜单、八句回话、at:40 走到水线的定时事件已写；b8 已通过。",
+      "missing": "无（小禾与布兰已各自登记成人物块）。",
+      "links": [
+        {
+          "type": "属于",
+          "to": "branch:lake"
+        }
+      ]
+    },
+    {
+      "id": "branch:name",
+      "kind": "branch",
+      "owner": "a3",
+      "title": "石滩上的名字",
+      "bones": {
+        "start": "石滩上站着一个湿衣服的女孩，九年了；发带上只绣了半个「禾」。",
+        "turn": "玩家把发带、她自己的话和守湖人的话拼起来，叫出「小禾」；再决定要不要让她爹也叫一声。",
+        "ends": [
+          {
+            "choice": "喊守湖人出来，让他自己叫",
+            "result": "girl_rests：她走进水里，石阶最上一级露出来，他在水线边站到天黑。"
+          },
+          {
+            "choice": "带她走，去有火的地方",
+            "result": "girl_taken：她跟到三只鸦客栈，玛尔塔给她干布和汤。"
+          },
+          {
+            "choice": "什么都不说，回北岸",
+            "result": "girl_left：她还在石滩原来的位置，水从裙角一滴一滴落下来。"
+          }
+        ]
+      },
+      "progress": "b10 第 2 次验收通过（walkable/complete/rich）。三条收场互斥、老鸦被喊出来后打量/闲聊、客栈里干了的她、走开真的移到北岸，都已收口。",
+      "missing": "无（通过后收口完成）。 （有意不登记：它没有自己的块声明、也没有独立收场——按 outlines.mjs 判据只有 character/branch 必须登记；且 kind:item 不被接受）（item:mothers_bundle）",
+      "links": [
+        {
+          "type": "属于",
+          "to": "branch:lake"
+        }
+      ]
+    },
+    {
+      "id": "branch:ledger",
+      "kind": "branch",
+      "owner": "a3",
+      "title": "一页账：柳渡的田",
+      "bones": {
+        "start": "村口界碑边站着个瘦弱的年轻官差，怀里的簿子把前襟硌出一道折痕；他今年没收税，因为没人来对账。",
+        "turn": "他把簿子放在石头上让玩家自己翻，最后一页被撕掉；再问才说开春田归别人，掏出折成四折的纸：柳渡的田，本年免对账，由总管代管，印是真的。",
+        "ends": [
+          {
+            "choice": "把那张纸当众念出来",
+            "result": "fields_kept：界碑上钉着那张纸和簿子封面，本年对账完结；老周的车不走。"
+          },
+          {
+            "choice": "劝他把簿子交给总管",
+            "result": "fields_to_regent：田归总管代管；他只说「你把我的本子给他了」。"
+          },
+          {
+            "choice": "给他两枚铜板买纸墨",
+            "result": "fields_delayed：补了一页，上面不认；第六十拍田照样归总管。"
+          },
+          {
+            "choice": "不说什么，走开",
+            "result": "fields_lost_quiet：他自己把簿子包起来，今年不收了。"
+          }
+        ]
+      },
+      "progress": "四收场与四段问账已写；起点 peer、证明 peer-kept/sold/delay/quiet；检查 a3-ledger 绿。",
+      "missing": "无（a9 分派的四收场已落地）。 （有意不登记：它没有自己的块声明、也没有独立收场——按 outlines.mjs 判据只有 character/branch 必须登记；且 kind:item 不被接受）（item:peer_ledger）",
+      "links": [
+        {
+          "type": "需要",
+          "to": "branch:well"
+        }
+      ]
+    },
+    {
+      "id": "char:tidy",
+      "kind": "character",
+      "owner": "a3",
+      "title": "小蒂：蹲在界石底下认字的孩子",
+      "bones": {
+        "start": "蹲在界石底下，裤子上全是泥，一开口就是「你别踩那摊水，底下有个洞」。",
+        "turn": "她认得字、认得人、也认得村里谁披灰围巾——但每件事都只说一半，另一半靠玩家自己去问别人。她替她娘等一个背包袱的人。",
+        "ends": [
+          {
+            "choice": "问她那个等船的女人",
+            "result": "知道她叫阿棠，也听见「她要是走了你告诉我一声」。"
+          },
+          {
+            "choice": "给她一枚铜板",
+            "result": "她说出格里姆船底那块板。"
+          },
+          {
+            "choice": "问她界石边那个披斗篷的人",
+            "result": "她记住他的白灰靴子，或记住他那句笑着说出来的话。"
+          }
+        ]
+      },
+      "progress": "菜单 menu:tidy 八项（含披斗篷两版、西野一句话的引子），两条规则已归到 branch:door，问候语随世界状态分版。",
+      "missing": "无。",
+      "links": [
+        {
+          "type": "属于",
+          "to": "loc:liudu_gate"
+        }
+      ]
+    },
+    {
+      "id": "char:marta",
+      "kind": "character",
+      "owner": "a3",
+      "title": "玛尔塔：三只鸦客栈的灶台",
+      "bones": {
+        "start": "在灶台后头擦杯子，问一句答一句，先看你的手再看你的脸。",
+        "turn": "她男人跟着商队往北走、没回来；她什么都说，但不说他会不会回来。旧营那页货单是她唯一会多看两眼的东西。",
+        "ends": [
+          {
+            "choice": "问她那个等船的女人",
+            "result": "三种离开方式各说各的，撒谎那条不会转述实话才知道的线索。"
+          },
+          {
+            "choice": "把旧营那页货单拿给她看",
+            "result": "念出「四车铁料，盐两车」，说往北的队拉的都是这两样，再看日期说这张旧。"
+          },
+          {
+            "choice": "问她村里的田后来怎么了",
+            "result": "卖田／收手各一版下场的说法。"
+          }
+        ]
+      },
+      "progress": "菜单 menu:marta 二十七项（含西野四个 seed 收场、旧营货单、田的两版、披斗篷的两句），已全部实走过。",
+      "missing": "无。",
+      "links": [
+        {
+          "type": "属于",
+          "to": "loc:liudu_gate"
+        }
+      ]
+    },
+    {
+      "id": "char:peer",
+      "kind": "character",
+      "owner": "a3",
+      "title": "佩尔：村口那个收税的年轻人",
+      "bones": {
+        "start": "很瘦，对开襟官服，袖口磨白，前襟横着一道被簿子硌出来的折痕；今年没收税，因为没人来对账。",
+        "turn": "他把簿子放在界石边的石头上让玩家自己翻，最后一页被撕掉；再问他才掏出折成四折的纸：「柳渡的田，本年免对账，由总管代管。印是真的。」",
+        "ends": [
+          {
+            "choice": "把那张纸当众念出来",
+            "result": "fields_kept：田保住，老周的车不走，佩尔多一版「本年对账完结」。"
+          },
+          {
+            "choice": "劝他把簿子交给总管",
+            "result": "fields_to_regent：他自己送去，回来时手是空的。"
+          }
+        ]
+      },
+      "progress": "菜单 menu:peer 十三项（问账四站、四收场、城里账事、斗篷人的一句），起点 peer 与四条证明都已登记。",
+      "missing": "无。",
+      "links": [
+        {
+          "type": "属于",
+          "to": "loc:liudu_gate"
+        }
+      ]
+    },
+    {
+      "id": "loc:riverbank_path",
+      "kind": "place",
+      "owner": "a3",
+      "title": "沿河·小径：一条只经过、不停留的路",
+      "bones": {
+        "start": "从东岸渡口往南，第一段贴河的硬土路。",
+        "turn": "路一边是水、一边是没有人家的荒坡；a15 的老耿、a20 的纤夫都从这里经过。",
+        "ends": [
+          {
+            "choice": "走过或走开",
+            "result": "不产生任何收场，只是通道。"
+          }
+        ]
+      },
+      "progress": "内容：content/parts/a3-bank.json 的 loc:riverbank_path（menu:riverbank_path 共 2 项（这个数可用 menu:riverbank_path 现数核对）：看小径／隔河看对岸）。已声明为 place 块，可被别人的 links 指。 （a20 的陶五 char:tow_five 与木桩 item:tow_post 挂在这一段，他们的菜单归 a20）",
+      "missing": "无。它是通道，不该有收场。",
+      "links": [
+        {
+          "type": "属于",
+          "to": "loc:liudu_gate"
+        }
+      ]
+    },
+    {
+      "id": "loc:riverbank_camp",
+      "kind": "place",
+      "owner": "a3",
+      "title": "沿河·旧营：车队的旧营地",
+      "bones": {
+        "start": "沿河往南的旧营地，火堆、车辙、半页货单。",
+        "turn": "货单上写着四车铁料、盐两车；背面炭笔一个「北」字。",
+        "ends": [
+          {
+            "choice": "捡起货单／不捡",
+            "result": "只是实物，不产生收场。"
+          }
+        ]
+      },
+      "progress": "内容：a3-bank.json 的 loc:riverbank_camp。已声明为 place 块。 （a15 的老耿 char:lao_geng 挂在这一段，他的菜单归 a15）",
+      "missing": "无。",
+      "links": [
+        {
+          "type": "属于",
+          "to": "loc:riverbank_path"
+        }
+      ]
+    },
+    {
+      "id": "loc:riverbank_south",
+      "kind": "place",
+      "owner": "a3",
+      "title": "沿河·南头：路的尽头",
+      "bones": {
+        "start": "沿河南头，路到这儿分成两股。",
+        "turn": "路边一圈旧石头，a15 的老耿按拍从这里走下来。",
+        "ends": [
+          {
+            "choice": "看一眼走开",
+            "result": "不产生收场。"
+          }
+        ]
+      },
+      "progress": "内容：a3-bank.json 的 loc:riverbank_south。已声明为 place 块。 （a15 的鱼梁 item:weir 与老耿走后那版 char:lao_geng_after 挂在这一段）",
+      "missing": "无。",
+      "links": [
+        {
+          "type": "属于",
+          "to": "loc:riverbank_path"
+        }
+      ]
+    },
+    {
+      "id": "char:bran",
+      "kind": "character",
+      "owner": "a3",
+      "title": "布兰：教堂里那个肯在木板上跪一夜的人",
+      "bones": {
+        "start": "柳渡小礼拜堂，一个穿旧袍的神父。",
+        "turn": "只对「已经拿到线索」的玩家开口；说完旧约，主线从查原因进了结。",
+        "ends": [
+          {
+            "choice": "把线索摆到他面前",
+            "result": "他说出湖的规矩，并承认自己在场。"
+          }
+        ]
+      },
+      "progress": "内容：content/parts/a3-priest.json（menu:bran，14 项）。已声明为 character 块。",
+      "missing": "他不肯说「怎么办」——玩家得自己决定还不还。",
+      "links": [
+        {
+          "type": "属于",
+          "to": "branch:lake"
+        }
+      ]
+    },
+    {
+      "id": "char:girl",
+      "kind": "character",
+      "owner": "a3",
+      "title": "小禾：石滩上穿湿衣服的孩子",
+      "bones": {
+        "start": "静湖石滩，赤脚，衣裳湿的。",
+        "turn": "发带上的半个字、她自己的话、守湖人的称呼把名字拼出来；之后三条路各自收场。",
+        "ends": [
+          {
+            "choice": "喊守湖人／带她去客栈／当作没看见",
+            "result": "girl_rests / girl_taken / girl_left，三条互斥。"
+          }
+        ]
+      },
+      "progress": "内容：a3-lake.json（menu:girl，含石滩版与客栈版两套（这个数可用 menu:girl 现数核对）；客栈版四问，第四问要问过她爹才开、问过就收、回话把「回去等还是在这儿等」交回给玩家）。已声明为 character 块。",
+      "missing": "无（客栈那一版现在是四问：火暖不暖 / 头一回进别人家 / 她爹会不会来 / 她想不想回去）",
+      "links": [
+        {
+          "type": "属于",
+          "to": "branch:name"
+        }
+      ]
+    },
+    {
+      "id": "loc:riverbank_reeds",
+      "kind": "place",
+      "owner": "a3",
+      "title": "沿河·芦苇：比人高的一片，中间有条踩出来的道",
+      "bones": {
+        "start": "从东岸渡口往南，先过一片比人高的芦苇。叶子挂着水珠，中间有一条被踩出来的道，草往两边倒。",
+        "turn": "芦苇挡了一层水声，声音变闷——静湖在那边。泥会慢慢渗水又慢慢退出来，是潮的。",
+        "ends": [
+          {
+            "choice": "走过或走开",
+            "result": "不产生任何收场，只是通道。"
+          }
+        ]
+      },
+      "progress": "内容：content/parts/a3-bank.json 的 loc:riverbank_reeds（menu:riverbank_reeds 共 2 项（这个数可用 menu:riverbank_reeds 现数核对）：看芦苇／在边上站一会儿）。已声明为 place 块。 （这一段只有我自己的两件观察项；渡口从这条路的 way_bank_in 进来）",
+      "missing": "无。它是通道，不该有收场。",
+      "links": [
+        {
+          "type": "引出",
+          "to": "loc:riverbank_path"
+        }
+      ]
+    },
+    {
+      "id": "char:liu_shen",
+      "kind": "character",
+      "owner": "a3",
+      "title": "六婶：南街那扇钉死的门后面的女人",
+      "bones": {
+        "start": "南街尽头，门从外面钉着，门缝里透出一点吃的味道。她隔着门说话。",
+        "turn": "门开后她出来；或者她收拾了包袱、在天黑以后自己走去客栈——两种都由玩家的选择推着。",
+        "ends": [
+          {
+            "choice": "把门钉着／撬开",
+            "result": "door_kept／door_opened，两收场互斥。"
+          },
+          {
+            "choice": "不管她",
+            "result": "at:20 她自己走去客栈，liu_gone 落下。"
+          }
+        ]
+      },
+      "progress": "内容：a3-door.json（menu:liu_shen，含门口版、屋里版、客栈版；at:20 的定时事件 a3_liu_goes_to_inn 写 liu_gone 并把她移到客栈；客栈版七问含「打算住多久」）。",
+      "missing": "她去了客栈以后的日子只写了两处（住得惯 / 打算住多久），没写她后来搬去玛尔塔酒馆地窖那一段——那要等 a5 的酒馆线开出来。",
+      "links": [
+        {
+          "type": "属于",
+          "to": "branch:door"
+        }
+      ]
+    }
+  ],
+  "next": [
+    "交支线时 proofId 只能从「末步有 closures 事实」的 19 条起点里选；door/peer/well/woman 是入口型（A 型），只能当 startId",
+    "a16 的雨神庙两个键已接（shrine_old_saying→布兰、shrine_lamp_rule→老鸦），不必再等",
+    "menu:bran / menu:lake* / menu:marta / menu:square / menu:hut / menu:riverbank_* 保持只读"
+  ]
+}

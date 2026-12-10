@@ -1,0 +1,169 @@
+{
+  "seed": 1,
+  "actions": [
+    {
+      "choice": "go:loc:liudu_shallow"
+    },
+    {
+      "choice": "open:loc:liudu_shallow"
+    },
+    {
+      "choice": "sound_the_ford"
+    },
+    {
+      "choice": "wade",
+      "actualOutcome": "partial"
+    },
+    {
+      "choice": "go:loc:road_north"
+    },
+    {
+      "choice": "go:loc:caravan_camp"
+    },
+    {
+      "choice": "go:loc:stone_bridge"
+    },
+    {
+      "choice": "go:loc:silver_gate"
+    },
+    {
+      "choice": "go:loc:herb_market"
+    },
+    {
+      "choice": "go:loc:pawnshop"
+    },
+    {
+      "choice": "go:loc:back_lane"
+    },
+    {
+      "choice": "go:loc:pawnshop"
+    },
+    {
+      "choice": "go:loc:back_lane"
+    },
+    {
+      "choice": "go:loc:pawnshop"
+    },
+    {
+      "choice": "go:loc:back_lane"
+    },
+    {
+      "choice": "go:loc:pawnshop"
+    },
+    {
+      "choice": "go:loc:back_lane"
+    },
+    {
+      "choice": "go:loc:pawnshop"
+    },
+    {
+      "choice": "go:loc:back_lane"
+    },
+    {
+      "choice": "go:loc:pawnshop"
+    },
+    {
+      "choice": "go:loc:back_lane"
+    },
+    {
+      "choice": "go:loc:pawnshop"
+    },
+    {
+      "choice": "go:loc:back_lane"
+    },
+    {
+      "choice": "go:loc:pawnshop"
+    },
+    {
+      "choice": "go:loc:back_lane"
+    },
+    {
+      "choice": "go:loc:pawnshop"
+    },
+    {
+      "choice": "go:loc:back_lane"
+    },
+    {
+      "choice": "go:loc:pawnshop"
+    },
+    {
+      "choice": "go:loc:back_lane"
+    },
+    {
+      "choice": "go:loc:pawnshop"
+    },
+    {
+      "choice": "go:loc:back_lane"
+    },
+    {
+      "choice": "go:loc:pawnshop"
+    },
+    {
+      "choice": "go:loc:back_lane"
+    },
+    {
+      "choice": "go:loc:pawnshop"
+    },
+    {
+      "choice": "go:loc:back_lane"
+    },
+    {
+      "choice": "go:loc:pawnshop"
+    },
+    {
+      "choice": "go:loc:back_lane"
+    },
+    {
+      "choice": "go:loc:pawnshop"
+    },
+    {
+      "choice": "go:loc:back_lane"
+    },
+    {
+      "choice": "go:loc:pawnshop"
+    },
+    {
+      "choice": "go:loc:back_lane"
+    },
+    {
+      "choice": "go:loc:pawnshop"
+    },
+    {
+      "choice": "go:loc:back_lane"
+    },
+    {
+      "choice": "go:loc:pawnshop"
+    },
+    {
+      "choice": "go:loc:back_lane"
+    },
+    {
+      "choice": "go:loc:pawnshop"
+    },
+    {
+      "choice": "go:loc:back_lane"
+    },
+    {
+      "choice": "go:loc:pawnshop"
+    },
+    {
+      "choice": "go:loc:back_lane"
+    },
+    {
+      "choice": "go:loc:pawnshop"
+    },
+    {
+      "choice": "open:char:lao_kuang"
+    },
+    {
+      "choice": "ask_kuang_pot"
+    },
+    {
+      "choice": "pay_pot"
+    }
+  ],
+  "author": "a7",
+  "name": "当铺：替老头补两枚",
+  "why": "替老况补上缺的两枚，把两年前的嫁妆赎回去。",
+  "expect": "铜壶回到老头手里，他抱着说了句「够了」；玩家铜板归零。"
+}

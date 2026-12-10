@@ -1,0 +1,106 @@
+{
+  "owner": "a7",
+  "places": [
+    {
+      "id": "loc:south_road",
+      "name": "城南·水门外的路",
+      "area": "城南·水门外",
+      "menu": "menu:south_road",
+      "block": "loc:south_road"
+    }
+  ],
+  "ways": [
+    {
+      "from": "loc:south_watergate",
+      "to": "loc:south_road",
+      "dir": "out",
+      "how": "walk",
+      "length": 1,
+      "block": "loc:south_road",
+      "label": "从水门底下再往南走",
+      "text": "你从水门底下穿过去，出了城墙。水声一下子落在身后，前面的路让雨泡软了，车辙里积着两指深的水。走了几步，路在一棵歪树底下分岔：一条贴着城墙根绕回去，一条往南，拐进雨里。"
+    },
+    {
+      "from": "loc:south_road",
+      "to": "loc:south_watergate",
+      "dir": "in",
+      "how": "walk",
+      "length": 1,
+      "block": "loc:south_road",
+      "label": "回水门底下",
+      "text": "你顺着车辙退回来，水门底下的水声又近起来。"
+    }
+  ],
+  "menus": [
+    {
+      "id": "menu:south_road",
+      "block": "loc:south_road",
+      "options": [
+        {
+          "id": "look_ruts",
+          "label": "看路上的车辙",
+          "shown_when": {
+            "not": {
+              "knows": "south_ruts",
+              "kind": "thing"
+            }
+          },
+          "changes": [
+            {
+              "learn": "south_ruts",
+              "kind": "thing"
+            }
+          ],
+          "text": "车辙有两道：一道往水门外那个营拐过去，被油布和草席压得深；另一道一直往南，辙沟里积着水，水面上浮着草屑。往南的那道还没让雨抹平。"
+        },
+        {
+          "id": "look_milestone",
+          "label": "看岔口那块石头",
+          "shown_when": {
+            "not": {
+              "knows": "south_milestone",
+              "kind": "thing"
+            }
+          },
+          "changes": [
+            {
+              "learn": "south_milestone",
+              "kind": "thing"
+            }
+          ],
+          "text": "岔口立着一块半人高的石头，一面让风雨磨得发亮，另一面刻着字——字让青苔盖了一半，只认得出一个「南」和一道横线。横线底下原来大概还有什么，被凿掉了。"
+        },
+        {
+          "id": "look_beyond",
+          "label": "看往南的路",
+          "shown_when": {
+            "not": {
+              "knows": "south_beyond",
+              "kind": "thing"
+            }
+          },
+          "changes": [
+            {
+              "learn": "south_beyond",
+              "kind": "thing"
+            }
+          ],
+          "text": "往南的路走出十几步就让雨搅成一片灰。路边没有房子，也没有灯；再远是低下去的苇子，苇子后头是什么，看不清。风从那边过来，带着一点水腥味。"
+        },
+        {
+          "id": "listen_road",
+          "label": "在岔口听一会儿",
+          "changes": [],
+          "text": "风从南边过来，带着水腥气和草叶折断的味道。远处有鸟叫，一声，停很久，又一声。石头上滴着水。"
+        }
+      ]
+    }
+  ],
+  "blocks": [
+    {
+      "id": "loc:south_road",
+      "kind": "place",
+      "title": "城南·水门外的路：岔口与无字界石"
+    }
+  ]
+}

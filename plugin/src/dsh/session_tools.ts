@@ -1,9 +1,22 @@
 /*
- * 把工具调用绑定到当前成员或玩家会话。
+ * 把工具调用绑定到当前成员会话，并复制 read 和 pwsh 的结果供回放记录使用。
  */
+import type { Context } from '@deepseek-ai/cordis'
 import type { Agent } from '@deepseek-ai/dsh-agent'
 import { defineTool, type DefineToolOptions, type InferArgs, type ParameterSchemaSpec, type ToolRunContext } from '@deepseek-ai/dsh-tools'
 import type { MemberTools } from './member_tools.ts'
+
+export function copyReplayToolResults(ctx: Context): void {
+  ctx.on('tools/execute', (exec, next) => {
+    if (exec.name !== 'read' && exec.name !== 'pwsh') return next()
+    return next().then(result => {
+      if (result.isError) return result
+      // V8 slices can hold whole files or terminal scrollback in the session log.
+      // Give dsh a new result so it renders the replay text and metadata from the copy.
+      return { ...result, value: structuredClone(result.value) }
+    })
+  })
+}
 
 interface ToolBindings {
   member: MemberTools
@@ -38,7 +51,10 @@ export function sessionTool<K extends keyof ToolBindings, const S extends Parame
     ...options, output,
     async execute(args, exec) {
       const binding = exec.agent && bindings.get(exec.agent)?.[kind]
-      return binding === undefined ? toolUnavailable : options.execute(binding, args, exec)
+      if (binding === undefined) return toolUnavailable
+      const deferred = binding.team.deferredToolMessages(binding.id)
+      const result = await options.execute(binding, args, exec)
+      return result + (exec.signal.aborted ? '' : deferred())
     },
   })
 }

@@ -1,0 +1,46 @@
+{
+  "name": "替他把这一趟拉完",
+  "why": "这条证的是：点了「上去替他拉一趟」并指定成功以后，铁环进了背包、他认下你、木桩那边的两档收场都不再出现。（按 a8 的三种来源分：这条路的选项写的是 tow_seen 等 tow_*；沿途另外成立 oar_cracked、caravan_stuck、upstream_closed、geng_said_first、ford_known、crossed_river、woman_left_alone 属于世界与别家，不是这条争来的）",
+  "author": "a20",
+  "seed": 1,
+  "actions": [
+    {
+      "choice": "go:loc:liudu_shallow"
+    },
+    {
+      "choice": "open:loc:liudu_shallow"
+    },
+    {
+      "choice": "sound_the_ford"
+    },
+    {
+      "choice": "wade"
+    },
+    {
+      "choice": "way_bank_in"
+    },
+    {
+      "choice": "way_bank_reeds_path"
+    },
+    {
+      "choice": "open:char:tow_five"
+    },
+    {
+      "choice": "look_tow"
+    },
+    {
+      "choice": "ask_what"
+    },
+    {
+      "choice": "ask_line"
+    },
+    {
+      "choice": "ask_shallow"
+    },
+    {
+      "choice": "pull_with_him",
+      "outcome": "success"
+    }
+  ],
+  "expect": "tow_pulled_with_him 成立，item:tow_ring 在背包里，交情 +2。"
+}

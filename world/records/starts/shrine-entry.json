@@ -1,0 +1,45 @@
+{
+  "name": "雨神庙：从渡口上去的那道石阶",
+  "why": "这是入口型起点，不单独证明收场：证的是「走到庙里那一刻，庙／庙祝／灯／碑／石槽五个入口都在、且庙祝那一屏有正文」。三条收场各由 shrine-kept / shrine-lamp-out 证明。",
+  "expect": "抵达 loc:rain_shrine，屏上有庙、庙祝、灯、碑、石槽五个入口。",
+  "author": "a16",
+  "seed": 1,
+  "actions": [
+    {
+      "choice": "go:loc:liudu_ferry"
+    },
+    {
+      "choice": "open:char:grimm"
+    },
+    {
+      "choice": "back"
+    },
+    {
+      "choice": "go:loc:liudu_forge"
+    },
+    {
+      "choice": "open:char:alma"
+    },
+    {
+      "choice": "pull_bellows"
+    },
+    {
+      "choice": "back"
+    },
+    {
+      "choice": "go:loc:liudu_ferry"
+    },
+    {
+      "choice": "open:char:grimm"
+    },
+    {
+      "choice": "hoop"
+    },
+    {
+      "choice": "cross"
+    },
+    {
+      "choice": "way_shrine_in"
+    }
+  ]
+}

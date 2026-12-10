@@ -1,0 +1,72 @@
+{
+  "name": "灰窑：没人管，席子塌了",
+  "why": "在灰窑来回走二十几趟，把拍数推过第 36 拍：席子自己塌下去一道，雨水漏到坯上。玩家不动，世界也动。",
+  "author": "a26",
+  "seed": 1,
+  "actions": [
+    {
+      "choice": "go:loc:kiln_shed"
+    },
+    {
+      "choice": "go:loc:liudu_gate"
+    },
+    {
+      "choice": "go:loc:kiln_shed"
+    },
+    {
+      "choice": "go:loc:liudu_gate"
+    },
+    {
+      "choice": "go:loc:kiln_shed"
+    },
+    {
+      "choice": "go:loc:liudu_gate"
+    },
+    {
+      "choice": "go:loc:kiln_shed"
+    },
+    {
+      "choice": "go:loc:liudu_gate"
+    },
+    {
+      "choice": "go:loc:kiln_shed"
+    },
+    {
+      "choice": "go:loc:liudu_gate"
+    },
+    {
+      "choice": "go:loc:kiln_shed"
+    },
+    {
+      "choice": "go:loc:liudu_gate"
+    },
+    {
+      "choice": "go:loc:kiln_shed"
+    },
+    {
+      "choice": "go:loc:liudu_gate"
+    },
+    {
+      "choice": "go:loc:kiln_shed"
+    },
+    {
+      "choice": "go:loc:liudu_gate"
+    },
+    {
+      "choice": "go:loc:kiln_shed"
+    },
+    {
+      "choice": "go:loc:liudu_gate"
+    },
+    {
+      "choice": "go:loc:kiln_shed"
+    },
+    {
+      "choice": "go:loc:liudu_gate"
+    },
+    {
+      "choice": "go:loc:kiln_shed"
+    }
+  ],
+  "expect": "kiln_mat_sagged 成立；谷四多出「问他席子是什么时候塌的」这一项。"
+}

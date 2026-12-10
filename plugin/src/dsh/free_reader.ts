@@ -1,5 +1,5 @@
 /*
- * 通用成员审读环境。快照在工作区外，只有专用临时目录可写。
+ * 创建隔离的审读会话，绑定结论工具并由宿主保存随结论提交的笔记。
  */
 import type { Context } from '@deepseek-ai/cordis'
 import type { Agent, AgentHandle } from '@deepseek-ai/dsh-agent'
@@ -8,17 +8,20 @@ import { defineTool } from '@deepseek-ai/dsh-tools'
 import { createUserMessage } from '@deepseek-ai/dsh-llm'
 import { setApprovalPolicy } from '@deepseek-ai/dsh-user-approval'
 import { mkdir, writeFile } from 'node:fs/promises'
-import { dirname, join } from 'node:path'
+import { dirname, join, resolve } from 'node:path'
 import { MEMBER_PRESET, requireSessionPreset } from './session_preset.ts'
 import { newSessionId } from './owned_sessions.ts'
 import { playTurn, sessionsFor } from './reader_sessions.ts'
 import { reasoning } from './reasoning.ts'
 import { SEED_DIR } from './review_kit.ts'
+import type { WorldWorkspace } from './review_workspaces.ts'
 import { grantReviewWorkspace } from './grant_workspace.ts'
+import { probeReaderRunner, readerRunner, watchReaderRunner } from './reader_runner.ts'
 import { lineOf, show } from '../team/activity.ts'
 import type { PoolModel } from '../team/pool.ts'
 import type { ReaderContact } from '../team/types.ts'
 import type { PlayerConclusion } from './reader_answer.ts'
+import { localFile, writeFile as writeArtifact } from '../review/files.ts'
 
 interface ReaderTools {
   signal: AbortSignal
@@ -56,6 +59,7 @@ export function equipFreeReader(agent: Agent, binding: ReaderTools): () => void 
         hard: { type: 'array', items: { type: 'string' } }, advice: { type: 'array', items: { type: 'string' } },
         resolved: { type: 'array', items: { type: 'string' } }, observation: { type: 'string' }, pending: { type: 'array', items: { type: 'string' } },
         effectEvidence: { type: 'string' },
+        notes: { type: 'string', description: '可选，随结论留给下一位审读者的笔记。' },
         ruling: { type: 'string' }, revise: { type: 'array', items: { type: 'string' } },
         precedent: { type: 'string' },
         insist: { type: 'array', items: { type: 'string' } },
@@ -83,17 +87,23 @@ export function configureReader(ctx: Context, agent: Agent) {
 
 type ReaderNotes = { file: string; previous?: string }
 
-export function allowReaderNotes(ctx: Context, agent: Agent, notes?: ReaderNotes): () => void {
-  if (!notes) return () => {}
-  return ctx.get('sandboxPolicy')?.registerWritableRoot?.(agent.session, dirname(notes.file)) ?? (() => {})
+export function saveReaderNotes(ctx: Context, notes: ReaderNotes | undefined, text: string | undefined): void {
+  if (!notes || !text?.trim()) return
+  try {
+    const world = resolve(dirname(notes.file), '../..')
+    writeArtifact(localFile(world, notes.file), text, { exclusive: true })
+  } catch (error) {
+    if ((error as NodeJS.ErrnoException).code !== 'EEXIST')
+      ctx.logger.warn('gamebot: could not save reader notes: %s', String(error))
+  }
 }
 
 export const readerPaths = (world: string, scratch: string, context?: string, notes?: ReaderNotes) =>
   `快照 ${world} 只看不改，临时文件放自己的目录 ${scratch}。${context ? `背景 ${context}。` : ''}可直接搜索文件，或用 node "${join(SEED_DIR, 'checks/kit/cli.mjs')}" --help 看用法，运行时加 --world 并指向快照。` +
-  (notes ? `\n想留给作者或下次审读的笔记，可直接用文件工具写到 ${notes.file}，格式不限，也可以不写。${notes.previous ? `以前的笔记在 ${notes.previous}。` : ''}` : '')
+  (notes ? `\n可用 player_finish 的 notes 留笔记，宿主会保存到 ${notes.file}。${notes.previous ? `以前的笔记在 ${notes.previous}。` : ''}` : '')
 
 export async function runFreeReader(ctx: Context, request: ReaderTools & {
-  dir: string; world: string; prompt: string; context?: string; notes?: ReaderNotes; title: string; executor?: ToolExecutor
+  dir: string; world: string; prompt: string; context?: string; notes?: ReaderNotes; title: string; workspace: WorldWorkspace; executor?: ToolExecutor
   retain?(contact: ReaderContact): boolean
 }, defaultEffort: string, invoke: (turn: (model: PoolModel) => Promise<void>) => Promise<void>): Promise<void> {
   const { sessions, shutdown } = sessionsFor(ctx)
@@ -101,8 +111,9 @@ export async function runFreeReader(ctx: Context, request: ReaderTools & {
   const signal = AbortSignal.any([request.signal, shutdown.signal])
   const agentPreset = await requireSessionPreset(ctx, MEMBER_PRESET)
   await mkdir(scratch, { recursive: true })
+  // Host-side evidence checks still launch in the task's scratch directory.
   await grantReviewWorkspace(scratch, signal)
-  const workspace = await ctx.workspaceRegistry.create(scratch, request.title)
+  const { workspace } = request
   const id = newSessionId()
   let keep = false
   let closed = false
@@ -118,25 +129,29 @@ export async function runFreeReader(ctx: Context, request: ReaderTools & {
     if (closed) return
     closed = true
     await archive()
-    await ctx.workspaceRegistry.delete?.(workspace.id)
   }
   async function turn(handle: AgentHandle | undefined, agent: Agent, message: string, route: PoolModel, deadline: AbortSignal) {
+    readerRunner(ctx).assertReady()
     configureReader(ctx, agent)
     const undo = equipFreeReader(agent, { ...request, signal: deadline })
     const executor = request.executor && agent.ctx.tools.setExecutor(request.executor)
-    let notesPermission: (() => void) | undefined
+    let runnerError: Error | undefined
+    const offRunner = watchReaderRunner(ctx, agent, fault => {
+      runnerError = fault
+      agent.cancel({ kind: 'user' })
+    })
     const offTranscript = ctx.on('session/event', (session, event) => {
       if (String(session.header.id) !== String(id)) return
       const line = lineOf(event, false)
       if (line) transcript.push(show(line))
     })
     try {
-      notesPermission = allowReaderNotes(ctx, agent, request.notes)
       agent.model.select({ provider: route.provider, model: route.model, ...reasoning(route.effort ?? defaultEffort) })
       await playTurn(ctx, agent, message, deadline)
+      if (runnerError) throw runnerError
     } finally {
+      offRunner()
       offTranscript()
-      notesPermission?.()
       undo()
       executor?.()
       if (handle) await sessions.flushAndDispose(id, handle)
@@ -145,6 +160,7 @@ export async function runFreeReader(ctx: Context, request: ReaderTools & {
   }
   try {
     await sessions.inOrder(id, async () => {
+      readerRunner(ctx).assertReady()
       const handle = await sessions.create(workspace, { sessionId: id, meta: { agentPreset } }, signal, row => row)
       try { ctx.get('sessionTitle')?.rename(handle.agent.session, request.title) }
       catch (error) { ctx.logger.warn('gamebot: could not name review session: %s', String(error)) }
@@ -160,9 +176,9 @@ export async function runFreeReader(ctx: Context, request: ReaderTools & {
             else inbox.push(text)
             return
           }
-          await sessions.inOrder(id, async () => {
+          const deadline = AbortSignal.any([replySignal, shutdown.signal])
+          await readerRunner(ctx).run(deadline, probeReaderRunner(ctx, workspace.path), () => sessions.inOrder(id, async () => {
             if (closed || !selected) throw new Error('审读已结束')
-            const deadline = AbortSignal.any([replySignal, shutdown.signal])
             const restored = await sessions.resume(id, async () => agentPreset, deadline)
             sending = restored.agent
             try {
@@ -172,7 +188,7 @@ export async function runFreeReader(ctx: Context, request: ReaderTools & {
               sending = undefined
               if (restored.handle) await sessions.flushAndDispose(id, restored.handle)
             }
-          })
+          }))
         },
         close: () => sessions.inOrder(id, dispose),
       }

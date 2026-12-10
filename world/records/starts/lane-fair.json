@@ -1,0 +1,53 @@
+{
+  "seed": 1,
+  "actions": [
+    {
+      "choice": "go:loc:liudu_shallow"
+    },
+    {
+      "choice": "open:loc:liudu_shallow"
+    },
+    {
+      "choice": "sound_the_ford"
+    },
+    {
+      "choice": "wade",
+      "actualOutcome": "partial"
+    },
+    {
+      "choice": "go:loc:road_north"
+    },
+    {
+      "choice": "go:loc:caravan_camp"
+    },
+    {
+      "choice": "go:loc:stone_bridge"
+    },
+    {
+      "choice": "go:loc:silver_gate"
+    },
+    {
+      "choice": "go:loc:herb_market"
+    },
+    {
+      "choice": "go:loc:pawnshop"
+    },
+    {
+      "choice": "open:char:cui_sao"
+    },
+    {
+      "choice": "ask_why"
+    },
+    {
+      "choice": "ask_plane"
+    },
+    {
+      "choice": "press_broker",
+      "outcome": "success"
+    }
+  ],
+  "author": "a7",
+  "name": "当铺：替她讲价",
+  "why": "替崔嫂跟朝奉讲价，只当两枚，限期十五天。",
+  "expect": "刨子进了栅栏后头，拴着写日子的纸条；崔嫂拿两枚走了。"
+}

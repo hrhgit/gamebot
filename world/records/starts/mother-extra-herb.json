@@ -1,0 +1,96 @@
+{
+  "id": "mother-extra-herb",
+  "author": "a1",
+  "name": "跟人讲价多要来一把，拿去问她够不够",
+  "why": "证明 menu:sick_mother 的 ask_extra_herb（条件：extra_herb，也就是跟药摊讲价讲成 partial 档多给的那一把）能走通：她说「够了。这一把能喝两回」，把纸包折了一道压在孩子身下，说「喝一回，退一点；再喝一回——看命」。这一项从没有起点走过，而它是「多给的那一把」被交到那个母亲手里之后的回答。本起点接在 market-haggle-herb 的前 25 步之后（完整动作仍写齐）。",
+  "seed": 1,
+  "expect": "位置 loc:herb_market；正文里有「这一把能喝两回」「压在孩子身下」「喝一回，退一点」「看命」。",
+  "actions": [
+    {
+      "choice": "go:loc:liudu_ferry"
+    },
+    {
+      "choice": "open:char:grimm"
+    },
+    {
+      "choice": "coin"
+    },
+    {
+      "choice": "talk"
+    },
+    {
+      "choice": "ask_price"
+    },
+    {
+      "choice": "back"
+    },
+    {
+      "choice": "back"
+    },
+    {
+      "choice": "go:loc:liudu_forge"
+    },
+    {
+      "choice": "open:char:alma"
+    },
+    {
+      "choice": "pull_bellows"
+    },
+    {
+      "choice": "back"
+    },
+    {
+      "choice": "go:loc:liudu_ferry"
+    },
+    {
+      "choice": "open:char:grimm"
+    },
+    {
+      "choice": "hoop"
+    },
+    {
+      "choice": "cross"
+    },
+    {
+      "choice": "go:loc:road_north"
+    },
+    {
+      "choice": "go:loc:caravan_camp"
+    },
+    {
+      "choice": "go:loc:stone_bridge"
+    },
+    {
+      "choice": "go:loc:silver_gate"
+    },
+    {
+      "choice": "go:loc:herb_market"
+    },
+    {
+      "choice": "open:char:cassian"
+    },
+    {
+      "choice": "stop_him",
+      "outcome": "partial"
+    },
+    {
+      "choice": "back"
+    },
+    {
+      "choice": "open:item:herb_stall"
+    },
+    {
+      "choice": "haggle_herb",
+      "outcome": "partial"
+    },
+    {
+      "choice": "back"
+    },
+    {
+      "choice": "open:char:sick_mother"
+    },
+    {
+      "choice": "ask_extra_herb"
+    }
+  ]
+}

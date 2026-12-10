@@ -6,6 +6,7 @@ import type { Agent } from '@deepseek-ai/dsh-agent'
 import type { BranchDestination } from '../team/types.ts'
 import type { Team } from '../team/team.ts'
 import { TOOL_TEXT } from '../team/prompts.ts'
+import { longTaskHint } from '../team/task_results.ts'
 import { isBranchResponse } from '../team/branch_review.ts'
 import type { BranchResponses } from '../team/types.ts'
 import { agentPresetOf, MEMBER_PRESET } from './session_preset.ts'
@@ -16,11 +17,31 @@ export interface MemberTools {
   team: Team
 }
 
+const longWait = '长时间等待时，给 run_code 传 timeoutMs: 7200000。'
+
 export const memberTools = [
   sessionTool('member', {
     name: 'team_check', description: '在工作目录的沙箱运行基础检查和 checks/ 里的成员检查，返回结果摘要。',
     parameters: {},
     execute: ({ id, team }, _args, exec) => team.checkForMember(id, exec.signal),
+  }),
+  sessionTool('member', {
+    name: 'team_replay_branches', description: '重放已通过支线并等待结果。' + longWait + longTaskHint('replay'),
+    parameters: {}, execute: ({ id, team }, _args, exec) => team.replayForMember(id, exec.signal),
+  }),
+  sessionTool('member', {
+    name: 'team_review', description: '发起整体试玩并等待报告。' + longWait + longTaskHint('review'),
+    parameters: {}, execute: ({ id, team }, _args, exec) => team.reviewForMember(id, exec.signal),
+  }),
+  sessionTool('member', {
+    name: 'team_task_result', description: '取回本会话发起的任务。任务仍在运行时接着等。' + longWait,
+    parameters: { kind: { type: 'string', required: true, description: 'playtest、review 或 replay。' } },
+    execute: ({ id, team }, { kind }, exec) => team.taskResultFor(id, kind, exec.signal),
+  }),
+  sessionTool('member', {
+    name: 'team_branch_result', description: '按支线编号查验收结论，自己的验收尚在运行时可接着等。' + longWait,
+    parameters: { branchId: { type: 'string', required: true } },
+    execute: ({ id, team }, { branchId }, exec) => team.branchResultFor(id, branchId, exec.signal),
   }),
   sessionTool('member', {
     name: 'team_links', description: '按大纲块编号查看相连的块、负责人和读写缺口。改块之前先查。',
@@ -51,9 +72,9 @@ export const memberTools = [
     parameters: {}, execute: ({ id, team }) => team.resumeAuthor(id),
   }),
   sessionTool('member', {
-    name: 'team_dispute', description: 'open 用 to 和 topic（目标块编号）登记，送达后计时。reply 回应，rule 用 id 送裁定。各写自己的说法，team_tell 不开计时。',
+    name: 'team_dispute', description: 'open 登记，reply 回应，rule 送裁定，status 查原因和结果。支线审读者已离开时，rule 可用支线 id 和硬伤 topic 送单条裁定。',
     parameters: { action: { type: 'string', required: true }, id: { type: 'string' }, to: { type: 'string' },
-      topic: { type: 'string' }, text: { type: 'string', required: true }, agreed: { type: 'boolean' } },
+      topic: { type: 'string' }, text: { type: 'string' }, agreed: { type: 'boolean' } },
     execute: ({ id, team }, args) => team.dispute(id, args),
   }),
   sessionTool('member', {
@@ -62,16 +83,16 @@ export const memberTools = [
     execute: ({ team }, { prompt, samples }, exec) => team.player(prompt, samples, exec.signal),
   }),
   sessionTool('member', {
-    name: 'team_playtest', description: TOOL_TEXT.playtest,
+    name: 'team_playtest', description: TOOL_TEXT.playtest + longWait + longTaskHint('playtest'),
     parameters: {
       focus: { type: 'string', description: TOOL_TEXT.playtestFocus },
       players: { type: 'number', description: TOOL_TEXT.playtestPlayers },
       startId: { type: 'string', description: '可选，登记起点编号。' },
     },
-    execute: ({ id, team }, { focus, players, startId }) => team.playtest(id, focus, players, startId),
+    execute: ({ id, team }, { focus, players, startId }, exec) => team.playtestAndWait(id, focus, players, startId, exec.signal),
   }),
   sessionTool('member', {
-    name: 'team_submit_branch', description: TOOL_TEXT.submitBranch,
+    name: 'team_submit_branch', description: TOOL_TEXT.submitBranch + longWait + '等待中断后用 team_branch_result 查验收。',
     parameters: {
       branchId: { type: 'string', description: TOOL_TEXT.branchId },
       title: { type: 'string', required: true, description: TOOL_TEXT.branchTitle },
@@ -97,7 +118,7 @@ export const memberTools = [
           return 'responses 须为硬伤编号到 {text,startId?,dispute?} 的 JSON 对象。'
         }
       }
-      return team.submitBranch(id, { ...args, responses, destination: args.destination as BranchDestination }, exec.signal)
+      return team.submitBranchAndWait(id, { ...args, responses, destination: args.destination as BranchDestination }, exec.signal)
     },
   }),
   sessionTool('member', {

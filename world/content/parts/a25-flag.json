@@ -1,0 +1,784 @@
+{
+  "owner": "a25",
+  "entities": [
+    {
+      "id": "item:flagpole",
+      "name": "村口那根空旗杆",
+      "at": "loc:liudu_gate",
+      "menu": "menu:a25_pole",
+      "openLabel": "看村口那根空旗杆",
+      "block": "branch:flag"
+    },
+    {
+      "id": "item:royal_banner",
+      "name": "祭坛后头那卷东西",
+      "at": "loc:liudu_chapel",
+      "menu": "menu:a25_banner",
+      "openLabel": "看祭坛后头那卷东西",
+      "block": "branch:flag",
+      "shown_when": {
+        "and": [
+          {
+            "knows": "flag_rope",
+            "kind": "thing"
+          },
+          {
+            "not": {
+              "fact": "banner_taken"
+            }
+          }
+        ]
+      }
+    }
+  ],
+  "menus": [
+    {
+      "id": "menu:a25_pole",
+      "block": "branch:flag",
+      "options": [
+        {
+          "id": "a25_pole_look",
+          "label": "看这根杆子",
+          "shown_when": {
+            "not": {
+              "knows": "flag_pole_seen",
+              "kind": "thing"
+            }
+          },
+          "changes": [
+            {
+              "learn": "flag_pole_seen",
+              "kind": "thing"
+            }
+          ],
+          "text": "旗杆是黑的，比一个高个子还高出一头，底下的三块石头被雨泡得发深。杆上一面旗也没有。手摸上去，木头是潮的，手指移开，留下一道浅印，一会儿就淡了。"
+        },
+        {
+          "id": "a25_pole_rope",
+          "label": "看杆子上那两道痕",
+          "shown_when": {
+            "and": [
+              {
+                "not": {
+                  "knows": "flag_rope",
+                  "kind": "thing"
+                }
+              },
+              {
+                "not": {
+                  "fact": "flag_decayed"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "learn": "flag_rope",
+              "kind": "thing"
+            }
+          ],
+          "text": "杆子上有两道勒出来的痕。上头那道深，沟里积着黑，是很多年的。下头那道新，木头还是白的，比上头那道低了将近一掌。\n绳子还系在杆子最下面，绳头是断的，断口斜着削过去。不是解开的。"
+        },
+        {
+          "id": "a25_pole_rope_late",
+          "label": "看杆子上那两道痕",
+          "shown_when": {
+            "and": [
+              {
+                "not": {
+                  "knows": "flag_rope",
+                  "kind": "thing"
+                }
+              },
+              {
+                "fact": "flag_decayed"
+              }
+            ]
+          },
+          "changes": [
+            {
+              "learn": "flag_rope",
+              "kind": "thing"
+            }
+          ],
+          "text": "杆子上有两道勒出来的痕。上头那道深，沟里积着黑。下头那道让雨泡白了，木头原来的颜色已经看不出来，只比周围浅一点。\n绳子还系在杆子最下面，绳头是断的，断口斜着削过去，已经毛了边。"
+        },
+        {
+          "id": "a25_pole_base",
+          "label": "看杆子底下那三块石头",
+          "shown_when": {
+            "not": {
+              "knows": "flag_wax",
+              "kind": "thing"
+            }
+          },
+          "changes": [
+            {
+              "learn": "flag_wax",
+              "kind": "thing"
+            }
+          ],
+          "text": "三块石头压着杆脚，缝里塞着半截蜡。蜡是白的，边上化过一小片，粘在石头上，抠不下来。蜡上有一个指头按下去的印子。"
+        },
+        {
+          "id": "a25_pole_stand_hoisted",
+          "label": "在杆子底下站一会儿",
+          "shown_when": {
+            "and": [
+              {
+                "fact": "flag_hoisted"
+              },
+              {
+                "not": {
+                  "fact": "rain_stopped"
+                }
+              }
+            ]
+          },
+          "text": "你站在杆子底下。旗在头顶上，边角拍着杆子，一下，隔一会儿，又一下。雨从旗面上斜着漏下来，落进领子里。"
+        },
+        {
+          "id": "a25_pole_stand_hoisted_rain",
+          "label": "在杆子底下站一会儿",
+          "shown_when": {
+            "and": [
+              {
+                "fact": "flag_hoisted"
+              },
+              {
+                "fact": "rain_stopped"
+              }
+            ]
+          },
+          "text": "你站在杆子底下。旗垂着，边角偶尔翻一下，没有声音；晒过一阵的布有点硬。巷子里有人在说话，听不清说什么，说两句就停了。"
+        },
+        {
+          "id": "a25_pole_stand_rumor",
+          "label": "在杆子底下站一会儿",
+          "shown_when": {
+            "and": [
+              {
+                "fact": "flag_rumor"
+              },
+              {
+                "not": {
+                  "fact": "flag_hoisted"
+                }
+              }
+            ]
+          },
+          "text": "你站在杆子底下。杆子底下踩出一小块平地，泥被踩实了。上面的鞋印来了又去，有几个是并排站着留下的，不是往一个方向走的。"
+        },
+        {
+          "id": "a25_pole_stand_decayed",
+          "label": "在杆子底下站一会儿",
+          "shown_when": {
+            "and": [
+              {
+                "fact": "flag_decayed"
+              },
+              {
+                "not": {
+                  "fact": "flag_hoisted"
+                }
+              },
+              {
+                "not": {
+                  "fact": "flag_rumor"
+                }
+              }
+            ]
+          },
+          "text": "你站在杆子底下。两道痕现在颜色一样，雨从杆子上淌下来，到手边就断了。四周没有人，巷子里有谁在挪一只桶，挪一下，停一下。"
+        },
+        {
+          "id": "a25_pole_stand",
+          "label": "在杆子底下站一会儿",
+          "shown_when": {
+            "and": [
+              {
+                "not": {
+                  "fact": "flag_decayed"
+                }
+              },
+              {
+                "not": {
+                  "fact": "flag_hoisted"
+                }
+              },
+              {
+                "not": {
+                  "fact": "flag_rumor"
+                }
+              },
+              {
+                "not": {
+                  "fact": "rain_stopped"
+                }
+              }
+            ]
+          },
+          "text": "你站在杆子底下。雨落在石头上，声音很碎。杆子投下来的影子很淡，从你的鞋尖上斜过去。"
+        },
+        {
+          "id": "a25_pole_rain",
+          "label": "雨停以后再看这根杆子",
+          "shown_when": {
+            "and": [
+              {
+                "fact": "rain_stopped"
+              },
+              {
+                "not": {
+                  "fact": "flag_hoisted"
+                }
+              },
+              {
+                "not": {
+                  "knows": "pole_rain_seen",
+                  "kind": "thing"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "learn": "pole_rain_seen",
+              "kind": "thing"
+            }
+          ],
+          "text": "雨停了。杆子上那层黑晒出一点原来的颜色；摸上去是干的，指头上一层灰。石头缝里那截蜡晒软过又硬了，边上化成一个小坑。绳子还系在最下面，干硬，弯成一个不会再松开的形状。"
+        },
+        {
+          "id": "a25_pole_stand_rain",
+          "label": "在杆子底下站一会儿",
+          "shown_when": {
+            "and": [
+              {
+                "fact": "rain_stopped"
+              },
+              {
+                "not": {
+                  "fact": "flag_hoisted"
+                }
+              },
+              {
+                "not": {
+                  "fact": "flag_rumor"
+                }
+              },
+              {
+                "not": {
+                  "fact": "flag_decayed"
+                }
+              }
+            ]
+          },
+          "text": "你站在杆子底下。没有雨声了，别的声音忽然多起来：不知哪家在劈柴，一下，隔很久，又一下。杆子的影子这回看得清，从你脚边一直拉到墙根。"
+        },
+        {
+          "id": "a25_pole_rain_hoisted",
+          "label": "雨停以后再看挂上去的旗",
+          "shown_when": {
+            "and": [
+              {
+                "fact": "rain_stopped"
+              },
+              {
+                "fact": "flag_hoisted"
+              },
+              {
+                "not": {
+                  "knows": "pole_rain_hoisted_seen",
+                  "kind": "thing"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "learn": "pole_rain_hoisted_seen",
+              "kind": "thing"
+            }
+          ],
+          "text": "雨停了。旗垂着，干了一半，另一半贴在杆子上，风来才翻一下。杆子底下那截绳头松了，一圈一圈耷拉下来，晒得发白。石头缝里那截蜡晒软过又硬了，边上化成一个小坑。"
+        },
+        {
+          "id": "a25_pole_hoist",
+          "label": "把旗重新挂上杆子",
+          "needs": {
+            "has": "item:royal_banner"
+          },
+          "reason": "旗还在祭坛后头，你没有带在身上。",
+          "shown_when": {
+            "and": [
+              {
+                "or": [
+                  {
+                    "fact": "banner_taken"
+                  },
+                  {
+                    "fact": "banner_unwrapped"
+                  }
+                ]
+              },
+              {
+                "not": {
+                  "fact": "flag_hoisted"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "now": "flag_hoisted"
+            },
+            {
+              "give": "item:royal_banner",
+              "to": null
+            }
+          ],
+          "text": "你把绳子从杆子底下解下来，穿回上头那道旧痕里。绳短了一截，只够到这儿。旗升上去，垂着，旗面上那两处霉在雨里发黑。风从巷口过来，旗角拍在杆子上——一声，隔一会儿，又一声。"
+        },
+        {
+          "id": "a25_pole_after_hoist",
+          "label": "再看一眼挂上去的旗",
+          "shown_when": {
+            "fact": "flag_hoisted"
+          },
+          "text": "旗垂着，不动。雨下在旗面上，颜色深一块浅一块。杆子底下那道新的痕被旗挡在里面，看不见了。"
+        }
+      ]
+    },
+    {
+      "id": "menu:a25_banner",
+      "block": "branch:flag",
+      "options": [
+        {
+          "id": "a25_banner_look",
+          "label": "看那卷东西外面裹的布",
+          "shown_when": {
+            "not": {
+              "knows": "banner_wrapped",
+              "kind": "thing"
+            }
+          },
+          "changes": [
+            {
+              "learn": "banner_wrapped",
+              "kind": "thing"
+            }
+          ],
+          "text": "靠墙立着一卷东西，外头裹着白布。布洗得起了毛，一边缝过又拆开，线脚还在——是法衣上下摆裁下来的一块。布角上沾着蜡。"
+        },
+        {
+          "id": "a25_banner_unwrap",
+          "label": "把布解开",
+          "shown_when": {
+            "not": {
+              "fact": "banner_unwrapped"
+            }
+          },
+          "changes": [
+            {
+              "now": "banner_unwrapped"
+            }
+          ],
+          "text": "你把布解开。里头是旗，叠得很齐。旗面是深色的，看不出原来是什么颜色；中间绣的东西被霉吃掉一半，只认得出两只交叉的角。绳子还穿在旗杆套上，穿出去的那一头是断的，断口斜着——和杆子底下那截对得上。"
+        },
+        {
+          "id": "a25_banner_take",
+          "label": "把旗卷起来带走",
+          "shown_when": {
+            "and": [
+              {
+                "fact": "banner_unwrapped"
+              },
+              {
+                "not": {
+                  "fact": "banner_taken"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "give": "item:royal_banner",
+              "to": "player"
+            },
+            {
+              "now": "banner_taken"
+            }
+          ],
+          "text": "你把旗连同绳子卷起来，塞进怀里。布留在墙根——那块布是该留在这儿的。"
+        },
+        {
+          "id": "a25_banner_leave",
+          "label": "把布重新裹上，立回墙根",
+          "shown_when": {
+            "and": [
+              {
+                "fact": "banner_unwrapped"
+              },
+              {
+                "not": {
+                  "fact": "banner_taken"
+                }
+              },
+              {
+                "not": {
+                  "fact": "banner_left"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "now": "banner_left"
+            }
+          ],
+          "text": "你把布重新裹回去，绳子绕了两圈，立回墙根。布角上那块蜡印正好朝外。"
+        }
+      ]
+    },
+    {
+      "id": "menu:a25_bran_flag",
+      "block": "branch:flag",
+      "options": [
+        {
+          "id": "a25_flag_who",
+          "label": "问他：村口那根旗杆上的旗，是谁摘的？",
+          "shown_when": {
+            "and": [
+              {
+                "not": {
+                  "fact": "flag_asked"
+                }
+              },
+              {
+                "not": {
+                  "fact": "flag_confessed"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "now": "flag_asked"
+            }
+          ],
+          "text": "他没有马上答，念珠在指间过了一颗，又过了一颗。「不知道。」他说，「那天晚上有人在岔口站过。你要是能告诉我是谁，我就把摘旗那一晚说给你听。」\n他把念珠绕回手腕上，「别去问村里人。他们不知道，比知道好。」"
+        },
+        {
+          "id": "a25_flag_again",
+          "label": "跟他说：杆子上那道新痕，比旧的低了快一掌",
+          "shown_when": {
+            "and": [
+              {
+                "fact": "flag_asked"
+              },
+              {
+                "not": {
+                  "fact": "flag_confessed"
+                }
+              },
+              {
+                "not": {
+                  "fact": "flag_rumor"
+                }
+              }
+            ]
+          },
+          "text": "「低了一掌。」他重复了一遍，没有抬头，「那是个背驼的人摘的。」\n他把念珠收进袖子里，「你要是去看过该看的地方，就来告诉我。」",
+          "changes": [
+            {
+              "now": "flag_nudged"
+            }
+          ]
+        },
+        {
+          "id": "a25_flag_again2",
+          "label": "跟他说：那道痕我量过，是低了一掌",
+          "shown_when": {
+            "and": [
+              {
+                "fact": "flag_nudged"
+              },
+              {
+                "not": {
+                  "fact": "flag_confessed"
+                }
+              },
+              {
+                "not": {
+                  "fact": "flag_rumor"
+                }
+              }
+            ]
+          },
+          "text": "「一掌。」他说，眼睛没有抬，「那就不必再问我了。去看你还没看过的地方。」他把念珠在指间过了一颗，「布料、蜡、绳子上的断口，都在该在的地方。」"
+        },
+        {
+          "id": "a25_flag_show",
+          "label": "告诉他：祭坛后头那卷东西，是法衣裹的",
+          "shown_when": {
+            "and": [
+              {
+                "fact": "banner_unwrapped"
+              },
+              {
+                "not": {
+                  "fact": "flag_confessed"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "now": "flag_confessed"
+            },
+            {
+              "add": "trust",
+              "of": "char:bran",
+              "by": 1
+            }
+          ],
+          "text": "他看了很久，才伸手把布角掀开一点，又放下。\n「是我。」他说，「王睡着的这些天，这面旗还挂在村口，路过的人抬头一看，还当这儿有人管。可这儿没人管了。一个叫不醒的王，一面照旧挂着的旗——这是骗人。我骗了二十一年，不想再替这件事挂一面旗。」\n他把手放回念珠上，「你要想问摘旗那一晚，现在问。」"
+        },
+        {
+          "id": "a25_flag_night",
+          "label": "问他：摘旗那天晚上，你一个人在岔口站了多久",
+          "shown_when": {
+            "and": [
+              {
+                "fact": "flag_confessed"
+              },
+              {
+                "not": {
+                  "fact": "flag_rumor"
+                }
+              },
+              {
+                "not": {
+                  "knows": "bran_flag_night",
+                  "kind": "thing"
+                }
+              },
+              {
+                "not": {
+                  "knows": "kings_sleep",
+                  "kind": "thing"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "learn": "bran_flag_night",
+              "kind": "thing"
+            }
+          ],
+          "text": "「站到雨把袖子灌满。」他说，「旗卷起来不沉，压在胳膊上，走几步就想停下来歇一歇，又没停。」\n「进了礼拜堂，我把鞋脱在门外。那面旗在祭坛上搁了一夜，第二天我用下摆把它裹起来，塞到墙根。」\n他把念珠在手里转了一圈，「你问的不是这个。我也知道，你问的不是这个。那一夜我不说。」"
+        },
+        {
+          "id": "a25_flag_tell_village",
+          "label": "告诉他：这件事我要说给村里人听",
+          "shown_when": {
+            "and": [
+              {
+                "fact": "flag_confessed"
+              },
+              {
+                "not": {
+                  "fact": "flag_rumor"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "now": "flag_rumor"
+            },
+            {
+              "add": "trust",
+              "of": "char:bran",
+              "by": -2
+            }
+          ],
+          "text": "他没有拦。「你去说吧。」他说，「说了，这间屋子就没人来了。那也对——一个人替全村瞒着事，本来就该没人来。」\n他把念珠取下来，放在祭坛上，没有再看它。"
+        },
+        {
+          "id": "a25_flag_after_rumor",
+          "label": "看他跪在祭坛前面",
+          "shown_when": {
+            "fact": "flag_rumor"
+          },
+          "text": "他背对着门跪着，肩膀一上一下。听见你进来，他没有回头。念珠搭在祭坛边上，没有动。"
+        },
+        {
+          "id": "a25_flag_after_night",
+          "label": "问他：那一夜你真的一句都不说",
+          "shown_when": {
+            "and": [
+              {
+                "fact": "flag_confessed"
+              },
+              {
+                "not": {
+                  "fact": "flag_rumor"
+                }
+              },
+              {
+                "knows": "bran_flag_night",
+                "kind": "thing"
+              }
+            ]
+          },
+          "text": "「不说了。」他说，「说出去就得有人去办。办这事的人得自己走到湖边去，不能是我在雨里告诉他该往哪儿走。」\n他低头看自己的手，「你要是哪天走到那块石头跟前，回来告诉我一声。我等这句话，比等别的都久。」"
+        }
+      ]
+    }
+  ],
+  "events": [
+    {
+      "id": "a25_flag_weathers",
+      "character": "player",
+      "at": 44,
+      "block": "branch:flag",
+      "if": {
+        "and": [
+          {
+            "not": {
+              "fact": "flag_decayed"
+            }
+          },
+          {
+            "not": {
+              "fact": "flag_confessed"
+            }
+          },
+          {
+            "not": {
+              "fact": "flag_hoisted"
+            }
+          },
+          {
+            "not": {
+              "fact": "flag_rumor"
+            }
+          }
+        ]
+      },
+      "then": [
+        {
+          "now": "flag_decayed"
+        }
+      ],
+      "text_at": "loc:liudu_gate",
+      "text": "雨把杆子上那道新痕泡白了。两道痕现在一个颜色，分不出哪道是这一年的。"
+    },
+    {
+      "id": "a25_bran_looks_out",
+      "character": "char:bran",
+      "at": 70,
+      "block": "branch:flag",
+      "if": {
+        "and": [
+          {
+            "fact": "flag_confessed"
+          },
+          {
+            "not": {
+              "fact": "flag_hoisted"
+            }
+          },
+          {
+            "not": {
+              "fact": "flag_rumor"
+            }
+          },
+          {
+            "not": {
+              "fact": "bran_seen_at_door"
+            }
+          },
+          {
+            "present": "player",
+            "at": "loc:liudu_chapel"
+          }
+        ]
+      },
+      "then": [
+        {
+          "now": "bran_seen_at_door"
+        }
+      ],
+      "text_at": "loc:liudu_chapel",
+      "text": "布兰站起来，走到门口，朝村口那边看了一会儿。雨从屋檐上滴下来，他没有伸手去接。过了一会儿他回来坐下，把念珠重新绕在手腕上。"
+    },
+    {
+      "id": "a25_bran_at_door_from_gate",
+      "character": "char:bran",
+      "at": 70,
+      "block": "branch:flag",
+      "if": {
+        "and": [
+          {
+            "fact": "flag_confessed"
+          },
+          {
+            "not": {
+              "fact": "flag_hoisted"
+            }
+          },
+          {
+            "not": {
+              "fact": "flag_rumor"
+            }
+          },
+          {
+            "not": {
+              "fact": "bran_seen_at_door"
+            }
+          },
+          {
+            "present": "player",
+            "at": "loc:liudu_gate"
+          }
+        ]
+      },
+      "then": [
+        {
+          "now": "bran_seen_at_door"
+        }
+      ],
+      "text_at": "loc:liudu_gate",
+      "text": "小礼拜堂那个方向的门口站着一个人。看不清脸，只看得出背是驼的。他站在门槛外头，朝村口这边看了一会儿，然后进去了，门没有关严，留着一道缝。"
+    }
+  ],
+  "blocks": [
+    {
+      "id": "branch:flag",
+      "kind": "branch",
+      "title": "村口那根空旗杆",
+      "closures": [
+        {
+          "id": "flag_confessed",
+          "fact": "flag_confessed"
+        },
+        {
+          "id": "flag_hoisted",
+          "fact": "flag_hoisted"
+        },
+        {
+          "id": "flag_rumor",
+          "fact": "flag_rumor"
+        },
+        {
+          "id": "flag_decayed",
+          "fact": "flag_decayed"
+        }
+      ]
+    }
+  ]
+}

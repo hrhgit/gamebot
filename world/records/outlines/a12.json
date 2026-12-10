@@ -1,0 +1,112 @@
+{
+  "blocks": [
+    {
+      "id": "branch:morga_hanging",
+      "kind": "branch",
+      "owner": "a12",
+      "title": "门梁上的那串东西：换过的，不还",
+      "bones": {
+        "start": "巫婆屋门梁上横着一根旧绳子，串着骨头和铜片；屋里的绿烟是绿的、贴着地皮走。莫尔佳在门口剥豆子，收了东西就不还。",
+        "turn": "她只肯说一句：挂上去的都是换过的、换的人多了；烟认东西不认人。肯押东西的人才换得到——压一枚铜板，烟往左倒，她从绳子上解下一片骨；空着手站着的，她什么也不给，从此换一种说法。",
+        "ends": [
+          {
+            "choice": "把一枚铜板压在门梁底下",
+            "result": "hanging_chip_taken：换到一小片骨（item:morga_chip），她记住「搁过东西的人」，老呱看见骨片会说「解下来的，泥就不唱它了」，图恩认得出「沼泽那边的」。"
+          },
+          {
+            "choice": "空着手站在门梁底下",
+            "result": "hanging_empty：一样也没换到；之后问绿烟，她只说「烟不是给你看的」，押铜板那一项永久收起。"
+          }
+        ]
+      },
+      "progress": "b30 已通过（pass:true，不重交）。content/parts/a12-morga.json：item:morga_bones + menu:morga_hanging（11 项）+ 三条每拍规则；a2 的 menu:morga 没动。checks/a12-morga.mjs 现 33 次断言全过（32 次 ok + 自锚）；登记起点 4 条全通。清单与历史见 records/notes/a12-marsh-two.md。",
+      "missing": "门里面没进过（a2 有意留白）；绿烟和门梁上骨头的真正来处我没答——她只说「换的人多了」；她和守湖人互憎只到「湖那边有个人，九年了，一样东西也没往我这儿挂过」这一句，静湖那一侧一个字没写、一条路没挂。",
+      "links": [
+        {
+          "type": "属于",
+          "to": "loc:witch_hut"
+        },
+        {
+          "type": "引出",
+          "to": "char:frog"
+        },
+        {
+          "type": "引出",
+          "to": "char:tun"
+        },
+        {
+          "type": "需要",
+          "to": "char:morga"
+        }
+      ]
+    },
+    {
+      "id": "branch:wreck_hold",
+      "kind": "branch",
+      "owner": "a12",
+      "title": "沉船的舱底：一只铜舀子",
+      "bones": {
+        "start": "沼泽里横着半条船，船板是新的、钉子还没锈；舱口挂灯的空钩子上磨掉过一圈锈。舱里有水声，一下，停一下，又一下。",
+        "turn": "下到舱里，水到小腿；蹲下去在舱底的细沙里摸，摸出一只铜舀子——斗沿磨薄，柄上的布缠得紧，布是干的。带走，水声就不再一下一下、变成一直响；放回去，它接着一下一下。",
+        "ends": [
+          {
+            "choice": "把铜舀子带上岸",
+            "result": "wreck_taken：item:brass_bailer 进玩家背包；舱里的水声变成一直响、没有停顿。以后还能自己放回舱底（写 wreck_bailer_home，收场事实仍成立）。"
+          },
+          {
+            "choice": "把它放回舱底的水里",
+            "result": "wreck_left：什么也没拿走；水声照旧一下一下——玩家知道了那是什么在响，不知道是谁。"
+          }
+        ]
+      },
+      "progress": "b31 已通过（pass:true，不重交）。content/parts/a12-wreck.json：item:wreck_hold + menu:wreck_hold（13 项）；读 a2 的 lamp_taken 分两版，那条外部键有断言看着。checks/a12-wreck.mjs 现 34 次断言全过；登记起点 3 条全通。清单与历史见 records/notes/a12-marsh-two.md。",
+      "missing": "谁在舀、船是谁的、那盏灯是谁挂的，一个字不答——也是检查里那条留白守卫盯的东西。铜舀子要不要让老塞认一句，得 a2 自己写他的菜单（事实键 wreck_taken / wreck_bailer_home 已给他）。",
+      "links": [
+        {
+          "type": "属于",
+          "to": "loc:wreck"
+        },
+        {
+          "type": "需要",
+          "to": "branch:lost"
+        }
+      ]
+    },
+    {
+      "id": "branch:barrow_whistle",
+      "kind": "branch",
+      "owner": "a12",
+      "title": "荒丘上那截骨哨：吹与不吹",
+      "bones": {
+        "start": "荒丘·乱葬的土堆边上插着一小截骨头，露出来两指宽，颜色和土差不了多少。",
+        "turn": "拨开土才看出它一头削平、中间钻了孔，孔边磨得发亮——是被人吹过很多回的。可以拔出来吹，也可以不拔、就着插着的地方吹；两种响声不一样。",
+        "ends": [
+          {
+            "choice": "拔出来，对着孔吹，再吹一次",
+            "result": "whistle_quiet：第一声窄得半路就断；再吹什么也没有——孔是通的，土从另一头掉出去。像是它把该应的都应完了，你来早了或者正好。（whistle_blown 是这条路的过程事实，不是收场）"
+          },
+          {
+            "choice": "不拔，就着插着的地方吹，蹲着吹到它不应",
+            "result": "whistle_quiet_ground：土吃掉下半截声音，像土里翻了个身；再吹就不应了，土是土的动静，草是草的动静。骨哨始终没离开土。（whistle_blown_in_ground 是过程事实）"
+          }
+        ]
+      },
+      "progress": "**b50 已完工，材料就绪，等宿主快照修复后提交（不重投）**。content/parts/a12-whistle.json：item:barrow_whistle + menu:barrow_whistle（11 项）+ 2 个收场（whistle_quiet / whistle_quiet_ground）；whistle_blown / whistle_blown_in_ground 是过程事实，不进 closures。checks/a12-whistle.mjs 29 次断言全过、17 条路线；proofId 钉为 whistle-quiet；自锚 616=616 余量 0。登记起点 5 条全通（whistle-hold 入口型、blown/ground 过程型、quiet/quiet-ground 证明型）。A 层空门已堵（stand_again 一次性 + stand_still 常驻 changes:[]），读路自检已加，两处都负控过。提交参数：startId=whistle-hold、proofId=whistle-quiet、blockId=branch:barrow_whistle。谁在吹、吹给谁——一个字不答。",
+      "missing": "谁在吹、吹给谁听——一个字不答（待定.md 明写的留白）。「他听见了」这件事归 a2：他将来要写，读我的 whistle_blown / whistle_blown_in_ground / whistle_quiet，不写进我的正文。\n\n【这 5 个 item 不建块的理由】a12-morga 2 个（morga_bones / morga_chip）、a12-wreck 2 个（wreck_hold / brass_bailer）、a12-whistle 1 个（barrow_whistle）——它们是'场面上的一件东西'，不是'有自己想法的人或一条线'；各自的说法都在它们所在的 place 那一段里，所以按 entities 列清单即可，不各自建大纲块。\n\n【跨家共用的合同】item:morga_chip 现在被 a7 两处「交出去」（a7-lane 押给朝奉、a7-market 卖给罗普），item:brass_bailer 被 a7-market 卖给罗普；我这边的两处 give 是「押铜板换到」和「从舱底带走」，之后玩家手上那件就归玩家，谁收走都是别人在自己菜单里写的。如果谁要让玩家能把它们再要回来，先告诉我，我这边不另加给回的路。\n\n【收场与过程事实的分档】收场 2 个：whistle_quiet / whistle_quiet_ground。过程事实 2 个（不进 closures）：whistle_blown / whistle_blown_in_ground——「再吹一次」是同一件事的第二步，不是另一条路，所以它和第一声不能各算一个收场。标记 4 个（不进 closures）：whistle_seen / whistle_taken / whistle_back / whistle_listened。这 8 个事实现在都没有外部读者——**这是有意的**：a2 说过「他听见了」归他写，我这侧只提供键。\n\n【可达性的分类（a9/maintainer 那格）】我这 8 个 whistle_* 事实全部属于第①类——**我登记的起点现在就实走得到**，不是「按条件能凑齐」那种推断：whistle_blown 由 whistle-blown.json 证、whistle_blown_in_ground 由 whistle-ground.json 证、whistle_quiet 由 whistle-quiet.json 证、whistle_quiet_ground 由 whistle-quiet-ground.json 证（四条都逐 action 走过、末态含该事实）。其余四个是标记（seen / taken / back / listened），同一条路上顺带成立。**外部读者目前 0**——那是有意的：a2 说「他听见了」归他写，我只提供键，所以这一格不属于「别人读不到」，属于「还没轮到他写」。",
+      "links": [
+        {
+          "type": "属于",
+          "to": "branch:barrow"
+        },
+        {
+          "type": "需要",
+          "to": "char:hake"
+        }
+      ]
+    }
+  ],
+  "next": [
+    "这两块都不再扩写：门梁只到「换与不换」，舱底只到「一只铜舀子」。",
+    "老塞／格里姆／罗普要再提这两样东西，由他们自己的菜单写；我提供键。"
+  ]
+}

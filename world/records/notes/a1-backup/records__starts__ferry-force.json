@@ -1,0 +1,19 @@
+{
+  "seed": 1,
+  "actions": [
+    {
+      "choice": "go:loc:liudu_ferry"
+    },
+    {
+      "choice": "open:char:grimm"
+    },
+    {
+      "choice": "force",
+      "outcome": "failure"
+    }
+  ],
+  "author": "a1",
+  "name": "夺桨失手",
+  "why": "核实收场三：硬抢桨，桨断船走，人还留在岸上，渡口停摆。 ｜ 这条证的是：点了「夺桨自己撑」以后，人过了河、桨到了手上。",
+  "expect": "玩家还在栈桥，浑身湿透，桨没了，渡口停了，只能改从下游河滩过去。"
+}

@@ -1,0 +1,1813 @@
+{
+  "owner": "a7",
+  "places": [
+    {
+      "id": "loc:south_watergate",
+      "name": "城南·水门",
+      "area": "城南河沿",
+      "menu": "menu:watergate",
+      "block": "loc:south_watergate"
+    },
+    {
+      "id": "loc:trader_camp",
+      "name": "城南·水门外的营",
+      "area": "城南河沿",
+      "menu": "menu:camp",
+      "block": "loc:trader_camp"
+    },
+    {
+      "id": "loc:watergate_rooms",
+      "name": "水门底下两间房",
+      "area": "城南河沿",
+      "menu": "menu:rooms",
+      "block": "loc:watergate_rooms"
+    }
+  ],
+  "ways": [
+    {
+      "from": "loc:market_east",
+      "to": "loc:south_watergate",
+      "dir": "south",
+      "how": "walk",
+      "length": 2,
+      "block": "branch:river_cages",
+      "label": "从东头出巷子，往南到城墙根的水门",
+      "text": "你从市集东头的巷子往南走。巷子越来越窄，两边的墙是城墙根的旧砖，缝里长草。走到头，城墙底下开着一道窄水门，铁栅栏提起来半截，水从门底下淌出去，在河滩上冲出一道浅沟。"
+    },
+    {
+      "from": "loc:south_watergate",
+      "to": "loc:market_east",
+      "dir": "north",
+      "how": "walk",
+      "length": 2,
+      "block": "branch:river_cages",
+      "label": "沿巷子回市集东头",
+      "text": "你顺着巷子往北，砖墙一点点矮下去，市集的棚子又出现在前头。"
+    }
+  ],
+  "entities": [
+    {
+      "id": "char:gu_san",
+      "name": "贩子顾三",
+      "at": "loc:trader_camp",
+      "menu": "menu:gu_san",
+      "block": "char:gu_san",
+      "shown_when": {
+        "not": {
+          "fact": "trader_gone"
+        }
+      },
+      "openLabel": "跟顾三说话"
+    },
+    {
+      "id": "item:cages",
+      "name": "一排笼子",
+      "at": "loc:trader_camp",
+      "menu": "menu:cages",
+      "openLabel": "看那排笼子",
+      "block": "branch:river_cages",
+      "shown_when": {
+        "not": {
+          "fact": "trader_gone"
+        }
+      }
+    }
+  ],
+  "menus": [
+    {
+      "id": "menu:watergate",
+      "block": "loc:south_watergate",
+      "options": [
+        {
+          "id": "look_watergate",
+          "label": "看这道水门",
+          "shown_when": {
+            "not": {
+              "knows": "watergate_seen",
+              "kind": "thing"
+            }
+          },
+          "changes": [
+            {
+              "learn": "watergate_seen",
+              "kind": "thing"
+            }
+          ],
+          "text": "城墙根底下开着一道窄水门，铁栅栏提起来半截，城里的积水从门底下淌出去，在城外冲出一道浅沟，沟里长着芦苇。台阶是湿的，长着青苔，一级一级下到泥滩。门洞里没有守卫，只有一个钉在墙上的木牌，字让水泡得看不清了。"
+        },
+        {
+          "id": "look_watergate_tracks",
+          "label": "看河滩上的车辙",
+          "shown_when": {
+            "not": {
+              "knows": "watergate_tracks",
+              "kind": "thing"
+            }
+          },
+          "changes": [
+            {
+              "learn": "watergate_tracks",
+              "kind": "thing"
+            }
+          ],
+          "text": "城外泥滩上有两道车辙，往南去，辙印很深，边上夹着蹄印和几个人的脚印，都朝一个方向。再往南是一片被踩平的平地，平地过去就是野地，看不见人家。"
+        },
+        {
+          "id": "look_watergate_night",
+          "label": "夜里在水门底下站一会儿",
+          "shown_when": {
+            "and": [
+              {
+                "fact": "market_night"
+              },
+              {
+                "not": {
+                  "knows": "watergate_night_seen",
+                  "kind": "thing"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "learn": "watergate_night_seen",
+              "kind": "thing"
+            }
+          ],
+          "text": "水门底下的水声比白天响。栅栏上挂着水草，被水冲得一摆一摆。台阶黑得看不清，只能听出底下是水。城墙根往南一点有一点火光，在水门外头，让雨压得很低。"
+        },
+        {
+          "id": "look_ditch",
+          "label": "看台阶最下一级的水草",
+          "shown_when": {
+            "and": [
+              {
+                "fact": "boy_lost"
+              },
+              {
+                "not": {
+                  "knows": "ditch_cloth",
+                  "kind": "thing"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "learn": "ditch_cloth",
+              "kind": "thing"
+            }
+          ],
+          "text": "台阶最下一级的水草里卡着一截布条，灰的，泡软了，一头磨得起毛。你把它捞起来，布条里还缠着一小段麻绳，绳结打得很紧。"
+        },
+        {
+          "id": "look_water_under_gate",
+          "label": "蹲下看门下淌过去的水",
+          "changes": [],
+          "text": "你蹲下来。水从门底的铁栅栏底下挤过去，带着细碎的草叶和一层灰白的东西，走得不算快。栅栏上缠着的水草被水推得贴着铁条，一松又一紧。"
+        }
+      ]
+    },
+    {
+      "id": "menu:camp",
+      "block": "loc:trader_camp",
+      "options": [
+        {
+          "id": "look_camp",
+          "label": "看这片营地",
+          "shown_when": {
+            "and": [
+              {
+                "not": {
+                  "knows": "camp_seen",
+                  "kind": "thing"
+                }
+              },
+              {
+                "not": {
+                  "fact": "trader_gone"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "learn": "camp_seen",
+              "kind": "thing"
+            }
+          ],
+          "text": "草席搭的棚子，四角压着石头；棚下一圈火，火压得小。一排笼子码在棚子侧面，最上头罩着布。板车停在泥滩上，车斗里盖着油布，绳子捆得很紧，车辕上挂着一盏没点的灯。"
+        },
+        {
+          "id": "look_camp_load",
+          "label": "看车斗上盖着的东西",
+          "shown_when": {
+            "and": [
+              {
+                "not": {
+                  "knows": "camp_load_seen",
+                  "kind": "thing"
+                }
+              },
+              {
+                "not": {
+                  "fact": "trader_gone"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "learn": "camp_load_seen",
+              "kind": "thing"
+            }
+          ],
+          "text": "油布底下有东西在动。动一下，停很久，再动一下。绳子从车辕绕到车尾，打了三个结。布角上洇着一片深色，不知道是水还是别的。"
+        },
+        {
+          "id": "look_camp_empty",
+          "label": "看空了的营地",
+          "shown_when": {
+            "and": [
+              {
+                "fact": "trader_gone"
+              },
+              {
+                "not": {
+                  "knows": "camp_empty_seen",
+                  "kind": "thing"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "learn": "camp_empty_seen",
+              "kind": "thing"
+            }
+          ],
+          "text": "棚子拆了，四角的石头还压在原地。火堆冷了，灰让风吹散，摊在泥滩上。地上剩几个笼子压出来的方印，方印之间有车辙，一直往南去。"
+        },
+        {
+          "id": "look_boy_found",
+          "label": "看车后头那孩子",
+          "shown_when": {
+            "and": [
+              {
+                "fact": "boy_found"
+              },
+              {
+                "not": {
+                  "knows": "boy_found_seen",
+                  "kind": "thing"
+                }
+              },
+              {
+                "not": {
+                  "fact": "trader_gone"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "learn": "boy_found_seen",
+              "kind": "thing"
+            }
+          ],
+          "text": "那孩子在车后头捆绳子，一只手不太使得上劲。他听见脚步，抬了一下头，又低下去。绳子在他手里过得很慢，一个结系了三遍。"
+        },
+        {
+          "id": "look_camp_night",
+          "label": "看夜里的营",
+          "shown_when": {
+            "and": [
+              {
+                "fact": "market_night"
+              },
+              {
+                "not": {
+                  "fact": "trader_gone"
+                }
+              },
+              {
+                "not": {
+                  "knows": "camp_night_seen",
+                  "kind": "thing"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "learn": "camp_night_seen",
+              "kind": "thing"
+            }
+          ],
+          "text": "火压得只剩一层红。顾三坐在火边擦刀，布一下一下地过刃。车辕上那盏灯点着了，纸罩挡着雨，光只照到车斗一角。笼子那边黑着，偶尔有翅膀扑一下。"
+        },
+        {
+          "id": "look_pig_in_cart",
+          "label": "掀开油布的一角看一眼",
+          "shown_when": {
+            "and": [
+              {
+                "fact": "pig_hauled_away"
+              },
+              {
+                "not": {
+                  "fact": "trader_gone"
+                }
+              },
+              {
+                "not": {
+                  "knows": "pig_in_cart",
+                  "kind": "thing"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "learn": "pig_in_cart",
+              "kind": "thing"
+            }
+          ],
+          "text": "你掀起油布的一角。一头猪侧躺在车斗里，四蹄捆在一起，绳子从车辕绕到车尾。它肋下一起一伏，眼睛睁着。耳朵上那道缺角沾着泥——你在肉铺后栏见过它。"
+        },
+        {
+          "id": "look_camp_ground",
+          "label": "看营里那块压平的泥地",
+          "changes": [],
+          "text": "棚子底下那块泥地被踩得很实，草席压出几道棱。泥上有车辙、有笼子四角压出的方印，还有一串不深的脚印从棚子走到火边，又从火边走回去。"
+        }
+      ]
+    },
+    {
+      "id": "menu:gu_san",
+      "block": "branch:river_cages",
+      "options": [
+        {
+          "id": "look_gu_san",
+          "label": "打量他",
+          "shown_when": {
+            "not": {
+              "knows": "appearance:char:gu_san",
+              "kind": "thing"
+            }
+          },
+          "changes": [
+            {
+              "learn": "appearance:char:gu_san",
+              "kind": "thing"
+            }
+          ],
+          "text": "四十来岁，一件皮坎肩，袖子上全是泥点；腰间挂着一把窄刀，刀鞘磨得发白。他一边说话一边削一根木楔，削一截，抬眼看你一下。"
+        },
+        {
+          "id": "ask_trade",
+          "label": "问他收些什么",
+          "shown_when": {
+            "not": {
+              "fact": "gu_trade_known"
+            }
+          },
+          "changes": [
+            {
+              "now": "gu_trade_known"
+            }
+          ],
+          "text": "「收活的，也收死的。」他拿刀指了指笼子，「活的在路上不叫，才值钱。你要卖什么？」"
+        },
+        {
+          "id": "ask_cages",
+          "label": "问那排笼子是谁的",
+          "shown_when": {
+            "not": {
+              "fact": "gu_cages_known"
+            }
+          },
+          "changes": [
+            {
+              "now": "gu_cages_known"
+            }
+          ],
+          "text": "「一排三只。最上头那只黄的，是城里收旧货的替我圈着的，前天给我送来了。」他掀起布角，笼里那东西缩了一下，「订主没留名，只留了钱。我在这儿扎一晚，明早往南走，三天到。」"
+        },
+        {
+          "id": "ask_boy",
+          "label": "问他车夫的事",
+          "shown_when": {
+            "and": [
+              {
+                "fact": "boy_warned"
+              },
+              {
+                "not": {
+                  "or": [
+                    {
+                      "fact": "boy_found"
+                    },
+                    {
+                      "fact": "boy_hidden"
+                    },
+                    {
+                      "fact": "boy_freed"
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          "said": "{ask: has(char:gu_san, role:carter)}",
+          "saidText": "你的车夫呢？",
+          "changes": [
+            {
+              "now": "gu_boy_seeking"
+            }
+          ],
+          "text": "顾三把刀在袖子上擦了擦，没抬头。"
+        },
+        {
+          "id": "tell_boy_south",
+          "label": "告诉他：那孩子像是往南边去了",
+          "shown_when": {
+            "and": [
+              {
+                "fact": "gu_boy_seeking"
+              },
+              {
+                "not": {
+                  "or": [
+                    {
+                      "fact": "boy_found"
+                    },
+                    {
+                      "fact": "boy_hidden"
+                    },
+                    {
+                      "fact": "boy_freed"
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "now": "boy_found"
+            },
+            {
+              "add": "coins",
+              "of": "player",
+              "by": 1
+            },
+            {
+              "add": "trust",
+              "of": "char:gu_san",
+              "by": 1
+            }
+          ],
+          "text": "你把夜里车边的事说了，又说那孩子怕是顺着这条路往南去了。顾三把木楔插回腰里，朝棚子后头喊了一声。两个人往南去了，过了好一阵，把那孩子带回来——一只手拎着他的后领子。孩子脸上有一道新泥，没有看你。顾三数了一枚铜板塞给你：「会办事。」"
+        },
+        {
+          "id": "cover_boy",
+          "label": "说：只知道他走了，不知道往哪儿",
+          "shown_when": {
+            "and": [
+              {
+                "fact": "gu_boy_seeking"
+              },
+              {
+                "not": {
+                  "or": [
+                    {
+                      "fact": "boy_found"
+                    },
+                    {
+                      "fact": "boy_hidden"
+                    },
+                    {
+                      "fact": "boy_freed"
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "now": "boy_hidden"
+            }
+          ],
+          "text": "「走了。」你把碗和席子的事说了，方向没说。顾三盯着你看了一会儿，把刀收起来。「行。我明天自己赶车。」他弯腰去收拾笼子，没再问。"
+        },
+        {
+          "id": "pay_boy_debt",
+          "label": "替那孩子把他欠的工钱还上",
+          "shown_when": {
+            "and": [
+              {
+                "fact": "gu_boy_seeking"
+              },
+              {
+                "not": {
+                  "or": [
+                    {
+                      "fact": "boy_found"
+                    },
+                    {
+                      "fact": "boy_hidden"
+                    },
+                    {
+                      "fact": "boy_freed"
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          "needs": {
+            "compare": "coins",
+            "of": "player",
+            "op": ">=",
+            "to": 2
+          },
+          "reason": "半个月工钱要两枚铜板，你身上不够。",
+          "changes": [
+            {
+              "now": "boy_freed"
+            },
+            {
+              "add": "coins",
+              "of": "player",
+              "by": -2
+            }
+          ],
+          "text": "「两枚？」顾三掂了掂手里那两枚铜板，「半个月工钱也就这个数。」他把钱收进腰带，想了想，「他要是回来，车底下还能睡，我不撵他。就是别再把我笼子的水倒掉。」"
+        },
+        {
+          "id": "say_firewood",
+          "label": "告诉他：墙根那捆柴是给他留的",
+          "shown_when": {
+            "and": [
+              {
+                "fact": "rooms_errand"
+              },
+              {
+                "not": {
+                  "fact": "trader_gone"
+                }
+              },
+              {
+                "not": {
+                  "fact": "firewood_told"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "now": "firewood_told"
+            }
+          ],
+          "text": "「墙根那捆？」顾三往城墙那边看了一眼，「我还当是谁堆的，没敢动。」他想了想，「跟她说，明早我把钱搁她门槛上。一枚，够买一捆了。」"
+        },
+        {
+          "id": "give_cloth_boy",
+          "label": "把那块蓝布给车后头的孩子",
+          "shown_when": {
+            "and": [
+              {
+                "fact": "cloth_bought"
+              },
+              {
+                "fact": "boy_found"
+              },
+              {
+                "not": {
+                  "fact": "cloth_given"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "now": "cloth_given"
+            },
+            {
+              "add": "trust",
+              "of": "char:gu_san",
+              "by": 1
+            }
+          ],
+          "text": "你把布递过去。那孩子先看的是染坏的那一角，看了很久，才把布接过去，一圈一圈缠在手上，缠得很慢。顾三在旁边看着，没说话，也没拦。过了会儿他才说：「这布不经磨。你要是想给他，给他一块结实的。」"
+        },
+        {
+          "id": "chat_gu_san",
+          "label": "问他这一车货和那孩子的事",
+          "menu": "menu:gu_san_chat",
+          "options": [
+            {
+              "id": "ask_after_found",
+              "label": "问他那孩子呢",
+              "shown_when": {
+                "and": [
+                  {
+                    "fact": "boy_found"
+                  },
+                  {
+                    "not": {
+                      "fact": "gu_found_told"
+                    }
+                  }
+                ]
+              },
+              "changes": [
+                {
+                  "now": "gu_found_told"
+                }
+              ],
+              "text": "「在车后头捆绳子。」顾三朝河滩抬了抬下巴，声音低下去，「一晚上没说话。他以前话多。」他顿了顿，「活儿总得有人干。」"
+            },
+            {
+              "id": "ask_after_hidden",
+              "label": "问他一个人赶不赶得动车",
+              "shown_when": {
+                "and": [
+                  {
+                    "fact": "boy_hidden"
+                  },
+                  {
+                    "not": {
+                      "fact": "gu_hidden_told"
+                    }
+                  }
+                ]
+              },
+              "changes": [
+                {
+                  "now": "gu_hidden_told"
+                }
+              ],
+              "text": "「赶得动。」他把最后一根木楔削完，插进车辕，「路上慢了就少赚点，慢了也得走。」他看了你一眼，「那孩子要是回来，你替我告诉他，工钱我不要了——别再来水门这一带。」"
+            },
+            {
+              "id": "ask_after_freed",
+              "label": "问他那孩子要是回来会怎样",
+              "shown_when": {
+                "and": [
+                  {
+                    "fact": "boy_freed"
+                  },
+                  {
+                    "not": {
+                      "fact": "gu_freed_told"
+                    }
+                  }
+                ]
+              },
+              "changes": [
+                {
+                  "now": "gu_freed_told"
+                }
+              ],
+              "text": "「回来就回来。」他把笼子往车上搬，「我又不缺一个睡车底下的。就是这趟得我自己赶了。」他喘了口气，「你替人还钱，倒是少见。」"
+            },
+            {
+              "id": "ask_pig_price",
+              "label": "问他这趟从城里收的猪",
+              "shown_when": {
+                "and": [
+                  {
+                    "fact": "pig_hauled_away"
+                  },
+                  {
+                    "not": {
+                      "fact": "gu_pig_told"
+                    }
+                  }
+                ]
+              },
+              "changes": [
+                {
+                  "now": "gu_pig_told"
+                }
+              ],
+              "text": "「三枚从罗普手里收的，七枚我卖给南边。」他笑了一下，「他以为自己会算。可他要养车、要养人，我不用。」"
+            },
+            {
+              "id": "ask_silent",
+              "label": "问那只黄毛的东西为什么不叫",
+              "shown_when": {
+                "and": [
+                  {
+                    "fact": "market_night"
+                  },
+                  {
+                    "not": {
+                      "fact": "trader_gone"
+                    }
+                  },
+                  {
+                    "not": {
+                      "fact": "gu_silent_told"
+                    }
+                  }
+                ]
+              },
+              "changes": [
+                {
+                  "now": "gu_silent_told"
+                }
+              ],
+              "text": "「它从来不叫。」顾三把刀插回鞘，「山里抓的。受了惊也不叫，饿了也不叫，就这么睁着眼。」他往笼子那边看了一眼，「这也是它值钱的地方——有的人要的就是不叫的东西。」"
+            },
+            {
+              "id": "ask_trusted",
+              "label": "问他这趟走南边顺不顺",
+              "shown_when": {
+                "and": [
+                  {
+                    "compare": "trust",
+                    "of": "char:gu_san",
+                    "op": ">=",
+                    "to": 1
+                  },
+                  {
+                    "not": {
+                      "fact": "trader_gone"
+                    }
+                  },
+                  {
+                    "not": {
+                      "fact": "gu_trusted_told"
+                    }
+                  }
+                ]
+              },
+              "changes": [
+                {
+                  "now": "gu_trusted_told"
+                }
+              ],
+              "text": "「顺不顺都得走。」他把刀在袖子上擦了擦，「你要是哪天往南边去，到了河沿问顾三，船上的人认得我。别的不敢说，捎你一段是行的。」"
+            },
+            {
+              "id": "ask_where_caught",
+              "label": "问那只黄毛的东西是从哪儿来的",
+              "shown_when": {
+                "and": [
+                  {
+                    "fact": "gu_cages_known"
+                  },
+                  {
+                    "not": {
+                      "fact": "gu_caught_told"
+                    }
+                  }
+                ]
+              },
+              "changes": [
+                {
+                  "now": "gu_caught_told"
+                }
+              ],
+              "text": "「水门外头的芦苇里套的。」他拿刀背敲了敲笼条，「那阵子它天天在沟里喝水，喝完了就蹲在石头上，看人。套它花了我两晚。」他停了停，「脚脖子上有一道旧勒痕。先前有人养过，跑出来的，还是被人丢的，我说不好。」"
+            },
+            {
+              "id": "ask_buyer",
+              "label": "问他刚来提笼子的是谁",
+              "shown_when": {
+                "and": [
+                  {
+                    "fact": "yellow_taken"
+                  },
+                  {
+                    "not": {
+                      "fact": "buyer_told"
+                    }
+                  }
+                ]
+              },
+              "changes": [
+                {
+                  "now": "buyer_told"
+                }
+              ],
+              "text": "「替人跑腿的。」顾三把钱袋往腰里塞了塞，「钱是早付的，笼子是他的了。往北去。」他顿了顿，「他问了我一句：它叫不叫。我说不叫。他就把笼子提走了。」"
+            },
+            {
+              "id": "ask_pig_seen",
+              "label": "告诉他：车上那头猪是从市集拉来的",
+              "shown_when": {
+                "and": [
+                  {
+                    "knows": "pig_in_cart",
+                    "kind": "thing"
+                  },
+                  {
+                    "not": {
+                      "fact": "gu_pig_seen"
+                    }
+                  }
+                ]
+              },
+              "changes": [
+                {
+                  "now": "gu_pig_seen"
+                }
+              ],
+              "text": "「知道。」顾三把刀在袖子上擦了擦，「罗普半夜套的车，我在水门外头接的。他跟我讲三枚，我给他三枚。」他往车那边看了一眼，「猪到了南边就不归我管了。路上要是死了，我认。走之前我喂它一顿。」"
+            },
+            {
+              "id": "ask_buyer_north",
+              "label": "问他：北门那个看门的怎么说他",
+              "shown_when": {
+                "and": [
+                  {
+                    "and": [
+                      {
+                        "knows": "cage_told",
+                        "kind": "thing"
+                      },
+                      {
+                        "not": {
+                          "fact": "trader_gone"
+                        }
+                      },
+                      {
+                        "not": {
+                          "fact": "buyer_north_told"
+                        }
+                      }
+                    ]
+                  },
+                  {
+                    "not": {
+                      "fact": "north_cleared"
+                    }
+                  }
+                ]
+              },
+              "changes": [
+                {
+                  "now": "buyer_north_told"
+                }
+              ],
+              "text": "「葛六？」顾三笑了一下，「他每回都从北门进出。看门的那双眼睛不认字，可认得出谁在抖——他也认得我。」他把刀插回鞘里，「我们俩从不问对方油布底下是什么。问了，这道门就没法走了。」"
+            },
+            {
+              "id": "ask_north_cleared",
+              "label": "问他这回怎么没走北门",
+              "shown_when": {
+                "and": [
+                  {
+                    "knows": "cage_told",
+                    "kind": "thing"
+                  },
+                  {
+                    "or": [
+                      {
+                        "fact": "north_quiet"
+                      },
+                      {
+                        "fact": "north_funded"
+                      }
+                    ]
+                  },
+                  {
+                    "not": {
+                      "fact": "trader_gone"
+                    }
+                  },
+                  {
+                    "not": {
+                      "fact": "north_cleared_told"
+                    }
+                  }
+                ]
+              },
+              "changes": [
+                {
+                  "now": "north_cleared_told"
+                }
+              ],
+              "text": "「这回他没走北门。」顾三把刀往鞘里推了推，「北门底下那几个人自己搬走了，路上多了两双眼睛。他改走水门——水门这儿没人查油布。」"
+            },
+            {
+              "id": "ask_north_counter",
+              "label": "问他北门换了人以后怎么办",
+              "shown_when": {
+                "and": [
+                  {
+                    "knows": "cage_told",
+                    "kind": "thing"
+                  },
+                  {
+                    "fact": "ge_liu_dismissed"
+                  },
+                  {
+                    "not": {
+                      "fact": "trader_gone"
+                    }
+                  },
+                  {
+                    "not": {
+                      "fact": "north_counter_told"
+                    }
+                  }
+                ]
+              },
+              "changes": [
+                {
+                  "now": "north_counter_told"
+                }
+              ],
+              "text": "「北门换了个数车的，不认得他的车。」顾三笑了一下，「数车的认车不认人，油布底下是什么，他懒得掀。他今晚从水门绕，明天还从北门走——只要那个数车的还懒。」"
+            }
+          ],
+          "shown_when": {
+            "or": [
+              {
+                "and": [
+                  {
+                    "fact": "boy_found"
+                  },
+                  {
+                    "not": {
+                      "fact": "gu_found_told"
+                    }
+                  }
+                ]
+              },
+              {
+                "and": [
+                  {
+                    "fact": "boy_hidden"
+                  },
+                  {
+                    "not": {
+                      "fact": "gu_hidden_told"
+                    }
+                  }
+                ]
+              },
+              {
+                "and": [
+                  {
+                    "fact": "boy_freed"
+                  },
+                  {
+                    "not": {
+                      "fact": "gu_freed_told"
+                    }
+                  }
+                ]
+              },
+              {
+                "and": [
+                  {
+                    "fact": "pig_hauled_away"
+                  },
+                  {
+                    "not": {
+                      "fact": "gu_pig_told"
+                    }
+                  }
+                ]
+              },
+              {
+                "and": [
+                  {
+                    "fact": "market_night"
+                  },
+                  {
+                    "not": {
+                      "fact": "trader_gone"
+                    }
+                  },
+                  {
+                    "not": {
+                      "fact": "gu_silent_told"
+                    }
+                  }
+                ]
+              },
+              {
+                "and": [
+                  {
+                    "compare": "trust",
+                    "of": "char:gu_san",
+                    "op": ">=",
+                    "to": 1
+                  },
+                  {
+                    "not": {
+                      "fact": "trader_gone"
+                    }
+                  },
+                  {
+                    "not": {
+                      "fact": "gu_trusted_told"
+                    }
+                  }
+                ]
+              },
+              {
+                "and": [
+                  {
+                    "fact": "gu_cages_known"
+                  },
+                  {
+                    "not": {
+                      "fact": "gu_caught_told"
+                    }
+                  }
+                ]
+              },
+              {
+                "and": [
+                  {
+                    "fact": "yellow_taken"
+                  },
+                  {
+                    "not": {
+                      "fact": "buyer_told"
+                    }
+                  }
+                ]
+              },
+              {
+                "and": [
+                  {
+                    "knows": "pig_in_cart",
+                    "kind": "thing"
+                  },
+                  {
+                    "not": {
+                      "fact": "gu_pig_seen"
+                    }
+                  }
+                ]
+              },
+              {
+                "and": [
+                  {
+                    "and": [
+                      {
+                        "knows": "cage_told",
+                        "kind": "thing"
+                      },
+                      {
+                        "not": {
+                          "fact": "trader_gone"
+                        }
+                      },
+                      {
+                        "not": {
+                          "fact": "buyer_north_told"
+                        }
+                      }
+                    ]
+                  },
+                  {
+                    "not": {
+                      "fact": "north_cleared"
+                    }
+                  }
+                ]
+              },
+              {
+                "and": [
+                  {
+                    "knows": "cage_told",
+                    "kind": "thing"
+                  },
+                  {
+                    "or": [
+                      {
+                        "fact": "north_quiet"
+                      },
+                      {
+                        "fact": "north_funded"
+                      }
+                    ]
+                  },
+                  {
+                    "not": {
+                      "fact": "trader_gone"
+                    }
+                  },
+                  {
+                    "not": {
+                      "fact": "north_cleared_told"
+                    }
+                  }
+                ]
+              },
+              {
+                "and": [
+                  {
+                    "knows": "cage_told",
+                    "kind": "thing"
+                  },
+                  {
+                    "fact": "ge_liu_dismissed"
+                  },
+                  {
+                    "not": {
+                      "fact": "trader_gone"
+                    }
+                  },
+                  {
+                    "not": {
+                      "fact": "north_counter_told"
+                    }
+                  }
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "id": "ask_job",
+          "label": "问他往南这趟能挣多少",
+          "shown_when": {
+            "and": [
+              {
+                "not": {
+                  "fact": "trader_gone"
+                }
+              },
+              {
+                "not": {
+                  "fact": "gu_job_told"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "now": "gu_job_told"
+            }
+          ],
+          "text": "「看货。」他把刀往腰后一插，「城里的收旧货的给我圈着东西，我给他带出去，一提起码两枚。要是路上不叫，还能多。」他笑了笑，「叫了的，掉价。」"
+        }
+      ]
+    },
+    {
+      "id": "menu:cages",
+      "block": "branch:river_cages",
+      "options": [
+        {
+          "id": "look_cages",
+          "label": "看那排笼子",
+          "shown_when": {
+            "not": {
+              "knows": "cages_seen",
+              "kind": "thing"
+            }
+          },
+          "changes": [
+            {
+              "learn": "cages_seen",
+              "kind": "thing"
+            }
+          ],
+          "text": "三只笼子码在一起，两只装鸟，鸟缩在角落，不叫。最上头那只蒙着布。笼底铺的草是新换的，篾条上粘着几根黄毛，粗，脏。"
+        },
+        {
+          "id": "peek_yellow",
+          "label": "掀起布角看一眼",
+          "shown_when": {
+            "and": [
+              {
+                "not": {
+                  "knows": "yellow_seen",
+                  "kind": "thing"
+                }
+              },
+              {
+                "not": {
+                  "fact": "yellow_taken"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "learn": "yellow_seen",
+              "kind": "thing"
+            }
+          ],
+          "text": "一只黄毛的小东西蜷在里头，耳朵贴着后脑，比猫大，比狗小。它不叫，眼睛一直睁着。看见你，它把鼻子往笼条上贴了一下，又缩回去。"
+        },
+        {
+          "id": "look_cages_night",
+          "label": "夜里看那排笼子",
+          "shown_when": {
+            "and": [
+              {
+                "fact": "market_night"
+              },
+              {
+                "not": {
+                  "fact": "yellow_taken"
+                }
+              },
+              {
+                "not": {
+                  "knows": "cages_night_seen",
+                  "kind": "thing"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "learn": "cages_night_seen",
+              "kind": "thing"
+            }
+          ],
+          "text": "笼子搁在火光的边上。两只鸟缩成一团，头埋在翅下。最上头那只罩着布的笼子里，布角底下有一点亮，一动不动，是在看你。"
+        },
+        {
+          "id": "touch_cage",
+          "label": "把手伸到笼子边上",
+          "shown_when": {
+            "and": [
+              {
+                "and": [
+                  {
+                    "knows": "yellow_seen",
+                    "kind": "thing"
+                  },
+                  {
+                    "not": {
+                      "knows": "cage_touched",
+                      "kind": "thing"
+                    }
+                  }
+                ]
+              },
+              {
+                "not": {
+                  "fact": "yellow_taken"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "learn": "cage_touched",
+              "kind": "thing"
+            }
+          ],
+          "text": "你把手伸到笼条边上。它凑过来，鼻子在你指节上碰了一下，凉的，湿的。它没有叫，也没有退，就那么贴着你的手站了一会儿。"
+        },
+        {
+          "id": "look_leg_mark",
+          "label": "看它脚脖子上那道痕",
+          "shown_when": {
+            "and": [
+              {
+                "and": [
+                  {
+                    "fact": "gu_caught_told"
+                  },
+                  {
+                    "not": {
+                      "knows": "leg_mark_seen",
+                      "kind": "thing"
+                    }
+                  }
+                ]
+              },
+              {
+                "not": {
+                  "fact": "yellow_taken"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "learn": "leg_mark_seen",
+              "kind": "thing"
+            }
+          ],
+          "text": "它把一只后脚搭在笼条上。脚脖子上有一圈退不掉的浅印，毛磨秃了，皮是白的。印子不宽，像戴过一枚环，戴了很久，后来被人取了下来。"
+        },
+        {
+          "id": "look_cages_after_yellow",
+          "label": "看空出来的那只笼子",
+          "shown_when": {
+            "and": [
+              {
+                "fact": "yellow_taken"
+              },
+              {
+                "not": {
+                  "knows": "cages_after_seen",
+                  "kind": "thing"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "learn": "cages_after_seen",
+              "kind": "thing"
+            }
+          ],
+          "text": "最上头那只笼子空了，门开着，草还在里头，压出一个浅浅的窝。篾条上那几根黄毛还粘着，被雨打湿了，贴在原处。"
+        }
+      ]
+    },
+    {
+      "id": "menu:rooms",
+      "block": "loc:watergate_rooms",
+      "options": [
+        {
+          "id": "look_rooms",
+          "label": "看这两间低房",
+          "shown_when": {
+            "not": {
+              "knows": "rooms_seen",
+              "kind": "thing"
+            }
+          },
+          "changes": [
+            {
+              "learn": "rooms_seen",
+              "kind": "thing"
+            }
+          ],
+          "text": "贴着城墙根起了两间低房，一间门里是灶，一间堆着柴。屋檐下牵了一根绳，晾着两件小衣裳，风一吹贴在墙上。门槛被踩得发白；门框上有一道一道的横线，横线旁边写着数，是量孩子身高的。"
+        },
+        {
+          "id": "look_window",
+          "label": "凑近窗纸破的那个角",
+          "shown_when": {
+            "not": {
+              "knows": "rooms_window",
+              "kind": "thing"
+            }
+          },
+          "changes": [
+            {
+              "learn": "rooms_window",
+              "kind": "thing"
+            }
+          ],
+          "text": "窗纸破了一个角，里头黑着。凑近能闻到一点锅底的味道，是粥；还有柴火受潮的烟味。屋里有人翻了个身，草铺响了一下，又静了。"
+        },
+        {
+          "id": "look_rooms_night",
+          "label": "夜里看这两间房",
+          "shown_when": {
+            "and": [
+              {
+                "fact": "market_night"
+              },
+              {
+                "not": {
+                  "knows": "rooms_night",
+                  "kind": "thing"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "learn": "rooms_night",
+              "kind": "thing"
+            }
+          ],
+          "text": "一间屋里亮着灯，灯不亮，只够照见窗纸上的一个影子。有孩子的哭声，很轻，哭两声就停了。另一间黑着，柴堆到门边，门缝里塞着布。"
+        },
+        {
+          "id": "knock_door",
+          "label": "敲一敲那扇亮着灯的门",
+          "shown_when": {
+            "not": {
+              "fact": "rooms_knocked"
+            }
+          },
+          "changes": [
+            {
+              "now": "rooms_knocked"
+            },
+            {
+              "now": "rooms_errand"
+            }
+          ],
+          "text": "门开了一条缝，一个女人从里头看。你说你是过路的。她没开门，只把声音放低：「水门外那个贩子，夜里咳咳的。墙根那捆柴是我给他留的，你见着他，替我说一声——别客气，拿走。」门又关上了。"
+        },
+        {
+          "id": "look_step",
+          "label": "看门外的石阶",
+          "shown_when": {
+            "and": [
+              {
+                "fact": "coin_on_step"
+              },
+              {
+                "not": {
+                  "knows": "coin_on_step_seen",
+                  "kind": "thing"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "learn": "coin_on_step_seen",
+              "kind": "thing"
+            }
+          ],
+          "text": "石阶上多了一枚铜板，压在柴捆底下。墙根那捆柴少了一捆，地上留着拖过的印子。铜板是旧的，边磨圆了。"
+        },
+        {
+          "id": "build_sandbags",
+          "label": "搬沙袋，把门槛堵上",
+          "shown_when": {
+            "and": [
+              {
+                "fact": "water_rose"
+              },
+              {
+                "not": {
+                  "fact": "rooms_saved"
+                }
+              },
+              {
+                "not": {
+                  "fact": "rooms_flooded"
+                }
+              }
+            ]
+          },
+          "check": {
+            "attribute": "strength",
+            "difficulty": 8
+          },
+          "outcomes": {
+            "success": {
+              "label": "门堵住了",
+              "changes": [
+                {
+                  "now": "rooms_saved"
+                }
+              ],
+              "text": "你把沙袋一只一只拖到门槛上，压紧，用膝盖顶实。水在门外头涨，涨到第二只沙袋就停住了。门里有人把什么东西挪开，门缝底下透出一条光。"
+            },
+            "partial": {
+              "label": "堵住了，但滑进沟里一次",
+              "changes": [
+                {
+                  "now": "rooms_saved"
+                },
+                {
+                  "add": "health",
+                  "of": "player",
+                  "by": -1
+                }
+              ],
+              "text": "你拖沙袋的时候脚下一滑，半个身子进了沟，冷水灌进袖子。爬起来接着垒，总算把门槛堵住了。门里有人说了句什么，听不清。"
+            },
+            "failure": {
+              "label": "没堵住",
+              "changes": [
+                {
+                  "now": "rooms_flooded"
+                },
+                {
+                  "add": "health",
+                  "of": "player",
+                  "by": -1
+                }
+              ],
+              "text": "沙袋太沉，你拖到一半就滑了手。水从缝里挤进来，越挤越宽。你去拍门，门里的人才把门开了一条缝，看见水已经进屋了。"
+            }
+          },
+          "text": ""
+        },
+        {
+          "id": "look_flooded",
+          "label": "看淹过的门",
+          "shown_when": {
+            "and": [
+              {
+                "fact": "rooms_flooded"
+              },
+              {
+                "not": {
+                  "knows": "flooded_seen",
+                  "kind": "thing"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "learn": "flooded_seen",
+              "kind": "thing"
+            }
+          ],
+          "text": "门槛上留着一道水线，干了一半。灶房里所有的东西都挪高了：柴捆立在桌上，锅架在柴上，地上摊着几件湿衣裳。门里没点灯，有人在慢慢收拾，一件一件碰着响。"
+        },
+        {
+          "id": "look_saved",
+          "label": "看门外那两排沙袋",
+          "shown_when": {
+            "and": [
+              {
+                "fact": "rooms_saved"
+              },
+              {
+                "not": {
+                  "knows": "saved_seen",
+                  "kind": "thing"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "learn": "saved_seen",
+              "kind": "thing"
+            }
+          ],
+          "text": "门槛外垒着两排沙袋，麻袋上沾着泥，最上头那只让水顶得歪了一点。沟里的水退下去一截，墙根留着一圈湿印。门里亮着灯，孩子在哭，哭两声就停了。"
+        },
+        {
+          "id": "look_wood_drying",
+          "label": "看墙根那捆柴",
+          "shown_when": {
+            "and": [
+              {
+                "fact": "water_rose"
+              },
+              {
+                "fact": "rooms_saved"
+              },
+              {
+                "not": {
+                  "knows": "wood_dry_saved",
+                  "kind": "thing"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "learn": "wood_dry_saved",
+              "kind": "thing"
+            }
+          ],
+          "text": "柴捆立在台阶上，让水泡过的那一头颜色深，另一头还是干的。有人用两块石头把它夹住，怕风把它吹倒。门里透出一点火的光，灶上的水在响。"
+        },
+        {
+          "id": "look_wood_soaked",
+          "label": "看泡过水的那捆柴",
+          "shown_when": {
+            "and": [
+              {
+                "fact": "rooms_flooded"
+              },
+              {
+                "not": {
+                  "knows": "wood_dry_flooded",
+                  "kind": "thing"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "learn": "wood_dry_flooded",
+              "kind": "thing"
+            }
+          ],
+          "text": "柴捆拖到门口，散了一半，泡过水的柴发黑，皮一剥就掉。门里有人把湿柴一根一根摊在灶台上烘，烟从门缝里出来，又苦又呛。"
+        },
+        {
+          "id": "look_rooms_threshold",
+          "label": "看门槛上的痕迹",
+          "changes": [],
+          "text": "门槛上踩得发白发亮，靠里那半截有一道泥水线，干过又浸过，一层压一层。门框边的墙皮蹭掉了一小块，露出底下的石头。"
+        }
+      ]
+    }
+  ],
+  "rules": [
+    {
+      "id": "a7_gu_san_says_no_carter",
+      "who": "char:gu_san",
+      "block": "char:gu_san",
+      "when": {
+        "heard": "{ask: has(char:gu_san, role:carter)}"
+      },
+      "then": [
+        {
+          "say": "{answer: not has(char:gu_san, role:carter)}",
+          "text": "「我的车夫跑了。」他用刀削一根木楔，「半大孩子，睡车底下。跑了就跑了吧——可他欠我半个月工钱。」他抬眼看你，「你见过没有？往南，还是往北？」"
+        }
+      ]
+    }
+  ],
+  "events": [
+    {
+      "id": "a7_trader_packs_up",
+      "character": "char:gu_san",
+      "block": "branch:river_cages",
+      "at": 60,
+      "if": [
+        {
+          "not": {
+            "fact": "trader_gone"
+          }
+        }
+      ],
+      "then": [
+        {
+          "now": "trader_gone"
+        }
+      ],
+      "text": "顾三把棚子拆了，笼子一只一只搬上车。车往南下去，车辙压出城墙的影子，进了野地。",
+      "text_at": "loc:trader_camp"
+    },
+    {
+      "id": "a7_boy_never_found",
+      "character": "char:gu_san",
+      "block": "branch:river_cages",
+      "at": 60,
+      "if": [
+        {
+          "fact": "cart_boy_met"
+        },
+        {
+          "not": {
+            "or": [
+              {
+                "fact": "boy_found"
+              },
+              {
+                "fact": "boy_hidden"
+              },
+              {
+                "fact": "boy_freed"
+              }
+            ]
+          }
+        }
+      ],
+      "then": [
+        {
+          "now": "boy_lost"
+        }
+      ],
+      "text": "车辕上没有人。顾三自己坐上去，把缰绳在手上绕了两圈。那个孩子再没有回来。",
+      "text_at": "loc:trader_camp"
+    },
+    {
+      "id": "a7_buyer_takes_the_cages",
+      "character": "char:gu_san",
+      "block": "branch:river_cages",
+      "at": 56,
+      "if": [
+        {
+          "not": {
+            "fact": "trader_gone"
+          }
+        },
+        {
+          "not": {
+            "fact": "yellow_taken"
+          }
+        }
+      ],
+      "then": [
+        {
+          "now": "yellow_taken"
+        }
+      ],
+      "text": "一个穿好料子外套的人来了，没进棚子，站在泥滩上。顾三把最上头那只笼子提过去，两个人对着笼子说了几句，声音很低。那人把笼子放上自己的车，往北去了。",
+      "text_at": "loc:trader_camp"
+    },
+    {
+      "id": "a7_firewood_paid",
+      "character": "char:gu_san",
+      "block": "branch:river_cages",
+      "at": 59,
+      "if": [
+        {
+          "fact": "firewood_told"
+        },
+        {
+          "not": {
+            "fact": "coin_on_step"
+          }
+        }
+      ],
+      "then": [
+        {
+          "now": "coin_on_step"
+        }
+      ],
+      "text": "水门底下有人走动。石阶上多了一枚铜板，压在柴捆底下；墙根那捆柴少了一捆，地上留着拖过的印子。",
+      "text_at": "loc:watergate_rooms"
+    },
+    {
+      "id": "a7_water_rises",
+      "character": "player",
+      "block": "loc:watergate_rooms",
+      "at": 52,
+      "if": [
+        {
+          "not": {
+            "fact": "water_rose"
+          }
+        }
+      ],
+      "then": [
+        {
+          "now": "water_rose"
+        }
+      ],
+      "text": "水门底下的沟涨了。浑水从门缝底下漫过来，在门槛外打转，一会儿就爬上第一级台阶；墙根那捆柴让水推得歪过去。",
+      "text_at": "loc:watergate_rooms"
+    },
+    {
+      "id": "a7_water_gets_in",
+      "character": "player",
+      "block": "loc:watergate_rooms",
+      "at": 54,
+      "if": [
+        {
+          "fact": "water_rose"
+        },
+        {
+          "not": {
+            "fact": "rooms_saved"
+          }
+        },
+        {
+          "not": {
+            "fact": "rooms_flooded"
+          }
+        }
+      ],
+      "then": [
+        {
+          "now": "rooms_flooded"
+        }
+      ],
+      "text": "水从门槛底下进来了，先是一道，再是一片。灶房里的柴浮起来，撞在灶台上；有人在里头低声骂了一句，又没了声音。",
+      "text_at": "loc:watergate_rooms"
+    }
+  ],
+  "blocks": [
+    {
+      "id": "branch:river_cages",
+      "kind": "branch",
+      "title": "河沿的笼子",
+      "closures": [
+        {
+          "id": "boy_found",
+          "fact": "boy_found"
+        },
+        {
+          "id": "boy_hidden",
+          "fact": "boy_hidden"
+        },
+        {
+          "id": "boy_freed",
+          "fact": "boy_freed"
+        }
+      ]
+    },
+    {
+      "id": "char:gu_san",
+      "kind": "character",
+      "title": "贩子顾三：三天到南边"
+    },
+    {
+      "id": "loc:south_watergate",
+      "kind": "place",
+      "title": "城南·水门"
+    },
+    {
+      "id": "loc:trader_camp",
+      "kind": "place",
+      "title": "河沿·贩子的营"
+    },
+    {
+      "id": "loc:watergate_rooms",
+      "kind": "place",
+      "title": "水门底下两间房：一年一块钱的租"
+    }
+  ]
+}

@@ -1,0 +1,244 @@
+{
+  "owner": "a2",
+  "menus": [
+    {
+      "id": "menu:pit",
+      "block": "loc:barrow_pit",
+      "options": [
+        {
+          "id": "look_water",
+          "label": "看脚边那洼水",
+          "shown_when": {
+            "not": {
+              "fact": "pit_water_seen"
+            }
+          },
+          "changes": [
+            {
+              "now": "pit_water_seen"
+            }
+          ],
+          "text": "水洼不大，映得出墙和天光，唯独没有映出你。你往里看的时候，水的另一边也有一点暗，像有人从下面往上看着这一线天。"
+        },
+        {
+          "id": "look_hall",
+          "label": "看这间屋子",
+          "shown_when": {
+            "not": {
+              "fact": "pit_hall_seen"
+            }
+          },
+          "changes": [
+            {
+              "now": "pit_hall_seen"
+            }
+          ],
+          "text": "厅不高，顶上塌下来一半，土从缺口里漏进来，堆成个小坡。墙上有火把熏过的黑印，不止一处，一高一低。地上有一堆凉透的灰。"
+        },
+        {
+          "id": "warm_ash",
+          "label": "把手放在那堆灰上",
+          "shown_when": {
+            "not": {
+              "fact": "pit_ash_felt"
+            }
+          },
+          "changes": [
+            {
+              "now": "pit_ash_felt"
+            }
+          ],
+          "text": "灰是凉的，可底下还压着一点温。你没往里翻——翻出来的是什么，你都知道。"
+        },
+        {
+          "id": "keep_going",
+          "label": "侧身挤进那条缝",
+          "changes": [
+            {
+              "move": "player",
+              "to": "loc:barrow_deep"
+            }
+          ],
+          "text": "你侧着身子往里挤，肩膀擦过土墙，衣服上掉了一层土。里面比外头更暗，也更静。"
+        },
+        {
+          "id": "stand_in_the_pit",
+          "label": "在这间前厅里站一会儿",
+          "shown_when": {
+            "and": [
+              {
+                "fact": "pit_water_seen"
+              },
+              {
+                "fact": "pit_hall_seen"
+              },
+              {
+                "fact": "pit_ash_felt"
+              }
+            ]
+          },
+          "changes": [],
+          "text": "水洼、墙缝、那堆凉了的灰。三样你都看过了，这间屋子里没有别的了。"
+        }
+      ]
+    },
+    {
+      "id": "menu:blanket",
+      "block": "loc:barrow_pit",
+      "options": [
+        {
+          "id": "look_blanket",
+          "label": "看墙缝里那块旧毯子",
+          "shown_when": {
+            "not": {
+              "fact": "blanket_seen"
+            }
+          },
+          "changes": [
+            {
+              "now": "blanket_seen"
+            }
+          ],
+          "text": "毯子是卷着的，塞在墙缝里，压着两块石头。翻开一角，底下还压着半截蜡烛——烛芯是新的，剪过。"
+        },
+        {
+          "id": "leave_blanket",
+          "label": "把毯子按原样塞回去",
+          "changes": [],
+          "text": "你把毯子按原样塞回去，压上那两块石头。烛还在毯子底下，露出一小截白。你不确定是不是有人会回来点它。"
+        },
+        {
+          "id": "spread_the_blanket",
+          "label": "把毯子摊开看看有多大",
+          "shown_when": {
+            "not": {
+              "fact": "blanket_spread"
+            }
+          },
+          "changes": [
+            {
+              "now": "blanket_spread"
+            }
+          ],
+          "text": "摊开是一张单人毯，边上缝过三回，三回的针脚都不一样：最外一圈是机器缝的，中间一圈手缝得很齐，最里那一圈歪，线还粗——像是同一个人越缝越没耐心，或者换了只手。毯子中间有一道折痕，很深，说明它被卷起来过很多次、每次都卷在同一条线上。"
+        }
+      ]
+    },
+    {
+      "id": "menu:slab",
+      "block": "loc:barrow_deep",
+      "options": [
+        {
+          "id": "read_slab",
+          "label": "看那块石板",
+          "shown_when": {
+            "not": {
+              "fact": "slab_read"
+            }
+          },
+          "changes": [
+            {
+              "now": "slab_read"
+            },
+            {
+              "learn": "covenant",
+              "kind": "thing"
+            }
+          ],
+          "text": "石板上刻着字：「以一人之睡，易一国十年之雨。」你一个字一个字念。念完才发现，洞里静得能听见自己念字的声音在缝里来回撞。最下面那一行被人凿断了，只剩下半截笔划。"
+        },
+        {
+          "id": "touch_last_line",
+          "label": "把手指按在凿断的那一行上",
+          "shown_when": {
+            "and": [
+              {
+                "fact": "slab_read"
+              },
+              {
+                "not": {
+                  "fact": "slab_last_line_touched"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "now": "slab_last_line_touched"
+            },
+            {
+              "learn": "slab_cut_hand",
+              "kind": "thing"
+            }
+          ],
+          "text": "凿痕不齐，一凿接一凿，凿的人手不稳。你把指腹按在断口上，木头、石头、骨头——你分不出这凹痕原来是哪一笔。"
+        },
+        {
+          "id": "read_again",
+          "label": "再念一遍那行字",
+          "shown_when": {
+            "and": [
+              {
+                "fact": "slab_read"
+              },
+              {
+                "not": {
+                  "fact": "slab_reread"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "now": "slab_reread"
+            }
+          ],
+          "text": "「以一人之睡，易一国十年之雨。」第二遍念，你注意到「睡」字刻得比别的字深。刻的人在这个字上停过。"
+        },
+        {
+          "id": "stand_before_slab",
+          "label": "在石板前站一会儿",
+          "changes": [],
+          "text": "洞里静得能听见水从石缝里渗下来——一滴，隔很久，又一滴。字在暗处，还是那些字。"
+        },
+        {
+          "id": "think_about_the_cut",
+          "label": "想一想那半截笔划原来是什么字",
+          "shown_when": {
+            "and": [
+              {
+                "knows": "slab_cut_hand",
+                "kind": "thing"
+              },
+              {
+                "not": {
+                  "fact": "slab_thought_cut"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "now": "slab_thought_cut"
+            }
+          ],
+          "text": "你把手收回来看指腹，什么也没有。那一笔原来是什么，字上半截还留着一点起笔的方向——横着下来，往左边收。想不出是什么字。想得出的人，大概也活不到现在。"
+        }
+      ]
+    }
+  ],
+  "blocks": [
+    {
+      "id": "loc:barrow_pit",
+      "kind": "place",
+      "owner": "a2",
+      "title": "荒丘·地洞：水洼、灰、墙缝里的毯子"
+    },
+    {
+      "id": "loc:barrow_deep",
+      "kind": "place",
+      "owner": "a2",
+      "title": "地洞·深处：那块石板"
+    }
+  ]
+}

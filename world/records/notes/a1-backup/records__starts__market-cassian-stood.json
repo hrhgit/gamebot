@@ -1,0 +1,86 @@
+{
+  "id": "market-cassian-stood",
+  "author": "a1",
+  "name": "拦下御医，他只肯看不肯动手，再去问妮",
+  "why": "证明 stop_him 的 partial 档（他看了、不肯动手、站在墙根一刻钟）之后再问妮能得到的那句「他那人不是坏，是怕」。这一项需要 cassian_looked，而那一档是概率性的，从没有起点走过。本起点接在 market 的前 20 步之后（完整动作仍写齐）。",
+  "seed": 1,
+  "expect": "位置 loc:herb_market；正文里有「他站了快一刻钟」「头一回见他站着不动」「他那人不是坏，是怕」。",
+  "actions": [
+    {
+      "choice": "go:loc:liudu_ferry"
+    },
+    {
+      "choice": "open:char:grimm"
+    },
+    {
+      "choice": "coin"
+    },
+    {
+      "choice": "talk"
+    },
+    {
+      "choice": "ask_price"
+    },
+    {
+      "choice": "back"
+    },
+    {
+      "choice": "back"
+    },
+    {
+      "choice": "go:loc:liudu_forge"
+    },
+    {
+      "choice": "open:char:alma"
+    },
+    {
+      "choice": "pull_bellows"
+    },
+    {
+      "choice": "back"
+    },
+    {
+      "choice": "go:loc:liudu_ferry"
+    },
+    {
+      "choice": "open:char:grimm"
+    },
+    {
+      "choice": "hoop"
+    },
+    {
+      "choice": "cross"
+    },
+    {
+      "choice": "go:loc:road_north"
+    },
+    {
+      "choice": "go:loc:caravan_camp"
+    },
+    {
+      "choice": "go:loc:stone_bridge"
+    },
+    {
+      "choice": "go:loc:silver_gate"
+    },
+    {
+      "choice": "go:loc:herb_market"
+    },
+    {
+      "choice": "open:char:cassian"
+    },
+    {
+      "choice": "stop_him",
+      "outcome": "partial"
+    },
+    {
+      "choice": "back"
+    },
+    {
+      "choice": "open:char:ni"
+    },
+    {
+      "choice": "ask_cassian_stopped"
+    }
+  ]
+}

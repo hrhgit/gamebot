@@ -1,0 +1,113 @@
+{
+ "name": "抢包后对孩子说实话",
+ "why": "抢包成功 → 在亭子里坐着等十四拍，孩子上来 → 对他说实话「那本册子是我拿走的」→ 让他回家。这条走法覆盖 admit_took 和 send_boy_home_known，而这两个此前从未被任何起点走过（那 7 个可达性空缺里的两个）。",
+ "author": "a8",
+ "seed": 7,
+ "actions": [
+  {
+   "choice": "go:loc:liudu_shallow"
+  },
+  {
+   "choice": "open:loc:liudu_shallow"
+  },
+  {
+   "choice": "sound_the_ford"
+  },
+  {
+   "choice": "wade",
+   "outcome": "success"
+  },
+  {
+   "choice": "go:loc:road_north"
+  },
+  {
+   "choice": "go:loc:caravan_camp"
+  },
+  {
+   "choice": "go:loc:stone_bridge"
+  },
+  {
+   "choice": "go:loc:post_halt"
+  },
+  {
+   "choice": "open:char:courier"
+  },
+  {
+   "choice": "look_courier"
+  },
+  {
+   "choice": "ask_where"
+  },
+  {
+   "choice": "ask_horse"
+  },
+  {
+   "choice": "give_coins"
+  },
+  {
+   "choice": "ask_bundle"
+  },
+  {
+   "choice": "take_bundle",
+   "outcome": "success"
+  },
+  {
+   "choice": "open:loc:post_halt"
+  },
+  {
+   "choice": "sit_by_the_trough"
+  },
+  {
+   "choice": "sit_by_the_trough"
+  },
+  {
+   "choice": "sit_by_the_trough"
+  },
+  {
+   "choice": "sit_by_the_trough"
+  },
+  {
+   "choice": "sit_by_the_trough"
+  },
+  {
+   "choice": "sit_by_the_trough"
+  },
+  {
+   "choice": "sit_by_the_trough"
+  },
+  {
+   "choice": "sit_by_the_trough"
+  },
+  {
+   "choice": "sit_by_the_trough"
+  },
+  {
+   "choice": "sit_by_the_trough"
+  },
+  {
+   "choice": "sit_by_the_trough"
+  },
+  {
+   "choice": "sit_by_the_trough"
+  },
+  {
+   "choice": "sit_by_the_trough"
+  },
+  {
+   "choice": "sit_by_the_trough"
+  },
+  {
+   "choice": "back"
+  },
+  {
+   "choice": "open:char:relay_boy"
+  },
+  {
+   "choice": "admit_took"
+  },
+  {
+   "choice": "send_boy_home_known"
+  }
+ ],
+ "expect": "玩家抢了册子，坐在亭子里等到孩子上来，对他说「那本册子是我拿走的」，然后让他回家。"
+}

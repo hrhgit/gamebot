@@ -1,0 +1,39 @@
+{
+  "seed": 1,
+  "actions": [
+    {
+      "choice": "open:char:peer"
+    },
+    {
+      "choice": "look"
+    },
+    {
+      "choice": "back"
+    },
+    {
+      "choice": "open:char:peer"
+    },
+    {
+      "choice": "talk"
+    },
+    {
+      "choice": "ask_accounts"
+    },
+    {
+      "choice": "flip_ledger"
+    },
+    {
+      "choice": "ask_torn"
+    },
+    {
+      "choice": "ask_paper"
+    },
+    {
+      "choice": "give_up"
+    }
+  ],
+  "author": "a3",
+  "name": "不说什么，走开",
+  "why": "证明型：这条证的是 fields_lost_quiet——末步「不说什么，走开」直接写它，由不成立变成立。",
+  "expect": "佩尔自己把簿子包起来，「今年不收了」，田照样归总管。"
+}

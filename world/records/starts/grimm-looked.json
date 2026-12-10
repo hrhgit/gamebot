@@ -1,0 +1,34 @@
+{
+  "seed": 1,
+  "id": "grimm-looked",
+  "name": "掀过船板以后，格里姆自己提了",
+  "why": "掀开船板看见那包钱以后回到格里姆跟前——他自己先说了「掀过了」。｜ 这条证的是：知道钱在船板下以后，menu:grimm 里多出「（他知道你掀过船板了）」，点了他说得出他自己的那一半。 ｜ 入口起点：掀过船板以后回到格里姆跟前。**不单独证明什么**——「掀过了」那句话由 checks/a1-ferry.mjs 的第七段验，这条只是它的实走入口。",
+  "expect": "knows grimm_purse 成立；menu:grimm 里有 grimm_knows_you_looked；点了以后 grimm_saw_you_looked 成立、正文里有「掀过了」。",
+  "author": "a1",
+  "actions": [
+    {
+      "choice": "go:loc:liudu_ferry"
+    },
+    {
+      "choice": "open:char:grimm"
+    },
+    {
+      "choice": "back"
+    },
+    {
+      "choice": "open:item:boat"
+    },
+    {
+      "choice": "lift"
+    },
+    {
+      "choice": "back"
+    },
+    {
+      "choice": "open:char:grimm"
+    },
+    {
+      "choice": "grimm_knows_you_looked"
+    }
+  ]
+}

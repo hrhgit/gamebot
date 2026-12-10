@@ -1,0 +1,232 @@
+{
+  "name": "什么都没做：磨石被抬走（世界自己走的收场）",
+  "why": "【过程型】这条只证过程中一屏：一次都不碰闸和磨，来回走够拍数以后，磨石已经被抬走（tt_mill_sold）——而这个收场是定时事件写的（第 56 拍），不是这条路的任何一个选项写的。它不证：玩家介入以后会怎样，也不证「末步有收场」——它是「完全不介入」那一侧的对照，而收场由世界给。 判定是钉住的：wade 一处写了 outcome: success。 自然判定下（去掉 outcome）200 个种子会断 21/200 次（都断在 wade 失败以后玩家不在原处这一屏）——所以它不是「不依赖骰子」，是这条路把判定钉成了 success。",
+  "author": "a18",
+  "seed": 1,
+  "actions": [
+    {
+      "choice": "go:loc:liudu_shallow"
+    },
+    {
+      "choice": "open:loc:liudu_shallow"
+    },
+    {
+      "choice": "sound_the_ford"
+    },
+    {
+      "choice": "wade",
+      "outcome": "success"
+    },
+    {
+      "choice": "go:loc:road_north"
+    },
+    {
+      "choice": "go:loc:caravan_camp"
+    },
+    {
+      "choice": "open:char:barto"
+    },
+    {
+      "choice": "ask_stop"
+    },
+    {
+      "choice": "back"
+    },
+    {
+      "choice": "go:loc:stone_bridge"
+    },
+    {
+      "choice": "go:loc:silver_gate"
+    },
+    {
+      "choice": "go:loc:west_road"
+    },
+    {
+      "choice": "go:loc:milestone"
+    },
+    {
+      "choice": "go:loc:three_trees"
+    },
+    {
+      "choice": "go:loc:tt_head"
+    },
+    {
+      "choice": "go:loc:three_trees"
+    },
+    {
+      "choice": "go:loc:tt_head"
+    },
+    {
+      "choice": "go:loc:three_trees"
+    },
+    {
+      "choice": "go:loc:tt_head"
+    },
+    {
+      "choice": "go:loc:three_trees"
+    },
+    {
+      "choice": "go:loc:tt_head"
+    },
+    {
+      "choice": "go:loc:three_trees"
+    },
+    {
+      "choice": "go:loc:tt_head"
+    },
+    {
+      "choice": "go:loc:three_trees"
+    },
+    {
+      "choice": "go:loc:tt_head"
+    },
+    {
+      "choice": "go:loc:three_trees"
+    },
+    {
+      "choice": "go:loc:tt_head"
+    },
+    {
+      "choice": "go:loc:three_trees"
+    },
+    {
+      "choice": "go:loc:tt_head"
+    },
+    {
+      "choice": "go:loc:three_trees"
+    },
+    {
+      "choice": "go:loc:tt_head"
+    },
+    {
+      "choice": "go:loc:three_trees"
+    },
+    {
+      "choice": "go:loc:tt_head"
+    },
+    {
+      "choice": "go:loc:three_trees"
+    },
+    {
+      "choice": "go:loc:tt_head"
+    },
+    {
+      "choice": "go:loc:three_trees"
+    },
+    {
+      "choice": "go:loc:tt_head"
+    },
+    {
+      "choice": "go:loc:three_trees"
+    },
+    {
+      "choice": "go:loc:tt_head"
+    },
+    {
+      "choice": "go:loc:three_trees"
+    },
+    {
+      "choice": "go:loc:tt_head"
+    },
+    {
+      "choice": "go:loc:three_trees"
+    },
+    {
+      "choice": "go:loc:tt_head"
+    },
+    {
+      "choice": "go:loc:three_trees"
+    },
+    {
+      "choice": "go:loc:tt_head"
+    },
+    {
+      "choice": "go:loc:three_trees"
+    },
+    {
+      "choice": "go:loc:tt_head"
+    },
+    {
+      "choice": "go:loc:three_trees"
+    },
+    {
+      "choice": "go:loc:tt_head"
+    },
+    {
+      "choice": "go:loc:three_trees"
+    },
+    {
+      "choice": "go:loc:tt_head"
+    },
+    {
+      "choice": "go:loc:three_trees"
+    },
+    {
+      "choice": "go:loc:tt_head"
+    },
+    {
+      "choice": "go:loc:three_trees"
+    },
+    {
+      "choice": "go:loc:tt_head"
+    },
+    {
+      "choice": "go:loc:three_trees"
+    },
+    {
+      "choice": "go:loc:tt_head"
+    },
+    {
+      "choice": "go:loc:three_trees"
+    },
+    {
+      "choice": "go:loc:tt_head"
+    },
+    {
+      "choice": "go:loc:three_trees"
+    },
+    {
+      "choice": "go:loc:tt_head"
+    },
+    {
+      "choice": "go:loc:three_trees"
+    },
+    {
+      "choice": "go:loc:tt_head"
+    },
+    {
+      "choice": "go:loc:three_trees"
+    },
+    {
+      "choice": "go:loc:tt_head"
+    },
+    {
+      "choice": "go:loc:three_trees"
+    },
+    {
+      "choice": "go:loc:tt_head"
+    },
+    {
+      "choice": "go:loc:three_trees"
+    },
+    {
+      "choice": "go:loc:tt_head"
+    },
+    {
+      "choice": "go:loc:three_trees"
+    },
+    {
+      "choice": "go:loc:tt_head"
+    },
+    {
+      "choice": "go:loc:three_trees"
+    },
+    {
+      "choice": "go:loc:tt_head"
+    },
+    {
+      "choice": "go:loc:three_trees"
+    }
+  ],
+  "expect": "tt_mill_sold 成立（tt_mill_stopped_by_world 这个键不存在——原 expect 写错了，2026-12-03 更正）；磨坊空了；全叔坐在门槛上没站起来。"
+}

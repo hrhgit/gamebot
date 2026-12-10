@@ -1,0 +1,112 @@
+{
+  "id": "castle-kitchen-backstairs",
+  "author": "a1",
+  "name": "从堡后那扇小铁门进厨房，再从后楼梯上楼",
+  "why": "证明一条与「溜侧门」完全不同的进堡路线能走通：先在堡后蹲到灯全熄（night_back_waited）→ 推开那扇小铁门（比看上去轻，门轴上那层油把声音吃掉了）→ 进厨房看见灶膛里的火压着、锅盖半掩、一个中年女人背对着门、袖子上沾着面粉 → 看那只盖了布的托盘：一碗汤两片面包一小碟盐，汤面上结了一层薄皮是热过又凉凉了又热的那种结法 → 从后楼梯上楼，拐角有一级是松的，木头往下一沉响了一声，而下面没有人问也没有人跟上来。这一串从没有起点走过。",
+  "seed": 1,
+  "expect": "位置 loc:castle_stair；正文里有「热过又凉、凉了又热的那种结法」「掖得和刚才一样」「每一级都先试一下」。",
+  "actions": [
+    {
+      "choice": "go:loc:liudu_ferry"
+    },
+    {
+      "choice": "open:char:grimm"
+    },
+    {
+      "choice": "coin"
+    },
+    {
+      "choice": "talk"
+    },
+    {
+      "choice": "ask_price"
+    },
+    {
+      "choice": "back"
+    },
+    {
+      "choice": "back"
+    },
+    {
+      "choice": "go:loc:liudu_forge"
+    },
+    {
+      "choice": "open:char:alma"
+    },
+    {
+      "choice": "ask_son"
+    },
+    {
+      "choice": "promise_son"
+    },
+    {
+      "choice": "back"
+    },
+    {
+      "choice": "go:loc:liudu_ferry"
+    },
+    {
+      "choice": "open:char:grimm"
+    },
+    {
+      "choice": "hoop"
+    },
+    {
+      "choice": "cross"
+    },
+    {
+      "choice": "go:loc:road_north"
+    },
+    {
+      "choice": "go:loc:caravan_camp"
+    },
+    {
+      "choice": "go:loc:stone_bridge"
+    },
+    {
+      "choice": "go:loc:silver_gate"
+    },
+    {
+      "choice": "go:loc:herb_market"
+    },
+    {
+      "choice": "go:loc:silver_gate"
+    },
+    {
+      "choice": "go:loc:castle_gate"
+    },
+    {
+      "choice": "go:loc:castle_backyard"
+    },
+    {
+      "choice": "open:loc:castle_backyard"
+    },
+    {
+      "choice": "see_backyard"
+    },
+    {
+      "choice": "listen_kitchen_song"
+    },
+    {
+      "choice": "wait_until_empty"
+    },
+    {
+      "choice": "back"
+    },
+    {
+      "choice": "go:loc:castle_kitchen"
+    },
+    {
+      "choice": "open:loc:castle_kitchen"
+    },
+    {
+      "choice": "see_kitchen"
+    },
+    {
+      "choice": "look_tray"
+    },
+    {
+      "choice": "climb_back_stairs"
+    }
+  ]
+}

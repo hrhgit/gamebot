@@ -181,23 +181,6 @@ export class Records {
       `| ${columns.join(' | ')} |`, `| ${columns.map(() => '---').join(' | ')} |`,
       ...rows.map(row => `| ${row.map(cell).join(' | ')} |`), '',
     ].join('\n'))
-    for (const branch of branches) {
-      if (!branch.pendingIssues?.length || !branch.submission.blockId) continue
-      const file = `${OUTLINE_DIR}/${branch.memberId}.json`
-      this.ensure(branch.memberId)
-      if (!lstatSync(this.path(file)).isFile()) throw new Error('大纲须为普通文件')
-      const outline = JSON.parse(readFileSync(this.path(file), 'utf8'))
-      let block = outline.blocks.find((row: { id: string }) => row.id === branch.submission.blockId)
-      if (!block) {
-        block = { id: branch.submission.blockId, owner: branch.memberId, kind: 'branch', title: branch.title,
-          bones: { start: branch.submission.entry, turn: '待补大纲', ends: [{ choice: '待补', result: '待补' }] },
-          progress: '已有验收记录', missing: '补齐支线骨架', links: [] }
-        outline.blocks.push(block)
-      }
-      if (JSON.stringify(block.pendingIssues) === JSON.stringify(branch.pendingIssues)) continue
-      block.pendingIssues = branch.pendingIssues
-      this.writeGenerated(file, JSON.stringify(outline, null, 2) + '\n')
-    }
   }
 
   /**

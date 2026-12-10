@@ -1,0 +1,111 @@
+/* 文字为主：叙述是主体，读得舒服；右边一栏是去处、自己、听来的话。纸的感觉只留在颜色上，不歪、不弹。 */
+:root {
+  --paper: #f4efe3; --paper2: #ebe4d3; --card: #fbf8f0; --ink: #2b2723; --soft: #776e62; --faint: #a89f90;
+  --line: #d9d0bd; --accent: #2f4d6b; --them: #8a5a22; --warn: #9a3b2c; --ok: #3d6b3a;
+  --serif: "Noto Serif SC", "Source Han Serif SC", "Songti SC", "SimSun", Georgia, serif;
+  --sans: "Noto Sans SC", "Microsoft YaHei", "PingFang SC", system-ui, sans-serif;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; background: var(--paper); color: var(--ink); font-family: var(--sans); }
+button { font: inherit; color: inherit; cursor: pointer; }
+#app { display: grid; grid-template-columns: minmax(0, 1fr) 360px; height: 100vh; }
+
+/* ---- 左：书页 ---- */
+#book { display: flex; flex-direction: column; min-height: 0; border-right: 1px solid var(--line); }
+#scene { position: relative; flex: none; height: 116px; overflow: hidden; display: flex; align-items: flex-end;
+  padding: 0 clamp(20px, 5vw, 64px) 14px; background: linear-gradient(160deg, var(--sky1, #9fb2b6), var(--sky2, #6f8588)); color: #fffdf6; }
+#scene::after { content: ""; position: absolute; inset: auto 0 0 0; height: 46px; background: linear-gradient(transparent, rgba(30, 30, 30, 0.28)); }
+.scene-text { position: relative; z-index: 1; }
+#area { font-size: 13px; letter-spacing: 0.1em; opacity: 0.85; }
+#where { margin: 2px 0 0; font-family: var(--serif); font-weight: 600; font-size: 28px; letter-spacing: 0.08em; text-shadow: 0 1px 3px rgba(0,0,0,0.25); }
+#stage { font-size: 12px; opacity: 0.8; margin-top: 2px; }
+#stage:empty { display: none; }
+#rain { position: absolute; inset: 0; opacity: 0; transition: opacity 1s;
+  background-image: repeating-linear-gradient(105deg, rgba(255,255,255,0.18) 0 1px, transparent 1px 9px); }
+#scene.raining #rain { opacity: 1; }
+
+#log { flex: 1; overflow-y: auto; padding: 20px clamp(20px, 5vw, 64px) 8px; scroll-behavior: smooth; }
+.turn { max-width: 40em; margin: 0 auto 22px; font-family: var(--serif); font-size: 17px; line-height: 1.9; }
+.turn.old { color: #4d4740; }
+.turn .act { font-family: var(--sans); font-size: 13px; color: var(--accent); margin-bottom: 4px; }
+.turn .act::before { content: "▸ "; }
+.turn p { margin: 0 0 8px; }
+.turn .me { color: var(--accent); }
+.turn .line { margin: 0 0 8px; padding-left: 12px; border-left: 3px solid #d7b98d; }
+.turn .line b { font-family: var(--sans); font-size: 13px; color: var(--them); font-weight: 600; display: block; line-height: 1.5; }
+.turn .voice { border-left-style: dotted; }
+.turn .dice { font-family: var(--sans); font-size: 13px; display: inline-block; padding: 2px 10px; border-radius: 3px; background: var(--paper2); margin-bottom: 8px; }
+.turn .dice.success { color: var(--ok); } .turn .dice.failure { color: var(--warn); }
+.turn .delta { font-family: var(--sans); font-size: 12px; color: var(--soft); display: flex; flex-wrap: wrap; gap: 6px; }
+.turn .delta span { padding: 1px 8px; border: 1px solid var(--line); border-radius: 10px; background: var(--card); }
+.turn .delta .up { color: var(--ok); } .turn .delta .down { color: var(--warn); }
+.turn .since { font-family: var(--sans); font-size: 13px; color: var(--soft); background: var(--paper2); padding: 6px 10px; border-radius: 3px; margin-bottom: 8px; }
+.turn.ending { text-align: center; padding: 18px 0; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
+.turn.ending h2 { margin: 0; font-size: 22px; letter-spacing: 0.2em; }
+.turn.fresh { animation: fresh 0.6s ease-out; }
+@keyframes fresh { from { opacity: 0; transform: translateY(6px); } }
+
+/* 眼下能做的事：总在书页底下，编号可以按键选 */
+#act { flex: none; border-top: 1px solid var(--line); background: var(--card); padding: 12px clamp(20px, 5vw, 64px) 14px; max-height: 42vh; overflow-y: auto; }
+#act-title { max-width: 40em; margin: 0 auto 6px; font-size: 13px; color: var(--soft); }
+#act-list { max-width: 40em; margin: 0 auto; padding: 0; list-style: none; display: grid; grid-template-columns: repeat(auto-fill, minmax(15em, 1fr)); gap: 6px; }
+#act-list button { width: 100%; text-align: left; padding: 7px 10px; border: 1px solid var(--line); border-radius: 4px; background: var(--paper); font-size: 15px; line-height: 1.45; display: flex; gap: 8px; }
+#act-list button:hover:not(:disabled) { border-color: var(--accent); background: #fff; }
+#act-list button:disabled { cursor: not-allowed; color: var(--faint); }
+#act-list .k { flex: none; width: 1.3em; color: var(--faint); font-size: 12px; padding-top: 3px; }
+#act-list .why { display: block; font-size: 12px; color: var(--warn); }
+#act-list .risk { font-size: 12px; color: var(--them); margin-left: 4px; white-space: nowrap; }
+#act-list .cancel button { color: var(--soft); background: transparent; }
+#act-hint { max-width: 40em; margin: 6px auto 0; font-size: 12px; color: var(--faint); }
+#act-hint:empty { display: none; }
+body.busy #act-list button { pointer-events: none; opacity: 0.6; }
+
+/* ---- 右：去处、自己、听来的话 ---- */
+#side { display: flex; flex-direction: column; min-height: 0; background: var(--paper2); }
+.tabs { display: flex; border-bottom: 1px solid var(--line); flex: none; }
+.tabs button { flex: 1; padding: 11px 0; border: 0; background: transparent; font-size: 14px; color: var(--soft); border-bottom: 2px solid transparent; }
+.tabs button.on { color: var(--ink); border-bottom-color: var(--accent); }
+.pane { display: none; flex: 1; overflow-y: auto; padding: 12px 16px; }
+.pane.on { display: block; }
+#side h3 { margin: 14px 0 6px; font-size: 12px; font-weight: 600; color: var(--soft); letter-spacing: 0.1em; }
+#side h3:first-child { margin-top: 2px; }
+
+#map { width: 100%; height: auto; background: var(--card); border: 1px solid var(--line); border-radius: 4px; }
+#map .here rect { fill: var(--accent); } #map .here text { fill: #fff; font-weight: 600; }
+#map .other rect { fill: var(--paper); stroke: var(--line); } #map .other text { fill: var(--ink); }
+#map .other.can { cursor: pointer; } #map .other.can:hover rect { stroke: var(--accent); }
+#map .other.unknown text { fill: var(--faint); }
+#map line { stroke: #b9ae98; stroke-width: 1.5; } #map line.act { stroke-dasharray: 4 3; }
+#map .len { font-size: 10px; fill: var(--soft); }
+#map text { font-size: 12px; font-family: var(--sans); }
+
+.place { margin-bottom: 4px; }
+.place > button, .road { width: 100%; text-align: left; padding: 6px 9px; border: 1px solid transparent; border-radius: 4px; background: transparent; font-size: 14px; display: flex; justify-content: space-between; gap: 8px; }
+.place > button:hover, .road:hover:not(:disabled) { background: var(--card); border-color: var(--line); }
+.place.here > button { background: var(--card); border-color: var(--accent); cursor: default; }
+.place .who { padding: 0 9px 4px 18px; display: flex; flex-wrap: wrap; gap: 4px; }
+.place .who button { font-size: 12px; padding: 1px 8px; border: 1px solid var(--line); border-radius: 10px; background: var(--card); }
+.place .who button:hover { border-color: var(--accent); }
+.road .dir { color: var(--soft); font-size: 12px; white-space: nowrap; }
+.road:disabled { color: var(--faint); cursor: default; }
+
+.stat { display: flex; justify-content: space-between; padding: 4px 2px; border-bottom: 1px dashed var(--line); font-size: 14px; }
+.stat i { font-style: normal; color: var(--soft); font-size: 12px; }
+.pips { letter-spacing: 2px; color: var(--accent); }
+.chip { display: inline-block; margin: 0 4px 4px 0; padding: 2px 9px; border-radius: 10px; background: var(--card); border: 1px solid var(--line); font-size: 13px; }
+.empty { color: var(--faint); font-size: 13px; }
+
+.who-heard { margin-bottom: 12px; }
+.who-heard > b { font-size: 13px; color: var(--them); }
+.who-heard p { margin: 4px 0; font-family: var(--serif); font-size: 14px; line-height: 1.7; color: #4d4740; }
+.who-heard p small { font-family: var(--sans); color: var(--faint); margin-right: 6px; }
+
+#tools { flex: none; display: flex; gap: 8px; padding: 10px 16px; border-top: 1px solid var(--line); }
+#tools button { flex: 1; padding: 6px 0; font-size: 13px; border: 1px solid var(--line); border-radius: 4px; background: var(--card); color: var(--soft); }
+
+@media (max-width: 860px) {
+  #app { grid-template-columns: 1fr; grid-template-rows: 1fr auto; height: auto; min-height: 100vh; }
+  #book { height: 100vh; }
+  #side { max-height: none; }
+}
+.place .who button:disabled { opacity: 0.6; cursor: default; }

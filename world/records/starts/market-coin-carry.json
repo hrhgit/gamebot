@@ -1,0 +1,92 @@
+{
+  "id": "market-coin-carry",
+  "author": "a1",
+  "name": "给她钱，替她抱一会儿孩子，让她去抓药",
+  "why": "证明 menu:sick_mother 里「给钱 → 替她抱孩子 → 三句后续」这一串能走通。这一串从没有起点走过——而它是这条线上唯一「玩家做了什么、然后事情真的变好了一点」的那一段：药灌下去半个时辰，孩子脸上的红退了一点，睁开眼要水喝。本起点接在 market-sick-mother 的前 21 步之后（完整动作仍写齐，重放只按本份 seed/actions 开局）。",
+  "seed": 1,
+  "expect": "位置 loc:herb_market；正文里有「够抓一副」「孩子比你看着轻」「药灌下去半个时辰，孩子脸上的红退了一点」。",
+  "actions": [
+    {
+      "choice": "go:loc:liudu_ferry"
+    },
+    {
+      "choice": "open:char:grimm"
+    },
+    {
+      "choice": "coin"
+    },
+    {
+      "choice": "talk"
+    },
+    {
+      "choice": "ask_price"
+    },
+    {
+      "choice": "back"
+    },
+    {
+      "choice": "back"
+    },
+    {
+      "choice": "go:loc:liudu_forge"
+    },
+    {
+      "choice": "open:char:alma"
+    },
+    {
+      "choice": "pull_bellows",
+      "outcome": "partial"
+    },
+    {
+      "choice": "back"
+    },
+    {
+      "choice": "go:loc:liudu_ferry"
+    },
+    {
+      "choice": "open:char:grimm"
+    },
+    {
+      "choice": "hoop"
+    },
+    {
+      "choice": "cross"
+    },
+    {
+      "choice": "go:loc:road_north"
+    },
+    {
+      "choice": "go:loc:caravan_camp"
+    },
+    {
+      "choice": "go:loc:stone_bridge"
+    },
+    {
+      "choice": "go:loc:silver_gate"
+    },
+    {
+      "choice": "go:loc:herb_market"
+    },
+    {
+      "choice": "open:char:sick_mother"
+    },
+    {
+      "choice": "ask_child"
+    },
+    {
+      "choice": "give_coin"
+    },
+    {
+      "choice": "carry_child"
+    },
+    {
+      "choice": "ask_after_help"
+    },
+    {
+      "choice": "ask_child_name"
+    },
+    {
+      "choice": "ask_after_help_arms"
+    }
+  ]
+}

@@ -1,0 +1,762 @@
+{
+  "owner": "a3",
+  "entities": [
+    {
+      "id": "char:peer",
+      "name": "佩尔",
+      "at": "loc:liudu_gate",
+      "menu": "menu:peer",
+      "openLabel": "跟村口那个收税的说话"
+    },
+    {
+      "id": "item:peer_ledger",
+      "name": "佩尔那本簿子",
+      "at": "loc:liudu_gate"
+    }
+  ],
+  "menus": [
+    {
+      "id": "menu:peer",
+      "block": "branch:ledger",
+      "options": [
+        {
+          "id": "look",
+          "label": "打量他",
+          "shown_when": {
+            "not": {
+              "knows": "appearance:char:peer",
+              "kind": "thing"
+            }
+          },
+          "changes": [
+            {
+              "learn": "appearance:char:peer",
+              "kind": "thing"
+            }
+          ],
+          "text": "一个很瘦的年轻人，穿着对开襟的官服，袖口磨得发白，前襟横着一道折痕——是怀里那本厚簿子硌出来的。他说话很轻，一句一句像在念条文。"
+        },
+        {
+          "id": "talk",
+          "label": "问佩尔的账",
+          "menu": "menu:peer_talk",
+          "options": [
+            {
+              "id": "ask_accounts",
+              "label": "问他今年的账",
+              "shown_when": {
+                "not": {
+                  "knows": "peer_accounts",
+                  "kind": "thing"
+                }
+              },
+              "said": "{ask: accounts(char:peer, ?)}",
+              "saidText": "今年的税，怎么还没收？",
+              "changes": [
+                {
+                  "learn": "peer_accounts",
+                  "kind": "thing"
+                }
+              ],
+              "text": ""
+            },
+            {
+              "id": "flip_ledger",
+              "label": "翻他放在石头上的簿子",
+              "shown_when": {
+                "and": [
+                  {
+                    "knows": "peer_accounts",
+                    "kind": "thing"
+                  },
+                  {
+                    "not": {
+                      "knows": "peer_last_page",
+                      "kind": "thing"
+                    }
+                  }
+                ]
+              },
+              "said": "{ask: page(item:peer_ledger, ?)}",
+              "saidText": "我自己翻翻？",
+              "changes": [
+                {
+                  "learn": "peer_last_page",
+                  "kind": "thing"
+                }
+              ],
+              "text": ""
+            },
+            {
+              "id": "ask_torn",
+              "label": "问他最后那页",
+              "shown_when": {
+                "and": [
+                  {
+                    "knows": "peer_last_page",
+                    "kind": "thing"
+                  },
+                  {
+                    "not": {
+                      "knows": "peer_land_risk",
+                      "kind": "thing"
+                    }
+                  }
+                ]
+              },
+              "said": "{ask: torn(item:peer_ledger, ?)}",
+              "saidText": "最后那页是撕掉的。谁撕的？",
+              "changes": [
+                {
+                  "learn": "peer_land_risk",
+                  "kind": "thing"
+                }
+              ],
+              "text": ""
+            },
+            {
+              "id": "ask_paper",
+              "label": "再问他一句",
+              "shown_when": {
+                "and": [
+                  {
+                    "knows": "peer_land_risk",
+                    "kind": "thing"
+                  },
+                  {
+                    "not": {
+                      "knows": "peer_paper",
+                      "kind": "thing"
+                    }
+                  }
+                ]
+              },
+              "said": "{ask: paper(char:peer, ?)}",
+              "saidText": "那柳渡的田，开春归谁？",
+              "changes": [
+                {
+                  "learn": "peer_paper",
+                  "kind": "thing"
+                }
+              ],
+              "text": ""
+            },
+            {
+              "id": "keep_fields",
+              "label": "把那张纸当众念出来",
+              "block": "branch:ledger",
+              "shown_when": {
+                "and": [
+                  {
+                    "knows": "peer_paper",
+                    "kind": "thing"
+                  },
+                  {
+                    "not": {
+                      "fact": "fields_kept"
+                    }
+                  },
+                  {
+                    "not": {
+                      "fact": "fields_to_regent"
+                    }
+                  },
+                  {
+                    "not": {
+                      "fact": "fields_delayed"
+                    }
+                  },
+                  {
+                    "not": {
+                      "fact": "fields_lost_quiet"
+                    }
+                  }
+                ]
+              },
+              "said": "{tell: read(item:exemption_paper, loc:liudu_gate)}",
+              "saidText": "这张纸，我念给大伙儿听。",
+              "changes": [
+                {
+                  "now": "fields_kept"
+                }
+              ],
+              "text": ""
+            },
+            {
+              "id": "sell_ledger",
+              "label": "劝他把簿子交给城里那位总管",
+              "block": "branch:ledger",
+              "shown_when": {
+                "and": [
+                  {
+                    "knows": "peer_paper",
+                    "kind": "thing"
+                  },
+                  {
+                    "not": {
+                      "fact": "regent_sealed"
+                    }
+                  },
+                  {
+                    "not": {
+                      "fact": "fields_kept"
+                    }
+                  },
+                  {
+                    "not": {
+                      "fact": "fields_to_regent"
+                    }
+                  },
+                  {
+                    "not": {
+                      "fact": "fields_delayed"
+                    }
+                  },
+                  {
+                    "not": {
+                      "fact": "fields_lost_quiet"
+                    }
+                  },
+                  {
+                    "not": {
+                      "fact": "granary_exposed"
+                    }
+                  }
+                ]
+              },
+              "said": "{tell: player: give_ledger(to=char:seville)}",
+              "saidText": "把簿子交给城里那位，田的事就有人管了。",
+              "changes": [
+                {
+                  "now": "fields_to_regent"
+                }
+              ],
+              "text": ""
+            },
+            {
+              "id": "delay",
+              "label": "给他两枚铜板买纸墨",
+              "block": "branch:ledger",
+              "shown_when": {
+                "and": [
+                  {
+                    "knows": "peer_paper",
+                    "kind": "thing"
+                  },
+                  {
+                    "compare": "coins",
+                    "of": "player",
+                    "op": ">=",
+                    "to": 2
+                  },
+                  {
+                    "not": {
+                      "fact": "fields_kept"
+                    }
+                  },
+                  {
+                    "not": {
+                      "fact": "fields_to_regent"
+                    }
+                  },
+                  {
+                    "not": {
+                      "fact": "fields_delayed"
+                    }
+                  },
+                  {
+                    "not": {
+                      "fact": "fields_lost_quiet"
+                    }
+                  }
+                ]
+              },
+              "said": "{tell: player: pay(to=char:peer, thing=item:coin)}",
+              "saidText": "买纸买墨，先把这页补上。",
+              "changes": [
+                {
+                  "add": "coins",
+                  "of": "player",
+                  "by": -2
+                },
+                {
+                  "now": "fields_delayed"
+                }
+              ],
+              "text": ""
+            },
+            {
+              "id": "chat",
+              "label": "闲聊：问他为什么穿官服还这么瘦",
+              "said": "{ask: thin(char:peer, ?)}",
+              "saidText": "你这身衣裳，不合身。",
+              "text": ""
+            },
+            {
+              "id": "ask_after_kept",
+              "label": "问他田的事办完没有",
+              "shown_when": {
+                "and": [
+                  {
+                    "fact": "fields_kept"
+                  },
+                  {
+                    "not": {
+                      "fact": "peer_after_kept"
+                    }
+                  }
+                ]
+              },
+              "said": "{ask: done(loc:liudu_gate, ?)}",
+              "saidText": "田的事，办完了？",
+              "changes": [
+                {
+                  "now": "peer_after_kept"
+                },
+                {
+                  "add": "trust",
+                  "of": "char:peer",
+                  "by": 1
+                }
+              ],
+              "text": ""
+            },
+            {
+              "id": "ask_after_taken",
+              "label": "问他补上去那页后来怎样",
+              "shown_when": {
+                "fact": "fields_taken_late"
+              },
+              "said": "{ask: counted(item:peer_ledger, ?)}",
+              "saidText": "补上去那页，算数了吗？",
+              "text": ""
+            },
+            {
+              "id": "ask_cloak_seal",
+              "label": "跟他说界石边那个披斗篷的人",
+              "shown_when": {
+                "and": [
+                  {
+                    "fact": "cloak_seal_told"
+                  },
+                  {
+                    "fact": "cloak_pledged"
+                  },
+                  {
+                    "not": {
+                      "fact": "peer_cloak_talked"
+                    }
+                  }
+                ]
+              },
+              "said": "{tell: at(char:cloaked, loc:liudu_gate)}",
+              "saidText": "界石边那个人说，上头又封上了。",
+              "changes": [
+                {
+                  "now": "peer_cloak_talked"
+                }
+              ],
+              "text": ""
+            },
+            {
+              "id": "ask_castle_ledger",
+              "label": "跟他说城里那本账出的事",
+              "shown_when": {
+                "and": [
+                  {
+                    "or": [
+                      {
+                        "fact": "granary_exposed"
+                      },
+                      {
+                        "fact": "granary_hidden"
+                      }
+                    ]
+                  },
+                  {
+                    "not": {
+                      "fact": "peer_castle_ledger"
+                    }
+                  }
+                ]
+              },
+              "said": "{tell: at(item:granary_roll, loc:castle_hall)}",
+              "saidText": "城里那本账，出事了。",
+              "changes": [
+                {
+                  "now": "peer_castle_ledger"
+                }
+              ],
+              "text": ""
+            },
+            {
+              "id": "ask_autumn_count",
+              "label": "把村里断顿的事说给他听，问他这一回还数不数",
+              "shown_when": {
+                "and": [
+                  {
+                    "knows": "village_hungry",
+                    "kind": "thing"
+                  },
+                  {
+                    "not": {
+                      "fact": "peer_hungry_talked"
+                    }
+                  }
+                ]
+              },
+              "said": "{tell: hungry(loc:liudu_gate, char:peer)}",
+              "saidText": "这一个月，好几家锅里没干的。这一次你还数得完么？",
+              "changes": [
+                {
+                  "now": "peer_hungry_talked"
+                },
+                {
+                  "add": "trust",
+                  "of": "char:peer",
+                  "by": 1
+                }
+              ],
+              "text": "",
+              "block": "branch:liudu_hunger"
+            },
+            {
+              "id": "give_up",
+              "label": "不说什么，走开",
+              "block": "branch:ledger",
+              "shown_when": {
+                "and": [
+                  {
+                    "knows": "peer_paper",
+                    "kind": "thing"
+                  },
+                  {
+                    "not": {
+                      "fact": "fields_kept"
+                    }
+                  },
+                  {
+                    "not": {
+                      "fact": "fields_to_regent"
+                    }
+                  },
+                  {
+                    "not": {
+                      "fact": "fields_delayed"
+                    }
+                  },
+                  {
+                    "not": {
+                      "fact": "fields_lost_quiet"
+                    }
+                  }
+                ]
+              },
+              "changes": [
+                {
+                  "now": "fields_lost_quiet"
+                }
+              ],
+              "text": "你没有接话。他等了一会儿，把簿子用一块布包起来。“今年不收了。”他说。你走开的时候，他已经蹲下去系那块布了。",
+              "menuAfter": "close"
+            },
+            {
+              "id": "ask_trusted",
+              "label": "问他：这村里还有谁肯跟你说话",
+              "shown_when": {
+                "and": [
+                  {
+                    "compare": "trust",
+                    "of": "char:peer",
+                    "op": ">=",
+                    "to": 2
+                  },
+                  {
+                    "not": {
+                      "fact": "peer_trusted_talked"
+                    }
+                  }
+                ]
+              },
+              "said": "{ask: friends(char:peer, ?)}",
+              "saidText": "这村里，还有谁肯跟你说话？",
+              "changes": [
+                {
+                  "now": "peer_trusted_talked"
+                }
+              ],
+              "text": ""
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "rules": [
+    {
+      "id": "a3_peer_says_accounts",
+      "who": "char:peer",
+      "block": "branch:ledger",
+      "when": {
+        "heard": "{ask: accounts(char:peer, ?)}"
+      },
+      "then": [
+        {
+          "say": "{answer: accounts(char:peer)}",
+          "text": "“今年不收，不是不收。”他把怀里的簿子往上托了托，“是没人来对账。对不上，收了也不算数。”他把簿子放在界碑边那块石头上，“你自己翻。字丑，别笑。”"
+        }
+      ]
+    },
+    {
+      "id": "a3_peer_says_last_page",
+      "who": "char:peer",
+      "block": "branch:ledger",
+      "when": {
+        "heard": "{ask: page(item:peer_ledger, ?)}"
+      },
+      "then": [
+        {
+          "say": "{answer: page(item:peer_ledger)}",
+          "text": "簿子很厚，每一页都记着一户的田：亩数、土色、谁在种。翻到最后，那一页不见了——撕得很干净，只剩一道起毛的边。"
+        }
+      ]
+    },
+    {
+      "id": "a3_peer_says_torn",
+      "who": "char:peer",
+      "block": "branch:ledger",
+      "when": {
+        "heard": "{ask: torn(item:peer_ledger, ?)}"
+      },
+      "then": [
+        {
+          "say": "{answer: torn(item:peer_ledger)}",
+          "text": "“不是我撕的。”他盯着那道边，“今年没人来对账。开春之前对不上，柳渡的田就归别人名下。我在等，可我不知道等谁。”"
+        }
+      ]
+    },
+    {
+      "id": "a3_peer_says_paper",
+      "who": "char:peer",
+      "block": "branch:ledger",
+      "when": {
+        "heard": "{ask: paper(char:peer, ?)}"
+      },
+      "then": [
+        {
+          "say": "{answer: paper(char:peer)}",
+          "text": "他掏出一张折成四折的纸，展开：“柳渡的田，本年免对账，由总管代管。印是真的。”他把纸捏在手里，“真的。所以我才不敢收。”"
+        }
+      ]
+    },
+    {
+      "id": "a3_peer_fields_kept",
+      "who": "char:peer",
+      "block": "branch:ledger",
+      "when": {
+        "heard": "{tell: read(item:exemption_paper, loc:liudu_gate)}"
+      },
+      "then": [
+        {
+          "say": "{answer: read(item:exemption_paper, loc:liudu_gate)}",
+          "text": "你把那张纸念了一遍。界碑边的人越围越多。念完，佩尔把簿子的封面撕下来，跟那张纸一起叠成四折，钉在界碑上——钉帽在外，纸角被风掀起一角，又被钉子压住。“本年对账完结。”他说，声音比刚才大了一点。"
+        }
+      ]
+    },
+    {
+      "id": "a3_peer_ledger_given",
+      "who": "char:peer",
+      "block": "branch:ledger",
+      "when": {
+        "heard": "{tell: player: give_ledger(to=char:seville)}"
+      },
+      "then": [
+        {
+          "say": "{answer: player: give_ledger(to=char:seville)}",
+          "text": "“你把我的本子给他了。”他说得很轻，没有骂人。他把空出来的手在官服上蹭了蹭，像那里本来有一本簿子。"
+        }
+      ]
+    },
+    {
+      "id": "a3_peer_paid_ink",
+      "who": "char:peer",
+      "block": "branch:ledger",
+      "when": {
+        "heard": "{tell: player: pay(to=char:peer, thing=item:coin)}"
+      },
+      "then": [
+        {
+          "say": "{answer: player: pay(to=char:peer, thing=item:coin)}",
+          "text": "他接过铜板，去镇上买了纸墨，回来把撕掉的那页重抄了一页，抄到半夜。第二天他说：“纸补上了。上面不认，还是不认。”"
+        }
+      ]
+    },
+    {
+      "id": "a3_peer_says_thin",
+      "who": "char:peer",
+      "block": "branch:ledger",
+      "when": {
+        "heard": "{ask: thin(char:peer, ?)}"
+      },
+      "then": [
+        {
+          "say": "{answer: thin(char:peer)}",
+          "text": "“衣裳是发的。”他拉了拉袖口，“簿子比人重，人就显瘦。”"
+        }
+      ]
+    },
+    {
+      "id": "a3_peer_after_kept",
+      "who": "char:peer",
+      "block": "branch:ledger",
+      "when": {
+        "heard": "{ask: done(loc:liudu_gate, ?)}"
+      },
+      "then": [
+        {
+          "say": "{answer: done(loc:liudu_gate)}",
+          "text": "“本年对账完结。”他拍了拍界碑上那两张纸，“柳渡的田，还在柳渡。开春我再来。”"
+        }
+      ]
+    },
+    {
+      "id": "a3_peer_after_taken",
+      "who": "char:peer",
+      "block": "branch:ledger",
+      "when": {
+        "heard": "{ask: counted(item:peer_ledger, ?)}"
+      },
+      "then": [
+        {
+          "say": "{answer: page(item:peer_ledger, unknown)}",
+          "text": "“不算。”他把簿子往箱子里按了按，“上面不认。我抄的那页，白抄了。”"
+        }
+      ]
+    },
+    {
+      "id": "a3_peer_says_cloak_seal",
+      "who": "char:peer",
+      "block": "branch:ledger",
+      "when": {
+        "heard": "{tell: at(char:cloaked, loc:liudu_gate)}"
+      },
+      "then": [
+        {
+          "say": "{answer: at(char:cloaked, loc:liudu_gate)}",
+          "text": "“封上了。”他把簿子往怀里按了按，“封楼就不要紧了？税还是要有人收。今年这账不对上，明年更对不上。”"
+        }
+      ]
+    },
+    {
+      "id": "a3_peer_says_castle_ledger",
+      "who": "char:peer",
+      "block": "branch:ledger",
+      "when": {
+        "heard": "{tell: at(item:granary_roll, loc:castle_hall)}"
+      },
+      "then": [
+        {
+          "say": "{answer: at(item:granary_roll, loc:castle_hall)}",
+          "text": "他听见城里那本账的事，把怀里那本簿子往更里头按了按。“那本账要是也这么对不上，”他说，“我这本就更不能给人看了。”"
+        }
+      ]
+    },
+    {
+      "id": "a3_peer_says_hungry",
+      "who": "char:peer",
+      "block": "branch:ledger",
+      "when": {
+        "heard": "{tell: hungry(loc:liudu_gate, char:peer)}"
+      },
+      "then": [
+        {
+          "say": "{ask sigh: hungry(loc:liudu_gate, char:peer)}",
+          "text": "他把簿子合上，手指在封皮上按了一会儿。「数得完。」他说，「数得完才难办。数不完，我可以写一句『灾』。数得完，我就得一口一家地写清楚：哪家少了，少多少，欠到哪一年。」他抬眼看你，「上头要的是个数。可这个数要真是一口一家数出来的，它就变成一本债。今年这一本，我不想再替谁背。」"
+        }
+      ]
+    },
+    {
+      "id": "a3_peer_says_trusted",
+      "who": "char:peer",
+      "block": "branch:ledger",
+      "when": {
+        "heard": "{ask: friends(char:peer, ?)}"
+      },
+      "then": [
+        {
+          "say": "{answer: friends(char:peer)}",
+          "text": "“玛尔塔。”他答得很快，“她给我留过一碗汤，我付了钱，她没要。”他顿了顿，“还有你。这两回你没拿我当收税的。”他把簿子往腋下一夹，“以前我不说这个。”"
+        }
+      ]
+    }
+  ],
+  "events": [
+    {
+      "id": "a3_peer_late_taken",
+      "character": "char:peer",
+      "at": 60,
+      "block": "branch:ledger",
+      "if": {
+        "and": [
+          {
+            "fact": "fields_delayed"
+          },
+          {
+            "not": {
+              "fact": "fields_taken_late"
+            }
+          }
+        ]
+      },
+      "then": [
+        {
+          "text": "那张补上去的页，到底没算数。开春前，柳渡的田归了总管代管。佩尔把簿子收进箱底，没有再拿出来。",
+          "changes": [
+            {
+              "now": "fields_taken_late"
+            }
+          ],
+          "say": "{tell: wraps(item:peer_ledger)}"
+        }
+      ]
+    }
+  ],
+  "blocks": [
+    {
+      "id": "branch:ledger",
+      "kind": "branch",
+      "owner": "a3",
+      "title": "一页账：柳渡的田",
+      "closures": [
+        {
+          "id": "fields_kept",
+          "fact": "fields_kept"
+        },
+        {
+          "id": "fields_to_regent",
+          "fact": "fields_to_regent"
+        },
+        {
+          "id": "fields_delayed",
+          "fact": "fields_delayed"
+        },
+        {
+          "id": "fields_lost_quiet",
+          "fact": "fields_lost_quiet"
+        }
+      ]
+    },
+    {
+      "id": "char:peer",
+      "kind": "character",
+      "owner": "a3",
+      "title": "佩尔：村口那个收税的"
+    }
+  ],
+  "names": [
+    {
+      "id": "item:peer_ledger",
+      "label": "佩尔那本簿子"
+    }
+  ]
+}

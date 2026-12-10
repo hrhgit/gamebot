@@ -1,0 +1,34 @@
+{
+  "name": "荒丘：骨哨插在土里，还没动过",
+  "why": "【入口型】【本起点从开局起走，不接在别的前缀之后】走到荒丘，土堆边那截骨哨和 a2 的四样东西并排都在，并且还没吹、还没拔——它是 whistle-quiet / whistle-quiet-ground 的公共前缀，不单独证明什么。",
+  "author": "a12",
+  "seed": 1,
+  "actions": [
+    {
+      "choice": "go:loc:liudu_shallow"
+    },
+    {
+      "choice": "open:loc:liudu_shallow"
+    },
+    {
+      "choice": "sound_the_ford"
+    },
+    {
+      "choice": "wade",
+      "outcome": "success"
+    },
+    {
+      "choice": "go:loc:road_north"
+    },
+    {
+      "choice": "go:loc:barrow"
+    },
+    {
+      "choice": "open:item:barrow_whistle"
+    },
+    {
+      "choice": "look_whistle"
+    }
+  ],
+  "expect": "玩家在荒丘，站在那截骨哨前；whistle_seen 成立；「拔出来」与「就着土吹」两档都还没选。"
+}

@@ -1,0 +1,3160 @@
+{
+  "owner": "a5",
+  "menus": [
+    {
+      "id": "menu:a_sang",
+      "block": "char:a_sang",
+      "options": [
+        {
+          "id": "feel_cart",
+          "label": "把手按在车辕上试了试",
+          "shown_when": {
+            "and": [
+              {
+                "not": {
+                  "fact": "cart_fixed"
+                }
+              },
+              {
+                "not": {
+                  "fact": "sang_across"
+                }
+              },
+              {
+                "not": {
+                  "knows": "cart_steady_told",
+                  "kind": "thing"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "learn": "cart_steady_told",
+              "kind": "thing"
+            }
+          ],
+          "text": "车辕一按就往下沉，沉到底又弹回来一点。轴上那声「咯」跟着响，像有东西在里头磨。她把手里的绳子往回绕了一圈，没拦你。"
+        },
+        {
+          "id": "look_sang",
+          "label": "打量她",
+          "shown_when": {
+            "not": {
+              "knows": "appearance:a_sang",
+              "kind": "thing"
+            }
+          },
+          "changes": [
+            {
+              "learn": "appearance:a_sang",
+              "kind": "thing"
+            }
+          ],
+          "text": "她把袖子挽到肘上，两只手都是黑的，指甲缝里嵌着油泥。听见脚步，她先看你的鞋，才抬头。眼睛下面有两道没擦干净的黑印。她站起来的时候，腰直得有点慢。"
+        },
+        {
+          "id": "ask_sang_go",
+          "label": "问她往西去哪儿",
+          "shown_when": {
+            "and": [
+              {
+                "knows": "appearance:a_sang",
+                "kind": "thing"
+              },
+              {
+                "not": {
+                  "knows": "sang_husband",
+                  "kind": "thing"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "learn": "sang_husband",
+              "kind": "thing"
+            }
+          ],
+          "text": "「过了界碑再走两天，有个叫三棵树的地方。」她说，「我男人两年前从那儿托人捎过一回钱，后来就没有了。我不去找他。我是去那儿住下——他要是还在，会回来；不在，我也得有个地方种东西。」"
+        },
+        {
+          "id": "ask_sang_cart",
+          "label": "问她车怎么了",
+          "shown_when": {
+            "and": [
+              {
+                "knows": "sang_husband",
+                "kind": "thing"
+              },
+              {
+                "not": {
+                  "knows": "cart_broken",
+                  "kind": "thing"
+                }
+              },
+              {
+                "present": "item:cart"
+              }
+            ]
+          },
+          "changes": [
+            {
+              "learn": "cart_broken",
+              "kind": "thing"
+            }
+          ],
+          "text": "「销子断了。」她把手心摊开，掌心里是一截断铁，断口是新的，「昨晚上过一个坎，听见响，下来就成这样了。车上东西不多，可一样都不能扔。」她朝车底下抬了抬下巴，「我儿子在底下。」"
+        },
+        {
+          "id": "ask_sang_cart_afoot",
+          "label": "问她车怎么了",
+          "shown_when": {
+            "and": [
+              {
+                "knows": "sang_husband",
+                "kind": "thing"
+              },
+              {
+                "not": {
+                  "knows": "cart_broken",
+                  "kind": "thing"
+                }
+              },
+              {
+                "not": {
+                  "present": "item:cart"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "learn": "cart_broken",
+              "kind": "thing"
+            }
+          ],
+          "text": "「销子断在路上了。」她朝驿道那边抬了抬下巴，「车还在那儿，我没推过来。推过来也没用——他们不让我过。」"
+        },
+        {
+          "id": "ask_sang_loom",
+          "label": "问她车上那台织机",
+          "shown_when": {
+            "and": [
+              {
+                "knows": "cart_broken",
+                "kind": "thing"
+              },
+              {
+                "not": {
+                  "knows": "loom_story",
+                  "kind": "thing"
+                }
+              },
+              {
+                "present": "item:cart"
+              }
+            ]
+          },
+          "changes": [
+            {
+              "learn": "loom_story",
+              "kind": "thing"
+            }
+          ],
+          "text": "车斗里横着一台织机，用绳子捆在车帮上，机杼那一头拿旧布包着。她伸手把布角掖好：「我娘的。到了那边，我只会这个。地是别人的，织机是我的。」她顿了一下，「卖是不能卖的。」"
+        },
+        {
+          "id": "ask_sang_loom_afoot",
+          "label": "问她车上那台织机",
+          "shown_when": {
+            "and": [
+              {
+                "knows": "cart_broken",
+                "kind": "thing"
+              },
+              {
+                "not": {
+                  "knows": "loom_story",
+                  "kind": "thing"
+                }
+              },
+              {
+                "not": {
+                  "present": "item:cart"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "learn": "loom_story",
+              "kind": "thing"
+            }
+          ],
+          "text": "「织机在车上，车在驿道上。」她说，眼睛看着路那头，「我娘的。到了那边，我只会这个。地是别人的，织机是我的。」她顿了一下，「卖是不能卖的。」"
+        },
+        {
+          "id": "ask_sang_boy",
+          "label": "问车底下的孩子",
+          "shown_when": {
+            "and": [
+              {
+                "knows": "appearance:a_sang",
+                "kind": "thing"
+              },
+              {
+                "not": {
+                  "knows": "sang_boy",
+                  "kind": "thing"
+                }
+              },
+              {
+                "not": {
+                  "fact": "sang_stopped"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "learn": "sang_boy",
+              "kind": "thing"
+            }
+          ],
+          "text": "「小满。」她叫了一声，车底下钻出来一个个子很小的男孩，手里捏着一只木头削的马，马腿缺了一条。他看了你一眼，又钻回去了。「他不说话，」她说，「从城里出来就没说过。」"
+        },
+        {
+          "id": "ask_sang_boy_horse",
+          "label": "看小满手里那只木马",
+          "shown_when": {
+            "and": [
+              {
+                "knows": "sang_boy",
+                "kind": "thing"
+              },
+              {
+                "not": {
+                  "knows": "boy_horse",
+                  "kind": "thing"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "learn": "boy_horse",
+              "kind": "thing"
+            }
+          ],
+          "text": "他把木马举起来给你看：三条腿，第四条是一截新削的木头，颜色浅。她说：「他爹走之前削的，就削到一半。」她伸手把那只缺腿的地方按了按，「他自己找了根树枝，拿石头磨了三天。」"
+        },
+        {
+          "id": "ask_sang_boy_hand",
+          "label": "蹲下来，等他把木马递给你",
+          "shown_when": {
+            "and": [
+              {
+                "knows": "boy_horse",
+                "kind": "thing"
+              },
+              {
+                "compare": "trust",
+                "of": "char:a_sang",
+                "op": ">=",
+                "to": 2
+              },
+              {
+                "not": {
+                  "knows": "boy_horse_handed",
+                  "kind": "thing"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "learn": "boy_horse_handed",
+              "kind": "thing"
+            }
+          ],
+          "text": "你蹲下去，他就把木马递到你面前，让你看那只豁了口的耳朵，看了一会儿，又收回去，把手缩进袖子里。那只马很轻，木头被摸得发亮。「他给你看，就是认你。」她说，「他不给别的看。」"
+        },
+        {
+          "id": "ask_sang_boy_afoot",
+          "label": "问靠在她旁边的孩子",
+          "shown_when": {
+            "and": [
+              {
+                "fact": "sang_stopped"
+              },
+              {
+                "knows": "appearance:a_sang",
+                "kind": "thing"
+              },
+              {
+                "not": {
+                  "knows": "sang_boy",
+                  "kind": "thing"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "learn": "sang_boy",
+              "kind": "thing"
+            }
+          ],
+          "text": "小满靠在她腿边坐着，手里捏着那只三条腿的木马。她把木马往他手里按了按，他才捏紧。「他不说话，」她说，「从城里出来就没说过。」"
+        },
+        {
+          "id": "ask_sang_money",
+          "label": "问她路上带的够不够",
+          "shown_when": {
+            "and": [
+              {
+                "knows": "cart_broken",
+                "kind": "thing"
+              },
+              {
+                "not": {
+                  "knows": "sang_no_money",
+                  "kind": "thing"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "learn": "sang_no_money",
+              "kind": "thing"
+            }
+          ],
+          "text": "「都在这儿。」她把一个布包按在胸口，「三枚铜板，一升炒米。界上要是真要收钱，我就得拿东西抵。」她看了一眼织机，没再说下去。"
+        },
+        {
+          "id": "ask_sang_why_wait",
+          "label": "问她为什么还不走",
+          "shown_when": {
+            "and": [
+              {
+                "knows": "cart_broken",
+                "kind": "thing"
+              },
+              {
+                "not": {
+                  "knows": "sang_no_permit",
+                  "kind": "thing"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "learn": "sang_no_permit",
+              "kind": "thing"
+            }
+          ],
+          "text": "「城门那边不管你往哪儿去，出了城才到界上。」她说，「界上要印。带车带货的，簿子上得有个名字。我一个人的名字写不上去——他们要一个保人，本地的，肯在簿子上写自己名字的。」她把布包又按了按，「我不认得这样的人。城里的官，我一个也不认得。」"
+        },
+        {
+          "id": "help_cart",
+          "label": "帮她把销子穿上",
+          "shown_when": {
+            "and": [
+              {
+                "knows": "cart_broken",
+                "kind": "thing"
+              },
+              {
+                "has": "item:old_pin",
+                "of": "player"
+              },
+              {
+                "not": {
+                  "fact": "cart_fixed"
+                }
+              },
+              {
+                "not": {
+                  "fact": "cart_sprung"
+                }
+              },
+              {
+                "not": {
+                  "fact": "sang_across"
+                }
+              },
+              {
+                "present": "item:cart"
+              }
+            ]
+          },
+          "event": "player: mend(thing=item:cart)",
+          "check": {
+            "attribute": "strength",
+            "difficulty": 7
+          },
+          "outcomes": {
+            "success": {
+              "label": "销子正合，轮子落回轴上",
+              "changes": [
+                {
+                  "now": "cart_fixed"
+                },
+                {
+                  "add": "trust",
+                  "of": "char:a_sang",
+                  "by": 1
+                }
+              ],
+              "text": "销子穿进去，正合。你拿车辕那头垫着的石头把轮子撬起来，她在另一边扶着。轮子一落，车斗晃了一下，稳住了。她退后两步看了看，说：「能走了。」她没道谢，弯腰去收地上的绳头。"
+            },
+            "partial": {
+              "label": "销子短了一分，车能走但会响",
+              "changes": [
+                {
+                  "now": "cart_fixed"
+                },
+                {
+                  "add": "health",
+                  "of": "player",
+                  "by": -1
+                },
+                {
+                  "add": "trust",
+                  "of": "char:a_sang",
+                  "by": 1
+                }
+              ],
+              "text": "销子进去了，可短了一分。你把轮子撬起来的时候，手背在车辐上蹭掉一层皮。她看见了，从怀里摸出一块布给你：「先缠上。」车能走，走起来会响。"
+            },
+            "failure": {
+              "label": "销子一受力就弯了，拔不出来",
+              "changes": [
+                {
+                  "now": "cart_sprung"
+                }
+              ],
+              "text": "销子一受力就弯了。你听见木头里「咔」的一声，轮子往下一沉，车斗歪过去。她伸手扶住车帮，没说话。你蹲下去，用刀背把弯了的销子一点点敲出来——敲出来的时候它已经直不回去了，像一根被掰过的钉子。她接过去看了看，说：「这不能用了。」没扔，收进了怀里。"
+            }
+          }
+        },
+        {
+          "id": "help_cart_retry",
+          "label": "把弯掉的销子敲出来重穿一根",
+          "shown_when": {
+            "and": [
+              {
+                "fact": "cart_sprung"
+              },
+              {
+                "has": "item:old_pin",
+                "of": "player"
+              },
+              {
+                "not": {
+                  "fact": "cart_fixed"
+                }
+              },
+              {
+                "not": {
+                  "fact": "sang_across"
+                }
+              },
+              {
+                "present": "item:cart"
+              }
+            ]
+          },
+          "event": "player: mend(thing=item:cart)",
+          "check": {
+            "attribute": "strength",
+            "difficulty": 7
+          },
+          "outcomes": {
+            "success": {
+              "label": "弯的那根敲出来了，新的正合",
+              "changes": [
+                {
+                  "now": "cart_fixed"
+                },
+                {
+                  "now": "not cart_sprung"
+                },
+                {
+                  "add": "trust",
+                  "of": "char:a_sang",
+                  "by": 1
+                }
+              ],
+              "text": "你把弯掉的那截架在石头上，一点点敲。铁屑落在泥里，弯的地方敲不平，可总算直回了一点。你再把它送进轴孔，转着往里顶——它进去了，顶着轮子落回轴上。车斗晃了一下，稳住了。她拿肩膀顶了顶车帮，车没动，可你再推的时候，轮子转起来了。「响就响。」她说。"
+            },
+            "partial": {
+              "label": "敲出来了，你的手也废了一条口子",
+              "changes": [
+                {
+                  "now": "cart_fixed"
+                },
+                {
+                  "now": "not cart_sprung"
+                },
+                {
+                  "add": "health",
+                  "of": "player",
+                  "by": -1
+                },
+                {
+                  "add": "trust",
+                  "of": "char:a_sang",
+                  "by": 1
+                }
+              ],
+              "text": "弯的那截敲了很久也敲不直。你把它硬送进去，手背在车辐上划开一道口子，血混着铁锈。轮子总算落回轴上，可推起来歪着走，走两步响一声。她看了一眼你的手：「先缠上。」"
+            },
+            "failure": {
+              "label": "这一根也弯了",
+              "changes": [
+                {
+                  "now": "not cart_sprung"
+                },
+                {
+                  "give": "item:old_pin",
+                  "to": null
+                }
+              ],
+              "text": "敲不直。你把那截弯的送进去一半，轴孔被上一次撬变形了，它卡在那儿，敲不进去，也退不出来。她看着那截露在外面的铁，慢慢坐到了地上。"
+            }
+          }
+        },
+        {
+          "id": "show_permit",
+          "label": "把路引给她",
+          "shown_when": {
+            "and": [
+              {
+                "fact": "sang_permit"
+              },
+              {
+                "fact": "cart_fixed"
+              },
+              {
+                "not": {
+                  "fact": "sang_across"
+                }
+              },
+              {
+                "not": {
+                  "fact": "west_toll_stands"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "now": "sang_across"
+            },
+            {
+              "now": "sang_across_whole"
+            },
+            {
+              "now": "sang_took_cart"
+            },
+            {
+              "now": "not sang_permit"
+            },
+            {
+              "add": "trust",
+              "of": "char:a_sang",
+              "by": 1
+            },
+            {
+              "now": "not sang_stopped"
+            }
+          ],
+          "text": "她把那张纸接过去，对着天看了一会儿。纸角上有一块红印，雨气一浸，印色发暗。「上头写的是我的名字。」她说，「他还真写了。」她把纸折成四折，塞进贴身的衣襟里，回身去推车。「你先走你的，」她说，「我推得动。」",
+          "block": "branch:west_toll"
+        },
+        {
+          "id": "show_permit_alone",
+          "label": "把路引给她，让她先走",
+          "shown_when": {
+            "and": [
+              {
+                "fact": "sang_permit"
+              },
+              {
+                "not": {
+                  "fact": "cart_fixed"
+                }
+              },
+              {
+                "not": {
+                  "fact": "sang_across"
+                }
+              },
+              {
+                "not": {
+                  "fact": "west_toll_stands"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "now": "sang_across"
+            },
+            {
+              "now": "sang_across_alone"
+            },
+            {
+              "now": "not sang_permit"
+            },
+            {
+              "add": "trust",
+              "of": "char:a_sang",
+              "by": 1
+            },
+            {
+              "now": "not sang_stopped"
+            }
+          ],
+          "text": "她把纸接过去，看了很久，又回头看了一眼那辆车。「车推不动。」她说。你把纸往她手里按了按。她没再说什么，把背篓背上，钻进车底把小孩叫出来，牵着他往界碑那边走。走到一半，她回头看了一眼车，接着走。",
+          "block": "branch:west_toll"
+        },
+        {
+          "id": "tell_sang_go",
+          "label": "劝她丢下车先走",
+          "shown_when": {
+            "and": [
+              {
+                "knows": "cart_broken",
+                "kind": "thing"
+              },
+              {
+                "not": {
+                  "fact": "cart_fixed"
+                }
+              },
+              {
+                "not": {
+                  "fact": "sang_across"
+                }
+              },
+              {
+                "not": {
+                  "fact": "west_toll_stands"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "now": "sang_across"
+            },
+            {
+              "now": "sang_across_alone"
+            },
+            {
+              "add": "trust",
+              "of": "char:a_sang",
+              "by": 1
+            },
+            {
+              "now": "took_shuttle"
+            }
+          ],
+          "text": "她听完，站着没动。过了很久，她蹲下去，把车斗里那台织机上的绳子一道一道解开，把机杼从中间抽出来，抱在怀里，又放下，拿旧布裹上，塞进背篓。她叫小满出来，把背篓往自己肩上一背。「车上的东西，」她说，「谁要谁拿去。」她没回头，走到界碑那儿停了一下，才接着往前走。",
+          "block": "branch:west_toll"
+        },
+        {
+          "id": "tell_sang_sell",
+          "label": "跟她说：老焦要买织机",
+          "shown_when": {
+            "and": [
+              {
+                "fact": "west_toll_stands"
+              },
+              {
+                "knows": "jiao_wants_loom",
+                "kind": "thing"
+              },
+              {
+                "knows": "jiao_price_three",
+                "kind": "thing"
+              },
+              {
+                "fact": "cart_fixed"
+              },
+              {
+                "not": {
+                  "fact": "sang_across"
+                }
+              },
+              {
+                "not": {
+                  "fact": "jiao_left"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "now": "sang_across"
+            },
+            {
+              "now": "sang_across_light"
+            },
+            {
+              "now": "sang_took_cart"
+            },
+            {
+              "now": "jiao_loom"
+            },
+            {
+              "learn": "sang_sold_loom",
+              "kind": "thing"
+            },
+            {
+              "now": "not sang_stopped"
+            }
+          ],
+          "text": "「老焦改了口，只给两枚。」你说。她看了老焦一眼，又看了看界碑那边排着的队。「车在驿道上。」她说。老焦叫了两个人，跟她一起走回驿道。她把织机上的布揭开，手指在经线上一道一道捋过去，捋到一半就停了。「搬吧。」她说。两个人把织机抬上老焦的车。她站在旁边看着，看到织机捆好，才回身去推自己的车。两枚铜板她一枚没留，回来的时候都扔进了界碑边上那只木箱。收钱的人把绳子解开，绳头往地上一放；她抬头看了看城门，没有回头，从绳子底下过去了。",
+          "block": "branch:west_toll"
+        },
+        {
+          "id": "tell_sang_sell_plain",
+          "label": "跟她说：老焦要买织机",
+          "shown_when": {
+            "and": [
+              {
+                "fact": "west_toll_stands"
+              },
+              {
+                "knows": "jiao_price_two",
+                "kind": "thing"
+              },
+              {
+                "fact": "cart_fixed"
+              },
+              {
+                "not": {
+                  "fact": "sang_across"
+                }
+              },
+              {
+                "not": {
+                  "fact": "jiao_left"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "now": "sang_across"
+            },
+            {
+              "now": "sang_across_light"
+            },
+            {
+              "now": "sang_took_cart"
+            },
+            {
+              "now": "jiao_loom"
+            },
+            {
+              "learn": "sang_sold_loom",
+              "kind": "thing"
+            },
+            {
+              "now": "not sang_stopped"
+            }
+          ],
+          "text": "「老焦说，两枚。」你说。她看了老焦一眼，又看了看界碑那边排着的队。「车在驿道上。」她说，「两枚。」老焦叫了两个人，跟她一起走回驿道。她把织机上的布揭开，手指在经线上一道一道捋过去，捋到一半就停了。「搬吧。」她说。两个人把织机抬上老焦的车。她站在旁边看着，看到织机捆好，才回身去推自己的车。两枚铜板她一枚没留，回来的时候都扔进了界碑边上那只木箱。收钱的人把绳子解开，绳头往地上一放；她抬头看了看城门，没有回头，从绳子底下过去了。",
+          "block": "branch:west_toll"
+        },
+        {
+          "id": "ask_sang_desperate",
+          "label": "听她说她打算怎么办",
+          "shown_when": {
+            "and": [
+              {
+                "fact": "sang_asked_help"
+              },
+              {
+                "not": {
+                  "fact": "cart_fixed"
+                }
+              },
+              {
+                "not": {
+                  "knows": "sang_desperate",
+                  "kind": "thing"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "learn": "sang_desperate",
+              "kind": "thing"
+            }
+          ],
+          "text": "「我想过了。」她把手上的泥在裤子上蹭了蹭，「明天要是车还动不了，我就把织机卸下来，搁在路边，谁要给谁。织机能换两枚，两枚够我走到三棵树了。」她停了一下，「我娘的东西，我背不动它，就背不动它了。」"
+        },
+        {
+          "id": "ask_sang_permit_void",
+          "label": "问她那张路引还作不作数",
+          "shown_when": {
+            "and": [
+              {
+                "fact": "sang_permit"
+              },
+              {
+                "fact": "west_toll_stands"
+              },
+              {
+                "not": {
+                  "knows": "permit_void",
+                  "kind": "thing"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "learn": "permit_void",
+              "kind": "thing"
+            }
+          ],
+          "text": "她把那张纸从衣襟里摸出来，摊在膝盖上，纸角上的红印被雨气泡开了一点。「今早还好好的。」她用手指把折痕压平，「收钱的人说，纸是旧的，钱是新的。他不看纸。」她把纸折回去，塞回衣襟里，「留着吧。到了那边，也许还有人认这个印。」"
+        },
+        {
+          "id": "pay_her_toll",
+          "label": "替她把出关钱交了",
+          "shown_when": {
+            "and": [
+              {
+                "fact": "sang_stopped"
+              },
+              {
+                "fact": "cart_fixed"
+              },
+              {
+                "not": {
+                  "fact": "sang_across"
+                }
+              },
+              {
+                "compare": "coins",
+                "of": "player",
+                "op": ">=",
+                "to": 2
+              }
+            ]
+          },
+          "event": "player: pay(for=char:a_sang)",
+          "changes": [
+            {
+              "add": "coins",
+              "of": "player",
+              "by": -2
+            },
+            {
+              "now": "sang_across"
+            },
+            {
+              "now": "sang_across_whole"
+            },
+            {
+              "now": "sang_took_cart"
+            },
+            {
+              "add": "trust",
+              "of": "char:a_sang",
+              "by": 3
+            },
+            {
+              "now": "not sang_stopped"
+            },
+            {
+              "now": "paid_for_her"
+            }
+          ],
+          "text": "你把两枚铜板放进木箱。收钱的人看了你一眼，低头在本子上写了一行，把绳子解开一半。她走回驿道把车推过来，从绳子底下过去，车轮压过界碑边上那块石头，咯噔一下。走出去十几步，她停下来，回头看了你一眼，什么也没说，又转回去了。",
+          "block": "branch:west_toll"
+        },
+        {
+          "id": "pay_her_toll_alone",
+          "label": "替她把出关钱交了，让她人先过去",
+          "shown_when": {
+            "and": [
+              {
+                "fact": "sang_stopped"
+              },
+              {
+                "not": {
+                  "fact": "cart_fixed"
+                }
+              },
+              {
+                "not": {
+                  "fact": "sang_across"
+                }
+              },
+              {
+                "compare": "coins",
+                "of": "player",
+                "op": ">=",
+                "to": 2
+              }
+            ]
+          },
+          "event": "player: pay(for=char:a_sang)",
+          "changes": [
+            {
+              "add": "coins",
+              "of": "player",
+              "by": -2
+            },
+            {
+              "now": "sang_across"
+            },
+            {
+              "now": "sang_across_alone"
+            },
+            {
+              "add": "trust",
+              "of": "char:a_sang",
+              "by": 3
+            },
+            {
+              "now": "not sang_stopped"
+            },
+            {
+              "now": "paid_for_her"
+            }
+          ],
+          "text": "你把两枚铜板放进木箱。收钱的人低头记了一行，把绳子解开一半。她把背篓背上，牵着小满从绳子下面过去。车还停在界碑这一边，她走出几步，回头看了一眼，又接着走。",
+          "block": "branch:west_toll"
+        },
+        {
+          "id": "ask_sang_after",
+          "label": "问她今晚怎么办",
+          "shown_when": {
+            "and": [
+              {
+                "fact": "sang_stopped"
+              },
+              {
+                "not": {
+                  "knows": "sang_wait_night",
+                  "kind": "thing"
+                }
+              },
+              {
+                "fact": "cart_fixed"
+              }
+            ]
+          },
+          "changes": [
+            {
+              "learn": "sang_wait_night",
+              "kind": "thing"
+            }
+          ],
+          "text": "「就在这儿。」她往界碑上靠了靠，小满缩在她旁边，拿那只三条腿的木马抵着下巴。「车在驿道上，明天我回去推——他们要是让我回去。」她把那块旧布盖在孩子身上，「交两枚我就剩一枚。到了三棵树，一枚铜板买不了一袋种。」她说完就不看你了。"
+        },
+        {
+          "id": "tell_sang_sell_gone",
+          "label": "告诉她收东西的那个人走了",
+          "shown_when": {
+            "and": [
+              {
+                "or": [
+                  {
+                    "fact": "west_toll_stands"
+                  },
+                  {
+                    "fact": "took_shuttle"
+                  }
+                ]
+              },
+              {
+                "fact": "jiao_left"
+              },
+              {
+                "not": {
+                  "fact": "sang_across"
+                }
+              },
+              {
+                "not": {
+                  "knows": "sell_gone_told",
+                  "kind": "thing"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "learn": "sell_gone_told",
+              "kind": "thing"
+            }
+          ],
+          "text": "「老焦走了。」你说。她往界碑那边看了看，那边只有界碑。「走了。」她说，「织机我带着。就算不卖，搬过去也能织几尺布。」"
+        },
+        {
+          "id": "tell_sang_sell_stone",
+          "label": "跟她说：把织机卖给碑边那个人",
+          "shown_when": {
+            "and": [
+              {
+                "fact": "west_toll_stands"
+              },
+              {
+                "not": {
+                  "fact": "sang_across"
+                }
+              },
+              {
+                "not": {
+                  "fact": "jiao_left"
+                }
+              },
+              {
+                "not": {
+                  "knows": "sell_stone_told",
+                  "kind": "thing"
+                }
+              },
+              {
+                "not": {
+                  "fact": "cart_fixed"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "now": "sang_across_light"
+            },
+            {
+              "now": "sang_across"
+            },
+            {
+              "now": "not sang_stopped"
+            },
+            {
+              "now": "jiao_loom"
+            },
+            {
+              "learn": "sell_stone_told",
+              "kind": "thing"
+            }
+          ],
+          "text": "「碑边那个人收东西。」你说，「织机能卖。」她往驿道那边看了一眼，「车在那边。」老焦没有过来，只朝这边抬了抬下巴，叫两个人过去，把织机从车斗里解下来抬走。他在车斗里把织机摆正，用绳子压了两道，从怀里摸出两枚铜板递过来。她接过去，走到木箱跟前，放进去了。收钱的人把绳子解开，绳头往地上一放；她抬头看了看城门，没有回头，从绳子底下过去了。",
+          "block": "branch:west_toll"
+        },
+        {
+          "id": "ask_sang_boy_back",
+          "label": "说小满",
+          "shown_when": {
+            "and": [
+              {
+                "fact": "boy_horse_settled"
+              },
+              {
+                "not": {
+                  "knows": "ask_sang_boy_back_told",
+                  "kind": "thing"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "learn": "ask_sang_boy_back_told",
+              "kind": "thing"
+            }
+          ],
+          "text": "她看了看草席上那只马，又看了看你。「他给你看，又收回去。」她说，「他给你看，就是认你。他不给别的看。」她伸手想把线绕好，他没有让。"
+        },
+        {
+          "id": "ask_sang_boy_gate",
+          "label": "说小满",
+          "shown_when": {
+            "and": [
+              {
+                "fact": "boy_gate_pointed"
+              },
+              {
+                "not": {
+                  "knows": "ask_sang_boy_gate_told",
+                  "kind": "thing"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "learn": "ask_sang_boy_gate_told",
+              "kind": "thing"
+            }
+          ],
+          "text": "「他问你会不会回来。」她说，「我替他答了：会。」她低头把袖口往上挽了挽，「我替他说的话，不算他说。」"
+        },
+        {
+          "id": "ask_sang_boy_stone",
+          "label": "说小满",
+          "shown_when": {
+            "and": [
+              {
+                "fact": "boy_pebble"
+              },
+              {
+                "not": {
+                  "knows": "ask_sang_boy_stone_told",
+                  "kind": "thing"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "learn": "ask_sang_boy_stone_told",
+              "kind": "thing"
+            }
+          ],
+          "text": "「那颗白的，他数过。」她说，「三颗，这是第四颗。」她把孩子往身边拢了拢，「他给人东西，是记着人。」"
+        },
+        {
+          "id": "ask_sang_boy_tired",
+          "label": "说小满睡过去了",
+          "shown_when": {
+            "and": [
+              {
+                "fact": "boy_tired"
+              },
+              {
+                "not": {
+                  "knows": "ask_sang_boy_tired_told",
+                  "kind": "thing"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "learn": "ask_sang_boy_tired_told",
+              "kind": "thing"
+            }
+          ],
+          "text": "「他困了。」她往草席那边看了一眼，「雨里熬了这么多天，一到下午就睁不开眼。」她把声音放低，「他睡着的时候不攥那只马。醒着才攥。」"
+        },
+        {
+          "id": "ask_sang_jiao_left",
+          "label": "问碑边那个人上哪儿去了",
+          "shown_when": {
+            "and": [
+              {
+                "fact": "jiao_left"
+              },
+              {
+                "knows": "jiao_gone_seen",
+                "kind": "thing"
+              },
+              {
+                "not": {
+                  "knows": "sang_jiao_left_told",
+                  "kind": "thing"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "learn": "sang_jiao_left_told",
+              "kind": "thing"
+            }
+          ],
+          "text": "「收东西的那个？」她往碑脚那边看了一眼，「晌午前他收了摊，把木箱搬上车，赶着车往西去了。」她顿了顿，「走的时候他跟我说了一句：你要是凑不够，就往西边来找我。」她把手里的布条叠好，「我没去。往西边去找一个收旧货的，那不叫路。」"
+        },
+        {
+          "id": "ask_sang_name_written",
+          "label": "问她：「纸上写了名字，路上真管用？」",
+          "shown_when": {
+            "and": [
+              {
+                "knows": "paper_stands",
+                "kind": "thing"
+              },
+              {
+                "not": {
+                  "knows": "sang_paper_told",
+                  "kind": "thing"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "learn": "sang_paper_told",
+              "kind": "thing"
+            }
+          ],
+          "text": "她低头看了一眼自己那张。「管用。」她说，「不是对路上管用——是对写名字的那个人管用。」她把纸折了一下，又展开，「我爹那年出去，纸上没他的名字。回来的时候，界上那个驿丞翻了半天，说没有这个人。」她没再说下去。"
+        },
+        {
+          "id": "ask_sang_vouched",
+          "label": "跟她说：「我给你做过保。」",
+          "shown_when": {
+            "and": [
+              {
+                "fact": "vouched_for_sang"
+              },
+              {
+                "not": {
+                  "knows": "sang_vouched_told",
+                  "kind": "thing"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "learn": "sang_vouched_told",
+              "kind": "thing"
+            }
+          ],
+          "text": "她看了你一会儿。「保人。」她说，这两个字说得很慢，像在称它的分量，「你知道保人是什么意思吗？就是我要是没到，账算你的。」她把背篓换了个肩，「我不认得你。你替一个不认得的人按了手印。」她往前走了一步，又停下，「记着这句话：我欠你的，不是那两枚铜板。」"
+        }
+      ]
+    },
+    {
+      "id": "menu:nie_wu",
+      "block": "char:nie_wu",
+      "options": [
+        {
+          "id": "look_nie",
+          "label": "打量他",
+          "shown_when": {
+            "not": {
+              "knows": "appearance:char:nie_wu",
+              "kind": "thing"
+            }
+          },
+          "changes": [
+            {
+              "learn": "appearance:char:nie_wu",
+              "kind": "thing"
+            }
+          ],
+          "text": "五十上下，头发白了一半，用一根木簪别着。袖口磨破了，露出里面一圈细麻布。他手上全是墨，食指侧面有一块洗不掉的蓝。跟你说话的时候，他一直在擦那支笔，笔尖早就不用擦了。"
+        },
+        {
+          "id": "ask_regent",
+          "label": "问新印的事",
+          "shown_when": {
+            "and": [
+              {
+                "fact": "regent_sealed"
+              },
+              {
+                "not": {
+                  "fact": "nie_dismissed"
+                }
+              },
+              {
+                "not": {
+                  "knows": "nie_regent_told",
+                  "kind": "thing"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "learn": "nie_regent_told",
+              "kind": "thing"
+            }
+          ],
+          "text": "「换了人。」他把簿子往自己这边拢了拢，「昨天来了两个人，把册子从头翻到尾，问我一共出去多少、进来多少。我照实说了。」他顿了顿，「他们没说要收，也没说不收。他们说，等新印下来再说。」"
+        },
+        {
+          "id": "take_down_sign",
+          "label": "跟他说：把出关钱那块牌子摘了吧",
+          "shown_when": {
+            "and": [
+              {
+                "fact": "regent_sealed"
+              },
+              {
+                "fact": "west_toll_stands"
+              },
+              {
+                "not": {
+                  "fact": "toll_sign_down"
+                }
+              },
+              {
+                "not": {
+                  "fact": "nie_dismissed"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "now": "toll_sign_down"
+            },
+            {
+              "learn": "sign_down_told",
+              "kind": "thing"
+            }
+          ],
+          "text": "他站起来，走到绳子边上，把那块木牌从木桩上解下来，抱在怀里。「换了人。」他说，「新印下来之前，这条路上不收钱了。」他把牌子靠在门框上，退后一步，看了看绳子，又看了看那块牌子，没有再挂回去。"
+        },
+        {
+          "id": "ask_post",
+          "label": "问这间驿铺是做什么的",
+          "shown_when": {
+            "and": [
+              {
+                "knows": "appearance:char:nie_wu",
+                "kind": "thing"
+              },
+              {
+                "not": {
+                  "knows": "post_told",
+                  "kind": "thing"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "learn": "post_told",
+              "kind": "thing"
+            }
+          ],
+          "text": "「西关的驿铺。」他说，「我爷爷在这儿换马，我爹在这儿换马，我在这儿盖印。」他往空马厩那边抬了抬下巴，「三辈人，马没了。就剩这本簿子——带车带货过界的，簿子上得有个名字，还得有个保人。走路的人我不管，车我不管不行。」"
+        },
+        {
+          "id": "ask_leaving",
+          "label": "问往西去的人怎么这么多",
+          "shown_when": {
+            "and": [
+              {
+                "knows": "post_told",
+                "kind": "thing"
+              },
+              {
+                "not": {
+                  "knows": "exodus_told",
+                  "kind": "thing"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "learn": "exodus_told",
+              "kind": "thing"
+            }
+          ],
+          "text": "「往年没这么多。」他把簿子往自己这边挪了挪，「城里睡着一个人，醒不过来；地里长不出东西；西边有个镇子还收人。谁家有亲戚在那边，就先走。」他顿了顿，「走了的，十个里有八个不回头。」"
+        },
+        {
+          "id": "ask_order",
+          "label": "问他在等什么",
+          "shown_when": {
+            "and": [
+              {
+                "knows": "exodus_told",
+                "kind": "thing"
+              },
+              {
+                "not": {
+                  "fact": "west_order_arrived"
+                }
+              },
+              {
+                "not": {
+                  "knows": "order_expected",
+                  "kind": "thing"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "learn": "order_expected",
+              "kind": "thing"
+            },
+            {
+              "learn": "toll_told",
+              "kind": "thing"
+            }
+          ],
+          "text": "「等一道条子。」他说，「城里来的。听说是要收出关钱——出界的人，一人二枚。」他把笔搁下，「收了，这条路上就没人走了；不收，我这个驿丞也就当到头了。条子还没到，我就当它还在路上。」"
+        },
+        {
+          "id": "ask_order_arrived",
+          "label": "问他桌上那张条子",
+          "shown_when": {
+            "and": [
+              {
+                "fact": "west_order_arrived"
+              },
+              {
+                "not": {
+                  "fact": "west_toll_stands"
+                }
+              },
+              {
+                "not": {
+                  "knows": "order_expected",
+                  "kind": "thing"
+                }
+              },
+              {
+                "not": {
+                  "fact": "west_toll_refused"
+                }
+              },
+              {
+                "not": {
+                  "fact": "toll_delayed"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "learn": "order_expected",
+              "kind": "thing"
+            },
+            {
+              "learn": "toll_told",
+              "kind": "thing"
+            }
+          ],
+          "text": "条子压在砚台底下，只露出一个角。他把它抽出来，摊平，又折回去。「城里来的。」他说，「出界的人，一人二枚。今天下午就得立绳子。」他看着那张纸，像在看别人的东西，「收了，这条路上就没人走了。」"
+        },
+        {
+          "id": "ask_order_delayed",
+          "label": "问他条子的事",
+          "shown_when": {
+            "and": [
+              {
+                "fact": "toll_delayed"
+              },
+              {
+                "not": {
+                  "knows": "order_expected",
+                  "kind": "thing"
+                }
+              },
+              {
+                "not": {
+                  "fact": "west_toll_stands"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "learn": "order_expected",
+              "kind": "thing"
+            },
+            {
+              "learn": "toll_told",
+              "kind": "thing"
+            }
+          ],
+          "text": "「压三天。」他把条子塞进桌肚里，手在外面按了按，「三天以后，来的人要是问起，我就说我病了一场。」他看了你一眼，「你就当我没跟你说过这话。」"
+        },
+        {
+          "id": "ask_order_delayed_after",
+          "label": "问他压的那三天",
+          "shown_when": {
+            "and": [
+              {
+                "fact": "toll_delayed"
+              },
+              {
+                "fact": "west_toll_stands"
+              },
+              {
+                "not": {
+                  "knows": "order_expected",
+                  "kind": "thing"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "learn": "order_expected",
+              "kind": "thing"
+            }
+          ],
+          "text": "「压了三天，到底没压住。」他把木箱挪开一点，从底下摸出那张条子，纸角已经卷了，「今早来的人自己翻出来的，看了一眼就立了绳子。」他把条子重新折好，「三天里我病了一场，病完了，条子还在。」"
+        },
+        {
+          "id": "ask_order_arrived_shut",
+          "label": "问他城里那道条子",
+          "shown_when": {
+            "and": [
+              {
+                "fact": "west_toll_stands"
+              },
+              {
+                "not": {
+                  "knows": "order_expected",
+                  "kind": "thing"
+                }
+              },
+              {
+                "not": {
+                  "fact": "toll_delayed"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "learn": "order_expected",
+              "kind": "thing"
+            },
+            {
+              "learn": "toll_told",
+              "kind": "thing"
+            }
+          ],
+          "text": "他把木箱挪开一点，从底下摸出那张条子，摊在膝盖上，又折回去。「今早到的。」他说，「出界的人，一人二枚。今天下午我就立了绳子。」他看着碑边那根麻绳，「收了几个，走了几个。剩下的明天再来。」"
+        },
+        {
+          "id": "ask_son",
+          "label": "问他簿子上那个划掉的名字",
+          "shown_when": {
+            "and": [
+              {
+                "knows": "ledger_old_page",
+                "kind": "thing"
+              },
+              {
+                "not": {
+                  "knows": "nie_son",
+                  "kind": "thing"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "learn": "nie_son",
+              "kind": "thing"
+            },
+            {
+              "add": "trust",
+              "of": "char:nie_wu",
+              "by": 1
+            }
+          ],
+          "text": "他看了一眼你翻开的那一页，很久没说话。「我儿子。」他说，「三年前走的，也是往西。头一年还托人捎过一句话，后来就没了。」他把簿子合上，手按在封面上，「我把他那一行划了两次。第一次是气，第二次是……」他没说完，把笔拿起来又擦。"
+        },
+        {
+          "id": "show_ledger",
+          "label": "把过所簿摊在他面前",
+          "shown_when": {
+            "and": [
+              {
+                "knows": "ledger_count",
+                "kind": "thing"
+              },
+              {
+                "not": {
+                  "knows": "ledger_shown",
+                  "kind": "thing"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "learn": "ledger_shown",
+              "kind": "thing"
+            },
+            {
+              "add": "trust",
+              "of": "char:nie_wu",
+              "by": 1
+            }
+          ],
+          "text": "你把簿子翻到今年的那一页，推到他面前。他没看你的脸，低头看那些名字，看了很久，伸手把页角抚平。「你数过了。」他说。他没有把簿子拿回去。"
+        },
+        {
+          "id": "stamp_permit",
+          "label": "替阿桑求一张路引",
+          "shown_when": {
+            "and": [
+              {
+                "knows": "sang_no_permit",
+                "kind": "thing"
+              },
+              {
+                "not": {
+                  "fact": "sang_permit"
+                }
+              },
+              {
+                "compare": "coins",
+                "of": "player",
+                "op": ">=",
+                "to": 1
+              },
+              {
+                "not": {
+                  "fact": "west_toll_stands"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "add": "coins",
+              "of": "player",
+              "by": -1
+            },
+            {
+              "now": "sang_permit"
+            },
+            {
+              "now": "vouched_for_sang"
+            },
+            {
+              "learn": "permit_written",
+              "kind": "thing"
+            },
+            {
+              "learn": "paper_stands",
+              "kind": "thing"
+            }
+          ],
+          "text": "「路引要一个保人。」他把笔搁下，「她一个人带着孩子，我不认得她，也不认得你。你要是肯在簿子上写自己的名字，我就写她的。」你说了名字。他先写你的，再写她的，写完把纸拎起来吹了吹，从桌角拿起那方小印按在纸角上。「孩子不算人头。」他把笔尖点在那张纸上，「十二岁以下，不写在册子里。」他把纸递过来，「一枚铜板，印钱。这是旧例，不是我要的。」他把簿子合上，没再翻开。他顿了顿，「这张纸现在顶用。绳子一立，纸就不算了——你最好今天就把她送过去。」"
+        },
+        {
+          "id": "persuade_refuse",
+          "label": "劝他别收这笔钱",
+          "shown_when": {
+            "and": [
+              {
+                "fact": "west_order_arrived"
+              },
+              {
+                "not": {
+                  "fact": "west_toll_refused"
+                }
+              },
+              {
+                "not": {
+                  "fact": "west_toll_stands"
+                }
+              },
+              {
+                "not": {
+                  "knows": "nie_refused",
+                  "kind": "thing"
+                }
+              },
+              {
+                "not": {
+                  "knows": "nie_delayed",
+                  "kind": "thing"
+                }
+              },
+              {
+                "not": {
+                  "knows": "nie_obeys",
+                  "kind": "thing"
+                }
+              }
+            ]
+          },
+          "check": {
+            "attribute": "charm",
+            "difficulty": 8,
+            "bonus": [
+              {
+                "when": {
+                  "knows": "ledger_shown",
+                  "kind": "thing"
+                },
+                "add": 2
+              },
+              {
+                "when": {
+                  "knows": "nie_son",
+                  "kind": "thing"
+                },
+                "add": 1
+              }
+            ]
+          },
+          "outcomes": {
+            "success": {
+              "label": "他把条子压在砚台底下",
+              "changes": [
+                {
+                  "now": "west_toll_refused"
+                },
+                {
+                  "learn": "nie_refused",
+                  "kind": "thing"
+                }
+              ],
+              "text": "他把条子拿起来，看了一遍，又看了一遍。然后他把它折起来，压在砚台底下。「不收了。」他说，「这条路上的人，身上值二枚铜板的都不多。收了，他们就得拿东西抵；拿东西抵，就得有人替他们记账。我不记这个账。」"
+            },
+            "partial": {
+              "label": "他答应把条子压三天",
+              "changes": [
+                {
+                  "now": "toll_delayed"
+                },
+                {
+                  "learn": "nie_delayed",
+                  "kind": "thing"
+                }
+              ],
+              "text": "「三天。」他伸出三根手指，「我把条子压三天，就说骑马的人还没到。三天以后，我就压不住了。」他把条子塞进桌肚里，「你要办的事，三天之内办完。」"
+            },
+            "failure": {
+              "label": "他把条子摊开，念了一遍",
+              "changes": [
+                {
+                  "learn": "nie_obeys",
+                  "kind": "thing"
+                }
+              ],
+              "text": "他把条子摊开，对着你念了一遍，念完说：「这是印。」他研墨，蘸笔，把墨又研开一遍，才在簿子上写了一行。写完抬头，「我干这个干了三十年。你让我不干，我明天吃什么？」他把绳子从梁上取下来，搭在肩上，「今天下午我自己去立。」"
+            }
+          }
+        },
+        {
+          "id": "mind_desk",
+          "label": "替他看一会儿桌子",
+          "shown_when": {
+            "and": [
+              {
+                "fact": "west_toll_stands"
+              },
+              {
+                "not": {
+                  "fact": "desk_minded"
+                }
+              },
+              {
+                "not": {
+                  "fact": "sang_across"
+                }
+              }
+            ]
+          },
+          "text": "「来的人要看箱子。」聂五站起来，把笔搁下，又拿起来塞进袖子，「我去跟他说两句话。有人来交钱，就让他等。」他走到绳子那头去了，回头看了一眼凳子上那只木箱，没说什么。",
+          "changes": [
+            {
+              "now": "desk_minded"
+            }
+          ]
+        },
+        {
+          "id": "wave_through",
+          "label": "不写名字，放她和车过去",
+          "shown_when": {
+            "and": [
+              {
+                "fact": "desk_minded"
+              },
+              {
+                "not": {
+                  "fact": "desk_used"
+                }
+              },
+              {
+                "fact": "cart_fixed"
+              },
+              {
+                "not": {
+                  "fact": "sang_across"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "now": "sang_across"
+            },
+            {
+              "now": "sang_across_whole"
+            },
+            {
+              "now": "sang_took_cart"
+            },
+            {
+              "now": "ledger_wave"
+            },
+            {
+              "add": "trust",
+              "of": "char:a_sang",
+              "by": 2
+            },
+            {
+              "now": "desk_minded"
+            },
+            {
+              "now": "not sang_stopped"
+            },
+            {
+              "now": "desk_used"
+            }
+          ],
+          "text": "你朝她抬了抬下巴。她看了你一会儿，明白了，低下头去推车。绳子挂在那儿，她回驿道把车推来，从绳子旁边绕过去，一句话也没说。车轮压过界碑前的碎石，响了一路。簿子上没有她的名字。",
+          "block": "branch:west_toll"
+        },
+        {
+          "id": "wave_alone",
+          "label": "不写名字，只放她和小满过去",
+          "shown_when": {
+            "and": [
+              {
+                "fact": "desk_minded"
+              },
+              {
+                "not": {
+                  "fact": "desk_used"
+                }
+              },
+              {
+                "not": {
+                  "fact": "cart_fixed"
+                }
+              },
+              {
+                "not": {
+                  "fact": "sang_across"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "now": "sang_across"
+            },
+            {
+              "now": "sang_across_alone"
+            },
+            {
+              "now": "ledger_wave"
+            },
+            {
+              "add": "trust",
+              "of": "char:a_sang",
+              "by": 2
+            },
+            {
+              "now": "desk_minded"
+            },
+            {
+              "now": "not sang_stopped"
+            },
+            {
+              "now": "desk_used"
+            }
+          ],
+          "text": "你朝她抬了抬下巴。她愣了半晌，把背篓背上，牵着小满从绳子边上走过去。车留在这一边。她走出去很远，才回头看了一眼那辆车，接着走。簿子上没有她的名字。",
+          "block": "branch:west_toll"
+        },
+        {
+          "id": "stamp_here",
+          "label": "在本子上写下她的名字，放她和车过去",
+          "shown_when": {
+            "and": [
+              {
+                "fact": "desk_minded"
+              },
+              {
+                "not": {
+                  "fact": "desk_used"
+                }
+              },
+              {
+                "fact": "cart_fixed"
+              },
+              {
+                "not": {
+                  "fact": "sang_across"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "now": "sang_across"
+            },
+            {
+              "now": "sang_across_whole"
+            },
+            {
+              "now": "sang_took_cart"
+            },
+            {
+              "now": "sang_permit"
+            },
+            {
+              "now": "desk_stamped"
+            },
+            {
+              "now": "desk_minded"
+            },
+            {
+              "now": "not sang_stopped"
+            },
+            {
+              "now": "desk_used"
+            },
+            {
+              "learn": "paper_stands",
+              "kind": "thing"
+            }
+          ],
+          "text": "她从布包里数出两枚铜板，放在簿子旁边。你翻开簿子，蘸墨，把她的名字写上去。写「阿桑」两个字的时候，笔尖顿了一下。写完你从木箱里摸出那方小印，在纸角上按了一下，把纸递过去。她接过去，看了你一眼，回身走回驿道推车。",
+          "block": "branch:west_toll"
+        },
+        {
+          "id": "stamp_alone",
+          "label": "在本子上写下她的名字，只放她和小满过去",
+          "shown_when": {
+            "and": [
+              {
+                "fact": "desk_minded"
+              },
+              {
+                "not": {
+                  "fact": "desk_used"
+                }
+              },
+              {
+                "not": {
+                  "fact": "cart_fixed"
+                }
+              },
+              {
+                "not": {
+                  "fact": "sang_across"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "now": "sang_across"
+            },
+            {
+              "now": "sang_across_alone"
+            },
+            {
+              "now": "sang_permit"
+            },
+            {
+              "now": "desk_stamped"
+            },
+            {
+              "now": "desk_minded"
+            },
+            {
+              "now": "not sang_stopped"
+            },
+            {
+              "now": "desk_used"
+            },
+            {
+              "learn": "paper_stands",
+              "kind": "thing"
+            }
+          ],
+          "text": "她从布包里数出两枚铜板，放在簿子旁边。你在簿子上写下她的名字，从木箱里摸出印，按在纸角上，把纸递出去。她接过去，把背篓背上，牵着小满从绳子下面过去。车留在这一边了。",
+          "block": "branch:west_toll"
+        },
+        {
+          "id": "turn_back",
+          "label": "把绳子再绕一圈，让她明天再来",
+          "shown_when": {
+            "and": [
+              {
+                "fact": "desk_minded"
+              },
+              {
+                "not": {
+                  "fact": "desk_used"
+                }
+              },
+              {
+                "not": {
+                  "fact": "sang_across"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "now": "west_toll_stands"
+            },
+            {
+              "now": "sang_stopped"
+            },
+            {
+              "move": "char:a_sang",
+              "to": "loc:milestone"
+            },
+            {
+              "add": "trust",
+              "of": "char:nie_wu",
+              "by": 1
+            },
+            {
+              "add": "coins",
+              "of": "player",
+              "by": 1
+            },
+            {
+              "now": "desk_minded"
+            },
+            {
+              "now": "desk_used"
+            }
+          ],
+          "text": "你站起来，把绳子那头又往木桩上绕了一圈。她停在绳子外面，看着你。队伍里有人低低地骂了一句。「明天再来。」你说。她没动，过了一会儿，把背篓放下来，坐在了界碑旁边。聂五回来的时候数了数箱子，从里面拈出一枚，放在你手边。「你今天帮我看的。」",
+          "block": "branch:west_toll"
+        },
+        {
+          "id": "take_box",
+          "label": "把木箱里的铜板拢进怀里",
+          "changes": [
+            {
+              "add": "coins",
+              "of": "player",
+              "by": 3
+            },
+            {
+              "now": "toll_box_taken"
+            },
+            {
+              "now": "west_toll_stands"
+            },
+            {
+              "now": "sang_stopped"
+            },
+            {
+              "move": "char:a_sang",
+              "to": "loc:milestone"
+            },
+            {
+              "now": "desk_minded"
+            },
+            {
+              "now": "desk_used"
+            }
+          ],
+          "text": "你把木箱里的铜板往怀里一拢。箱子比看上去轻——底下垫着布。队伍里有人看见了，没吭声，把头转开了。你把箱子放回凳子上，界碑那头聂五还在跟骑马的人说话。他回头看你的时候，你先看见的是他看了一眼那只箱子，才看你的脸。",
+          "block": "branch:west_toll",
+          "shown_when": {
+            "and": [
+              {
+                "fact": "desk_minded"
+              },
+              {
+                "not": {
+                  "fact": "desk_used"
+                }
+              },
+              {
+                "not": {
+                  "fact": "sang_across"
+                }
+              }
+            ]
+          }
+        },
+        {
+          "id": "ask_after_refused",
+          "label": "问他条子的事",
+          "shown_when": {
+            "and": [
+              {
+                "fact": "west_toll_refused"
+              },
+              {
+                "not": {
+                  "knows": "nie_after_refused",
+                  "kind": "thing"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "learn": "nie_after_refused",
+              "kind": "thing"
+            }
+          ],
+          "text": "「条子压在砚台底下。」他说，「骑马的人回去以后会怎么说，我不知道。也许是我不干了，也许是三天以后换个人来收。」他把笔架上的笔摆正，「今年冬天，这条路上还能走人。」"
+        },
+        {
+          "id": "ask_after_wave",
+          "label": "问他簿子上少了的那个名字",
+          "shown_when": {
+            "and": [
+              {
+                "fact": "ledger_wave"
+              },
+              {
+                "not": {
+                  "knows": "nie_wave_told",
+                  "kind": "thing"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "learn": "nie_wave_told",
+              "kind": "thing"
+            }
+          ],
+          "text": "他把簿子翻到今天的这一页，指给你看中间那处空行。「少一个名字。」他说，「我记得她的样子，可簿子上没有。上头来点数的人不记样子，只记名字。」他把笔尖在那处空行上点了点，没有写。"
+        },
+        {
+          "id": "ask_after_stamp",
+          "label": "问他簿子上那一行字",
+          "shown_when": {
+            "and": [
+              {
+                "fact": "desk_stamped"
+              },
+              {
+                "not": {
+                  "knows": "nie_stamp_told",
+                  "kind": "thing"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "learn": "nie_stamp_told",
+              "kind": "thing"
+            }
+          ],
+          "text": "他翻到那一页，看了很久，手指在那行字底下横着走了一遍。「这一行不是我写的。」他说，「可印是我的。」他把簿子合上，「字比你的人老实——你写得比她本人还像她。」"
+        },
+        {
+          "id": "ask_after_shut",
+          "label": "问他今天收了多少",
+          "shown_when": {
+            "and": [
+              {
+                "fact": "west_toll_stands"
+              },
+              {
+                "not": {
+                  "fact": "toll_box_taken"
+                }
+              },
+              {
+                "not": {
+                  "knows": "nie_after_shut",
+                  "kind": "thing"
+                }
+              },
+              {
+                "not": {
+                  "fact": "nie_dismissed"
+                }
+              },
+              {
+                "not": {
+                  "fact": "sang_across"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "learn": "nie_after_shut",
+              "kind": "thing"
+            }
+          ],
+          "text": "「今天收了六枚。」他低头在本子上写字，没看你，「三个人，都过去了。剩下的看见绳子就回头了。」他写完，把笔搁下，往碑边看了一眼，「还有一个坐着。她那个孩子，明天也是这么坐着。」"
+        },
+        {
+          "id": "ask_after_shut_paid",
+          "label": "问他今天收了多少",
+          "shown_when": {
+            "and": [
+              {
+                "fact": "west_toll_stands"
+              },
+              {
+                "fact": "paid_for_her"
+              },
+              {
+                "not": {
+                  "fact": "toll_box_taken"
+                }
+              },
+              {
+                "not": {
+                  "knows": "nie_after_shut_paid",
+                  "kind": "thing"
+                }
+              },
+              {
+                "not": {
+                  "fact": "nie_dismissed"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "learn": "nie_after_shut_paid",
+              "kind": "thing"
+            }
+          ],
+          "text": "「八枚。」他翻了一下簿子，「四个人，都过去了。」他把笔尖在那行字上点了一点，「替人交钱的，你是头一个。我不记你叫什么，只记一句：那两枚不是她的。」"
+        },
+        {
+          "id": "ask_after_shut_loom",
+          "label": "问他今天收了多少",
+          "shown_when": {
+            "and": [
+              {
+                "fact": "west_toll_stands"
+              },
+              {
+                "fact": "jiao_loom"
+              },
+              {
+                "not": {
+                  "fact": "paid_for_her"
+                }
+              },
+              {
+                "not": {
+                  "fact": "toll_box_taken"
+                }
+              },
+              {
+                "not": {
+                  "knows": "nie_after_shut_loom",
+                  "kind": "thing"
+                }
+              },
+              {
+                "not": {
+                  "fact": "nie_dismissed"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "learn": "nie_after_shut_loom",
+              "kind": "thing"
+            }
+          ],
+          "text": "「八枚。」他翻了一下簿子，「四个人，都过去了。」他把笔尖停了一下，「有一个是拿织机抵的。织机值多少，我不管；钱进了箱子，我就记一笔。」"
+        },
+        {
+          "id": "ask_after_shut_pass",
+          "label": "问他今天收了多少",
+          "shown_when": {
+            "and": [
+              {
+                "fact": "west_toll_stands"
+              },
+              {
+                "fact": "sang_across"
+              },
+              {
+                "not": {
+                  "fact": "paid_for_her"
+                }
+              },
+              {
+                "not": {
+                  "fact": "jiao_loom"
+                }
+              },
+              {
+                "not": {
+                  "fact": "toll_box_taken"
+                }
+              },
+              {
+                "not": {
+                  "knows": "nie_after_shut_pass",
+                  "kind": "thing"
+                }
+              },
+              {
+                "not": {
+                  "fact": "nie_dismissed"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "learn": "nie_after_shut_pass",
+              "kind": "thing"
+            }
+          ],
+          "text": "「今天的数，簿子上都记着。」他翻了一下，「多一个少一个，我这儿差不了。」他把簿子合上，「没交钱的我也记。记了，就不算没这回事。」"
+        },
+        {
+          "id": "ask_rain_nie",
+          "label": "问他雨停了以后这条路",
+          "shown_when": {
+            "and": [
+              {
+                "fact": "rain_stopped"
+              },
+              {
+                "not": {
+                  "knows": "nie_rain_told",
+                  "kind": "thing"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "learn": "nie_rain_told",
+              "kind": "thing"
+            }
+          ],
+          "text": "「雨停了。」他把笔搁下，往城门那边看了一眼，「城里那个要是醒了，粮就该放出来了；醒了没放，是另一回事。」他把簿子翻到今天这一页，「走了的人未必回来。没走的，也不用走了。」"
+        },
+        {
+          "id": "ask_after_box",
+          "label": "问他箱子的事",
+          "shown_when": {
+            "and": [
+              {
+                "fact": "toll_box_taken"
+              },
+              {
+                "not": {
+                  "knows": "nie_box_told",
+                  "kind": "thing"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "learn": "nie_box_told",
+              "kind": "thing"
+            },
+            {
+              "now": "nie_dismissed"
+            }
+          ],
+          "text": "「箱子倒过来，少了几枚。」他站在矮凳那头，没有坐下，「来的人当着我的面数的，数完说回去照实说。照实说，就是我看着钱丢了。」他把笔搁下，又拿起来，「这个驿铺，我大概守不到明年。」他没有问是不是你拿的。"
+        },
+        {
+          "id": "ask_nie_close",
+          "label": "问他那个往西去的儿子",
+          "shown_when": {
+            "and": [
+              {
+                "compare": "trust",
+                "of": "char:nie_wu",
+                "op": ">=",
+                "to": 2
+              },
+              {
+                "not": {
+                  "knows": "nie_son_close",
+                  "kind": "thing"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "learn": "nie_son_close",
+              "kind": "thing"
+            }
+          ],
+          "text": "他放下笔，把簿子合上，手还压在上面。「三年前走的。」他说，「头一年还托人捎过话，说在一个有磨坊的地方停下了。」他停了一下，「后来就没有了。」他没有再说下去，也没有请你别问——他只是把簿子重新翻开，翻到那一页，看了一眼，又翻过去。"
+        }
+      ]
+    },
+    {
+      "id": "menu:lao_jiao",
+      "block": "char:lao_jiao",
+      "options": [
+        {
+          "id": "ask_jiao_where",
+          "label": "问他这车往哪儿去",
+          "shown_when": {
+            "and": [
+              {
+                "not": {
+                  "knows": "jiao_where_told",
+                  "kind": "thing"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "learn": "jiao_where_told",
+              "kind": "thing"
+            }
+          ],
+          "text": "「往西。」他没抬头，手在车斗里翻，「一天到三棵树，两天到下一个镇子。那边集上有收木头的——木器、旧料、整的拆的都收。」他把一截断了的车轴头从斗里拣出来，扔到脚下，「这边没人要的东西，那边有人要。」"
+        },
+        {
+          "id": "look_load",
+          "label": "看他的车斗里收着什么",
+          "shown_when": {
+            "and": [
+              {
+                "not": {
+                  "knows": "cart_jiao_load",
+                  "kind": "thing"
+                }
+              },
+              {
+                "not": {
+                  "fact": "jiao_loom"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "learn": "cart_jiao_load",
+              "kind": "thing"
+            }
+          ],
+          "text": "车斗里码得很整齐：一摞旧锅、两把没柄的锄、半卷麻绳、一小袋钉子。每样都用草绳分着捆，绳结朝上，伸手就能抽出来——收旧货的人都这么捆。"
+        },
+        {
+          "id": "look_load_loom",
+          "label": "看他的车斗里收着什么",
+          "shown_when": {
+            "and": [
+              {
+                "not": {
+                  "knows": "cart_jiao_load",
+                  "kind": "thing"
+                }
+              },
+              {
+                "fact": "jiao_loom"
+              }
+            ]
+          },
+          "changes": [
+            {
+              "learn": "cart_jiao_load",
+              "kind": "thing"
+            }
+          ],
+          "text": "车斗里码得很整齐：一摞旧锅、两把没柄的锄、半卷麻绳、一小袋钉子，每样都用草绳分着捆。织机压在最后头，占了大半个车斗，四条腿朝上，用两条绳十字绑住——他给它多缠了一道。"
+        },
+        {
+          "id": "look_jiao",
+          "label": "打量他这辆车",
+          "shown_when": {
+            "not": {
+              "knows": "appearance:char:lao_jiao",
+              "kind": "thing"
+            }
+          },
+          "changes": [
+            {
+              "learn": "appearance:char:lao_jiao",
+              "kind": "thing"
+            }
+          ],
+          "text": "他的车比阿桑那辆新，车斗拿油布搭了顶棚，棚子底下码着别人不要的东西：一面铜镜，一只少了一条腿的凳子，三只叠在一起的陶罐，一把没有弦的琴。他坐在车辕上，手里转着一枚铜板。看见你，他把铜板收进袖子，笑了一下。"
+        },
+        {
+          "id": "ask_jiao_chip",
+          "label": "把骨片给他看",
+          "shown_when": {
+            "and": [
+              {
+                "has": "item:morga_chip",
+                "of": "player"
+              },
+              {
+                "not": {
+                  "knows": "jiao_chip_told",
+                  "kind": "thing"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "learn": "jiao_chip_told",
+              "kind": "thing"
+            }
+          ],
+          "text": "「押过的东西。」他接过去，在指间转了半圈，又递回来，「脖子上挂过的，不是摊上卖的。」他把手往袖子里缩了缩，「这种东西我不收。收了，晚上睡不着。」他往西边抬了抬下巴，「你要问它从哪儿来——往南去问。别问我。」"
+        },
+        {
+          "id": "ask_jiao_regent",
+          "label": "问新印的事",
+          "shown_when": {
+            "and": [
+              {
+                "fact": "regent_sealed"
+              },
+              {
+                "not": {
+                  "knows": "jiao_regent_told",
+                  "kind": "thing"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "learn": "jiao_regent_told",
+              "kind": "thing"
+            }
+          ],
+          "text": "「新印？」他把手里那枚铜板翻了个面，「新印没下来，路就先松了——这两天没人查车，也没人问名字。」他压低声，「松的那几天最好做买卖。等印下来，价钱又得重算。」"
+        },
+        {
+          "id": "ask_jiao_trade",
+          "label": "问他车上这些东西哪儿来的",
+          "shown_when": {
+            "and": [
+              {
+                "knows": "appearance:char:lao_jiao",
+                "kind": "thing"
+              },
+              {
+                "not": {
+                  "knows": "jiao_trade",
+                  "kind": "thing"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "learn": "jiao_trade",
+              "kind": "thing"
+            }
+          ],
+          "text": "「都是走不动的人卖给我的。」他拍了拍车帮，「我不偷不抢，价钱是价钱。到了那边，这些东西值钱；在这儿，一口锅换三枚铜板，他还得谢我。」"
+        },
+        {
+          "id": "ask_jiao_road",
+          "label": "问往西是什么地方",
+          "shown_when": {
+            "and": [
+              {
+                "knows": "jiao_trade",
+                "kind": "thing"
+              },
+              {
+                "not": {
+                  "knows": "west_road_told",
+                  "kind": "thing"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "learn": "west_road_told",
+              "kind": "thing"
+            }
+          ],
+          "text": "「过了界碑，下坡，走一天，有个叫三棵树的地方，有磨坊，有水。」他掰着手指头，「再往西两天，是另一个镇子，集上有收木头的。这条路我一年走四趟，闭着眼都认得。」"
+        },
+        {
+          "id": "ask_jiao_toll",
+          "label": "问他收出关钱的事",
+          "shown_when": {
+            "and": [
+              {
+                "knows": "toll_told",
+                "kind": "thing"
+              },
+              {
+                "not": {
+                  "knows": "jiao_on_toll",
+                  "kind": "thing"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "learn": "jiao_on_toll",
+              "kind": "thing"
+            }
+          ],
+          "text": "「收钱？」他把手一摊，「收钱好啊。人走不动，东西就得卖；卖东西的人多了，我的价就低。」他压低声音，「不过我劝你，要走就早点走。界上那个人，心不硬，可也硬不了几天。」"
+        },
+        {
+          "id": "ask_rain_jiao",
+          "label": "问他雨停了以后这条路",
+          "shown_when": {
+            "and": [
+              {
+                "fact": "rain_stopped"
+              },
+              {
+                "not": {
+                  "knows": "jiao_rain_told",
+                  "kind": "thing"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "learn": "jiao_rain_told",
+              "kind": "thing"
+            }
+          ],
+          "text": "「雨停了，路上没人了。」他把车斗的油布掀开又盖上，「今年这一趟，赚的是别人的难处。雨一停，难处就少了。」他把铜板在指间转了半圈，「明天我往西去。那边的人还没听见这边的信。」"
+        },
+        {
+          "id": "ask_jiao_loom",
+          "label": "问他收不收织机",
+          "shown_when": {
+            "and": [
+              {
+                "knows": "loom_story",
+                "kind": "thing"
+              },
+              {
+                "not": {
+                  "fact": "west_toll_stands"
+                }
+              },
+              {
+                "not": {
+                  "knows": "jiao_wants_loom",
+                  "kind": "thing"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "learn": "jiao_wants_loom",
+              "kind": "thing"
+            },
+            {
+              "learn": "jiao_price_three",
+              "kind": "thing"
+            }
+          ],
+          "text": "「织机？」他直起腰，「木头的东西，在这儿不值钱，到了那边才值钱。三枚铜板，我出三枚。」他伸出三根手指，「她要是肯，现在就搬。」"
+        },
+        {
+          "id": "ask_jiao_loom_shut",
+          "label": "问他收不收织机",
+          "shown_when": {
+            "and": [
+              {
+                "knows": "loom_story",
+                "kind": "thing"
+              },
+              {
+                "fact": "west_toll_stands"
+              },
+              {
+                "not": {
+                  "knows": "jiao_wants_loom",
+                  "kind": "thing"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "learn": "jiao_wants_loom",
+              "kind": "thing"
+            },
+            {
+              "learn": "jiao_price_two",
+              "kind": "thing"
+            }
+          ],
+          "text": "「织机？」他看了一眼界碑那边排着的队，又看了一眼自己的车斗，「两枚。」他伸出两根手指，「路上走不动的人多了，东西就不值钱了。她要是不肯，我明天再来问。」"
+        },
+        {
+          "id": "buy_pin",
+          "label": "问他有没有旧销子",
+          "shown_when": {
+            "and": [
+              {
+                "fact": "cart_sprung"
+              },
+              {
+                "not": {
+                  "fact": "jiao_pin"
+                }
+              },
+              {
+                "compare": "coins",
+                "of": "player",
+                "op": ">=",
+                "to": 1
+              }
+            ]
+          },
+          "changes": [
+            {
+              "add": "coins",
+              "of": "player",
+              "by": -1
+            },
+            {
+              "give": "item:old_pin",
+              "to": "player"
+            },
+            {
+              "now": "jiao_pin"
+            }
+          ],
+          "text": "「销子？」他从车斗底下的一个布包里翻出一根，掂了掂，「一枚铜板。铁的东西，过了界碑就贵了，你在我这儿买是占便宜。」"
+        },
+        {
+          "id": "ask_jiao_after",
+          "label": "问他那个推车的女人",
+          "shown_when": {
+            "and": [
+              {
+                "fact": "sang_across_whole"
+              },
+              {
+                "not": {
+                  "fact": "jiao_loom"
+                }
+              },
+              {
+                "not": {
+                  "knows": "jiao_after_told",
+                  "kind": "thing"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "learn": "jiao_after_told",
+              "kind": "thing"
+            }
+          ],
+          "text": "「过去了。」他把铜板收进袖子，「我给她出的价，她一样没应，倒是把车推得稳稳的。」他笑了笑，「这种人我一年见不着几个。她们到了那边，也饿不死。」"
+        },
+        {
+          "id": "ask_jiao_after_afoot",
+          "label": "问他那个一个人过去的女人",
+          "shown_when": {
+            "and": [
+              {
+                "fact": "sang_across_alone"
+              },
+              {
+                "not": {
+                  "fact": "took_shuttle"
+                }
+              },
+              {
+                "not": {
+                  "knows": "jiao_after_told",
+                  "kind": "thing"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "learn": "jiao_after_told",
+              "kind": "thing"
+            }
+          ],
+          "text": "「一个人走的那个？」他往驿道那边看了一眼，「车撂在这儿，东西一样没动。到了那边，她拿什么换饭吃？」他把铜板收进袖子，「这种人我见得多了：先把人送过去，东西以后再说。以后就没有以后了。」"
+        },
+        {
+          "id": "ask_jiao_after_afoot_shuttle",
+          "label": "问他那个一个人过去的女人",
+          "shown_when": {
+            "and": [
+              {
+                "fact": "sang_across_alone"
+              },
+              {
+                "fact": "took_shuttle"
+              },
+              {
+                "not": {
+                  "knows": "jiao_after_told",
+                  "kind": "thing"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "learn": "jiao_after_told",
+              "kind": "thing"
+            }
+          ],
+          "text": "「一个人走的那个？」他往驿道那边看了一眼，「机杼抽走了，架子撂在这儿，两床被子也没带走。」他把铜板收进袖子，「织机的骨头她带走了。到了那边，能重新装一台——只要她有屋子。」"
+        },
+        {
+          "id": "ask_jiao_after_loom",
+          "label": "问他那台织机",
+          "shown_when": {
+            "and": [
+              {
+                "fact": "jiao_loom"
+              },
+              {
+                "not": {
+                  "knows": "jiao_loom_told",
+                  "kind": "thing"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "learn": "jiao_loom_told",
+              "kind": "thing"
+            }
+          ],
+          "text": "「织机是好东西。」他拍了拍车斗，「到了那边能卖五枚。她卖给我两枚，是卖便宜了——可她要的是今天就能走，我卖的是明天。」"
+        }
+      ]
+    },
+    {
+      "id": "menu:a_sang_tt",
+      "block": "char:a_sang",
+      "options": [
+        {
+          "id": "look_sang_tt",
+          "label": "打量她",
+          "shown_when": {
+            "not": {
+              "knows": "tt_look_sang",
+              "kind": "thing"
+            }
+          },
+          "changes": [
+            {
+              "learn": "tt_look_sang",
+              "kind": "thing"
+            }
+          ],
+          "text": "背篓靠着井台放着，口敞着，里头是那两床被子。她蹲在渠边，裤脚挽到膝盖，手上有泥。抬头看你的时候，眼睛比在驿道上那会儿稳。"
+        },
+        {
+          "id": "ask_tt_road",
+          "label": "问她路上走了多久",
+          "shown_when": {
+            "not": {
+              "knows": "tt_road_told",
+              "kind": "thing"
+            }
+          },
+          "changes": [
+            {
+              "learn": "tt_road_told",
+              "kind": "thing"
+            }
+          ],
+          "text": "「过了碑，走了一夜，天快亮才看见烟。」她把手上的泥在裤子上擦了擦，「路上没遇上人。我原以为会有。」"
+        },
+        {
+          "id": "ask_tt_water",
+          "label": "问她渠边在弄什么",
+          "shown_when": {
+            "not": {
+              "knows": "tt_water_told",
+              "kind": "thing"
+            }
+          },
+          "changes": [
+            {
+              "learn": "tt_water_told",
+              "kind": "thing"
+            }
+          ],
+          "text": "「水渗到草里去了。」她往塌口那边抬了抬下巴，「堵上一点，就能往地里多走几步。堵不完——土一泡就塌。」她把一捧土按上去，水从指缝里绕开了。"
+        },
+        {
+          "id": "ask_tt_plan",
+          "label": "问她往后打算",
+          "shown_when": {
+            "not": {
+              "knows": "tt_plan_told",
+              "kind": "thing"
+            }
+          },
+          "changes": [
+            {
+              "learn": "tt_plan_told",
+              "kind": "thing"
+            }
+          ],
+          "text": "「先把水弄到地里。」她想了想，「这儿的人说，地翻过了，就是没水。有水，就有东西。」她看了一眼坡上那几间钉死的门，「那两间钉着的，我问过了，没人应。」"
+        },
+        {
+          "id": "ask_tt_husband",
+          "label": "问她往西去的那个人",
+          "shown_when": {
+            "and": [
+              {
+                "knows": "tt_plan_told",
+                "kind": "thing"
+              },
+              {
+                "not": {
+                  "knows": "tt_husband_told",
+                  "kind": "thing"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "learn": "tt_husband_told",
+              "kind": "thing"
+            }
+          ],
+          "text": "她推土的手停了一下。「两年前他往西去，走到比这儿还远的地方。」她把那捧土按平，「我不问这边的人。问了，他们就要编一个说法给我。」她没有再说下去，把手在渠水里洗了洗。"
+        },
+        {
+          "id": "ask_tt_boy",
+          "label": "说小满",
+          "shown_when": {
+            "not": {
+              "knows": "tt_boy_told",
+              "kind": "thing"
+            }
+          },
+          "changes": [
+            {
+              "learn": "tt_boy_told",
+              "kind": "thing"
+            }
+          ],
+          "text": "「他从过碑那天起就不怎么睡了。」她压低声音，「到了这儿倒睡得沉，睡在背篓旁边。他大概觉得这边安全些。」"
+        },
+        {
+          "id": "ask_tt_room",
+          "label": "问她住哪儿",
+          "shown_when": {
+            "and": [
+              {
+                "fact": "sang_tt_settled"
+              },
+              {
+                "not": {
+                  "knows": "tt_room_told",
+                  "kind": "thing"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "learn": "tt_room_told",
+              "kind": "thing"
+            }
+          ],
+          "text": "「东头那间。」她往那边抬了抬下巴，「门是开着的，里头一张板床，一个灶。原先住的人走得急，灶台上还留着一只碗。」她想了想，「我先住着。要是有人回来认，我让。」"
+        }
+      ]
+    },
+    {
+      "id": "menu:xiao_man_tt",
+      "block": "char:xiao_man",
+      "options": [
+        {
+          "id": "look_xm_tt",
+          "label": "蹲下来看他",
+          "shown_when": {
+            "not": {
+              "knows": "appearance:char:xiao_man_tt",
+              "kind": "thing"
+            }
+          },
+          "changes": [
+            {
+              "learn": "appearance:char:xiao_man_tt",
+              "kind": "thing"
+            }
+          ],
+          "text": "他坐在井台边，膝盖上放着那只三条腿的木马。褂子还是太长，袖口又挽上去两遭。他不再拿线缠它了，只是把马放在地上，让它朝西站着。"
+        },
+        {
+          "id": "tt_show_channel",
+          "label": "指给他看渠里那点水",
+          "shown_when": {
+            "and": [
+              {
+                "not": {
+                  "fact": "tt_boy_water"
+                }
+              },
+              {
+                "not": {
+                  "fact": "boy_tired"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "now": "tt_boy_water"
+            }
+          ],
+          "text": "你抬手往渠那头指了指。他跟着看过去，看了一会儿，站起来，走到渠边蹲下，伸手在水面碰了一下，又收回来把手指在褂子上擦干。"
+        },
+        {
+          "id": "tt_settle_horse",
+          "label": "把他那只木马摆正",
+          "shown_when": {
+            "and": [
+              {
+                "not": {
+                  "fact": "tt_boy_horse"
+                }
+              },
+              {
+                "not": {
+                  "fact": "boy_tired"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "now": "tt_boy_horse"
+            }
+          ],
+          "text": "马歪在那儿，一条腿翘着。你伸手把它摆正，朝着东边。他看了，伸手又把它转回去——还是朝西。转完他看了你一眼，把手按在马的背上。"
+        }
+      ]
+    }
+  ],
+  "blocks": [
+    {
+      "id": "char:lao_jiao",
+      "kind": "character",
+      "owner": "a5",
+      "title": "收旧货的老焦：界碑边的价钱"
+    },
+    {
+      "id": "char:a_sang",
+      "kind": "character",
+      "owner": "a5",
+      "title": "推车的阿桑：过不了界碑的一车家当"
+    },
+    {
+      "id": "char:nie_wu",
+      "kind": "character",
+      "owner": "a5",
+      "title": "驿丞聂五：一本数不下去的簿子"
+    },
+    {
+      "id": "branch:west_toll",
+      "kind": "branch",
+      "owner": "a5",
+      "title": "出关钱：一条路关上的那一天",
+      "closures": [
+        {
+          "id": "sang_across_whole",
+          "fact": "sang_across_whole"
+        },
+        {
+          "id": "sang_across_light",
+          "fact": "sang_across_light"
+        },
+        {
+          "id": "sang_across_alone",
+          "fact": "sang_across_alone"
+        },
+        {
+          "id": "sang_stopped",
+          "fact": "sang_stopped"
+        }
+      ]
+    }
+  ],
+  "entities": [
+    {
+      "id": "char:a_sang_tt",
+      "name": "阿桑",
+      "at": "loc:three_trees",
+      "menu": "menu:a_sang_tt",
+      "block": "char:a_sang",
+      "shown_when": {
+        "and": [
+          {
+            "fact": "sang_across"
+          },
+          {
+            "not": {
+              "fact": "sang_stopped"
+            }
+          }
+        ]
+      },
+      "openLabel": "跟阿桑说话"
+    },
+    {
+      "id": "char:xiao_man_tt",
+      "name": "小满",
+      "at": "loc:three_trees",
+      "menu": "menu:xiao_man_tt",
+      "block": "char:xiao_man",
+      "shown_when": {
+        "and": [
+          {
+            "fact": "sang_across"
+          },
+          {
+            "not": {
+              "fact": "sang_stopped"
+            }
+          }
+        ]
+      },
+      "openLabel": "蹲下来看小满"
+    }
+  ]
+}

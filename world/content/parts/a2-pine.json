@@ -1,0 +1,1319 @@
+{
+  "owner": "a2",
+  "menus": [
+    {
+      "id": "menu:tun",
+      "block": "char:tun",
+      "options": [
+        {
+          "id": "ask_woods",
+          "label": "问他林子里有什么",
+          "shown_when": {
+            "not": {
+              "fact": "tun_talked_woods"
+            }
+          },
+          "changes": [
+            {
+              "now": "tun_talked_woods"
+            }
+          ],
+          "text": "“狼。雨。松果。”他数得很平，“往里走别走岔，岔了会转到河边去，那儿晚上有脚步声。还有一个人，住在洼地里。他不惹人，你也别去惹他。”"
+        },
+        {
+          "id": "ask_man",
+          "label": "问他洼地林子里的那个人",
+          "shown_when": {
+            "not": {
+              "fact": "tun_talked_man"
+            }
+          },
+          "changes": [
+            {
+              "now": "tun_talked_man"
+            }
+          ],
+          "text": "“他来得比我早。”图恩把一张皮子翻过来，“我问他从哪儿来，他说从这儿来。我问他叫什么，他说叫沃。就这两句，二十来年。”他想了想，“冬天我给他留一块肉，他给我换一捆干柴。谁也不欠谁。”"
+        },
+        {
+          "id": "ask_pelts",
+          "label": "花两枚铜板买一张皮子",
+          "needs": {
+            "compare": "coins",
+            "of": "player",
+            "op": ">=",
+            "to": 2
+          },
+          "reason": "你身上不够两枚铜板，他也不肯赊。",
+          "changes": [
+            {
+              "add": "coins",
+              "of": "player",
+              "by": -2
+            },
+            {
+              "give": "item:pelt",
+              "to": "player"
+            },
+            {
+              "now": "bought_pelt"
+            }
+          ],
+          "text": "“两枚一张。”他挑了一张小的给你，“这张是今年的。毛还没干透，回去别急着用。”",
+          "shown_when": {
+            "and": [
+              {
+                "not": {
+                  "fact": "bought_pelt"
+                }
+              }
+            ]
+          }
+        },
+        {
+          "id": "ask_war",
+          "label": "问他林子里有没有打过仗",
+          "shown_when": {
+            "and": [
+              {
+                "knows": "barrow_battle",
+                "kind": "thing"
+              },
+              {
+                "not": {
+                  "fact": "tun_talked_war"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "now": "tun_talked_war"
+            }
+          ],
+          "text": "他手上的活顿住了。“没打。人是从西边跑过来的，穿旧军服，腿上裹着布。”他把皮子重新钉好，“来了就不走了。我就当他是林子的一部分。”"
+        },
+        {
+          "id": "take_wo_pelt",
+          "label": "把沃那块旧皮子给他",
+          "shown_when": {
+            "has": "item:pelt_old",
+            "of": "player"
+          },
+          "changes": [
+            {
+              "give": "item:pelt_old",
+              "to": "char:tun"
+            },
+            {
+              "now": "tun_got_old_pelt"
+            }
+          ],
+          "text": "图恩接过去翻了翻，认出门道。“他舍得？”他笑了一下，把旧皮子叠好放进棚里，“你去跟他说，下回我上他那儿坐。”"
+        },
+        {
+          "id": "sit",
+          "label": "在棚子底下避一会儿雨",
+          "changes": [],
+          "text": "棚顶漏了两处，雨水落在地上砸出两个小坑，一直没积起来。图恩不说话，你也不说。远处松林里有东西走过，不重，也不快。"
+        },
+        {
+          "id": "ask_old_pelt",
+          "label": "问他那块旧皮子",
+          "shown_when": {
+            "and": [
+              {
+                "fact": "tun_got_old_pelt"
+              },
+              {
+                "not": {
+                  "fact": "tun_said_old_pelt"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "now": "tun_said_old_pelt"
+            }
+          ],
+          "text": "“那块不是我的。”他把旧皮子翻了个面，毛口磨得只剩一层，“是我的手法的。早年间我给他硝过一张，他留着，一直用到现在。”他把皮子铺回原处，“人到了那种地步，还舍不得扔一张皮子。”"
+        },
+        {
+          "id": "ask_pelts_in",
+          "label": "问他皮子怎么都收进去了",
+          "shown_when": {
+            "and": [
+              {
+                "fact": "tun_pelts_in"
+              },
+              {
+                "not": {
+                  "fact": "tun_asked_pelts"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "now": "tun_asked_pelts"
+            }
+          ],
+          "text": "“雨要停了。”他往上看看，“雨一停，林子干得快。皮子挂在外面，一晚上就能给风抽硬。”他把最后一张卷起来，“干得快，火也烧得快。这些天我不在林子里抽烟。”"
+        }
+      ]
+    },
+    {
+      "id": "menu:wo",
+      "block": "char:wo",
+      "options": [
+        {
+          "id": "look_wo",
+          "label": "看他坐着的那个样子",
+          "shown_when": {
+            "and": [
+              {
+                "present": "char:wo",
+                "at": "loc:pine_hollow"
+              },
+              {
+                "not": {
+                  "fact": "wo_met"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "now": "wo_met"
+            }
+          ],
+          "text": "他坐在一小圈压得很低的火旁边，烟是直的。旧军服洗得发白，一只手缺了两根指头。脚边放着一只从水里捞上来的靴子，倒扣着晾。他抬头看你，不惊讶，也不起身。"
+        },
+        {
+          "id": "ask_seven",
+          "label": "问他那七个人",
+          "shown_when": {
+            "and": [
+              {
+                "present": "char:wo",
+                "at": "loc:pine_hollow"
+              },
+              {
+                "fact": "wo_met"
+              },
+              {
+                "not": {
+                  "fact": "wo_talked_seven"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "now": "wo_talked_seven"
+            }
+          ],
+          "text": "“七个人。”他往火里添了一根柴，“一个一个都不在了。剩下我。”他抬眼看你，“你要问的是不是这个？”"
+        },
+        {
+          "id": "ask_slab",
+          "label": "问他地洞里那块石板",
+          "shown_when": {
+            "and": [
+              {
+                "present": "char:wo",
+                "at": "loc:pine_hollow"
+              },
+              {
+                "fact": "slab_read"
+              }
+            ]
+          },
+          "changes": [
+            {
+              "now": "wo_slab_admitted"
+            }
+          ],
+          "text": "他很久没说话。火里的柴塌下去一块。“石板是我刻的。”他说，“字也是我凿断的。”他把那只缺指头的手伸出来，翻了一下，“刻完那天我就走了。洞是空的，谁都能进去。”"
+        },
+        {
+          "id": "ask_leave",
+          "label": "问他为什么不能回去",
+          "shown_when": {
+            "and": [
+              {
+                "present": "char:wo",
+                "at": "loc:pine_hollow"
+              },
+              {
+                "not": {
+                  "fact": "wo_asked_leave"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "now": "wo_asked_leave"
+            }
+          ],
+          "text": "“回去要过外庭。”他把一根柴掰成两截，“外庭有一本册子。册子上有名字，一个名字一行，划一道是死，划两道……也是死。”他把柴丢进火里，“我占其中一行。回去，就是让人再划一道。”",
+          "block": "branch:escapee"
+        },
+        {
+          "id": "tell_roster",
+          "label": "把名册第七行的事告诉他",
+          "shown_when": {
+            "and": [
+              {
+                "present": "char:wo",
+                "at": "loc:pine_hollow"
+              },
+              {
+                "knows": "roster_line_seven",
+                "kind": "thing"
+              },
+              {
+                "not": {
+                  "fact": "wo_told"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "now": "wo_told"
+            }
+          ],
+          "text": "你告诉他：外庭那本旧名册，第七行上有两道划痕，一道压着一道，底下写着「已殁」。他很久没动，火光照在他脸上，那层淡的东西第一次像是往回收了一点。“两道。”他说，“一道是那年划的。另一道，是后来又划的。”他把手在裤子上蹭了蹭，“他们当我死了。死了的人，回去做什么。”",
+          "block": "branch:escapee"
+        },
+        {
+          "id": "persuade_back",
+          "label": "劝他自己回外庭去",
+          "shown_when": {
+            "and": [
+              {
+                "present": "char:wo",
+                "at": "loc:pine_hollow"
+              },
+              {
+                "fact": "wo_told"
+              },
+              {
+                "fact": "wo_believes"
+              }
+            ]
+          },
+          "changes": [
+            {
+              "now": "wo_went_back"
+            }
+          ],
+          "text": "“回去问一句。”你说。他抬头看你，看了很久。“问什么？”——“问那第二道是谁划的。”他站起来，把火边的柴一根一根码好，像要出远门的人收拾东西。“我走回去。”他说，“不跟他们的人走。”",
+          "block": "branch:escapee"
+        },
+        {
+          "id": "hide_him",
+          "label": "让他挪进洼地最里头那片荆丛",
+          "shown_when": {
+            "and": [
+              {
+                "present": "char:wo",
+                "at": "loc:pine_hollow"
+              },
+              {
+                "not": {
+                  "fact": "wo_hidden"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "now": "wo_hidden"
+            }
+          ],
+          "text": "他卷起那块旧皮子，跟你往洼地最里头走。荆丛比人高，倒下来的一边刚好空出一块。他把火种也带进去了，只留给你一个看不出来的口子。“要来找，就让他们找。”他说，“找不到，他们就当没这回事。”",
+          "block": "branch:escapee"
+        },
+        {
+          "id": "misdirect_searchers",
+          "label": "等搜林的人来，把他们指到别处去",
+          "shown_when": {
+            "and": [
+              {
+                "present": "char:wo",
+                "at": "loc:pine_hollow"
+              },
+              {
+                "knows": "lode_search_annual",
+                "kind": "thing"
+              },
+              {
+                "not": {
+                  "fact": "wo_misdirected"
+                }
+              }
+            ]
+          },
+          "check": {
+            "attribute": "wits",
+            "difficulty": 10
+          },
+          "outcomes": {
+            "success": {
+              "label": "他们往南去了",
+              "changes": [
+                {
+                  "now": "wo_misdirected"
+                }
+              ],
+              "text": "两个人在林口停住，问你见没见过穿旧军服的人。你说见过——往南，河边，前天。他们对看一眼，一个还想再问，另一个已经转过身。“南边我们也搜过。”他说着，还是往南走了。你站在原地，听见他们的脚步声顺着河边远了。"
+            },
+            "partial": {
+              "label": "他们半信半疑",
+              "changes": [
+                {
+                  "now": "wo_searchers_hesitated"
+                }
+              ],
+              "text": "“南边？”领头的那个打量你，“南边我们搜过了。”他没有再问，也没有走。两个人站在林口，谁也不说话，最后往北边去了——不是南边，也没进林子。你不知道这算什么。"
+            },
+            "failure": {
+              "label": "他们不信你",
+              "changes": [
+                {
+                  "now": "wo_searchers_suspect"
+                },
+                {
+                  "add": "trust",
+                  "of": "char:wo",
+                  "by": -1
+                }
+              ],
+              "text": "你话还没说完，领头的就打断：“你刚才从林子里出来的吧。”他身后那个人往前半步。“我们每年都来，林子里的路比你熟。”他看了你一眼，“你要是知道什么，早点说。”"
+            }
+          },
+          "block": "branch:escapee"
+        },
+        {
+          "id": "ask_about_the_fire",
+          "label": "问他这火是怎么养的",
+          "shown_when": {
+            "and": [
+              {
+                "fact": "pine_sat_by_fire"
+              },
+              {
+                "not": {
+                  "fact": "wo_said_the_fire"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "now": "wo_said_the_fire"
+            }
+          ],
+          "text": "“底下垫着石头。”他用棍子挑了挑，“石头热了，火小也不灭。一夜不用添。”他看了你一眼，“你坐了半天，问的是这个。”"
+        },
+        {
+          "id": "ask_guide",
+          "label": "让他带你去地洞",
+          "shown_when": {
+            "and": [
+              {
+                "present": "char:wo",
+                "at": "loc:pine_hollow"
+              },
+              {
+                "fact": "wo_slab_admitted"
+              },
+              {
+                "not": {
+                  "fact": "wo_refused"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "now": "wo_refused"
+            }
+          ],
+          "text": "“我不出去。”他把手缩回袖子里，“洞在坡下，你自己能找着。我出去，就别想再进来。”"
+        },
+        {
+          "id": "give_pelt",
+          "label": "把从林口买的那张皮子放在他背后",
+          "shown_when": {
+            "and": [
+              {
+                "present": "char:wo",
+                "at": "loc:pine_hollow"
+              },
+              {
+                "has": "item:pelt",
+                "of": "player"
+              }
+            ]
+          },
+          "changes": [
+            {
+              "give": "item:pelt",
+              "to": "char:wo"
+            },
+            {
+              "now": "wo_took_pelt"
+            }
+          ],
+          "text": "他接过去，抖了抖，看了看毛口。“新的。”他说，“今年的。”他把它铺在自己背后，靠着，没道谢，也没推辞。“你去跟图恩说，我记着。”"
+        },
+        {
+          "id": "swear_not_to_report",
+          "label": "跟他说：我不打算去报你",
+          "shown_when": {
+            "and": [
+              {
+                "present": "char:wo",
+                "at": "loc:pine_hollow"
+              },
+              {
+                "fact": "wo_asked_leave"
+              },
+              {
+                "not": {
+                  "fact": "wo_believes"
+                }
+              }
+            ]
+          },
+          "check": {
+            "attribute": "charm",
+            "difficulty": 9
+          },
+          "outcomes": {
+            "success": {
+              "label": "他信了",
+              "changes": [
+                {
+                  "now": "wo_believes"
+                }
+              ],
+              "text": "他看了你很久，看得火快灭了才点头。“你要报，早报了。”他把手在裤子上又蹭了一下，“行。那就当我信了。”"
+            },
+            "partial": {
+              "label": "他没点头",
+              "changes": [
+                {
+                  "now": "wo_doubted_once"
+                }
+              ],
+              "text": "他没点头，也没摇头，只是把柴往火里推了推。“谁知道呢。”他说，“话说得轻，做起来重。”"
+            },
+            "failure": {
+              "label": "他把手缩回去",
+              "changes": [
+                {
+                  "now": "wo_stopped_believing"
+                },
+                {
+                  "add": "trust",
+                  "of": "char:wo",
+                  "by": -1
+                }
+              ],
+              "text": "他把手缩回袖子里。“你们都说得好听。”他说，“我听过太多次了。”"
+            }
+          },
+          "block": "branch:escapee"
+        },
+        {
+          "id": "share_fire",
+          "label": "在他火边坐一会儿",
+          "changes": [],
+          "text": "火很小，烤不干衣裳，只够暖手。他把靴子翻了个面，又翻回去。烟从松枝缝里直上去，一点散不开。",
+          "shown_when": {
+            "present": "char:wo",
+            "at": "loc:pine_hollow"
+          }
+        },
+        {
+          "id": "see_him_bound",
+          "label": "看他",
+          "shown_when": {
+            "not": {
+              "present": "char:wo",
+              "at": "loc:pine_hollow"
+            }
+          },
+          "changes": [],
+          "text": "他被两个人夹在中间，手腕绑在前面，绳头在别人手里。他的脸还是那副淡样子，看见你，没说话。"
+        },
+        {
+          "id": "try_again_to_misdirect",
+          "label": "再指一次——这次往东",
+          "shown_when": {
+            "and": [
+              {
+                "fact": "wo_searchers_hesitated"
+              },
+              {
+                "not": {
+                  "fact": "wo_searchers_suspect"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "now": "wo_misdirected"
+            }
+          ],
+          "text": "“东边。”你说，“他们往东去了。”领头那个盯了你一会儿，忽然笑了一下，挥手带人走了。树后面有人把柴轻轻放下——他没出声。",
+          "block": "branch:escapee"
+        },
+        {
+          "id": "try_again_to_swear",
+          "label": "再说一遍：我真没打算去报",
+          "shown_when": {
+            "and": [
+              {
+                "fact": "wo_doubted_once"
+              },
+              {
+                "not": {
+                  "fact": "wo_stopped_believing"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "now": "wo_believes"
+            }
+          ],
+          "text": "“我不报。”你说第二遍。他把手从袖子里抽出来，往火里添了一根柴。“那你留着这句话。”他说，“我记着。”",
+          "block": "branch:escapee"
+        }
+      ]
+    },
+    {
+      "id": "menu:pine_deep",
+      "block": "loc:pine_deep",
+      "options": [
+        {
+          "id": "look_gap",
+          "label": "看林子尽头那道亮口子",
+          "shown_when": {
+            "not": {
+              "fact": "pine_gap_seen"
+            }
+          },
+          "changes": [
+            {
+              "now": "pine_gap_seen"
+            }
+          ],
+          "text": "松针铺得很厚，走路没有声音。越往里越暗，越往里越静，静得能听见自己踩断一根细枝。林子那头漏下来一块天，白得刺眼——那道亮口子比人窄。光过得去，人过不去。"
+        },
+        {
+          "id": "squeeze",
+          "label": "侧着身子试试那个口子",
+          "shown_when": {
+            "fact": "pine_gap_seen"
+          },
+          "check": {
+            "attribute": "agility",
+            "difficulty": 12
+          },
+          "outcomes": {
+            "success": {
+              "label": "挤过去了，又退回来",
+              "changes": [
+                {
+                  "now": "pine_squeezed"
+                },
+                {
+                  "now": "pine_gap_seen"
+                }
+              ],
+              "text": "你把肩膀压下去，侧着往里蹭。过去了两步，前面还是树，更暗。再往里，有什么响了一下，很轻，像树枝断了，又不像。你退回来——不是因为过不去，是因为不想再往前走。"
+            },
+            "partial": {
+              "label": "卡住了一下",
+              "changes": [
+                {
+                  "add": "health",
+                  "of": "player",
+                  "by": -1
+                },
+                {
+                  "now": "pine_stuck"
+                }
+              ],
+              "text": "你挤到一半，背包卡在两根树干之间。你退不出来，也进不去，喘了几口气才把包带子解开。退回来的时候，手臂上擦破一道。"
+            },
+            "failure": {
+              "label": "干脆过不去",
+              "changes": [
+                {
+                  "add": "health",
+                  "of": "player",
+                  "by": -2
+                }
+              ],
+              "text": "你侧着身子往里挤，越挤越紧，树皮刮在后颈上。最后是硬退回来的，衣服撕了一道口子，肩膀火辣辣地疼。那道亮口子还在那儿，一动不动。"
+            }
+          }
+        },
+        {
+          "id": "listen_overhead",
+          "label": "停下来听听头顶上",
+          "shown_when": {
+            "not": {
+              "fact": "pine_heard"
+            }
+          },
+          "changes": [
+            {
+              "now": "pine_heard"
+            }
+          ],
+          "text": "松针沙沙响，像有风在很高的地方走。可你站着不动的时候，那声音还在，而且比风慢。你抬头看了很久，只看见一层一层的枝子，什么也没看见。"
+        },
+        {
+          "id": "stand_in_the_dark",
+          "label": "在暗处站一会儿",
+          "shown_when": {
+            "and": [
+              {
+                "fact": "pine_gap_seen"
+              },
+              {
+                "fact": "pine_heard"
+              }
+            ]
+          },
+          "changes": [],
+          "text": "林子最里头没有风，也没有别的声音。那道亮口子还在，比人窄。你站着的时候，能听见自己的呼吸。"
+        },
+        {
+          "id": "stand_after_squeeze",
+          "label": "在那道缝前头再站一会儿",
+          "shown_when": {
+            "or": [
+              {
+                "fact": "pine_squeezed"
+              },
+              {
+                "fact": "pine_stuck"
+              }
+            ]
+          },
+          "changes": [],
+          "text": "那道亮口子还在原处。你退回来以后，林子里的暗比刚才更沉——不是光少了，是眼睛记住了刚才那片白。"
+        }
+      ]
+    },
+    {
+      "id": "menu:pine_hollow",
+      "block": "loc:pine_hollow",
+      "options": [
+        {
+          "id": "look_fire",
+          "label": "看那堆火",
+          "shown_when": {
+            "and": [
+              {
+                "not": {
+                  "fact": "wo_taken"
+                }
+              },
+              {
+                "not": {
+                  "fact": "wo_never_reported"
+                }
+              },
+              {
+                "not": {
+                  "fact": "wo_went_back"
+                }
+              },
+              {
+                "not": {
+                  "fact": "wo_hidden"
+                }
+              },
+              {
+                "not": {
+                  "fact": "pine_fire_seen"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "now": "pine_fire_seen"
+            }
+          ],
+          "text": "火不大，柴码得很齐，一块压着一块。他坐在火边，背对着一棵树，脚边摆着那双没底的靴子，靴子里塞着干草。"
+        },
+        {
+          "id": "sit_by_the_fire",
+          "label": "在火边坐一会儿",
+          "shown_when": {
+            "and": [
+              {
+                "not": {
+                  "fact": "wo_taken"
+                }
+              },
+              {
+                "not": {
+                  "fact": "wo_never_reported"
+                }
+              },
+              {
+                "not": {
+                  "fact": "wo_went_back"
+                }
+              },
+              {
+                "not": {
+                  "fact": "wo_hidden"
+                }
+              },
+              {
+                "fact": "pine_fire_seen"
+              }
+            ]
+          },
+          "changes": [
+            {
+              "now": "pine_sat_by_fire"
+            }
+          ],
+          "text": "你在他对面坐下。他没有抬头，只把一根柴往里推了推。火烧得很低，烟是直的——林子里的烟能这么直，说明没有风，也说明这片地方背。"
+        },
+        {
+          "id": "look_empty",
+          "label": "看树底下那块空地",
+          "shown_when": {
+            "and": [
+              {
+                "or": [
+                  {
+                    "fact": "wo_taken"
+                  },
+                  {
+                    "fact": "wo_never_reported"
+                  }
+                ]
+              },
+              {
+                "not": {
+                  "knows": "roster_line_seven",
+                  "kind": "thing"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "now": "wo_taken"
+            }
+          ],
+          "text": "树底下没人了。草被压得平平的，火烧过的那块地方已经凉透。旁边的草里落着半截绳子，绳子一头还留着个活结。你在那儿站了一会儿。泥从鞋帮上往下掉，掉回它原来待的那块地上。",
+          "block": "branch:escapee"
+        },
+        {
+          "id": "look_empty_known",
+          "label": "看树底下那块空地",
+          "shown_when": {
+            "and": [
+              {
+                "or": [
+                  {
+                    "fact": "wo_taken"
+                  },
+                  {
+                    "fact": "wo_never_reported"
+                  }
+                ]
+              },
+              {
+                "knows": "roster_line_seven",
+                "kind": "thing"
+              }
+            ]
+          },
+          "changes": [],
+          "text": "树底下没人了。草被压得平平的，火烧过的那块地方已经凉透。旁边的草里落着半截绳子，绳子一头还留着个活结——那种结你在外庭见过，是捆人用的，捆完拉一下就不会松。绳子上的麻茬是新的，勒紧的那一圈蹭着一点灰土，不是沼泽里的黑泥。",
+          "block": "branch:escapee"
+        },
+        {
+          "id": "look_gone_by_himself",
+          "label": "看树底下那块空地",
+          "shown_when": {
+            "and": [
+              {
+                "fact": "wo_went_back"
+              },
+              {
+                "not": {
+                  "fact": "wo_taken"
+                }
+              },
+              {
+                "not": {
+                  "fact": "pine_saw_self_gone"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "now": "pine_saw_self_gone"
+            }
+          ],
+          "text": "树底下没人了。火是他自己踩灭的，灰上留着一个脚印，脚尖朝北。那双没底的靴子还在，塞着干草，摆得很正——他把靴子留下了，只穿走了脚上那双。"
+        },
+        {
+          "id": "look_hidden",
+          "label": "往洼地最里头的荆丛看",
+          "shown_when": {
+            "and": [
+              {
+                "fact": "wo_hidden"
+              },
+              {
+                "not": {
+                  "fact": "pine_saw_hidden"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "now": "pine_saw_hidden"
+            }
+          ],
+          "text": "荆丛比人高，倒下来的一边空着一块。里头有一点火，很小，被叶子挡着，只从缝里漏出一线亮。你不喊，他也不出来。"
+        },
+        {
+          "id": "stand_in_the_hollow",
+          "label": "在洼地里站一会儿",
+          "shown_when": {
+            "or": [
+              {
+                "fact": "pine_saw_self_gone"
+              },
+              {
+                "fact": "pine_saw_hidden"
+              }
+            ]
+          },
+          "changes": [],
+          "text": "洼地里只有黑水、蒲草和那一小块干地。风从林子北边过来，把水面上的蚊子吹散了一阵，又落回去。"
+        }
+      ]
+    }
+  ],
+  "rules": [
+    {
+      "id": "wo_says_one_thing",
+      "who": "char:wo",
+      "block": "char:wo",
+      "when": {
+        "tick": true
+      },
+      "if": [
+        {
+          "present": "char:wo"
+        },
+        {
+          "fact": "wo_slab_admitted"
+        },
+        {
+          "not": {
+            "fact": "wo_said_last"
+          }
+        }
+      ],
+      "then": [
+        {
+          "say": "{tell: at(item:fire, char:wo)}",
+          "to": "player",
+          "text": "“你要是还要问，就去问教堂那个。”他把火拨了一下，“我不说。二十一年前我就决定不说了，这个决定我还认得。”",
+          "changes": [
+            {
+              "now": "wo_said_last"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "tun_leaves_the_light_on",
+      "who": "char:tun",
+      "block": "char:tun",
+      "when": {
+        "tick": true
+      },
+      "if": [
+        {
+          "present": "char:tun"
+        },
+        {
+          "fact": "rain_stopped"
+        },
+        {
+          "not": {
+            "fact": "tun_noted_dry"
+          }
+        }
+      ],
+      "then": [
+        {
+          "say": "{tell: at(item:sky, loc:pine_camp)}",
+          "to": "player",
+          "text": "图恩抬头看了看林子缝里那一线天。“雨停了。”他把皮子收进棚里，“林子里马上就干了。干得快，火就危险。”",
+          "changes": [
+            {
+              "now": "tun_noted_dry"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "wo_recognizes_the_lamp",
+      "who": "char:wo",
+      "block": "char:wo",
+      "when": {
+        "tick": true
+      },
+      "if": [
+        {
+          "present": "char:wo"
+        },
+        {
+          "has": "item:lamp",
+          "of": "player"
+        },
+        {
+          "not": {
+            "fact": "wo_saw_lamp"
+          }
+        }
+      ],
+      "then": [
+        {
+          "say": "{tell: at(item:lamp, char:wo)}",
+          "to": "player",
+          "text": "他盯着你手里那盏灯，看了很久。“船上那盏。”他说得很慢，“我见过它亮。有一年冬天，就在沼泽那头的水面上，亮了一整夜。第二天早上就没了。”他把手伸向火边烤了烤，“我没过去看。”",
+          "changes": [
+            {
+              "now": "wo_saw_lamp"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "wo_gives_his_old_pelt",
+      "who": "char:wo",
+      "block": "char:wo",
+      "when": {
+        "tick": true
+      },
+      "if": [
+        {
+          "present": "char:wo"
+        },
+        {
+          "fact": "wo_took_pelt"
+        },
+        {
+          "not": {
+            "fact": "wo_gave_old_pelt"
+          }
+        }
+      ],
+      "then": [
+        {
+          "say": "{tell: at(item:pelt, char:wo)}",
+          "to": "player",
+          "text": "过了一会儿，他从背后抽出一块旧皮子，毛都磨秃了。“这个你拿去。”他说，“补过三回了。给图恩——他认得。”",
+          "changes": [
+            {
+              "give": "item:pelt_old",
+              "to": "player"
+            },
+            {
+              "now": "wo_gave_old_pelt"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "wo_remembers_what_you_said",
+      "who": "char:wo",
+      "block": "char:wo",
+      "when": {
+        "tick": true
+      },
+      "if": [
+        {
+          "present": "char:wo"
+        },
+        {
+          "fact": "wo_believes"
+        },
+        {
+          "not": {
+            "fact": "wo_believe_said"
+          }
+        }
+      ],
+      "then": [
+        {
+          "say": "{tell: at(item:fire, char:wo)}",
+          "to": "player",
+          "text": "他把火拨了一下，没头没脑地说：“我跟你说过的话，我记着。”然后就不说了。",
+          "changes": [
+            {
+              "now": "wo_believe_said"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "wo_leaves_after_your_words",
+      "who": "char:wo",
+      "block": "char:wo",
+      "when": {
+        "tick": true
+      },
+      "if": [
+        {
+          "present": "char:wo"
+        },
+        {
+          "fact": "wo_went_back"
+        },
+        {
+          "not": {
+            "fact": "wo_left_the_woods"
+          }
+        }
+      ],
+      "then": [
+        {
+          "say": "{tell: at(loc:capital_inn, loc:pine_hollow)}",
+          "to": "player",
+          "text": "他把最后一点火踩灭了，没带水囊，也没带那块旧皮子。“你回去的时候别跟人说见过我。”他说完就往林子北边走，走得比来的时候直。",
+          "changes": [
+            {
+              "now": "wo_left_the_woods"
+            },
+            {
+              "move": "char:wo",
+              "to": "loc:silver_gate"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "wo_taken_after_lode_search",
+      "who": "char:wo",
+      "block": "branch:escapee",
+      "when": {
+        "tick": true
+      },
+      "if": [
+        {
+          "fact": "lode_finds_wo"
+        },
+        {
+          "not": {
+            "fact": "wo_taken"
+          }
+        }
+      ],
+      "then": [
+        {
+          "now": "wo_taken"
+        },
+        {
+          "move": "char:wo",
+          "to": "loc:castle_gate"
+        }
+      ]
+    },
+    {
+      "id": "gap_keeps_being_a_gap",
+      "who": "char:tun",
+      "block": "loc:pine_deep",
+      "when": {
+        "tick": true
+      },
+      "if": [
+        {
+          "present": "player",
+          "at": "loc:pine_deep"
+        },
+        {
+          "or": [
+            {
+              "fact": "pine_squeezed"
+            },
+            {
+              "fact": "pine_stuck"
+            }
+          ]
+        },
+        {
+          "not": {
+            "fact": "pine_said_beyond_gap"
+          }
+        }
+      ],
+      "then": [
+        {
+          "say": "{tell: at(loc:pine_deep, loc:pine_deep)}",
+          "to": "player",
+          "text": "你在那道缝前头站着的时候，听见林子外边有人咳了一声，很轻。过一会儿又是一声。",
+          "changes": [
+            {
+              "now": "pine_said_beyond_gap"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "blocks": [
+    {
+      "id": "char:wo",
+      "kind": "character",
+      "owner": "a2",
+      "title": "逃兵沃：七个人里剩下的一个"
+    },
+    {
+      "id": "char:tun",
+      "kind": "character",
+      "owner": "a2",
+      "title": "猎人图恩：我不问他，他不问我"
+    },
+    {
+      "id": "loc:pine_camp",
+      "kind": "place",
+      "owner": "a2",
+      "title": "黑松林·林口营地"
+    },
+    {
+      "id": "loc:pine_deep",
+      "kind": "place",
+      "owner": "a2",
+      "title": "黑松林·深处：光过得去，人过不去"
+    },
+    {
+      "id": "branch:escapee",
+      "kind": "branch",
+      "owner": "a2",
+      "title": "一个逃兵该不该回去",
+      "closures": [
+        {
+          "id": "wo_went_back",
+          "fact": "wo_went_back"
+        },
+        {
+          "id": "wo_hidden",
+          "fact": "wo_hidden"
+        },
+        {
+          "id": "wo_misdirected",
+          "fact": "wo_misdirected"
+        },
+        {
+          "id": "wo_taken",
+          "fact": "wo_taken"
+        }
+      ]
+    },
+    {
+      "id": "loc:pine_hollow",
+      "kind": "place",
+      "owner": "a2",
+      "title": "松林·洼地：直上去的烟"
+    }
+  ],
+  "events": [
+    {
+      "id": "wo_nobody_said_anything",
+      "character": "char:wo",
+      "at": 50,
+      "block": "branch:escapee",
+      "if": [
+        {
+          "fact": "wo_met"
+        },
+        {
+          "not": {
+            "fact": "wo_hidden"
+          }
+        },
+        {
+          "not": {
+            "fact": "wo_went_back"
+          }
+        },
+        {
+          "not": {
+            "fact": "wo_misdirected"
+          }
+        },
+        {
+          "not": {
+            "fact": "wo_taken"
+          }
+        }
+      ],
+      "then": [
+        {
+          "now": "wo_never_reported"
+        },
+        {
+          "now": "wo_taken"
+        },
+        {
+          "move": "char:wo",
+          "to": "loc:castle_gate"
+        }
+      ],
+      "text_at": "loc:pine_hollow",
+      "text": "洼地里的火已经灭了。草被压得平平的，树底下空着——这地方空了有一阵了。旁边的草里落着半截绳子。"
+    },
+    {
+      "id": "tun_takes_the_pelts_in",
+      "character": "char:tun",
+      "at": 44,
+      "block": "char:tun",
+      "text": "图恩把棚下那几张皮子一张一张收进屋里，收一张，抖一下上面的水。最后他把那根撑棚的杆子也放倒了。",
+      "text_at": "loc:pine_camp",
+      "then": [
+        {
+          "now": "tun_pelts_in"
+        }
+      ]
+    }
+  ]
+}

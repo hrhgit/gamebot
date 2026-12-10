@@ -1,0 +1,21 @@
+{
+  "seed": 1,
+  "actions": [
+    {
+      "choice": "go:loc:liudu_well"
+    },
+    {
+      "choice": "open:loc:liudu_well"
+    },
+    {
+      "choice": "take_rope"
+    },
+    {
+      "choice": "seal_well"
+    }
+  ],
+  "author": "a3",
+  "name": "把井台钉死",
+  "why": "证明型：这条证的是 well_sealed——末步「把井台钉死」直接写它，由不成立变成立。",
+  "expect": "well_sealed 成立，井口被木板钉死。"
+}

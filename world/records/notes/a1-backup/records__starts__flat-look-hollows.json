@@ -1,0 +1,109 @@
+{
+  "id": "flat-look-hollows",
+  "author": "a1",
+  "name": "在洞里读过那行字以后，再看那两个窝",
+  "why": "证明 menu:ending 的 look_hollows（条件：slab_read）能走通：玩家先下到荒丘那座地下墓穴看过那行字（以一人之睡，易一国十年之雨），再走回静湖平石、取回戒指、站进那一夜——现在再看石面，两个凹窝不深、边缘被水磨得圆，跪下去正好一边一个；二十一年只有一个人在这儿跪过，跪到石头认了他的形状。而最右边那个浅凹痕是第三个，还没被跪到底。这一项从没有起点走过。",
+  "seed": 1,
+  "expect": "位置 loc:lake_flat；正文里有「你在洞里看过的那行字」「两个凹窝，不深」「二十一年，只有一个人在这儿跪过」「最右边那个浅凹痕也湿了半边」。",
+  "actions": [
+    {
+      "choice": "go:loc:liudu_shallow"
+    },
+    {
+      "choice": "open:loc:liudu_shallow"
+    },
+    {
+      "choice": "sound_the_ford"
+    },
+    {
+      "choice": "wade"
+    },
+    {
+      "choice": "go:loc:road_north"
+    },
+    {
+      "choice": "go:loc:barrow"
+    },
+    {
+      "choice": "go:loc:barrow_pit"
+    },
+    {
+      "choice": "open:loc:barrow_pit"
+    },
+    {
+      "choice": "look_water"
+    },
+    {
+      "choice": "back"
+    },
+    {
+      "choice": "go:loc:barrow_deep"
+    },
+    {
+      "choice": "open:item:slab"
+    },
+    {
+      "choice": "read_slab"
+    },
+    {
+      "choice": "touch_last_line"
+    },
+    {
+      "choice": "back"
+    },
+    {
+      "choice": "go:loc:barrow_pit"
+    },
+    {
+      "choice": "go:loc:barrow"
+    },
+    {
+      "choice": "go:loc:road_north"
+    },
+    {
+      "choice": "go:loc:east_landing"
+    },
+    {
+      "choice": "way_lake_east"
+    },
+    {
+      "choice": "go:loc:lake_hut"
+    },
+    {
+      "choice": "open:char:laoya"
+    },
+    {
+      "choice": "talk"
+    },
+    {
+      "choice": "ask_undo_lake"
+    },
+    {
+      "choice": "back"
+    },
+    {
+      "choice": "back"
+    },
+    {
+      "choice": "open:item:ring"
+    },
+    {
+      "choice": "take_ring"
+    },
+    {
+      "choice": "back"
+    },
+    {
+      "choice": "go:loc:lake_flat"
+    },
+    {
+      "choice": "open:loc:lake_flat"
+    },
+    {
+      "choice": "the_last_night"
+    },
+    {
+      "choice": "look_hollows"
+    }
+  ]
+}

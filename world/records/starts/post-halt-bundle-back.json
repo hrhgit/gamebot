@@ -1,0 +1,110 @@
+{
+ "name": "驿亭：抢了册子之后，孩子来了，把册子还给他",
+ "why": "前缀型（不是收场）：玩家先抢过册子（那条路上木戳会裂、卡尔当场走），等孩子到了，把册子还给他。孩子拿到了那本簿子，信任升一格。**它不写收场事实（letter_returned / boy_has_bundle 都不在 closures 里），所以是前缀**——这条证的是「抢来的东西也能还」，而它停在「还了」。",
+ "author": "a8",
+ "seed": 13,
+ "expect": "玩家把抢来的册子还给了孩子；册子在他手上，他不走了（或按知道的事走）。",
+ "actions": [
+  {
+   "choice": "go:loc:liudu_shallow"
+  },
+  {
+   "choice": "open:loc:liudu_shallow"
+  },
+  {
+   "choice": "sound_the_ford"
+  },
+  {
+   "choice": "wade",
+   "outcome": "success"
+  },
+  {
+   "choice": "go:loc:road_north"
+  },
+  {
+   "choice": "go:loc:caravan_camp"
+  },
+  {
+   "choice": "go:loc:stone_bridge"
+  },
+  {
+   "choice": "go:loc:post_halt"
+  },
+  {
+   "choice": "open:char:courier"
+  },
+  {
+   "choice": "look_courier"
+  },
+  {
+   "choice": "give_coins"
+  },
+  {
+   "choice": "ask_horse"
+  },
+  {
+   "choice": "ask_bundle"
+  },
+  {
+   "choice": "take_bundle",
+   "outcome": "success"
+  },
+  {
+   "choice": "go:loc:stone_bridge"
+  },
+  {
+   "choice": "go:loc:post_halt"
+  },
+  {
+   "choice": "go:loc:stone_bridge"
+  },
+  {
+   "choice": "go:loc:post_halt"
+  },
+  {
+   "choice": "go:loc:stone_bridge"
+  },
+  {
+   "choice": "go:loc:post_halt"
+  },
+  {
+   "choice": "go:loc:stone_bridge"
+  },
+  {
+   "choice": "go:loc:post_halt"
+  },
+  {
+   "choice": "go:loc:stone_bridge"
+  },
+  {
+   "choice": "go:loc:post_halt"
+  },
+  {
+   "choice": "go:loc:stone_bridge"
+  },
+  {
+   "choice": "go:loc:post_halt"
+  },
+  {
+   "choice": "go:loc:stone_bridge"
+  },
+  {
+   "choice": "go:loc:post_halt"
+  },
+  {
+   "choice": "go:loc:stone_bridge"
+  },
+  {
+   "choice": "go:loc:post_halt"
+  },
+  {
+   "choice": "open:char:relay_boy"
+  },
+  {
+   "choice": "give_bundle_back"
+  },
+  {
+   "choice": "back"
+  }
+ ]
+}

@@ -1,0 +1,151 @@
+{
+  "id": "queen-wears-it-now",
+  "author": "a1",
+  "name": "她知道了以后，把那件外袍穿在了身上",
+  "why": "证明 menu:queen 的 look_queen_wears（条件：告诉过她那张纸上写的是什么）能走通：椅子上是空的，那件外袍穿在她身上、袖子长出一截、她卷了两道卷得很整齐；她说「太长了」「可穿着比放着暖」；又把袖口那处拆过又缝回去的衬里按了按说「他要是回来问，就说我穿旧了一件衣裳」。这一项从没有起点走过，而它是那条线唯一一次「椅子空了」——前四十几步里那把椅子一直是满的。本起点接在 queen-now-she-knows 的 45 步之后（完整动作仍写齐）。",
+  "seed": 1,
+  "expect": "位置 loc:king_room；正文里有「椅子上是空的」「袖子长出一截」「可穿着比放着暖」「就说我穿旧了一件衣裳」。",
+  "actions": [
+    {
+      "choice": "go:loc:liudu_ferry"
+    },
+    {
+      "choice": "open:char:grimm"
+    },
+    {
+      "choice": "coin"
+    },
+    {
+      "choice": "talk"
+    },
+    {
+      "choice": "ask_price"
+    },
+    {
+      "choice": "back"
+    },
+    {
+      "choice": "back"
+    },
+    {
+      "choice": "go:loc:liudu_forge"
+    },
+    {
+      "choice": "open:char:alma"
+    },
+    {
+      "choice": "ask_son"
+    },
+    {
+      "choice": "promise_son"
+    },
+    {
+      "choice": "back"
+    },
+    {
+      "choice": "go:loc:liudu_ferry"
+    },
+    {
+      "choice": "open:char:grimm"
+    },
+    {
+      "choice": "hoop"
+    },
+    {
+      "choice": "cross"
+    },
+    {
+      "choice": "go:loc:road_north"
+    },
+    {
+      "choice": "go:loc:caravan_camp"
+    },
+    {
+      "choice": "go:loc:stone_bridge"
+    },
+    {
+      "choice": "go:loc:silver_gate"
+    },
+    {
+      "choice": "go:loc:herb_market"
+    },
+    {
+      "choice": "open:char:cassian"
+    },
+    {
+      "choice": "ask_old_ledger"
+    },
+    {
+      "choice": "back"
+    },
+    {
+      "choice": "go:loc:silver_gate"
+    },
+    {
+      "choice": "go:loc:castle_gate"
+    },
+    {
+      "choice": "open:char:luoen"
+    },
+    {
+      "choice": "tell_alma_promise"
+    },
+    {
+      "choice": "go:loc:king_room"
+    },
+    {
+      "choice": "open:loc:king_room"
+    },
+    {
+      "choice": "look_king"
+    },
+    {
+      "choice": "back"
+    },
+    {
+      "choice": "open:char:queen"
+    },
+    {
+      "choice": "look_queen"
+    },
+    {
+      "choice": "ask_wait"
+    },
+    {
+      "choice": "tell_healer"
+    },
+    {
+      "choice": "ask_what_she_wants"
+    },
+    {
+      "choice": "ask_night"
+    },
+    {
+      "choice": "ask_coat"
+    },
+    {
+      "choice": "back"
+    },
+    {
+      "choice": "open:char:queen"
+    },
+    {
+      "choice": "coat_note"
+    },
+    {
+      "choice": "open_coat"
+    },
+    {
+      "choice": "read_note"
+    },
+    {
+      "choice": "tell_her_what_it_says"
+    },
+    {
+      "choice": "back"
+    },
+    {
+      "choice": "look_queen_wears"
+    }
+  ]
+}

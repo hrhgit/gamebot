@@ -1,0 +1,39 @@
+{
+  "name": "柳渡村口 → 客栈：玛尔塔多摆的那只碗",
+  "why": "这条证的是：点了「这一个月村里有人断过顿么」以后，玛尔塔真的答了，柜台上多出第三只碗。",
+  "author": "a19",
+  "seed": 1,
+  "actions": [
+    {
+      "choice": "open:char:tidy"
+    },
+    {
+      "choice": "talk"
+    },
+    {
+      "choice": "coin"
+    },
+    {
+      "choice": "ask_hungry"
+    },
+    {
+      "choice": "back"
+    },
+    {
+      "choice": "back"
+    },
+    {
+      "choice": "go:loc:liudu_inn"
+    },
+    {
+      "choice": "open:char:marta"
+    },
+    {
+      "choice": "talk"
+    },
+    {
+      "choice": "ask_hungry_village"
+    }
+  ],
+  "expect": "玩家在三只鸦客栈玛尔塔的说话组里，已经问过断顿的事，柜台上多了一只碗（marta_sets_a_third_bowl）。"
+}

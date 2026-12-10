@@ -1,0 +1,28 @@
+{
+  "seed": 1,
+  "actions": [
+    {
+      "choice": "go:loc:marsh_edge"
+    },
+    {
+      "choice": "go:loc:marsh_tree"
+    },
+    {
+      "choice": "open:char:lost"
+    },
+    {
+      "choice": "look_lost"
+    },
+    {
+      "choice": "ask_caravan"
+    },
+    {
+      "choice": "lead_out",
+      "outcome": "success"
+    }
+  ],
+  "author": "a2",
+  "name": "把他拉出来",
+  "why": "【证明型】核实收场一：拉住他的袖子，不让他回头，泥慢慢变硬，走出来了。",
+  "expect": "lost_saved 写上；玩家和他都到了沼泽边缘。"
+}

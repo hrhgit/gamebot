@@ -60,9 +60,11 @@
 
 ```
 node rules/match.mjs --check            检查 base.json 里的示例规则
-node rules/match.mjs --check 某个文件    检查一个 JSON 文件里的规则（一个数组，或者 { "rules": [...] }）
+node rules/match.mjs --check 某个文件    检查分件、规则数组或含 rules / rules_example 的 JSON 文件
 node rules/match.mjs --tries            把 base.json 里的几个例子跑一遍，打印每次用了哪条规则、反应是什么
 ```
+
+`content/parts/` 下的分件可以省略 `rules`，此时检查按 0 条通过。填写 `rules` 时须使用数组。
 
 `--check` 查的是：每句话能不能被 `grammar/parse.mjs` 解析，句型对主语的规定守没守，`then` 里用的变量前面有没有出现过，`do` 的事是不是 `behaviors/` 里有的。
 

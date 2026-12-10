@@ -1,0 +1,175 @@
+{
+  "id": "weiqi-key-opens",
+  "author": "a1",
+  "name": "用韦七给的那把钥匙开后楼梯的门",
+  "why": "证明韦七给的那把钥匙真能用：答应替他保着那个名字之后（keep_the_name 会写下 watch_key_taken）→ 回厨房 → 用那把钥匙开后楼梯的门——钥匙插进去的时候没有一点响，锁里上过油；门开了一条缝，楼上的光漏下来一条落在手背上；把钥匙抽出来捏在手心里，上了楼。这一项从没有起点走过，而「锁里上过油」说明那把锁一直有人在打理。本起点接在 weiqi-keeps-name 的前 51 步之后（完整动作仍写齐）。",
+  "seed": 1,
+  "expect": "位置 loc:castle_stair；正文里有「钥匙插进去的时候没有一点响」「锁里上过油」「落在你手背上」。",
+  "actions": [
+    {
+      "choice": "go:loc:liudu_ferry"
+    },
+    {
+      "choice": "open:char:grimm"
+    },
+    {
+      "choice": "coin"
+    },
+    {
+      "choice": "talk"
+    },
+    {
+      "choice": "ask_price"
+    },
+    {
+      "choice": "back"
+    },
+    {
+      "choice": "back"
+    },
+    {
+      "choice": "go:loc:liudu_forge"
+    },
+    {
+      "choice": "open:char:alma"
+    },
+    {
+      "choice": "ask_son"
+    },
+    {
+      "choice": "promise_son"
+    },
+    {
+      "choice": "back"
+    },
+    {
+      "choice": "go:loc:liudu_ferry"
+    },
+    {
+      "choice": "open:char:grimm"
+    },
+    {
+      "choice": "hoop"
+    },
+    {
+      "choice": "cross"
+    },
+    {
+      "choice": "go:loc:road_north"
+    },
+    {
+      "choice": "go:loc:caravan_camp"
+    },
+    {
+      "choice": "go:loc:stone_bridge"
+    },
+    {
+      "choice": "go:loc:silver_gate"
+    },
+    {
+      "choice": "go:loc:herb_market"
+    },
+    {
+      "choice": "go:loc:silver_gate"
+    },
+    {
+      "choice": "go:loc:castle_gate"
+    },
+    {
+      "choice": "open:char:luoen"
+    },
+    {
+      "choice": "tell_alma_promise"
+    },
+    {
+      "choice": "go:loc:castle_gate"
+    },
+    {
+      "choice": "open:char:luoen"
+    },
+    {
+      "choice": "ask_luoen_name"
+    },
+    {
+      "choice": "back"
+    },
+    {
+      "choice": "go:loc:castle_backyard"
+    },
+    {
+      "choice": "open:loc:castle_backyard"
+    },
+    {
+      "choice": "wait_until_empty"
+    },
+    {
+      "choice": "back"
+    },
+    {
+      "choice": "go:loc:castle_kitchen"
+    },
+    {
+      "choice": "go:loc:castle_watch"
+    },
+    {
+      "choice": "open:item:watch_book"
+    },
+    {
+      "choice": "read_book_luoen"
+    },
+    {
+      "choice": "back"
+    },
+    {
+      "choice": "go:loc:castle_kitchen"
+    },
+    {
+      "choice": "go:loc:castle_backyard"
+    },
+    {
+      "choice": "go:loc:castle_gate"
+    },
+    {
+      "choice": "open:char:seville"
+    },
+    {
+      "choice": "seville_roster"
+    },
+    {
+      "choice": "seville_ledger_priced"
+    },
+    {
+      "choice": "back"
+    },
+    {
+      "choice": "go:loc:castle_backyard"
+    },
+    {
+      "choice": "go:loc:castle_kitchen"
+    },
+    {
+      "choice": "go:loc:castle_watch"
+    },
+    {
+      "choice": "open:char:wei_qi"
+    },
+    {
+      "choice": "say_luoen_spoke"
+    },
+    {
+      "choice": "keep_the_name"
+    },
+    {
+      "choice": "back"
+    },
+    {
+      "choice": "go:loc:castle_kitchen"
+    },
+    {
+      "choice": "open:loc:castle_kitchen"
+    },
+    {
+      "choice": "use_watch_key"
+    }
+  ]
+}

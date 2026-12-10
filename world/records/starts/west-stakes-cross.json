@@ -1,0 +1,175 @@
+{
+  "name": "过河去堡里问贝恩，再回来把界桩的事告诉老简（跨片区）",
+  "why": "【回声型】不到收场。这是我这片唯一一条【跨两个片区】的路线：先在柳渡西野问清碑上是谁（jian_stone_why_known），涉水过河走到银冠堡，把碑的事告诉贝恩（bei_land_told），再搭船回柳渡、走回西野，把贝恩说的界桩和石灰告诉老简（tell_him_about_the_stakes）。三段缺一段那句就不出现。",
+  "author": "a6",
+  "seed": 1,
+  "actions": [
+    {
+      "choice": "go:loc:west_field"
+    },
+    {
+      "choice": "open:char:lao_jian"
+    },
+    {
+      "choice": "grp_field_rent"
+    },
+    {
+      "choice": "ask_this_year"
+    },
+    {
+      "choice": "ask_the_rent"
+    },
+    {
+      "choice": "back"
+    },
+    {
+      "choice": "back"
+    },
+    {
+      "choice": "open:loc:west_field"
+    },
+    {
+      "choice": "look_the_stone"
+    },
+    {
+      "choice": "back"
+    },
+    {
+      "choice": "open:char:lao_jian"
+    },
+    {
+      "choice": "grp_himself"
+    },
+    {
+      "choice": "ask_about_the_stone"
+    },
+    {
+      "choice": "back"
+    },
+    {
+      "choice": "back"
+    },
+    {
+      "choice": "open:loc:west_field"
+    },
+    {
+      "choice": "look_the_stone_again"
+    },
+    {
+      "choice": "back"
+    },
+    {
+      "choice": "open:char:lao_jian"
+    },
+    {
+      "choice": "grp_himself"
+    },
+    {
+      "choice": "ask_why_ground_it"
+    },
+    {
+      "choice": "back"
+    },
+    {
+      "choice": "back"
+    },
+    {
+      "choice": "go:loc:liudu_gate"
+    },
+    {
+      "choice": "go:loc:liudu_shallow"
+    },
+    {
+      "choice": "open:loc:liudu_shallow"
+    },
+    {
+      "choice": "wade",
+      "outcome": "success"
+    },
+    {
+      "choice": "go:loc:road_north"
+    },
+    {
+      "choice": "go:loc:caravan_camp"
+    },
+    {
+      "choice": "go:loc:stone_bridge"
+    },
+    {
+      "choice": "go:loc:silver_gate"
+    },
+    {
+      "choice": "go:loc:castle_gate"
+    },
+    {
+      "choice": "go:loc:castle_backyard"
+    },
+    {
+      "choice": "open:loc:castle_backyard"
+    },
+    {
+      "choice": "wait_until_empty"
+    },
+    {
+      "choice": "back"
+    },
+    {
+      "choice": "go:loc:castle_kitchen"
+    },
+    {
+      "choice": "go:loc:castle_stable"
+    },
+    {
+      "choice": "open:char:bei_en"
+    },
+    {
+      "choice": "tell_bei_en_land"
+    },
+    {
+      "choice": "back"
+    },
+    {
+      "choice": "go:loc:castle_kitchen"
+    },
+    {
+      "choice": "go:loc:castle_backyard"
+    },
+    {
+      "choice": "go:loc:castle_gate"
+    },
+    {
+      "choice": "go:loc:silver_gate"
+    },
+    {
+      "choice": "go:loc:stone_bridge"
+    },
+    {
+      "choice": "go:loc:caravan_camp"
+    },
+    {
+      "choice": "go:loc:road_north"
+    },
+    {
+      "choice": "go:loc:east_landing"
+    },
+    {
+      "choice": "open:loc:east_landing"
+    },
+    {
+      "choice": "wade_back"
+    },
+    {
+      "choice": "go:loc:liudu_gate"
+    },
+    {
+      "choice": "go:loc:west_field"
+    },
+    {
+      "choice": "open:char:lao_jian"
+    },
+    {
+      "choice": "grp_himself"
+    }
+  ],
+  "expect": "走回柳渡西野、站到老简跟前，他那一组里多出「跟他说：堡里那辆车上装过界桩」——因为他已经知道东家早在收地了。"
+}

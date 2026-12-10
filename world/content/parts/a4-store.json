@@ -1,0 +1,1078 @@
+{
+  "owner": "a4",
+  "places": [
+    {
+      "id": "loc:salt_store",
+      "name": "银冠城·南仓盐仓",
+      "area": "银冠城·盐仓",
+      "menu": "menu:salt_store",
+      "block": "loc:salt_store",
+      "openLabel": "看看这间仓房"
+    }
+  ],
+  "ways": [
+    {
+      "from": "loc:capital_inn",
+      "to": "loc:salt_store",
+      "dir": "in",
+      "how": "walk",
+      "length": 1,
+      "label": "推开南墙根那扇仓门",
+      "text": "仓门是两扇厚板，底下一截被盐化白了。推开来，里头比外头暗，一股咸味压着霉味。一排木架把地上隔成一格一格，每格上头钉着一块小木牌，牌上是刻的年份。靠门这一格空着，格底铺着一层旧草席，席上散着盐粒，踩上去咯吱响。梁上挂一盏灯，灯芯剪得很短。"
+    },
+    {
+      "from": "loc:salt_store",
+      "to": "loc:capital_inn",
+      "dir": "out",
+      "how": "walk",
+      "length": 1,
+      "label": "出仓房，回院子",
+      "text": "你从仓门出来，眼睛缓了一会儿才看得清院子。雨还在下，落在泥地上没有声音。灶那边有人在掰柴。"
+    }
+  ],
+  "entities": [
+    {
+      "id": "char:lao_ge",
+      "name": "搬盐的老葛",
+      "at": "loc:salt_store",
+      "menu": "menu:lao_ge",
+      "block": "char:lao_ge",
+      "openLabel": "和搬盐的老葛说话"
+    },
+    {
+      "id": "item:store_marks",
+      "name": "墙上一排刻痕",
+      "at": "loc:salt_store",
+      "menu": "menu:store_marks",
+      "block": "loc:salt_store",
+      "openLabel": "看横木上那些刻字"
+    },
+    {
+      "id": "item:this_years_bay",
+      "name": "今年这一格",
+      "at": "loc:salt_store",
+      "menu": "menu:store_marks",
+      "block": "loc:salt_store",
+      "shown_when": {
+        "or": [
+          {
+            "fact": "salt_weighed"
+          },
+          {
+            "fact": "salt_seized"
+          }
+        ]
+      },
+      "openLabel": "看今年这一格（墙最右边那格空着）"
+    }
+  ],
+  "menus": [
+    {
+      "id": "menu:salt_store",
+      "block": "loc:salt_store",
+      "options": [
+        {
+          "id": "look_store",
+          "label": "看仓里的十二个格子",
+          "shown_when": {
+            "not": {
+              "knows": "salt_store_seen",
+              "kind": "thing"
+            }
+          },
+          "changes": [
+            {
+              "learn": "salt_store_seen",
+              "kind": "thing"
+            }
+          ],
+          "text": "十二格，靠门三格空着，格底的草席还在，压下去一个凹，凹里剩下盐粒。再往里几格堆着去年的旧盐，结成一整块，拿手一推不动。最里头那一格的顶上横着一根木杠，木杠两头各一个铁扣。仓里没有窗，只有门那一边有光，照进来两丈远，再往里就黑了。"
+        },
+        {
+          "id": "look_store_late",
+          "label": "看今年那几格",
+          "shown_when": {
+            "and": [
+              {
+                "not": {
+                  "knows": "salt_store_late",
+                  "kind": "thing"
+                }
+              },
+              {
+                "or": [
+                  {
+                    "fact": "salt_weighed"
+                  },
+                  {
+                    "fact": "salt_seized"
+                  }
+                ]
+              }
+            ]
+          },
+          "changes": [
+            {
+              "learn": "salt_store_late",
+              "kind": "thing"
+            }
+          ],
+          "text": "靠门那几格现在有东西了。袋子码得比人高，一袋压一袋，袋口朝里。地上新落了一层盐，扫过又没扫干净，扫帚印子一道一道。气味比刚才冲，咸里带一点湿布的闷味。"
+        },
+        {
+          "id": "look_store_quiet",
+          "label": "看空出来的那几格",
+          "shown_when": {
+            "and": [
+              {
+                "fact": "salt_sold_quietly"
+              },
+              {
+                "not": {
+                  "knows": "salt_store_quiet",
+                  "kind": "thing"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "learn": "salt_store_quiet",
+              "kind": "thing"
+            }
+          ],
+          "text": "靠门那几格还是空的。地上新落了一层盐，扫帚印子从后门那一头过来，扫到门口就断了。横木上没有铁扣，今年的小木牌还干净着。"
+        },
+        {
+          "id": "night_store",
+          "label": "夜里在仓里站一会儿",
+          "shown_when": {
+            "and": [
+              {
+                "fact": "south_night"
+              },
+              {
+                "not": {
+                  "knows": "store_night",
+                  "kind": "thing"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "learn": "store_night",
+              "kind": "thing"
+            }
+          ],
+          "text": "仓里只挂一盏灯，挂在最里头那根横木上，灯下照见那几格刻字的木板，别的都在暗处。麻袋的影子一垛一垛。仓门关着，门缝底下有一条街上的光。横木上挂着铁扣的地方，扣子是凉的，摸久了手上有一点铁味。"
+        }
+      ]
+    },
+    {
+      "id": "menu:lao_ge",
+      "block": "char:lao_ge",
+      "options": [
+        {
+          "id": "ge_work",
+          "label": "问他的活计和这间仓",
+          "menu": "menu:ge_work",
+          "options": [
+            {
+              "id": "look_ge",
+              "label": "打量他",
+              "shown_when": {
+                "not": {
+                  "knows": "appearance:char:lao_ge",
+                  "kind": "thing"
+                }
+              },
+              "changes": [
+                {
+                  "learn": "appearance:char:lao_ge",
+                  "kind": "thing"
+                }
+              ],
+              "text": "四十到五十之间，肩膀厚，腰上缠着一条灰布，缠得很紧。手指缝里是盐，指甲剪得很短。他走路的时候上身不动，靠两条腿把身子挪过去，像怕牵动腰上什么地方。"
+            },
+            {
+              "id": "ask_work",
+              "label": "问他一天搬几趟",
+              "shown_when": {
+                "not": {
+                  "fact": "ge_work_known"
+                }
+              },
+              "changes": [
+                {
+                  "now": "ge_work_known"
+                }
+              ],
+              "text": "「三十七袋。」他说，「一趟两袋，十九趟。称完了才轮到我们，称不完我们就坐着。」他往格子里看了一眼，「坐着也有工钱，就是少。」"
+            },
+            {
+              "id": "ask_back",
+              "label": "问他腰上的布是怎么回事",
+              "shown_when": {
+                "and": [
+                  {
+                    "fact": "ge_work_known"
+                  },
+                  {
+                    "not": {
+                      "fact": "ge_back_known"
+                    }
+                  }
+                ]
+              },
+              "changes": [
+                {
+                  "now": "ge_back_known"
+                },
+                {
+                  "now": "ge_trusts_you"
+                }
+              ],
+              "text": "「那年拉纤。」他把布往上提了提，「船到浅滩上不来，人下去拉，绳子断了，我摔在石头上。仓里给了我一袋旧盐，说抵。」他笑了一下，「我拿那袋盐换了三副膏药。你说值不值。」"
+            },
+            {
+              "id": "help_carry",
+              "label": "帮他把两袋盐抬上架",
+              "shown_when": {
+                "and": [
+                  {
+                    "fact": "salt_weighed"
+                  },
+                  {
+                    "not": {
+                      "fact": "carried_sacks"
+                    }
+                  }
+                ]
+              },
+              "check": {
+                "attribute": "strength",
+                "difficulty": 8
+              },
+              "outcomes": {
+                "success": {
+                  "label": "抬上去了",
+                  "changes": [
+                    {
+                      "now": "carried_sacks"
+                    }
+                  ],
+                  "text": "你把袋子扛到肩上，他在后头托着底。袋子里有硬块，压在肩胛上硌得慌。上了架，他没道谢，只说：「你有分寸。搬盐的人不能逞能，逞能的人第三天就抬不动了。」"
+                },
+                "partial": {
+                  "label": "袋子磕在架子边上",
+                  "changes": [
+                    {
+                      "now": "carried_sacks"
+                    },
+                    {
+                      "add": "health",
+                      "of": "player",
+                      "by": -1
+                    }
+                  ],
+                  "text": "袋子磕在架子横木上，撒出一把盐。他蹲下去用手捧，捧了两下就不捧了：「撒了就是撒了。」他站起来看着你的腰，「你使的劲不对。使腰，三天就完了。」"
+                },
+                "failure": {
+                  "label": "没抬起来",
+                  "changes": [
+                    {
+                      "add": "health",
+                      "of": "player",
+                      "by": -1
+                    }
+                  ],
+                  "text": "袋子比看着重。你抬到一半，膝盖先软了，袋子落在你脚背上。他过来把袋子推开，没问你疼不疼，只说：「我这条腰就是逞能逞出来的。」"
+                }
+              }
+            },
+            {
+              "id": "ask_marks",
+              "label": "问他墙上那些刻痕是谁刻的",
+              "shown_when": {
+                "not": {
+                  "fact": "ge_marks_known"
+                }
+              },
+              "changes": [
+                {
+                  "now": "ge_marks_known"
+                },
+                {
+                  "learn": "store_marks_rule",
+                  "kind": "thing"
+                }
+              ],
+              "text": "「历年的。」他说，「每年入仓多少，刻一道；折了损耗的，刻半道。」他抬手指了指最里头那格，「上了横木那格，是抵账的。刻痕是仓吏刻的，我们不碰。」他想了想，「今年这一格，我看还没刻。」"
+            },
+            {
+              "id": "chat_ge",
+              "label": "闲聊：仓里的老鼠",
+              "shown_when": {
+                "not": {
+                  "knows": "ge_rats",
+                  "kind": "thing"
+                }
+              },
+              "changes": [
+                {
+                  "learn": "ge_rats",
+                  "kind": "thing"
+                }
+              ],
+              "text": "「老鼠比人精。」他说，「它们不吃盐，吃袋子——袋子是拿糨糊糊的，糨糊是麦子做的。」他从腰上解下布条，把一头拽紧又松手，「我在这儿守了六年，没见过一只老鼠在盐堆上停脚。它们绕开走。」"
+            }
+          ],
+          "shown_when": {
+            "or": [
+              {
+                "not": {
+                  "knows": "appearance:char:lao_ge",
+                  "kind": "thing"
+                }
+              },
+              {
+                "not": {
+                  "fact": "ge_work_known"
+                }
+              },
+              {
+                "and": [
+                  {
+                    "fact": "ge_work_known"
+                  },
+                  {
+                    "not": {
+                      "fact": "ge_back_known"
+                    }
+                  }
+                ]
+              },
+              {
+                "and": [
+                  {
+                    "fact": "salt_weighed"
+                  },
+                  {
+                    "not": {
+                      "fact": "carried_sacks"
+                    }
+                  }
+                ]
+              },
+              {
+                "not": {
+                  "fact": "ge_marks_known"
+                }
+              },
+              {
+                "not": {
+                  "knows": "ge_rats",
+                  "kind": "thing"
+                }
+              },
+              {
+                "not": {
+                  "fact": "salt_weighed"
+                }
+              }
+            ]
+          }
+        },
+        {
+          "id": "ge_bay",
+          "label": "问他今年这一格",
+          "menu": "menu:ge_bay",
+          "options": [
+            {
+              "id": "ask_after_weighed",
+              "label": "问他今年这一格的分量",
+              "shown_when": {
+                "and": [
+                  {
+                    "fact": "salt_weighed"
+                  },
+                  {
+                    "not": {
+                      "fact": "ge_weighed_told"
+                    }
+                  }
+                ]
+              },
+              "changes": [
+                {
+                  "now": "ge_weighed_told"
+                }
+              ],
+              "text": "「三十七袋，湿的七袋折一半，落下来是三十三袋半。」他报得很平，「往年总得折一整袋。今年折得少，我少搬两趟。」他忽然补一句，「少搬两趟，钱也少两趟。这院子里的事，两头都是账。」"
+            },
+            {
+              "id": "ask_after_seized",
+              "label": "问他那几袋是怎么进来的",
+              "shown_when": {
+                "and": [
+                  {
+                    "fact": "salt_seized"
+                  },
+                  {
+                    "not": {
+                      "fact": "ge_seized_told"
+                    }
+                  }
+                ]
+              },
+              "changes": [
+                {
+                  "now": "ge_seized_told"
+                }
+              ],
+              "text": "「夜里抬进来的。」他压低声音，「我早上开门就看见堆在那儿，横木上扣着铁扣。仓吏站在门口，谁也没说话。」他看了一眼最里头那格，「上了横木的，明年才拆。拆了也是别人的盐。」"
+            },
+            {
+              "id": "ask_after_none",
+              "label": "问他今年这一格怎么还空着",
+              "shown_when": {
+                "and": [
+                  {
+                    "or": [
+                      {
+                        "fact": "salt_dumped"
+                      },
+                      {
+                        "fact": "salt_hauled_away"
+                      }
+                    ]
+                  },
+                  {
+                    "not": {
+                      "fact": "ge_none_told"
+                    }
+                  }
+                ]
+              },
+              "changes": [
+                {
+                  "now": "ge_none_told"
+                }
+              ],
+              "text": "「没进来。」他把手上的盐在裤子上擦了擦，「没进来就没进来，我也不刻。」他往门外看了一眼，「车走那天我在门口站着。老宋从车上低头看我，我也看他。看完了，他赶车，我关门。」"
+            },
+            {
+              "id": "ask_after_quiet",
+              "label": "问他昨夜听见什么没有",
+              "shown_when": {
+                "and": [
+                  {
+                    "fact": "salt_sold_quietly"
+                  },
+                  {
+                    "not": {
+                      "fact": "store_quiet_told"
+                    }
+                  }
+                ]
+              },
+              "changes": [
+                {
+                  "now": "store_quiet_told"
+                }
+              ],
+              "text": "「后半夜有车。」他压低声音，没看你，「我听见轮子从巷子里过，走得很慢，怕响。」他把手上的盐在裤子上擦了擦，「仓里没进盐，我这儿就当没这回事。你要是问我，我就说我睡着了——我这条腰，睡得比谁都沉。」"
+            },
+            {
+              "id": "ask_ge_bay_opened",
+              "label": "问他那一格开了以后",
+              "shown_when": {
+                "and": [
+                  {
+                    "fact": "sealed_bay_opened"
+                  },
+                  {
+                    "not": {
+                      "fact": "ge_bay_told"
+                    }
+                  }
+                ]
+              },
+              "changes": [
+                {
+                  "now": "ge_bay_told"
+                }
+              ],
+              "text": "「开了。」他把空出来的格子擦了一遍，「盐砖搬去前头了，拆成包里数。我这儿的刻痕得从头刻——历年抵进来的那些，谁也说不出是哪一年的。」\n他把刻刀在袖子上蹭了蹭，「刻了一半的数，最难刻。」"
+            },
+            {
+              "id": "ask_ge_newest_mark",
+              "label": "问他最新那道刻痕",
+              "shown_when": {
+                "and": [
+                  {
+                    "knows": "store_marks_rule",
+                    "kind": "thing"
+                  },
+                  {
+                    "not": {
+                      "fact": "ge_newest_mark_told"
+                    }
+                  }
+                ]
+              },
+              "changes": [
+                {
+                  "now": "ge_newest_mark_told"
+                }
+              ],
+              "text": "他把刻刀放下，用指腹在木板上摸。\n「这一道是今年春天划的。」他说，「划得浅。划的时候我在想别的事，手就轻了。」\n他抬眼看你，「刻痕这东西，浅了将来就查不出来。可划都划了——总不能把它刨了重刻。刨了重刻，那一年就没数了。」"
+            },
+            {
+              "id": "ask_ge_bay_exposed",
+              "label": "问他今年这一格怎么还没刻",
+              "shown_when": {
+                "and": [
+                  {
+                    "fact": "granary_exposed"
+                  },
+                  {
+                    "not": {
+                      "fact": "granary_echo_seen"
+                    }
+                  }
+                ]
+              },
+              "changes": [
+                {
+                  "now": "granary_echo_seen"
+                }
+              ],
+              "text": "他把刻刀放平，没有去够那一格。\n「今年这一格，不刻了。」\n「王城那边，数对不上了。」他把刀口在袖子上蹭了蹭，「刻上去也没人认。」\n他绕过去，够下一格，刀落下去，木屑落在两格之间。"
+            },
+            {
+              "id": "ask_ge_bay_hidden",
+              "label": "问他今年这一格怎么还没刻",
+              "shown_when": {
+                "and": [
+                  {
+                    "fact": "granary_hidden"
+                  },
+                  {
+                    "not": {
+                      "fact": "granary_echo_seen"
+                    }
+                  }
+                ]
+              },
+              "changes": [
+                {
+                  "now": "granary_echo_seen"
+                }
+              ],
+              "text": "「刻了。」\n那一格上有一道新痕，浅，几乎只是把灰刮开。\n「上头报的是满，我就得刻满。」\n他把指腹在那道痕上抹过去，抹了两下。「刀钝了。」他说，把刻刀收回鞘里，没有再说。"
+            },
+            {
+              "id": "ask_ge_bay_abandoned",
+              "label": "问他今年这一格怎么还没刻",
+              "shown_when": {
+                "and": [
+                  {
+                    "fact": "granary_abandoned"
+                  },
+                  {
+                    "not": {
+                      "fact": "granary_echo_seen"
+                    }
+                  }
+                ]
+              },
+              "changes": [
+                {
+                  "now": "granary_echo_seen"
+                }
+              ],
+              "text": "他没有看那一格。\n「刻不成了。」他说，「王城那个仓，门钉上了，钥匙交上去了。」\n他把刀收回鞘里，「我这边照着旧例刻，刻完了递上去——递过去的话，没人接。」"
+            },
+            {
+              "id": "look_ge_bay_again",
+              "label": "再看看那一格",
+              "shown_when": {
+                "not": {
+                  "fact": "salt_weighed"
+                }
+              },
+              "text": "他站在格口，没伸手。「今年的还没进。」他说，「没进就没得看。」他把手上的盐在裤子上擦了擦，「格子在这儿，跑不了。」",
+              "changes": []
+            }
+          ],
+          "shown_when": {
+            "or": [
+              {
+                "and": [
+                  {
+                    "fact": "salt_weighed"
+                  },
+                  {
+                    "not": {
+                      "fact": "ge_weighed_told"
+                    }
+                  }
+                ]
+              },
+              {
+                "and": [
+                  {
+                    "fact": "salt_seized"
+                  },
+                  {
+                    "not": {
+                      "fact": "ge_seized_told"
+                    }
+                  }
+                ]
+              },
+              {
+                "and": [
+                  {
+                    "or": [
+                      {
+                        "fact": "salt_dumped"
+                      },
+                      {
+                        "fact": "salt_hauled_away"
+                      }
+                    ]
+                  },
+                  {
+                    "not": {
+                      "fact": "ge_none_told"
+                    }
+                  }
+                ]
+              },
+              {
+                "and": [
+                  {
+                    "fact": "salt_sold_quietly"
+                  },
+                  {
+                    "not": {
+                      "fact": "store_quiet_told"
+                    }
+                  }
+                ]
+              },
+              {
+                "and": [
+                  {
+                    "fact": "sealed_bay_opened"
+                  },
+                  {
+                    "not": {
+                      "fact": "ge_bay_told"
+                    }
+                  }
+                ]
+              },
+              {
+                "and": [
+                  {
+                    "knows": "store_marks_rule",
+                    "kind": "thing"
+                  },
+                  {
+                    "not": {
+                      "fact": "ge_newest_mark_told"
+                    }
+                  }
+                ]
+              },
+              {
+                "and": [
+                  {
+                    "fact": "granary_exposed"
+                  },
+                  {
+                    "not": {
+                      "fact": "granary_echo_seen"
+                    }
+                  }
+                ]
+              },
+              {
+                "and": [
+                  {
+                    "fact": "granary_hidden"
+                  },
+                  {
+                    "not": {
+                      "fact": "granary_echo_seen"
+                    }
+                  }
+                ]
+              },
+              {
+                "and": [
+                  {
+                    "fact": "granary_abandoned"
+                  },
+                  {
+                    "not": {
+                      "fact": "granary_echo_seen"
+                    }
+                  }
+                ]
+              },
+              {
+                "not": {
+                  "fact": "salt_weighed"
+                }
+              },
+              {
+                "not": {
+                  "fact": "salt_weighed"
+                }
+              },
+              {
+                "not": {
+                  "fact": "salt_weighed"
+                }
+              }
+            ]
+          }
+        },
+        {
+          "id": "ge_others",
+          "label": "问车马店掌柜和盐行的事",
+          "menu": "menu:ge_others",
+          "options": [
+            {
+              "id": "ask_ge_tong_leaving",
+              "label": "问他：车马店掌柜的要是走了，板子怎么记",
+              "shown_when": {
+                "and": [
+                  {
+                    "fact": "rent_tong_leaves"
+                  },
+                  {
+                    "not": {
+                      "fact": "clerk_leaving_told"
+                    }
+                  }
+                ]
+              },
+              "changes": [
+                {
+                  "now": "clerk_leaving_told"
+                }
+              ],
+              "text": "他放下手里的账牌，走到门口那块板子前，看了很久。「板子是仓吏写的，他今天没来。」他拿袖子把板子上的一层灰抹掉，「空着不合适。」他回仓里取了半截炭，在名字那一栏写了两个字：「暂缺。」\n「不是空着。」他把炭搁下，「他们会来问一句。问一句，就有人记着这院子。」"
+            },
+            {
+              "id": "ask_ge_keep_quiet",
+              "label": "问他这些能不能跟仓吏说",
+              "shown_when": {
+                "and": [
+                  {
+                    "fact": "ge_trusts_you"
+                  },
+                  {
+                    "not": {
+                      "fact": "ge_keep_quiet_told"
+                    }
+                  }
+                ]
+              },
+              "changes": [
+                {
+                  "now": "ge_keep_quiet_told"
+                }
+              ],
+              "text": "他把刻刀调了个头，刀尖朝自己。\n「别跟他提。」他说，「提了他就得写。写了，那一袋旧盐就不再是膏药，是账上的一笔。」\n他把刀放下，「我这一辈子，就这一件事不想让人记。」"
+            },
+            {
+              "id": "ask_ge_plaque",
+              "label": "问他盐行的牌子",
+              "shown_when": {
+                "and": [
+                  {
+                    "fact": "qian_plaque_told"
+                  },
+                  {
+                    "not": {
+                      "fact": "ge_plaque_told"
+                    }
+                  }
+                ]
+              },
+              "changes": [
+                {
+                  "now": "ge_plaque_told"
+                }
+              ],
+              "text": "「摘了。」他说，「牌子挂在铺子门口，摘下来的时候我在场。」\n他把刻刀调了个头，「他站在门口看，一句话没说。摘完了，他把那块牌子抱回去，抱得很稳，像抱一袋盐。」\n他顿了顿，「我们这些人，一辈子就认一块牌子。摘了还在，就是挂在别处了。」"
+            },
+            {
+              "id": "ask_ge_others_again",
+              "label": "再问他一句",
+              "shown_when": {
+                "not": {
+                  "fact": "salt_hauled_away"
+                }
+              },
+              "text": "「这条街上，走的走，散的散。」他把刻刀收进袖子，「我在这儿守着。格子认得我，我认得格子。」",
+              "changes": []
+            }
+          ],
+          "shown_when": {
+            "or": [
+              {
+                "and": [
+                  {
+                    "fact": "rent_tong_leaves"
+                  },
+                  {
+                    "not": {
+                      "fact": "clerk_leaving_told"
+                    }
+                  }
+                ]
+              },
+              {
+                "and": [
+                  {
+                    "fact": "ge_trusts_you"
+                  },
+                  {
+                    "not": {
+                      "fact": "ge_keep_quiet_told"
+                    }
+                  }
+                ]
+              },
+              {
+                "and": [
+                  {
+                    "fact": "qian_plaque_told"
+                  },
+                  {
+                    "not": {
+                      "fact": "ge_plaque_told"
+                    }
+                  }
+                ]
+              },
+              {
+                "not": {
+                  "fact": "salt_hauled_away"
+                }
+              },
+              {
+                "not": {
+                  "fact": "salt_hauled_away"
+                }
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "menu:store_marks",
+      "block": "loc:salt_store",
+      "options": [
+        {
+          "id": "look_marks_rule",
+          "label": "看那些刻痕是怎么刻的",
+          "shown_when": {
+            "and": [
+              {
+                "fact": "ge_marks_known"
+              },
+              {
+                "not": {
+                  "knows": "store_marks_look",
+                  "kind": "thing"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "learn": "store_marks_look",
+              "kind": "thing"
+            }
+          ],
+          "text": "一年一列，从上往下。每一道刻得很深，边上还有更浅的小刻——那是折掉的份量。刻到中间那几年，列后面的小刻多得连成一片，看不清哪一道算哪一道。"
+        },
+        {
+          "id": "look_marks_year",
+          "label": "找到墙上今年那一列",
+          "shown_when": {
+            "not": {
+              "knows": "store_marks_year",
+              "kind": "thing"
+            }
+          },
+          "changes": [
+            {
+              "learn": "store_marks_year",
+              "kind": "thing"
+            }
+          ],
+          "text": "今年的小木牌是新的，牌上的字还带棱。底下那块木板上什么也没有——没有刻痕，也没有小刻，只有一层旧漆，漆上落着盐。"
+        },
+        {
+          "id": "look_marks_after_weighed",
+          "label": "再看今年那一列：深的那几道",
+          "shown_when": {
+            "and": [
+              {
+                "fact": "salt_weighed"
+              },
+              {
+                "not": {
+                  "knows": "store_marks_written",
+                  "kind": "thing"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "learn": "store_marks_written",
+              "kind": "thing"
+            }
+          ],
+          "text": "今年那一列有了：一道深，旁边两道浅的。刻的人手很稳，浅的那两道比别处浅得多，像是只用了一点力。刻口里的木屑还白，没被盐渍黑。"
+        },
+        {
+          "id": "look_marks_after_seized",
+          "label": "再看今年那一列：底下空着",
+          "shown_when": {
+            "and": [
+              {
+                "fact": "salt_seized"
+              },
+              {
+                "not": {
+                  "knows": "store_marks_seized",
+                  "kind": "thing"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "learn": "store_marks_seized",
+              "kind": "thing"
+            }
+          ],
+          "text": "今年那一列只刻了一道，旁边空空的地方被刮过一次，刮痕很新。再底下两个字：封抵。刻得比别处用力，深得能摸到糙边。"
+        },
+        {
+          "id": "look_bay_weighed",
+          "label": "看这一列的深浅",
+          "shown_when": {
+            "and": [
+              {
+                "fact": "salt_weighed"
+              },
+              {
+                "not": {
+                  "knows": "bay_weighed",
+                  "kind": "thing"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "learn": "bay_weighed",
+              "kind": "thing"
+            }
+          ],
+          "text": "三十多袋，码得很齐，袋口都朝里。最上头那两袋明显薄一些——湿过又折了价的。袋子上的字是新写的：「雨浸，折半」。字压在盐上，被渗出来的白印泡得发毛。"
+        },
+        {
+          "id": "look_bay_seized",
+          "label": "看这一列还是空的",
+          "shown_when": {
+            "and": [
+              {
+                "fact": "salt_seized"
+              },
+              {
+                "not": {
+                  "knows": "bay_seized",
+                  "kind": "thing"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "learn": "bay_seized",
+              "kind": "thing"
+            }
+          ],
+          "text": "袋子还是那些袋子，捆得比平常紧，横木压在中间，铁扣上贴着一张小小的封条。袋子上没有写名字，只写了两个字：抵账。旁边一袋破了个口，盐从口子里漏出来，在格底堆成一个小丘。"
+        },
+        {
+          "id": "look_wall_again_quiet",
+          "label": "再站一会儿，看看这墙",
+          "shown_when": {
+            "and": [
+              {
+                "not": {
+                  "or": [
+                    {
+                      "fact": "salt_weighed"
+                    },
+                    {
+                      "fact": "salt_seized"
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          "text": "刻痕一列一列排过去，今年的那一列还浅，边上没有新刻。墙上有一股盐味，淡淡的，是潮气从缝里返上来的。",
+          "changes": []
+        },
+        {
+          "id": "look_wall_again_after",
+          "label": "再站一会儿，看看这墙",
+          "shown_when": {
+            "or": [
+              {
+                "fact": "salt_weighed"
+              },
+              {
+                "fact": "salt_seized"
+              }
+            ]
+          },
+          "text": "今年那一列到底还是刻上了。你看着那道新痕，比上面几十年的都浅——盐走完了，墙才记下这一笔。墙角那块板还在，一年的数写在上面。",
+          "changes": []
+        }
+      ]
+    }
+  ],
+  "blocks": [
+    {
+      "id": "loc:salt_store",
+      "kind": "place",
+      "owner": "a4",
+      "title": "南仓盐仓：上了横木的那一格"
+    },
+    {
+      "id": "char:lao_ge",
+      "kind": "character",
+      "owner": "a4",
+      "title": "搬盐的老葛：一条拉纤拉出来的腰"
+    }
+  ]
+}

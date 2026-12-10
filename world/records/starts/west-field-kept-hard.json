@@ -1,0 +1,40 @@
+{
+  "name": "垫租只垫成一半（partial 分支与它的后话）",
+  "why": "【证明型】证的是「垫租」那条的 partial 分支：判定（charm >= 6）没过时，他接了钱而语气硬（「记着，这不是给的」），并写 seed_kept_hard。而 partial 分支的后话 ask_after_kept_hard 只有这一条路能到——success 分支不写那个 fact。",
+  "author": "a6",
+  "seed": 1,
+  "actions": [
+    {
+      "choice": "go:loc:west_field"
+    },
+    {
+      "choice": "open:char:lao_jian"
+    },
+    {
+      "choice": "grp_field_rent"
+    },
+    {
+      "choice": "ask_this_year"
+    },
+    {
+      "choice": "ask_the_rent"
+    },
+    {
+      "choice": "back"
+    },
+    {
+      "choice": "grp_settle"
+    },
+    {
+      "choice": "pay_his_rent",
+      "outcome": "partial"
+    },
+    {
+      "choice": "back"
+    },
+    {
+      "choice": "grp_after"
+    }
+  ],
+  "expect": "走到老简的「后话」那一组，玩家已经垫了半成，于是那条 partial 专属的后话在。"
+}

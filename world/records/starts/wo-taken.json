@@ -1,0 +1,171 @@
+{
+  "seed": 1,
+  "actions": [
+    {
+      "choice": "go:loc:liudu_ferry"
+    },
+    {
+      "choice": "open:char:grimm"
+    },
+    {
+      "choice": "coin"
+    },
+    {
+      "choice": "talk"
+    },
+    {
+      "choice": "ask_price"
+    },
+    {
+      "choice": "back"
+    },
+    {
+      "choice": "back"
+    },
+    {
+      "choice": "go:loc:liudu_forge"
+    },
+    {
+      "choice": "open:char:alma"
+    },
+    {
+      "choice": "ask_son"
+    },
+    {
+      "choice": "promise_son"
+    },
+    {
+      "choice": "back"
+    },
+    {
+      "choice": "go:loc:liudu_ferry"
+    },
+    {
+      "choice": "open:char:grimm"
+    },
+    {
+      "choice": "hoop"
+    },
+    {
+      "choice": "cross"
+    },
+    {
+      "choice": "go:loc:road_north"
+    },
+    {
+      "choice": "go:loc:caravan_camp"
+    },
+    {
+      "choice": "go:loc:stone_bridge"
+    },
+    {
+      "choice": "go:loc:silver_gate"
+    },
+    {
+      "choice": "go:loc:herb_market"
+    },
+    {
+      "choice": "go:loc:silver_gate"
+    },
+    {
+      "choice": "go:loc:castle_gate"
+    },
+    {
+      "choice": "open:char:lode"
+    },
+    {
+      "choice": "ask_lode_roster"
+    },
+    {
+      "choice": "back"
+    },
+    {
+      "choice": "go:loc:silver_gate"
+    },
+    {
+      "choice": "go:loc:stone_bridge"
+    },
+    {
+      "choice": "go:loc:caravan_camp"
+    },
+    {
+      "choice": "go:loc:road_north"
+    },
+    {
+      "choice": "go:loc:pine_camp"
+    },
+    {
+      "choice": "go:loc:pine_hollow"
+    },
+    {
+      "choice": "open:char:wo"
+    },
+    {
+      "choice": "look_wo"
+    },
+    {
+      "choice": "tell_roster"
+    },
+    {
+      "choice": "back"
+    },
+    {
+      "choice": "go:loc:pine_camp"
+    },
+    {
+      "choice": "go:loc:road_north"
+    },
+    {
+      "choice": "go:loc:caravan_camp"
+    },
+    {
+      "choice": "go:loc:stone_bridge"
+    },
+    {
+      "choice": "go:loc:silver_gate"
+    },
+    {
+      "choice": "go:loc:castle_gate"
+    },
+    {
+      "choice": "open:char:lode"
+    },
+    {
+      "choice": "tell_lode_about_wo"
+    },
+    {
+      "choice": "lode_send_search"
+    },
+    {
+      "choice": "back"
+    },
+    {
+      "choice": "go:loc:silver_gate"
+    },
+    {
+      "choice": "go:loc:stone_bridge"
+    },
+    {
+      "choice": "go:loc:caravan_camp"
+    },
+    {
+      "choice": "go:loc:road_north"
+    },
+    {
+      "choice": "go:loc:pine_camp"
+    },
+    {
+      "choice": "go:loc:pine_hollow"
+    },
+    {
+      "choice": "open:loc:pine_hollow"
+    },
+    {
+      "choice": "look_empty_known"
+    }
+  ],
+  "author": "a2",
+  "name": "把他交出去：带回外庭，树底下只剩半截绳子",
+  "why": "【回声型】告诉洛德 → 派人搜 → 规则 wo_taken_after_lode_search 触发，人被带回外庭；后面走回洼地看空地是事后读物。这条不证末步收场（收场由规则写），不当 proofId。",
+  "expect": "wo_told / wo_reported / lode_finds_wo / wo_taken；沃的位置在外庭；洼地一屏有半截绳子与绳结。"
+}

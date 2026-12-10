@@ -1,0 +1,33 @@
+{
+  "seed": 1,
+  "actions": [
+    {
+      "choice": "go:loc:liudu_south"
+    },
+    {
+      "choice": "open:item:door"
+    },
+    {
+      "choice": "look"
+    },
+    {
+      "choice": "back"
+    },
+    {
+      "choice": "open:char:liu_shen"
+    },
+    {
+      "choice": "talk"
+    },
+    {
+      "choice": "ask_door"
+    },
+    {
+      "choice": "keep_nailed"
+    }
+  ],
+  "author": "a3",
+  "name": "门就这么钉着",
+  "why": "证明型：这条证的是 door_kept——末步「照她说的继续钉着」直接写它，由不成立变成立。",
+  "expect": "door_kept 成立"
+}

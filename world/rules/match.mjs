@@ -10,7 +10,7 @@
 //
 // 命令行：
 //   node rules/match.mjs --check            检查 base.json 里的示例规则
-//   node rules/match.mjs --check 某个文件    检查一个 JSON 文件里的规则（一个数组，或者 { "rules": [...] }）
+//   node rules/match.mjs --check 某个文件    检查分件、规则数组或含 rules / rules_example 的 JSON 文件
 //   node rules/match.mjs --tries            把 base.json 里的几个例子跑一遍，打印每次用了哪条规则、反应是什么
 
 import { parse, parseContent, format, formatContent } from '../grammar/parse.mjs'
@@ -141,12 +141,18 @@ function substituteFields(row, bound) {
 function reaction(effect, bound, grammar, heard) {
   const to = () => resolve(effect.to ?? (heard ? '$speaker' : ''), bound)
   const changes = effect.changes ? { changes: effect.changes.map(row => reaction(row, bound, grammar, heard)) } : {}
-  if (effect.say !== undefined) return { say: write(fill(read(effect.say, grammar), bound)), to: to(), ...changes }
-  if (effect.do !== undefined) return { do: write(fill(read(effect.do, grammar), bound)), ...changes }
+  const text = effect.text === undefined ? {} : { text: effect.text }
+  if (effect.say !== undefined) return { say: write(fill(read(effect.say, grammar), bound)), to: to(), ...changes, ...text }
+  if (effect.do !== undefined) return { do: write(fill(read(effect.do, grammar), bound)), ...changes, ...text }
   if (effect.now?.includes('(')) return { now: write(fill(read(effect.now, grammar), bound)) }
-  if (effect.lead !== undefined) return { lead: effect.lead, to: to(), ...changes }
+  if (effect.lead !== undefined) return { lead: effect.lead, to: to(), ...changes, ...text }
   effectWrite(effect)
   return substituteFields(effect, bound)
+}
+
+function ruleError(rule, field, cause) {
+  const source = rule.file ? rule.file + ' · ' : ''
+  return new Error(source + rule.id + ' · ' + field + '：' + cause.message, { cause })
 }
 
 /**
@@ -171,14 +177,17 @@ export function choose(rules, trigger, world, grammar) {
       bound = match(read(rule.when.saw, grammar), read(trigger.event, grammar), bound)
     }
     if (!bound) continue
-    bound = conditions(rule, bound, trigger.self, world, grammar)
+    try { bound = conditions(rule, bound, trigger.self, world, grammar) }
+    catch (cause) { throw ruleError(rule, 'if', cause) }
     if (!bound) continue
     const score = (own ? 1000 : 0) + (Array.isArray(rule.if) ? rule.if.length : Number(rule.if !== undefined))
     if (!best || score > best.score) best = { rule, bound, score }
   }
   if (!best) return null
   const heard = trigger.kind === 'heard'
-  return { id: best.rule.id, then: best.rule.then.map(effect => reaction(effect, best.bound, grammar, heard)) }
+  try {
+    return { id: best.rule.id, then: best.rule.then.map(effect => reaction(effect, best.bound, grammar, heard)) }
+  } catch (cause) { throw ruleError(best.rule, 'then', cause) }
 }
 
 // ---- 写得对吗 ----
@@ -329,9 +338,23 @@ async function main(argv) {
   const base = json(new URL('./base.json', import.meta.url))
 
   if (argv[0] === '--check') {
-    const loaded = argv[1] ? json(argv[1]) : base.rules_example
-    const rules = Array.isArray(loaded) ? loaded : loaded.rules ?? loaded.rules_example
-    if (!Array.isArray(rules)) throw new Error('文件里要是一个规则的数组，或者 { "rules": [...] }')
+    const file = argv[1]
+    const loaded = file ? json(file) : base.rules_example
+    let rules = loaded
+    if (loaded && typeof loaded === 'object' && !Array.isArray(loaded)) {
+      if (Object.hasOwn(loaded, 'rules')) rules = loaded.rules
+      else if (Object.hasOwn(loaded, 'rules_example')) rules = loaded.rules_example
+      else if (file) {
+        const { dirname, relative } = await import('node:path')
+        const { fileURLToPath } = await import('node:url')
+        const parts = fileURLToPath(new URL('../content/parts/', import.meta.url))
+        if (relative(parts, dirname(file)) === '') {
+          console.log('此分件没有规则，0 条。')
+          return 0
+        }
+      }
+    }
+    if (!Array.isArray(rules)) throw new Error('文件里要是规则数组，或者包含数组类型的 rules 或 rules_example。')
     const problems = check(rules, grammar, behaviors)
     for (const problem of problems) console.log(problem)
     console.log(`${rules.length} 条规则，${problems.length} 个问题。`)

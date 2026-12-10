@@ -1,0 +1,87 @@
+{
+  "name": "金鹿客栈（早段）：伙计奇普与最里面那张桌子",
+  "why": "入口起点：从西门拐进金鹿，走到店堂并打开奇普那张菜单——店堂那一屏的三个人、出店的路、上二楼的路都在。**这条不单独证明收场**，它是 proof / named / water / wine 的公共前 26 步。",
+  "author": "a11",
+  "seed": 1,
+  "actions": [
+    {
+      "choice": "go:loc:liudu_ferry"
+    },
+    {
+      "choice": "open:char:grimm"
+    },
+    {
+      "choice": "coin"
+    },
+    {
+      "choice": "talk"
+    },
+    {
+      "choice": "ask_price"
+    },
+    {
+      "choice": "back"
+    },
+    {
+      "choice": "back"
+    },
+    {
+      "choice": "go:loc:liudu_forge"
+    },
+    {
+      "choice": "open:char:alma"
+    },
+    {
+      "choice": "ask_son"
+    },
+    {
+      "choice": "promise_son"
+    },
+    {
+      "choice": "back"
+    },
+    {
+      "choice": "go:loc:liudu_ferry"
+    },
+    {
+      "choice": "open:char:grimm"
+    },
+    {
+      "choice": "hoop"
+    },
+    {
+      "choice": "cross"
+    },
+    {
+      "choice": "go:loc:road_north"
+    },
+    {
+      "choice": "go:loc:caravan_camp"
+    },
+    {
+      "choice": "go:loc:stone_bridge"
+    },
+    {
+      "choice": "go:loc:silver_gate"
+    },
+    {
+      "choice": "go:loc:herb_market"
+    },
+    {
+      "choice": "go:loc:silver_gate"
+    },
+    {
+      "choice": "go:loc:castle_gate"
+    },
+    {
+      "choice": "go:loc:silver_gate"
+    },
+    {
+      "choice": "golden_deer_in_early"
+    },
+    {
+      "choice": "open:char:chip"
+    }
+  ],
+  "expect": "玩家站在金鹿客栈的店堂里，奇普压低声音问「你今天没来过，行不行？」，最里面那张桌子坐着一个人，桌上只有一只杯子。"
+}

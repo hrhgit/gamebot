@@ -1,0 +1,30 @@
+{
+  "name": "把铜舀子放回舱底（入口走到收场）",
+  "why": "【证明型】这条证的是：点了「把它沉回水里，空手上岸」以后，背包里真的没有舀子、wreck_left 真的成立、水声真的照旧一下一下，「带上岸」那一档在同一屏收起。",
+  "author": "a12",
+  "seed": 1,
+  "actions": [
+    {
+      "choice": "go:loc:marsh_edge"
+    },
+    {
+      "choice": "go:loc:wreck"
+    },
+    {
+      "choice": "open:item:wreck_hold"
+    },
+    {
+      "choice": "look_hold"
+    },
+    {
+      "choice": "climb_in"
+    },
+    {
+      "choice": "kneel_in_water"
+    },
+    {
+      "choice": "leave_bailer"
+    }
+  ],
+  "expect": "玩家空着手，wreck_left 成立；背包里没有铜舀子，水声仍是一下、停一下、又一下。"
+}

@@ -1,0 +1,117 @@
+{
+  "name": "雨神庙：守到天要亮",
+  "why": "这条证的是：点了「守着这盏灯」并一拍一拍守满十六拍以后，shrine_lamp_kept 真的发生、他真开口说了那句话、菜单里多出「那个像我这多大的人」。（B 类）",
+  "expect": "shrine_lamp_kept 成立，他开口说「那年来求雨的人里，也有一个像你这么大」。",
+  "author": "a16",
+  "seed": 1,
+  "actions": [
+    {
+      "choice": "go:loc:liudu_ferry"
+    },
+    {
+      "choice": "open:char:grimm"
+    },
+    {
+      "choice": "back"
+    },
+    {
+      "choice": "go:loc:liudu_forge"
+    },
+    {
+      "choice": "open:char:alma"
+    },
+    {
+      "choice": "pull_bellows"
+    },
+    {
+      "choice": "back"
+    },
+    {
+      "choice": "go:loc:liudu_ferry"
+    },
+    {
+      "choice": "open:char:grimm"
+    },
+    {
+      "choice": "hoop"
+    },
+    {
+      "choice": "cross"
+    },
+    {
+      "choice": "way_shrine_in"
+    },
+    {
+      "choice": "open:char:shrine_keeper"
+    },
+    {
+      "choice": "look_keeper"
+    },
+    {
+      "choice": "ask_pay"
+    },
+    {
+      "choice": "ask_lamp"
+    },
+    {
+      "choice": "ask_year"
+    },
+    {
+      "choice": "ask_lamp_rule"
+    },
+    {
+      "choice": "agree_vigil"
+    },
+    {
+      "choice": "keep_the_vigil"
+    },
+    {
+      "choice": "watch_1"
+    },
+    {
+      "choice": "watch_2"
+    },
+    {
+      "choice": "watch_3"
+    },
+    {
+      "choice": "watch_4"
+    },
+    {
+      "choice": "watch_5"
+    },
+    {
+      "choice": "watch_6"
+    },
+    {
+      "choice": "watch_7"
+    },
+    {
+      "choice": "watch_8"
+    },
+    {
+      "choice": "watch_9"
+    },
+    {
+      "choice": "watch_10"
+    },
+    {
+      "choice": "watch_11"
+    },
+    {
+      "choice": "watch_12"
+    },
+    {
+      "choice": "watch_13"
+    },
+    {
+      "choice": "watch_14"
+    },
+    {
+      "choice": "watch_15"
+    },
+    {
+      "choice": "watch_16"
+    }
+  ]
+}

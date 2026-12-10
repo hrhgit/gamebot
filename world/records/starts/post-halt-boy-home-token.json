@@ -1,0 +1,115 @@
+{
+ "name": "驿亭：把驿符给了他，再送他回去，别再往南追",
+ "why": "前缀型（不是收场）：玩家替卡尔包脚、让他好好走；取下门框上那枚驿符；等孩子到了，把驿符交给他；然后劝他回去、别再往南追。他把鞋塞到槽底干草下，把铜牌塞进衣领，转身走了，一次也没回头。这条证的是「一块已经不通的牌子，换一个孩子不去追」——而它此前是个走不到的选项（规则 a8_boy_reads_the_book_truth 会先写 boy_went_south 把前提占掉，已修：那条规则加了 not boy_took_token）。不写收场事实，前缀型。",
+ "author": "a8",
+ "seed": 47,
+ "expect": "玩家把驿符交给孩子后劝他回去，孩子把鞋留在槽底、带着牌子走了，没有往南追。",
+ "actions": [
+  {
+   "choice": "go:loc:liudu_shallow"
+  },
+  {
+   "choice": "open:loc:liudu_shallow"
+  },
+  {
+   "choice": "sound_the_ford"
+  },
+  {
+   "choice": "wade",
+   "outcome": "success"
+  },
+  {
+   "choice": "go:loc:road_north"
+  },
+  {
+   "choice": "go:loc:caravan_camp"
+  },
+  {
+   "choice": "go:loc:stone_bridge"
+  },
+  {
+   "choice": "go:loc:post_halt"
+  },
+  {
+   "choice": "open:loc:post_halt"
+  },
+  {
+   "choice": "look_halt"
+  },
+  {
+   "choice": "back"
+  },
+  {
+   "choice": "open:char:courier"
+  },
+  {
+   "choice": "wrap_feet"
+  },
+  {
+   "choice": "send_on_helped"
+  },
+  {
+   "choice": "open:item:relay_token"
+  },
+  {
+   "choice": "take_token"
+  },
+  {
+   "choice": "go:loc:stone_bridge"
+  },
+  {
+   "choice": "go:loc:post_halt"
+  },
+  {
+   "choice": "go:loc:stone_bridge"
+  },
+  {
+   "choice": "go:loc:post_halt"
+  },
+  {
+   "choice": "go:loc:stone_bridge"
+  },
+  {
+   "choice": "go:loc:post_halt"
+  },
+  {
+   "choice": "go:loc:stone_bridge"
+  },
+  {
+   "choice": "go:loc:post_halt"
+  },
+  {
+   "choice": "go:loc:stone_bridge"
+  },
+  {
+   "choice": "go:loc:post_halt"
+  },
+  {
+   "choice": "go:loc:stone_bridge"
+  },
+  {
+   "choice": "go:loc:post_halt"
+  },
+  {
+   "choice": "go:loc:stone_bridge"
+  },
+  {
+   "choice": "go:loc:post_halt"
+  },
+  {
+   "choice": "go:loc:stone_bridge"
+  },
+  {
+   "choice": "go:loc:post_halt"
+  },
+  {
+   "choice": "open:char:relay_boy"
+  },
+  {
+   "choice": "give_token_boy"
+  },
+  {
+   "choice": "send_boy_home_with_token"
+  }
+ ]
+}

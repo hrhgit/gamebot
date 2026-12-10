@@ -1,0 +1,33 @@
+{
+  "name": "flag-marks",
+  "why": "入口型：不单独证明什么。它是这条支线的入口/公共前缀，后面四条证据起点都从它的前 8 步接着走；证的是村口那根空旗杆上「新痕比旧痕低一掌、绳头是断的」这三段能被读到，以及读到以后礼拜堂那卷东西才出现。",
+  "author": "a25",
+  "seed": 1,
+  "actions": [
+    {
+      "choice": "open:item:notice"
+    },
+    {
+      "choice": "read"
+    },
+    {
+      "choice": "back"
+    },
+    {
+      "choice": "open:item:flagpole"
+    },
+    {
+      "choice": "a25_pole_look"
+    },
+    {
+      "choice": "a25_pole_rope"
+    },
+    {
+      "choice": "a25_pole_base"
+    },
+    {
+      "choice": "back"
+    }
+  ],
+  "expect": "knownThings 里有 flag_rope；地点是 loc:liudu_gate；facts 里没有 flag_confessed / flag_hoisted / flag_rumor。"
+}

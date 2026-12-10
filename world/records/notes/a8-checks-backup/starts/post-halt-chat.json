@@ -1,0 +1,52 @@
+{
+ "name": "驿亭：先跟他搭话（路上一天过多少封信）",
+ "why": "前缀型（不是收场）：进亭子之后不急着说要紧事，先闲聊两句——问他这条官道上以前一天过多少封信。他自己会说驿传早就停了，而那句话正是这个亭子为什么空着的来由。这条起点停在「闲聊过了」，不推进收场，只把那一段被问过的话落成已知。",
+ "author": "a8",
+ "seed": 7,
+ "expect": "玩家和跑信的人闲聊过路上一天过多少封信；他知道了一个叫 road_traffic 的见闻（驿传停之前这条道一天过多少封），而这也落在 knownThings 里。",
+ "actions": [
+  {
+   "choice": "go:loc:liudu_shallow"
+  },
+  {
+   "choice": "open:loc:liudu_shallow"
+  },
+  {
+   "choice": "sound_the_ford"
+  },
+  {
+   "choice": "wade",
+   "outcome": "success"
+  },
+  {
+   "choice": "go:loc:road_north"
+  },
+  {
+   "choice": "go:loc:caravan_camp"
+  },
+  {
+   "choice": "go:loc:stone_bridge"
+  },
+  {
+   "choice": "go:loc:post_halt"
+  },
+  {
+   "choice": "open:loc:post_halt"
+  },
+  {
+   "choice": "look_halt"
+  },
+  {
+   "choice": "back"
+  },
+  {
+   "choice": "open:char:courier"
+  },
+  {
+   "choice": "chat_road"
+  },
+  {
+   "choice": "back"
+  }
+ ]
+}

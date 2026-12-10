@@ -1,0 +1,657 @@
+{
+  "owner": "a2",
+  "menus": [
+    {
+      "id": "menu:letter_half",
+      "block": "branch:letter",
+      "options": [
+        {
+          "id": "read",
+          "label": "读那半张烧焦的信",
+          "changes": [
+            {
+              "learn": "letter_half",
+              "kind": "thing"
+            },
+            {
+              "now": "letter_seen"
+            },
+            {
+              "give": "item:letter_half",
+              "to": "player"
+            }
+          ],
+          "text": "祭坛底下的地板颜色比别处深。掀开是干的，里面空过一阵，只剩半张烧焦的信：“……玛尔塔，我跟着他们过了桥，桥上有东西，他们没等。如果你收到这封，就当我没说过。别去问巴托，他……”后面全烧没了。纸边一碰就掉渣。",
+          "shown_when": {
+            "not": {
+              "fact": "letter_seen"
+            }
+          }
+        },
+        {
+          "id": "read_again",
+          "label": "再看一遍那半张信",
+          "shown_when": {
+            "fact": "letter_seen"
+          },
+          "changes": [],
+          "text": "还是那几句：「……我跟着他们过了桥，桥上有东西，他们没等。如果你收到这封，就当我没说过。别去问巴托，他……」纸边一碰就掉渣，折痕很深，折过不止一次。"
+        },
+        {
+          "id": "hold_to_the_light",
+          "label": "把纸举到光底下照一照",
+          "shown_when": {
+            "and": [
+              {
+                "fact": "letter_seen"
+              },
+              {
+                "not": {
+                  "fact": "letter_held_to_light"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "now": "letter_held_to_light"
+            }
+          ],
+          "text": "纸背对着光，能看见写字那面的笔画透过来的影子，一行一行很密。最后一行只有半个字，再往下的纸就没了——不是被撕的，是烧到那儿自己停的。"
+        }
+      ]
+    },
+    {
+      "id": "menu:inn",
+      "block": "branch:letter",
+      "options": [
+        {
+          "id": "give_half",
+          "label": "把那半张信放在柜台上",
+          "shown_when": {
+            "and": [
+              {
+                "has": "item:letter_half",
+                "of": "player"
+              },
+              {
+                "not": {
+                  "has": "item:letter_rest",
+                  "of": "player"
+                }
+              },
+              {
+                "not": {
+                  "fact": "letter_given"
+                }
+              },
+              {
+                "not": {
+                  "fact": "letter_burned"
+                }
+              },
+              {
+                "not": {
+                  "fact": "letter_kept"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "give": "item:letter_half",
+              "to": "char:marta"
+            },
+            {
+              "now": "letter_given"
+            },
+            {
+              "now": "not barto_ride_promised"
+            }
+          ],
+          "text": "玛尔塔把抹布放下，两只手捧着那半张纸，看了很久。“过了桥。”她说，“他写的是过了桥。”她把信折好塞进围裙口袋，转身去关后门，回来的时候声音很平：“你今天是从巴托那儿来的吧。”",
+          "block": "branch:letter"
+        },
+        {
+          "id": "give_both",
+          "label": "把两半都对上，一起给她",
+          "shown_when": {
+            "and": [
+              {
+                "has": "item:letter_half",
+                "of": "player"
+              },
+              {
+                "has": "item:letter_rest",
+                "of": "player"
+              },
+              {
+                "not": {
+                  "fact": "letter_given"
+                }
+              },
+              {
+                "not": {
+                  "fact": "letter_burned"
+                }
+              },
+              {
+                "not": {
+                  "fact": "letter_kept"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "give": "item:letter_half",
+              "to": "char:marta"
+            },
+            {
+              "give": "item:letter_rest",
+              "to": "char:marta"
+            },
+            {
+              "now": "letter_given"
+            },
+            {
+              "now": "letter_complete"
+            },
+            {
+              "now": "not barto_ride_promised"
+            }
+          ],
+          "text": "两半拼在一起，缺的那一角正好是“他”字的下半。玛尔塔一句一句念完，念到“他们没等”停住，把纸按在柜台上抹平。“巴托烧的。”她说，不是问句。后门还开着，雨声进来了一点。",
+          "block": "branch:letter"
+        },
+        {
+          "id": "keep_it",
+          "label": "把信折起来，收进自己怀里",
+          "shown_when": {
+            "and": [
+              {
+                "has": "item:letter_half",
+                "of": "player"
+              },
+              {
+                "not": {
+                  "fact": "letter_given"
+                }
+              },
+              {
+                "not": {
+                  "fact": "letter_burned"
+                }
+              },
+              {
+                "not": {
+                  "fact": "letter_kept"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "now": "letter_kept"
+            }
+          ],
+          "text": "你把那半张纸折回原来的折痕里，收进怀里。玛尔塔还在擦桌子，问你要不要热的。",
+          "block": "branch:letter"
+        },
+        {
+          "id": "sit",
+          "label": "在柜台边坐一会儿，听雨",
+          "changes": [],
+          "text": "雨点打在客栈的窗上，一个点一个点。玛尔塔在柜台后面擦杯子，擦完一个再擦一个，柜台上的杯子本来就不脏。",
+          "shown_when": {
+            "not": {
+              "fact": "rain_stopped"
+            }
+          }
+        },
+        {
+          "id": "sit_after",
+          "label": "在柜台边坐一会儿",
+          "shown_when": {
+            "fact": "rain_stopped"
+          },
+          "changes": [],
+          "text": "窗子上的水痕只剩最后几道，正在往下退，退到窗框边上就没了。外头没有雨声，倒听得见院子里有人在抖蓑衣、有人在挪桶。玛尔塔在柜台后面擦杯子，擦完一个再擦一个。"
+        },
+        {
+          "id": "ask_night_song",
+          "label": "问她后半夜那琴声是谁弹的",
+          "shown_when": {
+            "and": [
+              {
+                "fact": "loko_night_song"
+              },
+              {
+                "not": {
+                  "fact": "marta_said_night_song"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "now": "marta_said_night_song"
+            }
+          ],
+          "text": "“后半夜有人弹琴。”她把抹布搭在肩上，“我起来看过一趟，琴在，人不在。琴放在柜台边上，弦还是热的。”她想了想，“我没动它。第二天早上他回来，坐下就接着弹，像没离开过。”"
+        },
+        {
+          "id": "ask_what_was_on_the_bridge",
+          "label": "问玛尔塔：桥上的白东西",
+          "shown_when": {
+            "and": [
+              {
+                "knows": "white_thing_on_the_bridge",
+                "kind": "thing"
+              },
+              {
+                "not": {
+                  "fact": "marta_said_white_thing"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "now": "marta_said_white_thing"
+            }
+          ],
+          "text": "“他也跟你说了。”她把抹布搭在肩上，没看你，“那晚他在桥上看见的，他不肯细说，我也没问。”她想了想，“我就知道一件事：他回来以后，把身上的钱数了三遍。”她顿了顿，“数三遍的人，是怕自己算错。”"
+        },
+        {
+          "id": "ask_you_read_it",
+          "label": "她看得出你读过那半张",
+          "shown_when": {
+            "and": [
+              {
+                "knows": "letter_half",
+                "kind": "thing"
+              },
+              {
+                "not": {
+                  "fact": "marta_saw_you_read"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "now": "marta_saw_you_read"
+            }
+          ],
+          "text": "“你读过了。”她把抹布放下，没有生气，“纸上的字，读过的人拿法不一样。”她顿了顿，“别跟我说他写了什么。我不想听一半。”"
+        }
+      ]
+    },
+    {
+      "id": "menu:ash",
+      "block": "branch:letter",
+      "options": [
+        {
+          "id": "dig",
+          "label": "在灰堆里翻一翻",
+          "shown_when": {
+            "and": [
+              {
+                "has": "item:letter_half",
+                "of": "player"
+              },
+              {
+                "not": {
+                  "has": "item:letter_rest",
+                  "of": "player"
+                }
+              },
+              {
+                "not": {
+                  "fact": "letter_rest_got"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "give": "item:letter_rest",
+              "to": "player"
+            },
+            {
+              "now": "letter_rest_got"
+            },
+            {
+              "now": "found_in_ash"
+            }
+          ],
+          "text": "灰是冷的，底下还有一点温热。六婶每年在这儿烧一回信，烧完堆着不扫。这一角不是她烧的：纸边卷得不一样，火像是从旁边燎过来的。你把它和手里那半张拼上，缺的口子对得上。“……他们没等。我把车赶进坡下，就再没上去。玛尔塔，别等我了。”"
+        },
+        {
+          "id": "sift",
+          "label": "用树枝拨一拨灰",
+          "shown_when": {
+            "and": [
+              {
+                "not": {
+                  "has": "item:letter_half",
+                  "of": "player"
+                }
+              },
+              {
+                "not": {
+                  "fact": "letter_rest_got"
+                }
+              },
+              {
+                "not": {
+                  "fact": "sifted_ash"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "now": "sifted_ash"
+            }
+          ],
+          "text": "灰里混着烧不透的纸角、半截钉子、一小块瓷。再往下是土。这堆灰烧过不止一次。"
+        },
+        {
+          "id": "leave_ash",
+          "label": "拍掉手上的灰",
+          "changes": [],
+          "text": "你把手在裤子上蹭了蹭。灰堆还是那样，冷的，底下有一点温。风从南街那头过来，把最上面一层灰吹起一寸高，又落下去。",
+          "menuAfter": "close"
+        },
+        {
+          "id": "ask_ash_owner",
+          "label": "想想这堆灰是谁烧的",
+          "shown_when": {
+            "and": [
+              {
+                "fact": "found_in_ash"
+              },
+              {
+                "not": {
+                  "fact": "ash_thought"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "now": "ash_thought"
+            }
+          ],
+          "text": "灰是分层的：底下压得实，上头松。烧的人不是一次烧完的，是一年烧一回——年年往上添。"
+        }
+      ]
+    }
+  ],
+  "rules": [
+    {
+      "id": "marta_sets_the_second_bowl",
+      "who": "char:marta",
+      "block": "branch:letter",
+      "when": {
+        "tick": true
+      },
+      "if": [
+        {
+          "present": "char:marta"
+        },
+        {
+          "not": {
+            "fact": "letter_given"
+          }
+        },
+        {
+          "not": {
+            "fact": "marta_noted_bowl"
+          }
+        }
+      ],
+      "then": [
+        {
+          "say": "{tell: at(item:bowl, char:marta)}",
+          "to": "player",
+          "text": "她在柜台上多摆了一只碗，摆完看了看门外。“万一有人这会儿进来呢。”",
+          "changes": [
+            {
+              "now": "marta_noted_bowl"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "marta_stops_waiting",
+      "who": "char:marta",
+      "block": "branch:letter",
+      "when": {
+        "tick": true
+      },
+      "if": [
+        {
+          "present": "char:marta"
+        },
+        {
+          "fact": "letter_given"
+        },
+        {
+          "not": {
+            "fact": "marta_said_after"
+          }
+        }
+      ],
+      "then": [
+        {
+          "say": "{tell: at(item:bowl, char:marta)}",
+          "to": "player",
+          "text": "柜台上只剩一只碗了。她把它端起来又放下，像是在试这只碗还够不够用。",
+          "changes": [
+            {
+              "now": "marta_said_after"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "barto_never_wrote_it",
+      "who": "char:barto",
+      "block": "branch:letter",
+      "when": {
+        "tick": true
+      },
+      "if": [
+        {
+          "present": "char:barto"
+        },
+        {
+          "fact": "letter_burned"
+        },
+        {
+          "not": {
+            "fact": "barto_said_burn"
+          }
+        }
+      ],
+      "then": [
+        {
+          "say": "{tell: not at(item:letter_half, loc:liudu_chapel)}",
+          "to": "player",
+          "text": "“这封信从来就没写过。”他把烧黑的纸角在靴底碾了碾，“你懂我的意思。”",
+          "changes": [
+            {
+              "now": "barto_said_burn"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "barto_owes_you_a_letter",
+      "who": "char:barto",
+      "block": "branch:letter",
+      "when": {
+        "tick": true
+      },
+      "if": [
+        {
+          "present": "char:barto"
+        },
+        {
+          "fact": "barto_owes_you"
+        },
+        {
+          "not": {
+            "fact": "barto_said_owe"
+          }
+        }
+      ],
+      "then": [
+        {
+          "say": "{tell: at(loc:capital, loc:caravan_camp)}",
+          "to": "player",
+          "text": "“这个人情我记着。”他难得没有笑，“到了王城，你提我名字，车尾给你留着。”",
+          "changes": [
+            {
+              "now": "barto_said_owe"
+            },
+            {
+              "now": "barto_ride_promised"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "marta_notices_the_silence",
+      "who": "char:marta",
+      "block": "branch:letter",
+      "when": {
+        "tick": true
+      },
+      "if": [
+        {
+          "present": "char:marta"
+        },
+        {
+          "fact": "letter_kept"
+        },
+        {
+          "not": {
+            "fact": "marta_noted_quiet"
+          }
+        }
+      ],
+      "then": [
+        {
+          "say": "{ask: at(item:bowl, char:marta)}",
+          "to": "player",
+          "text": "她把你面前的杯子往中间推了推。“你今天话少。”她没问下去，转身去添柴。",
+          "changes": [
+            {
+              "now": "marta_noted_quiet"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "marta_keeps_both_halves",
+      "who": "char:marta",
+      "block": "branch:letter",
+      "when": {
+        "tick": true
+      },
+      "if": [
+        {
+          "present": "char:marta"
+        },
+        {
+          "fact": "letter_complete"
+        },
+        {
+          "not": {
+            "fact": "marta_kept_both"
+          }
+        }
+      ],
+      "then": [
+        {
+          "say": "{tell: holder(item:letter_half, char:marta)}",
+          "to": "player",
+          "text": "她把两半都对折，再对折，收进围裙里。“以后要是有人问起，我知道该怎么说。”",
+          "changes": [
+            {
+              "now": "marta_kept_both"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "barto_tells_what_was_on_the_bridge",
+      "who": "char:barto",
+      "block": "branch:letter",
+      "when": {
+        "tick": true
+      },
+      "if": [
+        {
+          "present": "char:barto"
+        },
+        {
+          "fact": "barto_owes_you"
+        },
+        {
+          "not": {
+            "fact": "barto_told_bridge_thing"
+          }
+        }
+      ],
+      "then": [
+        {
+          "say": "{tell: at(item:bridge, loc:stone_bridge)}",
+          "to": "player",
+          "text": "“你既然把这个替我烧了，有句话我也得说。”他往桥那边看了一眼，声音低下去，“他们回来说，那天夜里桥上站着个东西。白的，脚不沾地。我们在坡下等了一夜，没人敢上去叫。”他抽了口烟，“我没等。这就是我的错。”",
+          "changes": [
+            {
+              "now": "barto_told_bridge_thing"
+            },
+            {
+              "learn": "white_thing_on_the_bridge",
+              "kind": "thing"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "blocks": [
+    {
+      "id": "branch:letter",
+      "kind": "branch",
+      "owner": "a2",
+      "title": "半张烧焦的信",
+      "closures": [
+        {
+          "id": "letter_given",
+          "fact": "letter_given"
+        },
+        {
+          "id": "letter_kept",
+          "fact": "letter_kept"
+        },
+        {
+          "id": "letter_burned",
+          "fact": "letter_burned"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,66 @@
+{
+  "name": "匣子已经在你怀里",
+  "why": "B 类。这条证的是：点了「把那只匣子取下来带走」以后，那一下真的发生——weir_box_taken 成立、item:sealed_box 进背包，而同一屏上 take_box 与 leave_box 都收起（拿走以后不能再拿、也不能再放下）。",
+  "author": "a15",
+  "seed": 1,
+  "actions": [
+    {
+      "choice": "go:loc:liudu_ferry"
+    },
+    {
+      "choice": "open:char:grimm"
+    },
+    {
+      "choice": "back"
+    },
+    {
+      "choice": "go:loc:liudu_forge"
+    },
+    {
+      "choice": "open:char:alma"
+    },
+    {
+      "choice": "pull_bellows"
+    },
+    {
+      "choice": "back"
+    },
+    {
+      "choice": "go:loc:liudu_ferry"
+    },
+    {
+      "choice": "open:char:grimm"
+    },
+    {
+      "choice": "hoop"
+    },
+    {
+      "choice": "cross"
+    },
+    {
+      "choice": "way_bank_in"
+    },
+    {
+      "choice": "way_bank_reeds_path"
+    },
+    {
+      "choice": "way_bank_path_camp"
+    },
+    {
+      "choice": "way_bank_camp_south"
+    },
+    {
+      "choice": "open:item:weir"
+    },
+    {
+      "choice": "look_weir"
+    },
+    {
+      "choice": "look_box"
+    },
+    {
+      "choice": "take_box"
+    }
+  ],
+  "expect": "weir_box_taken 成立，item:sealed_box 在背包里；menu:weir 里既没有 take_box 也没有 leave_box。"
+}

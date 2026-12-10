@@ -1,0 +1,37 @@
+{
+  "name": "北岸石头：搬起来就走（证明）",
+  "why": "【证明型】末步 lift_the_end_stone 的 changes 直接写 shore_stones_moved：此前不成立，此后成立；此后菜单只剩「摆回去」，「走开」收起。这一条走的收场是「只搬动、没摆回去」。",
+  "author": "a27",
+  "seed": 1,
+  "actions": [
+    {
+      "choice": "go:loc:liudu_shallow"
+    },
+    {
+      "choice": "open:loc:liudu_shallow"
+    },
+    {
+      "choice": "feel_the_bottom"
+    },
+    {
+      "choice": "wade",
+      "outcome": "success"
+    },
+    {
+      "choice": "way_lake_east"
+    },
+    {
+      "choice": "open:item:lake_shore_stones"
+    },
+    {
+      "choice": "look_the_row"
+    },
+    {
+      "choice": "look_the_ends"
+    },
+    {
+      "choice": "lift_the_end_stone"
+    }
+  ],
+  "expect": "玩家在静湖·北岸；shore_stones_moved 成立，shore_stones_put_back 不成立，菜单还开着只剩「摆回去」。"
+}

@@ -1,0 +1,181 @@
+{
+  "id": "cassian-back-north",
+  "author": "a1",
+  "name": "他走了一趟北边，回来后只说了一句坟是新土",
+  "why": "证明「给他铜板让他去北边 → 等五天 → 他回来 → 问他北边看见了什么」这一整条链能走通：他说「坟是新土」「一排一排的，都是今年翻的」，把手放在账本上没有翻开，然后说「我数到第五个就不数了」。这一项（ask_cassian_back）需要 cassian_back_north，而那个事实由一个 at:44 的定时事件写，从没有起点走过。",
+  "seed": 1,
+  "expect": "位置 loc:herb_market；正文里有「坟是新土」「一排一排的，都是今年翻的」「我数到第五个就不数了」。",
+  "actions": [
+    {
+      "choice": "go:loc:liudu_ferry"
+    },
+    {
+      "choice": "open:char:grimm"
+    },
+    {
+      "choice": "back"
+    },
+    {
+      "choice": "go:loc:liudu_forge"
+    },
+    {
+      "choice": "open:char:alma"
+    },
+    {
+      "choice": "pull_bellows"
+    },
+    {
+      "choice": "back"
+    },
+    {
+      "choice": "go:loc:liudu_ferry"
+    },
+    {
+      "choice": "open:char:grimm"
+    },
+    {
+      "choice": "hoop"
+    },
+    {
+      "choice": "cross"
+    },
+    {
+      "choice": "go:loc:road_north"
+    },
+    {
+      "choice": "go:loc:barrow"
+    },
+    {
+      "choice": "open:char:hake"
+    },
+    {
+      "choice": "ask_strangers"
+    },
+    {
+      "choice": "back"
+    },
+    {
+      "choice": "go:loc:road_north"
+    },
+    {
+      "choice": "go:loc:caravan_camp"
+    },
+    {
+      "choice": "go:loc:stone_bridge"
+    },
+    {
+      "choice": "go:loc:silver_gate"
+    },
+    {
+      "choice": "go:loc:herb_market"
+    },
+    {
+      "choice": "open:char:cassian"
+    },
+    {
+      "choice": "ask_cassian_north"
+    },
+    {
+      "choice": "back"
+    },
+    {
+      "choice": "open:char:cassian"
+    },
+    {
+      "choice": "cassian_son_north"
+    },
+    {
+      "choice": "ask_old_ledger"
+    },
+    {
+      "choice": "ask_son_letter"
+    },
+    {
+      "choice": "tell_pages"
+    },
+    {
+      "choice": "pay_him_north"
+    },
+    {
+      "choice": "open:loc:herb_market"
+    },
+    {
+      "choice": "look_market"
+    },
+    {
+      "choice": "look_market_again"
+    },
+    {
+      "choice": "look_market_again"
+    },
+    {
+      "choice": "look_market_again"
+    },
+    {
+      "choice": "look_market_again"
+    },
+    {
+      "choice": "look_market_again"
+    },
+    {
+      "choice": "look_market_again"
+    },
+    {
+      "choice": "look_market_again"
+    },
+    {
+      "choice": "look_market_again"
+    },
+    {
+      "choice": "look_market_again"
+    },
+    {
+      "choice": "look_market_again"
+    },
+    {
+      "choice": "look_market_again"
+    },
+    {
+      "choice": "look_market_again"
+    },
+    {
+      "choice": "look_market_again"
+    },
+    {
+      "choice": "look_market_again"
+    },
+    {
+      "choice": "look_market_again"
+    },
+    {
+      "choice": "look_market_again"
+    },
+    {
+      "choice": "look_market_again"
+    },
+    {
+      "choice": "look_market_again"
+    },
+    {
+      "choice": "look_market_again"
+    },
+    {
+      "choice": "look_market_again"
+    },
+    {
+      "choice": "look_market_again"
+    },
+    {
+      "choice": "look_market_again"
+    },
+    {
+      "choice": "back"
+    },
+    {
+      "choice": "open:char:cassian"
+    },
+    {
+      "choice": "ask_cassian_back"
+    }
+  ]
+}

@@ -1,0 +1,81 @@
+{
+  "name": "雨神庙：守到一半走了出去",
+  "why": "这是过程型起点，不单独证明收场：证的是「守夜中点走出去以后 shrine_vigil_left 成立、再回庙祝菜单能答应第二次（promise_again）」。它走到收场之前就停了。",
+  "expect": "shrine_vigil_left 成立；再回去时多一项「再守一次」。",
+  "author": "a16",
+  "seed": 1,
+  "actions": [
+    {
+      "choice": "go:loc:liudu_ferry"
+    },
+    {
+      "choice": "open:char:grimm"
+    },
+    {
+      "choice": "back"
+    },
+    {
+      "choice": "go:loc:liudu_forge"
+    },
+    {
+      "choice": "open:char:alma"
+    },
+    {
+      "choice": "pull_bellows"
+    },
+    {
+      "choice": "back"
+    },
+    {
+      "choice": "go:loc:liudu_ferry"
+    },
+    {
+      "choice": "open:char:grimm"
+    },
+    {
+      "choice": "hoop"
+    },
+    {
+      "choice": "cross"
+    },
+    {
+      "choice": "way_shrine_in"
+    },
+    {
+      "choice": "open:char:shrine_keeper"
+    },
+    {
+      "choice": "look_keeper"
+    },
+    {
+      "choice": "ask_pay"
+    },
+    {
+      "choice": "ask_lamp"
+    },
+    {
+      "choice": "ask_year"
+    },
+    {
+      "choice": "ask_lamp_rule"
+    },
+    {
+      "choice": "agree_vigil"
+    },
+    {
+      "choice": "keep_the_vigil"
+    },
+    {
+      "choice": "watch_1"
+    },
+    {
+      "choice": "watch_2"
+    },
+    {
+      "choice": "watch_3"
+    },
+    {
+      "choice": "step_out"
+    }
+  ]
+}

@@ -135,9 +135,13 @@ export async function branchPreflight(api, { startId, proofId, blockId }, follow
   const pending = visited.slice(entry.actions.length)
   const seen = new Set()
   let probes = 0, failure
+  const approvedReplay = {
+    entry: { seed: entry.seed, actions: entry.actions }, proof: { seed: proof.seed, actions: proof.actions }, closures: closed,
+    scope: [...new Set(material.items.map(row => row.data.file).filter(file => typeof file === 'string'))],
+  }
   const unverified = () => {
     if (failure) throw failure
-    return { endings: false, gates, meaningful, mainRoute, graph, search: 'coverage-limited' }
+    return { endings: false, gates, meaningful, mainRoute, graph, approvedReplay, search: 'coverage-limited' }
   }
   for (const id of listStarts(api.root)) {
     if (id === proofId || id === startId) continue
@@ -153,7 +157,7 @@ export async function branchPreflight(api, { startId, proofId, blockId }, follow
         return next
       })
     } catch (error) { if (error.cause) failure ??= error; continue }
-    if (alternate) return { endings: true, gates, meaningful, mainRoute, graph, search: 'witness' }
+    if (alternate) return { endings: true, gates, meaningful, mainRoute, graph, approvedReplay, search: 'witness' }
   }
   for (const position of pending) {
     const key = situationId(position)
@@ -167,7 +171,7 @@ export async function branchPreflight(api, { startId, proofId, blockId }, follow
         const other = await follow(position, option, outcome).catch(error => { failure ??= error; return null })
         if (!other) continue
         const endings = `${screen(position)}/${option.id}` !== finalChoice && causedClosures(structure, position, option, other).some(id => !closed.includes(id))
-        if (endings) return { endings, gates, meaningful, mainRoute, graph, search: 'witness' }
+        if (endings) return { endings, gates, meaningful, mainRoute, graph, approvedReplay, search: 'witness' }
         if (!other.menu.position?.ending) pending.push(other)
       }
     }

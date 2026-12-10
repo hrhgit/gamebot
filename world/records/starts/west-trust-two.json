@@ -1,0 +1,69 @@
+{
+  "name": "两拍信任（走到「你自己往后打算怎么过」）",
+  "why": "【回声型】不证收场，证的是**信任这条门槛**：`ask_after_trust` 要 `trust >= 2`，而它前面的两拍是 `idle_field` 和 `walk_the_field`（各 +1）。走到信任以后才能问「今年冬天一个人怎么过」，再点 `idle_jian` 一次，`ask_his_own_end` 才出来——「地空了，人也得来看它一眼」。",
+  "author": "a6",
+  "seed": 1,
+  "actions": [
+    {
+      "choice": "go:loc:west_field"
+    },
+    {
+      "choice": "open:char:lao_jian"
+    },
+    {
+      "choice": "grp_field_rent"
+    },
+    {
+      "choice": "ask_this_year"
+    },
+    {
+      "choice": "ask_the_rent"
+    },
+    {
+      "choice": "back"
+    },
+    {
+      "choice": "grp_field_rent"
+    },
+    {
+      "choice": "idle_field"
+    },
+    {
+      "choice": "back"
+    },
+    {
+      "choice": "grp_field_rent"
+    },
+    {
+      "choice": "walk_the_field"
+    },
+    {
+      "choice": "back"
+    },
+    {
+      "choice": "grp_himself"
+    },
+    {
+      "choice": "ask_after_trust"
+    },
+    {
+      "choice": "back"
+    },
+    {
+      "choice": "grp_himself"
+    },
+    {
+      "choice": "idle_jian"
+    },
+    {
+      "choice": "back"
+    },
+    {
+      "choice": "grp_himself"
+    },
+    {
+      "choice": "ask_his_own_end"
+    }
+  ],
+  "expect": "走到「地空了，人也得来看它一眼——不看，第二年就真的荒了。」那一句，玩家已经知道信任到 2 以后他会说这个。"
+}

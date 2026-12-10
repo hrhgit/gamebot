@@ -1,0 +1,127 @@
+{
+  "name": "北门的四斤：答应不说的那一晚",
+  "why": "【证明型】这条证的是：点了「这件事我不会说出去」以后，north_quiet 真的成立（末步直接写、由不成立变成立）。（不到收场之后那一屏——世界自走的部分在检查里验）",
+  "author": "a5",
+  "seed": 1,
+  "actions": [
+    {
+      "choice": "go:loc:liudu_shallow"
+    },
+    {
+      "choice": "open:loc:liudu_shallow"
+    },
+    {
+      "choice": "sound_the_ford"
+    },
+    {
+      "choice": "wade",
+      "outcome": "success"
+    },
+    {
+      "choice": "go:loc:road_north"
+    },
+    {
+      "choice": "go:loc:caravan_camp"
+    },
+    {
+      "choice": "open:char:barto"
+    },
+    {
+      "choice": "ask_stop"
+    },
+    {
+      "choice": "back"
+    },
+    {
+      "choice": "go:loc:stone_bridge"
+    },
+    {
+      "choice": "go:loc:silver_gate"
+    },
+    {
+      "choice": "go:loc:north_gate"
+    },
+    {
+      "choice": "open:loc:north_gate"
+    },
+    {
+      "choice": "look_north"
+    },
+    {
+      "choice": "look_traffic"
+    },
+    {
+      "choice": "back"
+    },
+    {
+      "choice": "open:char:ge_liu"
+    },
+    {
+      "choice": "look_ge_liu"
+    },
+    {
+      "choice": "ask_gate"
+    },
+    {
+      "choice": "ask_paper"
+    },
+    {
+      "choice": "ask_leg"
+    },
+    {
+      "choice": "back"
+    },
+    {
+      "choice": "open:item:north_stone"
+    },
+    {
+      "choice": "look_stone"
+    },
+    {
+      "choice": "back"
+    },
+    {
+      "choice": "open:char:ge_liu"
+    },
+    {
+      "choice": "ask_stone"
+    },
+    {
+      "choice": "ask_wall"
+    },
+    {
+      "choice": "ask_bundle"
+    },
+    {
+      "choice": "offer_path"
+    },
+    {
+      "choice": "back"
+    },
+    {
+      "choice": "go:loc:north_wall"
+    },
+    {
+      "choice": "open:char:a_shao"
+    },
+    {
+      "choice": "look_shao"
+    },
+    {
+      "choice": "ask_who"
+    },
+    {
+      "choice": "ask_food"
+    },
+    {
+      "choice": "ask_write"
+    },
+    {
+      "choice": "ask_stone_moved"
+    },
+    {
+      "choice": "swear_quiet"
+    }
+  ],
+  "expect": "north_quiet 成立（收场），north_gate_delivery 成立（那笔赊盐存在），玩家在墙根棚子前；第 120 拍他们会搬走（north_moved）。"
+}

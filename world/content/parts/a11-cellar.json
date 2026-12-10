@@ -1,0 +1,151 @@
+{
+  "owner": "a11",
+  "places": [],
+  "ways": [],
+  "entities": [
+    {
+      "id": "char:a11_cellar_clerk",
+      "name": "看库的老杂役",
+      "at": "loc:chapel_cellar",
+      "menu": "menu:a11_cellar_clerk",
+      "block": "char:a11_cellar_clerk"
+    }
+  ],
+  "menus": [
+    {
+      "id": "menu:a11_cellar_clerk",
+      "block": "char:a11_cellar_clerk",
+      "options": [
+        {
+          "id": "look_clerk",
+          "label": "打量这个老杂役",
+          "shown_when": {
+            "not": {
+              "knows": "a11_clerk_seen",
+              "kind": "thing"
+            }
+          },
+          "changes": [
+            {
+              "learn": "a11_clerk_seen",
+              "kind": "thing"
+            }
+          ],
+          "text": "六十上下，一只眼睛蒙着白，另一只也不好使——你看他的时候他要先偏过头去，用没蒙的那边对着你。袖口磨得起毛，手背上黏着一小块蜡，指甲缝里是黑的，不是泥，是纸灰。"
+        },
+        {
+          "id": "ask_empty_shelf",
+          "label": "问他：那格空架以前放什么",
+          "shown_when": {
+            "not": {
+              "knows": "a11_clerk_shelf",
+              "kind": "thing"
+            }
+          },
+          "changes": [
+            {
+              "learn": "a11_clerk_shelf",
+              "kind": "thing"
+            }
+          ],
+          "text": "「本子。」他说得很慢，像在数，「一摞一摞，绳捆着，比现在这些厚。」他抬手往最上头那层比了一下，手停在半空，又放下来。「搬走的时候我在预热蜡烛，等我转过身，那层就空了。」"
+        },
+        {
+          "id": "ask_paper",
+          "label": "问他：撕下来的那种纸，城里买得到吗",
+          "shown_when": {
+            "and": [
+              {
+                "knows": "a11_clerk_shelf",
+                "kind": "thing"
+              },
+              {
+                "knows": "nail_seen",
+                "kind": "thing"
+              }
+            ]
+          },
+          "changes": [
+            {
+              "now": "a11_clerk_paper"
+            }
+          ],
+          "text": "「买不到。」他把手里那张旧账翻过去一面，「这种纸吃蜡，写上去不容易改。教堂里只用在要留很久的东西上。」他停了一下，「所以我看见钉子上挂着一角，就知道那不是随手丢的。」"
+        },
+        {
+          "id": "ask_low_shelf",
+          "label": "问他：最底下那层为什么不能动",
+          "shown_when": {
+            "and": [
+              {
+                "knows": "a11_clerk_shelf",
+                "kind": "thing"
+              },
+              {
+                "not": {
+                  "fact": "a11_cellar_low"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "now": "a11_cellar_low"
+            }
+          ],
+          "text": "「最底下那层，我是许看不许动的。」他说这句话的时候没有看别处，也没有压低声音，就是平着说出来。然后他把话题挪开了：「蜡烛按年份包，最早那一包都化在一起了，你要看我就给你挪出来。」"
+        },
+        {
+          "id": "look_boxes",
+          "label": "看他把箱子从架上搬下来",
+          "shown_when": {
+            "and": [
+              {
+                "fact": "a11_cellar_box_moved"
+              },
+              {
+                "not": {
+                  "fact": "a11_box_seen"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "now": "a11_box_seen"
+            }
+          ],
+          "text": "他把最靠里那只木箱拖出来一半，箱底在石板上磨出一声，灰掉下来一层。箱子正面烙着一个记号，烙得很深，边上还有一道更浅的旧记号——同一只箱子换过地方。"
+        }
+      ]
+    }
+  ],
+  "events": [
+    {
+      "id": "a11_cellar_box_moves",
+      "character": "char:a11_cellar_clerk",
+      "at": 31,
+      "every": 13,
+      "block": "char:a11_cellar_clerk",
+      "if": {
+        "knows": "a11_clerk_shelf",
+        "kind": "thing"
+      },
+      "then": [
+        {
+          "now": "a11_cellar_box_moved"
+        }
+      ],
+      "text": "架子底下有动静。老杂役把一只木箱横过来拖，箱底在石板上磨出一声长响，灰从箱角扑下来。他停下来咳了两声，又接着拖。",
+      "text_at": "loc:chapel_cellar"
+    }
+  ],
+  "blocks": [
+    {
+      "id": "char:a11_cellar_clerk",
+      "kind": "character",
+      "owner": "a11",
+      "title": "看库的老杂役：地窖里唯一会开口的人"
+    }
+  ]
+}

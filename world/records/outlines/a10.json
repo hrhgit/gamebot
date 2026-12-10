@@ -1,0 +1,49 @@
+{
+  "blocks": [
+    {
+      "id": "branch:granary",
+      "kind": "branch",
+      "owner": "a10",
+      "title": "空仓：总管三年都画押「满」",
+      "bones": {
+        "start": "市集肉铺的案板边钉着一个月的送货条子，每张都写三扇、收头写「堡里」——可铺子一天只宰一头猪；同一区的箍桶铺，桶都是新箍的、一只只朝下扣着，全是空的，墙上记工的一行写着「订货：堡里，入冬前，三百只」；堡后马厩空着的那一格，槽边木牌上用粉笔写着「有」，牌子底下每月草料照记。",
+        "turn": "任两处拿去银冠堡·外庭问总管塞维尔：他从袖子里抽出那卷纸，只在桌角摊开一寸——三年，三行，一个字「满」，笔是他的。他说：去问那个抄字的；或者当着我的面应我一句，这卷就归你拿着。",
+        "ends": [
+          {
+            "choice": "去大教堂翻旧年志，再当众说穿（或告诉王后）",
+            "result": "granary_exposed：年志正文「雨少，麦薄」与照抄的「满」是同一只手；大厅里没有人应声，总管丢了大厅、不再落印。"
+          },
+          {
+            "choice": "当着他的面应一句：这卷我替你拿着",
+            "result": "granary_hidden：三年账进玩家怀里，总管那一项收起，两条揭发路都不再出现。"
+          },
+          {
+            "choice": "听过恩德的话，久不回来",
+            "result": "granary_abandoned：第四十八拍箍桶铺从外面钉上，门缝里一张按了手印的纸，恩德从铺子里收起。"
+          }
+        ]
+      },
+      "progress": "已写完并实走三档，b26 第 1、2 次试玩都通过（walkable / complete / rich，第 2 次无硬伤）。三处读物挂在现成菜单末尾（a7 的 menu:market_butcher / menu:cooper、a6 的 menu:castle_stable）；总管那一屏是我自己的 menu:a10_roll，入口是 a1 在 menu:seville 加的一项；大教堂那一屏是 menu:a10_yearbook，入口是 a1 在 menu:big_chapel 加的一项；揭发两条入口都走到——a9 的 menu:hall 一项（当众说穿）与 a1 的 menu:queen 一项（告诉王后，她只问一句「你要我怎么办」然后下楼；她下楼以后大厅另有一项 a10_queen_in_hall 读 queen_goes_hall）；第四十八拍钉门是 a10_cooper_nailed 事件。下游读物五项。检查 checks/a10-granary.mjs 十一段全绿（一处门槛／遮／大厅揭发／new_ruler 收起／不管／查过的人不被钉门挡／王后／莉／涉水回柳渡核卖田关闭／未揭发对照组／留白守卫扫 59 屏）；起点分两类：入口型 granary-market / granary-seville / granary-yearbook / granary-queen / granary-li，收场型 granary-exposed / granary-hidden / granary-li-proof / granary-queen-proof；证明 granary-exposed / granary-hidden。",
+      "missing": "① 竖向只写到「总管丢了大厅」为止：他之后怎么过日子、外庭还认不认他的字，留给 a1 的 menu:seville（他已补 offer_seal_after_exposed，读 seal_offered，把印推回来）。② 三处对不上里，只看到一处时问不出来（有意，验收也确认）。③ 三条揭发入口（大厅当众、告诉王后、告诉侍女莉）都收在 granary_exposed 上；莉那条是 a1 加的 tell_li_granary，比走大厅少一步，我按他写的接进检查。④ 遮下来那卷纸现在是真持有物（item:a10_ledger_roll 进背包），但还没有第二个人读它的内容——谁再问起这三年的账，留给以后。",
+      "links": [
+        {
+          "type": "引出",
+          "to": "branch:petition"
+        },
+        {
+          "type": "相撞",
+          "to": "branch:ledger"
+        },
+        {
+          "type": "属于",
+          "to": "loc:cooper"
+        }
+      ]
+    }
+  ],
+  "next": [
+    "a9 派的三份只读核对已交（待定 A 类结案表、封楼回数、王后的戒指、十年vs十天），material/待定.md 第 31 条已据此改写。b26 已过两次，本条线收口。",
+    "两页说明已交：records/audits/README.md（空门扫描三条规矩 + 空门≠读空）、records/notes/outlines-howto.md（大纲块六条 + 报错文本 + 症状式诊断）。都在 a9 排期页上。",
+    "手上无活。base 16/16、成员 68/68、outline problems []、empty-door 208 起点零空门；台词自查走正式两条（rules/match --check 与 checks/authored-speech）。我自己那份 load-check.mjs 因误报已撤（a10-26）。"
+  ]
+}

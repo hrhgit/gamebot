@@ -1,0 +1,323 @@
+{
+  "owner": "a3",
+  "places": [
+    {
+      "id": "loc:riverbank_reeds",
+      "name": "沿河·芦苇",
+      "area": "沿河",
+      "menu": "menu:riverbank_reeds"
+    },
+    {
+      "id": "loc:riverbank_path",
+      "name": "沿河·小径",
+      "area": "沿河·小径",
+      "menu": "menu:riverbank_path"
+    },
+    {
+      "id": "loc:riverbank_camp",
+      "name": "沿河·旧营",
+      "area": "沿河·旧营",
+      "menu": "menu:riverbank_camp"
+    },
+    {
+      "id": "loc:riverbank_south",
+      "name": "沿河·南头",
+      "area": "沿河·南头",
+      "menu": "menu:riverbank_south"
+    }
+  ],
+  "ways": [
+    {
+      "id": "way_bank_in",
+      "from": "loc:east_landing",
+      "to": "loc:riverbank_reeds",
+      "dir": "south",
+      "how": "walk",
+      "length": 1
+    },
+    {
+      "id": "way_bank_out",
+      "from": "loc:riverbank_reeds",
+      "to": "loc:east_landing",
+      "dir": "north",
+      "how": "walk",
+      "length": 1
+    },
+    {
+      "id": "way_bank_reeds_path",
+      "from": "loc:riverbank_reeds",
+      "to": "loc:riverbank_path",
+      "dir": "south",
+      "how": "walk",
+      "length": 1,
+      "text": "芦苇到头，路面换成贴河的硬土。"
+    },
+    {
+      "id": "way_bank_path_reeds",
+      "from": "loc:riverbank_path",
+      "to": "loc:riverbank_reeds",
+      "dir": "north",
+      "how": "walk",
+      "length": 1,
+      "text": "往回走，钻进芦苇。"
+    },
+    {
+      "id": "way_bank_path_camp",
+      "from": "loc:riverbank_path",
+      "to": "loc:riverbank_camp",
+      "dir": "south",
+      "how": "walk",
+      "length": 1,
+      "text": "小径拐进一片被火燎过的平地。"
+    },
+    {
+      "id": "way_bank_camp_path",
+      "from": "loc:riverbank_camp",
+      "to": "loc:riverbank_path",
+      "dir": "north",
+      "how": "walk",
+      "length": 1,
+      "text": "从旧营地出来，回到贴河的小径。"
+    },
+    {
+      "id": "way_bank_camp_south",
+      "from": "loc:riverbank_camp",
+      "to": "loc:riverbank_south",
+      "dir": "south",
+      "how": "walk",
+      "length": 1,
+      "text": "再往南，路并进一条更宽的。"
+    },
+    {
+      "id": "way_bank_south_camp",
+      "from": "loc:riverbank_south",
+      "to": "loc:riverbank_camp",
+      "dir": "north",
+      "how": "walk",
+      "length": 1,
+      "text": "往回走，到了那圈燎黑的石头。"
+    }
+  ],
+  "menus": [
+    {
+      "id": "menu:riverbank_reeds",
+      "options": [
+        {
+          "id": "look",
+          "label": "看这片芦苇",
+          "shown_when": {
+            "not": {
+              "knows": "appearance:loc:riverbank_reeds",
+              "kind": "thing"
+            }
+          },
+          "changes": [
+            {
+              "learn": "appearance:loc:riverbank_reeds",
+              "kind": "thing"
+            }
+          ],
+          "text": "芦苇比人高，叶子上挂着水珠。中间有一条被踩出来的道，草往两边倒，一直通到里面。另一边是河，河在这里变宽，对岸的柳渡只剩一条细线。"
+        },
+        {
+          "id": "listen",
+          "label": "在芦苇边上站一会儿",
+          "shown_when": {
+            "knows": "appearance:loc:riverbank_reeds",
+            "kind": "thing"
+          },
+          "text": "水声被芦苇挡了一下，变得闷。别的没有。你站了一会儿，脚边的泥慢慢渗进水去，又慢慢退出来。"
+        }
+      ]
+    },
+    {
+      "id": "menu:riverbank_path",
+      "options": [
+        {
+          "id": "look_path",
+          "label": "看这条沿河的小径",
+          "shown_when": {
+            "not": {
+              "knows": "appearance:loc:riverbank_path",
+              "kind": "thing"
+            }
+          },
+          "changes": [
+            {
+              "learn": "appearance:loc:riverbank_path",
+              "kind": "thing"
+            }
+          ],
+          "text": "一条贴河的硬土小径，一边是水，一边是没有人家的荒坡。路面硬，走上去没有声音，只有碎瓦和从城里吹出来的灰。"
+        },
+        {
+          "id": "look_across",
+          "label": "隔着河看对岸",
+          "shown_when": {
+            "knows": "appearance:loc:riverbank_path",
+            "kind": "thing"
+          },
+          "text": "对岸就是柳渡，几间屋顶连成一条细线，看不见人。雨下得很匀，河面上没有船，也没有风。"
+        }
+      ]
+    },
+    {
+      "id": "menu:riverbank_camp",
+      "options": [
+        {
+          "id": "look_camp",
+          "label": "看这处旧营地",
+          "shown_when": {
+            "not": {
+              "knows": "appearance:loc:riverbank_camp",
+              "kind": "thing"
+            }
+          },
+          "changes": [
+            {
+              "learn": "appearance:loc:riverbank_camp",
+              "kind": "thing"
+            }
+          ],
+          "text": "一圈被火燎黑的石头，围着一块平地。地上有四个桩坑，三个还剩半截绳头，第四个是空的。一页压平的货单落在草里。"
+        },
+        {
+          "id": "pick_manifest",
+          "label": "捡起那页货单",
+          "shown_when": {
+            "and": [
+              {
+                "knows": "appearance:loc:riverbank_camp",
+                "kind": "thing"
+              },
+              {
+                "not": {
+                  "knows": "caravan_manifest",
+                  "kind": "thing"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "learn": "caravan_manifest",
+              "kind": "thing"
+            }
+          ],
+          "text": "四车铁料，盐两车，干粮廿袋。字写在格子里，很稳。日期那一栏被雨泡开了，只看得出月份。"
+        },
+        {
+          "id": "read_back",
+          "label": "把货单翻过来",
+          "shown_when": {
+            "and": [
+              {
+                "knows": "caravan_manifest",
+                "kind": "thing"
+              },
+              {
+                "not": {
+                  "knows": "manifest_mark",
+                  "kind": "thing"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "learn": "manifest_mark",
+              "kind": "thing"
+            }
+          ],
+          "text": "背面用炭笔画了一道横线，横线底下写着一个字，写得很急：北。"
+        },
+        {
+          "id": "look_tracks",
+          "label": "看车辙",
+          "shown_when": {
+            "fact": "caravan_turned_back"
+          },
+          "text": "车辙上又压了一层新的印子，往南，压得很深。那队人从这里回去了。"
+        }
+      ]
+    },
+    {
+      "id": "menu:riverbank_south",
+      "options": [
+        {
+          "id": "look_south",
+          "label": "看南头这条路",
+          "shown_when": {
+            "not": {
+              "knows": "appearance:loc:riverbank_south",
+              "kind": "thing"
+            }
+          },
+          "changes": [
+            {
+              "learn": "appearance:loc:riverbank_south",
+              "kind": "thing"
+            }
+          ],
+          "text": "小径在这里并进一条更宽的路，路边是碎瓦和一层从城里吹出来的灰。路往南去，看不见尽头。"
+        },
+        {
+          "id": "look_old_fire",
+          "label": "看路边那圈旧石头",
+          "shown_when": {
+            "and": [
+              {
+                "knows": "appearance:loc:riverbank_south",
+                "kind": "thing"
+              },
+              {
+                "not": {
+                  "knows": "old_fire",
+                  "kind": "thing"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "learn": "old_fire",
+              "kind": "thing"
+            }
+          ],
+          "text": "一圈很旧的石头，被雨淋得发黑。石头中间的灰早就没了，只剩一点烧过的土。土上压着半页纸，字认不全，只看得出一个日期——三个月前。"
+        },
+        {
+          "id": "listen_south",
+          "label": "在这段路中间站着听",
+          "shown_when": {
+            "knows": "appearance:loc:riverbank_south",
+            "kind": "thing"
+          },
+          "text": "上游有水声，隔着一层坡听不清。偶尔有绳子在泥里拖过去的声音，一下，停了，又一下。往南的路没有车辙，只有脚印，深的浅的，交错着走。"
+        }
+      ]
+    }
+  ],
+  "blocks": [
+    {
+      "id": "loc:riverbank_reeds",
+      "kind": "place",
+      "owner": "a3"
+    },
+    {
+      "id": "loc:riverbank_path",
+      "kind": "place",
+      "owner": "a3"
+    },
+    {
+      "id": "loc:riverbank_camp",
+      "kind": "place",
+      "owner": "a3"
+    },
+    {
+      "id": "loc:riverbank_south",
+      "kind": "place",
+      "owner": "a3"
+    }
+  ]
+}

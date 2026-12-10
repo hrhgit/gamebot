@@ -1,3 +1,6 @@
+/*
+ * Hot-reload the model pool and persist member assignments as routes are applied.
+ */
 import { randomUUID } from 'node:crypto'
 import { mkdirSync, readFileSync, renameSync, statSync, unlinkSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
@@ -42,7 +45,6 @@ export class PoolFile {
   private stamp: string | undefined
   private appliedContent: string | undefined
   private pending = Promise.resolve()
-  private planned = new Map<string, ModelRoute>()
   private readonly current = new Map<string, ModelRoute>()
   private assignmentsDirty = false
 
@@ -69,7 +71,6 @@ export class PoolFile {
         if (/^a\d+$/.test(id) && isRoute(route)) this.current.set(id, { provider: route.provider, model: route.model })
       }
     } catch (error) { if (!missing(error)) this.options.note(`Could not load model_assignments.json: ${reason(error)}`) }
-    this.planned = new Map(this.current)
   }
 
   private async resolve(models: PoolModel[]): Promise<ModelPool['entries']> {
@@ -134,9 +135,7 @@ export class PoolFile {
   }
 
   plan(ids: readonly string[], available: readonly PoolModel[]): ReadonlyMap<string, ModelRoute> {
-    // A partly applied move still reserves its destination when another member reaches a step boundary.
-    this.planned = assignModels(ids, available.length ? this.planned : this.current, available)
-    return this.planned
+    return assignModels(ids, this.current, available)
   }
 
   assigned(id: string): ModelRoute | undefined { return this.current.get(id) }

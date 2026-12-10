@@ -1,0 +1,95 @@
+{
+  "id": "castle-stair-listen-twice",
+  "author": "a1",
+  "name": "在楼梯上听了两次",
+  "why": "证明 menu:castle_stair 的 listen_stair 与 listen_stair_again（条件：heard_stair）能走通：头一回听见楼上有很轻的水声一直在、楼下有人在数东西数到十九又从头数、门房在楼梯底下问了一句「谁在那儿」没有人答；再听一次是另一段。这两项从没有起点走过。",
+  "seed": 1,
+  "expect": "位置 loc:castle_stair；",
+  "actions": [
+    {
+      "choice": "go:loc:liudu_ferry"
+    },
+    {
+      "choice": "open:char:grimm"
+    },
+    {
+      "choice": "coin"
+    },
+    {
+      "choice": "talk"
+    },
+    {
+      "choice": "ask_price"
+    },
+    {
+      "choice": "back"
+    },
+    {
+      "choice": "back"
+    },
+    {
+      "choice": "go:loc:liudu_forge"
+    },
+    {
+      "choice": "open:char:alma"
+    },
+    {
+      "choice": "ask_son"
+    },
+    {
+      "choice": "promise_son"
+    },
+    {
+      "choice": "back"
+    },
+    {
+      "choice": "go:loc:liudu_ferry"
+    },
+    {
+      "choice": "open:char:grimm"
+    },
+    {
+      "choice": "hoop"
+    },
+    {
+      "choice": "cross"
+    },
+    {
+      "choice": "go:loc:road_north"
+    },
+    {
+      "choice": "go:loc:caravan_camp"
+    },
+    {
+      "choice": "go:loc:stone_bridge"
+    },
+    {
+      "choice": "go:loc:silver_gate"
+    },
+    {
+      "choice": "go:loc:herb_market"
+    },
+    {
+      "choice": "go:loc:silver_gate"
+    },
+    {
+      "choice": "go:loc:castle_gate"
+    },
+    {
+      "choice": "open:loc:castle_gate"
+    },
+    {
+      "choice": "slip_in",
+      "outcome": "success"
+    },
+    {
+      "choice": "open:loc:castle_stair"
+    },
+    {
+      "choice": "listen_stair"
+    },
+    {
+      "choice": "listen_stair_again"
+    }
+  ]
+}

@@ -1,0 +1,28 @@
+{
+  "name": "静湖·石滩（湿衣服的女孩）",
+  "why": "入口型：从东岸走到静湖，石滩上的女孩、守湖人的小屋、平石都在。不单独证明什么。",
+  "author": "a3",
+  "seed": 1,
+  "expect": "玩家从河滩涉水到东岸，沿往东的路走进静湖，站在石滩上；湿衣服的女孩站在石头缝里，脚边有一条一直不干的发带。",
+  "actions": [
+    {
+      "choice": "go:loc:liudu_shallow"
+    },
+    {
+      "choice": "open:loc:liudu_shallow"
+    },
+    {
+      "choice": "sound_the_ford"
+    },
+    {
+      "choice": "wade",
+      "outcome": "success"
+    },
+    {
+      "choice": "way_lake_east"
+    },
+    {
+      "choice": "go:loc:lake_stones"
+    }
+  ]
+}

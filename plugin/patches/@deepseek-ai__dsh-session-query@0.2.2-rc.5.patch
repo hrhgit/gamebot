@@ -1,0 +1,126 @@
+diff --git a/lib/index.js b/lib/index.js
+index a2b0d2e..306d40d 100644
+--- a/lib/index.js
++++ b/lib/index.js
+@@ -11,6 +11,7 @@ const SESSION_QUERY_READ_WINDOW_MAX = 50;
+ const SESSION_QUERY_DEFAULT_PERSISTED_INSPECT_CONCURRENCY = 4;
+ /** Default maximum number of cold prepared-Session observations retained for reuse. */
+ const SESSION_QUERY_DEFAULT_PREPARED_SESSION_CACHE_SIZE = 5;
++const PREPARED_SESSION_CACHE_MAX_BYTES = 16 * 1024 * 1024;
+ /** Typed session-query failure whose `code` is one closed taxonomy member. */
+ var SessionQueryError = class extends HarnessError {
+ 	constructor(message, code, options) {
+@@ -323,18 +324,17 @@ function errorMessage$1(error) {
+ *
+ * Cold reads are cached per session id, keyed by the persistence instance and
+ * the `stat` revision observed before the log read: an unchanged revision
+-* reuses the restored Session without re-reading the log. The cache is bounded
+-* (least-recently-used unpinned entries are evicted past the capacity), and
+-* entries pinned by active leases survive eviction and replacement — a lease's
+-* cut stays valid for the lease lifetime even after a newer revision lands.
++* reuses the restored Session without re-reading the log. Reuse is limited by
++* count and encoded event size. A lease owns its cut through cache eviction.
+ */
+ var SessionObservationReader = class {
+ 	ctx;
+ 	cacheCapacity;
+ 	cache = /* @__PURE__ */ new Map();
++	cachedBytes = 0;
+ 	/**
+ 	* @param ctx - context carrying Session and optional persistence/projection services.
+-	* @param cacheCapacity - maximum unpinned cold observations retained for reuse.
++	* @param cacheCapacity - maximum cold observations retained for reuse.
+ 	*/
+ 	constructor(ctx, cacheCapacity = 5) {
+ 		this.ctx = ctx;
+@@ -415,7 +415,7 @@ var SessionObservationReader = class {
+ 					revision: snapshot.revision,
+ 					session,
+ 					events: Object.freeze(seed),
+-					refs: 0
++					bytes: preparedLogBytes(seed)
+ 				};
+ 				this.store(sessionId, entry);
+ 			}
+@@ -457,34 +457,33 @@ var SessionObservationReader = class {
+ 	/** Return a still-valid cached entry and mark it most recently used. */
+ 	cachedEntry(persistenceIdentity, sessionId, revision) {
+ 		const cached = this.cache.get(sessionId);
+-		if (cached === void 0 || cached.persistenceIdentity !== persistenceIdentity || cached.revision !== revision) return;
++		if (cached === void 0) return;
++		if (cached.persistenceIdentity !== persistenceIdentity || cached.revision !== revision) {
++			this.removeCached(sessionId, cached);
++			return;
++		}
+ 		this.cache.delete(sessionId);
+ 		this.cache.set(sessionId, cached);
+ 		return cached;
+ 	}
+-	/** Insert or replace the entry for one id, then evict past the capacity. */
++	/** Keep the latest observations that fit both cache limits. */
+ 	store(sessionId, entry) {
+-		this.cache.delete(sessionId);
++		const previous = this.cache.get(sessionId);
++		if (previous !== void 0) this.removeCached(sessionId, previous);
++		if (entry.bytes > PREPARED_SESSION_CACHE_MAX_BYTES) return;
+ 		this.cache.set(sessionId, entry);
+-		this.evictPastCapacity(entry);
+-	}
+-	/**
+-	* Evict oldest unpinned entries until the cache fits its capacity again.
+-	* Runs on store and whenever a lease release unpins an entry, so leases
+-	* that pinned every candidate cannot leave the cache over budget for good.
+-	* @param keep - the entry being stored, about to be leased; never evicted.
+-	*/
+-	evictPastCapacity(keep) {
+-		if (this.cache.size <= this.cacheCapacity) return;
++		this.cachedBytes += entry.bytes;
+ 		for (const [id, candidate] of this.cache) {
+-			if (candidate === keep || candidate.refs > 0) continue;
+-			this.cache.delete(id);
+-			if (this.cache.size <= this.cacheCapacity) return;
++			if (this.cache.size <= this.cacheCapacity && this.cachedBytes <= PREPARED_SESSION_CACHE_MAX_BYTES) break;
++			this.removeCached(id, candidate);
+ 		}
+ 	}
+-	/** Build one disposable lease over a cached entry, pinning it until every lease releases. */
++	removeCached(sessionId, entry) {
++		this.cache.delete(sessionId);
++		this.cachedBytes -= entry.bytes;
++	}
++	/** Build one disposable lease over the exact observed cut. */
+ 	preparedLease(sessionId, entry, projections) {
+-		entry.refs += 1;
+ 		const lease = () => {
+ 			let disposed = false;
+ 			return {
+@@ -497,14 +496,10 @@ var SessionObservationReader = class {
+ 				...projections === void 0 ? {} : { projections },
+ 				retain: () => {
+ 					if (disposed) throw new Error(`session observation "${sessionId}" is disposed`);
+-					entry.refs += 1;
+ 					return lease();
+ 				},
+ 				[Symbol.dispose]: () => {
+-					if (disposed) return;
+ 					disposed = true;
+-					entry.refs -= 1;
+-					if (entry.refs === 0) this.evictPastCapacity();
+ 				}
+ 			};
+ 		};
+@@ -549,6 +544,14 @@ var SessionObservationReader = class {
+ 		return cache === void 0 ? registry.hydrate(entry.session, {}, entry.events, SessionLogOffset(0)) : cache.hydratePrepared(entry.session, entry.events);
+ 	}
+ };
++function preparedLogBytes(events) {
++	let bytes = 0;
++	for (const event of events) {
++		bytes += Buffer.byteLength(JSON.stringify(event)) + 1;
++		if (bytes > PREPARED_SESSION_CACHE_MAX_BYTES) break;
++	}
++	return bytes;
++}
+ function throwIfObservationAborted(signal) {
+ 	if (signal?.aborted !== true) return;
+ 	throw new SessionQueryError("session observation was aborted", "SESSION_QUERY_ABORTED", { cause: signal.reason });

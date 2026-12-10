@@ -1,0 +1,69 @@
+{
+  "name": "雨神庙：把那盏灯吹灭",
+  "why": "这条证的是：点了「把灯吹灭」以后，shrine_lamp_out 与 shrine_slot_seen 真的写进去，回到庙里那五个入口、并且他不再答话。（B 类）",
+  "expect": "shrine_lamp_out、shrine_slot_seen 成立，他不再跟你说话。",
+  "author": "a16",
+  "seed": 1,
+  "actions": [
+    {
+      "choice": "go:loc:liudu_ferry"
+    },
+    {
+      "choice": "open:char:grimm"
+    },
+    {
+      "choice": "back"
+    },
+    {
+      "choice": "go:loc:liudu_forge"
+    },
+    {
+      "choice": "open:char:alma"
+    },
+    {
+      "choice": "pull_bellows"
+    },
+    {
+      "choice": "back"
+    },
+    {
+      "choice": "go:loc:liudu_ferry"
+    },
+    {
+      "choice": "open:char:grimm"
+    },
+    {
+      "choice": "hoop"
+    },
+    {
+      "choice": "cross"
+    },
+    {
+      "choice": "way_shrine_in"
+    },
+    {
+      "choice": "open:char:shrine_keeper"
+    },
+    {
+      "choice": "look_keeper"
+    },
+    {
+      "choice": "ask_pay"
+    },
+    {
+      "choice": "ask_lamp"
+    },
+    {
+      "choice": "ask_year"
+    },
+    {
+      "choice": "ask_lamp_rule"
+    },
+    {
+      "choice": "blow_lamp"
+    },
+    {
+      "choice": "do_blow"
+    }
+  ]
+}

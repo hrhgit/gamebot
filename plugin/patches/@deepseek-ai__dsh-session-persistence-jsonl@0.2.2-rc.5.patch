@@ -1,0 +1,252 @@
+diff --git a/lib/index.js b/lib/index.js
+index aeb4b364555c3360ff65e91a62cef7419c29eaad..f0bbec2e387d5334e31249aa74a8bbf0e81c7aef 100644
+--- a/lib/index.js
++++ b/lib/index.js
+@@ -41,6 +41,7 @@ var JsonlSessionHandle = class {
+ 	/** Set when a drain failed; the automatic timer stays quiet until the next drain. */
+ 	drainPaused = false;
+ 	draining;
++	livePayloads;
+ 	constructor(storage, id, header, access, state, lease) {
+ 		this.storage = storage;
+ 		this.id = id;
+@@ -101,7 +102,9 @@ var JsonlSessionHandle = class {
+ 	}
+ 	/** Read one current physical generation and enforce this handle's monotonic view. */
+ 	async readCurrent(path, offset, length, signal) {
+-		const source = await this.storage.readStoredLog(path, this.id, signal);
++		const atOpen = this.state.currentAtOpen;
++		this.state.currentAtOpen = void 0;
++		const source = await this.storage.readStoredLog(path, this.id, signal, atOpen);
+ 		if (source.events.length < this.observedLength) throw new Error(`session "${this.id}": stored log shrank below a previously observed prefix (${source.events.length} < ${this.observedLength})`);
+ 		this.observedLength = source.events.length;
+ 		return {
+@@ -148,6 +151,8 @@ var JsonlSessionHandle = class {
+ 	*/
+ 	close() {
+ 		return this.closing ??= (async () => {
++			this.state.currentAtOpen = void 0;
++			this.state.primed = void 0;
+ 			let drainFailure;
+ 			for (;;) {
+ 				try {
+@@ -168,6 +173,7 @@ var JsonlSessionHandle = class {
+ 				/* v8 ignore next -- lock releases reject with Error */
+ 				failures.push(releaseFailure instanceof Error ? releaseFailure : new Error(errorChain(releaseFailure)));
+ 			}
++			this.livePayloads = void 0;
+ 			this.storage.releaseHandle(this, this.state.materialized);
+ 			if (failures.length > 1) throw new AggregateError(failures, `session "${this.id}": close failed to drain and to release its write lock`);
+ 			if (failures[0] !== void 0) throw failures[0];
+@@ -177,6 +183,28 @@ var JsonlSessionHandle = class {
+ 	[Symbol.asyncDispose]() {
+ 		return this.close();
+ 	}
++	/** Attach only the published Session from the lifecycle owning this writer. */
++	observeLive(session, report) {
++		this.livePayloads = { session: new WeakRef(session), report, warned: false };
++		this.archivePayloads();
++	}
++	archivePayloads() {
++		const current = this.livePayloads;
++		if (current === void 0 || this.state.tornTruncateTo !== void 0 || this.state.recoveredTail !== void 0) return;
++		const session = current.session.deref();
++		if (session === void 0) return;
++		// The restored Session has adopted the prefix. Writer reads can use the journal.
++		this.state.primed = void 0;
++		try {
++			session.archiveStoredPayloads(this.state.cursor);
++			current.warned = false;
++		} catch (error) {
++			// The canonical append already succeeded. Keep unreleased payloads and retry on the next commit.
++			if (current.warned) return;
++			current.warned = true;
++			try { current.report(error); } catch { /* logging cannot roll back a durable append */ }
++		}
++	}
+ 	/**
+ 	* Buffer one published live session event and arm the bounded batching
+ 	* window when it is idle. The routing installer is the only caller.
+@@ -238,6 +266,7 @@ var JsonlSessionHandle = class {
+ 		this.state.cursor += batch.length;
+ 		this.state.primed = void 0;
+ 		this.observedLength = this.state.cursor;
++		this.archivePayloads();
+ 	}
+ 	/**
+ 	* Hold the cross-process write lock before this session's first durable
+@@ -418,6 +447,12 @@ var JsonlBackendTracker = class {
+ 				}
+ 				if (errors.length > 0) throw new AggregateError(errors, `${name} dispose failed`);
+ 			};
++			yield ctx.on("session/created", (session) => {
++				const id = session.id;
++				writers.get(id)?.observeLive(session, (error) => {
++					ctx.logger.warn("session-persistence: payload spill failed for %s (unreleased events retained): %s", id, String(error));
++				});
++			});
+ 			yield ctx.on("session/event", (session, event) => {
+ 				writers.get(session.id)?.enqueueLive(event, (error) => {
+ 					ctx.logger.warn(`session-persistence: background write for session "${session.id}" failed (buffered events retained): ${String(error)}`);
+@@ -2416,7 +2451,7 @@ var JsonlSessionPersistence = class extends SessionPersistence {
+ 	rootEncodingCheck;
+ 	generationFormat;
+ 	/**
+-	* Bounded LRU of parsed, validated stored logs keyed by session id and
++	* Weak LRU of parsed, validated stored logs keyed by session id and
+ 	* guarded by the stat-derived revision, so an immediate cold-read handoff
+ 	* (observation then resume) parses the artifact once. Every local mutation
+ 	* for an id invalidates its entry; a foreign write misses through the
+@@ -2513,7 +2548,8 @@ var JsonlSessionPersistence = class extends SessionPersistence {
+ 			else state = {
+ 				cursor: 0,
+ 				materialized: true,
+-				inheritedEventCount: stored.inheritedEventCount
++				inheritedEventCount: stored.inheritedEventCount,
++				currentAtOpen: stored
+ 			};
+ 			return this.tracker.adopt(new JsonlSessionHandle(this, id, stored.meta, "read", state));
+ 		}
+@@ -2688,10 +2724,9 @@ var JsonlSessionPersistence = class extends SessionPersistence {
+ 			});
+ 		}
+ 		const probe = fileRevision(await stat(selected.sourcePath, { bigint: true }));
+-		const memoized = this.coldLogMemo.get(id);
++		const memoized = this.coldLogMemo.get(id)?.deref();
+ 		if (memoized?.status === "current" && memoized.revision === probe) {
+-			this.coldLogMemo.delete(id);
+-			this.coldLogMemo.set(id, memoized);
++			this.memoizeStoredLog(id, memoized);
+ 			return memoized;
+ 		}
+ 		const current = await readStableJsonlFile(selected.sourcePath, signal);
+@@ -2700,7 +2735,7 @@ var JsonlSessionPersistence = class extends SessionPersistence {
+ 	/** Probe the memo and otherwise decode one historical generation under backend cancellation. */
+ 	async loadStoredMigration(id, selected, sourceRevision, signal) {
+ 		signal.throwIfAborted();
+-		const memoized = this.coldLogMemo.get(id);
++		const memoized = this.coldLogMemo.get(id)?.deref();
+ 		if (memoized?.status === "prepared" && memoized.revision === sourceRevision) {
+ 			try {
+ 				await memoized.validateRelatedSources();
+@@ -2708,8 +2743,7 @@ var JsonlSessionPersistence = class extends SessionPersistence {
+ 				this.coldLogMemo.delete(id);
+ 				throw this.generationFailure(id, selected, error);
+ 			}
+-			this.coldLogMemo.delete(id);
+-			this.coldLogMemo.set(id, memoized);
++			this.memoizeStoredLog(id, memoized);
+ 			return memoized;
+ 		}
+ 		return this.prepareStoredMigration(id, selected, signal);
+@@ -2798,7 +2832,7 @@ var JsonlSessionPersistence = class extends SessionPersistence {
+ 			identity = await migration.value.publish();
+ 		} catch (error) {
+ 			/* v8 ignore else -- a newer preparation may have replaced this stale cache entry. */
+-			if (this.coldLogMemo.get(id) === stored) this.coldLogMemo.delete(id);
++			if (this.coldLogMemo.get(id)?.deref() === stored) this.coldLogMemo.delete(id);
+ 			throw this.generationFailure(id, migration.source, error);
+ 		}
+ 		const published = {
+@@ -2831,13 +2865,12 @@ var JsonlSessionPersistence = class extends SessionPersistence {
+ 	* @param signal - optional cancellation for the stat/read/decode work.
+ 	* @returns the validated stored log with any torn-tail truncation point.
+ 	*/
+-	async readStoredLog(path, expectedId, signal) {
++	async readStoredLog(path, expectedId, signal, atOpen) {
+ 		signal?.throwIfAborted();
+ 		const probe = fileRevision(await stat(path, { bigint: true }));
+-		const memoized = this.coldLogMemo.get(expectedId);
++		const memoized = atOpen?.revision === probe ? atOpen : this.coldLogMemo.get(expectedId)?.deref();
+ 		if (memoized?.status === "current" && memoized.revision === probe) {
+-			this.coldLogMemo.delete(expectedId);
+-			this.coldLogMemo.set(expectedId, memoized);
++			this.memoizeStoredLog(expectedId, memoized);
+ 			return memoized;
+ 		}
+ 		const { bytes, identity } = await readStableJsonlFile(path, signal);
+@@ -2887,7 +2920,7 @@ var JsonlSessionPersistence = class extends SessionPersistence {
+ 	/** Insert one parsed log into the bounded handoff cache. */
+ 	memoizeStoredLog(id, stored) {
+ 		this.coldLogMemo.delete(id);
+-		this.coldLogMemo.set(id, stored);
++		this.coldLogMemo.set(id, new WeakRef(stored));
+ 		for (const oldest of this.coldLogMemo.keys()) {
+ 			if (this.coldLogMemo.size <= COLD_LOG_MEMO_MAX_ENTRIES) break;
+ 			this.coldLogMemo.delete(oldest);
+diff --git a/src/storage.ts b/src/storage.ts
+index 197dcbc270cd153c8cb8b897359378d46963daa8..f03619a876c54ce96eccdc7d0213770960fc43b0 100644
+--- a/src/storage.ts
++++ b/src/storage.ts
+@@ -92,6 +92,11 @@ export class JsonlSessionHandle implements SessionHandle {
+   /** Set when a drain failed; the automatic timer stays quiet until the next drain. */
+   private drainPaused = false
+   private draining: Promise<void> | undefined
++  private livePayloads: {
++    readonly session: WeakRef<Session>
++    readonly report: (error: unknown) => void
++    warned: boolean
++  } | undefined
+ 
+   constructor(
+     private readonly storage: JsonlHandleStorage,
+@@ -253,6 +258,7 @@ export class JsonlSessionHandle implements SessionHandle {
+         /* v8 ignore next -- lock releases reject with Error */
+         failures.push(releaseFailure instanceof Error ? releaseFailure : new Error(errorChain(releaseFailure)))
+       }
++      this.livePayloads = undefined
+       this.storage.releaseHandle(this, this.state.materialized)
+       if (failures.length > 1) throw new AggregateError(failures, `session "${this.id}": close failed to drain and to release its write lock`)
+       if (failures[0] !== undefined) throw failures[0]
+@@ -264,6 +270,30 @@ export class JsonlSessionHandle implements SessionHandle {
+     return this.close()
+   }
+ 
++  /** Attach only the published Session from the lifecycle owning this writer. */
++  observeLive(session: Session, report: (error: unknown) => void): void {
++    this.livePayloads = { session: new WeakRef(session), report, warned: false }
++    this.archivePayloads()
++  }
++
++  private archivePayloads(): void {
++    const current = this.livePayloads
++    if (current === undefined || this.state.tornTruncateTo !== undefined || this.state.recoveredTail !== undefined) return
++    const session = current.session.deref()
++    if (session === undefined) return
++    // The restored Session has adopted the prefix. Writer reads can use the journal.
++    this.state.primed = undefined
++    try {
++      session.archiveStoredPayloads(this.state.cursor)
++      current.warned = false
++    } catch (error: unknown) {
++      // The canonical append already succeeded. Keep unreleased payloads and retry on the next commit.
++      if (current.warned) return
++      current.warned = true
++      try { current.report(error) } catch { /* logging cannot roll back a durable append */ }
++    }
++  }
++
+   /**
+    * Buffer one published live session event and arm the bounded batching
+    * window when it is idle. The routing installer is the only caller.
+@@ -340,6 +370,7 @@ export class JsonlSessionHandle implements SessionHandle {
+     this.state.cursor += batch.length
+     this.state.primed = undefined
+     this.observedLength = this.state.cursor
++    this.archivePayloads()
+   }
+ 
+   /**
+@@ -546,6 +577,12 @@ export class JsonlBackendTracker {
+         }
+         if (errors.length > 0) throw new AggregateError(errors, `${name} dispose failed`)
+       }
++      yield ctx.on('session/created', (session: Session) => {
++        const id = session.id
++        writers.get(id)?.observeLive(session, (error) => {
++          ctx.logger.warn('session-persistence: payload spill failed for %s (unreleased events retained): %s', id, String(error))
++        })
++      })
+       yield ctx.on('session/event', (session: Session, event) => {
+         writers.get(session.id)?.enqueueLive(event, (error) => {
+           ctx.logger.warn(`session-persistence: background write for session "${session.id}" failed (buffered events retained): ${String(error)}`)

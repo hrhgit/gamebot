@@ -1,5 +1,5 @@
 /*
- * 维护成员协作规则、工具反馈、唤醒提示及验收通知。
+ * 维护成员协作规则、工具反馈、唤醒提示及验收结论。
  */
 
 import type { BranchIssue, BranchSubmission, BranchVerdict, Line, TeamOptions } from './types.ts'
@@ -28,13 +28,13 @@ export function charter(id: string, limits?: Pick<TeamOptions, 'waitMaxMinutes' 
     '',
     '- team_list 看队伍里现在有谁、各自在做什么；team_look 看某一个成员的工作摘要和它最近的动静。',
     '- team_tell 直接对别的成员说话。对方正在工作时，你的话会插到它的下一步之前；对方停着时会把它叫起来。',
-    `- 别的成员对你说的话，以“【a2 对你说】”或“【a2 对所有人说】”这样的标记开头。以“${SYSTEM_TAG}”开头的是运行环境的通知。没有标记的用户消息来自这个项目的主人。`,
+    `- 别的成员对你说的话，以“【a2 对你说】”或“【a2 对所有人说】”这样的标记开头。以“${SYSTEM_TAG}”开头的是开场或空闲唤醒提示。没有标记的用户消息来自这个项目的主人。`,
     `- 当前内容写 records/outlines/${id}.json，改了就覆盖。共用设定看 records/story.json。改块前用 team_links 查相关块。决定只记理由和取代哪条，走不通的路只记教训。`,
     `- ${sharedFilesRule}可引用 records/rulings.md 的判例编号。`,
     ...(id === 'maintainer' ? [] : ['- team_wait 停下来等别人回话：这一轮保持运行，有人回话时返回消息。']),
     '- 样板通过前合做引擎和样板。通过后可用 team_create_peer 邀请同级成员。',
-    '- 只交付可从命令行玩的世界。用 team_check 跑检查，team_playtest 走公开接口。',
-    '- 用 team_submit_branch 附入口 startId、实走到收场的 proofId 和大纲 blockId。实走可由队友完成，证据写实际试玩人。样板退回时帮作者改，由作者重交。',
+    '- 只交付可从命令行玩的世界。用 team_check、team_playtest、team_review 手动检查，结果随调用返回。发现别人的问题就用 team_tell 告诉对方。',
+    '- 用 team_submit_branch 附 startId、proofId 和 blockId，等验收结论。中断后用 team_branch_result 接着等或查结果。样板退回时帮作者改，由作者重交。',
     '- player_reaction 让一个什么背景都不知道的小模型扮演玩家，用来得到不受你自己想法影响的玩家反应。',
     '- team_playtest 请审读者检查当前快照，可指定范围。查看单段文字的直观反应可用 player_reaction。',
     '- subagent、send_message、list_agents 这几个工具管的是你自己派出去的子智能体，和队伍成员无关：在那里你叫 lead，队伍成员不会出现在里面。找队伍成员只用 team_ 开头的工具。',
@@ -73,22 +73,21 @@ export const PEER_TEXT = {
 export function resumed(id?: string): string {
   return `${SYSTEM_TAG}队伍重新开始运转了。大纲在 records/outlines/${id ? id + '.json' : ''}，共用设定在 records/story.json。${sharedFilesReminder}`
 }
-export const afterCompaction = () => SYSTEM_TAG + '大纲在 records/outlines/，共用设定在 records/story.json。'
 
 export const maintainerOpening = () =>
   SYSTEM_TAG + '先读 DIRECTION.md，和最初成员一起搭好引擎骨架、接口和检查工具。用 team_list 找协作成员。'
 
 export const branchContentErrorNotice = (id: string, error: string) =>
-  `${SYSTEM_TAG}支线 ${id} 的世界内容有错，验收未开始、未计数。改好后用 team_submit_branch 按原编号重交。\n${error}`
+  `支线 ${id} 的世界内容有错，验收未开始、未计数。改好后用 team_submit_branch 按原编号重交。\n${error}`
 
 export function branchResult(id: string, attempt: number, verdict?: BranchVerdict, pending: BranchIssue[] = []): string {
   const retry = `用 team_submit_branch 带 branchId: "${id}" 再交。`
-  if (!verdict) return `${SYSTEM_TAG}支线 ${id} · 验收未完成，本次未确认走完且未计数。可${retry}`
-  const label = `${SYSTEM_TAG}支线 ${id} · 第 ${attempt} 次试玩`
-  if (verdict.routesFailed) return `${SYSTEM_TAG}支线 ${id} · 复验起点无法重放，本次未计数。\n${verdict.notes}\n${retry}`
+  if (!verdict) return `支线 ${id} · 验收未完成，本次未计数。可${retry}`
+  const label = `支线 ${id} · 第 ${attempt} 次试玩`
+  if (verdict.routesFailed) return `支线 ${id} · 复验起点无法重放，本次未计数。\n${verdict.notes}\n${retry}`
   const issues = verdict.issues?.filter(row => !row.pending).map(row => `- ${row.id} ${row.kind === 'hard' ? '硬伤' : '意见'}${row.kind === 'hard' && row.required ? '（必须改）' : ''}：${row.text}`).join('\n')
   const backlog = pending.length ? '\n岔路待修\n' + pending.map(row => `- ${row.pendingId ?? row.id} ${row.contentId ?? ''} ${row.text}（${row.verification ?? '未核实'}）`).join('\n') : ''
-  if (verdict.pass) return `${label}${verdict.ruling === 'trim' ? '缩小范围后通过' : '通过'}。${verdict.ruling ? '\n' + verdict.notes : ''}${issues ? '\n' + issues : ''}${backlog}`
+  if (verdict.pass) return `${label}${verdict.ruling === 'trim' ? '缩小范围后通过' : '通过'}。${verdict.notes ? '\n' + verdict.notes : ''}${issues ? '\n' + issues : ''}${backlog}`
   const responses = verdict.issues?.some(row => row.kind === 'hard' && row.required) ? '旧走法能到现场时，复验者要逐条确认。可用 responses 给替代起点或说明异议。' : ''
   return `${label}未通过。改完后${retry}${responses}\n\n${verdict.notes}${issues ? '\n' + issues : ''}${backlog}`
 }
@@ -102,8 +101,8 @@ export const BRANCH_TEXT = {
   unavailable: '现在不能用这个工具，稍后再试。',
   invalidSubmission: '写明题名、入口、有效的 startId、去向、涉及对象和四项分类。影响主线或通向结局的支线，还要写明影响或结局。',
   notOwned: '找不到你提交过的这个支线编号。请核对 records/branches.md。',
-  pending: (id: string) => `支线 ${id} 已在等候或验收中。收到结论后可以再交。`,
-  submitted: (id: string, first = true) => `支线 ${id} 已提交。验收结果会发给你，可以继续做别的事。` +
+  pending: (id: string) => `支线 ${id} 已在等候或验收中。结论出来后可以再交。`,
+  submitted: (id: string, first = true) => `支线 ${id} 已提交。` +
     (first ? '\n\n把刚交的这条支线和 LIGHT 对照一下。去 data/light/ 找处境相近的条目，看看角色的话和反应像不像真人。差得远的，改好后按原编号重交。' : ''),
 }
 
@@ -155,10 +154,10 @@ export const TOOL_TEXT = {
   ].join('\n'),
   playerPrompt: '交给它的全部内容',
   playerSamples: '独立地问几次，默认 1，上限写在队伍说明里。各次互相看不到，用来看反应有多分散。',
-  playtest: '请几位审读者检查当前世界的只读快照。他们可读内容、搜索或运行公开走法，报告完成后会发给你。',
+  playtest: '请几位审读者检查当前世界的只读快照。他们可读内容、搜索或运行公开走法。等待并返回报告。',
   playtestFocus: '想让他们试什么、看什么，一两句。可以空着，空着就是从头玩。',
   playtestPlayers: '几位玩家，默认 1，上限写在队伍说明里。各玩各的，互相看不到。',
-  playtestStarted: (n: number, sequence: number): string => `已派出 ${n} 位玩家（试玩 ${sequence}）。报告好了会送到你这里。`,
+  playtestStarted: (n: number, sequence: number): string => `已派出 ${n} 位玩家（试玩 ${sequence}）。`,
   playtestPending: '上一次试玩还没回来。',
   playtestExhausted: '这一小时的试玩已经用完了。',
   playtestStopped: '队伍停着，不能派。',
@@ -192,7 +191,7 @@ export function digestPrompt(id: string, previous: string, lines: readonly Line[
   ].join('\n')
 }
 
-const issueFormat = '用 player_finish 交 walkable、complete、rich 和正文 text。通过须附 observation，JSON 含你实际走过的 route 和观察 text。硬伤填 JSON：text、故障前 route、action（choice，可附 outcome）、expected、observed。route 用 seed 或 startId 加 actions。只报实际遇到的问题。'
+const issueFormat = '用 player_finish 交 walkable、complete、rich 和正文 text。通过须附 observation，JSON 含你实际走过的 route 和观察 text。硬伤填 JSON：text、故障前 route、action（choice，可附 outcome）、expected、observed。route 用 seed 或 startId 加 actions。涉及别的支线时附其大纲 blockId。只报实际遇到的问题。'
 
 export function branchReviewerPrompt(branch: BranchSubmission): string {
   const entry = branch.entry.replace(/[。；\s]+$/, '')

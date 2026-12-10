@@ -1,0 +1,97 @@
+{
+  "id": "castle-backyard-night",
+  "author": "a1",
+  "name": "在堡后靠柴堆蹲到灯全熄，再听那扇小门",
+  "why": "证明 menu:castle_backyard 的这一整串能走通：see_backyard 看见堡后的灯先熄一盏又熄一盏、唱歌的人停了、有人把锅盖放下，等到最后一点水声也没有了而那扇小铁门还留着一条缝——白天它是关严的；listen_kitchen_song 听见里面的歌；wait_until_empty 等到没人；listen_in_the_dark 最后听见檐上的水一滴一滴落进桶里，像是有人在很远的地方数数，而堡里没有别的声音，安静得像已经没人住了。这一串从没有起点走过，而「那扇小铁门还留着一条缝」是洛恩说的「夜里那扇小门不上锁」在另一处得到印证。",
+  "seed": 1,
+  "expect": "位置 loc:castle_backyard；正文里有「那扇小铁门还留着一条缝」「白天它是关严的」「安静得像已经没人住了」。",
+  "actions": [
+    {
+      "choice": "go:loc:liudu_ferry"
+    },
+    {
+      "choice": "open:char:grimm"
+    },
+    {
+      "choice": "coin"
+    },
+    {
+      "choice": "talk"
+    },
+    {
+      "choice": "ask_price"
+    },
+    {
+      "choice": "back"
+    },
+    {
+      "choice": "back"
+    },
+    {
+      "choice": "go:loc:liudu_forge"
+    },
+    {
+      "choice": "open:char:alma"
+    },
+    {
+      "choice": "ask_son"
+    },
+    {
+      "choice": "promise_son"
+    },
+    {
+      "choice": "back"
+    },
+    {
+      "choice": "go:loc:liudu_ferry"
+    },
+    {
+      "choice": "open:char:grimm"
+    },
+    {
+      "choice": "hoop"
+    },
+    {
+      "choice": "cross"
+    },
+    {
+      "choice": "go:loc:road_north"
+    },
+    {
+      "choice": "go:loc:caravan_camp"
+    },
+    {
+      "choice": "go:loc:stone_bridge"
+    },
+    {
+      "choice": "go:loc:silver_gate"
+    },
+    {
+      "choice": "go:loc:herb_market"
+    },
+    {
+      "choice": "go:loc:silver_gate"
+    },
+    {
+      "choice": "go:loc:castle_gate"
+    },
+    {
+      "choice": "go:loc:castle_backyard"
+    },
+    {
+      "choice": "open:loc:castle_backyard"
+    },
+    {
+      "choice": "see_backyard"
+    },
+    {
+      "choice": "listen_kitchen_song"
+    },
+    {
+      "choice": "wait_until_empty"
+    },
+    {
+      "choice": "listen_in_the_dark"
+    }
+  ]
+}

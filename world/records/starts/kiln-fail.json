@@ -1,0 +1,43 @@
+{
+  "name": "灰窑：柴在窑背上着了",
+  "why": "同一条主路走失败那一档：柴烧掉近一半，人受一点伤，谷四怪你。失败以后柴垛、窑口、他那几句话各换一版。",
+  "author": "a26",
+  "seed": 1,
+  "actions": [
+    {
+      "choice": "go:loc:kiln_shed"
+    },
+    {
+      "choice": "open:char:kiln_master"
+    },
+    {
+      "choice": "ask_cold"
+    },
+    {
+      "choice": "ask_wood"
+    },
+    {
+      "choice": "ask_why_not"
+    },
+    {
+      "choice": "back"
+    },
+    {
+      "choice": "open:item:kiln_wood"
+    },
+    {
+      "choice": "feel_wood"
+    },
+    {
+      "choice": "back"
+    },
+    {
+      "choice": "open:char:kiln_master"
+    },
+    {
+      "choice": "tell_dry_it",
+      "outcome": "failure"
+    }
+  ],
+  "expect": "kiln_blew 成立、kiln_lit 不成立；柴垛那一屏换成「烧剩下的那半垛」。"
+}

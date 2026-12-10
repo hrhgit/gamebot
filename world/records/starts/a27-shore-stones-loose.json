@@ -1,0 +1,43 @@
+{
+  "name": "北岸石头：搬下来，搁在这一排最上面（证明）",
+  "why": "【证明型】末步 put_on_top 的 changes 直接写 shore_stones_put_back 与 shore_stones_left_loose：两者此前都不成立，此后都成立。收场以后重新打开石头菜单，两版「看这一排」互斥，这一条看到的是「搁上面」那一版。",
+  "author": "a27",
+  "seed": 1,
+  "actions": [
+    {
+      "choice": "go:loc:liudu_shallow"
+    },
+    {
+      "choice": "open:loc:liudu_shallow"
+    },
+    {
+      "choice": "feel_the_bottom"
+    },
+    {
+      "choice": "wade",
+      "outcome": "success"
+    },
+    {
+      "choice": "way_lake_east"
+    },
+    {
+      "choice": "open:item:lake_shore_stones"
+    },
+    {
+      "choice": "look_the_row"
+    },
+    {
+      "choice": "look_the_ends"
+    },
+    {
+      "choice": "lift_the_end_stone"
+    },
+    {
+      "choice": "put_it_back"
+    },
+    {
+      "choice": "put_on_top"
+    }
+  ],
+  "expect": "玩家在静湖·北岸；shore_stones_put_back 与 shore_stones_left_loose 都成立。"
+}

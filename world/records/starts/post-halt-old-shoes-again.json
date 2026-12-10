@@ -1,0 +1,143 @@
+{
+ "seed": 1,
+ "actions": [
+  {
+   "choice": "go:loc:liudu_shallow"
+  },
+  {
+   "choice": "open:loc:liudu_shallow"
+  },
+  {
+   "choice": "sound_the_ford"
+  },
+  {
+   "choice": "wade",
+   "outcome": "success"
+  },
+  {
+   "choice": "go:loc:road_north"
+  },
+  {
+   "choice": "go:loc:caravan_camp"
+  },
+  {
+   "choice": "go:loc:stone_bridge"
+  },
+  {
+   "choice": "go:loc:post_halt"
+  },
+  {
+   "choice": "open:char:courier"
+  },
+  {
+   "choice": "look_courier"
+  },
+  {
+   "choice": "ask_where"
+  },
+  {
+   "choice": "ask_horse"
+  },
+  {
+   "choice": "wrap_feet"
+  },
+  {
+   "choice": "back"
+  },
+  {
+   "choice": "open:item:relay_book"
+  },
+  {
+   "choice": "open_book"
+  },
+  {
+   "choice": "read_child_line"
+  },
+  {
+   "choice": "back"
+  },
+  {
+   "choice": "open:char:courier"
+  },
+  {
+   "choice": "ask_boy"
+  },
+  {
+   "choice": "give_coins"
+  },
+  {
+   "choice": "urge_wait",
+   "outcome": "success"
+  },
+  {
+   "choice": "back"
+  },
+  {
+   "choice": "open:loc:post_halt"
+  },
+  {
+   "choice": "sit_by_the_trough"
+  },
+  {
+   "choice": "sit_by_the_trough"
+  },
+  {
+   "choice": "sit_by_the_trough"
+  },
+  {
+   "choice": "sit_by_the_trough"
+  },
+  {
+   "choice": "sit_by_the_trough"
+  },
+  {
+   "choice": "sit_by_the_trough"
+  },
+  {
+   "choice": "sit_by_the_trough"
+  },
+  {
+   "choice": "sit_by_the_trough"
+  },
+  {
+   "choice": "sit_by_the_trough"
+  },
+  {
+   "choice": "sit_by_the_trough"
+  },
+  {
+   "choice": "sit_by_the_trough"
+  },
+  {
+   "choice": "sit_by_the_trough"
+  },
+  {
+   "choice": "sit_by_the_trough"
+  },
+  {
+   "choice": "sit_by_the_trough"
+  },
+  {
+   "choice": "back"
+  },
+  {
+   "choice": "open:char:courier"
+  },
+  {
+   "choice": "send_on_with_shoes"
+  },
+  {
+   "choice": "open:item:old_shoes_left"
+  },
+  {
+   "choice": "look_old_shoes_left"
+  },
+  {
+   "choice": "look_old_shoes_again"
+  }
+ ],
+ "author": "a8",
+ "name": "驿亭：给了铜板、让他穿新鞋走了之后，回去再看槽底那双旧鞋",
+ "why": "前缀型（不是收场）：玩家给卡尔一枚铜板，劝他等到晌午，孩子把鞋送到，让他穿着新鞋走；他的旧鞋连同鞋帮里那枚铜板留在槽底。玩家回去看那双旧鞋——第一次看到补丁和鞋帮里鼓起的那块硬东西；看过之后，「再看一眼」由天气分两版（a1 报的空门：这个 menu 原来只有一项，看过就只剩取消）。这一条走的是雨天那版，看到雨落在鞋面上、补丁线更亮。它证的是「一个只读的根入口不该看过一次就变成空门」——而兜底那两版都不写 fact，所以用不尽。",
+ "expect": "玩家给了铜板、让他穿新鞋走，回去看槽底那双旧鞋——第一次看到补丁和鞋帮里的硬东西，看第二眼还能看到东西。"
+}

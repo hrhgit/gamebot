@@ -10,7 +10,6 @@ const PORT = 5427
 const home = resolve(process.env.DSH_HOME ?? resolve(homedir(), '.dsh'))
 const profile = resolve(home, 'profiles', PROFILE)
 const workDir = resolve(projectRoot, '..', 'world')
-const teamDir = resolve(projectRoot, '..', 'team')
 
 if (!existsSync(resolve(projectRoot, 'lib', 'index.js'))) throw new Error('The plugin is not built yet: run "pnpm build" first.')
 
@@ -81,7 +80,6 @@ if (content === '' || content === '[]') {
     '- id: dsh-gamebot-growth',
     '  config:',
     `    workDir: ${JSON.stringify(workDir)}`,
-    `    teamDir: ${JSON.stringify(teamDir)}`,
     '    autoStart: true',
     '- id: webserver',
     '  config:',
@@ -94,6 +92,10 @@ if (content === '' || content === '[]') {
     : 'No profile with the "magpie" provider was found; add the provider to the gamebot profile before starting.')
 } else if (!current.includes('id: dsh-gamebot-growth')) {
   throw new Error(`The profile already has other settings; add the dsh-gamebot-growth entry by hand: ${patchPath}`)
+} else {
+  // Remove only the obsolete state path in this plugin's profile entry.
+  const updated = current.replace(/(^- id: dsh-gamebot-growth[ \t]*\r?\n(?:[ \t][^\r\n]*\r?\n)*)^    teamDir:[^\r\n]*(?:\r?\n|$)/m, '$1')
+  if (updated !== current) writeFileSync(patchPath, updated)
 }
 await runDsh(['--profile', PROFILE, '--dump-config'], { quiet: true })
 console.log(`Profile ready: ${profile}\nWorking directory: ${workDir}\nWeb UI: http://127.0.0.1:${PORT}`)

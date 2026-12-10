@@ -1,0 +1,145 @@
+{
+  "id": "queen-now-she-knows",
+  "author": "a1",
+  "name": "读了那张纸，又把它告诉了那个说「别告诉我」的人",
+  "why": "证明 menu:coat 的 tell_her_what_it_says 能走通：她说「我说过」「看完了别告诉我」；又说「可你已经告诉我了」，转过身去背对着你站了一会儿、和你进来时一模一样；然后说「现在我知道了」「所以现在我得做点什么了」。这一项从没有起点走过，而它把前面那句「打开了就得知道，知道了就得做点什么」收了尾——那时候是假设，而现在是事实。本起点接在 queen-knew-it-was-there 的 44 步之后（完整动作仍写齐）。",
+  "seed": 1,
+  "expect": "位置 loc:king_room；正文里有「我说过」「看完了别告诉我」「可你已经告诉我了」「和你进来时一模一样」「所以现在我得做点什么了」。",
+  "actions": [
+    {
+      "choice": "go:loc:liudu_ferry"
+    },
+    {
+      "choice": "open:char:grimm"
+    },
+    {
+      "choice": "coin"
+    },
+    {
+      "choice": "talk"
+    },
+    {
+      "choice": "ask_price"
+    },
+    {
+      "choice": "back"
+    },
+    {
+      "choice": "back"
+    },
+    {
+      "choice": "go:loc:liudu_forge"
+    },
+    {
+      "choice": "open:char:alma"
+    },
+    {
+      "choice": "ask_son"
+    },
+    {
+      "choice": "promise_son"
+    },
+    {
+      "choice": "back"
+    },
+    {
+      "choice": "go:loc:liudu_ferry"
+    },
+    {
+      "choice": "open:char:grimm"
+    },
+    {
+      "choice": "hoop"
+    },
+    {
+      "choice": "cross"
+    },
+    {
+      "choice": "go:loc:road_north"
+    },
+    {
+      "choice": "go:loc:caravan_camp"
+    },
+    {
+      "choice": "go:loc:stone_bridge"
+    },
+    {
+      "choice": "go:loc:silver_gate"
+    },
+    {
+      "choice": "go:loc:herb_market"
+    },
+    {
+      "choice": "open:char:cassian"
+    },
+    {
+      "choice": "ask_old_ledger"
+    },
+    {
+      "choice": "back"
+    },
+    {
+      "choice": "go:loc:silver_gate"
+    },
+    {
+      "choice": "go:loc:castle_gate"
+    },
+    {
+      "choice": "open:char:luoen"
+    },
+    {
+      "choice": "tell_alma_promise"
+    },
+    {
+      "choice": "go:loc:king_room"
+    },
+    {
+      "choice": "open:loc:king_room"
+    },
+    {
+      "choice": "look_king"
+    },
+    {
+      "choice": "back"
+    },
+    {
+      "choice": "open:char:queen"
+    },
+    {
+      "choice": "look_queen"
+    },
+    {
+      "choice": "ask_wait"
+    },
+    {
+      "choice": "tell_healer"
+    },
+    {
+      "choice": "ask_what_she_wants"
+    },
+    {
+      "choice": "ask_night"
+    },
+    {
+      "choice": "ask_coat"
+    },
+    {
+      "choice": "back"
+    },
+    {
+      "choice": "open:char:queen"
+    },
+    {
+      "choice": "coat_note"
+    },
+    {
+      "choice": "open_coat"
+    },
+    {
+      "choice": "read_note"
+    },
+    {
+      "choice": "tell_her_what_it_says"
+    }
+  ]
+}

@@ -1,0 +1,177 @@
+{
+  "name": "清槽之后蓟看见他手空着（那只手套的回响）",
+  "why": "【回声型】不到收场。证的是「笼子空了」这件事的第二处回响：玩家帮贝恩把那一格草撤了（`stall_cleared`），而蓟从他门口过时看见他的手空了。她自己说「他戴那只手套戴了十一年。头一回不戴，我看着不习惯——手太小了」，并提到「上回有人从这儿过、手是空的，是他爹出殡那天」。她站的位置（灶前）让她看得见这件事。",
+  "author": "a6",
+  "seed": 1,
+  "actions": [
+    {
+      "choice": "go:loc:liudu_ferry"
+    },
+    {
+      "choice": "open:char:grimm"
+    },
+    {
+      "choice": "coin"
+    },
+    {
+      "choice": "talk"
+    },
+    {
+      "choice": "ask_price"
+    },
+    {
+      "choice": "back"
+    },
+    {
+      "choice": "back"
+    },
+    {
+      "choice": "go:loc:liudu_forge"
+    },
+    {
+      "choice": "open:char:alma"
+    },
+    {
+      "choice": "ask_son"
+    },
+    {
+      "choice": "promise_son"
+    },
+    {
+      "choice": "back"
+    },
+    {
+      "choice": "go:loc:liudu_ferry"
+    },
+    {
+      "choice": "open:char:grimm"
+    },
+    {
+      "choice": "hoop"
+    },
+    {
+      "choice": "cross"
+    },
+    {
+      "choice": "go:loc:road_north"
+    },
+    {
+      "choice": "go:loc:caravan_camp"
+    },
+    {
+      "choice": "go:loc:stone_bridge"
+    },
+    {
+      "choice": "go:loc:silver_gate"
+    },
+    {
+      "choice": "go:loc:herb_market"
+    },
+    {
+      "choice": "go:loc:silver_gate"
+    },
+    {
+      "choice": "go:loc:castle_gate"
+    },
+    {
+      "choice": "go:loc:castle_backyard"
+    },
+    {
+      "choice": "open:loc:castle_backyard"
+    },
+    {
+      "choice": "wait_until_empty"
+    },
+    {
+      "choice": "back"
+    },
+    {
+      "choice": "go:loc:castle_kitchen"
+    },
+    {
+      "choice": "go:loc:castle_watch"
+    },
+    {
+      "choice": "open:item:watch_book"
+    },
+    {
+      "choice": "read_book"
+    },
+    {
+      "choice": "back"
+    },
+    {
+      "choice": "open:char:wei_qi"
+    },
+    {
+      "choice": "ask_who_is_that_name"
+    },
+    {
+      "choice": "press_the_name"
+    },
+    {
+      "choice": "ask_the_purse"
+    },
+    {
+      "choice": "back"
+    },
+    {
+      "choice": "go:loc:castle_stable"
+    },
+    {
+      "choice": "open:char:bei_en"
+    },
+    {
+      "choice": "ask_the_trip"
+    },
+    {
+      "choice": "back"
+    },
+    {
+      "choice": "go:loc:castle_kitchen"
+    },
+    {
+      "choice": "open:char:ji"
+    },
+    {
+      "choice": "back"
+    },
+    {
+      "choice": "go:loc:castle_stable"
+    },
+    {
+      "choice": "open:loc:castle_stable"
+    },
+    {
+      "choice": "look_empty_stall"
+    },
+    {
+      "choice": "back"
+    },
+    {
+      "choice": "open:char:bei_en"
+    },
+    {
+      "choice": "ask_the_empty_stall"
+    },
+    {
+      "choice": "back"
+    },
+    {
+      "choice": "open:char:bei_en"
+    },
+    {
+      "choice": "clear_the_hay"
+    },
+    {
+      "choice": "back"
+    },
+    {
+      "choice": "go:char:ji"
+    },
+    {
+      "choice": "open:char:ji"
+    }
+  ],
+  "expect": "走到蓟那一屏，玩家已经帮贝恩撤了草，于是她那句「他从这儿过的时候，那双手空着」在。"
+}

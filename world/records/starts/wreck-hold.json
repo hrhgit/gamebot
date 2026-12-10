@@ -1,0 +1,27 @@
+{
+  "name": "沉船的舱口：一只铜舀子还在舱底",
+  "why": "【入口型】这条证的是：走到舱底水里摸到那只铜舀子（wreck_bailer_found、名字已学），「带上岸」与「放回水里」两档真的并排出现——它是 wreck-taken、wreck-left 的公共前缀，不单独证明什么。",
+  "author": "a12",
+  "seed": 1,
+  "actions": [
+    {
+      "choice": "go:loc:marsh_edge"
+    },
+    {
+      "choice": "go:loc:wreck"
+    },
+    {
+      "choice": "open:item:wreck_hold"
+    },
+    {
+      "choice": "look_hold"
+    },
+    {
+      "choice": "climb_in"
+    },
+    {
+      "choice": "kneel_in_water"
+    }
+  ],
+  "expect": "玩家站在舱里的水里，手里刚从舱底摸出一只铜舀子（还没决定带走还是放回去）；wreck_inside、wreck_bailer_found 成立，水声一下一下。"
+}

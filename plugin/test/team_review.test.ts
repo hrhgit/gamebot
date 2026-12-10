@@ -11,6 +11,7 @@ import { test, type TestContext } from 'node:test'
 import type { IncomingMessage, ServerResponse } from 'node:http'
 import { setTimeout as sleep } from 'node:timers/promises'
 import { REVIEW_CANCELLED } from '../src/review/types.ts'
+import { RunnerHealth } from '../src/review/runner_health.ts'
 import { Config } from '../src/dsh/plugin.ts'
 import { registerHttp, type WebServerLike } from '../src/dsh/http.ts'
 import { DEFAULT_TEAM_OPTIONS, Team } from '../src/team/index.ts'
@@ -73,8 +74,7 @@ class Host implements TeamHost {
 function fixture(t: TestContext, overrides: Partial<TeamOptions> = {}, enforceSample = false) {
   const dir = mkdtempSync(join(tmpdir(), 'gamebot-review-'))
   const options: TeamOptions = {
-    ...DEFAULT_TEAM_OPTIONS, dir: join(dir, 'state'), workDir: join(dir, 'world'),
-    reviewEveryBranches: 0, ...overrides,
+    ...DEFAULT_TEAM_OPTIONS, dir: join(dir, 'state'), workDir: join(dir, 'world'), ...overrides,
   }
   let active: Team | undefined
   let count: number | null = 100
@@ -127,6 +127,40 @@ async function until(predicate: () => boolean) {
   assert.ok(predicate(), 'the expected state was reached')
 }
 
+test('paused branch review records only the selected branch without waking authors', async t => {
+  const f = fixture(t, { initialAgents: 1 })
+  const { team, host } = f.start()
+  await team.start()
+  const original = { ...submission, blockId: 'branch:dock' }
+  assert.equal(team.submitBranch('a1', original, signal()), BRANCH_TEXT.submitted('b1'))
+  await waitForBranchReview(team, 'b1')
+  team.stop()
+  await until(() => !team.reviewingWhilePaused)
+  const retained = structuredClone(branch(team, 'b1'))
+  const deliveries = host.delivered.length
+  const pending = Promise.withResolvers<void>()
+  host.review = async request => {
+    assert.equal(request.author, 'a1')
+    assert.match(request.tell?.('a1', '请起床') ?? '', /生成组已暂停/)
+    await pending.promise
+    finish(request)
+  }
+  const draft = { author: 'a1', submission: { ...original, title: '柜台第二屏' } }
+  const queued = team.reviewBranchWhilePaused('b3', draft)
+  assert.equal(queued.accepted, true, queued.result)
+  assert.equal(team.reviewBranchWhilePaused('b1').accepted, false)
+  await team.start()
+  assert.equal(team.isRunning, false)
+  pending.resolve()
+  await waitForBranchReview(team, 'b3')
+  assert.deepEqual(host.requests.map(request => request.sessionTitle.split(' ')[0]), ['b1', 'b3'])
+  assert.deepEqual(branch(team, 'b1'), retained)
+  assert.equal(branch(team, 'b3').conclusion, 'passed')
+  assert.equal(f.saved().running, false)
+  assert.equal(f.saved().nextBranch, 4)
+  assert.equal(host.delivered.length, deliveries)
+})
+
 test('resume rejects a verdict from an unverified submission version and retries a failed preflight without counting it', async t => {
   const f = fixture(t)
   const { team, host } = f.start()
@@ -151,6 +185,10 @@ test('resume rejects a verdict from an unverified submission version and retries
   assert.equal(branch(team, 'b1').conclusion, 'unavailable')
   assert.equal(branch(team, 'b1').attempts, 0)
   assert.deepEqual(host.requests.map(row => row.sessionTitle.split(' ')[0]), ['b1', 'b1', 'b2'])
+  assert.match(await team.branchResultFor('a1', 'b1', signal()), /验收未完成[\s\S]*接口超时/)
+  const restored = f.start()
+  await restored.team.start()
+  assert.match(await restored.team.branchResultFor('a1', 'b1', signal()), /基础设施.*接口超时/)
   assert.ok(!host.heard('a1').some(text => /支线 b1.*验收未完成|接口超时/.test(text)))
 })
 
@@ -165,7 +203,8 @@ test('a world content error notifies the author and maintainer without counting,
   assert.deepEqual(branch(team, 'b1').history, [])
   assert.equal(host.requests.length, 1)
   const notice = '【系统】支线 b1 的世界内容有错，验收未开始、未计数。改好后用 team_submit_branch 按原编号重交。\nmove 缺少去向 to'
-  await until(() => host.heard('a1').includes(notice) && host.heard('maintainer').includes(notice))
+  assert.match(await team.branchResultFor('a1', 'b1', signal()), /move 缺少去向 to/)
+  assert.ok(!host.heard('a1').includes(notice))
   host.review = async request => { finish(request) }
   await submitAndReview(team, 'a1', 'b1', { ...submission, branchId: 'b1' })
   assert.equal(branch(team, 'b1').conclusion, 'passed')
@@ -265,54 +304,6 @@ test('team stagnation admits a new peer even though the existing member remains 
   assert.equal(team.roster().length, 2)
 })
 
-test('new inventory IDs reset the wake streak, while prose and a check do not', async t => {
-  const f = fixture(t, { initialAgents: 1, maxAwake: 3, nudgeSeconds: 3600 })
-  const { team, host } = f.start()
-  let inventory = [{ id: 'option:dock/ask', owner: 'a1' }]
-  host.productionAudit = async () => ({ inventory, branches: [] })
-  await team.start()
-  await submitAndReview(team, 'a1')
-  await until(() => f.saved().growth.seen?.includes('option:dock/ask'))
-  const file = join(f.options.workDir, 'dock.txt')
-  writeFileSync(file, 'text only')
-  team.onEvent('session-a1', { seq: 1, type: 'tool/call', data: { name: 'team_check' } })
-  await programWake(team, 'a1')
-  await until(() => f.saved().growth.emptyWakes.a1 === 1)
-  inventory = [...inventory, { id: 'events:return', owner: 'a1' }]
-  writeFileSync(file, 'published event')
-  await programWake(team, 'a1')
-  await until(() => f.saved().growth.seen.includes('events:return'))
-  assert.equal(f.saved().growth.emptyWakes.a1, 0)
-  assert.equal(member(team, 'a1').sleeping, false)
-})
-
-test('a newcomer breaking an approved closure is asked to repair it and the branch owner is told', async t => {
-  const f = fixture(t, { initialAgents: 1, maxAwake: 3, newcomerStallMinutes: 1 })
-  const { team, host } = f.start()
-  let broken = false
-  let closures: string[] | undefined
-  const evidence = { entry: { seed: 1, actions: [] }, proof: { seed: 1, actions: [{ choice: 'cross' }] }, closures: ['landed'] }
-  host.productionAudit = async (branches, _signal, _snapshot, mode) => {
-    if (mode === 'replay') closures = branches[0]?.evidence?.closures
-    return { inventory: [], branches: branches.map(row => ({ id: row.id, ...(mode === 'capture' ? { evidence } :
-      broken ? { error: '实走记录到不了收场' } : { closures: ['landed'] }) })) }
-  }
-  await team.start()
-  await submitAndReview(team, 'a1', 'b1', { ...submission, proofId: 'dock-proof', blockId: 'branch:dock' })
-  await until(() => f.saved().branches[0].approvedReplay?.closures.includes('landed') && team.status().awake === 1)
-  await team.checkLimits(f.saved().growth.lastProductAt + 61_000)
-  await until(() => member(team, 'a2') !== undefined)
-  team.onEvent('session-a2', { seq: 1, type: 'tool/call', data: { name: 'edit', arguments: { file_path: 'engine.mjs' } } })
-  writeFileSync(join(f.options.workDir, 'engine.mjs'), 'broken')
-  broken = true
-  await team.checkLimits()
-  await until(() => ['a1', 'a2'].every(id => host.heard(id).some(text => /重放回归.*a2 先修/.test(text))))
-  assert.deepEqual(closures, ['landed'])
-  assert.equal(branch(team, 'b1').conclusion, 'passed')
-  assert.equal(branch(team, 'b1').pendingIssues?.at(-1)?.pendingId, 'b1:replay-regression')
-  assert.match(f.branches(), /实走记录到不了收场/)
-})
-
 test('member disagreement appends a ruling and consolidation without replacing human precedent edits', async t => {
   const f = fixture(t, { initialAgents: 2, maxAwake: 3, precedentLimit: 1 })
   const { team, host } = f.start()
@@ -333,7 +324,7 @@ test('member disagreement appends a ruling and consolidation without replacing h
   assert.match(team.dispute('a1', { action: 'open', to: 'A2', topic: '渡口', text: '换渡口位置' }), /d1/)
   assert.match(team.dispute('a2', { action: 'reply', id: 'd1', text: '保留旧入口' }), /已记录/)
   assert.match(team.dispute('a1', { action: 'rule', id: 'd1', text: '换渡口位置' }), /d1 已排入/)
-  await until(() => ['a1', 'a2'].every(id => host.heard(id).some(text => /d1 裁定.*保留旧入口/.test(text))))
+  await until(() => f.saved().memberDisputes?.[0]?.state === 'closed')
   const record = readFileSync(path, 'utf8')
   assert.ok(record.startsWith(human))
   assert.match(record, /## P-d1 · \d{4}-\d{2}-\d{2} · 成员争执 d1/)
@@ -387,12 +378,12 @@ test('dispute notification answers team_wait and restart reconciles a delivered 
   writeFileSync(join(f.options.dir, 'state.json'), JSON.stringify(saved))
   const second = f.start()
   await second.team.start()
-  await until(() => second.host.heard('a2').some(text => text.includes('上次叫醒')))
+  await until(() => second.host.heard('a2').some(text => text.includes('你停下来有一会儿了')))
   assert.equal(member(second.team, 'a2').awake, true)
   assert.ok(f.saved().wakingAuthors.includes('a2'))
 })
 
-test('answered disputes arbitrate automatically, keep accounts on errors, and require both confirmations after edits', async t => {
+test('answered disputes require manual arbitration, keep accounts on errors, and explain why both must confirm', async t => {
   const f = fixture(t, { initialAgents: 2, maxAwake: 3, memberDisputeMinutes: 1 })
   const { team, host } = f.start()
   await team.start()
@@ -409,15 +400,43 @@ test('answered disputes arbitrate automatically, keep accounts on errors, and re
   team.dispute('a1', { action: 'open', topic: 'bridge', to: 'a2', text: '改桥' })
   team.dispute('a2', { action: 'reply', id: 'd1', text: '保留桥' })
   await team.checkLimits(Date.now() + 61_000)
-  await until(() => !!f.saved().memberDisputes[0].retryAt && team.status().awake === 2)
+  assert.equal(runs, 0)
+  assert.match(team.dispute('a1', { action: 'status', id: 'd1' }), /team_dispute rule/)
+  team.dispute('a1', { action: 'rule', id: 'd1', text: '改桥' })
+  await until(() => f.saved().memberDisputes[0].result?.includes('未完成') && team.status().awake === 2)
   assert.deepEqual(f.saved().memberDisputes[0].positions, { a1: '改桥', a2: '保留桥' })
   team.dispute('a1', { action: 'rule', id: 'd1', text: '改桥' })
   await until(() => f.saved().memberDisputes[0].state === 'confirm' && team.status().awake === 2)
-  team.dispute('a1', { action: 'reply', id: 'd1', text: '仍需裁定' })
+  for (const memberId of ['a1', 'a2']) assert.match(team.dispute(memberId, { action: 'status', id: 'd1' }), /旧结果未生效.*双方各用 team_dispute rule/)
+  team.dispute('a1', { action: 'rule', id: 'd1', text: '仍需裁定' })
   assert.equal(f.saved().memberDisputes[0].state, 'confirm')
-  team.dispute('a2', { action: 'reply', id: 'd1', text: '仍需裁定' })
+  team.dispute('a2', { action: 'rule', id: 'd1', text: '仍需裁定' })
   await until(() => f.saved().memberDisputes[0].state === 'closed')
   assert.equal(runs, 3)
+})
+
+test('an old arbitration queue without a request does not start on restart', async t => {
+  const f = fixture(t, { initialAgents: 2 })
+  const first = f.start()
+  await first.team.start()
+  await submitAndReview(first.team, 'a1')
+  first.team.dispose()
+  const saved = f.saved()
+  saved.memberDisputes = [{ id: 'd1', from: 'a1', to: 'a2', topic: 'bridge', state: 'queued', positions: { a1: '改', a2: '保留' } }]
+  writeFileSync(join(f.options.dir, 'state.json'), JSON.stringify(saved))
+  const host = new Host()
+  let runs = 0
+  host.arbitrateBranch = async request => {
+    runs++
+    finish(request, { ...pass, ruling: 'pass' })
+  }
+  const { team } = f.start(undefined, host)
+  await team.start()
+  await team.checkLimits()
+  assert.equal(runs, 0)
+  assert.match(team.dispute('a2', { action: 'status', id: 'd1' }), /旧裁定队列已暂停/)
+  assert.match(team.dispute('a2', { action: 'rule', id: 'd1', text: '仍保留' }), /已排入/)
+  await until(() => runs === 1)
 })
 
 test('newcomer demand coalesces, respects cooldown and the lifetime limit, and excludes work waiting on review', async t => {
@@ -466,7 +485,8 @@ test('precedent append failure leaves the ruling settled and retries the append 
   }
   team.dispute('a1', { action: 'open', topic: 'bridge', to: 'a2', text: '改桥' })
   team.dispute('a2', { action: 'rule', id: 'd1', text: '保留原样' })
-  await until(() => f.saved().memberDisputes[0].state === 'closed' && host.heard('a1').some(text => text.includes('裁定仍然生效')))
+  await until(() => f.saved().memberDisputes[0].state === 'closed' )
+  assert.match(team.dispute('a1', { action: 'status', id: 'd1' }), /裁定仍然生效/)
   assert.equal(f.saved().precedentOutbox.length, 1)
   writeFileSync(meta, '{"entries":{}}')
   await team.checkLimits()
@@ -494,7 +514,7 @@ test('an older passed branch without frozen proof is marked and tells its author
   const first = f.start()
   await first.team.start()
   await submitAndReview(first.team, 'a1')
-  await until(() => first.host.heard('a1').some(text => /未纳入巡检.*补登记/.test(text)))
+  assert.match(await first.team.replayForMember('a1', signal()), /不可用|缺少/)
   assert.equal(branch(first.team, 'b1').replayCheck, '未纳入巡检')
   await until(() => f.saved().outbox.length === 0)
   const second = f.start()
@@ -532,34 +552,158 @@ test('queued member arbitration gets a turn beside a continuing branch queue', a
   assert.ok(launched.indexOf('d1') < launched.indexOf('b3'))
 })
 
-test('unclear attribution pauses individual wake counting even when history replay fails', async t => {
-  const f = fixture(t, { initialAgents: 1, nudgeSeconds: 3600 })
-  const { team, host } = f.start()
-  let inventory: Array<{ id: string; key: string; owner?: string }> = [{ id: 'option:dock/ask', key: 'same', owner: 'a1' }]
-  let replayed = 0
-  host.productionAudit = async (branches, _signal, _snapshot, mode) => {
-    if (mode === 'replay') { replayed++; throw new Error('整批超时') }
-    if (mode === 'capture') return { inventory: [], branches: branches.map(({ id }) => ({
-      id, evidence: { entry: { seed: 1, actions: [] }, proof: { seed: 1, actions: [{ choice: 'end' }] }, closures: ['end'] },
-    })) }
-    return { inventory, branches: [] }
+test('only manual tools run checks, scan production, replay published branches and start overall review', async t => {
+  const f = fixture(t, { initialAgents: 1 })
+  let rounds = 0
+  const { team, host } = f.start(async () => { rounds++; return outcome }, new Host(), true)
+  const modes: string[] = []
+  host.productionAudit = async (branches, _signal, mode) => {
+    modes.push(mode ?? 'inventory')
+    return { inventory: [{ id: 'option:dock/ask' }], branches: branches.map(({ id }) => ({ id, error: '渡口断了' })) }
+  }
+  host.review = async request => {
+    writeFileSync(join(request.dir, 'review.json'), JSON.stringify({ approvedReplay: {
+      entry: { seed: 1, actions: [] }, proof: { seed: 1, actions: [{ choice: 'end' }] }, closures: ['end'],
+    } }))
+    finish(request)
   }
   await team.start()
-  await submitAndReview(team, 'a1', 'b1', { ...submission, proofId: 'proof', blockId: 'branch:dock' })
-  await until(() => f.saved().growth.seen?.includes('semantic:same') && replayed > 0)
-  const file = join(f.options.workDir, 'layout.txt')
-  const previous = f.saved().growth.lastProductAt
-  inventory = [{ id: 'option:other/renamed', key: 'same' }]
-  writeFileSync(file, '重排')
-  await programWake(team, 'a1')
-  await until(() => f.saved().growth.emptyWakes.a1 === 1)
-  assert.equal(f.saved().growth.lastProductAt, previous)
-  inventory.push({ id: 'events:new', key: 'actual addition' })
-  writeFileSync(file, '新事件')
-  await programWake(team, 'a1')
-  await until(() => f.saved().growth.seen.includes('events:new'))
-  assert.equal(f.saved().growth.emptyWakes.a1, 1)
-  assert.ok(f.saved().growth.lastProductAt >= previous)
+  await submitAndReview(team, 'a1')
+  await team.checkLimits()
+  assert.deepEqual(f.checkModes, [])
+  assert.deepEqual(modes, [])
+  assert.equal(rounds, 0)
+  const previousMessages = host.heard('a1').slice()
+  await team.checkForMember('a1', signal())
+  assert.deepEqual(f.checkModes, ['full'])
+  assert.deepEqual(modes, ['inventory'])
+  assert.match(await team.replayForMember('a1', signal()), /b1.*渡口断了/)
+  assert.deepEqual(modes, ['inventory', 'replay'])
+  await team.reviewForMember('a1', signal())
+  assert.equal(rounds, 1)
+  assert.deepEqual(host.heard('a1'), previousMessages)
+  assert.equal(branch(team, 'b1').pendingIssues, undefined)
+})
+
+test('overall review results survive cancellation, a later owner, and restart', async t => {
+  const f = fixture(t, { initialAgents: 2 })
+  const release = Promise.withResolvers<void>()
+  t.after(() => release.resolve())
+  const entered = Promise.withResolvers<AbortSignal>()
+  const run: ReviewRunner = async request => {
+    if (request.round === 1) {
+      entered.resolve(request.signal)
+      await release.promise
+    }
+    return { ...outcome, deliveries: { team: '第 ' + request.round + ' 轮结果' } }
+  }
+  const { team, host } = f.start(run)
+  await team.start()
+  const messages = host.delivered.slice()
+  const waiter = new AbortController()
+  const waiting = team.reviewForMember('a1', waiter.signal)
+  const workSignal = await entered.promise
+  waiter.abort('run_code settled')
+  assert.match(await waiting, /team_task_result.*"review"/)
+  assert.equal(workSignal.aborted, false)
+  assert.match(await team.reviewForMember('a2', t.signal), /另一位/)
+  assert.match(await team.taskResultFor('a2', 'review', t.signal), /还没有/)
+  const resumed = team.taskResultFor('a1', 'review', t.signal)
+  release.resolve()
+  assert.match(await resumed, /第 1 轮结果/)
+  assert.match(await team.reviewForMember('a2', t.signal), /第 2 轮结果/)
+  assert.deepEqual(host.delivered, messages)
+  const restarted = f.start(run)
+  await restarted.team.start()
+  assert.match(await restarted.team.taskResultFor('a1', 'review', t.signal), /第 1 轮结果/)
+  assert.match(await restarted.team.taskResultFor('a2', 'review', t.signal), /第 2 轮结果/)
+})
+
+test('a canceled replay waiter leaves one replay running and its result is recoverable on restart', async t => {
+  const f = fixture(t, { initialAgents: 2 })
+  const { team, host } = f.start()
+  const entered = Promise.withResolvers<AbortSignal>()
+  const release = Promise.withResolvers<void>()
+  t.after(() => release.resolve())
+  let replays = 0
+  host.productionAudit = async (branches, workSignal) => {
+    replays++
+    entered.resolve(workSignal)
+    await release.promise
+    return { inventory: [], branches: branches.map(row => ({ id: row.id, closures: ['渡河'] })) }
+  }
+  host.review = async request => {
+    writeFileSync(join(request.dir, 'review.json'), JSON.stringify({ approvedReplay: {
+      entry: { seed: 1, actions: [] }, proof: { seed: 1, actions: [{ choice: 'cross' }] }, closures: ['crossed'],
+    } }))
+    finish(request)
+  }
+  await team.start()
+  await submitAndReview(team, 'a1')
+  const messages = host.delivered.slice()
+  const waiter = new AbortController()
+  const waiting = team.replayForMember('a1', waiter.signal)
+  const workSignal = await entered.promise
+  waiter.abort('run_code settled')
+  assert.match(await waiting, /team_task_result.*"replay"/)
+  assert.equal(workSignal.aborted, false)
+  assert.match(await team.taskResultFor('a2', 'replay', t.signal), /还没有/)
+  const resumed = team.replayForMember('a1', t.signal)
+  release.resolve()
+  assert.match(await resumed, /b1.*重放通过.*渡河/)
+  assert.deepEqual(host.delivered, messages)
+  const restarted = f.start()
+  await restarted.team.start()
+  assert.match(await restarted.team.taskResultFor('a1', 'replay', t.signal), /b1.*重放通过.*渡河/)
+  assert.match(await restarted.team.taskResultFor('a2', 'replay', t.signal), /还没有/)
+  assert.equal(replays, 1)
+})
+
+test('branch submit waits without an idle wake, reconnects after stop, and returns related findings', async t => {
+  const f = fixture(t, { initialAgents: 1, maxAwake: 2, nudgeSeconds: 3600 })
+  const first = f.start()
+  await first.team.start()
+  await submitAndReview(first.team, 'a1', 'b1', { ...submission, blockId: 'branch:other' })
+  first.host.review = async request => { await hold(request.signal).catch(() => {}) }
+  const entered = first.team.submitBranchAndWait('a1', { ...submission, title: '新线' }, signal())
+  await until(() => first.host.requests.length === 2)
+  let settled = false
+  void entered.then(() => { settled = true })
+  const sent = first.host.heard('a1').length
+  await programWake(first.team, 'a1')
+  assert.equal(settled, false)
+  assert.equal(first.host.heard('a1').length, sent)
+  first.team.stop()
+  assert.match(await entered, /b2.*等待已中断/)
+  await until(() => first.team.status().queue.every(row => !row.active))
+  const second = f.start()
+  second.host.review = async request => finish(request, { ...pass, issues: [
+    { id: 's1', kind: 'hard', required: false, blockId: 'branch:other', pending: true, text: '缺出口' },
+  ] })
+  await second.team.start()
+  assert.match(await second.team.branchResultFor('a1', 'b2', signal()), /第 1 次.*通过[\s\S]*b1 · 缺出口/)
+  assert.equal(second.host.requests[0]?.attempt, 1)
+  assert.ok(!second.host.heard('a1').some(text => text.includes('缺出口')))
+})
+
+test('two submissions from one author both wait and retain idle protection until the last result', async t => {
+  const { team, host } = fixture(t, { initialAgents: 1, maxAwake: 3, nudgeSeconds: 3600 }).start()
+  const release = Promise.withResolvers<void>()
+  host.review = async request => {
+    if (request.sessionTitle.startsWith('b2')) await release.promise
+    finish(request)
+  }
+  await team.start()
+  const first = team.submitBranchAndWait('a1', submission, t.signal)
+  const second = team.submitBranchAndWait('a1', { ...submission, title: '另一个故事' }, t.signal)
+  try {
+    assert.match(await first, /b1.*第 1 次试玩通过/)
+    await until(() => host.requests.length === 2)
+    const messages = host.heard('a1').length
+    await programWake(team, 'a1')
+    assert.equal(host.heard('a1').length, messages)
+  } finally { release.resolve() }
+  assert.match(await second, /b2.*第 1 次试玩通过/)
 })
 
 async function submitAndReview(team: Team, author: string, id = 'b1', input: BranchSubmission & { title: string; branchId?: string } = submission) {
@@ -605,7 +749,6 @@ test('branch reviewer configuration is optional and supports a provider, model a
   const base = { workDir: 'E:/fixture/world', teamDir: 'E:/fixture/team' }
   const defaults = Config(base)
   assert.equal(defaults.branchReviewer, undefined)
-  assert.equal(defaults.reviewEveryBranches, 5)
   assert.deepEqual(defaults.maintainer, { provider: 'magpie-responses', model: 'codex/gpt-6.2-sol', effort: 'high' })
   assert.deepEqual([
     defaults.reviewParallel, defaults.reviewMaxPlayers, defaults.reviewMaxHours,
@@ -715,99 +858,6 @@ test('idle compaction backs off after failure and defers a direct message until 
   await until(() => host.heard('a1').some(text => text.includes(message)))
 })
 
-test('the sample passes first; five new accepted ids trigger the next round after restart', async t => {
-  const f = fixture(t, { reviewEveryBranches: DEFAULT_TEAM_OPTIONS.reviewEveryBranches })
-  const requests: ReviewRequest[] = []
-  const run: ReviewRunner = async input => { requests.push(input); return outcome }
-  const { team, host } = f.start(run, undefined, true)
-  await team.start()
-  f.counts(1600)
-  await team.checkNow()
-  assert.equal(team.status().reviewBranchesLeft, 1)
-  assert.equal(requests.length, 0)
-
-  // A manual round before the sample does not consume the first automatic trigger.
-  assert.equal(team.requestReview(), true)
-  await until(() => !team.status().reviewActive)
-  host.review = async request => { finish(request, fail) }
-  await submitAndReview(team, 'a1')
-  assert.equal(team.status().reviewBranchesLeft, 1)
-  assert.equal(requests.length, 1)
-  host.review = async request => { finish(request) }
-  await submitAndReview(team, 'a1', 'b1', { ...submission, branchId: 'b1' })
-  await until(() => requests.length === 2 && !team.status().reviewActive)
-  assert.equal(f.saved().review.autoReviewBase, 1)
-  assert.equal(team.status().reviewBranchesLeft, 5)
-
-  // Retrying, even after a return, does not make the same id count again.
-  host.review = async request => { finish(request, fail) }
-  await submitAndReview(team, 'a1', 'b1', { ...submission, branchId: 'b1' })
-  assert.equal(team.status().reviewBranchesLeft, 5)
-  const restarted = f.start(run)
-  await restarted.team.start()
-  assert.equal(restarted.team.status().reviewBranchesLeft, 5)
-  await submitAndReview(restarted.team, 'a1', 'b1', { ...submission, branchId: 'b1' })
-  for (let n = 2; n <= 5; n++) await submitAndReview(restarted.team, 'a1', 'b' + n)
-  assert.equal(restarted.team.status().reviewBranchesLeft, 1)
-  assert.equal(requests.length, 2)
-  await submitAndReview(restarted.team, 'a1', 'b6')
-  await until(() => requests.length === 3 && !restarted.team.status().reviewActive)
-  assert.equal(f.saved().review.autoReviewBase, 6)
-})
-
-test('the rule count stops the team at its limit without a reviewer', async t => {
-  t.mock.timers.enable({ apis: ['setInterval'] })
-  const f = fixture(t, { maxRules: 110 })
-  const { team } = f.start(undefined, undefined, true)
-  await team.start()
-  f.counts(110)
-  t.mock.timers.tick(60_000)
-  await until(() => !team.status().running)
-  assert.match(team.status().reason ?? '', /达到上限 110 条/)
-  assert.deepEqual(f.checkModes, ['rules', 'rules'])
-  assert.equal(team.status().checks, null)
-})
-
-test('without a review runner the team still accepts a branch and rejects manual review', async t => {
-  const f = fixture(t, { reviewEveryBranches: 3 })
-  const { team, host } = f.start(undefined, undefined, true)
-  await team.start()
-  await team.checkNow()
-  host.states.set('a1', 'working')
-  host.delivered.length = 0
-  await submitAndReview(team, 'a1')
-  assert.equal(team.status().reviewBranchesLeft, null)
-  assert.equal(team.requestReview(), false)
-  assert.equal(team.status().reviewActive, false)
-  assert.equal(team.status().round, 0)
-  assert.equal(team.status().log.filter(line => /review skipped/.test(line)).length, 1)
-  assert.deepEqual(host.halted, [])
-  assert.equal(host.heard('a1').filter(text => text.includes('通过')).length, 1)
-})
-
-test('legacy rule baselines are ignored and unknown rule counts do not block the sample review', async t => {
-  const f = fixture(t, { reviewEveryBranches: 10 })
-  const original = f.start()
-  await original.team.start()
-  original.team.stop()
-  original.team.dispose()
-  const saved = f.saved()
-  saved.review = { phase: 'settling', round: 0, pendingHandback: {}, ruleBase: 500 }
-  saved.review.ruleBase = 500
-  writeFileSync(join(f.options.dir, 'state.json'), JSON.stringify(saved))
-
-  f.counts(null)
-  const { team } = f.start(async () => outcome, undefined, true)
-  await team.start()
-  assert.equal(team.status().countedRules, null)
-  assert.equal(team.status().reviewBranchesLeft, 1)
-  await submitAndReview(team, 'a1')
-  await until(() => !team.status().reviewActive)
-  assert.equal(team.status().round, 1)
-  assert.equal(team.status().reviewBranchesLeft, 10)
-  assert.equal(f.saved().review.ruleBase, undefined)
-})
-
 test('an expired saved run stops before reviving or waking any member', async t => {
   const f = fixture(t, { maxHours: 1 })
   const original = f.start()
@@ -873,29 +923,6 @@ test('an in-flight invitation uses a member slot and a stopped run cannot admit 
   assert.match(await team.createPeer('a1', '写山里'), /a3 已加入/)
 })
 
-test('a member handles its own playtest report before submitting to the independent branch reviewer', async t => {
-  const f = fixture(t)
-  const release = Promise.withResolvers<void>()
-  const host = Object.assign(new Host(), { playtest: () => release.promise })
-  const { team } = f.start(undefined, host)
-  await team.start()
-  host.states.set('a1', 'working')
-  team.playtest('a1', '看看旧铃', 2)
-  try {
-    assert.match(await team.submitBranch('a1', submission, signal()), /支线还未送验/)
-    assert.equal(host.requests.length, 0)
-    await submitAndReview(team, 'a2')
-  } finally { release.resolve() }
-  await until(() => team.status().playtestsInProgress === 0)
-  const report = host.heard('a1').find(text => text.startsWith('【试玩 对你说】'))!
-  assert.match(report, /2 位玩家/)
-  assert.match(await team.submitBranch('a1', submission, signal()), /支线还未送验/)
-  team.onEvent('session-a1', { type: 'user/message', seq: 10, data: { content: report } })
-  assert.equal(await team.submitBranch('a1', submission, signal()), BRANCH_TEXT.submitted('b2'))
-  await waitForBranchReview(team, 'b2')
-  assert.equal(host.requests.length, 2)
-})
-
 test('team_submit_branch shares only the submission and reviews a filtered world snapshot', async t => {
   const f = fixture(t, { branchReviewer: { provider: 'fixture', model: 'branch-model', effort: 'low' } })
   const { team, host } = f.start()
@@ -935,15 +962,15 @@ test('a returned line can be revised and resubmitted with the same number', asyn
   host.review = async request => { finish(request, fail) }
   await submitAndReview(team, 'a1')
   assert.equal(branch(team, 'b1').conclusion, 'failed')
-  assert.equal(host.heard('a1').filter(text => text.includes(fail.notes)).length, 1)
-  assert.match(host.heard('a1').at(-1)!, /branchId: "b1"/)
+  assert.ok(!host.heard('a1').some(text => text.includes(fail.notes)))
+  assert.match(await team.branchResultFor('a1', 'b1', signal()), /branchId: "b1"/)
   assert.match(team.submitBranch('a2', { ...submission, branchId: 'b1' }, signal()), /找不到你提交过/)
   host.review = async request => { finish(request) }
   await submitAndReview(team, 'a1', 'b1', { ...submission, branchId: 'b1', entry: '到渡口先听钟声' })
   assert.deepEqual(team.status().branches.map(({ id, attempts, conclusion }) => [id, attempts, conclusion]), [['b1', 2, 'passed']])
   assert.match(host.requests[1]!.prompt, /到渡口先听钟声/)
   assert.match(f.branches(), /b1.*a1.*到渡口先听钟声.*通过/)
-  assert.ok(host.heard('a1').some(text => /支线 b1.*第 2 次试玩通过/.test(text)))
+  assert.match(await team.branchResultFor('a1', 'b1', signal()), /通过/)
 })
 
 test('initial members leave a reviewer slot and later submissions queue FIFO', async t => {
@@ -962,7 +989,7 @@ test('initial members leave a reviewer slot and later submissions queue FIFO', a
   await until(() => host.requests.length === 1)
   caller.abort()
   assert.equal(team.submitBranch('a1', { ...submission, title: '渡船' }, signal()), BRANCH_TEXT.submitted('b2'))
-  assert.match(team.submitBranch('a1', { ...submission, branchId: 'b1' }, signal()), /已在等候或验收中/)
+  assert.match(team.submitBranch('a1', { ...submission, branchId: 'b1' }, signal()), /这版正在验收/)
   assert.equal(team.canStep('session-a1'), true)
   assert.match(await team.createPeer('a1', '河岸'), /名额已满/)
   assert.deepEqual(team.status().queue.map(job => [job.branchId, job.active]), [['b1', true], ['b2', false]])
@@ -995,35 +1022,200 @@ test('a missing session frees a full team slot while an idle session keeps it', 
   assert.equal(branch(team, 'b2').conclusion, 'passed')
 })
 
-for (const inviterSurvives of [true, false]) test(
-  inviterSurvives ? 'a departed author’s result goes to their inviter after restart' : 'a result with no surviving inviter is discarded once',
-  async t => {
-    const f = fixture(t, { initialAgents: 1, maxAwake: 4 })
-    const original = f.start()
-    await original.team.start()
-    await original.team.createPeer('a1', '旧铃')
-    await original.team.createPeer('a1', '河岸')
-    assert.equal(original.team.submitBranch('a2', submission, signal()), BRANCH_TEXT.submitted('b1'))
-    original.team.stop()
+test('an awake maintainer uses durable broadcast delivery and retries failed sends', async t => {
+  const f = fixture(t, { initialAgents: 1, maintainer: DEFAULT_TEAM_OPTIONS.reviewOrganizer })
+  const { team, host } = f.start()
+  await team.start()
+  await until(() => f.saved().outbox.length === 0)
+  let attempts = 0
+  host.sendDurable = async (member, text) => {
+    assert.equal(member.id, 'maintainer')
+    if (++attempts === 1) throw new Error('暂时不能送')
+    host.deliver(member, text)
+  }
+  assert.ok(member(team, 'maintainer').awake)
+  assert.match(team.tell('a1', 'all', '共用接口有变化'), /已登记.*重试/)
+  await until(() => team.status().log.some(text => text.includes('暂时不能送')))
+  assert.equal(f.saved().outbox.length, 1)
+  await team.checkLimits()
+  await until(() => f.saved().outbox.length === 0)
+  assert.equal(attempts, 2)
+  assert.match(host.heard('maintainer').at(-1)!, /共用接口有变化/)
+})
 
-    const restartHost = new Host()
-    restartHost.revive = async member => member.id === 'a3' || (inviterSurvives && member.id === 'a1')
-    restartHost.review = async request => { finish(request, fail) }
-    const restored = f.start(undefined, restartHost)
-    await restored.team.start()
-    await waitForBranchReview(restored.team, 'b1')
-    await restored.team.checkLimits()
-    await restored.team.checkLimits()
-    assert.match(f.branches(), /b1.*a2.*未通过/)
-    assert.equal(branch(restored.team, 'b1').conclusion, 'failed')
-    assert.deepEqual(f.saved().outbox, [])
-    assert.deepEqual(restartHost.heard('a2'), [])
-    const feedback = restartHost.heard('a1').filter(text => text.includes(fail.notes))
-    assert.equal(feedback.length, inviterSurvives ? 1 : 0)
-    if (inviterSurvives) assert.match(feedback[0]!, /a2.*b1/)
-    else assert.equal(restored.team.status().log.filter(line => /discarded.*b1.*a2/.test(line)).length, 1)
-  },
-)
+test('background playtest keeps members working and dispatches feedback with one active round', async t => {
+  const f = fixture(t, { initialAgents: 2, maxAwake: 3 })
+  const release = Promise.withResolvers<void>()
+  const entered = Promise.withResolvers<void>()
+  const { team, host } = f.start(async () => {
+    entered.resolve()
+    await release.promise
+    return { ...outcome, deliveries: { a1: '支线问题', a2: '人物问题', team: '全队问题' } }
+  })
+  await team.start()
+  host.states.set('a1', 'working')
+  assert.equal(team.requestReview(), true)
+  try {
+    await entered.promise
+    assert.equal(team.requestReview(), false)
+    assert.equal(team.canStep('session-a1'), true)
+    assert.equal(team.status().awake, 2)
+    assert.deepEqual(host.halted, [])
+  } finally { release.resolve() }
+  await until(() => !team.status().reviewActive)
+  assert.ok(!host.heard('a1').some(message => message.includes('支线问题')))
+  assert.ok(!host.heard('a2').some(message => message.includes('支线问题')))
+  assert.ok(!host.heard('a2').some(message => message.includes('人物问题')))
+  assert.ok(!host.heard('a1').some(message => message.includes('全队问题')))
+})
+
+test('the maintainer unloads when idle, wakes on messages and gets shared logic feedback', async t => {
+  const f = fixture(t, { initialAgents: 1, maxAwake: 1, maintainer: DEFAULT_TEAM_OPTIONS.reviewOrganizer })
+  const { team, host } = f.start(async () => ({ ...outcome, deliveries: { maintainer: '共用接口问题' } }))
+  host.release = async () => {}
+  await team.start()
+  assert.match(team.list('a1'), /maintainer.*维护者/)
+  assert.match(host.heard('maintainer')[0]!, /搭好引擎骨架/)
+  assert.equal(team.status().awake, 1)
+  assert.equal(member(team, 'maintainer').awake, true)
+  team.onState('session-maintainer', 'idle')
+  await until(() => !member(team, 'maintainer').awake)
+  team.tell('a1', 'maintainer', '请看接口')
+  await until(() => host.heard('maintainer').some(message => message.includes('请看接口')))
+  assert.equal(team.status().awake, 1)
+  team.onState('session-maintainer', 'idle')
+  await until(() => !member(team, 'maintainer').awake)
+  assert.match(await team.reviewForMember('a1', signal()), /共用接口问题/)
+  assert.ok(!host.heard('maintainer').some(message => message.includes('共用接口问题')))
+  assert.equal(team.status().awake, 1)
+  assert.ok(!host.heard('a1').some(message => message.includes('共用接口问题')))
+})
+
+test('an explicit cancellation ends the background round without stopping member work', async t => {
+  const f = fixture(t)
+  const { team, host } = f.start(async request => {
+    await hold(request.signal).catch(() => {})
+    return outcome
+  })
+  await team.start()
+  host.states.set('a1', 'working')
+  assert.ok(team.requestReview())
+  assert.ok(team.abortReview())
+  await until(() => !team.status().reviewActive)
+  assert.equal(team.status().lastReview?.aborted, true)
+  assert.equal(team.isRunning, true)
+  assert.equal(team.canStep('session-a1'), true)
+  assert.deepEqual(host.halted, [])
+})
+
+test('the maintainer wakes even when an author and branch reviewer fill maxAwake', async t => {
+  const f = fixture(t, { initialAgents: 1, maxAwake: 2, maintainer: DEFAULT_TEAM_OPTIONS.reviewOrganizer })
+  const { team, host } = f.start()
+  host.release = async () => {}
+  await team.start()
+  assert.deepEqual(team.roster().map(row => row.id), ['maintainer', 'a1'])
+  team.onState('session-maintainer', 'idle')
+  await until(() => !member(team, 'maintainer').awake)
+  host.review = async request => { await hold(request.signal).catch(() => {}) }
+  assert.equal(team.submitBranch('a1', submission, signal()), BRANCH_TEXT.submitted('b1'))
+  await until(() => host.requests.length === 1)
+  assert.equal(team.status().awake, 2)
+  team.tell('a1', 'maintainer', '满员时也处理')
+  await until(() => host.heard('maintainer').some(message => message.includes('满员时也处理')))
+  assert.equal(team.status().awake, 2)
+  assert.equal(member(team, 'maintainer').awake, true)
+})
+
+test('accepting one issue leaves other discussion items open and a decision survives authors replying on another item', async t => {
+  const f = fixture(t, { initialAgents: 1 })
+  const { team, host } = f.start()
+  await team.start()
+  const judging = Promise.withResolvers<void>(), release = Promise.withResolvers<void>(), answer = Promise.withResolvers<string>()
+  let closed = false
+  host.review = async request => {
+    request.contact!({
+      async send(text, signal) {
+        if (text.includes('异议 H2')) answer.resolve(await request.revise!([], ['H2'], signal))
+      },
+      async close() { closed = true },
+    })
+    finish(request, { ...fail, issues: ['H1', 'H2', 'H3'].map(id => ({ id, kind: 'hard', required: true, text: id })) })
+  }
+  host.arbitrateBranch = async request => {
+    judging.resolve()
+    await release.promise
+    finish(request, { ...pass, ruling: 'pass', resolved: ['H2'], resolvedEvidence: { H2: '重新看到出口。' } })
+  }
+  await submitAndReview(team, 'a1')
+  assert.doesNotMatch(team.tell('a1', 'r-b1', '接受 H1'), /审读结束/)
+  assert.match(team.tell('a1', 'r-b1', '异议 H2 现在有出口'), /已发/)
+  await judging.promise
+  assert.match(team.tell('a1', 'r-b1', '接受 H3'), /已发/)
+  release.resolve()
+  assert.match(await answer.promise, /H2 裁定/)
+  await until(() => closed)
+  assert.deepEqual(branch(team, 'b1').discussionItems?.map(row => [row.id, row.state]),
+    [['H1', '已接受'], ['H2', '已送裁定'], ['H3', '已接受']])
+  assert.deepEqual(branch(team, 'b1').verdict?.issues?.map(row => row.id), ['H1', 'H3'])
+})
+
+test('restart preserves outstanding objections until the author requests single issue arbitration', async t => {
+  const f = fixture(t, { initialAgents: 1 })
+  const initial = f.start()
+  await initial.team.start()
+  initial.host.review = async request => {
+    request.contact!({ async send() {}, async close() {} })
+    finish(request, { ...fail, issues: [{ id: 'H1', kind: 'hard', required: true, text: '出口不见了' }] })
+  }
+  await submitAndReview(initial.team, 'a1')
+  assert.match(initial.team.tell('a1', 'r-b1', '异议 H1 河对岸有出口'), /已发/)
+  assert.equal(f.saved().branches[0].discussionItems[0].state, '待回应')
+  const restored = new Host()
+  let total = 0
+  restored.arbitrateBranch = async request => {
+    total++
+    assert.match(request.prompt, /只裁定 H1.*河对岸有出口/s)
+    finish(request, { ...pass, ruling: 'pass', resolved: ['H1'], resolvedEvidence: { H1: '河对岸的出口实际可选。' } })
+  }
+  const { team } = f.start(undefined, restored)
+  await team.start()
+  await team.checkLimits()
+  assert.equal(total, 0)
+  assert.match(team.dispute('a1', { action: 'rule', id: 'b1', topic: 'H1' }), /已排入/)
+  await until(() => branch(team, 'b1').conclusion === 'passed')
+  assert.equal(total, 1)
+  assert.equal(restored.requests.length, 0)
+  assert.equal(branch(team, 'b1').attempts, 1)
+  assert.match(f.saved().branches[0].discussionItems[0].receipt, /出口实际可选/)
+})
+
+test('a late delivery failure from a cancelled discussion cannot close the new attempt', async t => {
+  const f = fixture(t, { initialAgents: 1, maxAwake: 3 })
+  const { team, host } = f.start()
+  await team.start()
+  const inFlight = Promise.withResolvers<AbortSignal>(), oldDelivery = Promise.withResolvers<void>(), failed = Promise.withResolvers<void>()
+  let newClosed = false
+  host.review = async request => {
+    const first = request.attempt === 1
+    request.contact!({
+      async send(_text, signal) {
+        if (first) { inFlight.resolve(signal); try { await oldDelivery.promise } finally { failed.resolve() } }
+      },
+      async close() { if (!first) newClosed = true },
+    })
+    finish(request, { ...fail, issues: [{ id: first ? 'H1' : 'H2', kind: 'hard', required: true, text: '出口不见了' }] })
+  }
+  await submitAndReview(team, 'a1')
+  assert.match(team.tell('a1', 'r-b1', '请给出口走法'), /已发/)
+  const oldSignal = await inFlight.promise
+  await submitAndReview(team, 'a1', 'b1', { ...submission, branchId: 'b1' })
+  assert.equal(oldSignal.aborted, true)
+  oldDelivery.reject(new Error('旧会话投递失败'))
+  await failed.promise
+  await until(() => team.status().log.some(line => line.includes('旧会话投递失败')))
+  assert.equal(newClosed, false)
+  assert.match(team.tell('a1', 'r-b1', '接受 H2'), /已记录接受/)
+})
 
 test('a quick restart counts the previous reviewer until its cleanup finishes', async t => {
   const f = fixture(t, { initialAgents: 1, maxAwake: 2 })
@@ -1128,7 +1320,7 @@ test('cancelling the submitting tool after play starts leaves the review and its
   } finally { release.resolve() }
   await waitForBranchReview(team, 'b1')
   assert.equal(branch(team, 'b1').conclusion, 'passed')
-  assert.equal(host.heard('a1').filter(text => /支线 b1.*通过/.test(text)).length, 1)
+  assert.equal(host.heard('a1').filter(text => /支线 b1.*通过/.test(text)).length, 0)
 })
 
 test('a second submission of an active branch keeps the original review', async t => {
@@ -1140,11 +1332,94 @@ test('a second submission of an active branch keeps the original review', async 
   try {
     await until(() => host.requests.length === 1)
     assert.equal(team.status().queue[0]?.active, true)
-    assert.equal(team.submitBranch('a1', { ...submission, branchId: 'b1', entry: '另一个入口' }, signal()), BRANCH_TEXT.pending('b1'))
+    assert.match(team.submitBranch('a1', { ...submission, branchId: 'b1', entry: '另一个入口' }, signal()), /这版正在验收/)
   } finally { release.resolve() }
   await waitForBranchReview(team, 'b1')
   assert.equal(host.requests.length, 1)
   assert.equal(branch(team, 'b1').submission.entry, submission.entry)
+})
+
+test('infrastructure pauses a branch waiter with the original error and retries without adding an attempt', async t => {
+  const f = fixture(t, { initialAgents: 1 })
+  const health = new RunnerHealth(1)
+  const recovered = Promise.withResolvers<void>()
+  t.after(() => recovered.resolve())
+  const host = Object.assign(new Host(), { readerFailureSignal: () => health.signal })
+  let launches = 0
+  host.review = request => health.run(request.signal, async () => { await recovered.promise }, async () => {
+    if (++launches === 1) throw new Error('write EPIPE')
+    finish(request)
+  })
+  const { team } = f.start(undefined, host)
+  await team.start()
+  assert.match(await team.submitBranchAndWait('a1', submission, t.signal), /基础设施故障.*write EPIPE[\s\S]*team_branch_result/)
+  assert.equal(branch(team, 'b1').attempts, 0)
+  assert.equal(launches, 1)
+  recovered.resolve()
+  await waitForBranchReview(team, 'b1')
+  assert.match(await team.branchResultFor('a1', 'b1', t.signal), /第 1 次试玩通过/)
+  assert.equal(launches, 2)
+})
+
+test('a queued resubmission validates and replaces the payload while keeping its queue position and waiters', async t => {
+  const f = fixture(t, { initialAgents: 1, maxAwake: 2 })
+  const host = Object.assign(new Host(), {
+    validateBranchEvidence: (_id: string, draft: BranchSubmission) => draft.proofId === 'invalid' ? '无效证据' : undefined,
+  })
+  const { team } = f.start(undefined, host)
+  const release = Promise.withResolvers<void>()
+  t.after(() => release.resolve())
+  host.review = async request => {
+    if (request.sessionTitle.startsWith('b1')) await release.promise
+    else {
+      assert.equal(request.proofId, 'new-proof')
+      assert.deepEqual(request.responses, { H1: { text: '已改' } })
+    }
+    finish(request)
+  }
+  await team.start()
+  const first = team.submitBranchAndWait('a1', { ...submission, blockId: 'branch:hold' }, t.signal)
+  const old = team.submitBranchAndWait('a1', { ...submission, blockId: 'branch:next', proofId: 'old-proof' }, t.signal)
+  assert.match(await team.submitBranchAndWait('a1', { ...submission, branchId: 'b2', blockId: 'branch:next', proofId: 'invalid' }, t.signal), /无效证据/)
+  const revised = team.submitBranchAndWait('a1', { ...submission, blockId: 'branch:next', proofId: 'new-proof', responses: { H1: { text: '已改' } } }, t.signal)
+  assert.deepEqual(team.status().queue.map(job => job.branchId), ['b1', 'b2'])
+  release.resolve()
+  assert.match(await first, /b1.*通过/)
+  assert.match(await old, /b2.*通过/)
+  assert.match(await revised, /b2.*通过/)
+  assert.equal(host.requests.length, 2)
+})
+
+test('messages to a branch waiter stay durable and appear only in the next tool result', async t => {
+  const f = fixture(t, { initialAgents: 2, maxAwake: 3 })
+  const { team, host } = f.start()
+  await team.start()
+  await submitAndReview(team, 'a1')
+  const asked = Promise.withResolvers<void>()
+  const release = Promise.withResolvers<void>()
+  t.after(() => release.resolve())
+  host.review = async request => {
+    request.contact!({ async send() {}, async close() {} })
+    request.tell!('a1', '审读者问渡口')
+    asked.resolve()
+    await release.promise
+    finish(request)
+  }
+  const originalTool = team.deferredToolMessages('a1')
+  const waiting = team.submitBranchAndWait('a1', submission, t.signal)
+  await asked.promise
+  assert.equal(team.canStep('session-a1'), false)
+  assert.match(team.tell('a2', 'a1', '同伴问渡口'), /随工具返回/)
+  team.dispute('a2', { action: 'open', to: 'a1', topic: 'branch:dock', text: '争执问渡口' })
+  await until(() => f.saved().outbox.filter((row: { pull?: boolean }) => row.pull).length === 3)
+  assert.equal(team.deferredToolMessages('a1')(), '')
+  assert.ok(!host.heard('a1').some(text => text.includes('问渡口')))
+  release.resolve()
+  assert.doesNotMatch(await waiting, /问渡口/)
+  assert.equal(originalTool(), '')
+  assert.equal(team.canStep('session-a1'), true)
+  assert.match(team.deferredToolMessages('a1')(), /审读者问渡口[\s\S]*同伴问渡口[\s\S]*争执问渡口/)
+  assert.equal(team.deferredToolMessages('a1')(), '')
 })
 
 test('two spare slots admit two reviewers and a freed slot admits the next branch', async t => {
@@ -1185,7 +1460,7 @@ test('missing, malformed and timed-out verdicts each get one retry', async t => 
   assert.equal(branch(team, 'b1').conclusion, 'unavailable')
   assert.equal(host.requests.length, 2)
   assert.match(f.branches(), /验收未完成/)
-  assert.equal(host.heard('a1').filter(text => /支线 b1.*验收未完成/.test(text)).length, 1)
+  assert.equal(host.heard('a1').filter(text => /支线 b1.*验收未完成/.test(text)).length, 0)
   host.review = async request => {
     if (host.requests.length === 3) {
       const timedOut = hold(request.signal)
@@ -1197,20 +1472,6 @@ test('missing, malformed and timed-out verdicts each get one retry', async t => 
   assert.equal(host.requests.length, 4)
   assert.equal(host.requests[2]!.signal.aborted, true)
   assert.equal(branch(team, 'b1').conclusion, 'failed')
-})
-
-test('an unacknowledged acceptance is replayed from the durable outbox without re-reviewing', async t => {
-  const f = fixture(t)
-  const first = f.start()
-  await first.team.start()
-  first.host.sendDurable = async (_member, _text, _wake, signal) => { await hold(signal) }
-  await submitAndReview(first.team, 'a1')
-  assert.equal(f.saved().outbox.filter((row: { text: string }) => /支线 b1.*通过/.test(row.text)).length, 1)
-  const restored = f.start()
-  await restored.team.start()
-  await until(() => f.saved().outbox.length === 0)
-  assert.equal(restored.host.requests.length, 0)
-  assert.equal(restored.host.heard('a1').filter(text => /支线 b1.*通过/.test(text)).length, 1)
 })
 
 test('a failed verdict state write recovers the completed review without running it again', async t => {
@@ -1420,40 +1681,6 @@ test('an inconsistent branch snapshot leaves the submission queued until the nex
   assert.equal(branch(team, 'b1').conclusion, 'passed')
 })
 
-test('automatic review retries the same round and survives a failed success write', async t => {
-  const f = fixture(t, { reviewEveryBranches: 5 })
-  const rounds: number[] = []
-  const { team, host } = f.start(async input => {
-    rounds.push(input.round)
-    if (rounds.length === 1) throw new Error('沙箱暂时不可用')
-    return { ...outcome, deliveries: { a1: '保留成功反馈' } }
-  })
-  await team.start()
-  const persistence = team as unknown as { save(): void; review: { last?: { result?: unknown } } }
-  const save = persistence.save.bind(team)
-  let failedWrite = false
-  t.mock.method(persistence, 'save', () => {
-    if (persistence.review.last?.result && !failedWrite) {
-      failedWrite = true
-      throw new Error('成功结果暂时写不进')
-    }
-    save()
-  })
-  await submitAndReview(team, 'a1')
-  await until(() => team.status().log.some(text => text.includes('沙箱暂时不可用')))
-  assert.equal(f.saved().review.autoReviewBase, 0)
-  assert.equal(f.saved().review.active, true)
-  await team.checkLimits(Date.now() + 31_000)
-  await until(() => failedWrite)
-  assert.equal(f.saved().review.last, null)
-  assert.equal(f.saved().review.autoReviewBase, 0)
-  await team.checkLimits(Date.now() + 31_000)
-  await until(() => host.heard('a1').some(text => text.includes('保留成功反馈')))
-  assert.deepEqual(rounds, [1, 1])
-  assert.equal(f.saved().review.autoReviewBase, 1)
-  assert.equal(f.saved().review.last.round, 1)
-})
-
 test('a running round resumes with the same number after the team reaches its time limit', async t => {
   const f = fixture(t, { maxHours: 1 })
   const seen: number[] = []
@@ -1478,143 +1705,22 @@ test('a running round resumes with the same number after the team reaches its ti
   assert.deepEqual(seen, [1, 1])
 })
 
-test('an automatic round with no players reaching the game can trigger again', async t => {
-  const f = fixture(t, { reviewEveryBranches: 5 })
-  const rounds: number[] = []
-  const { team } = f.start(async input => {
-    rounds.push(input.round)
-    return rounds.length === 1 ? { ...outcome, incomplete: true } : outcome
-  })
-  await team.start()
-  await submitAndReview(team, 'a1')
-  await until(() => f.saved().review.last?.result?.incomplete)
-  assert.equal(f.saved().review.autoReviewBase, 0)
-  await team.checkLimits(Date.now() + 31_000)
-  await until(() => f.saved().review.autoReviewBase === 1)
-  assert.deepEqual(rounds, [1, 2])
-})
-
-for (const inviterGone of [false, true]) test(`review feedback reroutes after restart when the inviter is ${inviterGone ? 'also gone' : 'available'}`, async t => {
-  const f = fixture(t, { initialAgents: 2 })
-  const first = f.start(async () => ({ ...outcome, deliveries: { a3: '渡口反馈' } }))
-  await first.team.start()
-  assert.match(await first.team.createPeer('a1', '写渡口'), /a3 已加入/)
-  await until(() => f.saved().outbox.length === 0)
-  first.host.sendDurable = async () => { throw new Error('尚未确认') }
-  assert.ok(first.team.requestReview())
-  await until(() => f.saved().outbox.some((entry: { review?: true }) => entry.review))
-  const restartHost = new Host()
-  restartHost.revive = async member => member.id !== 'a3' && (!inviterGone || member.id !== 'a1')
-  const restarted = f.start(undefined, restartHost)
-  await restarted.team.start()
-  const recipient = inviterGone ? 'a2' : 'a1'
-  await until(() => restartHost.heard(recipient).some(text => text.includes('渡口反馈')))
-  if (!inviterGone) assert.match(restartHost.heard(recipient).find(text => text.includes('渡口反馈'))!, /a3 已离队/)
-  assert.equal(f.saved().outbox.length, 0)
-})
-
-test('an awake maintainer uses durable broadcast delivery and retries failed sends', async t => {
-  const f = fixture(t, { initialAgents: 1, maintainer: DEFAULT_TEAM_OPTIONS.reviewOrganizer })
+test('a running reviewer can ask a member and receive the answer before submitting', async t => {
+  const f = fixture(t, { initialAgents: 1 })
   const { team, host } = f.start()
   await team.start()
-  await until(() => f.saved().outbox.length === 0)
-  let attempts = 0
-  host.sendDurable = async (member, text) => {
-    assert.equal(member.id, 'maintainer')
-    if (++attempts === 1) throw new Error('暂时不能送')
-    host.deliver(member, text)
+  const response = Promise.withResolvers<string>()
+  host.review = async request => {
+    request.contact!({ async send(text) { response.resolve(text) }, async close() {} })
+    request.tell!('a1', '哪条规则读取船位？')
+    assert.match(await response.promise, /登船读取/)
+    finish(request)
   }
-  assert.ok(member(team, 'maintainer').awake)
-  assert.match(team.tell('a1', 'all', '共用接口有变化'), /已登记.*重试/)
-  await until(() => team.status().log.some(text => text.includes('暂时不能送')))
-  assert.equal(f.saved().outbox.length, 1)
-  await team.checkLimits()
-  await until(() => f.saved().outbox.length === 0)
-  assert.equal(attempts, 2)
-  assert.match(host.heard('maintainer').at(-1)!, /共用接口有变化/)
-})
-
-test('background playtest keeps members working and dispatches feedback with one active round', async t => {
-  const f = fixture(t, { initialAgents: 2, maxAwake: 3 })
-  const release = Promise.withResolvers<void>()
-  const entered = Promise.withResolvers<void>()
-  const { team, host } = f.start(async () => {
-    entered.resolve()
-    await release.promise
-    return { ...outcome, deliveries: { a1: '支线问题', a2: '人物问题', team: '全队问题' } }
-  })
-  await team.start()
-  host.states.set('a1', 'working')
-  assert.equal(team.requestReview(), true)
-  try {
-    await entered.promise
-    assert.equal(team.requestReview(), false)
-    assert.equal(team.canStep('session-a1'), true)
-    assert.equal(team.status().awake, 2)
-    assert.deepEqual(host.halted, [])
-  } finally { release.resolve() }
-  await until(() => !team.status().reviewActive && host.heard('a1').some(message => message.includes('支线问题')))
-  assert.ok(host.heard('a1').some(message => message.includes('支线问题')))
-  assert.ok(!host.heard('a2').some(message => message.includes('支线问题')))
-  assert.ok(host.heard('a2').some(message => message.includes('人物问题')))
-  assert.ok(host.heard('a1').some(message => message.includes('全队问题')))
-})
-
-test('the maintainer unloads when idle, wakes on messages and gets shared logic feedback', async t => {
-  const f = fixture(t, { initialAgents: 1, maxAwake: 1, maintainer: DEFAULT_TEAM_OPTIONS.reviewOrganizer })
-  const { team, host } = f.start(async () => ({ ...outcome, deliveries: { maintainer: '共用接口问题' } }))
-  host.release = async () => {}
-  await team.start()
-  assert.match(team.list('a1'), /maintainer.*维护者/)
-  assert.match(host.heard('maintainer')[0]!, /搭好引擎骨架/)
-  assert.equal(team.status().awake, 1)
-  assert.equal(member(team, 'maintainer').awake, true)
-  team.onState('session-maintainer', 'idle')
-  await until(() => !member(team, 'maintainer').awake)
-  team.tell('a1', 'maintainer', '请看接口')
-  await until(() => host.heard('maintainer').some(message => message.includes('请看接口')))
-  assert.equal(team.status().awake, 1)
-  team.onState('session-maintainer', 'idle')
-  await until(() => !member(team, 'maintainer').awake)
-  assert.equal(team.requestReview(), true)
-  await until(() => host.heard('maintainer').some(message => message.includes('共用接口问题')))
-  assert.equal(team.status().awake, 1)
-  assert.ok(!host.heard('a1').some(message => message.includes('共用接口问题')))
-})
-
-test('an explicit cancellation ends the background round without stopping member work', async t => {
-  const f = fixture(t)
-  const { team, host } = f.start(async request => {
-    await hold(request.signal).catch(() => {})
-    return outcome
-  })
-  await team.start()
-  host.states.set('a1', 'working')
-  assert.ok(team.requestReview())
-  assert.ok(team.abortReview())
-  await until(() => !team.status().reviewActive)
-  assert.equal(team.status().lastReview?.aborted, true)
-  assert.equal(team.isRunning, true)
-  assert.equal(team.canStep('session-a1'), true)
-  assert.deepEqual(host.halted, [])
-})
-
-test('the maintainer wakes even when an author and branch reviewer fill maxAwake', async t => {
-  const f = fixture(t, { initialAgents: 1, maxAwake: 2, maintainer: DEFAULT_TEAM_OPTIONS.reviewOrganizer })
-  const { team, host } = f.start()
-  host.release = async () => {}
-  await team.start()
-  assert.deepEqual(team.roster().map(row => row.id), ['maintainer', 'a1'])
-  team.onState('session-maintainer', 'idle')
-  await until(() => !member(team, 'maintainer').awake)
-  host.review = async request => { await hold(request.signal).catch(() => {}) }
   assert.equal(team.submitBranch('a1', submission, signal()), BRANCH_TEXT.submitted('b1'))
-  await until(() => host.requests.length === 1)
-  assert.equal(team.status().awake, 2)
-  team.tell('a1', 'maintainer', '满员时也处理')
-  await until(() => host.heard('maintainer').some(message => message.includes('满员时也处理')))
-  assert.equal(team.status().awake, 2)
-  assert.equal(member(team, 'maintainer').awake, true)
+  await until(() => host.heard('a1').some(text => /r-b1.*读取/s.test(text)))
+  assert.match(team.tell('a1', 'r-b1', '登船读取船位'), /已发/)
+  await waitForBranchReview(team, 'b1')
+  assert.equal(branch(team, 'b1').conclusion, 'passed')
 })
 
 for (const decision of ['withdraw', 'arbitrate', 'retain-reproducible'] as const) {
@@ -1654,7 +1760,8 @@ for (const decision of ['withdraw', 'arbitrate', 'retain-reproducible'] as const
     assert.match(team.tell('a1', 'r-b1', '异议 H1 付钱后解锁乘船'), /已发/)
     assert.match(await reply.promise, decision === 'withdraw' ? /撤回/ : /裁定/)
     const retained = decision === 'retain-reproducible'
-    await until(() => closed && host.heard('a1').some(text => retained ? /缺少当前观察/.test(text) : /通过/.test(text)))
+    await until(() => closed && (retained || branch(team, 'b1').conclusion === 'passed'))
+    assert.ok(!host.heard('a1').some(text => /缺少当前观察|第 1 次试玩通过/.test(text)))
     assert.equal(arbitrations, decision === 'withdraw' ? 0 : 1)
     assert.equal(branch(team, 'b1').attempts, 1)
     assert.equal(branch(team, 'b1').conclusion, retained ? 'failed' : 'passed')
@@ -1662,109 +1769,3 @@ for (const decision of ['withdraw', 'arbitrate', 'retain-reproducible'] as const
     assert.ok(existsSync(join(dir, 'verdict.json')))
   })
 }
-
-test('a running reviewer can ask a member and receive the answer before submitting', async t => {
-  const f = fixture(t, { initialAgents: 1 })
-  const { team, host } = f.start()
-  await team.start()
-  const response = Promise.withResolvers<string>()
-  host.review = async request => {
-    request.contact!({ async send(text) { response.resolve(text) }, async close() {} })
-    request.tell!('a1', '哪条规则读取船位？')
-    assert.match(await response.promise, /登船读取/)
-    finish(request)
-  }
-  assert.equal(team.submitBranch('a1', submission, signal()), BRANCH_TEXT.submitted('b1'))
-  await until(() => host.heard('a1').some(text => /r-b1.*读取/s.test(text)))
-  assert.match(team.tell('a1', 'r-b1', '登船读取船位'), /已发/)
-  await waitForBranchReview(team, 'b1')
-  assert.equal(branch(team, 'b1').conclusion, 'passed')
-})
-
-test('accepting one issue leaves other discussion items open and a decision survives authors replying on another item', async t => {
-  const f = fixture(t, { initialAgents: 1 })
-  const { team, host } = f.start()
-  await team.start()
-  const judging = Promise.withResolvers<void>(), release = Promise.withResolvers<void>(), answer = Promise.withResolvers<string>()
-  let closed = false
-  host.review = async request => {
-    request.contact!({
-      async send(text, signal) {
-        if (text.includes('异议 H2')) answer.resolve(await request.revise!([], ['H2'], signal))
-      },
-      async close() { closed = true },
-    })
-    finish(request, { ...fail, issues: ['H1', 'H2', 'H3'].map(id => ({ id, kind: 'hard', required: true, text: id })) })
-  }
-  host.arbitrateBranch = async request => {
-    judging.resolve()
-    await release.promise
-    finish(request, { ...pass, ruling: 'pass', resolved: ['H2'], resolvedEvidence: { H2: '重新看到出口。' } })
-  }
-  await submitAndReview(team, 'a1')
-  assert.doesNotMatch(team.tell('a1', 'r-b1', '接受 H1'), /审读结束/)
-  assert.match(team.tell('a1', 'r-b1', '异议 H2 现在有出口'), /已发/)
-  await judging.promise
-  assert.match(team.tell('a1', 'r-b1', '接受 H3'), /已发/)
-  release.resolve()
-  assert.match(await answer.promise, /H2 裁定/)
-  await until(() => closed)
-  assert.deepEqual(branch(team, 'b1').discussionItems?.map(row => [row.id, row.state]),
-    [['H1', '已接受'], ['H2', '已送裁定'], ['H3', '已接受']])
-  assert.deepEqual(branch(team, 'b1').verdict?.issues?.map(row => row.id), ['H1', 'H3'])
-})
-
-test('restart sends outstanding objections to single issue arbitration without reattaching the reader', async t => {
-  const f = fixture(t, { initialAgents: 1 })
-  const initial = f.start()
-  await initial.team.start()
-  initial.host.review = async request => {
-    request.contact!({ async send() {}, async close() {} })
-    finish(request, { ...fail, issues: [{ id: 'H1', kind: 'hard', required: true, text: '出口不见了' }] })
-  }
-  await submitAndReview(initial.team, 'a1')
-  assert.match(initial.team.tell('a1', 'r-b1', '异议 H1 河对岸有出口'), /已发/)
-  assert.equal(f.saved().branches[0].discussionItems[0].state, '待回应')
-  const restored = new Host()
-  let total = 0
-  restored.arbitrateBranch = async request => {
-    total++
-    assert.match(request.prompt, /只裁定 H1.*河对岸有出口/s)
-    finish(request, { ...pass, ruling: 'pass', resolved: ['H1'], resolvedEvidence: { H1: '河对岸的出口实际可选。' } })
-  }
-  const { team } = f.start(undefined, restored)
-  await team.start()
-  await until(() => branch(team, 'b1').conclusion === 'passed')
-  assert.equal(total, 1)
-  assert.equal(restored.requests.length, 0)
-  assert.equal(branch(team, 'b1').attempts, 1)
-  assert.match(f.saved().branches[0].discussionItems[0].receipt, /出口实际可选/)
-})
-
-test('a late delivery failure from a cancelled discussion cannot close the new attempt', async t => {
-  const f = fixture(t, { initialAgents: 1, maxAwake: 3 })
-  const { team, host } = f.start()
-  await team.start()
-  const inFlight = Promise.withResolvers<AbortSignal>(), oldDelivery = Promise.withResolvers<void>(), failed = Promise.withResolvers<void>()
-  let newClosed = false
-  host.review = async request => {
-    const first = request.attempt === 1
-    request.contact!({
-      async send(_text, signal) {
-        if (first) { inFlight.resolve(signal); try { await oldDelivery.promise } finally { failed.resolve() } }
-      },
-      async close() { if (!first) newClosed = true },
-    })
-    finish(request, { ...fail, issues: [{ id: first ? 'H1' : 'H2', kind: 'hard', required: true, text: '出口不见了' }] })
-  }
-  await submitAndReview(team, 'a1')
-  assert.match(team.tell('a1', 'r-b1', '请给出口走法'), /已发/)
-  const oldSignal = await inFlight.promise
-  await submitAndReview(team, 'a1', 'b1', { ...submission, branchId: 'b1' })
-  assert.equal(oldSignal.aborted, true)
-  oldDelivery.reject(new Error('旧会话投递失败'))
-  await failed.promise
-  await until(() => team.status().log.some(line => line.includes('旧会话投递失败')))
-  assert.equal(newClosed, false)
-  assert.match(team.tell('a1', 'r-b1', '接受 H2'), /已记录接受/)
-})

@@ -1,0 +1,107 @@
+{
+  "seed": 1,
+  "actions": [
+    {
+      "choice": "go:loc:liudu_shallow"
+    },
+    {
+      "choice": "open:loc:liudu_shallow"
+    },
+    {
+      "choice": "sound_the_ford"
+    },
+    {
+      "choice": "wade",
+      "outcome": "success"
+    },
+    {
+      "choice": "go:loc:road_north"
+    },
+    {
+      "choice": "go:loc:caravan_camp"
+    },
+    {
+      "choice": "go:loc:stone_bridge"
+    },
+    {
+      "choice": "go:loc:post_halt"
+    },
+    {
+      "choice": "open:char:courier"
+    },
+    {
+      "choice": "look_courier"
+    },
+    {
+      "choice": "give_coins"
+    },
+    {
+      "choice": "ask_horse"
+    },
+    {
+      "choice": "ask_bundle"
+    },
+    {
+      "choice": "take_bundle",
+      "outcome": "success"
+    },
+    {
+      "choice": "go:loc:silver_gate"
+    },
+    {
+      "choice": "go:loc:castle_gate"
+    },
+    {
+      "choice": "open:char:doorman"
+    },
+    {
+      "choice": "doorman_takes_letter"
+    },
+    {
+      "choice": "back"
+    },
+    {
+      "choice": "go:loc:silver_gate"
+    },
+    {
+      "choice": "go:loc:post_halt"
+    },
+    {
+      "choice": "go:loc:stone_bridge"
+    },
+    {
+      "choice": "go:loc:silver_gate"
+    },
+    {
+      "choice": "go:loc:capital_inn"
+    },
+    {
+      "choice": "open:char:tong_sao"
+    },
+    {
+      "choice": "tong_ask_book"
+    },
+    {
+      "choice": "ask_the_grain_book"
+    },
+    {
+      "choice": "tong_takes_the_book"
+    },
+    {
+      "choice": "back"
+    },
+    {
+      "choice": "back"
+    },
+    {
+      "choice": "go:loc:silver_gate"
+    },
+    {
+      "choice": "go:loc:post_halt"
+    }
+  ],
+  "author": "a8",
+  "name": "南仓收下册子以后的旧驿亭",
+  "why": "回声型：证的是册子被南仓收下之后那一屏在不在：旧驿亭照旧走得到，簿子上多一版读法。**不到收场。**",
+  "expect": "grain_book_taken 成立；玩家站在旧驿亭，开簿的菜单里有「想起南仓柜台上那本账」。"
+}

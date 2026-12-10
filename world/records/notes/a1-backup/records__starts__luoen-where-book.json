@@ -1,0 +1,154 @@
+{
+  "id": "luoen-where-book",
+  "author": "a1",
+  "name": "问洛恩簿子在哪儿、他叫了换岗没有",
+  "why": "证明 menu:luoen 的两项能走通：问他簿子在哪儿——他眼睛看的是门里说「簿子不在外庭」「堡后那间屋，值夜的在那儿签」「夜里那扇小门不上锁」，然后停了一下说「我站这儿，去不了」；问换岗——「叫了」「门口不能空」「换岗的还没到」。这两项从没有起点走过，而「我站这儿，去不了」是洛恩这一整条线的题眼。本起点接在 roster-price 的前若干步之后（完整动作仍写齐）。",
+  "seed": 1,
+  "expect": "位置 loc:castle_gate；正文里有「堡后那间屋」「夜里那扇小门不上锁」「我站这儿，去不了」「换岗的还没到」。",
+  "actions": [
+    {
+      "choice": "go:loc:liudu_ferry"
+    },
+    {
+      "choice": "open:char:grimm"
+    },
+    {
+      "choice": "coin"
+    },
+    {
+      "choice": "talk"
+    },
+    {
+      "choice": "ask_price"
+    },
+    {
+      "choice": "back"
+    },
+    {
+      "choice": "back"
+    },
+    {
+      "choice": "go:loc:liudu_forge"
+    },
+    {
+      "choice": "open:char:alma"
+    },
+    {
+      "choice": "ask_son"
+    },
+    {
+      "choice": "promise_son"
+    },
+    {
+      "choice": "back"
+    },
+    {
+      "choice": "go:loc:liudu_ferry"
+    },
+    {
+      "choice": "open:char:grimm"
+    },
+    {
+      "choice": "hoop"
+    },
+    {
+      "choice": "cross"
+    },
+    {
+      "choice": "go:loc:road_north"
+    },
+    {
+      "choice": "go:loc:caravan_camp"
+    },
+    {
+      "choice": "go:loc:stone_bridge"
+    },
+    {
+      "choice": "go:loc:silver_gate"
+    },
+    {
+      "choice": "go:loc:herb_market"
+    },
+    {
+      "choice": "go:loc:silver_gate"
+    },
+    {
+      "choice": "go:loc:castle_gate"
+    },
+    {
+      "choice": "open:char:luoen"
+    },
+    {
+      "choice": "tell_alma_promise"
+    },
+    {
+      "choice": "go:loc:castle_gate"
+    },
+    {
+      "choice": "open:char:luoen"
+    },
+    {
+      "choice": "ask_luoen_name"
+    },
+    {
+      "choice": "back"
+    },
+    {
+      "choice": "go:loc:castle_backyard"
+    },
+    {
+      "choice": "open:loc:castle_backyard"
+    },
+    {
+      "choice": "wait_until_empty"
+    },
+    {
+      "choice": "back"
+    },
+    {
+      "choice": "go:loc:castle_kitchen"
+    },
+    {
+      "choice": "go:loc:castle_watch"
+    },
+    {
+      "choice": "open:item:watch_book"
+    },
+    {
+      "choice": "read_book_luoen"
+    },
+    {
+      "choice": "back"
+    },
+    {
+      "choice": "go:loc:castle_kitchen"
+    },
+    {
+      "choice": "go:loc:castle_backyard"
+    },
+    {
+      "choice": "go:loc:castle_gate"
+    },
+    {
+      "choice": "open:char:seville"
+    },
+    {
+      "choice": "seville_roster"
+    },
+    {
+      "choice": "seville_ledger_priced"
+    },
+    {
+      "choice": "back"
+    },
+    {
+      "choice": "open:char:luoen"
+    },
+    {
+      "choice": "ask_luoen_where_book"
+    },
+    {
+      "choice": "ask_luoen_called"
+    }
+  ]
+}

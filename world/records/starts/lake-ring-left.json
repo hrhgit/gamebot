@@ -1,0 +1,52 @@
+{
+  "seed": 1,
+  "actions": [
+    {
+      "choice": "go:loc:liudu_shallow"
+    },
+    {
+      "choice": "open:loc:liudu_shallow"
+    },
+    {
+      "choice": "sound_the_ford"
+    },
+    {
+      "choice": "wade",
+      "outcome": "success"
+    },
+    {
+      "choice": "way_lake_east"
+    },
+    {
+      "choice": "go:loc:lake_stones"
+    },
+    {
+      "choice": "go:loc:lake_hut"
+    },
+    {
+      "choice": "open:item:ring"
+    },
+    {
+      "choice": "look"
+    },
+    {
+      "choice": "back"
+    },
+    {
+      "choice": "open:char:laoya"
+    },
+    {
+      "choice": "talk"
+    },
+    {
+      "choice": "ask_ring"
+    },
+    {
+      "choice": "leave_ring"
+    }
+  ],
+  "author": "a3",
+  "name": "答应他不动那枚戒指",
+  "why": "证明型：这条证的是 ring_left——末步「答应不拿走」直接写它。末态里另有 crossed_river 与 woman_left_alone，那是过河那条线的。",
+  "expect": "ring_left 成立，戒指还留在小屋桌上。"
+}

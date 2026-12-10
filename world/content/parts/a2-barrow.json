@@ -1,0 +1,914 @@
+{
+  "owner": "a2",
+  "menus": [
+    {
+      "id": "menu:ghost",
+      "block": "branch:barrow",
+      "options": [
+        {
+          "id": "look_at_him",
+          "label": "看清他站的样子",
+          "shown_when": {
+            "and": [
+              {
+                "not": {
+                  "fact": "ghost_seen"
+                }
+              },
+              {
+                "not": {
+                  "fact": "ghost_rests"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "now": "ghost_seen"
+            }
+          ],
+          "text": "他站得很直，两手贴着裤缝。军服是二十一年前的样式，肩上那块补丁的颜色和别处不一样。一支箭还插在小腿上，箭杆是新的——木头还发白，连羽毛都没脏。右手一直虚握着，攥着一把小刀，刀柄上缠的布条磨得发黑。他的脸很淡，像隔着一层水看。"
+        },
+        {
+          "id": "ask_who",
+          "label": "问他在这儿站了多久",
+          "shown_when": {
+            "not": {
+              "fact": "ghost_asked"
+            }
+          },
+          "changes": [
+            {
+              "now": "ghost_asked"
+            },
+            {
+              "learn": "barrow_battle",
+              "kind": "thing"
+            }
+          ],
+          "text": "“打完那仗，我们就在这儿站岗。”他说得很慢，字和字之间隔一会儿。“多久了？”他又重复了一遍，像在问你，又像在问自己，“换岗的没来。我就没数。”他低头看了看腿上的箭，箭杆还是白的。"
+        },
+        {
+          "id": "count",
+          "label": "陪他往下数",
+          "shown_when": {
+            "compare": "count",
+            "of": "char:ghost",
+            "op": "<",
+            "to": 20
+          },
+          "changes": [
+            {
+              "add": "count",
+              "of": "char:ghost",
+              "by": 4
+            }
+          ],
+          "text": "你们并肩站着。他用一把缠着布条的小刀在石头上刻一道，数一个；刻一道，数一个。风从土堆那边过来，带着一点土腥味。你的手指也虚虚地跟着他动。"
+        },
+        {
+          "id": "carve",
+          "label": "替他把最后一道刻完",
+          "shown_when": {
+            "and": [
+              {
+                "compare": "count",
+                "of": "char:ghost",
+                "op": ">=",
+                "to": 20
+              },
+              {
+                "not": {
+                  "fact": "ghost_rests"
+                }
+              },
+              {
+                "not": {
+                  "fact": "stone_taken"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "now": "ghost_rests"
+            }
+          ],
+          "text": "你把那把缠布条的小刀从他手里接过来。最后那一道刻在石头最下面，浅得几乎看不见。他低头看了看，说了自己的名字——风把名字吹散了。他把手放下去，坐下了，像换岗。",
+          "block": "branch:barrow"
+        },
+        {
+          "id": "take_stone",
+          "label": "把记数石收进怀里",
+          "shown_when": {
+            "and": [
+              {
+                "compare": "count",
+                "of": "char:ghost",
+                "op": ">=",
+                "to": 20
+              },
+              {
+                "not": {
+                  "fact": "stone_taken"
+                }
+              },
+              {
+                "not": {
+                  "fact": "ghost_rests"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "give": "item:count_stone",
+              "to": "player"
+            },
+            {
+              "now": "stone_taken"
+            }
+          ],
+          "text": "你把石头抱起来，比看上去沉。他没有拦你，只是把手放下去，站直了，脸朝着北。",
+          "block": "branch:barrow"
+        },
+        {
+          "id": "stand",
+          "label": "在他旁边站一会儿",
+          "changes": [],
+          "text": "他不看你，你也不看他。土堆上积着水，踩下去要陷一点，鞋拔出来带一声响。远处官道上有人赶车过去，鞭子响了两声。",
+          "shown_when": {
+            "not": {
+              "fact": "ghost_rests"
+            }
+          }
+        },
+        {
+          "id": "stand_after",
+          "label": "在他旁边坐一会儿",
+          "shown_when": {
+            "fact": "ghost_rests"
+          },
+          "changes": [],
+          "text": "他坐在土堆前，背靠着那堆土，像靠着墙。风把他的衣角掀起来一点，又放下。“到点了。”他说，“这一班到下辈子。”"
+        },
+        {
+          "id": "look_at_him_after",
+          "label": "看他坐在那儿的样子",
+          "shown_when": {
+            "and": [
+              {
+                "fact": "ghost_rests"
+              },
+              {
+                "not": {
+                  "fact": "ghost_seen_sitting"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "now": "ghost_seen_sitting"
+            }
+          ],
+          "text": "他坐在土堆前，背靠上去，像靠着墙。军服下摆摊在土上，那支箭斜着，箭杆还是白的。脸还是很淡，眼睛看着北边，不看你。"
+        },
+        {
+          "id": "return_stone",
+          "label": "把记数石放回他脚边",
+          "shown_when": {
+            "and": [
+              {
+                "has": "item:count_stone",
+                "of": "player"
+              },
+              {
+                "fact": "stone_taken"
+              }
+            ]
+          },
+          "changes": [
+            {
+              "give": "item:count_stone",
+              "to": "char:ghost"
+            },
+            {
+              "now": "stone_returned"
+            }
+          ],
+          "text": "你把石头放回他脚边的土上，摆正。他低头看了一眼，没有去拿。“放那儿吧。”他说，“我认得它。”他把手重新贴回裤缝，站直了。",
+          "block": "branch:barrow"
+        },
+        {
+          "id": "look_at_the_empty_hand",
+          "label": "看他的右手",
+          "shown_when": {
+            "and": [
+              {
+                "fact": "ghost_knife_away"
+              },
+              {
+                "not": {
+                  "fact": "ghost_hand_seen"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "now": "ghost_hand_seen"
+            }
+          ],
+          "text": "右手空着，五根指头张开又合上，像在数什么看不见的东西。袖口那里鼓出一点——刀在里头。他收进去以后，那两根手指才不抖了。"
+        }
+      ]
+    },
+    {
+      "id": "menu:stone",
+      "block": "branch:barrow",
+      "options": [
+        {
+          "id": "count_notches_none",
+          "label": "数一数石头上的刻痕",
+          "shown_when": {
+            "compare": "count",
+            "of": "char:ghost",
+            "op": "<",
+            "to": 1
+          },
+          "changes": [],
+          "text": "石头上已经刻着一排道子，深浅不一。刻到后面越来越浅，最后几道几乎看不出是刻的。再往下就没了——石头还是平的。"
+        },
+        {
+          "id": "count_notches_early",
+          "label": "数一数石头上的刻痕",
+          "shown_when": {
+            "and": [
+              {
+                "compare": "count",
+                "of": "char:ghost",
+                "op": ">=",
+                "to": 1
+              },
+              {
+                "compare": "count",
+                "of": "char:ghost",
+                "op": "<",
+                "to": 20
+              }
+            ]
+          },
+          "changes": [],
+          "text": "石头上有刻痕，一道一道挨着，深浅不一。你数到一半，他就停下来，你也就没再往下数——数不下去的地方，还没刻上去。"
+        },
+        {
+          "id": "count_notches",
+          "label": "数一数石头上的刻痕",
+          "text": "二十道。一道一道挨着，深浅不一，刻到后面越来越浅。第二十一道的位置空着，指甲刮上去，有新的刻痕。",
+          "shown_when": {
+            "and": [
+              {
+                "compare": "count",
+                "of": "char:ghost",
+                "op": ">=",
+                "to": 20
+              },
+              {
+                "not": {
+                  "fact": "ghost_rests"
+                }
+              }
+            ]
+          }
+        },
+        {
+          "id": "count_notches_after",
+          "label": "数一数石头上的刻痕",
+          "shown_when": {
+            "fact": "ghost_rests"
+          },
+          "changes": [],
+          "text": "二十一道。最后那一道浅得几乎看不见，是你刻的，刻在石头最下面。"
+        }
+      ]
+    },
+    {
+      "id": "menu:hake",
+      "block": "branch:barrow",
+      "options": [
+        {
+          "id": "ask_bones",
+          "label": "问他给这些人立石头是做什么",
+          "shown_when": {
+            "not": {
+              "knows": "barrow_grave",
+              "kind": "thing"
+            }
+          },
+          "changes": [
+            {
+              "learn": "barrow_grave",
+              "kind": "thing"
+            }
+          ],
+          "text": "“一年一道。”他把铲子往土里一插，“不写字，刻一道横。刻多了记不住。”他往下指了指，“底下是谁，我从来不看。看过了就忘不掉。”"
+        },
+        {
+          "id": "ask_dream",
+          "label": "问他为什么从不碰丘底的旧骨头",
+          "shown_when": {
+            "and": [
+              {
+                "knows": "barrow_battle",
+                "kind": "thing"
+              },
+              {
+                "not": {
+                  "fact": "hake_dream_told"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "now": "hake_dream_told"
+            }
+          ],
+          "text": "“碰了就做梦。”他说得很实在，不像在吓人，“梦见有人在湖边跪着，跪一整夜。醒了腰酸。”他看你一眼，“你也别碰。”"
+        },
+        {
+          "id": "ask_strangers",
+          "label": "问他今年埋的外乡人",
+          "shown_when": {
+            "not": {
+              "knows": "many_strangers",
+              "kind": "thing"
+            }
+          },
+          "changes": [
+            {
+              "learn": "many_strangers",
+              "kind": "thing"
+            }
+          ],
+          "text": "“多。”他把铲子往地上一顿，“往年一个冬天两三个，今年入秋就到七个了。”他抹了一把脸，“都是从北边来的，穿得还行，鞋磨破了。有一个身上带着封信，信封上没写地址——我把它跟人一起埋了。”他抬眼看你，“北边出什么事了，我不管。我只管埋。”"
+        },
+        {
+          "id": "show_chip",
+          "label": "把那片骨头给他看",
+          "shown_when": {
+            "and": [
+              {
+                "has": "item:morga_chip",
+                "of": "player"
+              },
+              {
+                "not": {
+                  "fact": "hake_said_chip"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "now": "hake_said_chip"
+            }
+          ],
+          "text": "他把片子夹在两根指头之间，对着光转了一圈。“这不是牲口身上的。”他说得很平，“钻孔的手很稳，钻的时候骨头还是湿的。”他把片子还给你，没有问它是从哪儿来的，也没有别的话。"
+        },
+        {
+          "id": "pay_stone",
+          "label": "给他一枚铜板，请他给这些人立块没名字的石头",
+          "needs": {
+            "compare": "coins",
+            "of": "player",
+            "op": ">=",
+            "to": 1
+          },
+          "reason": "你身上一枚铜板也没有。",
+          "changes": [
+            {
+              "add": "coins",
+              "of": "player",
+              "by": -1
+            },
+            {
+              "now": "hake_paid"
+            }
+          ],
+          "text": "他把铜板在袖子上擦了擦才收起来。“行。”他蹲下去，用手把土拢成一个小堆，“一块。上面刻一道横。够不够，我就不知道了。”"
+        },
+        {
+          "id": "sit",
+          "label": "蹲在他旁边看他刨土",
+          "changes": [],
+          "text": "他刨得很慢，土是湿的，刨开一层，底下还是土。刨到一半他停下来听了一会儿，什么也没听见，接着刨。"
+        },
+        {
+          "id": "hake_hears_the_clerk",
+          "label": "告诉他：药市那个管账的问过这些人",
+          "shown_when": {
+            "and": [
+              {
+                "knows": "cassian_north_heard",
+                "kind": "thing"
+              },
+              {
+                "not": {
+                  "fact": "hake_heard_of_cassian"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "now": "hake_heard_of_cassian"
+            }
+          ],
+          "text": "哈克停了一下铲子。“药市那个管账的问了？”他没问你怎么知道，也没问那人叫什么。“他要是也在等哪一个，你回去告诉他——我这儿的土是干的，收得住人。”他把铲子往土里一插，“别的话我这儿没有。”"
+        },
+        {
+          "id": "ask_hake_counts",
+          "label": "把沼泽深处数气泡的事说给他听",
+          "shown_when": {
+            "and": [
+              {
+                "fact": "deep_counted"
+              },
+              {
+                "not": {
+                  "fact": "hake_counted_bubbles"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "now": "hake_counted_bubbles"
+            }
+          ],
+          "text": "你把数到二十一的事说了。哈克把铲子插进土里，站了一会儿。“二十一。”他说，“我这儿数到七就得停。再往下数，名字就乱了。”他没问那是什么，“你数你的，我埋我的。”"
+        },
+        {
+          "id": "ask_stone_names",
+          "label": "问那块石头上的名字是谁刻的",
+          "shown_when": {
+            "and": [
+              {
+                "fact": "stone_returned"
+              },
+              {
+                "not": {
+                  "fact": "hake_said_stone_names"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "now": "hake_said_stone_names"
+            }
+          ],
+          "text": "“不是我。”他往坡上抬了抬下巴，“刻得那么浅，风一过就平了。我刻的话，刻深一点。”他想了想，“刻的人手不稳。手不稳的人，是一边刻一边在听的。”"
+        },
+        {
+          "id": "ask_the_blank_stone",
+          "label": "问他新立的那块石头上为什么不刻字",
+          "shown_when": {
+            "and": [
+              {
+                "fact": "hake_pit_filled"
+              },
+              {
+                "not": {
+                  "fact": "hake_asked_blank"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "now": "hake_asked_blank"
+            }
+          ],
+          "text": "“不知道叫什么。”他把铲子往土里一插，“不知道就不刻。刻错了，底下那个人一辈子顶着别人的名字。”他拍了拍手上的土，“等哪天有人来认，我再刻。”"
+        }
+      ]
+    }
+  ],
+  "rules": [
+    {
+      "id": "ghost_counts_to_eight",
+      "who": "char:ghost",
+      "block": "branch:barrow",
+      "when": {
+        "tick": true
+      },
+      "if": [
+        {
+          "present": "char:ghost"
+        },
+        {
+          "compare": "count",
+          "of": "char:ghost",
+          "op": ">=",
+          "to": 8
+        },
+        {
+          "not": {
+            "fact": "ghost_said_eight"
+          }
+        }
+      ],
+      "then": [
+        {
+          "say": "{tell: at(item:count_stone, char:ghost)}",
+          "to": "player",
+          "text": "“第八个是……”他念了一个名字，念到一半停住，“这个我不记得了。”他把手在裤子上蹭了蹭，接着数。",
+          "changes": [
+            {
+              "now": "ghost_said_eight"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ghost_reaches_twenty",
+      "who": "char:ghost",
+      "block": "branch:barrow",
+      "when": {
+        "tick": true
+      },
+      "if": [
+        {
+          "present": "char:ghost"
+        },
+        {
+          "compare": "count",
+          "of": "char:ghost",
+          "op": ">=",
+          "to": 20
+        },
+        {
+          "not": {
+            "fact": "ghost_at_twenty"
+          }
+        }
+      ],
+      "then": [
+        {
+          "say": "{tell: at(item:count_stone, char:ghost)}",
+          "to": "player",
+          "text": "二十道。他的手指停在第二十一道的位置上，没有落下去。“这个还没到时候。”他说。停了很久，又补一句，“……我也不知道到时候是什么时候。”",
+          "changes": [
+            {
+              "now": "ghost_at_twenty"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "hake_will_dream_tonight",
+      "who": "char:hake",
+      "block": "branch:barrow",
+      "when": {
+        "tick": true
+      },
+      "if": [
+        {
+          "present": "char:hake"
+        },
+        {
+          "fact": "ghost_rests"
+        },
+        {
+          "not": {
+            "fact": "hake_said_dream"
+          }
+        }
+      ],
+      "then": [
+        {
+          "say": "{tell: at(loc:barrow, loc:barrow)}",
+          "to": "player",
+          "text": "哈克朝那个方向看了一眼，把铲子扛到肩上。“今晚我大概要做梦了。”他走了两步又回头，“做了也不跟人说。”",
+          "changes": [
+            {
+              "now": "hake_said_dream"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ghost_counts_to_four",
+      "who": "char:ghost",
+      "block": "branch:barrow",
+      "when": {
+        "tick": true
+      },
+      "if": [
+        {
+          "present": "char:ghost"
+        },
+        {
+          "compare": "count",
+          "of": "char:ghost",
+          "op": ">=",
+          "to": 4
+        },
+        {
+          "not": {
+            "fact": "ghost_said_four"
+          }
+        }
+      ],
+      "then": [
+        {
+          "say": "{tell: at(item:count_stone, char:ghost)}",
+          "to": "player",
+          "text": "“第四个。”他刻完，把手指在裤子上蹭了蹭，“他做饭难吃。我们都说他难吃。他还是做。”",
+          "changes": [
+            {
+              "now": "ghost_said_four"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ghost_counts_to_sixteen",
+      "who": "char:ghost",
+      "block": "branch:barrow",
+      "when": {
+        "tick": true
+      },
+      "if": [
+        {
+          "present": "char:ghost"
+        },
+        {
+          "compare": "count",
+          "of": "char:ghost",
+          "op": ">=",
+          "to": 16
+        },
+        {
+          "not": {
+            "fact": "ghost_said_sixteen"
+          }
+        }
+      ],
+      "then": [
+        {
+          "say": "{tell: at(item:count_stone, char:ghost)}",
+          "to": "player",
+          "text": "“十六、十七。”他的声音低下去，“后面这几个，我记不住他们长什么样了。就知道是这儿的人。”",
+          "changes": [
+            {
+              "now": "ghost_said_sixteen"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ghost_slows_at_twelve",
+      "who": "char:ghost",
+      "block": "branch:barrow",
+      "when": {
+        "tick": true
+      },
+      "if": [
+        {
+          "present": "char:ghost"
+        },
+        {
+          "compare": "count",
+          "of": "char:ghost",
+          "op": ">=",
+          "to": 12
+        },
+        {
+          "not": {
+            "fact": "ghost_slowed"
+          }
+        }
+      ],
+      "then": [
+        {
+          "say": "{tell: at(item:count_stone, char:ghost)}",
+          "to": "player",
+          "text": "刻痕越来越浅。他的手指在石头上走得慢下来，每刻一道要停一停，像在等那个名字自己回来。",
+          "changes": [
+            {
+              "now": "ghost_slowed"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "hake_marks_a_nameless_stone",
+      "who": "char:hake",
+      "block": "branch:barrow",
+      "when": {
+        "tick": true
+      },
+      "if": [
+        {
+          "present": "char:hake"
+        },
+        {
+          "fact": "hake_paid"
+        },
+        {
+          "not": {
+            "fact": "hake_marked"
+          }
+        }
+      ],
+      "then": [
+        {
+          "say": "{tell: at(loc:barrow, loc:barrow)}",
+          "to": "player",
+          "text": "哈克把一块巴掌大的石片插进土里，只刻了一道横。“这块算他的。”他拍了拍手上的土，“名字没有，总得有个地方站着。”",
+          "changes": [
+            {
+              "now": "hake_marked"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ghost_picks_it_up_again",
+      "who": "char:ghost",
+      "block": "branch:barrow",
+      "when": {
+        "tick": true
+      },
+      "if": [
+        {
+          "present": "char:ghost"
+        },
+        {
+          "fact": "stone_returned"
+        },
+        {
+          "not": {
+            "fact": "ghost_resumed"
+          }
+        }
+      ],
+      "then": [
+        {
+          "say": "{tell: at(item:count_stone, char:ghost)}",
+          "to": "player",
+          "text": "过了一会儿，他弯腰把石头捡起来，抱在怀里，像抱着一件不该丢的东西。“还是这儿好。”他说，“土底下的人认路。”",
+          "changes": [
+            {
+              "now": "ghost_resumed"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "hake_knows_you_fell",
+      "who": "char:hake",
+      "block": "char:hake",
+      "when": {
+        "tick": true
+      },
+      "if": [
+        {
+          "present": "char:hake"
+        },
+        {
+          "compare": "collapse",
+          "of": "player",
+          "op": ">=",
+          "to": 1
+        },
+        {
+          "not": {
+            "fact": "hake_noted_fall"
+          }
+        }
+      ],
+      "then": [
+        {
+          "say": "{tell: at(item:shovel, char:hake)}",
+          "to": "player",
+          "text": "哈克拿铲子把土拍平，这才抬眼看了看你。“你脸色不好。”他朝土堆那边抬了抬下巴，“前些天也有人在这坡上倒了，我拖回去的。拖一次是顺手。”他把铲子往肩上一扛，“丘底下不缺人。”",
+          "changes": [
+            {
+              "now": "hake_noted_fall"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "hake_when_the_rain_stops",
+      "who": "char:hake",
+      "block": "char:hake",
+      "when": {
+        "tick": true
+      },
+      "if": [
+        {
+          "present": "char:hake"
+        },
+        {
+          "fact": "rain_stopped"
+        },
+        {
+          "not": {
+            "fact": "hake_noted_dry"
+          }
+        }
+      ],
+      "then": [
+        {
+          "say": "{tell: at(loc:barrow, loc:barrow)}",
+          "to": "player",
+          "text": "哈克把铲子插进土里，直起腰。“雨停了，土干得快。”他往坡上看了一眼，“干得快，明年的草就长得高。长高了，这坡上就看不出什么了。”",
+          "changes": [
+            {
+              "now": "hake_noted_dry"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "blocks": [
+    {
+      "id": "branch:barrow",
+      "kind": "branch",
+      "owner": "a2",
+      "title": "数到二十一",
+      "closures": [
+        {
+          "id": "ghost_rests",
+          "fact": "ghost_rests"
+        },
+        {
+          "id": "stone_taken",
+          "fact": "stone_taken"
+        }
+      ]
+    },
+    {
+      "id": "char:ghost",
+      "kind": "character",
+      "owner": "a2",
+      "title": "无名鬼兵：二十道刻痕和空着的第二十一道"
+    },
+    {
+      "id": "char:hake",
+      "kind": "character",
+      "owner": "a2",
+      "title": "收尸人哈克：一年一道，不写字"
+    },
+    {
+      "id": "loc:barrow",
+      "kind": "place",
+      "owner": "a2",
+      "title": "荒丘·乱葬"
+    }
+  ],
+  "events": [
+    {
+      "id": "ghost_puts_the_knife_away",
+      "character": "char:ghost",
+      "at": 30,
+      "block": "char:ghost",
+      "text": "那个影子把攥了一整天的小刀收进袖子里，右手空了。他还在数，只是数得慢了一点。",
+      "text_at": "loc:barrow",
+      "then": [
+        {
+          "now": "ghost_knife_away"
+        }
+      ]
+    },
+    {
+      "id": "hake_fills_the_last_pit",
+      "character": "char:hake",
+      "at": 38,
+      "block": "char:hake",
+      "text": "哈克把最后一铲土填回去，用铲背拍了两下，然后在那块新土上立了一块没有字的石头。",
+      "text_at": "loc:barrow",
+      "then": [
+        {
+          "now": "hake_pit_filled"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,33 @@
+{
+  "name": "押一枚铜板换到那一片骨（入口走到收场）",
+  "why": "【证明型】这条证的是：点了「把两枚铜板压在门梁底下」以后，铜板真的少两枚、item:morga_chip 真的进背包、hanging_chip_taken 真的成立，并且空手那一档在同一屏收起。",
+  "author": "a12",
+  "seed": 1,
+  "actions": [
+    {
+      "choice": "go:loc:marsh_edge"
+    },
+    {
+      "choice": "go:loc:witch_hut"
+    },
+    {
+      "choice": "open:item:morga_bones"
+    },
+    {
+      "choice": "look_hanging"
+    },
+    {
+      "choice": "ask_hanging"
+    },
+    {
+      "choice": "ask_smoke"
+    },
+    {
+      "choice": "ask_keeper"
+    },
+    {
+      "choice": "hang_coin"
+    }
+  ],
+  "expect": "玩家手里有一小片骨（item:morga_chip）、少了一枚铜板，hanging_chip_taken 成立；空手那条永久收起。"
+}

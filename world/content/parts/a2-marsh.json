@@ -1,0 +1,1493 @@
+{
+  "owner": "a2",
+  "menus": [
+    {
+      "id": "menu:morga",
+      "block": "char:morga",
+      "options": [
+        {
+          "id": "look_morga",
+          "label": "打量她",
+          "shown_when": {
+            "not": {
+              "fact": "morga_seen"
+            }
+          },
+          "changes": [
+            {
+              "now": "morga_seen"
+            }
+          ],
+          "text": "一个老太太坐在门口剥豆子，脚边一只豁口的陶盆。门梁上挂着一串骨头和铜片，风一吹就碰出声。屋里冒出的烟是绿的，贴着地皮走。她剥一颗，丢一颗，不看手里。"
+        },
+        {
+          "id": "ask_rule",
+          "label": "问她这儿的规矩",
+          "shown_when": {
+            "not": {
+              "knows": "morga_rule",
+              "kind": "thing"
+            }
+          },
+          "changes": [
+            {
+              "learn": "morga_rule",
+              "kind": "thing"
+            }
+          ],
+          "text": "“我这儿的规矩简单。”她剥完最后一颗豆子，把盆往边上一推，“收了东西，就不还。要还，拿更贵的来。”她抬眼看你，“湖是这么收的。我也是。”"
+        },
+        {
+          "id": "ask_song",
+          "label": "问她那首歌是不是她教的",
+          "shown_when": {
+            "and": [
+              {
+                "knows": "kneel_song",
+                "kind": "thing"
+              },
+              {
+                "not": {
+                  "fact": "morga_song_owner"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "now": "morga_song_owner"
+            }
+          ],
+          "text": "她的手停了一下。“谁跟你说的？”没等你答，她自己摆摆手，“算了。那歌不能乱唱。唱的人不知道自己在唱什么，听的人也别装着知道。”"
+        },
+        {
+          "id": "pay_bone",
+          "label": "把从丘上挖来的那截骨头放在她脚边",
+          "shown_when": {
+            "and": [
+              {
+                "has": "item:bone",
+                "of": "player"
+              },
+              {
+                "not": {
+                  "fact": "morga_bone_taken"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "give": "item:bone",
+              "to": "char:morga"
+            },
+            {
+              "now": "morga_bone_taken"
+            }
+          ],
+          "text": "她低头看了很久，没有伸手。“丘上的。”她说，“土还在你鞋上。”她把骨头收进袖子里，“我不谢你。你要问什么，问你自己那只手——挖过的地方，就别再去了。”"
+        },
+        {
+          "id": "pay_coin",
+          "label": "给她三枚铜板，换一句话",
+          "needs": {
+            "compare": "coins",
+            "of": "player",
+            "op": ">=",
+            "to": 3
+          },
+          "reason": "你身上不够三枚铜板。她不赊，也不讲价。",
+          "changes": [
+            {
+              "add": "coins",
+              "of": "player",
+              "by": -3
+            },
+            {
+              "now": "morga_paid"
+            }
+          ],
+          "text": "她把铜板一枚一枚码在门框上，码得很齐。“往北走，别回头。”她说完就低头继续剥豆子，像那句话已经值了三枚。",
+          "shown_when": {
+            "and": [
+              {
+                "not": {
+                  "fact": "morga_paid"
+                }
+              }
+            ]
+          }
+        },
+        {
+          "id": "watch_beans",
+          "label": "看她剥豆子",
+          "changes": [],
+          "text": "她剥得很快，指甲一掐，豆子就出来。剥出来的豆子比她扔掉的还少。绿烟一直在她身后那扇门里进进出出，没有风推它。"
+        },
+        {
+          "id": "ask_about_the_deep",
+          "label": "问她深处那片软泥",
+          "shown_when": {
+            "and": [
+              {
+                "knows": "mud_counts",
+                "kind": "thing"
+              },
+              {
+                "not": {
+                  "fact": "morga_said_deep"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "now": "morga_said_deep"
+            }
+          ],
+          "text": "“下去了。”她把豆子往盆里一推，“下去的人不少，回来的也有一点。”她不看你，“你在那儿数数，数得对。数错了的人，回来说的都一样——说底下有人在数。”"
+        },
+        {
+          "id": "ask_the_new_bone",
+          "label": "问她刚挂上去那根是什么",
+          "shown_when": {
+            "and": [
+              {
+                "fact": "morga_hung_new"
+              },
+              {
+                "not": {
+                  "fact": "morga_asked_new"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "now": "morga_asked_new"
+            }
+          ],
+          "text": "“手。”她看也不看，“一个人给的。他说他不要了。”她用指甲刮了刮那上面剩下的筋，“给了就不许再要回去。这条你记着。”"
+        }
+      ]
+    },
+    {
+      "id": "menu:frog",
+      "block": "char:frog",
+      "options": [
+        {
+          "id": "look_frog",
+          "label": "看蹲在泥塘边的老呱",
+          "shown_when": {
+            "not": {
+              "fact": "frog_seen"
+            }
+          },
+          "changes": [
+            {
+              "now": "frog_seen"
+            }
+          ],
+          "text": "它有半个人高，皮肤是湿的，颜色和泥一样。蹲在泥塘边上，下巴一鼓一鼓，鼓一下，泥面上那层彩虹色的膜就动一下。它不吃东西，也不看你。"
+        },
+        {
+          "id": "listen_frog",
+          "label": "听它说什么",
+          "shown_when": {
+            "and": [
+              {
+                "fact": "frog_seen"
+              },
+              {
+                "not": {
+                  "fact": "frog_heard"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "now": "frog_heard"
+            },
+            {
+              "learn": "mud_sings",
+              "kind": "thing"
+            }
+          ],
+          "text": "“泥在唱。”它说，声音像从水底下冒出来，“这些天泥一直在唱。你听不见。”它停了停，下巴又鼓了一下，“人在唱的时候，泥就跟着唱；人不唱了，泥还唱。”"
+        },
+        {
+          "id": "give_bread",
+          "label": "把半块面包掰下一角给它",
+          "changes": [
+            {
+              "now": "frog_fed"
+            }
+          ],
+          "text": "你把面包掰下一角，放在泥塘边的草上。它没有立刻扑过来，先看你，看得很久——久到你以为它不会动了。然后它才挪过去，用两只前爪抱住那一角，吃得很慢，眼睛一直睁着。吃完它没走，也没靠近，就蹲在原地。",
+          "needs": {
+            "has": "item:bread",
+            "of": "player"
+          },
+          "reason": "你手上没有能分给它的东西。",
+          "shown_when": {
+            "and": [
+              {
+                "not": {
+                  "fact": "frog_fed"
+                }
+              }
+            ]
+          }
+        },
+        {
+          "id": "sit_frog",
+          "label": "跟它一起蹲一会儿",
+          "changes": [],
+          "text": "你蹲下来，它就往旁边挪了半步，给你让出一块干的地方。泥面上有气泡一串一串地冒，破了，又冒。"
+        },
+        {
+          "id": "ask_song_heard_from_frog",
+          "label": "看着它，等它再响一声",
+          "shown_when": {
+            "and": [
+              {
+                "knows": "mud_sings",
+                "kind": "thing"
+              },
+              {
+                "not": {
+                  "fact": "frog_song_asked"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "now": "frog_song_asked"
+            }
+          ],
+          "text": "它下巴鼓了两下，喉咙里那点声音低下去，低到快听不见。你等了很久，它没再抬头。你也不确定它到底是在唱，还是只是呼吸。"
+        },
+        {
+          "id": "look_where_it_moved",
+          "label": "看它挪到的那两根树枝中间",
+          "shown_when": {
+            "and": [
+              {
+                "fact": "frog_moved"
+              },
+              {
+                "not": {
+                  "fact": "frog_moved_seen"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "now": "frog_moved_seen"
+            }
+          ],
+          "text": "两根树枝中间那小块泥被它压得陷下去，边上留着几道爪印，比它现在的身子小一圈——它以前没这么大，或者不是它。它的头还是朝向来路。"
+        }
+      ]
+    },
+    {
+      "id": "menu:grave",
+      "block": "branch:barrow",
+      "options": [
+        {
+          "id": "dig_bone",
+          "label": "在土堆边翻一翻",
+          "shown_when": {
+            "and": [
+              {
+                "not": {
+                  "has": "item:bone",
+                  "of": "player"
+                }
+              },
+              {
+                "not": {
+                  "fact": "took_bone"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "give": "item:bone",
+              "to": "player"
+            },
+            {
+              "now": "took_bone"
+            }
+          ],
+          "text": "土被雨泡软了，扒开不费劲。底下是碎陶、烧黑的一截木头，还有半截骨头——不像牲口的。你再没往下挖。"
+        },
+        {
+          "id": "leave_grave",
+          "label": "把手上的土拍掉，不挖了",
+          "changes": [],
+          "text": "你把手在裤子上蹭干净，站起来。土堆还是那个土堆，草长得比别处高——高得齐整，像是有人常来踩过这一圈，踩出了一条不成样的小路。你顺着那条小路看过去，那头接在官道上。"
+        }
+      ]
+    },
+    {
+      "id": "menu:wreck",
+      "block": "loc:wreck",
+      "options": [
+        {
+          "id": "look_hull",
+          "label": "绕着这半条船看一圈",
+          "shown_when": {
+            "not": {
+              "fact": "wreck_seen"
+            }
+          },
+          "changes": [
+            {
+              "now": "wreck_seen"
+            }
+          ],
+          "text": "船头翘着，后半截全陷在泥里。船板是新的，钉子还没锈，接缝里连青苔都没长出来。舱口挂着一盏铜皮提灯，灯罩里是干的。舱里有水声，哗的一下，停一下，又哗的一下——不像漏水，像有人在里面舀。"
+        },
+        {
+          "id": "listen_cabin",
+          "label": "凑近舱口听",
+          "shown_when": {
+            "and": [
+              {
+                "fact": "wreck_seen"
+              },
+              {
+                "not": {
+                  "fact": "heard_cabin"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "now": "heard_cabin"
+            }
+          ],
+          "text": "你屏住气。水声停了一下——这一下比刚才那两下都长，好像也在听你。然后它接着响，不快，不慢，一下一下，像舀的人从来没累过。"
+        },
+        {
+          "id": "take_lamp",
+          "label": "把舱口那盏铜皮提灯拿下来",
+          "shown_when": {
+            "and": [
+              {
+                "fact": "wreck_seen"
+              },
+              {
+                "not": {
+                  "has": "item:lamp",
+                  "of": "player"
+                }
+              },
+              {
+                "not": {
+                  "fact": "lamp_taken"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "give": "item:lamp",
+              "to": "player"
+            },
+            {
+              "now": "lamp_taken"
+            }
+          ],
+          "text": "提灯比看上去重。铜皮上有一层磨出来的亮，是手一直握着的地方。你把它从钩子上取下来，舱里的水声停了一下，又响起来。"
+        },
+        {
+          "id": "leave_wreck",
+          "label": "站在这儿看着，不动它",
+          "changes": [],
+          "text": "泥面上那层彩虹色的膜被船身挡开，绕着船流。风过来，芦苇一片一片倒下去，又站起来。"
+        }
+      ]
+    },
+    {
+      "id": "menu:lost",
+      "block": "branch:lost",
+      "options": [
+        {
+          "id": "look_lost",
+          "label": "看他",
+          "shown_when": {
+            "not": {
+              "fact": "lost_met"
+            }
+          },
+          "changes": [
+            {
+              "now": "lost_met"
+            }
+          ],
+          "text": "一个浑身是泥的人坐在树根上，鞋只剩一只，另一只脚裹着布。他抬眼，眼白是干净了，脸不是。“你别过来。”他说，“你也走不出去的。”"
+        },
+        {
+          "id": "ask_caravan",
+          "label": "问他是不是跟着车队走的",
+          "shown_when": {
+            "and": [
+              {
+                "fact": "lost_met"
+              },
+              {
+                "not": {
+                  "fact": "lost_talked"
+                }
+              },
+              {
+                "not": {
+                  "fact": "lost_saved"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "now": "lost_talked"
+            }
+          ],
+          "text": "“往北。”他往北指了一下，又把手收回来，“头天晚上还看见火光的。我夜里起来解手，回来就没了。”他低头看自己那只裹布的脚，“我找了三天。三天都在这一片打转。”"
+        },
+        {
+          "id": "ask_shoe",
+          "label": "问树杈上那只孩子的鞋",
+          "shown_when": {
+            "and": [
+              {
+                "fact": "lost_met"
+              },
+              {
+                "not": {
+                  "fact": "lost_asked_shoe"
+                }
+              },
+              {
+                "not": {
+                  "fact": "lost_saved"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "now": "lost_asked_shoe"
+            }
+          ],
+          "text": "“不是我孩子。”他说得很快，“我还没孩子。”他抬头看了一眼那只鞋，鞋带系得很牢。“我来的时候就挂在那儿了。我没动它。”"
+        },
+        {
+          "id": "lead_out",
+          "label": "拉着他的袖子往外走",
+          "shown_when": {
+            "and": [
+              {
+                "fact": "lost_talked"
+              },
+              {
+                "not": {
+                  "fact": "lost_saved"
+                }
+              },
+              {
+                "not": {
+                  "fact": "lost_closer"
+                }
+              },
+              {
+                "not": {
+                  "fact": "lost_failed"
+                }
+              }
+            ]
+          },
+          "check": {
+            "attribute": "wits",
+            "difficulty": 8
+          },
+          "outcomes": {
+            "success": {
+              "label": "他跟着你走了",
+              "changes": [
+                {
+                  "now": "lost_saved"
+                },
+                {
+                  "move": "player",
+                  "to": "loc:marsh_edge"
+                },
+                {
+                  "move": "char:lost",
+                  "to": "loc:marsh_edge"
+                }
+              ],
+              "text": "你拉着他的袖子，不让他回头看。走到一半他忽然站住：“你看，那边有火光。”你顺着看过去，什么也没有。你没停，他也就跟着走了。泥慢慢变硬，脚下有了路。"
+            },
+            "partial": {
+              "label": "他走了一段，又不走了",
+              "changes": [
+                {
+                  "now": "lost_closer"
+                }
+              ],
+              "text": "他跟着你走了十几步，忽然往回抽手。“不对。”他说，“这边不对。”他退回去，重新在树根上坐下，像刚才没动过。你再伸手，他往后缩——“别了。”他说，“我信不过这条路。”"
+            },
+            "failure": {
+              "label": "他往回挣，你又回到原处",
+              "changes": [
+                {
+                  "now": "lost_failed"
+                }
+              ],
+              "text": "他一把挣开你的手，往回跑。你追了两步，脚陷进泥里，拔出来的时候他已经蹲回树根底下，抱着膝盖，像你从来没来过。"
+            }
+          },
+          "block": "branch:lost"
+        },
+        {
+          "id": "leave_lost",
+          "label": "不管他，自己往回走",
+          "changes": [
+            {
+              "move": "player",
+              "to": "loc:marsh_edge"
+            }
+          ],
+          "text": "你转身。他在背后说了一句什么，被风带走了。你往回走，树枝一根一根在泥里立着。",
+          "shown_when": {
+            "not": {
+              "fact": "lost_saved"
+            }
+          }
+        },
+        {
+          "id": "stand_with_lost",
+          "label": "跟他一起坐一会儿",
+          "changes": [],
+          "text": "他往里挪了挪，给你让出一小块树根。泥水在下面慢慢地动，谁也没说话。",
+          "shown_when": {
+            "not": {
+              "fact": "lost_saved"
+            }
+          }
+        },
+        {
+          "id": "watch_him_go",
+          "label": "看他往北走",
+          "shown_when": {
+            "fact": "lost_saved"
+          },
+          "changes": [],
+          "text": "他已经走出去几步，肩膀一高一低。那只裹布的脚落在泥里，没有声音。他没有再回头。"
+        },
+        {
+          "id": "look_down_lost",
+          "label": "看他低下头以后在看什么",
+          "shown_when": {
+            "and": [
+              {
+                "fact": "lost_looked_down"
+              },
+              {
+                "not": {
+                  "fact": "lost_down_seen"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "now": "lost_down_seen"
+            }
+          ],
+          "text": "他不看路了，看自己的手。手上全是泥，指甲缝里也是，他一根一根往下抠，抠不干净就不停。泥在下面慢慢地动，他没抬头。"
+        }
+      ]
+    },
+    {
+      "id": "menu:marsh_tree",
+      "block": "loc:marsh_tree",
+      "options": [
+        {
+          "id": "look_tree",
+          "label": "看这棵死树",
+          "shown_when": {
+            "not": {
+              "fact": "tree_seen"
+            }
+          },
+          "changes": [
+            {
+              "now": "tree_seen"
+            }
+          ],
+          "text": "树死透了，树皮一碰就掉，底下的木头是白的。树根全露在泥上面，盘成一堆，像一只摊开的手。它就靠这堆根站着。"
+        },
+        {
+          "id": "look_child_shoe",
+          "label": "抬头看那只孩子的鞋",
+          "shown_when": {
+            "not": {
+              "fact": "child_shoe_seen"
+            }
+          },
+          "changes": [
+            {
+              "now": "child_shoe_seen"
+            }
+          ],
+          "text": "鞋很小，红色，鞋头磨破了。鞋带在树杈上绕了三圈，系得很牢——不是随手挂上去的，是有人怕它掉下来。树杈那么高，要挂上去得站在什么东西上。树下什么也没有。"
+        },
+        {
+          "id": "stand_under_the_tree",
+          "label": "在树底下站一会儿",
+          "shown_when": {
+            "not": {
+              "fact": "rain_stopped"
+            }
+          },
+          "changes": [],
+          "text": "枯树一半泡在水里，树皮一层一层地掉。那只小鞋还挂在够不着的那根枝子上，风一来它就转半圈。"
+        },
+        {
+          "id": "old_woman_at_the_root",
+          "label": "看树根上坐着的那个老妇人",
+          "shown_when": {
+            "not": {
+              "fact": "tree_woman_seen"
+            }
+          },
+          "changes": [
+            {
+              "now": "tree_woman_seen"
+            }
+          ],
+          "text": "她坐在最粗的那条树根上，脚边放着一只竹篮，篮里是布头、线和一把剪刀。她低着头在缝什么，缝得很慢。手边那根绳上还挂着两片剪下来的碎布，风一吹贴在树皮上。"
+        },
+        {
+          "id": "ask_woman_about_the_shoe",
+          "label": "问她：那只鞋是谁的",
+          "shown_when": {
+            "and": [
+              {
+                "fact": "tree_woman_seen"
+              },
+              {
+                "fact": "child_shoe_seen"
+              },
+              {
+                "not": {
+                  "fact": "tree_woman_asked"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "now": "tree_woman_asked"
+            }
+          ],
+          "text": "她抬了一下眼，又低回去。“挂着的。”她说，线在指头上绕了一圈，“挂了好些年了。”她没说是谁的，也没抬头看那只鞋。"
+        },
+        {
+          "id": "watch_her_sew",
+          "label": "在她旁边看一会儿她缝东西",
+          "shown_when": {
+            "and": [
+              {
+                "fact": "tree_woman_seen"
+              },
+              {
+                "not": {
+                  "fact": "tree_woman_watched"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "now": "tree_woman_watched"
+            }
+          ],
+          "text": "她缝的是一小块红布，边上已经磨白。针脚歪，可一针一针都扎得很实。缝完她把那块布叠起来，放进篮子，又拿起另一块。篮子里攒着好几块。"
+        },
+        {
+          "id": "leave_her_alone",
+          "label": "不惊动她，走开",
+          "shown_when": {
+            "fact": "tree_woman_seen"
+          },
+          "changes": [],
+          "text": "她没抬头。你踩过泥，她还坐在原处，剪刀一下一下地响。"
+        },
+        {
+          "id": "stand_under_the_tree_after",
+          "label": "在树底下站一会儿",
+          "shown_when": {
+            "fact": "rain_stopped"
+          },
+          "changes": [],
+          "text": "泥干了一层，踩下去只陷半寸。树底下原来那条要蹚水的小路露出来了，硬着，一直通到树根跟前。那只小鞋还挂在原处的枝子上。"
+        }
+      ]
+    },
+    {
+      "id": "menu:deep",
+      "block": "loc:marsh_deep",
+      "options": [
+        {
+          "id": "look_bubbles",
+          "label": "看水面上的气泡",
+          "shown_when": {
+            "not": {
+              "fact": "deep_bubbles_seen"
+            }
+          },
+          "changes": [
+            {
+              "now": "deep_bubbles_seen"
+            }
+          ],
+          "text": "没有路了，只有水草和一层看不出深浅的软泥。气泡一串一串冒上来，破了，隔一下，又冒一串。数得出来，一串一串之间隔得一样久。"
+        },
+        {
+          "id": "listen_count",
+          "label": "站住，跟着气泡数下去",
+          "shown_when": {
+            "and": [
+              {
+                "fact": "deep_bubbles_seen"
+              },
+              {
+                "not": {
+                  "fact": "deep_counted"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "now": "deep_counted"
+            },
+            {
+              "learn": "mud_counts",
+              "kind": "thing"
+            }
+          ],
+          "text": "你数：一、二、三……数到二十一，气泡停了一下，停得比平常久。然后它从头开始。你的鞋已经陷进去半寸，你自己没觉得。"
+        },
+        {
+          "id": "step_forward",
+          "label": "往前再踩一步",
+          "shown_when": {
+            "and": [
+              {
+                "fact": "deep_bubbles_seen"
+              },
+              {
+                "not": {
+                  "fact": "deep_step_ok"
+                }
+              }
+            ]
+          },
+          "check": {
+            "attribute": "agility",
+            "difficulty": 11
+          },
+          "outcomes": {
+            "success": {
+              "label": "脚下踩到了一块硬东西",
+              "changes": [
+                {
+                  "now": "deep_step_ok"
+                },
+                {
+                  "learn": "mud_step",
+                  "kind": "thing"
+                }
+              ],
+              "text": "你一步踩下去，脚下不是泥——是石头，平的，像一级台阶。再往前一步，又是一块。你踩着这两级石头站稳了，看见再前面水草底下还有一块。"
+            },
+            "partial": {
+              "label": "陷到膝盖",
+              "changes": [
+                {
+                  "add": "health",
+                  "of": "player",
+                  "by": -1
+                },
+                {
+                  "now": "deep_step_stuck"
+                }
+              ],
+              "text": "泥吸住你的腿，一直没到膝盖。你往后挣，泥“啵”地一声把你的脚吐出来。鞋留在里面了。"
+            },
+            "failure": {
+              "label": "整个人往下沉",
+              "changes": [
+                {
+                  "add": "health",
+                  "of": "player",
+                  "by": -3
+                },
+                {
+                  "now": "deep_step_failed"
+                }
+              ],
+              "text": "你脚下一空，整个人往下陷，泥上来得快。你抓住一把水草，水草跟着你一起下去。最后是趴着爬回来的——两只手插在草根里，一寸一寸往后挪。你爬上来的时候，气泡还在数。"
+            }
+          }
+        },
+        {
+          "id": "step_back",
+          "label": "退回去",
+          "changes": [
+            {
+              "move": "player",
+              "to": "loc:marsh_edge"
+            }
+          ],
+          "text": "你往后走，一步比一步硬。走出那片软泥，回头再看，气泡还在原地冒，隔得一样久。"
+        },
+        {
+          "id": "look_steps",
+          "label": "看那几块石头一直通到哪儿",
+          "shown_when": {
+            "and": [
+              {
+                "fact": "deep_step_ok"
+              },
+              {
+                "not": {
+                  "fact": "deep_looked_steps"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "now": "deep_looked_steps"
+            }
+          ],
+          "text": "石头一块接一块，往前排进雾里，排到你视线尽头，也还没完。水面在它们上头，气泡从石头缝里冒出来，一串一串。你站了很久，没有踩第四块。"
+        },
+        {
+          "id": "stand_after_wading",
+          "label": "站在软泥里缓一会儿",
+          "shown_when": {
+            "or": [
+              {
+                "fact": "deep_step_stuck"
+              },
+              {
+                "fact": "deep_step_failed"
+              }
+            ]
+          },
+          "changes": [],
+          "text": "软泥吸着鞋底，你一动它就响。气泡还在数，数到那个数又从头开始。你没有再往前。"
+        }
+      ]
+    },
+    {
+      "id": "menu:float",
+      "block": "loc:marsh_float",
+      "options": [
+        {
+          "id": "step_on_sod",
+          "label": "踩上那片草皮",
+          "shown_when": {
+            "not": {
+              "fact": "float_stepped"
+            }
+          },
+          "changes": [
+            {
+              "now": "float_stepped"
+            }
+          ],
+          "text": "草皮踩上去整片往下沉了半寸，又弹回来。你站着不动，它就一直微微地起伏。四下里没有别的声音。"
+        },
+        {
+          "id": "look_hollow",
+          "label": "看那圈被压平的痕",
+          "shown_when": {
+            "and": [
+              {
+                "fact": "float_stepped"
+              },
+              {
+                "not": {
+                  "fact": "float_hollow_seen"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "now": "float_hollow_seen"
+            }
+          ],
+          "text": "草皮中央有一圈被压平的痕，比周围低一点，形状是圆的，不大——像有东西在这儿睡过，而且睡得很久。草被压下去以后没有再长起来。"
+        },
+        {
+          "id": "stand_on_the_sod",
+          "label": "在草皮上再站一会儿",
+          "shown_when": {
+            "fact": "float_hollow_seen"
+          },
+          "changes": [],
+          "text": "草皮还在起伏，比刚才小。那圈压平的痕在中间，圆的，不大。你站着不动，它就一直那样。"
+        },
+        {
+          "id": "ask_the_hollow_again",
+          "label": "再蹲下看看那圈压痕",
+          "shown_when": {
+            "and": [
+              {
+                "fact": "float_hollow_seen"
+              },
+              {
+                "not": {
+                  "fact": "float_hollow_asked"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "now": "float_hollow_asked"
+            }
+          ],
+          "text": "你又蹲下去看了一遍。那不是身子压出来的印子——边缘太齐，像什么东西一圈一圈地被放下去，放了很久。草是被重量压服的，不是被身子捂死的。"
+        }
+      ]
+    },
+    {
+      "id": "menu:witch_hut_in",
+      "options": [
+        {
+          "id": "look_shelves",
+          "label": "看架子上那些东西",
+          "shown_when": {
+            "not": {
+              "fact": "hut_shelves_seen"
+            }
+          },
+          "changes": [
+            {
+              "now": "hut_shelves_seen"
+            }
+          ],
+          "text": "每样东西底下都贴着一条布，上面是名字和日子。有一只鞋的布条上写着「借—未还」，字是别人的手。你数了数，二十多个名字，其中三个被划掉了。"
+        },
+        {
+          "id": "look_stone_ring",
+          "label": "蹲下来看那圈石头",
+          "shown_when": {
+            "not": {
+              "fact": "hut_ring_seen"
+            }
+          },
+          "changes": [
+            {
+              "now": "hut_ring_seen"
+            }
+          ],
+          "text": "圈里的泥是干的，外面全是水。石头上有火燎过的黑，一共二十一块，一块也没缺。"
+        },
+        {
+          "id": "look_under_shelf",
+          "label": "看架子最下面那一格",
+          "shown_when": {
+            "fact": "hut_shelves_seen"
+          },
+          "changes": [
+            {
+              "now": "hut_bottom_seen"
+            }
+          ],
+          "text": "最下面那格空着，布条还钉在木头上，名字那一栏什么都没写。旁边一格里放着一只很旧的铁箍——跟你见过的那个样式一样，但这只已经锈断了。"
+        }
+      ]
+    }
+  ],
+  "rules": [
+    {
+      "id": "hake_sees_what_you_dug",
+      "who": "char:hake",
+      "block": "char:hake",
+      "when": {
+        "tick": true
+      },
+      "if": [
+        {
+          "present": "char:hake"
+        },
+        {
+          "has": "item:bone",
+          "of": "player"
+        },
+        {
+          "not": {
+            "fact": "hake_saw_bone"
+          }
+        }
+      ],
+      "then": [
+        {
+          "say": "{ask: at(item:bone, char:hake)}",
+          "to": "player",
+          "text": "哈克直起腰，看了你一眼，又看了你手里那截东西。“那上面的土还没干。”他没有多问，只把铲子往肩上扛，“挖了就挖了。别再挖第二回。”",
+          "changes": [
+            {
+              "now": "hake_saw_bone"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "morga_knows_you_dug",
+      "who": "char:morga",
+      "block": "char:morga",
+      "when": {
+        "tick": true
+      },
+      "if": [
+        {
+          "present": "char:morga"
+        },
+        {
+          "has": "item:bone",
+          "of": "player"
+        },
+        {
+          "not": {
+            "fact": "morga_sniffed_bone"
+          }
+        }
+      ],
+      "then": [
+        {
+          "say": "{tell: at(item:bone, char:morga)}",
+          "to": "player",
+          "text": "“你身上有丘上的土。”她头也不抬，“我不问。放下来，我就听你说句话。”",
+          "changes": [
+            {
+              "now": "morga_sniffed_bone"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "lost_says_goodbye",
+      "who": "char:lost",
+      "block": "branch:lost",
+      "when": {
+        "tick": true
+      },
+      "if": [
+        {
+          "present": "char:lost"
+        },
+        {
+          "fact": "lost_saved"
+        },
+        {
+          "not": {
+            "fact": "lost_farewell"
+          }
+        }
+      ],
+      "then": [
+        {
+          "say": "{tell: at(loc:liudu_gate, loc:marsh_edge)}",
+          "to": "player",
+          "text": "他甩了甩手上的泥，往北看了一眼。“我认得路了。往北，跟着车辙走。”他走了两步，回头，“那只鞋……你别去认。”",
+          "changes": [
+            {
+              "now": "lost_farewell"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "lost_leaves_the_swamp",
+      "who": "char:lost",
+      "block": "branch:lost",
+      "when": {
+        "tick": true
+      },
+      "if": [
+        {
+          "present": "char:lost"
+        },
+        {
+          "fact": "lost_farewell"
+        },
+        {
+          "not": {
+            "fact": "lost_gone_north"
+          }
+        }
+      ],
+      "then": [
+        {
+          "move": "char:lost",
+          "to": "loc:road_north"
+        },
+        {
+          "now": "lost_gone_north"
+        }
+      ]
+    },
+    {
+      "id": "barto_never_counted",
+      "who": "char:barto",
+      "block": "branch:lost",
+      "when": {
+        "tick": true
+      },
+      "if": [
+        {
+          "present": "char:barto"
+        },
+        {
+          "fact": "lost_met"
+        },
+        {
+          "not": {
+            "fact": "barto_counted"
+          }
+        }
+      ],
+      "then": [
+        {
+          "say": "{tell: at(loc:liudu_inn, loc:caravan_camp)}",
+          "to": "player",
+          "text": "“泥里那个人？”他把烟从嘴里拿出来，“我没数人。搭车的一个都没数——上车的不给名，下车的不销名。”他把烟又放回去，“他要是自己能走出来，就还能上车。走不出来，我这儿也没地方寻。”",
+          "changes": [
+            {
+              "now": "barto_counted"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "morga_counts_your_falls",
+      "who": "char:morga",
+      "block": "char:morga",
+      "when": {
+        "tick": true
+      },
+      "if": [
+        {
+          "present": "char:morga"
+        },
+        {
+          "compare": "collapse",
+          "of": "player",
+          "op": ">=",
+          "to": 1
+        },
+        {
+          "not": {
+            "fact": "morga_noted_fall"
+          }
+        }
+      ],
+      "then": [
+        {
+          "say": "{tell: at(item:bowl, char:morga)}",
+          "to": "player",
+          "text": "她抬眼，从头到脚看了你一遍。“不是第一回了。”她把一颗豆子丢进盆里，“下回倒在我门口，我不拖。”",
+          "changes": [
+            {
+              "now": "morga_noted_fall"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "frog_comes_a_little_closer",
+      "who": "char:frog",
+      "block": "char:frog",
+      "when": {
+        "tick": true
+      },
+      "if": [
+        {
+          "present": "char:frog"
+        },
+        {
+          "fact": "frog_fed"
+        },
+        {
+          "not": {
+            "fact": "frog_came_closer"
+          }
+        }
+      ],
+      "then": [
+        {
+          "say": "{tell: at(char:frog, loc:marsh_edge)}",
+          "to": "player",
+          "text": "老呱挪了两步，比上回近。它没要什么，就蹲在那儿，下巴一鼓一鼓。你走的时候它跟了半截，到芦苇边就停了。",
+          "changes": [
+            {
+              "now": "frog_came_closer"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "someone_is_counting_down_there",
+      "who": "char:frog",
+      "block": "loc:marsh_deep",
+      "when": {
+        "tick": true
+      },
+      "if": [
+        {
+          "present": "player",
+          "at": "loc:marsh_deep"
+        },
+        {
+          "or": [
+            {
+              "fact": "deep_step_stuck"
+            },
+            {
+              "fact": "deep_step_failed"
+            }
+          ]
+        },
+        {
+          "not": {
+            "fact": "deep_near_miss_told"
+          }
+        }
+      ],
+      "then": [
+        {
+          "say": "{tell: at(loc:marsh_deep, loc:marsh_deep)}",
+          "to": "player",
+          "text": "你退回来的时候，那串气泡的数没有乱。你踩下去的那一脚，好像不在它的账上。",
+          "changes": [
+            {
+              "now": "deep_near_miss_told"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "the_stone_holds_foot",
+      "who": "char:frog",
+      "block": "loc:marsh_deep",
+      "when": {
+        "tick": true
+      },
+      "if": [
+        {
+          "present": "player",
+          "at": "loc:marsh_deep"
+        },
+        {
+          "knows": "mud_step",
+          "kind": "thing"
+        },
+        {
+          "not": {
+            "fact": "deep_stood_on_the_step"
+          }
+        }
+      ],
+      "then": [
+        {
+          "say": "{tell: at(loc:marsh_deep, loc:marsh_deep)}",
+          "to": "player",
+          "text": "你踩着那两级石头站着，水没过脚踝，不动。底下的泥在石头边上绕了个弯，像它知道这块地方不是它的。",
+          "changes": [
+            {
+              "now": "deep_stood_on_the_step"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "blocks": [
+    {
+      "id": "char:morga",
+      "kind": "character",
+      "owner": "a2",
+      "title": "沼泽女巫莫尔佳：收了东西就不还"
+    },
+    {
+      "id": "char:frog",
+      "kind": "character",
+      "owner": "a2",
+      "title": "老呱：泥在唱"
+    },
+    {
+      "id": "loc:marsh_edge",
+      "kind": "place",
+      "owner": "a2",
+      "title": "沼泽·边缘"
+    },
+    {
+      "id": "loc:witch_hut",
+      "kind": "place",
+      "owner": "a2",
+      "title": "巫婆屋"
+    },
+    {
+      "id": "loc:wreck",
+      "kind": "place",
+      "owner": "a2",
+      "title": "沼泽·沉船"
+    },
+    {
+      "id": "branch:lost",
+      "kind": "branch",
+      "owner": "a2",
+      "title": "走丢的人：沼泽里的三天",
+      "closures": [
+        {
+          "id": "lost_saved",
+          "fact": "lost_saved"
+        },
+        {
+          "id": "lost_failed",
+          "fact": "lost_failed"
+        },
+        {
+          "id": "lost_closer",
+          "fact": "lost_closer"
+        }
+      ]
+    },
+    {
+      "id": "char:lost",
+      "kind": "character",
+      "owner": "a2",
+      "title": "走丢的人：三天都在这片打转"
+    },
+    {
+      "id": "loc:marsh_tree",
+      "kind": "place",
+      "owner": "a2",
+      "title": "沼泽·枯树"
+    },
+    {
+      "id": "loc:marsh_deep",
+      "kind": "place",
+      "owner": "a2",
+      "title": "沼泽·深处：底下有人在数"
+    },
+    {
+      "id": "loc:marsh_float",
+      "kind": "place",
+      "owner": "a2",
+      "title": "沼泽·浮岛：有东西在这儿睡过"
+    },
+    {
+      "id": "loc:witch_hut_in",
+      "kind": "place",
+      "owner": "a2",
+      "title": "巫婆屋里"
+    }
+  ],
+  "events": [
+    {
+      "id": "morga_hangs_something_out",
+      "character": "char:morga",
+      "at": 34,
+      "block": "char:morga",
+      "text": "莫尔佳把门梁上那串骨头挪了个位置，挪完又把一根新的挂上去。新的那根上还留着一点没刮干净的筋。",
+      "text_at": "loc:witch_hut",
+      "then": [
+        {
+          "now": "morga_hung_new"
+        }
+      ]
+    },
+    {
+      "id": "frog_moves_to_the_other_side",
+      "character": "char:frog",
+      "at": 28,
+      "block": "char:frog",
+      "text": "泥塘边那个半人高的东西挪到另一边去了，蹲在两根树枝中间，头还是朝着来路。",
+      "text_at": "loc:marsh_edge",
+      "then": [
+        {
+          "now": "frog_moved"
+        }
+      ]
+    },
+    {
+      "id": "lost_stops_watching",
+      "character": "char:lost",
+      "at": 42,
+      "block": "char:lost",
+      "text": "树底下那个人把头低下去了，不再朝来路看。那只小鞋还在枝子上转。",
+      "text_at": "loc:marsh_tree",
+      "then": [
+        {
+          "now": "lost_looked_down"
+        }
+      ]
+    }
+  ],
+  "places": [
+    {
+      "id": "loc:witch_hut_in",
+      "name": "巫婆屋里",
+      "area": "沼泽·巫婆屋·屋里",
+      "menu": "menu:witch_hut_in",
+      "openLabel": "细看这屋里"
+    }
+  ],
+  "ways": [
+    {
+      "id": "way_hut_in",
+      "from": "loc:witch_hut",
+      "to": "loc:witch_hut_in",
+      "dir": "in",
+      "how": "walk",
+      "length": 1,
+      "label": "推门进屋",
+      "text": "门轴是骨头做的，推开的时候响了一声，像有人应了一句。屋里的绿烟比外面淡，贴着地皮往上收。地上没有家具，只有一圈石头，圈里是干的泥。靠墙那一排架子上摆着别人的东西——一只鞋、一把断了齿的梳子、半截烟杆，都有编号。"
+    },
+    {
+      "id": "way_hut_out",
+      "from": "loc:witch_hut_in",
+      "to": "loc:witch_hut",
+      "dir": "out",
+      "how": "walk",
+      "length": 1,
+      "label": "退出去",
+      "text": "你退出来，门自己在身后合上。莫尔佳还在剥豆子，盆里的豆子好像没少。"
+    }
+  ]
+}

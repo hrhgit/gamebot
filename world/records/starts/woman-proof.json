@@ -1,0 +1,36 @@
+{
+  "seed": 1,
+  "actions": [
+    {
+      "choice": "go:loc:liudu_ferry"
+    },
+    {
+      "choice": "open:char:grimm"
+    },
+    {
+      "choice": "back"
+    },
+    {
+      "choice": "open:item:oar"
+    },
+    {
+      "choice": "crack"
+    },
+    {
+      "choice": "back"
+    },
+    {
+      "choice": "open:char:woman"
+    },
+    {
+      "choice": "talk"
+    },
+    {
+      "choice": "truth"
+    }
+  ],
+  "author": "a3",
+  "name": "把实话告诉她",
+  "why": "证明型：这条证的是 woman_left_alone——末步「把实话告诉她」直接写它，由不成立变成立。",
+  "expect": "woman_left_alone 成立，阿棠从栈桥移到客栈；玩家知道钱压在船板底下。"
+}

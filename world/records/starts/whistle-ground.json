@@ -1,0 +1,37 @@
+{
+  "name": "不拔出来，就着插着的地方吹",
+  "why": "【过程型】接在 whistle-hold 的前 8 步之后（本份仍从开局起写齐整条）。这条证的是：不拔就着土吹之后，第一声确实被土吃掉——同样是「吹过」，不是「应完了」。",
+  "author": "a12",
+  "seed": 1,
+  "actions": [
+    {
+      "choice": "go:loc:liudu_shallow"
+    },
+    {
+      "choice": "open:loc:liudu_shallow"
+    },
+    {
+      "choice": "sound_the_ford"
+    },
+    {
+      "choice": "wade",
+      "outcome": "success"
+    },
+    {
+      "choice": "go:loc:road_north"
+    },
+    {
+      "choice": "go:loc:barrow"
+    },
+    {
+      "choice": "open:item:barrow_whistle"
+    },
+    {
+      "choice": "look_whistle"
+    },
+    {
+      "choice": "blow_left_in_ground"
+    }
+  ],
+  "expect": "whistle_blown_in_ground 成立，背包里没有骨哨；「拔出来」那一档仍可点（哨子还在土里）。"
+}

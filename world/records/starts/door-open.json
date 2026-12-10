@@ -1,0 +1,48 @@
+{
+  "seed": 1,
+  "actions": [
+    {
+      "choice": "go:loc:liudu_south"
+    },
+    {
+      "choice": "open:item:door"
+    },
+    {
+      "choice": "look"
+    },
+    {
+      "choice": "back"
+    },
+    {
+      "choice": "open:char:liu_shen"
+    },
+    {
+      "choice": "talk"
+    },
+    {
+      "choice": "ask_door"
+    },
+    {
+      "choice": "ask_boots"
+    },
+    {
+      "choice": "ask_open"
+    },
+    {
+      "choice": "back"
+    },
+    {
+      "choice": "back"
+    },
+    {
+      "choice": "open:item:door"
+    },
+    {
+      "choice": "open_door"
+    }
+  ],
+  "author": "a3",
+  "name": "当她的面开门",
+  "why": "证明型：这条证的是 door_opened——末步「当她的面把门打开」直接写它，由不成立变成立。",
+  "expect": "door_opened 成立"
+}

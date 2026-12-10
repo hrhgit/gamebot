@@ -1,0 +1,52 @@
+{
+ "name": "驿亭：关一次簿子，再关一次",
+ "why": "前缀型（不是收场）：玩家到亭子，打开簿子看一页，把簿子合上压回匣里（close_the_book）；再打开，再合上——第二次换成了 close_the_book_again 那一版正文：「匣门推到最后会往里陷半分，再弹回半分——它一直是这样，不是你没推严。那道缝留着。」这一条补的是第 156 节覆盖地图上的一处空缺（45 条起点里没有一条在「关过簿子而卡尔还没走」那一刻停住），而那处空缺不是「不可达」——我手工走过它。",
+ "author": "a8",
+ "seed": 131,
+ "expect": "玩家关一次簿子，再关一次，看到「匣门推到最后会往里陷半分」那一版。",
+ "actions": [
+  {
+   "choice": "go:loc:liudu_shallow"
+  },
+  {
+   "choice": "open:loc:liudu_shallow"
+  },
+  {
+   "choice": "sound_the_ford"
+  },
+  {
+   "choice": "wade",
+   "outcome": "success"
+  },
+  {
+   "choice": "go:loc:road_north"
+  },
+  {
+   "choice": "go:loc:caravan_camp"
+  },
+  {
+   "choice": "go:loc:stone_bridge"
+  },
+  {
+   "choice": "go:loc:post_halt"
+  },
+  {
+   "choice": "open:item:relay_book"
+  },
+  {
+   "choice": "open_book"
+  },
+  {
+   "choice": "close_the_book"
+  },
+  {
+   "choice": "back"
+  },
+  {
+   "choice": "open:item:relay_book"
+  },
+  {
+   "choice": "close_the_book_again"
+  }
+ ]
+}

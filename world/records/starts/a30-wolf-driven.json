@@ -1,0 +1,38 @@
+{
+  "name": "吼退",
+  "why": "站直冲它们吼回去，判定成功就收场。",
+  "author": "a30",
+  "seed": 1,
+  "actions": [
+    {
+      "choice": "go:loc:liudu_shallow"
+    },
+    {
+      "choice": "open:loc:liudu_shallow"
+    },
+    {
+      "choice": "sound_the_ford"
+    },
+    {
+      "choice": "wade",
+      "outcome": "success"
+    },
+    {
+      "choice": "go:loc:road_north"
+    },
+    {
+      "choice": "go:loc:pine_camp"
+    },
+    {
+      "choice": "a30_wolf_den_path"
+    },
+    {
+      "choice": "open:char:wolf_pack"
+    },
+    {
+      "choice": "drive_them_off",
+      "outcome": "success"
+    }
+  ],
+  "expect": "a30_wolves_driven_off 成立；回到空地屏，狼窝入口还在、洞里的窝还温着。"
+}

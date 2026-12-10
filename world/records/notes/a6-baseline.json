@@ -1,0 +1,22 @@
+{
+  "content/parts/a6-watch.json": {
+    "menus": 8,
+    "leaves": 207,
+    "entities": 4,
+    "events": 6,
+    "rules": 2,
+    "places": 4,
+    "ways": 5,
+    "blocks": 8
+  },
+  "content/parts/a6-field.json": {
+    "menus": 3,
+    "leaves": 168,
+    "entities": 2,
+    "events": 2,
+    "rules": 2,
+    "places": 1,
+    "ways": 2,
+    "blocks": 3
+  }
+}

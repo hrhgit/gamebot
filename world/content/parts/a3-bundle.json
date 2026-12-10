@@ -1,0 +1,43 @@
+{
+  "owner": "a3",
+  "entities": [
+    {
+      "id": "item:mothers_bundle",
+      "name": "蓝布包袱",
+      "at": "loc:liudu_gate",
+      "menu": "menu:mothers_bundle",
+      "shown_when": {
+        "fact": "tidy_bundle"
+      }
+    }
+  ],
+  "menus": [
+    {
+      "id": "menu:mothers_bundle",
+      "options": [
+        {
+          "id": "look",
+          "label": "看那个包袱",
+          "text": "蓝布洗得发白，结打得很紧，是老人打的结——绕两圈，再往回穿。里面像是一张纸，硬一点，折过很多次，边角硌手。她没有说里面是什么，只说别现在打开。"
+        },
+        {
+          "id": "feel_bundle",
+          "label": "隔着布摸一摸",
+          "shown_when": {
+            "not": {
+              "knows": "bundle_shape",
+              "kind": "thing"
+            }
+          },
+          "changes": [
+            {
+              "learn": "bundle_shape",
+              "kind": "thing"
+            }
+          ],
+          "text": "布底下是一张纸，硬，折过不止一次——手指顺着折痕摸过去，能摸出四五道，每一道都压得很死。纸的一角比别处厚一点，像是贴了什么。包袱皮上有两处补丁，一处用蓝线补的，另一处用白线，白线那一处的针脚比蓝线密一倍。"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,87 @@
+{
+  "name": "从旧营走到收场：把匣子取下来",
+  "why": "B 类。这条证的是：从入口一路做下来——问出他的规矩、陪他坐过（交情到位）、走到南头看过匣子，最后一步 `take_box` 把那一下真的做成收场（weir_box_taken，匣子进背包）。",
+  "author": "a15",
+  "seed": 1,
+  "actions": [
+    {
+      "choice": "go:loc:liudu_ferry"
+    },
+    {
+      "choice": "open:char:grimm"
+    },
+    {
+      "choice": "back"
+    },
+    {
+      "choice": "go:loc:liudu_forge"
+    },
+    {
+      "choice": "open:char:alma"
+    },
+    {
+      "choice": "pull_bellows"
+    },
+    {
+      "choice": "back"
+    },
+    {
+      "choice": "go:loc:liudu_ferry"
+    },
+    {
+      "choice": "open:char:grimm"
+    },
+    {
+      "choice": "hoop"
+    },
+    {
+      "choice": "cross"
+    },
+    {
+      "choice": "way_bank_in"
+    },
+    {
+      "choice": "way_bank_reeds_path"
+    },
+    {
+      "choice": "way_bank_path_camp"
+    },
+    {
+      "choice": "open:char:lao_geng"
+    },
+    {
+      "choice": "look_geng"
+    },
+    {
+      "choice": "ask_what"
+    },
+    {
+      "choice": "ask_whose"
+    },
+    {
+      "choice": "ask_people"
+    },
+    {
+      "choice": "sit_by_him"
+    },
+    {
+      "choice": "back"
+    },
+    {
+      "choice": "way_bank_camp_south"
+    },
+    {
+      "choice": "open:item:weir"
+    },
+    {
+      "choice": "look_weir"
+    },
+    {
+      "choice": "look_box"
+    },
+    {
+      "choice": "take_box"
+    }
+  ],
+  "expect": "最后一步 take_box 写出 weir_box_taken，item:sealed_box 在玩家手上；menu:weir 里只剩 break_weir／wait_at_weir。"
+}

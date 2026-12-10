@@ -1,0 +1,104 @@
+{
+  "name": "修好车、替她做保、送她过界",
+  "why": "【证明型】这条证的是：点了「把路引给她」以后，人和车真的一起过了界（sang_across_whole，末步直接写、由不成立变成立）。（不证人车过界以后界碑那一屏）",
+  "author": "a5",
+  "seed": 1,
+  "actions": [
+    {
+      "choice": "go:loc:liudu_shallow"
+    },
+    {
+      "choice": "open:loc:liudu_shallow"
+    },
+    {
+      "choice": "sound_the_ford"
+    },
+    {
+      "choice": "wade",
+      "outcome": "success"
+    },
+    {
+      "choice": "go:loc:road_north"
+    },
+    {
+      "choice": "go:loc:caravan_camp"
+    },
+    {
+      "choice": "open:char:barto"
+    },
+    {
+      "choice": "ask_stop"
+    },
+    {
+      "choice": "back"
+    },
+    {
+      "choice": "go:loc:stone_bridge"
+    },
+    {
+      "choice": "go:loc:silver_gate"
+    },
+    {
+      "choice": "go:loc:west_road"
+    },
+    {
+      "choice": "open:char:a_sang"
+    },
+    {
+      "choice": "look_sang"
+    },
+    {
+      "choice": "ask_sang_go"
+    },
+    {
+      "choice": "ask_sang_cart"
+    },
+    {
+      "choice": "ask_sang_why_wait"
+    },
+    {
+      "choice": "back"
+    },
+    {
+      "choice": "go:loc:post_stop"
+    },
+    {
+      "choice": "open:char:nie_wu"
+    },
+    {
+      "choice": "look_nie"
+    },
+    {
+      "choice": "ask_post"
+    },
+    {
+      "choice": "ask_leaving"
+    },
+    {
+      "choice": "stamp_permit"
+    },
+    {
+      "choice": "back"
+    },
+    {
+      "choice": "open:item:old_pin"
+    },
+    {
+      "choice": "take_pin"
+    },
+    {
+      "choice": "go:loc:west_road"
+    },
+    {
+      "choice": "open:char:a_sang"
+    },
+    {
+      "choice": "help_cart",
+      "outcome": "success"
+    },
+    {
+      "choice": "show_permit"
+    }
+  ],
+  "expect": "sang_across 与 sang_across_whole 成立，车和人一起过了界；sang_took_cart 成立，板车不在西关外了；铜板少一枚（stamp_permit），簿子上有玩家的名字（vouched_for_sang）。"
+}

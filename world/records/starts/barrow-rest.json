@@ -1,0 +1,52 @@
+{
+  "seed": 1,
+  "actions": [
+    {
+      "choice": "go:loc:liudu_shallow"
+    },
+    {
+      "choice": "open:loc:liudu_shallow"
+    },
+    {
+      "choice": "sound_the_ford"
+    },
+    {
+      "choice": "wade",
+      "outcome": "success"
+    },
+    {
+      "choice": "go:loc:road_north"
+    },
+    {
+      "choice": "go:loc:barrow"
+    },
+    {
+      "choice": "open:char:ghost"
+    },
+    {
+      "choice": "ask_who"
+    },
+    {
+      "choice": "count"
+    },
+    {
+      "choice": "count"
+    },
+    {
+      "choice": "count"
+    },
+    {
+      "choice": "count"
+    },
+    {
+      "choice": "count"
+    },
+    {
+      "choice": "carve"
+    }
+  ],
+  "author": "a2",
+  "name": "替他刻完最后一道",
+  "why": "【证明型】这条证的是：陪他数到二十、替他刻完最后一道以后，他坐下换岗，哈克说「今晚我大概要做梦了」。",
+  "expect": "ghost_rests 成立；那块石头上有了第二十一道。"
+}

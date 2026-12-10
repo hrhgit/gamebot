@@ -1,0 +1,40 @@
+{
+  "name": "河东那点烟：把火踩灭",
+  "why": "证明型：末步 a29_fire_out 直接把 a29_smoke_put_out 写成立，此前它不成立；与 kept 互斥。 【指定判定】这一步写成 outcome:\"partial\"——它把骰子钉住，所以换种子也走同一条路线（a3 的修法：outcome 约束重放，actualOutcome 只记账）。代价是这条证明不再反映「换种子会怎样」，那是另一类断言，见大纲的骰子稳健性那一条。换别的种子可能是 failure，玩家会留在柳渡这一岸、要再试一次（内容上能重试，实测第 2 次就过）。所以这条证明记的是「seed 1 上有一条具体路线」，不是「不依赖骰子」；骰子稳健性另见大纲（10 个 seed 全过）。",
+  "author": "a29",
+  "seed": 1,
+  "actions": [
+    {
+      "choice": "go:loc:liudu_shallow"
+    },
+    {
+      "choice": "open:loc:liudu_shallow"
+    },
+    {
+      "choice": "sound_the_ford"
+    },
+    {
+      "choice": "wade",
+      "outcome": "partial"
+    },
+    {
+      "choice": "open:loc:east_landing"
+    },
+    {
+      "choice": "look_shore"
+    },
+    {
+      "choice": "back"
+    },
+    {
+      "choice": "open:item:reed_smoke"
+    },
+    {
+      "choice": "look_fire"
+    },
+    {
+      "choice": "a29_fire_out"
+    }
+  ],
+  "expect": "a29_smoke_put_out 成立；a29_smoke_kept 不出现；火菜单只剩「灰是凉的」，「坐下来添柴」消失。"
+}

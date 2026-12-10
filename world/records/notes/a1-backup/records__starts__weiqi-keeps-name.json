@@ -1,0 +1,163 @@
+{
+  "id": "weiqi-keeps-name",
+  "author": "a1",
+  "name": "答应韦七不把那个名字说出去，而他给了你一把钥匙",
+  "why": "证明 menu:wei_qi 的 keep_the_name 能走通（它与 sell / strike / tell_luoen 互斥，是同一处岔口的四边之一）：他盯着灯看了一会儿，从腰上解下一把钥匙放在桌上——「值夜室的」「你要上楼，从后楼梯走。白天也没人拦，拦你的是那把锁」；他把簿子挂回钉子上、绳子还是绕两圈，说「我不用你替我签。你只要别说」，又补一句很轻的话「要是哪天你自己想说，别挑我在的时候说」。这一项从没有起点走过。本起点接在 weiqi-the-name-is-mine 的前 50 步之后（完整动作仍写齐）。",
+  "seed": 1,
+  "expect": "位置 loc:castle_watch；正文里有「从腰上解下一把钥匙」「拦你的是那把锁」「我不用你替我签。你只要别说」「别挑我在的时候说」。",
+  "actions": [
+    {
+      "choice": "go:loc:liudu_ferry"
+    },
+    {
+      "choice": "open:char:grimm"
+    },
+    {
+      "choice": "coin"
+    },
+    {
+      "choice": "talk"
+    },
+    {
+      "choice": "ask_price"
+    },
+    {
+      "choice": "back"
+    },
+    {
+      "choice": "back"
+    },
+    {
+      "choice": "go:loc:liudu_forge"
+    },
+    {
+      "choice": "open:char:alma"
+    },
+    {
+      "choice": "ask_son"
+    },
+    {
+      "choice": "promise_son"
+    },
+    {
+      "choice": "back"
+    },
+    {
+      "choice": "go:loc:liudu_ferry"
+    },
+    {
+      "choice": "open:char:grimm"
+    },
+    {
+      "choice": "hoop"
+    },
+    {
+      "choice": "cross"
+    },
+    {
+      "choice": "go:loc:road_north"
+    },
+    {
+      "choice": "go:loc:caravan_camp"
+    },
+    {
+      "choice": "go:loc:stone_bridge"
+    },
+    {
+      "choice": "go:loc:silver_gate"
+    },
+    {
+      "choice": "go:loc:herb_market"
+    },
+    {
+      "choice": "go:loc:silver_gate"
+    },
+    {
+      "choice": "go:loc:castle_gate"
+    },
+    {
+      "choice": "open:char:luoen"
+    },
+    {
+      "choice": "tell_alma_promise"
+    },
+    {
+      "choice": "go:loc:castle_gate"
+    },
+    {
+      "choice": "open:char:luoen"
+    },
+    {
+      "choice": "ask_luoen_name"
+    },
+    {
+      "choice": "back"
+    },
+    {
+      "choice": "go:loc:castle_backyard"
+    },
+    {
+      "choice": "open:loc:castle_backyard"
+    },
+    {
+      "choice": "wait_until_empty"
+    },
+    {
+      "choice": "back"
+    },
+    {
+      "choice": "go:loc:castle_kitchen"
+    },
+    {
+      "choice": "go:loc:castle_watch"
+    },
+    {
+      "choice": "open:item:watch_book"
+    },
+    {
+      "choice": "read_book_luoen"
+    },
+    {
+      "choice": "back"
+    },
+    {
+      "choice": "go:loc:castle_kitchen"
+    },
+    {
+      "choice": "go:loc:castle_backyard"
+    },
+    {
+      "choice": "go:loc:castle_gate"
+    },
+    {
+      "choice": "open:char:seville"
+    },
+    {
+      "choice": "seville_roster"
+    },
+    {
+      "choice": "seville_ledger_priced"
+    },
+    {
+      "choice": "back"
+    },
+    {
+      "choice": "go:loc:castle_backyard"
+    },
+    {
+      "choice": "go:loc:castle_kitchen"
+    },
+    {
+      "choice": "go:loc:castle_watch"
+    },
+    {
+      "choice": "open:char:wei_qi"
+    },
+    {
+      "choice": "say_luoen_spoke"
+    },
+    {
+      "choice": "keep_the_name"
+    }
+  ]
+}

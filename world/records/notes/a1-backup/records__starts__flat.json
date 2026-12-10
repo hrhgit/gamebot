@@ -1,0 +1,91 @@
+{
+  "name": "静湖·平石（手里有那枚戒指）",
+  "why": "月亮还没升上来。这里能做的只有两件事：把戒指搁上去，或者照湖的规矩把自己押进去——两样都得等月亮升到水面那一夜。 ｜ 这条证的是：「平石能走到」。 ｜ 到达型：证的是平石能走到、那一屏该有的项都在，不到收场。 ｜ 【指定判定】pull_bellows 写成 outcome:\"partial\"——它把骰子钉住，所以换种子也走同一条路线（a3 的修法）。代价是这条证明不再反映「换种子会怎样」，那是另一类断言。",
+  "author": "a1",
+  "seed": 1,
+  "actions": [
+    {
+      "choice": "go:loc:liudu_ferry"
+    },
+    {
+      "choice": "open:char:grimm"
+    },
+    {
+      "choice": "back"
+    },
+    {
+      "choice": "go:loc:liudu_forge"
+    },
+    {
+      "choice": "open:char:alma"
+    },
+    {
+      "choice": "pull_bellows",
+      "outcome": "partial"
+    },
+    {
+      "choice": "back"
+    },
+    {
+      "choice": "go:loc:liudu_ferry"
+    },
+    {
+      "choice": "open:char:grimm"
+    },
+    {
+      "choice": "hoop"
+    },
+    {
+      "choice": "cross"
+    },
+    {
+      "choice": "way_lake_east"
+    },
+    {
+      "choice": "go:loc:lake_flat"
+    },
+    {
+      "choice": "open:loc:lake_flat"
+    },
+    {
+      "choice": "look_flat"
+    },
+    {
+      "choice": "back"
+    },
+    {
+      "choice": "go:loc:lake_hut"
+    },
+    {
+      "choice": "open:char:laoya"
+    },
+    {
+      "choice": "talk"
+    },
+    {
+      "choice": "ask_undo_lake"
+    },
+    {
+      "choice": "back"
+    },
+    {
+      "choice": "back"
+    },
+    {
+      "choice": "open:item:ring"
+    },
+    {
+      "choice": "take_ring"
+    },
+    {
+      "choice": "back"
+    },
+    {
+      "choice": "go:loc:lake_flat"
+    },
+    {
+      "choice": "open:loc:lake_flat"
+    }
+  ],
+  "expect": "玩家站在静湖的平石边，怀里有那枚刻着字的素银戒指，知道湖收东西的规矩；月亮还没升上来。"
+}

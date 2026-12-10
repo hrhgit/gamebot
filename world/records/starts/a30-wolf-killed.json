@@ -1,0 +1,38 @@
+{
+  "name": "硬打到底",
+  "why": "一次判定成功就把中间那只打倒，得到狼皮。",
+  "author": "a30",
+  "seed": 1,
+  "actions": [
+    {
+      "choice": "go:loc:liudu_shallow"
+    },
+    {
+      "choice": "open:loc:liudu_shallow"
+    },
+    {
+      "choice": "sound_the_ford"
+    },
+    {
+      "choice": "wade",
+      "outcome": "success"
+    },
+    {
+      "choice": "go:loc:road_north"
+    },
+    {
+      "choice": "go:loc:pine_camp"
+    },
+    {
+      "choice": "a30_wolf_den_path"
+    },
+    {
+      "choice": "open:char:wolf_pack"
+    },
+    {
+      "choice": "fight_the_pack",
+      "outcome": "success"
+    }
+  ],
+  "expect": "a30_wolf_killed 成立；背包里有 item:wolf_pelt。"
+}

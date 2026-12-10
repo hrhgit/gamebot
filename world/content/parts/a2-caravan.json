@@ -1,0 +1,1614 @@
+{
+  "owner": "a2",
+  "menus": [
+    {
+      "id": "menu:barto",
+      "block": "branch:caravan",
+      "options": [
+        {
+          "id": "ask_stop",
+          "label": "问他这八辆车怎么停在这儿",
+          "shown_when": {
+            "and": [
+              {
+                "not": {
+                  "knows": "bridge_troll",
+                  "kind": "thing"
+                }
+              },
+              {
+                "not": {
+                  "fact": "caravan_turned_back"
+                }
+              },
+              {
+                "not": {
+                  "fact": "caravan_crossed_bridge"
+                }
+              },
+              {
+                "not": {
+                  "fact": "caravan_forded"
+                }
+              }
+            ]
+          },
+          "said": "{ask: blocking(item:bridge)}",
+          "saidText": "桥上怎么了？车怎么都停在这儿？",
+          "changes": [
+            {
+              "learn": "bridge_troll",
+              "kind": "thing"
+            },
+            {
+              "learn": "cargo_iron",
+              "kind": "thing"
+            }
+          ],
+          "text": "他先把嘴里的烟拿下来，弹了弹，再笑——先看的是你的鞋。“桥？桥上坐着个比牛还大的东西，过一辆车要一份买路钱。我八辆车，一份也拿不出来。”他拿手上三枚铜戒指敲了敲车帮，“四车铁料是柳渡那个铁匠的，两个月了，她等着开炉。”"
+        },
+        {
+          "id": "ask_cargo",
+          "label": "问车上还有什么",
+          "shown_when": {
+            "and": [
+              {
+                "knows": "bridge_troll",
+                "kind": "thing"
+              },
+              {
+                "not": {
+                  "fact": "heard_cargo"
+                }
+              },
+              {
+                "not": {
+                  "fact": "caravan_turned_back"
+                }
+              },
+              {
+                "not": {
+                  "fact": "caravan_crossed_bridge"
+                }
+              },
+              {
+                "not": {
+                  "fact": "caravan_forded"
+                }
+              }
+            ]
+          },
+          "said": "{ask: holder(item:salt, char:barto)}",
+          "saidText": "车上还有什么？",
+          "changes": [
+            {
+              "now": "heard_cargo"
+            },
+            {
+              "add": "trust",
+              "of": "char:barto",
+              "by": 1
+            }
+          ],
+          "text": "“盐两车，给王城的。还有两车是我替别人捎的，一句话都不许说。”他把话头收回来，指了指桥，“你要真想帮忙，先去问那位肯不肯让。”"
+        },
+        {
+          "id": "ask_ride",
+          "label": "问他捎不捎你进王城",
+          "shown_when": {
+            "and": [
+              {
+                "knows": "cargo_iron",
+                "kind": "thing"
+              },
+              {
+                "not": {
+                  "fact": "barto_ride_promised"
+                }
+              },
+              {
+                "not": {
+                  "fact": "caravan_crossed_bridge"
+                }
+              },
+              {
+                "not": {
+                  "fact": "caravan_forded"
+                }
+              },
+              {
+                "not": {
+                  "fact": "caravan_turned_back"
+                }
+              },
+              {
+                "not": {
+                  "fact": "letter_given"
+                }
+              }
+            ]
+          },
+          "said": "{ask: at(loc:capital, ?)}",
+          "saidText": "你的车进王城，能不能捎我一个？",
+          "changes": [
+            {
+              "now": "barto_ride_promised"
+            },
+            {
+              "add": "trust",
+              "of": "char:barto",
+              "by": 1
+            }
+          ],
+          "text": "他上下打量你，笑了一下。“车要是过得去，我捎你去哪都行。”顿了顿，“这样，你帮我把车弄通，车尾巴上给你留个位置。我巴托说话算数。”"
+        },
+        {
+          "id": "tell_ford",
+          "label": "告诉他下游有一处浅滩，车能过",
+          "shown_when": {
+            "and": [
+              {
+                "knows": "bridge_troll",
+                "kind": "thing"
+              },
+              {
+                "fact": "ford_known"
+              },
+              {
+                "not": {
+                  "fact": "caravan_forded"
+                }
+              },
+              {
+                "not": {
+                  "fact": "caravan_crossed_bridge"
+                }
+              },
+              {
+                "not": {
+                  "fact": "caravan_turned_back"
+                }
+              }
+            ]
+          },
+          "said": "{tell: at(loc:liudu_shallow, loc:liudu_gate)}",
+          "saidText": "柳渡下游有一处浅滩，水只到腰，底下是卵石，不是泥。车能过。",
+          "text": "巴托盯着你看了半天，才把手里的烟掐了。“你要是拿我的车开玩笑，我可不认。”",
+          "check": {
+            "attribute": "wits",
+            "difficulty": 9
+          },
+          "outcomes": {
+            "success": {
+              "label": "一辆一辆下去",
+              "changes": [
+                {
+                  "now": "caravan_forded"
+                },
+                {
+                  "now": "iron_arrived"
+                }
+              ],
+              "text": "“下游有一处浅滩，水只到腰。”他听完没说话，先看了一眼桥那边，然后才回过头来点人。“把车赶下去。”第一辆车下坡，车轮陷进泥里半尺，又稳稳地爬上对岸的卵石。第二辆、第三辆……八辆车过完，最后一辆上岸的时候，坡上有人喊了一声。没人应那一声，可所有人都听见了——雨还在下，只是忽然听不见了。"
+            },
+            "partial": {
+              "label": "第五辆车的轴断了",
+              "changes": [
+                {
+                  "now": "caravan_forded"
+                },
+                {
+                  "now": "iron_arrived"
+                },
+                {
+                  "now": "iron_partly_lost"
+                }
+              ],
+              "text": "“下游有一处浅滩，水只到腰。”他把烟从嘴里拿下来，想了一会儿才点头。“试试。”第五辆车在河心断了轴，两捆铁料沉下去，人下去捞，捞上来的不多。巴托没骂人，只把湿透的账本摊在车板上，翻一页，又翻一页，纸糊成一团。"
+            },
+            "failure": {
+              "label": "第一辆就陷住了",
+              "changes": [
+                {
+                  "add": "trust",
+                  "of": "char:barto",
+                  "by": -1
+                },
+                {
+                  "add": "health",
+                  "of": "player",
+                  "by": -1
+                }
+              ],
+              "text": "“下游有一处浅滩，水只到腰。”他听完把烟按灭。“那就试这一趟。”第一辆车下去就陷住，六个人推了半个时辰才拉回来，车轴也歪了。巴托蹲在车边重新点烟，没看你。"
+            }
+          },
+          "block": "branch:caravan"
+        },
+        {
+          "id": "lead_over_bridge",
+          "label": "跟他说桥那边谈通了，让车队跟上",
+          "shown_when": {
+            "and": [
+              {
+                "fact": "bridge_open"
+              },
+              {
+                "not": {
+                  "fact": "caravan_forded"
+                }
+              },
+              {
+                "not": {
+                  "fact": "caravan_crossed_bridge"
+                }
+              },
+              {
+                "not": {
+                  "fact": "caravan_turned_back"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "now": "caravan_crossed_bridge"
+            },
+            {
+              "now": "iron_arrived"
+            }
+          ],
+          "text": "桥板一辆车一辆车地响。八辆车过完，戈姆一直站在桥栏边数，数到第八辆，它把手一摊，什么也没说。",
+          "block": "branch:caravan"
+        },
+        {
+          "id": "ask_after",
+          "label": "问他车去哪儿了",
+          "shown_when": {
+            "and": [
+              {
+                "or": [
+                  {
+                    "fact": "caravan_crossed_bridge"
+                  },
+                  {
+                    "fact": "caravan_forded"
+                  }
+                ]
+              },
+              {
+                "not": {
+                  "fact": "barto_said_seat_gone"
+                }
+              },
+              {
+                "not": {
+                  "fact": "heard_after"
+                }
+              }
+            ]
+          },
+          "said": "{ask: at(item:cart, char:barto)}",
+          "saidText": "你的车呢？",
+          "changes": [
+            {
+              "now": "heard_after"
+            },
+            {
+              "now": "barto_ride_promised"
+            }
+          ],
+          "text": "他朝北边抬了抬下巴。“都过去了，往北边歇着。你要是去王城，车尾那个位置还空着。”"
+        },
+        {
+          "id": "ask_gone",
+          "label": "问他车倒回哪儿去了",
+          "shown_when": {
+            "and": [
+              {
+                "fact": "caravan_turned_back"
+              },
+              {
+                "not": {
+                  "fact": "heard_gone"
+                }
+              }
+            ]
+          },
+          "said": "{ask: at(item:cart, char:barto)}",
+          "saidText": "你的车呢？",
+          "changes": [
+            {
+              "now": "heard_gone"
+            }
+          ],
+          "text": "“倒回南边了。”他把三枚铜戒指一个一个摘下来又戴回去，“来年吧。你要是还走这条路，我兴许还在。”"
+        },
+        {
+          "id": "ask_letter",
+          "label": "问他玛尔塔男人那封信",
+          "shown_when": {
+            "and": [
+              {
+                "fact": "letter_seen"
+              },
+              {
+                "not": {
+                  "fact": "barto_denies"
+                }
+              },
+              {
+                "not": {
+                  "fact": "letter_burned"
+                }
+              },
+              {
+                "not": {
+                  "fact": "letter_given"
+                }
+              },
+              {
+                "not": {
+                  "fact": "letter_kept"
+                }
+              }
+            ]
+          },
+          "said": "{ask: holder(item:letter_half, char:barto)}",
+          "saidText": "玛尔塔男人写过一封信，剩下的半张在谁那儿？",
+          "changes": [
+            {
+              "now": "barto_denies"
+            }
+          ],
+          "text": "“信？”他笑了一下，笑得比刚才慢，“跑货的一年烧多少纸，你问我哪一张？”他的手在车帮上按了一下。",
+          "block": "branch:letter"
+        },
+        {
+          "id": "deal_letter",
+          "label": "跟他说，剩下的半张我要定了",
+          "shown_when": {
+            "and": [
+              {
+                "fact": "barto_denies"
+              },
+              {
+                "not": {
+                  "fact": "letter_rest_got"
+                }
+              },
+              {
+                "not": {
+                  "fact": "letter_burned"
+                }
+              },
+              {
+                "not": {
+                  "fact": "letter_given"
+                }
+              },
+              {
+                "not": {
+                  "fact": "letter_kept"
+                }
+              }
+            ]
+          },
+          "said": "{request stare: char:barto: give(to=player, thing=item:letter_rest)}",
+          "saidText": "（盯着他）剩下的半张，我要定了。",
+          "text": "他没立刻答话，先把手上的铜戒指转了一圈。戒指上有一道浅浅的磨痕，转到某个角度就对着光闪一下。“你手里那张，是从哪儿来的？”",
+          "check": {
+            "attribute": "charm",
+            "difficulty": 10,
+            "bonus": [
+              {
+                "when": {
+                  "compare": "trust",
+                  "of": "char:barto",
+                  "op": ">=",
+                  "to": 2
+                },
+                "add": 1
+              }
+            ]
+          },
+          "outcomes": {
+            "success": {
+              "label": "他给了",
+              "changes": [
+                {
+                  "give": "item:letter_rest",
+                  "to": "player"
+                },
+                {
+                  "now": "letter_rest_got"
+                }
+              ],
+              "text": "他从车板底下抽出一张折过的纸，边角焦黑，扔给你。“别问剩下的。”"
+            },
+            "partial": {
+              "label": "给了，也撂下话",
+              "changes": [
+                {
+                  "give": "item:letter_rest",
+                  "to": "player"
+                },
+                {
+                  "now": "letter_rest_got"
+                },
+                {
+                  "add": "trust",
+                  "of": "char:barto",
+                  "by": -1
+                }
+              ],
+              "text": "纸到了你手上。他补了一句：“你要是拿它去问她，我们之间就没什么好说的了。”"
+            },
+            "failure": {
+              "label": "他把手收了回去",
+              "changes": [
+                {
+                  "add": "trust",
+                  "of": "char:barto",
+                  "by": -1
+                }
+              ],
+              "text": "“我这儿没有你要的东西。”他转身去看车轴，不再看你。"
+            }
+          },
+          "block": "branch:letter"
+        },
+        {
+          "id": "burn_letter",
+          "label": "把剩下的半张当着他的面烧了",
+          "shown_when": {
+            "and": [
+              {
+                "has": "item:letter_rest",
+                "of": "player"
+              },
+              {
+                "not": {
+                  "fact": "letter_given"
+                }
+              },
+              {
+                "not": {
+                  "fact": "letter_kept"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "give": "item:letter_rest",
+              "to": null
+            },
+            {
+              "now": "letter_burned"
+            },
+            {
+              "now": "barto_owes_you"
+            }
+          ],
+          "text": "你划了一根火。纸角先卷起来，字一个一个黑下去。巴托一直看着，没拦，也没有笑。",
+          "block": "branch:letter"
+        },
+        {
+          "id": "lean_on_cart",
+          "label": "靠在他的车帮上歇一会儿",
+          "changes": [],
+          "text": "车板被雨泡得发软，靠上去有一点点陷。巴托把烟递过来，你摆手，他自己又抽上，一句话也没说。"
+        },
+        {
+          "id": "ride_to_castle",
+          "label": "让他捎你到外庭门口",
+          "shown_when": {
+            "and": [
+              {
+                "present": "char:barto",
+                "at": "loc:silver_gate"
+              },
+              {
+                "fact": "barto_ride_promised"
+              },
+              {
+                "not": {
+                  "fact": "rode_with_barto"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "move": "player",
+              "to": "loc:castle_gate"
+            },
+            {
+              "now": "rode_with_barto"
+            }
+          ],
+          "text": "他把车尾的绳子解开一截，让你踩着车轴上去。“坐稳。”车从西门底下过去，门房抬头看了一眼，没有拦——他认的是车，不是人。到外庭门口，车停了半拍又往前走。"
+        },
+        {
+          "id": "ask_gate_opened",
+          "label": "问他：城里换了人，路上是不是好走了",
+          "shown_when": {
+            "and": [
+              {
+                "fact": "regent_sealed"
+              },
+              {
+                "not": {
+                  "fact": "barto_said_the_road"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "now": "barto_said_the_road"
+            }
+          ],
+          "text": "“换了。”他把烟按灭，“换谁我不知道，也不用知道。”他往北抬了抬下巴，“我只看路上车多不多。这些天车多了，税吏也回来了——回来的头一个礼拜不认脸，认货。过了那礼拜，就认脸了。”他顿了顿，“我的脸，他们认得。”"
+        },
+        {
+          "id": "tell_lost_saved",
+          "label": "告诉他枯树底下那个人给你拉出来了",
+          "shown_when": {
+            "and": [
+              {
+                "fact": "lost_saved"
+              },
+              {
+                "not": {
+                  "fact": "barto_heard_lost_saved"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "now": "barto_heard_lost_saved"
+            }
+          ],
+          "text": "“你自己把他拉出来的。”他把烟从嘴里拿下来，看了你一会儿，“我这儿不留人，也不能派人回去找。”他把烟掐了，“下一趟走南边，我绕一趟枯树——不是找他，是看看那条路上还有谁。”"
+        }
+      ]
+    },
+    {
+      "id": "menu:troll",
+      "block": "branch:caravan",
+      "options": [
+        {
+          "id": "look",
+          "label": "打量它",
+          "shown_when": {
+            "not": {
+              "knows": "appearance:char:troll",
+              "kind": "thing"
+            }
+          },
+          "changes": [
+            {
+              "learn": "appearance:char:troll",
+              "kind": "thing"
+            }
+          ],
+          "event": "player: look(on=char:troll)",
+          "text": "比门还高。坐着的时候也像一段桥栏，脸上那层东西像石头，说话的时候才动。它不吃人——人太吵，人走过去它不管；它只拦车，一辆车一份。"
+        },
+        {
+          "id": "pay_toll",
+          "label": "把身上的钱给它",
+          "shown_when": {
+            "and": [
+              {
+                "compare": "coins",
+                "of": "player",
+                "op": ">=",
+                "to": 1
+              },
+              {
+                "not": {
+                  "fact": "bridge_open"
+                }
+              },
+              {
+                "not": {
+                  "fact": "caravan_turned_back"
+                }
+              },
+              {
+                "not": {
+                  "fact": "caravan_forded"
+                }
+              },
+              {
+                "not": {
+                  "fact": "caravan_crossed_bridge"
+                }
+              }
+            ]
+          },
+          "said": "{promise: player: give(to=char:troll, thing=item:coin)}",
+          "saidText": "一枚铜币，换八辆车过去。",
+          "text": "它低下头，鼻子里出来的气把地上的土吹开一条缝。缝底下是桥板，桥板缝里塞着几枚旧铜，绿得发黑——它没去捡。",
+          "check": {
+            "attribute": "charm",
+            "difficulty": 8
+          },
+          "outcomes": {
+            "success": {
+              "label": "它收下了",
+              "changes": [
+                {
+                  "add": "coins",
+                  "of": "player",
+                  "by": -1
+                },
+                {
+                  "now": "troll_paid"
+                },
+                {
+                  "now": "bridge_open"
+                }
+              ],
+              "text": "它把铜币捏在两根手指之间看了很久，忽然笑了，桥晃了一下。“一枚。”它说，“一枚放八辆。”然后往桥边挪了半步。"
+            },
+            "partial": {
+              "label": "它收下了，还要再要",
+              "changes": [
+                {
+                  "add": "coins",
+                  "of": "player",
+                  "by": -1
+                },
+                {
+                  "now": "troll_paid"
+                },
+                {
+                  "now": "troll_remembers"
+                },
+                {
+                  "now": "bridge_open"
+                }
+              ],
+              "text": "它收了钱，指了指你的鞋，又指了指桥；“下次，鞋也要。”然后让开半步。"
+            },
+            "failure": {
+              "label": "钱收了，路没让",
+              "changes": [
+                {
+                  "add": "coins",
+                  "of": "player",
+                  "by": -1
+                },
+                {
+                  "now": "troll_remembers"
+                }
+              ],
+              "text": "它把铜币收进掌心，合上手，像把一块石头砌进墙里。“八辆，八份。”"
+            }
+          }
+        },
+        {
+          "id": "riddle",
+          "label": "猜它的谜语",
+          "shown_when": {
+            "not": {
+              "fact": "bridge_open"
+            }
+          },
+          "text": "它把两只手撑在膝盖上，往前倾了一点，鼻子里出来的气喷到桥板上。“三个过桥的，一个带刀，一个带钱，一个什么也不带。”它停了一下，“哪个才是我？”",
+          "check": {
+            "attribute": "wits",
+            "difficulty": 10
+          },
+          "outcomes": {
+            "success": {
+              "label": "答对了",
+              "changes": [
+                {
+                  "now": "bridge_open"
+                },
+                {
+                  "now": "troll_outsmarted"
+                }
+              ],
+              "text": "你说「什么也不带的那个」。它愣了愣，然后笑起来，笑声把桥栏上的土震下来：“对。带刀的要杀我，带钱的是来买路的——只有什么都不带的，才是来换路的。”它挪开身子，“过去吧，车上的人也过去。”"
+            },
+            "partial": {
+              "label": "算你对了一半",
+              "changes": [
+                {
+                  "now": "bridge_open"
+                },
+                {
+                  "now": "troll_remembers"
+                }
+              ],
+              "text": "你说「带钱的那个」。它摇摇头，又点点头：“半个。带钱的是买卖，不是换。”它让开身子，却一直盯着你走完。"
+            },
+            "failure": {
+              "label": "答错了",
+              "changes": [
+                {
+                  "add": "health",
+                  "of": "player",
+                  "by": -2
+                },
+                {
+                  "now": "troll_remembers"
+                }
+              ],
+              "text": "你说「带刀的那个」。它把脸凑近，鼻息喷在你脸上：“带刀的会先动手，不会先问。”它一巴掌把你扇到桥栏上，桥栏上的土簌簌往下掉。"
+            }
+          }
+        },
+        {
+          "id": "fight",
+          "label": "硬闯",
+          "shown_when": {
+            "not": {
+              "fact": "bridge_open"
+            }
+          },
+          "text": "你低下头，朝它那条撑在地上的腿撞过去。桥板在脚底下跳，栏杆上那根铜链子跟着响了一下。",
+          "check": {
+            "attribute": "strength",
+            "difficulty": 12
+          },
+          "outcomes": {
+            "success": {
+              "label": "撞开了",
+              "changes": [
+                {
+                  "now": "bridge_open"
+                },
+                {
+                  "now": "troll_remembers"
+                },
+                {
+                  "add": "health",
+                  "of": "player",
+                  "by": -1
+                }
+              ],
+              "text": "你撞在它膝上，它没料到，往后一仰，半个身子滑到桥栏外。抓稳以后，它自己挪开了。"
+            },
+            "partial": {
+              "label": "撞开半条路",
+              "changes": [
+                {
+                  "now": "bridge_open"
+                },
+                {
+                  "now": "troll_remembers"
+                },
+                {
+                  "add": "health",
+                  "of": "player",
+                  "by": -3
+                }
+              ],
+              "text": "你撞开半条路，肋下也挨了一下。它退到桥栏边，眼睛一直跟着你。"
+            },
+            "failure": {
+              "label": "被弹了回来",
+              "changes": [
+                {
+                  "add": "health",
+                  "of": "player",
+                  "by": -4
+                },
+                {
+                  "now": "troll_remembers"
+                }
+              ],
+              "text": "它像一段桥栏那么重。你被弹回来，坐在地上半天起不来。"
+            }
+          }
+        },
+        {
+          "id": "ask_why",
+          "label": "问它为什么坐在这儿",
+          "shown_when": {
+            "not": {
+              "knows": "troll_rule",
+              "kind": "thing"
+            }
+          },
+          "said": "{ask: at(char:troll, loc:stone_bridge)}",
+          "saidText": "你为什么坐在这儿？",
+          "changes": [
+            {
+              "learn": "troll_rule",
+              "kind": "thing"
+            }
+          ],
+          "text": "“桥是我的。”它说得很大声，像怕你没听清，“我来的时候，桥上空着。没人叫我走。”它重复了一遍，“没人叫我走。”"
+        },
+        {
+          "id": "ask_rain",
+          "label": "问它雨停了桥有什么不一样",
+          "shown_when": {
+            "and": [
+              {
+                "fact": "rain_stopped"
+              },
+              {
+                "not": {
+                  "fact": "troll_noted_dry"
+                }
+              }
+            ]
+          },
+          "said": "{tell: not at(item:river, loc:stone_bridge)}",
+          "saidText": "雨停了。桥底下水浅了吧。",
+          "changes": [
+            {
+              "now": "troll_noted_dry"
+            }
+          ],
+          "text": "它低头看了看桥下的水，又抬起头，像在算什么。“水浅了。”它说，“桥就更高了。我坐着更舒服。”它拍拍身下的桥板，“人也来得多了。”"
+        },
+        {
+          "id": "listen_water",
+          "label": "听桥底下的水声",
+          "changes": [],
+          "text": "水从桥洞里过去，声音很均匀。它坐在那儿也发出一种声音，比水慢得多，一下，隔很久，又一下。你听了半天才明白那是它在呼吸。"
+        },
+        {
+          "id": "ask_why_it_moved",
+          "label": "问它为什么让开那一截",
+          "shown_when": {
+            "and": [
+              {
+                "fact": "troll_shifted"
+              },
+              {
+                "not": {
+                  "fact": "troll_asked_move"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "now": "troll_asked_move"
+            }
+          ],
+          "text": "它往你这边看了一眼，没说话。过了一会儿才开口，声音比刚才低：“桥上睡过的人不只你一个。让开一截，谁都过得去。”它把链子往栏杆上绕了一圈，“收钱是收钱，堵人是堵人。两回事。”"
+        }
+      ]
+    },
+    {
+      "id": "menu:caravan_camp",
+      "block": "branch:caravan",
+      "options": [
+        {
+          "id": "see_carts",
+          "label": "看坡下那八辆车",
+          "shown_when": {
+            "and": [
+              {
+                "not": {
+                  "fact": "saw_carts"
+                }
+              },
+              {
+                "not": {
+                  "fact": "caravan_turned_back"
+                }
+              },
+              {
+                "not": {
+                  "fact": "caravan_crossed_bridge"
+                }
+              },
+              {
+                "not": {
+                  "fact": "caravan_forded"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "now": "saw_carts"
+            }
+          ],
+          "text": "八辆车一辆顶着一辆陷在泥里，车帮上糊着泥浆，篷布被雨泡得发黑。赶车的蹲在车轮边上，谁都不说话，只有一匹马偶尔刨一下蹄子。"
+        },
+        {
+          "id": "see_ruts",
+          "label": "看坡下的车辙",
+          "shown_when": {
+            "and": [
+              {
+                "or": [
+                  {
+                    "fact": "caravan_turned_back"
+                  },
+                  {
+                    "fact": "caravan_crossed_bridge"
+                  },
+                  {
+                    "fact": "caravan_forded"
+                  }
+                ]
+              },
+              {
+                "not": {
+                  "fact": "saw_ruts"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "now": "saw_ruts"
+            }
+          ],
+          "text": "坡下只剩车辙。最深的那几道里积着水，映出一条条窄窄的天。辙底压着碎草和几根断了的绳头，还有一小块踩进泥里、没被捡走的干粮。"
+        },
+        {
+          "id": "stand_by",
+          "label": "在车边站一会儿",
+          "changes": [],
+          "text": "车帮上糊着干了的泥，篷布底下露出一截绳子、半只碗、一把没鞘的刀。赶车的人不看你，只有一匹马抬了抬头，又低下去。",
+          "shown_when": {
+            "not": {
+              "or": [
+                {
+                  "fact": "caravan_crossed_bridge"
+                },
+                {
+                  "fact": "caravan_forded"
+                },
+                {
+                  "fact": "caravan_turned_back"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "id": "stand_by_empty",
+          "label": "在空车辙边站一会儿",
+          "shown_when": {
+            "or": [
+              {
+                "fact": "caravan_crossed_bridge"
+              },
+              {
+                "fact": "caravan_forded"
+              },
+              {
+                "fact": "caravan_turned_back"
+              }
+            ]
+          },
+          "changes": [],
+          "text": "车辙里的水映着一条窄窄的天。泥上有马蹄印、有人的鞋印，都朝北。你站的地方原来停着最后一辆车，泥让车板压得比别处紧，踩上去是硬的。"
+        }
+      ]
+    }
+  ],
+  "rules": [
+    {
+      "id": "barto_names_the_seat",
+      "who": "char:barto",
+      "block": "branch:caravan",
+      "when": {
+        "tick": true
+      },
+      "if": [
+        {
+          "present": "char:barto"
+        },
+        {
+          "fact": "barto_ride_promised"
+        },
+        {
+          "not": {
+            "fact": "barto_said_ride"
+          }
+        }
+      ],
+      "then": [
+        {
+          "say": "{tell: at(loc:capital, loc:caravan_camp)}",
+          "to": "player",
+          "text": "“车过去以后，你就在车尾巴上坐着。别嫌颠。”",
+          "changes": [
+            {
+              "now": "barto_said_ride"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "troll_keeps_count",
+      "who": "char:troll",
+      "block": "branch:caravan",
+      "when": {
+        "tick": true
+      },
+      "if": [
+        {
+          "present": "char:troll"
+        },
+        {
+          "fact": "troll_paid"
+        },
+        {
+          "not": {
+            "fact": "troll_counting"
+          }
+        }
+      ],
+      "then": [
+        {
+          "say": "{tell: is(char:troll, role:toll_taker)}",
+          "to": "player",
+          "text": "“一枚，八辆。”它反复念这个数，像在记一件自己吃了亏的事。",
+          "changes": [
+            {
+              "now": "troll_counting"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "troll_remembers_your_shoes",
+      "who": "char:troll",
+      "block": "branch:caravan",
+      "when": {
+        "tick": true
+      },
+      "if": [
+        {
+          "present": "char:troll"
+        },
+        {
+          "fact": "troll_remembers"
+        },
+        {
+          "not": {
+            "fact": "troll_warned"
+          }
+        }
+      ],
+      "then": [
+        {
+          "say": "{tell: likes(char:troll, player)}",
+          "to": "player",
+          "text": "“我记住你的鞋了。”",
+          "changes": [
+            {
+              "now": "troll_warned"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "troll_respects_the_answer",
+      "who": "char:troll",
+      "block": "branch:caravan",
+      "when": {
+        "tick": true
+      },
+      "if": [
+        {
+          "present": "char:troll"
+        },
+        {
+          "fact": "troll_outsmarted"
+        },
+        {
+          "not": {
+            "fact": "troll_proud"
+          }
+        }
+      ],
+      "then": [
+        {
+          "say": "{tell: is(char:troll, role:gatekeeper)}",
+          "to": "player",
+          "text": "“你猜对了。我不喜欢猜对的人。”它挪了挪屁股，让出半条路。",
+          "changes": [
+            {
+              "now": "troll_proud"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "barto_keeps_the_seat",
+      "who": "char:barto",
+      "block": "branch:caravan",
+      "when": {
+        "tick": true
+      },
+      "if": [
+        {
+          "present": "char:barto"
+        },
+        {
+          "fact": "barto_ride_promised"
+        },
+        {
+          "not": {
+            "fact": "barto_repeated_seat"
+          }
+        }
+      ],
+      "then": [
+        {
+          "say": "{tell: at(loc:capital, loc:caravan_camp)}",
+          "to": "player",
+          "text": "“车尾那个位置给你留着。要走的时候招呼一声。”",
+          "changes": [
+            {
+              "now": "barto_repeated_seat"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "barto_after_the_bridge",
+      "who": "char:barto",
+      "block": "branch:caravan",
+      "when": {
+        "tick": true
+      },
+      "if": [
+        {
+          "present": "char:barto"
+        },
+        {
+          "fact": "caravan_crossed_bridge"
+        },
+        {
+          "not": {
+            "fact": "barto_said_bridge"
+          }
+        }
+      ],
+      "then": [
+        {
+          "say": "{tell: at(item:cart, char:barto)}",
+          "to": "player",
+          "text": "“那笔桥钱，花得值。”他掏出一枚铜板在指间转了转，又收回去，“桥上的东西还在数我们的车，让它数去。”",
+          "changes": [
+            {
+              "now": "barto_said_bridge"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "barto_after_the_ford",
+      "who": "char:barto",
+      "block": "branch:caravan",
+      "when": {
+        "tick": true
+      },
+      "if": [
+        {
+          "present": "char:barto"
+        },
+        {
+          "fact": "caravan_forded"
+        },
+        {
+          "not": {
+            "fact": "barto_said_ford"
+          }
+        },
+        {
+          "not": {
+            "fact": "troll_paid"
+          }
+        }
+      ],
+      "then": [
+        {
+          "say": "{tell: at(item:cart, char:barto)}",
+          "to": "player",
+          "text": "“轮子到现在还在滴水。”他跺了跺靴子里的沙，“桥上的东西一分钱没拿到，这账迟早要算——你那条路，我记住了。”",
+          "changes": [
+            {
+              "now": "barto_said_ford"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "barto_after_the_ford_paid",
+      "who": "char:barto",
+      "block": "branch:caravan",
+      "when": {
+        "tick": true
+      },
+      "if": [
+        {
+          "present": "char:barto"
+        },
+        {
+          "fact": "caravan_forded"
+        },
+        {
+          "fact": "troll_paid"
+        },
+        {
+          "not": {
+            "fact": "barto_said_ford_paid"
+          }
+        }
+      ],
+      "then": [
+        {
+          "say": "{tell: at(item:cart, char:barto)}",
+          "to": "player",
+          "text": "“桥钱是你替我花的，我记着。”他拍了拍车帮，“桥上的东西收了钱，桥却没让车走——它早晚要问一句为什么。”",
+          "changes": [
+            {
+              "now": "barto_said_ford_paid"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "barto_takes_the_seat_back",
+      "who": "char:barto",
+      "block": "branch:letter",
+      "when": {
+        "tick": true
+      },
+      "if": [
+        {
+          "present": "char:barto"
+        },
+        {
+          "fact": "letter_given"
+        },
+        {
+          "not": {
+            "fact": "barto_said_seat_gone"
+          }
+        }
+      ],
+      "then": [
+        {
+          "say": "{tell: at(loc:capital, loc:caravan_camp)}",
+          "to": "player",
+          "text": "“车尾那个位置，我收回了。”他把话说得很平，“你替她办了事，我没什么好说的。”",
+          "changes": [
+            {
+              "now": "barto_said_seat_gone"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "barto_holds_the_seat_at_the_city",
+      "who": "char:barto",
+      "block": "branch:caravan",
+      "when": {
+        "tick": true
+      },
+      "if": [
+        {
+          "present": "char:barto"
+        },
+        {
+          "fact": "barto_ride_promised"
+        },
+        {
+          "not": {
+            "fact": "barto_said_seat_city"
+          }
+        },
+        {
+          "not": {
+            "fact": "barto_said_seat_gone"
+          }
+        },
+        {
+          "not": {
+            "fact": "rain_stopped"
+          }
+        }
+      ],
+      "then": [
+        {
+          "say": "{tell: at(loc:capital, loc:silver_gate)}",
+          "to": "player",
+          "text": "“到了。”他从车上跳下来，拍了拍车尾，“这个位置我给你留着。你要去哪儿，说一声，我跟他们讲。”",
+          "changes": [
+            {
+              "now": "barto_said_seat_city"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "barto_holds_the_seat_in_the_dry",
+      "who": "char:barto",
+      "block": "branch:caravan",
+      "when": {
+        "tick": true
+      },
+      "if": [
+        {
+          "present": "char:barto"
+        },
+        {
+          "fact": "barto_ride_promised"
+        },
+        {
+          "fact": "rain_stopped"
+        },
+        {
+          "not": {
+            "fact": "barto_said_seat_city"
+          }
+        },
+        {
+          "not": {
+            "fact": "barto_said_seat_gone"
+          }
+        }
+      ],
+      "then": [
+        {
+          "say": "{tell: at(loc:capital, loc:silver_gate)}",
+          "to": "player",
+          "text": "“路干了。”他蹲下去摸了摸城门口的石板，“干了就好走了。车尾那个位置还给你留着——这回我知道该往哪儿赶了。”",
+          "changes": [
+            {
+              "now": "barto_said_seat_city"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "barto_pays_for_the_ford",
+      "who": "char:barto",
+      "block": "branch:caravan",
+      "when": {
+        "tick": true
+      },
+      "if": [
+        {
+          "present": "char:barto"
+        },
+        {
+          "fact": "caravan_forded"
+        },
+        {
+          "not": {
+            "fact": "barto_paid_ford"
+          }
+        }
+      ],
+      "then": [
+        {
+          "say": "{tell: at(item:purse, char:barto)}",
+          "to": "player",
+          "text": "他从腰里摸出几枚铜板，数也没数就塞给你。“桥钱省下了，这钱你拿着。”他压低声音，“别跟戈姆说。”",
+          "changes": [
+            {
+              "add": "coins",
+              "of": "player",
+              "by": 3
+            },
+            {
+              "now": "barto_paid_ford"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "events": [
+    {
+      "id": "barto_turns_the_carts",
+      "character": "char:barto",
+      "at": 22,
+      "block": "branch:caravan",
+      "if": {
+        "and": [
+          {
+            "not": {
+              "fact": "caravan_crossed_bridge"
+            }
+          },
+          {
+            "not": {
+              "fact": "caravan_forded"
+            }
+          }
+        ]
+      },
+      "then": [
+        {
+          "now": "caravan_turned_back"
+        },
+        {
+          "now": "not barto_ride_promised"
+        }
+      ]
+    },
+    {
+      "id": "barto_turns_the_carts_says",
+      "character": "char:barto",
+      "at": 22,
+      "block": "branch:caravan",
+      "if": {
+        "and": [
+          {
+            "fact": "caravan_turned_back"
+          },
+          {
+            "present": "char:barto"
+          }
+        ]
+      },
+      "then": [
+        {
+          "say": "{tell: at(char:barto, loc:caravan_camp)}",
+          "text": "天快黑的时候，巴托让人把车头调回去。辘轳响了一路，八辆车慢慢倒回坡上，一辆也没留下。"
+        },
+        {
+          "move": "char:barto",
+          "to": "loc:road_north"
+        }
+      ]
+    },
+    {
+      "id": "barto_turns_the_carts_goes",
+      "character": "char:barto",
+      "at": 22,
+      "block": "branch:caravan",
+      "if": {
+        "and": [
+          {
+            "fact": "caravan_turned_back"
+          },
+          {
+            "not": {
+              "present": "char:barto"
+            }
+          }
+        ]
+      },
+      "then": [
+        {
+          "move": "char:barto",
+          "to": "loc:road_north"
+        }
+      ]
+    },
+    {
+      "id": "barto_moves_on",
+      "character": "char:barto",
+      "at": 24,
+      "block": "branch:caravan",
+      "if": {
+        "or": [
+          {
+            "fact": "caravan_crossed_bridge"
+          },
+          {
+            "fact": "caravan_forded"
+          }
+        ]
+      },
+      "then": [
+        {
+          "move": "char:barto",
+          "to": "loc:road_north"
+        }
+      ],
+      "text": "巴托的车队上路了。八辆车排成一列往北去，最后一辆的车帮上还留着你的手印。"
+    },
+    {
+      "id": "barto_reaches_the_city",
+      "character": "char:barto",
+      "at": 40,
+      "block": "branch:caravan",
+      "if": {
+        "or": [
+          {
+            "fact": "caravan_crossed_bridge"
+          },
+          {
+            "fact": "caravan_forded"
+          }
+        ]
+      },
+      "text": "车队上了官道，进城的时候一辆挨着一辆。巴托坐在最后一辆车上，脚垂在车沿外。",
+      "text_at": "loc:silver_gate",
+      "then": [
+        {
+          "move": "char:barto",
+          "to": "loc:silver_gate"
+        }
+      ]
+    },
+    {
+      "id": "troll_shifts_on_the_bridge",
+      "character": "char:troll",
+      "at": 20,
+      "block": "char:troll",
+      "text": "桥上那个大东西挪了挪，把靠北的那一小截空出来，自己坐到南边去了。桥板被它压得响了一声，然后就不响了。",
+      "text_at": "loc:stone_bridge",
+      "then": [
+        {
+          "now": "troll_shifted"
+        }
+      ]
+    }
+  ],
+  "blocks": [
+    {
+      "id": "branch:caravan",
+      "kind": "branch",
+      "owner": "a2",
+      "title": "八辆车和一个要过桥的东西",
+      "closures": [
+        {
+          "id": "caravan_crossed_bridge",
+          "fact": "caravan_crossed_bridge"
+        },
+        {
+          "id": "caravan_forded",
+          "fact": "caravan_forded"
+        },
+        {
+          "id": "caravan_turned_back",
+          "fact": "caravan_turned_back"
+        }
+      ]
+    },
+    {
+      "id": "char:barto",
+      "kind": "character",
+      "owner": "a2",
+      "title": "商队头领巴托：八辆车过不去的一道桥"
+    },
+    {
+      "id": "loc:caravan_camp",
+      "kind": "place",
+      "owner": "a2",
+      "title": "坡下车阵"
+    },
+    {
+      "id": "loc:stone_bridge",
+      "kind": "place",
+      "owner": "a2",
+      "title": "石桥"
+    },
+    {
+      "id": "char:troll",
+      "kind": "character",
+      "owner": "a2",
+      "title": "石桥上的巨魔"
+    }
+  ]
+}

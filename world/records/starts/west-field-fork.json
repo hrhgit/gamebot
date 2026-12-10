@@ -1,0 +1,63 @@
+{
+  "name": "西野·定下这袋种粮（三条都在）",
+  "why": "【入口型】不单独证明哪条收场。用途：西野三条（垫租 / 交种 / 藏种）都摆着、还没选的那一屏。证明是 west-field-fork-proof（末步 pay_his_rent 直接写 seed_kept）。",
+  "author": "a6",
+  "seed": 1,
+  "actions": [
+    {
+      "choice": "go:loc:west_field"
+    },
+    {
+      "choice": "open:loc:west_field"
+    },
+    {
+      "choice": "see_west_field"
+    },
+    {
+      "choice": "look_the_scarecrow"
+    },
+    {
+      "choice": "look_the_stone"
+    },
+    {
+      "choice": "back"
+    },
+    {
+      "choice": "open:char:lao_jian"
+    },
+    {
+      "choice": "grp_field_rent"
+    },
+    {
+      "choice": "ask_this_year"
+    },
+    {
+      "choice": "ask_the_seed"
+    },
+    {
+      "choice": "back"
+    },
+    {
+      "choice": "grp_son"
+    },
+    {
+      "choice": "ask_the_scarecrow"
+    },
+    {
+      "choice": "back"
+    },
+    {
+      "choice": "grp_field_rent"
+    },
+    {
+      "choice": "ask_the_rent"
+    },
+    {
+      "choice": "back"
+    },
+    {
+      "choice": "grp_settle"
+    }
+  ],
+  "expect": "玩家在老简的「定下这袋种粮」组里，垫租 / 交种 / 藏种三条都在，seed_kept / seed_sold / seed_hidden 都还没写。"
+}

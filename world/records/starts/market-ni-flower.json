@@ -1,0 +1,83 @@
+{
+  "id": "market-ni-flower",
+  "author": "a1",
+  "name": "在药市最外头跟卖花的妮说三句话",
+  "why": "证明 menu:ni 开局就能点的那三项能走通：买她一朵花、问她这药市上谁懂给小孩退烧、看她怎么把花养到现在。这三项从没有起点走过——而它们说的是一件很小的事：一个人每天把两只旧陶罐搬出来、收摊再搬回去，来回四趟。本起点接在 market 的前 20 步之后（完整动作仍写齐，重放只按本份 seed/actions 开局）。",
+  "seed": 1,
+  "expect": "位置 loc:herb_market；正文里有「我把它们养在窗台上」「那个摊子。可今年那味药没进来，摊子上摆的是替的」「两只洗过药的旧陶罐」。",
+  "actions": [
+    {
+      "choice": "go:loc:liudu_ferry"
+    },
+    {
+      "choice": "open:char:grimm"
+    },
+    {
+      "choice": "coin"
+    },
+    {
+      "choice": "talk"
+    },
+    {
+      "choice": "ask_price"
+    },
+    {
+      "choice": "back"
+    },
+    {
+      "choice": "back"
+    },
+    {
+      "choice": "go:loc:liudu_forge"
+    },
+    {
+      "choice": "open:char:alma"
+    },
+    {
+      "choice": "pull_bellows",
+      "outcome": "partial"
+    },
+    {
+      "choice": "back"
+    },
+    {
+      "choice": "go:loc:liudu_ferry"
+    },
+    {
+      "choice": "open:char:grimm"
+    },
+    {
+      "choice": "hoop"
+    },
+    {
+      "choice": "cross"
+    },
+    {
+      "choice": "go:loc:road_north"
+    },
+    {
+      "choice": "go:loc:caravan_camp"
+    },
+    {
+      "choice": "go:loc:stone_bridge"
+    },
+    {
+      "choice": "go:loc:silver_gate"
+    },
+    {
+      "choice": "go:loc:herb_market"
+    },
+    {
+      "choice": "open:char:ni"
+    },
+    {
+      "choice": "buy_flower"
+    },
+    {
+      "choice": "ask_child_medicine"
+    },
+    {
+      "choice": "see_ni_daily"
+    }
+  ]
+}

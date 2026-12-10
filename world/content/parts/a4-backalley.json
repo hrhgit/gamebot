@@ -1,0 +1,271 @@
+{
+  "owner": "a4",
+  "places": [
+    {
+      "id": "loc:back_alley",
+      "name": "银冠城·南仓后巷",
+      "area": "银冠城·后巷",
+      "menu": "menu:back_alley",
+      "block": "loc:back_alley",
+      "openLabel": "看看这条后巷"
+    }
+  ],
+  "ways": [
+    {
+      "from": "loc:south_alley",
+      "to": "loc:back_alley",
+      "dir": "in",
+      "how": "walk",
+      "length": 1,
+      "label": "从街口绕到铺子后头那条巷子",
+      "text": "你从街口往东拐，绕过箍桶铺的墙角，进了一条只够两个人并排的巷子。两边是高墙，墙上没有窗，只有几道后门：门都不朝街，木头比正门薄，底下一截被水泡得发黑。巷子中间一条石沟，沟里的水是浑的，漂着几片菜叶和一段箍桶用的铁箍。头顶那一条天很窄，雨落下来像一条线。",
+      "shown_when": {
+        "knows": "street_backdoors",
+        "kind": "thing"
+      }
+    },
+    {
+      "from": "loc:back_alley",
+      "to": "loc:south_alley",
+      "dir": "out",
+      "how": "walk",
+      "length": 1,
+      "label": "从后巷走回街口",
+      "text": "你顺着巷子往回走，头顶那条天渐渐宽起来。街口的石阶上又坐了一个人，这次不是卖蓑衣的，是个等雨的。"
+    },
+    {
+      "from": "loc:back_alley",
+      "to": "loc:salt_store",
+      "dir": "in",
+      "how": "walk",
+      "length": 1,
+      "label": "推开写着「仓」的那扇后门",
+      "shown_when": {
+        "fact": "salt_at_yard"
+      },
+      "text": "门闩是木头的，插得浅，一推就开。门后头就是仓房：你先看见一脊背——老葛正弯腰数袋子，听见门响，肩往上提了一下，回头。「后头进来的。」他说，不是问句。他把手里的账牌挂回钉上，「从街上绕到这儿，比从前门进来快。」"
+    },
+    {
+      "from": "loc:salt_store",
+      "to": "loc:back_alley",
+      "dir": "out",
+      "how": "walk",
+      "length": 1,
+      "label": "从仓房后门出去，进后巷",
+      "text": "你从仓房后门出去，门在身后自己合上一半。后巷里比仓里亮，也比仓里冷；石沟里的水照旧浑着，漂着几片菜叶。"
+    }
+  ],
+  "menus": [
+    {
+      "id": "menu:back_alley",
+      "block": "loc:back_alley",
+      "options": [
+        {
+          "id": "look_back_alley",
+          "label": "看这条后巷",
+          "shown_when": {
+            "not": {
+              "knows": "back_alley_seen",
+              "kind": "thing"
+            }
+          },
+          "changes": [
+            {
+              "learn": "back_alley_seen",
+              "kind": "thing"
+            }
+          ],
+          "text": "后门一共四扇。最里头那扇新，门轴上还挂着刨花；中间两扇旧，一扇底下塞着砖，一扇门板上贴过纸又撕了，撕剩半个「禁」字。最靠街口那扇半开着，缝里透出一点光，是箍桶铺的。墙根下堆着空坛子，坛口朝下，一只压着一只。"
+        },
+        {
+          "id": "look_doors",
+          "label": "看那几扇后门",
+          "shown_when": {
+            "not": {
+              "knows": "back_alley_doors",
+              "kind": "thing"
+            }
+          },
+          "changes": [
+            {
+              "learn": "back_alley_doors",
+              "kind": "thing"
+            }
+          ],
+          "text": "最里头那扇门上有一块小木牌，写的字和前面铺子门上的一个笔迹：「仓」。中间两扇没有牌子，门框上各刻了一道横线，离地一样高——是拿同一个东西量出来的。半开那扇门边挂着一把箍桶刀，刀口朝里。"
+        },
+        {
+          "id": "look_salt_marks",
+          "label": "看墙上那片白印子",
+          "shown_when": {
+            "and": [
+              {
+                "fact": "salt_sold_quietly"
+              },
+              {
+                "not": {
+                  "knows": "back_alley_marks",
+                  "kind": "thing"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "learn": "back_alley_marks",
+              "kind": "thing"
+            }
+          ],
+          "text": "仓门旁边那面墙上，有一片白印子，从门框一直到石沟边，中间几道像袋子蹭过的痕迹。新印子压在旧印子上，新的那几道还湿着，手指一抹就是咸的。石沟里靠门那头，有几粒盐没化开。"
+        },
+        {
+          "id": "look_quiet_tracks",
+          "label": "蹲下看石沟边上的车辙",
+          "shown_when": {
+            "and": [
+              {
+                "fact": "salt_sold_quietly"
+              },
+              {
+                "not": {
+                  "knows": "back_alley_tracks",
+                  "kind": "thing"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "learn": "back_alley_tracks",
+              "kind": "thing"
+            }
+          ],
+          "text": "石沟边上有一道很浅的车辙，只有一个轮子压出来的，到仓门口就断了——车是从后头推过来、贴着门停下的。辙里积的水比别处清，是夜里新压的。旁边有扫帚扫过的印子，扫的人只扫了一半就停了，像是忽然想起什么。"
+        },
+        {
+          "id": "look_after_rain",
+          "label": "看雨停了以后的水线",
+          "shown_when": {
+            "and": [
+              {
+                "fact": "rain_stopped"
+              },
+              {
+                "not": {
+                  "knows": "back_alley_dry",
+                  "kind": "thing"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "learn": "back_alley_dry",
+              "kind": "thing"
+            }
+          ],
+          "text": "石沟里的水退下去，露出沟底的青苔和一层黑泥。墙上那道水线很清楚：最深的印子在门板底下那一截，往上一寸是干的。空坛子的口朝下扣着，坛底积着一圈水，水里有几只细小的虫在打转。"
+        },
+        {
+          "id": "wait_back_alley",
+          "label": "在巷子里站一会儿",
+          "changes": [
+            {
+              "now": "back_alley_flip"
+            }
+          ],
+          "text": "你在巷子里站着，听着两边的声音：箍桶铺那边有箍桶的闷响，一下，隔一会儿又一下；饭铺后门里头有刀在砧板上走；更远处是街上的人声，被两堵墙压得很低。头顶那条天还是窄的。墙根下的坛子被风吹得响了一声，又没了。",
+          "shown_when": {
+            "not": {
+              "fact": "back_alley_flip"
+            }
+          }
+        },
+        {
+          "id": "wait_back_alley_2",
+          "label": "在巷子里站一会儿",
+          "shown_when": {
+            "fact": "back_alley_flip"
+          },
+          "changes": [
+            {
+              "now": "not back_alley_flip"
+            }
+          ],
+          "text": "你还站在巷子里。箍桶铺的敲打停了，饭铺的刀也停了；两边一静，雨声就大起来，落在坛子底上，笃、笃。后门底下那条缝亮了一下，又暗下去——里头有人走过去，压着脚步。"
+        },
+        {
+          "id": "look_the_empty_sack",
+          "label": "看石沟边那个空盐袋",
+          "shown_when": {
+            "not": {
+              "knows": "back_sack_seen",
+              "kind": "thing"
+            }
+          },
+          "changes": [
+            {
+              "learn": "back_sack_seen",
+              "kind": "thing"
+            },
+            {
+              "now": "sack_in_the_gutter"
+            }
+          ],
+          "text": "石沟边上压着一个空盐袋，口子翻着，里头还挂着一层白。袋子被水泡得发软，提起来就往一边塌。\n袋角上有一个印，糊了一半，还能看出两个字：腌菜。"
+        },
+        {
+          "id": "look_the_empty_sack_again",
+          "label": "再看石沟边那几个盐袋",
+          "shown_when": {
+            "knows": "back_sack_seen",
+            "kind": "thing"
+          },
+          "text": "原来那个空袋还在，袋角上「腌菜」两个字泡得更糊了。它旁边又多了一个，比它新，口子扎着，没解。\n两个袋子摆得不一样：旧的往石沟里塌，新的立着。"
+        },
+        {
+          "id": "look_the_broom",
+          "label": "看门边靠的那把扫帚",
+          "shown_when": {
+            "and": [
+              {
+                "knows": "old_soup_sweeps",
+                "kind": "thing"
+              },
+              {
+                "not": {
+                  "knows": "back_broom_seen",
+                  "kind": "thing"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "learn": "back_broom_seen",
+              "kind": "thing"
+            }
+          ],
+          "text": "门边靠着一把扫帚，竹柄磨得发亮，帚尖只剩半截。帚毛上还沾着湿叶子。\n没有人把它拿走。"
+        },
+        {
+          "id": "look_the_broom_again",
+          "label": "再看那把扫帚",
+          "shown_when": {
+            "knows": "back_broom_seen",
+            "kind": "thing"
+          },
+          "text": "扫帚还在门边，可比头一眼靠里了一点——帚尖朝门，柄朝巷子。帚毛上那几片湿叶子不见了。\n地上留了一道细扫痕，从门边扫到石沟，扫到一半停住。"
+        }
+      ]
+    }
+  ],
+  "blocks": [
+    {
+      "id": "loc:back_alley",
+      "kind": "place",
+      "owner": "a4",
+      "title": "南仓后巷：四扇后门和墙上那片白印子"
+    }
+  ]
+}

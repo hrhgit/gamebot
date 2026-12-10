@@ -1,0 +1,75 @@
+{
+  "id": "irma-that-was-one-stroke",
+  "author": "a1",
+  "name": "问伊尔玛他有没有听见过那一声钟",
+  "why": "证明 menu:irma 的 irma_heard_bell（条件：那口钟单独响过 + 雨还没停）能走通：他手里的蜡烛停了一下，说「有过」「就一声。我在数今天的票签，那一声下来，窗上的灰掉了一层」；又把蜡烛立正说「那不是报时的敲法。报时是连着的，一记一记往上数。这一声敲完就没有了，中间隔得太久」；然后抬头看梁的方向轻声说「我上不去」「顶层的梯子一天只放一个人上去，上油的」「上去的人回来，没一个说起过上面是什么样子。问起来，都说没什么好说的」。这一项从没有起点走过，而最后那句是这座钟的全部秘密。本起点接在 bell-rang 的前若干步之后（完整动作仍写齐）。",
+  "seed": 1,
+  "expect": "位置 loc:chapel_bell；正文里有「就一声」「窗上的灰掉了一层」「那不是报时的敲法」「没一个说起过上面是什么样子」。",
+  "actions": [
+    {
+      "choice": "go:loc:liudu_shallow"
+    },
+    {
+      "choice": "open:loc:liudu_shallow"
+    },
+    {
+      "choice": "sound_the_ford"
+    },
+    {
+      "choice": "wade",
+      "outcome": "success"
+    },
+    {
+      "choice": "go:loc:road_north"
+    },
+    {
+      "choice": "go:loc:caravan_camp"
+    },
+    {
+      "choice": "go:loc:stone_bridge"
+    },
+    {
+      "choice": "go:loc:silver_gate"
+    },
+    {
+      "choice": "go:loc:big_chapel"
+    },
+    {
+      "choice": "go:loc:chapel_bell"
+    },
+    {
+      "choice": "open:char:bellringer"
+    },
+    {
+      "choice": "look_man"
+    },
+    {
+      "choice": "ask_duty"
+    },
+    {
+      "choice": "ask_why"
+    },
+    {
+      "choice": "ask_last"
+    },
+    {
+      "choice": "ask_what_happens"
+    },
+    {
+      "choice": "press_ring",
+      "outcome": "success"
+    },
+    {
+      "choice": "back"
+    },
+    {
+      "choice": "go:char:irma"
+    },
+    {
+      "choice": "open:char:irma"
+    },
+    {
+      "choice": "irma_heard_bell"
+    }
+  ]
+}

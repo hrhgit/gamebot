@@ -1,0 +1,182 @@
+diff --git a/lib/index.js b/lib/index.js
+index 6f5dfcc..d54ba46 100644
+--- a/lib/index.js
++++ b/lib/index.js
+@@ -795,6 +795,9 @@ function launchWindowsJob(spec, targetEnv, internals = {}) {
+ 	const targetStdin = child.stdio[4];
+ 	const direct = Promise.withResolvers();
+ 	const rangeExit = Promise.withResolvers();
++	// The private runner is the sole owner of its kill-on-close Job. Its OS exit
++	// ends our ability to signal it, independently of proof that the range emptied.
++	const runnerExited = Promise.withResolvers();
+ 	let directResultType;
+ 	let runnerSpawned = false;
+ 	let runnerExit;
+@@ -861,6 +864,7 @@ function launchWindowsJob(spec, targetEnv, internals = {}) {
+ 		if (!runnerSpawned) {
+ 			direct.reject(error);
+ 			rangeExit.resolve();
++			runnerExited.resolve();
+ 			return;
+ 		}
+ 		failInfrastructure(new SubprocessError(`subprocess-local: Windows Job runner failed after it started: ${String(error)}`, "SUBPROCESS_RUNNER_FAILED", { cause: error }));
+@@ -871,6 +875,7 @@ function launchWindowsJob(spec, targetEnv, internals = {}) {
+ 			signal
+ 		};
+ 		settleRange();
++		runnerExited.resolve();
+ 	});
+ 	child.once("disconnect", () => {
+ 		ipcDisconnected = true;
+@@ -882,6 +887,7 @@ function launchWindowsJob(spec, targetEnv, internals = {}) {
+ 		stderr: child.stdio[6],
+ 		control: controlPipe(child, spec.stdio.control),
+ 		direct: direct.promise,
++		runnerExited: runnerExited.promise,
+ 		owner
+ 	};
+ }
+@@ -1463,7 +1469,7 @@ function loadNodePty() {
+ */
+ var LocalSubprocessRuntime = class extends SubprocessRuntime {
+ 	/** Live handles retained for normal disposal and synchronous host-exit finalization. */
+-	live = /* @__PURE__ */ new Set();
++	live = /* @__PURE__ */ new Map();
+ 	/** Live terminals retained through normal quiescence or host-exit finalization. */
+ 	terminals = /* @__PURE__ */ new Set();
+ 	/** Caller endpoints retained until close, independently of managed process lifetime. */
+@@ -1494,15 +1500,18 @@ var LocalSubprocessRuntime = class extends SubprocessRuntime {
+ 			};
+ 			process.prependListener("exit", onHostExit);
+ 			return async () => {
+-				await this.disposeManagedProcesses();
+-				process.off("exit", onHostExit);
++				try {
++					await this.disposeManagedProcesses();
++				} finally {
++					if (this.live.size === 0 && this.terminals.size === 0) process.off("exit", onHostExit);
++				}
+ 			};
+ 		}, "local subprocess teardown");
+ 	}
+ 	/** Spill failures reach the plugin logger; the log line is the only trace of why a result has no spill path. */
+ 	reportSpillFailure = logSpillFailure(this.ctx.logger, "subprocess-local");
+ 	terminateForHostExit() {
+-		for (const handle of this.live) try {
++		for (const handle of this.live.keys()) try {
+ 			handle.terminateForHostExit();
+ 		} catch (_ordinaryRangeTerminationFailed) {}
+ 		for (const terminal of this.terminals) try {
+@@ -1511,11 +1520,9 @@ var LocalSubprocessRuntime = class extends SubprocessRuntime {
+ 	}
+ 	async disposeManagedProcesses() {
+ 		const pending = [];
+-		for (const handle of this.live) {
++		for (const [handle, release] of this.live) {
+ 			handle.terminate();
+-			pending.push(Promise.all([handle.done.catch(() => {}), handle.waitForExit()]).then(() => {
+-				this.live.delete(handle);
+-			}));
++			pending.push(Promise.all([handle.done.catch(() => {}), release()]));
+ 		}
+ 		for (const terminal of this.terminals) pending.push(terminal.terminate().then(() => {
+ 			this.terminals.delete(terminal);
+@@ -1563,6 +1570,7 @@ var LocalSubprocessRuntime = class extends SubprocessRuntime {
+ 		const env = targetEnvironment(spec);
+ 		const containmentMode = this.selectContainmentMode("ordinary");
+ 		let handle;
++		let runnerExited;
+ 		const internals = {
+ 			...this.internals,
+ 			onSpillFailure: this.reportSpillFailure
+@@ -1571,10 +1579,11 @@ var LocalSubprocessRuntime = class extends SubprocessRuntime {
+ 		else {
+ 			const binding = prepareManagedProcessBinding(internals);
+ 			const linuxScope = containmentMode === "linux-scope" ? this.linuxScopeDecision : void 0;
+-			handle = bindManagedProcess(spec, linuxScope === void 0 ? launchWindowsJob(spec, env) : launchLinuxScope(spec, env, linuxScope.literalArgv), binding);
++			const launch = linuxScope === void 0 ? launchWindowsJob(spec, env) : launchLinuxScope(spec, env, linuxScope.literalArgv);
++			runnerExited = launch.runnerExited;
++			handle = bindManagedProcess(spec, launch, binding);
+ 			if (linuxScope !== void 0) this.watchLinuxScopeStart(handle.done, linuxScope.generation);
+ 		}
+-		this.live.add(handle);
+ 		const control = handle.control;
+ 		if (control !== void 0) {
+ 			this.controlChannels.add(control);
+@@ -1582,9 +1591,19 @@ var LocalSubprocessRuntime = class extends SubprocessRuntime {
+ 				this.controlChannels.delete(control);
+ 			});
+ 		}
+-		const release = () => handle.waitForExit().then(() => {
++		const release = async () => {
++			try {
++				await handle.waitForExit();
++			} catch (error) {
++				if (runnerExited !== void 0) {
++					await runnerExited;
++					this.live.delete(handle);
++				}
++				throw error;
++			}
+ 			this.live.delete(handle);
+-		});
++		};
++		this.live.set(handle, release);
+ 		handle.done.then(release, release).catch(() => {});
+ 		return handle;
+ 	}
+diff --git a/lib/runner-launch-CKTiL8M8.js b/lib/runner-launch-CKTiL8M8.js
+index 1367dc4..e205ba8 100644
+--- a/lib/runner-launch-CKTiL8M8.js
++++ b/lib/runner-launch-CKTiL8M8.js
+@@ -911,8 +911,15 @@ function bindManagedProcess(spec, launch, internals = {}) {
+ 	let graceTimer;
+ 	let terminationStarted = false;
+ 	let rangeExitObserved = false;
++	let signallingFinished = false;
+ 	let rangeExitObservation;
+ 	let settled = false;
++	const stopSignalling = () => {
++		signallingFinished = true;
++		if (graceTimer !== void 0) clearTimeout(graceTimer);
++		graceTimer = void 0;
++		spec.signal?.removeEventListener("abort", onAbort);
++	};
+ 	const scheduleOwnerCleanup = () => {
+ 		if (launch.owner.cleanup === void 0) return false;
+ 		queueMicrotask(() => {
+@@ -934,9 +941,7 @@ function bindManagedProcess(spec, launch, internals = {}) {
+ 		rangeExitObservation ??= (async () => {
+ 			await launch.owner.waitForExit();
+ 			rangeExitObserved = true;
+-			if (graceTimer !== void 0) clearTimeout(graceTimer);
+-			graceTimer = void 0;
+-			spec.signal?.removeEventListener("abort", onAbort);
++			stopSignalling();
+ 			scheduleOwnerCleanup();
+ 		})().catch((error) => {
+ 			if (!settled || !scheduleOwnerCleanup()) rangeExitObservation = void 0;
+@@ -945,11 +950,11 @@ function bindManagedProcess(spec, launch, internals = {}) {
+ 		return rangeExitObservation;
+ 	};
+ 	const kill = (sig, cancellationReason) => {
+-		if (rangeExitObserved) return;
++		if (signallingFinished) return;
+ 		launch.owner.signal(sig, cancellationReason);
+ 	};
+ 	const terminateWithReason = (cancellationReason) => {
+-		if (rangeExitObserved || terminationStarted) return;
++		if (signallingFinished || terminationStarted) return;
+ 		terminationStarted = true;
+ 		observeRangeExit().catch(() => {});
+ 		kill("SIGTERM", cancellationReason);
+@@ -968,6 +973,9 @@ function bindManagedProcess(spec, launch, internals = {}) {
+ 		terminateWithReason(spec.signal?.reason);
+ 	};
+ 	spec.signal?.addEventListener("abort", onAbort, { once: true });
++	// A dead Windows runner cannot receive signals. Keep waitForExit's original
++	// failure if it never confirmed the Job was empty.
++	launch.runnerExited?.then(stopSignalling);
+ 	if (typeof stdinMode === "object" && stdin !== null) {
+ 		stdin.on("error", () => {});
+ 		stdin.end(stdinMode.data);

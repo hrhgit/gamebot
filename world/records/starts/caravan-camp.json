@@ -1,0 +1,28 @@
+{
+  "seed": 1,
+  "actions": [
+    {
+      "choice": "go:loc:liudu_shallow"
+    },
+    {
+      "choice": "open:loc:liudu_shallow"
+    },
+    {
+      "choice": "sound_the_ford"
+    },
+    {
+      "choice": "wade",
+      "outcome": "success"
+    },
+    {
+      "choice": "go:loc:road_north"
+    },
+    {
+      "choice": "go:loc:caravan_camp"
+    }
+  ],
+  "author": "a2",
+  "name": "坡下车阵",
+  "why": "【入口型】这条证的是：走到这一屏，从这儿能问巴托、能上石桥跟巨魔谈，也能什么也不做，等着看车队自己退。（入口型：这条不证收场，只证「三条路都从这一屏分岔」。）",
+  "expect": "玩家在坡下车阵：知道八辆车为什么停着，手里 2 枚铜币，膝下湿了一截。"
+}

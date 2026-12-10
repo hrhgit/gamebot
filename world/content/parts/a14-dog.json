@@ -1,0 +1,647 @@
+{
+  "owner": "a14",
+  "entities": [
+    {
+      "id": "char:dog",
+      "name": "一条黄狗",
+      "at": "loc:liudu_ferry",
+      "menu": "menu:ferry_dog",
+      "shown_when": {
+        "and": [
+          {
+            "not": {
+              "fact": "dog_gone"
+            }
+          },
+          {
+            "present": "char:dog"
+          }
+        ]
+      },
+      "openLabel": "过去看那条黄狗",
+      "goLabel": "去渡口看那条黄狗"
+    },
+    {
+      "id": "item:dog_pad",
+      "name": "栈桥边那块草垫",
+      "at": "loc:liudu_ferry",
+      "menu": "menu:dog_pad",
+      "shown_when": {
+        "or": [
+          {
+            "and": [
+              {
+                "fact": "dog_gone"
+              },
+              {
+                "not": {
+                  "fact": "dog_pad_gone_seen"
+                }
+              },
+              {
+                "present": "item:dog_pad"
+              }
+            ]
+          },
+          {
+            "and": [
+              {
+                "fact": "dog_follows"
+              },
+              {
+                "not": {
+                  "present": "char:dog",
+                  "at": "loc:liudu_ferry"
+                }
+              },
+              {
+                "not": {
+                  "fact": "dog_pad_empty_seen"
+                }
+              },
+              {
+                "present": "item:dog_pad"
+              }
+            ]
+          }
+        ]
+      },
+      "openLabel": "看那块草垫",
+      "goLabel": "去渡口看那块草垫"
+    }
+  ],
+  "menus": [
+    {
+      "id": "menu:ferry_dog",
+      "block": "branch:ferry_dog",
+      "options": [
+        {
+          "id": "look",
+          "label": "看它",
+          "shown_when": {
+            "not": {
+              "knows": "appearance:char:dog",
+              "kind": "thing"
+            }
+          },
+          "changes": [
+            {
+              "learn": "appearance:char:dog",
+              "kind": "thing"
+            }
+          ],
+          "text": "一条黄狗。毛掉得一片一片，露出来的皮是灰的；一只耳朵缺了半边，缺口是齐的。肋一根一根顶着皮，看得出来。它抬一下眼皮，看的是你手上，不是你的脸；看完了才把下巴放回前爪上。它不叫，也不躲。它身下那块草垫被压出一个窝，窝底比四周深，靠里那一侧被拱得起了毛。"
+        },
+        {
+          "id": "feed_close",
+          "label": "蹲下来，把面包递到它嘴边",
+          "shown_when": {
+            "and": [
+              {
+                "has": "item:bread",
+                "of": "player"
+              },
+              {
+                "not": {
+                  "fact": "dog_fed"
+                }
+              },
+              {
+                "present": "char:dog",
+                "at": "loc:liudu_ferry"
+              }
+            ]
+          },
+          "changes": [
+            {
+              "give": "item:bread",
+              "to": "char:dog"
+            },
+            {
+              "now": "dog_fed"
+            },
+            {
+              "now": "dog_follows"
+            }
+          ],
+          "text": "你掰开面包，蹲下去，手停在它鼻子前面。它不扑，先闻，闻完又看你，看得比刚才久。然后才低头，一口一口吃，吃得很慢，眼睛一直没放下。吃完它舔了一下嘴，站起来，走到你侧后方站住了。"
+        },
+        {
+          "id": "feed_away",
+          "label": "把面包放在它面前的地上，不靠近",
+          "shown_when": {
+            "and": [
+              {
+                "has": "item:bread",
+                "of": "player"
+              },
+              {
+                "not": {
+                  "fact": "dog_fed"
+                }
+              },
+              {
+                "present": "char:dog",
+                "at": "loc:liudu_ferry"
+              }
+            ]
+          },
+          "changes": [
+            {
+              "give": "item:bread",
+              "to": "char:dog"
+            },
+            {
+              "now": "dog_fed"
+            }
+          ],
+          "text": "你把面包放在它面前的地上，退回栈桥那一头。它等你退开才起身：先闻，再吃，连掉在草里的碎屑都舔干净了。吃完它绕了半圈，又趴回原处，下巴搁在前爪上，头朝着河那一头。"
+        },
+        {
+          "id": "drag_mat",
+          "label": "把草垫往干的那块地上拖半拃",
+          "shown_when": {
+            "and": [
+              {
+                "not": {
+                  "fact": "dog_pad_dragged"
+                }
+              },
+              {
+                "not": {
+                  "fact": "dog_gone"
+                }
+              },
+              {
+                "present": "char:dog",
+                "at": "loc:liudu_ferry"
+              }
+            ]
+          },
+          "changes": [
+            {
+              "now": "dog_pad_dragged"
+            }
+          ],
+          "text": "草垫的角浸在水里，往上洇了半个手掌。你拽着草垫的边把它拖开半拃，挪到栈桥柱根下那块干地上。它站起来让开，等你拖完，走过来闻了闻草垫，又闻了闻地，转了两圈，趴下去。这一次它趴的位置比刚才靠里，背抵着柱子。"
+        },
+        {
+          "id": "drive_off",
+          "label": "挥手把它赶开",
+          "shown_when": {
+            "and": [
+              {
+                "not": {
+                  "fact": "dog_fed"
+                }
+              },
+              {
+                "not": {
+                  "fact": "dog_gone"
+                }
+              },
+              {
+                "present": "char:dog",
+                "at": "loc:liudu_ferry"
+              }
+            ]
+          },
+          "changes": [
+            {
+              "now": "dog_gone"
+            }
+          ],
+          "text": "你朝它挥了一下手。它抬一下眼皮，不动。你又挥，往前走了半步。它站起来，把草垫让出来，慢慢往上游那边去。走到堤上的岔口，它停下来，回头看了一眼，再往前走。"
+        },
+        {
+          "id": "stay",
+          "label": "在它边上蹲一会儿，不伸手",
+          "shown_when": {
+            "and": [
+              {
+                "present": "char:dog",
+                "at": "loc:liudu_ferry"
+              },
+              {
+                "not": {
+                  "fact": "dog_gone"
+                }
+              }
+            ]
+          },
+          "changes": [],
+          "text": "你在它边上蹲下来。它没动，只把鼻子往前伸了一点，闻了闻空气，离你的手还有半尺。雨落在栈桥的木板上，一点一点。过了一会儿它把眼睛闭上了，耳朵还立着。"
+        },
+        {
+          "id": "look_remembers",
+          "label": "再看它一眼",
+          "shown_when": {
+            "and": [
+              {
+                "fact": "dog_fed"
+              },
+              {
+                "present": "char:dog",
+                "at": "loc:liudu_ferry"
+              },
+              {
+                "not": {
+                  "fact": "dog_remembers_seen"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "now": "dog_remembers_seen"
+            }
+          ],
+          "text": "它抬眼看你一下——是认出来的那种看，不是头一回那种打量。然后头又调回河那一头。它没有站起来，也没有往你这边挪，还是趴在那块草垫上。"
+        },
+        {
+          "id": "look_after",
+          "label": "看它吃完以后趴在哪儿",
+          "shown_when": {
+            "and": [
+              {
+                "fact": "dog_fed"
+              },
+              {
+                "not": {
+                  "fact": "dog_gone"
+                }
+              },
+              {
+                "not": {
+                  "fact": "dog_seen_after"
+                }
+              },
+              {
+                "present": "char:dog",
+                "at": "loc:liudu_ferry"
+              }
+            ]
+          },
+          "changes": [
+            {
+              "now": "dog_seen_after"
+            }
+          ],
+          "text": "它趴着，一只耳朵朝着栈桥的来路，另一只缺了半边，朝着河。草垫被它压出一个更深的窝，草里有它身上的味儿——那味儿现在也沾在你袖口上。"
+        },
+        {
+          "id": "mat_plain",
+          "label": "看它身下那块草垫",
+          "shown_when": {
+            "and": [
+              {
+                "not": {
+                  "fact": "dog_fed"
+                }
+              },
+              {
+                "not": {
+                  "fact": "dog_gone"
+                }
+              },
+              {
+                "not": {
+                  "fact": "dog_pad_dragged"
+                }
+              },
+              {
+                "not": {
+                  "fact": "dog_pad_plain_seen"
+                }
+              },
+              {
+                "present": "char:dog",
+                "at": "loc:liudu_ferry"
+              }
+            ]
+          },
+          "changes": [
+            {
+              "now": "dog_pad_plain_seen"
+            }
+          ],
+          "text": "一块旧草垫，边角散了，草是湿的。中间凹下去一块，形状是一整个身子蜷着压出来的，窝底比四周深——不是这个月压出来的。垫子挪开半步就是一处干地，它没把窝压在那儿。"
+        },
+        {
+          "id": "mat_fed",
+          "label": "看它身下那块草垫",
+          "shown_when": {
+            "and": [
+              {
+                "fact": "dog_fed"
+              },
+              {
+                "not": {
+                  "fact": "dog_gone"
+                }
+              },
+              {
+                "not": {
+                  "fact": "dog_pad_dragged"
+                }
+              },
+              {
+                "not": {
+                  "fact": "dog_pad_fed_seen"
+                }
+              },
+              {
+                "present": "char:dog",
+                "at": "loc:liudu_ferry"
+              }
+            ]
+          },
+          "changes": [
+            {
+              "now": "dog_pad_fed_seen"
+            }
+          ],
+          "text": "草垫还在原地，中间那个窝被扒平了一点，草往两边推，是吃完了以后自己扒的。窝边留着几根黄毛，比它身上的还短。垫子底下的地是干的——湿的全压在它自己身下去了。"
+        },
+        {
+          "id": "mat_dragged",
+          "label": "看它身下那块草垫",
+          "shown_when": {
+            "and": [
+              {
+                "fact": "dog_pad_dragged"
+              },
+              {
+                "not": {
+                  "fact": "dog_gone"
+                }
+              },
+              {
+                "not": {
+                  "fact": "dog_pad_dragged_seen"
+                }
+              },
+              {
+                "present": "char:dog",
+                "at": "loc:liudu_ferry"
+              }
+            ]
+          },
+          "changes": [
+            {
+              "now": "dog_pad_dragged_seen"
+            }
+          ],
+          "text": "草垫挪到了柱子根下，底下那块地是干的，垫子边沿那道往上洇的水印还在，停在一半就干了。窝是新压的，压得比原来深。"
+        },
+        {
+          "id": "look_away",
+          "label": "看它这一路跟着的样子",
+          "shown_when": {
+            "and": [
+              {
+                "not": {
+                  "present": "char:dog",
+                  "at": "loc:liudu_ferry"
+                }
+              },
+              {
+                "not": {
+                  "knows": "appearance:char:dog_away",
+                  "kind": "thing"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "learn": "appearance:char:dog_away",
+              "kind": "thing"
+            }
+          ],
+          "text": "它跟着，跟在你侧后方，不快也不慢，正好是你一回头就能看见的距离。走快了它快一点，走慢了它慢一点，没有一次超到你前头。你停它也停，就地趴下，下巴搁在前爪上，眼睛看着你要去的那头。"
+        },
+        {
+          "id": "send_back",
+          "label": "让它回渡口去",
+          "shown_when": {
+            "and": [
+              {
+                "not": {
+                  "present": "char:dog",
+                  "at": "loc:liudu_ferry"
+                }
+              },
+              {
+                "not": {
+                  "fact": "dog_sent_back"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "now": "dog_sent_back"
+            },
+            {
+              "move": "char:dog",
+              "to": "loc:liudu_ferry"
+            }
+          ],
+          "text": "你往回指了指，喊了一声，让它回去。它抬起头看你，看了有一会儿，站起来，转过身，走了几步，又停下回头。你再指一次，它这次没停。它走得不快，一直沿着来路，没有抄近道。"
+        },
+        {
+          "id": "back_home",
+          "label": "看它回来以后趴回哪儿",
+          "shown_when": {
+            "and": [
+              {
+                "fact": "dog_sent_back"
+              },
+              {
+                "present": "char:dog",
+                "at": "loc:liudu_ferry"
+              },
+              {
+                "not": {
+                  "fact": "dog_back_home_seen"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "now": "dog_back_home_seen"
+            }
+          ],
+          "text": "它又趴在草垫上了，位置比先前靠里一点，背抵着柱子。看见你，它没有站起来，只把耳朵转了过来，又转回去。人走了那么远，它自己走回来了。"
+        }
+      ]
+    },
+    {
+      "id": "menu:dog_pad",
+      "block": "branch:ferry_dog",
+      "options": [
+        {
+          "id": "pad_gone",
+          "label": "看那块草垫",
+          "shown_when": {
+            "and": [
+              {
+                "fact": "dog_gone"
+              },
+              {
+                "not": {
+                  "fact": "dog_pad_gone_seen"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "now": "dog_pad_gone_seen"
+            }
+          ],
+          "text": "草垫还铺在栈桥边。中间那个窝压得很实，边上的草蹭开一道，是站起来的时候带出来的；草上贴着几根黄毛，被雨压平了。让出来的那块地上什么也没有。"
+        },
+        {
+          "id": "pad_followed_away",
+          "label": "看那块空了的草垫",
+          "shown_when": {
+            "and": [
+              {
+                "fact": "dog_follows"
+              },
+              {
+                "not": {
+                  "present": "char:dog",
+                  "at": "loc:liudu_ferry"
+                }
+              },
+              {
+                "not": {
+                  "fact": "dog_pad_empty_seen"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "now": "dog_pad_empty_seen"
+            }
+          ],
+          "text": "草垫空着。中间那个窝还在，压得比四周深，边上蹭开一道，是站起来的时候带出去的。草里有几根黄毛，不长，是它身上掉的那种。垫子底下的地还是干的——它趴了那么多年，湿的全压在它自己身下去了。它没有回来过。"
+        }
+      ]
+    }
+  ],
+  "events": [
+    {
+      "id": "a14_dog_lying_there",
+      "character": "char:dog",
+      "at": 1,
+      "block": "branch:ferry_dog",
+      "if": [
+        {
+          "present": "player",
+          "at": "loc:liudu_ferry"
+        },
+        {
+          "not": {
+            "knows": "appearance:char:dog",
+            "kind": "thing"
+          }
+        }
+      ],
+      "then": [],
+      "text": "栈桥边那块草垫上，趴着一条黄狗，一只耳朵缺了半边。",
+      "text_at": "loc:liudu_ferry"
+    },
+    {
+      "id": "a14_dog_comes_to_road",
+      "character": "char:dog",
+      "at": 1,
+      "block": "branch:ferry_dog",
+      "if": [
+        {
+          "fact": "dog_follows"
+        },
+        {
+          "present": "player",
+          "at": "loc:road_north"
+        },
+        {
+          "not": {
+            "present": "char:dog",
+            "at": "loc:road_north"
+          }
+        }
+      ],
+      "then": [
+        {
+          "move": "char:dog",
+          "to": "loc:road_north"
+        }
+      ],
+      "text": "一条黄狗从坡下赶上来，超过你，在路边站住。它缺的那半只耳朵冲着风。",
+      "text_at": "loc:road_north"
+    },
+    {
+      "id": "a14_dog_stays_at_forest",
+      "character": "char:dog",
+      "at": 1,
+      "block": "branch:ferry_dog",
+      "if": [
+        {
+          "fact": "dog_follows"
+        },
+        {
+          "present": "player",
+          "at": "loc:pine_camp"
+        },
+        {
+          "not": {
+            "present": "char:dog",
+            "at": "loc:pine_camp"
+          }
+        }
+      ],
+      "then": [
+        {
+          "move": "char:dog",
+          "to": "loc:pine_camp"
+        }
+      ],
+      "text": "它跟到林口就不走了。它在一棵松树底下趴下来，下巴搁在前爪上，朝着林子那头看。",
+      "text_at": "loc:pine_camp"
+    }
+  ],
+  "blocks": [
+    {
+      "id": "branch:ferry_dog",
+      "kind": "branch",
+      "owner": "a14",
+      "title": "一条在渡口等船的狗",
+      "closures": [
+        {
+          "id": "dog_fed",
+          "fact": "dog_fed"
+        },
+        {
+          "id": "dog_follows",
+          "fact": "dog_follows"
+        },
+        {
+          "id": "dog_gone",
+          "fact": "dog_gone"
+        }
+      ]
+    },
+    {
+      "id": "char:dog",
+      "kind": "character",
+      "owner": "a14",
+      "title": "渡口那条掉毛的黄狗：一只耳朵缺了半边"
+    }
+  ]
+}

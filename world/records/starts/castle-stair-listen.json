@@ -1,0 +1,106 @@
+{
+  "id": "castle-stair-listen",
+  "author": "a1",
+  "name": "在城堡西侧楼梯口站一会儿，听楼上楼下",
+  "why": "证明 menu:castle_stair 那五项能走通：站一会儿、听动静、再站、回头看看门房、再听。这五项从没有起点走过——而它们说的是「在一栋正在换主人的房子里，一个人只能听着」。本起点接在 castle-in 的前 28 步之后（完整动作仍写齐，重放只按本份 seed/actions 开局）。",
+  "seed": 1,
+  "expect": "位置 loc:castle_stair；正文里有那几句楼梯的动静。",
+  "actions": [
+    {
+      "choice": "go:loc:liudu_ferry"
+    },
+    {
+      "choice": "open:char:grimm"
+    },
+    {
+      "choice": "coin"
+    },
+    {
+      "choice": "talk"
+    },
+    {
+      "choice": "ask_price"
+    },
+    {
+      "choice": "back"
+    },
+    {
+      "choice": "back"
+    },
+    {
+      "choice": "go:loc:liudu_forge"
+    },
+    {
+      "choice": "open:char:alma"
+    },
+    {
+      "choice": "ask_son"
+    },
+    {
+      "choice": "promise_son"
+    },
+    {
+      "choice": "back"
+    },
+    {
+      "choice": "go:loc:liudu_ferry"
+    },
+    {
+      "choice": "open:char:grimm"
+    },
+    {
+      "choice": "hoop"
+    },
+    {
+      "choice": "cross"
+    },
+    {
+      "choice": "go:loc:road_north"
+    },
+    {
+      "choice": "go:loc:caravan_camp"
+    },
+    {
+      "choice": "go:loc:stone_bridge"
+    },
+    {
+      "choice": "go:loc:silver_gate"
+    },
+    {
+      "choice": "go:loc:herb_market"
+    },
+    {
+      "choice": "go:loc:silver_gate"
+    },
+    {
+      "choice": "go:loc:castle_gate"
+    },
+    {
+      "choice": "open:char:luoen"
+    },
+    {
+      "choice": "tell_alma_promise"
+    },
+    {
+      "choice": "go:loc:king_room"
+    },
+    {
+      "choice": "open:loc:king_room"
+    },
+    {
+      "choice": "look_king"
+    },
+    {
+      "choice": "back"
+    },
+    {
+      "choice": "go:loc:castle_stair"
+    },
+    {
+      "choice": "open:loc:castle_stair"
+    },
+    {
+      "choice": "look_stair"
+    }
+  ]
+}

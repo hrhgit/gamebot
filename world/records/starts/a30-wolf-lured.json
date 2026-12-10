@@ -1,0 +1,47 @@
+{
+  "name": "扔皮子引开",
+  "why": "先向图恩买一张皮子，再回岔道扔出去。",
+  "author": "a30",
+  "seed": 1,
+  "actions": [
+    {
+      "choice": "go:loc:liudu_shallow"
+    },
+    {
+      "choice": "open:loc:liudu_shallow"
+    },
+    {
+      "choice": "sound_the_ford"
+    },
+    {
+      "choice": "wade",
+      "outcome": "success"
+    },
+    {
+      "choice": "go:loc:road_north"
+    },
+    {
+      "choice": "go:loc:pine_camp"
+    },
+    {
+      "choice": "open:char:tun"
+    },
+    {
+      "choice": "ask_pelts"
+    },
+    {
+      "choice": "back"
+    },
+    {
+      "choice": "a30_wolf_den_path"
+    },
+    {
+      "choice": "open:char:wolf_pack"
+    },
+    {
+      "choice": "throw_the_pelt",
+      "outcome": "success"
+    }
+  ],
+  "expect": "a30_wolves_left_by_lure 成立；背包里没有 item:pelt；洞里那三个崽子可以看见。"
+}

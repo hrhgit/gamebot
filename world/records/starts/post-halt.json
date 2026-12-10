@@ -1,0 +1,34 @@
+{
+  "name": "官道·旧驿亭（跑信的人）",
+  "why": "入口型：证的是走到旧驿亭时，跑信的人、驿簿、石槽三个入口都在。**不单独证明什么，是给别的起点和检查接路用的前缀。**",
+  "author": "a8",
+  "seed": 1,
+  "expect": "玩家站在塌了半边的石亭里，槽沿上坐着一个跑信的人，脚上缠着渗红的布；亭子里有驿簿和石槽，墙上木匣里留着别人的字。",
+  "actions": [
+    {
+      "choice": "go:loc:liudu_shallow"
+    },
+    {
+      "choice": "open:loc:liudu_shallow"
+    },
+    {
+      "choice": "sound_the_ford"
+    },
+    {
+      "choice": "wade",
+      "outcome": "success"
+    },
+    {
+      "choice": "go:loc:road_north"
+    },
+    {
+      "choice": "go:loc:caravan_camp"
+    },
+    {
+      "choice": "go:loc:stone_bridge"
+    },
+    {
+      "choice": "go:loc:post_halt"
+    }
+  ]
+}

@@ -1,0 +1,98 @@
+{
+  "id": "castle-king-recognizes-coat",
+  "author": "a1",
+  "name": "溜进城堡、上楼、看见国王认出了那件外袍",
+  "why": "证明 menu:king_room 的 look_queen_coat_awake（条件：saw_king）能走通，而它需要一条「进得去」的链：从外庭溜侧门（slip_in 的 success 档）→ 上楼梯 → 进寝宫 → 看床上那个人（saw_king）→ 再看王后那件外袍。正文：她穿的还是那件外袍，袖子长出一截卷了两道，领口磨得发白，前襟第三颗扣子是补过的——那不是给外人看的衣裳；而床上的人看着那截袖子看了很久，终于说「这件」「他走那年，你给我做过一件一样的」。这一项从没有起点走过。",
+  "seed": 1,
+  "expect": "位置 loc:king_room；正文里有「那不是给外人看的衣裳」「床上的人看着那截袖子，看了很久」「他走那年，你给我做过一件一样的」。",
+  "actions": [
+    {
+      "choice": "go:loc:liudu_ferry"
+    },
+    {
+      "choice": "open:char:grimm"
+    },
+    {
+      "choice": "coin"
+    },
+    {
+      "choice": "talk"
+    },
+    {
+      "choice": "ask_price"
+    },
+    {
+      "choice": "back"
+    },
+    {
+      "choice": "back"
+    },
+    {
+      "choice": "go:loc:liudu_forge"
+    },
+    {
+      "choice": "open:char:alma"
+    },
+    {
+      "choice": "ask_son"
+    },
+    {
+      "choice": "promise_son"
+    },
+    {
+      "choice": "back"
+    },
+    {
+      "choice": "go:loc:liudu_ferry"
+    },
+    {
+      "choice": "open:char:grimm"
+    },
+    {
+      "choice": "hoop"
+    },
+    {
+      "choice": "cross"
+    },
+    {
+      "choice": "go:loc:road_north"
+    },
+    {
+      "choice": "go:loc:caravan_camp"
+    },
+    {
+      "choice": "go:loc:stone_bridge"
+    },
+    {
+      "choice": "go:loc:silver_gate"
+    },
+    {
+      "choice": "go:loc:herb_market"
+    },
+    {
+      "choice": "go:loc:silver_gate"
+    },
+    {
+      "choice": "go:loc:castle_gate"
+    },
+    {
+      "choice": "open:loc:castle_gate"
+    },
+    {
+      "choice": "slip_in",
+      "outcome": "success"
+    },
+    {
+      "choice": "go:loc:king_room"
+    },
+    {
+      "choice": "open:loc:king_room"
+    },
+    {
+      "choice": "look_king"
+    },
+    {
+      "choice": "look_queen_coat_awake"
+    }
+  ]
+}

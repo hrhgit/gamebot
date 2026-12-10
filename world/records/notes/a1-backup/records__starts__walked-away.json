@@ -1,0 +1,64 @@
+{
+  "seed": 1,
+  "actions": [
+    {
+      "choice": "go:loc:liudu_ferry"
+    },
+    {
+      "choice": "open:char:grimm"
+    },
+    {
+      "choice": "back"
+    },
+    {
+      "choice": "go:loc:liudu_forge"
+    },
+    {
+      "choice": "open:char:alma"
+    },
+    {
+      "choice": "pull_bellows",
+      "actualOutcome": "partial"
+    },
+    {
+      "choice": "back"
+    },
+    {
+      "choice": "go:loc:liudu_ferry"
+    },
+    {
+      "choice": "open:char:grimm"
+    },
+    {
+      "choice": "hoop"
+    },
+    {
+      "choice": "cross"
+    },
+    {
+      "choice": "go:loc:road_north"
+    },
+    {
+      "choice": "go:loc:caravan_camp"
+    },
+    {
+      "choice": "go:loc:stone_bridge"
+    },
+    {
+      "choice": "go:loc:silver_gate"
+    },
+    {
+      "choice": "open:loc:silver_gate"
+    },
+    {
+      "choice": "leave_region"
+    },
+    {
+      "choice": "do_leave"
+    }
+  ],
+  "author": "a1",
+  "name": "出西关，离开这一带",
+  "why": "核实结局四：什么都不管的人可以从银冠城西门出城，走到别的王国去——什么都没改变，也没得到什么。 ｜ 这条证的是：点了「离开」以后，当场终局。",
+  "expect": "position.ending 是 walked_away。"
+}

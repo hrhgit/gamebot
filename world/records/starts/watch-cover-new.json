@@ -1,0 +1,279 @@
+{
+  "name": "把今晚给三个人写的话都点一遍（覆盖起点）",
+  "why": "【回声型】不到收场。**这一条不是为了证明某个具体内容，是为了证明【今晚新写的那些话都点得动】** —— 我按「已登记起点点过哪些叶子」反向查，发现 19 条今晚新加的从没被任何起点点过。这条把蓟的（锅 / 三个人 / 她自己那一半 / 值夜的）、韦七的（贝恩 / 这盏灯 / 阿洛是谁 / 那之后 / 阿洛是他什么人 / 灯芯之前 / 夜里看得见什么）、贝恩的（那只碗 / 搁碗的人）全点一遍。",
+  "author": "a6",
+  "seed": 1,
+  "actions": [
+    {
+      "choice": "go:loc:liudu_ferry"
+    },
+    {
+      "choice": "open:char:grimm"
+    },
+    {
+      "choice": "coin"
+    },
+    {
+      "choice": "talk"
+    },
+    {
+      "choice": "ask_price"
+    },
+    {
+      "choice": "back"
+    },
+    {
+      "choice": "back"
+    },
+    {
+      "choice": "go:loc:liudu_forge"
+    },
+    {
+      "choice": "open:char:alma"
+    },
+    {
+      "choice": "ask_son"
+    },
+    {
+      "choice": "promise_son"
+    },
+    {
+      "choice": "back"
+    },
+    {
+      "choice": "go:loc:liudu_ferry"
+    },
+    {
+      "choice": "open:char:grimm"
+    },
+    {
+      "choice": "hoop"
+    },
+    {
+      "choice": "cross"
+    },
+    {
+      "choice": "go:loc:road_north"
+    },
+    {
+      "choice": "go:loc:caravan_camp"
+    },
+    {
+      "choice": "go:loc:stone_bridge"
+    },
+    {
+      "choice": "go:loc:silver_gate"
+    },
+    {
+      "choice": "go:loc:herb_market"
+    },
+    {
+      "choice": "go:loc:silver_gate"
+    },
+    {
+      "choice": "go:loc:castle_gate"
+    },
+    {
+      "choice": "go:loc:castle_backyard"
+    },
+    {
+      "choice": "open:loc:castle_backyard"
+    },
+    {
+      "choice": "wait_until_empty"
+    },
+    {
+      "choice": "back"
+    },
+    {
+      "choice": "go:loc:castle_kitchen"
+    },
+    {
+      "choice": "go:loc:castle_watch"
+    },
+    {
+      "choice": "open:item:watch_book"
+    },
+    {
+      "choice": "read_book"
+    },
+    {
+      "choice": "back"
+    },
+    {
+      "choice": "open:char:wei_qi"
+    },
+    {
+      "choice": "ask_who_is_that_name"
+    },
+    {
+      "choice": "press_the_name"
+    },
+    {
+      "choice": "ask_the_purse"
+    },
+    {
+      "choice": "back"
+    },
+    {
+      "choice": "go:loc:castle_stable"
+    },
+    {
+      "choice": "open:char:bei_en"
+    },
+    {
+      "choice": "ask_the_trip"
+    },
+    {
+      "choice": "back"
+    },
+    {
+      "choice": "go:loc:castle_kitchen"
+    },
+    {
+      "choice": "open:char:ji"
+    },
+    {
+      "choice": "ask_about_the_pot"
+    },
+    {
+      "choice": "ask_about_those_two"
+    },
+    {
+      "choice": "ask_ji_own_silence"
+    },
+    {
+      "choice": "ask_watchman"
+    },
+    {
+      "choice": "back"
+    },
+    {
+      "choice": "go:char:wei_qi"
+    },
+    {
+      "choice": "open:char:wei_qi"
+    },
+    {
+      "choice": "ask_about_bei_en"
+    },
+    {
+      "choice": "ask_about_the_lamp_here"
+    },
+    {
+      "choice": "ask_after_aluo"
+    },
+    {
+      "choice": "ask_who_was_aluo_to_you"
+    },
+    {
+      "choice": "ask_about_the_wick_before"
+    },
+    {
+      "choice": "ask_what_he_sees_at_night"
+    },
+    {
+      "choice": "back"
+    },
+    {
+      "choice": "go:char:bei_en"
+    },
+    {
+      "choice": "open:char:bei_en"
+    },
+    {
+      "choice": "ask_the_bowl"
+    },
+    {
+      "choice": "ask_about_that_bowl_person"
+    },
+    {
+      "choice": "back"
+    },
+    {
+      "choice": "go:char:ji"
+    },
+    {
+      "choice": "open:char:ji"
+    },
+    {
+      "choice": "ask_why_she_came"
+    },
+    {
+      "choice": "back"
+    },
+    {
+      "choice": "go:char:wei_qi"
+    },
+    {
+      "choice": "open:char:wei_qi"
+    },
+    {
+      "choice": "ask_where_he_came_from"
+    },
+    {
+      "choice": "back"
+    },
+    {
+      "choice": "go:char:ji"
+    },
+    {
+      "choice": "open:char:ji"
+    },
+    {
+      "choice": "ask_her_father_now"
+    },
+    {
+      "choice": "back"
+    },
+    {
+      "choice": "open:char:ji"
+    },
+    {
+      "choice": "back"
+    },
+    {
+      "choice": "go:char:wei_qi"
+    },
+    {
+      "choice": "open:char:wei_qi"
+    },
+    {
+      "choice": "ask_where_he_sleeps"
+    },
+    {
+      "choice": "back"
+    },
+    {
+      "choice": "go:char:ji"
+    },
+    {
+      "choice": "open:char:ji"
+    },
+    {
+      "choice": "tell_her_about_the_beds"
+    },
+    {
+      "choice": "ask_about_the_day"
+    },
+    {
+      "choice": "back"
+    },
+    {
+      "choice": "go:char:wei_qi"
+    },
+    {
+      "choice": "open:char:wei_qi"
+    },
+    {
+      "choice": "ask_what_kind_of_watch"
+    },
+    {
+      "choice": "ask_has_he_seen_the_landlord"
+    },
+    {
+      "choice": "keep_the_name"
+    }
+  ],
+  "expect": "走到贝恩那一屏，三个人今晚新说的话都点过了——而这一条的价值在【覆盖】，不在任何一句话本身。"
+}

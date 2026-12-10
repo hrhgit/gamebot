@@ -1,0 +1,47 @@
+{
+  "name": "挪开压在上头的石头：底下那道是反的",
+  "why": "【收场型】a28_words_lifted。力量 8 指定 success：石头挪开半尺，底下还有一层泥，同一句话方向反着。",
+  "author": "a28",
+  "seed": 1,
+  "actions": [
+    {
+      "choice": "go:loc:marsh_edge"
+    },
+    {
+      "choice": "go:loc:marsh_deep"
+    },
+    {
+      "choice": "open:loc:marsh_deep"
+    },
+    {
+      "choice": "look_bubbles"
+    },
+    {
+      "choice": "listen_count"
+    },
+    {
+      "choice": "step_forward",
+      "outcome": "success"
+    },
+    {
+      "choice": "look_steps"
+    },
+    {
+      "choice": "step_back"
+    },
+    {
+      "choice": "go:item:a28_mud_words"
+    },
+    {
+      "choice": "open:item:a28_mud_words"
+    },
+    {
+      "choice": "look_words"
+    },
+    {
+      "choice": "lift_the_stone",
+      "outcome": "success"
+    }
+  ],
+  "expect": "a28_words_lifted 成立、学到 a28_words_underneath；再点开只剩「再看一眼那块石头」。"
+}

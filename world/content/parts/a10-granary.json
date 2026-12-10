@@ -1,0 +1,254 @@
+{
+  "owner": "a10",
+  "menus": [
+    {
+      "id": "menu:a10_roll",
+      "block": "branch:granary",
+      "options": [
+        {
+          "id": "see_roll",
+          "label": "看他把纸卷摊开一角",
+          "shown_when": {
+            "not": {
+              "knows": "granary_roll",
+              "kind": "thing"
+            }
+          },
+          "changes": [
+            {
+              "learn": "granary_roll",
+              "kind": "thing"
+            }
+          ],
+          "text": "他不问你是怎么知道的，也不看你手里拿没拿别的东西。他从袖子里抽出一卷纸，只在桌角上摊开一寸：三年的数，一行一个「满」，笔画一样，是他自己的字。「去年也是满的。」他说，「前年也是。」雨在台阶外头落，纸角被风掀起来一点，他先伸手按住。"
+        },
+        {
+          "id": "ask_yearbook",
+          "label": "问他：年志上缺的那三页，也是他？",
+          "shown_when": {
+            "and": [
+              {
+                "knows": "granary_roll",
+                "kind": "thing"
+              },
+              {
+                "not": {
+                  "knows": "yearbook_gap",
+                  "kind": "thing"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "learn": "yearbook_gap",
+              "kind": "thing"
+            }
+          ],
+          "text": "「那三页不是我撕的。」他把纸卷往袖子里收了半寸，「字是他自己撕的。我只管数。纸上写满，就没有人再来问我。」他没有说「他」是谁，也没有说那三页去了哪儿。"
+        },
+        {
+          "id": "ask_three_shanks",
+          "label": "问他：一天只宰一头，堡里那三扇是给谁的",
+          "shown_when": {
+            "and": [
+              {
+                "knows": "granary_roll",
+                "kind": "thing"
+              },
+              {
+                "not": {
+                  "knows": "granary_three_shanks",
+                  "kind": "thing"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "learn": "granary_three_shanks",
+              "kind": "thing"
+            }
+          ],
+          "text": "「给还在办事的人的嘴。」他说得很平，「厅里一日不断火，外头就一日以为仓是满的。三扇不多，够让每一个看见的人把话咽回去。」"
+        },
+        {
+          "id": "ask_his_own",
+          "label": "问他：他自己这一份呢",
+          "shown_when": {
+            "and": [
+              {
+                "knows": "granary_three_shanks",
+                "kind": "thing"
+              },
+              {
+                "not": {
+                  "knows": "granary_his_cup",
+                  "kind": "thing"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "learn": "granary_his_cup",
+              "kind": "thing"
+            }
+          ],
+          "text": "他把手边的碗往里推了推，碗里是清的，看得见底。「我这一份，跟站在门口的那些人一样。」他停了一下，「不一样的是我知道它是从哪来的。知道的人，吃起来要慢一些。」他没有再动那只碗。"
+        },
+        {
+          "id": "promise_hold",
+          "label": "当着他的面应一句：这卷我替你拿着",
+          "shown_when": {
+            "and": [
+              {
+                "knows": "granary_roll",
+                "kind": "thing"
+              },
+              {
+                "not": {
+                  "fact": "granary_hidden"
+                }
+              },
+              {
+                "not": {
+                  "fact": "granary_exposed"
+                }
+              },
+              {
+                "not": {
+                  "fact": "granary_abandoned"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "now": "granary_hidden"
+            },
+            {
+              "give": "item:a10_ledger_roll",
+              "to": "player"
+            },
+            {
+              "add": "trust",
+              "of": "char:seville",
+              "by": 2
+            }
+          ],
+          "menuAfter": "close",
+          "text": "你把纸卷接过来，卷得很紧，外头缠着一根旧线。「三年。」他说，「你拿着，我就当你应了。」他没有说谢，也没有伸手。你转身的时候，雨落在外衣上，纸卷贴着手心，有一点点暖。"
+        }
+      ]
+    },
+    {
+      "id": "menu:a10_yearbook",
+      "block": "branch:granary",
+      "options": [
+        {
+          "id": "read_years",
+          "label": "对着窗下的光，看那三年的数目",
+          "shown_when": {
+            "not": {
+              "knows": "granary_hand",
+              "kind": "thing"
+            }
+          },
+          "changes": [
+            {
+              "learn": "granary_hand",
+              "kind": "thing"
+            }
+          ],
+          "text": "书柜最下头那一排，书脊比别处旧，有几本用麻线重新缝过。你抽出最近三本，一年一本，摊在窗下的长凳上。每本头几页是抄字的人写的，墨淡：「雨少，麦薄。」「麦薄，豆尽。」再往后翻，是每年照抄上来的数目，字忽然平正，横竖都收得一样。三年，三行，一个「满」。你把手按在那行字上：抄的人抄的是厅里报下来的数。"
+        },
+        {
+          "id": "look_gap",
+          "label": "看书脊上缺着的那一段",
+          "shown_when": {
+            "not": {
+              "knows": "yearbook_gap",
+              "kind": "thing"
+            }
+          },
+          "changes": [
+            {
+              "learn": "yearbook_gap",
+              "kind": "thing"
+            }
+          ],
+          "text": "中间有一本，书脊上缺着一段，切口齐整，是割的，不是撕的。缺的那几页从哪里开始、到哪里结束，本子上写着页码，页码中间空了过去。没有人补，也没有人再提。"
+        }
+      ]
+    }
+  ],
+  "events": [
+    {
+      "id": "a10_cooper_nailed",
+      "character": "char:ende",
+      "block": "branch:granary",
+      "at": 48,
+      "every": 24,
+      "if": [
+        {
+          "knows": "granary_cooper",
+          "kind": "thing"
+        },
+        {
+          "not": {
+            "knows": "granary_roll",
+            "kind": "thing"
+          }
+        },
+        {
+          "not": {
+            "fact": "granary_hidden"
+          }
+        },
+        {
+          "not": {
+            "fact": "granary_exposed"
+          }
+        },
+        {
+          "not": {
+            "fact": "granary_abandoned"
+          }
+        }
+      ],
+      "then": [
+        {
+          "now": "ende_nailed"
+        },
+        {
+          "now": "granary_abandoned"
+        }
+      ],
+      "text": "天黑下来以后，箍桶铺的门从外面钉上了。三根木条，钉子敲得很深。门缝里塞着一张纸，纸上按了一个手印，字是别人代写的：铺子里的桶都是空的，因为粮都叫我卖了。",
+      "text_at": "loc:cooper"
+    }
+  ],
+  "blocks": [
+    {
+      "id": "branch:granary",
+      "kind": "branch",
+      "owner": "a10",
+      "title": "空仓：总管三年都画押「满」",
+      "closures": [
+        {
+          "id": "granary_exposed",
+          "fact": "granary_exposed"
+        },
+        {
+          "id": "granary_hidden",
+          "fact": "granary_hidden"
+        },
+        {
+          "id": "granary_abandoned",
+          "fact": "granary_abandoned"
+        }
+      ]
+    }
+  ]
+}

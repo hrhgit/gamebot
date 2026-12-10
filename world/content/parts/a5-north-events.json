@@ -1,0 +1,352 @@
+{
+  "owner": "a5",
+  "rules": [],
+  "events": [
+    {
+      "id": "a5_north_clears_after_report",
+      "character": "char:ge_liu",
+      "at": 1,
+      "every": 1,
+      "block": "branch:north_delivery",
+      "if": [
+        {
+          "fact": "north_reported"
+        },
+        {
+          "not": {
+            "fact": "north_cleared"
+          }
+        }
+      ],
+      "then": [
+        {
+          "now": "north_cleared"
+        },
+        {
+          "now": "ge_liu_dismissed"
+        }
+      ],
+      "text": "门洞那头来了一队人，带着绳子和一卷粗布。他们没走门洞，从坡上绕过去，一直走到墙根。棚子里没有声音，只有一个人咳了两声，然后就没有了。",
+      "text_at": "loc:north_watch"
+    },
+    {
+      "id": "a5_north_patrol_finds",
+      "character": "char:ge_liu",
+      "at": 120,
+      "block": "branch:north_delivery",
+      "if": [
+        {
+          "not": {
+            "fact": "north_quiet"
+          }
+        },
+        {
+          "not": {
+            "fact": "north_funded"
+          }
+        },
+        {
+          "not": {
+            "fact": "north_reported"
+          }
+        },
+        {
+          "not": {
+            "fact": "north_cleared"
+          }
+        },
+        {
+          "not": {
+            "fact": "north_sealed"
+          }
+        }
+      ],
+      "then": [
+        {
+          "now": "north_cleared"
+        },
+        {
+          "now": "ge_liu_dismissed"
+        }
+      ],
+      "text": "天快黑的时候，门洞那头来了两个人，站在长凳边上问了几句，就往坡上去了。葛六把木板夹好，没有拦。",
+      "text_at": "loc:north_gate"
+    },
+    {
+      "id": "a5_north_moves",
+      "character": "char:ge_liu",
+      "at": 120,
+      "block": "branch:north_delivery",
+      "if": [
+        {
+          "or": [
+            {
+              "fact": "north_quiet"
+            },
+            {
+              "fact": "north_funded"
+            }
+          ]
+        },
+        {
+          "not": {
+            "fact": "north_cleared"
+          }
+        },
+        {
+          "not": {
+            "fact": "north_moved"
+          }
+        }
+      ],
+      "then": [
+        {
+          "now": "north_moved"
+        },
+        {
+          "move": "char:a_shao",
+          "to": "loc:north_camp"
+        }
+      ],
+      "text": "墙根那边有人在收东西：棚顶压着的石头一块一块搬下来码好，旧席子卷起来靠在墙脚，火堆踩灭，冒着白烟。他们没有进棚，也没有往城门这边看。",
+      "text_at": "loc:north_wall"
+    },
+    {
+      "id": "a5_north_cleared_echo_gate",
+      "character": "char:ge_liu",
+      "at": 1,
+      "every": 1,
+      "block": "branch:north_delivery",
+      "if": [
+        {
+          "fact": "north_cleared"
+        },
+        {
+          "not": {
+            "fact": "north_echo_gate"
+          }
+        },
+        {
+          "present": "player",
+          "at": "loc:silver_gate"
+        }
+      ],
+      "then": [
+        {
+          "now": "north_echo_gate"
+        }
+      ],
+      "text": "北门那边有人在走动，绳子拖在地上，一会儿就没声了。门洞里空着，长凳上没有人应声。",
+      "text_at": "loc:silver_gate"
+    },
+    {
+      "id": "a5_north_moved_echo_gate",
+      "character": "char:ge_liu",
+      "at": 120,
+      "every": 1,
+      "block": "branch:north_delivery",
+      "if": [
+        {
+          "fact": "north_moved"
+        },
+        {
+          "not": {
+            "fact": "north_echo_moved"
+          }
+        },
+        {
+          "present": "player",
+          "at": "loc:north_gate"
+        }
+      ],
+      "then": [
+        {
+          "now": "north_echo_moved"
+        }
+      ],
+      "text": "坡上传来车轮声，压着碎石，往北去，越来越远。",
+      "text_at": "loc:north_gate"
+    },
+    {
+      "id": "a5_north_cleared_echo_wall",
+      "character": "char:ge_liu",
+      "at": 120,
+      "every": 1,
+      "block": "branch:north_delivery",
+      "if": [
+        {
+          "fact": "north_cleared"
+        },
+        {
+          "not": {
+            "fact": "north_echo_wall"
+          }
+        },
+        {
+          "present": "player",
+          "at": "loc:north_wall"
+        }
+      ],
+      "then": [
+        {
+          "now": "north_echo_wall"
+        }
+      ],
+      "text": "坡上有脚步声，绳子在泥地上拖。有人在棚子后面低声说话，不是对你说的。",
+      "text_at": "loc:north_wall"
+    },
+    {
+      "id": "a5_north_stone_sealed",
+      "character": "char:ge_liu",
+      "at": 1,
+      "every": 1,
+      "block": "branch:north_delivery",
+      "if": [
+        {
+          "fact": "north_sealed"
+        },
+        {
+          "not": {
+            "fact": "north_stone_shut"
+          }
+        }
+      ],
+      "then": [
+        {
+          "now": "north_stone_shut"
+        }
+      ],
+      "text": "天没亮，巡夜的人抬着一袋灰浆过来，把门槛底下那道缝填上了。石头被搬到墙根，码在草绳边上。葛六坐在长凳上看着，没有说话。",
+      "text_at": "loc:north_watch"
+    },
+    {
+      "id": "a5_north_cleared_echo_shed_done",
+      "character": "char:ge_liu",
+      "at": 1,
+      "every": 1,
+      "block": "branch:north_delivery",
+      "if": [
+        {
+          "fact": "north_cleared"
+        },
+        {
+          "fact": "north_reported"
+        },
+        {
+          "not": {
+            "fact": "north_echo_gate2"
+          }
+        },
+        {
+          "present": "player",
+          "at": "loc:north_gate"
+        }
+      ],
+      "then": [
+        {
+          "now": "north_echo_gate2"
+        }
+      ],
+      "text": "坡上有脚步声，绳子在泥地上拖，一会儿就没了。门洞里没有人说话。",
+      "text_at": "loc:north_gate"
+    },
+    {
+      "id": "a5_north_sealed_echo_gate",
+      "character": "char:ge_liu",
+      "at": 1,
+      "every": 1,
+      "block": "branch:north_delivery",
+      "if": [
+        {
+          "fact": "north_stone_shut"
+        },
+        {
+          "not": {
+            "fact": "north_echo_sealed"
+          }
+        },
+        {
+          "present": "player",
+          "at": "loc:north_gate"
+        }
+      ],
+      "then": [
+        {
+          "now": "north_echo_sealed"
+        }
+      ],
+      "text": "门槛底下那道缝填上了灰浆，灰还没干透，指头按上去能留下印子。石头码在草绳边上。",
+      "text_at": "loc:north_gate"
+    },
+    {
+      "id": "a5_north_moves_camp",
+      "character": "char:ge_liu",
+      "at": 120,
+      "block": "branch:north_delivery",
+      "if": [
+        {
+          "fact": "north_moved"
+        }
+      ],
+      "then": [],
+      "text": "坡上下来四个人，背的背、抬的抬，后头一辆板车，车斗里压着卷好的席子和一口锅。走到营墙底下停住。前头那个把席子放下，先看了看井台。",
+      "text_at": "loc:north_camp"
+    },
+    {
+      "id": "a5_shao_fetches_water",
+      "character": "char:a_shao",
+      "at": 20,
+      "every": 1,
+      "block": "char:a_shao",
+      "if": [
+        {
+          "not": {
+            "fact": "north_cleared"
+          }
+        },
+        {
+          "not": {
+            "fact": "north_moved"
+          }
+        },
+        {
+          "not": {
+            "fact": "shao_water_drawn"
+          }
+        }
+      ],
+      "then": [
+        {
+          "now": "shao_water_drawn"
+        }
+      ],
+      "text": "棚子那边有人提着桶往坡下去，走几步歇一歇，桶在手里晃出一圈水。",
+      "text_at": "loc:north_wall"
+    },
+    {
+      "id": "a5_qi_takes_the_rope",
+      "character": "char:qi_watch",
+      "at": 1,
+      "every": 1,
+      "block": "char:qi_watch",
+      "if": [
+        {
+          "fact": "north_reported"
+        },
+        {
+          "not": {
+            "fact": "qi_rope_taken"
+          }
+        }
+      ],
+      "then": [
+        {
+          "now": "qi_rope_taken"
+        }
+      ],
+      "text": "门楼底下的灯灭了。有人从棚子里出来，肩上挂着绳子，脚步往坡上去。",
+      "text_at": "loc:north_watch"
+    }
+  ],
+  "__t": 39
+}

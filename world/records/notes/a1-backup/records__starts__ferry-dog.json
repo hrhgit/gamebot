@@ -1,0 +1,39 @@
+{
+  "seed": 1,
+  "actions": [
+    {
+      "choice": "go:loc:liudu_inn"
+    },
+    {
+      "choice": "open:char:marta"
+    },
+    {
+      "choice": "buy_bread"
+    },
+    {
+      "choice": "back"
+    },
+    {
+      "choice": "go:loc:liudu_ferry"
+    },
+    {
+      "choice": "open:char:dog"
+    },
+    {
+      "choice": "feed_close"
+    },
+    {
+      "choice": "back"
+    },
+    {
+      "choice": "open:char:grimm"
+    },
+    {
+      "choice": "grimm_notices_dog"
+    }
+  ],
+  "author": "a1",
+  "name": "在客栈买了一块饼，回来喂渡口那条黄狗",
+  "why": "a14 的狗（char:dog）在渡口，玩家在客栈花一枚铜板买饼回来喂它，喂完格里姆会说一句「它挑人」。跨作者的接缝：a14 写 dog_fed，我只读。 ｜ 这条证的是：点了「喂过以后站一会儿」以后，格里姆说得出「它挑人」。",
+  "expect": "dog_fed 成立，格里姆菜单里出现「（那条狗跟过来了）」。"
+}

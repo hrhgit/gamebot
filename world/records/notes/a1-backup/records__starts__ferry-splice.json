@@ -1,0 +1,59 @@
+{
+  "seed": 1,
+  "actions": [
+    {
+      "choice": "go:loc:liudu_ferry"
+    },
+    {
+      "choice": "open:char:grimm"
+    },
+    {
+      "choice": "force",
+      "outcome": "partial"
+    },
+    {
+      "choice": "talk"
+    },
+    {
+      "choice": "ask_after"
+    },
+    {
+      "choice": "back"
+    },
+    {
+      "choice": "back"
+    },
+    {
+      "choice": "go:loc:liudu_forge"
+    },
+    {
+      "choice": "open:char:alma"
+    },
+    {
+      "choice": "pull_bellows",
+      "outcome": "partial"
+    },
+    {
+      "choice": "old_log"
+    },
+    {
+      "choice": "back"
+    },
+    {
+      "choice": "go:loc:liudu_ferry"
+    },
+    {
+      "choice": "open:char:grimm"
+    },
+    {
+      "choice": "splice_oar"
+    },
+    {
+      "choice": "cross"
+    }
+  ],
+  "author": "a1",
+  "name": "桨断了以后，拿旧桨接回去再渡一次",
+  "why": "整体试玩报过「拿到旧桨回渡口，格里姆没有接收选项」。这条按报告原序列（夺桨 partial → 拉风箱 partial）走一遍，证明现在接得上、接完还能过河。 ｜ 这条证的是：点了「接过桨再开船」以后，那一处接头看得见。",
+  "expect": "oar_spliced 成立、oar_lost 撤掉，人过河到东岸，stage 进 road。"
+}

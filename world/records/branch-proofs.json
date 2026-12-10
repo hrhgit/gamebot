@@ -1,0 +1,367 @@
+{
+ "b1": {
+  "startId": "ferry",
+  "proofId": "ferry-oar",
+  "blockId": "branch:ferry-oar",
+  "closures": [
+   "crossed_river"
+  ]
+ },
+ "b2": {
+  "startId": "caravan-camp",
+  "proofId": "caravan-bridge",
+  "blockId": "branch:caravan",
+  "closures": [
+   "caravan_crossed_bridge"
+  ]
+ },
+ "b3": {
+  "startId": "well",
+  "proofId": "well-water",
+  "blockId": "branch:well",
+  "closures": [
+   "well_water_back"
+  ]
+ },
+ "b4": {
+  "startId": "market",
+  "proofId": "market-help",
+  "blockId": "branch:herb_market",
+  "closures": [
+   "child_helped"
+  ]
+ },
+ "b5": {
+  "startId": "door",
+  "proofId": "door-open",
+  "blockId": "branch:door",
+  "closures": [
+   "door_opened"
+  ]
+ },
+ "b6": {
+  "startId": "castle",
+  "proofId": "castle-in",
+  "blockId": "branch:castle_gate",
+  "closures": [
+   "saw_king"
+  ]
+ },
+ "b7": {
+  "startId": "queen",
+  "proofId": "queen-word",
+  "blockId": "branch:queen_word",
+  "closures": [
+   "kings_sleep_suspected"
+  ]
+ },
+ "b8": {
+  "startId": "lake",
+  "proofId": "lake-ring-taken",
+  "blockId": "branch:lake",
+  "closures": [
+   "ring_taken"
+  ]
+ },
+ "b9": {
+  "startId": "flat",
+  "proofId": "flat-return",
+  "blockId": "branch:ending",
+  "closures": [
+   "king_wakes"
+  ]
+ },
+ "b10": {
+  "startId": "name",
+  "proofId": "name-rests",
+  "blockId": "branch:name",
+  "closures": [
+   "girl_rests"
+  ]
+ },
+ "b11": {
+  "startId": "letter-chapel",
+  "proofId": "letter-give",
+  "blockId": "branch:letter",
+  "closures": [
+   "letter_given"
+  ]
+ },
+ "b12": {
+  "startId": "barrow",
+  "proofId": "barrow-rest",
+  "blockId": "branch:barrow",
+  "closures": [
+   "ghost_rests"
+  ]
+ },
+ "b13": {
+  "startId": "marsh-tree",
+  "proofId": "lost-out",
+  "blockId": "branch:lost",
+  "closures": [
+   "lost_saved"
+  ]
+ },
+ "b14": {
+  "startId": "inn-salt",
+  "proofId": "salt-night",
+  "blockId": "branch:salt",
+  "closures": [
+   "salt_sold_quietly"
+  ]
+ },
+ "b15": {
+  "startId": "watch-backyard",
+  "proofId": "watch-kept-proof",
+  "blockId": "branch:night_watch",
+  "closures": [
+   "kept"
+  ]
+ },
+ "b16": {
+  "startId": "west-road",
+  "proofId": "west-permit-proof",
+  "blockId": "branch:west_toll",
+  "closures": [
+   "sang_across_whole"
+  ]
+ },
+ "b17": {
+  "startId": "pig-sale-before",
+  "proofId": "market-pig-sold",
+  "blockId": "branch:pig_barrels",
+  "closures": [
+   "pig_hauled_away"
+  ]
+ },
+ "b18": {
+  "startId": "river-camp",
+  "proofId": "river-found",
+  "blockId": "branch:river_cages",
+  "closures": [
+   "boy_found"
+  ]
+ },
+ "b19": {
+  "startId": "west-field-fork",
+  "proofId": "west-field-fork-proof",
+  "blockId": "branch:west_field",
+  "closures": [
+   "paid"
+  ]
+ },
+ "b20": {
+  "startId": "post-halt",
+  "proofId": "post-halt-proof",
+  "blockId": "branch:post_halt",
+  "closures": [
+   "went_with_shoes"
+  ]
+ },
+ "b21": {
+  "startId": "rent-entry",
+  "proofId": "rent-proof",
+  "blockId": "branch:rent",
+  "closures": [
+   "rent_note_signed"
+  ]
+ },
+ "b22": {
+  "startId": "north-gate",
+  "proofId": "north-quiet-proof",
+  "blockId": "branch:north_delivery",
+  "closures": [
+   "north_quiet"
+  ]
+ },
+ "b23": {
+  "startId": "lane-pawn",
+  "proofId": "lane-kept",
+  "blockId": "branch:pawned_tools",
+  "closures": [
+   "plane_kept"
+  ]
+ },
+ "b24": {
+  "startId": "pot-entry",
+  "proofId": "pot-redeemed",
+  "blockId": "branch:brass_pot",
+  "closures": [
+   "pot_redeemed"
+  ]
+ },
+ "b25": {
+  "startId": "castle-hall",
+  "proofId": "castle-hall-seal",
+  "blockId": "branch:petition",
+  "closures": [
+   "adrian_left",
+   "adrian_waits",
+   "adrian_alone",
+   "adrian_gave_paper",
+   "adrian_quiet"
+  ]
+ },
+ "b26": {
+  "startId": "granary-market",
+  "proofId": "granary-exposed",
+  "blockId": "branch:granary",
+  "closures": [
+   "granary_exposed"
+  ]
+ },
+ "b27": {
+  "startId": "peer",
+  "proofId": "peer-kept",
+  "blockId": "branch:ledger",
+  "closures": [
+   "fields_kept"
+  ]
+ },
+ "b28": {
+  "startId": "court-roster",
+  "proofId": "wo-back-court",
+  "blockId": "branch:escapee",
+  "closures": [
+   "wo_went_back"
+  ]
+ },
+ "b29": {
+  "startId": "golden-deer",
+  "proofId": "golden-deer-proof",
+  "blockId": "branch:golden_deer",
+  "closures": [
+   "chip_told_and_kept"
+  ]
+ },
+ "b30": {
+  "startId": "morga-hanging",
+  "proofId": "morga-chip",
+  "blockId": "branch:morga_hanging",
+  "closures": [
+   "hanging_chip_taken"
+  ]
+ },
+ "b31": {
+  "startId": "wreck-hold",
+  "proofId": "wreck-taken",
+  "blockId": "branch:wreck_hold",
+  "closures": [
+   "wreck_taken"
+  ]
+ },
+ "b32": {
+  "startId": "cloak-gate",
+  "proofId": "cloak-stays",
+  "blockId": "branch:cloak_news",
+  "closures": [
+   "stays"
+  ]
+ },
+ "b33": {
+  "startId": "dog-entry",
+  "proofId": "dog-end-fed",
+  "blockId": "branch:ferry_dog",
+  "closures": [
+   "dog_fed",
+   "dog_follows"
+  ]
+ },
+ "b34": {
+  "startId": "weir-entry",
+  "proofId": "weir-proof",
+  "blockId": "branch:weir",
+  "closures": [
+   "sealed_box_taken"
+  ]
+ },
+ "b35": {
+  "startId": "tt-entry",
+  "proofId": "tt-mill",
+  "blockId": "branch:three_trees",
+  "closures": [
+   "mill_turns"
+  ]
+ },
+ "b36": {
+  "startId": "bell-tower",
+  "proofId": "bell-rang",
+  "blockId": "branch:bell_tower",
+  "closures": [
+   "bell_rang_alone"
+  ]
+ },
+ "b37": {
+  "startId": "shrine-entry",
+  "proofId": "shrine-kept",
+  "blockId": "branch:rain_shrine",
+  "closures": [
+   "shrine_lamp_kept"
+  ]
+ },
+ "b38": {
+  "startId": "a23-ledger",
+  "proofId": "a23-ledger-told",
+  "blockId": "branch:a23_ledger",
+  "closures": [
+   "a23_roll_told"
+  ]
+ },
+ "b39": {
+  "startId": "a23-ledger-after",
+  "proofId": "a23-ledger-under",
+  "blockId": "branch:a23_ledger_after",
+  "closures": [
+   "a23_roll_left_under"
+  ]
+ },
+ "b40": {
+  "startId": "flag-marks",
+  "proofId": "flag-confess",
+  "blockId": "branch:flag",
+  "closures": [
+   "flag_confessed"
+  ]
+ },
+ "b41": {
+  "startId": "south-tang-entry",
+  "proofId": "south-tang-proof",
+  "blockId": "branch:south_tang",
+  "closures": [
+   "beast_killed"
+  ]
+ },
+ "b42": {
+  "startId": "tow-entry",
+  "proofId": "tow-pulled",
+  "blockId": "branch:tow_line",
+  "closures": [
+   "tow_pulled_with_him"
+  ]
+ },
+ "b43": {
+  "startId": "square-said-king",
+  "proofId": "square-proof",
+  "blockId": "branch:square_meeting",
+  "closures": [
+   "square_stayed"
+  ]
+ },
+ "b44": {
+  "startId": "square-pedlar",
+  "proofId": "square-proof-pedlar",
+  "blockId": "branch:square_pedlar",
+  "closures": [
+   "pedlar_told"
+  ]
+ },
+ "b45": {
+  "startId": "kiln-cold",
+  "proofId": "kiln-proof",
+  "blockId": "branch:kiln",
+  "closures": [
+   "fire_lit"
+  ]
+ }
+}

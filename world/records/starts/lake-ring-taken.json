@@ -1,0 +1,61 @@
+{
+  "seed": 1,
+  "actions": [
+    {
+      "choice": "go:loc:liudu_shallow"
+    },
+    {
+      "choice": "open:loc:liudu_shallow"
+    },
+    {
+      "choice": "sound_the_ford"
+    },
+    {
+      "choice": "wade",
+      "outcome": "success"
+    },
+    {
+      "choice": "way_lake_east"
+    },
+    {
+      "choice": "go:loc:lake_stones"
+    },
+    {
+      "choice": "go:loc:lake_hut"
+    },
+    {
+      "choice": "open:item:ring"
+    },
+    {
+      "choice": "look"
+    },
+    {
+      "choice": "back"
+    },
+    {
+      "choice": "open:char:laoya"
+    },
+    {
+      "choice": "talk"
+    },
+    {
+      "choice": "ask_ring"
+    },
+    {
+      "choice": "back"
+    },
+    {
+      "choice": "back"
+    },
+    {
+      "choice": "open:item:ring"
+    },
+    {
+      "choice": "take_ring"
+    }
+  ],
+  "author": "a3",
+  "name": "看清以后把戒指收进怀里",
+  "why": "证明型：这条证的是 ring_taken——末步「把戒指拿走」直接写它。世界自走的那一步（他第四十拍走到水线边上）由 checks/a3-lake 的 waitToForty 段验，不在本条起点里。",
+  "expect": "ring_taken 成立，戒指在玩家手上；问过之后 his 话里给出戒指的来历。"
+}

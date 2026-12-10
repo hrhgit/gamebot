@@ -1,0 +1,30 @@
+{
+  "name": "广场：告诉货郎今年不会有人来",
+  "why": "【过程型】只证过程中一屏，不证收场：问过生意、再告诉他今年不会有人来以后，他真的收摊走（pedlar_told + pedlar_gone），地上留下一块方印，而且那块方印读得到。",
+  "author": "a21",
+  "seed": 1,
+  "expect": "玩家站在广场，货郎已经走了；广场上多了一块油布压出来的方印（item:square_marks 里的 look_mat_print）。",
+  "actions": [
+    {
+      "choice": "go:loc:liudu_square"
+    },
+    {
+      "choice": "open:char:pedlar"
+    },
+    {
+      "choice": "look_pedlar"
+    },
+    {
+      "choice": "ask_business"
+    },
+    {
+      "choice": "tell_no_one"
+    },
+    {
+      "choice": "open:item:square_marks"
+    },
+    {
+      "choice": "look_mat_print"
+    }
+  ]
+}

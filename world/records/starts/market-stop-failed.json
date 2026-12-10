@@ -1,0 +1,92 @@
+{
+  "id": "market-stop-failed",
+  "author": "a1",
+  "name": "拦御医没拦住，回头再陪她等",
+  "why": "证明 stop_him 的 failure 档（他绕开、没看那个孩子）之后，玩家还能回到那个母亲跟前给钱陪等——而等的时候那句话是「御医从她身边过去两回，两回都没停」，因为玩家拦过一次。这一档从没有起点走过（全库 23 次 stop_him 里 19 次 success、1 次 partial、0 次 failure）。",
+  "seed": 1,
+  "expect": "位置 loc:herb_market；正文里有「他从你左边过去」「没有停，也没有看那个孩子」「御医从她身边过去两回，两回都没停」。",
+  "actions": [
+    {
+      "choice": "go:loc:liudu_ferry"
+    },
+    {
+      "choice": "open:char:grimm"
+    },
+    {
+      "choice": "coin"
+    },
+    {
+      "choice": "talk"
+    },
+    {
+      "choice": "ask_price"
+    },
+    {
+      "choice": "back"
+    },
+    {
+      "choice": "back"
+    },
+    {
+      "choice": "go:loc:liudu_forge"
+    },
+    {
+      "choice": "open:char:alma"
+    },
+    {
+      "choice": "pull_bellows"
+    },
+    {
+      "choice": "back"
+    },
+    {
+      "choice": "go:loc:liudu_ferry"
+    },
+    {
+      "choice": "open:char:grimm"
+    },
+    {
+      "choice": "hoop"
+    },
+    {
+      "choice": "cross"
+    },
+    {
+      "choice": "go:loc:road_north"
+    },
+    {
+      "choice": "go:loc:caravan_camp"
+    },
+    {
+      "choice": "go:loc:stone_bridge"
+    },
+    {
+      "choice": "go:loc:silver_gate"
+    },
+    {
+      "choice": "go:loc:herb_market"
+    },
+    {
+      "choice": "open:char:cassian"
+    },
+    {
+      "choice": "stop_him",
+      "outcome": "failure"
+    },
+    {
+      "choice": "back"
+    },
+    {
+      "choice": "open:char:sick_mother"
+    },
+    {
+      "choice": "ask_child"
+    },
+    {
+      "choice": "give_coin"
+    },
+    {
+      "choice": "wait_with_her"
+    }
+  ]
+}

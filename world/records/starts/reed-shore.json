@@ -1,0 +1,31 @@
+{
+  "name": "河东那点烟：过河到对岸，看见芦苇后面那点烟",
+  "why": "入口型：只走到看过 a2 那句「芦苇后面有烟」、两扇门已经出现，不单独证明任何收场。 【指定判定】这一步写成 outcome:\"partial\"——它把骰子钉住，所以换种子也走同一条路线（a3 的修法：outcome 约束重放，actualOutcome 只记账）。代价是这条证明不再反映「换种子会怎样」，那是另一类断言，见大纲的骰子稳健性那一条。换别的种子可能是 failure，玩家会留在柳渡这一岸、要再试一次（内容上能重试，实测第 2 次就过）。所以这条证明记的是「seed 1 上有一条具体路线」，不是「不依赖骰子」；骰子稳健性另见大纲（10 个 seed 全过）。",
+  "author": "a29",
+  "seed": 1,
+  "actions": [
+    {
+      "choice": "go:loc:liudu_shallow"
+    },
+    {
+      "choice": "open:loc:liudu_shallow"
+    },
+    {
+      "choice": "sound_the_ford"
+    },
+    {
+      "choice": "wade",
+      "outcome": "partial"
+    },
+    {
+      "choice": "open:loc:east_landing"
+    },
+    {
+      "choice": "look_shore"
+    },
+    {
+      "choice": "back"
+    }
+  ],
+  "expect": "玩家在 loc:east_landing；a29_smoke_kept / a29_smoke_put_out / a29_hag_told 三个事实一个都没写；「看滩上那堆火」「走到火边去」两扇门已出现。"
+}

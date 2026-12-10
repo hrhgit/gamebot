@@ -1,0 +1,594 @@
+{
+  "owner": "a5",
+  "rules": [
+    {
+      "id": "a5_nie_sees_the_pin_taken",
+      "who": "char:nie_wu",
+      "block": "char:nie_wu",
+      "when": {
+        "saw": "player: take(thing=item:old_pin)"
+      },
+      "if": [
+        {
+          "not": {
+            "knows": "nie_pin_word",
+            "kind": "thing"
+          }
+        }
+      ],
+      "then": [
+        {
+          "say": "{tell: holder(item:old_pin, player)}",
+          "to": "player",
+          "text": "「那根销子挂在那儿十年了。」他没抬头，笔还在纸上走，「用完挂回去。」",
+          "changes": [
+            {
+              "learn": "nie_pin_word",
+              "kind": "thing"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "a5_sang_thanks_for_the_cart",
+      "who": "char:a_sang",
+      "block": "char:a_sang",
+      "when": {
+        "saw": "player: mend(thing=item:cart)"
+      },
+      "if": [
+        {
+          "not": {
+            "knows": "sang_thanked",
+            "kind": "thing"
+          }
+        },
+        {
+          "fact": "cart_fixed"
+        }
+      ],
+      "then": [
+        {
+          "say": "{thank: player: mend(thing=item:cart)}",
+          "to": "player",
+          "text": "她把自己腰上那块擦手的布解下来，抖了抖，搭在车辕上。「我没什么给你的。」她说，「你手上有伤的话，晚上拿热水泡一泡。」",
+          "changes": [
+            {
+              "learn": "sang_thanked",
+              "kind": "thing"
+            },
+            {
+              "add": "trust",
+              "of": "char:a_sang",
+              "by": 1
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "a5_sang_thanks_for_the_toll",
+      "who": "char:a_sang",
+      "block": "char:a_sang",
+      "when": {
+        "saw": "player: pay(for=char:a_sang)"
+      },
+      "if": [
+        {
+          "not": {
+            "knows": "sang_toll_thanked",
+            "kind": "thing"
+          }
+        }
+      ],
+      "then": [
+        {
+          "say": "{thank: player: pay(for=char:a_sang)}",
+          "to": "player",
+          "text": "她走出十几步，又回来，从背篓里摸出一样东西塞给你——是那只三条腿的木头马。「他给你的。」她说，「他把它塞给我，我知道是给你的。他不说话，心里有数。」",
+          "changes": [
+            {
+              "learn": "sang_toll_thanked",
+              "kind": "thing"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "events": [
+    {
+      "id": "a5_the_order_comes",
+      "character": "char:nie_wu",
+      "at": 40,
+      "block": "branch:west_toll",
+      "if": [
+        {
+          "not": {
+            "fact": "west_order_arrived"
+          }
+        },
+        {
+          "not": {
+            "fact": "rain_stopped"
+          }
+        }
+      ],
+      "then": [
+        {
+          "now": "west_order_arrived"
+        },
+        {
+          "say": "{tell: arrive(char:a_rider, loc:post_stop)}",
+          "to": "player",
+          "text": "「城里来的。」骑马的人没有下马，把一张对折的纸递过来，「从今天起，出界的人一人二枚。今天下午立绳子。」"
+        }
+      ],
+      "text": "一匹浑身是水的马停在驿铺门口。马上的人没有下来，只把一张对折的纸隔着雨递过来。聂五接过去，就着门里的光看了一遍，又看了一遍，才把它压在砚台底下。",
+      "text_at": "loc:post_stop"
+    },
+    {
+      "id": "a5_order_echo_road",
+      "character": "char:nie_wu",
+      "at": 40,
+      "block": "branch:west_toll",
+      "then": [],
+      "text": "一匹浑身是水的马从东边跑来，马上的人没停，一直跑到驿铺门口才勒住。路上的人都回头看了一眼。有人把背上的东西往上提了提，站到了路边。",
+      "text_at": "loc:west_road",
+      "if": [
+        {
+          "not": {
+            "fact": "rain_stopped"
+          }
+        }
+      ]
+    },
+    {
+      "id": "a5_order_echo_stone",
+      "character": "char:nie_wu",
+      "at": 40,
+      "block": "branch:west_toll",
+      "then": [],
+      "text": "东边传来马蹄声，很急，从驿道上一路过去，到驿铺门口才停。坐在碑边的人抬起头，互相看了一眼。那个抱着瓦罐的女人把罐子往怀里搂了搂。",
+      "text_at": "loc:milestone"
+    },
+    {
+      "id": "a5_the_rope_goes_up",
+      "character": "char:nie_wu",
+      "at": 48,
+      "block": "branch:west_toll",
+      "if": [
+        {
+          "not": {
+            "fact": "west_toll_stands"
+          }
+        },
+        {
+          "not": {
+            "fact": "west_toll_refused"
+          }
+        },
+        {
+          "not": {
+            "fact": "toll_delayed"
+          }
+        }
+      ],
+      "then": [
+        {
+          "now": "west_toll_stands"
+        },
+        {
+          "move": "char:nie_wu",
+          "to": "loc:milestone"
+        },
+        {
+          "move": "item:ledger",
+          "to": "loc:milestone"
+        }
+      ],
+      "text": "界碑前的空地上，驿铺那根断绳被重新接上了。麻绳从碑座拉到路边新打的木桩上，中间挂一块木牌：出关钱 二。聂五搬出一张凳子和一只木箱，坐在绳子这一边。排队的人自动分成了两截。",
+      "text_at": "loc:milestone"
+    },
+    {
+      "id": "a5_the_rope_takes_her",
+      "character": "char:nie_wu",
+      "at": 48,
+      "block": "branch:west_toll",
+      "if": [
+        {
+          "not": {
+            "fact": "west_toll_refused"
+          }
+        },
+        {
+          "not": {
+            "fact": "toll_delayed"
+          }
+        },
+        {
+          "not": {
+            "fact": "sang_across"
+          }
+        }
+      ],
+      "then": [
+        {
+          "now": "sang_stopped"
+        },
+        {
+          "move": "char:a_sang",
+          "to": "loc:milestone"
+        },
+        {
+          "move": "char:xiao_man",
+          "to": "loc:milestone"
+        }
+      ],
+      "text": "阿桑把车留在驿道上，牵着小满走到绳子这一边。她数了数布包里的铜板，回头看了一眼那辆车，没有说话。",
+      "text_at": "loc:milestone"
+    },
+    {
+      "id": "a5_the_rope_goes_up_late",
+      "character": "char:nie_wu",
+      "at": 56,
+      "block": "branch:west_toll",
+      "if": [
+        {
+          "not": {
+            "fact": "west_toll_stands"
+          }
+        },
+        {
+          "fact": "toll_delayed"
+        }
+      ],
+      "then": [
+        {
+          "now": "west_toll_stands"
+        },
+        {
+          "move": "char:nie_wu",
+          "to": "loc:milestone"
+        },
+        {
+          "move": "item:ledger",
+          "to": "loc:milestone"
+        }
+      ],
+      "text": "三天到了。界碑前立起一根新木桩，麻绳从碑座拉过去，中间挂一块木牌：出关钱 二。聂五坐在绳子这一边，把一条腿伸得很直。",
+      "text_at": "loc:milestone"
+    },
+    {
+      "id": "a5_the_rope_takes_her_late",
+      "character": "char:nie_wu",
+      "at": 56,
+      "block": "branch:west_toll",
+      "if": [
+        {
+          "fact": "toll_delayed"
+        },
+        {
+          "not": {
+            "fact": "sang_across"
+          }
+        }
+      ],
+      "then": [
+        {
+          "now": "sang_stopped"
+        },
+        {
+          "move": "char:a_sang",
+          "to": "loc:milestone"
+        },
+        {
+          "move": "char:xiao_man",
+          "to": "loc:milestone"
+        }
+      ],
+      "text": "阿桑把车留在驿道上，牵着小满走到绳子这一边。她数了数布包里的铜板，回头看了一眼那辆车，没有说话。",
+      "text_at": "loc:milestone"
+    },
+    {
+      "id": "a5_sang_worries_the_axle",
+      "character": "char:a_sang",
+      "at": 13,
+      "every": 12,
+      "block": "char:a_sang",
+      "if": [
+        {
+          "not": {
+            "fact": "cart_fixed"
+          }
+        },
+        {
+          "not": {
+            "fact": "cart_sprung"
+          }
+        },
+        {
+          "not": {
+            "fact": "sang_across"
+          }
+        },
+        {
+          "not": {
+            "fact": "sang_stopped"
+          }
+        }
+      ],
+      "then": [],
+      "text": "阿桑又蹲下去了。她把那截断销子从车轴里一点点往外敲，敲一下，歇一下，像是在数什么。",
+      "text_at": "loc:west_road"
+    },
+    {
+      "id": "a5_sang_asks_for_help",
+      "character": "char:a_sang",
+      "at": 30,
+      "every": 24,
+      "block": "char:a_sang",
+      "if": [
+        {
+          "not": {
+            "fact": "cart_fixed"
+          }
+        },
+        {
+          "not": {
+            "fact": "sang_across"
+          }
+        },
+        {
+          "not": {
+            "fact": "sang_asked_help"
+          }
+        },
+        {
+          "present": "player",
+          "at": "loc:west_road"
+        },
+        {
+          "not": {
+            "fact": "sang_stopped"
+          }
+        }
+      ],
+      "then": [
+        {
+          "now": "sang_asked_help"
+        }
+      ],
+      "text": "阿桑站起来，朝你这边走了两步，又停下。「你有空吗？」她说，「我这车……你要是有空，帮我看一眼。」她说完就低下头，去看自己那双全是泥的手。",
+      "text_at": "loc:west_road"
+    },
+    {
+      "id": "a5_rope_echo_road",
+      "character": "char:nie_wu",
+      "at": 48,
+      "block": "branch:west_toll",
+      "if": [
+        {
+          "fact": "west_toll_stands"
+        },
+        {
+          "not": {
+            "fact": "sang_across"
+          }
+        }
+      ],
+      "then": [],
+      "text": "界碑那边有人在钉木桩，锤子一下一下。阿桑把车留在路边，往那边走过去，走到一半回头看了看车。",
+      "text_at": "loc:west_road"
+    },
+    {
+      "id": "a5_rope_echo_stop",
+      "character": "char:nie_wu",
+      "at": 48,
+      "block": "branch:west_toll",
+      "if": [
+        {
+          "fact": "west_toll_stands"
+        },
+        {
+          "not": {
+            "fact": "sang_across"
+          }
+        }
+      ],
+      "then": [],
+      "text": "界碑那边有人在钉木桩，声音一下一下传过来。桌上那方砚台震了一下，墨面上起了一圈纹。",
+      "text_at": "loc:post_stop"
+    },
+    {
+      "id": "a5_rope_echo_road_late",
+      "character": "char:nie_wu",
+      "at": 56,
+      "block": "branch:west_toll",
+      "if": [
+        {
+          "fact": "west_toll_stands"
+        },
+        {
+          "not": {
+            "fact": "sang_across"
+          }
+        },
+        {
+          "fact": "toll_delayed"
+        }
+      ],
+      "then": [],
+      "text": "界碑那边有人在钉木桩，锤子一下一下。阿桑把车留在路边，往那边走过去，走到一半回头看了看车。",
+      "text_at": "loc:west_road"
+    },
+    {
+      "id": "a5_rope_echo_stop_late",
+      "character": "char:nie_wu",
+      "at": 56,
+      "block": "branch:west_toll",
+      "if": [
+        {
+          "fact": "west_toll_stands"
+        },
+        {
+          "not": {
+            "fact": "sang_across"
+          }
+        },
+        {
+          "fact": "toll_delayed"
+        }
+      ],
+      "then": [],
+      "text": "界碑那边有人在钉木桩，声音一下一下传过来。桌上那方砚台震了一下，墨面上起了一圈纹。",
+      "text_at": "loc:post_stop"
+    },
+    {
+      "id": "a5_jiao_goes_west",
+      "character": "char:lao_jiao",
+      "at": 64,
+      "block": "branch:west_toll",
+      "if": [
+        {
+          "not": {
+            "fact": "jiao_left"
+          }
+        }
+      ],
+      "then": [
+        {
+          "now": "jiao_left"
+        }
+      ],
+      "text": "老焦把车斗上的油布捆好，木箱搬上车，绳头在手上绕了两圈。他往西看了一眼，又回头看了一眼城门，把最后一枚铜板按在碑脚上，赶着车往西去了。",
+      "text_at": "loc:milestone"
+    },
+    {
+      "id": "a5_the_order_comes_dry",
+      "character": "char:nie_wu",
+      "at": 40,
+      "block": "branch:west_toll",
+      "if": [
+        {
+          "not": {
+            "fact": "west_order_arrived"
+          }
+        },
+        {
+          "fact": "rain_stopped"
+        }
+      ],
+      "then": [
+        {
+          "now": "west_order_arrived"
+        },
+        {
+          "say": "{tell: arrive(char:a_rider, loc:post_stop)}",
+          "to": "player",
+          "text": "「城里来的。」骑马的人没有下马，把一张对折的纸递过来，「从今天起，出界的人一人二枚。今天下午立绳子。」"
+        }
+      ],
+      "text": "一匹跑得浑身是汗的马停在驿铺门口，蹄子扒开一层浮土。马上的人没有下来，只把一张对折的纸隔着门递过来。聂五接过去，就着门里的光看了一遍，又看了一遍，才把它压在砚台底下。",
+      "text_at": "loc:post_stop"
+    },
+    {
+      "id": "a5_order_echo_road_dry",
+      "character": "char:nie_wu",
+      "at": 40,
+      "block": "branch:west_toll",
+      "then": [],
+      "text": "一匹浑身是汗的马从东边跑来，蹄子扬起一层浮土，马上的人没停，一直跑到驿铺门口才勒住。路上的人都回头看了一眼。有人把背上的东西往上提了提，站到了路边。",
+      "text_at": "loc:west_road",
+      "if": [
+        {
+          "fact": "rain_stopped"
+        }
+      ]
+    },
+    {
+      "id": "a5_xm_tires",
+      "character": "char:xiao_man",
+      "at": 50,
+      "block": "char:xiao_man",
+      "if": [
+        {
+          "not": {
+            "fact": "sang_across"
+          }
+        },
+        {
+          "not": {
+            "fact": "sang_stopped"
+          }
+        }
+      ],
+      "then": [
+        {
+          "now": "boy_tired"
+        }
+      ],
+      "text": "小满把木马放在草席上，趴下去，用一只胳膊垫着脸。线还绕在手上，绕到一半，松开了。",
+      "text_at": "loc:west_road"
+    },
+    {
+      "id": "a5_tt_she_settles",
+      "character": "char:a_sang_tt",
+      "at": 8,
+      "every": 1,
+      "block": "char:a_sang",
+      "if": [
+        {
+          "fact": "sang_across"
+        },
+        {
+          "not": {
+            "fact": "sang_stopped"
+          }
+        },
+        {
+          "not": {
+            "fact": "sang_tt_settled"
+          }
+        }
+      ],
+      "then": [
+        {
+          "now": "sang_tt_settled"
+        }
+      ],
+      "text": "渠边那个人站起来，把背篓提起来，走进最东头那间还开着门的屋子。出来的时候手里空着，袖口挽得更高了些。",
+      "text_at": "loc:three_trees"
+    },
+    {
+      "id": "a5_tt_boy_to_the_channel",
+      "character": "char:xiao_man_tt",
+      "at": 14,
+      "every": 1,
+      "block": "char:xiao_man",
+      "if": [
+        {
+          "fact": "sang_across"
+        },
+        {
+          "not": {
+            "fact": "sang_stopped"
+          }
+        },
+        {
+          "not": {
+            "fact": "tt_boy_went"
+          }
+        }
+      ],
+      "then": [
+        {
+          "now": "tt_boy_went"
+        }
+      ],
+      "text": "井台边那个孩子站起来，抱着木马走到渠边，蹲下，把手伸进水里，又缩回来。他没有回头看任何人。",
+      "text_at": "loc:three_trees"
+    }
+  ]
+}

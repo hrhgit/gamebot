@@ -1,0 +1,43 @@
+{
+  "name": "北岸石头：搬下来，照原样摆回去（证明）",
+  "why": "【证明型】末步 put_flat 的 changes 直接写 shore_stones_put_back：此前不成立（搬动那一步只写 shore_stones_moved），此后成立；同时 shore_stones_moved 仍在。菜单在末步之后关闭（menuAfter: close），所以这一条走到的是「石头摆回原处、那一屏重新变成走动」。",
+  "author": "a27",
+  "seed": 1,
+  "actions": [
+    {
+      "choice": "go:loc:liudu_shallow"
+    },
+    {
+      "choice": "open:loc:liudu_shallow"
+    },
+    {
+      "choice": "feel_the_bottom"
+    },
+    {
+      "choice": "wade",
+      "outcome": "success"
+    },
+    {
+      "choice": "way_lake_east"
+    },
+    {
+      "choice": "open:item:lake_shore_stones"
+    },
+    {
+      "choice": "look_the_row"
+    },
+    {
+      "choice": "look_the_ends"
+    },
+    {
+      "choice": "lift_the_end_stone"
+    },
+    {
+      "choice": "put_it_back"
+    },
+    {
+      "choice": "put_flat"
+    }
+  ],
+  "expect": "玩家在静湖·北岸，石头摆回原处；shore_stones_moved 与 shore_stones_put_back 都成立，菜单已关闭。"
+}

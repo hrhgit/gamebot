@@ -12,6 +12,8 @@ export const validPosition = value => !!(value && named(value.stage) && (value.e
 
 export { StartError, replayStart } from '../kit/routes.mjs'
 
+export class StartFileError extends StartError {}
+
 function directory(world) {
   const records = join(world, 'records')
   const starts = join(records, 'starts')
@@ -32,12 +34,14 @@ function readEntry(world, id) {
   if (!startId(id)) throw new StartError('起点编号须为小写字母、数字、连字符或下划线，最多 64 字符')
   const dir = directory(world)
   const file = dir && join(dir, id + '.json')
-  if (!file || !lstatSync(file, { throwIfNoEntry: false })?.isFile()) {
-    throw new StartError(`起点 ${id} 缺少普通文件 records/starts/${id}.json`)
-  }
+  const missing = cause => new StartFileError(`读取时找不到起点 ${id} 的文件 records/starts/${id}.json`, { cause })
+  const stat = file && lstatSync(file, { throwIfNoEntry: false })
+  if (!stat) throw missing()
+  if (!stat.isFile()) throw new StartFileError(`起点 ${id} 的路径 records/starts/${id}.json 不是普通文件`)
   let row
   try { row = JSON.parse(readFileSync(file, 'utf8')) }
   catch (error) {
+    if (error?.code === 'ENOENT') throw missing(error)
     if (!(error instanceof SyntaxError)) throw error
     throw new StartError(`起点 ${id} 的 JSON 格式有误`)
   }

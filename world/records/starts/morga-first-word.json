@@ -1,0 +1,42 @@
+{
+  "name": "押铜板 → 自己看骨片 → 她开口（补证明：主证明不覆盖这一处）",
+  "why": "【过程型】这条证的是：点了「把这片骨摊在手心看」、再回巫婆屋点了「看她剥豆子」以后，她真的自己说出「你还拿着」、morga_saw_chip_kept 真的成立（这一处主证明 morga-chip 没走过）——**它证的是 morga_saw_chip_kept 这个过程事实，不是收场**，所以不当支线证明用。",
+  "author": "a12",
+  "seed": 1,
+  "actions": [
+    {
+      "choice": "go:loc:marsh_edge"
+    },
+    {
+      "choice": "go:loc:witch_hut"
+    },
+    {
+      "choice": "open:item:morga_bones"
+    },
+    {
+      "choice": "look_hanging"
+    },
+    {
+      "choice": "hang_coin"
+    },
+    {
+      "choice": "look_chip"
+    },
+    {
+      "choice": "back"
+    },
+    {
+      "choice": "go:loc:marsh_edge"
+    },
+    {
+      "choice": "go:loc:witch_hut"
+    },
+    {
+      "choice": "open:char:morga"
+    },
+    {
+      "choice": "watch_beans"
+    }
+  ],
+  "expect": "玩家手里有 item:morga_chip；hanging_chip_taken 与 hanging_chip_seen 都成立；回到巫婆屋后莫尔佳自己说出「你还拿着」并写 morga_saw_chip_kept。"
+}

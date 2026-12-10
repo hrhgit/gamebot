@@ -1,0 +1,255 @@
+{
+  "name": "广场的第二次议事：赶上过第一次的人",
+  "why": "【入口型】不单独证明什么——这条只证那一屏开得起来：走到第二次议事、看见那群不多的人以后，那一屏真的开得起来（赶上过第一次的人看到的是「比上次少」那一版）。",
+  "author": "a21",
+  "seed": 1,
+  "expect": "玩家站在柳渡·广场，第二次议事那群人那一屏开着；选项里是 look_few_saw 那一版（含「和上次」），不是 look_few_missed。",
+  "actions": [
+    {
+      "choice": "go:loc:liudu_square"
+    },
+    {
+      "choice": "go:loc:liudu_well"
+    },
+    {
+      "choice": "go:loc:liudu_square"
+    },
+    {
+      "choice": "go:loc:liudu_well"
+    },
+    {
+      "choice": "go:loc:liudu_square"
+    },
+    {
+      "choice": "go:loc:liudu_well"
+    },
+    {
+      "choice": "go:loc:liudu_square"
+    },
+    {
+      "choice": "go:loc:liudu_well"
+    },
+    {
+      "choice": "go:loc:liudu_square"
+    },
+    {
+      "choice": "go:loc:liudu_well"
+    },
+    {
+      "choice": "go:loc:liudu_square"
+    },
+    {
+      "choice": "go:loc:liudu_well"
+    },
+    {
+      "choice": "go:loc:liudu_square"
+    },
+    {
+      "choice": "go:loc:liudu_well"
+    },
+    {
+      "choice": "go:loc:liudu_square"
+    },
+    {
+      "choice": "go:loc:liudu_well"
+    },
+    {
+      "choice": "go:loc:liudu_square"
+    },
+    {
+      "choice": "go:loc:liudu_well"
+    },
+    {
+      "choice": "go:loc:liudu_square"
+    },
+    {
+      "choice": "go:loc:liudu_well"
+    },
+    {
+      "choice": "go:loc:liudu_square"
+    },
+    {
+      "choice": "go:loc:liudu_well"
+    },
+    {
+      "choice": "go:loc:liudu_square"
+    },
+    {
+      "choice": "go:loc:liudu_well"
+    },
+    {
+      "choice": "go:loc:liudu_square"
+    },
+    {
+      "choice": "go:loc:liudu_well"
+    },
+    {
+      "choice": "go:loc:liudu_square"
+    },
+    {
+      "choice": "go:loc:liudu_well"
+    },
+    {
+      "choice": "go:loc:liudu_square"
+    },
+    {
+      "choice": "go:loc:liudu_well"
+    },
+    {
+      "choice": "go:loc:liudu_square"
+    },
+    {
+      "choice": "go:loc:liudu_well"
+    },
+    {
+      "choice": "go:loc:liudu_square"
+    },
+    {
+      "choice": "open:char:square_crowd"
+    },
+    {
+      "choice": "look_crowd"
+    },
+    {
+      "choice": "listen_plain"
+    },
+    {
+      "choice": "leave_early"
+    },
+    {
+      "choice": "go:loc:liudu_well"
+    },
+    {
+      "choice": "go:loc:liudu_square"
+    },
+    {
+      "choice": "go:loc:liudu_well"
+    },
+    {
+      "choice": "go:loc:liudu_square"
+    },
+    {
+      "choice": "go:loc:liudu_well"
+    },
+    {
+      "choice": "go:loc:liudu_square"
+    },
+    {
+      "choice": "go:loc:liudu_well"
+    },
+    {
+      "choice": "go:loc:liudu_square"
+    },
+    {
+      "choice": "go:loc:liudu_well"
+    },
+    {
+      "choice": "go:loc:liudu_square"
+    },
+    {
+      "choice": "go:loc:liudu_well"
+    },
+    {
+      "choice": "go:loc:liudu_square"
+    },
+    {
+      "choice": "go:loc:liudu_well"
+    },
+    {
+      "choice": "go:loc:liudu_square"
+    },
+    {
+      "choice": "go:loc:liudu_well"
+    },
+    {
+      "choice": "go:loc:liudu_square"
+    },
+    {
+      "choice": "go:loc:liudu_well"
+    },
+    {
+      "choice": "go:loc:liudu_square"
+    },
+    {
+      "choice": "go:loc:liudu_well"
+    },
+    {
+      "choice": "go:loc:liudu_square"
+    },
+    {
+      "choice": "go:loc:liudu_well"
+    },
+    {
+      "choice": "go:loc:liudu_square"
+    },
+    {
+      "choice": "go:loc:liudu_well"
+    },
+    {
+      "choice": "go:loc:liudu_square"
+    },
+    {
+      "choice": "go:loc:liudu_well"
+    },
+    {
+      "choice": "go:loc:liudu_square"
+    },
+    {
+      "choice": "go:loc:liudu_well"
+    },
+    {
+      "choice": "go:loc:liudu_square"
+    },
+    {
+      "choice": "go:loc:liudu_well"
+    },
+    {
+      "choice": "go:loc:liudu_square"
+    },
+    {
+      "choice": "go:loc:liudu_well"
+    },
+    {
+      "choice": "go:loc:liudu_square"
+    },
+    {
+      "choice": "go:loc:liudu_well"
+    },
+    {
+      "choice": "go:loc:liudu_square"
+    },
+    {
+      "choice": "go:loc:liudu_well"
+    },
+    {
+      "choice": "go:loc:liudu_square"
+    },
+    {
+      "choice": "go:loc:liudu_well"
+    },
+    {
+      "choice": "go:loc:liudu_square"
+    },
+    {
+      "choice": "go:loc:liudu_well"
+    },
+    {
+      "choice": "go:loc:liudu_square"
+    },
+    {
+      "choice": "go:loc:liudu_well"
+    },
+    {
+      "choice": "go:loc:liudu_square"
+    },
+    {
+      "choice": "go:loc:liudu_well"
+    },
+    {
+      "choice": "go:loc:liudu_square"
+    },
+    {
+      "choice": "open:char:square_few"
+    }
+  ]
+}

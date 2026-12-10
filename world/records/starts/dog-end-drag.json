@@ -1,0 +1,33 @@
+{
+  "name": "拖草垫那一项：把它身下的草垫拖到干处",
+  "why": "覆盖型 · 只覆盖改动，不证收场：证的是点了「拖草垫半拃」以后 dog_pad_dragged 成立（22:20 加的改动）。",
+  "author": "a14",
+  "seed": 1,
+  "actions": [
+    {
+      "choice": "go:loc:liudu_inn"
+    },
+    {
+      "choice": "open:char:marta"
+    },
+    {
+      "choice": "buy_bread"
+    },
+    {
+      "choice": "back"
+    },
+    {
+      "choice": "go:loc:liudu_ferry"
+    },
+    {
+      "choice": "open:char:dog"
+    },
+    {
+      "choice": "look"
+    },
+    {
+      "choice": "drag_mat"
+    }
+  ],
+  "expect": "玩家在渡口，dog_pad_dragged 成立；狗让开、闻了新位置、趴下时背抵着柱子。"
+}

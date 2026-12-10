@@ -1,0 +1,156 @@
+{
+  "seed": 1,
+  "actions": [
+    {
+      "choice": "open:char:peer"
+    },
+    {
+      "choice": "talk"
+    },
+    {
+      "choice": "ask_accounts"
+    },
+    {
+      "choice": "back"
+    },
+    {
+      "choice": "back"
+    },
+    {
+      "choice": "open:char:cloaked"
+    },
+    {
+      "choice": "look_cloak"
+    },
+    {
+      "choice": "ask_wait"
+    },
+    {
+      "choice": "tell_one"
+    },
+    {
+      "choice": "ask_seal"
+    },
+    {
+      "choice": "ask_king_first"
+    },
+    {
+      "choice": "back"
+    },
+    {
+      "choice": "open:char:cloaked"
+    },
+    {
+      "choice": "back"
+    },
+    {
+      "choice": "open:char:cloaked"
+    },
+    {
+      "choice": "stand_by_knowing"
+    },
+    {
+      "choice": "stand_by_knowing"
+    },
+    {
+      "choice": "stand_by_knowing"
+    },
+    {
+      "choice": "stand_by_knowing"
+    },
+    {
+      "choice": "stand_by_knowing"
+    },
+    {
+      "choice": "stand_by_knowing"
+    },
+    {
+      "choice": "stand_by_knowing"
+    },
+    {
+      "choice": "stand_by_knowing"
+    },
+    {
+      "choice": "stand_by_8"
+    },
+    {
+      "choice": "stand_by_8"
+    },
+    {
+      "choice": "stand_by_8"
+    },
+    {
+      "choice": "stand_by_8"
+    },
+    {
+      "choice": "stand_by_8"
+    },
+    {
+      "choice": "stand_by_8"
+    },
+    {
+      "choice": "stand_by_8"
+    },
+    {
+      "choice": "stand_by_8"
+    },
+    {
+      "choice": "stand_by_8"
+    },
+    {
+      "choice": "stand_by_8"
+    },
+    {
+      "choice": "stand_by_8"
+    },
+    {
+      "choice": "stand_by_8"
+    },
+    {
+      "choice": "stand_by_8"
+    },
+    {
+      "choice": "stand_by_8"
+    },
+    {
+      "choice": "stand_by_8"
+    },
+    {
+      "choice": "stand_by_8"
+    },
+    {
+      "choice": "stand_by_8"
+    },
+    {
+      "choice": "stand_by_8"
+    },
+    {
+      "choice": "stand_by_8"
+    },
+    {
+      "choice": "stand_by_8"
+    },
+    {
+      "choice": "stand_by_8"
+    },
+    {
+      "choice": "stand_by_8"
+    },
+    {
+      "choice": "stand_by_8"
+    },
+    {
+      "choice": "stand_by_8"
+    },
+    {
+      "choice": "stand_by_8"
+    },
+    {
+      "choice": "stand_by_8"
+    }
+  ],
+  "author": "a13",
+  "name": "什么都不做，让他自己站",
+  "why": "【证明型：末步落在收场 cloak_left_alone。】玩家不介入，第四十拍世界自己把他带走，缝里落下那张纸。**依赖档位 = 8**：这条起点写死 stand_by_knowing ×8 然后 stand_by_8 ×26；改档（8→7 或 10）会当场断，必须同时重跑这条起点。",
+  "expect": "【证明型：末步落在收场 cloak_left_alone。】玩家不介入，第四十拍世界自己把他带走，缝里落下那张纸。**依赖档位 = 8**：这条起点写死 stand_by_knowing ×8 然后 stand_by_8 ×26；改档（8→7 或 10）会当场断，必须同时重跑这条起点。"
+}

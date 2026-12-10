@@ -1,0 +1,39 @@
+{
+  "name": "灰窑：烤干柴再点火",
+  "why": "三问都问过、摸过垛底那层干柴之后，「把柴摊到窑背上去烤」才出现。这条是支线的主路：判定过就点火、窑开、有瓦可以看。",
+  "author": "a26",
+  "seed": 1,
+  "actions": [
+    {
+      "choice": "go:loc:kiln_shed"
+    },
+    {
+      "choice": "open:char:kiln_master"
+    },
+    {
+      "choice": "ask_cold"
+    },
+    {
+      "choice": "ask_wood"
+    },
+    {
+      "choice": "ask_why_not"
+    },
+    {
+      "choice": "back"
+    },
+    {
+      "choice": "open:item:kiln_wood"
+    },
+    {
+      "choice": "feel_wood"
+    },
+    {
+      "choice": "back"
+    },
+    {
+      "choice": "open:char:kiln_master"
+    }
+  ],
+  "expect": "玩家站在谷四菜单前，「把柴摊到窑背上去烤」这一项在；窑还没点火。"
+}

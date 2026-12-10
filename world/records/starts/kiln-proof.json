@@ -1,0 +1,43 @@
+{
+  "name": "灰窑：把柴烤干、点火",
+  "why": "三问都问过、摸过垛底的干柴之后做的那一下判定。这一下就写下了这条支线的收场 fire_lit（kiln_lit）：窑点着了，坯才有变成瓦的可能。",
+  "author": "a26",
+  "seed": 1,
+  "actions": [
+    {
+      "choice": "go:loc:kiln_shed"
+    },
+    {
+      "choice": "open:char:kiln_master"
+    },
+    {
+      "choice": "ask_cold"
+    },
+    {
+      "choice": "ask_wood"
+    },
+    {
+      "choice": "ask_why_not"
+    },
+    {
+      "choice": "back"
+    },
+    {
+      "choice": "open:item:kiln_wood"
+    },
+    {
+      "choice": "feel_wood"
+    },
+    {
+      "choice": "back"
+    },
+    {
+      "choice": "open:char:kiln_master"
+    },
+    {
+      "choice": "tell_dry_it",
+      "outcome": "success"
+    }
+  ],
+  "expect": "kiln_lit 与 kiln_dried_right 都成立；窑点着了，等着开。"
+}

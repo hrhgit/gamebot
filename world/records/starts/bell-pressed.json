@@ -1,0 +1,62 @@
+{
+  "name": "钟楼：劝他没劝动，手放上去又收回来",
+  "why": "这条证的是：劝他敲的勉强档（bell_pressed_no）——他把手搭在钟绳上、站了一会儿又放下，此后「劝他敲」永久收起，不走成也不走败。主证明 bell-rang 走的是劝成那一条，走不到这里。",
+  "author": "a17",
+  "seed": 1,
+  "actions": [
+    {
+      "choice": "go:loc:liudu_shallow"
+    },
+    {
+      "choice": "open:loc:liudu_shallow"
+    },
+    {
+      "choice": "sound_the_ford"
+    },
+    {
+      "choice": "wade",
+      "outcome": "success"
+    },
+    {
+      "choice": "go:loc:road_north"
+    },
+    {
+      "choice": "go:loc:caravan_camp"
+    },
+    {
+      "choice": "go:loc:stone_bridge"
+    },
+    {
+      "choice": "go:loc:silver_gate"
+    },
+    {
+      "choice": "go:loc:big_chapel"
+    },
+    {
+      "choice": "go:loc:chapel_bell"
+    },
+    {
+      "choice": "open:char:bellringer"
+    },
+    {
+      "choice": "look_man"
+    },
+    {
+      "choice": "ask_duty"
+    },
+    {
+      "choice": "ask_why"
+    },
+    {
+      "choice": "ask_last"
+    },
+    {
+      "choice": "ask_what_happens"
+    },
+    {
+      "choice": "press_ring",
+      "outcome": "partial"
+    }
+  ],
+  "expect": "bell_pressed_no 成立；菜单里不再有「劝他敲」；那一屏没有许诺下一屏。"
+}

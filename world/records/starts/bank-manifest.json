@@ -1,0 +1,52 @@
+{
+  "seed": 1,
+  "actions": [
+    {
+      "choice": "go:loc:liudu_shallow"
+    },
+    {
+      "choice": "open:loc:liudu_shallow"
+    },
+    {
+      "choice": "sound_the_ford"
+    },
+    {
+      "choice": "wade",
+      "outcome": "success"
+    },
+    {
+      "choice": "way_lake_east"
+    },
+    {
+      "choice": "go:loc:lake_stones"
+    },
+    {
+      "choice": "go:loc:lake_north"
+    },
+    {
+      "choice": "way_lake_west"
+    },
+    {
+      "choice": "way_bank_in"
+    },
+    {
+      "choice": "way_bank_reeds_path"
+    },
+    {
+      "choice": "way_bank_path_camp"
+    },
+    {
+      "choice": "open:loc:riverbank_camp"
+    },
+    {
+      "choice": "look_camp"
+    },
+    {
+      "choice": "pick_manifest"
+    }
+  ],
+  "author": "a3",
+  "name": "沿河旧营，捡起那页货单",
+  "why": "过程型：只证「捡起那页货单」这一屏（caravan_manifest 记下、背面那个「北」字读得到），不证收场。",
+  "expect": "玩家站在沿河·旧营，knows caravan_manifest。"
+}

@@ -1,0 +1,52 @@
+{
+  "seed": 1,
+  "actions": [
+    {
+      "choice": "go:loc:liudu_shallow"
+    },
+    {
+      "choice": "open:loc:liudu_shallow"
+    },
+    {
+      "choice": "sound_the_ford"
+    },
+    {
+      "choice": "wade",
+      "actualOutcome": "partial"
+    },
+    {
+      "choice": "go:loc:road_north"
+    },
+    {
+      "choice": "go:loc:caravan_camp"
+    },
+    {
+      "choice": "go:loc:stone_bridge"
+    },
+    {
+      "choice": "go:loc:silver_gate"
+    },
+    {
+      "choice": "go:loc:market_west"
+    },
+    {
+      "choice": "go:loc:market_butcher"
+    },
+    {
+      "choice": "go:loc:market_west"
+    },
+    {
+      "choice": "open:char:lu"
+    },
+    {
+      "choice": "ask_greta"
+    },
+    {
+      "choice": "back"
+    }
+  ],
+  "author": "a7",
+  "name": "市集：收了定钱的屠户",
+  "why": "肉铺只剩一头猪，罗普讲好三枚来拉；布摊的卢婶把这事说给玩家听，玩家还可以去肉铺自己问，或者先去东头问价。",
+  "expect": "玩家在银冠城·市集西头，知道格蕾塔收了定钱、要往南边去，身上两枚铜板。"
+}

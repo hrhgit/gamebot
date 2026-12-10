@@ -1,0 +1,2124 @@
+{
+  "owner": "a4",
+  "places": [
+    {
+      "id": "loc:salt_shop",
+      "name": "银冠城·南仓盐行",
+      "area": "银冠城·盐行",
+      "menu": "menu:salt_shop",
+      "block": "loc:salt_shop",
+      "openLabel": "看看这间铺子"
+    }
+  ],
+  "ways": [
+    {
+      "from": "loc:south_alley",
+      "to": "loc:salt_shop",
+      "dir": "in",
+      "how": "walk",
+      "length": 1,
+      "label": "推开盐行的半扇门",
+      "shown_when": {
+        "or": [
+          {
+            "fact": "salt_weighed"
+          },
+          {
+            "fact": "salt_sold_quietly"
+          }
+        ]
+      },
+      "text": "门只开了一半，你得侧着身子进去。铺子里比外头暖，一股干盐和旧麻袋的味道。柜台是整块木板搭的，台面上压着一杆小秤，秤盘擦得很亮。柜台后头是三个敞口的大木箱，靠墙一溜麻袋，袋上拿炭写着分量。地上扫得干净，只留着一层薄盐，踩上去沙沙响。"
+    },
+    {
+      "from": "loc:salt_shop",
+      "to": "loc:south_alley",
+      "dir": "out",
+      "how": "walk",
+      "length": 1,
+      "label": "出门，回街上",
+      "text": "你侧身出门。街上还在下雨，石阶上坐着的那个人把蓑衣往上提了提，给你让出一小块干处。"
+    }
+  ],
+  "entities": [
+    {
+      "id": "char:qian_si",
+      "name": "盐行掌柜 钱四",
+      "at": "loc:salt_shop",
+      "menu": "menu:qian_si",
+      "block": "char:qian_si",
+      "shown_when": {
+        "or": [
+          {
+            "fact": "salt_weighed"
+          },
+          {
+            "fact": "salt_sold_quietly"
+          }
+        ]
+      },
+      "openLabel": "和掌柜的钱四说话"
+    },
+    {
+      "id": "item:shop_scale",
+      "name": "柜台上的小秤",
+      "at": "loc:salt_shop",
+      "menu": "menu:shop_scale",
+      "block": "loc:salt_shop",
+      "openLabel": "看柜台上那杆小秤"
+    }
+  ],
+  "menus": [
+    {
+      "id": "menu:salt_shop",
+      "block": "loc:salt_shop",
+      "options": [
+        {
+          "id": "look_shop_inside",
+          "label": "看这间铺子",
+          "shown_when": {
+            "not": {
+              "knows": "salt_shop_seen",
+              "kind": "thing"
+            }
+          },
+          "changes": [
+            {
+              "learn": "salt_shop_seen",
+              "kind": "thing"
+            }
+          ],
+          "text": "三个木箱，靠门那个满着，中间那个只剩个底，最里头那个套着木盖。柜台上除了小秤，还压着一本薄账，账页边上卷起来，看得出常翻。墙上钉一排小木牌，写的是各家铺子的名字：腌菜、饭铺、药市、车马店——每块牌子底下画着横线，有的一道，有的两道，有的只画半道。"
+        },
+        {
+          "id": "wait_for_the_clerk",
+          "label": "在铺子里等他来",
+          "shown_when": {
+            "and": [
+              {
+                "fact": "price_note_held"
+              },
+              {
+                "not": {
+                  "fact": "note_delivered"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "now": "clerk_at_the_shop"
+            },
+            {
+              "move": "char:cang_li",
+              "to": "loc:salt_shop"
+            }
+          ],
+          "text": "你在柜台边站着。门外有脚步声，很轻，走到门口停了一下才推门。仓吏老陈侧身进来，身上是那件青袍，袖子比上次更湿。「钱掌柜。」他说。钱四没抬头，先把手里的秤盘扶正，「来了。」"
+        },
+        {
+          "id": "listen_the_two",
+          "label": "听他们两个对账",
+          "shown_when": {
+            "and": [
+              {
+                "fact": "note_delivered"
+              },
+              {
+                "not": {
+                  "fact": "two_men_talked"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "now": "two_men_talked"
+            },
+            {
+              "learn": "two_men_talk",
+              "kind": "thing"
+            }
+          ],
+          "text": "「七袋。」老陈说，「湿的七袋，折一半，仓里记的是三十三袋半。」\n「我这儿记三十三袋半。」钱四把那张纸推过去，「可我卖给街坊，一包是三枚，不能按折过的算。你要是有话说，现在说。」\n老陈看了那张纸，看了很久，才把它折起来，放进袖子里。「我没话说。」他说，「我只有一句话：账我来记，秤我来称；你卖多少，我不管。到了年底，别让我替你答。」\n钱四点点头，把秤盘又扶正了一次。「年底我替你答。」\n两个人都不说话了。外头的雨落在门板上，一直落。"
+        },
+        {
+          "id": "night_shop",
+          "label": "夜里在铺子里站一会儿",
+          "shown_when": {
+            "and": [
+              {
+                "fact": "south_night"
+              },
+              {
+                "not": {
+                  "knows": "shop_night",
+                  "kind": "thing"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "learn": "shop_night",
+              "kind": "thing"
+            }
+          ],
+          "text": "柜台上一盏油灯，灯芯剪得很短。掌柜的坐在灯下算账，算盘没拨，是用手指数。墙上的木牌在灯下只剩一道一道线。街上那一线灯光从门缝里照进来，落在门槛内侧。他忽然说：「夜里没人买东西。可账只能夜里算——白天每来一个人，我就得停一次。」"
+        },
+        {
+          "id": "open_the_box",
+          "label": "趁他低头写账，去挪那个木盖",
+          "shown_when": {
+            "and": [
+              {
+                "fact": "third_box_known"
+              },
+              {
+                "not": {
+                  "or": [
+                    {
+                      "fact": "opened_the_box"
+                    },
+                    {
+                      "fact": "qian_caught_you"
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          "check": {
+            "attribute": "agility",
+            "difficulty": 8
+          },
+          "outcomes": {
+            "success": {
+              "label": "挪开了",
+              "changes": [
+                {
+                  "now": "opened_the_box"
+                },
+                {
+                  "learn": "ledger_full_seen",
+                  "kind": "thing"
+                }
+              ],
+              "text": "木盖比看着轻。里头一共四册，最上头那册压着一根布条。你翻到「赊」那一页——那一栏底下还有一行极小的字，写着「北门·四斤」，字迹和别的不是一个人的。你听见笔在纸上停了一下，赶紧把木盖压回去。他抬头看你时，你已经退回柜台这一边；他看了你一会儿，什么也没说。"
+            },
+            "partial": {
+              "label": "手刚搭上去",
+              "changes": [
+                {
+                  "now": "qian_caught_you"
+                },
+                {
+                  "now": "qian_offered_a_page"
+                }
+              ],
+              "text": "木盖刚抬起一条缝，他的手就按在上头了，很稳，一点没使力。「这本不给人看。」他把木盖按回去，压平，才抬起眼看你，「你要看一页，可以问我。你不问，我就不给了。」他把账本收进柜台底下，再没拿出来。"
+            },
+            "failure": {
+              "label": "被他叫住",
+              "changes": [
+                {
+                  "now": "qian_caught_you"
+                }
+              ],
+              "text": "「手。」他没回头，只说了这一个字。你的手停在木盖上。他把笔搁下，慢慢转过身，看了你一会儿，才把木盖上的灰抹平。「我这行做了十九年。箱子被人挪开过三次。」他把账本收进柜台底下，「前两次我都当没看见。这一次我不当。」"
+            }
+          }
+        },
+        {
+          "id": "look_the_plaques_after",
+          "label": "看墙上那排小木牌",
+          "shown_when": {
+            "and": [
+              {
+                "fact": "qian_answered_himself"
+              },
+              {
+                "not": {
+                  "knows": "plaques_after_seen",
+                  "kind": "thing"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "learn": "plaques_after_seen",
+              "kind": "thing"
+            }
+          ],
+          "text": "墙上少了一块。摘走的地方留着四个钉眼，钉眼周围的墙比别处白——那块牌子挂了很久。\n剩下的牌子照旧挂着，横线还是那些横线。没有人把它补上。"
+        },
+        {
+          "id": "a_neighbour_buys_salt",
+          "label": "看街坊来买盐",
+          "shown_when": {
+            "and": [
+              {
+                "fact": "salt_at_yard"
+              },
+              {
+                "not": {
+                  "fact": "neighbour_buy_seen"
+                }
+              }
+            ]
+          },
+          "text": "一个老婆子从门口进来，怀里抱着一只粗瓷碗，碗里垫着布。她把碗放在柜台上，从布底下摸出三枚铜板，一枚一枚摆开，摆得很齐。\n「半包。」她说。\n钱四把纸包拆开一半，倒进她的碗里，又用手指在秤盘上刮了一下，把刮下来的那点也拨进碗。「够数。」他说。\n老婆子没走，看着碗里的盐。「去年这一碗，是两枚半。」\n「去年仓里给得多。」钱四把秤盘扶正，「今年就这些。」\n她把碗端起来，掂了掂，没再说话。走到门口她回头：「我孙子问，盐为什么是咸的。」她说，「我说不上来。我只知道它装在袋子里，从外头来。」\n钱四没答。等门关上，他低头在账上记了一笔，笔尖在纸上停了一下。",
+          "changes": [
+            {
+              "now": "neighbour_buy_seen"
+            }
+          ]
+        },
+        {
+          "id": "look_at_the_salt_itself",
+          "label": "捏起一点盐看看",
+          "shown_when": {
+            "and": [
+              {
+                "not": {
+                  "knows": "salt_grain_seen",
+                  "kind": "thing"
+                }
+              },
+              {
+                "fact": "salt_at_yard"
+              }
+            ]
+          },
+          "text": "你从靠门那个敞开的箱子里捏起一小撮。盐粒不匀：粗的像碎石子，细的像面粉，中间还夹着几粒发乌的。\n「磨的。」钱四没抬头，「井里起出来的盐石，上磨磨细，过筛。筛子眼大眼小，出来就是两样。」\n他把算盘推了推，「粗的腌菜，细的搁汤里。你要是买回去腌东西，说一声，我给你粗的。」\n你把那撮盐放回箱里。指腹上留了一点白，捻一捻，不化。",
+          "changes": [
+            {
+              "learn": "salt_grain_seen",
+              "kind": "thing"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "menu:qian_si",
+      "block": "char:qian_si",
+      "options": [
+        {
+          "id": "qian_trade",
+          "label": "问买卖和盐价",
+          "menu": "menu:qian_trade",
+          "options": [
+            {
+              "id": "ask_price",
+              "label": "问他今年的盐价",
+              "shown_when": {
+                "not": {
+                  "fact": "qian_price_known"
+                }
+              },
+              "changes": [
+                {
+                  "now": "qian_price_known"
+                }
+              ],
+              "text": "「干的三枚一包，湿的一枚半。」他报得很快，像背过，「不是我要这个价——今年就这么一批。仓里称多少，我这儿就按多少往外走，一文不添。」他把账翻过一页，「你要是嫌贵，可以去问腌菜的那位，她去年也嫌贵，今年照买。」"
+            },
+            {
+              "id": "ask_half_bag",
+              "label": "问他年底那半袋盐",
+              "shown_when": {
+                "and": [
+                  {
+                    "fact": "note_delivered"
+                  },
+                  {
+                    "not": {
+                      "fact": "half_bag_known"
+                    }
+                  }
+                ]
+              },
+              "changes": [
+                {
+                  "now": "half_bag_known"
+                }
+              ],
+              "text": "「半袋。」他没有装傻，把账翻到最后一页，「湿的折一半，账面上就少半袋。他报湿的，仓里不认；他报路上洒的，驿上要查。」他把笔搁下，「他没有第三条路。除非有人替他挨那半句。」"
+            },
+            {
+              "id": "watch_half_bag_sale",
+              "label": "站在柜台边看有人来买盐",
+              "shown_when": {
+                "and": [
+                  {
+                    "fact": "salt_weighed"
+                  },
+                  {
+                    "not": {
+                      "fact": "half_bag_sale_seen"
+                    }
+                  }
+                ]
+              },
+              "changes": [
+                {
+                  "now": "half_bag_sale_seen"
+                }
+              ],
+              "text": "进来一个挑担的，担子搁在门外。他把手在裤子上擦了两下，从怀里掏出几枚铜板，一枚一枚在柜台上排开。\n「半包。」他说。\n钱四看了一眼那排铜板，没数，从秤盘底下抽出纸包。「两文。」挑担的把手按在铜板上，没有推。「差一文。」\n「差一文。」钱四说，把纸包推过去，「记着。」"
+            },
+            {
+              "id": "pay_porter_debt",
+              "label": "替挑担的把那一文补上",
+              "shown_when": {
+                "and": [
+                  {
+                    "fact": "half_bag_sale_seen"
+                  },
+                  {
+                    "not": {
+                      "fact": "porter_tab_paid"
+                    }
+                  }
+                ]
+              },
+              "needs": {
+                "compare": "coins",
+                "of": "player",
+                "op": ">=",
+                "to": 1
+              },
+              "reason": "你摸了摸怀里，一文也没有。",
+              "changes": [
+                {
+                  "now": "porter_tab_paid"
+                },
+                {
+                  "add": "coins",
+                  "of": "player",
+                  "by": -1
+                }
+              ],
+              "text": "你把一文放在柜台上，往那排铜板边上推了推。\n钱四看了一眼，没有拿，先问：「你知道他是谁？」\n「不知道。」\n「我也不知道。」他把那一文拨到账本底下，翻开账，在挑担的那一行后头点了一下，「这就平了。」"
+            },
+            {
+              "id": "ask_qian_public_scale",
+              "label": "问他仓门口那台秤",
+              "shown_when": {
+                "and": [
+                  {
+                    "knows": "capital_scale",
+                    "kind": "thing"
+                  },
+                  {
+                    "not": {
+                      "fact": "qian_public_scale_told"
+                    }
+                  }
+                ]
+              },
+              "changes": [
+                {
+                  "now": "qian_public_scale_told"
+                }
+              ],
+              "text": "「那台秤。」他把小秤的秤盘扶正，「称的是公家的数。我这台称的是我的数。」\n他看了你一眼，「两台秤差多少，就是这条街上一年到头的亏。差得越多，我这儿越不敢开门。」"
+            },
+            {
+              "id": "ask_qian_price_after",
+              "label": "问他往后盐从哪儿进",
+              "shown_when": {
+                "and": [
+                  {
+                    "fact": "qian_plaque_told"
+                  },
+                  {
+                    "not": {
+                      "fact": "qian_price_told"
+                    }
+                  }
+                ]
+              },
+              "changes": [
+                {
+                  "now": "qian_price_told"
+                }
+              ],
+              "text": "「仓里不给我了。」他把秤盘扶正，「往后从官道上那些散车手里买。一斤贵两文，路远，还得看天。」\n他拿指头在柜台上点了点，「贵两文，我就得往街坊身上加两文。加两文，买半包的人就少一半。」\n他抬眼看你，「你说这铺子还开不开了？」"
+            },
+            {
+              "id": "ask_qian_tax",
+              "label": "问他按门收钱怎么算",
+              "shown_when": {
+                "and": [
+                  {
+                    "fact": "regent_sealed"
+                  },
+                  {
+                    "not": {
+                      "fact": "qian_tax_known"
+                    }
+                  }
+                ]
+              },
+              "changes": [
+                {
+                  "now": "qian_tax_known"
+                }
+              ],
+              "text": "「我这间前后都得算。」他往身后指了指，「上个月不算。这个月起，两头都算。」他把账翻开，又合上，「门口钉着一块板，一年的数写在上面。谁都能看。看完了也没用——门还是这两道。」"
+            }
+          ],
+          "shown_when": {
+            "or": [
+              {
+                "not": {
+                  "fact": "qian_price_known"
+                }
+              },
+              {
+                "and": [
+                  {
+                    "fact": "note_delivered"
+                  },
+                  {
+                    "not": {
+                      "fact": "half_bag_known"
+                    }
+                  }
+                ]
+              },
+              {
+                "and": [
+                  {
+                    "fact": "salt_weighed"
+                  },
+                  {
+                    "not": {
+                      "fact": "half_bag_sale_seen"
+                    }
+                  }
+                ]
+              },
+              {
+                "and": [
+                  {
+                    "fact": "half_bag_sale_seen"
+                  },
+                  {
+                    "not": {
+                      "fact": "porter_tab_paid"
+                    }
+                  }
+                ]
+              },
+              {
+                "and": [
+                  {
+                    "knows": "capital_scale",
+                    "kind": "thing"
+                  },
+                  {
+                    "not": {
+                      "fact": "qian_public_scale_told"
+                    }
+                  }
+                ]
+              },
+              {
+                "and": [
+                  {
+                    "fact": "qian_plaque_told"
+                  },
+                  {
+                    "not": {
+                      "fact": "qian_price_told"
+                    }
+                  }
+                ]
+              },
+              {
+                "and": [
+                  {
+                    "fact": "regent_sealed"
+                  },
+                  {
+                    "not": {
+                      "fact": "qian_tax_known"
+                    }
+                  }
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "id": "qian_ledger",
+          "label": "问他那本账",
+          "menu": "menu:qian_ledger",
+          "options": [
+            {
+              "id": "ask_ledger_page",
+              "label": "跟他说：我想看那一页",
+              "shown_when": {
+                "and": [
+                  {
+                    "fact": "third_box_known"
+                  },
+                  {
+                    "or": [
+                      {
+                        "fact": "paid_jiang_debt"
+                      },
+                      {
+                        "fact": "qian_gave_credit"
+                      },
+                      {
+                        "fact": "note_delivered"
+                      }
+                    ]
+                  },
+                  {
+                    "not": {
+                      "or": [
+                        {
+                          "fact": "qian_ledger_seen"
+                        },
+                        {
+                          "fact": "qian_caught_you"
+                        }
+                      ]
+                    }
+                  }
+                ]
+              },
+              "changes": [
+                {
+                  "now": "qian_ledger_seen"
+                },
+                {
+                  "learn": "ledger_page",
+                  "kind": "thing"
+                }
+              ],
+              "text": "他把木盖挪开，从最上头抽出一册，翻到中间某一页，把书脊压平，推给你。\n纸上是一排名字，每个名字后面一道横线、一个数：车马店，一道半；饭铺，两道；腌菜，一道（底下有炭笔划掉的一小截）；箍桶铺，半道；还有一栏没名字，只写着「赊」——三道。\n「三条赊的，都是今年春天。」他把账本合上，木盖压回去，压得很正——板子角上有一块补过的铁皮。"
+            },
+            {
+              "id": "ask_three_credits",
+              "label": "问他那三条没有名字的「赊」",
+              "shown_when": {
+                "and": [
+                  {
+                    "fact": "qian_ledger_seen"
+                  },
+                  {
+                    "not": {
+                      "fact": "three_credits_known"
+                    }
+                  }
+                ]
+              },
+              "changes": [
+                {
+                  "now": "three_credits_known"
+                }
+              ],
+              "text": "「头一条，一个挑担的。」他把账翻回那一页，手指在那行字上没有落下去，「春天，拿了半包盐，说下个月给。下个月他人没来，担子也没了。我不知道他是死了，还是走了。\n第二条，一个穿灰衣的女人，抱着孩子。她说她男人在营里，月底就回来。她没回来过。\n第三条……」他把手收回来，「第三条是我自己记的。那天来了个人，说没带钱，我就让他拿了。我没写名字。」他顿了顿，「为什么没写，我记不得了。这一条我每年年底都看一眼，看一眼，就算了。」"
+            },
+            {
+              "id": "ask_tong_account",
+              "label": "问他车马店那块木牌",
+              "shown_when": {
+                "and": [
+                  {
+                    "fact": "qian_price_known"
+                  },
+                  {
+                    "not": {
+                      "fact": "tong_line_asked"
+                    }
+                  }
+                ]
+              },
+              "changes": [
+                {
+                  "now": "tong_line_asked"
+                }
+              ],
+              "text": "他把写着「车马店」的那块牌子摘下来给你看：底下那道炭线只有别人的一半长。「她这个月没来拿。」他说，「不是没钱——她那个人，宁可自己少吃一口，盐不能断。她不来，是有别的事绊住了。」他把牌子挂回去，「你要是回院子里，替我问一句：今年还拿不拿。拿，我就先把盐称出来。」"
+            },
+            {
+              "id": "ask_qian_credit",
+              "label": "问他肯不肯先把盐赊给她",
+              "shown_when": {
+                "and": [
+                  {
+                    "fact": "tong_line_asked"
+                  },
+                  {
+                    "not": {
+                      "or": [
+                        {
+                          "fact": "tong_said_will"
+                        },
+                        {
+                          "fact": "tong_said_no"
+                        }
+                      ]
+                    }
+                  }
+                ]
+              },
+              "changes": [
+                {
+                  "now": "qian_will_credit"
+                }
+              ],
+              "text": "「赊。」他说得很干脆，「她欠过我一回，还了。这种人家，赊一次不算什么。」他把账翻到新的一页，笔尖悬着，「可她要是说不用——你也别劝。有些人不到万不得已，不肯欠人。」"
+            },
+            {
+              "id": "tell_qian_answer",
+              "label": "跟他说：她说今年照旧拿（下个月不一定）",
+              "shown_when": {
+                "and": [
+                  {
+                    "fact": "tong_said_will"
+                  },
+                  {
+                    "not": {
+                      "fact": "qian_gave_credit"
+                    }
+                  }
+                ]
+              },
+              "changes": [
+                {
+                  "now": "qian_gave_credit"
+                },
+                {
+                  "learn": "qian_credit_written",
+                  "kind": "thing"
+                }
+              ],
+              "text": "他没说话，先把秤盘扶正，再拿笔在账上写了一行，写得很慢。「照旧拿，下个月不一定。」他念了一遍，把笔搁下，「这样就够我写账了。她要是只说『拿』，我反倒不敢赊。」他从木箱里抓了一把盐，纸一包，「这一包你先带回去，算我请她的。别提钱。」"
+            },
+            {
+              "id": "tell_qian_no",
+              "label": "跟他说：她说今年少拿一半",
+              "shown_when": {
+                "and": [
+                  {
+                    "fact": "tong_said_no"
+                  },
+                  {
+                    "not": {
+                      "fact": "qian_no_credit"
+                    }
+                  }
+                ]
+              },
+              "changes": [
+                {
+                  "now": "qian_no_credit"
+                },
+                {
+                  "learn": "qian_no_written",
+                  "kind": "thing"
+                }
+              ],
+              "text": "他摘下那块牌子，拿炭把底下那道线又抹短了些。「少拿一半。」他重复了一遍，「今年到这儿为止。」他把牌子挂回去，正了正，「她要是这么说，就是还有底气。真到没法子的人，不会说『少拿』，会不说话。」"
+            },
+            {
+              "id": "offer_answer",
+              "label": "跟他说：到时候我替他答",
+              "shown_when": {
+                "and": [
+                  {
+                    "fact": "half_bag_known"
+                  },
+                  {
+                    "not": {
+                      "fact": "answer_offered"
+                    }
+                  }
+                ]
+              },
+              "changes": [
+                {
+                  "now": "answer_offered"
+                },
+                {
+                  "learn": "qian_remembers_you",
+                  "kind": "thing"
+                }
+              ],
+              "text": "「你别答。」他说得很快，快得不像他，「你答了，这事就变成你的事了。你没有铺子，没有牌子，可你有一张脸——他们记得住脸。」他把笔拿起来，又放下，「我这行做了十九年，见过替人答的半袋盐。答的那位，后来连盐都不吃了。」他看你一眼，声音低下去，「可我记着你刚才那句话。」"
+            },
+            {
+              "id": "ask_qian_my_answer",
+              "label": "问他那天我说替他答",
+              "shown_when": {
+                "and": [
+                  {
+                    "knows": "qian_remembers_you",
+                    "kind": "thing"
+                  },
+                  {
+                    "not": {
+                      "fact": "qian_my_answer_told"
+                    }
+                  }
+                ]
+              },
+              "changes": [
+                {
+                  "now": "qian_my_answer_told"
+                }
+              ],
+              "text": "他没有抬头。「我记着。」\n「可这话你别再说第二遍。」他把秤盘扶正，「说第二遍，就有人当真了。当真了，你就得替他答——答了，你就成了这条街上的人。」\n他抬眼，「你现在还可以走。」"
+            },
+            {
+              "id": "ask_qian_ledger_open",
+              "label": "问他账本还收不收回箱子里",
+              "shown_when": {
+                "and": [
+                  {
+                    "knows": "ledger_page",
+                    "kind": "thing"
+                  },
+                  {
+                    "not": {
+                      "fact": "qian_ledger_open_told"
+                    }
+                  }
+                ]
+              },
+              "changes": [
+                {
+                  "now": "qian_ledger_open_told"
+                }
+              ],
+              "text": "他把账本往柜台中间推了推，没有收回木箱。\n「你翻过那一页了。」他说，「翻过的人，我不再往箱子里收。」\n他把秤盘压在账上，「收进去，是防没看过的人。看过的人，收不收都一样。」"
+            },
+            {
+              "id": "ask_qian_hear_us",
+              "label": "问他刚才跟仓吏那几句",
+              "shown_when": {
+                "and": [
+                  {
+                    "knows": "two_men_talk",
+                    "kind": "thing"
+                  },
+                  {
+                    "not": {
+                      "fact": "qian_hear_us_told"
+                    }
+                  }
+                ]
+              },
+              "changes": [
+                {
+                  "now": "qian_hear_us_told"
+                }
+              ],
+              "text": "他把秤盘扶正，才开口：「刚才的话，你听见了。」\n他把那张折过的纸从袖子里拿出来，摊平，压在账本底下，「三十三袋半是他记的，我卖的是三枚一包。这两笔永远对不上。」\n「到了年底，他替我答。」他把手按在账本上，「答完了，这一页就翻过去了。」"
+            }
+          ],
+          "shown_when": {
+            "or": [
+              {
+                "and": [
+                  {
+                    "fact": "third_box_known"
+                  },
+                  {
+                    "or": [
+                      {
+                        "fact": "paid_jiang_debt"
+                      },
+                      {
+                        "fact": "qian_gave_credit"
+                      },
+                      {
+                        "fact": "note_delivered"
+                      }
+                    ]
+                  },
+                  {
+                    "not": {
+                      "or": [
+                        {
+                          "fact": "qian_ledger_seen"
+                        },
+                        {
+                          "fact": "qian_caught_you"
+                        }
+                      ]
+                    }
+                  }
+                ]
+              },
+              {
+                "and": [
+                  {
+                    "fact": "qian_ledger_seen"
+                  },
+                  {
+                    "not": {
+                      "fact": "three_credits_known"
+                    }
+                  }
+                ]
+              },
+              {
+                "and": [
+                  {
+                    "fact": "qian_price_known"
+                  },
+                  {
+                    "not": {
+                      "fact": "tong_line_asked"
+                    }
+                  }
+                ]
+              },
+              {
+                "and": [
+                  {
+                    "fact": "tong_line_asked"
+                  },
+                  {
+                    "not": {
+                      "or": [
+                        {
+                          "fact": "tong_said_will"
+                        },
+                        {
+                          "fact": "tong_said_no"
+                        }
+                      ]
+                    }
+                  }
+                ]
+              },
+              {
+                "and": [
+                  {
+                    "fact": "tong_said_will"
+                  },
+                  {
+                    "not": {
+                      "fact": "qian_gave_credit"
+                    }
+                  }
+                ]
+              },
+              {
+                "and": [
+                  {
+                    "fact": "tong_said_no"
+                  },
+                  {
+                    "not": {
+                      "fact": "qian_no_credit"
+                    }
+                  }
+                ]
+              },
+              {
+                "and": [
+                  {
+                    "fact": "half_bag_known"
+                  },
+                  {
+                    "not": {
+                      "fact": "answer_offered"
+                    }
+                  }
+                ]
+              },
+              {
+                "and": [
+                  {
+                    "knows": "qian_remembers_you",
+                    "kind": "thing"
+                  },
+                  {
+                    "not": {
+                      "fact": "qian_my_answer_told"
+                    }
+                  }
+                ]
+              },
+              {
+                "and": [
+                  {
+                    "knows": "ledger_page",
+                    "kind": "thing"
+                  },
+                  {
+                    "not": {
+                      "fact": "qian_ledger_open_told"
+                    }
+                  }
+                ]
+              },
+              {
+                "and": [
+                  {
+                    "knows": "two_men_talk",
+                    "kind": "thing"
+                  },
+                  {
+                    "not": {
+                      "fact": "qian_hear_us_told"
+                    }
+                  }
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "id": "qian_boxes",
+          "label": "问那三个木箱",
+          "menu": "menu:qian_boxes",
+          "options": [
+            {
+              "id": "ask_third_box",
+              "label": "问他最里头那个套着木盖的木箱",
+              "shown_when": {
+                "not": {
+                  "fact": "third_box_known"
+                }
+              },
+              "changes": [
+                {
+                  "now": "third_box_known"
+                }
+              ],
+              "text": "「账。」他把手里的笔搁在账本上，「去年到今年，一季一册，都在里头。」他拍了拍那个套着木盖的箱子，把手在上头按了按，没再往下说。"
+            },
+            {
+              "id": "ask_about_caught",
+              "label": "问他箱子的事还算不算",
+              "shown_when": {
+                "and": [
+                  {
+                    "and": [
+                      {
+                        "fact": "qian_caught_you"
+                      },
+                      {
+                        "not": {
+                          "fact": "qian_forgave"
+                        }
+                      },
+                      {
+                        "not": {
+                          "fact": "note_delivered"
+                        }
+                      }
+                    ]
+                  },
+                  {
+                    "not": {
+                      "fact": "caught_talked"
+                    }
+                  }
+                ]
+              },
+              "changes": [
+                {
+                  "now": "caught_talked"
+                }
+              ],
+              "text": "「不算了。」他说得很平，「我没打算跟你翻旧账。可我这一回不给你看了——不是因为那一下，是因为我要是给了，下回别人挪开的时候，我就得想想给没给过你。」他低头写了两笔，又抬头，「你要的东西我照样卖。账，不外借。」"
+            },
+            {
+              "id": "ask_the_page_he_offered",
+              "label": "问他那句「可以问我」还算不算",
+              "shown_when": {
+                "and": [
+                  {
+                    "fact": "qian_offered_a_page"
+                  },
+                  {
+                    "fact": "caught_talked"
+                  },
+                  {
+                    "not": {
+                      "fact": "page_offer_taken"
+                    }
+                  }
+                ]
+              },
+              "text": "「你上一回说，要看一页可以问你。」\n他把笔搁下，想了一会儿，才开口：「我说过。」他把账本从柜台底下抽出来，没翻开，只把手按在上头，「问吧。一页。」\n他补了一句：「问完了，我就当这一页没给人看过。」",
+              "changes": [
+                {
+                  "now": "page_offer_taken"
+                }
+              ]
+            },
+            {
+              "id": "mend_caught",
+              "label": "问他：那箱子的事，过去了没有",
+              "shown_when": {
+                "and": [
+                  {
+                    "fact": "qian_caught_you"
+                  },
+                  {
+                    "fact": "note_delivered"
+                  },
+                  {
+                    "not": {
+                      "fact": "qian_forgave"
+                    }
+                  }
+                ]
+              },
+              "changes": [
+                {
+                  "now": "qian_forgave"
+                }
+              ],
+              "text": "他把那张价折子的回条从账本里抽出来，看了看，又夹回去。「过去了。」他说，「你把折子送到了，我把话收回来。」他把秤盘扶正一次，「箱子还是不给看。这一点不变。」他顿了顿，「你替我把话带到仓吏那儿的时候，你要是想说什么，就直说。我这人不爱猜。」"
+            },
+            {
+              "id": "ask_box_three_times",
+              "label": "问他那三次里另外两次是谁",
+              "shown_when": {
+                "and": [
+                  {
+                    "fact": "qian_caught_you"
+                  },
+                  {
+                    "not": {
+                      "fact": "three_times_known"
+                    }
+                  }
+                ]
+              },
+              "changes": [
+                {
+                  "now": "three_times_known"
+                }
+              ],
+              "text": "「头一回是饭铺的那位。」他把秤盘扶正一次，「她拿出去半包盐，第二天送回来，说恍了手。我数了，不缺。」\n「第二回……」他停了停，「第二回是我自己。有一年年底账对不上，差了三枚。我自己翻了一夜，把每一页重算一遍，翻到天亮。」他把手按在柜台上，「第二天照常开门。谁也没问。」"
+            }
+          ],
+          "shown_when": {
+            "and": [
+              {
+                "or": [
+                  {
+                    "not": {
+                      "fact": "third_box_known"
+                    }
+                  },
+                  {
+                    "and": [
+                      {
+                        "fact": "qian_caught_you"
+                      },
+                      {
+                        "not": {
+                          "fact": "qian_forgave"
+                        }
+                      },
+                      {
+                        "not": {
+                          "fact": "note_delivered"
+                        }
+                      }
+                    ]
+                  },
+                  {
+                    "and": [
+                      {
+                        "fact": "qian_caught_you"
+                      },
+                      {
+                        "fact": "note_delivered"
+                      },
+                      {
+                        "not": {
+                          "fact": "qian_forgave"
+                        }
+                      }
+                    ]
+                  },
+                  {
+                    "and": [
+                      {
+                        "fact": "qian_caught_you"
+                      },
+                      {
+                        "not": {
+                          "fact": "three_times_known"
+                        }
+                      }
+                    ]
+                  },
+                  {
+                    "and": [
+                      {
+                        "fact": "qian_offered_a_page"
+                      },
+                      {
+                        "fact": "caught_talked"
+                      },
+                      {
+                        "not": {
+                          "fact": "page_offer_taken"
+                        }
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "or": [
+                  {
+                    "not": {
+                      "fact": "third_box_known"
+                    }
+                  },
+                  {
+                    "and": [
+                      {
+                        "and": [
+                          {
+                            "fact": "qian_caught_you"
+                          },
+                          {
+                            "not": {
+                              "fact": "qian_forgave"
+                            }
+                          },
+                          {
+                            "not": {
+                              "fact": "note_delivered"
+                            }
+                          }
+                        ]
+                      },
+                      {
+                        "not": {
+                          "fact": "caught_talked"
+                        }
+                      }
+                    ]
+                  },
+                  {
+                    "and": [
+                      {
+                        "fact": "qian_caught_you"
+                      },
+                      {
+                        "fact": "note_delivered"
+                      },
+                      {
+                        "not": {
+                          "fact": "qian_forgave"
+                        }
+                      }
+                    ]
+                  },
+                  {
+                    "and": [
+                      {
+                        "fact": "qian_caught_you"
+                      },
+                      {
+                        "not": {
+                          "fact": "three_times_known"
+                        }
+                      }
+                    ]
+                  },
+                  {
+                    "and": [
+                      {
+                        "fact": "qian_offered_a_page"
+                      },
+                      {
+                        "fact": "caught_talked"
+                      },
+                      {
+                        "not": {
+                          "fact": "page_offer_taken"
+                        }
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "id": "qian_outside",
+          "label": "问别人的账",
+          "menu": "menu:qian_outside",
+          "options": [
+            {
+              "id": "ask_jiang_debt",
+              "label": "问他认不认得腌菜的蒋嫂",
+              "shown_when": {
+                "and": [
+                  {
+                    "fact": "qian_price_known"
+                  },
+                  {
+                    "not": {
+                      "or": [
+                        {
+                          "fact": "paid_jiang_debt"
+                        },
+                        {
+                          "fact": "jiang_debt_told"
+                        }
+                      ]
+                    }
+                  }
+                ]
+              },
+              "changes": [
+                {
+                  "now": "jiang_debt_told"
+                }
+              ],
+              "text": "「认得。她去年在我这儿拿过两包盐，欠两枚。」他把秤盘又扶正了一次，「我没催。催了她就不来了——不来了，今年这一批她也买不着。」他抬眼看你，「你是替她来的？」"
+            },
+            {
+              "id": "pay_jiang_debt",
+              "label": "替蒋嫂把去年那两枚还了（两枚铜板）",
+              "shown_when": {
+                "and": [
+                  {
+                    "fact": "jiang_debt_told"
+                  },
+                  {
+                    "not": {
+                      "fact": "paid_jiang_debt"
+                    }
+                  }
+                ]
+              },
+              "needs": {
+                "compare": "coins",
+                "of": "player",
+                "op": ">=",
+                "to": 2
+              },
+              "reason": "替她还这笔要两枚铜板，你手上不够。",
+              "changes": [
+                {
+                  "add": "coins",
+                  "of": "player",
+                  "by": -2
+                },
+                {
+                  "now": "paid_jiang_debt"
+                }
+              ],
+              "text": "他接过铜板，没有马上收进抽屉，先在秤盘上放了放，像称什么。「去年的账，今年才有人还。」他把铜板推进抽屉，从墙上摘下写着「腌菜」的那块木牌，拿炭在底下添了一道，「这样她再来，我不提了。你也别提——提了她脸上挂不住。」"
+            },
+            {
+              "id": "ask_debt_after",
+              "label": "问他蒋嫂的账怎么样了",
+              "shown_when": {
+                "and": [
+                  {
+                    "fact": "paid_jiang_debt"
+                  },
+                  {
+                    "not": {
+                      "fact": "debt_after_told"
+                    }
+                  }
+                ]
+              },
+              "changes": [
+                {
+                  "now": "debt_after_told"
+                }
+              ],
+              "text": "「清了。」他指了指那块木牌，「牌子上的道我添了。她今年来买，我按三枚卖，跟别人一样。」他停了停，「其实那两枚我早当没了。有人还，我记着；没人还，我也记着——记法不一样。」"
+            },
+            {
+              "id": "ask_qian_north",
+              "label": "问他账上「北门·四斤」那行",
+              "shown_when": {
+                "and": [
+                  {
+                    "fact": "north_gate_delivery"
+                  },
+                  {
+                    "not": {
+                      "fact": "qian_north_asked"
+                    }
+                  }
+                ]
+              },
+              "changes": [
+                {
+                  "now": "qian_north_asked"
+                }
+              ],
+              "text": "他把账翻回那一页，手指在那行字上停了一下，没有落下去。\n「北门。」他说，「四斤。」\n「我记不清是谁拿的了。」他把手指收回来，「字不是我写的。」他把账合上，往柜台里头推了推。"
+            },
+            {
+              "id": "ask_qian_north_after",
+              "label": "问他「北门·四斤」那行怎么没了",
+              "shown_when": {
+                "and": [
+                  {
+                    "or": [
+                      {
+                        "fact": "north_reported"
+                      },
+                      {
+                        "fact": "ge_liu_dismissed"
+                      }
+                    ]
+                  },
+                  {
+                    "not": {
+                      "fact": "qian_north_after"
+                    }
+                  }
+                ]
+              },
+              "changes": [
+                {
+                  "now": "qian_north_after"
+                }
+              ],
+              "text": "他翻开账本，翻到「赊」那一栏，把纸往你这边推了推。那行极小的字被人拿墨涂过，涂得很仔细，涂完还在上头压了一道横线。\n「抹了。」他说，「不是我抹的。」他把账收回去，「我这本子上，第一次有不是我自己写的字，也第一次有不是我自己抹的字。」"
+            }
+          ],
+          "shown_when": {
+            "and": [
+              {
+                "or": [
+                  {
+                    "and": [
+                      {
+                        "fact": "qian_price_known"
+                      },
+                      {
+                        "not": {
+                          "or": [
+                            {
+                              "fact": "paid_jiang_debt"
+                            },
+                            {
+                              "fact": "jiang_debt_told"
+                            }
+                          ]
+                        }
+                      }
+                    ]
+                  },
+                  {
+                    "and": [
+                      {
+                        "fact": "jiang_debt_told"
+                      },
+                      {
+                        "not": {
+                          "fact": "paid_jiang_debt"
+                        }
+                      }
+                    ]
+                  },
+                  {
+                    "and": [
+                      {
+                        "fact": "paid_jiang_debt"
+                      },
+                      {
+                        "not": {
+                          "fact": "debt_after_told"
+                        }
+                      }
+                    ]
+                  },
+                  {
+                    "fact": "north_gate_delivery"
+                  },
+                  {
+                    "or": [
+                      {
+                        "fact": "north_reported"
+                      },
+                      {
+                        "fact": "ge_liu_dismissed"
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "or": [
+                  {
+                    "and": [
+                      {
+                        "fact": "qian_price_known"
+                      },
+                      {
+                        "not": {
+                          "or": [
+                            {
+                              "fact": "paid_jiang_debt"
+                            },
+                            {
+                              "fact": "jiang_debt_told"
+                            }
+                          ]
+                        }
+                      }
+                    ]
+                  },
+                  {
+                    "and": [
+                      {
+                        "fact": "jiang_debt_told"
+                      },
+                      {
+                        "not": {
+                          "fact": "paid_jiang_debt"
+                        }
+                      }
+                    ]
+                  },
+                  {
+                    "and": [
+                      {
+                        "fact": "paid_jiang_debt"
+                      },
+                      {
+                        "not": {
+                          "fact": "debt_after_told"
+                        }
+                      }
+                    ]
+                  },
+                  {
+                    "and": [
+                      {
+                        "fact": "north_gate_delivery"
+                      },
+                      {
+                        "not": {
+                          "fact": "qian_north_asked"
+                        }
+                      }
+                    ]
+                  },
+                  {
+                    "and": [
+                      {
+                        "or": [
+                          {
+                            "fact": "north_reported"
+                          },
+                          {
+                            "fact": "ge_liu_dismissed"
+                          }
+                        ]
+                      },
+                      {
+                        "not": {
+                          "fact": "qian_north_after"
+                        }
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "id": "qian_self",
+          "label": "问他的来历和这间铺子",
+          "menu": "menu:qian_self",
+          "options": [
+            {
+              "id": "look_qian",
+              "label": "打量他",
+              "shown_when": {
+                "not": {
+                  "knows": "appearance:char:qian_si",
+                  "kind": "thing"
+                }
+              },
+              "changes": [
+                {
+                  "learn": "appearance:char:qian_si",
+                  "kind": "thing"
+                }
+              ],
+              "text": "三十五六，瘦，穿一件洗得发灰的长衫，袖口拿线扎过。说话前先把秤盘扶正，像怕它自己动。他的手指很干，指甲修得平，掌心却没有一点盐渍——那是只摸账、不搬袋子的手。"
+            },
+            {
+              "id": "ask_why_open",
+              "label": "问他这铺子为什么关了这么久",
+              "shown_when": {
+                "not": {
+                  "fact": "qian_why_open"
+                }
+              },
+              "changes": [
+                {
+                  "now": "qian_why_open"
+                }
+              ],
+              "text": "「没盐，开门做什么。」他把账合上，「关了四十多天，锁都换了两回。街上的人天天从门口过，谁都知道里头是空的。」他忽然笑了一下，「我这一个月最常干的事，是把门缝里的纸抽出来，看看是不是仓里的信。」"
+            },
+            {
+              "id": "chat_qian",
+              "label": "闲聊：墙上那排小木牌",
+              "shown_when": {
+                "not": {
+                  "knows": "qian_boards",
+                  "kind": "thing"
+                }
+              },
+              "changes": [
+                {
+                  "learn": "qian_boards",
+                  "kind": "thing"
+                }
+              ],
+              "text": "「一牌一家。」他说，「谁家一年拿多少，我拿炭划一道。划短了，是拿得少；划没了，是不来了。」他指了指车马店那块，「那块最长。佟嫂那个人，宁可自己少吃一口，盐不能断。」"
+            },
+            {
+              "id": "ask_backdoor",
+              "label": "问他铺子有没有后门",
+              "shown_when": {
+                "not": {
+                  "knows": "street_backdoors",
+                  "kind": "thing"
+                }
+              },
+              "changes": [
+                {
+                  "learn": "street_backdoors",
+                  "kind": "thing"
+                }
+              ],
+              "text": "「有。」他往身后指了指，「东头绕过去，箍桶铺墙角那条巷子。盐行、饭铺、我这儿，后门都开在那儿。」他把秤盘扶正了一次，「你要是搬东西不想让人看见，就走那儿。街上的人只看得见正门。」"
+            },
+            {
+              "id": "ask_take_note",
+              "label": "问他有没有要带给仓吏的东西",
+              "shown_when": {
+                "and": [
+                  {
+                    "fact": "qian_price_known"
+                  },
+                  {
+                    "not": {
+                      "or": [
+                        {
+                          "fact": "price_note_held"
+                        },
+                        {
+                          "fact": "note_delivered"
+                        }
+                      ]
+                    }
+                  }
+                ]
+              },
+              "changes": [
+                {
+                  "now": "price_note_held"
+                }
+              ],
+              "text": "他从账本底下抽出一张折好的纸，纸上是这一季的价：干的、湿的、折几成，一行一行。「给他。」他说，「他记他的重量，我记我的价，两边对不上，年底就要吵。与其年底吵，不如现在给他一张纸。」他把纸推过来，「他一天来一趟。你要是不急，在我这儿等他一刻。」"
+            },
+            {
+              "id": "ask_qian_year_end",
+              "label": "问他年底那一页翻过去了没有",
+              "shown_when": {
+                "and": [
+                  {
+                    "fact": "sealed_bay_opened"
+                  },
+                  {
+                    "not": {
+                      "or": [
+                        {
+                          "fact": "qian_answered_himself"
+                        },
+                        {
+                          "fact": "qian_answered_by_you"
+                        }
+                      ]
+                    }
+                  }
+                ]
+              },
+              "changes": [
+                {
+                  "now": "qian_year_end_told"
+                }
+              ],
+              "text": "他把账本翻开，翻到那两页中间，拿手指点着。「仓里重算了。横木上那一格开了。」\n「三十三袋半在这儿，三枚一包在那儿。他们要一个数。」他把手收回去，「年底提前到了。」\n他抬眼看你，「这一回，我自己答，还是你替我答？」"
+            },
+            {
+              "id": "qian_answers_himself",
+              "label": "跟他说：你自己去答",
+              "shown_when": {
+                "and": [
+                  {
+                    "fact": "qian_year_end_told"
+                  },
+                  {
+                    "not": {
+                      "or": [
+                        {
+                          "fact": "qian_answered_himself"
+                        },
+                        {
+                          "fact": "qian_answered_by_you"
+                        }
+                      ]
+                    }
+                  }
+                ]
+              },
+              "changes": [
+                {
+                  "now": "qian_answered_himself"
+                }
+              ],
+              "text": "他点点头，把账本夹在腋下，出了门。\n过了两刻钟他才回来，账本上的角湿了一点。他没说仓里怎么说的，先倒了一碗水喝，喝完才开口：「答完了。罚了半年的损耗，牌子摘一块。」\n他把账本放回柜台上，没有收进箱子，「十九年，头一回是自己答的。」"
+            },
+            {
+              "id": "qian_answers_by_you",
+              "label": "跟他说：这一回我替你答",
+              "shown_when": {
+                "and": [
+                  {
+                    "fact": "qian_year_end_told"
+                  },
+                  {
+                    "not": {
+                      "or": [
+                        {
+                          "fact": "qian_answered_himself"
+                        },
+                        {
+                          "fact": "qian_answered_by_you"
+                        }
+                      ]
+                    }
+                  }
+                ]
+              },
+              "changes": [
+                {
+                  "now": "qian_answered_by_you"
+                }
+              ],
+              "text": "他没有拦。他把账本推到你面前，又推回来一半，最后还是推回来。\n仓里那一间屋里，老陈把两页摊开，问你：「这三十三袋半，和三枚一包，怎么对？」你说了一个数。他没驳，只把笔搁下，看了钱四一眼。\n回来以后钱四不说话。过了很久才说：「答完了。」他把账本收进箱子，收得很慢，「下一回，就没有下一回了。」"
+            },
+            {
+              "id": "ask_qian_which_plaque",
+              "label": "问他摘的是哪一块牌子",
+              "shown_when": {
+                "and": [
+                  {
+                    "fact": "qian_answered_himself"
+                  },
+                  {
+                    "not": {
+                      "fact": "qian_plaque_told"
+                    }
+                  }
+                ]
+              },
+              "changes": [
+                {
+                  "now": "qian_plaque_told"
+                }
+              ],
+              "text": "他没有抬头，拿手指在柜台上点了点，点的是墙的方向。\n「我这一块。」\n「仓里说，盐行的牌子今年不挂了。」他把秤盘扶正，「铺子还开。牌子不挂，来的人还是那些人——可他们买盐的时候，就不必看牌子了。」\n他抬眼看你，「你知道最怪的是什么？摘了以后，我反倒睡得着。」"
+            },
+            {
+              "id": "ask_qian_clerk_came",
+              "label": "问他：仓吏那天上门，你心里怎么想",
+              "shown_when": {
+                "and": [
+                  {
+                    "fact": "clerk_at_the_shop"
+                  },
+                  {
+                    "not": {
+                      "fact": "qian_clerk_told"
+                    }
+                  }
+                ]
+              },
+              "changes": [
+                {
+                  "now": "qian_clerk_told"
+                }
+              ],
+              "text": "「他站在门口，没进来。」钱四把算盘往边上推了推，「我就知道他是来问那一行的。我把账翻到那一页，等着他自己开口。」他停了停，「他没开口，喝了一碗水就走了。走的时候替我把门带上了——带得很轻。」"
+            },
+            {
+              "id": "look_qian_again_early",
+              "label": "再看他一会儿",
+              "shown_when": {
+                "not": {
+                  "fact": "salt_weighed"
+                }
+              },
+              "text": "他把秤盘扶正，扶完又用指头在盘沿上弹了一下，听那一声。柜台上的账本开着，风吹过来，页角翻了一下，他伸手按住——按得很轻，像怕压坏了什么。",
+              "changes": []
+            },
+            {
+              "id": "look_qian_again_weighted",
+              "label": "再看他一会儿",
+              "shown_when": {
+                "fact": "salt_weighed"
+              },
+              "text": "账本合上了，他没再扶秤盘。柜台上的小秤还在原位，秤杆上落了一层薄灰——今天没人来称。他坐着，手指在柜面上敲，敲得很轻，敲一下就停。",
+              "changes": []
+            }
+          ],
+          "shown_when": {
+            "and": [
+              {
+                "or": [
+                  {
+                    "not": {
+                      "knows": "appearance:char:qian_si",
+                      "kind": "thing"
+                    }
+                  },
+                  {
+                    "not": {
+                      "fact": "qian_why_open"
+                    }
+                  },
+                  {
+                    "not": {
+                      "knows": "qian_boards",
+                      "kind": "thing"
+                    }
+                  },
+                  {
+                    "not": {
+                      "knows": "street_backdoors",
+                      "kind": "thing"
+                    }
+                  },
+                  {
+                    "and": [
+                      {
+                        "fact": "qian_price_known"
+                      },
+                      {
+                        "not": {
+                          "or": [
+                            {
+                              "fact": "price_note_held"
+                            },
+                            {
+                              "fact": "note_delivered"
+                            }
+                          ]
+                        }
+                      }
+                    ]
+                  },
+                  {
+                    "and": [
+                      {
+                        "fact": "sealed_bay_opened"
+                      },
+                      {
+                        "not": {
+                          "or": [
+                            {
+                              "fact": "qian_answered_himself"
+                            },
+                            {
+                              "fact": "qian_answered_by_you"
+                            }
+                          ]
+                        }
+                      }
+                    ]
+                  },
+                  {
+                    "and": [
+                      {
+                        "fact": "qian_year_end_told"
+                      },
+                      {
+                        "not": {
+                          "or": [
+                            {
+                              "fact": "qian_answered_himself"
+                            },
+                            {
+                              "fact": "qian_answered_by_you"
+                            }
+                          ]
+                        }
+                      }
+                    ]
+                  },
+                  {
+                    "and": [
+                      {
+                        "fact": "qian_answered_himself"
+                      },
+                      {
+                        "not": {
+                          "fact": "qian_plaque_told"
+                        }
+                      }
+                    ]
+                  },
+                  {
+                    "not": {
+                      "fact": "salt_weighed"
+                    }
+                  },
+                  {
+                    "fact": "salt_weighed"
+                  }
+                ]
+              },
+              {
+                "or": [
+                  {
+                    "not": {
+                      "knows": "appearance:char:qian_si",
+                      "kind": "thing"
+                    }
+                  },
+                  {
+                    "not": {
+                      "fact": "qian_why_open"
+                    }
+                  },
+                  {
+                    "not": {
+                      "knows": "qian_boards",
+                      "kind": "thing"
+                    }
+                  },
+                  {
+                    "not": {
+                      "knows": "street_backdoors",
+                      "kind": "thing"
+                    }
+                  },
+                  {
+                    "and": [
+                      {
+                        "fact": "qian_price_known"
+                      },
+                      {
+                        "not": {
+                          "or": [
+                            {
+                              "fact": "price_note_held"
+                            },
+                            {
+                              "fact": "note_delivered"
+                            }
+                          ]
+                        }
+                      }
+                    ]
+                  },
+                  {
+                    "and": [
+                      {
+                        "fact": "sealed_bay_opened"
+                      },
+                      {
+                        "not": {
+                          "or": [
+                            {
+                              "fact": "qian_answered_himself"
+                            },
+                            {
+                              "fact": "qian_answered_by_you"
+                            }
+                          ]
+                        }
+                      }
+                    ]
+                  },
+                  {
+                    "and": [
+                      {
+                        "fact": "qian_year_end_told"
+                      },
+                      {
+                        "not": {
+                          "or": [
+                            {
+                              "fact": "qian_answered_himself"
+                            },
+                            {
+                              "fact": "qian_answered_by_you"
+                            }
+                          ]
+                        }
+                      }
+                    ]
+                  },
+                  {
+                    "and": [
+                      {
+                        "fact": "qian_answered_himself"
+                      },
+                      {
+                        "not": {
+                          "fact": "qian_plaque_told"
+                        }
+                      }
+                    ]
+                  },
+                  {
+                    "and": [
+                      {
+                        "fact": "clerk_at_the_shop"
+                      },
+                      {
+                        "not": {
+                          "fact": "qian_clerk_told"
+                        }
+                      }
+                    ]
+                  },
+                  {
+                    "not": {
+                      "fact": "salt_weighed"
+                    }
+                  },
+                  {
+                    "fact": "salt_weighed"
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "menu:shop_scale",
+      "block": "loc:salt_shop",
+      "options": [
+        {
+          "id": "look_shop_scale",
+          "label": "看柜台上那杆小秤",
+          "shown_when": {
+            "not": {
+              "knows": "shop_scale_seen",
+              "kind": "thing"
+            }
+          },
+          "changes": [
+            {
+              "learn": "shop_scale_seen",
+              "kind": "thing"
+            }
+          ],
+          "text": "秤很小，一尺来长，秤砣是铜的，磨得发亮。秤盘边上有一道旧刻痕，是拿刀尖划的。秤杆上的星子点得密——这种秤不是给麻袋用的，是给一包一包称的。"
+        },
+        {
+          "id": "ask_scale_marks",
+          "label": "问那道刻痕是怎么来的",
+          "shown_when": {
+            "and": [
+              {
+                "knows": "appearance:char:qian_si",
+                "kind": "thing"
+              },
+              {
+                "not": {
+                  "fact": "scale_mark_told"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "now": "scale_mark_told"
+            }
+          ],
+          "text": "「前年我自己划的。」他说，「有一家拿盐掺了沙，我称出来，当着人把秤盘划了一道。划完就没再卖给他。」他拿起秤，掂了掂，「秤盘上有一道，秤杆上也该有一道——可我只划了秤盘。秤杆划了就不准了。」"
+        },
+        {
+          "id": "look_shop_scale_again_quiet",
+          "label": "再看看那杆小秤",
+          "shown_when": {
+            "and": [
+              {
+                "knows": "shop_scale_seen",
+                "kind": "thing"
+              },
+              {
+                "not": {
+                  "fact": "scale_mark_told"
+                }
+              }
+            ]
+          },
+          "text": "秤砣搁在盘沿上，铜面照出一小片柜台的影子。那道刻痕从盘边划到底，刀尖进得深，出来时浅了。秤杆上点星子的金漆掉了一粒，剩一个白点。",
+          "changes": []
+        },
+        {
+          "id": "look_shop_scale_again_told",
+          "label": "再看看那杆小秤",
+          "shown_when": {
+            "and": [
+              {
+                "knows": "shop_scale_seen",
+                "kind": "thing"
+              },
+              {
+                "fact": "scale_mark_told"
+              }
+            ]
+          },
+          "text": "那道刻痕你知道了来路，再看着就不一样——刀尖从盘边划进去那一下是拿定主意的，出来时手在抖。秤杆上他没划。秤还是那杆秤，只是你知道了它为什么有一道、而不是两道。",
+          "changes": []
+        }
+      ]
+    }
+  ],
+  "blocks": [
+    {
+      "id": "loc:salt_shop",
+      "kind": "place",
+      "owner": "a4",
+      "title": "南仓盐行：门开半扇的铺子"
+    },
+    {
+      "id": "char:qian_si",
+      "kind": "character",
+      "owner": "a4",
+      "title": "钱四：一牌一家，一道一账"
+    }
+  ]
+}

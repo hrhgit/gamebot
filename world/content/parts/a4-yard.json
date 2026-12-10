@@ -1,0 +1,726 @@
+{
+  "owner": "a4",
+  "places": [
+    {
+      "id": "loc:jiang_yard",
+      "name": "南仓·蒋嫂家的小院",
+      "area": "银冠城·南仓巷",
+      "menu": "menu:jiang_yard",
+      "block": "loc:jiang_yard",
+      "openLabel": "看看这个院子"
+    }
+  ],
+  "ways": [
+    {
+      "from": "loc:capital_inn",
+      "to": "loc:jiang_yard",
+      "dir": "in",
+      "how": "walk",
+      "length": 1,
+      "label": "往南走到巷子尽头（蒋嫂家的院子）",
+      "text": "巷子往南走到头，墙矮下去，露出一道用旧门板拼的院门。推开，里头是个很小的院子：两排木架贴着东墙，架子塌了一头，横杆斜着搭在地上；墙根一排陶缸，缸口拿石板压着，石板缝里塞着布。地上铺着一层碎瓦，踩上去响。靠北墙有个棚子，棚下堆着柴和一口空锅。"
+    },
+    {
+      "from": "loc:jiang_yard",
+      "to": "loc:capital_inn",
+      "dir": "out",
+      "how": "walk",
+      "length": 1,
+      "label": "出院门，回巷子",
+      "text": "你从院门出来，把门板掩上。巷子里的水还在淌，往北流回车马店那口水沟。"
+    }
+  ],
+  "entities": [
+    {
+      "id": "char:jiang_man",
+      "name": "蒋嫂的男人 老蒋",
+      "at": "loc:jiang_yard",
+      "menu": "menu:jiang_man",
+      "block": "char:jiang_man",
+      "openLabel": "和老蒋说话"
+    }
+  ],
+  "menus": [
+    {
+      "id": "menu:jiang_yard",
+      "block": "loc:jiang_yard",
+      "options": [
+        {
+          "id": "look_yard_jiang",
+          "label": "看这个小院",
+          "shown_when": {
+            "not": {
+              "knows": "jiang_yard_seen",
+              "kind": "thing"
+            }
+          },
+          "changes": [
+            {
+              "learn": "jiang_yard_seen",
+              "kind": "thing"
+            }
+          ],
+          "text": "两排架子里，靠南那一排还立着，横杆上还挂着几根去年的萝卜缨，晒得发黑。靠北那排塌了一头，塌下来的横杆压碎了底下两个陶缸，缸里是空的。院角有一口井，井台边上摆着一只缺口的瓢。\n屋里没人。院里只有他一个人——他女人在车马店的门口站着，等第一批盐。"
+        },
+        {
+          "id": "look_yard_pickled",
+          "label": "看那几口缸",
+          "shown_when": {
+            "and": [
+              {
+                "or": [
+                  {
+                    "fact": "salt_dumped"
+                  },
+                  {
+                    "fact": "salt_weighed"
+                  },
+                  {
+                    "fact": "salt_sold_quietly"
+                  }
+                ]
+              },
+              {
+                "not": {
+                  "knows": "jiang_yard_pickling",
+                  "kind": "thing"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "learn": "jiang_yard_pickling",
+              "kind": "thing"
+            }
+          ],
+          "text": "三口缸压着石板，石板边上渗出一圈暗红的水，顺着缸壁流到瓦上，招了几只小虫。掀开最靠里那口的一角，一股酸味冲上来，底下铺着萝卜，盐粒还没化尽，白花花地夹在萝卜片中间。"
+        },
+        {
+          "id": "look_yard_empty",
+          "label": "看那几口缸",
+          "shown_when": {
+            "and": [
+              {
+                "or": [
+                  {
+                    "fact": "salt_hauled_away"
+                  },
+                  {
+                    "fact": "salt_seized"
+                  }
+                ]
+              },
+              {
+                "not": {
+                  "knows": "jiang_yard_empty",
+                  "kind": "thing"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "learn": "jiang_yard_empty",
+              "kind": "thing"
+            }
+          ],
+          "text": "三口缸都是空的，缸底那一层水发了绿。石板靠在墙根，布条晾在架子上，硬得像一片树皮。北墙的棚子底下多了一张小板凳，凳面上有一圈没擦掉的盐印。"
+        },
+        {
+          "id": "night_yard",
+          "label": "在夜里的小院里站一会儿",
+          "shown_when": {
+            "and": [
+              {
+                "fact": "south_night"
+              },
+              {
+                "not": {
+                  "knows": "yard_night_seen",
+                  "kind": "thing"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "learn": "yard_night_seen",
+              "kind": "thing"
+            }
+          ],
+          "text": "院里没有灯。巷口那盏灯的光照进来一点，落在晒架的横杆上，横杆上的竹片一根一根排着，看不清哪根是新的。\n三口缸站在墙根，缸口的草垫被雨压塌了。屋里有人翻身，木板响了一下；接着又是雨声。"
+        }
+      ]
+    },
+    {
+      "id": "menu:jiang_man",
+      "block": "char:jiang_man",
+      "options": [
+        {
+          "id": "man_yard",
+          "label": "看这个小院",
+          "menu": "menu:man_yard",
+          "options": [
+            {
+              "id": "look_man",
+              "label": "打量他",
+              "shown_when": {
+                "not": {
+                  "knows": "appearance:char:jiang_man",
+                  "kind": "thing"
+                }
+              },
+              "changes": [
+                {
+                  "learn": "appearance:char:jiang_man",
+                  "kind": "thing"
+                }
+              ],
+              "text": "五十上下，背有点驼，两只手不知道往哪儿放，最后插在袖子里。他说话的时候眼睛看着架子，不看人。脚上是一双补过两次的布鞋，鞋面上有盐渍的白圈。"
+            },
+            {
+              "id": "chat_man",
+              "label": "闲聊：院角那口井",
+              "shown_when": {
+                "not": {
+                  "knows": "man_well",
+                  "kind": "thing"
+                }
+              },
+              "changes": [
+                {
+                  "learn": "man_well",
+                  "kind": "thing"
+                }
+              ],
+              "text": "「井是前头那家的。」他说，「他们搬走了，井没带走。」他指了指井台的缺口，「水是甜的，就是浅。雨下了这么多天，它反倒浑了——地底下的东西泡上来了。」"
+            },
+            {
+              "id": "ask_racks",
+              "label": "问那排架子是怎么塌的",
+              "shown_when": {
+                "not": {
+                  "fact": "racks_known"
+                }
+              },
+              "changes": [
+                {
+                  "now": "racks_known"
+                }
+              ],
+              "text": "「去年秋天刮风。」他抬手比了一下，「西边那根柱子底下让水泡软了，风一来，整排跟着倒了。」他走过去把斜着的横杆扶了扶，又放手，「修要两根木头，一根三枚铜板。我攒着。」"
+            },
+            {
+              "id": "ask_racks_used",
+              "label": "问他修起来的架子用上了没有",
+              "shown_when": {
+                "and": [
+                  {
+                    "fact": "racks_fixed"
+                  },
+                  {
+                    "fact": "rain_stopped"
+                  },
+                  {
+                    "not": {
+                      "fact": "racks_used_told"
+                    }
+                  }
+                ]
+              },
+              "changes": [
+                {
+                  "now": "racks_used_told"
+                }
+              ],
+              "text": "他往东墙那边指了指。架子上摊着两排切好的萝卜片，白生生的，切得一样厚，一排一排码到架子尽头。「晒三天。」他说，「三天以后收进来，收的时候软的在上、硬的在下。」他把手在裤子上擦了擦，「架子撑住了。风大的那天夜里我起来看过一回，没塌。」"
+            },
+            {
+              "id": "help_racks",
+              "label": "搭把手，把塌的那头支起来",
+              "shown_when": {
+                "and": [
+                  {
+                    "fact": "racks_known"
+                  },
+                  {
+                    "not": {
+                      "fact": "racks_fixed"
+                    }
+                  }
+                ]
+              },
+              "check": {
+                "attribute": "strength",
+                "difficulty": 8
+              },
+              "outcomes": {
+                "success": {
+                  "label": "支起来了",
+                  "changes": [
+                    {
+                      "now": "racks_fixed"
+                    }
+                  ],
+                  "text": "你们把斜着的横杆抬起来，垫了两块砖，又拿一根旧门闩顶住。他退后两步看，看了很久，说：「能撑到开春。」他把手上沾的泥在裤子上擦掉，「等晒的时候，架子就有了。」"
+                },
+                "partial": {
+                  "label": "支起来一半",
+                  "changes": [
+                    {
+                      "now": "racks_fixed"
+                    },
+                    {
+                      "add": "health",
+                      "of": "player",
+                      "by": -1
+                    }
+                  ],
+                  "text": "横杆抬到一半，砖从底下滑出来，砸在你的脚背上。他没说话，先把砖重新塞回去，才抬头问：「能走吗？」你说能。他把横杆又往上顶了一点，「那就再顶一下。」"
+                },
+                "failure": {
+                  "label": "没支起来",
+                  "changes": [
+                    {
+                      "add": "health",
+                      "of": "player",
+                      "by": -1
+                    }
+                  ],
+                  "text": "横杆比看着沉，你抬起来，脚下一滑，整排又塌回去，砸断了一根旧横杆。他站在一边看着，等你站起来才说：「算了。等开春我找人来修。」"
+                }
+              }
+            }
+          ],
+          "shown_when": {
+            "or": [
+              {
+                "not": {
+                  "knows": "appearance:char:jiang_man",
+                  "kind": "thing"
+                }
+              },
+              {
+                "not": {
+                  "knows": "man_well",
+                  "kind": "thing"
+                }
+              },
+              {
+                "not": {
+                  "fact": "racks_known"
+                }
+              },
+              {
+                "and": [
+                  {
+                    "fact": "racks_fixed"
+                  },
+                  {
+                    "fact": "rain_stopped"
+                  },
+                  {
+                    "not": {
+                      "fact": "racks_used_told"
+                    }
+                  }
+                ]
+              },
+              {
+                "and": [
+                  {
+                    "fact": "racks_known"
+                  },
+                  {
+                    "not": {
+                      "fact": "racks_fixed"
+                    }
+                  }
+                ]
+              },
+              {
+                "not": {
+                  "fact": "salt_weighed"
+                }
+              }
+            ]
+          }
+        },
+        {
+          "id": "man_pickles",
+          "label": "问这些菜和他家里的事",
+          "menu": "menu:man_pickles",
+          "options": [
+            {
+              "id": "ask_pickles_result",
+              "label": "问今年腌得怎么样",
+              "shown_when": {
+                "and": [
+                  {
+                    "fact": "salt_dumped"
+                  },
+                  {
+                    "not": {
+                      "fact": "man_pickles_told"
+                    }
+                  }
+                ]
+              },
+              "changes": [
+                {
+                  "now": "man_pickles_told"
+                }
+              ],
+              "text": "「腌上了。」他掀开缸上的石板给你看，「她买的是半价的盐，回来一层一层码，压了三块石头。」他顿了顿，「她说会苦。我说苦的也是咸的，冬天有咸的就行。」他把石板压回去，压得很正。"
+            },
+            {
+              "id": "ask_pickles_full",
+              "label": "问今年腌得怎么样",
+              "shown_when": {
+                "and": [
+                  {
+                    "or": [
+                      {
+                        "fact": "salt_weighed"
+                      },
+                      {
+                        "fact": "salt_sold_quietly"
+                      }
+                    ]
+                  },
+                  {
+                    "not": {
+                      "fact": "man_pickles_full"
+                    }
+                  }
+                ]
+              },
+              "changes": [
+                {
+                  "now": "man_pickles_full"
+                }
+              ],
+              "text": "「腌了一坛。」他说，「盐价太贵，一罐只够一坛。她回来的时候把罐子抱在怀里，像抱个孩子。」他指了指最里头那口缸，「那一坛留着过年。平常吃干萝卜，泡水。」"
+            },
+            {
+              "id": "ask_pickles_none",
+              "label": "问今年冬天怎么过",
+              "shown_when": {
+                "and": [
+                  {
+                    "or": [
+                      {
+                        "fact": "salt_hauled_away"
+                      },
+                      {
+                        "fact": "salt_seized"
+                      }
+                    ]
+                  },
+                  {
+                    "not": {
+                      "fact": "man_pickles_none"
+                    }
+                  }
+                ]
+              },
+              "changes": [
+                {
+                  "now": "man_pickles_none"
+                }
+              ],
+              "text": "「不腌了。」他说，「萝卜埋在土里，吃的时候刨出来，切丝，拿水泡。淡是淡，总比没有强。」他想了想，「她说不腌也好，省盐，省石头。我知道她是不想让我看她蹲在空缸边上。」"
+            },
+            {
+              "id": "ask_dried_gone",
+              "label": "问晒干以后收在哪儿",
+              "shown_when": {
+                "and": [
+                  {
+                    "fact": "racks_used_told"
+                  },
+                  {
+                    "fact": "gave_salt"
+                  },
+                  {
+                    "not": {
+                      "fact": "dried_told_salt"
+                    }
+                  }
+                ]
+              },
+              "changes": [
+                {
+                  "now": "dried_told_salt"
+                }
+              ],
+              "text": "「靠里那口缸。」他说，「压三块石头，压到明年开春也坏不了。」他顿了顿，「你给的那包盐我没全用完，留了一半，等萝卜干下缸的时候撒一层。」他把手在裤子上擦了擦，「今年冬天，有咸的。」"
+            },
+            {
+              "id": "ask_dried_gone_plain",
+              "label": "问晒干以后收在哪儿",
+              "shown_when": {
+                "and": [
+                  {
+                    "fact": "racks_used_told"
+                  },
+                  {
+                    "not": {
+                      "fact": "gave_salt"
+                    }
+                  },
+                  {
+                    "not": {
+                      "fact": "dried_told_plain"
+                    }
+                  }
+                ]
+              },
+              "changes": [
+                {
+                  "now": "dried_told_plain"
+                }
+              ],
+              "text": "「靠里那口缸。」他说，「压三块石头，能干到开春。」他把手在裤子上擦了擦，「干的就干着吃，嚼得动。等有盐了再腌一坛。」他想了想，「这不叫将就，这叫等到明年。」"
+            },
+            {
+              "id": "ask_wife",
+              "label": "问他女人在车马店等什么",
+              "shown_when": {
+                "not": {
+                  "fact": "man_wife_known"
+                }
+              },
+              "changes": [
+                {
+                  "now": "man_wife_known"
+                }
+              ],
+              "text": "「等盐。」他说得很短，像是说过很多遍，「她说第一批得站在门口才买得着。我让她去，我在家看着缸。」他停了一下，「缸是空的。看着也没用。」"
+            }
+          ],
+          "shown_when": {
+            "or": [
+              {
+                "and": [
+                  {
+                    "fact": "salt_dumped"
+                  },
+                  {
+                    "not": {
+                      "fact": "man_pickles_told"
+                    }
+                  }
+                ]
+              },
+              {
+                "and": [
+                  {
+                    "or": [
+                      {
+                        "fact": "salt_weighed"
+                      },
+                      {
+                        "fact": "salt_sold_quietly"
+                      }
+                    ]
+                  },
+                  {
+                    "not": {
+                      "fact": "man_pickles_full"
+                    }
+                  }
+                ]
+              },
+              {
+                "and": [
+                  {
+                    "or": [
+                      {
+                        "fact": "salt_hauled_away"
+                      },
+                      {
+                        "fact": "salt_seized"
+                      }
+                    ]
+                  },
+                  {
+                    "not": {
+                      "fact": "man_pickles_none"
+                    }
+                  }
+                ]
+              },
+              {
+                "and": [
+                  {
+                    "fact": "racks_used_told"
+                  },
+                  {
+                    "fact": "gave_salt"
+                  },
+                  {
+                    "not": {
+                      "fact": "dried_told_salt"
+                    }
+                  }
+                ]
+              },
+              {
+                "and": [
+                  {
+                    "fact": "racks_used_told"
+                  },
+                  {
+                    "not": {
+                      "fact": "gave_salt"
+                    }
+                  },
+                  {
+                    "not": {
+                      "fact": "dried_told_plain"
+                    }
+                  }
+                ]
+              },
+              {
+                "not": {
+                  "fact": "man_wife_known"
+                }
+              },
+              {
+                "not": {
+                  "fact": "salt_weighed"
+                }
+              }
+            ]
+          }
+        },
+        {
+          "id": "man_salt",
+          "label": "把盐放到缸边",
+          "menu": "menu:man_salt",
+          "options": [
+            {
+              "id": "give_salt",
+              "label": "把那一包盐放在缸边",
+              "shown_when": {
+                "and": [
+                  {
+                    "has": "item:salt_packet",
+                    "of": "player"
+                  },
+                  {
+                    "not": {
+                      "fact": "gave_salt"
+                    }
+                  }
+                ]
+              },
+              "changes": [
+                {
+                  "give": "item:salt_packet",
+                  "to": null
+                },
+                {
+                  "now": "gave_salt"
+                },
+                {
+                  "now": "man_took_salt"
+                }
+              ],
+              "text": "「这个我们不能要。」他没有伸手，眼睛却看着那张纸包，「一包盐的钱，够买两根木头。」你把纸包放在缸沿上，他看了半天，才拿起来，掂了掂，放到棚子底下的木板上，又拿一块碎瓦压住。「她回来我告诉她。」他说，「缸……我今天晚上就洗出来。」"
+            },
+            {
+              "id": "ask_after_gift",
+              "label": "问他缸洗了没有",
+              "shown_when": {
+                "and": [
+                  {
+                    "fact": "man_took_salt"
+                  },
+                  {
+                    "not": {
+                      "fact": "gift_told"
+                    }
+                  }
+                ]
+              },
+              "changes": [
+                {
+                  "now": "gift_told"
+                }
+              ],
+              "text": "「洗了三遍。」他说，「有盐了，就得洗得干净些，不然腌出来发酸。」他指了指靠里那口缸，缸口朝上，缸底还汪着水，「等她回来就下萝卜。今年这缸，能装满。」"
+            },
+            {
+              "id": "ask_man_salt_again",
+              "label": "再问一句盐",
+              "shown_when": {
+                "not": {
+                  "fact": "gave_salt"
+                }
+              },
+              "text": "「盐的事，我不懂。」他把手在裤子上擦了擦，「她说什么时候买得着，就什么时候买。我在家看着缸——缸空着，看着也没用。」",
+              "changes": []
+            }
+          ],
+          "shown_when": {
+            "or": [
+              {
+                "and": [
+                  {
+                    "has": "item:salt_packet",
+                    "of": "player"
+                  },
+                  {
+                    "not": {
+                      "fact": "gave_salt"
+                    }
+                  }
+                ]
+              },
+              {
+                "and": [
+                  {
+                    "fact": "man_took_salt"
+                  },
+                  {
+                    "not": {
+                      "fact": "gift_told"
+                    }
+                  }
+                ]
+              },
+              {
+                "not": {
+                  "fact": "salt_weighed"
+                }
+              },
+              {
+                "not": {
+                  "fact": "gave_salt"
+                }
+              }
+            ]
+          }
+        }
+      ]
+    }
+  ],
+  "blocks": [
+    {
+      "id": "loc:jiang_yard",
+      "kind": "place",
+      "owner": "a4",
+      "title": "蒋嫂家的小院：塌了一头的晒架"
+    },
+    {
+      "id": "char:jiang_man",
+      "kind": "character",
+      "owner": "a4",
+      "title": "老蒋：看着空缸的人"
+    }
+  ]
+}

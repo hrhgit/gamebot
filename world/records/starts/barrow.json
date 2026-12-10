@@ -1,0 +1,28 @@
+{
+  "seed": 1,
+  "actions": [
+    {
+      "choice": "go:loc:liudu_shallow"
+    },
+    {
+      "choice": "open:loc:liudu_shallow"
+    },
+    {
+      "choice": "sound_the_ford"
+    },
+    {
+      "choice": "wade",
+      "outcome": "success"
+    },
+    {
+      "choice": "go:loc:road_north"
+    },
+    {
+      "choice": "go:loc:barrow"
+    }
+  ],
+  "author": "a2",
+  "name": "荒丘·乱葬",
+  "why": "【入口型】这条证的是：走到这一屏，从这儿能陪鬼兵数石头，也能跟哈克说话；两条收场都在这儿分岔。（入口型：这条不证收场，只证「两条收场都从这一屏分岔」。）",
+  "expect": "玩家站在荒丘，面前有一个站岗的、一块刻了二十道痕的石头，哈克在旁边刨土。"
+}

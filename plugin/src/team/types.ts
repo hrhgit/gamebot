@@ -92,6 +92,8 @@ export interface BranchRecord {
   passedSubmission?: BranchSubmission
   preservedClosures?: string[]
   conclusion?: BranchConclusion
+  reviewError?: string
+  reviewFailure?: string
   verdict?: BranchVerdict
   history?: BranchReviewHistory[]
   pendingIssues?: BranchIssue[]
@@ -147,6 +149,7 @@ export interface TeamQueueEntry {
   branchId: string
   failures: number
   environmentFailure?: boolean
+  lastError?: string
   arbitration?: { dir: string; verdict: BranchVerdict }
 }
 
@@ -183,6 +186,7 @@ export interface ReviewOutcome {
 
 /** What the team needs from the program that actually runs the agents. */
 export interface TeamHost {
+  readerFailureSignal?(): AbortSignal
   /** Starts a fresh agent and returns the identity of its conversation. */
   create(id: string, signal?: AbortSignal): Promise<string>
   /** Start a fresh scoped agent and wait for it to stop, including on cancellation. */
@@ -191,11 +195,9 @@ export interface TeamHost {
   validateBranchEvidence?(member: string, submission: BranchSubmission): string | undefined
   arbitrateBranch?(request: BranchReviewRequest): Promise<void>
   productionAudit?(branches: Array<{ id: string; submission: BranchSubmission; evidence?: ApprovedReplay }>, signal: AbortSignal,
-    snapshot?: string, mode?: 'inventory' | 'capture' | 'replay'): Promise<ProductionAudit>
+    mode?: 'inventory' | 'replay'): Promise<ProductionAudit>
   /** Play a snapshot and settle after all writes stop, including on cancellation. */
   playtest?(request: PlaytestRequest): Promise<void>
-  /** Release any player workspaces left behind for this attempt before removing its files. */
-  cleanupPlaytest?(attemptDir: string): Promise<void>
   /** Compact an idle member through the host's native context maintenance. */
   compact?(member: Member, signal: AbortSignal): Promise<void>
   /** Makes the agent live again after a restart; false when its conversation no longer exists. */
@@ -218,7 +220,7 @@ export interface TeamHost {
   /** Whether an idle member can be woken for another step. */
   ready?(member: Member): Promise<boolean>
   selection?(member: Member): ModelRoute | undefined
-  /** Whether any model in the pool can take a step now. */
+  /** Whether the pool has a usable model or one that can return after cooldown. */
   anyModel?(): boolean
 }
 
@@ -230,6 +232,7 @@ export interface TeamModels {
 }
 
 export interface TeamOptions extends ReviewOptions {
+  recruitAfterSleep?: boolean
   newcomerCooldownMinutes?: number
   maxTeamAuthors?: number
   newcomerIdleWakes?: number
@@ -250,6 +253,8 @@ export interface TeamOptions extends ReviewOptions {
   maxHours: number
   /** Minutes the work directory may go without any change before the run stops; 0 disables it. */
   stallMinutes: number
+  /** Whether to prompt idle members to start another turn after a delay. */
+  nudgeIdleMembers?: boolean
   /** Seconds between an agent ending a turn and being woken again. */
   nudgeSeconds: number
   /** The wait doubles after each turn in which the agent did no work, up to this many seconds. */
@@ -266,7 +271,6 @@ export interface TeamOptions extends ReviewOptions {
   playtestPerHour: number
   compactIdleMinutes: number
   compactMinutes: number
-  reviewEveryBranches: number
   maxAwake: number
   branchReviewMinutes: number
   branchReviewer?: PoolModel
@@ -276,17 +280,17 @@ export interface TeamOptions extends ReviewOptions {
 export const DEFAULT_TEAM_OPTIONS: Omit<TeamOptions, 'dir' | 'workDir'> = {
   ...DEFAULT_REVIEW_OPTIONS,
   initialAgents: 3, waitMaxMinutes: 40, maxRules: 0, maxHours: 0, stallMinutes: 0,
-  nudgeSeconds: 15, nudgeMaxSeconds: 1200, digestChars: 6000, keepLines: 8, maxSamples: 8,
+  nudgeIdleMembers: true, nudgeSeconds: 15, nudgeMaxSeconds: 1200, digestChars: 6000, keepLines: 8, maxSamples: 8,
   maxPlaytestPlayers: 3, playtestParallel: 6, playtestMinutes: 25, playtestPerHour: 6,
   compactIdleMinutes: 30, compactMinutes: 10,
-  reviewEveryBranches: 5, maxAwake: 20, branchReviewMinutes: 30,
+  maxAwake: 20, branchReviewMinutes: 30,
   newcomerIdleWakes: 3, newcomersPerTrigger: 1, newcomerStallMinutes: 20, memberDisputeMinutes: 15, precedentLimit: 30,
   newcomerCooldownMinutes: 5, maxTeamAuthors: 50,
 }
 
 export interface ProductionAudit {
   inventory: Array<{ id: string; key?: string; owner?: string; file?: string; block?: string }>
-  branches: Array<{ id: string; error?: string; closures?: string[]; unavailable?: true; evidence?: ApprovedReplay }>
+  branches: Array<{ id: string; error?: string; closures?: string[]; unavailable?: true }>
 }
 
 export interface ApprovedReplay { entry: BranchRoute; proof: BranchRoute; closures: string[]; scope?: string[] }
@@ -318,12 +322,13 @@ export interface MemberView {
 }
 
 export interface TeamStatus {
+  nudgeIdleMembers: boolean
   running: boolean; reason: string | null; playerCalls: number; workDir: string
   playtestsInProgress: number; playtestPlayers: number
   startedAt: string | null; maxHours: number; stallMinutes: number
   checks: CheckSummary | null; checking: boolean; checkError: string | null; countedRules: number | null; maxRules: number
   members: MemberView[]; messages: Message[]; log: string[]
-  reviewActive: boolean; round: number; reviewBranchesLeft: number | null
+  reviewActive: boolean; round: number
   lastReview: ReviewOutcome | null
   reviewProgress: ReviewProgress | null
   reviewAborting: boolean

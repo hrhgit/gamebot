@@ -1,0 +1,160 @@
+{
+  "seed": 1,
+  "actions": [
+    {
+      "choice": "go:loc:liudu_shallow"
+    },
+    {
+      "choice": "open:loc:liudu_shallow"
+    },
+    {
+      "choice": "sound_the_ford"
+    },
+    {
+      "choice": "wade",
+      "actualOutcome": "partial"
+    },
+    {
+      "choice": "go:loc:road_north"
+    },
+    {
+      "choice": "go:loc:caravan_camp"
+    },
+    {
+      "choice": "go:loc:stone_bridge"
+    },
+    {
+      "choice": "go:loc:silver_gate"
+    },
+    {
+      "choice": "go:loc:herb_market"
+    },
+    {
+      "choice": "go:loc:pawnshop"
+    },
+    {
+      "choice": "go:loc:back_lane"
+    },
+    {
+      "choice": "go:loc:pawnshop"
+    },
+    {
+      "choice": "go:loc:back_lane"
+    },
+    {
+      "choice": "go:loc:pawnshop"
+    },
+    {
+      "choice": "go:loc:back_lane"
+    },
+    {
+      "choice": "go:loc:pawnshop"
+    },
+    {
+      "choice": "go:loc:back_lane"
+    },
+    {
+      "choice": "go:loc:pawnshop"
+    },
+    {
+      "choice": "go:loc:back_lane"
+    },
+    {
+      "choice": "go:loc:pawnshop"
+    },
+    {
+      "choice": "go:loc:back_lane"
+    },
+    {
+      "choice": "go:loc:pawnshop"
+    },
+    {
+      "choice": "go:loc:back_lane"
+    },
+    {
+      "choice": "go:loc:pawnshop"
+    },
+    {
+      "choice": "go:loc:back_lane"
+    },
+    {
+      "choice": "go:loc:pawnshop"
+    },
+    {
+      "choice": "go:loc:back_lane"
+    },
+    {
+      "choice": "go:loc:pawnshop"
+    },
+    {
+      "choice": "go:loc:back_lane"
+    },
+    {
+      "choice": "go:loc:pawnshop"
+    },
+    {
+      "choice": "go:loc:back_lane"
+    },
+    {
+      "choice": "go:loc:pawnshop"
+    },
+    {
+      "choice": "go:loc:back_lane"
+    },
+    {
+      "choice": "go:loc:pawnshop"
+    },
+    {
+      "choice": "go:loc:back_lane"
+    },
+    {
+      "choice": "go:loc:pawnshop"
+    },
+    {
+      "choice": "go:loc:back_lane"
+    },
+    {
+      "choice": "go:loc:pawnshop"
+    },
+    {
+      "choice": "go:loc:back_lane"
+    },
+    {
+      "choice": "go:loc:pawnshop"
+    },
+    {
+      "choice": "go:loc:back_lane"
+    },
+    {
+      "choice": "go:loc:pawnshop"
+    },
+    {
+      "choice": "go:loc:back_lane"
+    },
+    {
+      "choice": "go:loc:pawnshop"
+    },
+    {
+      "choice": "go:loc:back_lane"
+    },
+    {
+      "choice": "go:loc:pawnshop"
+    },
+    {
+      "choice": "go:loc:back_lane"
+    },
+    {
+      "choice": "go:loc:pawnshop"
+    },
+    {
+      "choice": "go:loc:back_lane"
+    },
+    {
+      "choice": "go:loc:pawnshop"
+    }
+  ],
+  "author": "a7",
+  "name": "当铺：来赎壶的老头",
+  "why": "第五十一拍一个老头进来，问押了两年的铜壶；他攒了一枚，赎要三枚。",
+  "expect": "玩家在当铺里，老头在柜台边，帽檐滴水；朝奉能问赎价，老头能问壶的来路。"
+}

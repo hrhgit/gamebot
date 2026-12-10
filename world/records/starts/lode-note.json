@@ -1,0 +1,178 @@
+{
+  "seed": 1,
+  "actions": [
+    {
+      "choice": "go:loc:liudu_ferry"
+    },
+    {
+      "choice": "open:char:grimm"
+    },
+    {
+      "choice": "coin"
+    },
+    {
+      "choice": "talk"
+    },
+    {
+      "choice": "ask_price"
+    },
+    {
+      "choice": "back"
+    },
+    {
+      "choice": "back"
+    },
+    {
+      "choice": "go:loc:liudu_forge"
+    },
+    {
+      "choice": "open:char:alma"
+    },
+    {
+      "choice": "ask_son"
+    },
+    {
+      "choice": "promise_son"
+    },
+    {
+      "choice": "back"
+    },
+    {
+      "choice": "go:loc:liudu_ferry"
+    },
+    {
+      "choice": "open:char:grimm"
+    },
+    {
+      "choice": "hoop"
+    },
+    {
+      "choice": "cross"
+    },
+    {
+      "choice": "go:loc:road_north"
+    },
+    {
+      "choice": "go:loc:caravan_camp"
+    },
+    {
+      "choice": "go:loc:stone_bridge"
+    },
+    {
+      "choice": "go:loc:silver_gate"
+    },
+    {
+      "choice": "go:loc:herb_market"
+    },
+    {
+      "choice": "go:loc:silver_gate"
+    },
+    {
+      "choice": "go:loc:castle_gate"
+    },
+    {
+      "choice": "open:char:luoen"
+    },
+    {
+      "choice": "tell_alma_promise"
+    },
+    {
+      "choice": "go:loc:king_room"
+    },
+    {
+      "choice": "open:loc:king_room"
+    },
+    {
+      "choice": "look_king"
+    },
+    {
+      "choice": "back"
+    },
+    {
+      "choice": "go:loc:castle_gate"
+    },
+    {
+      "choice": "open:char:lode"
+    },
+    {
+      "choice": "ask_lode_roster"
+    },
+    {
+      "choice": "back"
+    },
+    {
+      "choice": "go:loc:silver_gate"
+    },
+    {
+      "choice": "go:loc:stone_bridge"
+    },
+    {
+      "choice": "go:loc:caravan_camp"
+    },
+    {
+      "choice": "go:loc:road_north"
+    },
+    {
+      "choice": "go:loc:pine_camp"
+    },
+    {
+      "choice": "go:loc:pine_hollow"
+    },
+    {
+      "choice": "open:char:wo"
+    },
+    {
+      "choice": "look_wo"
+    },
+    {
+      "choice": "ask_leave"
+    },
+    {
+      "choice": "tell_roster"
+    },
+    {
+      "choice": "swear_not_to_report",
+      "outcome": "success"
+    },
+    {
+      "choice": "persuade_back"
+    },
+    {
+      "choice": "go:loc:pine_camp"
+    },
+    {
+      "choice": "go:loc:road_north"
+    },
+    {
+      "choice": "go:loc:caravan_camp"
+    },
+    {
+      "choice": "go:loc:stone_bridge"
+    },
+    {
+      "choice": "go:loc:silver_gate"
+    },
+    {
+      "choice": "go:loc:castle_gate"
+    },
+    {
+      "choice": "open:char:lode"
+    },
+    {
+      "choice": "tell_lode_about_wo"
+    },
+    {
+      "choice": "lode_send_search"
+    },
+    {
+      "choice": "lode_owes_note"
+    },
+    {
+      "choice": "back"
+    }
+  ],
+  "author": "a1",
+  "name": "把林子里那个人报给洛德，换一张没有名字的字条",
+  "why": "逃兵线城那一头：沃的事报给守卫队长洛德，他派人往北搜，人带回来以后他欠你一次，写一张没有你名字的字条。字条是进寝宫的第四条门路。 ｜ 这条证的是：「拿了字条退回来，外庭那屏多出了能上楼的路」——不是「拿了」，是拿到以后世界变了。 ｜ 回声型：证的是拿了字条退回来，外庭多出能上楼的路，不到收场。",
+  "expect": "四个事实成立，item:lode_note 到玩家手上，外庭屏上出现上楼的路。"
+}

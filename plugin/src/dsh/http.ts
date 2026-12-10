@@ -3,6 +3,7 @@
  */
 import type { IncomingMessage, ServerResponse } from 'node:http'
 import { OWNER } from '../team/index.ts'
+import { BRANCH_DESTINATIONS } from '../team/prompts.ts'
 import type { MountedTeam } from './team_host.ts'
 
 type RouteHandler = (request: IncomingMessage, response: ServerResponse) => void | Promise<void>
@@ -51,12 +52,24 @@ export function registerHttp(server: WebServerLike, authorize: (request: Incomin
         writeJson(response, 200, await mounted.modelOptions(provider, model))
       }
       else if (method === 'GET' && route === 'look') writeJson(response, 200, { text: await team.look(OWNER, url.searchParams.get('agent') ?? '') })
-      else if (method === 'POST' && route === 'start') { void team.start(); writeJson(response, 200, await teamState()) }
+      else if (method === 'POST' && route === 'start') {
+        if (team.reviewingWhilePaused) { writeJson(response, 409, { error: '请等单条支线验收结束再启动生成。' }); return }
+        void team.start(); writeJson(response, 200, await teamState())
+      }
       else if (method === 'POST' && route === 'stop') { team.stop('手动停止'); writeJson(response, 200, await teamState()) }
-      else if (method === 'POST' && route === 'check') { void team.checkNow(); writeJson(response, 202, await teamState()) }
-      else if (method === 'POST' && route === 'review') {
-        const accepted = team.requestReview()
-        writeJson(response, accepted ? 202 : 409, { ...await teamState(), accepted, ...(!accepted && { error: '目前不能开始审查' }) })
+      else if (method === 'POST' && route === 'branch/review-paused') {
+        const input = await body(request)
+        const field = (key: string) => typeof input[key] === 'string' ? input[key] : ''
+        const id = field('branchId').trim()
+        const author = field('author').trim()
+        const destination = BRANCH_DESTINATIONS.find(value => value === input.destination)
+        if (author && !destination) { writeJson(response, 400, { error: '支线去向无效。' }); return }
+        const result = team.reviewBranchWhilePaused(id, author && destination ? { author, submission: {
+          title: field('title'), startId: field('startId'), proofId: field('proofId'), blockId: field('blockId'),
+          entry: field('entry'), destination, impact: field('impact'), involves: field('involves'),
+          length: field('length'), route: field('route'), pacing: field('pacing'), aftermath: field('aftermath'),
+        } } : undefined)
+        writeJson(response, result.accepted ? 202 : 409, result)
       }
       else if (method === 'POST' && route === 'review/abort') {
         const accepted = team.abortReview()

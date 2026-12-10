@@ -1,0 +1,37 @@
+{
+  "name": "沼泽深处：台阶那一头还有东西",
+  "why": "【入口型】先数完气泡、踩着两级石头走到石阶尽头（deep_looked_steps），再往回走一站，这一屏才出现「走到那道印子跟前」。只证入口开得出来，不证任何收场。step_forward 指定 success 是为了让这条只走一条路；自然掷失败会退回原地，再数一次气泡还能再来。",
+  "author": "a28",
+  "seed": 1,
+  "actions": [
+    {
+      "choice": "go:loc:marsh_edge"
+    },
+    {
+      "choice": "go:loc:marsh_deep"
+    },
+    {
+      "choice": "open:loc:marsh_deep"
+    },
+    {
+      "choice": "look_bubbles"
+    },
+    {
+      "choice": "listen_count"
+    },
+    {
+      "choice": "step_forward",
+      "outcome": "success"
+    },
+    {
+      "choice": "look_steps"
+    },
+    {
+      "choice": "step_back"
+    },
+    {
+      "choice": "go:item:a28_mud_words"
+    }
+  ],
+  "expect": "玩家站在沼泽·深处、走动状态；choices 里有 open:item:a28_mud_words。"
+}

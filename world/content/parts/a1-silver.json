@@ -1,0 +1,2618 @@
+{
+  "owner": "a1",
+  "places": [
+    {
+      "id": "loc:silver_gate",
+      "name": "银冠城·西门",
+      "area": "银冠城西门",
+      "menu": "menu:silver_gate",
+      "block": "branch:herb_market"
+    },
+    {
+      "id": "loc:herb_market",
+      "name": "银冠城·药市",
+      "area": "银冠城药市",
+      "menu": "menu:herb_market",
+      "block": "branch:herb_market",
+      "recovery": {
+        "text": "你醒在药市的草席边上，后脑勺底下垫着一卷旧布。有人在给你擦脸，擦的是凉水，手很轻。卖花的妮蹲在旁边，把自己那口水递给你：「先别起来。你倒下去的时候，整条街都看见了。」"
+      }
+    },
+    {
+      "id": "loc:big_chapel",
+      "name": "银冠城·大教堂",
+      "area": "银冠城",
+      "menu": "menu:big_chapel",
+      "block": "branch:herb_market"
+    }
+  ],
+  "entities": [
+    {
+      "id": "char:cassian",
+      "name": "御医卡西安",
+      "at": "loc:herb_market",
+      "menu": "menu:cassian",
+      "block": "branch:herb_market",
+      "shown_when": {
+        "or": [
+          {
+            "not": {
+              "or": [
+                {
+                  "fact": "cassian_went_north"
+                },
+                {
+                  "fact": "cassian_forced_north"
+                }
+              ]
+            }
+          },
+          {
+            "fact": "cassian_back_north"
+          }
+        ]
+      }
+    },
+    {
+      "id": "char:irma",
+      "name": "修士伊尔玛",
+      "at": "loc:big_chapel",
+      "menu": "menu:irma",
+      "block": "branch:herb_market"
+    },
+    {
+      "id": "char:ni",
+      "name": "卖花的妮",
+      "at": "loc:herb_market",
+      "menu": "menu:ni",
+      "block": "branch:herb_market"
+    },
+    {
+      "id": "char:sick_mother",
+      "name": "抱孩子的女人",
+      "at": "loc:herb_market",
+      "menu": "menu:sick_mother",
+      "block": "branch:herb_market"
+    },
+    {
+      "id": "char:sick_child",
+      "name": "她怀里的孩子",
+      "at": "loc:herb_market",
+      "block": "branch:herb_market"
+    },
+    {
+      "id": "item:herb_stall",
+      "name": "药摊",
+      "at": "loc:herb_market",
+      "menu": "menu:herb_stall",
+      "block": "branch:herb_market"
+    },
+    {
+      "id": "char:beggar",
+      "name": "坐在城门边的老头",
+      "at": "loc:silver_gate",
+      "menu": "menu:beggar",
+      "block": "branch:herb_market"
+    }
+  ],
+  "menus": [
+    {
+      "id": "menu:silver_gate",
+      "file": "content/parts/a1-silver.json",
+      "owner": "a1",
+      "block": "branch:herb_market",
+      "options": [
+        {
+          "id": "look_gate",
+          "label": "看看这道城门",
+          "shown_when": {
+            "not": {
+              "knows": "silver_gate_seen",
+              "kind": "thing"
+            }
+          },
+          "changes": [
+            {
+              "learn": "silver_gate_seen",
+              "kind": "thing"
+            }
+          ],
+          "text": "西门的门洞里塞着两排人：出城的排得比进城的短。守门的兵把每个人的包袱都捏一遍，捏完不说一句话。城墙上贴的告示换了新的，边角还硬着。"
+        },
+        {
+          "id": "leave_region",
+          "label": "出西关，离开这一带",
+          "menu": "menu:leave_choice",
+          "options": [
+            {
+              "id": "do_leave",
+              "label": "走（什么都没有改变，也没得到什么）",
+              "changes": [
+                {
+                  "now": "walked_away_from_kingdom"
+                },
+                {
+                  "ending": "walked_away"
+                },
+                {
+                  "stage": "ending"
+                }
+              ],
+              "text": "西门外再往前走，就是别的王国，没有人问你从哪来，也没有人问你带走了什么。雨还在下。你走的时候没有回头；这地方照旧在等一个醒着的国王，没有人记得你来过。"
+            }
+          ],
+          "shown_when": {
+            "not": {
+              "fact": "rain_stopped"
+            }
+          }
+        },
+        {
+          "id": "leave_after_rain",
+          "label": "出西关，离开这一带",
+          "shown_when": {
+            "and": [
+              {
+                "fact": "rain_stopped"
+              },
+              {
+                "not": {
+                  "fact": "left_after_rain"
+                }
+              }
+            ]
+          },
+          "menu": "menu:leave_choice_after_rain",
+          "options": [
+            {
+              "id": "do_leave_after_rain",
+              "label": "走（雨停了，这一带的事到这儿为止）",
+              "changes": [
+                {
+                  "now": "left_after_rain"
+                },
+                {
+                  "ending": "king_wakes"
+                },
+                {
+                  "stage": "ending"
+                }
+              ],
+              "text": "西门外再往前走，就是别的王国，没有人问你从哪来，也没有人问你带走了什么。你走的时候天上没有雨，路是干的——这一带从今天起要靠井和河水过日子了。城里那天下午有人喊起来，说国王坐起来了。你听见了，没有回头。"
+            }
+          ]
+        },
+        {
+          "id": "leave_with_promise",
+          "label": "出西关，离开这一带（你答应过她会回来）",
+          "shown_when": {
+            "and": [
+              {
+                "fact": "queen_promise"
+              },
+              {
+                "not": {
+                  "fact": "rain_stopped"
+                }
+              }
+            ]
+          },
+          "menu": "menu:leave_promise",
+          "options": [
+            {
+              "id": "do_leave_promise",
+              "label": "走（她还坐在那张椅子上叠衣裳）",
+              "changes": [
+                {
+                  "now": "walked_away_from_kingdom"
+                },
+                {
+                  "now": "left_her_waiting"
+                },
+                {
+                  "ending": "walked_away"
+                },
+                {
+                  "stage": "ending"
+                }
+              ],
+              "text": "西门外再往前走，就是别的王国。你没有回头——回头也没有用，那个人在城堡最上面那间屋子里，坐在椅子上，把这件衣裳叠第四十一次。雨一直下。她说过：要是回来的时候雨停了，别跟我说是为了我。你没有回来，雨也没有停。"
+            }
+          ]
+        },
+        {
+          "id": "look_gate_notice_after",
+          "label": "看城门上新贴的那块板子",
+          "shown_when": {
+            "and": [
+              {
+                "fact": "regent_sealed"
+              },
+              {
+                "not": {
+                  "knows": "gate_notice_after",
+                  "kind": "thing"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "learn": "gate_notice_after",
+              "kind": "thing"
+            }
+          ],
+          "text": "城门洞旁边多了一块板子，钉在墙上，上面贴着新的条目：过西门运货，按车收钱；马车另算；带牲口的加一成。底下盖着印，印是新的，红得发亮。站岗的人换了两个生面孔，其中一个在给排队的人数车。"
+        },
+        {
+          "id": "look_gate_after_rain",
+          "label": "雨停以后再看这道城门",
+          "shown_when": {
+            "and": [
+              {
+                "fact": "rain_stopped"
+              },
+              {
+                "not": {
+                  "knows": "gate_after_rain",
+                  "kind": "thing"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "learn": "gate_after_rain",
+              "kind": "thing"
+            }
+          ],
+          "text": "排队的比上个月长。出城的多，进城的少——推车的、挑担的，都在往别处去。门洞底下那块常年不干的水洼，干了。有人蹲在边上摸那块地，摸了半天，站起来走了。"
+        }
+      ]
+    },
+    {
+      "id": "menu:herb_market",
+      "file": "content/parts/a1-silver.json",
+      "owner": "a1",
+      "block": "branch:herb_market",
+      "options": [
+        {
+          "id": "look_market",
+          "label": "在药市里走一圈",
+          "shown_when": {
+            "and": [
+              {
+                "not": {
+                  "knows": "herb_market_seen",
+                  "kind": "thing"
+                }
+              },
+              {
+                "present": "char:sick_mother",
+                "at": "loc:herb_market"
+              },
+              {
+                "present": "char:cassian",
+                "at": "loc:herb_market"
+              },
+              {
+                "not": {
+                  "fact": "child_helped"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "learn": "herb_market_seen",
+              "kind": "thing"
+            }
+          ],
+          "text": "二十来张草席铺在地上，席后坐着人，席前摊着干草和陶罐。药味混着湿泥的腥气。卖花的妮在最外头，花比人多。靠墙那个拐角，一个女人抱着孩子蹲着，膝盖底下的席子已经压出一道深印。再往里，一个披灰斗篷的老头正就着一盏灯翻一本厚账。"
+        },
+        {
+          "id": "look_market_late",
+          "label": "在药市里再走一圈",
+          "shown_when": {
+            "and": [
+              {
+                "not": {
+                  "knows": "herb_market_late",
+                  "kind": "thing"
+                }
+              },
+              {
+                "not": {
+                  "present": "char:sick_mother",
+                  "at": "loc:herb_market"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "learn": "herb_market_late",
+              "kind": "thing"
+            }
+          ],
+          "text": "草席还在，席子后面的人少了两摊。靠墙那个拐角空了，地上留着一块压平的纸和半碗没喝完的水。"
+        },
+        {
+          "id": "look_market_afternoon",
+          "label": "在药市里走一圈",
+          "shown_when": {
+            "and": [
+              {
+                "not": {
+                  "knows": "herb_market_seen",
+                  "kind": "thing"
+                }
+              },
+              {
+                "present": "char:sick_mother",
+                "at": "loc:herb_market"
+              },
+              {
+                "not": {
+                  "present": "char:cassian",
+                  "at": "loc:herb_market"
+                }
+              },
+              {
+                "not": {
+                  "fact": "child_helped"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "learn": "herb_market_seen",
+              "kind": "thing"
+            }
+          ],
+          "text": "二十来张草席铺在地上，药味混着湿泥的腥气。卖花的妮在最外头，花比人多。靠墙那个拐角，一个女人抱着孩子蹲着，膝盖底下的席子已经压出一道深印。往里那个位置空着，灯还在，人不在——那本厚账也不在。"
+        },
+        {
+          "id": "look_market_first_late",
+          "label": "在药市里走一圈",
+          "shown_when": {
+            "and": [
+              {
+                "not": {
+                  "knows": "herb_market_seen",
+                  "kind": "thing"
+                }
+              },
+              {
+                "not": {
+                  "present": "char:sick_mother",
+                  "at": "loc:herb_market"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "learn": "herb_market_seen",
+              "kind": "thing"
+            }
+          ],
+          "text": "二十来张草席铺在地上，药味混着湿泥的腥气。卖花的妮在最外头，花比人多。靠墙那个拐角空着，地上压着一块纸，边上一只喝了一半的碗。"
+        },
+        {
+          "id": "look_market_healed",
+          "label": "在药市里走一圈",
+          "shown_when": {
+            "and": [
+              {
+                "not": {
+                  "knows": "herb_market_seen",
+                  "kind": "thing"
+                }
+              },
+              {
+                "present": "char:sick_mother",
+                "at": "loc:herb_market"
+              },
+              {
+                "fact": "child_helped"
+              }
+            ]
+          },
+          "changes": [
+            {
+              "learn": "herb_market_seen",
+              "kind": "thing"
+            }
+          ],
+          "text": "二十来张草席铺在地上，药味混着湿泥的腥气。卖花的妮在最外头，花比人多。靠墙那个拐角，女人坐在席子角上，孩子睡着了，脸不红了——她不再抬头看街口，只低头看着孩子，一只手压在被角上，怕风把它掀开。"
+        },
+        {
+          "id": "look_market_again",
+          "label": "再走一圈，看那些席子",
+          "shown_when": {
+            "and": [
+              {
+                "knows": "herb_market_seen",
+                "kind": "thing"
+              },
+              {
+                "not": {
+                  "fact": "child_helped"
+                }
+              }
+            ]
+          },
+          "changes": [],
+          "text": "席子还是那些席子，只是有一处空了，席上留着一圈压出来的印子。风把一片干草吹到路中间，没人去捡。"
+        },
+        {
+          "id": "look_market_again_after",
+          "label": "再走一圈，看那些席子",
+          "shown_when": {
+            "and": [
+              {
+                "knows": "herb_market_seen",
+                "kind": "thing"
+              },
+              {
+                "fact": "child_helped"
+              }
+            ]
+          },
+          "changes": [],
+          "text": "空着的那处铺了一张新席，席上摆着一只小碗，碗里有半碗水。没人坐在那儿，也没人去收。"
+        }
+      ]
+    },
+    {
+      "id": "menu:big_chapel",
+      "file": "content/parts/a1-silver.json",
+      "owner": "a1",
+      "block": "branch:herb_market",
+      "options": [
+        {
+          "id": "look_chapel",
+          "label": "看看这间教堂",
+          "shown_when": {
+            "not": {
+              "knows": "big_chapel_seen",
+              "kind": "thing"
+            }
+          },
+          "changes": [
+            {
+              "learn": "big_chapel_seen",
+              "kind": "thing"
+            }
+          ],
+          "text": "穹顶高得听不见自己的脚步。长凳空着大半，只有前面跪着两三个人。祭坛左边是书柜，柜门开着，里面一排厚书，书脊上有几本颜色比别的新——像是补过的。"
+        },
+        {
+          "id": "a10_read_years",
+          "label": "到书柜前，抽最近三本厚书",
+          "menu": "menu:a10_yearbook",
+          "shown_when": {
+            "and": [
+              {
+                "knows": "granary_roll",
+                "kind": "thing"
+              },
+              {
+                "not": {
+                  "fact": "granary_hidden"
+                }
+              },
+              {
+                "not": {
+                  "fact": "granary_exposed"
+                }
+              },
+              {
+                "not": {
+                  "fact": "granary_abandoned"
+                }
+              },
+              {
+                "or": [
+                  {
+                    "not": {
+                      "knows": "granary_hand",
+                      "kind": "thing"
+                    }
+                  },
+                  {
+                    "not": {
+                      "knows": "yearbook_gap",
+                      "kind": "thing"
+                    }
+                  }
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "id": "look_chapel_floor",
+          "label": "看地上那几块被磨亮的石头",
+          "shown_when": {
+            "not": {
+              "knows": "chapel_floor_worn",
+              "kind": "thing"
+            }
+          },
+          "changes": [
+            {
+              "learn": "chapel_floor_worn",
+              "kind": "thing"
+            }
+          ],
+          "text": "中间那条石板比两边亮，亮得像被人来回走过很多年。有几块裂了，裂缝里填着灰，填得不平。你蹲下去摸，指尖是湿的——头顶不漏，是进来的人鞋上的水。"
+        },
+        {
+          "id": "look_kneelers",
+          "label": "看跪在前面的那几个人",
+          "shown_when": {
+            "not": {
+              "knows": "chapel_kneelers",
+              "kind": "thing"
+            }
+          },
+          "changes": [
+            {
+              "learn": "chapel_kneelers",
+              "kind": "thing"
+            }
+          ],
+          "text": "三个人，跪得都很直。最边上那个是个老婆子，手里捏着一小把什么东西，捏得很紧。中间那个年轻，肩膀偶尔动一下。\n没有人念出声。整个教堂里除了雨打窗户，就是三个人的呼吸。"
+        },
+        {
+          "id": "ask_chapel_old_woman",
+          "label": "问边上那个老婆子她在求什么",
+          "shown_when": {
+            "and": [
+              {
+                "knows": "chapel_kneelers",
+                "kind": "thing"
+              },
+              {
+                "not": {
+                  "fact": "asked_chapel_old_woman"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "now": "asked_chapel_old_woman"
+            }
+          ],
+          "text": "她睁开眼，先看了一眼你脚上的泥。\n「求什么。」她把手里那把东西摊开一点，是干了的麦粒，「求雨别停。」\n「雨停了，地里那点东西就得靠人浇。人浇不过来。」她又把手指合上，「可再下下去，根就烂了。」\n她重新闭上眼，「我求的是我不知道该求什么。」"
+        }
+      ]
+    },
+    {
+      "id": "menu:sick_mother",
+      "file": "content/parts/a1-silver.json",
+      "owner": "a1",
+      "block": "branch:herb_market",
+      "options": [
+        {
+          "id": "look_mother",
+          "label": "打量这个女人和孩子",
+          "shown_when": {
+            "not": {
+              "knows": "appearance:char:sick_mother",
+              "kind": "thing"
+            }
+          },
+          "changes": [
+            {
+              "learn": "appearance:char:sick_mother",
+              "kind": "thing"
+            }
+          ],
+          "text": "二十来岁，头发用一根布条扎着，扎得很紧。鞋是湿的，鞋底和帮子开了口，用线胡乱缝过。她一只手托着孩子的后脑，另一只手一直没停——一会儿摸摸额头，一会儿把孩子的衣领掖紧，一会儿又去扯自己袖口的线头。孩子烧得脸发红，嘴唇干得起皮。她把孩子往上托了托，抬头看街口，又低下头。"
+        },
+        {
+          "id": "ask_child",
+          "label": "问她孩子怎么了",
+          "shown_when": {
+            "and": [
+              {
+                "not": {
+                  "fact": "knows_child_ill"
+                }
+              },
+              {
+                "not": {
+                  "fact": "child_helped"
+                }
+              },
+              {
+                "not": {
+                  "fact": "child_gone"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "now": "knows_child_ill"
+            }
+          ],
+          "event": "player: ask_child(on=char:sick_mother)",
+          "text": "「烧了四天。药市上的人都摇头，说这味药今年没进来。」她把孩子往上托了托。孩子眼睛闭着，嘴唇干得起了皮。「御医每天从这儿过。我拦过一回，他绕开走了。」"
+        },
+        {
+          "id": "give_herb",
+          "label": "把手里那包药给她",
+          "shown_when": {
+            "and": [
+              {
+                "has": "item:herb_bundle",
+                "of": "player"
+              },
+              {
+                "not": {
+                  "fact": "child_helped"
+                }
+              },
+              {
+                "not": {
+                  "fact": "child_gone"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "give": "item:herb_bundle",
+              "to": "char:sick_mother"
+            },
+            {
+              "now": "child_helped"
+            },
+            {
+              "now": "child_helped_by_player"
+            },
+            {
+              "add": "trust",
+              "of": "char:sick_mother",
+              "by": 2
+            }
+          ],
+          "event": "player: give(to=char:sick_mother, thing=item:herb_bundle)",
+          "text": "她拆开纸包，闻了一下，就把药倒进随身带的陶碗里，兑了水。喂到第三口，孩子呛了一下，睁开了眼。她一直说谢谢，说到孩子把碗喝空。"
+        },
+        {
+          "id": "give_coin",
+          "label": "给她几枚铜板",
+          "shown_when": {
+            "and": [
+              {
+                "compare": "coins",
+                "of": "player",
+                "op": ">=",
+                "to": 1
+              },
+              {
+                "not": {
+                  "fact": "mother_has_coin"
+                }
+              },
+              {
+                "not": {
+                  "fact": "child_helped"
+                }
+              },
+              {
+                "not": {
+                  "fact": "child_gone"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "add": "coins",
+              "of": "player",
+              "by": -1
+            },
+            {
+              "now": "mother_has_coin"
+            },
+            {
+              "add": "trust",
+              "of": "char:sick_mother",
+              "by": 1
+            }
+          ],
+          "event": "player: pay(to=char:sick_mother, thing=item:coin)",
+          "text": "她把铜板在掌心里攥了很久，才收进袖子里。「够了。够抓一副。」她站起来，又蹲回去，像是还没想好该往哪边走。"
+        },
+        {
+          "id": "carry_child",
+          "label": "替她抱一会儿孩子，让她去抓药",
+          "shown_when": {
+            "and": [
+              {
+                "fact": "mother_has_coin"
+              },
+              {
+                "not": {
+                  "fact": "child_helped"
+                }
+              },
+              {
+                "not": {
+                  "fact": "child_gone"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "now": "child_helped"
+            },
+            {
+              "now": "child_helped_by_hands"
+            },
+            {
+              "add": "trust",
+              "of": "char:sick_mother",
+              "by": 1
+            }
+          ],
+          "event": "player: carry(on=char:sick_child)",
+          "text": "孩子比你看着轻。她跑过半个药市，又跑回来，手里一小包药，纸都捏湿了。药灌下去半个时辰，孩子脸上的红退了一点，睁开眼要水喝。"
+        },
+        {
+          "id": "wait_with_her",
+          "label": "什么也不做，看她等到什么时候",
+          "changes": [
+            {
+              "now": "watched_mother_wait"
+            }
+          ],
+          "event": "player: watch(on=char:sick_mother)",
+          "text": "你就站在那儿看。她每隔一会儿抬头看看街口，看看天色，再看看孩子。御医从她身边过去两回，两回都没停。",
+          "shown_when": {
+            "and": [
+              {
+                "not": {
+                  "fact": "watched_mother_wait"
+                }
+              },
+              {
+                "not": {
+                  "fact": "child_helped"
+                }
+              },
+              {
+                "not": {
+                  "fact": "child_gone"
+                }
+              }
+            ]
+          }
+        },
+        {
+          "id": "wait_with_her_again",
+          "label": "再陪她等一会儿",
+          "text": "她换了个姿势，把孩子往上托了托。城门那边有人推着车过来，她抬头看了一眼，又低下去。",
+          "shown_when": {
+            "and": [
+              {
+                "fact": "watched_mother_wait"
+              },
+              {
+                "not": {
+                  "fact": "child_helped"
+                }
+              },
+              {
+                "not": {
+                  "fact": "child_gone"
+                }
+              }
+            ]
+          }
+        },
+        {
+          "id": "ask_after_help_herb",
+          "label": "问她那包药还够不够",
+          "shown_when": {
+            "and": [
+              {
+                "fact": "child_helped_by_player"
+              },
+              {
+                "not": {
+                  "fact": "asked_about_herb_after"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "now": "asked_about_herb_after"
+            }
+          ],
+          "text": "「够。」她把那包药往怀里收了收，「剩下的我留着，万一他又烧。」她看了你一眼，「这药是你给的，我记着。」"
+        },
+        {
+          "id": "ask_after_help_arms",
+          "label": "问她孩子抱回来以后还认不认人",
+          "shown_when": {
+            "and": [
+              {
+                "fact": "child_helped_by_hands"
+              },
+              {
+                "not": {
+                  "fact": "asked_about_arms"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "now": "asked_about_arms"
+            }
+          ],
+          "text": "「认。」她笑了一下，「你一伸手他就往那边偏头。」她把孩子往上托了托，「他记得有人替他娘抱过他。」"
+        },
+        {
+          "id": "ask_after_help",
+          "label": "问她孩子现在怎么样",
+          "shown_when": {
+            "and": [
+              {
+                "fact": "child_helped"
+              },
+              {
+                "not": {
+                  "fact": "asked_after_help"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "now": "asked_after_help"
+            }
+          ],
+          "event": "player: ask_after_help(on=char:sick_mother)",
+          "text": "孩子在她怀里睡着，脸不红了。「天亮前又喂了半碗。」她抬眼看你，「我叫阿杏。他爹叫阿海，往北边去了。」她说到这儿停了一下，像是还有话。「你要是碰见——」她摇了摇头，「算了。」"
+        },
+        {
+          "id": "say_one_word",
+          "label": "跟她说一句，然后走开",
+          "shown_when": {
+            "fact": "child_gone"
+          },
+          "text": "你只说了一句，声音不大：「往前走，别回头。」\n她抬了一下眼，什么也没问，抱着孩子往城门那边走了。"
+        },
+        {
+          "id": "ask_extra_herb",
+          "label": "问她那把多给的药够不够",
+          "shown_when": {
+            "and": [
+              {
+                "fact": "extra_herb"
+              },
+              {
+                "not": {
+                  "fact": "asked_extra_herb"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "now": "asked_extra_herb"
+            },
+            {
+              "add": "trust",
+              "of": "char:sick_mother",
+              "by": 1
+            }
+          ],
+          "text": "「够了。这一把能喝两回。」她把纸包折了一道，压在孩子身下，「喝一回，退一点；再喝一回——看命。」"
+        },
+        {
+          "id": "ask_after_rain",
+          "label": "问她雨停了以后打算怎么办",
+          "shown_when": {
+            "and": [
+              {
+                "fact": "rain_stopped"
+              },
+              {
+                "fact": "child_helped"
+              },
+              {
+                "not": {
+                  "fact": "asked_after_rain"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "now": "asked_after_rain"
+            },
+            {
+              "learn": "market_after_rain",
+              "kind": "thing"
+            }
+          ],
+          "text": "「雨停了。」她先说的是这个，然后才低头看孩子，「他今天喝了半碗粥。」「井水我还没敢喝。」她把孩子的被角掖好，「你别笑——我们这种人，什么都要等一等。」"
+        },
+        {
+          "id": "ask_child_name",
+          "label": "问她孩子叫什么",
+          "shown_when": {
+            "and": [
+              {
+                "compare": "trust",
+                "of": "char:sick_mother",
+                "op": ">=",
+                "to": 2
+              },
+              {
+                "not": {
+                  "knows": "child_name",
+                  "kind": "thing"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "learn": "child_name",
+              "kind": "thing"
+            }
+          ],
+          "text": "她低头看了孩子一会儿，才说：「叫阿远。」「他爹走的时候说的，走得远一点好。」她把孩子的被角掖了掖，「我那时候没懂这话是什么意思。」"
+        }
+      ]
+    },
+    {
+      "id": "menu:cassian",
+      "file": "content/parts/a1-silver.json",
+      "owner": "a1",
+      "block": "branch:herb_market",
+      "options": [
+        {
+          "id": "look_cassian",
+          "label": "打量这个御医",
+          "shown_when": {
+            "not": {
+              "knows": "appearance:char:cassian",
+              "kind": "thing"
+            }
+          },
+          "changes": [
+            {
+              "learn": "appearance:char:cassian",
+              "kind": "thing"
+            }
+          ],
+          "event": "player: look(on=char:cassian)",
+          "text": "灰斗篷的边磨白了，手指上是墨。他不看人，只看账；看见有人挡在路上，他就绕。腰上挂着一只小布袋，很瘪，走一步响一下。"
+        },
+        {
+          "id": "stop_him",
+          "label": "拦在他前面，让他看看那个孩子",
+          "shown_when": {
+            "and": [
+              {
+                "not": {
+                  "fact": "child_helped"
+                }
+              },
+              {
+                "not": {
+                  "fact": "cassian_refused"
+                }
+              },
+              {
+                "not": {
+                  "fact": "child_gone"
+                }
+              },
+              {
+                "present": "char:sick_child"
+              }
+            ]
+          },
+          "check": {
+            "attribute": "charm",
+            "difficulty": 8
+          },
+          "outcomes": {
+            "success": {
+              "label": "他停下了",
+              "changes": [
+                {
+                  "now": "child_helped"
+                },
+                {
+                  "now": "cassian_owes_player"
+                },
+                {
+                  "add": "trust",
+                  "of": "char:cassian",
+                  "by": 1
+                }
+              ],
+              "text": "他看了孩子一眼，只说了一句「抱到墙根底下，别吹风」，就解开自己的药囊。药是他自己带的，不肯说是哪一味。孩子喝了药睡过去，他站起来，把斗篷上的一根线掐断：「你欠我一件事，记着。」"
+            },
+            "partial": {
+              "label": "他看了，可不肯动手",
+              "changes": [
+                {
+                  "now": "cassian_looked"
+                },
+                {
+                  "learn": "herb_price",
+                  "kind": "thing"
+                },
+                {
+                  "add": "trust",
+                  "of": "char:cassian",
+                  "by": -1
+                }
+              ],
+              "text": "他站住了，低头看孩子，看了很久，然后把药名和价钱说了一遍——说完没走，就站在那儿，把账本夹在腋下，看着墙根。"
+            },
+            "failure": {
+              "label": "他绕开了",
+              "changes": [
+                {
+                  "now": "cassian_refused"
+                },
+                {
+                  "add": "trust",
+                  "of": "char:cassian",
+                  "by": -1
+                }
+              ],
+              "text": "他从你左边过去，斗篷的下摆擦过你的手。「让开。」他没有停，也没有看那个孩子。"
+            }
+          }
+        },
+        {
+          "id": "ask_old_ledger",
+          "label": "问他旧账上为什么缺了二十一年前那三个月",
+          "shown_when": {
+            "not": {
+              "knows": "yearbook_gap",
+              "kind": "thing"
+            }
+          },
+          "said": "{ask frown: at(item:yearbook, loc:big_chapel)}",
+          "saidText": "（皱眉）大教堂的年志，二十一年前为什么缺了三个月？",
+          "changes": [
+            {
+              "learn": "yearbook_gap",
+              "kind": "thing"
+            },
+            {
+              "add": "trust",
+              "of": "char:cassian",
+              "by": -1
+            }
+          ],
+          "text": "他翻账的手停了一下，停得很短。「你问那三个月。」他没抬头，「我查了三十七天：没病、没毒、没伤。」「后来我去翻旧账。」他把账本往前翻，翻得很慢，「二十一年前那三个月，我这本上偏偏是空的——不是我划的，是那几张纸本来就没订进来。」「教堂那本也缺。」他终于抬头，「一本缺，是丢；两本缺，是有人不想让人对着看。」"
+        },
+        {
+          "id": "ask_debt",
+          "label": "问他欠的那件事打算怎么还",
+          "shown_when": {
+            "and": [
+              {
+                "fact": "cassian_owes_player"
+              },
+              {
+                "not": {
+                  "fact": "asked_cassian_debt"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "now": "asked_cassian_debt"
+            },
+            {
+              "learn": "cassian_will_speak",
+              "kind": "thing"
+            }
+          ],
+          "event": "player: ask_debt(on=char:cassian)",
+          "text": "「城堡那边，我说话不算数。」他把账夹好，「但门房问我话的时候，我会说你是替我看过病人的。这一句够了。」"
+        },
+        {
+          "id": "ask_son_letter",
+          "label": "问他为什么肯替那个孩子作保",
+          "shown_when": {
+            "and": [
+              {
+                "knows": "yearbook_gap",
+                "kind": "thing"
+              },
+              {
+                "not": {
+                  "knows": "cassian_son",
+                  "kind": "thing"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "learn": "cassian_son",
+              "kind": "thing"
+            },
+            {
+              "add": "trust",
+              "of": "char:cassian",
+              "by": 2
+            }
+          ],
+          "event": "player: ask_son_letter(on=char:cassian)",
+          "text": "「我有个儿子。二十三了，在荒丘那边的营里替人记粮账。」他说得很平，「今年三月托人捎出来一封信，说营里的粮不够，说天黑得早。」「他不是什么故事里的人。」他把账本合上，又补了一句，「就是我的儿子。我抄了一份，给他舅舅，原件在这儿。」他拍了拍胸口，「哪天他回不来，我好知道自己不该只说给舅舅听。」"
+        },
+        {
+          "id": "tell_pages",
+          "label": "把年志缺了三个月的事告诉他",
+          "shown_when": {
+            "and": [
+              {
+                "knows": "yearbook_gap",
+                "kind": "thing"
+              },
+              {
+                "not": {
+                  "fact": "told_cassian_pages"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "now": "told_cassian_pages"
+            },
+            {
+              "add": "trust",
+              "of": "char:cassian",
+              "by": 1
+            },
+            {
+              "add": "coins",
+              "of": "player",
+              "by": 2
+            }
+          ],
+          "event": "player: tell(on=char:cassian)",
+          "text": "他停了很久。「我知道。」他把账翻到最后一页，又合上，「我查到那三个月就不敢再翻。你既然也翻到了——」他看了你一眼，「那我们两个里头，总得有一个把话说完。」他解下腰上那只小布袋，倒出两枚铜板，放在你手上，没看你：「不是谢你。路上得吃东西。」"
+        },
+        {
+          "id": "ask_after_king",
+          "label": "问他国王醒了以后他打算怎么办",
+          "shown_when": {
+            "and": [
+              {
+                "fact": "rain_stopped"
+              },
+              {
+                "not": {
+                  "fact": "asked_after_king"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "now": "asked_after_king"
+            },
+            {
+              "learn": "healer_after",
+              "kind": "thing"
+            }
+          ],
+          "text": "「三十七天的记录要交上去。」他把账本合上，「交上去，就总得有人问一句：为什么不早说。」「我不打算说谎。」他抬头，「可我也不会说是我查出来。你懂我的意思。」"
+        },
+        {
+          "id": "ask_cassian_after_seal",
+          "label": "问他：城头上那个印，是谁盖的",
+          "shown_when": {
+            "and": [
+              {
+                "or": [
+                  {
+                    "fact": "seal_confirmed"
+                  },
+                  {
+                    "fact": "seal_offered"
+                  },
+                  {
+                    "fact": "regent_sealed"
+                  }
+                ]
+              },
+              {
+                "not": {
+                  "fact": "asked_cassian_after_seal"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "now": "asked_cassian_after_seal"
+            },
+            {
+              "learn": "cassian_on_seal",
+              "kind": "thing"
+            }
+          ],
+          "text": "他先把手里的药包捆好，绳结打得比平常紧。\n「知道。」他说，「那天早上市集没人开张，我照样开了。摊子开着，人才知道日子还在过。」\n他把药包推给等着的那个女人，才回过头：「谁盖的印我不问。我这辈子只在一种纸上按过手印——药方。按了就认。」"
+        },
+        {
+          "id": "ask_cassian_north",
+          "label": "告诉他：荒丘那边的人说到处都在埋外乡人",
+          "shown_when": {
+            "and": [
+              {
+                "knows": "many_strangers",
+                "kind": "thing"
+              },
+              {
+                "not": {
+                  "knows": "cassian_north_heard",
+                  "kind": "thing"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "learn": "cassian_north_heard",
+              "kind": "thing"
+            },
+            {
+              "add": "trust",
+              "of": "char:cassian",
+              "by": 1
+            }
+          ],
+          "text": "他把账合上了。「几个？」你说七个。他停了停，又问：「多大年纪。」你说不知道，只知道穿得还行，鞋磨破了。「营里的粮三个月前就不够。」他声音低下去，「我一直以为他们只是饿。」他站起来，走到窗边看了一眼雨：「我儿子要是不写那封信，我会以为他只是忙。」"
+        },
+        {
+          "id": "cassian_asks_a_favour",
+          "label": "等他把话说完",
+          "shown_when": {
+            "and": [
+              {
+                "compare": "trust",
+                "of": "char:cassian",
+                "op": ">=",
+                "to": 2
+              },
+              {
+                "not": {
+                  "fact": "cassian_favour_asked"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "now": "cassian_favour_asked"
+            }
+          ],
+          "text": "他把账推到一边，像是下了个决心：「你要是往北去——荒丘那边——替我看一眼营里的粮。」「别问人，就看一眼。多少车，卸在哪儿，有没有人拦。」停了一下，他补一句，声音比刚才低：「我这身衣裳一进营，他们就先把粮藏起来。」"
+        },
+        {
+          "id": "cassian_son_north",
+          "label": "问他：北边那些坟里，有没有他",
+          "shown_when": {
+            "and": [
+              {
+                "knows": "many_strangers",
+                "kind": "thing"
+              },
+              {
+                "not": {
+                  "fact": "cassian_son_asked"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "now": "cassian_son_asked"
+            }
+          ],
+          "text": "他把账合上，手指在纸边压了很久。「他寄过一封信。」他说，「三月寄的。再没寄过第二封。」「营在荒丘那边。走一趟要五天。」他没说要谁去。"
+        },
+        {
+          "id": "urge_him_north",
+          "label": "劝他自己去一趟",
+          "changes": [
+            {
+              "now": "cassian_stays"
+            },
+            {
+              "add": "trust",
+              "of": "char:cassian",
+              "by": 1
+            }
+          ],
+          "text": "「药市这些人怎么办？」他反问你，声音不高。「我走了，柜台就空着。空的柜台，第二天就有人来占。」他把账重新摊开，压平了一角，「你要是见着他——别跟他提我写过账。」",
+          "shown_when": {
+            "and": [
+              {
+                "fact": "cassian_son_asked"
+              },
+              {
+                "not": {
+                  "or": [
+                    {
+                      "fact": "cassian_went_north"
+                    },
+                    {
+                      "fact": "cassian_forced_north"
+                    },
+                    {
+                      "fact": "cassian_stays"
+                    }
+                  ]
+                }
+              }
+            ]
+          }
+        },
+        {
+          "id": "pay_him_north",
+          "label": "给他三枚铜板，让他走这一趟",
+          "needs": {
+            "and": [
+              {
+                "compare": "coins",
+                "of": "player",
+                "op": ">=",
+                "to": 3
+              }
+            ]
+          },
+          "reason": "你身上凑不出三枚。",
+          "changes": [
+            {
+              "add": "coins",
+              "of": "player",
+              "by": -3
+            },
+            {
+              "now": "cassian_went_north"
+            },
+            {
+              "add": "trust",
+              "of": "char:cassian",
+              "by": 2
+            }
+          ],
+          "text": "他数了一遍，把铜板推回来一半，又收回去。「五天去，五天回。」他说，「我要是回不来，这本账你替我交回药市。」第二天柜台就空了，席子上留着一块压平的草。",
+          "shown_when": {
+            "and": [
+              {
+                "fact": "cassian_son_asked"
+              },
+              {
+                "not": {
+                  "or": [
+                    {
+                      "fact": "cassian_went_north"
+                    },
+                    {
+                      "fact": "cassian_forced_north"
+                    },
+                    {
+                      "fact": "cassian_stays"
+                    }
+                  ]
+                }
+              }
+            ]
+          }
+        },
+        {
+          "id": "force_with_letter",
+          "label": "把三月那封信摊在他面前",
+          "changes": [
+            {
+              "now": "cassian_forced_north"
+            },
+            {
+              "add": "trust",
+              "of": "char:cassian",
+              "by": -1
+            }
+          ],
+          "text": "他看了一眼就移开视线。「你不用拿它逼我。」他把账收进抽屉，走了。柜台空下来，一句交代也没有。",
+          "shown_when": {
+            "and": [
+              {
+                "fact": "cassian_son_asked"
+              },
+              {
+                "not": {
+                  "or": [
+                    {
+                      "fact": "cassian_went_north"
+                    },
+                    {
+                      "fact": "cassian_forced_north"
+                    },
+                    {
+                      "fact": "cassian_stays"
+                    }
+                  ]
+                }
+              }
+            ]
+          }
+        },
+        {
+          "id": "ask_cassian_back",
+          "label": "问他北边看见了什么",
+          "shown_when": {
+            "and": [
+              {
+                "fact": "cassian_back_north"
+              },
+              {
+                "not": {
+                  "fact": "cassian_told_north"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "now": "cassian_told_north"
+            }
+          ],
+          "text": "「坟是新土。」他说，「一排一排的，都是今年翻的。」他把手放在账本上，没有翻开，「我数到第五个就不数了。」"
+        },
+        {
+          "id": "ask_cassian_son_back",
+          "label": "问他找到没有",
+          "shown_when": {
+            "and": [
+              {
+                "fact": "cassian_told_north"
+              },
+              {
+                "not": {
+                  "fact": "cassian_son_found_asked"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "now": "cassian_son_found_asked"
+            }
+          ],
+          "text": "他停了很久。「没有。」他说，「也可能有，我没敢认。」他把账本抱起来，抱得像抱一件外衣，「回来的路上我想，我要是认错了，就白走一趟；我要是没认，就当我没走到那儿。」"
+        },
+        {
+          "id": "ask_cassian_theft",
+          "label": "问他：摊上是不是少了一包",
+          "shown_when": {
+            "and": [
+              {
+                "fact": "stole_herb"
+              },
+              {
+                "not": {
+                  "fact": "asked_cassian_theft"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "now": "asked_cassian_theft"
+            },
+            {
+              "learn": "cassian_counts_the_stall",
+              "kind": "thing"
+            }
+          ],
+          "text": "他没有立刻回答，先把摊上那几包按顺序推了推，像是在数。「少了一包。」他说，「不是今天少的，是前天。」他抬眼看你，「我不问是谁拿的。我这一摊上少了什么，我每天都数。数了三十七天。」"
+        },
+        {
+          "id": "ask_cassian_rain_after",
+          "label": "问他：雨停了，摊上怎么反倒没人",
+          "shown_when": {
+            "and": [
+              {
+                "fact": "cassian_kept_shop_open"
+              },
+              {
+                "not": {
+                  "fact": "asked_cassian_rain_after"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "now": "asked_cassian_rain_after"
+            },
+            {
+              "learn": "cassian_on_after_rain",
+              "kind": "thing"
+            }
+          ],
+          "text": "他把最后一张粗纸翻过来，压在石头上。\n「雨停了，人就都去地里了。」他说，「接下来一个月，我的摊子会最闲。」\n他拍了拍那叠纸，「药市这行，闲的时候才是要熬的时候。熬过去了，来年才有人记得这儿有药。」"
+        }
+      ]
+    },
+    {
+      "id": "menu:ni",
+      "file": "content/parts/a1-silver.json",
+      "owner": "a1",
+      "block": "branch:herb_market",
+      "options": [
+        {
+          "id": "buy_flower",
+          "label": "买一朵她的花",
+          "shown_when": {
+            "and": [
+              {
+                "compare": "coins",
+                "of": "player",
+                "op": ">=",
+                "to": 1
+              },
+              {
+                "not": {
+                  "fact": "bought_flower"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "add": "coins",
+              "of": "player",
+              "by": -1
+            },
+            {
+              "now": "bought_flower"
+            },
+            {
+              "give": "item:pink_flower",
+              "to": "player"
+            }
+          ],
+          "event": "player: buy(thing=item:pink_flower)",
+          "text": "「这个时节还有花，是因为我把它们养在窗台上。」她挑了一朵粉的，塞进你手里，「别插水里，插水三天就烂。」"
+        },
+        {
+          "id": "ask_child_medicine",
+          "label": "问她这药市上谁懂给小孩退烧",
+          "shown_when": {
+            "not": {
+              "knows": "herb_price",
+              "kind": "thing"
+            }
+          },
+          "changes": [
+            {
+              "learn": "herb_price",
+              "kind": "thing"
+            }
+          ],
+          "event": "player: ask_child_medicine(on=char:ni)",
+          "text": "她往西头抬了抬下巴：「那个摊子。可今年那味药没进来，摊子上摆的是替的。替的也能退烧，慢，而且——」她压低声音，「要现钱。」"
+        },
+        {
+          "id": "ask_what_happened",
+          "label": "问她刚才那个抱孩子的女人",
+          "shown_when": {
+            "and": [
+              {
+                "fact": "child_gone"
+              },
+              {
+                "not": {
+                  "knows": "child_gone_story",
+                  "kind": "thing"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "learn": "child_gone_story",
+              "kind": "thing"
+            }
+          ],
+          "event": "player: ask_what_happened(on=char:ni)",
+          "text": "「走了。自己走的，扶着墙。」她把手里蔫了的花翻了个面，「我喊过一声。她回头摇了摇头，说没钱，看也白看。」"
+        },
+        {
+          "id": "ask_cassian_stopped",
+          "label": "问她那个御医刚才为什么站在墙根不动",
+          "shown_when": {
+            "and": [
+              {
+                "fact": "cassian_looked"
+              },
+              {
+                "not": {
+                  "fact": "asked_ni_cassian"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "now": "asked_ni_cassian"
+            }
+          ],
+          "event": "player: ask_cassian_stopped(on=char:cassian)",
+          "text": "「他站了快一刻钟。」妮把一朵蔫的花掐掉，「我在这儿卖三年花，头一回见他站着不动。他那人不是坏，是怕。」"
+        },
+        {
+          "id": "see_ni_daily",
+          "label": "看她怎么把花养到现在的",
+          "shown_when": {
+            "not": {
+              "knows": "ni_windows",
+              "kind": "thing"
+            }
+          },
+          "changes": [
+            {
+              "learn": "ni_windows",
+              "kind": "thing"
+            }
+          ],
+          "text": "她的花都养在两只洗过药的旧陶罐里，罐底垫着湿布。每天早市开张前她把罐子搬出来，收摊再搬回去，来回四趟。「这一带没人卖花，因为花要水。」她把一朵蔫的掐掉，「今年水多，花反而烂根。我一天倒两次水，倒多了也烂。」"
+        },
+        {
+          "id": "flower_to_mother",
+          "label": "让她挑一朵，放到那个孩子膝边",
+          "shown_when": {
+            "and": [
+              {
+                "knows": "ni_windows",
+                "kind": "thing"
+              },
+              {
+                "fact": "child_helped"
+              },
+              {
+                "not": {
+                  "fact": "ni_gave_flower"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "now": "ni_gave_flower"
+            },
+            {
+              "add": "trust",
+              "of": "char:ni",
+              "by": 1
+            }
+          ],
+          "text": "她从陶罐里挑了一朵开了一半的，剪短了梗，走过去放在孩子膝上。阿杏抬头看她，她摆手：「不卖，这个不卖。」回来的时候她低声说：「我娘那会儿也是这么守着我的。她守了三天，我活了。」"
+        },
+        {
+          "id": "ask_ni_after_rain",
+          "label": "问她雨停了花还敢不敢卖",
+          "shown_when": {
+            "and": [
+              {
+                "fact": "rain_stopped"
+              },
+              {
+                "not": {
+                  "fact": "asked_ni_after_rain"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "now": "asked_ni_after_rain"
+            },
+            {
+              "add": "trust",
+              "of": "char:ni",
+              "by": 1
+            }
+          ],
+          "text": "「敢啊。停了雨，花就不烂根了，能开得久一点。」她把蔫的那几朵拣出来，「就是买花的人会少——雨停了，大家先忙着打水。」"
+        },
+        {
+          "id": "ask_ni_stolen",
+          "label": "问她刚才药摊那件事",
+          "shown_when": {
+            "and": [
+              {
+                "fact": "stole_herb"
+              },
+              {
+                "not": {
+                  "fact": "asked_ni_stolen"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "now": "asked_ni_stolen"
+            },
+            {
+              "learn": "ni_on_theft",
+              "kind": "thing"
+            }
+          ],
+          "text": "「我看见了，没出声。」她把花摆正，「你今天运气好，或者他今天懒得站起来。」停了一下她说：「药这东西，这地方缺的人多。你要是缺，跟我说一声。我有几个铜板。」"
+        },
+        {
+          "id": "ni_outside_stall",
+          "label": "问她为什么不进里面摆摊",
+          "shown_when": {
+            "and": [
+              {
+                "compare": "trust",
+                "of": "char:ni",
+                "op": ">=",
+                "to": 2
+              },
+              {
+                "not": {
+                  "fact": "ni_told_outside"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "now": "ni_told_outside"
+            }
+          ],
+          "text": "「里头一张席子，一天两文。」她把花往桶里按了按，「我在这儿，一文也不用交。」「进去过。」她笑了一下，「后来发现，站在里头的人看我，跟看花一个眼神。」"
+        },
+        {
+          "id": "see_ni_again",
+          "label": "再看一眼她那些花",
+          "shown_when": {
+            "and": [
+              {
+                "knows": "ni_windows",
+                "kind": "thing"
+              },
+              {
+                "not": {
+                  "fact": "child_helped"
+                }
+              }
+            ]
+          },
+          "changes": [],
+          "text": "她正把一只陶罐往边上挪，挪完又挪回来一点。罐口那几枝花苞还是合着，她用指背碰了碰其中一个，像是叫它别急。"
+        },
+        {
+          "id": "see_ni_again_after",
+          "label": "再看一眼她那些花",
+          "shown_when": {
+            "and": [
+              {
+                "knows": "ni_windows",
+                "kind": "thing"
+              },
+              {
+                "fact": "child_helped"
+              }
+            ]
+          },
+          "changes": [],
+          "text": "她把一只罐子腾出来，罐口朝那边放着。花苞还在罐里，没动地方。她看了那罐子一眼，又把它挪回原处。"
+        }
+      ]
+    },
+    {
+      "id": "menu:herb_stall",
+      "file": "content/parts/a1-silver.json",
+      "owner": "a1",
+      "block": "branch:herb_market",
+      "options": [
+        {
+          "id": "ask_price",
+          "label": "问问药是什么价",
+          "shown_when": {
+            "and": [
+              {
+                "not": {
+                  "knows": "herb_price",
+                  "kind": "thing"
+                }
+              },
+              {
+                "not": {
+                  "fact": "bought_herb"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "learn": "herb_price",
+              "kind": "thing"
+            }
+          ],
+          "event": "player: ask_price(on=item:herb_stall)",
+          "text": "「这味药多少钱？」你问。瘦老头伸出一个指头，又把手翻过来比了一次。一枚铜板。罐子里剩的不多，他说今年真的那味药没进来，摆着的是替的。"
+        },
+        {
+          "id": "buy_herb",
+          "label": "买一包退烧的药",
+          "shown_when": {
+            "and": [
+              {
+                "knows": "herb_price",
+                "kind": "thing"
+              },
+              {
+                "not": {
+                  "fact": "bought_herb"
+                }
+              }
+            ]
+          },
+          "needs": {
+            "compare": "coins",
+            "of": "player",
+            "op": ">=",
+            "to": 1
+          },
+          "reason": "药钱要一枚铜板，你手里一枚也没有。",
+          "changes": [
+            {
+              "add": "coins",
+              "of": "player",
+              "by": -1
+            },
+            {
+              "now": "bought_herb"
+            },
+            {
+              "give": "item:herb_bundle",
+              "to": "player"
+            }
+          ],
+          "event": "player: buy(thing=item:herb_bundle)",
+          "text": "他接过钱在掌心掂了一下，从罐子里倒出一把灰绿色的干叶，用粗纸包了，扎上草绳。"
+        },
+        {
+          "id": "ask_stall_year",
+          "label": "问他今年为什么只有替的药",
+          "shown_when": {
+            "and": [
+              {
+                "not": {
+                  "knows": "herb_shortage",
+                  "kind": "thing"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "learn": "herb_shortage",
+              "kind": "thing"
+            }
+          ],
+          "event": "player: ask_stall_year(on=item:herb_stall)",
+          "text": "「商路断了两个月。」他用指甲刮罐子口，「真的那味长在南边，商队不来，就只剩替的。」"
+        },
+        {
+          "id": "haggle_herb",
+          "label": "跟他讲讲价",
+          "shown_when": {
+            "and": [
+              {
+                "knows": "herb_price",
+                "kind": "thing"
+              },
+              {
+                "not": {
+                  "fact": "bought_herb"
+                }
+              },
+              {
+                "not": {
+                  "fact": "stall_refused_discount"
+                }
+              }
+            ]
+          },
+          "check": {
+            "attribute": "charm",
+            "difficulty": 8
+          },
+          "outcomes": {
+            "success": {
+              "label": "他让了这一枚",
+              "changes": [
+                {
+                  "now": "bought_herb"
+                },
+                {
+                  "give": "item:herb_bundle",
+                  "to": "player"
+                }
+              ],
+              "text": "「这药本来是要进王城的。」他嘟囔一句，把铜板推回来，「拿着吧，一枚也别给。别跟隔壁摊说。」"
+            },
+            "partial": {
+              "label": "他不让价，只多加一包",
+              "changes": [
+                {
+                  "add": "coins",
+                  "of": "player",
+                  "by": -1
+                },
+                {
+                  "now": "bought_herb"
+                },
+                {
+                  "give": "item:herb_bundle",
+                  "to": "player"
+                },
+                {
+                  "now": "extra_herb"
+                }
+              ],
+              "text": "他不肯少钱，可从罐子底下又抓了一把，塞进纸包：「替的那味，多给你一把。多了会拉肚子，别整包倒。」"
+            },
+            "failure": {
+              "label": "他把药收回去了",
+              "changes": [
+                {
+                  "now": "stall_refused_discount"
+                }
+              ],
+              "text": "他没说话，把那把干叶收回罐子里，又把你的钱数了一遍，一枚也没少地放回你手上。「一枚。不讲价。」"
+            }
+          },
+          "needs": {
+            "compare": "coins",
+            "of": "player",
+            "op": ">=",
+            "to": 1
+          },
+          "reason": "你身上一枚铜板也没有。"
+        },
+        {
+          "id": "snatch_herb",
+          "label": "抓一把就跑",
+          "shown_when": {
+            "and": [
+              {
+                "knows": "herb_price",
+                "kind": "thing"
+              },
+              {
+                "not": {
+                  "fact": "bought_herb"
+                }
+              },
+              {
+                "not": {
+                  "fact": "stole_herb"
+                }
+              },
+              {
+                "not": {
+                  "fact": "stall_refused_discount"
+                }
+              },
+              {
+                "not": {
+                  "fact": "stall_angry"
+                }
+              }
+            ]
+          },
+          "check": {
+            "attribute": "agility",
+            "difficulty": 8
+          },
+          "outcomes": {
+            "success": {
+              "label": "跑掉了",
+              "changes": [
+                {
+                  "now": "stole_herb"
+                },
+                {
+                  "give": "item:herb_bundle",
+                  "to": "player"
+                },
+                {
+                  "add": "trust",
+                  "of": "char:ni",
+                  "by": -1
+                }
+              ],
+              "text": "你伸手抓了一把，塞进怀里就走。老王在背后喊了一声，可他坐着，站起来要扶墙——你走出去三张席子远，他还在喊。"
+            },
+            "partial": {
+              "label": "被抓住了袖子",
+              "changes": [
+                {
+                  "now": "stole_herb"
+                },
+                {
+                  "learn": "stole_half_bundle",
+                  "kind": "thing"
+                },
+                {
+                  "add": "trust",
+                  "of": "char:ni",
+                  "by": -1
+                }
+              ],
+              "text": "他一把抓住你的袖子，你没挣开。他压低声音：「拿走。别让我再看见你。」你手里只有一半，另外一半散在席子上。"
+            },
+            "failure": {
+              "label": "没拿到",
+              "changes": [
+                {
+                  "now": "stall_angry"
+                }
+              ],
+              "text": "他手快，一把按住你的手腕。整条街的人都看过来。「抓贼！」他喊。你抽回手，走开了，什么都没拿到——现在这条街上有人记得你的脸。"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "menu:irma",
+      "file": "content/parts/a1-silver.json",
+      "owner": "a1",
+      "block": "branch:herb_market",
+      "options": [
+        {
+          "id": "ask_yearbook",
+          "label": "问他书柜里那几本新脊的书",
+          "shown_when": {
+            "and": [
+              {
+                "not": {
+                  "fact": "irma_confessed"
+                }
+              },
+              {
+                "knows": "irma_candles",
+                "kind": "thing"
+              }
+            ]
+          },
+          "said": "{ask: broken(item:yearbook)}",
+          "saidText": "书柜里那几本，书脊是新的。为什么？",
+          "changes": [
+            {
+              "now": "irma_confessed"
+            },
+            {
+              "learn": "yearbook_gap",
+              "kind": "thing"
+            },
+            {
+              "add": "trust",
+              "of": "char:irma",
+              "by": -1
+            }
+          ],
+          "text": "他把手里的蜡烛放低，火苗抖了一下。「有人拿着王印的条子来取。纸是从书脊上划下来的，不是撕——划的。」「我把书还回去的时候，手一直在抖。那一层楼封了以后，我就不敢再上去了。」"
+        },
+        {
+          "id": "see_irma_daily",
+          "label": "看他在祭坛边做什么",
+          "shown_when": {
+            "not": {
+              "knows": "irma_candles",
+              "kind": "thing"
+            }
+          },
+          "changes": [
+            {
+              "learn": "irma_candles",
+              "kind": "thing"
+            }
+          ],
+          "text": "他没有祈祷。他在数蜡烛：点一支，记一笔，掐灭，再点下一支。票签上写着日子，从四十天前数到今天。「一天一支。烧完就换，别让它们灭。」他把一支烧剩的换下来，「不是为了他——是这间屋子不能黑。」"
+        },
+        {
+          "id": "ask_candle",
+          "label": "问他城堡顶层那支蜡烛是不是他点的",
+          "shown_when": {
+            "and": [
+              {
+                "knows": "candle_watch",
+                "kind": "thing"
+              },
+              {
+                "not": {
+                  "fact": "asked_candle"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "now": "asked_candle"
+            },
+            {
+              "add": "trust",
+              "of": "char:irma",
+              "by": 1
+            }
+          ],
+          "text": "他愣了一下，然后点头。「一天一支。烧完就换。」他把手里的蜡烛往下按了按，「那不是仪式。那间屋子里要是黑一整夜，第二天早上谁上去都会以为他死了。」"
+        },
+        {
+          "id": "irma_shelf",
+          "label": "问她书柜第三层空着那一格",
+          "shown_when": {
+            "and": [
+              {
+                "compare": "trust",
+                "of": "char:irma",
+                "op": ">=",
+                "to": 2
+              },
+              {
+                "not": {
+                  "fact": "irma_told_shelf"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "now": "irma_told_shelf"
+            }
+          ],
+          "text": "「空的。」她替你把话说完，「今年夏天，来了一辆车，带着一张盖印的条子，把那一本拿走了。」「他们翻得很快，只拿走那一本。」她把手按在书柜上，「我抄了三十年。头一回觉得，抄下来的东西比原件还轻。」"
+        },
+        {
+          "id": "show_ira_edge",
+          "label": "给她看钟楼地窖里撕下来的那一角纸边",
+          "shown_when": {
+            "and": [
+              {
+                "has": "item:torn_paper_edge",
+                "of": "player"
+              },
+              {
+                "not": {
+                  "fact": "irma_saw_edge"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "now": "irma_saw_edge"
+            },
+            {
+              "add": "trust",
+              "of": "char:irma",
+              "by": 1
+            }
+          ],
+          "text": "她接过去，对着窗口举起来看。「这不是他的字。」她说，「纸是我们的。」她把那角纸翻过来，指甲在半个印上停了一下：「教堂的印是圆的。这个有角——上面的人才盖这种。」然后她把它还给你：「我只管抄。」"
+        },
+        {
+          "id": "irma_heard_bell",
+          "label": "问他：前些天早上，是不是有一声钟",
+          "shown_when": {
+            "and": [
+              {
+                "fact": "bell_rang_alone"
+              },
+              {
+                "not": {
+                  "fact": "rain_stopped"
+                }
+              },
+              {
+                "not": {
+                  "fact": "irma_bell_talked"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "now": "irma_bell_talked"
+            }
+          ],
+          "text": "他手里的蜡烛停了一下。「有过。」他说，「就一声。我在数今天的票签，那一声下来，窗上的灰掉了一层。」他把蜡烛重新立正，「那不是报时的敲法。报时是连着的，一记一记往上数。这一声敲完就没有了，中间隔得太久。」\n他抬头看了一眼梁的方向。「我上不去。」他说得很轻，「顶层的梯子一天只放一个人上去，上油的。上去的人回来，没一个说起过上面是什么样子。问起来，都说没什么好说的。」他把手里的票签放下，「而且我上去，也不知道该说什么。」"
+        }
+      ]
+    },
+    {
+      "id": "menu:beggar",
+      "file": "content/parts/a1-silver.json",
+      "owner": "a1",
+      "block": "branch:herb_market",
+      "options": [
+        {
+          "id": "chat_beggar",
+          "label": "听他讲当年当骑士的事",
+          "text": "「我？我当年是骑马的。」他指了指自己那双没有鞋的脚，「马死了，靴子抵了药钱，就剩我。」「你别笑。骑士也不都骑马，有的骑驴。我骑过驴，驴驮着我跑过整条官道。」他讲得很认真，讲完自己先笑起来。",
+          "shown_when": {
+            "not": {
+              "knows": "beggar_tale",
+              "kind": "thing"
+            }
+          },
+          "changes": [
+            {
+              "learn": "beggar_tale",
+              "kind": "thing"
+            }
+          ]
+        },
+        {
+          "id": "ask_city_gossip",
+          "label": "问他这城里最近有什么事",
+          "shown_when": {
+            "not": {
+              "knows": "city_gossip",
+              "kind": "thing"
+            }
+          },
+          "changes": [
+            {
+              "learn": "city_gossip",
+              "kind": "thing"
+            }
+          ],
+          "text": "「出城的比进城的多，这个你一眼就看得见。」他往城门里努努嘴，「还有一件：城堡最上面那层，天天夜里点蜡烛。一支，不多不少。」「烧给谁的？没人说。我在这儿坐了半年，没见谁进去，也没见谁出来。」"
+        },
+        {
+          "id": "give_food",
+          "label": "给他一点吃的",
+          "shown_when": {
+            "and": [
+              {
+                "compare": "coins",
+                "of": "player",
+                "op": ">=",
+                "to": 1
+              },
+              {
+                "not": {
+                  "fact": "fed_beggar"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "add": "coins",
+              "of": "player",
+              "by": -1
+            },
+            {
+              "now": "fed_beggar"
+            },
+            {
+              "learn": "candle_watch",
+              "kind": "thing"
+            }
+          ],
+          "text": "他接过去，先闻了闻，才咬。吃完抹了嘴：「我说一句值钱的：那支蜡烛，是教堂的人点的。每天黄昏，一个穿黑衣裳的从教堂那边走过来，上塔，下来的时候蜡烛已经点上了。」「他不是偷偷摸摸的那种人。他走路的时候手里有本书。」"
+        }
+      ]
+    }
+  ],
+  "rules": [],
+  "events": [
+    {
+      "id": "child_not_helped",
+      "character": "char:sick_mother",
+      "at": 50,
+      "block": "branch:herb_market",
+      "if": {
+        "and": [
+          {
+            "not": {
+              "fact": "child_helped"
+            }
+          },
+          {
+            "not": {
+              "fact": "child_gone"
+            }
+          }
+        ]
+      },
+      "then": [
+        {
+          "now": "child_gone"
+        },
+        {
+          "move": "char:sick_mother",
+          "to": "loc:silver_gate"
+        },
+        {
+          "move": "char:sick_child",
+          "to": "loc:silver_gate"
+        }
+      ],
+      "text": "天色暗下来了。她抱着孩子站起来，腿蹲麻了，扶着墙走了一步才站稳。她没再抬头看街口。"
+    },
+    {
+      "id": "cassian_looks_over_ledger",
+      "character": "char:cassian",
+      "at": 40,
+      "every": 24,
+      "block": "char:cassian",
+      "if": {
+        "and": [
+          {
+            "present": "char:cassian",
+            "at": "loc:herb_market"
+          },
+          {
+            "not": {
+              "fact": "cassian_off_duty"
+            }
+          }
+        ]
+      },
+      "then": [
+        {
+          "say": "{tell sigh: wants(char:cassian, item:yearbook)}",
+          "text": "灰斗篷的老头把账合上，用一根布条系紧，挟在腋下站起来。他往城里的方向走，走得不快。"
+        },
+        {
+          "now": "cassian_off_duty"
+        },
+        {
+          "move": "char:cassian",
+          "to": "loc:silver_gate"
+        }
+      ]
+    },
+    {
+      "id": "cassian_returns_market",
+      "character": "char:cassian",
+      "at": 56,
+      "every": 24,
+      "block": "char:cassian",
+      "if": {
+        "and": [
+          {
+            "present": "char:cassian",
+            "at": "loc:silver_gate"
+          },
+          {
+            "fact": "cassian_off_duty"
+          }
+        ]
+      },
+      "then": [
+        {
+          "now": "not cassian_off_duty"
+        },
+        {
+          "move": "char:cassian",
+          "to": "loc:herb_market"
+        },
+        {
+          "say": "{tell: at(char:cassian, loc:herb_market)}",
+          "text": "第二天他又来了，还是那本账，还是那盏灯。"
+        }
+      ]
+    },
+    {
+      "id": "cassian_goes_to_king",
+      "character": "char:cassian",
+      "at": 0,
+      "block": "char:cassian",
+      "if": {
+        "and": [
+          {
+            "fact": "rain_stopped"
+          },
+          {
+            "not": {
+              "fact": "cassian_at_king"
+            }
+          }
+        ]
+      },
+      "then": [
+        {
+          "now": "cassian_at_king"
+        },
+        {
+          "move": "char:cassian",
+          "to": "loc:castle_gate"
+        }
+      ],
+      "text": "灰斗篷的那个老头把账本一合，走了。药市上没人问他去哪儿。"
+    },
+    {
+      "id": "cassian_back_from_north",
+      "character": "char:cassian",
+      "at": 44,
+      "every": 24,
+      "block": "branch:herb_market",
+      "if": {
+        "and": [
+          {
+            "or": [
+              {
+                "fact": "cassian_went_north"
+              },
+              {
+                "fact": "cassian_forced_north"
+              }
+            ]
+          },
+          {
+            "not": {
+              "fact": "cassian_back_north"
+            }
+          },
+          {
+            "not": {
+              "fact": "rain_stopped"
+            }
+          }
+        ]
+      },
+      "then": [
+        {
+          "now": "cassian_back_north"
+        },
+        {
+          "move": "char:cassian",
+          "to": "loc:herb_market"
+        }
+      ],
+      "text_at": "loc:herb_market",
+      "text": "药摊那边站着一个人，靴子上全是干了的泥，斗篷下摆磨破了一道。他把账本放在摊板上，用袖子按了按，像是怕它被风吹开。"
+    },
+    {
+      "id": "cassian_stall_after_rain",
+      "character": "char:cassian",
+      "at": 62,
+      "every": 24,
+      "text_at": "loc:herb_market",
+      "block": "branch:herb_market",
+      "if": {
+        "fact": "rain_stopped"
+      },
+      "then": [
+        {
+          "now": "cassian_kept_shop_open"
+        },
+        {
+          "move": "char:cassian",
+          "to": "loc:herb_market"
+        }
+      ],
+      "text": "雨停了两天，药市的地先干了一半。他把摊上那几张湿了的粗纸摊在石头上晒，一张一张翻。\n「没人来抓药了。」他说，语气不像抱怨，像在报一个数。\n翻到最后一张，他没有立刻收起来，把它按在石头上又压了压，「不过摊子还得开着。开了两天了，来的都是买凉茶的。」"
+    }
+  ],
+  "blocks": [
+    {
+      "id": "char:cassian",
+      "kind": "character",
+      "owner": "a1",
+      "title": "御医卡西安：翻不动的那一页"
+    },
+    {
+      "id": "branch:herb_market",
+      "kind": "branch",
+      "owner": "a1",
+      "title": "药市的一天",
+      "closures": [
+        {
+          "id": "child_helped",
+          "fact": "child_helped"
+        },
+        {
+          "id": "child_gone",
+          "fact": "child_gone"
+        }
+      ]
+    }
+  ],
+  "ways": [
+    {
+      "from": "loc:stone_bridge",
+      "to": "loc:silver_gate",
+      "dir": "north",
+      "how": "walk",
+      "length": 2,
+      "label": "过了桥，往银冠城去"
+    },
+    {
+      "from": "loc:silver_gate",
+      "to": "loc:stone_bridge",
+      "dir": "south",
+      "how": "walk",
+      "length": 2,
+      "label": "出城，往石桥那边去"
+    },
+    {
+      "from": "loc:silver_gate",
+      "to": "loc:herb_market",
+      "how": "walk",
+      "length": 1,
+      "dir": "east"
+    },
+    {
+      "from": "loc:herb_market",
+      "to": "loc:silver_gate",
+      "how": "walk",
+      "length": 1,
+      "dir": "west"
+    },
+    {
+      "from": "loc:herb_market",
+      "to": "loc:big_chapel",
+      "how": "walk",
+      "length": 1,
+      "dir": "north"
+    },
+    {
+      "from": "loc:big_chapel",
+      "to": "loc:herb_market",
+      "how": "walk",
+      "length": 1,
+      "dir": "south"
+    },
+    {
+      "from": "loc:silver_gate",
+      "to": "loc:big_chapel",
+      "how": "walk",
+      "length": 1,
+      "dir": "north"
+    },
+    {
+      "from": "loc:big_chapel",
+      "to": "loc:silver_gate",
+      "how": "walk",
+      "length": 1,
+      "dir": "south"
+    }
+  ]
+}

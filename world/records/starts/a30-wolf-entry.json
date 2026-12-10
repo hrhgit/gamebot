@@ -1,0 +1,34 @@
+{
+  "name": "狼窝入口",
+  "why": "从林口营地东边那条岔道往里走两拍，空地上三只狼堵着洞口。",
+  "author": "a30",
+  "seed": 1,
+  "actions": [
+    {
+      "choice": "go:loc:liudu_shallow"
+    },
+    {
+      "choice": "open:loc:liudu_shallow"
+    },
+    {
+      "choice": "sound_the_ford"
+    },
+    {
+      "choice": "wade",
+      "outcome": "success"
+    },
+    {
+      "choice": "go:loc:road_north"
+    },
+    {
+      "choice": "go:loc:pine_camp"
+    },
+    {
+      "choice": "a30_wolf_den_path"
+    },
+    {
+      "choice": "open:char:wolf_pack"
+    }
+  ],
+  "expect": "玩家站在黑松林·狼窝，菜单里有打量与四种对付办法；四个收场都还开着。"
+}

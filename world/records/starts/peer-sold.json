@@ -1,0 +1,39 @@
+{
+  "seed": 1,
+  "actions": [
+    {
+      "choice": "open:char:peer"
+    },
+    {
+      "choice": "look"
+    },
+    {
+      "choice": "back"
+    },
+    {
+      "choice": "open:char:peer"
+    },
+    {
+      "choice": "talk"
+    },
+    {
+      "choice": "ask_accounts"
+    },
+    {
+      "choice": "flip_ledger"
+    },
+    {
+      "choice": "ask_torn"
+    },
+    {
+      "choice": "ask_paper"
+    },
+    {
+      "choice": "sell_ledger"
+    }
+  ],
+  "author": "a3",
+  "name": "劝他把簿子交给总管",
+  "why": "证明型：这条证的是 fields_to_regent——末步「劝他把簿子交给总管」直接写它，由不成立变成立。",
+  "expect": "田归总管代管；佩尔只说「你把我的本子给他了」，不骂。"
+}

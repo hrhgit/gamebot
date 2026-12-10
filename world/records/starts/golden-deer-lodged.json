@@ -1,0 +1,135 @@
+{
+  "name": "金鹿客栈：端过水、又住下以后上楼",
+  "why": "**入口起点**：端过水、又靠一壶酒住下以后上楼——那间房里多出「回屋看看桌上那只碗」。**这条不单独证明收场**，它证的是「客房在这一局里开得出来」。",
+  "author": "a11",
+  "seed": 1,
+  "actions": [
+    {
+      "choice": "go:loc:liudu_ferry"
+    },
+    {
+      "choice": "open:char:grimm"
+    },
+    {
+      "choice": "coin"
+    },
+    {
+      "choice": "talk"
+    },
+    {
+      "choice": "ask_price"
+    },
+    {
+      "choice": "back"
+    },
+    {
+      "choice": "back"
+    },
+    {
+      "choice": "go:loc:liudu_forge"
+    },
+    {
+      "choice": "open:char:alma"
+    },
+    {
+      "choice": "ask_son"
+    },
+    {
+      "choice": "promise_son"
+    },
+    {
+      "choice": "back"
+    },
+    {
+      "choice": "go:loc:liudu_ferry"
+    },
+    {
+      "choice": "open:char:grimm"
+    },
+    {
+      "choice": "hoop"
+    },
+    {
+      "choice": "cross"
+    },
+    {
+      "choice": "go:loc:road_north"
+    },
+    {
+      "choice": "go:loc:caravan_camp"
+    },
+    {
+      "choice": "go:loc:stone_bridge"
+    },
+    {
+      "choice": "go:loc:silver_gate"
+    },
+    {
+      "choice": "go:loc:herb_market"
+    },
+    {
+      "choice": "go:loc:silver_gate"
+    },
+    {
+      "choice": "go:loc:castle_gate"
+    },
+    {
+      "choice": "go:loc:silver_gate"
+    },
+    {
+      "choice": "golden_deer_in_early"
+    },
+    {
+      "choice": "open:char:chip"
+    },
+    {
+      "choice": "back"
+    },
+    {
+      "choice": "open:loc:golden_deer"
+    },
+    {
+      "choice": "buy_wine"
+    },
+    {
+      "choice": "back"
+    },
+    {
+      "choice": "open:char:chip"
+    },
+    {
+      "choice": "bring_water"
+    },
+    {
+      "choice": "back"
+    },
+    {
+      "choice": "open:char:chip"
+    },
+    {
+      "choice": "ask_about_room"
+    },
+    {
+      "choice": "back"
+    },
+    {
+      "choice": "open:char:golden_deer_keeper"
+    },
+    {
+      "choice": "ask_room_price"
+    },
+    {
+      "choice": "rent_room_wine"
+    },
+    {
+      "choice": "go:loc:golden_deer_landing"
+    },
+    {
+      "choice": "go:loc:golden_deer_room"
+    },
+    {
+      "choice": "open:loc:golden_deer_room"
+    }
+  ],
+  "expect": "玩家在自己那间房里，桌上那只碗被挪到床这一头、碗底朝上，屋里没有少东西。"
+}

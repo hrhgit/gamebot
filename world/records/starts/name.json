@@ -1,0 +1,88 @@
+{
+  "name": "静湖·石滩（她回过头来了）",
+  "why": "入口型：走到石滩上她面前，发带、她自己的话、守湖人的称呼都拿得到。不单独证明什么。",
+  "author": "a3",
+  "seed": 1,
+  "expect": "玩家站在静湖石滩上，湿衣服的女孩刚被叫过一次名字，回过头来；守湖人还在小屋门口。",
+  "actions": [
+    {
+      "choice": "go:loc:liudu_shallow"
+    },
+    {
+      "choice": "open:loc:liudu_shallow"
+    },
+    {
+      "choice": "sound_the_ford"
+    },
+    {
+      "choice": "wade",
+      "outcome": "success"
+    },
+    {
+      "choice": "way_lake_east"
+    },
+    {
+      "choice": "go:loc:lake_stones"
+    },
+    {
+      "choice": "open:item:hairband"
+    },
+    {
+      "choice": "look"
+    },
+    {
+      "choice": "back"
+    },
+    {
+      "choice": "open:char:girl"
+    },
+    {
+      "choice": "talk"
+    },
+    {
+      "choice": "ask_wait"
+    },
+    {
+      "choice": "ask_name"
+    },
+    {
+      "choice": "back"
+    },
+    {
+      "choice": "back"
+    },
+    {
+      "choice": "go:loc:lake_hut"
+    },
+    {
+      "choice": "open:char:laoya"
+    },
+    {
+      "choice": "talk"
+    },
+    {
+      "choice": "ask_lake"
+    },
+    {
+      "choice": "show_band"
+    },
+    {
+      "choice": "back"
+    },
+    {
+      "choice": "back"
+    },
+    {
+      "choice": "go:loc:lake_stones"
+    },
+    {
+      "choice": "open:char:girl"
+    },
+    {
+      "choice": "talk"
+    },
+    {
+      "choice": "call_name"
+    }
+  ]
+}

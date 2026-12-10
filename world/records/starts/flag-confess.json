@@ -1,0 +1,66 @@
+{
+  "name": "flag-confess",
+  "why": "证明型：这条证的是：flag_confessed（末步 a25_flag_show 直接写、由不成立变成立）。先说过村里的事（priest_heard_village），问过旗，再把祭坛后头那卷东西摊在他面前。",
+  "author": "a25",
+  "seed": 1,
+  "actions": [
+    {
+      "choice": "open:item:notice"
+    },
+    {
+      "choice": "read"
+    },
+    {
+      "choice": "back"
+    },
+    {
+      "choice": "open:item:flagpole"
+    },
+    {
+      "choice": "a25_pole_look"
+    },
+    {
+      "choice": "a25_pole_rope"
+    },
+    {
+      "choice": "a25_pole_base"
+    },
+    {
+      "choice": "back"
+    },
+    {
+      "choice": "go:loc:liudu_chapel"
+    },
+    {
+      "choice": "open:item:royal_banner"
+    },
+    {
+      "choice": "a25_banner_look"
+    },
+    {
+      "choice": "a25_banner_unwrap"
+    },
+    {
+      "choice": "back"
+    },
+    {
+      "choice": "open:char:bran"
+    },
+    {
+      "choice": "talk"
+    },
+    {
+      "choice": "tell_village"
+    },
+    {
+      "choice": "a25_flag_talk"
+    },
+    {
+      "choice": "a25_flag_who"
+    },
+    {
+      "choice": "a25_flag_show"
+    }
+  ],
+  "expect": "facts 里有 flag_asked、flag_confessed；knownThings 里有 flag_rope；trust(char:bran) 是 2（tell_village +1、flag_show +1）；菜单里 a25_flag_night 与 a25_flag_tell_village 同时在。"
+}

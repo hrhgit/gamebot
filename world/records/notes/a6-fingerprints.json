@@ -1,0 +1,18 @@
+{
+  "content/parts/a6-watch.json": {
+    "sha": "50ce314fc4c6415d",
+    "bytes": 210156
+  },
+  "content/parts/a6-field.json": {
+    "sha": "3c84ce902eddb1a7",
+    "bytes": 184229
+  },
+  "checks/a6-watch.mjs": {
+    "sha": "e6ef7e605fed9eba",
+    "bytes": 123404
+  },
+  "checks/a6-field.mjs": {
+    "sha": "0c55e072f48aebcb",
+    "bytes": 122116
+  }
+}

@@ -1,0 +1,21 @@
+{
+  "name": "灰窑：让收瓦的上来拉走",
+  "why": "和「卖坯」不同的另一种不烧法：不是他去找人，是你让他把人叫上来，当场装车。交情掉一点。",
+  "author": "a26",
+  "seed": 1,
+  "actions": [
+    {
+      "choice": "go:loc:kiln_shed"
+    },
+    {
+      "choice": "open:char:kiln_master"
+    },
+    {
+      "choice": "ask_cold"
+    },
+    {
+      "choice": "tell_the_cart_up"
+    }
+  ],
+  "expect": "kiln_cold_taken 成立，谷四交情 −1；坯垛那一屏换成「看棚前那块空出来的地方」。"
+}

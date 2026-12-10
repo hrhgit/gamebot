@@ -1,0 +1,101 @@
+{
+  "id": "castle-stair-look-again",
+  "author": "a1",
+  "name": "在楼梯上看了两次",
+  "why": "证明 menu:castle_stair 的 look_stair_again（条件：looked_stair）能走通：灯芯又往下短了一点，刚才看的那道划痕还在，旁边的日子被灯影挡住了一半、偏着头才看得见，楼上没有声音。这一项从没有起点走过，而它是「同一个人回头再看」的那一档——与 look_stair 的第一次看不同。",
+  "seed": 1,
+  "expect": "位置 loc:castle_stair；正文里有「灯芯又往下短了一点」「偏着头才看得见」「楼上没有声音」。",
+  "actions": [
+    {
+      "choice": "go:loc:liudu_ferry"
+    },
+    {
+      "choice": "open:char:grimm"
+    },
+    {
+      "choice": "coin"
+    },
+    {
+      "choice": "talk"
+    },
+    {
+      "choice": "ask_price"
+    },
+    {
+      "choice": "back"
+    },
+    {
+      "choice": "back"
+    },
+    {
+      "choice": "go:loc:liudu_forge"
+    },
+    {
+      "choice": "open:char:alma"
+    },
+    {
+      "choice": "ask_son"
+    },
+    {
+      "choice": "promise_son"
+    },
+    {
+      "choice": "back"
+    },
+    {
+      "choice": "go:loc:liudu_ferry"
+    },
+    {
+      "choice": "open:char:grimm"
+    },
+    {
+      "choice": "hoop"
+    },
+    {
+      "choice": "cross"
+    },
+    {
+      "choice": "go:loc:road_north"
+    },
+    {
+      "choice": "go:loc:caravan_camp"
+    },
+    {
+      "choice": "go:loc:stone_bridge"
+    },
+    {
+      "choice": "go:loc:silver_gate"
+    },
+    {
+      "choice": "go:loc:herb_market"
+    },
+    {
+      "choice": "go:loc:silver_gate"
+    },
+    {
+      "choice": "go:loc:castle_gate"
+    },
+    {
+      "choice": "open:loc:castle_gate"
+    },
+    {
+      "choice": "slip_in",
+      "outcome": "success"
+    },
+    {
+      "choice": "open:loc:castle_stair"
+    },
+    {
+      "choice": "look_stair"
+    },
+    {
+      "choice": "back"
+    },
+    {
+      "choice": "open:loc:castle_stair"
+    },
+    {
+      "choice": "look_stair_again"
+    }
+  ]
+}

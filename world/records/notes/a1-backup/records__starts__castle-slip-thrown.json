@@ -1,0 +1,86 @@
+{
+  "id": "castle-slip-thrown",
+  "author": "a1",
+  "name": "溜侧门，被拽回雨里",
+  "why": "证明 slip_in 的 failure 档：有人一把拽住后领把玩家拖回雨里，「城堡这一层不放外人」，推到外庭门外站好，门在身后关上。这一档从没有起点走过，而它会写下 thrown_out_once（之后这条门就不容易再试）。",
+  "seed": 1,
+  "expect": "位置 loc:castle_gate；正文里有「一把拽住你的后领」「城堡这一层不放外人」「雨顺着领」。facts 里有 thrown_out 和 thrown_out_once。",
+  "actions": [
+    {
+      "choice": "go:loc:liudu_ferry"
+    },
+    {
+      "choice": "open:char:grimm"
+    },
+    {
+      "choice": "coin"
+    },
+    {
+      "choice": "talk"
+    },
+    {
+      "choice": "ask_price"
+    },
+    {
+      "choice": "back"
+    },
+    {
+      "choice": "back"
+    },
+    {
+      "choice": "go:loc:liudu_forge"
+    },
+    {
+      "choice": "open:char:alma"
+    },
+    {
+      "choice": "ask_son"
+    },
+    {
+      "choice": "promise_son"
+    },
+    {
+      "choice": "back"
+    },
+    {
+      "choice": "go:loc:liudu_ferry"
+    },
+    {
+      "choice": "open:char:grimm"
+    },
+    {
+      "choice": "hoop"
+    },
+    {
+      "choice": "cross"
+    },
+    {
+      "choice": "go:loc:road_north"
+    },
+    {
+      "choice": "go:loc:caravan_camp"
+    },
+    {
+      "choice": "go:loc:stone_bridge"
+    },
+    {
+      "choice": "go:loc:silver_gate"
+    },
+    {
+      "choice": "go:loc:herb_market"
+    },
+    {
+      "choice": "go:loc:silver_gate"
+    },
+    {
+      "choice": "go:loc:castle_gate"
+    },
+    {
+      "choice": "open:loc:castle_gate"
+    },
+    {
+      "choice": "slip_in",
+      "outcome": "failure"
+    }
+  ]
+}

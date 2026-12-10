@@ -1,0 +1,21 @@
+{
+  "name": "灰窑：把坯按三折卖了",
+  "why": "不烧了，把四十天捏的坯卖给收瓦的。这一档不留瓦，只留下封了一半的窑口和一句「明年再说」。",
+  "author": "a26",
+  "seed": 1,
+  "actions": [
+    {
+      "choice": "go:loc:kiln_shed"
+    },
+    {
+      "choice": "open:char:kiln_master"
+    },
+    {
+      "choice": "ask_cold"
+    },
+    {
+      "choice": "tell_sell"
+    }
+  ],
+  "expect": "kiln_sold 成立；此后坯垛那一屏换成一块空地，谷四只剩「接下来打算怎么办」这一句。"
+}

@@ -1,0 +1,86 @@
+{
+  "seed": 1,
+  "id": "chapel-kneelers",
+  "name": "教堂里跪着的那个人，求的是她不知道该求什么",
+  "why": "进大教堂，看地上的石头、看跪着的人、问边上那个老婆子她在求什么。｜ 这条证的是：教堂不是只有书柜——跪着的人有一句自己的话，而且那句话正好是这一整场雨的处境。 ｜ 【指定判定】pull_bellows 写成 outcome:\"partial\"——它把骰子钉住，所以换种子也走同一条路线（a3 的修法）。代价是这条证明不再反映「换种子会怎样」，那是另一类断言。",
+  "expect": "learn 了 chapel_floor_worn / chapel_kneelers；问过以后 asked_chapel_old_woman 成立、正文里有「求雨别停」「我不知道该求什么」。",
+  "author": "a1",
+  "actions": [
+    {
+      "choice": "go:loc:liudu_ferry"
+    },
+    {
+      "choice": "open:char:grimm"
+    },
+    {
+      "choice": "coin"
+    },
+    {
+      "choice": "talk"
+    },
+    {
+      "choice": "ask_price"
+    },
+    {
+      "choice": "back"
+    },
+    {
+      "choice": "back"
+    },
+    {
+      "choice": "go:loc:liudu_forge"
+    },
+    {
+      "choice": "open:char:alma"
+    },
+    {
+      "choice": "pull_bellows",
+      "outcome": "partial"
+    },
+    {
+      "choice": "back"
+    },
+    {
+      "choice": "go:loc:liudu_ferry"
+    },
+    {
+      "choice": "open:char:grimm"
+    },
+    {
+      "choice": "hoop"
+    },
+    {
+      "choice": "cross"
+    },
+    {
+      "choice": "go:loc:road_north"
+    },
+    {
+      "choice": "go:loc:caravan_camp"
+    },
+    {
+      "choice": "go:loc:stone_bridge"
+    },
+    {
+      "choice": "go:loc:silver_gate"
+    },
+    {
+      "choice": "go:loc:herb_market"
+    },
+    {
+      "choice": "go:loc:big_chapel"
+    },
+    {
+      "choice": "open:loc:big_chapel"
+    },
+    {
+      "choice": "look_chapel_floor"
+    },
+    {
+      "choice": "look_kneelers"
+    },
+    {
+      "choice": "ask_chapel_old_woman"
+    }
+  ]
+}

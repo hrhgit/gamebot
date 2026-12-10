@@ -1,0 +1,53 @@
+{
+  "blocks": [
+    {
+      "id": "branch:flag",
+      "kind": "branch",
+      "owner": "a25",
+      "title": "村口那根空旗杆：旗是谁摘的",
+      "bones": {
+        "start": "柳渡村口的岔口立着一根空旗杆，杆上有两道绳痕，底下三块石头，缝里塞着半截蜡；小礼拜堂祭坛后头靠墙立着一卷白布裹着的东西，布是法衣上下摆裁下来的。",
+        "turn": "先得把村里这几天的事说给布兰听（a3 的 tell_village），他才会反问「那天晚上有人在岔口站过」；玩家去看那两道痕（新的比旧的低一掌）、再把祭坛后头那面旗摊开，才能把「旗是他自己摘的」这件事对到他身上。那一夜（二十一年前）他一句都不说。",
+        "ends": [
+          {
+            "choice": "告诉他：祭坛后头那卷东西，是法衣裹的",
+            "result": "flag_confessed：他认了——王睡着的这些天还挂着王旗是骗人；接着可以问摘旗那一晚（只写 bran_flag_night，不写主线的 kings_sleep / covenant、阶段不动，按 a9 的口径不接结局）。"
+          },
+          {
+            "choice": "把旗重新挂上杆子（旗在手上时）",
+            "result": "flag_hoisted：旗升回去，绳只够到上头那道旧痕；背包里的旗回到杆子上，此后杆子底下是「再看一眼」。"
+          },
+          {
+            "choice": "告诉他：这件事我要说给村里人听",
+            "result": "flag_rumor：他不拦，念珠放在祭坛上；交情掉两点，那一夜这一项从此不出现（别的门还在），杆子底下多出一块被踩实的泥。"
+          },
+          {
+            "choice": "什么都不做，走到第 44 拍",
+            "result": "flag_decayed：雨把新痕泡白，两道痕分不出哪道是这一年的；晚来的人读到的是泡白的那一版。"
+          }
+        ]
+      },
+      "progress": "初稿（a9 核后改过一版）：content/parts/a25-flag.json 两个可开对象（村口旗杆、祭坛后头那卷东西）+ 布兰的旗这一级子菜单；在 a3 的 menu:bran_talk 里只加了一个入口（说村口那根空旗杆），条件是他的 tell_village 已成立且玩家看过两道痕。检查 checks/a25-flag.mjs 二十节 85 条结构断言（含大纲条数与分件现数的核对）（含起点前缀关系四条）（另打印起点版本指纹）（自测开关打开时 79，只认 AssertionError）；另有第 70 拍两条按玩家位置分开的旁白（a25_bran_looks_out 礼拜堂版 / a25_bran_at_door_from_gate 村口版，只旁白不移动）（雨停版另分「挂过/没挂过」两版）（含雨停版的实走与共用键结构闸）（索引对账四层，含 id→fact 映射）（含与 records/branch-proofs.json 的双来源对账）（标记与内容分类互相对账、含「未标」一栏）（含钉死的 proofId 与降级闸）（含 maintainer 的「证明末步三问」与「起点分类从内容里算」A/B/C 三型）（永真的闸两向 + 三档正控 + 唯一一条互斥的实走断言）（含永真的闸两向扫描，带可判对象分母）（含一条外部键闸：a3 的 priest_heard_village 改名就会红）；起点 flag-marks / flag-banner / flag-confess / flag-night / flag-rumor。a3 已在小蒂菜单里补了 ask_flag（只读 flag_rope）；a1 在平石的结局正文里读 flag_hoisted，并自己建了 flag-hoisted 起点（他已修通）。 **b40 第 2 次通过（walkable/complete/rich 全 true）**；通过后按意见改了两处门（who 加 not flag_confessed、night 加 not knows bran_flag_night）与六条起点的 why，57 条断言与六条起点重放全过，按团队惯例不重交。 菜单条数（可用分件现数核对）：menu:a25_pole 14 条（含雨停/挂旗/泡白各版）、menu:a25_banner 4 条、menu:a25_bran_flag 8 条。",
+      "missing": "a3 的小蒂已补一问，只到物证（2026-11-30 23:10 起她的「割断的、断口对得上」已与我的杆子/旗两屏一致，审读者的 r2-a1 关闭）；旗重新挂上去以后只有 a1 平石那一句读它；那一夜（二十一年前）按 a9 的口径一句不说，留给主线的 ask_king。「第一道旧绳痕是谁系的、这面旗挂了多少年」有意留白。 文字未验：player_reaction 路由仍不可用（两次调用均失败），按 a9 的替代口径记为「结构已验，文字未验（无样本）；经 a3 互读」。",
+      "links": [
+        {
+          "type": "属于",
+          "to": "loc:liudu_gate"
+        },
+        {
+          "type": "需要",
+          "to": "char:bran"
+        },
+        {
+          "type": "相撞",
+          "to": "branch:lake"
+        }
+      ]
+    }
+  ],
+  "next": [
+    "b40 等窗口原样重交（内容一个字不动）；已按 a9 的建议加了短起点 flag-flat-echo（25 步，证 a1 在 menu:ending 里的 flag_hoisted_seen，走浅滩 + 湖边直接取戒指，不依赖第 12 拍收船）。",
+    "a3 的小蒂 ask_flag 已落地，接缝断言在我的检查第八节；他那边 checks/a3-tidy 钉我的 flag_rope，互相咬住。",
+    "旗挂回去只剩 a1 平石那一句读 flag_hoisted；若要更多回声等他点名，我不写他的分件。"
+  ]
+}

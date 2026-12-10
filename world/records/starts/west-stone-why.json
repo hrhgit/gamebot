@@ -1,0 +1,72 @@
+{
+  "name": "碑上那个名字（四步链走到「为什么磨」）",
+  "why": "【回声型】证的是碑那条四步链：看碑 → 问他「名字是我磨的」→ 再看一眼（认出偏旁是「女」）→ 问他为什么磨。四步的前提依次扣着（west_stone_seen → jian_stone_known → west_stone_seen_again → 这个叶子）。末步停在「我磨了半个时辰。磨的时候手不抖。磨完了才抖。」",
+  "author": "a6",
+  "seed": 7016,
+  "actions": [
+    {
+      "choice": "go:loc:west_field"
+    },
+    {
+      "choice": "open:char:lao_jian"
+    },
+    {
+      "choice": "grp_field_rent"
+    },
+    {
+      "choice": "ask_this_year"
+    },
+    {
+      "choice": "ask_the_rent"
+    },
+    {
+      "choice": "back"
+    },
+    {
+      "choice": "back"
+    },
+    {
+      "choice": "open:loc:west_field"
+    },
+    {
+      "choice": "look_the_stone"
+    },
+    {
+      "choice": "back"
+    },
+    {
+      "choice": "open:char:lao_jian"
+    },
+    {
+      "choice": "grp_himself"
+    },
+    {
+      "choice": "ask_about_the_stone"
+    },
+    {
+      "choice": "back"
+    },
+    {
+      "choice": "back"
+    },
+    {
+      "choice": "open:loc:west_field"
+    },
+    {
+      "choice": "look_the_stone_again"
+    },
+    {
+      "choice": "back"
+    },
+    {
+      "choice": "open:char:lao_jian"
+    },
+    {
+      "choice": "grp_himself"
+    },
+    {
+      "choice": "ask_why_ground_it"
+    }
+  ],
+  "expect": "走到「我磨了半个时辰。磨的时候手不抖。磨完了才抖。」那一句，玩家已经知道那个名字是父亲磨掉的了。"
+}

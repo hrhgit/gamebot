@@ -1,0 +1,45 @@
+{
+  "name": "劝他把绳收回家",
+  "why": "这条证的是：点了「劝他把绳收回家」以后，绳盘在木桩上、他往上游走了，小径上换成木桩那一屏。（按 a8 的三种来源分：这条路的选项写的是 tow_seen 等 tow_*；沿途另外成立 oar_cracked、caravan_stuck、upstream_closed、geng_said_first、ford_known、crossed_river、woman_left_alone 属于世界与别家，不是这条争来的）",
+  "author": "a20",
+  "seed": 1,
+  "actions": [
+    {
+      "choice": "go:loc:liudu_shallow"
+    },
+    {
+      "choice": "open:loc:liudu_shallow"
+    },
+    {
+      "choice": "sound_the_ford"
+    },
+    {
+      "choice": "wade"
+    },
+    {
+      "choice": "way_bank_in"
+    },
+    {
+      "choice": "way_bank_reeds_path"
+    },
+    {
+      "choice": "open:char:tow_five"
+    },
+    {
+      "choice": "look_tow"
+    },
+    {
+      "choice": "ask_what"
+    },
+    {
+      "choice": "ask_line"
+    },
+    {
+      "choice": "ask_shallow"
+    },
+    {
+      "choice": "send_him_home"
+    }
+  ],
+  "expect": "tow_sent_home 成立；小径上不再有陶五，木桩菜单里有「看那根绕了绳的木桩」。"
+}

@@ -1,0 +1,28 @@
+{
+  "id": "ferry-look-again",
+  "author": "a1",
+  "name": "看完栈桥以后，再站一会儿",
+  "why": "证明「四空门」修完之后那一屏还有事可做：把栈桥和对岸都看过之后，再站一会儿看水面，而第二遍看到的和第一遍不一样。这条补的是 a10 报的那处空门本身的回归。本起点接在 ferry-look-landing 的前 4 步之后（完整动作仍写齐）。 第五版由世界状态分（雨停 / 孩子帮过 / 外袍拆过），所以这条起点只证明常驻那一版能重复点——零 changes、不会用尽。",
+  "seed": 1,
+  "expect": "位置 loc:liudu_ferry；第一遍正文有「水面上浮着几片叶子」，第二遍有「叶子已经漂走了」。",
+  "actions": [
+    {
+      "choice": "go:loc:liudu_ferry"
+    },
+    {
+      "choice": "open:loc:liudu_ferry"
+    },
+    {
+      "choice": "look_landing"
+    },
+    {
+      "choice": "look_far_bank"
+    },
+    {
+      "choice": "look_landing_again"
+    },
+    {
+      "choice": "look_landing_again"
+    }
+  ]
+}

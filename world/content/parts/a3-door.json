@@ -1,0 +1,1272 @@
+{
+  "owner": "a3",
+  "places": [
+    {
+      "id": "loc:liudu_south",
+      "name": "柳渡·南街",
+      "area": "柳渡"
+    },
+    {
+      "id": "loc:liu_room",
+      "name": "六婶家的屋里",
+      "area": "柳渡",
+      "shown_when": {
+        "fact": "door_opened"
+      },
+      "menu": "menu:liu_room"
+    }
+  ],
+  "entities": [
+    {
+      "id": "char:liu_shen",
+      "name": "六婶",
+      "at": "loc:liudu_south",
+      "menu": "menu:liu_shen"
+    },
+    {
+      "id": "item:door",
+      "name": "钉死的门",
+      "at": "loc:liudu_south",
+      "menu": "menu:door",
+      "shown_when": {
+        "not": {
+          "fact": "door_opened"
+        }
+      }
+    }
+  ],
+  "menus": [
+    {
+      "id": "menu:door",
+      "block": "branch:door",
+      "options": [
+        {
+          "id": "look_gone",
+          "label": "看门口那块坐痕",
+          "shown_when": {
+            "fact": "liu_gone"
+          },
+          "changes": [
+            {
+              "learn": "door_nails",
+              "kind": "thing"
+            }
+          ],
+          "text": "门前只剩一块坐痕，草被压平了，形状像一只小凳。靴子不在了，门槛底下那块布也收走了。钉子还亮着，八颗，一颗不少。"
+        },
+        {
+          "id": "look",
+          "label": "看那扇门",
+          "shown_when": {
+            "and": [
+              {
+                "not": {
+                  "knows": "door_nails",
+                  "kind": "thing"
+                }
+              },
+              {
+                "not": {
+                  "fact": "liu_gone"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "learn": "door_nails",
+              "kind": "thing"
+            }
+          ],
+          "text": "门板是新的，钉子更尖。八颗钉子从外面钉进去，钉帽还亮着。门槛底下塞着一块布，露出来的一角洗得发白。门前放着两只刷干净的靴子，鞋尖朝里。"
+        },
+        {
+          "id": "open_door",
+          "label": "当她的面把门打开",
+          "shown_when": {
+            "and": [
+              {
+                "fact": "liu_permits"
+              },
+              {
+                "present": "char:liu_shen",
+                "at": "loc:liudu_south"
+              },
+              {
+                "not": {
+                  "fact": "door_opened"
+                }
+              },
+              {
+                "not": {
+                  "fact": "door_kept"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "now": "door_opened"
+            },
+            {
+              "learn": "son_letter",
+              "kind": "thing"
+            },
+            {
+              "move": "char:liu_shen",
+              "to": "loc:liu_room"
+            }
+          ],
+          "text": "门轴干涩地叫了一声。你站在门口往里看，屋里比外头冷：一张床，被角叠得整整齐齐；一件外袍搭在椅背上；桌上摊着一张纸，纸角压着一枚铜板。你把纸念出来：“别等我。开春就回。”她站在你身后，没有进来。",
+          "menuAfter": "close"
+        },
+        {
+          "id": "pry_door",
+          "label": "找个东西把门撬开",
+          "shown_when": {
+            "and": [
+              {
+                "fact": "liu_gone"
+              },
+              {
+                "not": {
+                  "fact": "door_opened"
+                }
+              },
+              {
+                "not": {
+                  "fact": "door_kept"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "now": "door_opened"
+            },
+            {
+              "now": "opened_without_her"
+            },
+            {
+              "learn": "son_letter",
+              "kind": "thing"
+            }
+          ],
+          "text": "你从南街墙根下捡了一根铁条，撬了四下。第三颗钉子出来的时候，门里飘出一股放了很久的冷味。桌上摊着一张纸，纸角压着一枚铜板：“别等我。开春就回。”",
+          "menuAfter": "close"
+        },
+        {
+          "id": "look_kept",
+          "label": "再看一眼那扇门",
+          "shown_when": {
+            "and": [
+              {
+                "fact": "door_kept"
+              },
+              {
+                "knows": "door_nails",
+                "kind": "thing"
+              }
+            ]
+          },
+          "text": "门还钉着，八颗钉子一颗不少。她每天还坐在门口；你答应过她，谁问都不关他们的事。"
+        },
+        {
+          "id": "look_nailed_before",
+          "label": "再看一眼那扇门",
+          "shown_when": {
+            "and": [
+              {
+                "knows": "door_nails",
+                "kind": "thing"
+              },
+              {
+                "not": {
+                  "fact": "liu_gone"
+                }
+              },
+              {
+                "not": {
+                  "fact": "door_opened"
+                }
+              },
+              {
+                "not": {
+                  "fact": "door_kept"
+                }
+              }
+            ]
+          },
+          "text": "门还是那样。钉子从里面钉的，钉得不高，位置横着一条——一个人站在门里，不用踮脚就够得着。门口那块石头上有一块坐痕，比周围的石头亮，形状像一个人。她还没回来坐。"
+        }
+      ]
+    },
+    {
+      "id": "menu:liu_shen",
+      "block": "branch:door",
+      "options": [
+        {
+          "id": "look_inn",
+          "label": "打量她（客栈）",
+          "shown_when": {
+            "and": [
+              {
+                "fact": "liu_gone"
+              },
+              {
+                "not": {
+                  "knows": "appearance:char:liu_shen_indoor",
+                  "kind": "thing"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "learn": "appearance:char:liu_shen_indoor",
+              "kind": "thing"
+            }
+          ],
+          "text": "她坐在客栈靠墙的凳子上，围裙换成了干的，那双靴子摆在脚边，鞋尖朝里。她不再背对门了——这里没有她的门。"
+        },
+        {
+          "id": "look",
+          "label": "打量她（门口）",
+          "shown_when": {
+            "and": [
+              {
+                "not": {
+                  "knows": "appearance:char:liu_shen",
+                  "kind": "thing"
+                }
+              },
+              {
+                "not": {
+                  "fact": "liu_gone"
+                }
+              },
+              {
+                "not": {
+                  "fact": "door_opened"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "learn": "appearance:char:liu_shen",
+              "kind": "thing"
+            }
+          ],
+          "text": "她坐在门槛外的小凳上，背对着门。围裙是干净的，鞋尖对着门。说话之前她总要停一下，像在跟谁对齐。手边放着一只空碗，碗底扣着一块干布。门边靠着一把旧扫帚，帚把被手磨得发亮。"
+        },
+        {
+          "id": "talk",
+          "label": "问六婶和那扇门",
+          "menu": "menu:liu_talk",
+          "options": [
+            {
+              "id": "ask_door",
+              "label": "问她这扇门",
+              "shown_when": {
+                "and": [
+                  {
+                    "not": {
+                      "knows": "son_city",
+                      "kind": "thing"
+                    }
+                  },
+                  {
+                    "not": {
+                      "fact": "liu_gone"
+                    }
+                  }
+                ]
+              },
+              "said": "{ask: who(item:door, ?)}",
+              "saidText": "这扇门，是谁钉的？",
+              "changes": [
+                {
+                  "learn": "son_city",
+                  "kind": "thing"
+                },
+                {
+                  "add": "trust",
+                  "of": "char:liu_shen",
+                  "by": 1
+                }
+              ],
+              "text": ""
+            },
+            {
+              "id": "ask_boots",
+              "label": "问门前那双靴子",
+              "shown_when": {
+                "and": [
+                  {
+                    "knows": "door_nails",
+                    "kind": "thing"
+                  },
+                  {
+                    "not": {
+                      "fact": "door_opened"
+                    }
+                  },
+                  {
+                    "not": {
+                      "fact": "liu_gone"
+                    }
+                  },
+                  {
+                    "not": {
+                      "fact": "liu_asked_boots"
+                    }
+                  }
+                ]
+              },
+              "said": "{ask: boots(char:liu_shen, ?)}",
+              "saidText": "门前那双靴子，是他的？",
+              "changes": [
+                {
+                  "learn": "son_shoes",
+                  "kind": "thing"
+                },
+                {
+                  "add": "trust",
+                  "of": "char:liu_shen",
+                  "by": 1
+                },
+                {
+                  "now": "liu_asked_boots"
+                }
+              ],
+              "text": ""
+            },
+            {
+              "id": "ask_open",
+              "label": "说想看看他屋里",
+              "shown_when": {
+                "and": [
+                  {
+                    "compare": "trust",
+                    "of": "char:liu_shen",
+                    "op": ">=",
+                    "to": 2
+                  },
+                  {
+                    "not": {
+                      "fact": "liu_permits"
+                    }
+                  },
+                  {
+                    "not": {
+                      "fact": "door_opened"
+                    }
+                  },
+                  {
+                    "not": {
+                      "fact": "door_kept"
+                    }
+                  },
+                  {
+                    "not": {
+                      "fact": "liu_gone"
+                    }
+                  }
+                ]
+              },
+              "said": "{request: char:liu_shen: open(on=item:door)}",
+              "saidText": "我想看看他屋里现在什么样。你陪我开一次，行吗？",
+              "changes": [
+                {
+                  "now": "liu_permits"
+                }
+              ],
+              "text": ""
+            },
+            {
+              "id": "keep_nailed",
+              "label": "答应她：门就这么钉着",
+              "shown_when": {
+                "and": [
+                  {
+                    "or": [
+                      {
+                        "knows": "door_talk",
+                        "kind": "thing"
+                      },
+                      {
+                        "knows": "son_city",
+                        "kind": "thing"
+                      }
+                    ]
+                  },
+                  {
+                    "not": {
+                      "fact": "door_opened"
+                    }
+                  },
+                  {
+                    "not": {
+                      "fact": "door_kept"
+                    }
+                  },
+                  {
+                    "not": {
+                      "fact": "liu_gone"
+                    }
+                  }
+                ]
+              },
+              "said": "{promise: player: keep(on=item:door)}",
+              "saidText": "这门就这么钉着吧。谁问，我都说不关他们的事。",
+              "changes": [
+                {
+                  "now": "door_kept"
+                },
+                {
+                  "add": "trust",
+                  "of": "char:liu_shen",
+                  "by": 1
+                }
+              ],
+              "text": ""
+            },
+            {
+              "id": "tell_opened",
+              "label": "告诉她门开了",
+              "shown_when": {
+                "and": [
+                  {
+                    "fact": "opened_without_her"
+                  },
+                  {
+                    "not": {
+                      "fact": "liu_told_opened"
+                    }
+                  }
+                ]
+              },
+              "said": "{tell: open(item:door)}",
+              "saidText": "我把你家的门撬开了。屋里……还照他走的时候摆着。",
+              "changes": [
+                {
+                  "add": "trust",
+                  "of": "char:liu_shen",
+                  "by": -1
+                },
+                {
+                  "now": "liu_told_opened"
+                }
+              ],
+              "text": ""
+            },
+            {
+              "id": "sit",
+              "label": "闲聊：陪她坐一会儿",
+              "said": "{ask: feels(char:liu_shen, mood:tired)}",
+              "saidText": "坐着不冷吗？",
+              "text": "",
+              "shown_when": {
+                "and": [
+                  {
+                    "not": {
+                      "fact": "liu_gone"
+                    }
+                  },
+                  {
+                    "not": {
+                      "fact": "door_opened"
+                    }
+                  }
+                ]
+              }
+            },
+            {
+              "id": "ask_inn",
+              "label": "问她住不住得惯",
+              "shown_when": {
+                "and": [
+                  {
+                    "fact": "liu_gone"
+                  },
+                  {
+                    "not": {
+                      "fact": "liu_asked_inn"
+                    }
+                  }
+                ]
+              },
+              "said": "{ask: feels(char:liu_shen, mood:better)}",
+              "saidText": "在这儿住得惯吗？",
+              "changes": [
+                {
+                  "add": "trust",
+                  "of": "char:liu_shen",
+                  "by": 1
+                },
+                {
+                  "now": "liu_asked_inn"
+                }
+              ],
+              "text": ""
+            },
+            {
+              "id": "sit_inside",
+              "label": "闲聊：在屋里陪她坐一会儿",
+              "shown_when": {
+                "and": [
+                  {
+                    "fact": "door_opened"
+                  },
+                  {
+                    "not": {
+                      "fact": "liu_gone"
+                    }
+                  }
+                ]
+              },
+              "said": "{ask: feels(char:liu_shen, mood:quiet)}",
+              "saidText": "屋里比外头暖和。",
+              "text": ""
+            },
+            {
+              "id": "ask_opened_after",
+              "label": "问她门开了以后打算怎么办",
+              "shown_when": {
+                "and": [
+                  {
+                    "fact": "door_opened"
+                  },
+                  {
+                    "not": {
+                      "fact": "liu_gone"
+                    }
+                  },
+                  {
+                    "not": {
+                      "fact": "liu_asked_after"
+                    }
+                  }
+                ]
+              },
+              "said": "{ask: open(item:door)}",
+              "saidText": "门开了，你打算怎么办？",
+              "changes": [
+                {
+                  "now": "liu_asked_after"
+                },
+                {
+                  "add": "trust",
+                  "of": "char:liu_shen",
+                  "by": 1
+                }
+              ],
+              "text": ""
+            },
+            {
+              "id": "ask_ash",
+              "label": "问她南街那堆灰是谁烧的",
+              "shown_when": {
+                "and": [
+                  {
+                    "or": [
+                      {
+                        "fact": "door_opened"
+                      },
+                      {
+                        "fact": "door_kept"
+                      }
+                    ]
+                  },
+                  {
+                    "not": {
+                      "fact": "liu_ash_asked"
+                    }
+                  }
+                ]
+              },
+              "said": "{ask: burns(item:ash_heap, ?)}",
+              "saidText": "南街那堆灰，是谁烧的？",
+              "changes": [
+                {
+                  "now": "liu_ash_asked"
+                }
+              ],
+              "text": ""
+            },
+            {
+              "id": "ask_inn_word",
+              "label": "问她要不要给玛尔塔带句话",
+              "shown_when": {
+                "and": [
+                  {
+                    "fact": "door_opened"
+                  },
+                  {
+                    "not": {
+                      "fact": "liu_word_sent"
+                    }
+                  }
+                ]
+              },
+              "said": "{ask: word(char:liu_shen, ?)}",
+              "saidText": "要不要我给玛尔塔带句话？",
+              "changes": [
+                {
+                  "now": "liu_word_sent"
+                },
+                {
+                  "add": "trust",
+                  "of": "char:liu_shen",
+                  "by": 1
+                }
+              ],
+              "text": ""
+            },
+            {
+              "id": "ask_letter",
+              "label": "问她桌上那张纸",
+              "shown_when": {
+                "and": [
+                  {
+                    "knows": "son_letter",
+                    "kind": "thing"
+                  },
+                  {
+                    "not": {
+                      "fact": "liu_letter_asked"
+                    }
+                  }
+                ]
+              },
+              "said": "{ask: letter(item:son_letter, ?)}",
+              "saidText": "桌上那张纸，是他写的？",
+              "changes": [
+                {
+                  "now": "liu_letter_asked"
+                }
+              ],
+              "text": ""
+            },
+            {
+              "id": "ask_shoes_after",
+              "label": "问她那双靴子为什么还摆着",
+              "shown_when": {
+                "and": [
+                  {
+                    "knows": "son_shoes",
+                    "kind": "thing"
+                  },
+                  {
+                    "not": {
+                      "fact": "liu_shoes_after"
+                    }
+                  }
+                ]
+              },
+              "said": "{ask: shoes(item:son_shoes, ?)}",
+              "saidText": "门口那双靴子，为什么还摆着？",
+              "changes": [
+                {
+                  "now": "liu_shoes_after"
+                }
+              ],
+              "text": ""
+            },
+            {
+              "id": "ask_inn_stay",
+              "label": "问她打算在这儿住多久",
+              "shown_when": {
+                "and": [
+                  {
+                    "fact": "liu_gone"
+                  },
+                  {
+                    "not": {
+                      "fact": "liu_inn_stay_talked"
+                    }
+                  }
+                ]
+              },
+              "said": "{ask: stays(char:liu_shen, ?)}",
+              "saidText": "你打算在这儿住多久？",
+              "changes": [
+                {
+                  "now": "liu_inn_stay_talked"
+                }
+              ],
+              "text": ""
+            }
+          ],
+          "shown_when": {
+            "or": [
+              {
+                "and": [
+                  {
+                    "not": {
+                      "knows": "son_city",
+                      "kind": "thing"
+                    }
+                  },
+                  {
+                    "not": {
+                      "fact": "liu_gone"
+                    }
+                  }
+                ]
+              },
+              {
+                "and": [
+                  {
+                    "knows": "door_nails",
+                    "kind": "thing"
+                  },
+                  {
+                    "not": {
+                      "fact": "door_opened"
+                    }
+                  },
+                  {
+                    "not": {
+                      "fact": "liu_gone"
+                    }
+                  },
+                  {
+                    "not": {
+                      "fact": "liu_asked_boots"
+                    }
+                  }
+                ]
+              },
+              {
+                "and": [
+                  {
+                    "compare": "trust",
+                    "of": "char:liu_shen",
+                    "op": ">=",
+                    "to": 2
+                  },
+                  {
+                    "not": {
+                      "fact": "liu_permits"
+                    }
+                  },
+                  {
+                    "not": {
+                      "fact": "door_opened"
+                    }
+                  },
+                  {
+                    "not": {
+                      "fact": "door_kept"
+                    }
+                  },
+                  {
+                    "not": {
+                      "fact": "liu_gone"
+                    }
+                  }
+                ]
+              },
+              {
+                "and": [
+                  {
+                    "or": [
+                      {
+                        "knows": "door_talk",
+                        "kind": "thing"
+                      },
+                      {
+                        "knows": "son_city",
+                        "kind": "thing"
+                      }
+                    ]
+                  },
+                  {
+                    "not": {
+                      "fact": "door_opened"
+                    }
+                  },
+                  {
+                    "not": {
+                      "fact": "door_kept"
+                    }
+                  },
+                  {
+                    "not": {
+                      "fact": "liu_gone"
+                    }
+                  }
+                ]
+              },
+              {
+                "and": [
+                  {
+                    "fact": "opened_without_her"
+                  },
+                  {
+                    "not": {
+                      "fact": "liu_told_opened"
+                    }
+                  }
+                ]
+              },
+              {
+                "and": [
+                  {
+                    "not": {
+                      "fact": "liu_gone"
+                    }
+                  },
+                  {
+                    "not": {
+                      "fact": "door_opened"
+                    }
+                  }
+                ]
+              },
+              {
+                "and": [
+                  {
+                    "fact": "liu_gone"
+                  },
+                  {
+                    "not": {
+                      "fact": "liu_asked_inn"
+                    }
+                  }
+                ]
+              },
+              {
+                "and": [
+                  {
+                    "fact": "door_opened"
+                  },
+                  {
+                    "not": {
+                      "fact": "liu_gone"
+                    }
+                  }
+                ]
+              },
+              {
+                "and": [
+                  {
+                    "fact": "door_opened"
+                  },
+                  {
+                    "not": {
+                      "fact": "liu_gone"
+                    }
+                  },
+                  {
+                    "not": {
+                      "fact": "liu_asked_after"
+                    }
+                  }
+                ]
+              },
+              {
+                "and": [
+                  {
+                    "or": [
+                      {
+                        "fact": "door_opened"
+                      },
+                      {
+                        "fact": "door_kept"
+                      }
+                    ]
+                  },
+                  {
+                    "not": {
+                      "fact": "liu_ash_asked"
+                    }
+                  }
+                ]
+              },
+              {
+                "and": [
+                  {
+                    "fact": "door_opened"
+                  },
+                  {
+                    "not": {
+                      "fact": "liu_word_sent"
+                    }
+                  }
+                ]
+              },
+              {
+                "and": [
+                  {
+                    "knows": "son_letter",
+                    "kind": "thing"
+                  },
+                  {
+                    "not": {
+                      "fact": "liu_letter_asked"
+                    }
+                  }
+                ]
+              },
+              {
+                "and": [
+                  {
+                    "knows": "son_shoes",
+                    "kind": "thing"
+                  },
+                  {
+                    "not": {
+                      "fact": "liu_shoes_after"
+                    }
+                  }
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "id": "look_inside",
+          "label": "打量她（屋里）",
+          "shown_when": {
+            "and": [
+              {
+                "fact": "door_opened"
+              },
+              {
+                "not": {
+                  "knows": "appearance:char:liu_shen_inside",
+                  "kind": "thing"
+                }
+              },
+              {
+                "not": {
+                  "fact": "liu_gone"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "learn": "appearance:char:liu_shen_inside",
+              "kind": "thing"
+            }
+          ],
+          "text": "她坐在屋里的椅子上，背对着窗。桌上那张纸被收进了碗底下，只露出一角；靴子摆在床边，鞋尖朝外。她说话的时候会看一眼门的方向，又转回来。"
+        }
+      ]
+    },
+    {
+      "id": "menu:liu_room",
+      "block": "branch:door",
+      "options": [
+        {
+          "id": "look_room",
+          "label": "环顾屋里",
+          "shown_when": {
+            "fact": "door_opened"
+          },
+          "text": "屋里比外头冷——冷在外头的那一层，一进门就贴上来了。一张床，被角叠得整整齐齐，整齐得不像今天早上起来过的；枕头上有压痕，压痕是旧的，没有新的。一件外袍搭在椅背上；桌上摊着一张纸，纸角压着一枚铜板。靴子摆在床边，鞋尖朝外，鞋底干净——外头下过雨，鞋底却没有泥。窗台上有一道擦过的痕，擦得很干净，从这一头擦到一半就停了。"
+        },
+        {
+          "id": "look_room_more",
+          "label": "看桌上那张纸和椅背上的外袍",
+          "shown_when": {
+            "and": [
+              {
+                "fact": "door_opened"
+              },
+              {
+                "not": {
+                  "knows": "room_table",
+                  "kind": "thing"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "learn": "room_table",
+              "kind": "thing"
+            }
+          ],
+          "text": "纸是账单，记着三年里每个月领的米和盐，字迹从第一页起就越写越小。外袍的袖子收在褶里，一寸一寸顺下去，像有人每天这么叠。椅背上有一道压痕，比别处深——那不是一次压出来的。窗台那道擦痕从里头擦，擦到一半停住了，往外那半截是灰的。"
+        }
+      ]
+    }
+  ],
+  "rules": [
+    {
+      "id": "a3_liu_says_door",
+      "who": "char:liu_shen",
+      "block": "branch:door",
+      "when": {
+        "heard": "{ask: who(item:door, ?)}"
+      },
+      "then": [
+        {
+          "say": "{answer: who(item:door, char:liu_shen)}",
+          "text": "“我钉的。”她没有回头，“三年前的冬天。他那天早上说去王城做工，做完工就回来。我钉上，是怕人进去翻他的东西。他回来自己会开。”"
+        }
+      ]
+    },
+    {
+      "id": "a3_liu_says_boots",
+      "who": "char:liu_shen",
+      "block": "branch:door",
+      "when": {
+        "heard": "{ask: boots(char:liu_shen, ?)}"
+      },
+      "then": [
+        {
+          "say": "{answer: boots(char:liu_shen, item:boots)}",
+          "text": "“他说做完工回来再穿。”她低头看了一眼那双靴子，“我隔几天刷一次。刷干净了，他回来就能穿。”"
+        }
+      ]
+    },
+    {
+      "id": "a3_liu_permits",
+      "who": "char:liu_shen",
+      "block": "branch:door",
+      "when": {
+        "heard": "{request: $self: open(on=item:door)}"
+      },
+      "then": [
+        {
+          "say": "{agree: $self: open(on=item:door)}",
+          "text": "她想了很久，久到雨又下起来一点。“那你开吧。”她说，“门是我钉的，我也开得了。屋里别动他的东西。”"
+        }
+      ]
+    },
+    {
+      "id": "a3_liu_accepts_keep",
+      "who": "char:liu_shen",
+      "block": "branch:door",
+      "when": {
+        "heard": "{promise: $speaker: keep(on=item:door)}"
+      },
+      "then": [
+        {
+          "say": "{agree: $self: keep(on=item:door)}",
+          "text": "“你没去开。”她说，“这村里人人都问，问完就想开。你问完了，没开。”她把空碗往脚边挪了挪，让出一小块台阶。"
+        }
+      ]
+    },
+    {
+      "id": "a3_liu_says_tired",
+      "who": "char:liu_shen",
+      "block": "branch:door",
+      "when": {
+        "heard": "{ask: feels(char:liu_shen, mood:tired)}"
+      },
+      "then": [
+        {
+          "say": "{answer: feels(char:liu_shen, mood:tired)}",
+          "text": "“不冷。”她把围裙的角压平，“坐在这儿，能听见街上的声音。有人走过去，我就想是不是他。三年了，还是这样。”"
+        }
+      ]
+    },
+    {
+      "id": "a3_liu_hears_opened",
+      "who": "char:liu_shen",
+      "block": "branch:door",
+      "when": {
+        "heard": "{tell: open(item:door)}"
+      },
+      "then": [
+        {
+          "say": "{answer: open(item:door)}",
+          "text": "她看着你，没有站起来。“我钉了三年。”她说，“你一天就拆了。”过了很久，她才又说：“他屋里那张纸上写的是什么？”你把那句话又念了一遍。她点点头，像早就知道。"
+        }
+      ]
+    },
+    {
+      "id": "a3_liu_says_inn",
+      "who": "char:liu_shen",
+      "block": "branch:door",
+      "when": {
+        "heard": "{ask: feels(char:liu_shen, mood:better)}"
+      },
+      "then": [
+        {
+          "say": "{answer: feels(char:liu_shen, mood:better)}",
+          "text": "“住得惯。”她把脚边的靴子挪正了一点，“玛尔塔让我把靴子摆在床边。她说，人总要有个地方放鞋。”"
+        }
+      ]
+    },
+    {
+      "id": "a3_liu_says_inside",
+      "who": "char:liu_shen",
+      "block": "branch:door",
+      "when": {
+        "heard": "{ask: feels(char:liu_shen, mood:quiet)}"
+      },
+      "then": [
+        {
+          "say": "{answer: feels(char:liu_shen, mood:quiet)}",
+          "text": "“他走的时候，这屋里就是这个样子。”她没有开窗，“我每天擦一遍桌子，不擦别的。你坐着吧，待会儿我烧水。”"
+        }
+      ]
+    },
+    {
+      "id": "a3_liu_says_after_opened",
+      "who": "char:liu_shen",
+      "block": "branch:door",
+      "when": {
+        "heard": "{ask: open(item:door)}"
+      },
+      "then": [
+        {
+          "say": "{answer: open(item:door)}",
+          "text": "“他写‘开春就回’，是怕我拦他。”她把那角纸从碗底下抽出来，又塞回去，“我知道他不会回来了。门开着，我也知道。”她抬头看你，“你别把这话说出去。让我再坐一个开春。”"
+        }
+      ]
+    },
+    {
+      "id": "a3_liu_says_ash",
+      "who": "char:liu_shen",
+      "block": "branch:door",
+      "when": {
+        "heard": "{ask: burns(item:ash_heap, ?)}"
+      },
+      "then": [
+        {
+          "say": "{answer: burns(item:ash_heap, char:liu_shen)}",
+          "text": "“那堆灰是我烧的。”她说，“他走那年我烧他的信，后来每年烧一回。烧完就堆在那儿，我不扫。”她停了一下，“前两天灰里多了半张信，不是我烧的。我没动它——不是我的东西，我不碰。”"
+        }
+      ]
+    },
+    {
+      "id": "a3_liu_says_ash_sifted",
+      "who": "char:liu_shen",
+      "block": "branch:door",
+      "when": {
+        "heard": "{ask: burns(item:ash_heap, ?)}"
+      },
+      "if": [
+        {
+          "fact": "sifted_ash"
+        }
+      ],
+      "then": [
+        {
+          "say": "{answer: burns(item:ash_heap, char:liu_shen)}",
+          "text": "“你翻过了。”她看了一眼你的手，“那堆灰是我烧的，可翻出来的东西不一定是我烧的。半张信——我没动。不是我的东西。”她把扫帚靠回墙上，“你要是找着了另一半，别拿来给我看。”"
+        }
+      ]
+    },
+    {
+      "id": "a3_liu_says_word",
+      "who": "char:liu_shen",
+      "block": "branch:door",
+      "when": {
+        "heard": "{ask: word(char:liu_shen, ?)}"
+      },
+      "then": [
+        {
+          "say": "{answer: word(char:liu_shen, char:marta)}",
+          "text": "“你跟玛尔塔说一声，我不去她店里住了。”她把空碗端起来，碗底扣着的干布掉在膝上，“她把门给我开着的时候，我都没去。我男人的东西都在屋里，我得看着。”"
+        }
+      ]
+    },
+    {
+      "id": "a3_liu_says_letter",
+      "who": "char:liu_shen",
+      "block": "branch:door",
+      "when": {
+        "heard": "{ask: letter(item:son_letter, ?)}"
+      },
+      "then": [
+        {
+          "say": "{answer: letter(item:son_letter)}",
+          "text": "“他写的。走了三年，一年一封。最后一封没写完，断在半句上。”她把纸抹平，指尖停在最后那几个字上，“断在‘等我’。”"
+        }
+      ]
+    },
+    {
+      "id": "a3_liu_says_shoes_after",
+      "who": "char:liu_shen",
+      "block": "branch:door",
+      "when": {
+        "heard": "{ask: shoes(item:son_shoes, ?)}"
+      },
+      "then": [
+        {
+          "say": "{answer: shoes(item:son_shoes)}",
+          "text": "“还摆着。”她低头看了一眼，“我隔几天擦一回。他走的时候穿的是新靴子，这双旧的留在门口。”"
+        }
+      ]
+    },
+    {
+      "id": "a3_liu_says_stay",
+      "who": "char:liu_shen",
+      "block": "branch:door",
+      "when": {
+        "heard": "{ask: stays(char:liu_shen, ?)}"
+      },
+      "then": [
+        {
+          "say": "{answer: stays(char:liu_shen, mood:quiet)}",
+          "text": "“住到入冬吧。”她把碗沿上的水擦掉，“玛尔塔说冷之前地窖里要腾地方，那会儿她能给我一间后的。”她看了你一眼，“你要是在南街再看见我，别当没看见。”"
+        }
+      ]
+    }
+  ],
+  "events": [
+    {
+      "id": "a3_liu_goes_to_inn",
+      "character": "char:liu_shen",
+      "at": 20,
+      "block": "branch:door",
+      "if": {
+        "and": [
+          {
+            "not": {
+              "fact": "door_opened"
+            }
+          },
+          {
+            "not": {
+              "fact": "door_kept"
+            }
+          }
+        ]
+      },
+      "then": [
+        {
+          "say": "{tell: goes(char:liu_shen, loc:liudu_inn)}",
+          "text": "傍晚，六婶把门前那双靴子抱起来，用袖子擦了擦鞋尖，往客栈去了。南街那扇门还钉着，门口只剩一块压出来的坐痕。",
+          "changes": [
+            {
+              "now": "liu_gone"
+            },
+            {
+              "move": "char:liu_shen",
+              "to": "loc:liudu_inn"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "blocks": [
+    {
+      "id": "branch:door",
+      "kind": "branch",
+      "owner": "a3",
+      "title": "南街钉死的门",
+      "closures": [
+        {
+          "id": "door_opened",
+          "fact": "door_opened"
+        },
+        {
+          "id": "door_kept",
+          "fact": "door_kept"
+        }
+      ]
+    }
+  ]
+}

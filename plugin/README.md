@@ -4,7 +4,7 @@ Gamebot 是 dsh 插件。队伍成员在同一个工作目录里协作、制定�
 
 ## 一键启动
 
-双击上一级目录的 `start-gamebot.cmd`。它会：构建插件 → 准备工作目录 `../world` 和名为 `gamebot` 的 dsh 档案（不动其他档案）→ 启动 dsh。
+双击上一级目录的 `start-gamebot.cmd`。它会按锁文件安装依赖和补丁，构建插件，准备工作目录 `../world` 和名为 `gamebot` 的 dsh 档案，再启动 dsh。
 启动后队伍自动开工。
 
 前提：
@@ -42,14 +42,13 @@ Gamebot 是 dsh 插件。队伍成员在同一个工作目录里协作、制定�
 
 ### 模型池
 
-模型池存在 `<teamDir>/models.json`，默认是 `gamebot/team/models.json`。池里可以混用不同的服务商，例如：
+模型池存在 `<teamDir>/models.json`，默认是 `gamebot/world/.team/models.json`。下面的配置使用 Magpie 的 OpenCode Go 和 Anzhiyu 渠道。
 
 ```json
 {
   "models": [
-    { "provider": "wb", "model": "cn:deepseek-v4.1-flash", "effort": "high" },
-    { "provider": "magpie-anthropic", "model": "zcode/GLM-5.3-Flash", "effort": "high" },
-    { "provider": "magpie", "model": "opencode-go/deepseek-v4.1-flash", "effort": "high" }
+    { "provider": "magpie", "model": "opencode-go/deepseek-v4.1-flash", "effort": "high" },
+    { "provider": "magpie-responses", "model": "anzhiyu/deepseek-v4.1-flash-1017", "effort": "high" }
   ]
 }
 ```
@@ -59,11 +58,15 @@ Gamebot 是 dsh 插件。队伍成员在同一个工作目录里协作、制定�
 
 队伍运行时可以在“成员模型池”里添加、编辑、上移、启用、停用或删除条目，也可以直接保存 `models.json`。面板保存会校验并原子替换文件。插件在需要用池时检查文件的修改时间，并在重读时向 dsh 查各条模型。添加新服务商或新模型时，先让 dsh 注册，再保存模型池。查不到的条目暂不可用，下次重读时再查。文件格式错误或没有任何已启用且已注册的模型时，插件记录原因并沿用上一次有效的池。
 
-池是一张按顺序排的优先表：成员总是用文件里排在最前、现在可用的模型。排在前面的模型被删除、停用、查不到或额度用尽时，成员换到下一个可用的模型；它一恢复可用（休息完、重新启用、注册上），成员就回到它。把一个模型加到或挪到前面，成员也会换过去。重启后从 `<teamDir>/model_assignments.json` 恢复上次分配。分配变动在成员空闲或模型步骤之间应用，已经发出的请求可以结束。
+Magpie 按模型名中 `/` 前的上游名分渠道。同一上游通过不同协议入口使用时共用分配人数。其他服务商以及没有上游前缀的模型按 `provider` 分组。
 
-成员的模型报额度用尽时，休息 `fallbackRestMinutes`（默认 30 分钟），同模型的成员会改用池里其他模型并由队伍叫起。所有模型都在休息时，成员保留原来的分配，等有模型恢复再继续。休息完的模型重新接回排在它后面的成员。日志里的报错保留服务商的原话，用来分清是限流还是额度真的用完了。休息计时保存在当前进程中。
+已有成员保留当前可用的模型，新成员优先分到已分配成员较少的渠道，成员数相同时按池里的顺序选择。当前模型停用、删除、查不到或暂不可用时，优先选同渠道的其他可用模型，其次选其他渠道上的同名模型，再按成员数和池顺序选择。
 
-服务商因账号或权限拒绝请求时，该模型标为“被拒绝”，成员换到下一个可用的模型；被拒绝的模型不会自动恢复，直到 `models.json` 有改动或插件重启。日志保留服务商的原话。
+添加、重排或恢复渠道后，仍可用的成员分配会保留。分配写入 `<teamDir>/model_assignments.json`，重启时接续上次分配。变动在成员空闲或模型步骤之间应用，已经发出的请求可以结束。
+
+成员的模型报额度用尽时，休息 `fallbackRestMinutes`（默认 30 分钟），同模型的成员换到可用路由后由队伍叫起。只剩冷却中的路由时，队伍等待恢复，期间保留成员分配。日志里的报错保留服务商的原话，用来分清是限流还是额度真的用完了。休息计时保存在当前进程中。
+
+服务商因账号或权限拒绝请求时，该模型标为“被拒绝”，成员按渠道分配规则切换。保存模型池或重启插件后可以重新尝试该模型。日志保留服务商的原话。
 
 模型池及成员分配可用 `GET /gamebot/api/team/models` 查看，用 `POST /gamebot/api/team/models` 提交完整的 `{"models":[...]}`。
 
@@ -83,9 +86,13 @@ Gamebot 是 dsh 插件。队伍成员在同一个工作目录里协作、制定�
 | `team_wait` | 停下来等别人回话。工具调用一直挂着，所以这一轮不结束，也不会被当成闲着叫起；谁的话先送到就带着那段话返回（话不会再送进对话一次），最长 `waitMaxMinutes`（40 分钟）。对方也在等它，或者已经有话送到还没看到时，立刻返回 |
 | `team_create_peer` | 样板通过后邀请同级成员。可用 `brief` 提供背景和线索，用 `character` 标记人物。新人自己决定做什么 |
 | `team_resume` | 休眠成员被叫醒后，恢复日常创作 |
-| `team_dispute` | `open` 登记分歧并点名通知，`reply` 写自己的回应，`rule` 请求裁定 |
-| `team_submit_branch` | 附入口 `startId`、实走 `proofId` 和大纲 `blockId` 提交支线。独立审读者检查冻结版本，结果作为消息送达。提交前先处理自己派出的 `team_playtest` 反馈 |
-| `team_playtest` | 派审读者检查快照。可填 `focus`、`players` 和 `startId` |
+| `team_dispute` | `open` 登记分歧并点名通知，`reply` 写自己的回应，`rule` 请求裁定，`status` 查裁定结果 |
+| `team_submit_branch` | 附入口 `startId`、实走 `proofId` 和大纲 `blockId` 提交支线。独立审读者检查冻结版本，等待并返回结论，也列出涉及其他支线的问题 |
+| `team_branch_result` | 用 `branchId` 查看持久化结论，或重新接上自己正在等待的验收 |
+| `team_playtest` | 派审读者检查快照，等待报告。可填 `focus`、`players` 和 `startId` |
+| `team_replay_branches` | 手动重放已通过支线的实走证据，返回各线结果 |
+| `team_review` | 手动发起或接上本轮整体试玩，等待报告和按成员、支线或主题整理的问题 |
+| `team_task_result` | 用 `kind: "playtest"`、`"review"` 或 `"replay"` 取回本会话的结果。任务还在运行时可接着等 |
 | `player_reaction` | 让一个独立的调用扮演玩家，对场景给出反应。每份样本都从空白上下文开始，一次最多 8 份 |
 
 玩家反应首选 `hy4Model`，摘要首选 `digestModel` 指定的 HY4 或 GLM，两者都走 `provider`。首选路线休息时，按模型池顺序选第一条可用路线。替身也报额度用尽时，它会进入和成员共享的休息状态，本次调用继续尝试池里下一条可用路线。
@@ -93,6 +100,8 @@ Gamebot 是 dsh 插件。队伍成员在同一个工作目录里协作、制定�
 
 成员仍能用 dsh 的读写文件、运行命令和派子智能体等工具。`hiddenTools` 决定哪些工具因需要人工回答或会写到工作目录之外而隐藏。成员会话也隐藏模型目录、原始会话事件和 Cordis 检查工具。
 成员只能写工作目录，权限申请一律自动拒绝。
+
+`run_code` 的默认时限为 120 秒，上限为 7,200,000 毫秒（2 小时）。需要久等时，在 `run_code` 参数里传 `timeoutMs: 7200000`。外层超时或取消只结束等待。试玩和支线重放在开始前登记本次任务，结果保存在 `.team/task-results/`。重启后能从匹配的 `done.json` 取回试玩报告，未跑完则返回中断说明。用 `team_task_result` 查本次结果，支线验收仍用 `team_branch_result` 按编号查询。
 
 ### 摘要
 
@@ -105,7 +114,7 @@ Gamebot 是 dsh 插件。队伍成员在同一个工作目录里协作、制定�
 
 ### 不停下来
 
-成员一轮做完停下后，程序过一会儿（`nudgeSeconds`）把它叫起来继续；连续几轮都没有做事时，间隔逐次加倍，最长 `nudgeMaxSeconds`。
+`nudgeIdleMembers` 默认开启。成员一轮做完停下后，程序过一会儿（`nudgeSeconds`）把它叫起来继续。连续几轮都没有做事时，间隔逐次加倍，最长 `nudgeMaxSeconds`。收尾时可设 `nudgeIdleMembers: false`，点名和验收反馈仍可叫起成员。
 普通成员需要等回话时可用 `team_wait`。维护者做完就结束这一轮，有点名或分派时再唤醒。
 主人在面板上说的话也会结束等待；直接在成员会话里打的字要等它这次等待结束后才看得到。
 
@@ -129,7 +138,7 @@ Gamebot 是 dsh 插件。队伍成员在同一个工作目录里协作、制定�
 运行中每分钟检查三个停止条件，原因都只写在面板和队伍运行记录里，不告诉成员：
 
 - `maxHours`：这次运行满多少小时就停。从启动算起，中途关掉再开程序接着算；停下后再点“继续”重新计时。
-- `stallMinutes`：工作目录连续多少分钟没有任何文件变化就停（`data/`、`node_modules/`、`.git/` 和自动生成的 `records/checks.md` 不算）。
+- `stallMinutes`：工作目录连续多少分钟没有任何文件变化就停（`data/`、`node_modules/`、`.git/`、`.team/` 和自动生成的 `records/checks.md` 不算）。
 - 模型池里一个能用的模型都没有（都在休息、停用或 dsh 里找不到）时停。
 再次开始时恢复仍在队伍里的成员会话。生成阶段会通知这些成员接着做。
 
@@ -149,39 +158,45 @@ Gamebot 是 dsh 插件。队伍成员在同一个工作目录里协作、制定�
 
 各成员为自己负责的分叉口[登记起点](seed/records/starts/README.md)，一条对应 `records/starts/<编号>.json`。可手写开局种子和有序选项，也可用 `node checks/kit/cli.mjs export` 导出后放进世界目录。支线的 `startId` 填入口文件的编号。验收前在快照重放，走不通直接退回，意见列出断点和当时选项。
 
-全队的支线验收按提交顺序等候，有空位时依次开局。多条线可以同时验收，结果按实际结束顺序送达。同一成员可同时提交多条，每个支线编号只能有一份在途提交。队列会存盘，试玩开始时取当时工作目录的副本。通过、退回和没查成都会发消息给作者，退回附试玩意见。作者离队后，结果照常登记，消息转交仍在队伍里的邀请人。没有可接收的邀请人时，日志会记下这次弃件。
+全队的支线验收按提交顺序排队，有空位时开局并取世界快照。同一作者重交同一大纲块时沿用编号，校验通过后可替换排队版本，已开局的版本先等结论。等待验收时保留成员名额，收到的成员消息在结束后的下一次工具调用返回。队伍恢复后用 `team_branch_result` 查结论、未完成的原因或接着等。基础设施失败不计验收次数。
 
-支线入口重放成功后会开一个独立会话，例如 `b1 · 第 2 次试玩`。文件放在 `<teamDir>/branch-reviews/<支线编号>/<验收编号>/`。世界副本跳过 `data/light`、`node_modules`、`.git` 和符号链接。复制最多核对三次，仍不一致就留队，等巡检重试。`verdict.json` 保存结论，`transcript.txt` 保存会话文本。只有有效结论计入验收次数。被打断或没查成时，保留现场并沿用原编号重跑，裁定只数已出结论的硬伤退回。
+支线入口重放成功后会开一个独立会话，例如 `b1 · 第 2 次试玩`。文件放在 `<teamDir>/branch-reviews/<支线编号>/<验收编号>/`。世界副本跳过 `data/light`、`node_modules`、`.git`、`.team` 和符号链接。复制最多核对三次，仍不一致就留队，等巡检重试。`verdict.json` 保存结论，`transcript.txt` 保存会话文本。只有有效结论计入验收次数。被打断或没查成时，保留现场并沿用原编号重跑，裁定只数已出结论的硬伤退回。
 
 `maxAwake`（默认 20）是普通成员和支线试玩共用的名额上限。作者提交后继续占自己的名额，每场验收另占一个。满员时，提交留在队列里，直到其他试玩结束、成员会话退出队伍或调整上限腾出空位。会话确认丢失后释放成员名额，仍可恢复的卸载会话继续占位。初建和邀请始终给支线验收留一个名额，`maxAwake` 至少按 2 算。仍在清理的试玩计入容量。调低上限时保留既有成员和一个验收位，成员超额期间不再邀请。
 
-第一条支线通过后自动开一轮整体试玩，之后默认每新增五个首次通过的支线编号再开一轮。`reviewEveryBranches` 可调数量，0 关闭自动触发。手动点“现在试玩”也能启动。接口为 `POST /gamebot/api/team/review` 和 `POST /gamebot/api/team/review/abort`。自动轮成功保存后才把开局时的通过数记作新基准，失败的轮次等巡检重试。
+成员用 `team_review` 发起整体试玩，调用一直等到出结果。面板可查看进度和中止当前轮次。已发起的手动轮次可以在恢复后接续。
 
 整体试玩在 `<teamDir>/review/r<N>/play/` 的快照上后台运行，派一位全局审读者和按内容关系分组的审读者。全局还查初玩能否看懂下一步、时间和代价，以及强硬走法的后果。按 `reviewParallel` 并发，不占 `maxAwake`。`reviewMaxHours` 限制时间；`reviewMaxPlayers` 限制分组数量，0 表示不限。
 
 成员试玩、支线验收和整体审读都用 `gamebot-member` 预设。快照只看不改，临时文件放自己的目录。支线通过须附实际走法和观察，硬伤须附故障前走法、动作、预期和实际结果，由宿主用 [种子批量工具](seed/checks/kit/README.md) 重放核对。
 
-支线和整体审读者可把笔记直接写进真实世界的 `records/reviews/`，格式不限。复验开场会给出同一条线的旧笔记位置。
+支线和整体审读者可用 `player_finish` 的 `notes` 附上笔记，由宿主保存到 `records/reviews/`。复验开场会给出旧笔记位置。
 
 默认在讨论和裁定结束后清理支线快照与临时目录，成员试玩和整体审读结束也会清理。报告、结论和走法证据留下。复验用当次快照重放，重跑前清掉中断的副本。排查时可在插件配置设 `cleanupReviewWorkspaces: false`。
 
-支线验收者在本次结论讨论期间用 `r-bN` 收发 `team_tell`。作者可发“异议 编号 理由”“接受 编号”或“结束讨论”。审读者可逐条修订或交裁定。每次验收开新会话，讨论空闲卸载，醒着占一个验收名额。会话丢失后，待回应的异议另送单条裁定。
+所有角色使用同一个 dsh 工作区，cwd 都是世界根目录。dsh 按 cwd 给会话历史分组。插件按会话 ID 识别归属，重启复用工作区。快照和临时文件在世界的 `.team/` 下，审读提示要求只读快照。工作区内共享写权限。启动时可注销旧队伍目录下符合原路径和标题的空审读工作区，目录和会话历史保留。
 
-整理会话只读快照、观察和人物分工，核实、去重，由宿主保存反馈到 `records/review-<日期>-r<N>.md`。全局和各组都交结论才推进轮次基准。待修填写「已修」或「仍在」须附观察。支线问题发给作者，人物问题发给负责人，共用逻辑和工具问题发给维护者，其他问题发给全队。整理暂不可用时保留原始观察。反馈先存盘再投递。定向收件人离队时转给邀请人，再没有就发全队。
+支线验收者在本次结论讨论期间用 `r-bN` 收发 `team_tell`。作者可发“异议 编号 理由”“接受 编号”或“结束讨论”。审读者可逐条修订或交裁定。会话丢失后，作者可用 `team_dispute rule`，以支线编号作 `id`、硬伤编号作 `topic`，送单条裁定。
+
+审读或试玩遇到沙箱 runner 故障时，相关工具返回原始错误。宿主暂停派发相关会话，按 30 秒间隔用受限 Node 子进程探测。恢复后继续已发起的任务。
+
+整理会话只读快照、观察和人物分工，核实、去重，由宿主保存反馈到 `records/review-<日期>-r<N>.md`。全局和各组都交结论才推进轮次基准。待修填写「已修」或「仍在」须附观察。问题按相关成员或主题整理，随 `team_review` 返回给调用者，由调用者转告。整理暂不可用时保留原始观察。
 
 ### 维护者
 
-`maintainer` 管引擎、接口、基础检查、共用检查工具和跨多人逻辑。初建时与成员搭骨架，之后收到点名或分派的问题时再醒。它做完当前事项就结束这一轮，空闲且没有未读消息时卸载。`team_wait` 仅供普通成员。模型可独立配置，默认 `magpie-responses / codex/gpt-6.2-sol`，强度 `high`。它使用固定名额，普通成员和支线试玩满员时也能被叫醒。
+`maintainer` 管引擎、接口、基础检查、共用检查工具和跨多人逻辑。初建时与成员搭骨架，之后收到点名时再醒。它做完当前事项就结束这一轮，空闲且没有未读消息时卸载。`team_wait` 仅供普通成员。模型可独立配置，默认 `magpie-responses / codex/gpt-6.2-sol`，强度 `high`。它使用固定名额，普通成员和支线试玩满员时也能被叫醒。
 
 ### 基础检查
 
 行为、规则和定时事件共用条件和后果数据。基础检查通过公开 `content` 查询内容，按负责人列出未读写入。没有写入来源的读取、菜单条件或名字错误、缺少有效定时进展的主要人物，以及大纲和内容不一致会报告为失败。抽样上限只写入覆盖情况。
 
-每个成员用 `records/outlines/<编号>.json` 维护当前大纲。共用设定在 `records/story.json`，其中 `owner` 可记最近整理的人。新增块、引用已有记号、往共用设定和共用文件里加自己的条目，都可以直接做。改或删别人的条目，或改别人的块的行为，先用 `team_tell` 告知相关成员，说了就可以接着做。有异议再谈，谈不拢用 `team_dispute`。通过 `team_dispute open` 登记后，对方收到通知且有机会回应才起算 `memberDisputeMinutes`（默认 15 分钟）。逾期未回应就结案，已有回应的分歧逾期送裁定。替换旧块用“取代”关系。
+每个成员用 `records/outlines/<编号>.json` 维护当前大纲。共用设定在 `records/story.json`，其中 `owner` 可记最近整理的人。新增块、引用已有记号、往共用设定和共用文件里加自己的条目，都可以直接做。改或删别人的条目，或改别人的块的行为，先用 `team_tell` 告知相关成员，说了就可以接着做。有异议再谈，谈不拢用 `team_dispute`。登记后，对方收到消息且有机会回应才开始计时。`memberDisputeMinutes` 默认 15 分钟，逾期未回应就结案。已有回应的争执由当事人用 `rule` 送裁定，可用 `status` 查看结果或重新确认的原因。替换旧块用“取代”关系。
 
-样板通过后，新线的提交、首次通过，以及新增大纲块、选项、规则和定时事件才计新产出。程序唤醒连续 `newcomerIdleWakes` 次（默认 3）无产出，成员休眠并补新人。有待修或待答异议时暂停个人计数。全队 `newcomerStallMinutes` 分钟无新产出（默认 20，0 关闭）也会补人，等待验收、裁定或处理待修的时段跳过。自动补人最多挂起一位，两次至少间隔 `newcomerCooldownMinutes`（默认 5 分钟）。`maxTeamAuthors` 统计累计普通成员（默认 50，0 不限），手动邀请和自动补人都受它与 `maxAwake` 约束。休眠保留成员和记录，点名或分派可叫醒，办完再睡，也可恢复日常创作。
+样板通过后，新线的提交、首次通过，以及新增大纲块、选项、规则和定时事件才计新产出。程序唤醒连续 `newcomerIdleWakes` 次（默认 3）无产出，成员休眠并补新人。有待修或待答异议时暂停个人计数。全队 `newcomerStallMinutes` 分钟无新产出（默认 20，0 关闭）也会补人，等待验收、裁定或处理待修的时段跳过。自动补人最多挂起一位，两次至少间隔 `newcomerCooldownMinutes`（默认 5 分钟）。`maxTeamAuthors` 统计累计普通成员（默认 50，0 不限），手动邀请和自动补人都受它与 `maxAwake` 约束。休眠保留成员和记录，点名可叫醒，办完再睡，也可恢复日常创作。
 
-巡检分开读取产出清单和重放已通过的线。验收通过时固定入口、实走和收场，分批复查，相关文件没变就用缓存。路线确实断了才登记待修并通知改动者和负责人。临时接口失败稍后复查。旧线缺证据时面板显示“未纳入巡检”，并通知负责人补登记。
+在 Gamebot 档案的 `cordis.patch.yml` 里设置 `recruitAfterSleep: false`，可以只关闭成员休眠触发的自动补人。成员仍会休眠，全队停滞补人由 `newcomerStallMinutes` 单独控制。
+
+`team_check` 更新新增内容清单。验收预检固定入口、实走和收场，`team_replay_branches` 使用这份证据分批重放。路线断点和暂时不可用均随调用返回。缺少冻结证据的旧线在面板标出。
 
 裁定者先看 `records/rulings.md`。裁定落地后追加带编号、日期和出处的判例，追加失败单独重试。`records/rulings.meta.json` 记录写入回执和替代关系。现行判例超过 `precedentLimit`（默认 30）时顺带整理。成员可编辑正文，后续按文件现状裁定。
 
@@ -189,9 +204,9 @@ Gamebot 是 dsh 插件。队伍成员在同一个工作目录里协作、制定�
 
 基础检查的接口和共用工具说明随检查写入 `records/base-checks.md`，内容来自种子说明。成员可以在 `checks/README.md` 写自己的检查用法。
 
-全量检查由面板手动触发。队伍启动后及日常运行中，每分钟只向游戏的 `api.mjs` 读取规则统计。面板的“跑一次检查”或 `POST /gamebot/api/team/check` 可手动发起一轮，接口返回 202，最新摘要可用 `GET /gamebot/api/team/state` 查看。同一时间只运行一轮检查。
+所有检查由成员手动发起。队伍日志和面板保留最新检查结果。同一时间只运行一轮基础和成员检查。
 
-维护者可加强世界目录中的 `checks/base.mjs`，运行环境优先使用它。没有这份文件时，依次查找旧队伍目录和种子。世界版缺少任一标准检查时，用种子版补上对应结果。随后逐个运行工作目录 `checks/` 中除 `base.mjs` 以外的 `.mjs`。检查进程使用 dsh 的 `workspace-write` 沙箱。结果写到工作目录的 `records/checks.md` 和队伍目录的 `checks.json`，运行记录里留一行摘要。成员用 `team_check` 主动查看结果。
+维护者可加强世界目录中的 `checks/base.mjs`，运行环境优先使用它。没有这份文件时，使用种子版。世界版缺少任一标准检查时，用种子版补上对应结果。随后逐个运行工作目录 `checks/` 中除 `base.mjs` 以外的 `.mjs`。检查进程使用 dsh 的 `workspace-write` 沙箱。结果写到工作目录的 `records/checks.md` 和 `.team/checks.json`，运行记录里留一行摘要。成员用 `team_check` 主动查看结果。
 
 `maxRules` 默认是 0。设为正数后，检查列出的有效规则达到该条数时，队伍会停止，种子自带的示例规则编号不计入。停止原因在面板和队伍运行记录里查看。
 
@@ -200,13 +215,13 @@ Gamebot 是 dsh 插件。队伍成员在同一个工作目录里协作、制定�
 - 网页左侧的“队伍”面板显示成员状态、当前模型、工作摘要和成员之间的消息。可以启停队伍、配置角色模型和成员模型池，也可以对某个成员或全队说话。
 - 会话列表里的 a1、a2……就是成员本人的会话，可以打开看全部过程，也可以直接在里面打字。
 - `../world/records/`：共用设定、各成员当前大纲、决定理由和教训。
-- `../team/` 存放 `state.json`（成员、摘要、整体试玩进度和通过支线计数）、`messages.jsonl`（全部通讯）、`team.log`、`models.json`、`role_models.json` 和 `model_assignments.json`。
+- `../world/.team/` 存放 `state.json`（成员、摘要、整体试玩进度和支线验收记录）、`messages.jsonl`（全部通讯）、`team.log`、`models.json`、`role_models.json` 和 `model_assignments.json`。
 
 ### 配置
 
 在 `~/.dsh/profiles/gamebot/cordis.patch.yml` 的 `dsh-gamebot-growth` 条目里。队伍的常用项：`autoStart`、`initialAgents`（3）、
-`waitMaxMinutes`（40）、`maxRules`（0，不限）、`maxHours`（0，不限）、`stallMinutes`（0，不按这个停）、`agentPool`、`agentProvider`、`agentModel`、`agentEffort`、`digestModel`（`hy4`）、`fallbackRestMinutes`（30）、`nudgeSeconds`、`nudgeMaxSeconds`、
-`digestChars`、`hiddenTools`、`workDir`、`teamDir`。全部配置项及说明见 `src/dsh/plugin.ts`。
+`waitMaxMinutes`（40）、`maxRules`（0，不限）、`maxHours`（0，不限）、`stallMinutes`（0，不按这个停）、`agentPool`、`agentProvider`、`agentModel`、`agentEffort`、`digestModel`（`hy4`）、`fallbackRestMinutes`（30）、`nudgeIdleMembers`（默认开启）、`nudgeSeconds`、`nudgeMaxSeconds`、
+`digestChars`、`hiddenTools`、`workDir`。队伍状态固定在该目录的 `.team/`，旧 `teamDir` 配置忽略，旧目录保留。全部配置项及说明见 `src/dsh/plugin.ts`。
 
 ### Windows 上的一点准备
 
@@ -223,9 +238,12 @@ E 盘上的目录默认只继承到“修改”，所以启动脚本会给 `../w
 ## 开发
 
 ```
+pnpm install --frozen-lockfile
 pnpm typecheck
 pnpm test        # 覆盖队伍协调、模型配置和审查流程
 pnpm build
 ```
+
+`patches/` 随项目安装 dsh 0.2.2-rc.5 的内存修复。Web 订阅积压超过 512 条通知或估算超过 4 MiB 时结束当前流，客户端从会话历史重新打开。历史观察缓存按最多 5 个会话和合计 16 MiB 的 JSON 事件大小淘汰，JSONL 解析缓存使用弱引用。已落盘的回放继续通过原有历史分页和恢复入口读取。
 
 `pnpm build` 会清空 `lib/`，dsh 正在运行时不要构建。

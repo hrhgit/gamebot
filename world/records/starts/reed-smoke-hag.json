@@ -1,0 +1,49 @@
+{
+  "name": "河东那点烟：问到她的路和她守的那一夜",
+  "why": "证明型：末步 a29_ask_her_quiet 与前面几问分得开三件事（火做什么用的 / 她住多久 / 往北那条路 / 那一段河为什么静），这一条证的是「问出来的是知识，不是收场」——三个收场事实一个都没写。 【指定判定】这一步写成 outcome:\"partial\"——它把骰子钉住，所以换种子也走同一条路线（a3 的修法：outcome 约束重放，actualOutcome 只记账）。代价是这条证明不再反映「换种子会怎样」，那是另一类断言，见大纲的骰子稳健性那一条。换别的种子可能是 failure，玩家会留在柳渡这一岸、要再试一次（内容上能重试，实测第 2 次就过）。所以这条证明记的是「seed 1 上有一条具体路线」，不是「不依赖骰子」；骰子稳健性另见大纲（10 个 seed 全过）。",
+  "author": "a29",
+  "seed": 1,
+  "actions": [
+    {
+      "choice": "go:loc:liudu_shallow"
+    },
+    {
+      "choice": "open:loc:liudu_shallow"
+    },
+    {
+      "choice": "sound_the_ford"
+    },
+    {
+      "choice": "wade",
+      "outcome": "partial"
+    },
+    {
+      "choice": "open:loc:east_landing"
+    },
+    {
+      "choice": "look_shore"
+    },
+    {
+      "choice": "back"
+    },
+    {
+      "choice": "open:char:smoke_keeper"
+    },
+    {
+      "choice": "look_hag"
+    },
+    {
+      "choice": "ask_what_smoke"
+    },
+    {
+      "choice": "ask_who_she_is"
+    },
+    {
+      "choice": "ask_about_the_road"
+    },
+    {
+      "choice": "a29_ask_her_quiet"
+    }
+  ],
+  "expect": "a29_smoke_reason / a29_hag_who / a29_hag_road / a29_hag_quiet 四个知识都在；三个收场事实一个都没写。"
+}

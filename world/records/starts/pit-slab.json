@@ -1,0 +1,52 @@
+{
+  "seed": 1,
+  "actions": [
+    {
+      "choice": "go:loc:liudu_shallow"
+    },
+    {
+      "choice": "open:loc:liudu_shallow"
+    },
+    {
+      "choice": "sound_the_ford"
+    },
+    {
+      "choice": "wade",
+      "outcome": "success"
+    },
+    {
+      "choice": "go:loc:road_north"
+    },
+    {
+      "choice": "go:loc:barrow"
+    },
+    {
+      "choice": "go:loc:barrow_pit"
+    },
+    {
+      "choice": "open:loc:barrow_pit"
+    },
+    {
+      "choice": "look_water"
+    },
+    {
+      "choice": "back"
+    },
+    {
+      "choice": "go:loc:barrow_deep"
+    },
+    {
+      "choice": "open:item:slab"
+    },
+    {
+      "choice": "read_slab"
+    },
+    {
+      "choice": "touch_last_line"
+    }
+  ],
+  "author": "a2",
+  "name": "石板上那行字",
+  "why": "【过程型】核实解法的第三条来源：读石板 → slab_read + covenant。（过程型：这条只证「读石板会写下 slab_read 与 covenant」，不证收场。）",
+  "expect": "covenant 学到，最后那行被凿断的字摸得到。"
+}

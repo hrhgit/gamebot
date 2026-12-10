@@ -1,0 +1,1379 @@
+{
+  "owner": "a21",
+  "entities": [
+    {
+      "id": "char:square_crowd",
+      "name": "广场上说话的人",
+      "at": "loc:liudu_square",
+      "menu": "menu:square_gather",
+      "shown_when": {
+        "and": [
+          {
+            "fact": "square_meeting_open"
+          },
+          {
+            "not": {
+              "fact": "square_meeting_over"
+            }
+          }
+        ]
+      },
+      "openLabel": "走进那群说话的人",
+      "goLabel": "去广场看看那些人"
+    },
+    {
+      "id": "item:square_marks",
+      "name": "广场上留下的印子",
+      "at": "loc:liudu_square",
+      "menu": "menu:square_after",
+      "shown_when": {
+        "or": [
+          {
+            "fact": "square_meeting_over"
+          },
+          {
+            "and": [
+              {
+                "fact": "pedlar_gone"
+              },
+              {
+                "not": {
+                  "fact": "square_meeting_over"
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "openLabel": "看广场上留下的印子",
+      "goLabel": "去广场看那些印子"
+    },
+    {
+      "id": "char:square_few",
+      "name": "广场上那几个不多的人",
+      "at": "loc:liudu_square",
+      "menu": "menu:square_second",
+      "shown_when": {
+        "and": [
+          {
+            "fact": "square_meeting_second_open"
+          },
+          {
+            "not": {
+              "fact": "square_meeting_second_over"
+            }
+          }
+        ]
+      },
+      "openLabel": "走进那几个还站着的人",
+      "goLabel": "去广场看那几个还站着的人"
+    },
+    {
+      "id": "char:pedlar",
+      "name": "摆摊的货郎",
+      "at": "loc:liudu_square",
+      "menu": "menu:square_pedlar",
+      "shown_when": {
+        "and": [
+          {
+            "not": {
+              "fact": "pedlar_gone"
+            }
+          }
+        ]
+      },
+      "openLabel": "走到油布摊子跟前",
+      "goLabel": "去广场看那个摆摊的"
+    }
+  ],
+  "menus": [
+    {
+      "id": "menu:square_gather",
+      "block": "branch:square_meeting",
+      "options": [
+        {
+          "id": "look_crowd",
+          "label": "站在边上，看这群人在说什么",
+          "shown_when": {
+            "and": [
+              {
+                "not": {
+                  "knows": "appearance:square_crowd",
+                  "kind": "thing"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "learn": "appearance:square_crowd",
+              "kind": "thing"
+            },
+            {
+              "now": "square_met"
+            }
+          ],
+          "text": "七八个人，都是柳渡的：一个把裤脚卷到膝盖上，一个手里还攥着没放下的绳子，两个妇人并排站在长凳后头。一句接一句，说的都是这一场雨：渡船、井台、南边要过的车。有人说到一半停下来，看一眼别处，再说下去。谁也没占着中间那个位置。"
+        },
+        {
+          "id": "listen_well",
+          "label": "不说话，站着听他们把话说完",
+          "shown_when": {
+            "and": [
+              {
+                "or": [
+                  {
+                    "fact": "well_sealed"
+                  },
+                  {
+                    "fact": "well_water_back"
+                  }
+                ]
+              },
+              {
+                "not": {
+                  "fact": "square_listened"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "now": "square_listened"
+            },
+            {
+              "now": "square_met"
+            }
+          ],
+          "text": "你把话听全了。先是井：井台那边一股味，谁家的桶都不肯再放下去；有人说井绳是新割的，有人说夜里见过人。话往下走，说到开春的种粮，说到明年这地归谁，最后说到城里那位——说到「再睡下去」，几个人都停了停，没人接。长凳上坐着的那个人把烟袋在鞋底上磕了两下，没点。"
+        },
+        {
+          "id": "listen_plain",
+          "label": "不说话，站着听他们把话说完",
+          "shown_when": {
+            "and": [
+              {
+                "not": {
+                  "or": [
+                    {
+                      "fact": "well_sealed"
+                    },
+                    {
+                      "fact": "well_water_back"
+                    }
+                  ]
+                }
+              },
+              {
+                "not": {
+                  "fact": "square_listened"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "now": "square_listened"
+            },
+            {
+              "now": "square_met"
+            }
+          ],
+          "text": "你把话听全了。先是船：船不动，上游封着，谁也过不去；然后说南边要过的那几辆车，说车上的铁料本该早到。话往下走，说到开春的种粮，说到明年这地归谁，最后说到城里那位——说到「再睡下去」，几个人都停了停，没人接。长凳上坐着的那个人把烟袋在鞋底上磕了两下，没点。"
+        },
+        {
+          "id": "say_king",
+          "label": "告诉他们：国王不是病了，是自己走进去的",
+          "shown_when": {
+            "and": [
+              {
+                "or": [
+                  {
+                    "knows": "kings_sleep",
+                    "kind": "thing"
+                  },
+                  {
+                    "knows": "kings_sleep_suspected",
+                    "kind": "thing"
+                  }
+                ]
+              },
+              {
+                "not": {
+                  "fact": "square_said_king"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "now": "square_said_king"
+            },
+            {
+              "now": "square_said_king_at_square"
+            },
+            {
+              "now": "square_met"
+            }
+          ],
+          "text": "你说：「他不是病了。是他自己走到湖边去的——睡了四十天，雨才一直下。」\n\n没有人打断你。最先开口的是那个卷裤脚的：他把裤脚放下来，又卷上去，问了一句「你亲眼看见的？」问完不等你答，自己又说「那他怎么不醒」。攥着绳子的那个接了一句「我们这儿井里也有东西」——后半句没说出来，有人在他背后拉了一下袖子。"
+        },
+        {
+          "id": "tell_well",
+          "label": "告诉他们：井台上的井绳是我割的",
+          "shown_when": {
+            "and": [
+              {
+                "fact": "square_listened"
+              },
+              {
+                "or": [
+                  {
+                    "fact": "well_sealed"
+                  },
+                  {
+                    "fact": "well_water_back"
+                  }
+                ]
+              },
+              {
+                "not": {
+                  "fact": "square_told_well"
+                }
+              }
+            ]
+          },
+          "menuAfter": "close",
+          "changes": [
+            {
+              "now": "square_told_well"
+            },
+            {
+              "now": "square_meeting_over"
+            }
+          ],
+          "text": "你说井台那天是你在场：绳子是割断的，井口是钉上的。\n\n没有人问你是谁割的。那个攥绳子的把绳子在手上绕了两圈，说「早该钉」；卷裤脚的在旁边哼了一声，说「钉了以后水就出来了？」——话是对着地面说的。长凳上那个一直没开口的这时站起来，把烟袋往怀里一塞，说了一句「那就都别在这儿站着」，人就散了。散得比往日快。"
+        },
+        {
+          "id": "keep_quiet",
+          "label": "一句话都不说，让他们自己说",
+          "shown_when": {
+            "and": [
+              {
+                "not": {
+                  "fact": "square_said_king"
+                }
+              },
+              {
+                "not": {
+                  "fact": "square_kept_quiet"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "now": "square_kept_quiet"
+            },
+            {
+              "now": "square_met"
+            }
+          ],
+          "text": "你站在人群外面，一个字也没说。他们说到你的时候看了你一眼，把话岔开了：从雨说到河，从河说到船，从船说到「那车要是过不来，今年冬天就难」。有人问你从哪儿来，问完也不等你答，接着说自己的。"
+        },
+        {
+          "id": "stay_to_end",
+          "label": "跟他们一起站到散场",
+          "shown_when": {
+            "and": [
+              {
+                "fact": "square_met"
+              },
+              {
+                "not": {
+                  "fact": "square_meeting_over"
+                }
+              }
+            ]
+          },
+          "menuAfter": "close",
+          "changes": [
+            {
+              "now": "square_meeting_over"
+            },
+            {
+              "now": "square_stayed"
+            }
+          ],
+          "text": "天快黑的时候，人一个一个走了，没有谁说「散了吧」。最后走的是长凳上那个，他把烟袋揣回怀里，把凳面上踩出来的泥印子用手抹了一下——没抹掉，就算了。广场空下来，中间那摊水被人踩散了，剩下一圈脚印，深浅不一。"
+        },
+        {
+          "id": "leave_early",
+          "label": "从人群后面走开",
+          "shown_when": {
+            "not": {
+              "fact": "square_meeting_over"
+            }
+          },
+          "menuAfter": "close",
+          "changes": [
+            {
+              "now": "square_left_early"
+            },
+            {
+              "now": "square_met"
+            }
+          ],
+          "text": "你从他们后面绕过去，没有人叫住你。走到巷口回头看了一眼：他们还站在那儿，说话的声音比刚才小了一点，谁也没往这边看。"
+        }
+      ]
+    },
+    {
+      "id": "menu:square_after",
+      "block": "branch:square_meeting",
+      "options": [
+        {
+          "id": "look_mat_print",
+          "label": "看地上那块方印",
+          "shown_when": {
+            "and": [
+              {
+                "fact": "pedlar_gone"
+              },
+              {
+                "not": {
+                  "fact": "mat_print_seen"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "now": "mat_print_seen"
+            }
+          ],
+          "text": "地上有一块方印，四个角上各一道浅痕，是油布的四角压出来的。印子里的地比周围干一点，边上散着几根针脚一样的细线。摆摊的人走了，油布抱走了，这块印子要等下一场雨才会没。"
+        },
+        {
+          "id": "after_seen",
+          "label": "看他们站过的地方",
+          "shown_when": {
+            "and": [
+              {
+                "or": [
+                  {
+                    "fact": "square_listened"
+                  },
+                  {
+                    "fact": "square_kept_quiet"
+                  }
+                ]
+              },
+              {
+                "not": {
+                  "fact": "square_after_seen"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "now": "square_after_seen"
+            }
+          ],
+          "text": "广场空了。中间那摊水被踩散了，露出一圈脚印——深浅不一，有人一直站着，有人来回走了几步。长凳上留着一个人的坐印，边上有一小堆烟灰，被雨打成糊。墙根底下多了一只碗，倒扣着，碗里是干的。\n\n刚才说话的几个人里头，有一个临走前把裤脚放了回去。"
+        },
+        {
+          "id": "after_stayed",
+          "label": "坐一坐那条长凳",
+          "shown_when": {
+            "and": [
+              {
+                "fact": "square_stayed"
+              },
+              {
+                "not": {
+                  "fact": "square_after_stayed_seen"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "now": "square_after_stayed_seen"
+            }
+          ],
+          "text": "长凳是湿的。你坐下，凳面上一道被抹过的泥印子横在中间——抹的人没抹干净。从这儿看出去，整块低下去的地都在眼前，脚印在哪儿、哪两个深、哪几个浅，都看得清。长凳的另一头还是热的。"
+        },
+        {
+          "id": "after_left",
+          "label": "回到广场上看",
+          "shown_when": {
+            "and": [
+              {
+                "fact": "square_left_early"
+              },
+              {
+                "not": {
+                  "fact": "square_after_left_seen"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "now": "square_after_left_seen"
+            }
+          ],
+          "text": "广场上没有人了，长凳空着。中间那摊水被踩过，脚印朝着巷口那边有几行——是散的时候走的。你走开的时候他们还在说，这会儿只剩这些印子。墙根底下多了一只碗，倒扣着。"
+        },
+        {
+          "id": "after_missed",
+          "label": "看广场上留下来的印子",
+          "shown_when": {
+            "and": [
+              {
+                "fact": "square_meeting_missed"
+              },
+              {
+                "not": {
+                  "fact": "square_after_missed_seen"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "now": "square_after_missed_seen"
+            }
+          ],
+          "text": "广场又空了。中间那摊水被踩过，边上留着一圈脚印，比一个人的多，比一群人的少。长凳上有一小堆烟灰，被雨打成一摊糊。墙根底下多了一只碗，倒扣着。"
+        },
+        {
+          "id": "sit_bench",
+          "label": "在长凳上坐一会儿",
+          "changes": [],
+          "text": "长凳是湿的，坐上去冰凉。雨落在广场中间那块低地上，一点一点。这地方平时空着，只有议事的时候才站满人。"
+        },
+        {
+          "id": "after_second_stayed_saw",
+          "label": "看第二次散场以后的广场",
+          "shown_when": {
+            "and": [
+              {
+                "fact": "square_met"
+              },
+              {
+                "fact": "square_second_stayed"
+              },
+              {
+                "not": {
+                  "fact": "after_second_stayed_seen"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "now": "after_second_stayed_seen"
+            }
+          ],
+          "text": "人走了以后，这块地空着。绳子那个站着的地方有一小圈被鞋尖碾过的泥，长凳那一头是空的。\n\n凳面上那道横了很久的泥印子这次没有了——抹得很平，抹痕是手掌的形状，边上还有一道没收干净的指甲印。雨水慢慢把剩下的印子抹平，先抹平的是最浅的那个。"
+        },
+        {
+          "id": "after_second_stayed_missed",
+          "label": "看第二次散场以后的广场",
+          "shown_when": {
+            "and": [
+              {
+                "not": {
+                  "fact": "square_met"
+                }
+              },
+              {
+                "fact": "square_second_stayed"
+              },
+              {
+                "not": {
+                  "fact": "after_second_stayed_seen"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "now": "after_second_stayed_seen"
+            }
+          ],
+          "text": "人走了以后，这块地空着。绳子那个站着的地方有一小圈被鞋尖碾过的泥，长凳那一头是空的。凳面上有一道抹痕，抹得很平，抹痕是手掌的形状，边上还有一道没收干净的指甲印——有人走之前把凳子抹了一遍。雨水慢慢把剩下的印子抹平。"
+        },
+        {
+          "id": "after_second_left",
+          "label": "回到广场上看第二次",
+          "shown_when": {
+            "and": [
+              {
+                "fact": "square_second_left"
+              },
+              {
+                "not": {
+                  "fact": "after_second_left_seen"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "now": "after_second_left_seen"
+            }
+          ],
+          "text": "你走开的时候他们还没散，这会儿也还在：五个人没有走，可也没有谁再开口。绳子在手里绕了又绕，没人说话。你站在巷口，看得见他们，他们看不见你。"
+        },
+        {
+          "id": "after_second_missed",
+          "label": "看第二次散场以后的地上",
+          "shown_when": {
+            "and": [
+              {
+                "fact": "square_meeting_second_missed"
+              },
+              {
+                "not": {
+                  "fact": "after_second_missed_seen"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "now": "after_second_missed_seen"
+            }
+          ],
+          "text": "第二次也散了。地还是那块地，水还是那摊水——只是这次被踩乱的地方比上次少，只有两三处。旁边一块干地上有几道鞋底拖出来的痕，从长凳一直拖到巷口。"
+        },
+        {
+          "id": "look_mat_after_left_alone",
+          "label": "看那块方印边上",
+          "shown_when": {
+            "and": [
+              {
+                "fact": "pedlar_left_alone"
+              },
+              {
+                "not": {
+                  "fact": "mat_after_left_alone_seen"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "now": "mat_after_left_alone_seen"
+            }
+          ],
+          "text": "方印边上有一小撮被踩碎的针（断成两截那种，很短），还有一根线头，蓝的。他收摊的时候掉了的，没弯腰捡——筐在肩上，油布抱着，腾不出手。"
+        },
+        {
+          "id": "after_rain_stopped",
+          "label": "看雨停以后的广场",
+          "shown_when": {
+            "and": [
+              {
+                "fact": "rain_stopped"
+              },
+              {
+                "not": {
+                  "fact": "after_rain_seen"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "now": "after_rain_seen"
+            }
+          ],
+          "text": "雨停了，广场中间那块低地第一次真的是干的。\n\n原来那摊亮着的水，现在只剩一圈发白的泥壳，边上一道一道裂开——裂口从外往里走，最中间那一小块还是软的，脚印按下去能留个坑。\n\n长凳那头晒得发烫，凳面上那道横了很久的泥印子还在，颜色比周围浅——抹过的地方比没抹过的地方滑。墙根底下那只倒扣的碗，碗里积了一层灰，碗沿底下压着的土还是湿的。\n\n广场上没有人。"
+        },
+        {
+          "id": "after_rain_bench",
+          "label": "看雨停以后那条长凳",
+          "shown_when": {
+            "and": [
+              {
+                "fact": "rain_stopped"
+              },
+              {
+                "fact": "square_meeting_over"
+              },
+              {
+                "not": {
+                  "fact": "after_rain_bench_seen"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "now": "after_rain_bench_seen"
+            }
+          ],
+          "text": "长凳上坐着一个人，背对着街，鞋脱在旁边，赤脚伸在干地上——他脚边一小摊水，是从鞋里倒出来的，鞋帮朝下扣着。\n\n长凳另一头空着：坐人的那一半还是暗的，另一头已经晒白，界线在凳子正中间。他没看你，也没走，脚趾在干地上来回蹭，蹭出了一小块比周围干净的地。"
+        },
+        {
+          "id": "after_told",
+          "label": "看他们站过的地方（当众说破以后）",
+          "shown_when": {
+            "and": [
+              {
+                "fact": "square_said_king_at_square"
+              },
+              {
+                "not": {
+                  "fact": "square_after_told_seen"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "now": "square_after_told_seen"
+            }
+          ],
+          "text": "广场空了。中间那摊水被踩散了，露出两个并排的脚印，比旁边的都深——站得最久的就是那一对。长凳上留着一个人的坐印，边上有一小堆烟灰，被雨打成糊。墙根底下多了一只碗，倒扣着，碗底朝天。刚才说话的几个人里头，有一个临走前把裤脚放了回去。"
+        },
+        {
+          "id": "look_pedlar_still_there",
+          "label": "回头看那个摊子",
+          "shown_when": {
+            "and": [
+              {
+                "fact": "pedlar_walked_off"
+              },
+              {
+                "not": {
+                  "fact": "pedlar_gone"
+                }
+              },
+              {
+                "not": {
+                  "fact": "pedlar_still_seen"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "now": "pedlar_still_seen"
+            }
+          ],
+          "text": "你回头看了一眼：他还坐在那块板上，油布四角压着石头。针在纸上摆成一行，一行又收拢——他没有再抬头。雨落在油布上，他挪一下油布，再坐回去。"
+        },
+        {
+          "id": "look_needle_out",
+          "label": "把针包摊在长凳上",
+          "shown_when": {
+            "and": [
+              {
+                "has": "item:needle_pack",
+                "of": "player"
+              },
+              {
+                "fact": "needle_pack_seen"
+              },
+              {
+                "not": {
+                  "fact": "needle_out_seen"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "now": "needle_out_seen"
+            }
+          ],
+          "text": "你把纸包摊在凳面上，一根一根排开。十二根，最长的有半拃。\n\n风一起，纸角翻起来，最细的那根滚到凳缝里——你伸手把它够出来。这些针使过很久，针鼻上都有一层暗。他把老的挑出来单放，没说为什么。"
+        }
+      ]
+    },
+    {
+      "id": "menu:square_second",
+      "block": "branch:square_meeting",
+      "options": [
+        {
+          "id": "look_few_saw",
+          "label": "站在边上，看这次来了几个",
+          "shown_when": {
+            "and": [
+              {
+                "fact": "square_met"
+              },
+              {
+                "not": {
+                  "knows": "appearance:square_few",
+                  "kind": "thing"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "learn": "appearance:square_few",
+              "kind": "thing"
+            },
+            {
+              "now": "square_second_met"
+            }
+          ],
+          "text": "五个人。上一次站满的这块低地，这一次空着一半。\n\n攥绳子的那个还在，绳子缠在手上，比上次缠得紧；长凳上抽烟袋的还在原位；一个上次没开口的妇人今天开口了。卷裤脚的那个没来——他上次踩在水里试深浅，脚上那双鞋还是湿的也不在乎。两个妇人只来了一个，另一个家的烟囱在冒烟。\n\n没有人先说话，站了一会儿，绳子那个才开口。"
+        },
+        {
+          "id": "look_few_missed",
+          "label": "站在边上，看这次来了几个",
+          "shown_when": {
+            "and": [
+              {
+                "not": {
+                  "fact": "square_met"
+                }
+              },
+              {
+                "not": {
+                  "knows": "appearance:square_few",
+                  "kind": "thing"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "learn": "appearance:square_few",
+              "kind": "thing"
+            },
+            {
+              "now": "square_second_met"
+            }
+          ],
+          "text": "五个人，站在广场中间那块低下去的地边上。这块地空着一大半，谁也没往里站。\n\n一个人手里攥着绳子，缠在手上，缠得紧；一个人坐在靠墙那条长凳上，烟袋没点；一个妇人站在长凳后头。还有一个刚才没见过的，站在最外圈。\n\n没有人先说话，站了一会儿，绳子那个才开口。"
+        },
+        {
+          "id": "listen_second",
+          "label": "不说话，站着听他们把话说完",
+          "shown_when": {
+            "and": [
+              {
+                "not": {
+                  "fact": "square_second_listened"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "now": "square_second_listened"
+            },
+            {
+              "now": "square_second_met"
+            }
+          ],
+          "text": "先是绳子那个开口：来年开春再说吧。没人应。\n\n长凳上那个把烟袋从嘴里拿下来，说了一句「开春？开春这块地就归别人了」——说完又把烟袋塞回去，好像那句话不是他说的。妇人接了半句「那也得有人去说」，说到「说」字就停了。\n\n绳子那个把绳子在手上一圈一圈绕，绕到第三圈，说「说了也不算」。这五个字落地以后，没有人再接。雨落在他们中间那块低地上，一点一点。"
+        },
+        {
+          "id": "say_result_saw",
+          "label": "告诉他们：上次说的那些，后来怎么样了",
+          "shown_when": {
+            "and": [
+              {
+                "fact": "square_met"
+              },
+              {
+                "fact": "square_second_listened"
+              },
+              {
+                "or": [
+                  {
+                    "fact": "crossed_river"
+                  },
+                  {
+                    "fact": "caravan_forded"
+                  },
+                  {
+                    "fact": "caravan_crossed_bridge"
+                  },
+                  {
+                    "fact": "well_sealed"
+                  },
+                  {
+                    "fact": "well_water_back"
+                  },
+                  {
+                    "fact": "fields_kept"
+                  },
+                  {
+                    "fact": "fields_lost_quiet"
+                  }
+                ]
+              },
+              {
+                "not": {
+                  "fact": "square_second_said"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "now": "square_second_said"
+            },
+            {
+              "now": "square_second_met"
+            }
+          ],
+          "text": "你把上次以后你自己办过的那几件事说了一遍：过了河的、到了的车、井台那边后来怎样——都是你亲眼看见的，说得细的地方就是你真的在场的地方。\n\n他们听着，没有人打断。绳子那个听到一半，绳子不绕了；长凳上那个把烟袋从嘴里拿下来，一直没塞回去。你说完，妇人问了一句「你亲眼见的？」——这一句和上次卷裤脚的那个问的一样，只是这次没有人接着说别的。"
+        },
+        {
+          "id": "say_result_missed",
+          "label": "告诉他们：这个月你都办过哪些事",
+          "shown_when": {
+            "and": [
+              {
+                "not": {
+                  "fact": "square_met"
+                }
+              },
+              {
+                "fact": "square_second_listened"
+              },
+              {
+                "or": [
+                  {
+                    "fact": "crossed_river"
+                  },
+                  {
+                    "fact": "caravan_forded"
+                  },
+                  {
+                    "fact": "caravan_crossed_bridge"
+                  },
+                  {
+                    "fact": "well_sealed"
+                  },
+                  {
+                    "fact": "well_water_back"
+                  },
+                  {
+                    "fact": "fields_kept"
+                  },
+                  {
+                    "fact": "fields_lost_quiet"
+                  }
+                ]
+              },
+              {
+                "not": {
+                  "fact": "square_second_said"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "now": "square_second_said"
+            },
+            {
+              "now": "square_second_met"
+            }
+          ],
+          "text": "你把自己这个月办过的事说了一遍：过了河的、到了的车、井台那边后来怎样——都是你亲眼看见的，说得细的地方就是你真的在场的地方。\n\n他们听着，没有人打断。绳子那个听到一半，绳子不绕了；长凳上那个把烟袋从嘴里拿下来，一直没塞回去。你说完，妇人问了一句「你亲眼见的？」"
+        },
+        {
+          "id": "ask_who_missing",
+          "label": "问那个踩水的人今天怎么没来",
+          "shown_when": {
+            "and": [
+              {
+                "fact": "square_second_listened"
+              },
+              {
+                "not": {
+                  "fact": "square_second_asked"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "now": "square_second_asked"
+            },
+            {
+              "now": "square_second_met"
+            }
+          ],
+          "text": "「他下地去了。」绳子那个说，「地里能下脚了。」\n\n他顿了一下，把绳子又绕了一圈，「他昨天说了一句话——反正去了也不顶事。」说完没有人接，妇人低头看自己鞋尖。长凳上那个把烟袋在鞋底上磕了一下，没点。"
+        },
+        {
+          "id": "stay_second_saw",
+          "label": "跟他们一起站到散",
+          "shown_when": {
+            "and": [
+              {
+                "fact": "square_met"
+              },
+              {
+                "fact": "square_second_met"
+              },
+              {
+                "not": {
+                  "fact": "square_meeting_second_over"
+                }
+              }
+            ]
+          },
+          "menuAfter": "close",
+          "changes": [
+            {
+              "now": "square_meeting_second_over"
+            },
+            {
+              "now": "square_second_stayed"
+            }
+          ],
+          "text": "先走的是妇人，说家里火要看着。绳子那个又站了一会儿，忽然把绳子往肩上一搭，说「我下地去」，也走了。\n\n长凳上那个最后一个起来，把烟袋在鞋底上磕了两下——和上次一样的动作。这次磕完他站起来，走了两步又回来，弯腰把凳面上那道抹过又没抹干净的泥印子用手掌抹平了，抹完看了看自己的手掌。然后才走。\n\n广场空下来，五个人站过的地方，中间那块低地上的水只有两三处被踩乱。长凳的凳面比上次干净——那道横了不知道多少天的泥印子这次没了。"
+        },
+        {
+          "id": "stay_second_missed",
+          "label": "跟他们一起站到散",
+          "shown_when": {
+            "and": [
+              {
+                "not": {
+                  "fact": "square_met"
+                }
+              },
+              {
+                "fact": "square_second_met"
+              },
+              {
+                "not": {
+                  "fact": "square_meeting_second_over"
+                }
+              }
+            ]
+          },
+          "menuAfter": "close",
+          "changes": [
+            {
+              "now": "square_meeting_second_over"
+            },
+            {
+              "now": "square_second_stayed"
+            }
+          ],
+          "text": "先走的是妇人，说家里火要看着。绳子那个又站了一会儿，忽然把绳子往肩上一搭，说「我下地去」，也走了。\n\n长凳上那个最后一个起来，把烟袋在鞋底上磕了两下，站起来，走了两步又回来，弯腰把凳面上那道泥印子用手掌抹平了，抹完看了看自己的手掌。然后才走。\n\n广场空下来，五个人站过的地方，中间那块低地上的水只有两三处被踩乱。"
+        },
+        {
+          "id": "leave_second",
+          "label": "从他们后面走开",
+          "shown_when": {
+            "and": [
+              {
+                "not": {
+                  "fact": "square_meeting_second_over"
+                }
+              }
+            ]
+          },
+          "menuAfter": "close",
+          "changes": [
+            {
+              "now": "square_second_left"
+            },
+            {
+              "now": "square_second_met"
+            }
+          ],
+          "text": "你从他们后面绕过去。走到巷口回头，他们还没散，可也没有谁再开口——五个人站在那块空了一多半的地上，像在等天更黑一点。"
+        }
+      ]
+    },
+    {
+      "id": "menu:square_pedlar",
+      "block": "branch:square_pedlar",
+      "options": [
+        {
+          "id": "look_stall",
+          "label": "看一看这个摊子",
+          "shown_when": {
+            "not": {
+              "knows": "appearance:pedlar_stall",
+              "kind": "thing"
+            }
+          },
+          "changes": [
+            {
+              "learn": "appearance:pedlar_stall",
+              "kind": "thing"
+            }
+          ],
+          "text": "一块油布铺在干的那半边地上，压着四块石头——边角都压住了，风掀不起来。上面三样东西：一包针，一盒顶针，一小包盐，用纸包着，纸角已经发潮。\n\n筐在脚边，空的。他坐在一块翻过来的板上，把针一根一根摆开，摆开又收拢，收拢又摆开。雨落在油布上，他挪一下油布，再坐回去。"
+        },
+        {
+          "id": "look_pedlar",
+          "label": "看他摊子上摆的是什么",
+          "shown_when": {
+            "not": {
+              "knows": "appearance:pedlar",
+              "kind": "thing"
+            }
+          },
+          "changes": [
+            {
+              "learn": "appearance:pedlar",
+              "kind": "thing"
+            }
+          ],
+          "text": "一块油布铺在干的那半边地上，压着四块石头。上面两样东西：一包针，一盒顶针，还有一小包盐，用纸包着，纸角已经发潮。\n\n筐在脚边，空的。他坐在一块翻过来的板上，把针一根一根摆开，摆开又收拢，收拢又摆开——雨落在油布上，他挪一下油布，再坐回去。"
+        },
+        {
+          "id": "ask_business",
+          "label": "问他今年生意怎么样",
+          "shown_when": {
+            "not": {
+              "fact": "pedlar_asked_business"
+            }
+          },
+          "changes": [
+            {
+              "now": "pedlar_asked_business"
+            }
+          ],
+          "text": "「去年这条道上还有个收柴的，推着车往南去，今年没见着。」他往官道那个方向抬了抬下巴，「兴许是南边雨多，路上不好走。」\n\n他说的很确定，说完自己也点了点头。「我在这儿摆着，一天两个铜板的东西也卖不出去。兴许明天人就来了。」"
+        },
+        {
+          "id": "buy_needle",
+          "label": "买一包针（一枚铜板）",
+          "shown_when": {
+            "and": [
+              {
+                "not": {
+                  "fact": "pedlar_bought"
+                }
+              }
+            ]
+          },
+          "needs": {
+            "compare": "coins",
+            "of": "player",
+            "op": ">=",
+            "to": 1
+          },
+          "reason": "你身上没有一枚铜板。",
+          "changes": [
+            {
+              "add": "coins",
+              "of": "player",
+              "by": -1
+            },
+            {
+              "give": "item:needle_pack",
+              "to": "player"
+            },
+            {
+              "now": "pedlar_bought"
+            }
+          ],
+          "text": "你递过一枚铜板。他接过去，先在袖子上按了一下，才收进怀里——收得很慢，像怕人看见。\n\n针用一小块纸包了，纸上没有字。「这个不常有人买。」他说，「去年买的那个是南街的，缝的是孩子的衣裳。」说完他就没再说，把针钱盒往你那边推了推，又收回去。"
+        },
+        {
+          "id": "tell_no_one",
+          "label": "跟他说：我看今年不会有人来了",
+          "shown_when": {
+            "and": [
+              {
+                "fact": "pedlar_asked_business"
+              },
+              {
+                "not": {
+                  "fact": "pedlar_told"
+                }
+              }
+            ]
+          },
+          "menuAfter": "close",
+          "changes": [
+            {
+              "now": "pedlar_told"
+            },
+            {
+              "now": "pedlar_gone"
+            }
+          ],
+          "text": "「我看今年不会有人来了。」\n\n他手上的针停了一下，没抬头。「你怎么知道？」问完也不等你说，自己把针往盒里插。「那就不等了。」他把油布从四个角上解下来，抖了两下，叠好，抱在怀里。板子翻过来放回原位。走的时候他没有回头，筐在肩上晃。"
+        },
+        {
+          "id": "look_needle_pack",
+          "label": "把刚买的针包掏出来看",
+          "shown_when": {
+            "and": [
+              {
+                "has": "item:needle_pack",
+                "of": "player"
+              },
+              {
+                "not": {
+                  "fact": "needle_pack_seen"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "now": "needle_pack_seen"
+            }
+          ],
+          "text": "针包在手里，纸是两层，里头还衬了一小块布。十二根针，粗细不一，最长的那根有半拃，针鼻磨得发亮——是使过久的针，不是新的。\n\n卖针的把老的挑出来单放了。他刚才说「去年买的那个是南街的」，没说这些针是谁用剩下的。"
+        },
+        {
+          "id": "walk_off",
+          "label": "走开，让他自己摆着",
+          "shown_when": {
+            "and": [
+              {
+                "not": {
+                  "fact": "pedlar_gone"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "now": "pedlar_walked_off"
+            }
+          ],
+          "text": "你从油布边上走开。他抬了一下头，又低下去，把针重新摆成一行。\n\n你没问他的生意——那套说法你也没听。",
+          "menuAfter": "close"
+        }
+      ]
+    }
+  ],
+  "events": [
+    {
+      "id": "a21_square_gathers",
+      "character": "player",
+      "at": 32,
+      "block": "branch:square_meeting",
+      "if": {
+        "and": [
+          {
+            "not": {
+              "fact": "square_meeting_open"
+            }
+          },
+          {
+            "not": {
+              "fact": "square_meeting_over"
+            }
+          }
+        ]
+      },
+      "text_at": "loc:liudu_square",
+      "text": "广场那头过来几个人。先是两个，后来是四五个，都站在中间那块低下去的地边上，谁也不坐下。有一个把裤脚卷到膝盖上，踩进那摊水里试了试深浅，说了一句什么，别人都笑了；笑完，又都不说话。",
+      "then": [
+        {
+          "now": "square_meeting_open"
+        }
+      ]
+    },
+    {
+      "id": "a21_square_disperses",
+      "character": "player",
+      "at": 64,
+      "block": "branch:square_meeting",
+      "if": {
+        "and": [
+          {
+            "fact": "square_meeting_open"
+          },
+          {
+            "not": {
+              "fact": "square_meeting_over"
+            }
+          }
+        ]
+      },
+      "text_at": "loc:liudu_square",
+      "text": "天擦黑，广场上的人散了。没有人说散了吧，一个走了，剩下的也就跟着走。长凳上还坐着最后一个，把烟袋在鞋底上磕了两下，站起来，把凳面抹了一把。",
+      "then": [
+        {
+          "now": "square_meeting_over"
+        },
+        {
+          "now": "square_meeting_missed"
+        }
+      ]
+    },
+    {
+      "id": "a21_square_fewer_come",
+      "character": "player",
+      "at": 76,
+      "block": "branch:square_meeting",
+      "if": {
+        "and": [
+          {
+            "fact": "square_meeting_over"
+          },
+          {
+            "not": {
+              "fact": "square_meeting_second_open"
+            }
+          },
+          {
+            "not": {
+              "fact": "square_meeting_second_over"
+            }
+          }
+        ]
+      },
+      "text_at": "loc:liudu_square",
+      "text": "广场上又聚了几个人，比上次少。还是那块低下去的地，还是站着的多、坐着的少；先来的那个在拨弄手里的绳子，一直没说话。",
+      "then": [
+        {
+          "now": "square_meeting_second_open"
+        }
+      ]
+    },
+    {
+      "id": "a21_square_fewer_go",
+      "character": "player",
+      "at": 88,
+      "block": "branch:square_meeting",
+      "if": {
+        "and": [
+          {
+            "fact": "square_meeting_second_open"
+          },
+          {
+            "not": {
+              "fact": "square_meeting_second_over"
+            }
+          }
+        ]
+      },
+      "text_at": "loc:liudu_square",
+      "text": "这一次散得比上次早。没有人说散了吧，两个先动了，剩下的跟着动了。地上那摊水只被踩乱了两三处。",
+      "then": [
+        {
+          "now": "square_meeting_second_over"
+        },
+        {
+          "now": "square_meeting_second_missed"
+        }
+      ]
+    },
+    {
+      "id": "a21_pedlar_packs",
+      "character": "char:pedlar",
+      "at": 31,
+      "block": "branch:square_pedlar",
+      "if": {
+        "and": [
+          {
+            "not": {
+              "fact": "pedlar_gone"
+            }
+          }
+        ]
+      },
+      "text_at": "loc:liudu_square",
+      "text": "那个摆摊的把油布解下来抖了两下，叠好抱在怀里，板子翻过来放回原位，筐往肩上一搭就走了。地上留下一块压出来的方印。",
+      "then": [
+        {
+          "now": "pedlar_gone"
+        },
+        {
+          "now": "pedlar_left_alone"
+        }
+      ]
+    }
+  ],
+  "blocks": [
+    {
+      "id": "branch:square_meeting",
+      "kind": "branch",
+      "owner": "a21",
+      "title": "柳渡·广场：一场没有主意的议事",
+      "closures": [
+        {
+          "id": "square_stayed",
+          "fact": "square_stayed"
+        },
+        {
+          "id": "square_left_early",
+          "fact": "square_left_early"
+        },
+        {
+          "id": "square_meeting_missed",
+          "fact": "square_meeting_missed"
+        },
+        {
+          "id": "square_said_king",
+          "fact": "square_said_king"
+        },
+        {
+          "id": "square_kept_quiet",
+          "fact": "square_kept_quiet"
+        },
+        {
+          "id": "square_told_well",
+          "fact": "square_told_well"
+        },
+        {
+          "id": "square_second_stayed",
+          "fact": "square_second_stayed"
+        },
+        {
+          "id": "square_second_left",
+          "fact": "square_second_left"
+        },
+        {
+          "id": "square_meeting_second_missed",
+          "fact": "square_meeting_second_missed"
+        },
+        {
+          "id": "square_second_asked",
+          "fact": "square_second_asked"
+        },
+        {
+          "id": "square_second_said",
+          "fact": "square_second_said"
+        }
+      ]
+    },
+    {
+      "id": "loc:square_meeting_core",
+      "kind": "place",
+      "owner": "a21",
+      "title": "柳渡·广场上的那块空地（议事的地方）"
+    },
+    {
+      "id": "branch:square_pedlar",
+      "kind": "branch",
+      "title": "广场上那个摆摊的：一摊卖不出去的针",
+      "closures": [
+        {
+          "id": "pedlar_bought",
+          "fact": "pedlar_bought"
+        },
+        {
+          "id": "pedlar_told",
+          "fact": "pedlar_told"
+        },
+        {
+          "id": "pedlar_left_alone",
+          "fact": "pedlar_left_alone"
+        }
+      ]
+    }
+  ]
+}

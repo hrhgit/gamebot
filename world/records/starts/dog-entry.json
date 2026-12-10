@@ -1,0 +1,27 @@
+{
+  "name": "渡口：手上有面包，狗在草垫上",
+  "why": "入口型 · 不单独证明什么。证的是：走到渡口打开它以后，喂它的两种做法、赶开、蹲一会儿、看草垫这些项全都在——三种收场就是从这一屏分开的。",
+  "author": "a14",
+  "seed": 1,
+  "actions": [
+    {
+      "choice": "go:loc:liudu_inn"
+    },
+    {
+      "choice": "open:char:marta"
+    },
+    {
+      "choice": "buy_bread"
+    },
+    {
+      "choice": "back"
+    },
+    {
+      "choice": "go:loc:liudu_ferry"
+    },
+    {
+      "choice": "open:char:dog"
+    }
+  ],
+  "expect": "玩家站在渡口栈桥，手里有半块面包（item:bread），菜单里同时有「蹲下来，把面包递到它嘴边」与「把面包放在它面前的地上，不靠近」。"
+}

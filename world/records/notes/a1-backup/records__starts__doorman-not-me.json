@@ -1,0 +1,95 @@
+{
+  "id": "doorman-not-me",
+  "author": "a1",
+  "name": "被轰出去以后，问门房是谁喊的人",
+  "why": "证明 menu:doorman 的 ask_doorman_who_shouted（条件：被轰出去过）能走通：「不是我。」他答得太快了，答完才抬眼看你，「喊人的是在楼上烘手的那个。我们这门上的，只管数人。」这一项从没有起点走过，而「答得太快了」是这句的唯一判断——他知道是谁，而他要先撇清。本起点接在 castle-slip-thrown 的前若干步之后（完整动作仍写齐）。",
+  "seed": 1,
+  "expect": "位置 loc:castle_gate；正文里有「不是我」「答得太快」「楼上烘手的那个」「只管数人」。",
+  "actions": [
+    {
+      "choice": "go:loc:liudu_ferry"
+    },
+    {
+      "choice": "open:char:grimm"
+    },
+    {
+      "choice": "coin"
+    },
+    {
+      "choice": "talk"
+    },
+    {
+      "choice": "ask_price"
+    },
+    {
+      "choice": "back"
+    },
+    {
+      "choice": "back"
+    },
+    {
+      "choice": "go:loc:liudu_forge"
+    },
+    {
+      "choice": "open:char:alma"
+    },
+    {
+      "choice": "ask_son"
+    },
+    {
+      "choice": "promise_son"
+    },
+    {
+      "choice": "back"
+    },
+    {
+      "choice": "go:loc:liudu_ferry"
+    },
+    {
+      "choice": "open:char:grimm"
+    },
+    {
+      "choice": "hoop"
+    },
+    {
+      "choice": "cross"
+    },
+    {
+      "choice": "go:loc:road_north"
+    },
+    {
+      "choice": "go:loc:caravan_camp"
+    },
+    {
+      "choice": "go:loc:stone_bridge"
+    },
+    {
+      "choice": "go:loc:silver_gate"
+    },
+    {
+      "choice": "go:loc:herb_market"
+    },
+    {
+      "choice": "go:loc:silver_gate"
+    },
+    {
+      "choice": "go:loc:castle_gate"
+    },
+    {
+      "choice": "open:loc:castle_gate"
+    },
+    {
+      "choice": "slip_in",
+      "outcome": "failure"
+    },
+    {
+      "choice": "back"
+    },
+    {
+      "choice": "open:char:doorman"
+    },
+    {
+      "choice": "ask_doorman_who_shouted"
+    }
+  ]
+}

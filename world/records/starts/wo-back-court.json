@@ -1,0 +1,124 @@
+{
+  "seed": 1,
+  "actions": [
+    {
+      "choice": "go:loc:liudu_ferry"
+    },
+    {
+      "choice": "open:char:grimm"
+    },
+    {
+      "choice": "coin"
+    },
+    {
+      "choice": "talk"
+    },
+    {
+      "choice": "ask_price"
+    },
+    {
+      "choice": "back"
+    },
+    {
+      "choice": "back"
+    },
+    {
+      "choice": "go:loc:liudu_forge"
+    },
+    {
+      "choice": "open:char:alma"
+    },
+    {
+      "choice": "ask_son"
+    },
+    {
+      "choice": "promise_son"
+    },
+    {
+      "choice": "back"
+    },
+    {
+      "choice": "go:loc:liudu_ferry"
+    },
+    {
+      "choice": "open:char:grimm"
+    },
+    {
+      "choice": "hoop"
+    },
+    {
+      "choice": "cross"
+    },
+    {
+      "choice": "go:loc:road_north"
+    },
+    {
+      "choice": "go:loc:caravan_camp"
+    },
+    {
+      "choice": "go:loc:stone_bridge"
+    },
+    {
+      "choice": "go:loc:silver_gate"
+    },
+    {
+      "choice": "go:loc:herb_market"
+    },
+    {
+      "choice": "go:loc:silver_gate"
+    },
+    {
+      "choice": "go:loc:castle_gate"
+    },
+    {
+      "choice": "open:char:lode"
+    },
+    {
+      "choice": "ask_lode_roster"
+    },
+    {
+      "choice": "back"
+    },
+    {
+      "choice": "go:loc:silver_gate"
+    },
+    {
+      "choice": "go:loc:stone_bridge"
+    },
+    {
+      "choice": "go:loc:caravan_camp"
+    },
+    {
+      "choice": "go:loc:road_north"
+    },
+    {
+      "choice": "go:loc:pine_camp"
+    },
+    {
+      "choice": "go:loc:pine_hollow"
+    },
+    {
+      "choice": "open:char:wo"
+    },
+    {
+      "choice": "look_wo"
+    },
+    {
+      "choice": "ask_leave"
+    },
+    {
+      "choice": "tell_roster"
+    },
+    {
+      "choice": "swear_not_to_report",
+      "outcome": "success"
+    },
+    {
+      "choice": "persuade_back"
+    }
+  ],
+  "author": "a2",
+  "name": "从外庭读到名册，去洼地劝他自己回去",
+  "why": "【证明型】这条只证一件事：从外庭这一屏直接劝沃自己走回去（名册第七行在身上）——收场是 wo_went_back。",
+  "expect": "wo_asked_leave / wo_told / wo_believes / wo_went_back / wo_left_the_woods；沃离开黑松林往北。"
+}

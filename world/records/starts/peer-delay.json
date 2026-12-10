@@ -1,0 +1,39 @@
+{
+  "seed": 1,
+  "actions": [
+    {
+      "choice": "open:char:peer"
+    },
+    {
+      "choice": "look"
+    },
+    {
+      "choice": "back"
+    },
+    {
+      "choice": "open:char:peer"
+    },
+    {
+      "choice": "talk"
+    },
+    {
+      "choice": "ask_accounts"
+    },
+    {
+      "choice": "flip_ledger"
+    },
+    {
+      "choice": "ask_torn"
+    },
+    {
+      "choice": "ask_paper"
+    },
+    {
+      "choice": "delay"
+    }
+  ],
+  "author": "a3",
+  "name": "给他两枚铜板买纸墨",
+  "why": "证明型：这条证的是 fields_delayed——末步「给他两枚铜板买纸墨」直接写它。第六十拍 fields_taken_late 那一步由 checks/a3-ledger 的 walk(62) 段验。",
+  "expect": "只把事往后推：纸补上了，上面不认；第六十拍田照样归总管。"
+}

@@ -1,5 +1,5 @@
 /*
- * 定义 dsh 插件配置并挂载队伍和审查服务。
+ * 定义 dsh 插件配置，挂载队伍、审查服务和工具结果钩子，并清理旧审读工作区注册。
  */
 import { PtcExecutor } from '@deepseek-ai/dsh-tool-executor-ptc'
 import type { Context } from '@deepseek-ai/cordis'
@@ -7,7 +7,7 @@ import z from '@deepseek-ai/schemastery'
 import type {} from '@deepseek-ai/dsh-host-webserver'
 import type {} from '@deepseek-ai/dsh-client-connection'
 import { isAbsolute, join, resolve } from 'node:path'
-import { mkdirSync } from 'node:fs'
+import { existsSync, mkdirSync, realpathSync } from 'node:fs'
 import { DEFAULT_TEAM_OPTIONS } from '../team/index.ts'
 import { modelKey as routeKey } from '../team/pool.ts'
 import { registerHttp } from './http.ts'
@@ -16,7 +16,11 @@ import type { MountedTeam } from './team_host.ts'
 import { createReviewRunner } from '../review/runner.ts'
 import { abortable, DEFAULT_REVIEW_OPTIONS } from '../review/types.ts'
 import { sandboxedChecks } from './check_runner.ts'
+import { checkReaderRunnerResult, probeReaderRunner, readerRunner } from './reader_runner.ts'
+import type { ReviewRunner } from '../team/types.ts'
 import { createReviewHost, grantReviewWorkspace } from './review_host.ts'
+import { cleanupLegacyReviewWorkspaces } from './review_workspaces.ts'
+import { copyReplayToolResults } from './session_tools.ts'
 
 export const name = 'dsh-gamebot-growth'
 export const inject = ['webServer', 'connection', 'llm', 'agents', 'sessions', 'sessionController', 'workspaceRegistry', 'tools', 'systemPrompt', 'ptcRuntime', 'workingDirectory', 'sandboxPolicy']
@@ -28,7 +32,6 @@ const reviewModel = () => z.object({ provider: z.string().required(), model: z.s
 
 export const Config = z.object({
   workDir: z.string().default('').description('队伍共用的工作目录的绝对路径；留空则用项目下的 world'),
-  teamDir: z.string().default('').description('队伍自身状态（成员、摘要、通讯记录）的目录；留空则用项目下的 team'),
   agentProvider: z.string().default('').description('agentPool 留空时，初始模型所在的 provider；留空则用 provider'),
   agentModel: z.string().default('opencode-go/deepseek-v4.1-flash').description('agentPool 留空时用的初始模型；留空则用 glmModel'),
   agentEffort: z.string().default('').description('队伍成员的思考强度；留空则用 reasoningEffort'),
@@ -42,7 +45,6 @@ export const Config = z.object({
   initialAgents: z.number().default(DEFAULT_TEAM_OPTIONS.initialAgents).description('队伍第一次启动时的成员数'),
   waitMaxMinutes: z.number().default(DEFAULT_TEAM_OPTIONS.waitMaxMinutes).description('成员用 team_wait 等别人回话时最多等多少分钟'),
   maxRules: z.natural().default(DEFAULT_TEAM_OPTIONS.maxRules).description('有效规则达到多少条时停止队伍，种子示例不计；0 表示不限'),
-  reviewEveryBranches: z.natural().default(DEFAULT_TEAM_OPTIONS.reviewEveryBranches).description('第一条支线通过后，每新增多少条首次通过的支线再自动审查，0 表示关闭自动审查'),
   reviewParallel: z.natural().min(1).default(DEFAULT_REVIEW_OPTIONS.reviewParallel).description('同时运行的试玩会话上限'),
   reviewMaxPlayers: z.natural().default(DEFAULT_REVIEW_OPTIONS.reviewMaxPlayers).description('一轮累计派发的试玩会话上限，0 为不限'),
   reviewMaxHours: z.number().min(0).default(DEFAULT_REVIEW_OPTIONS.reviewMaxHours).description('一轮试玩的时间上限，单位为小时，0 为不限'),
@@ -60,6 +62,7 @@ export const Config = z.object({
   compactMinutes: z.number().min(0).default(DEFAULT_TEAM_OPTIONS.compactMinutes).description('每次自动压缩上下文的时限，单位为分钟'),
   branchReviewMinutes: z.number().min(0).default(DEFAULT_TEAM_OPTIONS.branchReviewMinutes).description('每次临时支线审查的超时分钟数'),
   newcomerIdleWakes: z.natural().min(1).default(3).description('成员连续几次程序唤醒没有新产出后休眠'),
+  recruitAfterSleep: z.boolean().default(true).description('成员因连续无产出休眠后是否自动补人'),
   newcomersPerTrigger: z.natural().min(1).default(1).description('每次补入的新人数量，受名额限制'),
   newcomerStallMinutes: z.number().min(0).default(20).description('全队多久没有新产出会补入新人，0 关闭'),
   newcomerCooldownMinutes: z.number().min(0).default(5).description('两次自动补人最短间隔（分钟）'),
@@ -71,6 +74,7 @@ export const Config = z.object({
   }), z.const(null)]).description('临时支线审查用的模型，留空则使用成员模型池'),
   maxHours: z.number().min(0).default(DEFAULT_TEAM_OPTIONS.maxHours).description('一次运行最多多少小时，从启动算起，中途重启程序也接着算；0 表示不限'),
   stallMinutes: z.natural().default(DEFAULT_TEAM_OPTIONS.stallMinutes).description('工作目录连续多少分钟没有任何文件变化就停止队伍；0 表示不按这个停'),
+  nudgeIdleMembers: z.boolean().default(DEFAULT_TEAM_OPTIONS.nudgeIdleMembers ?? true).description('是否定时叫起刚完成一轮的空闲成员。点名与验收反馈仍可叫起成员'),
   nudgeSeconds: z.number().default(DEFAULT_TEAM_OPTIONS.nudgeSeconds).description('成员停下后隔多少秒再叫起它'),
   nudgeMaxSeconds: z.number().default(DEFAULT_TEAM_OPTIONS.nudgeMaxSeconds).description('成员连续空转时，叫起的间隔逐次加倍，最长到多少秒'),
   digestChars: z.number().default(DEFAULT_TEAM_OPTIONS.digestChars).description('成员未进摘要的活动记录超过多少字就压进摘要'),
@@ -85,10 +89,13 @@ export const Config = z.object({
 
 export async function apply(ctx: Context, config: Config): Promise<void> {
   const base = resolve(import.meta.dirname, import.meta.url.endsWith('.ts') ? '../../..' : '../..')
-  const workDir = config.workDir || join(base, 'world')
-  const teamDir = config.teamDir || join(base, 'team')
-  if (!isAbsolute(workDir) || !isAbsolute(teamDir)) throw new Error('gamebot workDir and teamDir must be absolute paths')
-  mkdirSync(workDir, { recursive: true })
+  const configuredWorld = config.workDir || join(base, 'world')
+  if (!isAbsolute(configuredWorld)) throw new Error('gamebot workDir must be an absolute path')
+  mkdirSync(configuredWorld, { recursive: true })
+  const workDir = realpathSync(configuredWorld)
+  const teamDir = join(workDir, '.team')
+  mkdirSync(teamDir, { recursive: true })
+  if (realpathSync(teamDir) !== teamDir) throw new Error('gamebot .team must be a directory inside workDir')
   const agentEffort = config.agentEffort || config.reasoningEffort
   const agentPool = config.agentPool.length ? config.agentPool : [{
     provider: config.agentProvider || config.provider, model: config.agentModel || config.glmModel, effort: agentEffort,
@@ -100,13 +107,15 @@ export async function apply(ctx: Context, config: Config): Promise<void> {
     reviewOrganizer: config.reviewOrganizer, reviewPlayer: config.reviewPlayer,
   }
   const check = sandboxedChecks(ctx)
-  const run = sandboxedChecks(ctx, [], { outputLimit: 256 * 1024 })
+  const runSandbox = sandboxedChecks(ctx, [], { outputLimit: 256 * 1024 })
+  const run: typeof runSandbox = async (...args) => checkReaderRunnerResult(await runSandbox(...args))
+  copyReplayToolResults(ctx)
   const executor = new PtcExecutor(ctx)
-  const review = createReviewRunner(() => {
+  const runReview = createReviewRunner(() => {
     const { reviewOrganizer, reviewPlayer } = mounted.roleModels.read().models
     return { ...reviewOptions, reviewOrganizer, reviewPlayer }
   }, {
-    host: createReviewHost(ctx, reviewOptions, agentPool, config.fallbackRestMinutes * 60_000, teamDir, config.hiddenTools, executor),
+    host: createReviewHost(ctx, reviewOptions, agentPool, config.fallbackRestMinutes * 60_000, teamDir, workDir, executor),
     prepareWorkspace: grantReviewWorkspace,
     check, run,
     privateLabels: async pinned => {
@@ -127,6 +136,8 @@ export async function apply(ctx: Context, config: Config): Promise<void> {
         ...names.flatMap(result => result.status === 'fulfilled' ? [result.value.name] : [])]
     },
   })
+  const probe = probeReaderRunner(ctx, workDir)
+  const review: ReviewRunner = request => readerRunner(ctx).run(request.signal, probe, () => runReview(request))
   const mounted: MountedTeam = await mountTeam(ctx, {
     executor,
     provider: config.provider, agentPool, agentEffort,
@@ -136,11 +147,12 @@ export async function apply(ctx: Context, config: Config): Promise<void> {
   }, {
     dir: teamDir, workDir, initialAgents: config.initialAgents, waitMaxMinutes: config.waitMaxMinutes,
     maxRules: config.maxRules, maxHours: config.maxHours, stallMinutes: config.stallMinutes,
-    nudgeSeconds: config.nudgeSeconds, nudgeMaxSeconds: config.nudgeMaxSeconds, digestChars: config.digestChars,
+    nudgeIdleMembers: config.nudgeIdleMembers, nudgeSeconds: config.nudgeSeconds, nudgeMaxSeconds: config.nudgeMaxSeconds, digestChars: config.digestChars,
     keepLines: DEFAULT_TEAM_OPTIONS.keepLines, maxSamples: DEFAULT_TEAM_OPTIONS.maxSamples,
-    reviewEveryBranches: config.reviewEveryBranches, maintainer: config.maintainer,
+    maintainer: config.maintainer,
     maxAwake: config.maxAwake, branchReviewMinutes: config.branchReviewMinutes, branchReviewer: config.branchReviewer ?? undefined,
     newcomerIdleWakes: config.newcomerIdleWakes, newcomersPerTrigger: config.newcomersPerTrigger,
+    recruitAfterSleep: config.recruitAfterSleep,
     newcomerStallMinutes: config.newcomerStallMinutes, memberDisputeMinutes: config.memberDisputeMinutes, precedentLimit: config.precedentLimit,
     newcomerCooldownMinutes: config.newcomerCooldownMinutes, maxTeamAuthors: config.maxTeamAuthors,
     maxPlaytestPlayers: config.maxPlaytestPlayers, playtestParallel: config.playtestParallel,
@@ -148,6 +160,9 @@ export async function apply(ctx: Context, config: Config): Promise<void> {
     compactIdleMinutes: config.compactIdleMinutes, compactMinutes: config.compactMinutes,
     ...reviewOptions,
   }, review)
+  const legacyTeam = Reflect.get(config, 'teamDir') as unknown
+  for (const oldDir of new Set([join(base, 'team'), ...(typeof legacyTeam === 'string' && isAbsolute(legacyTeam) ? [legacyTeam] : [])]))
+    if (existsSync(oldDir)) await cleanupLegacyReviewWorkspaces(ctx, oldDir, workDir)
   ctx.effect(() => registerHttp(ctx.webServer, request => ctx.connection.requestRejection(request), mounted), 'gamebot: authenticated API')
   const { team } = mounted
   ctx.logger.info('gamebot team ready: %s members, working in %s', team.status().members.length, team.options.workDir)

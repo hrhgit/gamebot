@@ -1,0 +1,61 @@
+{
+ "name": "驿亭：雨里等了很久，久到开始怀疑自己在等什么",
+ "why": "前缀型（不是收场）：玩家到亭子，雨没停，人还没来。他一次一次地等——八次，每次读到一段新的：影子挪 → 风换了向 → 车辙泡软 → 预判滴水落点 → 腿发麻、天光暗了一层 → 不再数水滴 → 雨小了、想起自己本来要去哪儿 → 天快黑了，那个问题本身也不再需要答案。它覆盖八版 wait_a_while（靠 add wait(player) 计数分档，不是拍数——是我自己数的）。试玩 pt-36 说「每档连读三遍像原样播放」，pt-37 说「每档原样播放两遍，有八次点击没有新反馈」，所以边界从 2 改成 1 —— 现在每点一次都是新的一段。",
+ "author": "a8",
+ "seed": 73,
+ "expect": "玩家在雨里连等七次，看到等待的文字从「影子挪了」变成「东西在变」再变成「怀疑自己等的是什么」。",
+ "actions": [
+  {
+   "choice": "go:loc:liudu_shallow"
+  },
+  {
+   "choice": "open:loc:liudu_shallow"
+  },
+  {
+   "choice": "sound_the_ford"
+  },
+  {
+   "choice": "wade",
+   "outcome": "success"
+  },
+  {
+   "choice": "go:loc:road_north"
+  },
+  {
+   "choice": "go:loc:caravan_camp"
+  },
+  {
+   "choice": "go:loc:stone_bridge"
+  },
+  {
+   "choice": "go:loc:post_halt"
+  },
+  {
+   "choice": "open:loc:post_halt"
+  },
+  {
+   "choice": "wait_a_while"
+  },
+  {
+   "choice": "wait_a_while_2"
+  },
+  {
+   "choice": "wait_a_while_3"
+  },
+  {
+   "choice": "wait_a_while_4"
+  },
+  {
+   "choice": "wait_a_while_5"
+  },
+  {
+   "choice": "wait_a_while_6"
+  },
+  {
+   "choice": "wait_a_while_7"
+  },
+  {
+   "choice": "wait_a_while_8"
+  }
+ ]
+}

@@ -1,0 +1,100 @@
+{
+  "id": "chapel-candle-truth",
+  "author": "a1",
+  "name": "从城门老头的嘴里拿到那句话，再回教堂问那个修士",
+  "why": "证明一条跨两个人的链能走通：给城门那个老头一点吃的，他说出「那支蜡烛，是教堂的人点的」；拿着这句话回教堂问伊尔玛，他愣一下然后点头——「那不是仪式。那间屋子里要是黑一整夜，第二天早上谁上去都会以为他死了」。这一项（ask_candle）从没有起点走过，而它需要 candle_watch（只有 give_food 给）。本起点接在 market 的前 20 步之后（完整动作仍写齐）。",
+  "seed": 1,
+  "expect": "位置 loc:big_chapel；正文里有「那不是仪式」「那间屋子里要是黑一整夜」「谁上去都会以为他死了」。",
+  "actions": [
+    {
+      "choice": "go:loc:liudu_ferry"
+    },
+    {
+      "choice": "open:char:grimm"
+    },
+    {
+      "choice": "coin"
+    },
+    {
+      "choice": "talk"
+    },
+    {
+      "choice": "ask_price"
+    },
+    {
+      "choice": "back"
+    },
+    {
+      "choice": "back"
+    },
+    {
+      "choice": "go:loc:liudu_forge"
+    },
+    {
+      "choice": "open:char:alma"
+    },
+    {
+      "choice": "pull_bellows"
+    },
+    {
+      "choice": "back"
+    },
+    {
+      "choice": "go:loc:liudu_ferry"
+    },
+    {
+      "choice": "open:char:grimm"
+    },
+    {
+      "choice": "hoop"
+    },
+    {
+      "choice": "cross"
+    },
+    {
+      "choice": "go:loc:road_north"
+    },
+    {
+      "choice": "go:loc:caravan_camp"
+    },
+    {
+      "choice": "go:loc:stone_bridge"
+    },
+    {
+      "choice": "go:loc:silver_gate"
+    },
+    {
+      "choice": "go:loc:herb_market"
+    },
+    {
+      "choice": "go:loc:silver_gate"
+    },
+    {
+      "choice": "open:char:beggar"
+    },
+    {
+      "choice": "give_food"
+    },
+    {
+      "choice": "back"
+    },
+    {
+      "choice": "go:loc:big_chapel"
+    },
+    {
+      "choice": "go:loc:chapel_cellar"
+    },
+    {
+      "choice": "go:char:irma"
+    },
+    {
+      "choice": "open:char:irma"
+    },
+    {
+      "choice": "see_irma_daily"
+    },
+    {
+      "choice": "ask_candle"
+    }
+  ]
+}

@@ -10,7 +10,9 @@ world/data/light/
 
 # 运行时状态和日志：team-run-*.log 里有 dsh 的启动令牌，不能进库
 team-run-*.log
+/logs/
 /team/
+.team/
 
 # 插件测试留下的临时目录
 plugin/test/gamebot-*/

@@ -1,0 +1,91 @@
+{
+  "id": "castle-lode-orders",
+  "author": "a1",
+  "name": "问守卫队长他怕什么",
+  "why": "证明 menu:lode 的三项能走通：打量他——四十上下、甲是队长的比别人厚一层、左手一直捏着一个小本子，他看人先看名字；问他每年往北搜什么——「搜什么，上头没说。搜到的人怎么办，上头也没说」「没说的，我就不问」；问他上头的命令——「早上封楼，晌午开，夜里又封。我都记着——记着才不怕」，最后说「我怕的不是死。是命令错了，而我照着办了」。这三项从没有起点走过，而最后那句是这道门里最重的一句。本起点接在 castle 的前若干步之后（完整动作仍写齐）。",
+  "seed": 1,
+  "expect": "位置 loc:castle_gate；正文里有「他看人先看名字」「没说的，我就不问」「记着才不怕」「我怕的不是死。是命令错了，而我照着办了」。",
+  "actions": [
+    {
+      "choice": "go:loc:liudu_ferry"
+    },
+    {
+      "choice": "open:char:grimm"
+    },
+    {
+      "choice": "coin"
+    },
+    {
+      "choice": "talk"
+    },
+    {
+      "choice": "ask_price"
+    },
+    {
+      "choice": "back"
+    },
+    {
+      "choice": "back"
+    },
+    {
+      "choice": "go:loc:liudu_forge"
+    },
+    {
+      "choice": "open:char:alma"
+    },
+    {
+      "choice": "ask_son"
+    },
+    {
+      "choice": "promise_son"
+    },
+    {
+      "choice": "back"
+    },
+    {
+      "choice": "go:loc:liudu_ferry"
+    },
+    {
+      "choice": "open:char:grimm"
+    },
+    {
+      "choice": "hoop"
+    },
+    {
+      "choice": "cross"
+    },
+    {
+      "choice": "go:loc:road_north"
+    },
+    {
+      "choice": "go:loc:caravan_camp"
+    },
+    {
+      "choice": "go:loc:stone_bridge"
+    },
+    {
+      "choice": "go:loc:silver_gate"
+    },
+    {
+      "choice": "go:loc:herb_market"
+    },
+    {
+      "choice": "go:loc:silver_gate"
+    },
+    {
+      "choice": "go:loc:castle_gate"
+    },
+    {
+      "choice": "open:char:lode"
+    },
+    {
+      "choice": "look_lode"
+    },
+    {
+      "choice": "ask_lode_search"
+    },
+    {
+      "choice": "ask_lode_orders"
+    }
+  ]
+}

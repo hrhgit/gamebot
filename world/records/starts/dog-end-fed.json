@@ -1,0 +1,30 @@
+{
+  "name": "从狗那屏接着喂（递到嘴边）走到收场",
+  "why": "证明型 · 这条证的是：末步直接写 dog_fed + dog_follows，两条都由不成立变为成立（b33 的 proofId）。",
+  "author": "a14",
+  "seed": 1,
+  "actions": [
+    {
+      "choice": "go:loc:liudu_inn"
+    },
+    {
+      "choice": "open:char:marta"
+    },
+    {
+      "choice": "buy_bread"
+    },
+    {
+      "choice": "back"
+    },
+    {
+      "choice": "go:loc:liudu_ferry"
+    },
+    {
+      "choice": "open:char:dog"
+    },
+    {
+      "choice": "feed_close"
+    }
+  ],
+  "expect": "玩家在渡口栈桥，dog_fed 与 dog_follows 成立，面包交出去了，它站到玩家侧后方。"
+}

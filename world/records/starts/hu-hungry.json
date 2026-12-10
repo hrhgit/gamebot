@@ -1,0 +1,21 @@
+{
+  "name": "柳渡村口：小蒂说她家这一个月的吃食",
+  "why": "这条证的是：点了「这一个月你们都吃过什么」以后，小蒂真的说出来、学得 village_hungry、那一项收起。",
+  "author": "a19",
+  "seed": 1,
+  "actions": [
+    {
+      "choice": "open:char:tidy"
+    },
+    {
+      "choice": "talk"
+    },
+    {
+      "choice": "coin"
+    },
+    {
+      "choice": "ask_hungry"
+    }
+  ],
+  "expect": "玩家在柳渡村口小蒂的说话组里，刚给过她一枚铜板，学到了 village_hungry，那一项已经收起。"
+}

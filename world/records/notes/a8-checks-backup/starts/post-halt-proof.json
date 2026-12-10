@@ -1,0 +1,131 @@
+{
+  "seed": 1,
+  "actions": [
+    {
+      "choice": "go:loc:liudu_shallow"
+    },
+    {
+      "choice": "open:loc:liudu_shallow"
+    },
+    {
+      "choice": "sound_the_ford"
+    },
+    {
+      "choice": "wade",
+      "outcome": "success"
+    },
+    {
+      "choice": "go:loc:road_north"
+    },
+    {
+      "choice": "go:loc:caravan_camp"
+    },
+    {
+      "choice": "go:loc:stone_bridge"
+    },
+    {
+      "choice": "go:loc:post_halt"
+    },
+    {
+      "choice": "open:char:courier"
+    },
+    {
+      "choice": "look_courier"
+    },
+    {
+      "choice": "ask_where"
+    },
+    {
+      "choice": "ask_horse"
+    },
+    {
+      "choice": "wrap_feet"
+    },
+    {
+      "choice": "back"
+    },
+    {
+      "choice": "open:item:relay_book"
+    },
+    {
+      "choice": "open_book"
+    },
+    {
+      "choice": "read_child_line"
+    },
+    {
+      "choice": "back"
+    },
+    {
+      "choice": "open:char:courier"
+    },
+    {
+      "choice": "ask_boy"
+    },
+    {
+      "choice": "urge_wait",
+      "outcome": "success"
+    },
+    {
+      "choice": "back"
+    },
+    {
+      "choice": "open:loc:post_halt"
+    },
+    {
+      "choice": "sit_by_the_trough"
+    },
+    {
+      "choice": "sit_by_the_trough"
+    },
+    {
+      "choice": "sit_by_the_trough"
+    },
+    {
+      "choice": "sit_by_the_trough"
+    },
+    {
+      "choice": "sit_by_the_trough"
+    },
+    {
+      "choice": "sit_by_the_trough"
+    },
+    {
+      "choice": "sit_by_the_trough"
+    },
+    {
+      "choice": "sit_by_the_trough"
+    },
+    {
+      "choice": "sit_by_the_trough"
+    },
+    {
+      "choice": "sit_by_the_trough"
+    },
+    {
+      "choice": "sit_by_the_trough"
+    },
+    {
+      "choice": "sit_by_the_trough"
+    },
+    {
+      "choice": "sit_by_the_trough"
+    },
+    {
+      "choice": "sit_by_the_trough"
+    },
+    {
+      "choice": "back"
+    },
+    {
+      "choice": "open:char:courier"
+    },
+    {
+      "choice": "send_on_with_shoes"
+    }
+  ],
+  "author": "a8",
+  "name": "旧驿亭：鞋送到，他换上走了",
+  "why": "证明型：这条证的是：末步「让他换上鞋，趁天还亮走」直接写 courier_went_with_shoes、由不成立变成立；他真的走、门框上留下驿符。",
+  "expect": "courier_left 与 courier_went_with_shoes 成立；外屏有 open:item:relay_token（驿符挂上了）；册子这一版不跟着走（他穿的是鞋，不是那包东西）。"
+}

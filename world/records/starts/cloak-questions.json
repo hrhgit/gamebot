@@ -1,0 +1,85 @@
+{
+  "seed": 1,
+  "actions": [
+    {
+      "choice": "open:item:notice"
+    },
+    {
+      "choice": "read"
+    },
+    {
+      "choice": "back"
+    },
+    {
+      "choice": "open:char:tidy"
+    },
+    {
+      "choice": "talk"
+    },
+    {
+      "choice": "ask_notice"
+    },
+    {
+      "choice": "back"
+    },
+    {
+      "choice": "back"
+    },
+    {
+      "choice": "open:char:peer"
+    },
+    {
+      "choice": "talk"
+    },
+    {
+      "choice": "ask_accounts"
+    },
+    {
+      "choice": "back"
+    },
+    {
+      "choice": "back"
+    },
+    {
+      "choice": "open:char:cloaked"
+    },
+    {
+      "choice": "look_cloak"
+    },
+    {
+      "choice": "ask_wait"
+    },
+    {
+      "choice": "tell_one"
+    },
+    {
+      "choice": "ask_seal"
+    },
+    {
+      "choice": "ask_king_known"
+    },
+    {
+      "choice": "ask_paper"
+    },
+    {
+      "choice": "press_him",
+      "outcome": "success"
+    },
+    {
+      "choice": "ask_halves"
+    },
+    {
+      "choice": "ask_the_line"
+    },
+    {
+      "choice": "ask_years"
+    },
+    {
+      "choice": "ask_the_seal_on_note"
+    }
+  ],
+  "author": "a13",
+  "name": "六项罕见问话（纸上那句 / 下半张 / 印 / 十一年 / 王上那层楼 / 逼他）",
+  "why": "【岔口起点，不单独证明收场：证明在 cloak-left-alone 与 cloak-stays 两条。】本起点证的是「六项罕见问话都走得到」——拿到纸、逼他（成功）、问遍纸上那句/下半张/印/十一年/王上那层楼。这些不是收场，是这条线问话的厚度。注意 press_him 需要先写 cloak_king_told。",
+  "expect": "六项罕见问话全部出现并被问过：ask_halves / ask_the_line / ask_years / ask_the_seal_on_note / ask_king_known（另一条 cloak-press 覆盖 press_him_after_pledge）"
+}

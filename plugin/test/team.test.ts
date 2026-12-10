@@ -243,6 +243,20 @@ test('a member that stops is woken again, later and later while it does no work'
   team.dispose()
 })
 
+test('disabling scheduled idle nudges still permits a direct wake', async t => {
+  const { team, host } = setup({ nudgeIdleMembers: false, nudgeSeconds: 0.01 })
+  t.after(() => team.dispose())
+  await team.start()
+  host.delivered.length = 0
+  team.onEvent('s-a1', called('write_file', { path: 'engine/world.py' }))
+  team.onState('s-a1', 'idle')
+  await sleep(100)
+  assert.equal(team.status().nudgeIdleMembers, false)
+  assert.deepEqual(host.to('a1'), [])
+  assert.match(team.tell(OWNER, 'a1', '请处理这项反馈'), /已被叫起/)
+  assert.deepEqual(host.to('a1'), ['【主人 对你说】\n请处理这项反馈'])
+})
+
 test('stopping halts every member; starting again brings back the ones that still exist', async () => {
   const { team, host } = setup()
   await team.start()

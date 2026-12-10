@@ -1,0 +1,28 @@
+{
+  "seed": 1,
+  "actions": [
+    {
+      "choice": "go:loc:liudu_shallow"
+    },
+    {
+      "choice": "open:loc:liudu_shallow"
+    },
+    {
+      "choice": "sound_the_ford"
+    },
+    {
+      "choice": "wade",
+      "outcome": "success"
+    },
+    {
+      "choice": "go:loc:road_north"
+    },
+    {
+      "choice": "go:loc:pine_camp"
+    }
+  ],
+  "author": "a2",
+  "name": "黑松林·林口",
+  "why": "【入口型】这条证的是：走到这一屏，从这儿能跟图恩说话，也能往里走到洼地找沃。（入口型：这条不证收场，只证「两条路都从这一屏分岔」。）",
+  "expect": "玩家站在半塌的棚子下，挂着没硝完的皮子；往里走是洼地。"
+}

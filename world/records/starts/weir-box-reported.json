@@ -1,0 +1,90 @@
+{
+  "name": "匣子被送去驿铺了",
+  "why": "B 类。这条证的是：点了「劝他送去驿铺」以后，那件事真的托出去了——weir_box_reported 成立。这条同时是「门槛真的随交情松开」的实证：末步之前先陪他坐过、交情到位，那一步才点得动。",
+  "author": "a15",
+  "seed": 1,
+  "actions": [
+    {
+      "choice": "go:loc:liudu_ferry"
+    },
+    {
+      "choice": "open:char:grimm"
+    },
+    {
+      "choice": "back"
+    },
+    {
+      "choice": "go:loc:liudu_forge"
+    },
+    {
+      "choice": "open:char:alma"
+    },
+    {
+      "choice": "pull_bellows"
+    },
+    {
+      "choice": "back"
+    },
+    {
+      "choice": "go:loc:liudu_ferry"
+    },
+    {
+      "choice": "open:char:grimm"
+    },
+    {
+      "choice": "hoop"
+    },
+    {
+      "choice": "cross"
+    },
+    {
+      "choice": "way_bank_in"
+    },
+    {
+      "choice": "way_bank_reeds_path"
+    },
+    {
+      "choice": "way_bank_path_camp"
+    },
+    {
+      "choice": "open:char:lao_geng"
+    },
+    {
+      "choice": "look_geng"
+    },
+    {
+      "choice": "sit_by_him"
+    },
+    {
+      "choice": "back"
+    },
+    {
+      "choice": "way_bank_camp_south"
+    },
+    {
+      "choice": "open:item:weir"
+    },
+    {
+      "choice": "look_weir"
+    },
+    {
+      "choice": "look_box"
+    },
+    {
+      "choice": "back"
+    },
+    {
+      "choice": "way_bank_south_camp"
+    },
+    {
+      "choice": "open:char:lao_geng"
+    },
+    {
+      "choice": "ask_box"
+    },
+    {
+      "choice": "report_box"
+    }
+  ],
+  "expect": "weir_box_reported 成立；回南头能看到 look_weir_after_report，take_box 与 break_weir 都收起。"
+}

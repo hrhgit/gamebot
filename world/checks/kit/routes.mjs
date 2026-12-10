@@ -55,7 +55,7 @@ export async function walk(api, opening, route, id = '路线', move = (position,
     const option = position.menu.choices.find(row => row.id === choice)
     const menu = () => position.menu.choices.map(row => `${row.label}（${row.id}${
       row.outcomes ? `；可指定 ${row.outcomes.map(item => item.id).join('、')}` : ''}）`).join('、') || '无'
-    const broken = (reason, cause) => new StartError(`起点 ${id} 第 ${index + 1} 步：${reason}。当时选项：${menu()}`, { cause })
+    const broken = (reason, cause) => new StartError(`起点 ${id} 第 ${index + 1} / ${route.length} 步：${reason}。当时选项：${menu()}`, { cause })
     if (!option || option.disabled) throw broken(`选项 ${choice} 已不可选${option?.reason ? `（${option.reason}）` : ''}`)
     if (outcome !== undefined && !option.outcomes?.some(row => row.id === outcome)) throw broken(`选项 ${choice} 已不能指定 ${outcome}`)
     let next

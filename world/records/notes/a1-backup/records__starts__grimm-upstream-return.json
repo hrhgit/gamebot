@@ -1,0 +1,67 @@
+{
+  "seed": 1,
+  "id": "grimm-upstream-return",
+  "name": "把她送到上游以后，格里姆说得出她男人不在",
+  "why": "用一枚铜币请格里姆把她送上去，等到船回来（第 14 拍），再问他她到了没有。｜ 这条证的是：他把人送到了、看见了她男人不在，而这句话他会说出来——「这话我没跟她说，我只是把她放下，就回来了」。",
+  "expect": "woman_taken_upstream 与 grimm_came_back_alone 都成立；menu:grimm 里有 ask_grimm_upstream；点了以后 asked_grimm_upstream 成立、正文里有「院里晒着的衣裳是别人的」。",
+  "author": "a1",
+  "actions": [
+    {
+      "choice": "go:loc:liudu_ferry"
+    },
+    {
+      "choice": "open:char:grimm"
+    },
+    {
+      "choice": "coin"
+    },
+    {
+      "choice": "talk"
+    },
+    {
+      "choice": "ask_woman"
+    },
+    {
+      "choice": "go:loc:liudu_gate"
+    },
+    {
+      "choice": "go:loc:liudu_ferry"
+    },
+    {
+      "choice": "go:loc:liudu_gate"
+    },
+    {
+      "choice": "go:loc:liudu_ferry"
+    },
+    {
+      "choice": "go:loc:liudu_gate"
+    },
+    {
+      "choice": "go:loc:liudu_ferry"
+    },
+    {
+      "choice": "go:loc:liudu_gate"
+    },
+    {
+      "choice": "go:loc:liudu_ferry"
+    },
+    {
+      "choice": "go:loc:liudu_gate"
+    },
+    {
+      "choice": "go:loc:liudu_ferry"
+    },
+    {
+      "choice": "go:loc:liudu_gate"
+    },
+    {
+      "choice": "go:loc:liudu_ferry"
+    },
+    {
+      "choice": "open:char:grimm"
+    },
+    {
+      "choice": "ask_grimm_upstream"
+    }
+  ]
+}

@@ -1,0 +1,896 @@
+{
+  "owner": "a29",
+  "names": [
+    {
+      "id": "char:smoke_keeper",
+      "label": "苇塘边的老婆子"
+    },
+    {
+      "id": "item:reed_smoke",
+      "label": "滩上那堆火"
+    },
+    {
+      "id": "item:ferry_mark",
+      "label": "栈桥桩子上那道记号"
+    }
+  ],
+  "places": [],
+  "ways": [],
+  "entities": [
+    {
+      "id": "item:reed_smoke",
+      "name": "滩上那堆火",
+      "at": "loc:east_landing",
+      "menu": "menu:a29_reed_smoke",
+      "openLabel": "看滩上那堆火",
+      "shown_when": {
+        "fact": "looked_east_shore"
+      }
+    },
+    {
+      "id": "char:smoke_keeper",
+      "name": "苇塘边的老婆子",
+      "at": "loc:east_landing",
+      "menu": "menu:a29_reed_hag",
+      "openLabel": "走到火边去",
+      "shown_when": {
+        "fact": "looked_east_shore"
+      }
+    },
+    {
+      "id": "item:ferry_mark",
+      "name": "栈桥桩子上那道记号",
+      "at": "loc:liudu_ferry",
+      "menu": "menu:a29_ferry_mark",
+      "openLabel": "看桩子上那道刻痕",
+      "shown_when": {
+        "and": [
+          {
+            "fact": "crossed_river"
+          },
+          {
+            "fact": "looked_east_shore"
+          }
+        ]
+      }
+    }
+  ],
+  "menus": [
+    {
+      "id": "menu:a29_reed_smoke",
+      "block": "branch:reed_smoke",
+      "options": [
+        {
+          "id": "look_fire_wet_hand",
+          "label": "看这堆火（她刚蹲过水边）",
+          "shown_when": {
+            "and": [
+              {
+                "not": {
+                  "knows": "a29_fire_seen",
+                  "kind": "thing"
+                }
+              },
+              {
+                "fact": "a29_hag_checked_water"
+              }
+            ]
+          },
+          "changes": [
+            {
+              "learn": "a29_fire_seen",
+              "kind": "thing"
+            }
+          ],
+          "text": "火堆不大，烧的是湿苇子，压着两块石头。柴是湿的，所以它不亮，只起烟——烟是青的，贴着地皮往河那边走，走到水面上就散了。\n火边那块石头上有一圈湿手印，比周围的石头深，还在往下渗。刚才有人蹲到水边去过，回来坐下的时候手没擦。\n火堆离水线有十来步，正好在河湾拐进来的那一截对面。从柳渡那边看过来，这个位置最显眼。"
+        },
+        {
+          "id": "look_fire",
+          "label": "看这堆火",
+          "shown_when": {
+            "and": [
+              {
+                "not": {
+                  "knows": "a29_fire_seen",
+                  "kind": "thing"
+                }
+              },
+              {
+                "not": {
+                  "fact": "a29_hag_checked_water"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "learn": "a29_fire_seen",
+              "kind": "thing"
+            }
+          ],
+          "text": "火堆不大，烧的是湿苇子，压着两块石头。柴是湿的，所以它不亮，只起烟——烟是青的，贴着地皮往河那边走，走到水面上就散了。\n湿苇子烧起来慢，得有人一直往里添，隔一会儿添一把，火就不断。地上积了一层黑灰，灰是新旧的，看得出来烧了很久。\n火堆离水线有十来步，正好在河湾拐进来的那一截对面。从柳渡那边看过来，这个位置最显眼。"
+        },
+        {
+          "id": "look_across_from_fire",
+          "label": "从火边往河那头看",
+          "shown_when": {
+            "and": [
+              {
+                "knows": "a29_fire_seen",
+                "kind": "thing"
+              },
+              {
+                "not": {
+                  "fact": "a29_smoke_put_out"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "learn": "a29_mark_seen",
+              "kind": "thing"
+            },
+            {
+              "now": "a29_mark_seen"
+            }
+          ],
+          "text": "从这个位置往西看，对岸就是柳渡。栈桥边上并排立着几根桩子，最靠下游那一根高出一截，桩头上有一道新刻的横印，刻得很浅——雨一泡就要平。\n你在这边站着，那道刻痕正好在火烟底下露出来的那段水面上。从村里走到栈桥的人，抬一下头就看得见。"
+        },
+        {
+          "id": "a29_fire_kept",
+          "label": "坐下来，替她添一会儿柴",
+          "shown_when": {
+            "and": [
+              {
+                "knows": "a29_fire_seen",
+                "kind": "thing"
+              },
+              {
+                "not": {
+                  "fact": "a29_smoke_kept"
+                }
+              },
+              {
+                "not": {
+                  "fact": "a29_smoke_put_out"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "now": "a29_smoke_kept"
+            }
+          ],
+          "text": "你在火边坐下来，把湿苇子一把一把往里送。烟比刚才直了一点，颜色也淡了——湿气烧干了。\n她没说话，把剥了一半的豆子搁在膝上，往火边挪了挪，背靠着那两块石头。\n添到第六把的时候，河上传来一声很闷的响，像什么东西擦着泥过去。她抬起头听了一会儿，又低下去。「听见了。」她说，声音很小，不是说给你听的。"
+        },
+        {
+          "id": "a29_fire_out",
+          "label": "把火踩灭",
+          "shown_when": {
+            "and": [
+              {
+                "knows": "a29_fire_seen",
+                "kind": "thing"
+              },
+              {
+                "not": {
+                  "fact": "a29_smoke_put_out"
+                }
+              },
+              {
+                "not": {
+                  "fact": "a29_smoke_kept"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "now": "a29_smoke_put_out"
+            }
+          ],
+          "text": "你伸脚把底下那几根柴踢散，又踩了两下。火苗塌下去，烟一下子断在半空，然后往上散了。\n她看着你踩，手里的豆子一颗一颗剥，剥到一半才说：「你踩了也好。」她把剥好的豆子倒回袋子里，「反正今天也等不到了。」\n滩上暗下来，只有灰里还剩几点红。烟没了，河湾拐进来的那一截水面又变成原来那个颜色。"
+        },
+        {
+          "id": "a29_fire_after_kept",
+          "label": "火还在烧",
+          "shown_when": {
+            "fact": "a29_smoke_kept"
+          },
+          "text": "火还在烧。湿苇子添得上手了，烟一直是青的，一根，不散。\n她坐在石头上，把那袋豆子重新解开，慢慢剥。河那头什么动静也没有，风也没有。"
+        },
+        {
+          "id": "a29_fire_after_out",
+          "label": "灰是凉的",
+          "shown_when": {
+            "fact": "a29_smoke_put_out"
+          },
+          "text": "灰是凉的。底下那几点红也灭了，灰面上留着一只鞋印和一个踢散柴堆的豁口。\n那块垫火的石头还在原来的位置，被火燎黑的那一面朝上。"
+        },
+        {
+          "id": "look_across_after_out",
+          "label": "从灭了的火边往河那头看",
+          "shown_when": {
+            "and": [
+              {
+                "knows": "a29_fire_seen",
+                "kind": "thing"
+              },
+              {
+                "fact": "a29_smoke_put_out"
+              }
+            ]
+          },
+          "text": "从这个位置往西看，对岸就是柳渡。栈桥边上并排立着几根桩子，最靠下游那一根高出一截。\n桩头上那道刻痕今天还在——但河那头没有烟，所以从村里往这边看，那道刻痕只是刻痕，不是记号了。\n水面上什么也没有。"
+        }
+      ]
+    },
+    {
+      "id": "menu:a29_reed_hag",
+      "block": "branch:reed_smoke",
+      "options": [
+        {
+          "id": "look_hag",
+          "label": "打量她",
+          "shown_when": {
+            "not": {
+              "knows": "appearance:char:smoke_keeper",
+              "kind": "thing"
+            }
+          },
+          "changes": [
+            {
+              "learn": "appearance:char:smoke_keeper",
+              "kind": "thing"
+            }
+          ],
+          "text": "她坐在火堆旁边一块垫起来的石头上，膝上摊着一只豁口的陶碗，碗里是没有剥的豆子。手上的皮松，指节却很大——常年泡在泥水里的那种手。\n衣裳是旧的，肩头和膝头补过，针脚很密。草鞋磨偏了，偏得厉害，是走路走得多的人才有的。\n她一直在剥，眼睛不太抬。"
+        },
+        {
+          "id": "ask_what_smoke",
+          "label": "问她这堆火是做什么的",
+          "shown_when": {
+            "and": [
+              {
+                "not": {
+                  "fact": "a29_smoke_put_out"
+                }
+              },
+              {
+                "knows": "appearance:char:smoke_keeper",
+                "kind": "thing"
+              },
+              {
+                "not": {
+                  "knows": "a29_smoke_reason",
+                  "kind": "thing"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "learn": "a29_smoke_reason",
+              "kind": "thing"
+            }
+          ],
+          "text": "「看的。」她朝河那边抬了抬下巴。\n「水浅了，漂下来的东西就多。人也是。」\n你问划上来了又能怎么样。她把一颗豆子丢进碗里：「上来就不是在水里了。」"
+        },
+        {
+          "id": "ask_who_she_is",
+          "label": "问她住这儿多久了",
+          "shown_when": {
+            "and": [
+              {
+                "not": {
+                  "fact": "a29_smoke_put_out"
+                }
+              },
+              {
+                "knows": "appearance:char:smoke_keeper",
+                "kind": "thing"
+              },
+              {
+                "not": {
+                  "knows": "a29_hag_who",
+                  "kind": "thing"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "learn": "a29_hag_who",
+              "kind": "thing"
+            }
+          ],
+          "text": "「滩上原先有间屋。塌了，我才搬进苇塘。」\n你问她住多久了。「记不清。我来的时候水还是深的，船一夜一夜地过。」\n她把碗底拨了拨：「后来船不来了，只剩东西下来。」"
+        },
+        {
+          "id": "ask_about_the_road",
+          "label": "问她往北那条路通向哪儿",
+          "shown_when": {
+            "and": [
+              {
+                "knows": "a29_smoke_reason",
+                "kind": "thing"
+              },
+              {
+                "not": {
+                  "knows": "a29_hag_road",
+                  "kind": "thing"
+                }
+              },
+              {
+                "not": {
+                  "fact": "a29_smoke_put_out"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "learn": "a29_hag_road",
+              "kind": "thing"
+            }
+          ],
+          "text": "「往北。走一段上官道，官道通城。」\n她把手放下。「我不去。这双脚走不到。」\n停了停，她往那条路上看了一眼：「路上一直有车。走一阵，停一阵，谁的也不说。」\n她没有再往下讲，低头接着剥豆子。"
+        },
+        {
+          "id": "a29_tell_her_king",
+          "label": "把城里那位一直不醒的事告诉她",
+          "shown_when": {
+            "and": [
+              {
+                "knows": "king_rumor",
+                "kind": "thing"
+              },
+              {
+                "not": {
+                  "fact": "a29_hag_told"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "now": "a29_hag_told"
+            }
+          ],
+          "text": "她剥豆子的手停了一下，又接着剥。\n「城里的事，传过来就旧了。」她说，「这边不议论那个。议论了，水也不会变浅。」\n「我只管这堆火。火在，就有人看得见岸。」\n你要往下说，她就不听了。"
+        },
+        {
+          "id": "a29_ask_her_quiet",
+          "label": "问她这一段河为什么这么静",
+          "shown_when": {
+            "and": [
+              {
+                "knows": "a29_hag_road",
+                "kind": "thing"
+              },
+              {
+                "not": {
+                  "knows": "a29_hag_quiet",
+                  "kind": "thing"
+                }
+              },
+              {
+                "not": {
+                  "fact": "a29_hag_told"
+                }
+              },
+              {
+                "not": {
+                  "fact": "a29_smoke_put_out"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "learn": "a29_hag_quiet",
+              "kind": "thing"
+            }
+          ],
+          "text": "「静是好事。」她把豆子壳吹到地上，「响的时候你没赶上。」\n她往南边抬了抬下巴，没说是什么，也没看第二眼。「那边别去。这话我说了三十年，听的人不多。」"
+        },
+        {
+          "id": "chat_hag",
+          "label": "闲聊：陪她剥一会儿豆子",
+          "shown_when": {
+            "and": [
+              {
+                "knows": "appearance:char:smoke_keeper",
+                "kind": "thing"
+              },
+              {
+                "not": {
+                  "fact": "a29_smoke_put_out"
+                }
+              },
+              {
+                "or": [
+                  {
+                    "not": {
+                      "knows": "a29_hag_road",
+                      "kind": "thing"
+                    }
+                  },
+                  {
+                    "not": {
+                      "knows": "a29_hag_who",
+                      "kind": "thing"
+                    }
+                  }
+                ]
+              }
+            ]
+          },
+          "text": "「豆子是去年秋天收的。够吃到开春，开春就没有了。」\n她剥得比你快，壳往地上一丢。「你的手不惯这个。」\n她看了一眼你的手：「城里人的手。」",
+          "changes": []
+        },
+        {
+          "id": "a29_hag_after_out",
+          "label": "她坐在灭了的火边",
+          "shown_when": {
+            "fact": "a29_smoke_put_out"
+          },
+          "text": "火灭了，她还坐在那块石头上，碗在膝上。\n「你踩了它，我不怨。」她说，「这么多年，也就等来过两个人。你是第二个。」\n她没再抬头。"
+        },
+        {
+          "id": "a29_hag_after_kept",
+          "label": "问她这一夜等到了什么",
+          "shown_when": {
+            "and": [
+              {
+                "fact": "a29_smoke_kept"
+              },
+              {
+                "not": {
+                  "fact": "a29_smoke_put_out"
+                }
+              },
+              {
+                "not": {
+                  "fact": "a29_hag_told"
+                }
+              },
+              {
+                "knows": "a29_smoke_reason",
+                "kind": "thing"
+              }
+            ]
+          },
+          "changes": [
+            {
+              "learn": "a29_hag_count",
+              "kind": "thing"
+            }
+          ],
+          "text": "「等到了什么，我不说。」她把一颗豆子丢进碗里。\n停了一会儿，她补一句：「我等的不是人上来。」\n「是有人肯在火边坐一个时辰。坐过了，这一段河就有人看着了。」"
+        },
+        {
+          "id": "a29_chat_wet_hand",
+          "label": "闲聊：她刚才去水边做什么",
+          "shown_when": {
+            "and": [
+              {
+                "knows": "appearance:char:smoke_keeper",
+                "kind": "thing"
+              },
+              {
+                "fact": "a29_hag_checked_water"
+              },
+              {
+                "not": {
+                  "knows": "a29_water_check",
+                  "kind": "thing"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "learn": "a29_water_check",
+              "kind": "thing"
+            }
+          ],
+          "text": "「水底下比上头暖。」她把豆子丢进碗里，「我一天下去摸两回。摸着凉了，是上游在放水；跟昨天一样，就是没放。」\n她把手翻过来，指缝里的泥还没干。「你闻不出来。你是走路的，不是等水的。」"
+        },
+        {
+          "id": "a29_chat_wood",
+          "label": "闲聊：火里的柴怎么是湿的",
+          "shown_when": {
+            "and": [
+              {
+                "knows": "a29_smoke_reason",
+                "kind": "thing"
+              },
+              {
+                "fact": "a29_hag_added_wood"
+              },
+              {
+                "not": {
+                  "knows": "a29_wet_wood",
+                  "kind": "thing"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "learn": "a29_wet_wood",
+              "kind": "thing"
+            }
+          ],
+          "text": "「湿的才起烟。」她伸手把一根往外挪了半寸，「干的一阵就过去。湿的冒一整天。」\n「我要的不是亮。」她把那根按回去，「是从河那头看过来，能看见这一根青线。」"
+        },
+        {
+          "id": "chat_hag_done",
+          "label": "闲聊：该说的她都说了",
+          "shown_when": {
+            "and": [
+              {
+                "not": {
+                  "fact": "a29_smoke_put_out"
+                }
+              },
+              {
+                "knows": "a29_hag_road",
+                "kind": "thing"
+              },
+              {
+                "knows": "a29_hag_who",
+                "kind": "thing"
+              },
+              {
+                "knows": "a29_smoke_reason",
+                "kind": "thing"
+              }
+            ]
+          },
+          "text": "她把空了的碗放在石头上，两只手拢在膝上。\n火在响，湿苇子受热时的那种细响。河那边什么声音也没有。\n「该说的我都说了。」她看了一眼河，「你要走就走吧。走的时候别踩火。」"
+        }
+      ]
+    },
+    {
+      "id": "menu:a29_ferry_mark",
+      "block": "branch:reed_smoke",
+      "options": [
+        {
+          "id": "look_mark",
+          "label": "看那道刻痕",
+          "shown_when": {
+            "and": [
+              {
+                "not": {
+                  "knows": "a29_mark_read",
+                  "kind": "thing"
+                }
+              },
+              {
+                "not": {
+                  "fact": "a29_smoke_put_out"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "learn": "a29_mark_read",
+              "kind": "thing"
+            }
+          ],
+          "text": "刻在桩子朝下游那一面，一道横的，一道短的斜压在它上头——不是谁随口划的，是有意刻的。刀口不深，边上压出细小的毛刺，是新刻的。\n刻痕的高度齐人的肩。从河面上过来的人，抬头正好看它。"
+        },
+        {
+          "id": "look_mark_heard",
+          "label": "再看那道刻痕（他刚说过河那头有烟）",
+          "shown_when": {
+            "and": [
+              {
+                "knows": "a29_mark_read",
+                "kind": "thing"
+              },
+              {
+                "fact": "a29_grimm_on_smoke"
+              },
+              {
+                "not": {
+                  "fact": "a29_smoke_kept"
+                }
+              },
+              {
+                "not": {
+                  "fact": "a29_smoke_put_out"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "learn": "a29_mark_meaning",
+              "kind": "thing"
+            }
+          ],
+          "text": "刚才他说河那头有烟。你回头看这道刻痕，才看出它对着的正是烟升起来的那一截水面。\n不是谁随口划的。有人特意刻在这儿，让从水里上来的人一上岸就看见。"
+        },
+        {
+          "id": "look_mark_last",
+          "label": "烟没断，刻痕也还在",
+          "shown_when": {
+            "and": [
+              {
+                "fact": "a29_smoke_kept"
+              },
+              {
+                "not": {
+                  "fact": "a29_smoke_put_out"
+                }
+              }
+            ]
+          },
+          "text": "刻痕还在，烟也没断。今天这一股烟比昨天直，颜色淡，是被火边上的人添出来的那种烟。\n从村里走到栈桥的人，抬一下头就看得见它。"
+        },
+        {
+          "id": "look_mark_after",
+          "label": "再看看那道刻痕",
+          "shown_when": {
+            "and": [
+              {
+                "knows": "a29_mark_read",
+                "kind": "thing"
+              },
+              {
+                "not": {
+                  "fact": "a29_smoke_kept"
+                }
+              },
+              {
+                "not": {
+                  "fact": "a29_smoke_put_out"
+                }
+              }
+            ]
+          },
+          "text": "刻痕还在。雨水已经把它泡软了一点，毛刺塌下去，横道比昨天浅。\n河那头，苇塘后面那点烟升得笔直。"
+        },
+        {
+          "id": "look_mark_gone",
+          "label": "桩子上那道刻痕被刮掉了",
+          "shown_when": {
+            "and": [
+              {
+                "fact": "a29_smoke_put_out"
+              },
+              {
+                "fact": "a29_grimm_smoke_out"
+              }
+            ]
+          },
+          "text": "那道刻痕被刮掉了。刮得很急，刀口横七竖八，木头上起了一层白茬。\n河那头没有烟。站在这个位置往东看，芦苇还是芦苇，什么也看不出来。"
+        },
+        {
+          "id": "look_mark_gone_quiet",
+          "label": "桩子上那道刻痕被刮掉了",
+          "shown_when": {
+            "and": [
+              {
+                "fact": "a29_smoke_put_out"
+              },
+              {
+                "not": {
+                  "fact": "a29_grimm_smoke_out"
+                }
+              }
+            ]
+          },
+          "text": "那道刻痕被刮掉了。刮得很急，刀口横七竖八，木头上起了一层白茬。\n河那头没有烟。站在这个位置往东看，芦苇还是芦苇，什么也看不出来。"
+        }
+      ]
+    }
+  ],
+  "rules": [],
+  "events": [
+    {
+      "id": "a29_hag_to_the_water",
+      "character": "char:smoke_keeper",
+      "at": 22,
+      "every": 24,
+      "block": "char:smoke_keeper",
+      "if": {
+        "and": [
+          {
+            "present": "char:smoke_keeper",
+            "at": "loc:east_landing"
+          },
+          {
+            "not": {
+              "fact": "a29_smoke_put_out"
+            }
+          },
+          {
+            "not": {
+              "fact": "a29_hag_told"
+            }
+          }
+        ]
+      },
+      "text_at": "loc:east_landing",
+      "text": "老婆子把碗搁在石头上，站起来，往水线那边走。走到泥软的地方停下，蹲下去，把手伸进水里，一会儿才抽出来。她甩了甩手，回来坐下，接着剥。火一直烧着，烟没断。",
+      "then": [
+        {
+          "now": "a29_hag_checked_water"
+        }
+      ]
+    },
+    {
+      "id": "a29_hag_feeds_the_fire",
+      "character": "char:smoke_keeper",
+      "at": 30,
+      "every": 24,
+      "block": "char:smoke_keeper",
+      "if": {
+        "and": [
+          {
+            "present": "char:smoke_keeper",
+            "at": "loc:east_landing"
+          },
+          {
+            "not": {
+              "fact": "a29_smoke_put_out"
+            }
+          },
+          {
+            "fact": "a29_hag_told"
+          }
+        ]
+      },
+      "text_at": "loc:east_landing",
+      "text": "老婆子又添了一把苇子，压得低低的。烟比方才浓了一点，颜色也变了。她抬头看河，看得很久，手里的豆子忘了剥。",
+      "then": [
+        {
+          "now": "a29_hag_added_wood"
+        }
+      ]
+    },
+    {
+      "id": "a29_grimm_notices_smoke",
+      "character": "char:grimm",
+      "at": 18,
+      "every": 24,
+      "block": "branch:reed_smoke",
+      "if": {
+        "and": [
+          {
+            "fact": "a29_smoke_kept"
+          },
+          {
+            "not": {
+              "fact": "oar_hooped"
+            }
+          },
+          {
+            "present": "char:grimm",
+            "at": "loc:liudu_ferry"
+          },
+          {
+            "present": "player",
+            "at": "loc:liudu_ferry"
+          }
+        ]
+      },
+      "text_at": "loc:liudu_ferry",
+      "text": "格里姆朝河那头看了一眼，看得比平时久。",
+      "then": [
+        {
+          "say": "{tell sigh: at(char:smoke_keeper, loc:east_landing)}",
+          "to": "player",
+          "text": "河那头有烟。早上起来就在，到这会儿还没断。\n格里姆没有往下说。他把竹篙横在船上，又放回去。\n「打鱼的都知道。」他说，「烟不断的地方，是有人看着的。」"
+        },
+        {
+          "now": "a29_grimm_on_smoke"
+        }
+      ]
+    },
+    {
+      "id": "a29_grimm_notices_no_smoke",
+      "character": "char:grimm",
+      "at": 18,
+      "every": 24,
+      "block": "branch:reed_smoke",
+      "if": {
+        "and": [
+          {
+            "fact": "a29_smoke_put_out"
+          },
+          {
+            "present": "char:grimm",
+            "at": "loc:liudu_ferry"
+          },
+          {
+            "present": "player",
+            "at": "loc:liudu_ferry"
+          }
+        ]
+      },
+      "text_at": "loc:liudu_ferry",
+      "text": "格里姆朝河那头看了一眼，把篙从水里拔出来，又放回去。",
+      "then": [
+        {
+          "say": "{tell sigh: at(char:smoke_keeper, loc:east_landing)}",
+          "to": "player",
+          "text": "对岸今天没烟。\n他朝河那头看了一眼，看得比平时久。「烧了三十年，说停就停了。」\n他没问是谁踩的，也没提那个人。"
+        },
+        {
+          "now": "a29_grimm_smoke_out"
+        }
+      ]
+    },
+    {
+      "id": "a29_grimm_notices_smoke_hooped",
+      "character": "char:grimm",
+      "at": 18,
+      "every": 24,
+      "block": "branch:reed_smoke",
+      "if": {
+        "and": [
+          {
+            "fact": "a29_smoke_kept"
+          },
+          {
+            "fact": "oar_hooped"
+          },
+          {
+            "present": "char:grimm",
+            "at": "loc:liudu_ferry"
+          },
+          {
+            "present": "player",
+            "at": "loc:liudu_ferry"
+          }
+        ]
+      },
+      "text_at": "loc:liudu_ferry",
+      "text": "格里姆朝河那头看了一眼，看得比平时久。",
+      "then": [
+        {
+          "say": "{tell sigh: at(char:smoke_keeper, loc:east_landing)}",
+          "to": "player",
+          "text": "河那头有烟。早上起来就在，到这会儿还没断。\n他把竹篙横在船上，试了试箍过的那道铁，又放回去。\n「打鱼的都知道。」他说，「烟不断的地方，是有人看着的。」"
+        },
+        {
+          "now": "a29_grimm_on_smoke"
+        }
+      ]
+    }
+  ],
+  "blocks": [
+    {
+      "id": "branch:reed_smoke",
+      "kind": "branch",
+      "title": "河东那点烟：等了一夜，等的是谁",
+      "closures": [
+        {
+          "id": "a29_smoke_kept",
+          "fact": "a29_smoke_kept"
+        },
+        {
+          "id": "a29_smoke_put_out",
+          "fact": "a29_smoke_put_out"
+        },
+        {
+          "id": "a29_hag_told",
+          "fact": "a29_hag_told"
+        }
+      ]
+    },
+    {
+      "id": "char:smoke_keeper",
+      "kind": "character",
+      "title": "苇塘边的芦婆：烧一堆看得见的火"
+    }
+  ]
+}

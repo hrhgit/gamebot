@@ -1,0 +1,187 @@
+{
+  "id": "market-child-left",
+  "author": "a1",
+  "name": "没帮她，等到她自己走了以后去问妮",
+  "why": "证明「没帮那个抱孩子的女人」那条时间线的收场：到第 50 拍她走了（扶着墙，自己走的），而妮会告诉你她喊过一声、她回头摇了摇头。这一项需要 child_gone，从没有起点走过。本起点接在 market 的前 20 步之后（完整动作仍写齐）。",
+  "seed": 1,
+  "expect": "位置 loc:herb_market；正文里有「走了。自己走的，扶着墙」「我喊过一声」「没钱，看也白看」。",
+  "actions": [
+    {
+      "choice": "go:loc:liudu_ferry"
+    },
+    {
+      "choice": "open:char:grimm"
+    },
+    {
+      "choice": "coin"
+    },
+    {
+      "choice": "talk"
+    },
+    {
+      "choice": "ask_price"
+    },
+    {
+      "choice": "back"
+    },
+    {
+      "choice": "back"
+    },
+    {
+      "choice": "go:loc:liudu_forge"
+    },
+    {
+      "choice": "open:char:alma"
+    },
+    {
+      "choice": "pull_bellows"
+    },
+    {
+      "choice": "back"
+    },
+    {
+      "choice": "go:loc:liudu_ferry"
+    },
+    {
+      "choice": "open:char:grimm"
+    },
+    {
+      "choice": "hoop"
+    },
+    {
+      "choice": "cross"
+    },
+    {
+      "choice": "go:loc:road_north"
+    },
+    {
+      "choice": "go:loc:caravan_camp"
+    },
+    {
+      "choice": "go:loc:stone_bridge"
+    },
+    {
+      "choice": "go:loc:silver_gate"
+    },
+    {
+      "choice": "go:loc:herb_market"
+    },
+    {
+      "choice": "open:loc:herb_market"
+    },
+    {
+      "choice": "look_market"
+    },
+    {
+      "choice": "look_market_again"
+    },
+    {
+      "choice": "look_market_again"
+    },
+    {
+      "choice": "look_market_again"
+    },
+    {
+      "choice": "look_market_again"
+    },
+    {
+      "choice": "look_market_again"
+    },
+    {
+      "choice": "look_market_again"
+    },
+    {
+      "choice": "look_market_again"
+    },
+    {
+      "choice": "look_market_again"
+    },
+    {
+      "choice": "look_market_again"
+    },
+    {
+      "choice": "look_market_again"
+    },
+    {
+      "choice": "look_market_again"
+    },
+    {
+      "choice": "look_market_again"
+    },
+    {
+      "choice": "look_market_again"
+    },
+    {
+      "choice": "look_market_again"
+    },
+    {
+      "choice": "look_market_again"
+    },
+    {
+      "choice": "look_market_again"
+    },
+    {
+      "choice": "look_market_again"
+    },
+    {
+      "choice": "look_market_again"
+    },
+    {
+      "choice": "look_market_again"
+    },
+    {
+      "choice": "look_market_again"
+    },
+    {
+      "choice": "look_market_again"
+    },
+    {
+      "choice": "look_market_again"
+    },
+    {
+      "choice": "look_market_again"
+    },
+    {
+      "choice": "look_market_again"
+    },
+    {
+      "choice": "look_market_again"
+    },
+    {
+      "choice": "look_market_again"
+    },
+    {
+      "choice": "look_market_again"
+    },
+    {
+      "choice": "look_market_again"
+    },
+    {
+      "choice": "look_market_again"
+    },
+    {
+      "choice": "look_market_again"
+    },
+    {
+      "choice": "look_market_again"
+    },
+    {
+      "choice": "look_market_again"
+    },
+    {
+      "choice": "look_market_again"
+    },
+    {
+      "choice": "look_market_again"
+    },
+    {
+      "choice": "back"
+    },
+    {
+      "choice": "open:char:ni"
+    },
+    {
+      "choice": "ask_what_happened"
+    }
+  ]
+}

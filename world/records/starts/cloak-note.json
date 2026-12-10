@@ -1,0 +1,45 @@
+{
+  "seed": 1,
+  "actions": [
+    {
+      "choice": "open:char:peer"
+    },
+    {
+      "choice": "talk"
+    },
+    {
+      "choice": "ask_accounts"
+    },
+    {
+      "choice": "back"
+    },
+    {
+      "choice": "back"
+    },
+    {
+      "choice": "open:char:cloaked"
+    },
+    {
+      "choice": "look_cloak"
+    },
+    {
+      "choice": "ask_wait"
+    },
+    {
+      "choice": "tell_one"
+    },
+    {
+      "choice": "ask_seal"
+    },
+    {
+      "choice": "ask_king_first"
+    },
+    {
+      "choice": "ask_paper"
+    }
+  ],
+  "author": "a13",
+  "name": "从他手里要那张纸",
+  "why": "【岔口起点，不单独证明收场：纸的第二条来路，证明在 cloak-left-alone 与 cloak-gone 两条。】从袖口要到那张纸，进背包。",
+  "expect": "【岔口起点，不单独证明收场：纸的第二条来路，证明在 cloak-left-alone 与 cloak-gone 两条。】从袖口要到那张纸，进背包。"
+}

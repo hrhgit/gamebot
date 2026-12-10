@@ -1,0 +1,720 @@
+{
+  "start": "loc:liudu_gate",
+  "stage": "rumor",
+  "opening": {
+    "text": "雨下了一个多月。不大，也不停。灰水河在柳渡这一段低得露出河底的石头，渡船歪在栈桥边，船板上积着水。村口界石上贴着一张告示，纸边卷起来，字被雨泡得发白。",
+    "voices": [
+      {
+        "by": "char:tidy",
+        "sentence": "{tell: is(char:tidy, role:child)}",
+        "text": "小蒂蹲在界石底下，裤子上全是泥。“你别踩那摊水，底下有个洞。”她仰头看你，又指了指告示，“那上头写的不是真的。我认得字。”"
+      },
+      {
+        "by": "char:tidy",
+        "sentence": "{ask: is(player, role:traveler)}",
+        "text": "“我娘让我在这儿等一个人。”她站起来，绕着你看了半圈，“她说背着这种包袱的就是。”她忽然不说话了，好像才反应过来眼前站着的是谁。“……你先别走。”"
+      }
+    ]
+  },
+  "places": [
+    {
+      "id": "loc:liudu_gate",
+      "name": "柳渡村口",
+      "area": "柳渡",
+      "recovery": {
+        "text": "有人把你拖到界石底下，让你靠着石头。小蒂蹲在边上看你，看你睁眼就跑开几步，又回头喊：“我去叫人！”"
+      },
+      "goLabel": "回柳渡村口"
+    },
+    {
+      "id": "loc:liudu_ferry",
+      "name": "渡口栈桥",
+      "area": "柳渡",
+      "menu": "menu:liudu_ferry"
+    },
+    {
+      "id": "loc:liudu_shallow",
+      "name": "河滩浅水",
+      "area": "柳渡",
+      "menu": "menu:shallow",
+      "recovery": {
+        "text": "老塞把你从水里拖上来，先翻过去拍了两下背，才说话：“这条河今年不认人。”他把湿网盖在你身上。"
+      },
+      "goLabel": "下到河滩浅水"
+    },
+    {
+      "id": "loc:liudu_forge",
+      "name": "铁匠铺",
+      "area": "柳渡",
+      "recovery": {
+        "text": "你醒来的时候脸贴在冰凉的砧子边上。阿尔玛在收拾砧子，没回头：“醒了就起来。铺子不养躺着的。”"
+      },
+      "goLabel": "走进铁匠铺"
+    },
+    {
+      "id": "loc:liudu_inn",
+      "name": "三只鸦客栈",
+      "area": "柳渡",
+      "menu": "menu:inn",
+      "recovery": true
+    },
+    {
+      "id": "loc:liudu_chapel",
+      "name": "小礼拜堂",
+      "area": "柳渡"
+    },
+    {
+      "id": "loc:east_landing",
+      "name": "对岸渡口",
+      "area": "河东",
+      "menu": "menu:east_landing"
+    },
+    {
+      "id": "loc:caravan_camp",
+      "name": "坡下车阵",
+      "area": "官道",
+      "menu": "menu:caravan_camp",
+      "recovery": {
+        "text": "你在坡下的车辙里醒过来，泥把半张脸糊住了。谁把你从坡底拖上来的，你说不清——车阵在也好，空着也好，坡上总有人走。"
+      }
+    },
+    {
+      "id": "loc:stone_bridge",
+      "name": "石桥",
+      "area": "石桥",
+      "recovery": {
+        "text": "戈姆把你从桥面上拎起来，放在桥头的土上，像放下一袋东西。“人不算车。”它说，“下次别躺这儿。”"
+      }
+    },
+    {
+      "id": "loc:barrow",
+      "name": "荒丘·乱葬",
+      "area": "荒丘",
+      "recovery": {
+        "text": "哈克把你翻过来，抓一捧湿土按在你脸上。“醒醒。”他说，“丘底下不缺人。”"
+      }
+    },
+    {
+      "id": "loc:barrow_pit",
+      "name": "荒丘·地洞",
+      "area": "荒丘地洞",
+      "menu": "menu:pit",
+      "recovery": {
+        "text": "你在洞口醒过来，肩膀蹭破了皮。是哈克把你从缝里拖出来的，他没多说话，只把铲子往肩上一扛。"
+      }
+    },
+    {
+      "id": "loc:barrow_deep",
+      "name": "地洞·深处",
+      "area": "荒丘地洞"
+    },
+    {
+      "id": "loc:pine_camp",
+      "name": "黑松林·林口营地",
+      "area": "黑松林",
+      "recovery": {
+        "text": "图恩把一碗热水塞进你手里。“林子里倒下去，狼先到。”他说，“你运气好，我先到。”"
+      }
+    },
+    {
+      "id": "loc:pine_hollow",
+      "name": "松林·洼地",
+      "area": "黑松林",
+      "menu": "menu:pine_hollow"
+    },
+    {
+      "id": "loc:marsh_edge",
+      "name": "沼泽·边缘",
+      "area": "南边沼泽",
+      "recovery": {
+        "text": "老呱蹲在你旁边，下巴一鼓一鼓。“泥刚才唱得很快。”它说。你身上全是泥，喘得厉害。"
+      }
+    },
+    {
+      "id": "loc:witch_hut",
+      "name": "巫婆屋",
+      "area": "沼泽·巫婆屋",
+      "recovery": {
+        "text": "你醒在莫尔佳的门槛上。她剥着豆子，没看你。“醒在别人门槛上，”她说，“就要记得是谁的门槛。”"
+      }
+    },
+    {
+      "id": "loc:wreck",
+      "name": "沼泽·沉船",
+      "area": "沼泽·沉船",
+      "menu": "menu:wreck"
+    },
+    {
+      "id": "loc:marsh_tree",
+      "name": "沼泽·枯树",
+      "area": "沼泽枯树",
+      "menu": "menu:marsh_tree"
+    },
+    {
+      "id": "loc:marsh_deep",
+      "name": "沼泽·深处",
+      "area": "南边沼泽",
+      "menu": "menu:deep"
+    },
+    {
+      "id": "loc:pine_deep",
+      "name": "黑松林·深处",
+      "area": "黑松林",
+      "menu": "menu:pine_deep"
+    },
+    {
+      "id": "loc:marsh_float",
+      "name": "沼泽·浮岛",
+      "area": "沼泽·浮岛",
+      "menu": "menu:float"
+    }
+  ],
+  "ways": [
+    {
+      "from": "loc:liudu_ferry",
+      "to": "loc:east_landing",
+      "dir": "east",
+      "how": "action",
+      "length": 1,
+      "label": "上船过河"
+    },
+    {
+      "from": "loc:east_landing",
+      "to": "loc:liudu_ferry",
+      "dir": "west",
+      "how": "action",
+      "length": 1,
+      "label": "搭船回柳渡",
+      "shown_when": {
+        "fact": "crossed_river"
+      }
+    },
+    {
+      "from": "loc:caravan_camp",
+      "to": "loc:stone_bridge",
+      "dir": "north",
+      "how": "walk",
+      "length": 1,
+      "label": "走近石桥"
+    },
+    {
+      "from": "loc:stone_bridge",
+      "to": "loc:caravan_camp",
+      "dir": "south",
+      "how": "walk",
+      "length": 1,
+      "label": "退回坡下"
+    },
+    {
+      "from": "loc:road_north",
+      "to": "loc:barrow",
+      "dir": "west",
+      "how": "walk",
+      "length": 2,
+      "label": "离开官道，往荒丘去",
+      "shown_when": {
+        "fact": "crossed_river"
+      },
+      "text": "土坡一层压一层，草长得比别处高，颜色也深。坡前站着一个很淡的人影，穿着旧军服，腿上有箭——箭杆是新的。再远些，有人在刨土，铲子一起一落。"
+    },
+    {
+      "from": "loc:barrow",
+      "to": "loc:road_north",
+      "dir": "east",
+      "how": "walk",
+      "length": 2,
+      "label": "回官道",
+      "shown_when": {
+        "fact": "crossed_river"
+      },
+      "text": "你回到官道上。车辙、泥、坡下被占着的石桥，都还在原来的地方。"
+    },
+    {
+      "from": "loc:barrow",
+      "to": "loc:barrow_pit",
+      "dir": "down",
+      "how": "walk",
+      "length": 1,
+      "text": "坡下果然有一个洞，只容一个人侧身进去。里面的空气是干的，带一股很久以前的火的味道。"
+    },
+    {
+      "from": "loc:barrow_pit",
+      "to": "loc:barrow",
+      "dir": "up",
+      "how": "walk",
+      "length": 1,
+      "text": "你从洞口侧身出来。雨还在下，落在土坡上没有声音。"
+    },
+    {
+      "from": "loc:road_north",
+      "to": "loc:pine_camp",
+      "dir": "east",
+      "how": "walk",
+      "length": 2,
+      "shown_when": {
+        "fact": "crossed_river"
+      },
+      "text": "官道往东，松树一下子密起来。林口有一块被踩平的空地，支着个半塌的棚子，棚下挂着几张没硝完的皮子，雨水顺着毛尖往下滴。"
+    },
+    {
+      "from": "loc:pine_camp",
+      "to": "loc:road_north",
+      "dir": "west",
+      "how": "walk",
+      "length": 2,
+      "text": "你出林子，回到官道上。雨在松针上积着，风一过就整片落下来。"
+    },
+    {
+      "from": "loc:liudu_gate",
+      "to": "loc:marsh_edge",
+      "dir": "south",
+      "how": "walk",
+      "length": 2,
+      "text": "村口往南，路走到头就软了，踩下去冒水。路边插着几根树枝，是给人指路的，可树枝指的方向并不一致。泥塘边蹲着个半人高的东西，皮肤是湿的，颜色和泥一样，下巴一鼓一鼓——不仔细看，会以为那是一块泥。"
+    },
+    {
+      "from": "loc:marsh_edge",
+      "to": "loc:liudu_gate",
+      "dir": "north",
+      "how": "walk",
+      "length": 2,
+      "text": "你踩着先前那几根树枝往回走，脚下越走越硬，最后回到村口。"
+    },
+    {
+      "from": "loc:marsh_edge",
+      "to": "loc:marsh_tree",
+      "dir": "in",
+      "how": "walk",
+      "length": 1,
+      "text": "再往里，芦苇倒下去，泥变深。前面立着一棵死透的大树，树根全露在泥上面，盘成一堆；树杈上挂着一只很小的鞋。树根上坐着一个人。"
+    },
+    {
+      "from": "loc:marsh_tree",
+      "to": "loc:marsh_edge",
+      "dir": "out",
+      "how": "walk",
+      "length": 1,
+      "text": "你踩着来路往回走，泥一点点变硬。身后那个人没有动。"
+    },
+    {
+      "from": "loc:marsh_edge",
+      "to": "loc:witch_hut",
+      "dir": "in",
+      "how": "walk",
+      "length": 1,
+      "text": "芦苇里让出一条窄路。沼泽里唯一不歪的屋子立在前头，门梁上挂着一串骨头和铜片，风一吹就碰出声。屋里冒出来的烟是绿的，贴着地皮走。门口坐着个老太太，在剥豆子。"
+    },
+    {
+      "from": "loc:witch_hut",
+      "to": "loc:marsh_edge",
+      "dir": "out",
+      "how": "walk",
+      "length": 1,
+      "text": "你顺着那条窄路退回沼泽边缘。身后的骨片声跟了一段，慢慢没了。"
+    },
+    {
+      "from": "loc:marsh_edge",
+      "to": "loc:wreck",
+      "dir": "in",
+      "how": "walk",
+      "length": 1,
+      "shown_when": {
+        "not": {
+          "or": [
+            {
+              "fact": "wreck_taken"
+            },
+            {
+              "fact": "wreck_bailer_home"
+            },
+            {
+              "fact": "wreck_left"
+            }
+          ]
+        }
+      },
+      "text": "泥越走越软，前面横着半条船，船头翘起，后半截全陷在泥里。船板是新的，钉子还没锈。舱里有水声，哗的一下，停一下，又哗的一下。"
+    },
+    {
+      "from": "loc:marsh_edge",
+      "to": "loc:wreck",
+      "dir": "in",
+      "how": "walk",
+      "length": 1,
+      "shown_when": {
+        "and": [
+          {
+            "fact": "wreck_taken"
+          },
+          {
+            "not": {
+              "or": [
+                {
+                  "fact": "wreck_bailer_home"
+                },
+                {
+                  "fact": "wreck_left"
+                }
+              ]
+            }
+          }
+        ]
+      },
+      "text": "泥越走越软，前面横着半条船，船头翘起，后半截全陷在泥里。船板是新的，钉子还没锈。舱里的水声没有了那种停顿。它一直响，不停。"
+    },
+    {
+      "from": "loc:marsh_edge",
+      "to": "loc:wreck",
+      "dir": "in",
+      "how": "walk",
+      "length": 1,
+      "shown_when": {
+        "or": [
+          {
+            "fact": "wreck_bailer_home"
+          },
+          {
+            "fact": "wreck_left"
+          }
+        ]
+      },
+      "text": "泥越走越软，前面横着半条船，船头翘起，后半截全陷在泥里。船板是新的，钉子还没锈。舱里的水声一下，停一下，又一下。"
+    },
+    {
+      "from": "loc:wreck",
+      "to": "loc:marsh_edge",
+      "dir": "out",
+      "how": "walk",
+      "length": 1,
+      "shown_when": {
+        "not": {
+          "or": [
+            {
+              "fact": "wreck_taken"
+            },
+            {
+              "fact": "wreck_bailer_home"
+            },
+            {
+              "fact": "wreck_left"
+            }
+          ]
+        }
+      },
+      "text": "你从船边绕开，踩着来路往回走。水声在背后跟了一段，像有人在舱里一直舀。"
+    },
+    {
+      "from": "loc:wreck",
+      "to": "loc:marsh_edge",
+      "dir": "out",
+      "how": "walk",
+      "length": 1,
+      "shown_when": {
+        "and": [
+          {
+            "fact": "wreck_taken"
+          },
+          {
+            "not": {
+              "or": [
+                {
+                  "fact": "wreck_bailer_home"
+                },
+                {
+                  "fact": "wreck_left"
+                }
+              ]
+            }
+          }
+        ]
+      },
+      "text": "你从船边绕开，踩着来路往回走。舱里的水声在背后一直响，直到你听不见了也没有停。"
+    },
+    {
+      "from": "loc:wreck",
+      "to": "loc:marsh_edge",
+      "dir": "out",
+      "how": "walk",
+      "length": 1,
+      "shown_when": {
+        "or": [
+          {
+            "fact": "wreck_bailer_home"
+          },
+          {
+            "fact": "wreck_left"
+          }
+        ]
+      },
+      "text": "你从船边绕开，踩着来路往回走。水声在背后跟了一段，一下，停一下，又一下。"
+    },
+    {
+      "from": "loc:marsh_edge",
+      "to": "loc:marsh_float",
+      "dir": "in",
+      "how": "walk",
+      "length": 1,
+      "text": "芦苇让开一块，前面有一片草皮浮在黑水上，四周被芦苇挡着，看着是实的——走近了才发现它比水面高不了多少。"
+    },
+    {
+      "from": "loc:marsh_float",
+      "to": "loc:marsh_edge",
+      "dir": "out",
+      "how": "walk",
+      "length": 1,
+      "text": "你从草皮上退回来，芦苇在身后合上。走远了回头看，那片草皮还浮在原地。"
+    }
+  ],
+  "entities": [
+    {
+      "id": "char:grimm",
+      "name": "格里姆",
+      "at": "loc:liudu_ferry",
+      "shown_when": {
+        "present": "char:grimm"
+      },
+      "menu": "menu:grimm"
+    },
+    {
+      "id": "item:oar",
+      "name": "渡船的桨",
+      "at": "loc:liudu_ferry",
+      "shown_when": {
+        "or": [
+          {
+            "present": "item:oar"
+          },
+          {
+            "has": "item:oar"
+          }
+        ]
+      },
+      "menu": "menu:oar",
+      "openLabel": "看看桨"
+    },
+    {
+      "id": "char:alma",
+      "name": "阿尔玛",
+      "at": "loc:liudu_forge",
+      "shown_when": {
+        "present": "char:alma"
+      },
+      "menu": "menu:alma",
+      "openLabel": "跟阿尔玛说话",
+      "goLabel": "去找阿尔玛"
+    },
+    {
+      "id": "char:woman",
+      "name": "等船的女人",
+      "at": "loc:liudu_ferry",
+      "shown_when": {
+        "present": "char:woman"
+      },
+      "menu": "menu:woman"
+    },
+    {
+      "id": "char:tidy",
+      "name": "小蒂",
+      "openLabel": "蹲下问小蒂",
+      "at": "loc:liudu_gate",
+      "shown_when": {
+        "present": "char:tidy"
+      },
+      "menu": "menu:tidy"
+    },
+    {
+      "id": "char:marta",
+      "name": "玛尔塔",
+      "at": "loc:liudu_inn",
+      "shown_when": {
+        "present": "char:marta"
+      },
+      "menu": "menu:marta"
+    },
+    {
+      "id": "item:notice",
+      "name": "界石上的告示",
+      "at": "loc:liudu_gate",
+      "shown_when": {
+        "present": "item:notice"
+      },
+      "menu": "menu:notice",
+      "openLabel": "看界石上的告示",
+      "goLabel": "去看界石上的告示"
+    },
+    {
+      "id": "char:barto",
+      "name": "巴托",
+      "at": "loc:caravan_camp",
+      "menu": "menu:barto"
+    },
+    {
+      "id": "char:troll",
+      "name": "戈姆",
+      "at": "loc:stone_bridge",
+      "menu": "menu:troll"
+    },
+    {
+      "id": "item:letter_half",
+      "name": "半张烧焦的信",
+      "at": "loc:liudu_chapel",
+      "shown_when": {
+        "or": [
+          {
+            "present": "item:letter_half"
+          },
+          {
+            "has": "item:letter_half"
+          }
+        ]
+      },
+      "menu": "menu:letter_half",
+      "openLabel": "捡起那半张烧焦的信",
+      "goLabel": "去看那半张烧焦的信"
+    },
+    {
+      "id": "char:loko",
+      "name": "洛可",
+      "at": "loc:road_north",
+      "menu": "menu:loko",
+      "openLabel": "跟洛可搭话",
+      "goLabel": "去官道上找洛可"
+    },
+    {
+      "id": "char:se",
+      "name": "老塞",
+      "at": "loc:liudu_shallow",
+      "shown_when": {
+        "present": "char:se"
+      },
+      "menu": "menu:se",
+      "openLabel": "跟老塞说话",
+      "goLabel": "去河滩找老塞"
+    },
+    {
+      "id": "item:ash_heap",
+      "name": "南街的灰堆",
+      "at": "loc:liudu_south",
+      "shown_when": {
+        "present": "item:ash_heap"
+      },
+      "menu": "menu:ash",
+      "openLabel": "翻南街那堆灰",
+      "goLabel": "去翻南街那堆灰"
+    },
+    {
+      "id": "char:laoke",
+      "name": "老柯",
+      "at": "loc:liudu_inn",
+      "shown_when": {
+        "present": "char:laoke"
+      },
+      "menu": "menu:laoke",
+      "openLabel": "跟老柯说话",
+      "goLabel": "去客栈找老柯"
+    },
+    {
+      "id": "char:ghost",
+      "name": "无名鬼兵",
+      "at": "loc:barrow",
+      "menu": "menu:ghost",
+      "openLabel": "在他旁边站一会儿，看他在数什么",
+      "goLabel": "去荒丘，站到那个影子旁边"
+    },
+    {
+      "id": "item:count_stone",
+      "name": "记数石",
+      "at": "loc:barrow",
+      "menu": "menu:stone",
+      "openLabel": "看鬼兵脚边的记数石",
+      "goLabel": "去看鬼兵脚边的记数石"
+    },
+    {
+      "id": "char:hake",
+      "name": "哈克",
+      "at": "loc:barrow",
+      "menu": "menu:hake",
+      "openLabel": "跟哈克说话",
+      "goLabel": "去荒丘找哈克说话"
+    },
+    {
+      "id": "item:slab",
+      "name": "靠墙的石板",
+      "at": "loc:barrow_deep",
+      "menu": "menu:slab",
+      "openLabel": "走近那块石板",
+      "goLabel": "走到那块石板跟前"
+    },
+    {
+      "id": "item:blanket",
+      "name": "卷起来的旧毯子",
+      "at": "loc:barrow_pit",
+      "menu": "menu:blanket",
+      "openLabel": "掀开那块旧毯子",
+      "goLabel": "去看那块旧毯子"
+    },
+    {
+      "id": "char:tun",
+      "name": "图恩",
+      "at": "loc:pine_camp",
+      "menu": "menu:tun"
+    },
+    {
+      "id": "char:wo",
+      "name": "沃",
+      "at": "loc:pine_hollow",
+      "menu": "menu:wo"
+    },
+    {
+      "id": "char:morga",
+      "name": "莫尔佳",
+      "at": "loc:witch_hut",
+      "menu": "menu:morga"
+    },
+    {
+      "id": "char:frog",
+      "name": "老呱",
+      "at": "loc:marsh_edge",
+      "menu": "menu:frog"
+    },
+    {
+      "id": "item:grave",
+      "name": "土堆",
+      "at": "loc:barrow",
+      "menu": "menu:grave",
+      "openLabel": "看土堆上被翻开的那块",
+      "goLabel": "去荒丘看土堆上翻开的那块"
+    },
+    {
+      "id": "char:lost",
+      "name": "走丢的人",
+      "at": "loc:marsh_tree",
+      "menu": "menu:lost"
+    }
+  ],
+  "initial": {
+    "facts": [
+      "oar_cracked",
+      "caravan_stuck"
+    ],
+    "numbers": {
+      "coins(player)": 2,
+      "trust(char:alma)": 0,
+      "trust(char:grimm)": 0,
+      "trust(char:barto)": 0,
+      "cups(char:laoke)": 0,
+      "count(char:ghost)": 0,
+      "trust(char:a_sang)": 0,
+      "trust(char:nie_wu)": 0,
+      "trust(char:lao_jiao)": 0
+    },
+    "holders": {
+      "item:iron_hoop": "char:alma",
+      "item:letter_rest": "char:barto"
+    },
+    "places": {},
+    "knownNames": [],
+    "knownThings": [],
+    "memory": {}
+  }
+}

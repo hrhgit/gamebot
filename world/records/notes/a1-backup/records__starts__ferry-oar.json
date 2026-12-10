@@ -1,0 +1,43 @@
+{
+  "seed": 1,
+  "actions": [
+    {
+      "choice": "go:loc:liudu_ferry"
+    },
+    {
+      "choice": "open:char:grimm"
+    },
+    {
+      "choice": "back"
+    },
+    {
+      "choice": "go:loc:liudu_forge"
+    },
+    {
+      "choice": "open:char:alma"
+    },
+    {
+      "choice": "pull_bellows",
+      "actualOutcome": "partial"
+    },
+    {
+      "choice": "back"
+    },
+    {
+      "choice": "go:loc:liudu_ferry"
+    },
+    {
+      "choice": "open:char:grimm"
+    },
+    {
+      "choice": "hoop"
+    },
+    {
+      "choice": "cross"
+    }
+  ],
+  "author": "a1",
+  "name": "箍桨过河",
+  "why": "核实收场一：把桨箍好，格里姆撑玩家过河，并在河心说出上游禁令。 ｜ 这条证的是：点了「箍好桨开船」以后，人过河了。",
+  "expect": "玩家在对岸渡口，手里没有铁箍了，知道王城来过当差的下了禁令。"
+}

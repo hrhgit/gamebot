@@ -1,0 +1,558 @@
+diff --git a/lib/index.js b/lib/index.js
+index 7c3a3d1348f3b28cee596afff7ee82694fce5389..ab72c0a8e43ae131ce4e75422ca9ef9fb9d4f0c5 100644
+--- a/lib/index.js
++++ b/lib/index.js
+@@ -1,9 +1,13 @@
+ import { Service } from "@deepseek-ai/cordis";
+-import { isAbsolute } from "node:path";
++import { isAbsolute, join } from "node:path";
+ import { brandNumber, brandString } from "@deepseek-ai/dsh-brand";
+ import { assertNever, deepFreeze, snapshotJsonValue } from "@deepseek-ai/dsh-util-values";
+ import { scopeOf, scopeTarget } from "@deepseek-ai/dsh-scope";
+ import { callConfigEquals } from "@deepseek-ai/dsh-llm";
++import { randomUUID } from "node:crypto";
++import { closeSync, openSync, readSync, rmSync, unlinkSync, writeSync } from "node:fs";
++import { tmpdir } from "node:os";
++import { zstdCompressSync, zstdDecompressSync } from "node:zlib";
+ //#region lib/types/types.js
+ /**
+ * Brand a string as a {@link SessionId}.
+@@ -1389,6 +1393,124 @@ function createAppendEvent(snapshot, seq) {
+ 	validateSessionEventData(event, `session event "${type}" at seq ${seq}`);
+ 	return event;
+ }
++//#region lib/payload-log.js
++const pageSize = 128 * 1024;
++const finalizers = new FinalizationRegistry(fd => closeSync(fd));
++/** An open descriptor is the only owner of the scratch file, including on process exit. */
++class PayloadFile {
++    fd;
++    end = 0;
++    cached;
++    constructor() {
++        const path = join(tmpdir(), 'dsh-session-payload-' + randomUUID());
++        const fd = openSync(path, 'wx+', 0o600);
++        try {
++            unlinkSync(path);
++        }
++        catch (error) {
++            try {
++                closeSync(fd);
++            }
++            finally {
++                rmSync(path, { force: true });
++            }
++            throw error;
++        }
++        this.fd = fd;
++        finalizers.register(this, fd);
++    }
++    append(parts, size) {
++        const bytes = zstdCompressSync(parts.length === 1 ? parts[0] : Buffer.concat(parts, size));
++        const page = { file: this, offset: this.end, compressedSize: bytes.length, size };
++        for (let written = 0; written < bytes.length;) {
++            const count = writeSync(this.fd, bytes, written, bytes.length - written, this.end + written);
++            if (count === 0)
++                throw new Error('session payload write did not advance');
++            written += count;
++        }
++        this.end += bytes.length;
++        return page;
++    }
++    read(page) {
++        if (this.cached?.page === page)
++            return this.cached.bytes;
++        const compressed = Buffer.allocUnsafe(page.compressedSize);
++        for (let read = 0; read < compressed.length;) {
++            const count = readSync(this.fd, compressed, read, compressed.length - read, page.offset + read);
++            if (count === 0)
++                throw new Error('session payload page ended early');
++            read += count;
++        }
++        const bytes = zstdDecompressSync(compressed, { maxOutputLength: page.size });
++        if (bytes.length !== page.size)
++            throw new Error('session payload page size changed');
++        if (page.size <= pageSize)
++            this.cached = { page, bytes };
++        return bytes;
++    }
++}
++function weakObject(value) {
++    return value !== null && typeof value === 'object' ? new WeakRef(value) : undefined;
++}
++function readPayload(payload) {
++    const location = payload.location;
++    if (location === undefined)
++        return payload.value;
++    const cached = payload.cached?.deref();
++    if (cached !== undefined)
++        return cached;
++    const { page, offset, size } = location;
++    const value = deepFreeze(JSON.parse(page.file.read(page).toString('utf8', offset, offset + size)));
++    payload.cached = weakObject(value);
++    return value;
++}
++/** Keep an immutable event's public identity and materialize only its data on access. */
++function withPayload(event, payload) {
++    return Object.freeze({ ...event, get data() { return readPayload(payload); } });
++}
++class SessionPayloadLog {
++    pending = new WeakMap();
++    file;
++    through = 0;
++    wrap(event) {
++        const payload = { value: event.data };
++        const wrapped = withPayload(event, payload);
++        this.pending.set(wrapped, payload);
++        return wrapped;
++    }
++    /** Advance only after persistence acknowledges the corresponding canonical prefix. */
++    storeThrough(log, end) {
++        if (!Number.isSafeInteger(end) || end < 0 || end > log.length) {
++            throw new RangeError('invalid durable session payload offset');
++        }
++        while (this.through < end) {
++            const parts = [];
++            const payloads = [];
++            let size = 0;
++            for (let next = this.through; next < end && size < pageSize; next++) {
++                const event = log[next];
++                const payload = this.pending.get(event);
++                if (payload === undefined)
++                    throw new Error('session payload log is missing an unarchived event');
++                const bytes = Buffer.from(JSON.stringify(payload.value));
++                if (size !== 0 && size + bytes.length > pageSize) break;
++                parts.push(bytes);
++                payloads.push({ event, payload, offset: size, size: bytes.length });
++                size += bytes.length;
++            }
++            const page = (this.file ??= new PayloadFile()).append(parts, size);
++            // Keep the strong copy until a whole page has been written. A failed write can be retried at the same offset.
++            for (const { event, payload, offset, size: length } of payloads) {
++                payload.location = { page, offset, size: length };
++                payload.cached = weakObject(payload.value);
++                payload.value = undefined;
++                this.pending.delete(event);
++            }
++            this.through += payloads.length;
++        }
++    }
++}
++//#endregion
+ /**
+ * An event-sourced session: an append-only log of {@link SessionEvent}s.
+ *
+@@ -1399,6 +1521,7 @@ function createAppendEvent(snapshot, seq) {
+ */
+ var Session = class Session {
+ 	log = [];
++	payloadLog;
+ 	batchPublication;
+ 	/** Single incremental owner of surface acceptance and projection state. */
+ 	surfaceManager;
+@@ -1452,8 +1575,8 @@ var Session = class Session {
+ 	* @returns a detached session.
+ 	* @throws when a seed event requires a missing message interpreter or fails validation.
+ 	*/
+-	static create(id, seed, header, inheritedEventCount, projections) {
+-		return new Session(id, seed, header, "snapshot", inheritedEventCount, projections);
++	static create(id, seed, header, inheritedEventCount, projections, storePayloads = false) {
++		return new Session(id, seed, header, "snapshot", inheritedEventCount, projections, storePayloads);
+ 	}
+ 	/**
+ 	* Restore a detached session by adopting an independently owned or deeply frozen seed.
+@@ -1470,10 +1593,11 @@ var Session = class Session {
+ 	* @returns a restored detached session.
+ 	* @throws when a seed event requires a missing message interpreter or fails validation.
+ 	*/
+-	static fromRestore(id, seed, header, inheritedEventCount, eventState, projections) {
+-		return new Session(id, seed, header, eventState, inheritedEventCount, projections);
++	static fromRestore(id, seed, header, inheritedEventCount, eventState, projections, storePayloads = false) {
++		return new Session(id, seed, header, eventState, inheritedEventCount, projections, storePayloads);
+ 	}
+-	constructor(id, seed, header, mode = "snapshot", suppliedInheritedEventCount, projections = []) {
++	constructor(id, seed, header, mode = "snapshot", suppliedInheritedEventCount, projections = [], storePayloads = false) {
++		this.payloadLog = storePayloads ? new SessionPayloadLog() : void 0;
+ 		this.surfaceManager = new SurfaceManager(this.log, SessionLogOffset(0), projections);
+ 		const restoredHeader = mode === "snapshot" ? void 0 : validateRestoredSessionHeader(id, header);
+ 		if (seed !== void 0) for (const [index, source] of seed.entries()) {
+@@ -1481,12 +1605,13 @@ var Session = class Session {
+ 			if (snapshot === void 0) throw new Error(`seed event at index ${index} is not losslessly JSON-serializable`);
+ 			assertSessionEventEnvelope(snapshot, index);
+ 			if (snapshot.seq !== index) throw new Error(`seed event at index ${index} has seq ${snapshot.seq} (expected ${index}); seed must be contiguous from 0`);
++			const event = this.wrapEvent(mode === "snapshot" ? deepFreeze(snapshot) : snapshot);
+ 			try {
+-				this.surfaceManager.validateNext(snapshot);
++				this.surfaceManager.validateNext(event);
+ 			} catch (error) {
+ 				throw new Error(`invalid seed event at index ${index}: ${error instanceof Error ? error.message : "invalid surface metadata"}`);
+ 			}
+-			this.log.push(mode === "snapshot" ? deepFreeze(snapshot) : snapshot);
++			this.log.push(event);
+ 		}
+ 		this.firstLiveSeq = SessionLogOffset(this.log.length);
+ 		this.header = restoredHeader ?? snapshotSessionHeader(id, header);
+@@ -1504,6 +1629,13 @@ var Session = class Session {
+ 		if (seed !== void 0 && mode === "snapshot" && this.header.isSeeded && !markedSeed) this.append("session/end-seed", { inherited: true });
+ 		else if (seed !== void 0 && !(mode === "snapshot" && this.header.isSeeded) && this.log.at(-1)?.type !== "session/end-seed") this.append("session/end-seed", {});
+ 	}
++	wrapEvent(event) {
++		return this.payloadLog?.wrap(event) ?? event;
++	}
++	/** Release payloads from the live heap through a prefix confirmed by the journal. */
++	archiveStoredPayloads(end) {
++		this.payloadLog?.storeThrough(this.log, end);
++	}
+ 	/** Cached immutable full snapshot of the private append-only log. */
+ 	eventsSnapshot;
+ 	/**
+@@ -1563,7 +1695,7 @@ var Session = class Session {
+ 		this.publicationEntry();
+ 		const snapshot = snapshotAppend(type, data, opts[0], `session event "${type}"`);
+ 		const entry = this.publicationEntry();
+-		const event = createAppendEvent(snapshot, SessionSeq(this.log.length));
++		const event = this.wrapEvent(createAppendEvent(snapshot, SessionSeq(this.log.length)));
+ 		this.commit(event, entry);
+ 		return event;
+ 	}
+@@ -1584,7 +1716,7 @@ var Session = class Session {
+ 		});
+ 		const entry = this.publicationEntry();
+ 		const startSeq = this.log.length;
+-		const events = snapshots.map((snapshot, index) => createAppendEvent(snapshot, SessionSeq(startSeq + index)));
++		const events = snapshots.map((snapshot, index) => this.wrapEvent(createAppendEvent(snapshot, SessionSeq(startSeq + index))));
+ 		const acceptSurface = this.surfaceManager.prepareBatch(events);
+ 		if (entry !== void 0) entry.appending = true;
+ 		try {
+@@ -1638,7 +1770,7 @@ var Session = class Session {
+ 			ignorable: true
+ 		});
+ 		assertPluginRecordEvent(record);
+-		this.commit(record, entry);
++		this.commit(this.wrapEvent(record), entry);
+ 		return record.seq;
+ 	}
+ 	/**
+@@ -1889,7 +2021,7 @@ var SessionStore = class extends Service {
+ 			switch (eventState) {
+ 				case "detached":
+ 				case "shared-frozen": {
+-					const session = Session.fromRestore(sessionId, options.seed, options.meta, options.inheritedEventCount, eventState, this.projections);
++					const session = Session.fromRestore(sessionId, options.seed, options.meta, options.inheritedEventCount, eventState, this.projections, true);
+ 					attachments.set(session, null);
+ 					return session;
+ 				}
+@@ -1911,7 +2043,7 @@ var SessionStore = class extends Service {
+ 			...meta?.delegationDepth === void 0 ? {} : { delegationDepth: meta.delegationDepth },
+ 			...meta?.agentPreset === void 0 ? {} : { agentPreset: meta.agentPreset }
+ 		};
+-		const session = Session.create(sessionId, seed, header, options?.inheritedEventCount, this.projections);
++		const session = Session.create(sessionId, seed, header, options?.inheritedEventCount, this.projections, true);
+ 		attachments.set(session, null);
+ 		return session;
+ 	}
+diff --git a/lib/types/index.d.ts b/lib/types/index.d.ts
+index 99696a58108fba988f10b3c87741d710aee18cf5..e340e15c5ade0a4ae82a40f16a9c29579b00e637 100644
+--- a/lib/types/index.d.ts
++++ b/lib/types/index.d.ts
+@@ -142,6 +142,7 @@ export declare function pluginRecordOf(event: SessionEvent): PluginRecord | unde
+ export declare class Session {
+     #private;
+     private log;
++    private readonly payloadLog;
+     private batchPublication;
+     /** Single incremental owner of surface acceptance and projection state. */
+     private readonly surfaceManager;
+@@ -191,7 +192,7 @@ export declare class Session {
+      * @returns a detached session.
+      * @throws when a seed event requires a missing message interpreter or fails validation.
+      */
+-    static create(id: SessionId, seed?: readonly SessionEvent[], header?: SessionHeader, inheritedEventCount?: SessionLogOffset, projections?: readonly SessionMessageProjection[]): Session;
++    static create(id: SessionId, seed?: readonly SessionEvent[], header?: SessionHeader, inheritedEventCount?: SessionLogOffset, projections?: readonly SessionMessageProjection[], storePayloads?: boolean): Session;
+     /**
+      * Restore a detached session by adopting an independently owned or deeply frozen seed.
+      * Runtime-required event fields, event envelopes, sequence continuity, surface
+@@ -207,8 +208,11 @@ export declare class Session {
+      * @returns a restored detached session.
+      * @throws when a seed event requires a missing message interpreter or fails validation.
+      */
+-    static fromRestore(id: SessionId, seed: readonly SessionEvent[], header: SessionHeader, inheritedEventCount: SessionLogOffset, eventState: SessionSeedEventState, projections?: readonly SessionMessageProjection[]): Session;
++    static fromRestore(id: SessionId, seed: readonly SessionEvent[], header: SessionHeader, inheritedEventCount: SessionLogOffset, eventState: SessionSeedEventState, projections?: readonly SessionMessageProjection[], storePayloads?: boolean): Session;
+     private constructor();
++    private wrapEvent;
++    /** Release payloads from the live heap through a prefix confirmed by the journal. */
++    archiveStoredPayloads(end: number): void;
+     /** Cached immutable full snapshot of the private append-only log. */
+     private eventsSnapshot;
+     /**
+diff --git a/src/index.ts b/src/index.ts
+index ea6c337f553c0a5bd0836a47301d59cc16bafa26..ef33432614d19abb883168ea5f3e2f88bace69ef 100644
+--- a/src/index.ts
++++ b/src/index.ts
+@@ -20,6 +20,7 @@ import { SurfaceManager, validateSessionEventData, validateSurfaceMetadata } fro
+ import type { SessionSurface, SessionMessageProjection } from './surface.ts'
+ import { foldRequestHeader } from './request-header.ts'
+ import { ToolHistoryProjection } from './tool-history.ts'
++import { SessionPayloadLog } from './payload-log.ts'
+ import type { ToolHistory } from '@deepseek-ai/dsh-llm'
+ 
+ import { buildForkSeed } from './fork.ts'
+@@ -554,6 +555,7 @@ function createAppendEvent(snapshot: ReturnType<typeof snapshotAppend>, seq: Ses
+  */
+ export class Session {
+   private log: SessionEvent[] = []
++  private readonly payloadLog: SessionPayloadLog | undefined
+   private batchPublication: SessionEvent | undefined
+   /** Single incremental owner of surface acceptance and projection state. */
+   private readonly surfaceManager: SurfaceManager
+@@ -620,8 +622,9 @@ export class Session {
+     header?: SessionHeader,
+     inheritedEventCount?: SessionLogOffset,
+     projections?: readonly SessionMessageProjection[],
++    storePayloads = false,
+   ): Session {
+-    return new Session(id, seed, header, 'snapshot', inheritedEventCount, projections)
++    return new Session(id, seed, header, 'snapshot', inheritedEventCount, projections, storePayloads)
+   }
+ 
+   /**
+@@ -646,6 +649,7 @@ export class Session {
+     inheritedEventCount: SessionLogOffset,
+     eventState: SessionSeedEventState,
+     projections?: readonly SessionMessageProjection[],
++    storePayloads = false,
+   ): Session {
+     return new Session(
+       id,
+@@ -654,6 +658,7 @@ export class Session {
+       eventState,
+       inheritedEventCount,
+       projections,
++      storePayloads,
+     )
+   }
+ 
+@@ -664,7 +669,9 @@ export class Session {
+     mode: 'snapshot' | SessionSeedEventState = 'snapshot',
+     suppliedInheritedEventCount?: SessionLogOffset,
+     projections: readonly SessionMessageProjection[] = [],
++    storePayloads = false,
+   ) {
++    this.payloadLog = storePayloads ? new SessionPayloadLog() : undefined
+     this.surfaceManager = new SurfaceManager(this.log, SessionLogOffset(0), projections)
+     const restoredHeader = mode === 'snapshot' ? undefined : validateRestoredSessionHeader(id, header)
+     if (seed !== undefined) {
+@@ -689,12 +696,13 @@ export class Session {
+         // A seed is accepted incrementally through the same transition as a
+         // live append and a full-log fold. The candidate is planned before it
+         // enters `log`, so a failure cannot partially mutate the surface.
++        const event = this.wrapEvent(mode === 'snapshot' ? deepFreeze(snapshot) : snapshot)
+         try {
+-          this.surfaceManager.validateNext(snapshot)
++          this.surfaceManager.validateNext(event)
+         } catch (error: unknown) {
+           throw new Error(`invalid seed event at index ${index}: ${error instanceof Error ? error.message : 'invalid surface metadata'}`)
+         }
+-        this.log.push(mode === 'snapshot' ? deepFreeze(snapshot) : snapshot)
++        this.log.push(event)
+       }
+     }
+     this.firstLiveSeq = SessionLogOffset(this.log.length)
+@@ -732,6 +740,15 @@ export class Session {
+     }
+   }
+ 
++  private wrapEvent<T extends { readonly data: unknown }>(event: T): T {
++    return this.payloadLog?.wrap(event) ?? event
++  }
++
++  /** Release payloads from the live heap through a prefix confirmed by the journal. */
++  archiveStoredPayloads(end: number): void {
++    this.payloadLog?.storeThrough(this.log, end)
++  }
++
+   /** Cached immutable full snapshot of the private append-only log. */
+   private eventsSnapshot: readonly SessionEvent[] | undefined
+ 
+@@ -865,7 +882,7 @@ export class Session {
+     const snapshot = snapshotAppend(type, data, opts[0], `session event "${type}"`)
+     // Payload getters can detach the Session while the snapshots are read.
+     const entry = this.publicationEntry()
+-    const event = createAppendEvent(snapshot, SessionSeq(this.log.length))
++    const event = this.wrapEvent(createAppendEvent(snapshot, SessionSeq(this.log.length)))
+     this.commit(event, entry)
+     return event
+   }
+@@ -888,7 +905,7 @@ export class Session {
+     // Payload getters may append to or detach the Session.
+     const entry = this.publicationEntry()
+     const startSeq = this.log.length
+-    const events = snapshots.map((snapshot, index) => createAppendEvent(snapshot, SessionSeq(startSeq + index)))
++    const events = snapshots.map((snapshot, index) => this.wrapEvent(createAppendEvent(snapshot, SessionSeq(startSeq + index))))
+     const acceptSurface = this.surfaceManager.prepareBatch(events)
+     if (entry !== undefined) entry.appending = true
+     try {
+@@ -941,7 +958,7 @@ export class Session {
+       ignorable: true,
+     })
+     assertPluginRecordEvent(record)
+-    this.commit(record, entry)
++    this.commit(this.wrapEvent(record), entry)
+     return record.seq
+   }
+ 
+@@ -1256,6 +1273,7 @@ export class SessionStore extends Service {
+             options.inheritedEventCount,
+             eventState,
+             this.projections,
++            true,
+           )
+           attachments.set(session, null)
+           return session
+@@ -1280,7 +1298,7 @@ export class SessionStore extends Service {
+       ...meta?.delegationDepth === undefined ? {} : { delegationDepth: meta.delegationDepth },
+       ...meta?.agentPreset === undefined ? {} : { agentPreset: meta.agentPreset },
+     }
+-    const session = Session.create(sessionId, seed, header, options?.inheritedEventCount, this.projections)
++    const session = Session.create(sessionId, seed, header, options?.inheritedEventCount, this.projections, true)
+     attachments.set(session, null)
+     return session
+   }
+diff --git a/src/payload-log.ts b/src/payload-log.ts
+new file mode 100644
+index 0000000000000000000000000000000000000000..7751ac747e63908163b54aacdda8d12d7efbfe5a
+--- /dev/null
++++ b/src/payload-log.ts
+@@ -0,0 +1,132 @@
++/*
++ * 把已落盘的会话事件内容放到匿名临时文件，保留事件对象、序号和按需读取。
++ */
++import { randomUUID } from 'node:crypto'
++import { closeSync, openSync, readSync, rmSync, unlinkSync, writeSync } from 'node:fs'
++import { tmpdir } from 'node:os'
++import { join } from 'node:path'
++import { zstdCompressSync, zstdDecompressSync } from 'node:zlib'
++import { deepFreeze } from '@deepseek-ai/dsh-util-values'
++
++type EventRecord = { readonly data: unknown }
++type Page = {
++  file: PayloadFile
++  offset: number
++  compressedSize: number
++  size: number
++}
++type Location = { page: Page; offset: number; size: number }
++type Payload = { value: unknown; location?: Location; cached?: WeakRef<object> }
++
++const pageSize = 128 * 1024
++const finalizers = new FinalizationRegistry<number>(fd => closeSync(fd))
++
++/** An open descriptor is the only owner of the scratch file, including on process exit. */
++class PayloadFile {
++  private readonly fd: number
++  private end = 0
++  private cached: { page: Page; bytes: Buffer } | undefined
++
++  constructor() {
++    const path = join(tmpdir(), 'dsh-session-payload-' + randomUUID())
++    const fd = openSync(path, 'wx+', 0o600)
++    try {
++      unlinkSync(path)
++    } catch (error) {
++      try { closeSync(fd) } finally { rmSync(path, { force: true }) }
++      throw error
++    }
++    this.fd = fd
++    finalizers.register(this, fd)
++  }
++
++  append(parts: Buffer[], size: number): Page {
++    const bytes = zstdCompressSync(parts.length === 1 ? parts[0]! : Buffer.concat(parts, size))
++    const page = { file: this, offset: this.end, compressedSize: bytes.length, size }
++    for (let written = 0; written < bytes.length;) {
++      const count = writeSync(this.fd, bytes, written, bytes.length - written, this.end + written)
++      if (count === 0) throw new Error('session payload write did not advance')
++      written += count
++    }
++    this.end += bytes.length
++    return page
++  }
++
++  read(page: Page): Buffer {
++    if (this.cached?.page === page) return this.cached.bytes
++    const compressed = Buffer.allocUnsafe(page.compressedSize)
++    for (let read = 0; read < compressed.length;) {
++      const count = readSync(this.fd, compressed, read, compressed.length - read, page.offset + read)
++      if (count === 0) throw new Error('session payload page ended early')
++      read += count
++    }
++    const bytes = zstdDecompressSync(compressed, { maxOutputLength: page.size })
++    if (bytes.length !== page.size) throw new Error('session payload page size changed')
++    if (page.size <= pageSize) this.cached = { page, bytes }
++    return bytes
++  }
++}
++
++function weakObject(value: unknown): WeakRef<object> | undefined {
++  return value !== null && typeof value === 'object' ? new WeakRef(value) : undefined
++}
++
++function readPayload(payload: Payload): unknown {
++  const location = payload.location
++  if (location === undefined) return payload.value
++  const cached = payload.cached?.deref()
++  if (cached !== undefined) return cached
++  const { page, offset, size } = location
++  const value: unknown = deepFreeze(JSON.parse(page.file.read(page).toString('utf8', offset, offset + size)))
++  payload.cached = weakObject(value)
++  return value
++}
++
++/** Keep an immutable event's public identity and materialize only its data on access. */
++function withPayload<T extends EventRecord>(event: T, payload: Payload): T {
++  return Object.freeze({ ...event, get data() { return readPayload(payload) } }) as T
++}
++
++export class SessionPayloadLog {
++  private readonly pending = new WeakMap<EventRecord, Payload>()
++  private file: PayloadFile | undefined
++  private through = 0
++
++  wrap<T extends EventRecord>(event: T): T {
++    const payload = { value: event.data }
++    const wrapped = withPayload(event, payload)
++    this.pending.set(wrapped, payload)
++    return wrapped
++  }
++
++  /** Advance only after persistence acknowledges the corresponding canonical prefix. */
++  storeThrough(log: readonly EventRecord[], end: number): void {
++    if (!Number.isSafeInteger(end) || end < 0 || end > log.length) {
++      throw new RangeError('invalid durable session payload offset')
++    }
++    while (this.through < end) {
++      const parts: Buffer[] = []
++      const payloads: { event: EventRecord; payload: Payload; offset: number; size: number }[] = []
++      let size = 0
++      for (let next = this.through; next < end && size < pageSize; next++) {
++        const event = log[next]!
++        const payload = this.pending.get(event)
++        if (payload === undefined) throw new Error('session payload log is missing an unarchived event')
++        const bytes = Buffer.from(JSON.stringify(payload.value))
++        if (size !== 0 && size + bytes.length > pageSize) break
++        parts.push(bytes)
++        payloads.push({ event, payload, offset: size, size: bytes.length })
++        size += bytes.length
++      }
++      const page = (this.file ??= new PayloadFile()).append(parts, size)
++      // Keep the strong copy until a whole page has been written. A failed write can be retried at the same offset.
++      for (const { event, payload, offset, size: length } of payloads) {
++        payload.location = { page, offset, size: length }
++        payload.cached = weakObject(payload.value)
++        payload.value = undefined
++        this.pending.delete(event)
++      }
++      this.through += payloads.length
++    }
++  }
++}

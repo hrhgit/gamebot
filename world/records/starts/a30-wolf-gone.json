@@ -1,0 +1,202 @@
+{
+  "name": "不管它，第 64 拍自己走",
+  "why": "进狼窝以后一直站着，到第 64 拍它们自己带着崽子走了。 走完这 64 拍以后，char:wolf_pack 的位置是 loc:pine_deep——那一条已经由检查里的第④级通道核过（文件声明 vs 运行时 view），不靠 expect 的句式。",
+  "author": "a30",
+  "seed": 1,
+  "actions": [
+    {
+      "choice": "go:loc:liudu_shallow"
+    },
+    {
+      "choice": "open:loc:liudu_shallow"
+    },
+    {
+      "choice": "sound_the_ford"
+    },
+    {
+      "choice": "wade",
+      "outcome": "success"
+    },
+    {
+      "choice": "go:loc:road_north"
+    },
+    {
+      "choice": "go:loc:pine_camp"
+    },
+    {
+      "choice": "a30_wolf_den_path"
+    },
+    {
+      "choice": "open:loc:wolf_den"
+    },
+    {
+      "choice": "stand_here"
+    },
+    {
+      "choice": "stand_here"
+    },
+    {
+      "choice": "stand_here"
+    },
+    {
+      "choice": "stand_here"
+    },
+    {
+      "choice": "stand_here"
+    },
+    {
+      "choice": "stand_here"
+    },
+    {
+      "choice": "stand_here"
+    },
+    {
+      "choice": "stand_here"
+    },
+    {
+      "choice": "stand_here"
+    },
+    {
+      "choice": "stand_here"
+    },
+    {
+      "choice": "stand_here"
+    },
+    {
+      "choice": "stand_here"
+    },
+    {
+      "choice": "stand_here"
+    },
+    {
+      "choice": "stand_here"
+    },
+    {
+      "choice": "stand_here"
+    },
+    {
+      "choice": "stand_here"
+    },
+    {
+      "choice": "stand_here"
+    },
+    {
+      "choice": "stand_here"
+    },
+    {
+      "choice": "stand_here"
+    },
+    {
+      "choice": "stand_here"
+    },
+    {
+      "choice": "stand_here"
+    },
+    {
+      "choice": "stand_here"
+    },
+    {
+      "choice": "stand_here"
+    },
+    {
+      "choice": "stand_here"
+    },
+    {
+      "choice": "stand_here"
+    },
+    {
+      "choice": "stand_here"
+    },
+    {
+      "choice": "stand_here"
+    },
+    {
+      "choice": "stand_here"
+    },
+    {
+      "choice": "stand_here"
+    },
+    {
+      "choice": "stand_here"
+    },
+    {
+      "choice": "stand_here"
+    },
+    {
+      "choice": "stand_here"
+    },
+    {
+      "choice": "stand_here"
+    },
+    {
+      "choice": "stand_here"
+    },
+    {
+      "choice": "stand_here"
+    },
+    {
+      "choice": "stand_here"
+    },
+    {
+      "choice": "stand_here"
+    },
+    {
+      "choice": "stand_here"
+    },
+    {
+      "choice": "stand_here"
+    },
+    {
+      "choice": "stand_here"
+    },
+    {
+      "choice": "stand_here"
+    },
+    {
+      "choice": "stand_here"
+    },
+    {
+      "choice": "stand_here"
+    },
+    {
+      "choice": "stand_here"
+    },
+    {
+      "choice": "stand_here"
+    },
+    {
+      "choice": "stand_here"
+    },
+    {
+      "choice": "stand_here"
+    },
+    {
+      "choice": "stand_here"
+    },
+    {
+      "choice": "stand_here"
+    },
+    {
+      "choice": "stand_here"
+    },
+    {
+      "choice": "stand_here"
+    },
+    {
+      "choice": "stand_here"
+    },
+    {
+      "choice": "stand_here"
+    },
+    {
+      "choice": "stand_here"
+    },
+    {
+      "choice": "stand_here"
+    },
+    {
+      "choice": "back"
+    }
+  ],
+  "expect": "a30_wolves_gone 成立；空地上多出「看地上那两道拖过的印子」。（狼群的位置此刻是 loc:pine_deep，见 why）"
+}

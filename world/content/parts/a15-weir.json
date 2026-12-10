@@ -1,0 +1,1656 @@
+{
+  "owner": "a15",
+  "names": [
+    {
+      "id": "char:lao_geng",
+      "label": "老耿"
+    },
+    {
+      "id": "item:weir",
+      "label": "南头河汊上的鱼梁"
+    },
+    {
+      "id": "item:sealed_box",
+      "label": "漆匣"
+    },
+    {
+      "id": "item:mud_chain",
+      "label": "锈断的链条"
+    }
+  ],
+  "entities": [
+    {
+      "id": "char:lao_geng",
+      "name": "老耿",
+      "at": "loc:riverbank_camp",
+      "menu": "menu:lao_geng",
+      "block": "char:lao_geng",
+      "shown_when": {
+        "not": {
+          "fact": "weir_box_reported"
+        }
+      }
+    },
+    {
+      "id": "item:weir",
+      "name": "南头河汊上的鱼梁",
+      "at": "loc:riverbank_south",
+      "menu": "menu:weir",
+      "block": "branch:weir",
+      "openLabel": "查看河汊上那道鱼梁"
+    },
+    {
+      "id": "char:lao_geng_after",
+      "name": "老耿",
+      "at": "loc:riverbank_south",
+      "menu": "menu:lao_geng_after",
+      "block": "char:lao_geng",
+      "shown_when": {
+        "fact": "weir_box_reported"
+      }
+    }
+  ],
+  "menus": [
+    {
+      "id": "menu:lao_geng",
+      "file": "content/parts/a15-weir.json",
+      "owner": "a15",
+      "block": "char:lao_geng",
+      "options": [
+        {
+          "id": "look_geng",
+          "label": "打量这个老人",
+          "shown_when": {
+            "not": {
+              "knows": "appearance:char:lao_geng",
+              "kind": "thing"
+            }
+          },
+          "changes": [
+            {
+              "now": "geng_seen"
+            },
+            {
+              "learn": "appearance:char:lao_geng",
+              "kind": "thing"
+            }
+          ],
+          "text": "六十上下，肩背还是直的。裤脚挽到膝盖上面，小腿上有一道旧疤，疤的颜色比周围浅。他手上那根长竿斜靠在膝头，竿头接着一个铁钩，钩尖磨得又细又亮——那是常年刮石头刮出来的。他身边放着一只木桶，桶里空着。"
+        },
+        {
+          "id": "look_bucket",
+          "label": "拎起那只木桶，看看桶底",
+          "shown_when": {
+            "not": {
+              "fact": "geng_bucket_seen"
+            }
+          },
+          "changes": [
+            {
+              "now": "geng_bucket_seen"
+            },
+            {
+              "learn": "geng_bucket",
+              "kind": "thing"
+            }
+          ],
+          "event": "player: look(on=item:bucket)",
+          "text": "桶很轻。你拎起来一点，桶底干着，只有中间一块磨得发亮——那不是装水磨出来的，是东西常常落在同一点上砸出来的。\n桶沿有一道缺口，缺得很齐。桶壁上沾着一层极细的白痕，像盐，一抹就没有。\n他没拦你，也没说话。"
+        },
+        {
+          "id": "ask_what",
+          "label": "问他在这河边做什么",
+          "shown_when": {
+            "and": [
+              {
+                "fact": "geng_seen"
+              },
+              {
+                "not": {
+                  "knows": "geng_work",
+                  "kind": "thing"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "learn": "geng_work",
+              "kind": "thing"
+            }
+          ],
+          "event": "player: ask(on=char:lao_geng)",
+          "text": "「守着。」他往河面抬了抬下巴。\n「水从上头下来，带东西。」他用钩子拨了一下水，「带下来的东西，没有主的。」\n你问他那些东西去哪了。他想了想，好像这问题他没想过要答，「能卖的卖。不能卖的，烧。」"
+        },
+        {
+          "id": "ask_whose",
+          "label": "问他：东西怎么会没有主",
+          "shown_when": {
+            "and": [
+              {
+                "knows": "geng_work",
+                "kind": "thing"
+              },
+              {
+                "not": {
+                  "knows": "geng_rule",
+                  "kind": "thing"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "learn": "geng_rule",
+              "kind": "thing"
+            }
+          ],
+          "event": "player: ask(on=char:lao_geng)",
+          "text": "「河不还人。」他说完这句，停了一会儿才接着往下，「也不还东西。掉下去的时候是谁的，到这儿就不是谁的了。你要问『这是谁的』，我答不上来。我只能答『这是漂下来的』。」他把竿子换了只手，又说：「上头那一道，不叫捞，叫接。水把东西送过来，我伸手接住。」"
+        },
+        {
+          "id": "ask_people",
+          "label": "问他捞不捞人",
+          "shown_when": {
+            "and": [
+              {
+                "knows": "geng_rule",
+                "kind": "thing"
+              },
+              {
+                "not": {
+                  "knows": "geng_no_people",
+                  "kind": "thing"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "learn": "geng_no_people",
+              "kind": "thing"
+            }
+          ],
+          "event": "player: ask(on=char:lao_geng)",
+          "text": "他没马上答，先把钩子上的草叶摘掉。「捞过一次。」他说，「捞上来，看着那人脸，我知道他家里人这会儿还在等。我等了一辈子，最怕的就是让人等。」他把草叶弹进水里，「从那天起我就只接东西不接人。东西等不着人，人不一样。」"
+        },
+        {
+          "id": "ask_purse",
+          "label": "跟他说：上游的船今年都不让走了",
+          "shown_when": {
+            "and": [
+              {
+                "fact": "geng_seen"
+              },
+              {
+                "knows": "upstream_order",
+                "kind": "thing"
+              },
+              {
+                "not": {
+                  "knows": "geng_on_ban",
+                  "kind": "thing"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "learn": "geng_on_ban",
+              "kind": "thing"
+            },
+            {
+              "add": "trust",
+              "of": "char:lao_geng",
+              "by": 1
+            }
+          ],
+          "event": "player: tell(on=char:lao_geng)",
+          "text": "「不让走船，不让走船。」他连说了两遍，第二遍是笑出来的，「船不让走，水让它走。这一年东西反倒多了。」他用竿头点了点河面，「我这儿是接东西的，不是开船的。当差的问不到我头上。」"
+        },
+        {
+          "id": "ask_box",
+          "label": "问他：鱼梁上搁着的那个匣子是什么",
+          "shown_when": {
+            "and": [
+              {
+                "knows": "weir_box_seen",
+                "kind": "thing"
+              },
+              {
+                "not": {
+                  "fact": "geng_box_asked"
+                }
+              },
+              {
+                "not": {
+                  "fact": "weir_box_taken"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "now": "geng_box_asked"
+            }
+          ],
+          "event": "player: ask(on=char:lao_geng)",
+          "text": "「搁了四天了。」他没否认，也没回头去看那东西在不在，「我不抱回家。抱回家，这事儿就成了我家的。搁在梁上，它就还是水送过来的。」你把匣子上的封条说给他听，他听完只说：「那上面写什么我不认字。我就认得它没进水——没进水的东西，是人放下水的，不是掉下去的。」"
+        },
+        {
+          "id": "report_box",
+          "label": "劝他：这只匣子该送出去，不该留在梁上",
+          "shown_when": {
+            "and": [
+              {
+                "fact": "geng_box_asked"
+              },
+              {
+                "not": {
+                  "fact": "weir_box_reported"
+                }
+              },
+              {
+                "not": {
+                  "fact": "weir_box_taken"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "now": "weir_box_reported"
+            },
+            {
+              "add": "trust",
+              "of": "char:lao_geng",
+              "by": 1
+            }
+          ],
+          "event": "player: request(on=char:lao_geng)",
+          "text": "他站起来，走到水边去，把那根长竿插进泥里立着，回来的时候手是空的。「你要说要，我不一定给。」他说，「你偏说要送出去。」他把竿子留在那儿，抱起那只空桶往坡上走，走了两步回头：「我送去。送完了我在那边等一句话——来收的人要是问我，这梁立在这儿几年了，我就知道送对了还是送错了。」\n他去了很久。回来的时候桶还是空的，人也没进旧营，只在坡上站了一会儿。\n那之后有一场雨。雨里，鱼梁靠北的三根桩子让人拔了，拔得很干净，桩坑塞回了石头。他没再回旧营这边来。",
+          "block": "branch:weir",
+          "needs": {
+            "compare": "trust",
+            "of": "char:lao_geng",
+            "op": ">=",
+            "to": 1
+          },
+          "reason": "他还信不过你：这句话得先让他认下你这个人。"
+        },
+        {
+          "id": "ask_box_taken",
+          "label": "跟他说：那只匣子我拿走了",
+          "shown_when": {
+            "and": [
+              {
+                "fact": "weir_box_taken"
+              },
+              {
+                "not": {
+                  "fact": "geng_told_taken"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "now": "geng_told_taken"
+            }
+          ],
+          "event": "player: tell(on=char:lao_geng)",
+          "text": "他抬眼看了你一会儿，没有骂。「拿了就拿了吧，搁在梁上我也睡不着。」他把钩子从水里提起来，看了看钩尖，又放回去，「我一句也没跟你说过那是我的。往后谁问起来，我说的就是这句——我一句也没说过。」\\n他顿了顿，「说多了，倒像我们商量过。」"
+        },
+        {
+          "id": "ask_weir_down",
+          "label": "跟他说：鱼梁让我拆了",
+          "shown_when": {
+            "and": [
+              {
+                "fact": "weir_broken"
+              },
+              {
+                "not": {
+                  "fact": "geng_told_broken"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "now": "geng_told_broken"
+            },
+            {
+              "learn": "geng_on_down",
+              "kind": "thing"
+            }
+          ],
+          "event": "player: tell(on=char:lao_geng)",
+          "text": "他听完，先看你的手，再看河。「拆干净了没有？桩坑里的石头要掏出来。」你说掏了。他点点头，好一会儿没说话，然后往水里吐了一口，「我立了十七年。立的时候我三十九，一天能接三回。」他把竿子横过来搁在膝头，「水下去，河底就露出来了。你会看见底下那些石头——我十七年都绕着它们下钩，没刮过一回。」"
+        },
+        {
+          "id": "sit_by_him",
+          "label": "在他旁边坐一会儿，不说话",
+          "shown_when": {
+            "and": [
+              {
+                "fact": "geng_seen"
+              },
+              {
+                "not": {
+                  "fact": "geng_sat_with"
+                }
+              }
+            ]
+          },
+          "text": "他往旁边挪了挪，给你让出半块干一点的木板。河面上什么都没有，水声不大，是那种一直在、又不打扰人的响法。\n过了很久，他说了一句：「坐着的人我留。」说完就不说了。可他没有挪回去，那块木板一直空在那儿。",
+          "changes": [
+            {
+              "now": "geng_sat_with"
+            },
+            {
+              "add": "trust",
+              "of": "char:lao_geng",
+              "by": 1
+            }
+          ]
+        },
+        {
+          "id": "ask_geng_advice",
+          "label": "问他：换了你，这只匣子怎么办",
+          "shown_when": {
+            "and": [
+              {
+                "fact": "geng_box_asked"
+              },
+              {
+                "compare": "trust",
+                "of": "char:lao_geng",
+                "op": ">=",
+                "to": 1
+              },
+              {
+                "not": {
+                  "fact": "geng_advice_asked"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "now": "geng_advice_asked"
+            }
+          ],
+          "event": "player: ask(on=char:lao_geng)",
+          "text": "他想了很久，久到你以为他不打算答。「换了我，」他说，「我送出去。」他把手在裤子上擦了一下，「我十六岁那年丢过东西，丢在水里。那会儿我想的不是东西回不回来，是有没有人知道我丢了。我等了三天，没有人来问。」\n「送出去，至少有人来问一句。」"
+        },
+        {
+          "id": "ask_left_alone",
+          "label": "跟他说：梁上那样东西我没动",
+          "shown_when": {
+            "and": [
+              {
+                "knows": "weir_box_left",
+                "kind": "thing"
+              },
+              {
+                "not": {
+                  "fact": "geng_told_left"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "now": "geng_told_left"
+            },
+            {
+              "add": "trust",
+              "of": "char:lao_geng",
+              "by": 1
+            }
+          ],
+          "event": "player: tell(on=char:lao_geng)",
+          "text": "他点了下头，没有说好，也没有说不好。「动了也有人动。」他说，「你没动，是你的事；东西还在梁上，是它的事。这两件事我分开记。」\n他伸手把长竿从泥里提起来，钩子上带起一串水珠，「你下回打这儿过，我这儿还有一块干的木板。」"
+        },
+        {
+          "id": "ask_pulled",
+          "label": "跟他说：我试过拔它，没拔动",
+          "shown_when": {
+            "and": [
+              {
+                "fact": "weir_pulled_hard"
+              },
+              {
+                "not": {
+                  "fact": "geng_told_pulled"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "now": "geng_told_pulled"
+            },
+            {
+              "add": "trust",
+              "of": "char:lao_geng",
+              "by": 1
+            }
+          ],
+          "event": "player: tell(on=char:lao_geng)",
+          "text": "「拔不动吧。」他说得很轻，不是得意，「桩子打进泥里两尺，底下压着石头。我一个人打了一个秋天。」\n他把钩子放下来，「你要真想拆，得先把石头一块一块掏出来。掏石头不能急，水会推你。」他顿了顿，「我说这个不是拦你。我是说，一个人干不成。」"
+        },
+        {
+          "id": "ask_after_down",
+          "label": "问他往后打算怎么办",
+          "shown_when": {
+            "and": [
+              {
+                "knows": "geng_on_down",
+                "kind": "thing"
+              },
+              {
+                "not": {
+                  "fact": "geng_after_down_asked"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "now": "geng_after_down_asked"
+            },
+            {
+              "add": "trust",
+              "of": "char:lao_geng",
+              "by": 1
+            }
+          ],
+          "event": "player: ask(on=char:lao_geng)",
+          "text": "「不立了。」他把长竿横在膝上，两只手都搁上去，「十七年够了。河底那些石头我认了十七年，往后没人认它们了。」\n他往上游那边看了一眼，很快收回来，「我往北走。北边有个地方我年轻时候待过，不知道还在不在。」他站起来，拍了拍裤子，「不着急走。你哪天回来，我要还在这儿，就还在这儿。」"
+        },
+        {
+          "id": "ask_patrol",
+          "label": "跟他说：前两天有人下来问那只匣子",
+          "shown_when": {
+            "and": [
+              {
+                "fact": "weir_patrol_asked"
+              },
+              {
+                "not": {
+                  "fact": "geng_told_patrol"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "now": "geng_told_patrol"
+            }
+          ],
+          "event": "player: tell(on=char:lao_geng)",
+          "text": "他听完，把钩子上的水甩了甩。\n「问到你头上了。」\n「我在这儿坐了十七年，没人下来问过东西。」他抬眼看你，「东西在谁手上，问的人就会往谁那儿去。你要是拿的，你自己心里有数；你要是没拿，也别替拿的人挡。」\n他不再往下说。"
+        },
+        {
+          "id": "sit_again",
+          "label": "在他旁边再坐一会儿",
+          "shown_when": {
+            "fact": "geng_sat_with"
+          },
+          "text": "你又坐了一会儿。他这次先开的口，说的是别的事：「今年水浅，接上来的东西多半是轻的。重的东西沉在底下，冲不下来。」他停了停，「人也一样。」\n他没再往下说，你也没问。"
+        },
+        {
+          "id": "ask_geng_net_down",
+          "label": "跟他说：下游那棵枯树底下多了一副网",
+          "shown_when": {
+            "and": [
+              {
+                "fact": "se_heard_weir"
+              },
+              {
+                "not": {
+                  "fact": "geng_told_net_down"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "now": "geng_told_net_down"
+            },
+            {
+              "add": "trust",
+              "of": "char:lao_geng",
+              "by": 1
+            }
+          ],
+          "event": "player: tell(on=char:lao_geng)",
+          "text": "「挪下去了。」他把长竿从水里提起来一点，又放回去。\n「那边水急。树根底下是空的，网搁在那儿得压石头，压轻了跑，压重了连网带石头一起走。」他伸手在膝头上比了一下位置，「我跟他说过。他没听。」\n停了停，他又说：「不过来我这儿的，都不听。」他把钩子放回水里，「挪对了。那一段水现在通着，鱼要往下走。」"
+        },
+        {
+          "id": "ask_bottom",
+          "label": "问他：这道梁在这儿立了十七年，河底下的东西还取得回来吗",
+          "shown_when": {
+            "and": [
+              {
+                "knows": "geng_rule",
+                "kind": "thing"
+              },
+              {
+                "not": {
+                  "knows": "geng_on_bottom",
+                  "kind": "thing"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "learn": "geng_on_bottom",
+              "kind": "thing"
+            }
+          ],
+          "event": "player: ask(on=char:lao_geng)",
+          "text": "「梁一拆，水就退。」他拿竿头在河面上虚点了一下。\n停了很久，久到你以为他不往下说了。\n「十七年。」他说，「挂住的都是轻的。勺子、绳、头发。」他往水底下看一眼，「重的到不了这儿，半路就沉了。沉下去就不上来了。」\n他抬眼看你一下，又低下去，「你要拆，我不拦。」\n隔了两拍，「底下那些石头，我十七年没刮过。你拆了以后有空，把它们掏一掏。」"
+        },
+        {
+          "id": "ask_geng_saw_leave",
+          "label": "问他：刚才在南头，你是不是一直在看",
+          "shown_when": {
+            "and": [
+              {
+                "knows": "weir_box_left",
+                "kind": "thing"
+              },
+              {
+                "not": {
+                  "fact": "geng_saw_leave_asked"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "now": "geng_saw_leave_asked"
+            },
+            {
+              "add": "trust",
+              "of": "char:lao_geng",
+              "by": 1
+            }
+          ],
+          "event": "player: ask(on=char:lao_geng)",
+          "text": "「看。」他没绕弯子，「我看了一下午。」\n他把钩子提起来，钩尖上挂着一根水草，摘掉，又放回去。「东西搁在那儿，我天天看。有人来了，我也看——看他是伸手，还是收手。」\n他往水里吐了一口，「伸手的多。我看得多。」"
+        },
+        {
+          "id": "ask_geng_taken_honest",
+          "label": "告诉他：那东西我没打开过",
+          "shown_when": {
+            "and": [
+              {
+                "fact": "geng_told_taken"
+              },
+              {
+                "not": {
+                  "fact": "geng_taken_honest"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "now": "geng_taken_honest"
+            },
+            {
+              "add": "trust",
+              "of": "char:lao_geng",
+              "by": 2
+            }
+          ],
+          "event": "player: tell(on=char:lao_geng)",
+          "text": "他听完，没有立刻说话。\n「没打开。」他重复了一遍，像在验这四个字结实不结实。「你拿走的时候我没拦。我拦不住——那玩意儿搁在梁上，我就得替它操心，我操不起那个心。」\n他把竿子换了个手，「你没打开，这我信。你要是打开了，就不会回来跟我说这句了。」\n他往旁边挪了挪，那块空着的木板又露出来一点。"
+        },
+        {
+          "id": "ask_geng_misdirect",
+          "label": "问他：那天你跟他们说了什么",
+          "shown_when": {
+            "and": [
+              {
+                "or": [
+                  {
+                    "fact": "geng_misdirected"
+                  },
+                  {
+                    "fact": "weir_box_kept_safe"
+                  }
+                ]
+              },
+              {
+                "not": {
+                  "fact": "geng_told_misdirect"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "now": "geng_told_misdirect"
+            },
+            {
+              "add": "trust",
+              "of": "char:lao_geng",
+              "by": 1
+            }
+          ],
+          "event": "player: ask(on=char:lao_geng)",
+          "text": "「没说什么。」他把钩子从水里提起来，沥了沥，「他们问有没有人从这儿过去。我说有。往南。」\n他看了你一眼，「我没说是谁。我也没说没有。」\n「他们要是回头仔细问，我就得说第二句。」他把钩子放回去，「第二句我就不一定说得那么好听了。」"
+        },
+        {
+          "id": "ask_geng_box_lost",
+          "label": "问他：那天他们从这儿拿走了什么",
+          "shown_when": {
+            "and": [
+              {
+                "fact": "weir_box_lost"
+              },
+              {
+                "not": {
+                  "fact": "geng_told_box_lost"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "now": "geng_told_box_lost"
+            },
+            {
+              "learn": "geng_on_lost",
+              "kind": "thing"
+            }
+          ],
+          "event": "player: ask(on=char:lao_geng)",
+          "text": "「梁上那样东西。」他说得很平，「他们不搜，我也知道他们会来。搁在那儿，就是等着人来拿的。」\n你问他为什么不早说。\n「我说什么。」他把空桶往脚边挪了挪，「我说了，你就不拿了？我说了，你还会不会站在这儿问我这话？」\n他往河面看了一眼，「东西没了，梁还在。往南那一段水，我还得接着看。」"
+        },
+        {
+          "id": "ask_geng_searched",
+          "label": "问他：前两天是不是有人下来翻过东西",
+          "shown_when": {
+            "and": [
+              {
+                "fact": "weir_searched"
+              },
+              {
+                "not": {
+                  "fact": "weir_box_taken"
+                }
+              },
+              {
+                "not": {
+                  "fact": "weir_box_lost"
+                }
+              },
+              {
+                "not": {
+                  "fact": "geng_told_searched"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "now": "geng_told_searched"
+            }
+          ],
+          "event": "player: ask(on=char:lao_geng)",
+          "text": "「翻过。」他点头，「四个桩坑都看了，草里也翻了。翻得挺仔细。」\n他停了停，「他们没问我，我也没开口。他们走了，梁上那样东西还在。」\n他把竿子换了个手，「你这个不问，我也不提。提它做什么。」"
+        },
+        {
+          "id": "ask_geng_bottom_worn",
+          "label": "问他：桶底那块磨亮的地方是怎么来的",
+          "shown_when": {
+            "and": [
+              {
+                "fact": "geng_bucket_seen"
+              },
+              {
+                "not": {
+                  "fact": "geng_bucket_asked"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "now": "geng_bucket_asked"
+            },
+            {
+              "learn": "geng_bucket",
+              "kind": "thing"
+            },
+            {
+              "add": "trust",
+              "of": "char:lao_geng",
+              "by": 1
+            }
+          ],
+          "event": "player: ask(on=char:lao_geng)",
+          "text": "他伸手，把桶接过去，翻过来看了看底。\n「接上来的东西，先搁桶里。」他说，「搁的时候手一松，东西落下去，都落在这个点上。十七年，就磨出这么一块。」\n他用拇指在那块上按了按，像在按一个旧伤口，「轻的落下去是这么响，重的落下去是另一个响。我听响动就知道是轻的还是重的，不用看。」\n他把桶放回去，「这块地方，是这么来的。」"
+        },
+        {
+          "id": "ask_geng_after_regent",
+          "label": "跟他说：城里换了人坐那张椅子",
+          "shown_when": {
+            "and": [
+              {
+                "fact": "regent_sealed"
+              },
+              {
+                "not": {
+                  "fact": "geng_told_regent"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "now": "geng_told_regent"
+            }
+          ],
+          "event": "player: tell(on=char:lao_geng)",
+          "text": "他听完，把竿子横过来搁在膝上。\n「换了谁都一样。」他说，「上头的人换一茬，我这儿的水还是这么流。当差的给钱叫我别往上游去，那是上一个当差的。这一个还没来。」\n他想了想，「来也好。他要是问起这道梁，我就说我不知道是谁的。本来就不知道。」"
+        },
+        {
+          "id": "ask_box_after_taken",
+          "label": "问他：梁上那个位置现在空着",
+          "shown_when": {
+            "and": [
+              {
+                "fact": "weir_box_taken"
+              },
+              {
+                "not": {
+                  "fact": "geng_box_after_asked"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "now": "geng_box_after_asked"
+            }
+          ],
+          "event": "player: ask(on=char:lao_geng)",
+          "text": "他往梁架那边看了一眼，很快就收回来。\\n「空了。」他说，「空了也好。它在那儿的时候，我夜里要看两回。」\\n他没有问你打算拿它做什么。"
+        }
+      ]
+    },
+    {
+      "id": "menu:weir",
+      "file": "content/parts/a15-weir.json",
+      "owner": "a15",
+      "block": "branch:weir",
+      "options": [
+        {
+          "id": "look_weir",
+          "label": "看河上这道鱼梁",
+          "shown_when": {
+            "not": {
+              "knows": "appearance:item:weir",
+              "kind": "thing"
+            }
+          },
+          "changes": [
+            {
+              "now": "weir_seen"
+            },
+            {
+              "learn": "appearance:item:weir",
+              "kind": "thing"
+            }
+          ],
+          "text": "一道鱼梁横在南头这条小河汊上：两排竹桩打进河底，桩与桩之间用篾条编成一面斜着的帘子，帘子朝着上游，河水从缝里过去，从上游带下来的东西就卡在缝上。桩顶上压着一圈石头，石头被水磨得圆，压得很实在。这道东西不是一天两天立的——水里那一截桩子颜色发黑，外面那一截还是青的。"
+        },
+        {
+          "id": "count_drift",
+          "label": "看梁上卡住了什么",
+          "shown_when": {
+            "and": [
+              {
+                "fact": "weir_seen"
+              },
+              {
+                "not": {
+                  "knows": "weir_drift",
+                  "kind": "thing"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "learn": "weir_drift",
+              "kind": "thing"
+            }
+          ],
+          "text": "卡在缝里的东西挣得很紧：一把断了柄的勺子，一段搓散了的麻绳，半只鞋，还有几根缠在篾条上的长头发。水一冲，它们就散一下，松了又缠回去。\n这些东西都不是这条河岸上的人丢的——这附近没有人穿那种鞋。"
+        },
+        {
+          "id": "look_box",
+          "label": "看搁在梁架上那只方匣",
+          "shown_when": {
+            "and": [
+              {
+                "fact": "weir_seen"
+              },
+              {
+                "not": {
+                  "knows": "weir_box_seen",
+                  "kind": "thing"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "learn": "weir_box_seen",
+              "kind": "thing"
+            }
+          ],
+          "text": "两根最高的桩子之间，横搁着一只方的漆匣。匣子一尺来长，漆面裂了细纹，四个角包着铜。匣底是干的，只有搁着的那一处湿了；封条还贴在缝上，纸已经发脆，纸上一个印，印色发暗，认不出刻的是什么。\n匣子摆得正，四个角跟两根桩子对得很齐。"
+        },
+        {
+          "id": "take_box",
+          "label": "把那只匣子取下来带走",
+          "shown_when": {
+            "and": [
+              {
+                "knows": "weir_box_seen",
+                "kind": "thing"
+              },
+              {
+                "not": {
+                  "fact": "weir_box_taken"
+                }
+              },
+              {
+                "not": {
+                  "fact": "weir_box_reported"
+                }
+              },
+              {
+                "not": {
+                  "fact": "weir_broken"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "now": "weir_box_taken"
+            },
+            {
+              "give": "item:sealed_box",
+              "to": "player"
+            },
+            {
+              "learn": "item:sealed_box",
+              "kind": "name"
+            },
+            {
+              "add": "trust",
+              "of": "char:lao_geng",
+              "by": -1
+            }
+          ],
+          "event": "player: take(thing=item:sealed_box)",
+          "text": "你伸手，匣子比看上去重，铜角凉。取下来的时候梁架轻轻弹了一下，卡在缝里的那半只鞋往下沉了半寸，又卡住了。\n匣子抱在怀里，封条没有破，摇一摇，里头有东西挪动的闷响，很轻。你回头看旧营那边——他坐在原处，没有起来，也没有喊，只是把钩子从水里提起来了。他让你拿走，但你拿走的东西他知道。",
+          "block": "branch:weir"
+        },
+        {
+          "id": "leave_box",
+          "label": "把手收回来，什么都不动",
+          "shown_when": {
+            "and": [
+              {
+                "knows": "weir_box_seen",
+                "kind": "thing"
+              },
+              {
+                "not": {
+                  "fact": "weir_box_taken"
+                }
+              },
+              {
+                "not": {
+                  "fact": "weir_box_reported"
+                }
+              },
+              {
+                "not": {
+                  "fact": "weir_broken"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "learn": "weir_box_left",
+              "kind": "thing"
+            },
+            {
+              "add": "trust",
+              "of": "char:lao_geng",
+              "by": 1
+            }
+          ],
+          "text": "你把手收回来。匣子还在两根桩子之间摆得正正的，漆面上那几道细纹里积着水光。\n你没碰它，也没走开，就在梁边站了一会儿。风从上游下来，篾条轻轻地响。\n（旧营那边，有人一直看着这边。）"
+        },
+        {
+          "id": "break_weir",
+          "label": "一根一根把桩子拔起来",
+          "shown_when": {
+            "and": [
+              {
+                "fact": "weir_seen"
+              },
+              {
+                "not": {
+                  "fact": "weir_broken"
+                }
+              },
+              {
+                "not": {
+                  "fact": "weir_box_reported"
+                }
+              },
+              {
+                "not": {
+                  "fact": "weir_box_taken"
+                }
+              }
+            ]
+          },
+          "check": {
+            "attribute": "strength",
+            "difficulty": 8
+          },
+          "outcomes": {
+            "success": {
+              "label": "桩子一根根起来了，水从缺口里一下子放开",
+              "changes": [
+                {
+                  "now": "weir_broken"
+                },
+                {
+                  "now": "weir_water_down"
+                },
+                {
+                  "add": "trust",
+                  "of": "char:lao_geng",
+                  "by": -1
+                }
+              ]
+            },
+            "partial": {
+              "label": "拔起了大半，最靠中间那两根拔不动",
+              "changes": [
+                {
+                  "now": "weir_broken"
+                },
+                {
+                  "now": "weir_water_down"
+                },
+                {
+                  "add": "health",
+                  "of": "player",
+                  "by": -1
+                },
+                {
+                  "add": "trust",
+                  "of": "char:lao_geng",
+                  "by": -1
+                }
+              ]
+            },
+            "failure": {
+              "label": "桩子在泥里纹丝不动，篾条反倒勒进了手里",
+              "changes": [
+                {
+                  "add": "health",
+                  "of": "player",
+                  "by": -2
+                },
+                {
+                  "now": "weir_pulled_hard"
+                }
+              ]
+            }
+          },
+          "event": "player: break(thing=item:weir)",
+          "block": "branch:weir"
+        },
+        {
+          "id": "look_weir_broken",
+          "label": "看拆开以后的这一段河",
+          "shown_when": {
+            "and": [
+              {
+                "fact": "weir_broken"
+              },
+              {
+                "not": {
+                  "knows": "weir_after_down",
+                  "kind": "thing"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "learn": "weir_after_down",
+              "kind": "thing"
+            }
+          ],
+          "text": "桩子都起来了，篾条卷成一团搁在岸上。水从原来的河道里一下子放开，往下退了小半尺，露出河底：一层黑泥，泥里嵌着石头，还有一些东西——几只破碗、一段锈成一节一节的链条、一枚压得很深的铜板，边上青苔长得厚。\n这些东西在这里躺了不知道多少年。上游下来的水还是会来，只是不再在什么地方停下了。"
+        },
+        {
+          "id": "look_weir_after_report",
+          "label": "看被人拔过的鱼梁",
+          "shown_when": {
+            "and": [
+              {
+                "fact": "weir_box_reported"
+              },
+              {
+                "not": {
+                  "knows": "weir_after_report",
+                  "kind": "thing"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "learn": "weir_after_report",
+              "kind": "thing"
+            }
+          ],
+          "text": "靠北的三根桩子没有了。剩下的桩子还在，篾条垂下来一段，在水里一沉一浮。桩坑掏得干干净净，石头塞回去了，塞得很仔细——这不是水干的，水不会把石头塞回坑里。\n梁架上那个位置空了。"
+        },
+        {
+          "id": "wait_at_weir",
+          "label": "在鱼梁边站着，听水",
+          "shown_when": {
+            "fact": "weir_seen"
+          },
+          "text": "水从篾条的缝里过去，声音碎，不像河心那么整。上游那边什么都看不见，只有水一直在来。它一直都在来——这件事从来没有停过。"
+        },
+        {
+          "id": "look_bottom",
+          "label": "蹲下去看露出来的河底",
+          "shown_when": {
+            "and": [
+              {
+                "fact": "weir_water_down"
+              },
+              {
+                "not": {
+                  "knows": "weir_bottom_seen",
+                  "kind": "thing"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "learn": "weir_bottom_seen",
+              "kind": "thing"
+            }
+          ],
+          "text": "你蹲下去看。河底那层黑泥里嵌着的东西比上面看见的多：一只完整的碗，碗口朝下扣着；一段锈成一节一节的链条；还有一枚铜板，边上青苔长得厚，拿手一抹，底下还是亮的。\n这些都不是今年掉下去的。十七年里，水把东西一件件带到这里，一件件压进泥里。现在水不在这儿停了，往后新下来的东西会一路过去。"
+        },
+        {
+          "id": "wait_at_weir_after",
+          "label": "在拆空的这一段河边站一会儿",
+          "shown_when": {
+            "fact": "weir_drift_stopped_seen"
+          },
+          "text": "水从这里过，什么都不留。你听着声音，比有梁的时候整——那时是一段一段的，被篾条切成许多小口子；现在是一整片。\n上游一直在来。这件事从来没有停过，只是从前有人在这儿伸手接住，现在没有人接了。"
+        },
+        {
+          "id": "look_net_down",
+          "label": "看下游那棵枯树边上的网",
+          "shown_when": {
+            "and": [
+              {
+                "fact": "se_heard_weir"
+              },
+              {
+                "not": {
+                  "knows": "weir_net_down_seen",
+                  "kind": "thing"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "learn": "weir_net_down_seen",
+              "kind": "thing"
+            }
+          ],
+          "text": "下游那棵枯树底下的水里多了两副桩——新的，桩头还白着，绳子是刚绞过的。网斜着挂进水里，网脚压了一块石头，正卡在树根分叉的地方，果然像有人说的那样会挂。\n网的主人不在。桩边踩平的泥上有一双赤脚的印子，一深一浅。"
+        },
+        {
+          "id": "take_from_mud",
+          "label": "蹲下去，把泥里那些东西抠出来",
+          "shown_when": {
+            "and": [
+              {
+                "fact": "weir_broken"
+              },
+              {
+                "not": {
+                  "fact": "weir_mud_taken"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "now": "weir_mud_taken"
+            },
+            {
+              "add": "coins",
+              "of": "player",
+              "by": 3
+            },
+            {
+              "give": "item:mud_chain",
+              "to": "player"
+            },
+            {
+              "learn": "item:mud_chain",
+              "kind": "name"
+            }
+          ],
+          "event": "player: take(thing=item:mud_chain)",
+          "text": "你先抠出那枚铜板，又挖出两枚挤在一只破碗底下的，锈在一起，掰开还是好的。链条太重，拽出来一截就断了；断口里头还是亮的。\n那只碗你没有动——碗口朝下扣着，边上压着一层更黑的泥。"
+        },
+        {
+          "id": "break_weir_known",
+          "label": "一根一根把桩子拔起来——底下压着的东西就露出来了",
+          "shown_when": {
+            "and": [
+              {
+                "knows": "geng_on_bottom",
+                "kind": "thing"
+              },
+              {
+                "not": {
+                  "fact": "weir_broken"
+                }
+              },
+              {
+                "not": {
+                  "fact": "weir_box_reported"
+                }
+              },
+              {
+                "not": {
+                  "fact": "weir_box_taken"
+                }
+              }
+            ]
+          },
+          "check": {
+            "attribute": "strength",
+            "difficulty": 8
+          },
+          "outcomes": {
+            "success": {
+              "label": "桩子一根根起来了，水从缺口里一下子放开",
+              "changes": [
+                {
+                  "now": "weir_broken"
+                },
+                {
+                  "now": "weir_water_down"
+                },
+                {
+                  "add": "trust",
+                  "of": "char:lao_geng",
+                  "by": -1
+                }
+              ]
+            },
+            "partial": {
+              "label": "拔起了大半，最靠中间那两根拔不动",
+              "changes": [
+                {
+                  "now": "weir_broken"
+                },
+                {
+                  "now": "weir_water_down"
+                },
+                {
+                  "add": "health",
+                  "of": "player",
+                  "by": -1
+                },
+                {
+                  "add": "trust",
+                  "of": "char:lao_geng",
+                  "by": -1
+                }
+              ]
+            },
+            "failure": {
+              "label": "桩子在泥里纹丝不动，篾条反倒勒进了手里",
+              "changes": [
+                {
+                  "add": "health",
+                  "of": "player",
+                  "by": -2
+                },
+                {
+                  "now": "weir_pulled_hard"
+                }
+              ]
+            }
+          },
+          "event": "player: break(thing=item:weir)"
+        },
+        {
+          "id": "look_weir_after_rain",
+          "label": "雨停以后，再看这道鱼梁",
+          "shown_when": {
+            "and": [
+              {
+                "fact": "rain_stopped"
+              },
+              {
+                "not": {
+                  "fact": "weir_rain_seen"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "now": "weir_rain_seen"
+            }
+          ],
+          "text": "雨不下了。这一段的河窄了一圈，水线退下去，露出桩子上从来没见过的下半截——黑得发亮，缝里嵌着细沙。\n篾条上的水珠不往下掉了，就那么挂着。上游下来的水还是那么来，只是很细，像有人在很远的地方倒水。\n梁还在。它拦得住的东西，比从前少了。"
+        }
+      ]
+    },
+    {
+      "id": "menu:lao_geng_after",
+      "file": "content/parts/a15-weir.json",
+      "owner": "a15",
+      "block": "char:lao_geng",
+      "options": [
+        {
+          "id": "look_geng_after",
+          "label": "看他在南头做什么",
+          "shown_when": {
+            "not": {
+              "fact": "geng_after_seen"
+            }
+          },
+          "changes": [
+            {
+              "now": "geng_after_seen"
+            }
+          ],
+          "text": "他坐在靠水那一头的石头上，长竿插在旁边的泥里，桶不在脚边了。\\n他没有看梁，看的是梁后面那一段水。你走近他也照着水看，过了一会儿才说：「坐下吧。这一截我还没看完。」"
+        },
+        {
+          "id": "ask_geng_after_what",
+          "label": "问他：送出去的是什么呢",
+          "shown_when": {
+            "not": {
+              "fact": "geng_after_what"
+            }
+          },
+          "changes": [
+            {
+              "now": "geng_after_what"
+            }
+          ],
+          "event": "player: ask(on=char:lao_geng_after)",
+          "text": "「我不知道。」他说得很直接，「我不认字，封条上的印我也看不出是什么。我只知道它没进水。」\\n他往上游那边偏了偏头，「来收的人问了我一句：这梁立了几年。我说十七年。他就把这个收下了。」\\n「问年限的，是把它当个东西。不问的，才是来取东西的。」"
+        },
+        {
+          "id": "sit_geng_after",
+          "label": "在他旁边坐下，一起看水",
+          "text": "你坐下。他没有说话，也没有赶你。\\n水从上游下来，从这个空了的缺口过去，一直在过去。\\n过了很久，他说：「我还来。梁不在了，水还在这儿。」"
+        }
+      ]
+    }
+  ],
+  "events": [
+    {
+      "id": "a15_patrol_asks",
+      "character": "player",
+      "at": 64,
+      "block": "branch:weir",
+      "if": {
+        "and": [
+          {
+            "fact": "weir_box_taken"
+          },
+          {
+            "not": {
+              "fact": "weir_patrol_asked"
+            }
+          }
+        ]
+      },
+      "text_at": "loc:riverbank_camp",
+      "then": [
+        {
+          "now": "weir_patrol_asked"
+        }
+      ],
+      "text": "两个生人顺着河岸下来，走得不快，边走边看地上的桩坑。他们没穿官服，腰上都挂着一个布包。走到旧营这边，其中一个蹲下来，用手抠了抠火堆边上的土，抬头问：「梁架上有过一个方的匣子。这几天，有没有人从这儿拿走什么？」"
+    },
+    {
+      "id": "a15_weir_drift_stops",
+      "character": "player",
+      "at": 72,
+      "block": "branch:weir",
+      "if": {
+        "and": [
+          {
+            "fact": "weir_broken"
+          },
+          {
+            "not": {
+              "fact": "weir_drift_stopped_seen"
+            }
+          }
+        ]
+      },
+      "text_at": "loc:riverbank_south",
+      "then": [
+        {
+          "now": "weir_drift_stopped_seen"
+        }
+      ],
+      "text": "水退下去以后，这一段河再没有东西停下来。上游下来的水还是那么来，只是不再在什么地方卡住了——东西一路过去，看不见了。"
+    },
+    {
+      "id": "a15_geng_walks_to_weir",
+      "character": "char:lao_geng",
+      "at": 24,
+      "every": 48,
+      "block": "char:lao_geng",
+      "if": {
+        "and": [
+          {
+            "not": {
+              "fact": "weir_broken"
+            }
+          },
+          {
+            "not": {
+              "fact": "weir_box_reported"
+            }
+          },
+          {
+            "present": "char:lao_geng",
+            "at": "loc:riverbank_camp"
+          }
+        ]
+      },
+      "then": [
+        {
+          "move": "char:lao_geng",
+          "to": "loc:riverbank_south"
+        }
+      ],
+      "text_at": "loc:riverbank_south",
+      "text": "老耿顺着河岸走下来了，长竿横在肩上，木桶拎在另一只手里。他先看梁，再看梁后面那一段水，看了很久，才把桶放下。"
+    },
+    {
+      "id": "a15_geng_walks_back",
+      "character": "char:lao_geng",
+      "at": 32,
+      "every": 48,
+      "block": "char:lao_geng",
+      "if": {
+        "and": [
+          {
+            "present": "char:lao_geng",
+            "at": "loc:riverbank_south"
+          },
+          {
+            "not": {
+              "fact": "weir_broken"
+            }
+          }
+        ]
+      },
+      "then": [
+        {
+          "move": "char:lao_geng",
+          "to": "loc:riverbank_camp"
+        }
+      ],
+      "text_at": "loc:riverbank_camp",
+      "text": "老耿从河岸那边走回来了，桶里还是空的。他在那块石头上坐下，把长竿搁在膝头，像刚才没有走开过。"
+    },
+    {
+      "id": "a15_patrol_searches",
+      "character": "player",
+      "at": 88,
+      "block": "branch:weir",
+      "if": {
+        "and": [
+          {
+            "fact": "weir_patrol_asked"
+          },
+          {
+            "not": {
+              "fact": "weir_searched"
+            }
+          }
+        ]
+      },
+      "text_at": "loc:riverbank_camp",
+      "then": [
+        {
+          "now": "weir_searched"
+        },
+        {
+          "now": "weir_second_visit"
+        }
+      ],
+      "text": "那两个生人又下来了。这次多了个人，牵着马，马背上空着。他们没问话，从旧营这头走到那头，把四个桩坑挨个看了一遍，草里也翻。\n走到老人跟前时，那个牵马的停下来，等了一会儿。老人没有抬头。",
+      "every": 2
+    },
+    {
+      "id": "a15_strangers_find_box",
+      "character": "player",
+      "at": 92,
+      "block": "branch:weir",
+      "if": {
+        "and": [
+          {
+            "fact": "weir_searched"
+          },
+          {
+            "not": {
+              "fact": "geng_misdirected"
+            }
+          },
+          {
+            "not": {
+              "fact": "weir_box_kept_safe"
+            }
+          },
+          {
+            "not": {
+              "fact": "weir_box_lost"
+            }
+          },
+          {
+            "has": "item:sealed_box",
+            "of": "player"
+          }
+        ]
+      },
+      "then": [
+        {
+          "give": "item:sealed_box",
+          "to": null
+        },
+        {
+          "now": "weir_box_lost"
+        }
+      ],
+      "text_at": "loc:riverbank_camp",
+      "text": "牵马的那个走到你跟前，没有问，只是把手伸出来，掌心朝上，等着。\n你怀里的东西已经不在了。你回头，老人还坐在原处，看着河。他一句话都没说——你也没跟他说过那是你拿的。",
+      "every": 4
+    }
+  ],
+  "blocks": [
+    {
+      "id": "branch:weir",
+      "kind": "branch",
+      "owner": "a15",
+      "title": "鱼梁上那只没进水的匣子",
+      "closures": [
+        {
+          "id": "sealed_box_taken",
+          "fact": "weir_box_taken"
+        },
+        {
+          "id": "sealed_box_reported",
+          "fact": "weir_box_reported"
+        },
+        {
+          "id": "weir_broken",
+          "fact": "weir_broken"
+        }
+      ]
+    },
+    {
+      "id": "char:lao_geng",
+      "kind": "character",
+      "owner": "a15",
+      "title": "老耿：只接东西不接人"
+    }
+  ],
+  "rules": [
+    {
+      "id": "a15_geng_first_word",
+      "who": "char:lao_geng",
+      "block": "char:lao_geng",
+      "when": {
+        "tick": true
+      },
+      "if": [
+        {
+          "present": "char:lao_geng",
+          "at": "loc:riverbank_camp"
+        },
+        {
+          "not": {
+            "fact": "geng_said_first"
+          }
+        }
+      ],
+      "then": [
+        {
+          "say": "{tell: is(char:lao_geng, role:killer_of_drift)}",
+          "to": "player",
+          "text": "「站远点。」他头也不抬，钩子还在水里，「这儿是梁头，脚下的泥是空的。」过了两拍他才抬眼看你，「你不是这村里的。」",
+          "changes": [
+            {
+              "now": "geng_said_first"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "a15_geng_says_at_weir",
+      "who": "char:lao_geng",
+      "block": "char:lao_geng",
+      "when": {
+        "tick": true
+      },
+      "if": [
+        {
+          "present": "char:lao_geng",
+          "at": "loc:riverbank_south"
+        },
+        {
+          "fact": "geng_said_first"
+        },
+        {
+          "not": {
+            "fact": "geng_said_at_weir"
+          }
+        }
+      ],
+      "then": [
+        {
+          "say": "{tell: at(char:lao_geng, loc:riverbank_south)}",
+          "to": "player",
+          "text": "「你也下来了。」他把桶放在脚边，没坐下，「水今天慢。慢的时候才接得住东西。」他往梁架那边抬了抬下巴，「上头搁着一样，你不用问，我也不用答。」",
+          "changes": [
+            {
+              "now": "geng_said_at_weir"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "a15_geng_misdirects",
+      "who": "char:lao_geng",
+      "block": "char:lao_geng",
+      "when": {
+        "tick": true
+      },
+      "if": [
+        {
+          "fact": "weir_searched"
+        },
+        {
+          "compare": "trust",
+          "of": "char:lao_geng",
+          "op": ">=",
+          "to": 1
+        },
+        {
+          "not": {
+            "fact": "geng_misdirected"
+          }
+        }
+      ],
+      "then": [
+        {
+          "say": "{tell: not at(item:sealed_box, loc:riverbank_camp)}",
+          "to": "player",
+          "text": "「往南去了。」他忽然开口，头还是没抬，竿子往南头那边偏了一下，「前天夜里，有个人打这儿过去，背上鼓鼓的。往南。」\n牵马的那个看了他一会儿，把马头拨向南边。走出十几步，老人又说了一句，声音不大：「雨天路滑，别赶快。」\n他们走了。老人这才看你一眼，很短。",
+          "changes": [
+            {
+              "now": "geng_misdirected"
+            },
+            {
+              "now": "weir_box_kept_safe"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

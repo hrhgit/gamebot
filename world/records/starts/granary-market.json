@@ -1,0 +1,70 @@
+{
+  "name": "银冠城·市集（空仓：肉铺与箍桶铺）",
+  "why": "入口型：总管三年画押「满」的三处对不上里，肉铺的送货条子和箍桶铺的空桶都在这一区；停在这里，可从西门去外庭问总管，也可去大教堂对年志。三处收场都不在这一屏。",
+  "author": "a10",
+  "seed": 1,
+  "actions": [
+    {
+      "choice": "go:loc:liudu_ferry"
+    },
+    {
+      "choice": "open:char:grimm"
+    },
+    {
+      "choice": "coin"
+    },
+    {
+      "choice": "talk"
+    },
+    {
+      "choice": "ask_price"
+    },
+    {
+      "choice": "back"
+    },
+    {
+      "choice": "back"
+    },
+    {
+      "choice": "go:loc:liudu_forge"
+    },
+    {
+      "choice": "open:char:alma"
+    },
+    {
+      "choice": "pull_bellows",
+      "actualOutcome": "partial"
+    },
+    {
+      "choice": "back"
+    },
+    {
+      "choice": "go:loc:liudu_ferry"
+    },
+    {
+      "choice": "open:char:grimm"
+    },
+    {
+      "choice": "hoop"
+    },
+    {
+      "choice": "cross"
+    },
+    {
+      "choice": "go:loc:road_north"
+    },
+    {
+      "choice": "go:loc:caravan_camp"
+    },
+    {
+      "choice": "go:loc:stone_bridge"
+    },
+    {
+      "choice": "go:loc:silver_gate"
+    },
+    {
+      "choice": "go:loc:market_west"
+    }
+  ],
+  "expect": "玩家站在银冠城市集西头，肉铺和箍桶铺都在这一区，西门也在一步之外；三处收场都尚未成立。"
+}

@@ -1,0 +1,1487 @@
+{
+  "owner": "a5",
+  "places": [
+    {
+      "id": "loc:west_road",
+      "name": "西关·驿道",
+      "area": "西关外",
+      "menu": "menu:west_road",
+      "block": "loc:west_road"
+    },
+    {
+      "id": "loc:milestone",
+      "name": "西关·界碑",
+      "area": "西关外",
+      "menu": "menu:milestone",
+      "block": "loc:milestone",
+      "openLabel": "看看碑边这一片"
+    },
+    {
+      "id": "loc:post_stop",
+      "name": "西关·驿铺",
+      "area": "西关外",
+      "menu": "menu:post_stop",
+      "block": "loc:post_stop",
+      "recovery": {
+        "text": "你醒在驿铺的长凳上，身上盖着一件有墨味的旧褂子。聂五坐在桌子那头写字，没抬头：「醒了就喝口水。这儿没有马，也没有大夫。」",
+        "local": true
+      }
+    }
+  ],
+  "ways": [
+    {
+      "from": "loc:west_road",
+      "to": "loc:silver_gate",
+      "dir": "east",
+      "how": "walk",
+      "length": 1,
+      "label": "沿驿道回银冠城西门",
+      "text": "你顺着车辙往回走。草上的水蹭在腿上，走到城门底下的时候，裤脚已经湿透了。门洞里排队的人还在，守门的兵还在一个一个地捏包袱。"
+    },
+    {
+      "from": "loc:silver_gate",
+      "to": "loc:west_road",
+      "dir": "west",
+      "how": "walk",
+      "length": 1,
+      "label": "出西关，往西边那条驿道去",
+      "shown_when": {
+        "and": [
+          {
+            "fact": "rain_stopped"
+          },
+          {
+            "fact": "sang_took_cart"
+          }
+        ]
+      },
+      "text": "门洞里那扇半开的门在你背后合上了。往西的土路两边，草几夜之间立了起来，路面上的水退下去，露出一层被踩实的白土。路边那块泥地上压着一道很深的车辙，通到一处停下又起来的地方。再往前，空地边上立着那块半人高的石头。天没有下雨。"
+    },
+    {
+      "from": "loc:silver_gate",
+      "to": "loc:west_road",
+      "dir": "west",
+      "how": "walk",
+      "length": 1,
+      "label": "出西关，往西边那条驿道去",
+      "shown_when": {
+        "and": [
+          {
+            "fact": "rain_stopped"
+          },
+          {
+            "not": {
+              "fact": "sang_took_cart"
+            }
+          }
+        ]
+      },
+      "text": "门洞里那扇半开的门在你背后合上了。往西的土路两边，草几夜之间立了起来，路面上的水退下去，露出一层被踩实的白土。路边停着一辆板车。再往前，空地边上立着那块半人高的石头。天没有下雨。"
+    },
+    {
+      "from": "loc:silver_gate",
+      "to": "loc:west_road",
+      "dir": "west",
+      "how": "walk",
+      "length": 1,
+      "label": "出西关，往西边那条驿道去",
+      "shown_when": {
+        "and": [
+          {
+            "not": {
+              "fact": "rain_stopped"
+            }
+          },
+          {
+            "fact": "sang_took_cart"
+          }
+        ]
+      },
+      "text": "门洞里那扇半开的门在你背后合上了。往西的土路两边，草长到腰那么高，草叶上挂着水。路边原先停板车的地方只剩一个轮子压出来的坑，坑里有水。再往前，空地边上立着那块半人高的石头。雨落在草上没有声音。"
+    },
+    {
+      "from": "loc:silver_gate",
+      "to": "loc:west_road",
+      "dir": "west",
+      "how": "walk",
+      "length": 1,
+      "label": "出西关，往西边那条驿道去",
+      "shown_when": {
+        "and": [
+          {
+            "not": {
+              "fact": "rain_stopped"
+            }
+          },
+          {
+            "not": {
+              "fact": "sang_took_cart"
+            }
+          },
+          {
+            "fact": "took_shuttle"
+          }
+        ]
+      },
+      "text": "门洞里那扇半开的门在你背后合上了。往西的土路两边，草长到腰那么高，草叶上挂着水。路边停着一辆板车，车斗空着，织机的架子还在，没有人守在旁边。再往前，空地边上立着那块半人高的石头。雨落在草上没有声音。"
+    },
+    {
+      "from": "loc:silver_gate",
+      "to": "loc:west_road",
+      "dir": "west",
+      "how": "walk",
+      "length": 1,
+      "label": "出西关，往西边那条驿道去",
+      "shown_when": {
+        "and": [
+          {
+            "not": {
+              "fact": "rain_stopped"
+            }
+          },
+          {
+            "not": {
+              "fact": "sang_took_cart"
+            }
+          },
+          {
+            "not": {
+              "fact": "took_shuttle"
+            }
+          },
+          {
+            "or": [
+              {
+                "fact": "sang_across"
+              },
+              {
+                "fact": "sang_stopped"
+              }
+            ]
+          }
+        ]
+      },
+      "text": "门洞里那扇半开的门在你背后合上了。往西的土路两边，草长到腰那么高，草叶上挂着水。路边停着一辆板车，没有人守在旁边，车斗里的东西捆得很紧。再往前，空地边上立着那块半人高的石头。雨落在草上没有声音。"
+    },
+    {
+      "from": "loc:silver_gate",
+      "to": "loc:west_road",
+      "dir": "west",
+      "how": "walk",
+      "length": 1,
+      "label": "出西关，往西边那条驿道去",
+      "shown_when": {
+        "and": [
+          {
+            "not": {
+              "fact": "rain_stopped"
+            }
+          },
+          {
+            "not": {
+              "fact": "sang_took_cart"
+            }
+          },
+          {
+            "not": {
+              "fact": "took_shuttle"
+            }
+          },
+          {
+            "not": {
+              "fact": "sang_across"
+            }
+          },
+          {
+            "not": {
+              "fact": "sang_stopped"
+            }
+          },
+          {
+            "fact": "cart_fixed"
+          }
+        ]
+      },
+      "text": "门洞里那扇半开的门在你背后合上了。往西的土路两边，草长到腰那么高，草叶上挂着水。路边停着那辆板车，轮子已经回到轴上，车辕拿石头垫着；一个女人站在车边，正在把绳头往车帮上缠。再往前，空地边上立着那块半人高的石头。雨落在草上没有声音。"
+    },
+    {
+      "from": "loc:silver_gate",
+      "to": "loc:west_road",
+      "dir": "west",
+      "how": "walk",
+      "length": 1,
+      "label": "出西关，往西边那条驿道去",
+      "shown_when": {
+        "and": [
+          {
+            "not": {
+              "fact": "rain_stopped"
+            }
+          },
+          {
+            "not": {
+              "fact": "sang_took_cart"
+            }
+          },
+          {
+            "not": {
+              "fact": "took_shuttle"
+            }
+          },
+          {
+            "not": {
+              "fact": "sang_across"
+            }
+          },
+          {
+            "not": {
+              "fact": "sang_stopped"
+            }
+          },
+          {
+            "not": {
+              "fact": "cart_fixed"
+            }
+          }
+        ]
+      },
+      "text": "门洞里那扇半开的门在你背后合上了。这个王国往西不宽：从城门到界碑，走一顿饭的工夫，再往西就是别人的地。土路两边，草长到腰那么高，草叶上挂着水，走过去整条裤腿都湿了。路面上有两道很深的车辙，辙里积着水，水上浮着一层灰。前面不远，路边停着一辆板车，一个女人的半个身子探在车底下。再往前，空地边上立着一块半人高的石头。雨不大，落在草上没有声音。"
+    }
+  ],
+  "entities": [
+    {
+      "id": "char:a_sang",
+      "name": "阿桑",
+      "at": "loc:west_road",
+      "menu": "menu:a_sang",
+      "block": "char:a_sang",
+      "shown_when": {
+        "not": {
+          "fact": "sang_across"
+        }
+      },
+      "openLabel": "跟阿桑说话"
+    },
+    {
+      "id": "item:cart",
+      "name": "板车",
+      "at": "loc:west_road",
+      "menu": "menu:west_cart",
+      "block": "char:a_sang",
+      "shown_when": {
+        "not": {
+          "fact": "sang_took_cart"
+        }
+      },
+      "openLabel": "看看那辆板车",
+      "goLabel": "走到路边那辆板车跟前"
+    },
+    {
+      "id": "char:nie_wu",
+      "name": "驿丞聂五",
+      "at": "loc:post_stop",
+      "menu": "menu:nie_wu",
+      "block": "char:nie_wu",
+      "goLabel": "去驿铺找驿丞聂五",
+      "openLabel": "跟驿丞聂五说话"
+    },
+    {
+      "id": "item:ledger",
+      "name": "过所簿",
+      "at": "loc:post_stop",
+      "menu": "menu:ledger",
+      "block": "char:nie_wu",
+      "goLabel": "走到摊开的过所簿跟前",
+      "openLabel": "翻看过所簿"
+    },
+    {
+      "id": "item:old_pin",
+      "name": "旧销子",
+      "at": "loc:post_stop",
+      "menu": "menu:pin",
+      "block": "char:a_sang",
+      "shown_when": {
+        "not": {
+          "fact": "pin_taken"
+        }
+      },
+      "goLabel": "走到梁下那根旧销子跟前",
+      "openLabel": "看看那根旧销子"
+    },
+    {
+      "id": "char:lao_jiao",
+      "name": "收旧货的老焦",
+      "at": "loc:milestone",
+      "menu": "menu:lao_jiao",
+      "block": "char:lao_jiao",
+      "shown_when": {
+        "not": {
+          "fact": "jiao_left"
+        }
+      },
+      "goLabel": "走到界碑边找收旧货的老焦",
+      "openLabel": "跟收旧货的老焦说话"
+    },
+    {
+      "id": "item:boundary_stone",
+      "name": "界碑",
+      "at": "loc:milestone",
+      "menu": "menu:west_stone",
+      "block": "loc:milestone",
+      "goLabel": "走到界碑跟前，看看碑上的字",
+      "openLabel": "看这块界碑"
+    },
+    {
+      "id": "char:xiao_man",
+      "name": "小满",
+      "at": "loc:west_road",
+      "menu": "menu:xiao_man",
+      "block": "char:xiao_man",
+      "shown_when": {
+        "not": {
+          "fact": "sang_across"
+        }
+      },
+      "openLabel": "蹲下来看小满"
+    }
+  ],
+  "menus": [
+    {
+      "id": "menu:west_road",
+      "block": "loc:west_road",
+      "options": [
+        {
+          "id": "look_road",
+          "label": "看这条路",
+          "shown_when": {
+            "and": [
+              {
+                "not": {
+                  "fact": "sang_took_cart"
+                }
+              },
+              {
+                "not": {
+                  "fact": "cart_fixed"
+                }
+              },
+              {
+                "not": {
+                  "knows": "west_road_seen",
+                  "kind": "thing"
+                }
+              },
+              {
+                "not": {
+                  "fact": "rain_stopped"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "learn": "west_road_seen",
+              "kind": "thing"
+            }
+          ],
+          "text": "这条路往西去，一直走到看不见。两边没有人家，只有草和几丛被雨压弯的荆条。车辙从城门那边过来，到这里分成两股：一股直着往西，一股斜到路边的草里，停在一辆板车前面就断了。板车的一只轮子歪着，车辕戳在泥里。路上有三四个人，都背着东西，走得不快，走一段就回头看一眼城门。"
+        },
+        {
+          "id": "look_crowd",
+          "label": "看往西去的人",
+          "shown_when": {
+            "and": [
+              {
+                "not": {
+                  "fact": "rain_stopped"
+                }
+              },
+              {
+                "not": {
+                  "knows": "west_crowd_seen",
+                  "kind": "thing"
+                }
+              },
+              {
+                "not": {
+                  "fact": "sang_took_cart"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "learn": "west_crowd_seen",
+              "kind": "thing"
+            }
+          ],
+          "text": "一个男人背着一张椅子，四条腿朝天绑着，凳面上扣着一只锅。一个女人挎着鸡笼，笼里的鸡不叫，只把脖子从缝里伸出来。还有一个老头，手里提着一只鸟笼，笼子是空的，门开着。他们看见你，都没说话；有一个朝西边抬了抬下巴，像在说「还早」。"
+        },
+        {
+          "id": "ask_crowd_why",
+          "label": "问他们在等什么",
+          "shown_when": {
+            "and": [
+              {
+                "knows": "west_crowd_seen",
+                "kind": "thing"
+              },
+              {
+                "not": {
+                  "knows": "exodus_rumor",
+                  "kind": "thing"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "learn": "exodus_rumor",
+              "kind": "thing"
+            }
+          ],
+          "text": "「等一个敢先走的。」背椅子的男人把椅子换了个肩，「城里睡着一个醒不过来的国王，地里的东西烂在泥里。西边有个镇子，听说还收人。可这条路上走的人多了，界上就有人数。」他顿了顿，「我在这儿站了三天。三天里走了九个，回来两个。」"
+        },
+        {
+          "id": "look_road_dry",
+          "label": "看雨停以后的路",
+          "shown_when": {
+            "and": [
+              {
+                "fact": "rain_stopped"
+              },
+              {
+                "not": {
+                  "knows": "west_dry_seen",
+                  "kind": "thing"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "learn": "west_dry_seen",
+              "kind": "thing"
+            }
+          ],
+          "text": "雨停了。草立了起来，路面上的水退下去，露出一层被踩实的白土。往西的人少了，路上只剩几道车辙。草叶上没有水，踩上去是软的。"
+        },
+        {
+          "id": "look_crowd_dry",
+          "label": "看雨停以后的路上还有什么人",
+          "shown_when": {
+            "and": [
+              {
+                "fact": "rain_stopped"
+              },
+              {
+                "not": {
+                  "knows": "west_crowd_dry_seen",
+                  "kind": "thing"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "learn": "west_crowd_dry_seen",
+              "kind": "thing"
+            }
+          ],
+          "text": "雨停了以后，路上的人少了一半。背椅子的男人还站在原来的地方，椅子搁在地上，人坐在椅子上，脸朝着城门。「地要干了。」他说，「干了就得有人种。」他没有站起来，也没有把椅子背上。"
+        },
+        {
+          "id": "ask_crowd_dry",
+          "label": "问他还在等什么",
+          "shown_when": {
+            "and": [
+              {
+                "knows": "west_crowd_dry_seen",
+                "kind": "thing"
+              },
+              {
+                "not": {
+                  "knows": "exodus_rumor",
+                  "kind": "thing"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "learn": "exodus_rumor",
+              "kind": "thing"
+            }
+          ],
+          "text": "「等消息。」他说，「雨停了，可城里那个还没醒。醒了的那个要是肯把粮放出来，我就回去种；不放，我还是往西。」他把椅子腿在泥里压了压，「我在这儿站过三天。三天里走了九个，回来两个。回来的那两个说，西边也不缺人。」"
+        },
+        {
+          "id": "look_road_after",
+          "label": "看这条路",
+          "shown_when": {
+            "and": [
+              {
+                "fact": "sang_took_cart"
+              },
+              {
+                "not": {
+                  "knows": "west_road_seen",
+                  "kind": "thing"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "learn": "west_road_seen",
+              "kind": "thing"
+            }
+          ],
+          "text": "这条路往西去，一直走到看不见。两边没有人家，只有草和几丛被雨压弯的荆条。车辙从城门那边过来，到这里分成两股：一股直着往西，一股斜到路边的草里。那股斜的现在断在一处压平的泥地上——停过一辆板车，车走了，泥地上只剩一个轮子压出来的坑。路上没有人，也没有人回头。"
+        },
+        {
+          "id": "look_road_fixed",
+          "label": "看这条路",
+          "shown_when": {
+            "and": [
+              {
+                "not": {
+                  "fact": "sang_took_cart"
+                }
+              },
+              {
+                "fact": "cart_fixed"
+              },
+              {
+                "not": {
+                  "knows": "west_road_seen",
+                  "kind": "thing"
+                }
+              },
+              {
+                "not": {
+                  "fact": "rain_stopped"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "learn": "west_road_seen",
+              "kind": "thing"
+            }
+          ],
+          "text": "这条路往西去，一直走到看不见。两边没有人家，只有草和几丛被雨压弯的荆条。车辙从城门那边过来，到这里分成两股。路边那辆板车已经修好了：轮子回到轴上，车辕拿石头垫着，车斗里的织机重新捆过，绳结是新的。路上有三四个人，背着东西，走一段就回头看一眼城门。"
+        },
+        {
+          "id": "look_boy_asleep",
+          "label": "看车辕底下那个孩子",
+          "shown_when": {
+            "and": [
+              {
+                "fact": "boy_tired"
+              },
+              {
+                "not": {
+                  "knows": "boy_tired_seen",
+                  "kind": "thing"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "learn": "boy_tired_seen",
+              "kind": "thing"
+            }
+          ],
+          "text": "他趴着睡着了，胳膊垫在脸底下，木马挨着下巴。线还绕在指头上，剩一截垂到草席外头。车辕那边的声音一响，他动了一下，又睡过去。"
+        },
+        {
+          "id": "look_road_empty",
+          "label": "看路上还有没有人",
+          "shown_when": {
+            "and": [
+              {
+                "fact": "sang_took_cart"
+              },
+              {
+                "not": {
+                  "knows": "road_empty_seen",
+                  "kind": "thing"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "learn": "road_empty_seen",
+              "kind": "thing"
+            }
+          ],
+          "text": "路上还站着四五个人，都背着东西。刚才那辆车从他们中间过去，没人拦，也没人跟着走——车快，人快不了。有个女人把自己的包袱往上提了提，往车走的方向看了一眼，又低下头。草里的车辙是新的，压得很深，一直压到看不见的地方。"
+        },
+        {
+          "id": "ask_birdcage",
+          "label": "问那个老头笼子里的鸟呢",
+          "shown_when": {
+            "and": [
+              {
+                "knows": "west_crowd_seen",
+                "kind": "thing"
+              },
+              {
+                "not": {
+                  "knows": "birdcage_told",
+                  "kind": "thing"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "learn": "birdcage_told",
+              "kind": "thing"
+            }
+          ],
+          "text": "「跑了。」他说得很平，「路上第三天上坡的时候，笼门开了。」他把笼子举高了一点——门还开着，里头一根栖木，底下垫的纸上有一圈旧粪印，「它没飞远，就在坡上那棵歪脖子树上叫，叫了一早上。我走的时候它还在叫。」他把笼子放下来，「带着吧。空笼子也是个笼子。」"
+        }
+      ]
+    },
+    {
+      "id": "menu:milestone",
+      "block": "loc:milestone",
+      "options": [
+        {
+          "id": "look_boundary",
+          "label": "看这块界碑",
+          "shown_when": {
+            "not": {
+              "knows": "boundary_seen",
+              "kind": "thing"
+            }
+          },
+          "changes": [
+            {
+              "learn": "boundary_seen",
+              "kind": "thing"
+            }
+          ],
+          "text": "界碑是一块青石，半人高，立在一小片踩平的空地上。石头上刻的字被风雨磨圆了，只认得出两个：「王界」。石头背面还有字，要绕过去才看得见。空地那头，路继续往西，走过一段下坡，就看不见了。几个人坐在包袱上，谁也不说话。"
+        },
+        {
+          "id": "look_waiters",
+          "label": "看坐在碑边的人",
+          "shown_when": {
+            "not": {
+              "knows": "waiters_seen",
+              "kind": "thing"
+            }
+          },
+          "changes": [
+            {
+              "learn": "waiters_seen",
+              "kind": "thing"
+            }
+          ],
+          "text": "坐着的几个人里，有一个抱着一只瓦罐，罐口拿布扎着；有一个把两只鞋脱下来并排摆在脚边，脚背上全是泥。他们不走，也不回去，就坐在那儿看着西边。你走过去的时候，有人往旁边挪了挪，给你让出一小块干的地方。"
+        },
+        {
+          "id": "read_rope",
+          "label": "看界上那根麻绳",
+          "shown_when": {
+            "and": [
+              {
+                "fact": "west_toll_stands"
+              },
+              {
+                "not": {
+                  "fact": "rain_stopped"
+                }
+              },
+              {
+                "not": {
+                  "knows": "rope_seen",
+                  "kind": "thing"
+                }
+              },
+              {
+                "not": {
+                  "fact": "toll_sign_down"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "learn": "rope_seen",
+              "kind": "thing"
+            }
+          ],
+          "text": "一根麻绳从界碑这头拉到路边的一根木桩上，绳子中间挂着一块木牌，上面用炭写着「出关钱 二」。木桩边上摆着一张矮凳，凳子上摊着过所簿，旁边一只木箱，箱盖开着。排队的人站在绳子这一边，有人手里攥着铜板，有人空着手。"
+        },
+        {
+          "id": "look_dry_stone",
+          "label": "看雨停以后的界碑",
+          "shown_when": {
+            "and": [
+              {
+                "fact": "rain_stopped"
+              },
+              {
+                "knows": "boundary_seen",
+                "kind": "thing"
+              },
+              {
+                "not": {
+                  "knows": "stone_dry_seen",
+                  "kind": "thing"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "learn": "stone_dry_seen",
+              "kind": "thing"
+            }
+          ],
+          "text": "雨停了以后，界碑周围的泥地干成一块一块的，踩上去发脆。碑面上那道水痕还在，颜色比石头深。往西的路上没有脚印，风把碎草吹到碑脚下，堆成一小堆。"
+        },
+        {
+          "id": "look_rope_after",
+          "label": "看雨停以后的绳子和木牌",
+          "shown_when": {
+            "and": [
+              {
+                "fact": "west_toll_stands"
+              },
+              {
+                "fact": "rain_stopped"
+              },
+              {
+                "not": {
+                  "knows": "rope_after_seen",
+                  "kind": "thing"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "learn": "rope_after_seen",
+              "kind": "thing"
+            }
+          ],
+          "text": "绳子还挂在那儿，木牌上的炭字被雨洗得只剩下半截「出关」。没有人排队：绳子这一边空着，那一边也空着。聂五坐在矮凳上，箱子敞着，里面是干的。他看见你看那根绳，说：「雨停了，走的人少了。条子还在，我就还得坐着。」"
+        },
+        {
+          "id": "look_road_left",
+          "label": "看碑边空下来的那块地方",
+          "shown_when": {
+            "and": [
+              {
+                "fact": "jiao_left"
+              },
+              {
+                "not": {
+                  "knows": "jiao_gone_seen",
+                  "kind": "thing"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "learn": "jiao_gone_seen",
+              "kind": "thing"
+            }
+          ],
+          "text": "老焦待过的地方空出来了：地上压出一个方方正正的印子，是木箱坐出来的；印子边上一圈瓜子壳，被雨泡软了。碑脚上按着一枚铜板，没人捡。"
+        },
+        {
+          "id": "read_rope_down",
+          "label": "看那根绳子和木牌",
+          "shown_when": {
+            "and": [
+              {
+                "fact": "toll_sign_down"
+              },
+              {
+                "not": {
+                  "knows": "rope_down_seen",
+                  "kind": "thing"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "learn": "rope_down_seen",
+              "kind": "thing"
+            }
+          ],
+          "text": "绳子还挂在两根木桩之间，木桩底下留着两个钉眼，钉子拔走了。木牌不在。排队的人散了一半，剩下几个靠在碑上等消息，没有人往城里看。"
+        }
+      ]
+    },
+    {
+      "id": "menu:post_stop",
+      "block": "loc:post_stop",
+      "options": [
+        {
+          "id": "look_stop",
+          "label": "看这间驿铺",
+          "shown_when": {
+            "and": [
+              {
+                "not": {
+                  "fact": "west_toll_stands"
+                }
+              },
+              {
+                "not": {
+                  "knows": "post_stop_seen",
+                  "kind": "thing"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "learn": "post_stop_seen",
+              "kind": "thing"
+            }
+          ],
+          "text": "一明两暗三间屋。明间是换马的地方，现在马厩空着，槽里的干草还是新的，草上落了灰。靠墙一张长桌，桌上摊着一本厚簿子、一方砚台、一支笔架，笔上的墨干了。梁上挂着一根绳，绳头是断的，原本该吊着一口钟。门框内侧刻满了横杠，一道压着一道。"
+        },
+        {
+          "id": "look_board",
+          "label": "看门口那块木板",
+          "shown_when": {
+            "and": [
+              {
+                "knows": "post_stop_seen",
+                "kind": "thing"
+              },
+              {
+                "not": {
+                  "knows": "board_read",
+                  "kind": "thing"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "learn": "board_read",
+              "kind": "thing"
+            }
+          ],
+          "text": "门口墙上钉着一块木板，板上钉着三张纸。最下面那张最旧，写着「各驿照旧例，来往凭印，无印者不得过」；中间那张被雨泡过，字化了；最上面那张只剩一角，边上有半个红印。"
+        },
+        {
+          "id": "look_frame",
+          "label": "数门框上的横杠",
+          "shown_when": {
+            "and": [
+              {
+                "knows": "post_stop_seen",
+                "kind": "thing"
+              },
+              {
+                "not": {
+                  "knows": "frame_read",
+                  "kind": "thing"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "learn": "frame_read",
+              "kind": "thing"
+            }
+          ],
+          "text": "门框上的横杠从底下一直刻到人手够不着的地方。上面的旧，下面的新。最底下一排只有六道，最后一道刻得比别的深，木屑还挂在边上。"
+        },
+        {
+          "id": "look_stop_after",
+          "label": "看这间驿铺",
+          "shown_when": {
+            "and": [
+              {
+                "fact": "west_toll_stands"
+              },
+              {
+                "not": {
+                  "knows": "post_stop_seen",
+                  "kind": "thing"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "learn": "post_stop_seen",
+              "kind": "thing"
+            }
+          ],
+          "text": "一明两暗三间屋。明间是换马的地方，现在马厩空着，槽里的干草还是新的，草上落了灰。靠墙那张长桌上只剩一方砚台和一支笔架，簿子不在，桌面上留着一块长方形的干印子。梁上挂着一根绳，绳头是断的。门框内侧刻满了横杠，一道压着一道。"
+        },
+        {
+          "id": "look_stop_gone",
+          "label": "看这间驿铺（收摊以后）",
+          "shown_when": {
+            "and": [
+              {
+                "fact": "jiao_left"
+              },
+              {
+                "not": {
+                  "knows": "post_stop_gone_seen",
+                  "kind": "thing"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "learn": "post_stop_gone_seen",
+              "kind": "thing"
+            }
+          ],
+          "text": "马厩里的槽是干的，木头的纹路翘起来，像一片一片的薄片——那是被舔干又晒了很多次才有的。钟绳断在梁上，断口发毛，剩下半截垂着，风吹才动。收旧货的那张摊板靠在墙边，秤不在上面了，木板上留着一圈秤砣磨出来的白痕，圆得很规矩。"
+        }
+      ]
+    },
+    {
+      "id": "menu:west_cart",
+      "block": "char:a_sang",
+      "options": [
+        {
+          "id": "look_cart",
+          "label": "看看这辆车",
+          "shown_when": {
+            "and": [
+              {
+                "not": {
+                  "fact": "sang_across_alone"
+                }
+              },
+              {
+                "not": {
+                  "knows": "cart_seen",
+                  "kind": "thing"
+                }
+              },
+              {
+                "not": {
+                  "fact": "jiao_loom"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "learn": "cart_seen",
+              "kind": "thing"
+            }
+          ],
+          "text": "一辆两轮的板车，车斗是自己钉的，木头颜色不一样。车斗里横着织机，捆得很紧；织机旁边是两床卷起来的被子，一口铁锅倒扣在被子上，锅底有一道裂。车帮内侧用炭画着一道一道的横线，数到十七。"
+        },
+        {
+          "id": "look_cart_left",
+          "label": "看看留下的车",
+          "shown_when": {
+            "and": [
+              {
+                "fact": "sang_across_alone"
+              },
+              {
+                "fact": "took_shuttle"
+              },
+              {
+                "not": {
+                  "knows": "cart_left_seen",
+                  "kind": "thing"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "learn": "cart_left_seen",
+              "kind": "thing"
+            }
+          ],
+          "text": "车还停在原来的地方，车斗空了，只剩两床被子和那口倒扣的锅。织机的架子还在，机杼抽走了，绳子上留着几道勒痕。车辕底下压着一只小孩的鞋，鞋尖朝西。"
+        },
+        {
+          "id": "look_boy",
+          "label": "看车底下的孩子",
+          "shown_when": {
+            "and": [
+              {
+                "not": {
+                  "fact": "sang_across"
+                }
+              },
+              {
+                "not": {
+                  "fact": "sang_stopped"
+                }
+              },
+              {
+                "not": {
+                  "knows": "boy_seen",
+                  "kind": "thing"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "learn": "boy_seen",
+              "kind": "thing"
+            }
+          ],
+          "text": "车底下铺着一块草席，席上坐着小满。他把那只三条腿的木马放在膝盖上，用一根线一圈一圈地缠。你蹲下来，他就把马往怀里收了收，眼睛看着你的手。"
+        },
+        {
+          "id": "look_cart_abandoned",
+          "label": "看看留在原地的车",
+          "shown_when": {
+            "and": [
+              {
+                "fact": "sang_across_alone"
+              },
+              {
+                "not": {
+                  "fact": "took_shuttle"
+                }
+              },
+              {
+                "not": {
+                  "knows": "cart_abandoned_seen",
+                  "kind": "thing"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "learn": "cart_abandoned_seen",
+              "kind": "thing"
+            }
+          ],
+          "text": "车还停在原来的地方，东西一样没动：两床卷起来的被子，一口倒扣的锅，织机用绳子捆在车帮上，机杼那一头还包着旧布。车辕底下的草席空着，席子上留着一个人坐出来的浅窝。"
+        },
+        {
+          "id": "look_cart_waiting",
+          "label": "看看留在路边的车",
+          "shown_when": {
+            "and": [
+              {
+                "fact": "sang_stopped"
+              },
+              {
+                "not": {
+                  "fact": "sang_across"
+                }
+              },
+              {
+                "not": {
+                  "knows": "cart_waiting_seen",
+                  "kind": "thing"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "learn": "cart_waiting_seen",
+              "kind": "thing"
+            }
+          ],
+          "text": "车还停在原来的地方，两床被子、一口倒扣的锅、织机都捆在上面。车辕底下那块草席空着，席子上有一个小孩的鞋印。路上那几个人还在走。"
+        },
+        {
+          "id": "look_cart_sold",
+          "label": "看板车的车斗",
+          "shown_when": {
+            "and": [
+              {
+                "fact": "jiao_loom"
+              },
+              {
+                "not": {
+                  "knows": "cart_sold_seen",
+                  "kind": "thing"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "learn": "cart_sold_seen",
+              "kind": "thing"
+            }
+          ],
+          "text": "车斗里空出一块地方。原来捆织机的那几道绳子还钉在车帮上，绳底下压出两道深印子；车斗板上留着织机四条腿磨出来的圆痕。"
+        }
+      ]
+    },
+    {
+      "id": "menu:west_stone",
+      "block": "loc:milestone",
+      "options": [
+        {
+          "id": "feel_base",
+          "label": "蹲下去摸底座上那排横杠",
+          "shown_when": {
+            "not": {
+              "knows": "milestone_base",
+              "kind": "thing"
+            }
+          },
+          "changes": [
+            {
+              "learn": "milestone_base",
+              "kind": "thing"
+            }
+          ],
+          "text": "底座比碑面糙，横杠刻得很浅，指腹压过去能数出来：五个一组，走到第二组就断了，再往前是长的、深的，刻得比别人用力。有几道是新的，边上还有石屑没扫掉。"
+        },
+        {
+          "id": "read_face",
+          "label": "看碑上的字",
+          "shown_when": {
+            "not": {
+              "knows": "milestone_read",
+              "kind": "thing"
+            }
+          },
+          "changes": [
+            {
+              "learn": "milestone_read",
+              "kind": "thing"
+            }
+          ],
+          "text": "正面刻着「王界」，下面的小字磨得只剩几个笔画。绕到背面，字新一些：「出界者，不复为王民；入界者，凭印。」最后两个字凿得很深。石头底座上刻着一排一道一道的横杠，刻得很密，新的刻痕颜色浅，边上还有石屑。"
+        },
+        {
+          "id": "count_tallies",
+          "label": "数碑座上的刻痕",
+          "shown_when": {
+            "and": [
+              {
+                "knows": "milestone_read",
+                "kind": "thing"
+              },
+              {
+                "not": {
+                  "knows": "milestone_tallies",
+                  "kind": "thing"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "learn": "milestone_tallies",
+              "kind": "thing"
+            }
+          ],
+          "text": "你蹲下去数。一排排的横杠，五个一组，数到最后乱了，得从头再来。新的那些刻得浅，旧的深。有一处刻到一半，刀滑了，划出一道斜的。"
+        }
+      ]
+    },
+    {
+      "id": "menu:ledger",
+      "block": "char:nie_wu",
+      "options": [
+        {
+          "id": "look_open_page",
+          "label": "看它摊开的那一页",
+          "shown_when": {
+            "and": [
+              {
+                "not": {
+                  "knows": "open_page_seen",
+                  "kind": "thing"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "learn": "open_page_seen",
+              "kind": "thing"
+            }
+          ],
+          "text": "摊开的是今天这一页，墨还没干透，纸背透出前面一页的字。最上头一行写着日期，下面空着——等着填。"
+        },
+        {
+          "id": "look_ledger",
+          "label": "翻开过所簿",
+          "shown_when": {
+            "not": {
+              "knows": "ledger_seen",
+              "kind": "thing"
+            }
+          },
+          "changes": [
+            {
+              "learn": "ledger_seen",
+              "kind": "thing"
+            }
+          ],
+          "text": "簿子很厚，纸边卷起来，翻的时候得用手指按住。每一页分两栏，左边写「出」，右边写「入」，名字后面跟着日子和去处。今年的字迹比往年的潦草。"
+        },
+        {
+          "id": "count_page",
+          "label": "数今年的出入",
+          "shown_when": {
+            "and": [
+              {
+                "knows": "ledger_seen",
+                "kind": "thing"
+              },
+              {
+                "not": {
+                  "knows": "ledger_count",
+                  "kind": "thing"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "learn": "ledger_count",
+              "kind": "thing"
+            }
+          ],
+          "text": "你翻回今年第一页，从头数。左栏数到二百一十四，右栏数到三十七。中间有几行被划掉了，划得很轻，还能认出来。最后一页是空的，只写了一个日子。"
+        },
+        {
+          "id": "read_old",
+          "label": "往前翻到三年前",
+          "shown_when": {
+            "and": [
+              {
+                "knows": "ledger_seen",
+                "kind": "thing"
+              },
+              {
+                "not": {
+                  "knows": "ledger_old_page",
+                  "kind": "thing"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "learn": "ledger_old_page",
+              "kind": "thing"
+            }
+          ],
+          "text": "你往前翻，翻到三年前。那一页上有一个人名被划了两道，第一道是横的，第二道压在名字上，把最后一个字划断了。名字旁边的日子是秋分，去处写着「西」。"
+        },
+        {
+          "id": "turn_the_page",
+          "label": "把簿子转过来，看背面那几页",
+          "shown_when": {
+            "and": [
+              {
+                "knows": "ledger_seen",
+                "kind": "thing"
+              },
+              {
+                "not": {
+                  "knows": "ledger_back_seen",
+                  "kind": "thing"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "learn": "ledger_back_seen",
+              "kind": "thing"
+            }
+          ],
+          "text": "背面几页是旧的，纸边发毛。最上头一行写着一个名字，被划掉，划得很重，笔尖把纸戳破了一个小洞。洞底下透出另一行墨，是从前一页印上来的——「……四人，马二，盐一石」。你把簿子转回去的时候，纸在木箱边上蹭了一下，掉下一点纸屑。"
+        }
+      ]
+    },
+    {
+      "id": "menu:pin",
+      "block": "char:a_sang",
+      "options": [
+        {
+          "id": "take_pin",
+          "label": "取下梁上的销子",
+          "changes": [
+            {
+              "give": "item:old_pin",
+              "to": "player"
+            },
+            {
+              "now": "pin_taken"
+            }
+          ],
+          "text": "销子挂在马厩的横梁上，用一根麻绳拴着，绳头磨得起了毛。铁锈了一层，可两头还圆。你把它取下来，梁上留下一道干净的印子。",
+          "event": "player: take(thing=item:old_pin)"
+        },
+        {
+          "id": "look_pin",
+          "label": "看那根销子",
+          "shown_when": {
+            "not": {
+              "knows": "pin_seen",
+              "kind": "thing"
+            }
+          },
+          "changes": [
+            {
+              "learn": "pin_seen",
+              "kind": "thing"
+            }
+          ],
+          "text": "半截手指长的铁棍，头上有个扁帽，锈成了一层一层剥落的壳。你捏住帽头转了转，它跟着响了一下，声音干的——里面没有油了。挂着的绳是新的，绳结打得比销子还粗。"
+        }
+      ]
+    },
+    {
+      "id": "menu:xiao_man",
+      "block": "char:xiao_man",
+      "options": [
+        {
+          "id": "look_xm",
+          "label": "蹲下来看他",
+          "shown_when": {
+            "not": {
+              "knows": "appearance:char:xiao_man",
+              "kind": "thing"
+            }
+          },
+          "changes": [
+            {
+              "learn": "appearance:char:xiao_man",
+              "kind": "thing"
+            }
+          ],
+          "text": "五六岁，瘦，罩着一件太长的褂子，袖口挽了三道。他坐在车辕底下的草席上，膝盖上放着那只三条腿的木马，一根线在手里绕来绕去，绕上去，再松开。"
+        },
+        {
+          "id": "point_gate",
+          "label": "指给他看城门",
+          "shown_when": {
+            "and": [
+              {
+                "not": {
+                  "fact": "boy_gate_pointed"
+                }
+              },
+              {
+                "not": {
+                  "fact": "boy_tired"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "now": "boy_gate_pointed"
+            }
+          ],
+          "text": "你抬手往东边指了指。他顺着看过去，看了一会儿城门洞里的光，又转回来看你，伸出一根手指，也往东边指了指，指得很直。然后他把手收回去，握成拳头压在膝盖上。"
+        },
+        {
+          "id": "squat_pebbles",
+          "label": "蹲下来跟他一起抠石子",
+          "shown_when": {
+            "and": [
+              {
+                "not": {
+                  "fact": "boy_pebble"
+                }
+              },
+              {
+                "not": {
+                  "fact": "boy_tired"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "now": "boy_pebble"
+            }
+          ],
+          "text": "你蹲下来，从车辙里抠出一颗白石子。他看了半天，也伸手抠了一颗，比你那颗小；他把小的给你，自己把你那颗拿走，放进口袋里，拍了拍。"
+        },
+        {
+          "id": "settle_horse",
+          "label": "把他那只木马摆正",
+          "shown_when": {
+            "and": [
+              {
+                "knows": "appearance:char:xiao_man",
+                "kind": "thing"
+              },
+              {
+                "not": {
+                  "fact": "boy_horse_settled"
+                }
+              },
+              {
+                "not": {
+                  "fact": "boy_tired"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "now": "boy_horse_settled"
+            },
+            {
+              "learn": "xm_settle_told",
+              "kind": "thing"
+            }
+          ],
+          "text": "那只木马歪在草席上，一条腿翘着。你伸手把它摆正。他没有拦，看着你的手把马放好；过了一会儿，他把马拿起来，放进你手心里，又一寸一寸收回自己那边，收回草席上。"
+        }
+      ]
+    }
+  ],
+  "blocks": [
+    {
+      "id": "loc:west_road",
+      "kind": "place",
+      "owner": "a5",
+      "title": "西关·驿道：往西去的人停在这里"
+    },
+    {
+      "id": "loc:milestone",
+      "kind": "place",
+      "owner": "a5",
+      "title": "西关·界碑：过了这块石头，王法就不管了"
+    },
+    {
+      "id": "loc:post_stop",
+      "kind": "place",
+      "owner": "a5",
+      "title": "西关·驿铺：三辈人换马的地方，现在没有马"
+    },
+    {
+      "id": "char:xiao_man",
+      "kind": "character",
+      "owner": "a5",
+      "title": "小满：一句话没有，手里一只三条腿的木马"
+    }
+  ]
+}

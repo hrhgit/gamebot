@@ -1,0 +1,1620 @@
+{
+  "owner": "a5",
+  "places": [
+    {
+      "id": "loc:north_gate",
+      "name": "银冠城·北门",
+      "area": "银冠城北门",
+      "menu": "menu:north_gate",
+      "block": "loc:north_gate",
+      "recovery": {
+        "text": "你醒在北门的长凳上，膝上盖着一块麻布。葛六坐在另一头，木板还夹在膝上：「躺着就躺着吧。这条门出城容易，进城的才排队。」",
+        "local": true
+      }
+    },
+    {
+      "id": "loc:north_wall",
+      "name": "北门·墙根",
+      "area": "北门外",
+      "menu": "menu:north_wall",
+      "block": "loc:north_wall"
+    },
+    {
+      "id": "loc:north_watch",
+      "name": "北门·巡夜棚",
+      "area": "银冠城北门",
+      "menu": "menu:north_watch",
+      "block": "loc:north_watch"
+    },
+    {
+      "id": "loc:north_camp",
+      "name": "北门外·空营",
+      "area": "北门外",
+      "menu": "menu:north_camp",
+      "block": "loc:north_camp"
+    }
+  ],
+  "ways": [
+    {
+      "from": "loc:north_gate",
+      "to": "loc:north_wall",
+      "dir": "out",
+      "how": "walk",
+      "length": 1,
+      "label": "从坡上绕到墙根",
+      "shown_when": {
+        "and": [
+          {
+            "knows": "north_path_known",
+            "kind": "thing"
+          },
+          {
+            "not": {
+              "fact": "north_moved"
+            }
+          },
+          {
+            "not": {
+              "fact": "north_cleared"
+            }
+          }
+        ]
+      },
+      "text": "你从坡上绕出去。墙比人高，墙根底下有一排矮棚，棚顶压着石头和旧席子。有人在里面咳，咳完停一会儿，再咳。"
+    },
+    {
+      "from": "loc:silver_gate",
+      "to": "loc:north_gate",
+      "dir": "north",
+      "how": "walk",
+      "length": 1,
+      "label": "往北门去",
+      "text": "从西门往北拐，一条坡道斜上去。这条门是往外送货的：车辙比人脚印深，路边堆着空筐和捆货的草绳。门洞比西门宽，两扇门只开一扇，门板上钉着铁条，门槛被车轴磨出一道凹槽。门洞边上有一张长凳，一个老头坐在那儿，膝上摊着一块木板，板上夹着一张写满字的纸。",
+      "shown_when": {
+        "and": [
+          {
+            "not": {
+              "fact": "ge_liu_left"
+            }
+          },
+          {
+            "not": {
+              "fact": "north_cleared"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "from": "loc:north_gate",
+      "to": "loc:silver_gate",
+      "dir": "south",
+      "how": "walk",
+      "length": 1,
+      "label": "沿坡道回西门",
+      "text": "你顺着坡道下来。送货的车往上走，空车往下走，车轴响一路。西门的门洞里还排着队，守门的兵还在捏包袱。"
+    },
+    {
+      "from": "loc:north_wall",
+      "to": "loc:north_gate",
+      "dir": "in",
+      "how": "walk",
+      "length": 1,
+      "label": "顺坡回北门",
+      "text": "你顺着墙根那条小路回到坡上。门洞里有人推着一辆空车出来，车轴响。"
+    },
+    {
+      "from": "loc:silver_gate",
+      "to": "loc:north_gate",
+      "dir": "north",
+      "how": "walk",
+      "length": 1,
+      "label": "往北门去",
+      "text": "从西门往北拐，一条坡道斜上去。车辙比人脚印深，路边堆着空筐和捆货的草绳。门洞比西门宽，两扇门只开一扇，门槛被车轴磨出一道凹槽。长凳空着。",
+      "shown_when": {
+        "fact": "ge_liu_left"
+      }
+    },
+    {
+      "from": "loc:north_gate",
+      "to": "loc:north_wall",
+      "dir": "out",
+      "how": "walk",
+      "length": 1,
+      "label": "从坡上绕到墙根",
+      "shown_when": {
+        "and": [
+          {
+            "or": [
+              {
+                "fact": "north_moved"
+              },
+              {
+                "fact": "north_cleared"
+              }
+            ]
+          },
+          {
+            "knows": "north_path_known",
+            "kind": "thing"
+          },
+          {
+            "fact": "north_moved"
+          }
+        ]
+      },
+      "text": "你从坡上绕出去。墙比人高，墙根底下那排矮棚空了：压棚顶的石头码成一堆，旧席子卷好靠在墙脚，火堆的位置只剩一圈黑石头。墙根那条被踩出来的小路还在，没有人走。"
+    },
+    {
+      "from": "loc:north_gate",
+      "to": "loc:north_wall",
+      "dir": "out",
+      "how": "walk",
+      "length": 1,
+      "label": "从坡上绕到墙根",
+      "shown_when": {
+        "and": [
+          {
+            "fact": "north_cleared"
+          },
+          {
+            "knows": "north_path_known",
+            "kind": "thing"
+          }
+        ]
+      },
+      "text": "你从坡上绕出去。墙比人高，墙根底下那排矮棚不像搬走的：中间那个棚的帘子被扯下来，踩在泥里；压棚顶的石头散在地上，没有码；火堆被踩灭，灰冲得到处都是。墙根那道小路还在，多了一道拖过去的印子。"
+    },
+    {
+      "from": "loc:silver_gate",
+      "to": "loc:north_gate",
+      "dir": "north",
+      "how": "walk",
+      "length": 1,
+      "label": "往北门去",
+      "text": "从西门往北拐，一条坡道斜上去。车辙比人脚印深，路边堆着空筐和捆货的草绳。门洞比西门宽，一扇门半开着。长凳上坐着那个老头，木板还夹在膝上，他没有在看纸。",
+      "shown_when": {
+        "and": [
+          {
+            "fact": "north_cleared"
+          },
+          {
+            "not": {
+              "fact": "ge_liu_left"
+            }
+          }
+        ]
+      }
+    }
+  ],
+  "entities": [
+    {
+      "id": "char:ge_liu",
+      "name": "看门的葛六",
+      "at": "loc:north_gate",
+      "menu": "menu:ge_liu",
+      "block": "char:ge_liu",
+      "shown_when": {
+        "not": {
+          "fact": "ge_liu_left"
+        }
+      },
+      "openLabel": "跟看门的葛六说话"
+    },
+    {
+      "id": "item:north_stone",
+      "name": "门底下那块石头",
+      "at": "loc:north_gate",
+      "menu": "menu:north_stone",
+      "block": "loc:north_gate",
+      "openLabel": "看看门底下那块石头"
+    },
+    {
+      "id": "item:north_bundle",
+      "name": "门边的布包",
+      "at": "loc:north_gate",
+      "menu": "menu:north_bundle",
+      "block": "char:ge_liu",
+      "shown_when": {
+        "and": [
+          {
+            "knows": "north_food_told",
+            "kind": "thing"
+          },
+          {
+            "not": {
+              "or": [
+                {
+                  "fact": "north_moved"
+                },
+                {
+                  "fact": "north_cleared"
+                }
+              ]
+            }
+          },
+          {
+            "not": {
+              "or": [
+                {
+                  "fact": "north_sealed"
+                },
+                {
+                  "fact": "north_stone_shut"
+                }
+              ]
+            }
+          }
+        ]
+      },
+      "openLabel": "看看门边那个布包"
+    },
+    {
+      "id": "char:a_shao",
+      "name": "阿筲",
+      "at": "loc:north_wall",
+      "menu": "menu:a_shao",
+      "block": "char:a_shao",
+      "shown_when": {
+        "not": {
+          "fact": "north_cleared"
+        }
+      },
+      "openLabel": "跟阿筲说话"
+    },
+    {
+      "id": "char:qi_watch",
+      "name": "巡夜的戚九",
+      "at": "loc:north_watch",
+      "menu": "menu:qi_watch",
+      "block": "char:qi_watch",
+      "goLabel": "去门洞另一头的棚里找巡夜的戚九"
+    }
+  ],
+  "menus": [
+    {
+      "id": "menu:north_gate",
+      "block": "loc:north_gate",
+      "options": [
+        {
+          "id": "look_north",
+          "label": "看这道门",
+          "shown_when": {
+            "and": [
+              {
+                "not": {
+                  "fact": "north_cleared"
+                }
+              },
+              {
+                "not": {
+                  "fact": "ge_liu_left"
+                }
+              },
+              {
+                "not": {
+                  "knows": "north_gate_seen",
+                  "kind": "thing"
+                }
+              },
+              {
+                "not": {
+                  "fact": "north_stone_shut"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "learn": "north_gate_seen",
+              "kind": "thing"
+            }
+          ],
+          "text": "北门是往外送货的门。坡道上的车辙一直通到门洞底下，门洞里有股牲口味，墙根堆着几捆没人要的草绳。一扇门半开着，另一扇用木杠顶着。门底下有一块石头，边上的泥被蹭得发亮——它常被人挪开。长凳上那个老头膝上夹着一块木板，板上的纸写满了字，他一个字也不看，只用手指压着。"
+        },
+        {
+          "id": "look_traffic",
+          "label": "看进出北门的车",
+          "shown_when": {
+            "and": [
+              {
+                "not": {
+                  "fact": "ge_liu_left"
+                }
+              },
+              {
+                "not": {
+                  "knows": "north_traffic_seen",
+                  "kind": "thing"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "learn": "north_traffic_seen",
+              "kind": "thing"
+            }
+          ],
+          "text": "一辆装粮的车出去，麻袋摞得比人高，绳子勒进袋口。赶车的跳下来，把木板上的纸递给老头，老头不接，只用手压着数车。后面一辆空车等着，车轴上挂着两只空筐。猪是从门下赶出去的，走一路叫一路。"
+        },
+        {
+          "id": "ask_gate_why",
+          "label": "问门边的人这条门往哪儿去",
+          "shown_when": {
+            "and": [
+              {
+                "knows": "north_gate_seen",
+                "kind": "thing"
+              },
+              {
+                "not": {
+                  "knows": "north_road_told",
+                  "kind": "thing"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "learn": "north_road_told",
+              "kind": "thing"
+            }
+          ],
+          "text": "「往北是荒丘。」赶车的把绳子在手上绕了一圈，「军粮营在那边，早年囤粮的。如今没人了，路还通。」他往门缝那边抬了抬下巴，「出城送货走这儿，进城走西门。西门查人，北门只看车。」"
+        },
+        {
+          "id": "look_north_after",
+          "label": "看这道门",
+          "shown_when": {
+            "and": [
+              {
+                "fact": "ge_liu_left"
+              },
+              {
+                "not": {
+                  "knows": "gate_after_seen",
+                  "kind": "thing"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "learn": "gate_after_seen",
+              "kind": "thing"
+            }
+          ],
+          "text": "北门是往外送货的门。坡道上的车辙一直通到门洞底下，门洞里有股牲口味，墙根堆着几捆没人要的草绳。一扇门半开着，另一扇用木杠顶着。长凳空着，凳面上有一块被纸压出来的长方印子，边角还留着一点木屑。"
+        },
+        {
+          "id": "look_traffic_after",
+          "label": "看进出北门的车",
+          "shown_when": {
+            "and": [
+              {
+                "fact": "ge_liu_left"
+              },
+              {
+                "not": {
+                  "knows": "traffic_after_seen",
+                  "kind": "thing"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "learn": "traffic_after_seen",
+              "kind": "thing"
+            }
+          ],
+          "text": "一辆装粮的车出去，麻袋摞得比人高。赶车的跳下来，把木板上的纸递到空凳子跟前，等了一会儿，自己把纸放上去，回头跟后面的人说了一句什么，赶着车走了。后面一辆空车等着，车轴上挂着两只空筐。"
+        },
+        {
+          "id": "look_north_sealed",
+          "label": "看这道门",
+          "shown_when": {
+            "and": [
+              {
+                "fact": "north_stone_shut"
+              },
+              {
+                "not": {
+                  "knows": "gate_sealed_seen",
+                  "kind": "thing"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "learn": "gate_sealed_seen",
+              "kind": "thing"
+            },
+            {
+              "learn": "north_gate_seen",
+              "kind": "thing"
+            }
+          ],
+          "text": "北门是往外送货的门。坡道上的车辙一直通到门洞底下，门洞里有股牲口味。一扇门半开着，另一扇用木杠顶着。门槛底下那道缝填了灰浆，灰是新的，抹得不齐；那块石头码在墙根的草绳旁边，底下压着一圈印子。"
+        },
+        {
+          "id": "look_north_cleared",
+          "label": "看这道门",
+          "shown_when": {
+            "and": [
+              {
+                "fact": "north_cleared"
+              },
+              {
+                "not": {
+                  "fact": "ge_liu_left"
+                }
+              },
+              {
+                "not": {
+                  "knows": "gate_cleared_seen",
+                  "kind": "thing"
+                }
+              },
+              {
+                "not": {
+                  "fact": "north_stone_shut"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "learn": "gate_cleared_seen",
+              "kind": "thing"
+            }
+          ],
+          "text": "北门是往外送货的门。坡道上的车辙一直通到门洞底下，门洞里有股牲口味。一扇门半开着，另一扇用木杠顶着。长凳上坐着那个老头，木板还夹在膝上，他没有在看纸。门洞另一头的巡夜棚亮着灯，没有人说笑。"
+        },
+        {
+          "id": "ask_regent_notice",
+          "label": "看门洞上贴的那张纸",
+          "shown_when": {
+            "and": [
+              {
+                "fact": "regent_sealed"
+              },
+              {
+                "not": {
+                  "knows": "regent_notice_told",
+                  "kind": "thing"
+                }
+              },
+              {
+                "not": {
+                  "fact": "ge_liu_left"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "learn": "regent_notice_told",
+              "kind": "thing"
+            }
+          ],
+          "text": "门洞的柱子上贴着一张纸，墨是新的，边角还没被风吹卷。「北门往外送的东西，从明日起凭新印过数。」字写得很快，最后一句底下没有印。长凳上那个老头看了一眼，没有起来。"
+        }
+      ]
+    },
+    {
+      "id": "menu:north_wall",
+      "block": "loc:north_wall",
+      "options": [
+        {
+          "id": "look_wall",
+          "label": "看这一排棚子",
+          "shown_when": {
+            "and": [
+              {
+                "not": {
+                  "fact": "north_cleared"
+                }
+              },
+              {
+                "not": {
+                  "fact": "north_moved"
+                }
+              },
+              {
+                "not": {
+                  "knows": "wall_seen",
+                  "kind": "thing"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "learn": "wall_seen",
+              "kind": "thing"
+            }
+          ],
+          "text": "一排矮棚贴着城墙根搭，棚顶压着石头和旧席子。中间那个棚门口坐着一个女人，正把一块布撕成条。棚里有人咳，咳完停一会儿，再咳。墙根下有一道被踩出来的小路，通到坡上。"
+        },
+        {
+          "id": "look_fire",
+          "label": "看棚子中间那堆火",
+          "shown_when": {
+            "and": [
+              {
+                "knows": "wall_seen",
+                "kind": "thing"
+              },
+              {
+                "not": {
+                  "fact": "north_moved"
+                }
+              },
+              {
+                "not": {
+                  "fact": "north_cleared"
+                }
+              },
+              {
+                "not": {
+                  "knows": "wall_fire_seen",
+                  "kind": "thing"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "learn": "wall_fire_seen",
+              "kind": "thing"
+            }
+          ],
+          "text": "火堆不大，烧的是拆开的旧筐和湿树枝，烟贴着地皮往墙上爬。火边摆着一只豁口的瓦罐，罐里煮着水，水面上浮着几粒米。棚口的女人把撕好的布条在火边烤了烤，一条一条叠起来。"
+        },
+        {
+          "id": "look_wall_after",
+          "label": "看这一排棚子",
+          "shown_when": {
+            "and": [
+              {
+                "fact": "north_moved"
+              },
+              {
+                "not": {
+                  "knows": "wall_after_seen",
+                  "kind": "thing"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "learn": "wall_after_seen",
+              "kind": "thing"
+            }
+          ],
+          "text": "墙根底下的棚子空了。压棚顶的石头被搬下来码成一堆，旧席子卷好靠在墙脚。火堆的灰被雨打散，只剩一圈黑石头。墙根那道被踩出来的小路还在，一直通到坡上，没有人走。"
+        },
+        {
+          "id": "look_fire_after",
+          "label": "看棚子中间那堆火",
+          "shown_when": {
+            "and": [
+              {
+                "fact": "north_moved"
+              },
+              {
+                "not": {
+                  "knows": "wall_fire_after_seen",
+                  "kind": "thing"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "learn": "wall_fire_after_seen",
+              "kind": "thing"
+            }
+          ],
+          "text": "火堆早熄了，只剩一圈黑石头，石头中间是雨水积的一小汪。石头边上有一截没烧完的旧筐条，被人踩过一脚，踩断了。"
+        },
+        {
+          "id": "look_wall_cleared",
+          "label": "看这一排棚子",
+          "shown_when": {
+            "and": [
+              {
+                "fact": "north_cleared"
+              },
+              {
+                "not": {
+                  "knows": "wall_after_seen",
+                  "kind": "thing"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "learn": "wall_after_seen",
+              "kind": "thing"
+            }
+          ],
+          "text": "中间那个棚的帘子被扯下来，踩在泥里。压棚顶的石头散在地上，有一块滚到了火堆边。火堆被踩灭，灰冲得到处都是，雨水积过的坑里浮着黑渣。墙根那道被踩出来的小路还在，边上多了一道拖过去的印子。"
+        },
+        {
+          "id": "look_fire_cleared",
+          "label": "看棚子中间那堆火",
+          "shown_when": {
+            "and": [
+              {
+                "fact": "north_cleared"
+              },
+              {
+                "not": {
+                  "knows": "wall_fire_after_seen",
+                  "kind": "thing"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "learn": "wall_fire_after_seen",
+              "kind": "thing"
+            }
+          ],
+          "text": "火被踩过，只剩半圈黑石头，石头缝里还冒着一点白烟。边上那只豁口的瓦罐倒着，罐口磕掉一块新的碴。"
+        }
+      ]
+    },
+    {
+      "id": "menu:north_stone",
+      "block": "loc:north_gate",
+      "options": [
+        {
+          "id": "feel_crack",
+          "label": "把手伸到石头底下试那道缝",
+          "shown_when": {
+            "and": [
+              {
+                "not": {
+                  "knows": "crack_felt",
+                  "kind": "thing"
+                }
+              },
+              {
+                "not": {
+                  "fact": "north_stone_shut"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "learn": "crack_felt",
+              "kind": "thing"
+            }
+          ],
+          "text": "指头伸进去半寸就到底了，缝比看上去窄。缝里是干的土，蹭下来一层白末，捻开有咸味；再往里头够不着。"
+        },
+        {
+          "id": "look_stone",
+          "label": "看看那块石头",
+          "shown_when": {
+            "and": [
+              {
+                "not": {
+                  "fact": "north_stone_shut"
+                }
+              },
+              {
+                "not": {
+                  "knows": "stone_seen",
+                  "kind": "thing"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "learn": "stone_seen",
+              "kind": "thing"
+            }
+          ],
+          "text": "门槛底下那块石头不大，两只手能搬动。石头底下是一道缝，缝外头能看见一点天。缝边上有几粒白色的东西，像盐，也像墙灰。"
+        },
+        {
+          "id": "look_stone_sealed",
+          "label": "看看那块石头",
+          "shown_when": {
+            "and": [
+              {
+                "fact": "north_stone_shut"
+              },
+              {
+                "not": {
+                  "knows": "stone_sealed_seen",
+                  "kind": "thing"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "learn": "stone_sealed_seen",
+              "kind": "thing"
+            }
+          ],
+          "text": "缝填上了，灰浆还是湿的，边上抹得不齐。石头被搬到墙根，码在草绳旁边，底下压着一圈旧印子。"
+        },
+        {
+          "id": "look_stone_again",
+          "label": "再看看那块石头",
+          "shown_when": {
+            "and": [
+              {
+                "knows": "stone_seen",
+                "kind": "thing"
+              },
+              {
+                "not": {
+                  "knows": "stone_again_seen",
+                  "kind": "thing"
+                }
+              },
+              {
+                "not": {
+                  "fact": "north_stone_shut"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "learn": "stone_again_seen",
+              "kind": "thing"
+            }
+          ],
+          "text": "石头还在门槛底下，缝也还在。边上那几粒白的东西被蹭散了，露出底下的泥——泥是干的，说明昨天到今天没有人动过它。"
+        }
+      ]
+    },
+    {
+      "id": "menu:north_bundle",
+      "block": "char:ge_liu",
+      "options": [
+        {
+          "id": "look_bundle",
+          "label": "看看门边那个布包",
+          "shown_when": {
+            "not": {
+              "knows": "bundle_seen",
+              "kind": "thing"
+            }
+          },
+          "changes": [
+            {
+              "learn": "bundle_seen",
+              "kind": "thing"
+            }
+          ],
+          "text": "一个粗布包，扎着一道麻绳，绳结打得很死。包不大，两只手能捧住，掂一掂有四斤上下。包底渗出一层白，沾在布上，拿指头一捻，是粗盐。包口边上还露出一点米，颜色发陈。"
+        },
+        {
+          "id": "weigh_bundle",
+          "label": "把包提起来掂了掂",
+          "shown_when": {
+            "not": {
+              "knows": "bundle_weighed",
+              "kind": "thing"
+            }
+          },
+          "changes": [
+            {
+              "learn": "bundle_weighed",
+              "kind": "thing"
+            }
+          ],
+          "text": "四斤上下，比看着沉，分量全在底下——盐在下，米在上。提起来的时候包底那些白末抖下来一点，落在鞋面上。绳结勒进布边的印子是旧的，不是这两天才扎的。"
+        },
+        {
+          "id": "untie_bundle",
+          "label": "解开绳结，看里头怎么码的",
+          "shown_when": {
+            "and": [
+              {
+                "knows": "bundle_weighed",
+                "kind": "thing"
+              },
+              {
+                "not": {
+                  "knows": "bundle_untied",
+                  "kind": "thing"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "learn": "bundle_untied",
+              "kind": "thing"
+            }
+          ],
+          "text": "盐在底下，压得实，是一整块；上面铺着一层布，布上是两把米。米是新碾的，还带一点糠——和盐不是一处来的。绳结打得很紧，是越拉越紧那种打法：递的人怕它在半路上散开。你把布重新盖上，那个结已经松了，再系不回原来的样子。"
+        }
+      ]
+    },
+    {
+      "id": "menu:north_watch",
+      "block": "loc:north_watch",
+      "options": [
+        {
+          "id": "look_shed",
+          "label": "看这个棚子",
+          "shown_when": {
+            "not": {
+              "knows": "shed_seen",
+              "kind": "thing"
+            }
+          },
+          "changes": [
+            {
+              "learn": "shed_seen",
+              "kind": "thing"
+            }
+          ],
+          "text": "棚子是用旧门板和毡子搭的，顶上压着两块砖。里面一张矮桌，桌上一盏灯、一摞干粮、一只豁口的碗。墙上挂着两副绳子，绳子一头拴着铁钩。靠里有两卷铺盖，一卷铺开，一卷没动。"
+        },
+        {
+          "id": "ask_shed_duty",
+          "label": "问他们夜里看什么",
+          "shown_when": {
+            "and": [
+              {
+                "knows": "shed_seen",
+                "kind": "thing"
+              },
+              {
+                "not": {
+                  "knows": "shed_duty_told",
+                  "kind": "thing"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "learn": "shed_duty_told",
+              "kind": "thing"
+            }
+          ],
+          "text": "「看门。」补鞋底的那个抬头，「北门只看车，夜里看墙根那边——怕有人摸进来。」他把锥子往鞋底上一戳，「抓过两回，一回是个偷粮的，一回是个病着的。病着的那个，我们送到坡下去了。」"
+        },
+        {
+          "id": "ask_shed_wall",
+          "label": "说墙根底下住着人",
+          "shown_when": {
+            "and": [
+              {
+                "knows": "north_food_told",
+                "kind": "thing"
+              },
+              {
+                "not": {
+                  "fact": "north_reported"
+                }
+              },
+              {
+                "not": {
+                  "fact": "north_sealed"
+                }
+              },
+              {
+                "not": {
+                  "knows": "shed_wall_heard",
+                  "kind": "thing"
+                }
+              },
+              {
+                "not": {
+                  "or": [
+                    {
+                      "fact": "north_cleared"
+                    },
+                    {
+                      "fact": "north_moved"
+                    }
+                  ]
+                }
+              },
+              {
+                "not": {
+                  "fact": "north_quiet"
+                }
+              },
+              {
+                "not": {
+                  "fact": "north_funded"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "learn": "shed_wall_heard",
+              "kind": "thing"
+            }
+          ],
+          "text": "分干粮的那个把手里的饼放下。「住着人。」他说，「知道。上头说不管，只要不进城门就不管。」他看了你一眼，「你要是想说什么，现在说。」"
+        },
+        {
+          "id": "tell_all",
+          "label": "把墙根的事全说了",
+          "shown_when": {
+            "and": [
+              {
+                "knows": "shed_wall_heard",
+                "kind": "thing"
+              },
+              {
+                "not": {
+                  "fact": "north_reported"
+                }
+              },
+              {
+                "not": {
+                  "fact": "north_sealed"
+                }
+              },
+              {
+                "not": {
+                  "fact": "north_quiet"
+                }
+              },
+              {
+                "not": {
+                  "fact": "north_funded"
+                }
+              },
+              {
+                "not": {
+                  "fact": "north_sealed"
+                }
+              },
+              {
+                "not": {
+                  "or": [
+                    {
+                      "fact": "north_moved"
+                    },
+                    {
+                      "fact": "north_cleared"
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "now": "north_reported"
+            },
+            {
+              "add": "coins",
+              "of": "player",
+              "by": 2
+            },
+            {
+              "learn": "patrol_told",
+              "kind": "thing"
+            }
+          ],
+          "text": "你把墙根底下的事说了，说了石头，也说了四斤。补鞋底的那个把锥子放下，问了你三句话，记住了你的脸，从碗底下摸出两枚铜板给你。「这就去。」其中一个站起来，把绳子往肩上一挂。",
+          "block": "branch:north_delivery"
+        },
+        {
+          "id": "tell_stone",
+          "label": "只说那块石头是松的",
+          "shown_when": {
+            "and": [
+              {
+                "knows": "shed_wall_heard",
+                "kind": "thing"
+              },
+              {
+                "knows": "stone_seen",
+                "kind": "thing"
+              },
+              {
+                "not": {
+                  "fact": "north_reported"
+                }
+              },
+              {
+                "not": {
+                  "fact": "north_sealed"
+                }
+              },
+              {
+                "not": {
+                  "fact": "north_quiet"
+                }
+              },
+              {
+                "not": {
+                  "fact": "north_funded"
+                }
+              },
+              {
+                "not": {
+                  "fact": "north_sealed"
+                }
+              },
+              {
+                "not": {
+                  "or": [
+                    {
+                      "fact": "north_moved"
+                    },
+                    {
+                      "fact": "north_cleared"
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "now": "north_sealed"
+            },
+            {
+              "learn": "stone_reported",
+              "kind": "thing"
+            }
+          ],
+          "text": "「门底下那块石头，」你说，「松的，底下渗水，不挪开就积在门洞里。」补鞋底的那个点点头，把锥子别在腰上。「明天天亮前就办。」他说，「一袋灰浆的事。」他没有问你墙根，也没有问谁在递东西。",
+          "block": "branch:north_delivery"
+        },
+        {
+          "id": "look_rope_gone",
+          "label": "看墙上那副绳子还在不在",
+          "shown_when": {
+            "and": [
+              {
+                "fact": "qi_rope_taken"
+              },
+              {
+                "not": {
+                  "knows": "rope_gone_seen",
+                  "kind": "thing"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "learn": "rope_gone_seen",
+              "kind": "thing"
+            }
+          ],
+          "text": "墙上原来挂两副，现在只剩一副。剩的那副还挂在原来的钉子上，铁钩朝外；空出来的那只钉子还在，钉子底下磨出一小圈亮——绳子挂了很久，摘下来才看得见。"
+        },
+        {
+          "id": "ask_cobbler",
+          "label": "问那个补鞋底的今晚补什么",
+          "shown_when": {
+            "and": [
+              {
+                "knows": "shed_duty_told",
+                "kind": "thing"
+              },
+              {
+                "not": {
+                  "knows": "cobbler_told",
+                  "kind": "thing"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "learn": "cobbler_told",
+              "kind": "thing"
+            }
+          ],
+          "text": "「补鞋底。」他把手上的东西翻过来给你看——一只左脚，前掌磨穿了，底下垫着一块旧皮带，「营里发的不顶用，走一趟坡就开。」他把针从皮子里穿过去，线在蜡上拉了一下，「墙根那些人穿什么？」他没抬头，「他们鞋底是草绳编的。雨天不顶事。」"
+        },
+        {
+          "id": "look_shed_after",
+          "label": "看这个棚子（人走了以后）",
+          "shown_when": {
+            "and": [
+              {
+                "fact": "north_moved"
+              },
+              {
+                "not": {
+                  "knows": "shed_after_seen",
+                  "kind": "thing"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "learn": "shed_after_seen",
+              "kind": "thing"
+            }
+          ],
+          "text": "草帘子卷起来挂在钉子上，卷得很整齐——不是被风吹的，是有人走的时候特意卷的。地上有四个铺位的痕迹，草压得平，中间一块比旁边深，那是有人整夜坐着的位置。墙根那条沟填过了，土是新的，拍得很实。棚子顶上漏的那几处，用碎瓦压了草。"
+        }
+      ]
+    },
+    {
+      "id": "menu:qi_watch",
+      "block": "char:qi_watch",
+      "options": [
+        {
+          "id": "look_qi",
+          "label": "打量他",
+          "shown_when": {
+            "not": {
+              "knows": "appearance:char:qi_watch",
+              "kind": "thing"
+            }
+          },
+          "changes": [
+            {
+              "learn": "appearance:char:qi_watch",
+              "kind": "thing"
+            }
+          ],
+          "text": "四十上下，脸瘦，颧骨上有一道旧疤，指甲缝里是黑泥。他补鞋底的锥子用得很熟，一戳一挑，线就进去了。"
+        },
+        {
+          "id": "ask_after_watch",
+          "label": "问他们还去不去墙根",
+          "shown_when": {
+            "and": [
+              {
+                "fact": "north_reported"
+              },
+              {
+                "not": {
+                  "knows": "watch_after_told",
+                  "kind": "thing"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "learn": "watch_after_told",
+              "kind": "thing"
+            }
+          ],
+          "text": "「去过了。」他把绳子从肩上取下来，「带走了两个，剩下几个往北跑了，没追上。」他顿了顿，「你要是还想问什么，问你自己。」"
+        },
+        {
+          "id": "ask_qi_watching",
+          "label": "问他在盯什么",
+          "shown_when": {
+            "and": [
+              {
+                "not": {
+                  "knows": "qi_watching_told",
+                  "kind": "thing"
+                }
+              },
+              {
+                "not": {
+                  "fact": "north_cleared"
+                }
+              },
+              {
+                "not": {
+                  "fact": "north_moved"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "learn": "qi_watching_told",
+              "kind": "thing"
+            }
+          ],
+          "text": "「墙根底下那条沟。」他没抬头，锥子还在走，「从坡上下来的人，都在那儿蹲一宿。」他把鞋底翻了个面，「我不管他们。我管的是有没有人从坡上下来、天亮前又走回去。」"
+        },
+        {
+          "id": "ask_after_watch_sealed",
+          "label": "问他们还去不去墙根",
+          "shown_when": {
+            "and": [
+              {
+                "fact": "north_sealed"
+              },
+              {
+                "not": {
+                  "knows": "watch_after_sealed_told",
+                  "kind": "thing"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "learn": "watch_after_sealed_told",
+              "kind": "thing"
+            }
+          ],
+          "text": "「墙根没去。」他头也没抬，「你说的是石头。石头办了，别的事不归我管。」"
+        }
+      ]
+    },
+    {
+      "id": "menu:north_camp",
+      "block": "loc:north_camp",
+      "options": [
+        {
+          "id": "look_granaries",
+          "label": "看那四座粮囤",
+          "shown_when": {
+            "and": [
+              {
+                "not": {
+                  "knows": "granaries_seen",
+                  "kind": "thing"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "learn": "granaries_seen",
+              "kind": "thing"
+            }
+          ],
+          "text": "四座囤一溜排开，两座塌了顶，土块堆在脚边，底下的木板还立着——塌得不快，是慢慢泡塌的。剩下两座门板掉了，里面空着，地上有席子压过的印子，一块方，一块长，旁边还有一小片被坐热了的干草。人走了，印子还在。"
+        },
+        {
+          "id": "look_field_moved",
+          "label": "看营墙外那块地",
+          "shown_when": {
+            "and": [
+              {
+                "fact": "north_moved"
+              },
+              {
+                "not": {
+                  "knows": "field_seen",
+                  "kind": "thing"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "learn": "field_seen",
+              "kind": "thing"
+            }
+          ],
+          "text": "营墙外头那块地摊在坡底下，土是黑的，草根扎得深。靠墙这一边被人用脚踩出一条道。阿筲站在道边，手里捏着一个纸包，还没打开。"
+        },
+        {
+          "id": "look_field_sealed",
+          "label": "看营墙外那块地",
+          "shown_when": {
+            "and": [
+              {
+                "fact": "north_sealed"
+              },
+              {
+                "not": {
+                  "knows": "field_seen",
+                  "kind": "thing"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "learn": "field_seen",
+              "kind": "thing"
+            }
+          ],
+          "text": "营墙外头那块地摊在坡底下，土是黑的，草根扎得深。地里没有脚印，只有一排野兔的旧痕，从草里穿过去。"
+        },
+        {
+          "id": "look_field_cleared",
+          "label": "看营墙外那块地",
+          "shown_when": {
+            "and": [
+              {
+                "fact": "north_cleared"
+              },
+              {
+                "not": {
+                  "knows": "field_seen",
+                  "kind": "thing"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "learn": "field_seen",
+              "kind": "thing"
+            }
+          ],
+          "text": "营墙外头那块地摊在坡底下，土是黑的，草根扎得深。墙根那边扔着一截绳子，绳头埋进土里半寸。"
+        },
+        {
+          "id": "look_field",
+          "label": "看营墙外那块地",
+          "shown_when": {
+            "and": [
+              {
+                "not": {
+                  "fact": "north_moved"
+                }
+              },
+              {
+                "not": {
+                  "fact": "north_cleared"
+                }
+              },
+              {
+                "not": {
+                  "fact": "north_sealed"
+                }
+              },
+              {
+                "not": {
+                  "knows": "field_seen",
+                  "kind": "thing"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "learn": "field_seen",
+              "kind": "thing"
+            }
+          ],
+          "text": "营墙外头那块地摊在坡底下，土是黑的，草根扎得深。没有踩过的道，也没有人。"
+        },
+        {
+          "id": "help_dig",
+          "label": "跟她一起翻一条垄",
+          "shown_when": {
+            "and": [
+              {
+                "fact": "north_moved"
+              },
+              {
+                "not": {
+                  "fact": "camp_strip"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "now": "camp_strip"
+            },
+            {
+              "learn": "dig_told",
+              "kind": "thing"
+            }
+          ],
+          "text": "你从墙根拿了两把铁锹，一把递给她。土不硬，可湿，翻起来是一块一块的。翻到一半，她把锹插在土里，捏了捏翻上来的土：「今年只能翻这一条。翻多了，水跟不上。」翻完一条，两把锹靠在墙上，土垄上落着新翻出来的草根。"
+        },
+        {
+          "id": "test_seeds",
+          "label": "替她试那个纸包里的菜籽",
+          "shown_when": {
+            "and": [
+              {
+                "fact": "north_moved"
+              },
+              {
+                "not": {
+                  "knows": "seeds_tested",
+                  "kind": "thing"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "learn": "seeds_tested",
+              "kind": "thing"
+            },
+            {
+              "now": "seeds_kept"
+            }
+          ],
+          "text": "她把纸包打开，里头是一把发黄的菜籽。你按她说的，抓一撮撒进一碗水里：浮起来的比沉下去的多。「浮的不能要。」她把浮的捞出去倒在墙根，「沉的留着，明年种。」她数了数沉下去的那些，数得很慢。"
+        },
+        {
+          "id": "look_well_camp",
+          "label": "看那口井够不够浇",
+          "shown_when": {
+            "and": [
+              {
+                "fact": "north_moved"
+              },
+              {
+                "not": {
+                  "knows": "well_low_told",
+                  "kind": "thing"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "learn": "well_low_told",
+              "kind": "thing"
+            },
+            {
+              "now": "well_low"
+            }
+          ],
+          "text": "井绳放下去，桶落到很远才听见响。摇上来半桶水，水是浑的，桶底沉着一层细沙。「够喝，不够浇。」她看着桶里的水说，「这条地要是浇，得挑三十趟。」她把水倒回井里。"
+        },
+        {
+          "id": "ask_camp_after",
+          "label": "问她今年怎么办",
+          "shown_when": {
+            "and": [
+              {
+                "fact": "north_moved"
+              },
+              {
+                "or": [
+                  {
+                    "fact": "camp_strip"
+                  },
+                  {
+                    "fact": "seeds_kept"
+                  },
+                  {
+                    "fact": "well_low"
+                  }
+                ]
+              },
+              {
+                "not": {
+                  "knows": "camp_year_told",
+                  "kind": "thing"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "learn": "camp_year_told",
+              "kind": "thing"
+            }
+          ],
+          "text": "「今年就这一条。」她说，「种下去，看天。收不收，明年再说。」她把锹靠着墙放好，回头看了看营墙外那块地，看了很久。"
+        },
+        {
+          "id": "look_well",
+          "label": "看中间那口井",
+          "shown_when": {
+            "and": [
+              {
+                "knows": "field_seen",
+                "kind": "thing"
+              },
+              {
+                "not": {
+                  "knows": "camp_well_seen",
+                  "kind": "thing"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "learn": "camp_well_seen",
+              "kind": "thing"
+            }
+          ],
+          "text": "井台的石沿上有一道被绳子磨出来的沟。往下看，水面很远，黑得发亮。井绳还挂在辘轳上，绳子有一截是新的——有人在这儿打过水，往新里换过。"
+        },
+        {
+          "id": "look_racks",
+          "label": "看那排马槽",
+          "shown_when": {
+            "and": [
+              {
+                "knows": "field_seen",
+                "kind": "thing"
+              },
+              {
+                "not": {
+                  "knows": "camp_racks_seen",
+                  "kind": "thing"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "learn": "camp_racks_seen",
+              "kind": "thing"
+            }
+          ],
+          "text": "马槽是石头凿的，槽底结着黑泥，边上有草根。槽头的木桩上还钉着几个铁环，环上没绳。有一个环被人掰开过，掰得不太齐——像是卸什么重东西时硬扯开的。"
+        },
+        {
+          "id": "look_well_drawn",
+          "label": "看井台边上那两只桶",
+          "shown_when": {
+            "and": [
+              {
+                "fact": "shao_water_drawn"
+              },
+              {
+                "not": {
+                  "knows": "well_drawn_seen",
+                  "kind": "thing"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "learn": "well_drawn_seen",
+              "kind": "thing"
+            }
+          ],
+          "text": "两只桶搁在井台边上，一只满的，一只只剩底。桶沿上挂着水，地上湿了一片，脚印来来回回，踩得很乱——她一个人提了不少趟。井绳搭在辘轳上，那截新的磨出了一点毛边。"
+        }
+      ]
+    }
+  ],
+  "blocks": [
+    {
+      "id": "loc:north_gate",
+      "kind": "place",
+      "owner": "a5",
+      "title": "银冠城·北门：往外送货的门"
+    },
+    {
+      "id": "loc:north_wall",
+      "kind": "place",
+      "owner": "a5",
+      "title": "北门·墙根：城里不让他们住的人"
+    },
+    {
+      "id": "loc:north_watch",
+      "kind": "place",
+      "owner": "a5",
+      "title": "北门·巡夜棚：门楼底下的灯"
+    },
+    {
+      "id": "char:qi_watch",
+      "kind": "character",
+      "owner": "a5",
+      "title": "巡夜的戚九：只管门，不管墙根"
+    },
+    {
+      "id": "loc:north_camp",
+      "kind": "place",
+      "owner": "a5",
+      "title": "北门外·空营：军粮营留下的空囤与井"
+    }
+  ]
+}

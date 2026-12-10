@@ -1,0 +1,30 @@
+{
+  "name": "把铜舀子带上岸（入口走到收场）",
+  "why": "【证明型】这条证的是：点了「把铜舀子带上岸」以后，item:brass_bailer 真的进背包、wreck_taken 真的成立、舱里的水声真的从「一下一下」变成一直响，「放回水里」那一档在同一屏收起。",
+  "author": "a12",
+  "seed": 1,
+  "actions": [
+    {
+      "choice": "go:loc:marsh_edge"
+    },
+    {
+      "choice": "go:loc:wreck"
+    },
+    {
+      "choice": "open:item:wreck_hold"
+    },
+    {
+      "choice": "look_hold"
+    },
+    {
+      "choice": "climb_in"
+    },
+    {
+      "choice": "kneel_in_water"
+    },
+    {
+      "choice": "take_bailer"
+    }
+  ],
+  "expect": "item:brass_bailer 在玩家背包里，wreck_taken 成立；舱里的声音一直响、没有停顿。"
+}

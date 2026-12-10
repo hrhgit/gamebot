@@ -1,0 +1,301 @@
+{
+  "owner": "a4",
+  "entities": [
+    {
+      "id": "char:tiao_dan",
+      "name": "挑担的老孙",
+      "at": "loc:south_alley",
+      "menu": "menu:tiao_dan",
+      "block": "char:tiao_dan",
+      "openLabel": "和挑担的老孙说话"
+    }
+  ],
+  "menus": [
+    {
+      "id": "menu:tiao_dan",
+      "block": "char:tiao_dan",
+      "options": [
+        {
+          "id": "look_tiao",
+          "label": "打量他",
+          "shown_when": {
+            "not": {
+              "knows": "appearance:char:tiao_dan",
+              "kind": "thing"
+            }
+          },
+          "changes": [
+            {
+              "learn": "appearance:char:tiao_dan",
+              "kind": "thing"
+            }
+          ],
+          "text": "四十来岁，矮，肩上一个磨得发亮的扁担印子。一根扁担横在肩上，前头是空筐，后头压着一块湿布，布底下鼓着。他走路的时候膝盖不弯，脚掌整个落地，稳得像量过。鞋是草鞋，脚趾头露在外面。"
+        },
+        {
+          "id": "ask_load",
+          "label": "问他担子里是什么",
+          "shown_when": {
+            "not": {
+              "fact": "load_known"
+            }
+          },
+          "changes": [
+            {
+              "now": "load_known"
+            }
+          ],
+          "text": "「前头空了，刚送完。」他把扁担往上颠了颠，让后头轻些，「后头是腌鱼，给东头饭铺的。湿布得盖着——不是怕雨，是怕人看见，看见了就要问价。」他笑了一下，「我这两筐，一年到头装的东西都不一样，就这个雨天装的东西最没胃口。」"
+        },
+        {
+          "id": "ask_runs",
+          "label": "问他一天跑几趟",
+          "shown_when": {
+            "not": {
+              "fact": "runs_known"
+            }
+          },
+          "changes": [
+            {
+              "now": "runs_known"
+            }
+          ],
+          "text": "「五趟。」他伸出手指头数，「盐行到饭铺，盐行到箍桶铺，盐行到车马店，还有两趟是替别家捎的。一趟两文钱。」他顿了顿，「雨天路滑，有时候一趟要歇三回。歇三回也是一趟的钱。」"
+        },
+        {
+          "id": "help_carry",
+          "label": "帮他挑一段路",
+          "shown_when": {
+            "and": [
+              {
+                "fact": "runs_known"
+              },
+              {
+                "not": {
+                  "fact": "porter_helped"
+                }
+              }
+            ]
+          },
+          "check": {
+            "attribute": "strength",
+            "difficulty": 8
+          },
+          "outcomes": {
+            "success": {
+              "label": "挑到了街口",
+              "changes": [
+                {
+                  "now": "porter_helped"
+                },
+                {
+                  "learn": "street_backdoors",
+                  "kind": "thing"
+                }
+              ],
+              "text": "你把扁担接过来，他在后头托着筐底。走到街口，肩膀那块地方已经开始发烫。他接回去，掂了掂，说：「你挑得稳。稳比快值钱——快的人，三天就挑不动了。」他往后头那排铺子抬了抬下巴，「这条街的后门都在同一条巷子里，盐行、饭铺、箍桶铺，都通那儿。谁家从后门搬东西进去，街上的人看不见。」"
+            },
+            "partial": {
+              "label": "挑得歪歪斜斜",
+              "changes": [
+                {
+                  "now": "porter_helped"
+                },
+                {
+                  "add": "health",
+                  "of": "player",
+                  "by": -1
+                }
+              ],
+              "text": "扁担压在肩上，筐子一直往一边坠。走到一半，你在石阶上滑了一下，腌鱼的盐水晃出来，泼在裤腿上。他赶紧扶住筐，「行了行了。」他把担子接回去，喘得比你还厉害，「你能挑，是肩还没开。我十六岁开始挑，挑到第三年肩才长出来的。」"
+            },
+            "failure": {
+              "label": "担子差点翻",
+              "changes": [
+                {
+                  "add": "health",
+                  "of": "player",
+                  "by": -1
+                }
+              ],
+              "text": "你刚把扁担抬上肩，后头那只筐就往下一沉，腌鱼差点扣在石阶上。他一把抱住，「别别别——这一筐翻下去，我今天白跑。」他把担子搁下，蹲下去重新系绳子，没再让你碰。"
+            }
+          }
+        },
+        {
+          "id": "ask_porter_qian",
+          "label": "问他跟盐行做不做生意",
+          "shown_when": {
+            "and": [
+              {
+                "or": [
+                  {
+                    "fact": "salt_weighed"
+                  },
+                  {
+                    "fact": "salt_sold_quietly"
+                  }
+                ]
+              },
+              {
+                "not": {
+                  "fact": "porter_qian_known"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "now": "porter_qian_known"
+            }
+          ],
+          "text": "「做。」他把担子换了个肩，「钱掌柜那个人，秤上一文不让；可脚钱他从来不拖。别家月底结，他当场给。」他压低声音，「他给的脚钱比别人多一文。为这一文，我下雨也肯替他跑。」"
+        },
+        {
+          "id": "chat_porter_rain",
+          "label": "闲聊：这雨天跑得动吗",
+          "shown_when": {
+            "and": [
+              {
+                "not": {
+                  "knows": "porter_rain",
+                  "kind": "thing"
+                }
+              },
+              {
+                "not": {
+                  "fact": "rain_stopped"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "learn": "porter_rain",
+              "kind": "thing"
+            }
+          ],
+          "text": "「跑得动就跑。」他把草鞋在石阶上蹭了蹭，蹭掉一层泥，「雨大就少跑一趟，少跑一趟就少两文钱。我家里五口人，两文钱是一顿饭。」他抬头看了看天，「只要不是下刀子。」"
+        },
+        {
+          "id": "chat_porter_dry",
+          "label": "闲聊：雨停了跑得动吗",
+          "shown_when": {
+            "and": [
+              {
+                "fact": "rain_stopped"
+              },
+              {
+                "not": {
+                  "knows": "porter_dry",
+                  "kind": "thing"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "learn": "porter_dry",
+              "kind": "thing"
+            }
+          ],
+          "text": "「好了。」他把扁担在手里转了一圈，「路干了，一趟能少歇一回。少歇一回，一天就能多跑一趟。」他忽然想起什么，「不过天晴了，腌鱼不好放。饭铺要得少，我就得另找活儿。」"
+        },
+        {
+          "id": "ask_porter_tax",
+          "label": "问他按门收钱以后活多了还是少了",
+          "shown_when": {
+            "and": [
+              {
+                "fact": "regent_sealed"
+              },
+              {
+                "not": {
+                  "fact": "porter_tax_known"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "now": "porter_tax_known"
+            }
+          ],
+          "text": "「收的是铺子的门，跟我这担子没关系。」他把扁担换了个肩，「可铺子交的钱多了，脚钱就压下来。我原来一趟两文，这个月给一文。」他顿了顿，「我不接，也有别人接。街上等着挑担的，比等着买盐的多。」"
+        },
+        {
+          "id": "ask_porter_half_bag",
+          "label": "问他那半包盐",
+          "shown_when": {
+            "and": [
+              {
+                "fact": "half_bag_sale_seen"
+              },
+              {
+                "not": {
+                  "fact": "porter_half_bag_told"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "now": "porter_half_bag_told"
+            }
+          ],
+          "text": "他把担子换了个肩。「半包。」他说，「一斤二两。」\n「差一文，他记着。」他伸手比了一下，「我记着。下回少一文就少一文，不能让他再记。」他想了想，「他记着，我心里反倒踏实——记着就是还没算完。」"
+        },
+        {
+          "id": "ask_porter_tab_paid",
+          "label": "跟他说：那一文我补上了",
+          "shown_when": {
+            "and": [
+              {
+                "fact": "porter_tab_paid"
+              },
+              {
+                "not": {
+                  "fact": "porter_tab_told"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "now": "porter_tab_told"
+            }
+          ],
+          "text": "他停下手里的绳子，看了你一会儿。\n「补上了。」他说，「他记着的那一笔，平了。」\n他把绳子在手上绕了两圈，「我下回少一文就少一文。你补的，我记着。」他顿了顿，「我记着，跟账上记着不一样——账上是他的，我这个是我的。」"
+        },
+        {
+          "id": "look_tiao_again_rain",
+          "label": "再看他挑担",
+          "shown_when": {
+            "not": {
+              "fact": "rain_stopped"
+            }
+          },
+          "text": "他把扁担从肩上换到另一边，换的时候肩膀往下一沉。后头那块湿布被雨打得重了，他把布角掖了掖。扁担上的印子被雨水浸得发黑。",
+          "changes": []
+        },
+        {
+          "id": "look_tiao_again_dry",
+          "label": "再看他挑担",
+          "shown_when": {
+            "fact": "rain_stopped"
+          },
+          "text": "扁担横在肩上，两头空着。他把后头那块湿布解下来，抖了抖，叠成一小块塞进筐里。脚掌还是整个落地，一步一步，稳得像量过。",
+          "changes": []
+        }
+      ]
+    }
+  ],
+  "blocks": [
+    {
+      "id": "char:tiao_dan",
+      "kind": "character",
+      "owner": "a4",
+      "title": "挑担的老孙：稳比快值钱"
+    }
+  ]
+}

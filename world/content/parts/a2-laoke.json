@@ -1,0 +1,691 @@
+{
+  "owner": "a2",
+  "menus": [
+    {
+      "id": "menu:laoke",
+      "block": "char:laoke",
+      "options": [
+        {
+          "id": "buy_drink",
+          "label": "替他再要一杯",
+          "needs": {
+            "compare": "coins",
+            "of": "player",
+            "op": ">=",
+            "to": 1
+          },
+          "reason": "你身上一枚铜板也没有。",
+          "changes": [
+            {
+              "add": "coins",
+              "of": "player",
+              "by": -1
+            },
+            {
+              "add": "cups",
+              "of": "char:laoke",
+              "by": 1
+            }
+          ],
+          "text": "你替他要了一杯。他先闻，再一口喝掉半杯，眼睛这才对上你。“你这个人，”他说，“不催。”"
+        },
+        {
+          "id": "ask_war",
+          "label": "问他以前打过什么仗",
+          "shown_when": {
+            "compare": "cups",
+            "of": "char:laoke",
+            "op": ">=",
+            "to": 1
+          },
+          "changes": [
+            {
+              "now": "laoke_war_told"
+            }
+          ],
+          "text": "“荒丘。”他说得很干脆，像报一个地名，“我这条腿丢在那儿。”他拍了拍桌子底下，话头一转，“打完了才知道，那一仗是为了让一个人能去水边跪一夜。”"
+        },
+        {
+          "id": "ask_same",
+          "label": "问他刚才说的“跟二十一年前一样”是什么意思",
+          "shown_when": {
+            "and": [
+              {
+                "compare": "cups",
+                "of": "char:laoke",
+                "op": ">=",
+                "to": 2
+              },
+              {
+                "fact": "laoke_war_told"
+              }
+            ]
+          },
+          "changes": [
+            {
+              "now": "laoke_night_told"
+            }
+          ],
+          "text": "他把杯子转了一圈。“打完那仗，上头让我们跟着走。他一个人往水边去了，叫我们在坡上等。”他抬眼看你，“天没亮他回来的，脸是白的。第二天就下雨。”他抿了一口，“今年这雨下得跟那年一样，也是说下就下，也是不肯停。”"
+        },
+        {
+          "id": "ask_white",
+          "label": "问他那天夜里还看见了什么",
+          "shown_when": {
+            "and": [
+              {
+                "compare": "cups",
+                "of": "char:laoke",
+                "op": ">=",
+                "to": 3
+              },
+              {
+                "fact": "laoke_night_told"
+              },
+              {
+                "not": {
+                  "fact": "laoke_white_told"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "now": "laoke_white_told"
+            },
+            {
+              "learn": "white_thing_followed",
+              "kind": "thing"
+            }
+          ],
+          "text": "他把声音压到几乎听不见。“有个东西跟着他。白的。”他伸出一只手指，在桌面上虚虚点了一下，像在点离桌面一寸的地方，“脚不沾地。我们七个人，谁都没敢说。”他把杯底剩的喝完，“我到现在，半夜醒了还看见那个点。”"
+        },
+        {
+          "id": "tell_sentry",
+          "label": "告诉他荒丘上还有个站岗的",
+          "shown_when": {
+            "and": [
+              {
+                "fact": "ghost_at_twenty"
+              },
+              {
+                "not": {
+                  "fact": "ghost_rests"
+                }
+              },
+              {
+                "not": {
+                  "fact": "laoke_heard_sentry"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "now": "laoke_heard_sentry"
+            }
+          ],
+          "text": "“多少道？”他问。你说二十。他很久没说话，把杯子推到一边。“我这条腿，”他说，“丢在那一仗里。我跑出来的时候，没敢回头看谁还站在那儿。”他撑着桌子站起来，去拿他那根当拐棍用的短棍，“我去看看。”"
+        },
+        {
+          "id": "sit_with_him",
+          "label": "陪他坐一会儿",
+          "changes": [],
+          "text": "他把木腿从桌上放下来，搁在地上，人往后靠。“坐。”他说，“不说话的坐着也不亏。”门外雨声匀匀的，客栈里有人在数铜板。"
+        },
+        {
+          "id": "ask_what_happened_on_the_slope",
+          "label": "问他那天在坡上等到什么时候",
+          "shown_when": {
+            "and": [
+              {
+                "fact": "laoke_gave_up"
+              },
+              {
+                "not": {
+                  "fact": "laoke_said_the_slope"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "now": "laoke_said_the_slope"
+            }
+          ],
+          "text": "“早就回来了。”他把杯子往桌上推了推，“坡上风大，我站到天快黑。那个影子一直没动。”他低头看自己的手，“我原先想着，他要是动一下，我就过去。他没动。我也没过去。”他喝了一口，“回来就回来吧。反正明天还有一班。”"
+        },
+        {
+          "id": "ask_what_he_saw_on_the_slope",
+          "label": "问他那影子上有没有名字",
+          "shown_when": {
+            "and": [
+              {
+                "fact": "the_two_met"
+              },
+              {
+                "not": {
+                  "fact": "laoke_said_the_name"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "now": "laoke_said_the_name"
+            }
+          ],
+          "text": "“记数石上有名字？”他笑了一下，笑得苦，“我上去摸过。石头是凉的，刻痕里头积着水。”他把手放在桌沿上，“名字是别人拿刀刻的，我去认，能认出什么？我认得的是他那个人站着的样。”"
+        },
+        {
+          "id": "ask_came_back_too_late",
+          "label": "问他上回上去看见了什么",
+          "shown_when": {
+            "and": [
+              {
+                "fact": "laoke_found_him_sitting"
+              },
+              {
+                "not": {
+                  "fact": "laoke_said_too_late"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "now": "laoke_said_too_late"
+            }
+          ],
+          "text": "“看见了。”他手指在桌面上敲了两下，“他坐下了。背靠土堆坐着，跟从前在营里歇脚一个样。”他停下来，“我说‘来晚了’。他没答。我也没等。”他抬眼看你，“也算换上了。换了就算数。”"
+        },
+        {
+          "id": "ask_white_after",
+          "label": "再问他那影子上到底有没有白东西",
+          "shown_when": {
+            "and": [
+              {
+                "knows": "white_thing_followed",
+                "kind": "thing"
+              },
+              {
+                "not": {
+                  "fact": "laoke_said_white_after"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "now": "laoke_said_white_after"
+            }
+          ],
+          "text": "“白的。”他用手比了一下，“就一般大小，比他矮一点。我以为是雾。”他抿了一口酒，“雾不会跟着人走。它跟着他，从他站的地方到我站的地方，中间隔着二十来步。”他把杯子放下，“我没过去。这话我说过没有？没过去。”"
+        },
+        {
+          "id": "ask_stone_meaning_again",
+          "label": "问他为什么认得那块石头",
+          "shown_when": {
+            "and": [
+              {
+                "knows": "count_stone_meaning",
+                "kind": "thing"
+              },
+              {
+                "not": {
+                  "fact": "laoke_said_stone_meaning"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "now": "laoke_said_stone_meaning"
+            }
+          ],
+          "text": "“这种石头营里多。”他把手摊开，像在托一块看不见的东西，“每人一块，摆在自己脚边，数一次划一道。谁的石头不见了，谁就不见了。”他合上手，“我们那会儿都这么数。”"
+        },
+        {
+          "id": "ask_stone_gone",
+          "label": "告诉他荒丘那块石头被人拿走了",
+          "shown_when": {
+            "and": [
+              {
+                "fact": "stone_taken"
+              },
+              {
+                "not": {
+                  "fact": "laoke_heard_stone_gone"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "now": "laoke_heard_stone_gone"
+            }
+          ],
+          "text": "他把杯子放下，放得很轻。“拿走了。”他重复了一遍，像在确认，“石头不见了的那个，就是找不着了的那个——我们那会儿是这么数的。”他盯着桌面看了一会儿，“拿它的人，知道自己在拿走什么吗。”"
+        }
+      ]
+    }
+  ],
+  "rules": [
+    {
+      "id": "laoke_mumbles_when_drunk",
+      "who": "char:laoke",
+      "block": "char:laoke",
+      "when": {
+        "tick": true
+      },
+      "if": [
+        {
+          "present": "char:laoke"
+        },
+        {
+          "compare": "cups",
+          "of": "char:laoke",
+          "op": ">=",
+          "to": 1
+        },
+        {
+          "not": {
+            "fact": "laoke_mumbled"
+          }
+        }
+      ],
+      "then": [
+        {
+          "say": "{tell: at(item:cup, char:laoke)}",
+          "to": "player",
+          "text": "他盯着杯子里剩下的一层，忽然说：“这跟二十一年前一样。”说完自己愣了一下，像被自己吓了一跳。",
+          "changes": [
+            {
+              "now": "laoke_mumbled"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "laoke_drinks_when_it_rains",
+      "who": "char:laoke",
+      "block": "char:laoke",
+      "when": {
+        "tick": true
+      },
+      "if": [
+        {
+          "present": "char:laoke"
+        },
+        {
+          "compare": "cups",
+          "of": "char:laoke",
+          "op": ">=",
+          "to": 3
+        },
+        {
+          "fact": "laoke_white_told"
+        },
+        {
+          "not": {
+            "fact": "laoke_drank_to_it"
+          }
+        }
+      ],
+      "then": [
+        {
+          "say": "{tell: at(item:cup, char:laoke)}",
+          "to": "player",
+          "text": "他举起杯子，对着门外的雨举了一下，谁也没敬。“二十一年。”他说，“就为了一场雨。”然后把剩下的一口喝了。",
+          "changes": [
+            {
+              "now": "laoke_drank_to_it"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "laoke_has_heard_the_song",
+      "who": "char:laoke",
+      "block": "char:laoke",
+      "when": {
+        "tick": true
+      },
+      "if": [
+        {
+          "present": "char:laoke"
+        },
+        {
+          "knows": "kneel_song",
+          "kind": "thing"
+        },
+        {
+          "compare": "cups",
+          "of": "char:laoke",
+          "op": ">=",
+          "to": 2
+        },
+        {
+          "not": {
+            "fact": "laoke_heard_song"
+          }
+        }
+      ],
+      "then": [
+        {
+          "say": "{ask: at(item:song, char:laoke)}",
+          "to": "player",
+          "text": "他忽然停下，杯子悬在嘴前。“你也会唱那个？”他看了你一会儿，“‘王跪湖边，雨落三更。’”他放下杯子，“我头一回听见的时候，碗都端不稳。唱的人不知道自己在唱什么。”",
+          "changes": [
+            {
+              "now": "laoke_heard_song"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "laoke_recognizes_the_stone",
+      "who": "char:laoke",
+      "block": "branch:barrow",
+      "when": {
+        "tick": true
+      },
+      "if": [
+        {
+          "present": "char:laoke"
+        },
+        {
+          "has": "item:count_stone",
+          "of": "player"
+        },
+        {
+          "not": {
+            "fact": "laoke_saw_stone"
+          }
+        }
+      ],
+      "then": [
+        {
+          "say": "{ask: at(item:count_stone, char:laoke)}",
+          "to": "player",
+          "text": "他盯住你怀里露出来的那一角石头，杯子慢慢放下。“那块石头……你从荒丘拿的？”他伸出手，没碰到，“那是他们的名字。刻一道，就是一个。”",
+          "changes": [
+            {
+              "now": "laoke_saw_stone"
+            },
+            {
+              "learn": "count_stone_meaning",
+              "kind": "thing"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "laoke_walks_to_the_barrow",
+      "who": "char:laoke",
+      "block": "char:laoke",
+      "when": {
+        "tick": true
+      },
+      "if": [
+        {
+          "fact": "laoke_heard_sentry"
+        },
+        {
+          "not": {
+            "fact": "laoke_at_barrow"
+          }
+        }
+      ],
+      "then": [
+        {
+          "move": "char:laoke",
+          "to": "loc:barrow"
+        },
+        {
+          "now": "laoke_at_barrow"
+        }
+      ]
+    },
+    {
+      "id": "the_two_of_them_stand_together",
+      "who": "char:laoke",
+      "block": "char:laoke",
+      "when": {
+        "tick": true
+      },
+      "if": [
+        {
+          "present": "char:laoke"
+        },
+        {
+          "present": "char:ghost"
+        },
+        {
+          "fact": "laoke_at_barrow"
+        },
+        {
+          "not": {
+            "fact": "the_two_met"
+          }
+        },
+        {
+          "not": {
+            "fact": "ghost_rests"
+          }
+        }
+      ],
+      "then": [
+        {
+          "say": "{tell: at(char:ghost, char:laoke)}",
+          "to": "player",
+          "text": "老柯站在那个很淡的人影前面，站得笔直，比在客栈里直得多。“换岗的来了。”他说。那个影子没有动，可他脚边那根箭杆上的白，好像没那么白了。老柯站了一会儿，忽然把短棍换到另一只手，低声说了一句什么——你没听见。",
+          "changes": [
+            {
+              "now": "the_two_met"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "laoke_limps_back_to_the_inn",
+      "who": "char:laoke",
+      "block": "char:laoke",
+      "when": {
+        "tick": true
+      },
+      "if": [
+        {
+          "present": "char:laoke",
+          "at": "loc:barrow"
+        },
+        {
+          "fact": "the_two_met"
+        },
+        {
+          "not": {
+            "fact": "laoke_came_back"
+          }
+        }
+      ],
+      "then": [
+        {
+          "say": "{tell: at(loc:liudu_inn, loc:barrow)}",
+          "to": "player",
+          "text": "老柯转过身，拄着那根短棍往官道那边走。“我回去喝酒了。”他说，“他站他的。”他没有回头，也没有再说话。",
+          "changes": [
+            {
+              "now": "laoke_came_back"
+            },
+            {
+              "move": "char:laoke",
+              "to": "loc:liudu_inn"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "laoke_finds_him_sitting",
+      "who": "char:laoke",
+      "block": "char:laoke",
+      "when": {
+        "tick": true
+      },
+      "if": [
+        {
+          "present": "char:laoke",
+          "at": "loc:barrow"
+        },
+        {
+          "fact": "ghost_rests"
+        },
+        {
+          "not": {
+            "fact": "the_two_met"
+          }
+        },
+        {
+          "not": {
+            "fact": "laoke_came_back"
+          }
+        }
+      ],
+      "then": [
+        {
+          "say": "{tell: at(loc:barrow, loc:barrow)}",
+          "to": "player",
+          "text": "老柯走到坡上，站住。那个人影已经坐下了，背靠着土堆。“来晚了。”他说。他站了一会儿，把短棍在地上顿了顿，“也算换上了。”他转身往回走，比来的时候慢。",
+          "changes": [
+            {
+              "now": "laoke_found_him_sitting"
+            },
+            {
+              "now": "laoke_came_back"
+            },
+            {
+              "move": "char:laoke",
+              "to": "loc:liudu_inn"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "laoke_when_the_rain_stops",
+      "who": "char:laoke",
+      "block": "char:laoke",
+      "when": {
+        "tick": true
+      },
+      "if": [
+        {
+          "present": "char:laoke"
+        },
+        {
+          "fact": "rain_stopped"
+        },
+        {
+          "not": {
+            "fact": "laoke_noted_dry"
+          }
+        }
+      ],
+      "then": [
+        {
+          "say": "{tell: at(loc:liudu_inn, loc:liudu_inn)}",
+          "to": "player",
+          "text": "外头的雨声停了，他反倒先听见了。他把杯子放下，朝门口看。“那年的雨也是这么停的。”他说，“停了以后，什么都还是那样。”他把木腿从桌上放下来，搁在地上。",
+          "changes": [
+            {
+              "now": "laoke_noted_dry"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "blocks": [
+    {
+      "id": "char:laoke",
+      "kind": "character",
+      "owner": "a2",
+      "title": "瘸腿老兵老柯：二十一年前那一夜"
+    }
+  ],
+  "events": [
+    {
+      "id": "laoke_gets_a_refill",
+      "character": "char:laoke",
+      "at": 12,
+      "block": "char:laoke",
+      "text": "玛尔塔从柜台后面过来，给老柯的杯子里添了半杯，没要钱。他也没抬头。",
+      "text_at": "loc:liudu_inn",
+      "then": [
+        {
+          "add": "cups",
+          "of": "char:laoke",
+          "by": 1
+        }
+      ]
+    },
+    {
+      "id": "laoke_gets_another_refill",
+      "character": "char:laoke",
+      "at": 20,
+      "block": "char:laoke",
+      "text": "黄六从门口进来，顺手把老柯的杯子碰了一下，也算添了。老柯骂了一句，还是喝了。",
+      "text_at": "loc:liudu_inn",
+      "then": [
+        {
+          "add": "cups",
+          "of": "char:laoke",
+          "by": 1
+        }
+      ]
+    },
+    {
+      "id": "laoke_gives_up_waiting",
+      "character": "char:laoke",
+      "at": 45,
+      "block": "char:laoke",
+      "if": {
+        "and": [
+          {
+            "present": "char:laoke",
+            "at": "loc:barrow"
+          },
+          {
+            "fact": "laoke_at_barrow"
+          },
+          {
+            "not": {
+              "fact": "the_two_met"
+            }
+          },
+          {
+            "not": {
+              "fact": "laoke_came_back"
+            }
+          }
+        ]
+      },
+      "text": "老柯在坡上站到天快黑，那个影子没动，他也没动。最后他把短棍往地上一顿，自己一瘸一拐地走回官道去了。",
+      "text_at": "loc:barrow",
+      "then": [
+        {
+          "move": "char:laoke",
+          "to": "loc:liudu_inn"
+        },
+        {
+          "now": "laoke_gave_up"
+        }
+      ]
+    }
+  ]
+}

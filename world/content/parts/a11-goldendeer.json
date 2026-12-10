@@ -1,0 +1,2355 @@
+{
+  "owner": "a11",
+  "places": [
+    {
+      "id": "loc:golden_deer",
+      "name": "银冠城·金鹿客栈",
+      "area": "银冠城·金鹿",
+      "menu": "menu:golden_deer",
+      "block": "branch:golden_deer"
+    },
+    {
+      "id": "loc:golden_deer_room",
+      "name": "金鹿客栈·楼上那间",
+      "area": "银冠城·金鹿客房",
+      "menu": "menu:golden_deer_room",
+      "block": "branch:golden_deer",
+      "shown_when": {
+        "fact": "inn_room_rented"
+      }
+    },
+    {
+      "id": "loc:golden_deer_landing",
+      "name": "金鹿客栈·二楼走廊",
+      "area": "银冠城·金鹿楼上",
+      "menu": "menu:golden_deer_landing",
+      "block": "branch:golden_deer"
+    }
+  ],
+  "ways": [
+    {
+      "from": "loc:silver_gate",
+      "to": "loc:golden_deer",
+      "dir": "in",
+      "how": "walk",
+      "length": 1,
+      "block": "branch:golden_deer",
+      "label": "拐进城门边那间挂鹿角招牌的客栈（有热汤和床）",
+      "id": "golden_deer_in_early",
+      "shown_when": {
+        "not": {
+          "or": [
+            {
+              "fact": "regent_sealed"
+            },
+            {
+              "fact": "granary_exposed"
+            }
+          ]
+        }
+      },
+      "text": "你从西门内侧拐进来，门洞底下那股穿堂风还在。街右手第二家挂着一块木招牌，画的是鹿角，漆掉了一半。推门进去，门轴响了一声，柜台后头有人抬头。水汽从炉子上浮起来，混着饭菜的味道，落在脸上是热的。四张桌椅，三张空着；最里面那张靠墙的桌子坐着一个人，背对着门，桌上只有一只杯子。"
+    },
+    {
+      "from": "loc:silver_gate",
+      "to": "loc:golden_deer",
+      "dir": "in",
+      "how": "walk",
+      "length": 1,
+      "block": "branch:golden_deer",
+      "label": "拐进城门边那间挂鹿角招牌的客栈（有热汤和床）",
+      "id": "golden_deer_in_late",
+      "shown_when": {
+        "and": [
+          {
+            "or": [
+              {
+                "fact": "regent_sealed"
+              },
+              {
+                "fact": "granary_exposed"
+              }
+            ]
+          },
+          {
+            "not": {
+              "fact": "chip_left_town"
+            }
+          }
+        ]
+      },
+      "text": "你推门进去。炉子上的铜壶还在响，水汽照旧。靠墙那张桌子空着，椅子没有推进去，椅背上搭着一件灰褂子，袖子垂在椅面外头，谁也没收。伙计从柜台后头抬起头，看见是你，手里的抹布停了一下。"
+    },
+    {
+      "from": "loc:silver_gate",
+      "to": "loc:golden_deer",
+      "dir": "in",
+      "how": "walk",
+      "length": 1,
+      "block": "branch:golden_deer",
+      "label": "拐进城门边那间挂鹿角招牌的客栈（有热汤和床）",
+      "id": "golden_deer_in_empty",
+      "shown_when": {
+        "and": [
+          {
+            "or": [
+              {
+                "fact": "regent_sealed"
+              },
+              {
+                "fact": "granary_exposed"
+              }
+            ]
+          },
+          {
+            "fact": "chip_left_town"
+          }
+        ]
+      },
+      "text": "你推门进去。柜台后头没有人递盘子了，掌柜的自己端，端得很稳，就是慢。炉子照旧响。靠墙那张桌子空着，椅背上那件灰褂子还搭在那儿，袖口已经落了一层薄灰。"
+    },
+    {
+      "from": "loc:golden_deer",
+      "to": "loc:silver_gate",
+      "dir": "out",
+      "how": "walk",
+      "length": 1,
+      "block": "branch:golden_deer",
+      "label": "推门出去，回西门",
+      "text": "你推门出去，门轴又响了一声。街上的雨落在棚子上，声音一下子变大。门洞里还有人排队，守门的兵还在捏包袱。"
+    },
+    {
+      "from": "loc:golden_deer_room",
+      "to": "loc:golden_deer",
+      "dir": "down",
+      "how": "walk",
+      "length": 1,
+      "block": "branch:golden_deer",
+      "label": "下楼回店堂",
+      "text": "你扶着墙下楼。楼下的声音一层一层回来：壶响、椅子腿刮地、有人在低声说话。"
+    },
+    {
+      "from": "loc:golden_deer",
+      "to": "loc:golden_deer_landing",
+      "dir": "up",
+      "how": "walk",
+      "length": 1,
+      "block": "branch:golden_deer",
+      "label": "沿窄楼梯上二楼",
+      "text": "楼梯很窄，一级一级往上拐，手扶着墙走。楼上有三扇门，两扇锁着，锁是新的；走廊尽头有一扇窗，窗外是后头的巷子。"
+    },
+    {
+      "from": "loc:golden_deer_landing",
+      "to": "loc:golden_deer",
+      "dir": "down",
+      "how": "walk",
+      "length": 1,
+      "block": "branch:golden_deer",
+      "label": "下楼回店堂",
+      "text": "你扶着墙下楼。楼下的声音一层一层回来：壶响、椅子腿刮地、有人在低声说话。"
+    },
+    {
+      "from": "loc:golden_deer_landing",
+      "to": "loc:golden_deer_room",
+      "dir": "in",
+      "how": "walk",
+      "length": 1,
+      "block": "branch:golden_deer",
+      "label": "推开楼梯口那扇门，进自己那间",
+      "shown_when": {
+        "fact": "inn_room_rented"
+      },
+      "text": "门轴涩了一下。屋里很窄，床板贴着墙，被子叠成一条压在枕头底下。"
+    },
+    {
+      "from": "loc:golden_deer_room",
+      "to": "loc:golden_deer_landing",
+      "dir": "out",
+      "how": "walk",
+      "length": 1,
+      "block": "branch:golden_deer",
+      "label": "出门，回走廊"
+    }
+  ],
+  "entities": [
+    {
+      "id": "char:chip",
+      "name": "伙计奇普",
+      "at": "loc:golden_deer",
+      "menu": "menu:chip",
+      "block": "branch:golden_deer",
+      "shown_when": {
+        "not": {
+          "fact": "chip_left_town"
+        }
+      },
+      "openLabel": "和伙计奇普说话（那张桌子的事，只敢压着嗓子说）"
+    },
+    {
+      "id": "char:golden_deer_keeper",
+      "name": "金鹿的掌柜",
+      "at": "loc:golden_deer",
+      "menu": "menu:golden_deer_keeper",
+      "block": "branch:golden_deer",
+      "openLabel": "和金鹿的掌柜打交道（价钱、规矩、住店）"
+    },
+    {
+      "id": "char:corner_table",
+      "name": "最里面那张桌子",
+      "at": "loc:golden_deer",
+      "menu": "menu:corner_table",
+      "block": "branch:golden_deer",
+      "shown_when": {
+        "not": {
+          "or": [
+            {
+              "fact": "regent_sealed"
+            },
+            {
+              "fact": "granary_exposed"
+            }
+          ]
+        }
+      },
+      "openLabel": "走到最里面那张桌子边上（那儿坐着一个人）"
+    }
+  ],
+  "menus": [
+    {
+      "id": "menu:golden_deer",
+      "block": "branch:golden_deer",
+      "options": [
+        {
+          "id": "buy_wine",
+          "label": "向柜台上买一壶酒",
+          "block": "branch:golden_deer",
+          "shown_when": {
+            "and": [
+              {
+                "not": {
+                  "fact": "bought_wine"
+                }
+              },
+              {
+                "not": {
+                  "has": "item:wine_flask",
+                  "of": "player"
+                }
+              }
+            ]
+          },
+          "needs": {
+            "compare": "coins",
+            "of": "player",
+            "op": ">=",
+            "to": 1
+          },
+          "reason": "一壶酒要一枚铜板，你手上没有。",
+          "changes": [
+            {
+              "learn": "item:wine_flask",
+              "kind": "name"
+            },
+            {
+              "add": "coins",
+              "of": "player",
+              "by": -1
+            },
+            {
+              "give": "item:wine_flask",
+              "to": "player"
+            },
+            {
+              "now": "bought_wine"
+            }
+          ],
+          "text": "你把铜板推过去。掌柜的从柜台底下摸出一只扁陶壶，壶口塞着布，外头裹了一层粗纸，纸上有两个手指印。「赊账的不卖。」他说。壶提在手里是沉的，晃一晃，里头的声音很闷。"
+        },
+        {
+          "id": "look_room",
+          "label": "看这间店堂",
+          "block": "branch:golden_deer",
+          "shown_when": {
+            "and": [
+              {
+                "not": {
+                  "knows": "golden_deer_seen",
+                  "kind": "thing"
+                }
+              },
+              {
+                "not": {
+                  "or": [
+                    {
+                      "fact": "regent_sealed"
+                    },
+                    {
+                      "fact": "granary_exposed"
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "learn": "golden_deer_seen",
+              "kind": "thing"
+            }
+          ],
+          "text": "柜台在门右手边，铜壶坐在炉子上，壶嘴一直在冒白气。四张桌椅，三张空着，桌面擦得发亮。最里面那张靠墙，椅子背对着门。墙上的木牌钉了两排，一排写「房」，一排写「饭」；房那一排有三个空钉子，钉子眼里还留着木屑。"
+        },
+        {
+          "id": "look_room_after",
+          "label": "看这间店堂",
+          "block": "branch:golden_deer",
+          "shown_when": {
+            "and": [
+              {
+                "not": {
+                  "knows": "golden_deer_seen_late",
+                  "kind": "thing"
+                }
+              },
+              {
+                "or": [
+                  {
+                    "fact": "regent_sealed"
+                  },
+                  {
+                    "fact": "granary_exposed"
+                  }
+                ]
+              }
+            ]
+          },
+          "changes": [
+            {
+              "learn": "golden_deer_seen_late",
+              "kind": "thing"
+            }
+          ],
+          "text": "柜台在门右手边，铜壶还在炉子上，壶嘴不冒气了。四张桌椅，四张都空着——最里面那张靠墙的椅子没有推进去，椅背上搭着一件灰褂子。墙上的木牌钉了两排，一排写「房」，一排写「饭」；房那一排有三个空钉子，钉子眼里还留着木屑。"
+        },
+        {
+          "id": "bowl_of_water",
+          "label": "在柜台边站着，等他把话说完",
+          "block": "branch:golden_deer",
+          "shown_when": {
+            "and": [
+              {
+                "fact": "chip_told_and_kept"
+              },
+              {
+                "not": {
+                  "fact": "chip_heard_never_drinks"
+                }
+              },
+              {
+                "not": {
+                  "fact": "chip_left_town"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "now": "chip_heard_never_drinks"
+            }
+          ],
+          "menuAfter": "back",
+          "text": "奇普从炉子上倒了一碗热水，穿过两张桌子端过来，放在你面前，手还扶着碗沿。「那人从不喝。」他说，「一壶水泡一天，我收拾的时候还是满的。你喝吧，天冷。」碗很烫，你握着，掌心一点点热起来。"
+        },
+        {
+          "id": "look_chair",
+          "label": "看靠墙那张空着的桌子",
+          "block": "branch:golden_deer",
+          "shown_when": {
+            "and": [
+              {
+                "or": [
+                  {
+                    "fact": "regent_sealed"
+                  },
+                  {
+                    "fact": "granary_exposed"
+                  }
+                ]
+              },
+              {
+                "not": {
+                  "fact": "chip_left_town"
+                }
+              },
+              {
+                "not": {
+                  "fact": "chair_looked"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "now": "chair_looked"
+            }
+          ],
+          "text": "靠墙那张桌子空着。椅子没有推进去，椅背上搭着一件灰褂子，袖子垂在椅面外头。桌上那只杯子还在，杯里的水是满的，没有人喝过。桌面上一点灰都没有——有人天天擦。"
+        },
+        {
+          "id": "look_counter_alone",
+          "label": "看柜台后头",
+          "block": "branch:golden_deer",
+          "shown_when": {
+            "and": [
+              {
+                "or": [
+                  {
+                    "fact": "regent_sealed"
+                  },
+                  {
+                    "fact": "granary_exposed"
+                  }
+                ]
+              },
+              {
+                "fact": "chip_left_town"
+              },
+              {
+                "not": {
+                  "fact": "counter_alone_seen"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "now": "counter_alone_seen"
+            }
+          ],
+          "text": "柜台后头是空的。掌柜的自己端盘子，端得很稳，就是慢：一只手托底，一只手扶着壶，走过那两张桌子的时候要停一下，把腰弯下去。他把水放在靠墙那张桌子上，放完站着看了一会儿，才回炉子边上。"
+        },
+        {
+          "id": "hear_warning",
+          "label": "站在门边，听他怎么跟下一个人说",
+          "block": "branch:golden_deer",
+          "shown_when": {
+            "and": [
+              {
+                "fact": "chip_stays_to_warn"
+              },
+              {
+                "not": {
+                  "fact": "chip_gave_warning"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "now": "chip_gave_warning"
+            }
+          ],
+          "text": "有客人进门，抖着伞。奇普端着一碗水过去，弯下腰说了一句，说得很短。那人愣了一下，往最里面看了一眼，然后把凳子挪到了靠门这边，坐下的时候背对着那面墙。奇普直起腰，回头看了你一眼，什么也没说。"
+        },
+        {
+          "id": "sit_across",
+          "label": "坐到最里面那张桌子对面去",
+          "block": "branch:golden_deer",
+          "shown_when": {
+            "and": [
+              {
+                "or": [
+                  {
+                    "knows": "kings_sleep",
+                    "kind": "thing"
+                  },
+                  {
+                    "knows": "kings_sleep_suspected",
+                    "kind": "thing"
+                  }
+                ]
+              },
+              {
+                "not": {
+                  "or": [
+                    {
+                      "fact": "regent_sealed"
+                    },
+                    {
+                      "fact": "granary_exposed"
+                    }
+                  ]
+                }
+              },
+              {
+                "not": {
+                  "fact": "sat_across"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "now": "sat_across"
+            },
+            {
+              "learn": "table_man_waited",
+              "kind": "thing"
+            }
+          ],
+          "text": "你把椅子拉开，坐了下去。他没有抬头，也没有拦。两个人隔着一张桌面坐着，桌上只有他那只杯子。楼下的声音退远了，那只杯子一直在你们两个人中间。"
+        },
+        {
+          "id": "wait_counter",
+          "label": "在炉子边站一会儿，看店里人来人往",
+          "block": "branch:golden_deer",
+          "text": "你在炉子边站着。掌柜的把铜壶往炉圈上挪了挪，壶底磨出一声。门口进来一个人，抖了抖伞，又出去了。柜台上那本账翻过去一页，风把它翻回来。",
+          "changes": [],
+          "shown_when": {
+            "not": {
+              "fact": "man_stayed_late"
+            }
+          }
+        },
+        {
+          "id": "wait_counter_late",
+          "label": "在炉子边站一会儿，看店里人走完",
+          "block": "branch:golden_deer",
+          "shown_when": {
+            "fact": "man_stayed_late"
+          },
+          "text": "炉子已经压了火，铜壶不响了。掌柜的把抹布搭在椅背上，走过来又走回去，像是有什么没做完。靠墙那张桌子那边，他还在。门外街上过了一辆夜车，过去了就没有声了。",
+          "changes": []
+        },
+        {
+          "id": "wine_in_hand",
+          "label": "把酒壶搁在柜台上，问他要不要收回来",
+          "block": "branch:golden_deer",
+          "shown_when": {
+            "and": [
+              {
+                "has": "item:wine_flask",
+                "of": "player"
+              },
+              {
+                "not": {
+                  "fact": "wine_talked"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "now": "wine_talked"
+            }
+          ],
+          "text": "「搁着吧。」他说，「我这儿不收别人剩的酒。你要送人，别拿回去又拎回来——酒在路上晃一天，味道就散了。」他把壶往你这边推了推，推得很轻。"
+        },
+        {
+          "id": "look_table_side",
+          "label": "看靠墙那张桌子边上的两只碗",
+          "shown_when": {
+            "and": [
+              {
+                "fact": "keeper_at_table_side"
+              },
+              {
+                "not": {
+                  "fact": "table_side_seen"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "now": "table_side_seen"
+            }
+          ],
+          "text": "靠墙那张桌子边上留着两只碗：一只在桌上，碗底是干的；一只被人端走了，桌沿上留着一圈水印。掌柜的擦过桌角，擦得很干净，就那一圈水印没擦。"
+        },
+        {
+          "id": "look_pushed_cup",
+          "label": "看那张桌子边上那把壶",
+          "block": "branch:golden_deer",
+          "shown_when": {
+            "and": [
+              {
+                "fact": "table_pushed_cup"
+              },
+              {
+                "not": {
+                  "fact": "pushed_cup_seen"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "now": "pushed_cup_seen"
+            }
+          ],
+          "text": "那把壶摆在桌角，离椅子有一段距离，摆得很正。壶底下没有垫布。杯子在另一边，两样东西中间空出的地方，正好够一个人把手肘撑在桌上。"
+        },
+        {
+          "id": "look_keeper_bowl",
+          "label": "看柜台下头那口锅",
+          "block": "branch:golden_deer",
+          "shown_when": {
+            "and": [
+              {
+                "fact": "keeper_led_done"
+              },
+              {
+                "not": {
+                  "fact": "keeper_bowl_seen"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "now": "keeper_bowl_seen"
+            }
+          ],
+          "text": "锅沿上挂着一圈白，是倒回去的水干出来的。掌柜的拿布擦了一下，又放下——擦不掉，得等它凉了再刮。"
+        },
+        {
+          "id": "look_table_next_day",
+          "label": "第二天再看一眼靠墙那张桌子",
+          "block": "branch:golden_deer",
+          "shown_when": {
+            "and": [
+              {
+                "fact": "man_stayed_late"
+              },
+              {
+                "not": {
+                  "fact": "next_day_seen"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "now": "next_day_seen"
+            },
+            {
+              "now": "man_came_back_next_day"
+            }
+          ],
+          "text": "椅子推进去了，桌面擦过。杯子还在原处，水是满的。杯口那圈水痕干了，杯底下的桌面有一圈浅印。桌角有一小块地方没擦干净——就是那一圈印子。"
+        },
+        {
+          "id": "look_bowl_returned",
+          "label": "看桌角那圈没擦干净的水印",
+          "block": "branch:golden_deer",
+          "shown_when": {
+            "and": [
+              {
+                "fact": "keeper_led_done"
+              },
+              {
+                "not": {
+                  "fact": "bowl_returned_seen"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "now": "bowl_returned_seen"
+            }
+          ],
+          "text": "桌角有一小片地方没擦干净，是碗底压出来的圆印，边缘比别处深。印子边上还有一道极细的水痕，朝柜台那边——那碗是从桌上端回柜台去的。"
+        }
+      ]
+    },
+    {
+      "id": "menu:chip",
+      "block": "branch:golden_deer",
+      "options": [
+        {
+          "id": "look_chip",
+          "label": "打量这个伙计",
+          "block": "branch:golden_deer",
+          "shown_when": {
+            "and": [
+              {
+                "not": {
+                  "fact": "chip_afraid_of_you"
+                }
+              },
+              {
+                "not": {
+                  "knows": "appearance:char:chip",
+                  "kind": "thing"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "learn": "appearance:char:chip",
+              "kind": "thing"
+            }
+          ],
+          "text": "十七八岁，围裙兜里插着一块叠了三折的布，指甲缝里是黑的。他端盘子的时候不看人，只看路；走过最里面那张桌子时绕一个弧，绕得很顺，是走了很久才走出来的顺。"
+        },
+        {
+          "id": "look_chip_after",
+          "label": "看他现在怎么站着",
+          "block": "branch:golden_deer",
+          "shown_when": {
+            "and": [
+              {
+                "fact": "chip_afraid_of_you"
+              },
+              {
+                "not": {
+                  "knows": "chip_after_seen",
+                  "kind": "thing"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "learn": "chip_after_seen",
+              "kind": "thing"
+            }
+          ],
+          "text": "他站在柜台和门中间，两只手在围裙上擦。你进门的时候他抬了一下眼皮，抬到一半就落回去了，落到门口那一片雨上。他说话还是压着嗓子，只是这回不是怕那张桌子听见，是怕你听见。"
+        },
+        {
+          "id": "ask_table_who",
+          "label": "压着嗓子问他：最里面那张桌子是谁",
+          "block": "branch:golden_deer",
+          "shown_when": {
+            "and": [
+              {
+                "not": {
+                  "fact": "chip_asked_who"
+                }
+              },
+              {
+                "not": {
+                  "fact": "chip_afraid_of_you"
+                }
+              },
+              {
+                "not": {
+                  "or": [
+                    {
+                      "fact": "regent_sealed"
+                    },
+                    {
+                      "fact": "granary_exposed"
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "now": "chip_asked_who"
+            }
+          ],
+          "text": "他把那块布从兜里抽出来，又插回去。「你问那个。」他没有马上说，先朝门口看了一眼，又朝柜台后头看了一眼，才把身子往你这边偏过来。「我跟你说可以。」他停了一下。「老板说不许看。」他等着你答。"
+        },
+        {
+          "id": "look_his_hands",
+          "label": "看他的手",
+          "block": "char:chip",
+          "shown_when": {
+            "fact": "chip_wiping_harder"
+          },
+          "changes": [
+            {
+              "now": "chip_hands_seen"
+            }
+          ],
+          "text": "右手食指侧面有一道浅浅的硬皮，是常年按着抹布擦出来的。柜台角上那一小块被擦得发白，比旁边高出半指——木头的漆先没了，边角先圆了。"
+        },
+        {
+          "id": "promise_quiet",
+          "label": "答应他：就说是自己看出来的",
+          "block": "branch:golden_deer",
+          "shown_when": {
+            "and": [
+              {
+                "fact": "chip_asked_who"
+              },
+              {
+                "not": {
+                  "fact": "chip_told_and_kept"
+                }
+              },
+              {
+                "not": {
+                  "fact": "chip_told_and_named"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "now": "chip_told_and_kept"
+            },
+            {
+              "now": "chip_quiet_promise"
+            }
+          ],
+          "text": "「总管的人。」他说得很快，说完就低头擦桌子，擦的是同一块地方。「一个月了。」他把抹布在手里绞了一下，像还想说别的，没有说。「只要一壶水。」他抬眼看你，「他走了以后，那杯子还是满的。天天满的。」他咽了一下，「你今天没来过，行不行？」"
+        },
+        {
+          "id": "tell_loud",
+          "label": "不压嗓子：「总管的人坐在这儿，你们就当没看见？」",
+          "block": "branch:golden_deer",
+          "shown_when": {
+            "and": [
+              {
+                "fact": "chip_asked_who"
+              },
+              {
+                "not": {
+                  "fact": "chip_told_and_kept"
+                }
+              },
+              {
+                "not": {
+                  "fact": "chip_told_and_named"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "now": "chip_told_and_named"
+            },
+            {
+              "now": "chip_afraid_of_you"
+            }
+          ],
+          "text": "你没有压嗓子。柜台后头那个人直起腰来，铜壶在他手上停住。奇普的脸一下白了：「我没说！我真的没说——」掌柜的把壶顿在炉台上，声音不大，可是店里每个人都听见了：「在这儿喊什么。出去。」奇普低着头从他身边走过去，肩膀扣着。他走到门口才抬头，看的是门，不是你。"
+        },
+        {
+          "id": "bring_water",
+          "label": "替他把那壶水端到最里面那张桌子上",
+          "block": "branch:golden_deer",
+          "shown_when": {
+            "and": [
+              {
+                "not": {
+                  "or": [
+                    {
+                      "fact": "regent_sealed"
+                    },
+                    {
+                      "fact": "granary_exposed"
+                    }
+                  ]
+                }
+              },
+              {
+                "not": {
+                  "fact": "table_asked_room"
+                }
+              },
+              {
+                "not": {
+                  "fact": "chip_afraid_of_you"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "now": "table_man_noticed"
+            },
+            {
+              "now": "table_pushed_cup"
+            }
+          ],
+          "text": "奇普把壶递给你，壶底垫着一小块布，他还伸手替你按了一下，怕烫。「就放桌上。」他说，「别说话。」你把壶放在那张桌子边上，离他的手两寸，放得很稳。他没有抬头。过了一息，他把杯子往自己那边挪了一寸——不是嫌，是腾地方，腾出来的地方正好放得下那把壶。桌面上什么都没有变，杯子里的水一点没少。"
+        },
+        {
+          "id": "ask_never_drinks",
+          "label": "问他：那人一壶水泡一天，喝不喝",
+          "block": "branch:golden_deer",
+          "shown_when": {
+            "and": [
+              {
+                "fact": "chip_told_and_kept"
+              },
+              {
+                "not": {
+                  "fact": "chip_heard_never_drinks"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "now": "chip_heard_never_drinks"
+            }
+          ],
+          "text": "「不喝。」他说，「我收拾过多少回了，杯子是满的，还是热的。他一口都没动过。」他停了一下，把话说得更低，「掌柜的说别管。可我一整天都想着那杯水——你说他坐在那儿到底在等什么？」"
+        },
+        {
+          "id": "ask_what_now_sealed",
+          "label": "问他：最里面那张桌子怎么空了（厅里换了人以后）",
+          "block": "branch:golden_deer",
+          "shown_when": {
+            "and": [
+              {
+                "fact": "regent_sealed"
+              },
+              {
+                "not": {
+                  "fact": "chip_why_sealed"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "now": "chip_why_sealed"
+            }
+          ],
+          "text": "「厅里换了人以后，这边就不来了。」他说，「那天他走得比平常早，把壶推回柜台，还说了句『结了吧』。老板以为他说的是水钱，后来才知道是月钱。」他把抹布叠了一下，「新上来那位不用人替他坐着——他天天自己坐在厅里。」"
+        },
+        {
+          "id": "ask_what_now_exposed",
+          "label": "问他：最里面那张桌子怎么空了（仓里的事传开那天）",
+          "block": "branch:golden_deer",
+          "shown_when": {
+            "and": [
+              {
+                "fact": "granary_exposed"
+              },
+              {
+                "not": {
+                  "fact": "regent_sealed"
+                }
+              },
+              {
+                "not": {
+                  "fact": "chip_why_exposed"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "now": "chip_why_exposed"
+            }
+          ],
+          "text": "「仓里的事传开那天，他就没再来。」他说，「有人在门口喊他的姓，他跟着走了，走之前把杯子摆正了。后来再没有人来替他坐着——坐着也没用了，谁都知道仓是空的。」他看了一眼那张椅子，「我那天没敢跟出去。」"
+        },
+        {
+          "id": "give_coin_leave",
+          "label": "给他一点钱，让他别在这儿干了",
+          "block": "branch:golden_deer",
+          "shown_when": {
+            "and": [
+              {
+                "or": [
+                  {
+                    "fact": "regent_sealed"
+                  },
+                  {
+                    "fact": "granary_exposed"
+                  }
+                ]
+              },
+              {
+                "not": {
+                  "fact": "chip_left_town"
+                }
+              },
+              {
+                "not": {
+                  "fact": "chip_stays_to_warn"
+                }
+              },
+              {
+                "not": {
+                  "fact": "chip_paid_before"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "now": "chip_paid_before"
+            },
+            {
+              "now": "chip_left_town"
+            }
+          ],
+          "menuAfter": "close",
+          "text": "你把铜板推过去。他看着不动，看了很久，才一枚一枚收进围裙兜里，收得很慢。「我娘在北边。」他说，「我一直想走，就是不敢一个人走。」他把围裙解下来搭在柜台角上，解得很郑重，像在交什么东西。掌柜的在炉子后头看着，一句话也没说。他走到门口，回头看了一眼靠墙那张桌子：「那张椅子……你别动它。」门轴响了一声。"
+        },
+        {
+          "id": "bid_stay",
+          "label": "让他留下：那句话得有个人替下一个进门的人说",
+          "block": "branch:golden_deer",
+          "shown_when": {
+            "and": [
+              {
+                "or": [
+                  {
+                    "fact": "regent_sealed"
+                  },
+                  {
+                    "fact": "granary_exposed"
+                  }
+                ]
+              },
+              {
+                "not": {
+                  "fact": "chip_left_town"
+                }
+              },
+              {
+                "not": {
+                  "fact": "chip_stays_to_warn"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "now": "chip_stays_to_warn"
+            }
+          ],
+          "menuAfter": "back",
+          "text": "「留下做什么呢。」他问。你说：那句话得有人说出去。他没答，擦了半天桌子，擦到那一块早就干了。「行。」他最后说，「我嘴笨，我就说一句——这张桌子有人坐了一年，别当它是空的。」他抬起头看门口，肩膀落下去一点。"
+        },
+        {
+          "id": "ask_what_you_know",
+          "label": "问他：你知不知道你在替谁看着这张桌子",
+          "block": "branch:golden_deer",
+          "shown_when": {
+            "and": [
+              {
+                "or": [
+                  {
+                    "knows": "kings_sleep",
+                    "kind": "thing"
+                  },
+                  {
+                    "knows": "kings_sleep_suspected",
+                    "kind": "thing"
+                  }
+                ]
+              },
+              {
+                "not": {
+                  "fact": "chip_asked_truth"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "now": "chip_asked_truth"
+            }
+          ],
+          "text": "他把手里那块布捏住，捏了一下才松。「我不知道。」他说，「我只知道他天天来，只要一壶水，从来不喝。你们这些人来了又走，说话都只说一半。」他压着嗓子，「你要是知道什么，你就别在我这儿说。我耳朵记不住事，嘴巴更记不住。」"
+        },
+        {
+          "id": "ask_table_who_late",
+          "label": "问他：那张桌子以前坐的是谁",
+          "block": "branch:golden_deer",
+          "shown_when": {
+            "and": [
+              {
+                "or": [
+                  {
+                    "fact": "regent_sealed"
+                  },
+                  {
+                    "fact": "granary_exposed"
+                  }
+                ]
+              },
+              {
+                "not": {
+                  "fact": "chip_asked_who"
+                }
+              },
+              {
+                "not": {
+                  "fact": "chip_afraid_of_you"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "now": "chip_asked_who"
+            },
+            {
+              "now": "chip_asked_who_late"
+            }
+          ],
+          "text": "「总管那边的。」他这回没让人先应一句，说得也快，像这句话已经在他嘴里放了很久，「天天来，一壶水，从来不喝。后来厅里换了人，就不来了。」他把抹布在手里绞了一下，「我跟谁都说是别人告诉我的。你要是问起来，也这么说。」"
+        },
+        {
+          "id": "ask_about_room",
+          "label": "问他：刚才那人是不是问过我住哪间",
+          "shown_when": {
+            "and": [
+              {
+                "fact": "table_man_noticed"
+              },
+              {
+                "not": {
+                  "fact": "table_asked_room"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "now": "table_asked_room"
+            }
+          ],
+          "text": "「问了。」奇普的声音更低了，「他没跟我说话——他在桌上敲了两下，两下，我就懂了。」他把抹布叠了一下又摊开，「我指了楼上第二间。你别怪我。他说了句『知道了』，就再没抬头。」他看你一眼，很快又低下，「他从来没问过谁住哪间。」"
+        },
+        {
+          "id": "ask_coat",
+          "label": "问他：椅子上那件褂子是谁的",
+          "shown_when": {
+            "and": [
+              {
+                "or": [
+                  {
+                    "fact": "regent_sealed"
+                  },
+                  {
+                    "fact": "granary_exposed"
+                  }
+                ]
+              },
+              {
+                "not": {
+                  "fact": "coat_asked"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "now": "coat_asked"
+            }
+          ],
+          "text": "「他没带走的。」奇普说，「我不动。」他把抹布在手里绞了一下，又说：「老板也不让动。」别的他没有说，你也没有再问。"
+        },
+        {
+          "id": "ask_promise_after",
+          "label": "问他：你答应过我不说出去，还算数吗",
+          "shown_when": {
+            "and": [
+              {
+                "fact": "chip_quiet_promise"
+              },
+              {
+                "not": {
+                  "fact": "chip_promise_confirmed"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "now": "chip_promise_confirmed"
+            }
+          ],
+          "text": "「算数。」他说得很快，说完才补一句，「我这人嘴笨，可我不乱说。」他把那块布从兜里抽出来又插回去，「你以后要是还来，我给你留一碗热的，不写在账上。」"
+        },
+        {
+          "id": "ask_man_quiet",
+          "label": "问他：那人在店里一天说几句话",
+          "shown_when": {
+            "and": [
+              {
+                "fact": "table_man_noticed"
+              },
+              {
+                "not": {
+                  "fact": "man_quiet_known"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "now": "man_quiet_known"
+            }
+          ],
+          "text": "「跟我一句都没有。」奇普说，「就一壶水，一整天。」他想了想，「他要是问你什么，你也别答得太多。」"
+        },
+        {
+          "id": "ask_your_sleeve",
+          "label": "（他看见你袖口了）问他：那人刚才在看什么",
+          "shown_when": {
+            "and": [
+              {
+                "fact": "table_saw_mud"
+              },
+              {
+                "not": {
+                  "fact": "sleeve_talked"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "now": "sleeve_talked"
+            }
+          ],
+          "text": "奇普朝你袖口看了一眼，很快又移开。「泥。」他说，「干了发白的那种。我在这儿两年，就见两个人袖口上有这个。」他没有说另一个是谁，也没有问你去过哪儿。"
+        },
+        {
+          "id": "ask_after_late_who",
+          "label": "问他：你怎么知道得这么清楚",
+          "block": "branch:golden_deer",
+          "shown_when": {
+            "and": [
+              {
+                "fact": "chip_asked_who_late"
+              },
+              {
+                "not": {
+                  "fact": "chip_how_knew"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "now": "chip_how_knew"
+            }
+          ],
+          "text": "「我一天从他手边过几十回。」他说，「他不叫我，我也不叫他。久了就看得出来——今天他是来坐着，今天他是来等。」他把抹布叠了一下，「等和坐，不一样。」"
+        },
+        {
+          "id": "ask_man_stands",
+          "label": "问他：那人刚才怎么站到门口去了",
+          "block": "branch:golden_deer",
+          "shown_when": {
+            "and": [
+              {
+                "fact": "man_walked_done"
+              },
+              {
+                "not": {
+                  "fact": "chip_man_stands"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "now": "chip_man_stands"
+            }
+          ],
+          "text": "「一天总有一回。」奇普说，「站起来，站到门口，看一会儿街，回来坐下。」他把抹布在手里绞了一下，「就当没看见。」"
+        },
+        {
+          "id": "ask_ledger_room",
+          "block": "branch:golden_deer",
+          "label": "问他：柜台上那本账，翻的是哪一页",
+          "shown_when": {
+            "and": [
+              {
+                "fact": "chip_asked_who"
+              },
+              {
+                "not": {
+                  "fact": "chip_ledger_told"
+                }
+              },
+              {
+                "not": {
+                  "fact": "chip_afraid_of_you"
+                }
+              }
+            ]
+          },
+          "text": "他没立刻答。先把抹布搭到肩上，人往柜台那边挪了半步，手按在那本账的边上，没翻开。「翻哪页不重要。」他说，声音压得很低，「重要的是，账上第二间那行，是老板亲手划的——不是写的，是划掉的。」他抬眼看你一下，又落下去，「我这号人，只管续水。可那行划痕我天天擦，擦不掉。」",
+          "changes": [
+            {
+              "now": "chip_ledger_told"
+            }
+          ]
+        },
+        {
+          "id": "ask_ledger_room_more",
+          "block": "branch:golden_deer",
+          "label": "问他：划掉的底下，原来写的是谁",
+          "shown_when": {
+            "and": [
+              {
+                "fact": "chip_ledger_told"
+              },
+              {
+                "not": {
+                  "fact": "chip_ledger_number"
+                }
+              },
+              {
+                "not": {
+                  "fact": "chip_ledger_stopped"
+                }
+              },
+              {
+                "not": {
+                  "fact": "chip_afraid_of_you"
+                }
+              }
+            ]
+          },
+          "text": "「写了三个月。」他说得很慢，像在数，「一天一笔，一笔一枚。可人没来过。」他把手从账本上拿开，「后来老板把那行划了，划了三道，把纸都划透了。」他顿住，忽然改了口，「……你别记我刚才那句。我就说这店里不查房。」",
+          "changes": [
+            {
+              "now": "chip_ledger_number"
+            },
+            {
+              "learn": "chip_ledger_second_room",
+              "kind": "thing"
+            }
+          ]
+        },
+        {
+          "id": "ask_ledger_room_stop",
+          "block": "branch:golden_deer",
+          "label": "不问了，让他回去擦桌子",
+          "shown_when": {
+            "and": [
+              {
+                "fact": "chip_ledger_told"
+              },
+              {
+                "not": {
+                  "fact": "chip_ledger_number"
+                }
+              },
+              {
+                "not": {
+                  "fact": "chip_ledger_stopped"
+                }
+              },
+              {
+                "not": {
+                  "fact": "chip_afraid_of_you"
+                }
+              }
+            ]
+          },
+          "text": "他点了一下头，动作很小，然后把抹布拿下来，开始擦柜台角上那一小块。擦了两下，又停下来，从围裙兜里摸出那块叠了三折的布，看了看，塞回去。他没再看你。",
+          "changes": [
+            {
+              "now": "chip_ledger_stopped"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "menu:corner_table",
+      "block": "branch:golden_deer",
+      "options": [
+        {
+          "id": "look_man",
+          "label": "打量坐在那儿的这个人",
+          "block": "branch:golden_deer",
+          "shown_when": {
+            "not": {
+              "knows": "appearance:char:corner_table",
+              "kind": "thing"
+            }
+          },
+          "changes": [
+            {
+              "learn": "appearance:char:corner_table",
+              "kind": "thing"
+            }
+          ],
+          "text": "五十上下，深灰的褂子，袖口收得很紧，指甲修得干净。他坐得很直，背没有靠到椅背上，两只手放在桌沿，一只手压着另一只。桌上的杯子在他右前方一寸的地方，摆得很准。他面前没有碗，没有碟子，桌面上干净得像是没人吃过东西。"
+        },
+        {
+          "id": "ask_who",
+          "label": "问他：您在这儿等人？",
+          "block": "branch:golden_deer",
+          "shown_when": {
+            "not": {
+              "fact": "table_ignored_you"
+            }
+          },
+          "changes": [
+            {
+              "now": "table_ignored_you"
+            }
+          ],
+          "text": "你问他是不是在等人。他没有立刻答，隔了一息才抬起眼来——看的是你的脸，不是你的眼睛，看得比一般人多一点，也多不了多少。然后他低回去，把手往桌沿里收了一寸。柜台那边有人把壶盖掀开又盖上，店里只剩下这个声音。"
+        },
+        {
+          "id": "ask_king",
+          "label": "问他：国王的事，厅里怎么说",
+          "block": "branch:golden_deer",
+          "shown_when": {
+            "not": {
+              "fact": "table_ignored_king"
+            }
+          },
+          "changes": [
+            {
+              "now": "table_ignored_king"
+            }
+          ],
+          "text": "他没有回答。手在桌沿上停住，停了有一会儿，才慢慢往里收。杯子往他自己那边挪了半寸，挪完就不动了。你等不到话——你不该在这儿等到话。"
+        },
+        {
+          "id": "offer_water",
+          "label": "替他把杯子添满",
+          "block": "branch:golden_deer",
+          "shown_when": {
+            "and": [
+              {
+                "not": {
+                  "fact": "table_refused_water"
+                }
+              },
+              {
+                "not": {
+                  "fact": "table_asked_room"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "now": "table_refused_water"
+            }
+          ],
+          "text": "你把壶嘴凑过去。他的手先到了——五指并着，盖在杯口上，没有使劲，也没有说话。水在你手里停住。过了几息，他把手收回去，杯子还是满的，一寸没动。"
+        },
+        {
+          "id": "look_cup_after",
+          "label": "看他走了以后那只杯子",
+          "block": "branch:golden_deer",
+          "shown_when": {
+            "and": [
+              {
+                "or": [
+                  {
+                    "fact": "regent_sealed"
+                  },
+                  {
+                    "fact": "granary_exposed"
+                  }
+                ]
+              },
+              {
+                "fact": "sat_across"
+              },
+              {
+                "not": {
+                  "knows": "cup_after_seen",
+                  "kind": "thing"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "learn": "cup_after_seen",
+              "kind": "thing"
+            }
+          ],
+          "text": "杯口那一圈水痕是干净的，杯子里的水却是满的，摸着是凉的。他坐了这么久，一口没动，走的时候也没带走。你把杯子挪回桌角，桌面上一圈浅浅的印子，跟他摆的位置一寸不差。"
+        },
+        {
+          "id": "show_mud",
+          "label": "把手搁在桌面上，让他看见你袖口那道干了的泥",
+          "block": "branch:golden_deer",
+          "shown_when": {
+            "and": [
+              {
+                "or": [
+                  {
+                    "knows": "lake_dark",
+                    "kind": "thing"
+                  },
+                  {
+                    "knows": "flat_marks",
+                    "kind": "thing"
+                  }
+                ]
+              },
+              {
+                "not": {
+                  "fact": "table_saw_mud"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "now": "table_saw_mud"
+            },
+            {
+              "learn": "table_saw_mud_note",
+              "kind": "thing"
+            }
+          ],
+          "text": "你把手放上桌面。他没有看你的手。过了一会儿，你发觉他在看袖口——那道干了发白的泥印，干了会起一层壳，水边才有。他看得比看你的脸久。看完把杯子往边上挪了一寸，腾出的地方正好够你搁手，一句话也没说。"
+        },
+        {
+          "id": "look_how_long",
+          "label": "看桌面上那圈印子",
+          "block": "branch:golden_deer",
+          "shown_when": {
+            "and": [
+              {
+                "knows": "table_man_waited",
+                "kind": "thing"
+              },
+              {
+                "not": {
+                  "fact": "how_long_seen"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "now": "how_long_seen"
+            }
+          ],
+          "text": "桌面上一圈浅浅的印子，是杯子底磨出来的，边缘比桌面其他地方亮。一圈之外还有第二圈，更浅，两圈几乎是同心的——这只杯子在这儿放过很久，位置几乎没变过。"
+        },
+        {
+          "id": "look_where_looked",
+          "label": "顺着他刚才看的方向看过去",
+          "block": "branch:golden_deer",
+          "shown_when": {
+            "and": [
+              {
+                "fact": "table_saw_mud"
+              },
+              {
+                "not": {
+                  "fact": "where_looked_seen"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "now": "where_looked_seen"
+            }
+          ],
+          "text": "他的视线落的方向，是门里那一片光——门口，街上，往西去的那条路。从他坐的位置，正好能看见从西门进来的每一个人。"
+        }
+      ]
+    },
+    {
+      "id": "menu:golden_deer_keeper",
+      "block": "branch:golden_deer",
+      "options": [
+        {
+          "id": "look_keeper",
+          "label": "打量柜台后头这个人",
+          "block": "branch:golden_deer",
+          "shown_when": {
+            "not": {
+              "knows": "appearance:char:golden_deer_keeper",
+              "kind": "thing"
+            }
+          },
+          "changes": [
+            {
+              "learn": "appearance:char:golden_deer_keeper",
+              "kind": "thing"
+            }
+          ],
+          "text": "四十上下，围裙比伙计的干净，袖口卷到肘上。他的两只手一直在动：擦炉台、挪壶、数签子，没有一下是多余的。他说话不快，一句话说完就闭上嘴，不多补一个字。"
+        },
+        {
+          "id": "ask_why_kept",
+          "label": "问他：那张桌子为什么白坐一个月",
+          "block": "branch:golden_deer",
+          "shown_when": {
+            "not": {
+              "fact": "keeper_rule_told"
+            }
+          },
+          "changes": [
+            {
+              "now": "keeper_rule_told"
+            }
+          ],
+          "text": "「他给的是月钱，不是饭钱。」掌柜的说，「一个月二十枚，月初搁在柜台上，搁完就走。钱给了我，桌子就是他的。他坐一天还是不坐，我不管。」他拿布垫着手把壶挪了一下，「再说，一个不点菜的人在店里坐着，别的客人进来看见，会觉得这店有人罩着。这不叫亏。」"
+        },
+        {
+          "id": "ask_kept_late",
+          "label": "问他：那张桌子还留着吗",
+          "block": "branch:golden_deer",
+          "shown_when": {
+            "and": [
+              {
+                "fact": "keeper_rule_told"
+              },
+              {
+                "or": [
+                  {
+                    "fact": "regent_sealed"
+                  },
+                  {
+                    "fact": "granary_exposed"
+                  }
+                ]
+              },
+              {
+                "not": {
+                  "fact": "keeper_late_told"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "now": "keeper_late_told"
+            }
+          ],
+          "text": "「停了。」他说，「该搁钱的那天没人搁。」他把签子往竹筒里一插，插得很正，「我这店不是善堂。可他坐了一年，椅子我没让人动——万一还回来呢。褂子也没让人收。」他顿了一下，「伙计问过我那褂子是谁的，我说别动。」"
+        },
+        {
+          "id": "ask_room_price",
+          "label": "问他：楼上那间房多少钱一晚",
+          "block": "branch:golden_deer",
+          "shown_when": {
+            "not": {
+              "fact": "room_price_known"
+            }
+          },
+          "changes": [
+            {
+              "now": "room_price_known"
+            }
+          ],
+          "text": "「三枚。」他说，「带热水。热水是炉子上那壶，你自己提上去。」他看了你一眼，补了一句，「夜里门闩自己插。这店里不查房，也没人替你守夜。」"
+        },
+        {
+          "id": "rent_room",
+          "label": "付三枚铜板，住下（楼上那间）",
+          "shown_when": {
+            "and": [
+              {
+                "fact": "room_price_known"
+              },
+              {
+                "not": {
+                  "fact": "inn_room_rented"
+                }
+              }
+            ]
+          },
+          "needs": {
+            "compare": "coins",
+            "of": "player",
+            "op": ">=",
+            "to": 3
+          },
+          "reason": "住一晚要三枚铜板，你手上不够。",
+          "changes": [
+            {
+              "add": "coins",
+              "of": "player",
+              "by": -3
+            },
+            {
+              "now": "inn_room_rented"
+            },
+            {
+              "learn": "inn_room_taken",
+              "kind": "thing"
+            }
+          ],
+          "menuAfter": "close",
+          "text": "他把三枚铜板一枚一枚收进围裙前兜，然后从墙上摘下一把钥匙，钥匙上拴着一截麻绳。「楼梯口那扇，门底下有光的那间不是你的。」他说完把钥匙递过来，手上的水还没擦。「夜里门闩自己插。这店里不查房，也没人替你守夜。」"
+        },
+        {
+          "id": "rent_room_wine",
+          "label": "拿手上这壶酒抵一晚",
+          "shown_when": {
+            "and": [
+              {
+                "fact": "room_price_known"
+              },
+              {
+                "not": {
+                  "fact": "inn_room_rented"
+                }
+              },
+              {
+                "has": "item:wine_flask",
+                "of": "player"
+              }
+            ]
+          },
+          "changes": [
+            {
+              "give": "item:wine_flask",
+              "to": "char:golden_deer_keeper"
+            },
+            {
+              "now": "inn_room_rented"
+            },
+            {
+              "learn": "inn_room_taken",
+              "kind": "thing"
+            }
+          ],
+          "menuAfter": "close",
+          "text": "他把壶提起来晃了一下，听声，才点头。「酒我收，钱我不找。」他从墙上摘下一把钥匙，钥匙上拴着一截麻绳，「楼梯口那扇。门底下有光的那间不是你的。」他把钥匙递过来，壶已经搁到柜台底下了。「夜里门闩自己插。」"
+        },
+        {
+          "id": "ask_room_rule_again",
+          "block": "branch:golden_deer",
+          "label": "问掌柜的：账上第二间，是不是也这么算",
+          "shown_when": {
+            "and": [
+              {
+                "fact": "chip_ledger_number"
+              },
+              {
+                "fact": "room_price_known"
+              },
+              {
+                "not": {
+                  "fact": "keeper_ledger_faced"
+                }
+              }
+            ]
+          },
+          "text": "他没有立刻回答。手在围裙上擦了一下，又擦了一下。「账上的事，」他说，「不归你问。」他把「这店里不查房」那句话说了一遍，说得很慢，一个字一个字，像在把它重新钉回原处。说完他低头去看柜台上的账本——那一眼，他没能收回去。",
+          "changes": [
+            {
+              "now": "keeper_ledger_faced"
+            }
+          ]
+        },
+        {
+          "id": "look_keeper_broke",
+          "block": "branch:golden_deer",
+          "label": "看他在你数钱的时候怎么站",
+          "shown_when": {
+            "and": [
+              {
+                "or": [
+                  {
+                    "fact": "keeper_rule_told"
+                  },
+                  {
+                    "fact": "room_price_known"
+                  }
+                ]
+              },
+              {
+                "compare": "coins",
+                "of": "player",
+                "op": "<",
+                "to": 3
+              },
+              {
+                "not": {
+                  "fact": "keeper_broke_step1"
+                }
+              }
+            ]
+          },
+          "text": "他没有催。手在围裙上擦了一下，转身去把炉圈上那把壶挪开半寸，再挪回来。挪完了他才说：「钱不够就先坐着。这店里不赶人。」他说这话的时候没看你，看着门上那块板。",
+          "changes": [
+            {
+              "now": "keeper_broke_step1"
+            }
+          ]
+        },
+        {
+          "id": "look_keeper_board",
+          "block": "branch:golden_deer",
+          "label": "还站在那儿，看他把那块板上的灰擦了一遍",
+          "shown_when": {
+            "and": [
+              {
+                "or": [
+                  {
+                    "fact": "keeper_rule_told"
+                  },
+                  {
+                    "fact": "room_price_known"
+                  }
+                ]
+              },
+              {
+                "compare": "coins",
+                "of": "player",
+                "op": "<",
+                "to": 3
+              },
+              {
+                "fact": "keeper_broke_step1"
+              },
+              {
+                "not": {
+                  "fact": "keeper_broke_step2"
+                }
+              }
+            ]
+          },
+          "text": "他又擦了一遍那块板，从中间擦到边上，再从边上擦回中间。擦完了把抹布搭回围裙，看了一眼炉边那张空凳子，又看了一眼门口。然后他弯下腰，去拨炉子底下那堆灰。",
+          "changes": [
+            {
+              "now": "keeper_broke_step2"
+            }
+          ]
+        },
+        {
+          "id": "look_keeper_stool",
+          "block": "branch:golden_deer",
+          "label": "看他把那张空凳子往炉边挪了挪",
+          "shown_when": {
+            "and": [
+              {
+                "or": [
+                  {
+                    "fact": "keeper_rule_told"
+                  },
+                  {
+                    "fact": "room_price_known"
+                  }
+                ]
+              },
+              {
+                "compare": "coins",
+                "of": "player",
+                "op": "<",
+                "to": 3
+              },
+              {
+                "fact": "keeper_broke_step2"
+              },
+              {
+                "not": {
+                  "fact": "keeper_broke_step3"
+                }
+              }
+            ]
+          },
+          "text": "他把那张凳子从墙边拖出来，拖到炉子跟前，又往前推了半尺，让它不至于挡着走道。凳腿在石板上刮了两声。他直起腰，往炉子里添了一块柴，火苗腾起来，把柜台那一头照亮了一下。",
+          "changes": [
+            {
+              "now": "keeper_broke_step3"
+            }
+          ]
+        },
+        {
+          "id": "look_keeper_ash",
+          "block": "branch:golden_deer",
+          "label": "看那堆灰",
+          "shown_when": {
+            "and": [
+              {
+                "or": [
+                  {
+                    "fact": "keeper_rule_told"
+                  },
+                  {
+                    "fact": "room_price_known"
+                  }
+                ]
+              },
+              {
+                "compare": "coins",
+                "of": "player",
+                "op": "<",
+                "to": 3
+              },
+              {
+                "not": {
+                  "or": [
+                    {
+                      "fact": "regent_sealed"
+                    },
+                    {
+                      "fact": "granary_exposed"
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          "text": "炉膛里那堆灰塌下去一块，边缘还是热的，颜色比昨天深。他一整晚没把这块板上的灰擦完，也没把凳子挪回去。你要走的时候，他还在那儿，手搭在柜台上，看着门上那块板。",
+          "changes": []
+        },
+        {
+          "id": "look_keeper_ash_paid",
+          "block": "branch:golden_deer",
+          "label": "看那堆灰",
+          "shown_when": {
+            "and": [
+              {
+                "or": [
+                  {
+                    "fact": "keeper_rule_told"
+                  },
+                  {
+                    "fact": "room_price_known"
+                  }
+                ]
+              },
+              {
+                "compare": "coins",
+                "of": "player",
+                "op": ">=",
+                "to": 3
+              },
+              {
+                "not": {
+                  "fact": "inn_room_rented"
+                }
+              },
+              {
+                "not": {
+                  "or": [
+                    {
+                      "fact": "regent_sealed"
+                    },
+                    {
+                      "fact": "granary_exposed"
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          "text": "炉膛里那堆灰塌下去一块，边缘还热着。他看了一眼你手上那几枚钱，又看了一眼账本，没有再说什么——那把壶还在炉圈上，壶嘴冒着白气，而他把手从柜台上收了回去。",
+          "changes": []
+        },
+        {
+          "id": "look_keeper_ash_changed",
+          "block": "branch:golden_deer",
+          "label": "看那堆灰",
+          "shown_when": {
+            "and": [
+              {
+                "or": [
+                  {
+                    "fact": "keeper_rule_told"
+                  },
+                  {
+                    "fact": "room_price_known"
+                  }
+                ]
+              },
+              {
+                "or": [
+                  {
+                    "fact": "regent_sealed"
+                  },
+                  {
+                    "fact": "granary_exposed"
+                  }
+                ]
+              }
+            ]
+          },
+          "text": "炉膛里那堆灰塌下去一块，可灰底下压着的那半张纸还在——那是账上撕下来的一角，边被火燎黑了，上面的数目已经看不清。他把那堆灰往里推了推，把纸角盖住，然后直起腰，看了你一会儿。",
+          "changes": []
+        }
+      ]
+    },
+    {
+      "id": "menu:golden_deer_room",
+      "block": "branch:golden_deer",
+      "options": [
+        {
+          "id": "look_my_room",
+          "label": "看这间房",
+          "block": "branch:golden_deer",
+          "shown_when": {
+            "not": {
+              "knows": "golden_deer_room_seen",
+              "kind": "thing"
+            }
+          },
+          "changes": [
+            {
+              "learn": "golden_deer_room_seen",
+              "kind": "thing"
+            }
+          ],
+          "text": "楼上一共三间，两间锁着，锁是新的。这间在楼梯口，床板很窄，被子叠成一条压在枕头底下。窗子对着后头的巷子，玻璃上有一块雾，是里头的人哈出来的。桌上放着一只空碗，碗底干净，碗沿有一道磕口。"
+        },
+        {
+          "id": "sit_bed",
+          "label": "在床沿上坐一会儿",
+          "block": "branch:golden_deer",
+          "text": "你在床沿上坐下。楼下的壶响，隔着一层楼板，声音是闷的。窗缝里有风，风里带着雨。你坐了一会儿，什么也没发生——这店里没有人上来找你。",
+          "shown_when": {
+            "not": {
+              "knows": "inn_bed_sat",
+              "kind": "thing"
+            }
+          },
+          "changes": [
+            {
+              "learn": "inn_bed_sat",
+              "kind": "thing"
+            }
+          ]
+        },
+        {
+          "id": "look_window",
+          "label": "看窗外那条巷子",
+          "block": "branch:golden_deer",
+          "text": "巷子对面的墙根下堆着几口空桶，桶上盖着草席。有个人从巷子里走过去，低着头，走得很快，没有抬头看这扇窗。雨把他脚印里的水搅成一片。",
+          "shown_when": {
+            "not": {
+              "knows": "inn_window_seen",
+              "kind": "thing"
+            }
+          },
+          "changes": [
+            {
+              "learn": "inn_window_seen",
+              "kind": "thing"
+            }
+          ]
+        },
+        {
+          "id": "ask_room_notice",
+          "label": "回屋看看桌上那只碗",
+          "block": "branch:golden_deer",
+          "shown_when": {
+            "and": [
+              {
+                "fact": "table_asked_room"
+              },
+              {
+                "not": {
+                  "fact": "room_noticed"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "now": "room_noticed"
+            }
+          ],
+          "text": "碗被人挪过，挪到床这一头，碗底朝上。你出门的时候它不在那儿。屋里没有少东西，被子还是叠成那一条。你站着看了一会儿，把碗翻回来，放回原处——放的时候你才发现，碗底是干的，一点水痕都没有。"
+        },
+        {
+          "id": "look_key_hook",
+          "label": "看门后那只钉子上挂的钥匙",
+          "block": "branch:golden_deer",
+          "shown_when": {
+            "and": [
+              {
+                "knows": "inn_room_taken",
+                "kind": "thing"
+              },
+              {
+                "not": {
+                  "fact": "key_hook_seen"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "now": "key_hook_seen"
+            }
+          ],
+          "text": "钥匙挂在门后一只钉子上，麻绳那一截垂下来。绳子上有一处磨得发白，是长期挂着的痕迹——这间屋子换过不少住客，钥匙都是这么挂的。"
+        },
+        {
+          "id": "look_ledger_wall",
+          "block": "branch:golden_deer",
+          "label": "看墙上那排钉子的最上一格",
+          "shown_when": {
+            "and": [
+              {
+                "fact": "chip_ledger_number"
+              },
+              {
+                "knows": "chip_ledger_second_room",
+                "kind": "thing"
+              },
+              {
+                "knows": "inn_room_taken",
+                "kind": "thing"
+              },
+              {
+                "not": {
+                  "knows": "chip_ledger_wall_seen",
+                  "kind": "thing"
+                }
+              }
+            ]
+          },
+          "text": "最上一格空着一个钉眼，比下面几个都新。墙纸在那里被揭过一层，底下的旧纸上有一行没揭干净的墨迹，只剩半边——「第二」，后面那个字被刮掉了。你想起他说「写了三个月，一天一笔，一笔一枚」。你把灯举高一点——被刮掉的那半边底下，纸的纤维还留着压痕，是一道一道的，正好三个月。",
+          "changes": [
+            {
+              "learn": "chip_ledger_wall_seen",
+              "kind": "thing"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "menu:golden_deer_landing",
+      "block": "branch:golden_deer",
+      "options": [
+        {
+          "id": "look_landing",
+          "label": "看这条走廊",
+          "shown_when": {
+            "not": {
+              "knows": "inn_landing_seen",
+              "kind": "thing"
+            }
+          },
+          "changes": [
+            {
+              "learn": "inn_landing_seen",
+              "kind": "thing"
+            }
+          ],
+          "text": "三扇门，两扇锁着，锁是新的，锁鼻上有油。第三扇门底下透出一条光——那是有人的屋子。走廊尽头那扇窗开着一条缝，风从缝里进来，把墙上挂的一块布吹得贴住了墙。"
+        },
+        {
+          "id": "ask_keeper_upstairs",
+          "label": "下楼问掌柜的：楼上那两间锁着的屋子有客人吗",
+          "shown_when": {
+            "not": {
+              "fact": "inn_landing_asked"
+            }
+          },
+          "changes": [
+            {
+              "now": "inn_landing_asked"
+            }
+          ],
+          "text": "「有。」他说，「一个贩干草的，住到月底；还有一个，我不知道他做什么，钱是月初搁在柜台上的，人我没见过几回。」他把壶盖揭开又盖上，「你别去敲他们的门，他们也别来敲你的。」"
+        },
+        {
+          "id": "look_your_door",
+          "label": "看一眼自己那扇门",
+          "shown_when": {
+            "and": [
+              {
+                "fact": "inn_room_rented"
+              },
+              {
+                "not": {
+                  "fact": "own_door_seen"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "now": "own_door_seen"
+            }
+          ],
+          "text": "门底下不透光，钥匙孔是黑的。门框上有一道旧的划痕，是有人拿钥匙蹭出来的——这间屋子住过不少人，每一个都是自己插门闩睡的。"
+        }
+      ]
+    }
+  ],
+  "events": [
+    {
+      "id": "golden_deer_keeper_closes",
+      "character": "char:golden_deer_keeper",
+      "at": 22,
+      "every": 14,
+      "block": "branch:golden_deer",
+      "if": {
+        "not": {
+          "fact": "keeper_led_marked"
+        }
+      },
+      "then": [
+        {
+          "now": "keeper_led_marked"
+        },
+        {
+          "now": "keeper_at_table_side"
+        }
+      ],
+      "text": "打烊前一回，掌柜的端着两只碗走到靠墙那张桌子边上，一碗放在桌上，一碗留在手上。他站了一会儿，把桌上那碗又端回来，倒回锅里。他做这件事的时候没有看任何人，做完拿布擦了擦桌角。",
+      "text_at": "loc:golden_deer"
+    },
+    {
+      "id": "golden_deer_keeper_back",
+      "character": "char:golden_deer_keeper",
+      "at": 30,
+      "every": 14,
+      "block": "branch:golden_deer",
+      "if": {
+        "fact": "keeper_led_marked"
+      },
+      "then": [
+        {
+          "now": "not keeper_at_table_side"
+        },
+        {
+          "now": "keeper_led_done"
+        }
+      ],
+      "text": "掌柜的把最后一只凳子翻到桌上，灯芯剪了一截。店里空了一半。",
+      "text_at": "loc:golden_deer"
+    },
+    {
+      "id": "golden_deer_man_at_door",
+      "character": "char:corner_table",
+      "at": 26,
+      "every": 13,
+      "block": "branch:golden_deer",
+      "if": {
+        "and": [
+          {
+            "not": {
+              "or": [
+                {
+                  "fact": "regent_sealed"
+                },
+                {
+                  "fact": "granary_exposed"
+                }
+              ]
+            }
+          },
+          {
+            "not": {
+              "fact": "man_walked_done"
+            }
+          }
+        ]
+      },
+      "then": [
+        {
+          "now": "man_walked_done"
+        }
+      ],
+      "text": "靠墙那张桌子边上一响，椅子腿在石板上蹭了一下。那个人站起来，走到门里那一片光里站住，背对着店里。看了一会儿街，又走回来坐下。他的手回到桌沿，杯子还在原处。",
+      "text_at": "loc:golden_deer"
+    },
+    {
+      "id": "golden_deer_night",
+      "character": "char:corner_table",
+      "at": 38,
+      "every": 20,
+      "block": "branch:golden_deer",
+      "if": {
+        "and": [
+          {
+            "not": {
+              "or": [
+                {
+                  "fact": "regent_sealed"
+                },
+                {
+                  "fact": "granary_exposed"
+                }
+              ]
+            }
+          },
+          {
+            "not": {
+              "fact": "chip_asked_who"
+            }
+          },
+          {
+            "not": {
+              "fact": "man_stayed_late"
+            }
+          }
+        ]
+      },
+      "then": [
+        {
+          "now": "man_stayed_late"
+        }
+      ],
+      "text": "打烊的钟在城里响过一声。掌柜的把最后一张凳子翻到桌上。靠墙那张桌子还坐着人——店里已经没别人了，他还坐着，杯子推在手边。掌柜的看了那边一眼，没过去。",
+      "text_at": "loc:golden_deer"
+    },
+    {
+      "id": "golden_deer_chip_wipes",
+      "character": "char:chip",
+      "at": 34,
+      "every": 16,
+      "block": "char:chip",
+      "then": [
+        {
+          "now": "chip_wiping_harder"
+        }
+      ],
+      "text": "柜台后头那块抹布翻了一下，又翻回去。伙计一直在擦柜台角上那一小块，擦得比别处亮。",
+      "text_at": "loc:golden_deer"
+    }
+  ],
+  "blocks": [
+    {
+      "id": "branch:golden_deer",
+      "kind": "branch",
+      "owner": "a11",
+      "title": "金鹿客栈：最里面那张桌子",
+      "closures": [
+        {
+          "id": "chip_told_and_kept",
+          "fact": "chip_told_and_kept"
+        },
+        {
+          "id": "chip_told_and_named",
+          "fact": "chip_told_and_named"
+        },
+        {
+          "id": "table_asked_room",
+          "fact": "table_asked_room"
+        },
+        {
+          "id": "chip_left_town",
+          "fact": "chip_left_town"
+        },
+        {
+          "id": "chip_stays_to_warn",
+          "fact": "chip_stays_to_warn"
+        }
+      ]
+    },
+    {
+      "id": "char:chip",
+      "kind": "character",
+      "owner": "a11",
+      "title": "奇普：金鹿客栈的伙计"
+    },
+    {
+      "id": "loc:golden_deer",
+      "kind": "place",
+      "owner": "a11",
+      "title": "金鹿客栈：住人的店"
+    }
+  ]
+}

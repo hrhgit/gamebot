@@ -1,0 +1,43 @@
+{
+  "name": "钟楼：上来一个上油的老头",
+  "why": "【入口型】不单独证明什么：走到钟楼、打开常伯的菜单，「打量这个老人」和「陪他坐一会儿」都在（A 类：末步是 open:）。不能当 proofId，只能当 startId。",
+  "author": "a17",
+  "seed": 1,
+  "actions": [
+    {
+      "choice": "go:loc:liudu_shallow"
+    },
+    {
+      "choice": "open:loc:liudu_shallow"
+    },
+    {
+      "choice": "sound_the_ford"
+    },
+    {
+      "choice": "wade",
+      "outcome": "success"
+    },
+    {
+      "choice": "go:loc:road_north"
+    },
+    {
+      "choice": "go:loc:caravan_camp"
+    },
+    {
+      "choice": "go:loc:stone_bridge"
+    },
+    {
+      "choice": "go:loc:silver_gate"
+    },
+    {
+      "choice": "go:loc:big_chapel"
+    },
+    {
+      "choice": "go:loc:chapel_bell"
+    },
+    {
+      "choice": "open:char:bellringer"
+    }
+  ],
+  "expect": "玩家站在大教堂·钟楼，界面里有「和守钟的常伯打交道」；打开他只有「打量这个老人」和「陪他坐一会儿」，问不出为什么不响。"
+}

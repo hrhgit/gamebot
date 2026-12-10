@@ -1,10 +1,15 @@
-# Machine paths (workDir, teamDir) belong in the profile, never in this reusable bundle.
+# Machine paths (workDir) belong in the profile, never in this reusable bundle.
+- id: ptc-runtime
+  config:
+    timeoutMs: 120000
+    maxTimeoutMs: 7200000
+
 - insert:
     # Presets copied from @deepseek-ai/dsh 0.2.2-rc.5 preset-ptc.
     # Members omit ask-user and schedule and replace tool-pwsh with the
     # Windows part of preset-minimal's persistent-shell. Both PowerShell deadlines
     # are one hour because the terminal provider also caps each send; in practice
-    # the PTC run_code budget (120 s default, 600 s max) ends a command first.
+    # the PTC run_code budget defaults to 120 s and can be raised to 2 hours per call.
     # Members and read-only snapshot review sessions use the same preset.
 
     - id: preset-gamebot-member

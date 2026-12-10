@@ -1,0 +1,415 @@
+{
+  "owner": "a23",
+  "menus": [
+    {
+      "id": "menu:a23_roll",
+      "block": "branch:a23_ledger",
+      "options": [
+        {
+          "id": "a23_lay",
+          "label": "把纸卷放在柜台上",
+          "shown_when": {
+            "not": {
+              "knows": "a23_roll_seen",
+              "kind": "thing"
+            }
+          },
+          "changes": [
+            {
+              "learn": "a23_roll_seen",
+              "kind": "thing"
+            }
+          ],
+          "text": "柜台是一块厚木板，被擦得发亮，边角让胳膊肘磨圆了。你把纸卷放在上面。她没有先动纸，先看了你一眼，把手里的钱拢到一边，围裙在手上擦了两下，又把围裙的带子解开重系了一遍：绕三圈，收在底下，线头压进去。然后才用指头把纸卷一头挑开。\n缠口也是绕三圈，收在底下。她只把纸摊开两寸，看纸的边，看那一处印压进纸里的深浅，又翻过来看背面，看完把纸合上，手还按在上头。\n「这是上头的纸。」她说，「我这儿一年要交一回东西，交上去的，也是这种纸。」\n她没有问里头写的是什么。檐上的水顺着椽子滴下来，滴在她脚边那只空桶里，一下，停一下。"
+        },
+        {
+          "id": "a23_ask_own",
+          "label": "问她：你这院子的账，也这么写？",
+          "shown_when": {
+            "and": [
+              {
+                "knows": "a23_roll_seen",
+                "kind": "thing"
+              },
+              {
+                "not": {
+                  "fact": "a23_tong_own"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "now": "a23_tong_own"
+            }
+          ],
+          "text": "「问我写不写？」她把手从纸上拿开，在围裙上又擦了一遍，好像纸上有什么沾了手。「我一年交一回。收的人不看我写的是什么，看我写得齐不齐。上头报下来是什么数，我就照那个数抄，抄得比我自己算的还好看。」\n她朝院里抬了抬下巴，那儿有两车盐刚从雨里卸下来。「车上的盐洇了，我账上写损耗。损耗两个字最好写。写完了，账就合得上。」\n说完她就不说话了。雨落在空桶里，一下一下。"
+        },
+        {
+          "id": "a23_tell",
+          "label": "告诉她：这是从堡里带出来的",
+          "shown_when": {
+            "and": [
+              {
+                "fact": "a23_tong_own"
+              },
+              {
+                "not": {
+                  "fact": "a23_roll_hushed"
+                }
+              },
+              {
+                "not": {
+                  "fact": "a23_roll_told"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "now": "a23_roll_told"
+            }
+          ],
+          "menuAfter": "close",
+          "text": "她点了点头，点得很慢，像在心里把一笔账从头到尾算了一遍。\n「那你就不该把它摊在我这儿。」她把纸卷往你这边推回两寸，推的时候用的手背，没用手心。「堡里的东西在堡里是纸，出了那道门，就是话。我这儿一天到晚有人来：收草料的、送柴的、仓里那位翻账的。他们看我的柜台，不看我的脸。」\n她看了一眼院门外的巷子，回来把自己那本账翻开，摊在刚才放过纸卷的地方。「这两天你要是还来，就说铺板钱欠着。账上我先记一笔——我不白替人记，也不白替人瞒。」\n她把笔尖在纸上按了一下，没写字。"
+        },
+        {
+          "id": "a23_hush",
+          "label": "什么也不说，把纸卷收起来",
+          "shown_when": {
+            "and": [
+              {
+                "knows": "a23_roll_seen",
+                "kind": "thing"
+              },
+              {
+                "not": {
+                  "fact": "a23_roll_told"
+                }
+              },
+              {
+                "not": {
+                  "fact": "a23_roll_hushed"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "now": "a23_roll_hushed"
+            }
+          ],
+          "menuAfter": "close",
+          "text": "你把纸卷卷回去，把缠口那根旧线按原样绕了三圈，收进怀里。她没有问，也没有再看，把手边那堆钱重新拢起来，一枚一枚数下去，数到一半停住。\n「我什么也没看见。」她说，语气跟报账一样平。「你别指望我记着，也别指望我忘了。」\n她把柜台上那盏灯往你手边推了推，又推回去半寸。"
+        },
+        {
+          "id": "a23_wait",
+          "label": "站着，听檐上的水",
+          "text": "檐上的水落在桶里，一下，停一下。院里有车辕上的铁环在响，听不出是风还是马。她把柜台擦了第三遍，那块木板本来就干净。"
+        },
+        {
+          "id": "a23_after_told",
+          "label": "问她：往后我还拿着它，该怎么办",
+          "shown_when": {
+            "and": [
+              {
+                "fact": "a23_roll_told"
+              },
+              {
+                "not": {
+                  "fact": "a23_roll_asked"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "now": "a23_roll_asked"
+            },
+            {
+              "learn": "a23_tong_advice_told",
+              "kind": "thing"
+            }
+          ],
+          "text": "「记着就是记着了。」她把笔在指间转了半圈，「你要拿着它，就别在我这儿摊第二回。真到了有人来问的那天，我不认识你，你也别认识我——这话我说得出口，你也别拿它当假的。」\n她低头把这院子里今天进出的人在心里过了一遍，没有说出口。"
+        },
+        {
+          "id": "a23_after_hush",
+          "label": "问她：往后我还拿着它，该怎么办",
+          "shown_when": {
+            "and": [
+              {
+                "fact": "a23_roll_hushed"
+              },
+              {
+                "not": {
+                  "fact": "a23_roll_asked"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "now": "a23_roll_asked"
+            },
+            {
+              "learn": "a23_tong_advice_hushed",
+              "kind": "thing"
+            }
+          ],
+          "text": "「什么怎么办。」她把钱往抽屉里一推，抽屉底磕了一声，「它不在我这儿，我怎么知道。你要把它送到别处去，我只说一句：别赶晌午出门。仓里那位晌午来翻账，他站到秤棚底下那会儿，巷子里过去几个人他一个一个数。」\n她说完就去看灶，好像那句话不是她说的。"
+        },
+        {
+          "id": "a23_under_counter",
+          "block": "branch:a23_ledger_after",
+          "label": "把卷纸压在她柜台底下",
+          "shown_when": {
+            "and": [
+              {
+                "fact": "a23_round_seen"
+              },
+              {
+                "not": {
+                  "fact": "a23_roll_left_under"
+                }
+              },
+              {
+                "not": {
+                  "fact": "a23_roll_carried"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "give": "item:a10_ledger_roll",
+              "to": "char:tong_sao"
+            },
+            {
+              "now": "a23_roll_left_under"
+            }
+          ],
+          "menuAfter": "close",
+          "text": "她把柜台上那摞租条抱下来，一张一张理齐，把纸卷塞到最底下那一张下面，四角压平，再把摞子放回去，用手掌从上往下按了一遍。\n「上面来点数的人，已经在城里了。」她说，「他们到仓里，多半也会到我这儿来一趟。到我这儿，我翻开给他看，都是租条。」\n她把手从摞子上拿开，看了你一眼：「你走。我这儿比你身上稳。」\n她把最底下那一张的角往里掖了一下，掖得跟别张不一样。"
+        },
+        {
+          "id": "a23_carry_out",
+          "block": "branch:a23_ledger_after",
+          "label": "带着它出城",
+          "shown_when": {
+            "and": [
+              {
+                "fact": "a23_round_seen"
+              },
+              {
+                "not": {
+                  "fact": "a23_roll_left_under"
+                }
+              },
+              {
+                "not": {
+                  "fact": "a23_roll_carried"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "give": "item:a23_half_coin",
+              "to": "player"
+            },
+            {
+              "learn": "item:a23_half_coin",
+              "kind": "name"
+            },
+            {
+              "now": "a23_roll_carried"
+            }
+          ],
+          "menuAfter": "close",
+          "text": "「上面来点数的人，已经在城里了。」她说，「他们到仓里，多半也会到我这儿来一趟。」\n她把围裙口袋翻过来，摸出两半铜钱，合在掌心里给你看：断口磨得发圆，中间那个字只剩小半边。\n她把一半塞进你手里，另一半收回围裙。「路上有人拦你问这卷纸，你就说欠我铺板钱，欠了三年。谁问起来，对上这一枚，就知道是我放你走的。」\n你走的时候她没有抬头，拿手指把柜台上那几枚铜板拨过来，又拨回去。"
+        },
+        {
+          "id": "a23_ask_half",
+          "label": "问她这半枚剪开的铜钱算什么",
+          "shown_when": {
+            "and": [
+              {
+                "fact": "a23_roll_carried"
+              },
+              {
+                "not": {
+                  "fact": "a23_half_asked"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "now": "a23_half_asked"
+            },
+            {
+              "learn": "a23_half_coin_meaning",
+              "kind": "thing"
+            }
+          ],
+          "text": "「算什么？」她把围裙里那半边摸出来，跟你手里这半合在一起。两半一扣，磨圆的两道断口对上，中间那个字接回去了。\n「算我知道你是谁。」她把两半分开，自己留回一半。「我爹那会儿走货，跟人结账就这么剪。剪开的两半对得上，账就认；对不上，谁都别赖。」\n她把手里那半枚塞回口袋，「这院子里进来出去的人，我不留名字，留这个。」"
+        }
+      ]
+    }
+  ],
+  "events": [
+    {
+      "id": "a23_round_told",
+      "character": "char:tong_sao",
+      "block": "branch:a23_ledger",
+      "at": 1,
+      "every": 4,
+      "if": [
+        {
+          "fact": "a23_roll_told"
+        },
+        {
+          "present": "player",
+          "at": "loc:capital_inn"
+        },
+        {
+          "not": {
+            "fact": "a23_round_seen"
+          }
+        }
+      ],
+      "then": [
+        {
+          "now": "a23_round_seen"
+        }
+      ],
+      "text": "仓吏老陈从秤棚底下那台秤后头转出来，账本夹在胳膊底下，裤脚上全是泥。他站到柜台前说了几句，佟嫂把碗放下，答了一句。老陈朝你这边看过来，看了有两息，才低头翻账。\n雨落在秤杆上。他翻完，把账合上，走了，鞋底在院子那汪水里踩出两个印子。\n佟嫂没有看你。她把碗端起来喝了一口，才说：「去把灶上的火看着。」",
+      "text_at": "loc:capital_inn"
+    },
+    {
+      "id": "a23_round_hushed",
+      "character": "char:tong_sao",
+      "block": "branch:a23_ledger",
+      "at": 1,
+      "every": 4,
+      "if": [
+        {
+          "fact": "a23_roll_hushed"
+        },
+        {
+          "present": "player",
+          "at": "loc:capital_inn"
+        },
+        {
+          "not": {
+            "fact": "a23_round_seen"
+          }
+        }
+      ],
+      "then": [
+        {
+          "now": "a23_round_seen"
+        }
+      ],
+      "text": "仓吏老陈从秤棚那边过来，账本夹在胳膊底下，裤脚上全是泥。他在柜台前站住，问了一句。佟嫂说了几个字，把账本翻给他看。老陈朝院门那边看了一眼——你刚才站着的地方——才低头翻他的账。\n檐上的水落在他肩上，他没躲。翻完他把账合上，走了。\n佟嫂等你走近才说：「他问你打哪儿来。我说不知道。」她把手里的钱码齐，「这话我只说一遍，你听见就完了。」",
+      "text_at": "loc:capital_inn"
+    },
+    {
+      "id": "a23_counting_round_left",
+      "character": "char:tong_sao",
+      "block": "branch:a23_ledger_after",
+      "at": 1,
+      "every": 1,
+      "then": [
+        {
+          "now": "a23_counting_seen"
+        }
+      ],
+      "text_at": "loc:capital_inn",
+      "if": [
+        {
+          "fact": "a23_roll_left_under"
+        },
+        {
+          "present": "player",
+          "at": "loc:capital_inn"
+        },
+        {
+          "not": {
+            "fact": "a23_counting_seen"
+          }
+        }
+      ],
+      "text": "她话还没说完，院门口已经进来两个人——没打伞，靴子上的泥一直干到脚踝。一个站在门口，一个走到柜台前，报了个数：三年，仓里，满。\n佟嫂把柜台底下那摞租条抱上来，一张一张翻开给他们看。翻到最底下那张的时候，她的手指在那道掖过的角上停了一下，只有一下。\n「我这儿只有租条。」她说。\n那两个人看了很久，把租条一张张叠回去，问了她一句什么，走了。她等他们出了豁口，才把那摞纸抱回柜台底下——抱得比刚才慢。"
+    },
+    {
+      "id": "a23_counting_round_clean",
+      "character": "char:tong_sao",
+      "block": "branch:a23_ledger_after",
+      "at": 1,
+      "every": 1,
+      "then": [
+        {
+          "now": "a23_counting_seen"
+        }
+      ],
+      "text_at": "loc:capital_inn",
+      "if": [
+        {
+          "fact": "a23_roll_carried"
+        },
+        {
+          "present": "player",
+          "at": "loc:capital_inn"
+        },
+        {
+          "not": {
+            "fact": "a23_counting_seen"
+          }
+        }
+      ],
+      "text": "她话还没说完，院门口已经进来两个人——没打伞，靴子上的泥一直干到脚踝。一个站在门口，一个走到柜台前，报了个数：三年，仓里，满。\n佟嫂把柜台底下那摞租条抱上来，翻开给他们看，翻得很快，一张也没停。\n「我这儿干净。」她说。\n那两个人把租条叠回去，往院子里看了一眼，走了。她把那摞纸抱回柜台底下，抬起头，正碰上你的眼睛。她没有说话，把柜台又擦了一遍——那块木板本来就是干净的。"
+    }
+  ],
+  "blocks": [
+    {
+      "id": "branch:a23_ledger",
+      "kind": "branch",
+      "owner": "a23",
+      "title": "三年画押的账卷：两个说谎的人，一本账",
+      "closures": [
+        {
+          "id": "a23_roll_told",
+          "fact": "a23_roll_told"
+        },
+        {
+          "id": "a23_roll_hushed",
+          "fact": "a23_roll_hushed"
+        }
+      ]
+    },
+    {
+      "id": "branch:a23_ledger_after",
+      "kind": "branch",
+      "owner": "a23",
+      "title": "上面来点数的人：那卷纸留在柜台底下，还是跟着你出城",
+      "closures": [
+        {
+          "id": "a23_roll_left_under",
+          "fact": "a23_roll_left_under"
+        },
+        {
+          "id": "a23_roll_carried",
+          "fact": "a23_roll_carried"
+        }
+      ]
+    }
+  ],
+  "names": [
+    {
+      "id": "item:a23_half_coin",
+      "label": "半枚剪开的铜钱"
+    }
+  ]
+}

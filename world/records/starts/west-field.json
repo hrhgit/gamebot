@@ -1,0 +1,39 @@
+{
+  "name": "柳渡·西野（田头与稻草人）",
+  "why": "【入口型】不单独证明什么。用途：从老简菜单退回来以后，玩家仍站在西野——田 / 稻草人 / 麻袋 / 回村四个入口都在（末步 back，证的是退回来那一屏）。",
+  "author": "a6",
+  "seed": 1,
+  "actions": [
+    {
+      "choice": "go:loc:west_field"
+    },
+    {
+      "choice": "open:loc:west_field"
+    },
+    {
+      "choice": "see_west_field"
+    },
+    {
+      "choice": "look_the_scarecrow"
+    },
+    {
+      "choice": "look_the_stone"
+    },
+    {
+      "choice": "back"
+    },
+    {
+      "choice": "open:loc:west_field"
+    },
+    {
+      "choice": "look_the_road_before"
+    },
+    {
+      "choice": "walk_the_field"
+    },
+    {
+      "choice": "knead_the_soil"
+    }
+  ],
+  "expect": "玩家在柳渡·西野，看过了田、稻草人和碑。"
+}

@@ -1,0 +1,69 @@
+{
+  "name": "钟楼：被他得罪过，又把绳揉软了",
+  "why": "这条证的是：劝他敲失败（bell_offended）以后，再替他把绳揉软，「被得罪以后」那一项才会出现——他认这份手，但话不改（交情 +1，只此一次）。主证明 bell-rang 走的是劝成那一条，走不到这里。",
+  "author": "a17",
+  "seed": 1,
+  "actions": [
+    {
+      "choice": "go:loc:liudu_shallow"
+    },
+    {
+      "choice": "open:loc:liudu_shallow"
+    },
+    {
+      "choice": "sound_the_ford"
+    },
+    {
+      "choice": "wade",
+      "outcome": "success"
+    },
+    {
+      "choice": "go:loc:road_north"
+    },
+    {
+      "choice": "go:loc:caravan_camp"
+    },
+    {
+      "choice": "go:loc:stone_bridge"
+    },
+    {
+      "choice": "go:loc:silver_gate"
+    },
+    {
+      "choice": "go:loc:big_chapel"
+    },
+    {
+      "choice": "go:loc:chapel_bell"
+    },
+    {
+      "choice": "open:char:bellringer"
+    },
+    {
+      "choice": "look_man"
+    },
+    {
+      "choice": "ask_duty"
+    },
+    {
+      "choice": "ask_why"
+    },
+    {
+      "choice": "ask_last"
+    },
+    {
+      "choice": "ask_what_happens"
+    },
+    {
+      "choice": "press_ring",
+      "outcome": "failure"
+    },
+    {
+      "choice": "oil_rope",
+      "outcome": "success"
+    },
+    {
+      "choice": "look_rope_oiled_after_offended"
+    }
+  ],
+  "expect": "bell_offended 与 bell_oiled 都成立；那一屏点完这一项以后 bell_after_offended_seen 成立、该项收起。"
+}

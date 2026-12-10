@@ -1,0 +1,416 @@
+{
+  "owner": "a12",
+  "menus": [
+    {
+      "id": "menu:morga_hanging",
+      "block": "branch:morga_hanging",
+      "options": [
+        {
+          "id": "look_hanging",
+          "label": "走近，看那根绳子上挂了什么",
+          "shown_when": {
+            "not": {
+              "fact": "hanging_seen"
+            }
+          },
+          "changes": [
+            {
+              "now": "hanging_seen"
+            }
+          ],
+          "text": "门梁下横着一根旧绳子，上面串着骨头和铜片。铜片磨得发亮，骨头有长有短，有几截不像牲口的。绳子在靠门的那一头断过一回，打了个结接上——结在靠门这头，不在中间，像是有人在门里够着打的。风过来，它们碰一碰，声音**不闷**，是空心的那种响，像敲一只空碗的边；碰一下停一下，停的比碰的长。"
+        },
+        {
+          "id": "count_hanging",
+          "label": "一根一根数过去",
+          "shown_when": {
+            "not": {
+              "fact": "hanging_counted"
+            }
+          },
+          "changes": [
+            {
+              "now": "hanging_counted"
+            }
+          ],
+          "text": "你数了一遍：铜片十七块，骨头二十三截，长短不一。数到一半你就知道这个数不对——有两截骨头是同一根断开的，断口对着断口，中间那一段不在。她把那两截挂在绳子的两头，隔着整根绳子。"
+        },
+        {
+          "id": "ask_hanging",
+          "label": "问她：这些东西是谁挂上去的（她怎么收东西）",
+          "shown_when": {
+            "and": [
+              {
+                "fact": "hanging_seen"
+              },
+              {
+                "not": {
+                  "fact": "hanging_asked"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "now": "hanging_asked"
+            },
+            {
+              "learn": "hanging_rule",
+              "kind": "thing"
+            }
+          ],
+          "text": "“挂上去的，都是换过的。”她剥豆子的手没停，“换了就不还。我这儿只进不出。”你问是谁挂的，她把盆往膝盖上挪了挪：“换的人多了。”你再问，她就不说了——豆子一颗一颗丢进盆里，声音比刚才响。"
+        },
+        {
+          "id": "ask_smoke",
+          "label": "问她：门里那股绿烟是怎么认东西的",
+          "shown_when": {
+            "and": [
+              {
+                "fact": "hanging_asked"
+              },
+              {
+                "not": {
+                  "fact": "hanging_smoke_asked"
+                }
+              },
+              {
+                "not": {
+                  "fact": "hanging_empty"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "now": "hanging_smoke_asked"
+            },
+            {
+              "learn": "hanging_smoke",
+              "kind": "thing"
+            }
+          ],
+          "text": "“烟认东西，不认人。”她把一颗豆子丢进盆里，“它往哪边倒，我就往哪边收。”门缝里的绿烟正好在这时候往左偏了一下，又慢慢直起来。"
+        },
+        {
+          "id": "ask_smoke_cold",
+          "label": "问她：门里那股绿烟是怎么认东西的",
+          "shown_when": {
+            "and": [
+              {
+                "fact": "hanging_empty"
+              },
+              {
+                "not": {
+                  "fact": "hanging_smoke_asked"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "now": "hanging_smoke_asked"
+            }
+          ],
+          "text": "“烟。”她连头都没抬。“烟不是给你看的。”门里的绿烟还贴着地皮走，你想再看，她已经把盆挪到门口，正好挡在中间。"
+        },
+        {
+          "id": "ask_keeper",
+          "label": "问她：湖边那个人有没有往这儿挂过东西",
+          "shown_when": {
+            "and": [
+              {
+                "fact": "hanging_asked"
+              },
+              {
+                "not": {
+                  "fact": "hanging_keeper"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "now": "hanging_keeper"
+            }
+          ],
+          "text": "她的手停了。“湖那边有个人。”她说完这句，抬眼看了看天色，“九年了，一样东西也没往我这儿挂过。”她把剥好的豆子往盆里一推，“他守着。他以为守着就不用给。”她没说是谁，也没往那边看一眼。"
+        },
+        {
+          "id": "hang_coin",
+          "label": "把两枚铜板压在门梁底下，换她一样东西",
+          "needs": {
+            "compare": "coins",
+            "of": "player",
+            "op": ">=",
+            "to": 2
+          },
+          "reason": "你身上不够两枚铜板。她不赊，一枚她也不看。",
+          "shown_when": {
+            "and": [
+              {
+                "fact": "hanging_seen"
+              },
+              {
+                "not": {
+                  "fact": "hanging_chip_taken"
+                }
+              },
+              {
+                "not": {
+                  "fact": "hanging_empty"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "add": "coins",
+              "of": "player",
+              "by": -2
+            },
+            {
+              "give": "item:morga_chip",
+              "to": "player"
+            },
+            {
+              "now": "hanging_chip_taken"
+            }
+          ],
+          "text": "你把两枚铜板一枚压着一枚，摁在门梁底下的石头上。她看了一眼，起身把门推开一条缝——绿烟涌出来，在地面上铺开，然后往左倒。“左边。能换。”她从绳子上解下一片骨头，骨头不大，中间钻了个孔，孔边磨得发亮。她把它按在你手心里，手指是凉的。“拿着。搁过东西的人，我这儿不赶。”"
+        },
+        {
+          "id": "hang_empty",
+          "label": "空着手站到门梁底下，让她看看你两手空空",
+          "shown_when": {
+            "and": [
+              {
+                "fact": "hanging_seen"
+              },
+              {
+                "not": {
+                  "fact": "hanging_chip_taken"
+                }
+              },
+              {
+                "not": {
+                  "fact": "hanging_empty"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "now": "hanging_empty"
+            }
+          ],
+          "text": "你站到门梁底下，两只手都空着。她抬眼，从你的手看到你的鞋，再看到门梁上那串东西，然后低下头去剥豆子。“空着手来的。”她说，“我这儿没有一样是送的。”她把盆往门里挪了半寸，门里的绿烟被压回去一半，剩下的那半截停在门槛前，过不去也不退。"
+        },
+        {
+          "id": "look_chip",
+          "label": "看手里刚解下来的那一小片骨",
+          "shown_when": {
+            "and": [
+              {
+                "has": "item:morga_chip",
+                "of": "player"
+              },
+              {
+                "not": {
+                  "fact": "hanging_chip_seen"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "now": "hanging_chip_seen"
+            }
+          ],
+          "text": "骨头是干的，比你手上任何一样东西都干。一边磨圆了，另一边还留着一点原来的棱。孔边那一圈亮得不像新磨的——它在绳子上挂了很久，被人从下面往上摸过很多回。孔里还卡着一小截绳头的纤维。"
+        },
+        {
+          "id": "say_chip_back",
+          "label": "问她：解下来的还能不能挂回去",
+          "shown_when": {
+            "and": [
+              {
+                "fact": "hanging_chip_taken"
+              },
+              {
+                "fact": "hanging_chip_frog"
+              },
+              {
+                "not": {
+                  "fact": "hanging_back_asked"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "now": "hanging_back_asked"
+            }
+          ],
+          "text": "“不能。”她连看都不看那片骨，“解下来的，我不接第二回。挂上去是换，解下来也是换——这一样换的是你拿走。”她把盆抱到腿上，“你要还，就留给下一个人。”"
+        },
+        {
+          "id": "stand_under",
+          "label": "站到绳子底下，听那串骨头响",
+          "changes": [],
+          "text": "风从沼泽那头过来，门梁上的骨头和铜片碰一碰，碰一下停一下——碰的时候轻，停的时候长。绳子在靠门那头的结上轻轻转，转到某个角度就不转了。屋里那点绿烟贴在地上，慢慢往门口淌，淌到门槛就停住，像在等什么。她剥豆子的声音在背后，一颗，隔一下，又一颗。"
+        }
+      ]
+    }
+  ],
+  "rules": [
+    {
+      "id": "a12_frog_sees_chip",
+      "who": "char:frog",
+      "block": "branch:morga_hanging",
+      "when": {
+        "tick": true
+      },
+      "if": [
+        {
+          "present": "char:frog"
+        },
+        {
+          "has": "item:morga_chip",
+          "of": "player"
+        },
+        {
+          "not": {
+            "fact": "hanging_chip_frog"
+          }
+        }
+      ],
+      "then": [
+        {
+          "say": "{tell: at(item:morga_chip, char:frog)}",
+          "to": "player",
+          "text": "老呱的眼睛转过来，停在你手上，下巴那一鼓停了一下。“泥说你身上多了一样东西。”它把头偏过去，“串上解下来的。解下来的，泥就不唱它了。”它再没往下说，又去看泥塘。",
+          "changes": [
+            {
+              "now": "hanging_chip_frog"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "a12_morga_sees_chip_kept",
+      "who": "char:morga",
+      "block": "branch:morga_hanging",
+      "when": {
+        "tick": true
+      },
+      "if": [
+        {
+          "present": "char:morga"
+        },
+        {
+          "has": "item:morga_chip",
+          "of": "player"
+        },
+        {
+          "fact": "hanging_chip_taken"
+        },
+        {
+          "fact": "hanging_chip_seen"
+        },
+        {
+          "not": {
+            "fact": "morga_saw_chip_kept"
+          }
+        }
+      ],
+      "then": [
+        {
+          "say": "{tell: at(item:morga_chip, char:morga)}",
+          "to": "player",
+          "text": "“你还拿着。”她说。就这三个字，不问，也不讨。豆子还在手里，眼睛没抬起来。过了一会儿，她又补了一句——像说给盆里那些豆子听的：“解下来的，我不接第二回。”",
+          "changes": [
+            {
+              "now": "morga_saw_chip_kept"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "a12_tun_sees_chip",
+      "who": "char:tun",
+      "block": "branch:morga_hanging",
+      "when": {
+        "tick": true
+      },
+      "if": [
+        {
+          "present": "char:tun"
+        },
+        {
+          "has": "item:morga_chip",
+          "of": "player"
+        },
+        {
+          "not": {
+            "fact": "hanging_chip_tun"
+          }
+        }
+      ],
+      "then": [
+        {
+          "say": "{ask: at(item:morga_chip, char:tun)}",
+          "to": "player",
+          "text": "图恩看了一眼你手里那片骨，又看了一眼，才把皮子放下。“沼泽那边的。”他说，“钻孔的，挂过很久——孔边磨得这么亮，得有年头。”他把手在围裙上蹭了蹭，“这种骨我不买。买回去也没人给价，我也不想把它挂在家里。”他没有再解释这句，弯腰接着刮皮子。",
+          "changes": [
+            {
+              "now": "hanging_chip_tun"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "names": [
+    {
+      "id": "item:morga_chip",
+      "label": "一小片骨"
+    }
+  ],
+  "entities": [
+    {
+      "id": "item:morga_bones",
+      "name": "门梁上那串骨头和铜片",
+      "at": "loc:witch_hut",
+      "menu": "menu:morga_hanging",
+      "openLabel": "看门梁上那串骨头和铜片",
+      "goLabel": "去巫婆屋看门梁上那串骨头和铜片"
+    },
+    {
+      "id": "item:morga_chip",
+      "name": "一小片骨",
+      "openLabel": "看手里那一小片骨",
+      "goLabel": "去有光的地方看那一小片骨"
+    }
+  ],
+  "blocks": [
+    {
+      "id": "branch:morga_hanging",
+      "kind": "branch",
+      "owner": "a12",
+      "title": "门梁上的那串东西：换过的，不还",
+      "closures": [
+        {
+          "id": "hanging_chip_taken",
+          "fact": "hanging_chip_taken"
+        },
+        {
+          "id": "hanging_empty",
+          "fact": "hanging_empty"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,79 @@
+{
+  "seed": 1,
+  "actions": [
+    {
+      "choice": "go:loc:liudu_ferry"
+    },
+    {
+      "choice": "open:char:grimm"
+    },
+    {
+      "choice": "back"
+    },
+    {
+      "choice": "go:loc:liudu_forge"
+    },
+    {
+      "choice": "open:char:alma"
+    },
+    {
+      "choice": "pull_bellows",
+      "outcome": "success"
+    },
+    {
+      "choice": "back"
+    },
+    {
+      "choice": "go:loc:liudu_ferry"
+    },
+    {
+      "choice": "open:char:grimm"
+    },
+    {
+      "choice": "hoop"
+    },
+    {
+      "choice": "cross"
+    },
+    {
+      "choice": "go:loc:road_north"
+    },
+    {
+      "choice": "go:loc:barrow"
+    },
+    {
+      "choice": "open:char:hake"
+    },
+    {
+      "choice": "ask_strangers"
+    },
+    {
+      "choice": "back"
+    },
+    {
+      "choice": "go:loc:road_north"
+    },
+    {
+      "choice": "go:loc:caravan_camp"
+    },
+    {
+      "choice": "go:loc:stone_bridge"
+    },
+    {
+      "choice": "go:loc:silver_gate"
+    },
+    {
+      "choice": "go:loc:herb_market"
+    },
+    {
+      "choice": "open:char:cassian"
+    },
+    {
+      "choice": "ask_cassian_north"
+    }
+  ],
+  "author": "a1",
+  "name": "把荒丘的消息带到药市",
+  "why": "核实一处跨作者接缝：荒丘的哈克说他今年埋了七个从北边来的外乡人；把这句话带到药市，卡西安（儿子在荒丘那边的营里）会问「几个」「多大年纪」，然后说「我一直以为他们只是饿」。 ｜ 这条证的是：点了「从荒丘把话带到药市」以后，卡西安接得住他儿子那句。",
+  "expect": "many_strangers 与 cassian_north_heard 都学到。"
+}

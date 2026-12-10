@@ -1,0 +1,52 @@
+{
+  "seed": 1,
+  "actions": [
+    {
+      "choice": "go:loc:liudu_shallow"
+    },
+    {
+      "choice": "open:loc:liudu_shallow"
+    },
+    {
+      "choice": "sound_the_ford"
+    },
+    {
+      "choice": "wade",
+      "actualOutcome": "partial"
+    },
+    {
+      "choice": "go:loc:road_north"
+    },
+    {
+      "choice": "go:loc:caravan_camp"
+    },
+    {
+      "choice": "go:loc:stone_bridge"
+    },
+    {
+      "choice": "go:loc:silver_gate"
+    },
+    {
+      "choice": "go:loc:herb_market"
+    },
+    {
+      "choice": "go:loc:pawnshop"
+    },
+    {
+      "choice": "open:char:cui_sao"
+    },
+    {
+      "choice": "ask_why"
+    },
+    {
+      "choice": "ask_plane"
+    },
+    {
+      "choice": "offer_two"
+    }
+  ],
+  "author": "a7",
+  "name": "当铺：借她两枚",
+  "why": "把两枚铜板给崔嫂，她带着刨子走，说算借的。",
+  "expect": "崔嫂收起两枚铜板，把刨子重新包好抱走；玩家铜板归零，当铺里只剩朝奉。"
+}

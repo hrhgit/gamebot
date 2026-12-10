@@ -1,0 +1,26 @@
+{
+  "id": "ferry-force-oar",
+  "author": "a1",
+  "name": "夺过桨，过了河，把桨竖起来比一比",
+  "why": "证明 force 的 success 档（全库 19 次 success 里没有一次是这个档——那是 stop_him 的数；force 只走过 failure/partial）：玩家一把夺过桨、船到了对岸、桨还在手里，而他第一次把这根桨立起来看。这一段从没有起点走过。",
+  "seed": 1,
+  "expect": "位置 loc:east_landing；正文里有「你一把夺过桨」「桨立起来比你高出一个头」「不是一根好桨，是一根用得很久的桨」。",
+  "actions": [
+    {
+      "choice": "go:loc:liudu_ferry"
+    },
+    {
+      "choice": "open:char:grimm"
+    },
+    {
+      "choice": "force",
+      "outcome": "success"
+    },
+    {
+      "choice": "open:item:oar"
+    },
+    {
+      "choice": "weigh_oar"
+    }
+  ]
+}

@@ -1,5 +1,5 @@
 /*
- * 调度成员发起的试玩，保存报告并回投给申请者。
+ * 调度成员发起的试玩，保存报告并清理试玩快照。
  */
 import { randomUUID } from 'node:crypto'
 import { lstatSync, mkdirSync, readFileSync, readdirSync, realpathSync, renameSync, rmSync, writeFileSync } from 'node:fs'
@@ -10,6 +10,7 @@ import { playtestPrompt } from './playtest_prompt.ts'
 import { BRANCH_TEXT, TOOL_TEXT } from './prompts.ts'
 import type { TeamHost, TeamOptions } from './types.ts'
 import { playerDeadline } from '../review/player_start.ts'
+import { runnerFailure } from '../review/runner_health.ts'
 
 const HOUR = 60 * 60_000
 const HISTORY = 20
@@ -22,6 +23,8 @@ interface Attempt {
   dir: string
   controller: AbortController
   reported?: boolean
+  taskId?: string
+  finish?(result: string): void
 }
 
 interface PlayerJob {
@@ -60,7 +63,8 @@ export class TeamPlaytests {
     return !!attempt && !attempt.reported
   }
 
-  dispatch(id: string, focus?: string, players?: number, startId?: string): string {
+  dispatch(id: string, focus?: string, players?: number, startId?: string, finish?: (result: string) => void,
+    register?: (sequence: number) => string): string {
     if (startId !== undefined && !validBranchStart(startId.trim())) return '请填写有效的起点编号。'
     if (this.attempts.has(id)) return TOOL_TEXT.playtestPending
     const now = Date.now()
@@ -74,6 +78,13 @@ export class TeamPlaytests {
       return BRANCH_TEXT.unavailable
     }
     this.attempts.set(id, attempt)
+    attempt.finish = finish
+    try { attempt.taskId = register?.(attempt.sequence) }
+    catch (error) {
+      this.attempts.delete(id)
+      this.log(`playtest registration failed: ${String(error)}`)
+      return '试玩任务未能落盘。'
+    }
     recent.push(now)
     this.requestedAt.set(id, recent)
     setImmediate(() => { void this.run(id, attempt, count, focus, startId?.trim()) })
@@ -99,7 +110,6 @@ export class TeamPlaytests {
         if ([...this.attempts.values()].some(attempt => attempt.dir === dir)) continue
         try {
           if (this.completed(dir) || this.options.cleanupReviewWorkspaces === false) {
-            await this.host.cleanupPlaytest?.(dir)
             await this.cleanupPayload(dir)
           } else await this.remove(dir)
         } catch (error) { this.log(`playtest recovery failed for ${name}: ${String(error)}`) }
@@ -147,7 +157,6 @@ export class TeamPlaytests {
     const path = await realpath(dir).catch(emptyIfMissing)
     if (!path) return
     if (path !== dir || dirname(path) !== root) throw new Error('playtest directory is redirected')
-    await this.host.cleanupPlaytest?.(path)
     await rm(path, { recursive: true, force: true, maxRetries: 3 })
   }
 
@@ -180,6 +189,7 @@ export class TeamPlaytests {
     const { dir, sequence, controller: { signal } } = attempt
     const root = dirname(dir)
     let keep = false
+    let report = '试玩已中断。'
     try {
       signal.throwIfAborted()
       await this.prune(root)
@@ -197,29 +207,34 @@ export class TeamPlaytests {
         this.log(`playtest ${sequence}, player ${index + 1}: ${String(result.reason)}`)
         return `玩家 ${index + 1}\n没交报告，记录未能保存。`
       })
+      report = `第 ${sequence} 次试玩，${count} 位玩家，副本取自 ${capturedAt}。记录在 ${dir}。\n\n${reports.join('\n\n')}`
       const marker = join(dir, 'done.tmp')
-      await writeFile(marker, JSON.stringify({ capturedAt, completedAt: new Date().toISOString(), players: count }), { flag: 'wx', flush: true })
+      await writeFile(marker, JSON.stringify({ capturedAt, completedAt: new Date().toISOString(), players: count,
+        ...(attempt.taskId && { taskId: attempt.taskId, report }) }), { flag: 'wx', flush: true })
       signal.throwIfAborted()
       renameSync(marker, join(dir, 'done.json'))
       keep = true
       attempt.reported = true
-      this.deliver(id, `第 ${sequence} 次试玩，${count} 位玩家，副本取自 ${capturedAt}。记录在 ${dir}。\n\n${reports.join('\n\n')}`)
+      attempt.finish?.(report)
+      delete attempt.finish
+      this.deliver(id, report)
     } catch (error) {
       if (!signal.aborted) {
         this.log(`playtest ${sequence} failed: ${String(error)}`)
         if (!keep) {
           attempt.reported = true
-          this.deliver(id, `第 ${sequence} 次试玩没能取到游戏副本。`)
+          report = `第 ${sequence} 次试玩没能取到游戏副本。`
+          this.deliver(id, report)
         }
       }
     } finally {
       try {
         if (keep) await this.cleanupPayload(dir)
         else if (this.options.cleanupReviewWorkspaces !== false) await this.remove(dir)
-        else await this.host.cleanupPlaytest?.(dir)
       } catch (error) { this.log(`playtest ${sequence} cleanup failed: ${String(error)}`) }
       if (keep) await this.prune(root)
       this.attempts.delete(id)
+      attempt.finish?.(report)
     }
   }
 
@@ -245,9 +260,11 @@ export class TeamPlaytests {
     const deadline = playerDeadline(parent, this.options.playtestMinutes * 60_000)
     const { signal } = deadline
     this.players++
+    let infrastructure: string | undefined
     try {
       await this.host.playtest!({ dir, prompt, signal, worldDir: join(attemptDir, 'world'), startId })
     } catch (error) {
+      infrastructure = runnerFailure(error)?.message
       if (!signal.aborted) this.log(`playtest player ${dir} failed: ${String(error)}`)
     } finally { deadline.close() }
     parent.throwIfAborted()
@@ -259,7 +276,7 @@ export class TeamPlaytests {
     const offset = history.indexOf(marker)
     const record = (offset === -1 ? history : history.slice(offset + marker.length)).trim()
     const excerpt = record.length > 3000 ? `…\n${record.slice(-3000)}` : record
-    const text = `没交报告，只有记录。${excerpt ? `\n\n${excerpt}` : ''}`
+    const text = `${infrastructure ? infrastructure + '\n' : ''}没交报告，只有记录。${excerpt ? `\n\n${excerpt}` : ''}`
     await writeFile(report, text)
     return text
   }

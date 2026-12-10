@@ -1,0 +1,364 @@
+{
+  "owner": "a12",
+  "menus": [
+    {
+      "id": "menu:wreck_hold",
+      "block": "branch:wreck_hold",
+      "options": [
+        {
+          "id": "look_hold",
+          "label": "探进舱口往下看",
+          "shown_when": {
+            "not": {
+              "fact": "wreck_hold_seen"
+            }
+          },
+          "changes": [
+            {
+              "now": "wreck_hold_seen"
+            }
+          ],
+          "text": "舱口比看上去窄。舱里比外面暗，水在底下反着一点灰光，到小腿那么深。舱底不是空的：几块船板松了，翘起来一头，底下积着一层细沙。你听了一会儿，水声就在下面——一下，停一下，又一下。"
+        },
+        {
+          "id": "climb_in",
+          "label": "撑着舱沿下到舱里",
+          "shown_when": {
+            "and": [
+              {
+                "fact": "wreck_hold_seen"
+              },
+              {
+                "not": {
+                  "fact": "wreck_inside"
+                }
+              },
+              {
+                "not": {
+                  "fact": "lamp_taken"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "now": "wreck_inside"
+            }
+          ],
+          "text": "你撑着舱沿下去，脚先探到底，水没到小腿，凉得比外面还实。舱里整个是新的：舱板没翘边，钉子头还是亮的，肋木上没有一处青苔。舱口正上方挂着那盏铜皮提灯，灯罩里是干的；钩子从灯柄底下露出一小圈，那一圈上的锈早被磨掉了，亮着。水声在你一进舱的时候就停了——停了有两拍，然后接着响。"
+        },
+        {
+          "id": "climb_in_hook_bare",
+          "label": "撑着舱沿下到舱里",
+          "shown_when": {
+            "and": [
+              {
+                "fact": "wreck_hold_seen"
+              },
+              {
+                "not": {
+                  "fact": "wreck_inside"
+                }
+              },
+              {
+                "fact": "lamp_taken"
+              }
+            ]
+          },
+          "changes": [
+            {
+              "now": "wreck_inside"
+            }
+          ],
+          "text": "你撑着舱沿下去，脚先探到底，水没到小腿，凉得比外面还实。舱里整个是新的：舱板没翘边，钉子头还是亮的，肋木上没有一处青苔。舱口正上方那个钩子空着，钩身一圈上的锈被磨掉过，亮得跟旁边不一样。水声在你一进舱的时候就停了——停了有两拍，然后接着响。"
+        },
+        {
+          "id": "kneel_in_water",
+          "label": "蹲下去，在舱底水里摸一遍",
+          "shown_when": {
+            "and": [
+              {
+                "fact": "wreck_inside"
+              },
+              {
+                "not": {
+                  "fact": "wreck_bailer_found"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "now": "wreck_bailer_found"
+            },
+            {
+              "learn": "item:brass_bailer",
+              "kind": "name"
+            }
+          ],
+          "text": "你蹲下去，袖子先湿了。水底一层细沙，踩上去软，摸上去是滑的。手先碰到一块翘起来的船板，再往里，碰到一样硬的、凉的、有柄的东西——你把它从沙里提起来：是一只铜舀子。斗沿磨得很薄，磨在靠外那一边；柄上缠着布，缠得很紧。布是干的。"
+        },
+        {
+          "id": "take_bailer",
+          "label": "把铜舀子带上岸",
+          "shown_when": {
+            "and": [
+              {
+                "fact": "wreck_bailer_found"
+              },
+              {
+                "not": {
+                  "fact": "wreck_taken"
+                }
+              },
+              {
+                "not": {
+                  "fact": "wreck_left"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "give": "item:brass_bailer",
+              "to": "player"
+            },
+            {
+              "now": "wreck_taken"
+            }
+          ],
+          "text": "你把它提出水面，甩了两下，扶着舱沿爬上来。铜舀子在手里比看着沉一点。你站到泥地上回头看那半条船——水声没有停。只是它不再一下一下了：它一直响，不停，中间没有那种停顿。像有人在里面舀，可那只舀子在你怀里。"
+        },
+        {
+          "id": "leave_bailer",
+          "label": "把它沉回水里，空手上岸",
+          "shown_when": {
+            "and": [
+              {
+                "fact": "wreck_bailer_found"
+              },
+              {
+                "not": {
+                  "fact": "wreck_taken"
+                }
+              },
+              {
+                "not": {
+                  "fact": "wreck_left"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "now": "wreck_left"
+            }
+          ],
+          "text": "你把它放回水里，让它沉下去，斗口朝上，跟刚才一样。它落底的时候碰了一下舱板，水声停了一下——这一下比刚才那两下都长。你扶着舱沿爬上来，站在泥地上再听：一下，停一下，又一下。你记住了那是什么在响。你不知道那是谁。"
+        },
+        {
+          "id": "look_bailer",
+          "label": "细看这只铜舀子",
+          "shown_when": {
+            "and": [
+              {
+                "has": "item:brass_bailer",
+                "of": "player"
+              },
+              {
+                "not": {
+                  "fact": "wreck_bailer_seen"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "now": "wreck_bailer_seen"
+            }
+          ],
+          "text": "斗沿磨薄的一边在靠外——那是常年刮着舱底的一面。柄上的布缠得很紧，缠了三层，最里头那一层比外面旧。斗底积着一层细沙，稀稀的几粒，是河底的沙，不是这里的泥。你把布解开一头：木头柄上有一道压出来的凹，正好是一个手心的宽度。"
+        },
+        {
+          "id": "put_bailer_back",
+          "label": "把带来的舀子送回舱底",
+          "shown_when": {
+            "and": [
+              {
+                "has": "item:brass_bailer",
+                "of": "player"
+              },
+              {
+                "fact": "wreck_taken"
+              },
+              {
+                "not": {
+                  "fact": "wreck_bailer_home"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "give": "item:brass_bailer",
+              "to": null
+            },
+            {
+              "now": "wreck_bailer_home"
+            }
+          ],
+          "text": "你下到舱里，把铜舀子放回原来那片沙上，斗口朝上。它落底碰了一下舱板，水声停了一下，然后一直响的那股声音慢慢散开，回到一下一下——一下，停一下，又一下。你爬上来，手上还带着水。"
+        },
+        {
+          "id": "stand_in_hold_loud",
+          "label": "在舱里站一会儿",
+          "shown_when": {
+            "and": [
+              {
+                "fact": "wreck_inside"
+              },
+              {
+                "fact": "wreck_taken"
+              },
+              {
+                "not": {
+                  "fact": "wreck_bailer_home"
+                }
+              }
+            ]
+          },
+          "changes": [],
+          "text": "水在你腿边晃，晃出去一圈一圈。舱里的响声没有节奏了：一直响，中间不歇。你站着听了一阵，听不出它在舀什么，也想不出它舀到什么时候算完。舱口那一圈天光是灰的。"
+        },
+        {
+          "id": "stand_in_hold",
+          "label": "在舱里站一会儿",
+          "shown_when": {
+            "and": [
+              {
+                "fact": "wreck_inside"
+              },
+              {
+                "not": {
+                  "fact": "wreck_taken"
+                }
+              }
+            ]
+          },
+          "changes": [],
+          "text": "水在你腿边晃，晃出去一圈一圈。舱里那点声音一下一下，跟你在岸上听的时候一样近。舱口那一圈天光是灰的。你站了一会儿，泥从舱底浮起来一点，又沉下去。"
+        },
+        {
+          "id": "stand_in_hold_home",
+          "label": "再下到舱里站一会儿",
+          "shown_when": {
+            "and": [
+              {
+                "fact": "wreck_inside"
+              },
+              {
+                "fact": "wreck_bailer_home"
+              },
+              {
+                "not": {
+                  "fact": "wreck_hold_knows_you"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "now": "wreck_hold_knows_you"
+            }
+          ],
+          "text": "你扶着舱沿下去，脚还没碰到舱底——水声停了。不是像头一回那样停两拍，是停得比两拍久：你在水里站定，数完了一下、两下、三下，它才接着响。舱底那片沙被水晃平了，舀子搁在原来的地方，斗口朝上。"
+        },
+        {
+          "id": "stand_in_hold_again_home",
+          "label": "在舱里站一会儿",
+          "shown_when": {
+            "and": [
+              {
+                "fact": "wreck_bailer_home"
+              },
+              {
+                "fact": "wreck_hold_knows_you"
+              }
+            ]
+          },
+          "changes": [],
+          "text": "水声一下一下，跟平常一样。你站着的时候它没有停，也没有变快——只是每一下之间的空，比刚进舱那会儿长。舱口那一圈天光是灰的。"
+        },
+        {
+          "id": "touch_water_left",
+          "label": "伸手下去，确认它还在舱底",
+          "shown_when": {
+            "and": [
+              {
+                "or": [
+                  {
+                    "fact": "wreck_left"
+                  },
+                  {
+                    "fact": "wreck_bailer_home"
+                  }
+                ]
+              },
+              {
+                "not": {
+                  "fact": "wreck_water_touched"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "now": "wreck_water_touched"
+            }
+          ],
+          "text": "水比刚才凉，也比你记得的浅一点。你把手伸下去，指尖碰到舱板上一层细沙，底下有个硬的东西的边——还在原来的地方，斗口朝上，没动过。你把手抽出来，水面上的沙慢慢沉回去，沉到看不见了。"
+        }
+      ]
+    }
+  ],
+  "names": [
+    {
+      "id": "item:brass_bailer",
+      "label": "铜舀子"
+    }
+  ],
+  "entities": [
+    {
+      "id": "item:wreck_hold",
+      "name": "半陷的舱口",
+      "at": "loc:wreck",
+      "menu": "menu:wreck_hold",
+      "openLabel": "探进舱口往下看",
+      "goLabel": "去沉船那儿探进舱口往下看"
+    },
+    {
+      "id": "item:brass_bailer",
+      "name": "铜舀子",
+      "openLabel": "细看手里这只铜舀子",
+      "goLabel": "去找那只铜舀子"
+    }
+  ],
+  "blocks": [
+    {
+      "id": "branch:wreck_hold",
+      "kind": "branch",
+      "owner": "a12",
+      "title": "沉船的舱底：一只铜舀子",
+      "closures": [
+        {
+          "id": "wreck_taken",
+          "fact": "wreck_taken"
+        },
+        {
+          "id": "wreck_left",
+          "fact": "wreck_left"
+        }
+      ]
+    }
+  ]
+}

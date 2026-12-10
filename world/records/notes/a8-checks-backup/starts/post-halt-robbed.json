@@ -1,0 +1,53 @@
+{
+  "seed": 1,
+  "actions": [
+    {
+      "choice": "go:loc:liudu_shallow"
+    },
+    {
+      "choice": "open:loc:liudu_shallow"
+    },
+    {
+      "choice": "sound_the_ford"
+    },
+    {
+      "choice": "wade",
+      "outcome": "success"
+    },
+    {
+      "choice": "go:loc:road_north"
+    },
+    {
+      "choice": "go:loc:caravan_camp"
+    },
+    {
+      "choice": "go:loc:stone_bridge"
+    },
+    {
+      "choice": "go:loc:post_halt"
+    },
+    {
+      "choice": "open:char:courier"
+    },
+    {
+      "choice": "look_courier"
+    },
+    {
+      "choice": "give_coins"
+    },
+    {
+      "choice": "ask_horse"
+    },
+    {
+      "choice": "ask_bundle"
+    },
+    {
+      "choice": "take_bundle",
+      "outcome": "success"
+    }
+  ],
+  "author": "a8",
+  "name": "旧驿亭：把册子抢过来",
+  "why": "证明型：这条证的是：末步「按住他」直接写 courier_robbed、由不成立变成立；册子到手、木戳裂开、他当场走。",
+  "expect": "letter_taken、letter_broken、courier_robbed、courier_left 成立，玩家知道 relay_order；门框上没有驿符。"
+}

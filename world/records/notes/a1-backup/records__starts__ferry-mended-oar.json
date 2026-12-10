@@ -1,0 +1,74 @@
+{
+  "id": "ferry-mended-oar",
+  "author": "a1",
+  "name": "把桨弄断，问格里姆怎么办，去阿尔玛那儿要半截旧木头，再请他接回来",
+  "why": "证明一条靠自己这边的三格链能走通：夺桨失败（桨断在河心，oar_lost）→ 问格里姆「桨没了打算怎么办」，他回答「另找一根木头。阿尔玛那儿兴许还有半截旧的，可她那人，你得先替她办点事」（这句在 record.replies 里，不在 text 里）→ 替阿尔玛办点事、要到那半截旧木头 → 请他 splice_oar，接好的桨比原来短一截，他说「别指望它撑第二次」；再打开桨看，接缝在中间偏下、铁箍勒得很紧、木头挤出一圈毛刺。这一项（look_mended_oar）从没有起点走过，而它前面那三步（ask_after / old_log / splice_oar）也从来没有被走过去。",
+  "seed": 1,
+  "expect": "位置 loc:liudu_ferry；正文里有「接缝在中间偏下，铁箍勒得很紧」「掂在手里比原来短」「划起来大概得多使点劲」。",
+  "actions": [
+    {
+      "choice": "go:loc:liudu_ferry"
+    },
+    {
+      "choice": "open:char:grimm"
+    },
+    {
+      "choice": "force",
+      "outcome": "partial"
+    },
+    {
+      "choice": "back"
+    },
+    {
+      "choice": "open:char:grimm"
+    },
+    {
+      "choice": "talk"
+    },
+    {
+      "choice": "ask_after"
+    },
+    {
+      "choice": "back"
+    },
+    {
+      "choice": "back"
+    },
+    {
+      "choice": "go:loc:liudu_forge"
+    },
+    {
+      "choice": "open:char:alma"
+    },
+    {
+      "choice": "ask_son"
+    },
+    {
+      "choice": "pull_bellows"
+    },
+    {
+      "choice": "old_log"
+    },
+    {
+      "choice": "back"
+    },
+    {
+      "choice": "go:loc:liudu_ferry"
+    },
+    {
+      "choice": "open:char:grimm"
+    },
+    {
+      "choice": "splice_oar"
+    },
+    {
+      "choice": "back"
+    },
+    {
+      "choice": "open:item:oar"
+    },
+    {
+      "choice": "look_mended_oar"
+    }
+  ]
+}

@@ -1,0 +1,1029 @@
+{
+  "owner": "a13",
+  "places": [],
+  "entities": [
+    {
+      "id": "char:cloaked",
+      "name": "披斗篷的人",
+      "at": "loc:liudu_gate",
+      "menu": "menu:cloak",
+      "block": "char:cloaked",
+      "shown_when": {
+        "not": {
+          "or": [
+            {
+              "fact": "cloak_gone"
+            },
+            {
+              "fact": "cloak_left_alone"
+            },
+            {
+              "fact": "cloak_pledged_left"
+            },
+            {
+              "fact": "cloak_stays_left"
+            }
+          ]
+        }
+      },
+      "openLabel": "跟界石边那个不动的人说话"
+    },
+    {
+      "id": "item:cloak_crack",
+      "name": "界石底下那道缝",
+      "at": "loc:liudu_gate",
+      "menu": "menu:cloak_crack",
+      "block": "branch:cloak_news",
+      "shown_when": {
+        "and": [
+          {
+            "fact": "cloak_note_dropped"
+          },
+          {
+            "not": {
+              "has": "item:cloak_note",
+              "of": "player"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "item:cloak_print",
+      "name": "界石上的手印",
+      "at": "loc:liudu_gate",
+      "menu": "menu:cloak_print",
+      "block": "branch:cloak_news",
+      "shown_when": {
+        "and": [
+          {
+            "fact": "cloak_note_dropped"
+          },
+          {
+            "fact": "cloak_note_from_crack"
+          }
+        ]
+      }
+    }
+  ],
+  "names": [
+    {
+      "id": "item:cloak_note",
+      "label": "一张没头的条子"
+    }
+  ],
+  "menus": [
+    {
+      "id": "menu:cloak",
+      "block": "branch:cloak_news",
+      "options": [
+        {
+          "id": "look_cloak",
+          "label": "打量这个披斗篷的人",
+          "shown_when": {
+            "not": {
+              "knows": "appearance:char:cloaked",
+              "kind": "thing"
+            }
+          },
+          "changes": [
+            {
+              "learn": "appearance:char:cloaked",
+              "kind": "thing"
+            },
+            {
+              "now": "cloak_seen"
+            }
+          ],
+          "text": "斗篷的帽子压得很低，脸只在阴影里露出下巴和一点胡茬。靴子上有一层白灰，干了，结在缝里——那是官道上的白灰，不是村里的黄泥。他站的位置离界石半步，背对着村道，脸朝着北。两手都在斗篷里面，看不见。"
+        },
+        {
+          "id": "ask_wait",
+          "label": "问他站在这儿等什么",
+          "shown_when": {
+            "and": [
+              {
+                "fact": "cloak_seen"
+              },
+              {
+                "not": {
+                  "fact": "cloak_asked"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "now": "cloak_asked"
+            }
+          ],
+          "text": "他不看你，先看你脚下的路。“你要往北去？”没等你答，他自己接下去，“村口这两天，有人从北边下来没有？下来的，是走的还是被送回来的？”他问得很平，像在核对一张单子。"
+        },
+        {
+          "id": "tell_one",
+          "label": "跟他说一件村里这几天的事",
+          "needs": {
+            "or": [
+              {
+                "knows": "peer_accounts",
+                "kind": "thing"
+              },
+              {
+                "knows": "notice_text",
+                "kind": "thing"
+              },
+              {
+                "knows": "king_rumor",
+                "kind": "thing"
+              },
+              {
+                "knows": "peer_paper",
+                "kind": "thing"
+              },
+              {
+                "fact": "well_sealed"
+              },
+              {
+                "fact": "door_kept"
+              },
+              {
+                "fact": "woman_left_alone"
+              },
+              {
+                "fact": "zhou_left"
+              }
+            ]
+          },
+          "reason": "你还没见过村里这几天真正变样的事——告示、井、南街的门、走掉的人。空口说，他不接。",
+          "shown_when": {
+            "and": [
+              {
+                "fact": "cloak_asked"
+              },
+              {
+                "not": {
+                  "fact": "cloak_opened"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "now": "cloak_opened"
+            },
+            {
+              "learn": "cloak_from_city",
+              "kind": "thing"
+            }
+          ],
+          "text": "他听完了，很久没有说话。斗篷底下有一只手动了动，又停下。“我从城里下来。”他说，“走了两天。过桥的时候天还没亮，桥上的东西没拦我——它不拦走路的人。”他侧过一点脸，帽檐还是遮着眼睛，“到这儿我才听说，村里这几天出了这些事。你们这儿比城里先知道。”"
+        },
+        {
+          "id": "ask_seal",
+          "label": "问他城里到底怎么了",
+          "shown_when": {
+            "and": [
+              {
+                "fact": "cloak_opened"
+              },
+              {
+                "not": {
+                  "fact": "cloak_seal_told"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "now": "cloak_seal_told"
+            }
+          ],
+          "text": "“又封上了。”他把帽子往上推了一点，又推回去，“这回连总管自己的人也不许上。上回还能替人送东西上去，这回收东西的人都不许靠近那道楼梯。”他顿了一下，“我是从门里出来的。出来的时候没人拦——出去的人他们不问。”"
+        },
+        {
+          "id": "ask_paper",
+          "label": "问他袖子里那张纸是什么",
+          "shown_when": {
+            "and": [
+              {
+                "fact": "cloak_seal_told"
+              },
+              {
+                "not": {
+                  "fact": "cloak_note_taken"
+                }
+              },
+              {
+                "not": {
+                  "fact": "cloak_gone"
+                }
+              },
+              {
+                "not": {
+                  "fact": "cloak_pledged"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "give": "item:cloak_note",
+              "to": "player"
+            },
+            {
+              "now": "cloak_note_taken"
+            },
+            {
+              "learn": "item:cloak_note",
+              "kind": "name"
+            },
+            {
+              "learn": "cloak_note_text",
+              "kind": "thing"
+            }
+          ],
+          "text": "他的手在斗篷里停了一下。“你眼睛倒尖。”他把纸从袖口里抽出来，犹豫了一瞬，还是递过来，“拿着。我留着它没用——我要是被拦下来，这张纸比我先开口。”纸是从一整张上裁下来的一截，硬，边是直的。上面只有半句话，开头和落款都在别处：“……不许上。这次连我的人也不许。”背面有一小块印，只剩弧线，认不出是什么印。"
+        },
+        {
+          "id": "ask_halves",
+          "label": "问他下半张在哪儿",
+          "shown_when": {
+            "and": [
+              {
+                "fact": "cloak_note_taken"
+              },
+              {
+                "not": {
+                  "knows": "cloak_note_halves",
+                  "kind": "thing"
+                }
+              },
+              {
+                "not": {
+                  "fact": "cloak_gone"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "learn": "cloak_note_halves",
+              "kind": "thing"
+            }
+          ],
+          "text": "“下半张留在门房里。”他没有伸手来拿回去，“上头有名字，还有一个日子。那两样我都没带出来——带出来就不是一张纸的事了。”他顿了一下，“你要是哪天真进得了那道门，去看一眼门房那本册子。别问人，问人不会有人答你。”"
+        },
+        {
+          "id": "ask_the_line",
+          "label": "问他：纸上那句「连我的人也不许」是谁写的",
+          "shown_when": {
+            "and": [
+              {
+                "knows": "cloak_note_text",
+                "kind": "thing"
+              },
+              {
+                "not": {
+                  "knows": "cloak_note_writer",
+                  "kind": "thing"
+                }
+              },
+              {
+                "not": {
+                  "fact": "cloak_gone"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "learn": "cloak_note_writer",
+              "kind": "thing"
+            }
+          ],
+          "text": "“不是我写的。”他说得很干脆，又补了一句，“我看过。发下来的时候是给我们这些在门上的人看的——谁在里头，谁在外头，一句话就分开了。”他把帽檐抬了一点，“我抄了后半截，因为前半截上有名字。”\n\n他说完就把手插回斗篷里，像是这句话已经把该说的都说了。"
+        },
+        {
+          "id": "ask_king_first",
+          "label": "问他那层楼上到底有什么",
+          "shown_when": {
+            "and": [
+              {
+                "fact": "cloak_seal_told"
+              },
+              {
+                "not": {
+                  "knows": "king_rumor",
+                  "kind": "thing"
+                }
+              },
+              {
+                "not": {
+                  "fact": "cloak_king_told"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "now": "cloak_king_told"
+            },
+            {
+              "learn": "king_rumor",
+              "kind": "thing"
+            }
+          ],
+          "text": "他没有立刻答。“我没上去过。”他说得很慢，“送饭的是我认得的一个人。他说那间屋子的窗子四十天没开过，端上去的托盘端下来还是满的——不是没人吃，是没人动。”他把下巴往斗篷里缩了一点，“你听清楚了：这话是端盘子的人说的，我一次也没进去过。”"
+        },
+        {
+          "id": "ask_king_known",
+          "label": "告诉他：你说的这件事，村里已经有人猜到了",
+          "shown_when": {
+            "and": [
+              {
+                "fact": "cloak_seal_told"
+              },
+              {
+                "knows": "king_rumor",
+                "kind": "thing"
+              },
+              {
+                "not": {
+                  "fact": "cloak_king_told"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "now": "cloak_king_told"
+            }
+          ],
+          "text": "他抬眼看你，帽檐底下那一点眼睛是灰的。“猜到了。”他重复了一遍这个词，像在掂它有多重，“那你们村口那个丫头片子——她认得字吧？她要是也猜到了，这话就已经不在我这儿了。”他把手从斗篷里抽出来，又塞回去，“那我就白走这两天。”"
+        },
+        {
+          "id": "ask_who",
+          "label": "问他从哪儿来、是谁让他来的",
+          "shown_when": {
+            "and": [
+              {
+                "fact": "cloak_king_told"
+              },
+              {
+                "not": {
+                  "knows": "cloak_no_name",
+                  "kind": "thing"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "learn": "cloak_no_name",
+              "kind": "thing"
+            }
+          ],
+          "text": "“你别问是谁。”他答得很快，快得像早准备好了这一句，“问了我也不会说。我说了，我回不去；你听了，你也得替这件事担着。”他把斗篷拢了拢，“我连名字都不给你。你往后要跟人讲，就讲村口站着过一个从城里下来的人——讲这一句就够了。”"
+        },
+        {
+          "id": "press_him",
+          "label": "盯着他：你从城里出来，总得有个名分",
+          "shown_when": {
+            "and": [
+              {
+                "fact": "cloak_king_told"
+              },
+              {
+                "not": {
+                  "fact": "cloak_gone"
+                }
+              },
+              {
+                "not": {
+                  "fact": "cloak_pressed"
+                }
+              },
+              {
+                "not": {
+                  "fact": "cloak_half"
+                }
+              },
+              {
+                "not": {
+                  "fact": "cloak_pledged"
+                }
+              }
+            ]
+          },
+          "check": {
+            "attribute": "charm",
+            "difficulty": 9
+          },
+          "outcomes": {
+            "success": {
+              "label": "他松开了一点",
+              "changes": [
+                {
+                  "now": "cloak_pressed"
+                },
+                {
+                  "learn": "cloak_door_man",
+                  "kind": "thing"
+                }
+              ],
+              "text": "他和你对视了一会儿，然后很轻地哼了一声。“门里当差的。站了十一年，站到我自己都不记得是哪一年进的。”他把手从斗篷里拿出来，掌心朝下压了压，“说完了。就这些。你再往下问，我也不会多一个字。”"
+            },
+            "partial": {
+              "label": "他说了一半就收住",
+              "changes": [
+                {
+                  "now": "cloak_half"
+                }
+              ],
+              "text": "“我从前……”他开了个头，忽然停住，喉咙动了一下，“不。这句我说了，明天早上就有人来问我昨天说过什么。”他把斗篷的领口往上提，遮住半张脸，“你就当我没说。我不该开这个头。”"
+            },
+            "failure": {
+              "label": "他把帽子压下来，转身走了",
+              "changes": [
+                {
+                  "now": "cloak_gone"
+                },
+                {
+                  "now": "cloak_note_dropped"
+                }
+              ],
+              "text": "“你跟他们一样。”他说这句的时候声音没有变高，只是变平了，“我走这两天，不是为了让人堵在这儿问我是谁。”他把帽子往下压，转身就往村道北口去。走出几步，他在界石边蹲了一瞬，像在把鞋上的什么掖平，然后走进雨里，没有回头看。"
+            }
+          }
+        },
+        {
+          "id": "press_him_after_pledge",
+          "label": "盯着他：话都说出去了，你还站在这儿做什么",
+          "shown_when": {
+            "and": [
+              {
+                "fact": "cloak_pledged"
+              },
+              {
+                "not": {
+                  "fact": "cloak_gone"
+                }
+              },
+              {
+                "not": {
+                  "fact": "cloak_half"
+                }
+              }
+            ]
+          },
+          "check": {
+            "attribute": "charm",
+            "difficulty": 9
+          },
+          "outcomes": {
+            "success": {
+              "label": "他把话收回去一半",
+              "changes": [
+                {
+                  "now": "cloak_pressed"
+                },
+                {
+                  "learn": "cloak_door_man",
+                  "kind": "thing"
+                }
+              ],
+              "text": "他看了你一会儿。“你说得对。”他站直了些，“我站在这儿，是在等自己后悔。等不到，我就走。”他没有走，只是把帽子又压低了一点，声音闷在布里，“门里当差的。就这一句。”"
+            },
+            "partial": {
+              "label": "他说了一半就收住",
+              "changes": [
+                {
+                  "now": "cloak_half"
+                }
+              ],
+              "text": "“我从前……”他照旧在那半句上停住，喉咙动了一下，“不。这话我已经跟你说过一遍了，说第二遍就成真的了。”他把斗篷的领口往上提，遮住半张脸。"
+            },
+            "failure": {
+              "label": "他把话留在这儿，人走了",
+              "changes": [
+                {
+                  "now": "cloak_gone"
+                },
+                {
+                  "now": "cloak_note_dropped"
+                }
+              ],
+              "text": "“行了。”他打断自己，“话说完了，我留在这儿就多余了。”这一次他没有再蹲下去按界石——纸早就交出去了，或者早就在缝里。他往村道北口走，走得不快，像在等谁喊他一声。没有人喊。"
+            }
+          }
+        },
+        {
+          "id": "ask_years",
+          "label": "问他那十一年都在门里做什么",
+          "shown_when": {
+            "and": [
+              {
+                "knows": "cloak_door_man",
+                "kind": "thing"
+              },
+              {
+                "not": {
+                  "knows": "cloak_years_told",
+                  "kind": "thing"
+                }
+              },
+              {
+                "not": {
+                  "fact": "cloak_gone"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "learn": "cloak_years_told",
+              "kind": "thing"
+            }
+          ],
+          "text": "“看门、认人、把不该进的拦在外头。”他想了想，“十一年里我拦过的最难的一个，是个抱着孩子的女人。她男人在里头当差，她说只让他看一眼。规矩不许。我把她拦在门洞底下，站到换岗。”他停了一下，“后来我就记不住她的脸了。记不住的人越来越多。”"
+        },
+        {
+          "id": "grp_after",
+          "label": "他站在这儿，你想让他怎么办",
+          "menu": "menu:cloak_after",
+          "shown_when": {
+            "and": [
+              {
+                "fact": "cloak_king_told"
+              },
+              {
+                "not": {
+                  "fact": "cloak_gone"
+                }
+              },
+              {
+                "not": {
+                  "fact": "cloak_pledged"
+                }
+              },
+              {
+                "not": {
+                  "fact": "cloak_stays"
+                }
+              }
+            ]
+          },
+          "options": [
+            {
+              "id": "say_will_tell",
+              "label": "跟他说：这句话我替你说出去",
+              "changes": [
+                {
+                  "now": "cloak_pledged"
+                }
+              ],
+              "text": "他看了你很久，久到你以为他不会再开口。“那你去说。”他说，“我不拦你，我也不添一句。你说了以后，我在这儿再站到天黑——我想听听他们说的时候是什么口气。”他把身子往界石那边靠了靠，“说话的人不是我，是他们以后要记住的人是你。这个我不替你担。”",
+              "shown_when": {
+                "and": [
+                  {
+                    "fact": "cloak_king_told"
+                  },
+                  {
+                    "not": {
+                      "fact": "cloak_gone"
+                    }
+                  },
+                  {
+                    "not": {
+                      "fact": "cloak_stays"
+                    }
+                  }
+                ]
+              },
+              "menuAfter": "close"
+            },
+            {
+              "id": "ask_stay",
+              "label": "劝他别急着走，留在村里等到天黑",
+              "changes": [
+                {
+                  "now": "cloak_stays"
+                }
+              ],
+              "text": "“等到天黑。”他想了想，往界石背后挪了半步，靠着石头坐下，把斗篷的前摆拉到膝盖上，“天黑以前我不走。天亮以后我也不走——我得等雨小一点再上路，不然走到桥上，桥那边的人一眼就看出我是刚下来的。”他抬头看了看天，雨正落在他的帽子上，一颗一颗弹开。",
+              "shown_when": {
+                "and": [
+                  {
+                    "fact": "cloak_king_told"
+                  },
+                  {
+                    "not": {
+                      "fact": "cloak_gone"
+                    }
+                  },
+                  {
+                    "not": {
+                      "fact": "cloak_pledged"
+                    }
+                  },
+                  {
+                    "not": {
+                      "fact": "cloak_stays"
+                    }
+                  }
+                ]
+              },
+              "menuAfter": "close"
+            },
+            {
+              "id": "tell_go",
+              "label": "让他现在就回城里去",
+              "changes": [
+                {
+                  "now": "cloak_gone"
+                },
+                {
+                  "now": "cloak_note_dropped"
+                }
+              ],
+              "text": "他把斗篷的领口拉正，看了你一眼。“行。”他说，“话我留在这儿了，人也该走了。”他往村道北口走了两步，停一下，回身在界石边蹲了一瞬——像在把鞋上的什么掖平——然后直起身往北走了。",
+              "shown_when": {
+                "and": [
+                  {
+                    "fact": "cloak_king_told"
+                  },
+                  {
+                    "not": {
+                      "fact": "cloak_gone"
+                    }
+                  },
+                  {
+                    "not": {
+                      "fact": "cloak_pledged"
+                    }
+                  },
+                  {
+                    "not": {
+                      "fact": "cloak_stays"
+                    }
+                  }
+                ]
+              },
+              "menuAfter": "close"
+            }
+          ]
+        },
+        {
+          "id": "stand_by",
+          "label": "站着陪他一会儿，谁也不说话",
+          "changes": [],
+          "text": "雨不大，落在斗篷上是一层细细的白。他不动，你也不动。界石上的告示纸边卷着，风一过，卷起的那一角拍在石头上，一声，隔一会儿一声。他的手在斗篷底下换了个姿势，像在数什么。",
+          "shown_when": {
+            "and": [
+              {
+                "not": {
+                  "fact": "cloak_gone"
+                }
+              },
+              {
+                "not": {
+                  "knows": "cloak_from_city",
+                  "kind": "thing"
+                }
+              }
+            ]
+          }
+        },
+        {
+          "id": "stand_by_knowing",
+          "label": "站着陪他一会儿，谁也不说话",
+          "shown_when": {
+            "and": [
+              {
+                "knows": "cloak_from_city",
+                "kind": "thing"
+              },
+              {
+                "not": {
+                  "fact": "cloak_pledged"
+                }
+              },
+              {
+                "not": {
+                  "fact": "cloak_stays"
+                }
+              },
+              {
+                "not": {
+                  "fact": "cloak_gone"
+                }
+              },
+              {
+                "not": {
+                  "compare": "cloak_wait",
+                  "of": "player",
+                  "op": ">=",
+                  "to": 8
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "add": "cloak_wait",
+              "of": "player",
+              "by": 1
+            }
+          ],
+          "text": "你们并排站着，都不说话。他知道你是知道他从城里来的；你也不再问他路上泥有多深。雨落在斗篷上是一层细细的白，落在界石上是深色的点子。他忽然开口，声音很轻：“路上我一直在想，到了这儿该怎么说。现在站在这儿，还是没想好。”"
+        },
+        {
+          "id": "stand_by_8",
+          "label": "站着陪他一会儿，谁也不说话",
+          "shown_when": {
+            "and": [
+              {
+                "knows": "cloak_from_city",
+                "kind": "thing"
+              },
+              {
+                "not": {
+                  "fact": "cloak_pledged"
+                }
+              },
+              {
+                "not": {
+                  "fact": "cloak_stays"
+                }
+              },
+              {
+                "not": {
+                  "fact": "cloak_gone"
+                }
+              },
+              {
+                "compare": "cloak_wait",
+                "of": "player",
+                "op": ">=",
+                "to": 8
+              }
+            ]
+          },
+          "changes": [
+            {
+              "add": "cloak_wait",
+              "of": "player",
+              "by": 1
+            }
+          ],
+          "text": "雨还在下。远处有人推着车过去，轮子碾过碎石响了一阵，又没了。他还是没说话，斗篷上的白点儿慢慢连成一片。"
+        },
+        {
+          "id": "ask_the_seal_on_note",
+          "label": "问他：纸上背面那个印是什么",
+          "shown_when": {
+            "and": [
+              {
+                "knows": "cloak_note_text",
+                "kind": "thing"
+              },
+              {
+                "knows": "cloak_door_man",
+                "kind": "thing"
+              },
+              {
+                "not": {
+                  "knows": "cloak_note_seal",
+                  "kind": "thing"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "learn": "cloak_note_seal",
+              "kind": "thing"
+            }
+          ],
+          "text": "他把纸接过去翻过来，看了一眼就还你。“令印。门里发条子都用它，一叠纸上盖一个，撕开的人各拿一半——所以我这一半上只有道弧。”他把手拢回斗篷里，“你要是拿着它去敲那道门，认印的人会认；认字的人不会认，因为名字那一半不在你手上。”"
+        }
+      ]
+    },
+    {
+      "id": "menu:cloak_crack",
+      "block": "branch:cloak_news",
+      "options": [
+        {
+          "id": "look_crack",
+          "label": "看界石底下那道缝",
+          "shown_when": {
+            "not": {
+              "knows": "item:cloak_note",
+              "kind": "name"
+            }
+          },
+          "changes": [
+            {
+              "now": "cloak_note_seen"
+            },
+            {
+              "learn": "item:cloak_note",
+              "kind": "name"
+            }
+          ],
+          "text": "界石底下有一道缝，缝里卡着一张纸，只露出一个角。纸不是村里买得到的那种软纸，硬，边上是直的，是从一整张上裁下来的一截。它卡得很紧，风把角吹得抖，抖不松。缝边的石面上有一个灰印，五个指头都看得清，指腹那几处最深。"
+        },
+        {
+          "id": "take_note",
+          "label": "把那张纸抽出来",
+          "shown_when": {
+            "and": [
+              {
+                "fact": "cloak_note_seen"
+              },
+              {
+                "not": {
+                  "has": "item:cloak_note",
+                  "of": "player"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "give": "item:cloak_note",
+              "to": "player"
+            },
+            {
+              "now": "cloak_note_taken"
+            },
+            {
+              "now": "cloak_note_from_crack"
+            },
+            {
+              "learn": "cloak_note_text",
+              "kind": "thing"
+            }
+          ],
+          "text": "你捏住露出来的那个角往外抽。纸卡得比看上去紧，抽到一半停了一下，再一使劲才出来，边角磨掉一点毛。就着灰蒙蒙的天光摊开，纸上只有半句话，开头和落款都在撕掉的那一半上：“……不许上。这次连我的人也不许。”字写得规矩，笔画收得很紧，是一个天天写字的人写的。纸背面有一小块印，只剩弧线，认不出是什么印。下面还有一行更小的字，被水汽洇开了：“别问了。问了我也回不去。”"
+        }
+      ]
+    },
+    {
+      "id": "menu:cloak_print",
+      "block": "branch:cloak_news",
+      "options": [
+        {
+          "id": "look_print",
+          "label": "看界石上那个灰印",
+          "shown_when": {
+            "not": {
+              "fact": "cloak_print_seen"
+            }
+          },
+          "changes": [
+            {
+              "now": "cloak_print_seen"
+            }
+          ],
+          "text": "缝边石面上留着五个指头，灰印，指腹那几处最深，最边上那个指头短，像是少了半截。你把手按上去比了比，比你的手小一圈。印子上已经落了一层薄雨，边缘开始化开。再落两天雨，这儿就什么也看不出来了。"
+        }
+      ]
+    }
+  ],
+  "rules": [],
+  "events": [
+    {
+      "id": "a13_cloak_leaves_at_forty",
+      "character": "char:cloaked",
+      "at": 40,
+      "block": "branch:cloak_news",
+      "if": [
+        {
+          "not": {
+            "fact": "cloak_stays"
+          }
+        },
+        {
+          "not": {
+            "fact": "cloak_pledged"
+          }
+        },
+        {
+          "not": {
+            "fact": "cloak_gone"
+          }
+        },
+        {
+          "not": {
+            "fact": "cloak_left_alone"
+          }
+        }
+      ],
+      "then": [
+        {
+          "now": "cloak_left_alone"
+        },
+        {
+          "now": "cloak_note_dropped"
+        }
+      ],
+      "text": "界石边那个披斗篷的人站得太久了。他往北看了一眼，又看了一眼，把斗篷抖了抖，然后往村道北口走。走之前他在界石边蹲了一瞬，像在把鞋上的什么掖平。等雨把他靴子上的白灰冲掉，村口就只剩一块石头和那张卷了边的告示。",
+      "text_at": "loc:liudu_gate"
+    },
+    {
+      "id": "a13_cloak_pledged_leaves_at_forty",
+      "character": "char:cloaked",
+      "at": 40,
+      "block": "branch:cloak_news",
+      "if": [
+        {
+          "fact": "cloak_pledged"
+        },
+        {
+          "not": {
+            "fact": "cloak_pledged_left"
+          }
+        },
+        {
+          "not": {
+            "fact": "cloak_gone"
+          }
+        }
+      ],
+      "then": [
+        {
+          "now": "cloak_pledged_left"
+        },
+        {
+          "now": "cloak_note_dropped"
+        }
+      ],
+      "text": "他在界石边站到最后一刻。走的时候他什么也没再说，只把帽子往上推了一下，让你看清他的下半张脸——很短的一下，然后帽子又压回去。他没有往村里看，走的是北边那条路。走出几步他蹲了一瞬，像在把鞋上的什么掖平。",
+      "text_at": "loc:liudu_gate"
+    },
+    {
+      "id": "a13_cloak_stays_until_late",
+      "character": "char:cloaked",
+      "at": 64,
+      "block": "branch:cloak_news",
+      "if": [
+        {
+          "fact": "cloak_stays"
+        },
+        {
+          "not": {
+            "fact": "cloak_gone"
+          }
+        },
+        {
+          "not": {
+            "fact": "cloak_stays_left"
+          }
+        }
+      ],
+      "then": [
+        {
+          "now": "cloak_stays_left"
+        },
+        {
+          "now": "cloak_note_dropped"
+        }
+      ],
+      "text": "界石背后那个人站起来了。他先往村里看了一眼，再看北边，最后把斗篷的领口掖好。走之前他蹲下去，手在界石上按了一下，按完就直起身往北去了，没有回头。",
+      "text_at": "loc:liudu_gate"
+    }
+  ],
+  "blocks": [
+    {
+      "id": "branch:cloak_news",
+      "kind": "branch",
+      "owner": "a13",
+      "title": "界石边那个披斗篷的人：一句话要有人听见",
+      "closures": [
+        {
+          "id": "stays",
+          "fact": "cloak_stays"
+        },
+        {
+          "id": "gone",
+          "fact": "cloak_gone"
+        },
+        {
+          "id": "pledged",
+          "fact": "cloak_pledged"
+        },
+        {
+          "id": "left-alone",
+          "fact": "cloak_left_alone"
+        }
+      ]
+    },
+    {
+      "id": "char:cloaked",
+      "kind": "character",
+      "owner": "a13",
+      "title": "披斗篷的人：从城里下来，没有名字"
+    }
+  ]
+}

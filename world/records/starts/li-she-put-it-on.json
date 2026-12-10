@@ -1,0 +1,160 @@
+{
+  "id": "li-she-put-it-on",
+  "author": "a1",
+  "name": "问莉那件外袍是不是她穿上了",
+  "why": "证明 menu:li 的 ask_li_coat_worn（条件：王后穿上了那件外袍 + 知道外袍的事）能走通：莉说「她穿上了」，声音很低像怕被谁听见；说「今天早上她自己拆的线。我在门外站着，听见她拆了很久——那两道线是我缝的，我知道要拆多久」；低头看了看自己的手说「她没说为什么。穿好了才叫水，洗了脸，把头发重新抿了一遍」。这一项从没有起点走过，而「那两道线是我缝的，我知道要拆多久」把莉从旁观者变成了参与者。本起点接在 queen-wears-it-now 的 47 步之后（完整动作仍写齐）。",
+  "seed": 1,
+  "expect": "位置 loc:king_room；正文里有「她穿上了」「那两道线是我缝的，我知道要拆多久」「穿好了才叫水」。",
+  "actions": [
+    {
+      "choice": "go:loc:liudu_ferry"
+    },
+    {
+      "choice": "open:char:grimm"
+    },
+    {
+      "choice": "coin"
+    },
+    {
+      "choice": "talk"
+    },
+    {
+      "choice": "ask_price"
+    },
+    {
+      "choice": "back"
+    },
+    {
+      "choice": "back"
+    },
+    {
+      "choice": "go:loc:liudu_forge"
+    },
+    {
+      "choice": "open:char:alma"
+    },
+    {
+      "choice": "ask_son"
+    },
+    {
+      "choice": "promise_son"
+    },
+    {
+      "choice": "back"
+    },
+    {
+      "choice": "go:loc:liudu_ferry"
+    },
+    {
+      "choice": "open:char:grimm"
+    },
+    {
+      "choice": "hoop"
+    },
+    {
+      "choice": "cross"
+    },
+    {
+      "choice": "go:loc:road_north"
+    },
+    {
+      "choice": "go:loc:caravan_camp"
+    },
+    {
+      "choice": "go:loc:stone_bridge"
+    },
+    {
+      "choice": "go:loc:silver_gate"
+    },
+    {
+      "choice": "go:loc:herb_market"
+    },
+    {
+      "choice": "open:char:cassian"
+    },
+    {
+      "choice": "ask_old_ledger"
+    },
+    {
+      "choice": "back"
+    },
+    {
+      "choice": "go:loc:silver_gate"
+    },
+    {
+      "choice": "go:loc:castle_gate"
+    },
+    {
+      "choice": "open:char:luoen"
+    },
+    {
+      "choice": "tell_alma_promise"
+    },
+    {
+      "choice": "go:loc:king_room"
+    },
+    {
+      "choice": "open:loc:king_room"
+    },
+    {
+      "choice": "look_king"
+    },
+    {
+      "choice": "back"
+    },
+    {
+      "choice": "open:char:queen"
+    },
+    {
+      "choice": "look_queen"
+    },
+    {
+      "choice": "ask_wait"
+    },
+    {
+      "choice": "tell_healer"
+    },
+    {
+      "choice": "ask_what_she_wants"
+    },
+    {
+      "choice": "ask_night"
+    },
+    {
+      "choice": "ask_coat"
+    },
+    {
+      "choice": "back"
+    },
+    {
+      "choice": "open:char:queen"
+    },
+    {
+      "choice": "coat_note"
+    },
+    {
+      "choice": "open_coat"
+    },
+    {
+      "choice": "read_note"
+    },
+    {
+      "choice": "tell_her_what_it_says"
+    },
+    {
+      "choice": "back"
+    },
+    {
+      "choice": "look_queen_wears"
+    },
+    {
+      "choice": "back"
+    },
+    {
+      "choice": "open:char:li"
+    },
+    {
+      "choice": "ask_li_coat_worn"
+    }
+  ]
+}

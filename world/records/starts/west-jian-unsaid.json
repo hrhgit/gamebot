@@ -1,0 +1,54 @@
+{
+  "name": "问他有没有一句没跟儿子说过",
+  "why": "【回声型】不到收场。老简的儿子两年前去城里，没回来过。这条问的是他那天早上想说而没说的那一句——「想说的太多了，说哪一句，剩下那些就都得咽回去」。和他婆娘那条（a6-357）是同一族：他说话总是少说一句。",
+  "author": "a6",
+  "seed": 1,
+  "actions": [
+    {
+      "choice": "go:loc:west_field"
+    },
+    {
+      "choice": "open:char:lao_jian"
+    },
+    {
+      "choice": "grp_field_rent"
+    },
+    {
+      "choice": "ask_this_year"
+    },
+    {
+      "choice": "ask_the_rent"
+    },
+    {
+      "choice": "back"
+    },
+    {
+      "choice": "back"
+    },
+    {
+      "choice": "open:loc:west_field"
+    },
+    {
+      "choice": "look_the_scarecrow"
+    },
+    {
+      "choice": "back"
+    },
+    {
+      "choice": "open:char:lao_jian"
+    },
+    {
+      "choice": "grp_son"
+    },
+    {
+      "choice": "ask_the_scarecrow"
+    },
+    {
+      "choice": "ask_son_never_returned"
+    },
+    {
+      "choice": "ask_what_he_never_said"
+    }
+  ],
+  "expect": "走到老简儿子那一组，他答了那天早上想说而没说出口的那一句。"
+}

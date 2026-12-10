@@ -1,0 +1,88 @@
+{
+  "id": "castle-doorman-remembers",
+  "author": "a1",
+  "name": "问门房他记得什么",
+  "why": "证明 menu:doorman 的两项能走通：跟他闲谈，他背得像一首歌——「进门要条子，出城要条子，条子要盖章，盖章要有人认」「我一天要看两百三十七张纸」，而昨天有人拿着一张空白的纸要他放行，「空白的最难查，可越难查越要查」；再问他记账的事，他压低声说半夜是他守、上个月有人半夜出去回来时斗篷上全是泥，「他不让我记」「可我记得。我记得每一张纸，也记得每一双鞋」。这两项从没有起点走过。本起点接在 castle 的前若干步之后（完整动作仍写齐）。",
+  "seed": 1,
+  "expect": "位置 loc:castle_gate；正文里有「两百三十七张纸」「空白的最难查，可越难查越要查」「他不让我记」「我记得每一双鞋」。",
+  "actions": [
+    {
+      "choice": "go:loc:liudu_ferry"
+    },
+    {
+      "choice": "open:char:grimm"
+    },
+    {
+      "choice": "coin"
+    },
+    {
+      "choice": "talk"
+    },
+    {
+      "choice": "ask_price"
+    },
+    {
+      "choice": "back"
+    },
+    {
+      "choice": "back"
+    },
+    {
+      "choice": "go:loc:liudu_forge"
+    },
+    {
+      "choice": "open:char:alma"
+    },
+    {
+      "choice": "ask_son"
+    },
+    {
+      "choice": "promise_son"
+    },
+    {
+      "choice": "back"
+    },
+    {
+      "choice": "go:loc:liudu_ferry"
+    },
+    {
+      "choice": "open:char:grimm"
+    },
+    {
+      "choice": "hoop"
+    },
+    {
+      "choice": "cross"
+    },
+    {
+      "choice": "go:loc:road_north"
+    },
+    {
+      "choice": "go:loc:caravan_camp"
+    },
+    {
+      "choice": "go:loc:stone_bridge"
+    },
+    {
+      "choice": "go:loc:silver_gate"
+    },
+    {
+      "choice": "go:loc:herb_market"
+    },
+    {
+      "choice": "go:loc:silver_gate"
+    },
+    {
+      "choice": "go:loc:castle_gate"
+    },
+    {
+      "choice": "open:char:doorman"
+    },
+    {
+      "choice": "chat_doorman"
+    },
+    {
+      "choice": "ask_doorman_log"
+    }
+  ]
+}

@@ -1,10 +1,10 @@
 /*
- * 启动受限检查与基础检查的 API 子进程，转发协议并管理退出。
+ * 启动沙箱检查，转发基础检查协议，确认子进程退出并阻止采用清理失败的报告。
  */
 import type { Context } from '@deepseek-ai/cordis'
 import { createInterface } from 'node:readline'
 import type { Readable, Writable } from 'node:stream'
-import type { CheckProcess, RunCheckProcess } from '../team/checks.ts'
+import { CheckCleanupError, type CheckProcess, type RunCheckProcess } from '../team/checks.ts'
 
 // The subprocess provider is mounted by dsh and is a transitive dependency.
 interface Subprocess {
@@ -16,7 +16,7 @@ interface Subprocess {
   terminate(): void
   waitForExit(): Promise<boolean>
 }
-/** Terminating can throw EPIPE when the Windows job owner is already gone; an uncaught throw from a timer kills dsh. */
+/** A signal to an already closed Windows Job can throw. Its asynchronous outcome is observed via waitForExit. */
 function stop(child: { terminate(): void }): void {
   try { child.terminate() } catch { /* The process is already gone or its job owner closed. */ }
 }
@@ -29,6 +29,7 @@ interface SubprocessProvider {
   spawn(spec: { argv: readonly string[]; cwd: string; stdio: Stdio; signal: AbortSignal; graceMs: number; env: NodeJS.ProcessEnv }): Subprocess
 }
 const collected = (maxBytes: number) => ({ maxBytes })
+const baseOutputLimit = 4 * 1024 * 1024
 const apiOutputLimit = 32 * 1024 * 1024
 const marker = 'GAMEBOT_CHECK '
 function nodeLauncher(ctx: Context, nodeFlags: readonly string[], cwd: string, workspaceRoot = cwd) {
@@ -68,19 +69,36 @@ export function sandboxedChecks(
     const signal = AbortSignal.any([parent, timer, controller.signal])
     const launch = (command: string[], stdio: Stdio, childSignal = signal, broker: false | 'check' = false) =>
       launchNode(command, stdio, childSignal, broker)
+    let cleanupFailure: CheckCleanupError | undefined
+    const confirmExit = async (child: Subprocess, name: string) => {
+      try {
+        if (!await child.waitForExit()) throw new Error('沙箱未能确认进程退出')
+      } catch (error) {
+        cleanupFailure ??= new CheckCleanupError(name, error)
+        throw error
+      }
+    }
+    const collectedOutcome = async (child: Subprocess, timeout: AbortSignal, name: string) => {
+      try { return await outcome(child, timeout) } finally { stop(child); await confirmExit(child, name) }
+    }
     if (!base) {
       const limit = settings.outputLimit ?? 8000
       const child = await launch(args, { stdin: 'ignore', stdout: collected(limit), stderr: collected(limit) })
-      try { return await outcome(child, timer) } finally { stop(child); await child.waitForExit() }
+      return collectedOutcome(child, timer, args[0])
     }
 
     // On Windows a restricted child cannot create the named pipes Node uses for
     // piped spawn. Launch each worker from the host with its own confined argv.
     // Only the trusted checker can ask for these fixed workers.
-    const checker = await launch(args, { stdin: 'pipe', stdout: collected(1024 * 1024), stderr: 'pipe' }, signal, 'check')
+    const checker = await launch(args, { stdin: 'pipe', stdout: collected(baseOutputLimit), stderr: 'pipe' }, signal, 'check')
     const workers = new Map<number, Subprocess>()
     const closing = new Map<Subprocess, ReturnType<typeof setTimeout>>()
     const tasks: Promise<unknown>[] = []
+    // Workers can fail while the checker is still running. Observe the whole lifetime
+    // now, including waitForExit(), and join the already observed tasks at shutdown.
+    const track = (name: string, task: Promise<unknown>) => {
+      tasks.push(task.catch(error => { ctx.logger.warn('gamebot check %s: %s', name, String(error)) }))
+    }
     // Give a responsive API and its ACL runner a chance to clean up on EOF.
     const close = (child: Subprocess) => {
       child.stdin?.end()
@@ -99,17 +117,18 @@ export function sandboxedChecks(
           const type = frame.type
           const checkTimer = AbortSignal.timeout(Math.min(120_000, frame.ms))
           const command = type === 'kit' ? ['checks/kit/selftest.mjs'] : ['grammar/parse.mjs', '--examples']
-          tasks.push((async () => {
+          track(type, (async () => {
             const child = await launch(command, {
               stdin: 'ignore', stdout: collected(4000), stderr: collected(4000),
             }, AbortSignal.any([signal, checkTimer]))
-            try {
-              const result = await outcome(child, checkTimer)
-              const text = [result.stdout, result.stderr].filter(Boolean).join('\n')
-              send({ type, ok: result.code === 0 && !result.timedOut && !result.truncated,
-                text: result.timedOut ? '检查运行超时' : text || `检查退出码 ${result.code ?? '无'}` })
-            } finally { stop(child); await child.waitForExit() }
-          })().catch(() => send({ type, ok: false, text: '无法在工作目录沙箱内运行检查' })))
+            const result = await collectedOutcome(child, checkTimer, type)
+            const text = [result.stdout, result.stderr].filter(Boolean).join('\n')
+            send({ type, ok: result.code === 0 && !result.timedOut && !result.truncated,
+              text: result.timedOut ? '检查运行超时' : text || `检查退出码 ${result.code ?? '无'}` })
+          })().catch(error => {
+            send({ type, ok: false, text: '无法在工作目录沙箱内运行检查' })
+            throw error
+          }))
           continue
         }
         const id = frame.id
@@ -130,13 +149,17 @@ export function sandboxedChecks(
               if (bytes <= apiOutputLimit) send({ type: 'data', id, text })
               else { end('api.mjs 输出超过长度限制'); stop(child) }
             })
-            tasks.push(child.done.then(({ exitCode }) => {
+            const name = `api.mjs worker ${id}`
+            track(name, child.done.then(({ exitCode }) => {
               end(`api.mjs 已退出（退出码 ${exitCode ?? '无'}）`)
-            }, () => end('无法在工作目录沙箱内运行 api.mjs')).finally(async () => {
+            }, error => {
+              end('无法在工作目录沙箱内运行 api.mjs')
+              throw error
+            }).finally(async () => {
               clearTimeout(closing.get(child))
               closing.delete(child)
               stop(child)
-              await child.waitForExit()
+              await confirmExit(child, name)
             }))
           } catch { send({ type: 'end', id, reason: '无法在工作目录沙箱内运行 api.mjs' }) }
         }
@@ -148,10 +171,10 @@ export function sandboxedChecks(
         }
       }
     })().catch(() => controller.abort())
+    let result: CheckProcess
     try {
-      const result = await outcome(checker, timer)
+      result = await outcome(checker, timer)
       if (result.code !== 0) controller.abort()
-      return result
     } catch (error) {
       controller.abort()
       throw error
@@ -160,8 +183,11 @@ export function sandboxedChecks(
       await bridge
       for (const child of workers.values()) close(child)
       workers.clear()
-      await Promise.allSettled([...tasks, checker.waitForExit()])
+      track('主检查', confirmExit(checker, '主检查'))
+      await Promise.all(tasks)
       controller.abort()
     }
+    if (cleanupFailure && result.code === 0 && !result.timedOut && !result.truncated) throw cleanupFailure
+    return result
   }
 }

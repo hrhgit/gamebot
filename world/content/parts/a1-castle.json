@@ -1,0 +1,2282 @@
+{
+  "owner": "a1",
+  "places": [
+    {
+      "id": "loc:castle_gate",
+      "name": "银冠堡·外庭",
+      "area": "银冠堡",
+      "menu": "menu:castle_gate",
+      "block": "branch:castle_gate",
+      "recovery": {
+        "text": "你醒在外庭的台阶底下，背靠着石头，枪杆横在你旁边——有人把你挪到避风的一侧。洛恩蹲下来看你，眼睛还是红的：「你别在这儿死。要死也别死在我守的这个门。」他把水囊塞给你，站起来又站回他的位置。"
+      }
+    },
+    {
+      "id": "loc:king_room",
+      "name": "银冠堡·顶层寝宫",
+      "area": "银冠堡楼上",
+      "menu": "menu:king_room",
+      "shown_when": {
+        "or": [
+          {
+            "fact": "inside_castle"
+          },
+          {
+            "fact": "castle_inside_by_night"
+          },
+          {
+            "fact": "lode_note_held"
+          }
+        ]
+      },
+      "block": "branch:castle_gate"
+    },
+    {
+      "id": "loc:castle_stair",
+      "name": "银冠堡·西侧楼梯",
+      "area": "银冠堡楼上",
+      "menu": "menu:castle_stair",
+      "shown_when": {
+        "or": [
+          {
+            "fact": "inside_castle"
+          },
+          {
+            "fact": "castle_inside_by_night"
+          },
+          {
+            "fact": "lode_note_held"
+          }
+        ]
+      },
+      "block": "branch:castle_gate"
+    }
+  ],
+  "ways": [
+    {
+      "from": "loc:silver_gate",
+      "to": "loc:castle_gate",
+      "dir": "north",
+      "how": "walk",
+      "length": 2,
+      "label": "往城中最高处去"
+    },
+    {
+      "from": "loc:castle_gate",
+      "to": "loc:silver_gate",
+      "dir": "south",
+      "how": "walk",
+      "length": 2,
+      "label": "回城里去"
+    },
+    {
+      "from": "loc:castle_gate",
+      "to": "loc:castle_stair",
+      "dir": "up",
+      "how": "walk",
+      "length": 1
+    },
+    {
+      "from": "loc:castle_stair",
+      "to": "loc:castle_gate",
+      "dir": "down",
+      "how": "walk",
+      "length": 1
+    },
+    {
+      "from": "loc:castle_gate",
+      "to": "loc:king_room",
+      "dir": "up",
+      "how": "walk",
+      "length": 1
+    },
+    {
+      "from": "loc:king_room",
+      "to": "loc:castle_gate",
+      "dir": "down",
+      "how": "walk",
+      "length": 1
+    }
+  ],
+  "entities": [
+    {
+      "id": "char:luoen",
+      "name": "洛恩",
+      "at": "loc:castle_gate",
+      "menu": "menu:luoen",
+      "block": "branch:castle_gate"
+    },
+    {
+      "id": "char:seville",
+      "name": "总管塞维尔",
+      "at": "loc:castle_gate",
+      "menu": "menu:seville",
+      "block": "branch:castle_gate"
+    },
+    {
+      "id": "char:king",
+      "name": "国王",
+      "at": "loc:king_room",
+      "block": "branch:castle_gate"
+    },
+    {
+      "id": "char:doorman",
+      "name": "门房",
+      "at": "loc:castle_gate",
+      "menu": "menu:doorman",
+      "block": "branch:castle_gate"
+    },
+    {
+      "id": "char:lode",
+      "name": "洛德",
+      "at": "loc:castle_gate",
+      "menu": "menu:lode",
+      "openLabel": "找守卫队长洛德说话",
+      "role": "guard captain"
+    }
+  ],
+  "menus": [
+    {
+      "id": "menu:castle_gate",
+      "file": "content/parts/a1-castle.json",
+      "owner": "a1",
+      "block": "branch:castle_gate",
+      "options": [
+        {
+          "id": "look_yard",
+          "label": "看看这个外庭",
+          "shown_when": {
+            "not": {
+              "knows": "castle_yard_seen",
+              "kind": "thing"
+            }
+          },
+          "changes": [
+            {
+              "learn": "castle_yard_seen",
+              "kind": "thing"
+            }
+          ],
+          "text": "两排兵从门洞一直排到台阶底下，站得比雨还直。台阶上铺着草，草是湿的。有人抱着一摞文书从侧门进去，进去之前先让门房把每一页都翻了一遍。一个年轻守卫站在门房边上，眼睛红着；再往里一点，一个穿深色衣服的人在看雨，谁也不看。"
+        },
+        {
+          "id": "slip_in",
+          "label": "等换岗的时候从侧门溜进去",
+          "shown_when": {
+            "and": [
+              {
+                "not": {
+                  "fact": "inside_castle"
+                }
+              },
+              {
+                "not": {
+                  "fact": "thrown_out_once"
+                }
+              }
+            ]
+          },
+          "check": {
+            "attribute": "agility",
+            "difficulty": 9,
+            "bonus": [
+              {
+                "when": {
+                  "knows": "luoen_shift",
+                  "kind": "thing"
+                },
+                "add": 2
+              },
+              {
+                "when": {
+                  "fact": "doorman_bribed"
+                },
+                "add": 2
+              }
+            ]
+          },
+          "outcomes": {
+            "success": {
+              "label": "溜进去了",
+              "changes": [
+                {
+                  "now": "inside_castle"
+                },
+                {
+                  "now": "slipped_in"
+                },
+                {
+                  "stage": "castle"
+                },
+                {
+                  "move": "player",
+                  "to": "loc:castle_stair"
+                }
+              ],
+              "text": "两排兵同时向左转头的那一下，你贴着墙根进了侧门。门里比外面黑，楼梯上有一股湿灰味。"
+            },
+            "partial": {
+              "label": "进去了，但被看见了一只鞋",
+              "changes": [
+                {
+                  "now": "inside_castle"
+                },
+                {
+                  "now": "slipped_in"
+                },
+                {
+                  "now": "seen_slipping"
+                },
+                {
+                  "stage": "castle"
+                },
+                {
+                  "move": "player",
+                  "to": "loc:castle_stair"
+                }
+              ],
+              "text": "你进去了，可门房在你身后「哎」了一声就没再喊。楼梯上的脚步声追了两级，停了。"
+            },
+            "failure": {
+              "label": "被门房揪住了",
+              "changes": [
+                {
+                  "now": "thrown_out"
+                },
+                {
+                  "now": "thrown_out_once"
+                },
+                {
+                  "add": "health",
+                  "of": "player",
+                  "by": -2
+                }
+              ],
+              "text": "有人一把拽住你的后领，把你从台阶上拖回雨里。「城堡这一层不放外人。」他没多说，也没打你，只是把你推到外庭的门外站好。门在你身后关上，雨顺着领口灌进去。你在门外站了很久，手脚都冻麻了。"
+            }
+          }
+        },
+        {
+          "id": "look_yard_after_rain",
+          "label": "雨停了以后再看这个外庭",
+          "shown_when": {
+            "and": [
+              {
+                "fact": "rain_stopped"
+              },
+              {
+                "not": {
+                  "knows": "yard_after_rain",
+                  "kind": "thing"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "learn": "yard_after_rain",
+              "kind": "thing"
+            }
+          ],
+          "text": "台阶上铺的草干了，硬硬地贴在石头上。两排兵散成三三两两，有人把甲脱下来翻着晒，铁片上的水迹一块一块。门房面前那摞文书还堆着，可他不再翻了，只是坐着；有人从门里跑出来，往城里跑，跑得很快，没人拦他。"
+        },
+        {
+          "id": "look_yard_after_seal",
+          "label": "换主以后再看这个外庭",
+          "shown_when": {
+            "and": [
+              {
+                "fact": "regent_sealed"
+              },
+              {
+                "not": {
+                  "knows": "yard_after_seal",
+                  "kind": "thing"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "learn": "yard_after_seal",
+              "kind": "thing"
+            }
+          ],
+          "text": "台阶上多了几张生面孔：两个抱着账册的、一个站在门洞边不再数纸而是在催人的。兵还是那些兵，只是不成两排了。门房抬头看了你一眼，什么也没说，低头继续数他手里的纸——新的纸，边上还带着毛。"
+        },
+        {
+          "id": "look_yard_when_seville_watches",
+          "label": "顺着他看的方向看过去",
+          "shown_when": {
+            "and": [
+              {
+                "fact": "seville_watching_rain"
+              },
+              {
+                "not": {
+                  "fact": "yard_rain_watched"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "now": "yard_rain_watched"
+            }
+          ],
+          "text": "檐口的水线断了又接上，一阵密一阵疏。云走得很慢，可是在走——从西边往东边整片挪。塞维尔还站在那儿，没看纸，也没看你。"
+        }
+      ]
+    },
+    {
+      "id": "menu:luoen",
+      "file": "content/parts/a1-castle.json",
+      "owner": "a1",
+      "block": "branch:castle_gate",
+      "options": [
+        {
+          "id": "look_luoen",
+          "label": "打量这个年轻守卫",
+          "shown_when": {
+            "not": {
+              "knows": "appearance:char:luoen",
+              "kind": "thing"
+            }
+          },
+          "changes": [
+            {
+              "learn": "appearance:char:luoen",
+              "kind": "thing"
+            }
+          ],
+          "text": "二十上下，甲是发下来的，不合身——护肩往一边塌，袖口长出一截。他站得很正，可脚尖一直在动。眼睛红着，不是哭过就是没睡。腰上挂着一只水囊，囊口的绳打得很紧，紧得像舍不得喝。"
+        },
+        {
+          "id": "ask_luoen_mother",
+          "label": "问他是不是阿尔玛的儿子",
+          "shown_when": {
+            "not": {
+              "fact": "met_luoen"
+            }
+          },
+          "said": "{ask: is(char:luoen, role:guard)}",
+          "saidText": "你是阿尔玛的儿子吧？",
+          "changes": [
+            {
+              "now": "met_luoen"
+            },
+            {
+              "add": "trust",
+              "of": "char:luoen",
+              "by": 1
+            }
+          ],
+          "text": "他的脸一下子白了，又慢慢红回来。「你怎么知道。」他往两边看了看，压着嗓子，「我娘的铺子……她还打铁吗。」"
+        },
+        {
+          "id": "tell_alma_promise",
+          "label": "告诉他你答应过阿尔玛什么",
+          "shown_when": {
+            "and": [
+              {
+                "fact": "promised_son"
+              },
+              {
+                "not": {
+                  "fact": "luoen_let_in"
+                }
+              },
+              {
+                "not": {
+                  "fact": "inside_castle"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "now": "luoen_let_in"
+            },
+            {
+              "now": "inside_castle"
+            },
+            {
+              "stage": "castle"
+            },
+            {
+              "add": "trust",
+              "of": "char:luoen",
+              "by": 2
+            },
+            {
+              "move": "player",
+              "to": "loc:castle_stair"
+            }
+          ],
+          "event": "player: tell(on=char:luoen)",
+          "text": "他听完，很久没说话。「她让你来看我。」他把手里的戟换了个手，「行。你从西边那道侧门进去，楼梯一直往上，别在第二层停——那里是总管的。」他顿了一下，「你要是看见我爹的名字……算了。快点。」"
+        },
+        {
+          "id": "ask_luoen_gate",
+          "label": "问他这一层楼为什么封着",
+          "shown_when": {
+            "and": [
+              {
+                "not": {
+                  "knows": "castle_sealed_reason",
+                  "kind": "thing"
+                }
+              },
+              {
+                "fact": "met_luoen"
+              }
+            ]
+          },
+          "changes": [
+            {
+              "learn": "castle_sealed_reason",
+              "kind": "thing"
+            }
+          ],
+          "event": "player: ask_luoen_gate(on=char:luoen)",
+          "text": "「封了三回，开了两回。第一回是御医的意思——御医说不是他说的。」他盯着自己的鞋尖，「最后一回是总管下的令，说顶层不许上，连他的人也不许。」"
+        },
+        {
+          "id": "ask_luoen_name",
+          "label": "问他刚才说的那个名字",
+          "shown_when": {
+            "and": [
+              {
+                "fact": "luoen_let_in"
+              },
+              {
+                "not": {
+                  "fact": "asked_luoen_name"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "now": "asked_luoen_name"
+            }
+          ],
+          "event": "player: ask_luoen_name(on=char:luoen)",
+          "text": "他咬着下唇。「我爹十一年前就没了，可我上个月在值夜簿上看见他的名字。」他把戟往地上一顿，「我娘要是知道，会把铺子关了来找我。你别跟她说这里的事。」"
+        },
+        {
+          "id": "see_luoen_watch",
+          "label": "陪他站一会儿岗",
+          "shown_when": {
+            "not": {
+              "knows": "luoen_shift",
+              "kind": "thing"
+            }
+          },
+          "changes": [
+            {
+              "learn": "luoen_shift",
+              "kind": "thing"
+            },
+            {
+              "add": "trust",
+              "of": "char:luoen",
+              "by": 1
+            },
+            {
+              "learn": "luoen_word",
+              "kind": "thing"
+            }
+          ],
+          "text": "两个人并排站着，谁也没说话。过了很久他开口：「换岗是一刻钟一次，敲两下是换，敲三下是有人上来。」「敲三下的时候别站在门洞中间。」他看了看你，「你站得挺像回事的。我娘要是看见，会说你像她铺子里那些等铁的人。」"
+        },
+        {
+          "id": "give_parcel",
+          "label": "把阿尔玛托你带的东西交给他",
+          "shown_when": {
+            "and": [
+              {
+                "has": "item:alma_parcel",
+                "of": "player"
+              },
+              {
+                "not": {
+                  "fact": "parcel_delivered"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "give": "item:alma_parcel",
+              "to": "char:luoen"
+            },
+            {
+              "now": "parcel_delivered"
+            },
+            {
+              "learn": "luoen_word",
+              "kind": "thing"
+            },
+            {
+              "add": "trust",
+              "of": "char:luoen",
+              "by": 2
+            }
+          ],
+          "event": "player: give(to=char:luoen, thing=item:alma_parcel)",
+          "text": "他解开布包，里面是一副护腕，皮子还硬着，边上缝得歪歪扭扭。他捏了半天没说话，最后把护腕套在手臂上，正好。「我娘手抖。」他说，「她以前缝得比这个齐。」他抬头看你，「你回去跟她说，我一顿吃三碗。」"
+        },
+        {
+          "id": "ask_luoen_after_seal",
+          "label": "问他换了人以后顶层还封不封",
+          "shown_when": {
+            "and": [
+              {
+                "fact": "regent_sealed"
+              },
+              {
+                "knows": "luoen_shift",
+                "kind": "thing"
+              }
+            ]
+          },
+          "changes": [
+            {
+              "learn": "luoen_after_seal",
+              "kind": "thing"
+            }
+          ],
+          "text": "「封。」他说得很干脆，「换了个人来说封，锁还是这把锁。」他把枪换了只手，「我夜里还是站这儿。上头灯还点着，我就还站这儿。」"
+        },
+        {
+          "id": "ask_luoen_collapse",
+          "label": "问他知不知道有人在城外倒过",
+          "shown_when": {
+            "and": [
+              {
+                "compare": "collapse",
+                "of": "player",
+                "op": ">=",
+                "to": 1
+              },
+              {
+                "not": {
+                  "fact": "asked_luoen_collapse"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "now": "asked_luoen_collapse"
+            },
+            {
+              "add": "trust",
+              "of": "char:luoen",
+              "by": 1
+            }
+          ],
+          "text": "他看了你一会儿，忽然说：「前些天外头有人倒了，抬到客栈去的。这种事传得快——门房天天数人，一少一个他就嚷。」「我不知道是不是你。」他把枪换了个手，「要是不是你，就当我没说。你要是又倒了——别挑我们这段台阶，这事儿传进宫里，我受不住。」"
+        },
+        {
+          "id": "ask_luoen_weiqi",
+          "label": "告诉他：韦七的事有人去问了",
+          "shown_when": {
+            "and": [
+              {
+                "fact": "watch_name_told_luoen"
+              },
+              {
+                "not": {
+                  "fact": "asked_luoen_weiqi"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "now": "asked_luoen_weiqi"
+            },
+            {
+              "add": "trust",
+              "of": "char:luoen",
+              "by": 1
+            }
+          ],
+          "text": "「韦七走了。」他先说了这一句，不像在问你，是自己又确认了一遍。「那钱我不要人替我给。」他把枪往地上一顿，「我十五自己出城。一年十二回，我跑得动。」停了一下，他补了半句，声音低下去：「我只是不想让那名字还挂在簿子上。」"
+        },
+        {
+          "id": "ask_luoen_why_stand",
+          "label": "问他为什么站得这么直",
+          "shown_when": {
+            "and": [
+              {
+                "compare": "trust",
+                "of": "char:luoen",
+                "op": ">=",
+                "to": 2
+              },
+              {
+                "not": {
+                  "fact": "asked_luoen_why_stand"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "now": "asked_luoen_why_stand"
+            }
+          ],
+          "text": "他愣了一下，好像没人问过。「站直了，他们就不多问。」「我爹那会儿也是这么站的。」他把枪换了只手，「他站了十一年，站到没的那天还在站。我说不上这算好还是不好。」"
+        },
+        {
+          "id": "ask_luoen_where_book",
+          "label": "问他那本簿子放在哪儿",
+          "shown_when": {
+            "and": [
+              {
+                "fact": "asked_luoen_name"
+              },
+              {
+                "not": {
+                  "fact": "luoen_pointed_watch"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "now": "luoen_pointed_watch"
+            }
+          ],
+          "text": "「簿子不在外庭。」他说得很轻，眼睛看的是门里，「堡后那间屋，值夜的在那儿签。夜里那扇小门不上锁。」他停了一下：「我站这儿，去不了。」"
+        },
+        {
+          "id": "ask_luoen_called",
+          "label": "问他：刚才楼上叫你了？",
+          "shown_when": {
+            "and": [
+              {
+                "fact": "luoen_called_upstairs"
+              },
+              {
+                "not": {
+                  "fact": "luoen_asked_about_call"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "now": "luoen_asked_about_call"
+            }
+          ],
+          "text": "「叫了。」他说得很短，「门口不能空。」他把枪往肩上靠了靠，「换岗的还没到。」"
+        },
+        {
+          "id": "ask_luoen_queen_door",
+          "label": "问他：夜里有没有人来过这道门",
+          "shown_when": {
+            "and": [
+              {
+                "knows": "queen_waits",
+                "kind": "thing"
+              },
+              {
+                "not": {
+                  "fact": "asked_luoen_queen_door"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "now": "asked_luoen_queen_door"
+            },
+            {
+              "learn": "luoen_counts_her_steps",
+              "kind": "thing"
+            }
+          ],
+          "text": "他没有立刻答，先看了看门那边。\n「来。」他说，「每天夜里来一次。走到这儿，站一会儿，不进去。」\n「站多久？」\n「不一定。短的时候我数到四十下，长的时候数不完。」他把枪往肩上靠了靠，「我不问。问了我就得记下来，记下来就得往上递。」"
+        }
+      ]
+    },
+    {
+      "id": "menu:seville",
+      "file": "content/parts/a1-castle.json",
+      "owner": "a1",
+      "block": "branch:castle_gate",
+      "options": [
+        {
+          "id": "look_seville",
+          "label": "打量总管",
+          "shown_when": {
+            "not": {
+              "knows": "appearance:char:seville",
+              "kind": "thing"
+            }
+          },
+          "changes": [
+            {
+              "learn": "appearance:char:seville",
+              "kind": "thing"
+            }
+          ],
+          "text": "深色的外衣，袖口收得极紧，一双干净的手。他不看雨的时候在看纸，眼皮抬得很慢。他手边一张矮桌，桌角一只带锁的小抽屉，锁开着——里头露出一点粗布的角，像钱袋，又像别的什么。"
+        },
+        {
+          "id": "ask_seville_gate",
+          "label": "问他进城堡要什么",
+          "shown_when": {
+            "not": {
+              "fact": "asked_seville"
+            }
+          },
+          "said": "{ask: wants(char:seville, ?)}",
+          "saidText": "我想进去看一眼国王。要什么？",
+          "changes": [
+            {
+              "now": "asked_seville"
+            }
+          ],
+          "text": "他不看你，看雨。「王印的条子。没有条子，谁的话都不作数。」他顿了顿，「有一个人说话我会听——御医。他要是肯替你应一句，我就当是条子。」"
+        },
+        {
+          "id": "enter_with_cassian",
+          "label": "说卡西安答应过替你应一句",
+          "shown_when": {
+            "and": [
+              {
+                "knows": "cassian_will_speak",
+                "kind": "thing"
+              },
+              {
+                "not": {
+                  "fact": "inside_castle"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "now": "inside_castle"
+            },
+            {
+              "now": "entered_with_cassian"
+            },
+            {
+              "stage": "castle"
+            },
+            {
+              "add": "trust",
+              "of": "char:seville",
+              "by": -1
+            },
+            {
+              "move": "player",
+              "to": "loc:castle_stair"
+            }
+          ],
+          "event": "player: tell(on=char:seville)",
+          "text": "他转过脸来，第一次正眼看你。「御医应的？」他叫来门房，低声说了两句。门房退开，「上去吧。第三层停一下，别往第二层看。」"
+        },
+        {
+          "id": "ask_why_cassian",
+          "label": "问他为什么肯让御医作保",
+          "shown_when": {
+            "and": [
+              {
+                "fact": "entered_with_cassian"
+              },
+              {
+                "not": {
+                  "fact": "asked_seville_why"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "now": "asked_seville_why"
+            }
+          ],
+          "event": "player: ask_why_cassian(on=char:seville)",
+          "text": "「因为他从来不管闲事。」他还在看雨，「他要是肯替一个人开口，那个人身上总有值得看的东西。我得知道是什么。」"
+        },
+        {
+          "id": "watch_rain",
+          "label": "看着雨等他再说一句",
+          "text": "他不说了。雨落在台阶上的草上，声音像有人在很远的地方撕纸。",
+          "changes": [
+            {
+              "now": "watched_rain"
+            }
+          ],
+          "shown_when": {
+            "not": {
+              "fact": "watched_rain"
+            }
+          }
+        },
+        {
+          "id": "watch_rain_again",
+          "label": "再陪他看一会儿雨",
+          "text": "雨还是那么密，可檐口那条水线断了一次——断了有半口气那么长，又接上。塞维尔一直没说话。",
+          "shown_when": {
+            "fact": "watched_rain"
+          }
+        },
+        {
+          "id": "give_purse",
+          "label": "把渡口那包钱交给他",
+          "shown_when": {
+            "and": [
+              {
+                "has": "item:purse",
+                "of": "player"
+              },
+              {
+                "not": {
+                  "fact": "purse_returned"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "give": "item:purse",
+              "to": "char:seville"
+            },
+            {
+              "now": "purse_returned"
+            },
+            {
+              "learn": "order_from_seville",
+              "kind": "thing"
+            },
+            {
+              "add": "trust",
+              "of": "char:seville",
+              "by": -1
+            }
+          ],
+          "event": "player: give(to=char:seville, thing=item:purse)",
+          "text": "他接过那块布，掂了一下，没有打开。「他说没说别的？」你说没有。他把布收进袖子里，收得很自然，像本来就该在那里。「上游那几句话是我让人带去的。」他看着雨，「船要是往上开，上头有什么，谁都瞒不住。」"
+        },
+        {
+          "id": "let_him_rule",
+          "label": "告诉他：那顶王冠该有人戴了",
+          "shown_when": {
+            "and": [
+              {
+                "and": [
+                  {
+                    "or": [
+                      {
+                        "knows": "kings_sleep",
+                        "kind": "thing"
+                      },
+                      {
+                        "knows": "kings_sleep_suspected",
+                        "kind": "thing"
+                      }
+                    ]
+                  },
+                  {
+                    "not": {
+                      "fact": "seal_offered"
+                    }
+                  },
+                  {
+                    "not": {
+                      "fact": "rain_stopped"
+                    }
+                  },
+                  {
+                    "not": {
+                      "fact": "regent_sealed"
+                    }
+                  },
+                  {
+                    "not": {
+                      "fact": "secret_sold"
+                    }
+                  },
+                  {
+                    "not": {
+                      "fact": "showed_note"
+                    }
+                  }
+                ]
+              },
+              {
+                "not": {
+                  "fact": "granary_exposed"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "now": "seal_offered"
+            },
+            {
+              "add": "trust",
+              "of": "char:seville",
+              "by": 1
+            }
+          ],
+          "event": "player: tell(on=char:seville)",
+          "text": "他没有装作听不懂。「我等这句话等了四十天。」他把手里的文书放下，「印在我这儿，纸在这儿，缺的只是有人来说一句该盖了。」"
+        },
+        {
+          "id": "new_ruler",
+          "label": "让他接着往下盖印",
+          "shown_when": {
+            "and": [
+              {
+                "and": [
+                  {
+                    "fact": "seal_offered"
+                  },
+                  {
+                    "not": {
+                      "fact": "rain_stopped"
+                    }
+                  },
+                  {
+                    "not": {
+                      "fact": "regent_sealed"
+                    }
+                  },
+                  {
+                    "not": {
+                      "fact": "secret_sold"
+                    }
+                  }
+                ]
+              },
+              {
+                "not": {
+                  "fact": "granary_exposed"
+                }
+              }
+            ]
+          },
+          "menu": "menu:seal_choice",
+          "options": [
+            {
+              "id": "do_new_ruler",
+              "label": "交给他（他坐上去了，国王还睡着）",
+              "changes": [
+                {
+                  "now": "regent_sealed"
+                }
+              ],
+              "text": "他当天就坐进了大厅。印章盖在一张张纸上，纸张没换，管事的名字换了。城门开了，税吏回来了，商路一夜之间通了——因为雨还在下，粮在长。顶层那扇门被打开过一次，又锁上了。宫里不再有人问国王为什么还不醒。",
+              "menuAfter": "close"
+            }
+          ]
+        },
+        {
+          "id": "sell_it",
+          "label": "拿这件事跟他换一笔",
+          "shown_when": {
+            "and": [
+              {
+                "or": [
+                  {
+                    "knows": "kings_sleep",
+                    "kind": "thing"
+                  },
+                  {
+                    "knows": "kings_sleep_suspected",
+                    "kind": "thing"
+                  }
+                ]
+              },
+              {
+                "not": {
+                  "fact": "secret_sold"
+                }
+              },
+              {
+                "not": {
+                  "fact": "rain_stopped"
+                }
+              },
+              {
+                "not": {
+                  "fact": "regent_sealed"
+                }
+              },
+              {
+                "not": {
+                  "fact": "showed_note"
+                }
+              }
+            ]
+          },
+          "menu": "menu:sell_choice",
+          "options": [
+            {
+              "id": "do_sell",
+              "label": "收下钱，从此闭嘴（国王还是睡着）",
+              "changes": [
+                {
+                  "now": "secret_sold"
+                },
+                {
+                  "add": "coins",
+                  "of": "player",
+                  "by": 8
+                }
+              ],
+              "text": "钱装在两个布袋里，比看上去的沉。他把布袋推过来，也把话说清楚：「从今天起，你什么都不知道。」城堡顶层封得更严了；神父不再跟你说话；王后被瞒着；不知情的普通人照常开门、挑水、卖花。你手里有钱了，城里从此多了一个知道内情的人。",
+              "menuAfter": "close"
+            }
+          ]
+        },
+        {
+          "id": "close_regent",
+          "label": "这件事就这样定下来（你转身离开）",
+          "shown_when": {
+            "and": [
+              {
+                "fact": "regent_sealed"
+              },
+              {
+                "not": {
+                  "fact": "regent_left"
+                }
+              },
+              {
+                "not": {
+                  "fact": "secret_sold"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "now": "regent_left"
+            },
+            {
+              "ending": "new_ruler"
+            },
+            {
+              "stage": "ending"
+            }
+          ],
+          "text": "印还在盖。你退回外庭，台阶上的草已经被来来往往的人踩平了。有人从你身边跑过去，抱着一卷纸，眼睛看着前头。没有一个人问你从哪儿来。"
+        },
+        {
+          "id": "close_sold",
+          "label": "收下钱，从这道门里出去",
+          "shown_when": {
+            "and": [
+              {
+                "fact": "secret_sold"
+              },
+              {
+                "not": {
+                  "fact": "sold_left"
+                }
+              },
+              {
+                "not": {
+                  "fact": "regent_left"
+                }
+              },
+              {
+                "not": {
+                  "fact": "sold_dearly"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "now": "sold_left"
+            },
+            {
+              "ending": "secret_kept"
+            },
+            {
+              "stage": "ending"
+            }
+          ],
+          "text": "两个布袋勒得手心疼。你走出外庭的时候，门房看了你一眼，又低下头去——他也在数自己的东西。城里没有人知道你今天说过什么，这很好。"
+        },
+        {
+          "id": "show_note",
+          "label": "告诉他：纸上写着印不许给你",
+          "shown_when": {
+            "and": [
+              {
+                "knows": "note_text",
+                "kind": "thing"
+              },
+              {
+                "not": {
+                  "fact": "showed_note"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "now": "showed_note"
+            },
+            {
+              "add": "trust",
+              "of": "char:seville",
+              "by": -2
+            }
+          ],
+          "event": "player: tell(on=char:seville)",
+          "text": "他没有变脸，只是把手里那卷纸放下来。「他写给你看的？」你说不是，是他自己缝在衣裳里的。他沉默了半晌。「那我就不该知道这句话。」他抬眼看你，「你现在告诉我，是想让我收手，还是想让我加价？」"
+        },
+        {
+          "id": "sell_it_high",
+          "label": "拿这件事跟他换一笔（他知道你手里有那张纸）",
+          "shown_when": {
+            "and": [
+              {
+                "or": [
+                  {
+                    "knows": "kings_sleep",
+                    "kind": "thing"
+                  },
+                  {
+                    "knows": "kings_sleep_suspected",
+                    "kind": "thing"
+                  }
+                ]
+              },
+              {
+                "fact": "showed_note"
+              },
+              {
+                "not": {
+                  "fact": "secret_sold"
+                }
+              },
+              {
+                "not": {
+                  "fact": "rain_stopped"
+                }
+              },
+              {
+                "not": {
+                  "fact": "regent_sealed"
+                }
+              },
+              {
+                "not": {
+                  "fact": "note_given_up"
+                }
+              }
+            ]
+          },
+          "menu": "menu:sell_choice_high",
+          "options": [
+            {
+              "id": "do_sell_high",
+              "label": "收下钱，从此闭嘴（价钱不一样了）",
+              "changes": [
+                {
+                  "now": "secret_sold"
+                },
+                {
+                  "add": "coins",
+                  "of": "player",
+                  "by": 14
+                },
+                {
+                  "now": "sold_dearly"
+                }
+              ],
+              "text": "他听你把话说完，笑了一下，那种笑在雨里看不清楚。他从抽屉里拿出三只布袋，比刚才多一只，摆在桌上。「价钱不一样了。」他把布袋往前推，「你手里有他的字，我手里有钱。这一笔，成交以后你和我谁都不提那张纸。」",
+              "menuAfter": "close"
+            }
+          ]
+        },
+        {
+          "id": "let_him_rule_note",
+          "label": "把那张纸交给他，再让他接着盖印",
+          "shown_when": {
+            "and": [
+              {
+                "fact": "showed_note"
+              },
+              {
+                "not": {
+                  "fact": "seal_offered"
+                }
+              },
+              {
+                "not": {
+                  "fact": "rain_stopped"
+                }
+              },
+              {
+                "not": {
+                  "fact": "regent_sealed"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "now": "note_given_up"
+            },
+            {
+              "now": "seal_offered"
+            },
+            {
+              "add": "trust",
+              "of": "char:seville",
+              "by": 2
+            }
+          ],
+          "event": "player: give(to=char:seville, thing=item:note)",
+          "text": "他接过那张纸，没有先看，先把它对着灯照了照，像在验一张钱。然后折成四折，收进袖子最里面那一层。「这样我们就都干净了。」他说，「你的手空了，我的手满着。你放心——我这个人，收了东西一定办事。」"
+        },
+        {
+          "id": "close_sold_high",
+          "label": "收下这三只布袋，从这道门里出去",
+          "shown_when": {
+            "and": [
+              {
+                "fact": "sold_dearly"
+              },
+              {
+                "not": {
+                  "fact": "sold_left"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "now": "sold_left"
+            },
+            {
+              "ending": "secret_kept"
+            },
+            {
+              "stage": "ending"
+            }
+          ],
+          "text": "三只布袋勒得手心疼。你走出外庭的时候，门房看了你一眼，又低下头去——他也在数自己的东西。街上有人挑着水过去，桶里没有一滴洒在石头上。城里没有一个人知道你今天说过什么，这很好——只是从今往后，每一条从你身边的人，你都得多看一眼。"
+        },
+        {
+          "id": "ask_cassian_son",
+          "label": "问他知不知道御医的儿子在哪儿",
+          "shown_when": {
+            "and": [
+              {
+                "knows": "cassian_son",
+                "kind": "thing"
+              },
+              {
+                "not": {
+                  "fact": "asked_cassian_son"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "now": "asked_cassian_son"
+            },
+            {
+              "learn": "seville_on_cassian",
+              "kind": "thing"
+            }
+          ],
+          "text": "「营里缺粮，我知道。」他答得很快，快得像早就准备好，「粮道从南边来，雨太大，路烂了两个月。」「他儿子那封信，我也看过。」他把文书往旁边挪了挪，「我那时候以为，雨总会停的。」"
+        },
+        {
+          "id": "ask_seville_why_not",
+          "label": "问他为什么不自己戴",
+          "shown_when": {
+            "and": [
+              {
+                "compare": "trust",
+                "of": "char:seville",
+                "op": ">=",
+                "to": 2
+              },
+              {
+                "not": {
+                  "fact": "asked_seville_why_not"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "now": "asked_seville_why_not"
+            }
+          ],
+          "text": "「我戴不了。」他说得很平，像在说一件早就想清楚的事，「我管了半辈子账。账是给人看的，人是给人看的，两回事。」「戴冠的人得站到前头去。我这辈子站的地方，都是别人背后的那张桌子。」他把袖子理了理：「可这张桌子也能让一座城别散掉。你信不信，随你。」"
+        },
+        {
+          "id": "seville_roster",
+          "label": "告诉他：值夜簿上还有人替死人签字",
+          "shown_when": {
+            "and": [
+              {
+                "or": [
+                  {
+                    "fact": "watch_name_known"
+                  },
+                  {
+                    "fact": "watch_name_told_luoen"
+                  },
+                  {
+                    "fact": "watch_name_reason_known"
+                  }
+                ]
+              },
+              {
+                "not": {
+                  "fact": "seville_roster_told"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "now": "seville_roster_told"
+            }
+          ],
+          "text": "「值夜簿。」他把这三个字念得很慢，像在念一样别的东西。「那本簿子一直是韦七管的。」他看着你，「你去看过了。」他没有问你怎么进去的。过了一会儿才说：「你要拿它跟我说什么？」"
+        },
+        {
+          "id": "seville_ledger_priced",
+          "label": "开个价：这件事不该白说",
+          "shown_when": {
+            "and": [
+              {
+                "fact": "seville_roster_told"
+              },
+              {
+                "not": {
+                  "or": [
+                    {
+                      "fact": "seville_ledger_priced"
+                    },
+                    {
+                      "fact": "seville_ledger_shut"
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "now": "seville_ledger_priced"
+            },
+            {
+              "add": "coins",
+              "of": "player",
+              "by": 3
+            }
+          ],
+          "text": "他听完，把手放在桌上。「钱我可以给。」他说，「三枚。」他把手收回去：「但这本簿子上不能有这一笔。你拿钱，这件事就当没发生过。」「你要是还想说给别人听，」他补了一句，声音没变，「那就别拿这钱。」"
+        },
+        {
+          "id": "seville_ledger_shut",
+          "label": "把这件事压回去，不再提",
+          "shown_when": {
+            "and": [
+              {
+                "fact": "seville_roster_told"
+              },
+              {
+                "not": {
+                  "or": [
+                    {
+                      "fact": "seville_ledger_priced"
+                    },
+                    {
+                      "fact": "seville_ledger_shut"
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "now": "seville_ledger_shut"
+            }
+          ],
+          "text": "他把那三个字念完，就不再看你了。「这事到这儿。」「韦七已经走了。」他说，「簿子我会收进来。」他低头继续看纸，好像你从来没有站在那儿。"
+        },
+        {
+          "id": "a10_ask_ledger",
+          "label": "问他：这些数对不上，是不是都从他这儿出去的",
+          "menu": "menu:a10_roll",
+          "shown_when": {
+            "and": [
+              {
+                "or": [
+                  {
+                    "and": [
+                      {
+                        "knows": "granary_butcher",
+                        "kind": "thing"
+                      },
+                      {
+                        "knows": "granary_cooper",
+                        "kind": "thing"
+                      }
+                    ]
+                  },
+                  {
+                    "and": [
+                      {
+                        "knows": "granary_butcher",
+                        "kind": "thing"
+                      },
+                      {
+                        "knows": "granary_stable",
+                        "kind": "thing"
+                      }
+                    ]
+                  },
+                  {
+                    "and": [
+                      {
+                        "knows": "granary_cooper",
+                        "kind": "thing"
+                      },
+                      {
+                        "knows": "granary_stable",
+                        "kind": "thing"
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "not": {
+                  "fact": "granary_hidden"
+                }
+              },
+              {
+                "not": {
+                  "fact": "granary_exposed"
+                }
+              },
+              {
+                "not": {
+                  "fact": "granary_abandoned"
+                }
+              }
+            ]
+          }
+        },
+        {
+          "id": "offer_seal_after_exposed",
+          "label": "把印再递给他一次",
+          "shown_when": {
+            "and": [
+              {
+                "fact": "granary_exposed"
+              },
+              {
+                "fact": "seal_offered"
+              },
+              {
+                "not": {
+                  "fact": "seal_refused_by_seville"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "now": "seal_refused_by_seville"
+            },
+            {
+              "add": "trust",
+              "of": "char:seville",
+              "by": -1
+            }
+          ],
+          "text": "他看了看你手里的东西，没有伸手。「印是真的。」他说，「可我今天不在厅里办事了。」他把袖子理了理，和你第一次见他时一模一样：「你留着吧。有人用得上的时候，它还是印。」"
+        },
+        {
+          "id": "ask_seville_ledger_after_rain",
+          "label": "问他：雨停了，你那本账怎么办",
+          "shown_when": {
+            "and": [
+              {
+                "fact": "regent_sealed"
+              },
+              {
+                "fact": "rain_stopped"
+              },
+              {
+                "not": {
+                  "fact": "asked_seville_ledger_after_rain"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "now": "asked_seville_ledger_after_rain"
+            },
+            {
+              "learn": "seville_ledger_after_rain",
+              "kind": "thing"
+            }
+          ],
+          "text": "他从袖子里把那本账拿出来，翻到最后一页，那一页是空的。\n「三十七年我记的是进和出。这一本不是。」他用指甲在那一页中间轻轻划了一道，\n「这一页要记的是：从今天起，城里下的每一场雨，都要有人管。天上不来，就自己挑水。」\n他把账合上，「我这一辈子第一次记一件我不知道怎么算的事。」"
+        },
+        {
+          "id": "seville_ledger_after_storm",
+          "label": "雨停了，问他那本账往哪儿放",
+          "shown_when": {
+            "and": [
+              {
+                "fact": "rain_stopped"
+              },
+              {
+                "not": {
+                  "fact": "seville_ledger_after_storm"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "now": "seville_ledger_after_storm"
+            }
+          ],
+          "text": "他把账本推到桌子中间，没合。\n「雨停了，这本就要重新起。」他说，「前四十天记的东西，写的是旱、是缺、是等——从今天起写下来的都得换一套。」\n他翻了两页：「不换也不行。井里的水、河里的水，往后每一斗都要有出处。」\n他把笔搁在册子上，没盖盖：「这半辈子的账，我算得清。往下那本，我不一定算得清了。」"
+        }
+      ]
+    },
+    {
+      "id": "menu:king_room",
+      "file": "content/parts/a1-castle.json",
+      "owner": "a1",
+      "block": "branch:castle_gate",
+      "options": [
+        {
+          "id": "look_room",
+          "label": "看看这间屋子",
+          "shown_when": {
+            "not": {
+              "knows": "king_room_seen",
+              "kind": "thing"
+            }
+          },
+          "changes": [
+            {
+              "learn": "king_room_seen",
+              "kind": "thing"
+            }
+          ],
+          "text": "屋子很大，火塘烧着，可还是冷。窗上蒙着一层水，外头什么也看不见，只听见雨。床头矮柜上放着一只碗，碗里的药还在，凉了以后结了一层皮。墙上挂着一幅画：一片裂开的黄地，地当间几口井，井口空着。"
+        },
+        {
+          "id": "look_king",
+          "label": "走近，看清床上那个人",
+          "shown_when": {
+            "not": {
+              "fact": "saw_king"
+            }
+          },
+          "changes": [
+            {
+              "now": "saw_king"
+            },
+            {
+              "stage": "cause"
+            },
+            {
+              "learn": "king_asleep",
+              "kind": "thing"
+            }
+          ],
+          "event": "player: look(on=char:king)",
+          "text": "床上的人盖着两层毯子，鬓角全白，胸口一起一伏，很浅。他睡得不像病人，像走了一天路的人。屋里有水声，很轻——窗关着，桌上没有水。床边的椅子上放着一件叠过又叠的外袍，边上站着一个女人，背对着门，一句话也没说。"
+        },
+        {
+          "id": "stay_king",
+          "label": "再站一会儿，看着他的胸口起伏",
+          "text": "被子一起一伏。外袍上那道折痕压得很深，是从一个方向反复叠出来的。床边那个女人始终没有转身，可她的肩膀动了一下，像在压住什么。",
+          "shown_when": {
+            "and": [
+              {
+                "fact": "saw_king"
+              },
+              {
+                "not": {
+                  "fact": "stayed_king"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "now": "stayed_king"
+            }
+          ]
+        },
+        {
+          "id": "stay_king_again",
+          "label": "再看一会儿",
+          "text": "被子还是那样一起一伏，可比你刚进来的时候缓了一点。她换了个手撑着床沿，另一只手一直没有松开他的袖子。",
+          "shown_when": {
+            "and": [
+              {
+                "fact": "stayed_king"
+              },
+              {
+                "not": {
+                  "fact": "rain_stopped"
+                }
+              }
+            ]
+          }
+        },
+        {
+          "id": "look_king_awake",
+          "label": "再看一眼床上那个人",
+          "shown_when": {
+            "and": [
+              {
+                "fact": "rain_stopped"
+              },
+              {
+                "fact": "saw_king"
+              }
+            ]
+          },
+          "text": "他坐起来了。毯子堆在腰上，两手撑着床沿，像刚从很远的地方回来，还没弄清自己在哪儿。「今天是什么日子。」他问，声音很哑。床边那个女人终于转过身，什么也没说，走过去把毯子往上拉了拉。"
+        },
+        {
+          "id": "queen_greets",
+          "label": "走到床边，让她看见你回来了",
+          "shown_when": {
+            "and": [
+              {
+                "fact": "rain_stopped"
+              },
+              {
+                "fact": "queen_promise"
+              },
+              {
+                "or": [
+                  {
+                    "knows": "queen_knows_truth",
+                    "kind": "thing"
+                  },
+                  {
+                    "fact": "told_queen_truth"
+                  }
+                ]
+              },
+              {
+                "not": {
+                  "fact": "queen_greeted"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "now": "queen_greeted"
+            }
+          ],
+          "event": "player: greet(on=char:queen)",
+          "text": "她站在床边，听见脚步才回过头。看了你一会儿，才说出话来：「回来了。」「雨停了。」你说。她点头，没有问为什么。「我说过别跟我说是为了我。」她把手从被角上收回来，「这句话我记住了，你也记住。」"
+        },
+        {
+          "id": "look_queen_coat_awake",
+          "label": "看床边那个女人穿的是什么",
+          "shown_when": {
+            "fact": "saw_king"
+          },
+          "text": "她穿的还是那件外袍。袖子长出一截，卷了两道，露出手腕。领口磨得发白，前襟第三颗扣子是补过的——那不是给外人看的衣裳。\n床上的人看着那截袖子，看了很久。\n「这件。」他终于说，声音还是哑的，「他走那年，你给我做过一件一样的。」\n「是。」\n他把毯子往上拉了拉，盖住肩膀，像忽然觉得冷，「那件呢。」\n「穿旧了。」她说着，把袖口又往上卷了一道，「旧的不扔。」"
+        }
+      ]
+    },
+    {
+      "id": "menu:castle_stair",
+      "file": "content/parts/a1-castle.json",
+      "owner": "a1",
+      "block": "branch:castle_gate",
+      "options": [
+        {
+          "id": "look_stair",
+          "label": "在楼梯口站一会儿",
+          "text": "楼梯是石头的，转角处有一盏灯，灯芯剪得很短。墙上有几道新旧不一的划痕，最下面那道旁边写着一个日子。",
+          "shown_when": {
+            "not": {
+              "fact": "looked_stair"
+            }
+          },
+          "changes": [
+            {
+              "now": "looked_stair"
+            }
+          ]
+        },
+        {
+          "id": "listen_stair",
+          "label": "竖起耳朵听楼上楼下的动静",
+          "shown_when": {
+            "and": [
+              {
+                "fact": "slipped_in"
+              },
+              {
+                "not": {
+                  "fact": "heard_stair"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "now": "heard_stair"
+            }
+          ],
+          "text": "楼上有很轻的水声，一直在。楼下有人在数东西，数到十九又从头数。你听见门房在楼梯底下问了一句「谁在那儿」，没有人答。"
+        },
+        {
+          "id": "look_stair_again",
+          "label": "再站一会儿",
+          "shown_when": {
+            "fact": "looked_stair"
+          },
+          "text": "灯芯又往下短了一点。你刚才看的那道划痕还在，旁边的日子被灯影挡住了一半，偏着头才看得见。楼上没有声音。"
+        },
+        {
+          "id": "check_below",
+          "label": "回头看看门房有没有跟上来",
+          "shown_when": {
+            "and": [
+              {
+                "fact": "seen_slipping"
+              },
+              {
+                "not": {
+                  "fact": "checked_below"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "now": "checked_below"
+            },
+            {
+              "now": "door_man_suspects"
+            }
+          ],
+          "event": "player: look(on=player)",
+          "text": "楼梯底下门房站住了，没上来，也没走。他抬头看了你一会儿，转身回去接着翻文书——你听见他对旁边的人说了两个字，没听清。"
+        },
+        {
+          "id": "listen_stair_again",
+          "label": "再听一会儿",
+          "shown_when": {
+            "and": [
+              {
+                "fact": "heard_stair"
+              },
+              {
+                "not": {
+                  "fact": "listened_twice"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "now": "listened_twice"
+            }
+          ],
+          "text": "还是那个声音：有人在楼上走，从这头到那头，走一趟就停。停的时间比走的时间长。"
+        }
+      ]
+    },
+    {
+      "id": "menu:doorman",
+      "file": "content/parts/a1-castle.json",
+      "owner": "a1",
+      "block": "branch:castle_gate",
+      "options": [
+        {
+          "id": "chat_doorman",
+          "label": "跟门房说两句",
+          "text": "「进门要条子，出城要条子，条子要盖章，盖章要有人认。」他背得很快，像背一首歌，「我一天要看两百三十七张纸。」「昨天有一个人拿着一张空白的纸要我放行。」他挺了挺腰，「我当然没放。空白的最难查，可越难查越要查。」"
+        },
+        {
+          "id": "ask_doorman_log",
+          "label": "问他这些天都见过谁半夜进出",
+          "shown_when": {
+            "not": {
+              "knows": "doorman_log",
+              "kind": "thing"
+            }
+          },
+          "changes": [
+            {
+              "learn": "doorman_log",
+              "kind": "thing"
+            }
+          ],
+          "text": "他左右看了看，压低声：「半夜？半夜是我守。上个月有一个人半夜出去，回来的时候天快亮了，斗篷上全是泥。」「他不让我记。」门房顿了一下，「可我记得。我记得每一张纸，也记得每一双鞋。」"
+        },
+        {
+          "id": "bribe_doorman",
+          "label": "塞给他一枚铜板",
+          "shown_when": {
+            "and": [
+              {
+                "compare": "coins",
+                "of": "player",
+                "op": ">=",
+                "to": 1
+              },
+              {
+                "not": {
+                  "fact": "doorman_bribed"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "add": "coins",
+              "of": "player",
+              "by": -1
+            },
+            {
+              "now": "doorman_bribed"
+            }
+          ],
+          "text": "他把铜板捏在手心里掂了掂，没有还给你，也没有看你。「我什么也没看见。」说完他往门洞旁边退了半步，正好让出一个人的宽度。"
+        },
+        {
+          "id": "ask_doorman_who_shouted",
+          "label": "问他：那天在门里喊人的是不是他",
+          "shown_when": {
+            "and": [
+              {
+                "fact": "thrown_out"
+              },
+              {
+                "not": {
+                  "fact": "asked_doorman_who"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "now": "asked_doorman_who"
+            },
+            {
+              "learn": "who_shouted",
+              "kind": "thing"
+            }
+          ],
+          "text": "「不是我。」他答得太快了，答完才抬眼看你，「喊人的是在楼上烘手的那个。我们这门上的，只管数人。」"
+        },
+        {
+          "id": "doorman_takes_letter",
+          "label": "把南边带来的那本册子递给他",
+          "shown_when": {
+            "and": [
+              {
+                "fact": "letter_taken"
+              },
+              {
+                "not": {
+                  "fact": "doorman_saw_letter"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "now": "doorman_saw_letter"
+            },
+            {
+              "learn": "nobody_takes_letters",
+              "kind": "thing"
+            }
+          ],
+          "text": "他接过去，翻了翻，又合上还给你。「南仓那边的册子不归我们。」他用下巴指了指门里，「要送，你得找到收的人。」「这门上只认条子。」他把手缩回袖子里，「不认人。」"
+        },
+        {
+          "id": "ask_doorman_why_refused",
+          "label": "问他：一本册子而已，为什么不收",
+          "shown_when": {
+            "and": [
+              {
+                "fact": "doorman_saw_letter"
+              },
+              {
+                "not": {
+                  "fact": "doorman_refused_because"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "now": "doorman_refused_because"
+            }
+          ],
+          "text": "「上头有令。」他把声音压低，眼睛还看着队，「没有印的纸，不进也不出。」「你说这册子上盖着印？印不在这儿。」他指了指门里，「印在厅里。厅里这四十天，一张纸也没往外来过。」他把手缩回袖子：「所以我退它，不是我不认。是我认了，也得有个条子替我担着。」"
+        },
+        {
+          "id": "ask_doorman_two_words",
+          "label": "问他：那天在楼梯底下说的两个字是什么",
+          "shown_when": {
+            "and": [
+              {
+                "fact": "door_man_suspects"
+              },
+              {
+                "not": {
+                  "fact": "door_man_two_words"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "now": "door_man_two_words"
+            }
+          ],
+          "text": "他翻文书的手停了一下。\n「不是两个字。」他说，「是一个字，我重复了一遍。」\n他把那页纸按平：「『记。』」\n「上头交代过，谁从后头上来，就记一笔。我记了二十一年，从来没真记过谁——记了要交上去，交上去就有人来找你。」\n「那天我记了。」他说，「我记了，可我没交。」\n他把文书合上：「你走吧。趁我还想不起交。」"
+        }
+      ]
+    },
+    {
+      "id": "menu:lode",
+      "block": "branch:castle_gate",
+      "options": [
+        {
+          "id": "look_lode",
+          "label": "打量这个守卫队长",
+          "shown_when": {
+            "not": {
+              "knows": "appearance:char:lode",
+              "kind": "thing"
+            }
+          },
+          "changes": [
+            {
+              "learn": "appearance:char:lode",
+              "kind": "thing"
+            }
+          ],
+          "text": "四十上下，甲是队长的，比别人厚一层。他左手一直捏着一个小本子，翻开的时候用拇指压着，像怕风把页吹跑。他看人先看名字。"
+        },
+        {
+          "id": "ask_lode_roster",
+          "label": "问他那本旧名册",
+          "shown_when": {
+            "not": {
+              "knows": "roster_line_seven",
+              "kind": "thing"
+            }
+          },
+          "changes": [
+            {
+              "learn": "roster_line_seven",
+              "kind": "thing"
+            }
+          ],
+          "text": "「二十一年前那批人，我这儿还有一本。」他把本子翻开，纸脆得响。第七行上有两道划痕，一道压着一道。底下有人用小字写着「已殁」。「划两道的意思是——」他停了一下，「说不清。」"
+        },
+        {
+          "id": "ask_lode_search",
+          "label": "问他每年冬天往北派人搜什么",
+          "shown_when": {
+            "not": {
+              "knows": "lode_search_annual",
+              "kind": "thing"
+            }
+          },
+          "changes": [
+            {
+              "learn": "lode_search_annual",
+              "kind": "thing"
+            }
+          ],
+          "text": "「每年入冬，往北搜一遍林子。」他说得很快，像背过。「搜什么，上头没说。搜到的人怎么办，上头也没说。」他把本子合上，「没说的，我就不问。」"
+        },
+        {
+          "id": "ask_lode_orders",
+          "label": "问他这本子上都记些什么",
+          "shown_when": {
+            "not": {
+              "knows": "lode_fears_orders",
+              "kind": "thing"
+            }
+          },
+          "changes": [
+            {
+              "learn": "lode_fears_orders",
+              "kind": "thing"
+            }
+          ],
+          "text": "「上头一天三变。」他捏着小本子，「早上封楼，晌午开，夜里又封。我都记着——记着才不怕。」「我怕的不是死。」他抬眼看你，「是命令错了，而我照着办了。」"
+        },
+        {
+          "id": "tell_lode_about_wo",
+          "label": "告诉他：北边林子里有个人",
+          "shown_when": {
+            "and": [
+              {
+                "fact": "wo_told"
+              },
+              {
+                "not": {
+                  "fact": "wo_reported"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "now": "wo_reported"
+            }
+          ],
+          "text": "「你见着他了。」他没问你怎么见的。「往北哪边？林子里还是坡上？」你说不清。他点点头，像早知道会这样。他掏出小本子，在某一页上写了一行，不告诉你写的是什么。"
+        },
+        {
+          "id": "lode_send_search",
+          "label": "让他派人往北搜",
+          "shown_when": {
+            "and": [
+              {
+                "fact": "wo_reported"
+              },
+              {
+                "not": {
+                  "fact": "lode_asks_search"
+                }
+              },
+              {
+                "not": {
+                  "fact": "lode_waits"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "now": "lode_asks_search"
+            },
+            {
+              "now": "lode_finds_wo"
+            }
+          ],
+          "text": "「我派两个人往北。」他说得很平静。「要是带回来，按逃兵办。要是带不回来——」他把本子合上，「那就当我没派。」第三天傍晚，两个人从林子里带回来一个人。你只看见背影，和一副绑着的手。"
+        },
+        {
+          "id": "lode_holds_back",
+          "label": "劝他先别派",
+          "shown_when": {
+            "and": [
+              {
+                "fact": "wo_reported"
+              },
+              {
+                "not": {
+                  "fact": "lode_asks_search"
+                }
+              },
+              {
+                "not": {
+                  "fact": "lode_waits"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "now": "lode_waits"
+            }
+          ],
+          "text": "「先不派。」他说。「入冬才搜林。现在派出去，回来的人会问是谁让派的。」他把本子塞回怀里，这件事就这么放下了——至少今夜是。"
+        },
+        {
+          "id": "lode_owes_note",
+          "label": "他欠你一次——问他要那张字条",
+          "shown_when": {
+            "and": [
+              {
+                "fact": "lode_finds_wo"
+              },
+              {
+                "not": {
+                  "fact": "lode_owes_you"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "now": "lode_owes_you"
+            },
+            {
+              "now": "lode_note_held"
+            },
+            {
+              "give": "item:lode_note",
+              "to": "player"
+            }
+          ],
+          "text": "他撕下一张纸，写了几个字，折了四折。「这上面没有你的名字。」他把纸条递过来，「拿着。这楼里，除了一处，别的地方都用不上它。」他没说哪一处。"
+        }
+      ]
+    }
+  ],
+  "rules": [],
+  "events": [
+    {
+      "id": "seville_looks_at_rain",
+      "character": "char:seville",
+      "at": 20,
+      "every": 24,
+      "block": "branch:castle_gate",
+      "then": [
+        {
+          "now": "seville_watching_rain"
+        }
+      ],
+      "text_at": "loc:castle_gate",
+      "text": "塞维尔把纸放下，走到檐下站了一会儿，只看天。他站得比刚才直一点，像在等云停。"
+    },
+    {
+      "id": "queen_folds_the_coat",
+      "character": "char:queen",
+      "at": 16,
+      "every": 24,
+      "block": "char:queen",
+      "if": {
+        "and": [
+          {
+            "not": {
+              "fact": "queen_told_letter"
+            }
+          },
+          {
+            "not": {
+              "fact": "rain_stopped"
+            }
+          }
+        ]
+      },
+      "then": [
+        {
+          "now": "queen_folded_again"
+        }
+      ],
+      "text_at": "loc:king_room",
+      "text": "她把那件外袍从椅子上拿起来，抖了一下，又叠回去。叠得很仔细，袖口对袖口。"
+    },
+    {
+      "id": "luoen_called_upstairs",
+      "character": "char:luoen",
+      "at": 26,
+      "every": 24,
+      "block": "branch:castle_gate",
+      "if": {
+        "and": [
+          {
+            "not": {
+              "fact": "rain_stopped"
+            }
+          },
+          {
+            "not": {
+              "fact": "luoen_called_upstairs"
+            }
+          }
+        ]
+      },
+      "then": [
+        {
+          "now": "luoen_called_upstairs"
+        }
+      ],
+      "text_at": "loc:castle_gate",
+      "text": "楼上有人叫了一声名字。洛恩抬头应了一句，没有动——门口不能空。"
+    },
+    {
+      "id": "luoen_relieved_at_dawn",
+      "character": "char:luoen",
+      "at": 40,
+      "every": 24,
+      "text_at": "loc:castle_gate",
+      "block": "char:luoen",
+      "if": {
+        "and": [
+          {
+            "fact": "luoen_called_upstairs"
+          },
+          {
+            "fact": "luoen_asked_about_call"
+          },
+          {
+            "not": {
+              "fact": "rain_stopped"
+            }
+          }
+        ]
+      },
+      "then": [
+        {
+          "now": "luoen_changed_post"
+        },
+        {
+          "move": "char:luoen",
+          "to": "loc:castle_yard"
+        }
+      ],
+      "text": "换岗的人来了。洛恩把手里的东西交过去，退下台阶的时候先跺了两下脚——站得太久，腿是麻的。\n「说完了？」接岗的那个问。他没答，只往院子里指了指——那边有人在搬东西，他要去搭把手。"
+    }
+  ],
+  "blocks": [
+    {
+      "id": "branch:castle_gate",
+      "kind": "branch",
+      "owner": "a1",
+      "title": "银冠堡的那道门",
+      "closures": [
+        {
+          "id": "saw_king",
+          "fact": "saw_king"
+        },
+        {
+          "id": "thrown_out",
+          "fact": "thrown_out"
+        }
+      ]
+    }
+  ]
+}

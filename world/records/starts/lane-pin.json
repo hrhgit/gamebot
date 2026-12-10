@@ -1,0 +1,67 @@
+{
+  "name": "巷子里的金匠：站在他定价那一屏",
+  "why": "这是「当天开刃」与「三根一起做」的公共前缀，不单独证明什么——它停在问出价、两条付钱的项都还没点的那一屏。",
+  "author": "a22",
+  "seed": 1,
+  "actions": [
+    {
+      "choice": "go:loc:liudu_shallow"
+    },
+    {
+      "choice": "open:loc:liudu_shallow"
+    },
+    {
+      "choice": "sound_the_ford"
+    },
+    {
+      "choice": "wade",
+      "outcome": "success"
+    },
+    {
+      "choice": "go:loc:road_north"
+    },
+    {
+      "choice": "go:loc:caravan_camp"
+    },
+    {
+      "choice": "go:loc:stone_bridge"
+    },
+    {
+      "choice": "go:loc:silver_gate"
+    },
+    {
+      "choice": "go:loc:herb_market"
+    },
+    {
+      "choice": "go:loc:pawnshop"
+    },
+    {
+      "choice": "go:loc:back_lane"
+    },
+    {
+      "choice": "open:item:pin_blank"
+    },
+    {
+      "choice": "pick_pin"
+    },
+    {
+      "choice": "open:char:pinner"
+    },
+    {
+      "choice": "look_pinner"
+    },
+    {
+      "choice": "look_sign"
+    },
+    {
+      "choice": "ask_work"
+    },
+    {
+      "choice": "ask_hand"
+    },
+    {
+      "choice": "ask_price_edge"
+    }
+  ],
+  "expect": "在金匠那一屏：手里有那根毛针、他的价目已经问出来，两条付钱的项与「还给他」都在，还没点。"
+}

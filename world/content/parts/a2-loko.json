@@ -1,0 +1,282 @@
+{
+  "owner": "a2",
+  "menus": [
+    {
+      "id": "menu:loko",
+      "block": "char:loko",
+      "options": [
+        {
+          "id": "pay_song",
+          "label": "扔一枚铜板，让他唱一段",
+          "needs": {
+            "compare": "coins",
+            "of": "player",
+            "op": ">=",
+            "to": 1
+          },
+          "reason": "你身上一枚铜板也没有。",
+          "changes": [
+            {
+              "add": "coins",
+              "of": "player",
+              "by": -1
+            },
+            {
+              "learn": "kneel_song",
+              "kind": "thing"
+            },
+            {
+              "now": "heard_kneel_song"
+            }
+          ],
+          "text": "他把弦拧了拧——听起来和刚才没两样——开口唱。唱到“王跪湖边，雨落三更”，车边的人都停了手，有人把没喝完的酒递过去。他自己倒像没听见这句，接着唱下一段。"
+        },
+        {
+          "id": "ask_origin",
+          "label": "问他这歌从哪儿学来的",
+          "shown_when": {
+            "knows": "kneel_song",
+            "kind": "thing"
+          },
+          "changes": [
+            {
+              "learn": "old_woman_singer",
+              "kind": "thing"
+            }
+          ],
+          "text": "“一个老女人教我的。她说她也是听来的。”他挠了挠脖子，“她住在南边，沼泽那头。你要真去问，别说是我说的——她说这歌不能乱唱。”"
+        },
+        {
+          "id": "ask_meaning",
+          "label": "问他知不知道歌里说的是什么",
+          "shown_when": {
+            "knows": "old_woman_singer",
+            "kind": "thing"
+          },
+          "changes": [
+            {
+              "now": "loko_admits"
+            }
+          ],
+          "text": "“不知道。”他说得很痛快，“我只知道唱到这句，酒就多。”他压低了声音，“没人给钱的时候我还改过词，唱‘王去打鱼’，照样有人笑。可这半年，点这首歌的人越来越多了。”"
+        },
+        {
+          "id": "cheer",
+          "label": "让他说点高兴的",
+          "shown_when": {
+            "not": {
+              "fact": "loko_told_joke"
+            }
+          },
+          "changes": [
+            {
+              "now": "loko_told_joke"
+            }
+          ],
+          "text": "“南边我见过龙。”他把琴抱紧，“八条腿，会上树。”巴托在旁边把烟从嘴上拿下来：“他见过的是条大蜥蜴，让车夫们灌了半坛酒。”洛可一点不慌：“八条腿的蜥蜴也是蜥蜴里的王。”"
+        },
+        {
+          "id": "ask_instrument",
+          "label": "问他这把琴是从哪儿来的",
+          "shown_when": {
+            "not": {
+              "knows": "loko_instrument",
+              "kind": "thing"
+            }
+          },
+          "changes": [
+            {
+              "learn": "loko_instrument",
+              "kind": "thing"
+            }
+          ],
+          "text": "“捡的。”他把琴翻过来给你看背面，那儿用刀刻了两个字，磨得快平了。“原来有个人在这儿唱。唱到后来嗓子不行了，把琴塞给我，说‘你嗓子好’。”他耸肩，“第二天他走了，琴留下。”"
+        },
+        {
+          "id": "ask_kneel_song_again",
+          "label": "跟他说：歌里在水边蹲了很久的那个人",
+          "shown_when": {
+            "and": [
+              {
+                "fact": "heard_kneel_song"
+              },
+              {
+                "not": {
+                  "fact": "loko_said_kneeler"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "now": "loko_said_kneeler"
+            }
+          ],
+          "text": "“跪着的那个？”他把手按在弦上，不让它响，“歌里唱的不是跪。唱的是有人在水边蹲了很久，起来的时候腿麻了。”他想了想，“传下来的时候唱歪了。这种事常有——唱的人多了，唱的就变成好听的。”"
+        },
+        {
+          "id": "ask_loko_what_he_admits",
+          "label": "追问他知不知道歌里到底唱的是谁",
+          "shown_when": {
+            "and": [
+              {
+                "fact": "loko_admits"
+              },
+              {
+                "not": {
+                  "fact": "loko_said_whos"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "now": "loko_said_whos"
+            }
+          ],
+          "text": "“不知道。”他说得很干脆，说完自己愣了一下，然后笑了，“你听出来了？我唱了这么些年，一直以为我知道。”他拨了一下弦，“现在你问，我一句都说不上来。歌是别人的，我不过记得调子。”"
+        },
+        {
+          "id": "ask_about_the_beast",
+          "label": "跟他说：南边泥里有东西，你在那儿见过什么",
+          "shown_when": {
+            "and": [
+              {
+                "or": [
+                  {
+                    "fact": "south_beast_dead"
+                  },
+                  {
+                    "fact": "south_beast_fed"
+                  },
+                  {
+                    "fact": "south_beast_told"
+                  },
+                  {
+                    "fact": "south_beast_lost"
+                  }
+                ]
+              },
+              {
+                "not": {
+                  "fact": "loko_said_about_the_beast"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "now": "loko_said_about_the_beast"
+            }
+          ],
+          "text": "他把手从弦上拿开。“八条腿。”他先这么说，然后停了停，“……四条？那也不对。”他低下头想了想，“那天我喝多了。看见的和记住的，未必是一只。”他把琴往怀里抱了抱，“你们南边要是真见了，别拿我的话当数。”"
+        }
+      ]
+    }
+  ],
+  "rules": [
+    {
+      "id": "loko_asks_about_the_king",
+      "who": "char:loko",
+      "block": "char:loko",
+      "when": {
+        "tick": true
+      },
+      "if": [
+        {
+          "present": "char:loko"
+        },
+        {
+          "or": [
+            {
+              "knows": "upstream_order",
+              "kind": "thing"
+            },
+            {
+              "knows": "kings_sleep_suspected",
+              "kind": "thing"
+            }
+          ]
+        },
+        {
+          "not": {
+            "fact": "loko_asked_king"
+          }
+        }
+      ],
+      "then": [
+        {
+          "say": "{ask: at(char:king, ?)}",
+          "to": "player",
+          "text": "他忽然凑近，琴也不弹了。“你们是不是都觉得这事跟国王有关？”他往后看了一眼车队，“我唱它的时候，谁都不笑。以前总有人笑。”",
+          "changes": [
+            {
+              "now": "loko_asked_king"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "loko_cannot_sing_when_the_rain_stops",
+      "who": "char:loko",
+      "block": "char:loko",
+      "when": {
+        "tick": true
+      },
+      "if": [
+        {
+          "present": "char:loko"
+        },
+        {
+          "fact": "rain_stopped"
+        },
+        {
+          "not": {
+            "fact": "loko_noted_rain"
+          }
+        }
+      ],
+      "then": [
+        {
+          "say": "{tell: at(item:sky, loc:road_north)}",
+          "to": "player",
+          "text": "“雨停了。”他把琴横在膝上，手指没动，“我那首歌，唱不出来了。你听着——我想不起下一句是什么。”",
+          "changes": [
+            {
+              "now": "loko_noted_rain"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "blocks": [
+    {
+      "id": "char:loko",
+      "kind": "character",
+      "owner": "a2",
+      "title": "弹唱的洛可：王跪湖边，雨落三更"
+    }
+  ],
+  "events": [
+    {
+      "id": "loko_plays_after_everyone_sleeps",
+      "character": "char:loko",
+      "at": 33,
+      "block": "char:loko",
+      "if": {
+        "not": {
+          "fact": "loko_night_song"
+        }
+      },
+      "text": "车阵那边还有人没睡。琴声一下一下，调不准，可听得出来还是那首歌。唱到一半停了，再没有下文。",
+      "text_at": "loc:road_north",
+      "then": [
+        {
+          "now": "loko_night_song"
+        }
+      ]
+    }
+  ]
+}

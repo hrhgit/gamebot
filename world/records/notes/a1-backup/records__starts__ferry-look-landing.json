@@ -1,0 +1,22 @@
+{
+  "id": "ferry-look-landing",
+  "author": "a1",
+  "name": "开局站到栈桥上，看一眼脚下这片木头",
+  "why": "证明 menu:liudu_ferry 那三项里最基础的两项能走通：看看这座栈桥、看对岸。这两项从没有起点走过——而它们是玩家在柳渡第一眼能看到的东西本身。开局在 loc:liudu_gate，所以第一步是 go:loc:liudu_ferry（这一步必要，不是多余的）。",
+  "seed": 1,
+  "expect": "位置 loc:liudu_ferry；正文里有那座栈桥和对岸的样子。",
+  "actions": [
+    {
+      "choice": "go:loc:liudu_ferry"
+    },
+    {
+      "choice": "open:loc:liudu_ferry"
+    },
+    {
+      "choice": "look_landing"
+    },
+    {
+      "choice": "look_far_bank"
+    }
+  ]
+}

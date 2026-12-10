@@ -1,0 +1,1085 @@
+{
+  "owner": "a5",
+  "menus": [
+    {
+      "id": "menu:ge_liu",
+      "block": "char:ge_liu",
+      "options": [
+        {
+          "id": "look_board",
+          "label": "看他膝上那块木板",
+          "shown_when": {
+            "and": [
+              {
+                "not": {
+                  "knows": "board_seen",
+                  "kind": "thing"
+                }
+              },
+              {
+                "not": {
+                  "fact": "ge_liu_left"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "learn": "board_seen",
+              "kind": "thing"
+            }
+          ],
+          "text": "木板是两片夹着的，中间那张纸被雨汽泡得起了毛边。纸上一行一行写着车号和件数，字是别人的；他手指压在最下面那一行，压得很稳，像怕它跑。"
+        },
+        {
+          "id": "look_ge_liu",
+          "label": "打量他",
+          "shown_when": {
+            "not": {
+              "knows": "appearance:char:ge_liu",
+              "kind": "thing"
+            }
+          },
+          "changes": [
+            {
+              "learn": "appearance:char:ge_liu",
+              "kind": "thing"
+            }
+          ],
+          "text": "六十上下，一条腿伸得直，另一条弯着。手上全是老茧，指甲剪得很短。膝上那块木板夹着一张纸，纸上写满了字；他拿手指一行一行压着，像在数。"
+        },
+        {
+          "id": "ask_regent_paper",
+          "label": "问他门洞上那张纸",
+          "shown_when": {
+            "and": [
+              {
+                "fact": "regent_sealed"
+              },
+              {
+                "not": {
+                  "fact": "ge_liu_left"
+                }
+              },
+              {
+                "not": {
+                  "knows": "ge_regent_told",
+                  "kind": "thing"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "learn": "ge_regent_told",
+              "kind": "thing"
+            }
+          ],
+          "text": "「新印没下来，先贴一张纸。」他把木板往下压了压，「上头说，往后往外送的东西，要凭新印过数。纸上有字，没有印。」他往门洞那边看了一眼，「没有印的纸，贴三天就得掉。掉了，我照旧数车。」"
+        },
+        {
+          "id": "ask_after_quiet",
+          "label": "问他今晚还递不递",
+          "shown_when": {
+            "and": [
+              {
+                "fact": "north_quiet"
+              },
+              {
+                "not": {
+                  "fact": "north_moved"
+                }
+              },
+              {
+                "not": {
+                  "knows": "ge_quiet_told",
+                  "kind": "thing"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "learn": "ge_quiet_told",
+              "kind": "thing"
+            }
+          ],
+          "text": "「今晚不递了。」他看着坡那边，「他们自己会走。走了也好——墙根再冷，也比被绳子带走强。」他把木板夹好，手指在纸上压了一下，没有数。"
+        },
+        {
+          "id": "ask_after_dismissed",
+          "label": "问他还在不在这儿看门",
+          "shown_when": {
+            "and": [
+              {
+                "fact": "ge_liu_dismissed"
+              },
+              {
+                "not": {
+                  "knows": "ge_after_dismissed",
+                  "kind": "thing"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "learn": "ge_after_dismissed",
+              "kind": "thing"
+            },
+            {
+              "now": "ge_liu_left"
+            }
+          ],
+          "text": "他把木板放在长凳上，纸从板子底下滑出来，他用手背按了按。「不看了。」他说，「他们说我数错了车。」他站起来，那条腿还是直着撑地，站了一会儿才站稳。「我数了三十年。」他说，「数错的是我。」他往坡上走，走了几步，回来把长凳上的木板拿走了。"
+        },
+        {
+          "id": "ask_after_sealed",
+          "label": "问他石头封了以后",
+          "shown_when": {
+            "and": [
+              {
+                "fact": "north_sealed"
+              },
+              {
+                "not": {
+                  "knows": "ge_sealed_told",
+                  "kind": "thing"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "learn": "ge_sealed_told",
+              "kind": "thing"
+            }
+          ],
+          "text": "「封了。」他看着墙根那边，「一袋灰浆，天没亮就填上了。」他把手在膝盖上搓了搓，「往后得想别的法子。这四个人的盐，我总不能让他们没。」"
+        },
+        {
+          "id": "ask_after_moved",
+          "label": "问他墙根那些人",
+          "shown_when": {
+            "and": [
+              {
+                "fact": "north_moved"
+              },
+              {
+                "not": {
+                  "knows": "ge_moved_told",
+                  "kind": "thing"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "learn": "ge_moved_told",
+              "kind": "thing"
+            }
+          ],
+          "text": "「走了。」他说，「坡上那辆车是他们雇的，车钱我出的。」他把木板翻了个面，「东西我留着也没用。下回是别人从这儿出去。」"
+        },
+        {
+          "id": "ask_gate",
+          "label": "问这条门",
+          "shown_when": {
+            "and": [
+              {
+                "knows": "appearance:char:ge_liu",
+                "kind": "thing"
+              },
+              {
+                "not": {
+                  "knows": "gate_told",
+                  "kind": "thing"
+                }
+              },
+              {
+                "not": {
+                  "fact": "ge_liu_dismissed"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "learn": "gate_told",
+              "kind": "thing"
+            }
+          ],
+          "text": "「北门。」他说，「往外送货的。粮、猪、车，都从这儿出。进城的人走西门，出城的东西走这儿。」他拿手指在纸上点了一下，「我只数车。」"
+        },
+        {
+          "id": "ask_paper",
+          "label": "问他膝上那张纸",
+          "shown_when": {
+            "and": [
+              {
+                "knows": "gate_told",
+                "kind": "thing"
+              },
+              {
+                "not": {
+                  "knows": "paper_told",
+                  "kind": "thing"
+                }
+              },
+              {
+                "not": {
+                  "fact": "ge_liu_dismissed"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "learn": "paper_told",
+              "kind": "thing"
+            }
+          ],
+          "text": "「货单。」他把木板翻过来给你看，纸上写的是一车一车的东西，「我不认字。他们写好给我，我照着数车。」他把纸按回去，「数错一车，我赔。」"
+        },
+        {
+          "id": "ask_leg",
+          "label": "问他那条腿",
+          "shown_when": {
+            "and": [
+              {
+                "knows": "paper_told",
+                "kind": "thing"
+              },
+              {
+                "not": {
+                  "knows": "leg_told",
+                  "kind": "thing"
+                }
+              },
+              {
+                "not": {
+                  "fact": "ge_liu_dismissed"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "learn": "leg_told",
+              "kind": "thing"
+            }
+          ],
+          "text": "「腿。」他拍了拍膝盖，「站久了不行。坐这儿也能看门——谁出去、谁进来，我看得见。」他往门洞那边看了一眼，「坐着看，比站着看得清。」"
+        },
+        {
+          "id": "ask_stone",
+          "label": "问他门底下那块石头",
+          "shown_when": {
+            "and": [
+              {
+                "knows": "stone_seen",
+                "kind": "thing"
+              },
+              {
+                "not": {
+                  "knows": "stone_told",
+                  "kind": "thing"
+                }
+              },
+              {
+                "not": {
+                  "fact": "ge_liu_dismissed"
+                }
+              },
+              {
+                "not": {
+                  "or": [
+                    {
+                      "fact": "north_sealed"
+                    },
+                    {
+                      "fact": "north_stone_shut"
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "learn": "stone_told",
+              "kind": "thing"
+            }
+          ],
+          "text": "「那块石头？」他把木板往下压了压，「松的。下雨天底下渗水，不挪开，水就积在门洞里。」他说得很顺，像说过很多遍。"
+        },
+        {
+          "id": "ask_wall",
+          "label": "问他墙根那边住的是谁",
+          "shown_when": {
+            "and": [
+              {
+                "knows": "stone_told",
+                "kind": "thing"
+              },
+              {
+                "not": {
+                  "knows": "north_food_told",
+                  "kind": "thing"
+                }
+              },
+              {
+                "not": {
+                  "fact": "ge_liu_dismissed"
+                }
+              },
+              {
+                "not": {
+                  "or": [
+                    {
+                      "fact": "north_moved"
+                    },
+                    {
+                      "fact": "north_cleared"
+                    }
+                  ]
+                }
+              },
+              {
+                "not": {
+                  "or": [
+                    {
+                      "fact": "north_sealed"
+                    },
+                    {
+                      "fact": "north_stone_shut"
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "learn": "north_food_told",
+              "kind": "thing"
+            }
+          ],
+          "text": "他往门缝那边看了一眼，没马上答。「墙根底下住着几个人。」他说，「城里不让他们住了，赶出去的。」他顿了顿，「我十天递一回。四斤粗盐，两把米——米是我自己的。」"
+        },
+        {
+          "id": "ask_bundle",
+          "label": "问他门边那个布包",
+          "shown_when": {
+            "and": [
+              {
+                "knows": "north_food_told",
+                "kind": "thing"
+              },
+              {
+                "not": {
+                  "knows": "bundle_told",
+                  "kind": "thing"
+                }
+              },
+              {
+                "not": {
+                  "fact": "ge_liu_dismissed"
+                }
+              },
+              {
+                "not": {
+                  "or": [
+                    {
+                      "fact": "north_moved"
+                    },
+                    {
+                      "fact": "north_cleared"
+                    }
+                  ]
+                }
+              },
+              {
+                "not": {
+                  "fact": "north_quiet"
+                }
+              },
+              {
+                "not": {
+                  "or": [
+                    {
+                      "fact": "north_sealed"
+                    },
+                    {
+                      "fact": "north_stone_shut"
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "learn": "bundle_told",
+              "kind": "thing"
+            }
+          ],
+          "text": "「今天的。」他把布包往凳脚边挪了挪，「等天黑，从石头底下递出去。门洞这边有人看，白天递不了。」"
+        },
+        {
+          "id": "offer_path",
+          "label": "跟他说：我想帮一趟",
+          "shown_when": {
+            "and": [
+              {
+                "knows": "north_food_told",
+                "kind": "thing"
+              },
+              {
+                "not": {
+                  "knows": "north_path_known",
+                  "kind": "thing"
+                }
+              },
+              {
+                "not": {
+                  "fact": "ge_liu_dismissed"
+                }
+              },
+              {
+                "not": {
+                  "or": [
+                    {
+                      "fact": "north_moved"
+                    },
+                    {
+                      "fact": "north_cleared"
+                    }
+                  ]
+                }
+              },
+              {
+                "not": {
+                  "or": [
+                    {
+                      "fact": "north_sealed"
+                    },
+                    {
+                      "fact": "north_stone_shut"
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "learn": "north_path_known",
+              "kind": "thing"
+            }
+          ],
+          "text": "「你要真想帮，」他看了你一会儿，「别从门洞里递。门洞有人看。」他往坡上抬了抬下巴，「从坡上绕过去，墙根在西边，走得到。你走一趟，替我看看他们还在不在。」"
+        },
+        {
+          "id": "give_coins",
+          "label": "把两枚铜板塞给他",
+          "shown_when": {
+            "and": [
+              [
+                {
+                  "knows": "north_food_told",
+                  "kind": "thing"
+                },
+                {
+                  "not": {
+                    "fact": "north_funded"
+                  }
+                },
+                {
+                  "compare": "coins",
+                  "of": "player",
+                  "op": ">=",
+                  "to": 2
+                },
+                {
+                  "not": {
+                    "fact": "ge_liu_dismissed"
+                  }
+                }
+              ],
+              {
+                "not": {
+                  "or": [
+                    {
+                      "fact": "north_moved"
+                    },
+                    {
+                      "fact": "north_cleared"
+                    }
+                  ]
+                }
+              },
+              {
+                "not": {
+                  "fact": "north_quiet"
+                }
+              },
+              {
+                "not": {
+                  "or": [
+                    {
+                      "fact": "north_sealed"
+                    },
+                    {
+                      "fact": "north_stone_shut"
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "add": "coins",
+              "of": "player",
+              "by": -2
+            },
+            {
+              "now": "north_funded"
+            },
+            {
+              "learn": "north_funded_told",
+              "kind": "thing"
+            }
+          ],
+          "text": "他先是不肯，手在木板上按了半天。「两枚。」他说，「够再递两回。」你把铜板塞进他袖子，他没道谢，只把木板夹好，把布包往凳脚里又推了推。",
+          "block": "branch:north_delivery"
+        },
+        {
+          "id": "ask_cage_man",
+          "label": "问他前两天从这儿出去的那个人",
+          "shown_when": {
+            "and": [
+              {
+                "knows": "north_road_told",
+                "kind": "thing"
+              },
+              {
+                "not": {
+                  "knows": "cage_told",
+                  "kind": "thing"
+                }
+              },
+              {
+                "not": {
+                  "fact": "ge_liu_dismissed"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "learn": "cage_told",
+              "kind": "thing"
+            }
+          ],
+          "text": "「穿好料子的那个？」他把手指停在纸上，「独轮车，油布盖着，底下的东西在动。他每回都从这道门出，说是一车药材，不肯掀油布。」他把手放下来，「我这双眼睛不认字，可认得出谁在抖。」"
+        },
+        {
+          "id": "ask_after_funded",
+          "label": "问他下回什么时候递",
+          "shown_when": {
+            "and": [
+              {
+                "fact": "north_funded"
+              },
+              {
+                "not": {
+                  "knows": "ge_after_funded",
+                  "kind": "thing"
+                }
+              },
+              {
+                "not": {
+                  "or": [
+                    {
+                      "fact": "north_moved"
+                    },
+                    {
+                      "fact": "north_cleared"
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "learn": "ge_after_funded",
+              "kind": "thing"
+            }
+          ],
+          "text": "「后天。」他把木板翻了个面，「钱的事你别跟人说。城里现在缺的是盐，不缺话。」"
+        }
+      ]
+    },
+    {
+      "id": "menu:a_shao",
+      "block": "char:a_shao",
+      "options": [
+        {
+          "id": "look_shao",
+          "label": "打量她",
+          "shown_when": {
+            "not": {
+              "knows": "appearance:char:a_shao",
+              "kind": "thing"
+            }
+          },
+          "changes": [
+            {
+              "learn": "appearance:char:a_shao",
+              "kind": "thing"
+            }
+          ],
+          "text": "四十上下，瘦，袖口挽着，手腕上有一道旧疤。她手里那块布是从一件旧褂子上撕下来的。她先看你的手，再看你的脸。"
+        },
+        {
+          "id": "ask_regent_rent",
+          "label": "问她墙根底下那张租条",
+          "shown_when": {
+            "and": [
+              {
+                "fact": "regent_sealed"
+              },
+              {
+                "not": {
+                  "or": [
+                    {
+                      "fact": "north_cleared"
+                    },
+                    {
+                      "fact": "north_moved"
+                    }
+                  ]
+                }
+              },
+              {
+                "not": {
+                  "knows": "shao_regent_told",
+                  "kind": "thing"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "learn": "shao_regent_told",
+              "kind": "thing"
+            }
+          ],
+          "text": "「新来的人写的。」她把一张纸从席子底下抽出来给你看，上头写着城外这片地归他们管，要交租，「没人来收，也没人认。」她把纸卷了卷，塞回席子底下，「北边那个空营，听说也归他们了。」"
+        },
+        {
+          "id": "ask_after_sealed",
+          "label": "问她石头封了以后",
+          "shown_when": {
+            "and": [
+              {
+                "fact": "north_sealed"
+              },
+              {
+                "not": {
+                  "knows": "shao_sealed_told",
+                  "kind": "thing"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "learn": "shao_sealed_told",
+              "kind": "thing"
+            }
+          ],
+          "text": "「他昨晚上来了一趟。」她说，「隔着一道墙，只说了三个字：石头封了。」她把手里那块布放下，「盐还剩一点。盐吃完，我们就往北走，走到走不动为止。」"
+        },
+        {
+          "id": "ask_who",
+          "label": "问她们是谁",
+          "shown_when": {
+            "and": [
+              {
+                "knows": "appearance:char:a_shao",
+                "kind": "thing"
+              },
+              {
+                "not": {
+                  "knows": "shao_who",
+                  "kind": "thing"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "learn": "shao_who",
+              "kind": "thing"
+            }
+          ],
+          "text": "「我们几个。」她说，「冬天城里不让住了，说这病过人。我们就在墙根底下搭了棚。」她往棚里抬了抬下巴，「里头三个，一个是我男人。」"
+        },
+        {
+          "id": "ask_food",
+          "label": "问她们吃什么",
+          "shown_when": {
+            "and": [
+              {
+                "knows": "shao_who",
+                "kind": "thing"
+              },
+              {
+                "not": {
+                  "knows": "shao_food",
+                  "kind": "thing"
+                }
+              },
+              {
+                "not": {
+                  "fact": "north_moved"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "learn": "shao_food",
+              "kind": "thing"
+            }
+          ],
+          "text": "「十天一回。」她说，「从门缝底下递过来。四斤粗盐，两把米——米是多出来的，他从不提。」她把撕好的布条叠起来，「盐省着用，一天捏一撮。」"
+        },
+        {
+          "id": "ask_write",
+          "label": "问那四斤是谁记的账",
+          "shown_when": {
+            "and": [
+              {
+                "knows": "shao_food",
+                "kind": "thing"
+              },
+              {
+                "not": {
+                  "knows": "ledger_written",
+                  "kind": "thing"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "learn": "ledger_written",
+              "kind": "thing"
+            },
+            {
+              "now": "north_gate_delivery"
+            }
+          ],
+          "text": "「那行字是我写的。」她把布条压在膝上，「他不识字。我托人把四斤记到南仓那本账上，记成钱四的赊账——钱四知道，可他装不知道。」她看着你，「你翻过那本账？」"
+        },
+        {
+          "id": "ask_qian_si",
+          "label": "问她钱四那边怎么办",
+          "shown_when": {
+            "and": [
+              {
+                "fact": "north_gate_delivery"
+              },
+              {
+                "not": {
+                  "knows": "qian_si_told",
+                  "kind": "thing"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "learn": "qian_si_told",
+              "kind": "thing"
+            }
+          ],
+          "text": "「他知道。」她说，「他记账记到半斤。四斤写成损耗，损耗是不用还的。」她把布条在膝上抹平，「他每回见我都装看不见。装看不见，也是一种帮。」"
+        },
+        {
+          "id": "ask_stone_moved",
+          "label": "问她石头是不是被人动过",
+          "shown_when": {
+            "and": [
+              {
+                "knows": "ledger_written",
+                "kind": "thing"
+              },
+              {
+                "not": {
+                  "knows": "stone_moved",
+                  "kind": "thing"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "learn": "stone_moved",
+              "kind": "thing"
+            }
+          ],
+          "text": "「前两天有人动过。」她说，「不是他。他挪石头有准头，动完会把泥抹平。」她把手里的布条放下，「所以我说，你们城里来的人，最好别再来了。」"
+        },
+        {
+          "id": "swear_quiet",
+          "label": "跟她说：这件事我不会说出去",
+          "shown_when": {
+            "and": [
+              {
+                "knows": "stone_moved",
+                "kind": "thing"
+              },
+              {
+                "not": {
+                  "fact": "north_quiet"
+                }
+              },
+              {
+                "not": {
+                  "fact": "north_funded"
+                }
+              },
+              {
+                "not": {
+                  "or": [
+                    {
+                      "fact": "north_sealed"
+                    },
+                    {
+                      "fact": "north_stone_shut"
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "now": "north_quiet"
+            },
+            {
+              "learn": "north_promise",
+              "kind": "thing"
+            }
+          ],
+          "text": "她看了你很久，然后点了一下头。「那我们今晚就走。」她说，「搬去北边那个空营，离大路远。」她把最后一条布条叠好，塞进怀里，「你要是说了，我们来不及。」",
+          "block": "branch:north_delivery"
+        },
+        {
+          "id": "give_food",
+          "label": "把两枚铜板塞给她",
+          "shown_when": {
+            "and": [
+              {
+                "knows": "shao_who",
+                "kind": "thing"
+              },
+              {
+                "not": {
+                  "fact": "north_funded"
+                }
+              },
+              {
+                "compare": "coins",
+                "of": "player",
+                "op": ">=",
+                "to": 2
+              },
+              {
+                "not": {
+                  "fact": "north_quiet"
+                }
+              },
+              {
+                "not": {
+                  "or": [
+                    {
+                      "fact": "north_sealed"
+                    },
+                    {
+                      "fact": "north_stone_shut"
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "add": "coins",
+              "of": "player",
+              "by": -2
+            },
+            {
+              "now": "north_funded"
+            },
+            {
+              "learn": "shao_funded_told",
+              "kind": "thing"
+            }
+          ],
+          "text": "她把铜板一枚一枚接过去，在手心里数了一遍，又数一遍。「够买一袋粗盐。」她说，「够我们走到北边那个营，路上不饿。」她把铜板收进贴身的地方，没有道谢。",
+          "block": "branch:north_delivery"
+        },
+        {
+          "id": "ask_camp_how",
+          "label": "问她们在这儿住得下吗",
+          "shown_when": {
+            "and": [
+              {
+                "fact": "north_moved"
+              },
+              {
+                "not": {
+                  "knows": "camp_how_told",
+                  "kind": "thing"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "learn": "camp_how_told",
+              "kind": "thing"
+            }
+          ],
+          "text": "「住得下。」她往粮囤那边抬了抬下巴，「囤里比棚子干，顶上不漏。就是风大，夜里要拿席子挡。」她把一块旧席子从肩上放下来，「这口井是我们挖开的——井绳也是新的。」"
+        },
+        {
+          "id": "ask_camp_plan",
+          "label": "问她们往后怎么过",
+          "shown_when": {
+            "and": [
+              {
+                "fact": "north_moved"
+              },
+              {
+                "not": {
+                  "knows": "camp_plan_told",
+                  "kind": "thing"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "learn": "camp_plan_told",
+              "kind": "thing"
+            }
+          ],
+          "text": "「营墙外头那片地，土不薄，就是没人种。」她看着墙外，「春天翻一遍，能长东西。盐省着用，米没有了就种。」她顿了顿，「你说，城里那些人，会不会管到这儿来？」"
+        },
+        {
+          "id": "ask_camp_quiet",
+          "label": "跟她说：这儿不会有人来",
+          "shown_when": {
+            "and": [
+              {
+                "fact": "north_moved"
+              },
+              {
+                "not": {
+                  "knows": "camp_quiet_told",
+                  "kind": "thing"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "learn": "camp_quiet_told",
+              "kind": "thing"
+            }
+          ],
+          "text": "她看了你一会儿，点点头，没有说谢。「北边这条路，」她说，「你要是走过，别跟人说看见过我们。」她把手在席子上抹了抹，「看见了，就当没看见。」"
+        },
+        {
+          "id": "ask_food_moved",
+          "label": "问她们现在吃什么",
+          "shown_when": {
+            "and": [
+              {
+                "fact": "north_moved"
+              },
+              {
+                "not": {
+                  "knows": "camp_food_told",
+                  "kind": "thing"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "learn": "camp_food_told",
+              "kind": "thing"
+            }
+          ],
+          "text": "「墙根那一阵，是他给我们送。」她把锅盖掀开又盖上，「现在没了。井是我们自己挖的，营墙外头撒了一垄菜籽，还没出。」她指了指囤口，「存下的那点盐，省着。」"
+        }
+      ]
+    }
+  ],
+  "blocks": [
+    {
+      "id": "char:ge_liu",
+      "kind": "character",
+      "owner": "a5",
+      "title": "看门的葛六：四斤粗盐和两把米"
+    },
+    {
+      "id": "char:a_shao",
+      "kind": "character",
+      "owner": "a5",
+      "title": "墙根下的阿筲：城里不让他们住的人"
+    },
+    {
+      "id": "branch:north_delivery",
+      "kind": "branch",
+      "owner": "a5",
+      "title": "北门的四斤：一笔挂在账上一年的赊盐",
+      "closures": [
+        {
+          "id": "north_quiet",
+          "fact": "north_quiet"
+        },
+        {
+          "id": "north_funded",
+          "fact": "north_funded"
+        },
+        {
+          "id": "north_reported",
+          "fact": "north_reported"
+        },
+        {
+          "id": "north_sealed",
+          "fact": "north_sealed"
+        },
+        {
+          "id": "north_moved",
+          "fact": "north_moved"
+        },
+        {
+          "id": "north_cleared",
+          "fact": "north_cleared"
+        }
+      ]
+    }
+  ]
+}

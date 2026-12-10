@@ -1,0 +1,52 @@
+{
+ "name": "驿亭：什么也没帮，直接让他走",
+ "why": "收场型：进亭子只跟他问了几句，脚没包、册子没抢、鞋也没有——然后让他趁天没黑走。他写下 courier_left 并往石桥那头走了，亭子空了。这条起点证的是「最省的一条走法也能让他离开」——它不经过包脚、不经过册子、不经过孩子。",
+ "author": "a8",
+ "seed": 11,
+ "expect": "玩家没有帮他做任何事，只是让他走；他往石桥那头走了，册子上多一行他写的字。",
+ "actions": [
+  {
+   "choice": "go:loc:liudu_shallow"
+  },
+  {
+   "choice": "open:loc:liudu_shallow"
+  },
+  {
+   "choice": "sound_the_ford"
+  },
+  {
+   "choice": "wade",
+   "outcome": "success"
+  },
+  {
+   "choice": "go:loc:road_north"
+  },
+  {
+   "choice": "go:loc:caravan_camp"
+  },
+  {
+   "choice": "go:loc:stone_bridge"
+  },
+  {
+   "choice": "go:loc:post_halt"
+  },
+  {
+   "choice": "open:loc:post_halt"
+  },
+  {
+   "choice": "look_halt"
+  },
+  {
+   "choice": "back"
+  },
+  {
+   "choice": "open:char:courier"
+  },
+  {
+   "choice": "ask_where"
+  },
+  {
+   "choice": "send_on"
+  }
+ ]
+}

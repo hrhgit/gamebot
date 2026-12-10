@@ -1,0 +1,101 @@
+{
+  "seed": 1,
+  "actions": [
+    {
+      "choice": "go:loc:liudu_shallow"
+    },
+    {
+      "choice": "open:loc:liudu_shallow"
+    },
+    {
+      "choice": "sound_the_ford"
+    },
+    {
+      "choice": "wade",
+      "outcome": "success"
+    },
+    {
+      "choice": "go:loc:road_north"
+    },
+    {
+      "choice": "go:loc:caravan_camp"
+    },
+    {
+      "choice": "go:loc:stone_bridge"
+    },
+    {
+      "choice": "go:loc:post_halt"
+    },
+    {
+      "choice": "open:char:courier"
+    },
+    {
+      "choice": "look_courier"
+    },
+    {
+      "choice": "give_coins"
+    },
+    {
+      "choice": "ask_horse"
+    },
+    {
+      "choice": "ask_bundle"
+    },
+    {
+      "choice": "take_bundle",
+      "outcome": "success"
+    },
+    {
+      "choice": "go:loc:silver_gate"
+    },
+    {
+      "choice": "go:loc:castle_gate"
+    },
+    {
+      "choice": "open:char:doorman"
+    },
+    {
+      "choice": "doorman_takes_letter"
+    },
+    {
+      "choice": "back"
+    },
+    {
+      "choice": "go:loc:silver_gate"
+    },
+    {
+      "choice": "go:loc:post_halt"
+    },
+    {
+      "choice": "go:loc:silver_gate"
+    },
+    {
+      "choice": "go:loc:castle_gate"
+    },
+    {
+      "choice": "open:char:doorman"
+    },
+    {
+      "choice": "ask_doorman_why_refused"
+    },
+    {
+      "choice": "back"
+    },
+    {
+      "choice": "go:loc:silver_gate"
+    },
+    {
+      "choice": "go:loc:post_halt"
+    },
+    {
+      "choice": "open:item:relay_book"
+    },
+    {
+      "choice": "back"
+    }
+  ],
+  "author": "a8",
+  "name": "问过门房为什么退回，再回驿亭",
+  "why": "回声型：证的是「没人替他担着」那句话之后那一屏在不在：从门房那边回来、退回外屏以后，簿子上那一版读法还在。**不到收场。**",
+  "expect": "doorman_refused_because 成立；回驿亭开簿，菜单里有「把门房那句『没人替他担着』对着簿子想一想」。"
+}

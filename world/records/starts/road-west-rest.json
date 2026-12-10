@@ -1,0 +1,67 @@
+{
+  "id": "road-west-rest",
+  "author": "a1",
+  "name": "在官道上站一会儿，往西看一眼那片荒坡",
+  "why": "证明 menu:road_north 里两项不需要任何前提的事能走通：往西看一眼那片荒坡（坡上有被人翻过的一块土，而玩家没往那边走）、在路边站一会儿听雨。这两项从没有起点走过。本起点用 a23-ledger-under 的前 15 步到 east_landing 再上官道（完整动作写齐）。",
+  "seed": 1,
+  "expect": "位置 loc:road_north；正文里有「坡上有一片地比别处平」「是被人翻过的」「你站在这儿看了会儿，没往那边走」「雨打在车辙里的水面上」。",
+  "actions": [
+    {
+      "choice": "go:loc:liudu_ferry"
+    },
+    {
+      "choice": "open:char:grimm"
+    },
+    {
+      "choice": "coin"
+    },
+    {
+      "choice": "talk"
+    },
+    {
+      "choice": "ask_price"
+    },
+    {
+      "choice": "back"
+    },
+    {
+      "choice": "back"
+    },
+    {
+      "choice": "go:loc:liudu_forge"
+    },
+    {
+      "choice": "open:char:alma"
+    },
+    {
+      "choice": "pull_bellows"
+    },
+    {
+      "choice": "back"
+    },
+    {
+      "choice": "go:loc:liudu_ferry"
+    },
+    {
+      "choice": "open:char:grimm"
+    },
+    {
+      "choice": "hoop"
+    },
+    {
+      "choice": "cross"
+    },
+    {
+      "choice": "go:loc:road_north"
+    },
+    {
+      "choice": "open:loc:road_north"
+    },
+    {
+      "choice": "look_west"
+    },
+    {
+      "choice": "rest_here"
+    }
+  ]
+}

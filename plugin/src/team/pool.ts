@@ -1,12 +1,25 @@
+/*
+ * Validate model routes, track availability, and keep each member on a stable channel.
+ */
+import { classifyModelFailure, type ModelFailureKind } from './model_failure.ts'
+
 export interface ModelRoute { provider: string; model: string }
 export interface PoolModel extends ModelRoute { effort?: string; enabled?: boolean }
 export interface ModelView extends PoolModel {
-  status: 'available' | 'disabled' | 'missing' | 'resting' | 'blocked'
+  status: 'available' | 'disabled' | 'missing' | 'resting' | 'blocked' | 'recovering'
   restUntil: string | null
 }
 
 export const modelKey = ({ provider, model }: ModelRoute): string => JSON.stringify([provider, model])
 export const modelLabel = ({ provider, model }: ModelRoute): string => `${provider}/${model}`
+
+function channelKey({ provider, model }: ModelRoute): string {
+  if (provider === 'magpie' || provider.startsWith('magpie-')) {
+    const slash = model.indexOf('/')
+    if (slash > 0) return JSON.stringify(['magpie', model.slice(0, slash)])
+  }
+  return JSON.stringify([provider])
+}
 
 const object = (value: unknown): value is Record<string, unknown> => typeof value === 'object' && value !== null && !Array.isArray(value)
 const nonempty = (value: unknown): value is string => typeof value === 'string' && value.trim() !== ''
@@ -31,24 +44,49 @@ export function parsePool(value: unknown): PoolModel[] {
   })
 }
 
-/**
- * The pool is a priority list: every member uses the first available model in pool order. A member leaves that model only
- * while it is unusable (resting, disabled, missing, blocked) and goes back to it as soon as it is available again, so a model back
- * from rest, or one added or moved to the front, takes everyone. While nothing is available, members keep their model.
- */
+/** Keep usable assignments and distribute the remaining members by channel, breaking ties in pool order. */
 export function assignModels(ids: readonly string[], previous: ReadonlyMap<string, ModelRoute>, available: readonly PoolModel[]): Map<string, ModelRoute> {
-  if (available.length > 0) return new Map(ids.map(id => [id, available[0]!] as const))
-  return new Map(ids.flatMap(id => {
-    const route = previous.get(id)
-    return route ? [[id, route] as const] : []
-  }))
+  const byRoute = new Map(available.map(route => [modelKey(route), route]))
+  const loads = new Map<string, number>()
+  const assignments = new Map<string, ModelRoute>()
+  const unassigned: string[] = []
+  const load = (route: ModelRoute) => loads.get(channelKey(route)) ?? 0
+  const assign = (id: string, route: ModelRoute) => {
+    assignments.set(id, route)
+    const channel = channelKey(route)
+    loads.set(channel, (loads.get(channel) ?? 0) + 1)
+  }
+
+  for (const id of new Set(ids)) {
+    const prior = previous.get(id)
+    const route = prior && (available.length ? byRoute.get(modelKey(prior)) : prior)
+    if (route) assign(id, route)
+    else unassigned.push(id)
+  }
+  if (!available.length) return assignments
+
+  for (const id of unassigned) {
+    const prior = previous.get(id)
+    const channel = prior && channelKey(prior)
+    const sameChannel = channel ? available.filter(route => channelKey(route) === channel) : []
+    const sameModel = available.filter(route => route.model === prior?.model)
+    const candidates = sameChannel.length ? sameChannel : sameModel.length ? sameModel : available
+    assign(id, candidates.reduce((best, route) => load(route) < load(best) ? route : best))
+  }
+  return assignments
 }
 
-/** Rest and block state is shared by members and helper calls, keyed by the exact route. */
+const FIRST_PROBE_MS = 60_000
+const MAX_PROBE_DELAY_MS = 15 * 60_000
+interface Recovery { route: PoolModel; retryAt: number; delay: number }
+
+/** Rest, refusal and recovery state are shared by members and helper calls in this pool. */
 export class ModelPool {
   entries: Array<{ route: PoolModel; found: boolean }> = []
   private readonly resting = new Map<string, number>()
   private readonly blocked = new Set<string>()
+  private readonly recovering = new Map<string, Recovery>()
+  private probing = false
   private noneAvailable = false
   private readonly restMs: number
   private readonly note: (text: string) => void
@@ -61,8 +99,14 @@ export class ModelPool {
   }
 
   isResting(route: ModelRoute): boolean { return this.restUntil(route) !== null }
-  isBlocked(route: ModelRoute): boolean { return this.blocked.has(modelKey(route)) }
-  clearBlocks(): void { this.blocked.clear() }
+  isBlocked(route: ModelRoute): boolean {
+    const key = modelKey(route)
+    return this.blocked.has(key) || this.recovering.has(key)
+  }
+  clearBlocks(): void {
+    this.blocked.clear()
+    this.recovering.clear()
+  }
 
   private restUntil(route: ModelRoute): string | null {
     const until = this.resting.get(modelKey(route))
@@ -77,10 +121,55 @@ export class ModelPool {
   }
 
   block(route: ModelRoute, reason: string): void {
-    if (this.isBlocked(route)) return
-    this.blocked.add(modelKey(route))
+    const key = modelKey(route)
+    if (this.blocked.has(key)) return
+    this.recovering.delete(key)
+    this.blocked.add(key)
     this.note(`${modelLabel(route)} was refused by its provider and is blocked: ${reason.slice(0, 200)}`)
     this.available()
+  }
+
+  recordFailure(route: PoolModel, kind: ModelFailureKind, reason: string): void {
+    if (kind === 'blocked') { this.block(route, reason); return }
+    if (kind === 'quota') { this.rest(route); return }
+    if (this.isBlocked(route)) return
+    const key = modelKey(route)
+    const configured = this.entries.find(entry => modelKey(entry.route) === key)?.route ?? route
+    if (configured.enabled === false) return
+    this.recovering.set(key, { route: configured, retryAt: this.now() + FIRST_PROBE_MS, delay: FIRST_PROBE_MS })
+    this.note(`${modelLabel(route)} is isolated after a gateway DNS failure; probing in 1 minute`)
+    this.available()
+  }
+
+  async recover(probe: (route: PoolModel) => Promise<void>, signal: AbortSignal): Promise<void> {
+    if (signal.aborted || this.probing) return
+    const now = this.now()
+    const next = [...this.recovering.entries()].filter(([, entry]) => entry.retryAt <= now)
+      .sort(([, a], [, b]) => a.retryAt - b.retryAt)[0]
+    if (!next) return
+    const [key, entry] = next
+    const { route } = entry
+    this.probing = true
+    try {
+      await probe(route)
+      if (signal.aborted || this.recovering.get(key) !== entry) return
+      this.recovering.delete(key)
+      this.resting.delete(key)
+      this.note(`${modelLabel(route)} passed its recovery probe and is available again`)
+      this.available()
+    } catch (error) {
+      if (signal.aborted || this.recovering.get(key) !== entry) return
+      const failure = classifyModelFailure(error)
+      if (failure === 'blocked') {
+        this.block(route, error instanceof Error ? error.message : String(error))
+        return
+      }
+      entry.delay = Math.min(entry.delay * 2, MAX_PROBE_DELAY_MS)
+      entry.retryAt = this.now() + (failure === 'quota' ? Math.max(entry.delay, this.restMs) : entry.delay)
+      this.note(`${modelLabel(route)} did not pass its recovery probe; next probe at ${new Date(entry.retryAt).toISOString()}`)
+    } finally {
+      this.probing = false
+    }
   }
 
   available(): PoolModel[] {
@@ -94,9 +183,11 @@ export class ModelPool {
 
   view(): ModelView[] {
     return this.entries.map(({ route, found }) => {
-      const blocked = this.isBlocked(route)
-      const restUntil = blocked ? null : this.restUntil(route)
-      return { ...route, status: route.enabled === false ? 'disabled' : !found ? 'missing' : blocked ? 'blocked' : restUntil ? 'resting' : 'available', restUntil }
+      const key = modelKey(route)
+      const blocked = this.blocked.has(key)
+      const recovery = this.recovering.get(key)
+      const restUntil = blocked ? null : recovery ? new Date(recovery.retryAt).toISOString() : this.restUntil(route)
+      return { ...route, status: route.enabled === false ? 'disabled' : !found ? 'missing' : blocked ? 'blocked' : recovery ? 'recovering' : restUntil ? 'resting' : 'available', restUntil }
     })
   }
 }

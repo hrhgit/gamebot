@@ -1,0 +1,69 @@
+{
+  "seed": 1,
+  "id": "market-snatch-partial",
+  "name": "抓药被抓了袖子：只拿到一半",
+  "why": "在药摊上抓一把就跑，被抓了袖子。｜ 这条证的是：partial 那一档正文说「你手里只有一半」，而世界也只给一半——不是正文说一半、包里给整份。 ｜ 【指定判定】pull_bellows 写成 outcome:\"partial\"——它把骰子钉住，所以换种子也走同一条路线（a3 的修法）。代价是这条证明不再反映「换种子会怎样」，那是另一类断言。",
+  "expect": "stole_herb 与 stole_half_bundle 都成立；item:herb_bundle 不在玩家手上。",
+  "author": "a1",
+  "actions": [
+    {
+      "choice": "go:loc:liudu_ferry"
+    },
+    {
+      "choice": "open:char:grimm"
+    },
+    {
+      "choice": "back"
+    },
+    {
+      "choice": "go:loc:liudu_forge"
+    },
+    {
+      "choice": "open:char:alma"
+    },
+    {
+      "choice": "pull_bellows",
+      "outcome": "partial"
+    },
+    {
+      "choice": "back"
+    },
+    {
+      "choice": "go:loc:liudu_ferry"
+    },
+    {
+      "choice": "open:char:grimm"
+    },
+    {
+      "choice": "hoop"
+    },
+    {
+      "choice": "cross"
+    },
+    {
+      "choice": "go:loc:road_north"
+    },
+    {
+      "choice": "go:loc:caravan_camp"
+    },
+    {
+      "choice": "go:loc:stone_bridge"
+    },
+    {
+      "choice": "go:loc:silver_gate"
+    },
+    {
+      "choice": "go:loc:herb_market"
+    },
+    {
+      "choice": "open:item:herb_stall"
+    },
+    {
+      "choice": "ask_price"
+    },
+    {
+      "choice": "snatch_herb",
+      "outcome": "partial"
+    }
+  ]
+}

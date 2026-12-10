@@ -1,0 +1,64 @@
+{
+  "name": "鱼梁拆开的那一段河",
+  "why": "B 类。这条证的是：点了「一根一根把桩子拔起来」并且判定成功以后，水真的放开——weir_broken 成立，玩家能看到拆开以后的这一段河。",
+  "author": "a15",
+  "seed": 1,
+  "actions": [
+    {
+      "choice": "go:loc:liudu_ferry"
+    },
+    {
+      "choice": "open:char:grimm"
+    },
+    {
+      "choice": "back"
+    },
+    {
+      "choice": "go:loc:liudu_forge"
+    },
+    {
+      "choice": "open:char:alma"
+    },
+    {
+      "choice": "pull_bellows"
+    },
+    {
+      "choice": "back"
+    },
+    {
+      "choice": "go:loc:liudu_ferry"
+    },
+    {
+      "choice": "open:char:grimm"
+    },
+    {
+      "choice": "hoop"
+    },
+    {
+      "choice": "cross"
+    },
+    {
+      "choice": "way_bank_in"
+    },
+    {
+      "choice": "way_bank_reeds_path"
+    },
+    {
+      "choice": "way_bank_path_camp"
+    },
+    {
+      "choice": "way_bank_camp_south"
+    },
+    {
+      "choice": "open:item:weir"
+    },
+    {
+      "choice": "look_weir"
+    },
+    {
+      "choice": "break_weir",
+      "outcome": "success"
+    }
+  ],
+  "expect": "weir_broken 成立，menu:weir 里有 look_weir_broken；老耿多一项 ask_weir_down。"
+}

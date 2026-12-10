@@ -1,0 +1,1583 @@
+{
+  "owner": "a24",
+  "places": [
+    {
+      "id": "loc:south_tang",
+      "name": "南塘·栏屋",
+      "area": "南塘",
+      "menu": "menu:south_tang",
+      "block": "loc:south_tang",
+      "goLabel": "走到栏屋门口",
+      "recovery": {
+        "text": "你醒在栏屋的草料堆上，身上盖着一件旧皮褂。鲁五蹲在门口，手上一根绳子：「醒了？我这栏里不睡活人，只睡牲口。你倒好，睡在草料上。」",
+        "local": true
+      }
+    },
+    {
+      "id": "loc:mud_flat",
+      "name": "南塘·烂泥滩",
+      "area": "南塘·烂泥滩",
+      "menu": "menu:mud_flat",
+      "block": "loc:mud_flat",
+      "goLabel": "往南走进那片烂泥滩"
+    }
+  ],
+  "ways": [
+    {
+      "from": "loc:south_road",
+      "to": "loc:south_tang",
+      "dir": "south",
+      "how": "walk",
+      "length": 7,
+      "label": "顺着往南那道车辙走（三天）",
+      "text": "你顺着那道往南的车辙走。头一天还看得见两条边，第二天只剩一道，第三天马蹄印也没有了，只有草被压平的印子，一道接一道，草叶上的水蹭在裤腿上。你走了三天。第三天傍晚，前头出现一道土墙，墙头上压着石头。墙里三间土屋围着一圈栏，栏门朝北。门边蹲着一个人，手上在拧一根绳子，抬头看了你一眼，没有站起来。",
+      "shown_when": {
+        "not": {
+          "fact": "rain_stopped"
+        }
+      }
+    },
+    {
+      "from": "loc:south_road",
+      "to": "loc:south_tang",
+      "dir": "south",
+      "how": "walk",
+      "length": 7,
+      "label": "顺着往南那道车辙走（三天）",
+      "shown_when": {
+        "fact": "rain_stopped"
+      },
+      "text": "你顺着那道往南的车辙走。头一天还看得见两条边，第二天只剩一道，第三天马蹄印也没有了，只有草被压平的印子。土是干的，踩上去松，一走一脚灰。你走了三天。第三天傍晚，前头出现一道土墙，墙头上压着石头。墙里三间土屋围着一圈栏，栏门朝北。门边蹲着一个人，手上在拧一根绳子，抬头看了你一眼，没有站起来。"
+    },
+    {
+      "from": "loc:south_tang",
+      "to": "loc:south_road",
+      "dir": "north",
+      "how": "walk",
+      "length": 7,
+      "label": "沿来时的草印往北，回城（三天）",
+      "text": "你沿着来时的草印往回走。走了三天。头一天还看得见压平的草，第二天就只剩草，第三天草里才重新出现车辙。天快黑的时候，前头城墙的轮廓浮出来，水门底下那一道水声也听得见了。"
+    },
+    {
+      "from": "loc:south_tang",
+      "to": "loc:mud_flat",
+      "dir": "south",
+      "how": "walk",
+      "length": 2,
+      "label": "往南，走到芦荡边",
+      "text": "你从栏屋后头往南走。草越来越密，脚底下越来越软，走一步要把脚抬一下。走了小半个时辰，草忽然矮下去：前头是一片烂泥，泥上浮着一层浅水，水边长着芦苇。车辙到这儿就散了，没有再往南的一步。"
+    },
+    {
+      "from": "loc:mud_flat",
+      "to": "loc:south_tang",
+      "dir": "north",
+      "how": "walk",
+      "length": 2,
+      "label": "从芦荡边退回栏屋",
+      "text": "你从那片烂泥边退回来，顺着草里那一条踩出来的印子往回走。栏屋的烟从土屋顶上冒出来，细细的一股，风一吹就散。"
+    }
+  ],
+  "entities": [
+    {
+      "id": "char:lu_wu",
+      "name": "鲁五",
+      "at": "loc:south_tang",
+      "menu": "menu:lu_wu",
+      "block": "char:lu_wu",
+      "openLabel": "跟栏门口那个人说话",
+      "shown_when": {
+        "not": {
+          "fact": "yard_emptied"
+        }
+      }
+    },
+    {
+      "id": "item:yard_pitchfork",
+      "name": "草叉",
+      "at": "loc:south_tang",
+      "menu": "menu:pitchfork",
+      "block": "loc:south_tang",
+      "openLabel": "看靠在栏边的那把草叉",
+      "shown_when": {
+        "not": {
+          "fact": "fork_taken"
+        }
+      }
+    }
+  ],
+  "names": [
+    {
+      "id": "char:lu_wu",
+      "label": "鲁五"
+    },
+    {
+      "id": "item:yard_pitchfork",
+      "label": "草叉"
+    },
+    {
+      "id": "item:lame_lamb",
+      "label": "瘸腿的小羊"
+    },
+    {
+      "id": "item:beast_tooth",
+      "label": "一颗牙"
+    },
+    {
+      "id": "item:beast_scale",
+      "label": "一片鳞"
+    }
+  ],
+  "menus": [
+    {
+      "id": "menu:south_tang",
+      "block": "loc:south_tang",
+      "options": [
+        {
+          "id": "y_look_yard",
+          "label": "看这一圈栏",
+          "shown_when": {
+            "and": [
+              {
+                "not": {
+                  "fact": "yard_emptied"
+                }
+              },
+              {
+                "not": {
+                  "fact": "south_yard_seen"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "now": "south_yard_seen"
+            }
+          ],
+          "text": "栏是胳膊粗的木桩围的，桩上横着两道绳。栏里六只猪、三只羊；靠里那根桩上单独系着一只小羊，一条后腿蜷着，不沾地。井在屋子和栏之间，井台上一只木桶，桶里半桶水，水面上浮着一层灰。栏门朝北，门框底下横着一根绊绳，两头埋在土里，中间绷着；绳子底下压着一副铁夹子，夹口张着，用草盖了一半。"
+        },
+        {
+          "id": "y_look_yard_empty",
+          "label": "看这一圈空栏",
+          "shown_when": {
+            "and": [
+              {
+                "fact": "yard_emptied"
+              },
+              {
+                "not": {
+                  "fact": "empty_yard_seen"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "now": "south_yard_seen"
+            },
+            {
+              "now": "empty_yard_seen"
+            }
+          ],
+          "text": "栏还在：木桩和两道绳都在。栏里空了，草垫被踢散，靠里那根桩上留着一截绳子头，绳头打过一个结，结上沾着干了的泥。井台上的木桶翻着，桶底是干的。栏门重新拴过，拴得比平常紧。"
+        },
+        {
+          "id": "y_look_tracks",
+          "label": "低头看栏门外的地",
+          "shown_when": {
+            "and": [
+              {
+                "fact": "south_yard_seen"
+              },
+              {
+                "not": {
+                  "fact": "south_tracks_seen"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "now": "south_tracks_seen"
+            }
+          ],
+          "text": "栏门外的地让人踩实了。往北是车辙，两道，一直通到看不见的地方。往南，草里另有一条印子，比车辙窄，不是车压出来的——草压倒的方向都朝南，一道一道，宽窄差不多，边上的泥被带着翻滚过。印子往南，进了草深的地方就看不见了。"
+        },
+        {
+          "id": "y_wait",
+          "label": "在栏门口站一会儿",
+          "shown_when": {
+            "not": {
+              "fact": "yard_emptied"
+            }
+          },
+          "changes": [],
+          "text": "你在栏门口站了一会儿。栏里的牲口在草垫上挪了挪，铁夹子上盖的那层草让风掀起来，又落回去。北边的车辙上没有人来。"
+        },
+        {
+          "id": "y_wait_empty",
+          "label": "在空栏门口站一会儿",
+          "shown_when": {
+            "fact": "yard_emptied"
+          },
+          "changes": [],
+          "text": "你在空栏门口站了一会儿。木桩上的绳子松了一点，垂下来一段。栏门拴着，里面没有声音；远处草里有虫叫。"
+        }
+      ]
+    },
+    {
+      "id": "menu:pitchfork",
+      "block": "loc:south_tang",
+      "options": [
+        {
+          "id": "p_look",
+          "label": "细看这把草叉",
+          "shown_when": {
+            "not": {
+              "fact": "fork_looked"
+            }
+          },
+          "changes": [
+            {
+              "now": "fork_looked"
+            }
+          ],
+          "text": "草叉靠在栏外的木桩上。叉头三股，铁已经发乌，其中一股的尖断了半截。木柄上缠着两处麻线，缠得发黑，是常年握的那两个地方。柄尾垫着一块皮，钉子松了，晃。"
+        },
+        {
+          "id": "p_take",
+          "label": "把这把草叉提起来",
+          "shown_when": {
+            "and": [
+              {
+                "fact": "fork_looked"
+              },
+              {
+                "not": {
+                  "fact": "fork_taken"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "give": "item:yard_pitchfork",
+              "to": "player"
+            },
+            {
+              "now": "fork_taken"
+            }
+          ],
+          "text": "你把草叉提起来。比看着沉，铁头往下一坠，柄上的麻线硌手。"
+        }
+      ]
+    },
+    {
+      "id": "menu:lu_wu",
+      "block": "char:lu_wu",
+      "options": [
+        {
+          "id": "l_look",
+          "label": "打量这个人",
+          "shown_when": {
+            "not": {
+              "fact": "lu_wu_looked"
+            }
+          },
+          "changes": [
+            {
+              "now": "lu_wu_looked"
+            }
+          ],
+          "text": "四十来岁，脸是常年在外头晒的那种脸，眼睛底下两道黑。旧皮褂，袖子磨破了，露出来的地方用麻线缝过。左手食指少了一截。他拧绳子的时候手很稳，拧到一半停下来，把绳子在膝盖上绕两圈，再接着拧。"
+        },
+        {
+          "id": "l_ask_work",
+          "label": "问他在这个栏里看几年了",
+          "shown_when": {
+            "not": {
+              "fact": "lu_wu_work_told"
+            }
+          },
+          "changes": [
+            {
+              "now": "lu_wu_work_told"
+            }
+          ],
+          "text": "「七年。」他说，「替集子里看栏的。牲口在我这儿过一夜，天亮我赶过去，一只不少，我拿工钱；少一只，我赔一只。」他把绳子咬断，吐掉线头，「一只是四枚。七年里赔过三回。」"
+        },
+        {
+          "id": "l_ask_losses",
+          "label": "问栏里夜里少了什么",
+          "shown_when": {
+            "and": [
+              {
+                "fact": "lu_wu_work_told"
+              },
+              {
+                "not": {
+                  "fact": "lu_wu_losses_told"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "now": "lu_wu_losses_told"
+            }
+          ],
+          "text": "「六天，两只。」他把六个数在指节上点了一遍，「头一只猪，第二只羊。夜里没声，早上栏门还拴着，地上有血，不多，就在栏门里头那一片。」他朝南边抬了下下巴，「南边有芦苇，芦苇里有狼。我下过夹子。」\n「夹子空着？」\n「一天空，两天空，天天空。」他说，「狼不傻。狼等着我把夹子收了。」"
+        },
+        {
+          "id": "l_ask_further",
+          "label": "问再往南是什么",
+          "shown_when": {
+            "and": [
+              {
+                "fact": "lu_wu_work_told"
+              },
+              {
+                "not": {
+                  "fact": "south_mud_told"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "now": "south_mud_told"
+            }
+          ],
+          "text": "他往南看了一眼，很快又转回来。「我走到过泥边上。」他说，「腿拔不出来，就回来了。再往南？没有路。车到这儿就不走了，人也一样。」他把绳子绕好，挂在腰上，「我在这儿七年，没见有人从南边来。」"
+        },
+        {
+          "id": "l_ask_lamb",
+          "label": "问那只后腿蜷着的小羊",
+          "shown_when": {
+            "and": [
+              {
+                "fact": "lu_wu_work_told"
+              },
+              {
+                "not": {
+                  "fact": "lamb_talked"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "now": "lamb_talked"
+            }
+          ],
+          "text": "「瘸的。」他说，「来的时候就这样。天亮赶到集子里，屠户给半价，我留着也没用。」他看了一眼，「你要？一枚铜板。钱给了它就是你的，你把它扔进泥里我也不管。」"
+        },
+        {
+          "id": "l_ask_trap",
+          "label": "问他今晚看没看过夹子",
+          "shown_when": {
+            "and": [
+              {
+                "fact": "lu_wu_checked_trap"
+              },
+              {
+                "not": {
+                  "fact": "trap_asked"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "now": "trap_asked"
+            }
+          ],
+          "text": "「看过。」他把灯笼放在脚边，「绊绳从头摸到尾，夹子还在草底下。」他用脚尖点了点地，「它不踩。六天了，一回也没踩。」"
+        },
+        {
+          "id": "l_buy_lamb",
+          "label": "给他一枚铜板，把那只小羊牵过来",
+          "shown_when": {
+            "and": [
+              {
+                "fact": "lamb_talked"
+              },
+              {
+                "not": {
+                  "fact": "lamb_bought"
+                }
+              },
+              {
+                "compare": "coins",
+                "of": "player",
+                "op": ">=",
+                "to": 1
+              }
+            ]
+          },
+          "changes": [
+            {
+              "give": "item:lame_lamb",
+              "to": "player"
+            },
+            {
+              "add": "coins",
+              "of": "player",
+              "by": -1
+            },
+            {
+              "now": "lamb_bought"
+            }
+          ],
+          "text": "他接过铜板，在手里掂了一下，塞进褂子里。他走过去解开桩上的绳子，把小羊牵过来，绳头递到你手上。「它自己走不快，你走慢点。」"
+        },
+        {
+          "id": "l_tell_beast",
+          "block": "branch:south_tang",
+          "label": "告诉他泥滩里趴着的是什么",
+          "shown_when": {
+            "and": [
+              {
+                "fact": "mud_beast_seen"
+              },
+              {
+                "not": {
+                  "fact": "beast_sank_away"
+                }
+              },
+              {
+                "not": {
+                  "or": [
+                    {
+                      "fact": "south_beast_dead"
+                    },
+                    {
+                      "fact": "south_beast_fed"
+                    },
+                    {
+                      "fact": "south_beast_told"
+                    },
+                    {
+                      "fact": "south_beast_lost"
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "now": "south_beast_told"
+            },
+            {
+              "add": "coins",
+              "of": "player",
+              "by": 1
+            },
+            {
+              "add": "trust",
+              "of": "char:lu_wu",
+              "by": 2
+            }
+          ],
+          "text": "你把你看见的说了。他听完，把手上那根绳子放下，好一会儿没说话。\n「狼？」他说，「狼没有那个。」\n他站起来，往南走了两步，又停住，回来从屋里拿出一样东西，塞到你手里：一枚铜板，温的。\n「天亮我叫上两个人。」他说，「你跟我们一块儿去，还是在这儿等？」\n他没等你答，已经在往腰上系绳子了。"
+        },
+        {
+          "id": "l_leave_it",
+          "block": "branch:south_tang",
+          "label": "跟他说这栏今晚不能再睡人，你要回去了",
+          "shown_when": {
+            "and": [
+              {
+                "fact": "mud_beast_seen"
+              },
+              {
+                "not": {
+                  "or": [
+                    {
+                      "fact": "south_beast_dead"
+                    },
+                    {
+                      "fact": "south_beast_fed"
+                    },
+                    {
+                      "fact": "south_beast_told"
+                    },
+                    {
+                      "fact": "south_beast_lost"
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "now": "south_beast_lost"
+            }
+          ],
+          "text": "你把看过的说了。他听完，把绊绳从土里拔出来，卷成一盘，夹子也收了，抱进屋里。出来的时候手上多了一根木棍。\n「不睡人，我赔什么？」他说。\n他走到栏门口，站住，没有再回头。栏里的猪挤在一堆，鼻子里出气。你往北走的时候，听见他在后头把栏门重新拴了一遍。"
+        },
+        {
+          "id": "l_tell_gone",
+          "label": "告诉他泥滩上现在只剩一个坑",
+          "shown_when": {
+            "and": [
+              {
+                "fact": "beast_sank_away"
+              },
+              {
+                "not": {
+                  "fact": "told_gone"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "now": "told_gone"
+            }
+          ],
+          "text": "「坑？」他把手上的绳子放下，「什么样的坑。」\n你说给他听：比人还长，边上的泥一路往里滑。\n他站着听完，没往南看。「泥底下的事。」他说，「我在这儿七年，没见过泥底下的事上来过。」\n他把绳子重新拿起来，绕了两圈，才又开口：「今晚我照旧看栏。它要再来，我也没法子。」"
+        },
+        {
+          "id": "l_show_tooth",
+          "label": "把那颗牙给他看",
+          "shown_when": {
+            "and": [
+              {
+                "has": "item:beast_tooth",
+                "of": "player"
+              },
+              {
+                "not": {
+                  "fact": "tooth_shown"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "now": "tooth_shown"
+            },
+            {
+              "add": "coins",
+              "of": "player",
+              "by": 2
+            },
+            {
+              "add": "trust",
+              "of": "char:lu_wu",
+              "by": 2
+            }
+          ],
+          "text": "他接过去，放在手心里，用拇指沿牙根刮了一圈，刮得很慢。\n「这不是狼的。」他说。\n他把牙还给你，站着没动，过了一会儿才进屋。出来的时候手里两枚铜板，塞给你。「赔的钱不是这个数。」他说，「这是另外的。」"
+        },
+        {
+          "id": "l_ask_trust",
+          "label": "问他这栏夜里出过什么声音",
+          "shown_when": {
+            "and": [
+              {
+                "compare": "trust",
+                "of": "char:lu_wu",
+                "op": ">=",
+                "to": 2
+              },
+              {
+                "not": {
+                  "fact": "lu_wu_trust_asked"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "now": "lu_wu_trust_asked"
+            }
+          ],
+          "text": "他把绳子在手里拧了一圈，坐下。\\n「夜里出过声音。」他说，「三回。头一回是猪叫，后两回什么都没有，就是草垫在动。」\\n他抬眼看你，很短，「我在这儿七年，夜里起来过三回。前两回我拿着棍子出去，站到天亮，什么都没有。」\\n「你是头一回让我把话说完的人。」"
+        },
+        {
+          "id": "l_after_dead",
+          "label": "问他这两天夜里还少不少",
+          "shown_when": {
+            "and": [
+              {
+                "fact": "south_beast_dead"
+              },
+              {
+                "not": {
+                  "fact": "after_dead_told"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "now": "after_dead_told"
+            }
+          ],
+          "text": "「不响了。」他说，「头一天夜里我还起来看了两回，栏里就那些，一只不少。」他顿了一下，把手上的绳结解开又打上，「这栏租到入冬。入冬之前我不打算再下夹子了。」"
+        },
+        {
+          "id": "l_after_fed",
+          "label": "问他夜里还有没有动静",
+          "shown_when": {
+            "and": [
+              {
+                "fact": "south_beast_fed"
+              },
+              {
+                "not": {
+                  "fact": "fed_motive_asked"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "now": "fed_motive_asked"
+            }
+          ],
+          "text": "「三天，一只没少。」他说得很慢，像在算，「夹子我收了，绊绳也收了。」他抬眼看你，「你往南边去过了。你到底往泥里扔了什么？」"
+        },
+        {
+          "id": "l_after_told",
+          "label": "问他们那天去看的结果",
+          "shown_when": {
+            "and": [
+              {
+                "fact": "beast_hunted"
+              },
+              {
+                "not": {
+                  "fact": "hunt_result_told"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "now": "hunt_result_told"
+            }
+          ],
+          "text": "「看过了。」他说，「三个人，六根叉子，还带了一壶油。」他把手在裤子上擦了一下，「它没有扑我们。它就想往泥里退，退不动，泥把它的腿吸住了。」\n他停了一会儿，「我们扎了很多下。它一直在喘。」\n他把话说到这里就不说了，去井台上洗手，洗了很久。"
+        },
+        {
+          "id": "l_after_lost",
+          "label": "问他夹子收了没有",
+          "shown_when": {
+            "and": [
+              {
+                "fact": "south_beast_lost"
+              },
+              {
+                "not": {
+                  "fact": "lost_after_told"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "now": "lost_after_told"
+            }
+          ],
+          "text": "「收了。」他把夹子从屋里提出来，夹口上一层浮锈，「收了没用。」他把夹子扔在栏门口的地上，「昨晚又少一只。我在这儿七年，赔过三回，没有连着赔两回的。」"
+        }
+      ]
+    },
+    {
+      "id": "menu:mud_flat",
+      "block": "loc:mud_flat",
+      "options": [
+        {
+          "id": "m_look",
+          "label": "看这片烂泥滩",
+          "shown_when": {
+            "not": {
+              "fact": "mud_flat_seen"
+            }
+          },
+          "changes": [
+            {
+              "now": "mud_flat_seen"
+            }
+          ],
+          "text": "泥比看上去深。表面一层浅水，水上浮着绿沫子，沫子底下是灰黑的泥，一脚下去能陷到小腿。芦苇从泥里长出来，靠外边的矮，靠里边的比人高。草里那一条从栏屋过来的印子进了泥就没有了——可泥面上另有一道，更宽，从芦苇那边横过来，往泥心里去，两边翻起来的泥还是湿的。"
+        },
+        {
+          "id": "m_follow",
+          "label": "顺着泥上那道印子往里走",
+          "shown_when": {
+            "and": [
+              {
+                "fact": "mud_flat_seen"
+              },
+              {
+                "not": {
+                  "fact": "mud_beast_seen"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "now": "mud_beast_seen"
+            }
+          ],
+          "text": "你挑着泥硬的地方下脚。走了二十来步，印子宽起来，两边翻开的泥堆得更高，泥里混着几根压断的芦苇。尽头是一块比周围高一点的泥台。\n那东西趴在台上。它比一头牛长，比一头牛矮，四条腿都陷在泥里，肚子贴着泥。它侧身那边搭下来一片东西：骨头一根一根撑着皮，边沿烂得参差，大半截浸在泥水里——那样子像一只翅膀，你见过的翅膀都比它小得多。\n它没有动。你听见的是它呼气，一下，停很长，再一下，泥水跟着响。它不看你：靠你这边那只眼睛蒙着一层白，另一只半睁着，是黄的。"
+        },
+        {
+          "id": "m_watch",
+          "label": "站着再看一会儿",
+          "shown_when": {
+            "and": [
+              {
+                "fact": "mud_beast_seen"
+              },
+              {
+                "not": {
+                  "fact": "beast_watched"
+                }
+              },
+              {
+                "not": {
+                  "fact": "beast_sank_away"
+                }
+              },
+              {
+                "not": {
+                  "or": [
+                    {
+                      "fact": "south_beast_dead"
+                    },
+                    {
+                      "fact": "south_beast_fed"
+                    },
+                    {
+                      "fact": "south_beast_told"
+                    },
+                    {
+                      "fact": "south_beast_lost"
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "now": "beast_watched"
+            }
+          ],
+          "text": "你看了一阵。它肋那边一起一伏，很慢，比人慢。背上那些鳞不是整块的，缝里糊着干了的泥，有几处翻起来，底下是白的。\n它往前挪了一下——不是走，是把前半身往前拖，肚皮在泥上拉出一道新印子。拖完它停住，喘，泥水从它嘴边往下滴。它的头一直没有朝你转过来。"
+        },
+        {
+          "id": "m_fork",
+          "block": "branch:south_tang",
+          "label": "举着草叉上前",
+          "shown_when": {
+            "and": [
+              {
+                "fact": "mud_beast_seen"
+              },
+              {
+                "has": "item:yard_pitchfork",
+                "of": "player"
+              },
+              {
+                "not": {
+                  "fact": "beast_sank_away"
+                }
+              },
+              {
+                "not": {
+                  "or": [
+                    {
+                      "fact": "south_beast_dead"
+                    },
+                    {
+                      "fact": "south_beast_fed"
+                    },
+                    {
+                      "fact": "south_beast_told"
+                    },
+                    {
+                      "fact": "south_beast_lost"
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          "check": {
+            "attribute": "strength",
+            "difficulty": 9,
+            "bonus": [
+              {
+                "when": {
+                  "fact": "beast_watched"
+                },
+                "add": 1
+              }
+            ]
+          },
+          "outcomes": {
+            "success": {
+              "label": "叉子扎进去了，它不动了",
+              "changes": [
+                {
+                  "now": "south_beast_dead"
+                },
+                {
+                  "give": "item:beast_tooth",
+                  "to": "player"
+                }
+              ],
+              "text": "你把叉子举起来，往下走。泥到膝盖，每走一步都要把腿拔出来。到三步远，它把头转过来；到两步，它才动——前半身抬起来，很慢，泥从它背上往下淌。你把叉子顺着力道往里送，叉头先进去一股，再进去两股。它挣了一下，落回去，泥水溅了你一脸。你再往下压，叉子又进去一截。\n后来它不动了。\n你退开两步，等泥水沉下去。它的嘴半张着，嘴边一颗牙松了，你伸手一掰，就下来了。那颗牙比你的拇指长，拿在手里比石头轻。"
+            },
+            "partial": {
+              "label": "叉子扎进去，它翻了起来",
+              "changes": [
+                {
+                  "now": "beast_wounded"
+                },
+                {
+                  "add": "health",
+                  "of": "player",
+                  "by": -2
+                }
+              ],
+              "text": "你举着叉子上前。它把头转过来。你把叉子往里送，进去了一股，它忽然把前半身整个翻起来，你被甩开，摔进泥里，膝盖先着地。\n叉子还在它身上，斜着插住，柄朝上。它拖着叉子往泥心里退了两步，停住，又把半边身子伏下去，喘。泥水面上浮起一片红，散得很慢。"
+            },
+            "failure": {
+              "label": "你被撞开，叉子脱了手",
+              "changes": [
+                {
+                  "now": "beast_sank_away"
+                },
+                {
+                  "add": "health",
+                  "of": "player",
+                  "by": -3
+                },
+                {
+                  "give": "item:yard_pitchfork",
+                  "to": null
+                }
+              ],
+              "text": "你举着叉子上前，脚在泥里拔不出来。它把头低下去，然后整个前半身朝你撞过来。你连人带叉被撞开，脸朝下扑进泥水里，嘴里、耳朵里都是泥。\n等你从泥里爬出来，泥台上空了。那根草叉还插在泥台上，翘起一头，柄上糊着泥。泥面上一个塌下去的坑，坑边的泥还在往里滑。"
+            }
+          }
+        },
+        {
+          "id": "m_finish",
+          "block": "branch:south_tang",
+          "label": "拔起叉子，再补一下",
+          "shown_when": {
+            "and": [
+              {
+                "fact": "beast_wounded"
+              },
+              {
+                "has": "item:yard_pitchfork",
+                "of": "player"
+              },
+              {
+                "not": {
+                  "fact": "beast_sank_away"
+                }
+              },
+              {
+                "not": {
+                  "or": [
+                    {
+                      "fact": "south_beast_dead"
+                    },
+                    {
+                      "fact": "south_beast_fed"
+                    },
+                    {
+                      "fact": "south_beast_told"
+                    },
+                    {
+                      "fact": "south_beast_lost"
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          "check": {
+            "attribute": "strength",
+            "difficulty": 8
+          },
+          "outcomes": {
+            "success": {
+              "label": "这一次它没有再动",
+              "changes": [
+                {
+                  "now": "south_beast_dead"
+                },
+                {
+                  "give": "item:beast_tooth",
+                  "to": "player"
+                }
+              ],
+              "text": "你把手在裤子上擦干，握住叉柄。它抬眼看你，那只黄的眼睛没有动。\n你把叉子拔出来，再送进去——这一次叉头从它肩膀那边出来。它抽了一下，很轻，然后不动了。泥水上的红散开得比刚才快。它的嘴半张着，一颗牙松了，你一掰就下来。"
+            },
+            "partial": {
+              "label": "它拖着叉子退进了泥里",
+              "changes": [
+                {
+                  "now": "beast_sank_away"
+                },
+                {
+                  "add": "health",
+                  "of": "player",
+                  "by": -2
+                },
+                {
+                  "give": "item:yard_pitchfork",
+                  "to": null
+                }
+              ],
+              "text": "你握住叉柄往外拔，拔到一半，它忽然一动，叉子在你手里旋了半圈。你松手，往后退，跌坐在泥里。\n它拖着那根叉子往泥心里退——先是腿，再是肚子，最后是背。泥上翻上来一串气泡，破了，什么都没有了。那根草叉的柄还露在泥面上，斜着。"
+            },
+            "failure": {
+              "label": "叉子从手里滑了出去",
+              "changes": [
+                {
+                  "now": "beast_sank_away"
+                },
+                {
+                  "add": "health",
+                  "of": "player",
+                  "by": -3
+                },
+                {
+                  "give": "item:yard_pitchfork",
+                  "to": null
+                }
+              ],
+              "text": "叉柄上全是泥。你一拔，它从你手里滑出去。你扑过去抓，抓空了，自己陷进泥里，泥到腰。你挣了半天才退出来。\n等你站稳，泥台上已经空了。草叉斜插在泥里，只露出一截柄。"
+            }
+          }
+        },
+        {
+          "id": "m_lamb",
+          "block": "branch:south_tang",
+          "label": "把牵来的小羊放在泥边",
+          "shown_when": {
+            "and": [
+              {
+                "fact": "mud_beast_seen"
+              },
+              {
+                "has": "item:lame_lamb",
+                "of": "player"
+              },
+              {
+                "not": {
+                  "fact": "beast_sank_away"
+                }
+              },
+              {
+                "not": {
+                  "or": [
+                    {
+                      "fact": "south_beast_dead"
+                    },
+                    {
+                      "fact": "south_beast_fed"
+                    },
+                    {
+                      "fact": "south_beast_told"
+                    },
+                    {
+                      "fact": "south_beast_lost"
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "now": "south_beast_fed"
+            },
+            {
+              "give": "item:lame_lamb",
+              "to": null
+            }
+          ],
+          "text": "你把绳子解开。小羊在你脚边站了一会儿，往前挪了两步，一只蹄子陷进泥里，它挣了一下，没挣出来。你把它往前推了一把。它叫了一声，很短。\n泥台上那东西动了——不是站起来，是把前半身撑起来，往这边挪。你退到芦苇后头。\n它到泥边的时候，小羊还在叫。后来就不叫了。\n它没有回头。退回去的时候比来的时候慢。"
+        },
+        {
+          "id": "m_stain",
+          "label": "看泥台那边",
+          "shown_when": {
+            "and": [
+              {
+                "fact": "south_beast_dead"
+              },
+              {
+                "not": {
+                  "fact": "stain_seen"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "now": "stain_seen"
+            }
+          ],
+          "text": "泥台边上塌下去一片。泥是黑的，混着血，血让水冲淡了，一圈一圈往外散，散到芦苇根就停了。几只苍蝇停在上面，飞一下，又落回去。\n它没有再动过。"
+        },
+        {
+          "id": "m_scale",
+          "label": "从泥台上取下那片鳞",
+          "shown_when": {
+            "and": [
+              {
+                "fact": "south_beast_fed"
+              },
+              {
+                "not": {
+                  "fact": "scale_seen"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "now": "scale_seen"
+            },
+            {
+              "give": "item:beast_scale",
+              "to": "player"
+            }
+          ],
+          "text": "泥台上那块高出来的泥塌了一个角。塌下去的地方嵌着一片东西：比手掌大，边缘参差，一面是灰的，一面发乌。你用指甲刮了一下——硬的，刮不动，刮下来的屑子掉在泥上，浮着不沉。\n你把它抠出来。它比看上去轻。"
+        },
+        {
+          "id": "m_quiet",
+          "label": "看没有新印子的这一片泥",
+          "shown_when": {
+            "and": [
+              {
+                "fact": "south_beast_fed"
+              },
+              {
+                "not": {
+                  "fact": "track_stop_seen"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "now": "track_stop_seen"
+            }
+          ],
+          "text": "泥上那道宽印子还在，两头都断了：一头在芦苇那边，一头在泥台跟前。泥台跟前那一截比别处浅——像是退回去的时候没有再用那么多力气。\n你在水边站了一阵。泥面上没有新的印子。"
+        },
+        {
+          "id": "m_hollow",
+          "label": "看泥上那个坑",
+          "shown_when": {
+            "and": [
+              {
+                "or": [
+                  {
+                    "fact": "beast_sunk"
+                  },
+                  {
+                    "fact": "beast_sank_away"
+                  }
+                ]
+              },
+              {
+                "not": {
+                  "fact": "hollow_seen"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "now": "hollow_seen"
+            }
+          ],
+          "text": "泥台上塌下去一个坑，比人还长，坑边的泥一路往里滑，滑到看不见底。坑里隔一会儿冒一个气泡，破了就没有了。\n芦苇根底下压着一片东西，翻着半截，干硬，边上烂得参差。它没有再出来过。"
+        },
+        {
+          "id": "m_fresh_track",
+          "label": "看泥上那道新印子",
+          "shown_when": {
+            "and": [
+              {
+                "fact": "mud_track_fresh"
+              },
+              {
+                "not": {
+                  "fact": "fresh_track_seen"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "now": "fresh_track_seen"
+            }
+          ],
+          "text": "新印子比先前那道宽，边上的泥没干透，你按了一下，一个指印，抬起来，指印慢慢平了。\\n印子从芦苇那边横过来，到泥台跟前停住——这一次它停得比上次近。"
+        },
+        {
+          "id": "m_stand",
+          "label": "在泥边站一会儿",
+          "changes": [],
+          "text": "你在水边站了一会儿。泥面上冒了一个泡，破了，水纹一圈一圈散出去，散到芦苇根就没有了。风从芦荡那边过来，带着泥味。"
+        }
+      ]
+    }
+  ],
+  "rules": [
+    {
+      "id": "a24_lu_wu_first_word",
+      "who": "char:lu_wu",
+      "block": "char:lu_wu",
+      "when": {
+        "tick": true
+      },
+      "if": [
+        {
+          "present": "player",
+          "at": "loc:south_tang"
+        },
+        {
+          "present": "char:lu_wu",
+          "at": "loc:south_tang"
+        },
+        {
+          "not": {
+            "fact": "lu_wu_said_first"
+          }
+        }
+      ],
+      "then": [
+        {
+          "say": "{tell: is(char:lu_wu, role:yard_keeper)}",
+          "to": "player",
+          "text": "「栏门朝北。」他头也没抬，「进城的车都从北边来。」他把绳子在膝盖上绕了一圈，「你是搭车的，还是走来的？」",
+          "changes": [
+            {
+              "now": "lu_wu_said_first"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "a24_south_arrived",
+      "who": "char:lu_wu",
+      "block": "branch:south_tang",
+      "when": {
+        "tick": true
+      },
+      "if": [
+        {
+          "or": [
+            {
+              "present": "player",
+              "at": "loc:south_tang"
+            },
+            {
+              "present": "player",
+              "at": "loc:mud_flat"
+            }
+          ]
+        },
+        {
+          "not": {
+            "fact": "south_arrived"
+          }
+        }
+      ],
+      "then": [
+        {
+          "now": "south_arrived"
+        }
+      ]
+    },
+    {
+      "id": "a24_lu_wu_sees_tooth",
+      "who": "char:lu_wu",
+      "block": "char:lu_wu",
+      "when": {
+        "tick": true
+      },
+      "if": [
+        {
+          "present": "player",
+          "at": "loc:south_tang"
+        },
+        {
+          "present": "char:lu_wu",
+          "at": "loc:south_tang"
+        },
+        {
+          "has": "item:beast_tooth",
+          "of": "player"
+        },
+        {
+          "not": {
+            "fact": "lu_wu_tooth_asked"
+          }
+        }
+      ],
+      "then": [
+        {
+          "say": "{ask: holder(item:beast_tooth, ?)}",
+          "to": "player",
+          "text": "他把手上那截绳子放下，看你手里那颗牙，看了很久。「这东西……」他说，「你从哪儿弄来的。」他没有伸手。",
+          "changes": [
+            {
+              "now": "lu_wu_tooth_asked"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "events": [
+    {
+      "id": "a24_lu_wu_checks_trap",
+      "character": "char:lu_wu",
+      "at": 5,
+      "every": 11,
+      "block": "char:lu_wu",
+      "if": {
+        "and": [
+          {
+            "fact": "south_arrived"
+          },
+          {
+            "present": "char:lu_wu",
+            "at": "loc:south_tang"
+          },
+          {
+            "not": {
+              "fact": "yard_emptied"
+            }
+          },
+          {
+            "not": {
+              "or": [
+                {
+                  "fact": "south_beast_dead"
+                },
+                {
+                  "fact": "south_beast_fed"
+                },
+                {
+                  "fact": "south_beast_told"
+                }
+              ]
+            }
+          }
+        ]
+      },
+      "text_at": "loc:south_tang",
+      "then": [
+        {
+          "now": "lu_wu_checked_trap"
+        }
+      ],
+      "text": "鲁五提着一盏灯笼从屋里出来，把栏门底下那根绊绳从头摸到尾。夹子还在草底下，没有被踩过。他在门口站了一会儿才回屋，门闩插了两下。"
+    },
+    {
+      "id": "a24_yard_loses_first",
+      "character": "player",
+      "at": 4,
+      "every": 16,
+      "block": "branch:south_tang",
+      "if": {
+        "and": [
+          {
+            "fact": "south_arrived"
+          },
+          {
+            "not": {
+              "fact": "yard_lost_1"
+            }
+          },
+          {
+            "not": {
+              "or": [
+                {
+                  "fact": "south_beast_dead"
+                },
+                {
+                  "fact": "south_beast_fed"
+                },
+                {
+                  "fact": "south_beast_told"
+                }
+              ]
+            }
+          }
+        ]
+      },
+      "text_at": "loc:south_tang",
+      "then": [
+        {
+          "now": "yard_lost_1"
+        }
+      ],
+      "text": "半夜，栏里响了一下，很短，接着是草垫被拖的声音。天亮的时候，鲁五蹲在栏门口，把绊绳从土里拔出来，夹子还张着，草上一点血。栏里少了一只猪。"
+    },
+    {
+      "id": "a24_mud_track_fresh",
+      "character": "player",
+      "at": 6,
+      "every": 16,
+      "block": "branch:south_tang",
+      "if": {
+        "and": [
+          {
+            "fact": "south_arrived"
+          },
+          {
+            "not": {
+              "fact": "mud_track_fresh"
+            }
+          },
+          {
+            "not": {
+              "or": [
+                {
+                  "fact": "south_beast_dead"
+                },
+                {
+                  "fact": "south_beast_fed"
+                },
+                {
+                  "fact": "south_beast_told"
+                }
+              ]
+            }
+          }
+        ]
+      },
+      "text_at": "loc:mud_flat",
+      "then": [
+        {
+          "now": "mud_track_fresh"
+        }
+      ],
+      "text": "泥面上多了一道宽印子，从芦苇那边横过来，往泥心里去。两边翻起来的泥还是湿的，压断的芦苇歪在水里。"
+    },
+    {
+      "id": "a24_yard_loses_second",
+      "character": "player",
+      "at": 1,
+      "every": 16,
+      "block": "branch:south_tang",
+      "if": {
+        "and": [
+          {
+            "fact": "yard_lost_1"
+          },
+          {
+            "not": {
+              "fact": "yard_lost_2"
+            }
+          },
+          {
+            "not": {
+              "or": [
+                {
+                  "fact": "south_beast_dead"
+                },
+                {
+                  "fact": "south_beast_fed"
+                },
+                {
+                  "fact": "south_beast_told"
+                }
+              ]
+            }
+          }
+        ]
+      },
+      "text_at": "loc:south_tang",
+      "then": [
+        {
+          "now": "yard_lost_2"
+        }
+      ],
+      "text": "天没亮，栏门口又蹲着鲁五。他面前的地上摊着一根断了的绊绳，夹子翻在一边，夹口合着，什么都没有夹住。栏里又少了一只羊。"
+    },
+    {
+      "id": "a24_yard_emptied",
+      "character": "player",
+      "at": 10,
+      "every": 16,
+      "block": "branch:south_tang",
+      "if": {
+        "and": [
+          {
+            "fact": "yard_lost_2"
+          },
+          {
+            "not": {
+              "fact": "yard_emptied"
+            }
+          },
+          {
+            "not": {
+              "or": [
+                {
+                  "fact": "south_beast_dead"
+                },
+                {
+                  "fact": "south_beast_fed"
+                },
+                {
+                  "fact": "south_beast_told"
+                }
+              ]
+            }
+          }
+        ]
+      },
+      "text_at": "loc:south_tang",
+      "then": [
+        {
+          "now": "yard_emptied"
+        }
+      ],
+      "text": "晌午前鲁五把剩下的牲口全赶走了，往东南。他把栏门重新拴好，进屋拿了一个包袱，走到门口回头看了一眼那圈空栏，走了。栏里只剩草垫，和一片黑了的土。"
+    },
+    {
+      "id": "a24_hunters_back",
+      "character": "player",
+      "at": 2,
+      "every": 8,
+      "block": "branch:south_tang",
+      "if": {
+        "and": [
+          {
+            "fact": "south_beast_told"
+          },
+          {
+            "not": {
+              "fact": "beast_hunted"
+            }
+          },
+          {
+            "not": {
+              "fact": "yard_emptied"
+            }
+          }
+        ]
+      },
+      "text_at": "loc:south_tang",
+      "then": [
+        {
+          "now": "beast_hunted"
+        }
+      ],
+      "text": "快到晌午，鲁五和两个人从南边回来。他们裤腿一直湿到膝盖，鞋上全是泥。鲁五把一样东西扔在栏门口的地上：一片皮，边上烂的，干硬，卷着。他先进屋喝了半瓢水，出来才说：「它比你说的还老。」"
+    },
+    {
+      "id": "a24_mud_sunk",
+      "character": "player",
+      "at": 12,
+      "every": 16,
+      "block": "branch:south_tang",
+      "if": {
+        "and": [
+          {
+            "fact": "yard_emptied"
+          },
+          {
+            "not": {
+              "fact": "beast_sunk"
+            }
+          },
+          {
+            "not": {
+              "or": [
+                {
+                  "fact": "south_beast_dead"
+                },
+                {
+                  "fact": "south_beast_fed"
+                },
+                {
+                  "fact": "south_beast_told"
+                }
+              ]
+            }
+          }
+        ]
+      },
+      "text_at": "loc:mud_flat",
+      "then": [
+        {
+          "now": "beast_sunk"
+        }
+      ],
+      "text": "泥台上那个坑已经平了一半，边上又塌下去一圈。泥面上没有新印子，芦苇底下压着几根断了的杆。"
+    }
+  ],
+  "blocks": [
+    {
+      "id": "branch:south_tang",
+      "kind": "branch",
+      "owner": "a24",
+      "title": "南塘：栏里少的不是狼",
+      "closures": [
+        {
+          "id": "beast_killed",
+          "fact": "south_beast_dead"
+        },
+        {
+          "id": "beast_fed",
+          "fact": "south_beast_fed"
+        },
+        {
+          "id": "beast_told",
+          "fact": "south_beast_told"
+        },
+        {
+          "id": "beast_left",
+          "fact": "south_beast_lost"
+        }
+      ]
+    },
+    {
+      "id": "char:lu_wu",
+      "kind": "character",
+      "owner": "a24",
+      "title": "鲁五：替集子里看栏的人"
+    },
+    {
+      "id": "loc:south_tang",
+      "kind": "place",
+      "owner": "a24",
+      "title": "南塘·栏屋：三间土屋与一圈栏"
+    },
+    {
+      "id": "loc:mud_flat",
+      "kind": "place",
+      "owner": "a24",
+      "title": "南塘·烂泥滩：芦荡边那一片踩不下去的泥"
+    }
+  ]
+}

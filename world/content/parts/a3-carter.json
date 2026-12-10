@@ -1,0 +1,369 @@
+{
+  "owner": "a3",
+  "entities": [
+    {
+      "id": "char:huangliu",
+      "name": "黄六",
+      "at": "loc:liudu_inn",
+      "menu": "menu:huangliu"
+    }
+  ],
+  "menus": [
+    {
+      "id": "menu:huangliu",
+      "options": [
+        {
+          "id": "look",
+          "label": "打量他",
+          "shown_when": {
+            "not": {
+              "knows": "appearance:char:huangliu",
+              "kind": "thing"
+            }
+          },
+          "changes": [
+            {
+              "learn": "appearance:char:huangliu",
+              "kind": "thing"
+            }
+          ],
+          "text": "四十来岁，脸比脖子黑两个色号，腰上挂着一串铜钱，只有一个是真的。说话时手比划得厉害，讲到得意处会自己先笑。"
+        },
+        {
+          "id": "talk",
+          "label": "问黄六路上的事",
+          "menu": "menu:huangliu_talk",
+          "options": [
+            {
+              "id": "ask_tales",
+              "label": "让他讲讲路上见过什么",
+              "shown_when": {
+                "not": {
+                  "knows": "huang_tales",
+                  "kind": "thing"
+                }
+              },
+              "said": "{ask: saw(char:huangliu, ?)}",
+              "saidText": "路上见过什么有意思的？",
+              "changes": [
+                {
+                  "learn": "huang_tales",
+                  "kind": "thing"
+                },
+                {
+                  "add": "trust",
+                  "of": "char:huangliu",
+                  "by": 1
+                }
+              ],
+              "text": ""
+            },
+            {
+              "id": "ask_carts",
+              "label": "问他往北的车",
+              "shown_when": {
+                "and": [
+                  {
+                    "knows": "huang_tales",
+                    "kind": "thing"
+                  },
+                  {
+                    "compare": "trust",
+                    "of": "char:huangliu",
+                    "op": ">=",
+                    "to": 1
+                  }
+                ]
+              },
+              "said": "{ask: carts(loc:liudu_inn, ?)}",
+              "saidText": "往北的车，几天一趟？",
+              "changes": [
+                {
+                  "learn": "north_carts",
+                  "kind": "thing"
+                },
+                {
+                  "add": "trust",
+                  "of": "char:huangliu",
+                  "by": 1
+                }
+              ],
+              "text": ""
+            },
+            {
+              "id": "ask_money",
+              "label": "问他在客栈欠了多少房钱",
+              "shown_when": {
+                "and": [
+                  {
+                    "knows": "huang_tales",
+                    "kind": "thing"
+                  },
+                  {
+                    "not": {
+                      "fact": "huang_money_asked"
+                    }
+                  }
+                ]
+              },
+              "said": "{ask: owes(char:huangliu, char:marta)}",
+              "saidText": "你在这儿住多久了？房钱结了吗？",
+              "changes": [
+                {
+                  "now": "huang_money_asked"
+                }
+              ],
+              "text": ""
+            },
+            {
+              "id": "chat_money",
+              "label": "闲聊：问那串铜钱里哪个是真的",
+              "said": "{ask: holds(char:huangliu, item:coin)}",
+              "saidText": "你腰上那串，哪个是真的？",
+              "text": ""
+            },
+            {
+              "id": "ask_about_woman",
+              "label": "跟他提一句客栈里那个等车的女人",
+              "shown_when": {
+                "and": [
+                  {
+                    "fact": "woman_asked_cart"
+                  },
+                  {
+                    "not": {
+                      "fact": "huangliu_girl_talked"
+                    }
+                  }
+                ]
+              },
+              "said": "{tell: waits(char:woman)}",
+              "saidText": "客栈里有个女人在等往北的车。",
+              "changes": [
+                {
+                  "add": "trust",
+                  "of": "char:huangliu",
+                  "by": 1
+                },
+                {
+                  "now": "huangliu_girl_talked"
+                }
+              ],
+              "text": ""
+            },
+            {
+              "id": "ask_upstairs",
+              "label": "跟他说客栈楼上要收拾出来",
+              "shown_when": {
+                "and": [
+                  {
+                    "knows": "marta_plans",
+                    "kind": "thing"
+                  },
+                  {
+                    "not": {
+                      "fact": "huang_upstairs"
+                    }
+                  }
+                ]
+              },
+              "said": "{ask: rooms(loc:liudu_inn, ?)}",
+              "saidText": "玛尔塔要把楼上那两间收拾出来，给赶车的住。",
+              "changes": [
+                {
+                  "now": "huang_upstairs"
+                },
+                {
+                  "add": "trust",
+                  "of": "char:huangliu",
+                  "by": 1
+                }
+              ],
+              "text": ""
+            },
+            {
+              "id": "ask_cart_followup",
+              "label": "问他给那个等车的女人说成了没有",
+              "shown_when": {
+                "and": [
+                  {
+                    "fact": "woman_took_cart"
+                  },
+                  {
+                    "not": {
+                      "fact": "huang_cart_followup"
+                    }
+                  }
+                ]
+              },
+              "said": "{ask: woman(char:huangliu, ?)}",
+              "saidText": "你说的那个赶车的，说成了吗？",
+              "changes": [
+                {
+                  "now": "huang_cart_followup"
+                },
+                {
+                  "add": "trust",
+                  "of": "char:huangliu",
+                  "by": 1
+                }
+              ],
+              "text": ""
+            },
+            {
+              "id": "tell_south_beast",
+              "label": "跟他说：南塘那边的不是狼",
+              "shown_when": {
+                "and": [
+                  {
+                    "or": [
+                      {
+                        "fact": "south_beast_dead"
+                      },
+                      {
+                        "fact": "south_beast_fed"
+                      }
+                    ]
+                  },
+                  {
+                    "not": {
+                      "fact": "huangliu_beast_told"
+                    }
+                  }
+                ]
+              },
+              "said": "{tell: beast(loc:south_tang)}",
+              "saidText": "南塘那边的东西不是狼。",
+              "changes": [
+                {
+                  "now": "huangliu_beast_told"
+                }
+              ],
+              "text": ""
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "rules": [
+    {
+      "id": "a3_huangliu_says_tales",
+      "who": "char:huangliu",
+      "block": "branch:ferry-oar",
+      "when": {
+        "heard": "{ask: saw(char:huangliu, ?)}"
+      },
+      "then": [
+        {
+          "say": "{answer: saw(char:huangliu, mood:bragging)}",
+          "text": "“南边见过龙。”他压低声音，又忍不住笑，“就一眼。后来我琢磨了三天，觉得那大概是条大鱼，可大鱼也行啊，那么大一条。”他把那串铜钱拎起来晃了晃，“八辆车的队，我给带过。真的，就是钱没结清。”"
+        }
+      ]
+    },
+    {
+      "id": "a3_huangliu_says_carts",
+      "who": "char:huangliu",
+      "block": "branch:ferry-oar",
+      "when": {
+        "heard": "{ask: carts(loc:liudu_inn, ?)}"
+      },
+      "then": [
+        {
+          "say": "{answer: carts(loc:liudu_inn, mood:yes)}",
+          "text": "“三天一趟，从官道下来，在客栈门口歇脚。”他往窗外偏了一下头，“赶车的都不拉人，拉货。想搭车的得跟车夫先混熟，或者出钱。”他想了想，补了一句，“我搭过一回，挂在车尾，晃得骨头都散了。”"
+        }
+      ]
+    },
+    {
+      "id": "a3_huangliu_says_money",
+      "who": "char:huangliu",
+      "block": "branch:ferry-oar",
+      "when": {
+        "heard": "{ask: owes(char:huangliu, char:marta)}"
+      },
+      "then": [
+        {
+          "say": "{answer: owes(char:huangliu, char:marta)}",
+          "text": "他讪讪地摸了摸腰：“十一枚。玛尔塔把我那个铜扣子扣下了，说等钱结清再还。你说，就一个扣子，值十一枚？”他看你不说话，又补一句，“值。那是银的，我一直没说。”"
+        }
+      ]
+    },
+    {
+      "id": "a3_huangliu_says_coin",
+      "who": "char:huangliu",
+      "block": "branch:ferry-oar",
+      "when": {
+        "heard": "{ask: holds(char:huangliu, item:coin)}"
+      },
+      "then": [
+        {
+          "say": "{answer: holds(char:huangliu, item:coin, mood:bragging)}",
+          "text": "“哪个是真的？”他愣了一下，把整串拎到眼前，一枚一枚看过去，最后指着最亮的那枚，“这个。剩下都是铜的，铜的也好看。”"
+        }
+      ]
+    },
+    {
+      "id": "a3_huangliu_hears_woman",
+      "who": "char:huangliu",
+      "block": "branch:ferry-oar",
+      "when": {
+        "heard": "{tell: waits(char:woman)}"
+      },
+      "then": [
+        {
+          "say": "{answer: waits(char:woman)}",
+          "text": "“等车？”他坐直了一点，“下趟车我认识赶车的，姓吴，耳朵背，得冲他左耳朵喊。我跟他说一声，让她坐车尾，别坐车头——车头风大，女人家坐不住。”他停了停，有点不好意思，“就是车尾颠。”"
+        }
+      ]
+    },
+    {
+      "id": "a3_huangliu_says_upstairs",
+      "who": "char:huangliu",
+      "block": "branch:ferry-oar",
+      "when": {
+        "heard": "{ask: rooms(loc:liudu_inn, ?)}"
+      },
+      "then": [
+        {
+          "say": "{answer: rooms(loc:liudu_inn, mood:hopeful)}",
+          "text": "“那敢情好。”他一下坐直了，“我头一个住。我出不了十一枚，我出八枚，剩下的给她刷墙。刷墙我会，南边那家酒馆的墙就是我刷的——刷歪了一点，他们也没说。”"
+        }
+      ]
+    },
+    {
+      "id": "a3_huangliu_says_cart_followup",
+      "who": "char:huangliu",
+      "block": "branch:ferry-oar",
+      "when": {
+        "heard": "{ask: woman(char:huangliu, ?)}"
+      },
+      "if": [
+        {
+          "fact": "woman_took_cart"
+        }
+      ],
+      "then": [
+        {
+          "say": "{answer: woman(char:huangliu, mood:proud)}",
+          "text": "“说成了。”他挺了挺腰，“我跟老吴说让她坐车尾。她没听——她把自己绑在车帮上，说颠一点不怕。”他挠了挠头，“车走的时候她没回头。我看见了。”"
+        }
+      ]
+    },
+    {
+      "id": "a3_huangliu_says_big_fish",
+      "who": "char:huangliu",
+      "block": "branch:ferry-oar",
+      "when": {
+        "heard": "{tell: beast(loc:south_tang)}"
+      },
+      "then": [
+        {
+          "say": "{answer: beast(loc:south_pond)}",
+          "text": "他半天没说话，把那串铜钱在手里倒了两回。“大鱼。”他说，声音比平时低，“我那么说是给自己找台阶。”他把钱收进怀里，不再往下说。"
+        }
+      ]
+    }
+  ],
+  "blocks": []
+}

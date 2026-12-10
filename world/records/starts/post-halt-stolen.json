@@ -1,0 +1,53 @@
+{
+  "seed": 1,
+  "actions": [
+    {
+      "choice": "go:loc:liudu_shallow"
+    },
+    {
+      "choice": "open:loc:liudu_shallow"
+    },
+    {
+      "choice": "sound_the_ford"
+    },
+    {
+      "choice": "wade",
+      "outcome": "success"
+    },
+    {
+      "choice": "go:loc:road_north"
+    },
+    {
+      "choice": "go:loc:caravan_camp"
+    },
+    {
+      "choice": "go:loc:stone_bridge"
+    },
+    {
+      "choice": "go:loc:post_halt"
+    },
+    {
+      "choice": "open:char:courier"
+    },
+    {
+      "choice": "look_courier"
+    },
+    {
+      "choice": "give_coins"
+    },
+    {
+      "choice": "ask_horse"
+    },
+    {
+      "choice": "ask_bundle"
+    },
+    {
+      "choice": "take_bundle",
+      "outcome": "success"
+    }
+  ],
+  "author": "a8",
+  "name": "旧驿亭：抢过册子以后，翻身上那本（他没还）",
+  "why": "证明型：这条证的是：末步「按住他」直接写 courier_robbed、由不成立变成立；玩家身上有册子，开簿子能看到「翻身上那本」。",
+  "expect": "letter_taken 成立；op:inventory 里有 item:relay_bundle；relay_book 菜单里有 read_stolen_ledger。（点下去落 stolen_read 由检查里的三向断言验，不由这条起点证）"
+}

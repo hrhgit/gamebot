@@ -1,0 +1,30 @@
+{
+  "seed": 1,
+  "actions": [
+    {
+      "choice": "go:loc:liudu_chapel"
+    },
+    {
+      "choice": "open:item:letter_half"
+    },
+    {
+      "choice": "read"
+    },
+    {
+      "choice": "back"
+    },
+    {
+      "choice": "go:loc:liudu_inn"
+    },
+    {
+      "choice": "open:loc:liudu_inn"
+    },
+    {
+      "choice": "give_half"
+    }
+  ],
+  "author": "a2",
+  "name": "把半张信给她",
+  "why": "【证明型】核实收场一：把半张烧焦的信交给玛尔塔，她说出「过了桥」，柜台上的碗少了一只，巴托的车尾票作废。",
+  "expect": "letter_given 成立，玛尔塔不再多摆一只碗，巴托答应的车尾位置没了。"
+}

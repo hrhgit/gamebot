@@ -1,0 +1,696 @@
+{
+  "owner": "a22",
+  "entities": [
+    {
+      "id": "char:pinner",
+      "name": "巷子里的金匠",
+      "at": "loc:back_lane",
+      "menu": "menu:lane_pinner",
+      "block": "char:pinner",
+      "openLabel": "走到那扇半开的门跟前，跟里面的金匠说话"
+    },
+    {
+      "id": "item:pin_blank",
+      "name": "一根磨平了头的铜针",
+      "at": "loc:back_lane",
+      "menu": "menu:lane_pin_pick",
+      "block": "branch:lane_pin",
+      "shown_when": {
+        "not": {
+          "fact": "pin_taken"
+        }
+      },
+      "openLabel": "看靠墙那只小木盆"
+    }
+  ],
+  "menus": [
+    {
+      "id": "menu:lane_pin_pick",
+      "block": "branch:lane_pin",
+      "options": [
+        {
+          "id": "pick_pin",
+          "label": "从盆底把那根铜针捻起来",
+          "changes": [
+            {
+              "give": "item:pin_blank",
+              "to": "player"
+            },
+            {
+              "now": "pin_taken"
+            }
+          ],
+          "text": "盆底薄薄一层水，水里沉着两片黄铜的碎屑。针是铜的，比手指长一点，一头在磨刀石上磨平了，磨出个圆秃的面，另一头还留着原来那种尖。磨平的那一头颜色发亮，靠尖的一头是暗的；亮的这一截短，暗的那一截长。你把它捻在指间，凉是均匀的，不冰。"
+        }
+      ]
+    },
+    {
+      "id": "menu:lane_pinner",
+      "block": "char:pinner",
+      "options": [
+        {
+          "id": "look_pins_on_bench",
+          "label": "看矮台上那块布底下",
+          "block": "branch:lane_pin",
+          "shown_when": {
+            "and": [
+              {
+                "fact": "pins_ready"
+              },
+              {
+                "not": {
+                  "fact": "pins_taken"
+                }
+              },
+              {
+                "not": {
+                  "fact": "pin_bench_seen"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "now": "pin_bench_seen"
+            }
+          ],
+          "text": "布还盖着，可是盖法和昨天不一样了：四个角都掖到矮台下面去，压得平，最上面横着一根细铜丝，绕了两圈，收在结上。铜丝绕的方向，和你手腕上那一圈一样。布底下有三样硬东西，隔着布看得出三道并排的棱，长短差一线。他没有揭给你看。"
+        },
+        {
+          "id": "look_work_mark",
+          "label": "看他矮台边上那块石头",
+          "block": "char:pinner",
+          "shown_when": {
+            "and": [
+              {
+                "knows": "pinner_work_order",
+                "kind": "thing"
+              },
+              {
+                "not": {
+                  "fact": "pin_work_mark_seen"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "now": "pin_work_mark_seen"
+            }
+          ],
+          "text": "石头斜架在矮台边，面上有一道用出来的浅沟，沟底发亮，两边还压着没抹净的青灰粉。沟里换了三种粗细：靠外那段磨得最狠，是开刃用的；靠里那段细，是收口压的。石头底下垫着一块布，折痕还是新的，边上没有水印；矮台腿边另外团着一块旧的，硬了，压出一个跟石头一样的印子。"
+        },
+        {
+          "id": "ask_not_ready",
+          "label": "问他：三根好了没有（还早）",
+          "block": "char:pinner",
+          "shown_when": {
+            "and": [
+              {
+                "fact": "pin_order_late"
+              },
+              {
+                "not": {
+                  "fact": "pins_ready"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "learn": "pinner_work_order",
+              "kind": "thing"
+            }
+          ],
+          "text": "「急什么。」他没抬头，手里那根还在皮子上翻，「今天开了粗石，明天才收口。你现在拿走，刃是毛的，量出来的口径差一丝——差一丝，做出来的一批钱就都轻。」他把针举起来对了对天光，放下，「明天这个时辰来。」"
+        },
+        {
+          "id": "ask_make_one",
+          "label": "问他：那三根是怎么磨出来的",
+          "block": "char:pinner",
+          "shown_when": {
+            "and": [
+              {
+                "fact": "pin_use_told"
+              },
+              {
+                "not": {
+                  "fact": "pin_made_told"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "now": "pin_made_told"
+            }
+          ],
+          "text": "「先铸粗坯，再拿粗石把棱削掉，最后一道在皮子上压。」他把皮子翻过来，背面是一片毛糙的旧皮革，中间磨出一块发亮的洼，「压的时候不能快。铜一热就软，软了磨出来的刃放一晚上就自己歪回去。所以这三根是一天一根、连着三天磨的——第一根压得最深，皮子上的印到现在还看得见；第三根就浅了。」他抬起右手，缺了半截指甲的那个指头，「快了就会这样。」"
+        },
+        {
+          "id": "ask_what_for",
+          "label": "问他：一根针磨出刃来，拿去做什么",
+          "block": "char:pinner",
+          "shown_when": {
+            "and": [
+              {
+                "fact": "pin_craft_told"
+              },
+              {
+                "not": {
+                  "fact": "pin_use_told"
+                }
+              }
+            ]
+          },
+          "said": "{ask: wants(char:pinner, ?)}",
+          "saidText": "一根针磨出刃，是拿去做什么的？",
+          "changes": [
+            {
+              "now": "pin_use_told"
+            }
+          ],
+          "text": "「量。」他拿手比了个口，两根指头一张一合，「铜的软，铁的热胀冷缩，铸出来的轴、嘴子、钱眼，凡是圆的，差一丝就套不上。做的人手里得有一样不胀不缩的东西去量它。」他把手里那根竖起来，「三根，一根一个口径。并着用，卡到哪儿算哪儿；分着用，一根就是一档。」他停了一下，「钱局用的就是这种。铸钱的时候直径差一点，一枚钱就轻一钱——那点轻，最后是老百姓认出来的。」"
+        },
+        {
+          "id": "look_pinner",
+          "label": "打量这个坐在门里的人",
+          "shown_when": {
+            "not": {
+              "knows": "appearance:char:pinner",
+              "kind": "thing"
+            }
+          },
+          "changes": [
+            {
+              "learn": "appearance:char:pinner",
+              "kind": "thing"
+            }
+          ],
+          "text": "他坐在门里一张矮凳上，膝盖上垫着一块皮子，皮子上躺着一根针。灰白的头发剃到贴头皮，右边耳朵上方露出一道旧疤，疤是斜的，从耳廓往上，到头发能盖住的地方才断。围裙前襟别着一排细铜丝，一根挨一根，长的一根也没歪。左手拇指和食指是黑的，黑得洗不掉；右手食指缺了半截指甲。他抬头看了你一眼，看的是你的手。屋里靠墙一张矮台，台面让手肘磨出两个坑；台边一只木盆，盆底一层水，水里沉着两片黄铜的碎屑。门槛外那枚磨没字的铜扣子，跟他围裙上别着的那些是同一种铜。"
+        },
+        {
+          "id": "look_sign",
+          "label": "看门边钉着的那块木牌",
+          "shown_when": {
+            "not": {
+              "knows": "lane_sign_seen",
+              "kind": "thing"
+            }
+          },
+          "changes": [
+            {
+              "learn": "lane_sign_seen",
+              "kind": "thing"
+            }
+          ],
+          "text": "木牌让雨泡过，鼓起来，边角翘着。上头原本刻着一行字，现在只剩下中间一个字还能认出来：方。这个字底下另有一道刻痕，横着，短，像是刻字的人忘了刻完。牌背上还有一排更小的刻痕，一道挨一道，数得清，最末那一道的边上落着灰，前面的都没有灰。"
+        },
+        {
+          "id": "ask_work",
+          "label": "问他这铺子还开不开",
+          "shown_when": {
+            "and": [
+              {
+                "not": {
+                  "fact": "pin_craft_told"
+                }
+              },
+              {
+                "not": {
+                  "fact": "rain_stopped"
+                }
+              }
+            ]
+          },
+          "said": "{ask: is(char:pinner, ?)}",
+          "saidText": "你这铺子还开不开？",
+          "changes": [
+            {
+              "now": "pin_craft_told"
+            }
+          ],
+          "text": "「开。」他把针在皮子上转了半圈，刃朝下。「四十天前把门关上了。关的是门，不是买卖——料断了，断在两个月的雨里，铁不来，铜不来，来一趟车都是空车。」他把针立在指尖上，针不倒，「我这一行不讲价，讲尺寸。你要什么，我量给你听；量完，你再说做不做。」"
+        },
+        {
+          "id": "ask_work_after_rain",
+          "label": "问他这铺子还开不开",
+          "block": "char:pinner",
+          "shown_when": {
+            "and": [
+              {
+                "not": {
+                  "fact": "pin_craft_told"
+                }
+              },
+              {
+                "fact": "rain_stopped"
+              }
+            ]
+          },
+          "said": "{ask: is(char:pinner, ?)}",
+          "saidText": "雨停了，你这铺子还开不开？",
+          "changes": [
+            {
+              "now": "pin_craft_told"
+            }
+          ],
+          "text": "「开。」他把针在皮子上转了半圈，刃朝下。「雨一停，路上就干了。料断在这两个月里，铁不来，铜不来，来一趟车都是空车。天晴了没有用——要等第一趟车真的下来。」他朝巷口那边抬了抬下巴，「车到了我给你留着，你先说尺寸。」"
+        },
+        {
+          "id": "ask_hand",
+          "label": "把手里那根针放到他那块皮子上",
+          "shown_when": {
+            "and": [
+              {
+                "has": "item:pin_blank",
+                "of": "player"
+              },
+              {
+                "knows": "appearance:char:pinner",
+                "kind": "thing"
+              },
+              {
+                "not": {
+                  "fact": "pin_shown_to_him"
+                }
+              }
+            ]
+          },
+          "said": "{ask: holder(item:pin_blank, ?)}",
+          "saidText": "这根针，是谁做的？",
+          "changes": [
+            {
+              "now": "pin_shown_to_him"
+            }
+          ],
+          "text": "他没伸手接。先在自己围裙上擦了擦手，擦了两遍，才把针捻起来，举到眼睛和门外的天光之间。转过一圈，又转过一圈。「刃出在我这儿。」他把针放回皮子上，刃朝你，「出了三根，一套。头一根磨到这里，第二根磨到那里，第三根——第三根比这两根都短，磨得最狠。三根一起用，才叫一把。」他往矮台底下伸手，摸出另外两根，长短差一线，刃口一道深一道浅，摆在他的针边上。「这一套是我的。那根在你手上，另外两根在我这儿。少一根，谁也说不清这是做什么用的。」"
+        },
+        {
+          "id": "ask_price_edge",
+          "label": "问他：把这根磨出刃来，要多少",
+          "shown_when": {
+            "and": [
+              {
+                "fact": "pin_shown_to_him"
+              },
+              {
+                "not": {
+                  "fact": "pin_price_told"
+                }
+              },
+              {
+                "not": {
+                  "or": [
+                    {
+                      "fact": "pin_edge_kept"
+                    },
+                    {
+                      "fact": "pin_edge_returned"
+                    },
+                    {
+                      "fact": "pin_order_late"
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "now": "pin_price_told"
+            }
+          ],
+          "text": "「磨一根，两枚。」他把皮子往膝头挪了挪，「三道工：粗石开刃，细石收口，最后在皮子上压两下。快的一天，慢的三天——看铜里有没有砂。」他停顿了一下，眼睛落在你的手上，「三根一起做，一个价，三枚。做的时候三根搁在一只手里转，转出来的弧度才一样。你要是只做一根，另外两根就偏了。」"
+        },
+        {
+          "id": "pay_edge",
+          "label": "出两枚，今天就把这一根的刃磨出来",
+          "block": "branch:lane_pin",
+          "shown_when": {
+            "and": [
+              {
+                "fact": "pin_price_told"
+              },
+              {
+                "not": {
+                  "or": [
+                    {
+                      "fact": "pin_edge_kept"
+                    },
+                    {
+                      "fact": "pin_edge_returned"
+                    },
+                    {
+                      "fact": "pin_order_late"
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          "needs": {
+            "compare": "coins",
+            "of": "player",
+            "op": ">=",
+            "to": 2
+          },
+          "reason": "磨一根要两枚铜板，你手里的不够。",
+          "changes": [
+            {
+              "add": "coins",
+              "of": "player",
+              "by": -2
+            },
+            {
+              "give": "item:pin_blank",
+              "to": "char:pinner"
+            },
+            {
+              "now": "pin_edge_kept"
+            },
+            {
+              "give": "item:pin_edged",
+              "to": "player"
+            }
+          ],
+          "text": "他把两枚铜板收进围裙口袋里，没数。然后坐下，把针夹在两块皮子中间，先从粗石这一头刮起来。石头响得很慢，一声跟一声隔得不齐。中间他把针举起来对了两次天光，第二次对完，换了一块细一点的石头。末了在皮子上压了两下，把针递给你：磨平的那一头现在有了一道弯进去的刃，刃口薄得能咬住指甲。原来短的那一截没变长——他把刃从磨刀石上让过去了，长度是他自己省下来的。他顺手把磨刀石边上积的那一圈青灰色的粉，用拇指从里往外抹到围裙上；石头那一圈让抹得比别处干净，露出一道浅色的痕，边上还留着没抹到的粉。另外两根仍摆在矮台上，他没有动它们。"
+        },
+        {
+          "id": "pay_three",
+          "label": "出两枚，请他三根一起做（要等到明天）",
+          "block": "branch:lane_pin",
+          "shown_when": {
+            "and": [
+              {
+                "fact": "pin_price_told"
+              },
+              {
+                "not": {
+                  "or": [
+                    {
+                      "fact": "pin_edge_kept"
+                    },
+                    {
+                      "fact": "pin_edge_returned"
+                    },
+                    {
+                      "fact": "pin_order_late"
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          "needs": {
+            "compare": "coins",
+            "of": "player",
+            "op": ">=",
+            "to": 2
+          },
+          "reason": "做一套要两枚铜板，你手里的不够。",
+          "changes": [
+            {
+              "add": "coins",
+              "of": "player",
+              "by": -2
+            },
+            {
+              "give": "item:pin_blank",
+              "to": "char:pinner"
+            },
+            {
+              "now": "pin_order_late"
+            }
+          ],
+          "text": "「三根一起，一个价。」他把三根并齐了，用一根细铜丝缠住，「工钱一样，是因为开工那一道最费事：三根得夹在一只手里一起转，转出来的弧度才一样。一根也是开一道工，三根也是开一道工。同样的钱，做一套比做一根值。」他把缠好的一束放到矮台里头，用一块布盖上，布角压在一只空铁罐底下。「就是要等。今天开粗石，明天收口，后半天上油。你明天这个时辰来，门是开的。」他抽出一根细铜丝，绕在你手上一圈，抽紧，掐断，「凭这个来取。铜丝我这儿多，认得出来是我缠的手法。」"
+        },
+        {
+          "id": "return_blank",
+          "label": "不花钱，把这根针还给他",
+          "block": "branch:lane_pin",
+          "shown_when": {
+            "and": [
+              {
+                "has": "item:pin_blank",
+                "of": "player"
+              },
+              {
+                "fact": "pin_shown_to_him"
+              },
+              {
+                "not": {
+                  "or": [
+                    {
+                      "fact": "pin_edge_kept"
+                    },
+                    {
+                      "fact": "pin_edge_returned"
+                    },
+                    {
+                      "fact": "pin_order_late"
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "give": "item:pin_blank",
+              "to": "char:pinner"
+            },
+            {
+              "now": "pin_edge_returned"
+            }
+          ],
+          "text": "你把针放回他那块皮子上，刃朝向你自己这一边。他看着针，没马上拿。「那一套里，出的那一根在谁手上，我这儿就缺一样。」他把三根并齐了，长短一线不差，「今天它回来了。」他站起来，把门推到开着的那一侧，让门框上那块木牌转了半面——牌背面那排刻痕也转了进去，从外头看不见了。「往后你要打什么，来敲这块牌就行。这个巷子里做铜器的，就我一个。」"
+        },
+        {
+          "id": "look_edged_back",
+          "label": "把三根摊在门槛上，比一比",
+          "shown_when": {
+            "and": [
+              {
+                "fact": "pins_taken"
+              },
+              {
+                "not": {
+                  "fact": "pin_set_seen"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "now": "pin_set_seen"
+            }
+          ],
+          "text": "三根摆开，一头朝你，一头朝门。长短差一线，差在最末那半寸：他说过，那是他自己让的。刃口三道深浅也差，最深的那道是原来磨得最狠的那根。你把三根并齐了捏在手里，指头分开两指宽，正好卡住中间那根——这东西不是拿来扎人的，是拿三根管住一个口径。"
+        },
+        {
+          "id": "look_edged",
+          "label": "看手里这根磨出刃的针",
+          "shown_when": {
+            "and": [
+              {
+                "has": "item:pin_edged",
+                "of": "player"
+              },
+              {
+                "not": {
+                  "fact": "pin_edge_looked"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "now": "pin_edge_looked"
+            }
+          ],
+          "text": "刃开在磨平的那一头，弯进去一点，刃口薄，指甲一刮能挂住。原来短的那一截没变长：他把刃从石头上让过去了，长度是他自己省下来的。没有刃的那一头还是暗的，跟盆里捞出来的时候一样。你把它竖起来对着门外的天光——针在你指间晃了一下，自己稳住了，刃朝着底下。"
+        },
+        {
+          "id": "ask_pins_ready",
+          "label": "看他把三根从布底下拿出来",
+          "shown_when": {
+            "and": [
+              {
+                "fact": "pin_order_late"
+              },
+              {
+                "fact": "pins_ready"
+              },
+              {
+                "not": {
+                  "fact": "pins_taken"
+                }
+              }
+            ]
+          },
+          "menu": "menu:lane_pin_take",
+          "text": "他掀开布的一角，把里面三根并排的针一根一根拿出来，摆在台面上，摆齐。三根长短差一线，头都磨成了刃，刃口在台面上留下三道很细的白痕。他收回手，等你看。"
+        },
+        {
+          "id": "leave_it",
+          "label": "什么也不说，从门口走开",
+          "block": "branch:lane_pin",
+          "shown_when": {
+            "not": {
+              "or": [
+                {
+                  "fact": "pin_edge_kept"
+                },
+                {
+                  "fact": "pin_edge_returned"
+                },
+                {
+                  "fact": "pin_order_late"
+                }
+              ]
+            }
+          },
+          "changes": [
+            {
+              "now": "pin_left"
+            }
+          ],
+          "text": "你从门口退开。他没抬头，也没问你走不走。屋里那两声石头响得比刚才慢一些，隔得不齐。木盆里的水让他的手肘碰了一下，晃出一圈，两片黄铜碎屑跟着转了半圈，又落到盆底。你退出去的时候脚跟蹭了一下门槛，把积在门缝底下那层灰蹭开一道印子，灰往旁边翻起来，露出一小条比四周浅的门槛木。"
+        },
+        {
+          "id": "idle_watch",
+          "label": "在门槛边上站着，看他手上那根针",
+          "changes": [],
+          "text": "他手上的动作很小，只有指头在动。针在两块皮子中间翻过来，翻过去，每翻一次他都停一下，把头低下去看。门口的水从檐上滴下来，滴在他脚边那块石头上，石头已经滴出一个浅坑。他不看那水。"
+        }
+      ]
+    },
+    {
+      "id": "menu:lane_pin_take",
+      "block": "branch:lane_pin",
+      "options": [
+        {
+          "id": "take_ordered_pins",
+          "label": "凭手上的铜丝，把三根针取回来",
+          "menuAfter": "back",
+          "shown_when": {
+            "and": [
+              {
+                "fact": "pin_order_late"
+              },
+              {
+                "fact": "pins_ready"
+              },
+              {
+                "not": {
+                  "has": "item:pin_edged",
+                  "of": "player"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "give": "item:pin_edged",
+              "to": "player"
+            },
+            {
+              "now": "pins_taken"
+            }
+          ],
+          "text": "「你昨天问过一回。」他把布往旁边掀开一半，「今天是好了。」他把布往旁边掀开一半，「三根并排躺着，刃口朝同一边。今天早上收口的，油还没干透——你现在拿走，回去的路上别搁在硬东西上。」他站起来，把手里的皮子叠好，压在一只空铁罐底下，「铜丝给我，我把它们捆成一把。」\n\n布掀开着，三根并排躺在矮台上，刃口朝同一边，长短一线不差。他把你手上那圈铜丝跟布角上压着的那根对了对，点头。「三根都开过刃，弧度是一起转出来的。」他把三根收进一块软布里，卷起来递给你，「这东西不是拿来扎人的。三根一起用，是量口径的——一把三根的卡尺，老行当叫『方』。」他指了一下门边那块牌，「牌上那个字，刻漏了小半边，我懒得补。」"
+        }
+      ]
+    }
+  ],
+  "names": [
+    {
+      "id": "item:pin_edged",
+      "label": "磨出刃的铜针"
+    }
+  ],
+  "events": [
+    {
+      "id": "a22_pinner_at_work",
+      "character": "char:pinner",
+      "at": 1,
+      "block": "branch:lane_pin",
+      "if": [
+        {
+          "present": "player",
+          "at": "loc:back_lane"
+        },
+        {
+          "not": {
+            "knows": "appearance:char:pinner",
+            "kind": "thing"
+          }
+        }
+      ],
+      "then": [],
+      "text": "水缸旁边那扇门半开着。门里传出一声石头刮石头的响，停一下，又一声。刮得很慢，中间不赶。",
+      "text_at": "loc:back_lane"
+    },
+    {
+      "id": "a22_pins_ready",
+      "character": "char:pinner",
+      "at": 40,
+      "every": 24,
+      "block": "branch:lane_pin",
+      "if": [
+        {
+          "fact": "pin_order_late"
+        },
+        {
+          "not": {
+            "fact": "pins_ready"
+          }
+        }
+      ],
+      "then": [
+        {
+          "now": "pins_ready"
+        }
+      ],
+      "text": "巷子深处那扇半开的门往里开了一点，有人把一块布从矮台上揭开，又盖上。石头响了两声，停了。",
+      "text_at": "loc:back_lane"
+    }
+  ],
+  "blocks": [
+    {
+      "id": "branch:lane_pin",
+      "kind": "branch",
+      "owner": "a22",
+      "title": "巷子里的金匠：一根磨平了头的铜针",
+      "closures": [
+        {
+          "id": "pin_edge_kept",
+          "fact": "pin_edge_kept"
+        },
+        {
+          "id": "pin_edge_returned",
+          "fact": "pin_edge_returned"
+        },
+        {
+          "id": "pin_order_late",
+          "fact": "pin_order_late"
+        },
+        {
+          "id": "pin_left",
+          "fact": "pin_left"
+        },
+        {
+          "id": "pins_taken",
+          "fact": "pins_taken"
+        }
+      ]
+    },
+    {
+      "id": "char:pinner",
+      "kind": "character",
+      "owner": "a22",
+      "title": "巷子里的金匠：一套三根，少一根就说不清"
+    }
+  ]
+}

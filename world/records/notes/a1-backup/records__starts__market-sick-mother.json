@@ -1,0 +1,86 @@
+{
+  "id": "market-sick-mother",
+  "author": "a1",
+  "name": "在药市陪一个抱着孩子的女人等药",
+  "why": "证明 menu:sick_mother 那 14 项里最基础的四项能走通：打量她、问孩子怎么了、站着看、再等一会儿。这四项从没有起点走过——而它们是一个母亲在等药的全部内容。本起点接在 market 的前 20 步之后（完整动作仍写齐，重放只按本份 seed/actions 开局）。",
+  "seed": 1,
+  "expect": "位置 loc:herb_market；正文里有「烧了四天」「她每隔一会儿抬头看看街口」「她换了个姿势，把孩子往上托了托」。",
+  "actions": [
+    {
+      "choice": "go:loc:liudu_ferry"
+    },
+    {
+      "choice": "open:char:grimm"
+    },
+    {
+      "choice": "coin"
+    },
+    {
+      "choice": "talk"
+    },
+    {
+      "choice": "ask_price"
+    },
+    {
+      "choice": "back"
+    },
+    {
+      "choice": "back"
+    },
+    {
+      "choice": "go:loc:liudu_forge"
+    },
+    {
+      "choice": "open:char:alma"
+    },
+    {
+      "choice": "pull_bellows",
+      "outcome": "partial"
+    },
+    {
+      "choice": "back"
+    },
+    {
+      "choice": "go:loc:liudu_ferry"
+    },
+    {
+      "choice": "open:char:grimm"
+    },
+    {
+      "choice": "hoop"
+    },
+    {
+      "choice": "cross"
+    },
+    {
+      "choice": "go:loc:road_north"
+    },
+    {
+      "choice": "go:loc:caravan_camp"
+    },
+    {
+      "choice": "go:loc:stone_bridge"
+    },
+    {
+      "choice": "go:loc:silver_gate"
+    },
+    {
+      "choice": "go:loc:herb_market"
+    },
+    {
+      "choice": "open:char:sick_mother"
+    },
+    {
+      "choice": "look_mother"
+    },
+    {
+      "choice": "ask_child"
+    },
+    {
+      "choice": "wait_with_her"
+    },
+    {
+      "choice": "wait_with_her_again"
+    }
+  ]
+}

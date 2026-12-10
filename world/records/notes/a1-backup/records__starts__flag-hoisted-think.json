@@ -1,0 +1,88 @@
+{
+  "id": "flag-hoisted-think",
+  "author": "a1",
+  "name": "旗挂回去以后，在平石边想这件事",
+  "why": "证明 menu:ending 的 flag_hoisted_seen（条件：flag_hoisted）能走通：那面旗又挂回去了——不是摘下来那一刻，是挂回去的那一刻；旗在杆上的时候是给别人看的，摘下来那一次才是给他自己看的；而雨还在下，所以它挂回去也不一定有人抬头。这一项从没有起点走过（flag-flat-echo 只证了它「在不在」，没点开过）。本起点接在 flag-flat-echo 的前 25 步之后（完整动作仍写齐）。",
+  "seed": 1,
+  "expect": "位置 loc:lake_flat；正文里有「又挂回去了」「摘下来那一次才是给他自己看的」「它挂回去也不一定有人抬头」「没有第二下」。",
+  "actions": [
+    {
+      "choice": "open:item:flagpole"
+    },
+    {
+      "choice": "a25_pole_look"
+    },
+    {
+      "choice": "a25_pole_rope"
+    },
+    {
+      "choice": "back"
+    },
+    {
+      "choice": "go:loc:liudu_chapel"
+    },
+    {
+      "choice": "open:item:royal_banner"
+    },
+    {
+      "choice": "a25_banner_look"
+    },
+    {
+      "choice": "a25_banner_unwrap"
+    },
+    {
+      "choice": "a25_banner_take"
+    },
+    {
+      "choice": "go:loc:liudu_gate"
+    },
+    {
+      "choice": "open:item:flagpole"
+    },
+    {
+      "choice": "a25_pole_hoist"
+    },
+    {
+      "choice": "back"
+    },
+    {
+      "choice": "go:loc:liudu_shallow"
+    },
+    {
+      "choice": "open:loc:liudu_shallow"
+    },
+    {
+      "choice": "sound_the_ford"
+    },
+    {
+      "choice": "wade"
+    },
+    {
+      "choice": "way_lake_east"
+    },
+    {
+      "choice": "go:item:ring"
+    },
+    {
+      "choice": "open:item:ring"
+    },
+    {
+      "choice": "take_ring"
+    },
+    {
+      "choice": "back"
+    },
+    {
+      "choice": "go:loc:lake_flat"
+    },
+    {
+      "choice": "open:loc:lake_flat"
+    },
+    {
+      "choice": "the_last_night"
+    },
+    {
+      "choice": "flag_hoisted_seen"
+    }
+  ]
+}

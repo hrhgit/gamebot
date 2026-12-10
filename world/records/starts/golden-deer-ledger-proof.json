@@ -1,0 +1,105 @@
+{
+  "author": "a11",
+  "actions": [
+    {
+      "choice": "go:loc:liudu_ferry"
+    },
+    {
+      "choice": "open:char:grimm"
+    },
+    {
+      "choice": "coin"
+    },
+    {
+      "choice": "talk"
+    },
+    {
+      "choice": "ask_price"
+    },
+    {
+      "choice": "back"
+    },
+    {
+      "choice": "back"
+    },
+    {
+      "choice": "go:loc:liudu_forge"
+    },
+    {
+      "choice": "open:char:alma"
+    },
+    {
+      "choice": "ask_son"
+    },
+    {
+      "choice": "promise_son"
+    },
+    {
+      "choice": "back"
+    },
+    {
+      "choice": "go:loc:liudu_ferry"
+    },
+    {
+      "choice": "open:char:grimm"
+    },
+    {
+      "choice": "hoop"
+    },
+    {
+      "choice": "cross"
+    },
+    {
+      "choice": "go:loc:road_north"
+    },
+    {
+      "choice": "go:loc:caravan_camp"
+    },
+    {
+      "choice": "go:loc:stone_bridge"
+    },
+    {
+      "choice": "go:loc:silver_gate"
+    },
+    {
+      "choice": "go:loc:herb_market"
+    },
+    {
+      "choice": "go:loc:silver_gate"
+    },
+    {
+      "choice": "go:loc:castle_gate"
+    },
+    {
+      "choice": "go:loc:silver_gate"
+    },
+    {
+      "choice": "golden_deer_in_early"
+    },
+    {
+      "choice": "open:char:chip"
+    },
+    {
+      "choice": "ask_table_who"
+    },
+    {
+      "choice": "ask_ledger_room"
+    },
+    {
+      "choice": "ask_ledger_room_more"
+    },
+    {
+      "choice": "back"
+    },
+    {
+      "choice": "open:char:chip"
+    },
+    {
+      "choice": "promise_quiet"
+    }
+  ],
+  "why": "这条证的是：点了「问他：划掉的底下，原来写的是谁」以后，chip_ledger_number 与 chip_ledger_second_room 都写下；再退回来点「答应他：就说是自己看出来的」，chip_told_and_kept 由不成立变成立。这是 b52 的末步证据。 本起点接在 golden-deer-water 的前 26 步之后（actions 仍从开局第一屏写起；golden-deer-water 只是出处，不是起点）。",
+  "name": "柜台那本账·第二屏到收场",
+  "seed": 1,
+  "expect": "玩家听过奇普说「写了三个月，一天一笔，一笔一枚」，chip_ledger_number 与 chip_ledger_second_room 成立；接着答应他「就说是自己看出来的」，chip_told_and_kept 由不成立变成立（b52 的末步证据）。"
+}

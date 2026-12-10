@@ -15,15 +15,16 @@ import type { RunCheckProcess } from '../src/team/checks.ts'
 test('overall review dispatches a global reader and relation groups, with no opening players', { timeout: 30_000 }, async t => {
   const root = mkdtempSync(join(tmpdir(), 'gamebot-free-review-'))
   t.after(() => rmSync(root, { recursive: true, force: true }))
-  const workDir = join(root, 'world'), teamDir = join(root, 'team')
+  const workDir = join(root, 'world'), teamDir = join(workDir, '.team')
   cpSync(new URL('../seed/records/examples/sample/', import.meta.url), workDir, { recursive: true })
   cpSync(new URL('../seed/content/', import.meta.url), join(workDir, 'content'), { recursive: true })
   mkdirSync(teamDir)
+  writeFile(join(teamDir, 'internal.txt'), 'state only')
   const specs = new Map<string, ReviewSession>(), prompts = new Map<string, string>()
   let failGlobal = false
   const host: ReviewHost = {
     async hasModel() { return true },
-    async create(spec) { specs.set(spec.name, spec); mkdirSync(join(spec.dir, 'scratch'), { recursive: true }); return spec.name },
+    async create(spec) { assert.ok(!existsSync(join(spec.roundDir, 'play/.team'))); specs.set(spec.name, spec); mkdirSync(join(spec.dir, 'scratch'), { recursive: true }); return spec.name },
     async restore(id) { return specs.has(id) },
     async send(id, text) {
       const spec = specs.get(id)!

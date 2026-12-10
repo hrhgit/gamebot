@@ -1,0 +1,103 @@
+{
+ "name": "驿亭：卡尔走了以后，问那个孩子「你是谁」，再问他的脚",
+ "why": "前缀型（不是收场）：玩家什么也不做，等卡尔自己走了；那个送鞋的孩子上来。**屏上那两项是「问他在找谁」和「问他师傅的脚怎么了」——两项问的都是师傅，不是孩子自己**（pt-40 的玩家按「你是谁」去读，读串了，所以这里写明）。点了 first：孩子说「找我师傅」并把包打开一条缝露出那双鞋；再点 second：孩子说「泡的……脚底板白得像浸过的东西，一按一个坑」，然后抬头说「他让我别来。我不听」。这一条补的是第 156 节覆盖地图上的一处空缺（走 boy_who 这条），而那处空缺不是「不可达」。",
+ "author": "a8",
+ "seed": 127,
+ "expect": "卡尔走了以后孩子上场，玩家问「你找谁」再问「你师傅的脚怎么了」，孩子说师傅的脚泡烂了，而他没听师傅的话还是来了。",
+ "actions": [
+  {
+   "choice": "go:loc:liudu_shallow"
+  },
+  {
+   "choice": "open:loc:liudu_shallow"
+  },
+  {
+   "choice": "sound_the_ford"
+  },
+  {
+   "choice": "wade",
+   "outcome": "success"
+  },
+  {
+   "choice": "go:loc:road_north"
+  },
+  {
+   "choice": "go:loc:caravan_camp"
+  },
+  {
+   "choice": "go:loc:stone_bridge"
+  },
+  {
+   "choice": "go:loc:post_halt"
+  },
+  {
+   "choice": "go:loc:stone_bridge"
+  },
+  {
+   "choice": "go:loc:post_halt"
+  },
+  {
+   "choice": "go:loc:stone_bridge"
+  },
+  {
+   "choice": "go:loc:post_halt"
+  },
+  {
+   "choice": "go:loc:stone_bridge"
+  },
+  {
+   "choice": "go:loc:post_halt"
+  },
+  {
+   "choice": "go:loc:stone_bridge"
+  },
+  {
+   "choice": "go:loc:post_halt"
+  },
+  {
+   "choice": "go:loc:stone_bridge"
+  },
+  {
+   "choice": "go:loc:post_halt"
+  },
+  {
+   "choice": "go:loc:stone_bridge"
+  },
+  {
+   "choice": "go:loc:post_halt"
+  },
+  {
+   "choice": "go:loc:stone_bridge"
+  },
+  {
+   "choice": "go:loc:post_halt"
+  },
+  {
+   "choice": "go:loc:stone_bridge"
+  },
+  {
+   "choice": "go:loc:post_halt"
+  },
+  {
+   "choice": "go:loc:stone_bridge"
+  },
+  {
+   "choice": "go:loc:post_halt"
+  },
+  {
+   "choice": "go:loc:stone_bridge"
+  },
+  {
+   "choice": "go:loc:post_halt"
+  },
+  {
+   "choice": "open:char:relay_boy"
+  },
+  {
+   "choice": "ask_boy_who"
+  },
+  {
+   "choice": "ask_boy_foot"
+  }
+ ]
+}

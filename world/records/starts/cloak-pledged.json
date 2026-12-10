@@ -1,0 +1,48 @@
+{
+  "seed": 1,
+  "actions": [
+    {
+      "choice": "open:char:peer"
+    },
+    {
+      "choice": "talk"
+    },
+    {
+      "choice": "ask_accounts"
+    },
+    {
+      "choice": "back"
+    },
+    {
+      "choice": "back"
+    },
+    {
+      "choice": "open:char:cloaked"
+    },
+    {
+      "choice": "look_cloak"
+    },
+    {
+      "choice": "ask_wait"
+    },
+    {
+      "choice": "tell_one"
+    },
+    {
+      "choice": "ask_seal"
+    },
+    {
+      "choice": "ask_king_first"
+    },
+    {
+      "choice": "grp_after"
+    },
+    {
+      "choice": "say_will_tell"
+    }
+  ],
+  "author": "a13",
+  "name": "替他把话带出去",
+  "why": "【证明型：末步落在收场 cloak_pledged。】玩家替他把话说出去，他站到第四十拍才走。",
+  "expect": "【证明型：末步落在收场 cloak_pledged。】玩家替他把话说出去，他站到第四十拍才走。"
+}

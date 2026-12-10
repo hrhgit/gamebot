@@ -1,0 +1,33 @@
+{
+  "name": "草垫并进狗菜单以后的「没喂过」那一版",
+  "why": "覆盖型 · 只覆盖改动，不证收场：证的是点了「看它身下那块草垫」读到的是哪一版（00:58 草垫并进菜单的改动）。",
+  "author": "a14",
+  "seed": 1,
+  "actions": [
+    {
+      "choice": "go:loc:liudu_inn"
+    },
+    {
+      "choice": "open:char:marta"
+    },
+    {
+      "choice": "buy_bread"
+    },
+    {
+      "choice": "back"
+    },
+    {
+      "choice": "go:loc:liudu_ferry"
+    },
+    {
+      "choice": "open:char:dog"
+    },
+    {
+      "choice": "look"
+    },
+    {
+      "choice": "mat_plain"
+    }
+  ],
+  "expect": "玩家在渡口，「看它身下那块草垫」在它的菜单里，读到「一块旧草垫，边角散了，草是湿的」。"
+}

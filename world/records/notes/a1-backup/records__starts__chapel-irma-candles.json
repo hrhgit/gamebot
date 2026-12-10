@@ -1,0 +1,80 @@
+{
+  "id": "chapel-irma-candles",
+  "author": "a1",
+  "name": "进大教堂看那个修士在数蜡烛",
+  "why": "证明 menu:irma 最先出现的那一项能走通，而那一段正文说的是「他没有祈祷，他在数蜡烛」——一个人每天数一遍灯，而从不说自己在做什么。本起点接在 market 的前 20 步之后（完整动作仍写齐，重放只按本份 seed/actions 开局）。",
+  "seed": 1,
+  "expect": "位置 loc:big_chapel；正文里有「他没有祈祷」「点一支，记一笔，掐灭，再点下一支」「四十天前数到今天」。",
+  "actions": [
+    {
+      "choice": "go:loc:liudu_ferry"
+    },
+    {
+      "choice": "open:char:grimm"
+    },
+    {
+      "choice": "coin"
+    },
+    {
+      "choice": "talk"
+    },
+    {
+      "choice": "ask_price"
+    },
+    {
+      "choice": "back"
+    },
+    {
+      "choice": "back"
+    },
+    {
+      "choice": "go:loc:liudu_forge"
+    },
+    {
+      "choice": "open:char:alma"
+    },
+    {
+      "choice": "pull_bellows",
+      "outcome": "partial"
+    },
+    {
+      "choice": "back"
+    },
+    {
+      "choice": "go:loc:liudu_ferry"
+    },
+    {
+      "choice": "open:char:grimm"
+    },
+    {
+      "choice": "hoop"
+    },
+    {
+      "choice": "cross"
+    },
+    {
+      "choice": "go:loc:road_north"
+    },
+    {
+      "choice": "go:loc:caravan_camp"
+    },
+    {
+      "choice": "go:loc:stone_bridge"
+    },
+    {
+      "choice": "go:loc:silver_gate"
+    },
+    {
+      "choice": "go:loc:herb_market"
+    },
+    {
+      "choice": "go:loc:big_chapel"
+    },
+    {
+      "choice": "open:char:irma"
+    },
+    {
+      "choice": "see_irma_daily"
+    }
+  ]
+}

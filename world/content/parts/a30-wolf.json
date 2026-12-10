@@ -1,0 +1,681 @@
+{
+  "owner": "a30",
+  "places": [
+    {
+      "id": "loc:wolf_den",
+      "name": "黑松林·狼窝",
+      "area": "黑松林·狼窝",
+      "menu": "menu:wolf_den",
+      "block": "loc:wolf_den",
+      "goLabel": "往那道岔子里再走几步",
+      "recovery": {
+        "text": "你在一棵倒下的松树底下醒过来。雨落在你脸上，松针上一股腥味。左小腿的裤管撕开一道口子，血已经凝住了。几步外，泥上有一行爪印，朝林子深处去了，没有回头的那一行。"
+      }
+    }
+  ],
+  "ways": [
+    {
+      "id": "a30_wolf_den_path",
+      "from": "loc:pine_camp",
+      "to": "loc:wolf_den",
+      "dir": "in",
+      "how": "walk",
+      "length": 2,
+      "block": "loc:wolf_den",
+      "label": "顺着林口东边那条岔道往里走",
+      "shown_when": {
+        "not": {
+          "or": [
+            {
+              "fact": "a30_wolves_gone"
+            },
+            {
+              "fact": "a30_wolves_left_by_lure"
+            },
+            {
+              "fact": "a30_wolf_killed"
+            },
+            {
+              "fact": "a30_wolves_driven_off"
+            }
+          ]
+        }
+      },
+      "text": "岔道窄，两边全是齐腰的幼松，走过去要用手拨开。松针铺得厚，一层压一层，踩上去是软的，不陷也不响——走这条路的人从来不用看脚下。\n走进去十几步，两边的幼松退开，头上忽然高了：这一块的老松没人砍过，枝子在很高的地方才分开，雨顺着一层层枝子往下漏，漏到半空就成了雾。地上还是松针，铺到坡根。坡上那个洞，是土塌下来塌出来的，塌口边让什么东西蹭得溜光。\n走到这里，空气里的味变了：先是松针的味，再往前，混进来一股暖的、腥的，不难闻——像牲口棚子里的那种暖。"
+    },
+    {
+      "id": "a30_wolf_den_path_after",
+      "from": "loc:pine_camp",
+      "to": "loc:wolf_den",
+      "dir": "in",
+      "how": "walk",
+      "length": 2,
+      "block": "loc:wolf_den",
+      "label": "顺着林口东边那条岔道往里走",
+      "shown_when": {
+        "or": [
+          {
+            "fact": "a30_wolves_gone"
+          },
+          {
+            "fact": "a30_wolves_left_by_lure"
+          },
+          {
+            "fact": "a30_wolf_killed"
+          },
+          {
+            "fact": "a30_wolves_driven_off"
+          }
+        ]
+      },
+      "text": "岔道窄，两边全是齐腰的幼松。走进去十几步，松针还是很厚，可那股暖的、腥的味淡了，淡成一种旧味，像谁在这里住过、又走了有一阵。前面那块空地空着。土坡上那个洞还在。"
+    },
+    {
+      "id": "a30_wolf_den_back",
+      "from": "loc:wolf_den",
+      "to": "loc:pine_camp",
+      "dir": "out",
+      "how": "walk",
+      "length": 2,
+      "block": "loc:wolf_den",
+      "label": "拨开幼松，走回林口",
+      "shown_when": {
+        "not": {
+          "fact": "a30_stood_in_the_den"
+        }
+      }
+    },
+    {
+      "id": "a30_wolf_den_back_after_stand",
+      "from": "loc:wolf_den",
+      "to": "loc:pine_camp",
+      "dir": "out",
+      "how": "walk",
+      "length": 2,
+      "block": "loc:wolf_den",
+      "shown_when": {
+        "fact": "a30_stood_in_the_den"
+      },
+      "label": "拨开幼松，走回林口",
+      "text": "往回走的时候，你一直听着后面。走出空地，走过幼松，一直走到能看见林口那半塌的棚子，后面那一声也没有再来。松针还是那么厚，踩下去还是没有声音。你没有再回头看。"
+    }
+  ],
+  "entities": [
+    {
+      "id": "char:wolf_pack",
+      "name": "三只狼",
+      "at": "loc:wolf_den",
+      "menu": "menu:wolf_pack",
+      "block": "char:wolf_pack",
+      "openLabel": "走到它们跟前",
+      "shown_when": {
+        "not": {
+          "or": [
+            {
+              "fact": "a30_wolves_gone"
+            },
+            {
+              "fact": "a30_wolves_left_by_lure"
+            },
+            {
+              "fact": "a30_wolf_killed"
+            },
+            {
+              "fact": "a30_wolves_driven_off"
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "names": [
+    {
+      "id": "item:wolf_pelt",
+      "label": "一张狼皮"
+    }
+  ],
+  "menus": [
+    {
+      "id": "menu:wolf_den",
+      "block": "loc:wolf_den",
+      "options": [
+        {
+          "id": "look_the_den_area",
+          "label": "看清这个窝",
+          "shown_when": {
+            "and": [
+              {
+                "not": {
+                  "fact": "a30_den_seen"
+                }
+              },
+              {
+                "not": {
+                  "or": [
+                    {
+                      "fact": "a30_wolves_gone"
+                    },
+                    {
+                      "fact": "a30_wolves_driven_off"
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "now": "a30_den_seen"
+            }
+          ],
+          "text": "洞不是挖出来的，是土坡塌下来的一块，塌口边上蹭得溜光，蹭出一圈浅槽，槽里夹着毛。洞口不高，得弯着腰进。里头的地是干的——外头下了一个多月的雨，这个洞里是干的，干得像有人一直住着。\n\n窝口外头堆着一堆吃剩的东西：大多是细骨，一条鹿的后腿连着蹄，一只野兔还剩半边，几只鸟的胸骨叠在一处。都干净，是啃过、舔过的干净。没有一样是人的。\n\n空地让踩实了，草长不出来，只剩一层压扁的松针。中间偏左那一块被刨开又踩平，踩出几个浅浅的坑，坑与坑之间隔得一样远——那是同一个东西每天在同一个位置趴出来的。你蹲下去看，坑底有印子：前面四个点，后头跟一个。"
+        },
+        {
+          "id": "look_the_cubs",
+          "label": "弯下腰，往洞里看",
+          "shown_when": {
+            "fact": "a30_wolves_left_by_lure"
+          },
+          "changes": [],
+          "text": "洞里比外头暗，眼睛要过一会儿才认得出东西。里面靠壁那一块，松针铺得比别处厚，厚的地方在动——一起一伏，很匀。动的是三个。最大那个还没有你的小臂长，眼睛睁着，看见你，没叫，只是把另外两个往里挤了挤。"
+        },
+        {
+          "id": "look_the_backing_off",
+          "label": "看自己退出去那几步踩出来的印子",
+          "shown_when": {
+            "fact": "a30_backed_off_once"
+          },
+          "changes": [],
+          "text": "你退出去那几步，松针上踩出一行脚跟印，比来的时候深，也比来的时候直——倒退着走，每一步都得先把重心交出去。这行印子一直通到幼松那里就断了。"
+        },
+        {
+          "id": "stand_here",
+          "label": "在这块空地上站一会儿",
+          "changes": [
+            {
+              "now": "a30_stood_in_the_den"
+            }
+          ],
+          "text": "雨落不到这块空地上——头顶的松枝太密，水顺着枝子流到外圈才滴下来，滴在幼松上，一层一层往远处传。这里只有你走路的声音。\n站了一会儿，林子那头有一声回应，很低，只一下，然后就没了。不是风。"
+        },
+        {
+          "id": "look_what_they_left",
+          "label": "看清它们走以后留下的",
+          "shown_when": {
+            "and": [
+              {
+                "or": [
+                  {
+                    "fact": "a30_wolves_gone"
+                  },
+                  {
+                    "fact": "a30_wolves_driven_off"
+                  }
+                ]
+              },
+              {
+                "not": {
+                  "fact": "a30_aftermath_seen"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "now": "a30_aftermath_seen"
+            }
+          ],
+          "text": "泥地上有两道平行的浅沟，从窝口一直拖到林子边上，沟底还是湿的，边上翻起来的土没有塌。走的不是一只——沟有两道，一道深些，一道浅些，浅的那道走到一半就并到深的那道里了。\n\n洞里空了。靠壁那一块松针还是铺得最厚，铺成一个浅浅的窝，窝底还是温的——不是热的，是还没凉透。窝边上落着几根细毛，颜色比大狼的浅。"
+        },
+        {
+          "id": "look_the_lost_pelt",
+          "label": "看那块皮子被叼到哪儿去了",
+          "shown_when": {
+            "and": [
+              {
+                "fact": "a30_lure_wasted"
+              },
+              {
+                "not": {
+                  "fact": "a30_lost_pelt_seen"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "now": "a30_lost_pelt_seen"
+            }
+          ],
+          "text": "皮子在窝口左边，让一只踩着，压出一半在松针底下。它已经不像一张皮子了——门牙咬住的那一头被扯开，另外两只一直在往两边拽。图恩说这张毛还没干透。现在它湿了。"
+        }
+      ]
+    },
+    {
+      "id": "menu:wolf_pack",
+      "block": "char:wolf_pack",
+      "options": [
+        {
+          "id": "look_at_them",
+          "label": "看这三只",
+          "changes": [
+            {
+              "now": "a30_wolves_seen"
+            }
+          ],
+          "text": "三只都在，站着。中间那只最大，肩高到你的膝盖上头，头压得低，两条前腿岔开，一动不动。另外两只分在两侧，一左一右，比它矮半个头；右边那只背上缺了一块毛，露出一小块浅色的皮。\n它们都不叫。叫是要花力气的，它们现在把力气用在别的地方。三只的头全对着你，你往左挪半步，右边那只的头也跟着挪半步——挪得不快，正好跟得上你。\n它们不是在等你走近。它们在等你走开。"
+        },
+        {
+          "id": "back_away_slowly",
+          "label": "一步一步退回去",
+          "check": {
+            "attribute": "agility",
+            "difficulty": 8
+          },
+          "outcomes": {
+            "success": {
+              "label": "退出了这块空地",
+              "changes": [
+                {
+                  "now": "a30_backed_off_once"
+                }
+              ],
+              "menuAfter": "close",
+              "text": "你不转身，倒着往后走，一步落稳了再落下一步，脚跟先着地——走给它们看的不是速度，是「我不往这边来」。走了七八步，幼松的枝条从背后把视线挡上了。再走，脚下的松针又厚起来，那层暖味一层比一层淡。\n你到了岔道口，回头看了一眼。三只还站在原来的位置上，没有跟过来，也没有往前走一步。中间那只把头抬起来了一点，看着你走的方向。"
+            },
+            "partial": {
+              "label": "退开了，腿上被咬了一下",
+              "changes": [
+                {
+                  "add": "health",
+                  "of": "player",
+                  "by": -1
+                }
+              ],
+              "menuAfter": "close",
+              "text": "你退到第三步的时候，右边那只动了——不是扑，是往前跨了一步，鼻子凑到你的膝盖上闻了一下，然后咬。你往后一缩，它只咬住了裤管和一层皮。\n你继续往后退。退到幼松那里，它们停在空地边上，三只的头都还朝着你。你腿上那一处开始跳着疼。"
+            },
+            "failure": {
+              "label": "你一转身，它就追上来了",
+              "changes": [
+                {
+                  "add": "health",
+                  "of": "player",
+                  "by": -3
+                }
+              ],
+              "menuAfter": "close",
+              "text": "退到第五步，你的眼皮跳了一下，就转身了。\n转身的那一下，中间那只已经到了。它撞在你腰上，你摔进松针里，脸朝下，嘴里全是松针和土。你在泥里滚了半圈，它咬住你的小腿往后拖了一下，才松口。等你爬起来，你已经在岔道口了，小腿上的裤管撕开了，湿的。\n它们没追出空地。"
+            }
+          },
+          "block": "branch:wolf"
+        },
+        {
+          "id": "throw_the_pelt",
+          "label": "把身上那张皮子朝左边扔过去",
+          "shown_when": {
+            "has": "item:pelt",
+            "of": "player"
+          },
+          "check": {
+            "attribute": "wits",
+            "difficulty": 9
+          },
+          "outcomes": {
+            "success": {
+              "label": "它们去抢那张皮子了",
+              "changes": [
+                {
+                  "give": "item:pelt",
+                  "to": null
+                },
+                {
+                  "now": "a30_wolves_left_by_lure"
+                }
+              ],
+              "menuAfter": "close",
+              "text": "你把皮子团起来，往左边扔出去，扔得不高，落在离它们五六步的地方。落地的声音很轻，像什么东西倒了。\n右边那只先动了，走过去，鼻子凑上去。中间那只跟了两步，三只一起凑到那块东西跟前，头都低下去。\n你往回退，退到幼松那里，它们还在那儿。你再退，退到岔道上，回头看——空地上空了，只有那三个还凑在一处。走出很远，还听见一声很轻的哼，不是冲你的，是它们之间在争。"
+            },
+            "partial": {
+              "label": "皮子被叼走了，它们还堵在那儿",
+              "changes": [
+                {
+                  "give": "item:pelt",
+                  "to": null
+                },
+                {
+                  "now": "a30_lure_wasted"
+                }
+              ],
+              "text": "皮子扔出去，落在空地中间。右边那只过去叼住了，叼着往回走了两步。可中间那只没动——它低下头，又抬起来，还是对着你。另外两只也回来了，一左一右，站回原来那两个位置。皮子没了，路还堵着。"
+            },
+            "failure": {
+              "label": "皮子扔偏了，撞在树干上",
+              "changes": [
+                {
+                  "add": "health",
+                  "of": "player",
+                  "by": -1
+                }
+              ],
+              "text": "皮子出手的时候手滑了一下，它撞在左边一棵幼松的干上，弹回来，落在离它们更远的地方。三只的头同时转了一下，又转回来。中间那只往前走了半步，你往后退，脚后跟绊在树根上，坐倒，屁股着地，手按进一丛带刺的东西里。"
+            }
+          },
+          "block": "branch:wolf"
+        },
+        {
+          "id": "drive_them_off",
+          "label": "站直，不退，冲它们吼回去",
+          "check": {
+            "attribute": "charm",
+            "difficulty": 9
+          },
+          "outcomes": {
+            "success": {
+              "label": "它们退了",
+              "changes": [
+                {
+                  "now": "a30_wolves_driven_off"
+                }
+              ],
+              "menuAfter": "close",
+              "text": "你没有退。你把肩膀撑开，手举到头顶两边，把自己撑得比原来大，然后张开嘴冲它们吼。声音出来的时候你自己都愣了一下，它不像你平时的声音。\n右边那只先动了，往侧后一缩。中间那只没动。你又吼了一声，往前迈了半步——它在原地转了个身，不是逃，是转身，走的步子不快也不慢。另外两只跟上，三只排成一条线，往林子那头去了。走到幼松那儿，中间那只回头看了一眼，看的是那个洞。\n它们不是被吼跑的。是这一趟不值得。"
+            },
+            "partial": {
+              "label": "僵住了，谁也没退",
+              "changes": [
+                {
+                  "now": "a30_wolves_uneasy"
+                }
+              ],
+              "text": "你站直了吼出去。三只都没有退。中间那只把头压得更低，喉咙里有一点声音，很低，一直没断。你们就这样对着，谁也没有动。\n你吼了第二声，声音比第一声小。它的头抬了一点点，往侧后挪了半步，另两只跟着挪了半步。可它们还在原地，还是都对着你。\n你没退，它们也没走。"
+            },
+            "failure": {
+              "label": "它扑上来了",
+              "changes": [
+                {
+                  "add": "health",
+                  "of": "player",
+                  "by": -2
+                }
+              ],
+              "text": "你吼出去，中间那只没等你吼完。它低着身子直冲过来，撞在你胸口上，你往后仰，后脑磕在松树干上。\n它的嘴到你脸前就停住了，牙上有水。你没敢动，它也没再往前。都是喘的声音。\n然后它自己退开，退了三步，站回去。它没有咬你。退开以后，它还站在那里，牙上还有水。"
+            }
+          },
+          "block": "branch:wolf"
+        },
+        {
+          "id": "fight_the_pack",
+          "label": "硬打",
+          "check": {
+            "attribute": "strength",
+            "difficulty": 11
+          },
+          "outcomes": {
+            "success": {
+              "label": "它倒下去，另外两只跑了",
+              "changes": [
+                {
+                  "now": "a30_wolf_killed"
+                },
+                {
+                  "give": "item:wolf_pelt",
+                  "to": "player"
+                },
+                {
+                  "add": "health",
+                  "of": "player",
+                  "by": -1
+                }
+              ],
+              "menuAfter": "close",
+              "text": "你等它扑上来，侧身让开半步，两只手抓住它喉咙底下那一块皮，往怀里收。它比你估的重，可它扑过来的时候自己有劲，你顺着那股劲把它往地上按，膝盖压下去。另两只在旁边转，转了两圈，没上来。\n它挣了很久，比你想的久。后来它不挣了。你松手，站起来，膝盖上的泥掉了一地。另外两只已经不见了，只听得见林子深处有什么在跑，跑得很快，不回头。\n你把它挪到一边。它比你想象的轻。你从它后颈那里撕下一张皮——毛一簇一簇扎在皮里，比图恩棚下那几张薄得多。"
+            },
+            "partial": {
+              "label": "它被你打退了，可还堵在窝口",
+              "changes": [
+                {
+                  "now": "a30_wolf_wounded"
+                },
+                {
+                  "add": "health",
+                  "of": "player",
+                  "by": -2
+                }
+              ],
+              "text": "你抓住它的前腿往上掀，它翻倒，你压上去。可它比你想的软，也比你想到底——你压到一半，它从你手下翻起来，牙齿在你手背上刮过去。\n你松了手，退开。它退到窝口，半边身子侧着，一条前腿撑不住，喘得很急，舌头垂在外面。另外两只退到它两边，可谁也没有走。\n它们不走，是因为后面还有东西。"
+            },
+            "failure": {
+              "label": "你被撞翻在泥里",
+              "changes": [
+                {
+                  "add": "health",
+                  "of": "player",
+                  "by": -4
+                }
+              ],
+              "text": "你冲上去抓它的脖子，抓空了一半，只揪住一撮毛。它侧身一撞，你整个人往旁边倒，肩膀先着地。地是软的，可它的牙已经到你手臂上了，咬住往两边扯。\n你把另一只手握起来砸，砸了两下，它松了口。你连滚带爬退到空地边上，站起来的时候两条腿都在抖。\n它们没有追。它们站在原地，看着你退出去。"
+            }
+          },
+          "block": "branch:wolf"
+        },
+        {
+          "id": "finish_the_wounded",
+          "label": "它的腿撑不住了，再补一下",
+          "block": "branch:wolf",
+          "shown_when": {
+            "fact": "a30_wolf_wounded"
+          },
+          "check": {
+            "attribute": "strength",
+            "difficulty": 9,
+            "bonus": [
+              {
+                "when": {
+                  "fact": "a30_wounds_seen"
+                },
+                "add": 1
+              }
+            ]
+          },
+          "outcomes": {
+            "success": {
+              "label": "它没再站起来",
+              "changes": [
+                {
+                  "now": "a30_wolf_killed"
+                },
+                {
+                  "now": "not a30_wolf_wounded"
+                },
+                {
+                  "give": "item:wolf_pelt",
+                  "to": "player"
+                }
+              ],
+              "menuAfter": "close",
+              "text": "它看见你走过来，想站，那条腿没撑住，又滑下去。你走过去，蹲下，按住它的头。它没有叫，只是把眼睛往旁边转了一下。\n后来就不动了。另外两只在你蹲下的时候就走了，走得很轻，一点声音都没留下。\n你从它后颈那里撕下一张皮。毛一簇一簇扎在皮里，摸着比图恩棚下那几张薄。"
+            },
+            "partial": {
+              "label": "它咬了你一口，还是挪开了",
+              "changes": [
+                {
+                  "now": "a30_wolf_killed"
+                },
+                {
+                  "now": "not a30_wolf_wounded"
+                },
+                {
+                  "give": "item:wolf_pelt",
+                  "to": "player"
+                },
+                {
+                  "add": "health",
+                  "of": "player",
+                  "by": -2
+                }
+              ],
+              "menuAfter": "close",
+              "text": "你还没来得及按住它，它先把头扭过来咬住了你的手腕。你没有松手，反过来压下去，两个人在泥里滚了半圈。\n最后是它先松了。它把头垂下去，落在泥上，眼睛还睁着。你把手抽出来，手腕上一圈牙印，已经出血了。\n皮还是撕下来了，只是一边撕破了一道口子。"
+            },
+            "failure": {
+              "label": "它拖着腿走了",
+              "changes": [
+                {
+                  "now": "a30_wolves_driven_off"
+                },
+                {
+                  "now": "not a30_wolf_wounded"
+                },
+                {
+                  "add": "health",
+                  "of": "player",
+                  "by": -1
+                }
+              ],
+              "menuAfter": "close",
+              "text": "你走过去的时候，它忽然动了——不是冲你，是往窝里退。它拖着那条腿，一寸一寸往里挪，肚子贴着地。另外两只在它后头，挡着。\n等你追到窝口，它们已经进了林子。有很长一段路能听见拖的声音，后来什么都没有了。"
+            }
+          }
+        },
+        {
+          "id": "watch_the_wound",
+          "label": "先站着看它那条腿",
+          "shown_when": {
+            "and": [
+              {
+                "fact": "a30_wolf_wounded"
+              },
+              {
+                "not": {
+                  "fact": "a30_wounds_seen"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "now": "a30_wounds_seen"
+            }
+          ],
+          "text": "它的右前腿从肩上那里就不对，撑下去是软的，撑不了半拍就滑开，只能拿另一条替着。三条腿站着，身子是斜的。它舔那一条，舔到一半又抬头看你，再看，再舔。另外两只不看它，站在两边，头都对着你。"
+        },
+        {
+          "id": "look_at_them_uneasy",
+          "label": "再看它们一眼",
+          "shown_when": {
+            "and": [
+              {
+                "fact": "a30_wolves_uneasy"
+              },
+              {
+                "not": {
+                  "fact": "a30_uneasy_seen"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "now": "a30_uneasy_seen"
+            }
+          ],
+          "text": "它们还在原地，可姿势变了：中间那只不再是四条腿站直，身子往一边侧了一点，重心挪到后腿上——那是随时能退的站法。右边那只把缺毛的那一侧转向你。它们还在等你走，只是现在它们也在准备自己走。"
+        },
+        {
+          "id": "look_at_them_again",
+          "label": "再看它们一眼",
+          "shown_when": {
+            "fact": "a30_wolves_seen"
+          },
+          "changes": [],
+          "text": "还是那样。中间那只把头压得很低，两条前腿岔开；右边那只背上缺一块毛，露出来的皮比周围浅。它们没动，也没叫。你挪一步，头就跟着挪一步。"
+        }
+      ]
+    }
+  ],
+  "events": [
+    {
+      "id": "a30_the_pack_moves_on",
+      "character": "char:wolf_pack",
+      "at": 64,
+      "block": "branch:wolf",
+      "if": {
+        "and": [
+          {
+            "not": {
+              "fact": "a30_wolves_gone"
+            }
+          },
+          {
+            "not": {
+              "fact": "a30_wolves_left_by_lure"
+            }
+          },
+          {
+            "not": {
+              "fact": "a30_wolf_killed"
+            }
+          },
+          {
+            "not": {
+              "fact": "a30_wolves_driven_off"
+            }
+          }
+        ]
+      },
+      "then": [
+        {
+          "now": "a30_wolves_gone"
+        },
+        {
+          "move": "char:wolf_pack",
+          "to": "loc:pine_deep"
+        }
+      ],
+      "text_at": "loc:wolf_den",
+      "text": "它们是在你面前走的。中间那只先站起来，往窝里看了一眼，然后转过去，朝林子那头走。另外两只跟着，三只排成一条线，走的不是跑的那种步子。\n走了一段，最大那只回头看了一眼——不是看你，是看那个洞。然后它进林子了。空地上只剩下脚印和那堆骨头。"
+    }
+  ],
+  "blocks": [
+    {
+      "id": "loc:wolf_den",
+      "kind": "place",
+      "owner": "a30",
+      "title": "黑松林·狼窝：一块踩实的空地和一个塌出来的洞",
+      "missing": "不写：这个洞是什么时候塌的、从前住的是什么、林子里一共几窝。往东、往北没有路。"
+    },
+    {
+      "id": "char:wolf_pack",
+      "kind": "character",
+      "owner": "a30",
+      "title": "三只狼：一窝，不是一个人",
+      "missing": "不写：它们从哪儿来、那只缺毛的背怎么了、它们往林子里去的是哪一处（和林子深处那道亮口子无关，两边都不写对方）。它们不对话、不谈判。"
+    },
+    {
+      "id": "branch:wolf",
+      "kind": "branch",
+      "owner": "a30",
+      "title": "狼窝：这一窝还堵不堵在那儿",
+      "closures": [
+        {
+          "id": "driven_off",
+          "fact": "a30_wolves_driven_off"
+        },
+        {
+          "id": "lured_away",
+          "fact": "a30_wolves_left_by_lure"
+        },
+        {
+          "id": "killed",
+          "fact": "a30_wolf_killed"
+        },
+        {
+          "id": "moved_on",
+          "fact": "a30_wolves_gone"
+        }
+      ],
+      "missing": "不写：它们后来去了哪儿。狼皮只做「比图恩那几张薄」这一句回响，不写谁买、值几枚。"
+    }
+  ]
+}

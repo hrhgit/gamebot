@@ -1,0 +1,86 @@
+{
+  "name": "读过石板的人，去小礼拜堂找布兰",
+  "why": "过程型：只证「告诉他石板最上头那行我念过了」这一屏（bran_ten_years 记下、他答「上头写的是十年」并停住），不证收场。\n这条路线的第一个前提是「一次涉水就过」（第 21 步 wade_back）——那在 seed 1 上成立。别的 seed 下涉水可能 failure/partial，玩家会停在 east_landing 或 liudu_ferry，第 22 步 go:loc:liudu_chapel 就不在了；这不是缺陷，是「证一条具体路线」这个形式的边界。",
+  "author": "a3",
+  "seed": 1,
+  "expect": "玩家在小礼拜堂跟布兰说话，知道 slab_read，已经问过「石板最上头那行我念过了」。",
+  "actions": [
+    {
+      "choice": "go:loc:liudu_shallow"
+    },
+    {
+      "choice": "open:loc:liudu_shallow"
+    },
+    {
+      "choice": "sound_the_ford"
+    },
+    {
+      "choice": "wade",
+      "outcome": "success"
+    },
+    {
+      "choice": "go:loc:road_north"
+    },
+    {
+      "choice": "go:loc:barrow"
+    },
+    {
+      "choice": "go:loc:barrow_pit"
+    },
+    {
+      "choice": "open:loc:barrow_pit"
+    },
+    {
+      "choice": "look_water"
+    },
+    {
+      "choice": "back"
+    },
+    {
+      "choice": "go:loc:barrow_deep"
+    },
+    {
+      "choice": "open:item:slab"
+    },
+    {
+      "choice": "read_slab"
+    },
+    {
+      "choice": "touch_last_line"
+    },
+    {
+      "choice": "back"
+    },
+    {
+      "choice": "go:loc:barrow_pit"
+    },
+    {
+      "choice": "go:loc:barrow"
+    },
+    {
+      "choice": "go:loc:road_north"
+    },
+    {
+      "choice": "go:loc:east_landing"
+    },
+    {
+      "choice": "open:loc:east_landing"
+    },
+    {
+      "choice": "wade_back",
+      "outcome": "success"
+    },
+    {
+      "choice": "go:loc:liudu_chapel"
+    },
+    {
+      "choice": "open:char:bran"
+    },
+    {
+      "choice": "talk"
+    },
+    {
+      "choice": "ask_ten_years"
+    }
+  ]
+}

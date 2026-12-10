@@ -1,0 +1,92 @@
+{
+  "seed": 1,
+  "id": "cassian-forced",
+  "name": "卡西安从北边回来",
+  "why": "把三月那封信摊在他面前、他自己走了——这条证的是「那一步真的把他赶走了」：cassian_forced_north 成立，药市那一屏不再有他。**等他回来那 48 步耗拍的验证挪进 checks/a1-market.mjs**（时间推移不必占一条起点）。 ｜ 【指定判定】pull_bellows 写成 outcome:\"partial\"——它把骰子钉住，所以换种子也走同一条路线（a3 的修法）。代价是这条证明不再反映「换种子会怎样」，那是另一类断言。",
+  "expect": "cassian_forced_north 成立、他离开药市（char:cassian 在药市那一屏消失）。",
+  "author": "a1",
+  "actions": [
+    {
+      "choice": "go:loc:liudu_ferry"
+    },
+    {
+      "choice": "open:char:grimm"
+    },
+    {
+      "choice": "back"
+    },
+    {
+      "choice": "go:loc:liudu_forge"
+    },
+    {
+      "choice": "open:char:alma"
+    },
+    {
+      "choice": "pull_bellows",
+      "outcome": "partial"
+    },
+    {
+      "choice": "back"
+    },
+    {
+      "choice": "go:loc:liudu_ferry"
+    },
+    {
+      "choice": "open:char:grimm"
+    },
+    {
+      "choice": "hoop"
+    },
+    {
+      "choice": "cross"
+    },
+    {
+      "choice": "go:loc:road_north"
+    },
+    {
+      "choice": "go:loc:barrow"
+    },
+    {
+      "choice": "open:char:hake"
+    },
+    {
+      "choice": "ask_strangers"
+    },
+    {
+      "choice": "back"
+    },
+    {
+      "choice": "go:loc:road_north"
+    },
+    {
+      "choice": "go:loc:caravan_camp"
+    },
+    {
+      "choice": "go:loc:stone_bridge"
+    },
+    {
+      "choice": "go:loc:silver_gate"
+    },
+    {
+      "choice": "go:loc:herb_market"
+    },
+    {
+      "choice": "open:char:cassian"
+    },
+    {
+      "choice": "ask_cassian_north"
+    },
+    {
+      "choice": "back"
+    },
+    {
+      "choice": "open:char:cassian"
+    },
+    {
+      "choice": "cassian_son_north"
+    },
+    {
+      "choice": "force_with_letter"
+    }
+  ]
+}

@@ -1,0 +1,43 @@
+{
+  "name": "whistle-quiet",
+  "author": "a12",
+  "seed": 1,
+  "actions": [
+    {
+      "choice": "go:loc:liudu_shallow"
+    },
+    {
+      "choice": "open:loc:liudu_shallow"
+    },
+    {
+      "choice": "sound_the_ford"
+    },
+    {
+      "choice": "wade",
+      "outcome": "success"
+    },
+    {
+      "choice": "go:loc:road_north"
+    },
+    {
+      "choice": "go:loc:barrow"
+    },
+    {
+      "choice": "open:item:barrow_whistle"
+    },
+    {
+      "choice": "look_whistle"
+    },
+    {
+      "choice": "take_whistle"
+    },
+    {
+      "choice": "blow_it"
+    },
+    {
+      "choice": "blow_it_again"
+    }
+  ],
+  "why": "【证明型】接在 whistle-hold 的前 8 步之后（本份仍从开局起写齐整条）。这条证的是：拔出来、吹一下、再吹一次以后，whistle_quiet 真的成立——除了那第一声，再吹什么也没有。",
+  "expect": "whistle_quiet"
+}

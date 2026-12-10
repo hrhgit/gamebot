@@ -1,0 +1,45 @@
+{
+  "name": "把那盘绳拿走",
+  "why": "这条证的是：点了「把那盘绳从木桩上解下来拿走」以后，绳进背包、交情 -2、他往上游走了。（按 a8 的三种来源分：这条路的选项写的是 tow_seen 等 tow_*；沿途另外成立 oar_cracked、caravan_stuck、upstream_closed、geng_said_first、ford_known、crossed_river、woman_left_alone 属于世界与别家，不是这条争来的）",
+  "author": "a20",
+  "seed": 1,
+  "actions": [
+    {
+      "choice": "go:loc:liudu_shallow"
+    },
+    {
+      "choice": "open:loc:liudu_shallow"
+    },
+    {
+      "choice": "sound_the_ford"
+    },
+    {
+      "choice": "wade"
+    },
+    {
+      "choice": "way_bank_in"
+    },
+    {
+      "choice": "way_bank_reeds_path"
+    },
+    {
+      "choice": "open:char:tow_five"
+    },
+    {
+      "choice": "look_tow"
+    },
+    {
+      "choice": "ask_what"
+    },
+    {
+      "choice": "ask_line"
+    },
+    {
+      "choice": "ask_shallow"
+    },
+    {
+      "choice": "take_the_line"
+    }
+  ],
+  "expect": "tow_line_taken_by_player 成立；item:tow_line 在手上；木桩菜单是「看那根空了的木桩」。"
+}

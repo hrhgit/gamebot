@@ -1,0 +1,5240 @@
+{
+ "owner": "a8",
+ "blocks": [
+  {
+   "id": "branch:post_halt",
+   "kind": "branch",
+   "owner": "a8",
+   "title": "旧驿亭：三天没换到马的人",
+   "closures": [
+    {
+     "id": "went_with_shoes",
+     "fact": "courier_went_with_shoes"
+    },
+    {
+     "id": "robbed",
+     "fact": "courier_robbed"
+    },
+    {
+     "id": "left_a_note",
+     "fact": "note_by_courier"
+    },
+    {
+     "id": "walked_off_unseen",
+     "fact": "courier_unseen"
+    },
+    {
+     "id": "failed_to_take",
+     "fact": "courier_fled"
+    },
+    {
+     "id": "boy_went_south",
+     "fact": "boy_went_south"
+    },
+    {
+     "id": "boy_went_home",
+     "fact": "boy_went_home"
+    },
+    {
+     "id": "boy_sent_home",
+     "fact": "boy_sent_home"
+    },
+    {
+     "id": "left_my_line",
+     "fact": "player_left_the_line"
+    },
+    {
+     "id": "signed_the_ledger",
+     "fact": "ledger_signed_by_player"
+    },
+    {
+     "id": "boy_left_waiting",
+     "fact": "boy_left_waiting",
+     "why": "孩子把鞋留在槽底、自己走"
+    },
+    {
+     "id": "boy_came_back",
+     "fact": "boy_came_back",
+     "why": "往南追的孩子第八十八拍回来"
+    },
+    {
+     "id": "ledger_housed_for_real",
+     "fact": "ledger_housed_for_real",
+     "why": "册子在南仓记到玩家名下"
+    }
+   ]
+  },
+  {
+   "id": "char:courier",
+   "kind": "character",
+   "owner": "a8",
+   "title": "跑信的人卡尔：一封送不进去的册子"
+  },
+  {
+   "id": "char:relay_boy",
+   "kind": "character",
+   "owner": "a8",
+   "title": "跑信的孩子阿桥：他带来一双干鞋"
+  }
+ ],
+ "places": [
+  {
+   "id": "loc:post_halt",
+   "name": "官道·旧驿亭",
+   "area": "官道·驿亭",
+   "menu": "menu:post_halt"
+  }
+ ],
+ "ways": [
+  {
+   "from": "loc:stone_bridge",
+   "to": "loc:post_halt",
+   "dir": "west",
+   "how": "walk",
+   "length": 1,
+   "label": "从桥头往路边绕，去那座塌了半边的石亭",
+   "text": "你没上坡，顺着桥头那条往西的岔路走。路的这一边是草，草里埋着碎石，踩上去硌脚。坡上立着一座石头亭子，四根柱子还在，半边顶塌着，塌下来的瓦压在草里。门板早就没了，墙上只剩两个门轴的眼；亭子里头黑着。离亭子还有几步，你看见里头的石槽沿上坐着一个人，正低着头。",
+   "shown_when": {
+    "and": [
+     {
+      "not": {
+       "fact": "courier_left"
+      }
+     },
+     {
+      "or": [
+       {
+        "not": {
+         "fact": "boy_arrived"
+        }
+       },
+       {
+        "fact": "boy_left"
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "from": "loc:post_halt",
+   "to": "loc:stone_bridge",
+   "dir": "east",
+   "how": "walk",
+   "length": 1,
+   "label": "回桥头那边去"
+  },
+  {
+   "from": "loc:post_halt",
+   "to": "loc:silver_gate",
+   "dir": "north",
+   "how": "walk",
+   "length": 2,
+   "label": "从亭子后头的豁口下坡，接上往城门的路",
+   "text": "你从亭子后墙的豁口下去。坡上的脚印叠着好几层，最新的那层还没被雨泡开——这一带你下去过不止一次。一脚踩下去，泥要拔出来。坡底接上大路，路往北弯，路面上的水被踩成一条一条的。走到第二拍，城墙已经在头顶上了。",
+   "shown_when": {
+    "and": [
+     {
+      "not": {
+       "fact": "rain_stopped"
+      }
+     }
+    ]
+   }
+  },
+  {
+   "from": "loc:silver_gate",
+   "to": "loc:post_halt",
+   "dir": "south",
+   "how": "walk",
+   "length": 2,
+   "label": "出城门，往南走，去看路边那座石亭",
+   "text": "你出了城门，顺着大路往南。走了一段，路东边有个上坡的岔口，坡上立着一座石头亭子，半边顶塌着。风把坡上的草压向一边。"
+  },
+  {
+   "from": "loc:stone_bridge",
+   "to": "loc:post_halt",
+   "dir": "west",
+   "how": "walk",
+   "length": 1,
+   "label": "从桥头往路边绕，去那座塌了半边的石亭",
+   "shown_when": {
+    "and": [
+     {
+      "fact": "courier_left"
+     },
+     {
+      "or": [
+       {
+        "not": {
+         "fact": "boy_arrived"
+        }
+       },
+       {
+        "fact": "boy_left"
+       }
+      ]
+     }
+    ]
+   },
+   "text": "你没上坡，顺着桥头那条往西的岔路走。路的这一边是草，草里埋着碎石，踩上去硌脚。坡上立着一座石头亭子，四根柱子还在，半边顶塌着，塌下来的瓦压在草里。门板早就没了，墙上只剩两个门轴的眼。亭子里是空的，槽沿上没有人。"
+  },
+  {
+   "from": "loc:stone_bridge",
+   "to": "loc:post_halt",
+   "dir": "west",
+   "how": "walk",
+   "length": 1,
+   "label": "从桥头往路边绕，去那座塌了半边的石亭",
+   "shown_when": {
+    "and": [
+     {
+      "fact": "courier_left"
+     },
+     {
+      "fact": "boy_arrived"
+     },
+     {
+      "not": {
+       "fact": "boy_left"
+      }
+     }
+    ]
+   },
+   "text": "你没上坡，顺着桥头那条往西的岔路走。坡上那座石头亭子半边顶塌着，门洞黑着。离亭子还有几步，你看见门洞外头站着一个孩子，抱着一个油布小包，正往里看。槽沿上没有人。"
+  },
+  {
+   "from": "loc:stone_bridge",
+   "to": "loc:post_halt",
+   "dir": "west",
+   "how": "walk",
+   "length": 1,
+   "label": "从桥头往路边绕，去那座塌了半边的石亭",
+   "shown_when": {
+    "and": [
+     {
+      "not": {
+       "fact": "courier_left"
+      }
+     },
+     {
+      "fact": "boy_arrived"
+     },
+     {
+      "not": {
+       "fact": "boy_left"
+      }
+     }
+    ]
+   },
+   "text": "你没上坡，顺着桥头那条往西的岔路走。坡上那座石头亭子半边顶塌着。离亭子还有几步，你看见槽沿上坐着一个人，门洞外头站着一个抱着油布小包的孩子，两个人隔着半个亭子，谁都没说话。"
+  },
+  {
+   "from": "loc:post_halt",
+   "to": "loc:silver_gate",
+   "dir": "north",
+   "how": "walk",
+   "length": 2,
+   "label": "从亭子后头的豁口下坡，接上往城门的路",
+   "shown_when": {
+    "fact": "rain_stopped"
+   },
+   "text": "你从亭子后墙的豁口下去。坡上的旧脚印干成一个个硬印子，踩上去硌脚。坡底接上大路，路面是白的，车辙的沟硬邦邦的；天没有下雨。走到第二拍，城墙已经在头顶上了。"
+  }
+ ],
+ "entities": [
+  {
+   "id": "char:courier",
+   "name": "跑信的人",
+   "at": "loc:post_halt",
+   "menu": "menu:courier",
+   "shown_when": {
+    "not": {
+     "fact": "courier_left"
+    }
+   }
+  },
+  {
+   "id": "char:relay_boy",
+   "name": "跑信的孩子",
+   "at": "loc:stone_bridge",
+   "menu": "menu:relay_boy",
+   "shown_when": {
+    "and": [
+     {
+      "fact": "boy_arrived"
+     },
+     {
+      "not": {
+       "fact": "boy_left"
+      }
+     }
+    ]
+   }
+  },
+  {
+   "id": "item:relay_book",
+   "name": "驿簿",
+   "at": "loc:post_halt",
+   "menu": "menu:relay_book",
+   "goLabel": "走到墙上那只木匣跟前"
+  },
+  {
+   "id": "item:horse_trough",
+   "name": "石槽",
+   "at": "loc:post_halt",
+   "menu": "menu:trough",
+   "shown_when": {
+    "or": [
+     {
+      "and": [
+       {
+        "not": {
+         "fact": "trough_seen"
+        }
+       },
+       {
+        "not": {
+         "fact": "rain_stopped"
+        }
+       }
+      ]
+     },
+     {
+      "and": [
+       {
+        "fact": "trough_seen"
+       },
+       {
+        "not": {
+         "fact": "trough_cleared"
+        }
+       },
+       {
+        "not": {
+         "fact": "rain_stopped"
+        }
+       }
+      ]
+     },
+     {
+      "and": [
+       {
+        "fact": "rain_stopped"
+       },
+       {
+        "not": {
+         "fact": "trough_seen_after_rain"
+        }
+       },
+       {
+        "not": {
+         "fact": "trough_cleared"
+        }
+       }
+      ]
+     },
+     {
+      "and": [
+       {
+        "fact": "trough_cleared"
+       },
+       {
+        "not": {
+         "fact": "trough_seen_cleared"
+        }
+       }
+      ]
+     }
+    ]
+   },
+   "openLabel": "走到石槽边，看看里头",
+   "goLabel": "走到亭子里那只石槽跟前"
+  },
+  {
+   "id": "item:relay_token",
+   "name": "驿符",
+   "at": "loc:post_halt",
+   "menu": "menu:relay_token",
+   "shown_when": {
+    "and": [
+     {
+      "fact": "feet_wrapped"
+     },
+     {
+      "fact": "courier_left"
+     },
+     {
+      "not": {
+       "fact": "courier_robbed"
+      }
+     },
+     {
+      "not": {
+       "fact": "courier_fled"
+      }
+     },
+     {
+      "not": {
+       "fact": "boy_took_token"
+      }
+     },
+     {
+      "not": {
+       "has": "item:relay_token",
+       "of": "player"
+      }
+     }
+    ]
+   }
+  },
+  {
+   "id": "item:left_shoes",
+   "name": "槽底草下的干鞋",
+   "at": "loc:post_halt",
+   "menu": "menu:left_shoes",
+   "shown_when": {
+    "and": [
+     {
+      "fact": "boy_left_waiting"
+     },
+     {
+      "not": {
+       "has": "item:left_shoes",
+       "of": "player"
+      }
+     },
+     {
+      "not": {
+       "has": "item:left_shoes",
+       "of": "char:courier"
+      }
+     }
+    ]
+   },
+   "openLabel": "看槽底那双鞋"
+  },
+  {
+   "id": "item:old_shoes_left",
+   "name": "槽底那双旧鞋",
+   "at": "loc:post_halt",
+   "menu": "menu:old_shoes_left",
+   "shown_when": {
+    "and": [
+     {
+      "fact": "courier_went_with_shoes"
+     },
+     {
+      "fact": "courier_coins"
+     }
+    ]
+   },
+   "block": "branch:post_halt",
+   "openLabel": "看他脱在槽底的那双旧鞋"
+  }
+ ],
+ "menus": [
+  {
+   "id": "menu:post_halt",
+   "block": "branch:post_halt",
+   "options": [
+    {
+     "id": "look_halt",
+     "label": "看这座石亭",
+     "shown_when": {
+      "and": [
+       {
+        "not": {
+         "fact": "halt_seen"
+        }
+       },
+       {
+        "not": {
+         "fact": "rain_stopped"
+        }
+       },
+       {
+        "not": {
+         "fact": "trough_cleared"
+        }
+       }
+      ]
+     },
+     "event": "player: look(on=loc:post_halt)",
+     "changes": [
+      {
+       "now": "halt_seen"
+      },
+      {
+       "learn": "post_halt_place",
+       "kind": "thing"
+      }
+     ],
+     "text": "石头亭子，四根柱子，半边顶塌下来，塌的那一头积着一层泡烂的草。门早就没了，墙上还留着两个门轴的眼，眼里塞着木屑。正对门的墙上钉着一个铁环，环上挂着半截烧过的灯芯。靠里是一排石槽，槽沿磨得发亮，槽里铺着草，草底下有一片是干的。雨从塌的地方漏下来，在地上砸出一排浅坑，坑底是黑的。"
+    },
+    {
+     "id": "look_from_rise",
+     "label": "从后墙的豁口往外看",
+     "shown_when": {
+      "and": [
+       {
+        "not": {
+         "fact": "saw_city_wall"
+        }
+       },
+       {
+        "not": {
+         "fact": "rain_stopped"
+        }
+       }
+      ]
+     },
+     "event": "player: look(on=loc:post_halt)",
+     "changes": [
+      {
+       "now": "saw_city_wall"
+      },
+      {
+       "learn": "city_wall_seen",
+       "kind": "thing"
+      }
+     ],
+     "text": "亭子后墙塌出一个豁口，从豁口下去是斜坡。坡下的路弯了一道，再往前就是城门；城墙是灰的，雨把它洗得更灰，墙头一排垛口，缺了几处，像缺了牙。城门那个洞里有灯，看不清有没有人。往回看，石桥那边只剩几个黑点，一动不动的。"
+    },
+    {
+     "id": "wait_under_roof",
+     "label": "在没塌的那半边檐下站一会儿",
+     "shown_when": {
+      "and": [
+       {
+        "not": {
+         "fact": "halt_waited"
+        }
+       },
+       {
+        "not": {
+         "fact": "rain_stopped"
+        }
+       }
+      ]
+     },
+     "event": "player: wait(in=loc:post_halt)",
+     "changes": [
+      {
+       "now": "halt_waited"
+      }
+     ],
+     "text": "你在没塌的那半边檐下站了一会儿。雨不大，落到瓦上是一种声音，从塌的地方漏下来又是另一种。风换了向，檐下的雨往里斜，你把肩缩了一下。地上的水坑冒了一个泡，破了。"
+    },
+    {
+     "id": "look_where_he_sat_second",
+     "label": "看槽沿上那一块（他又来过一趟）",
+     "block": "branch:post_halt",
+     "shown_when": {
+      "and": [
+       {
+        "fact": "courier_unseen"
+       },
+       {
+        "not": {
+         "fact": "sat_spot_seen"
+        }
+       },
+       {
+        "fact": "boy_left_a_second_line"
+       }
+      ]
+     },
+     "changes": [
+      {
+       "now": "sat_spot_seen"
+      }
+     ],
+     "text": "槽沿上磨得发亮的那一块，比别处干净——他的衣襟在那儿蹭了一路。石头缝里卡着一小截麻线，断口不齐，像是被咬断的。旁边多了两个浅印子，比他的小，是那个孩子蹲下来写字的时候压的；印子边上掉着一点炭屑。"
+    },
+    {
+     "id": "look_broken_stamp",
+     "label": "看槽沿底下草里的碎木片",
+     "block": "branch:post_halt",
+     "shown_when": {
+      "and": [
+       {
+        "fact": "letter_broken"
+       },
+       {
+        "not": {
+         "fact": "stamp_seen"
+        }
+       }
+      ]
+     },
+     "changes": [
+      {
+       "now": "stamp_seen"
+      }
+     ],
+     "text": "槽沿底下那片湿草里躺着两半木戳，断口是新的，木头茬子还白。你把两半对着拼了一下，能合上——原来是一枚方章，字口刻得很深。合上的那道缝正好从字中间过，两边各留半个字。你分开，又合上，缝还是那道缝。章子的四边磨得发圆，比字口圆得多；木头吸过墨，深色的地方在纹里，擦不掉。它盖过很多东西，现在裂着——两半加起来仍是一枚章，只是再盖不出一个整字。"
+    },
+    {
+     "id": "look_where_he_sat",
+     "label": "看槽沿上他坐过的地方",
+     "block": "branch:post_halt",
+     "shown_when": {
+      "and": [
+       {
+        "fact": "courier_unseen"
+       },
+       {
+        "not": {
+         "fact": "sat_spot_seen"
+        }
+       },
+       {
+        "not": {
+         "fact": "boy_left_a_second_line"
+        }
+       }
+      ]
+     },
+     "changes": [
+      {
+       "now": "sat_spot_seen"
+      }
+     ],
+     "text": "槽沿上磨得发亮的那一块，比别处干净——他的衣襟在那儿蹭了一路。石头缝里卡着一小截麻线，断口不齐，像是被咬断的。槽底的草没被翻过：他没往这儿塞什么，也没留下什么。"
+    },
+    {
+     "id": "look_token_in_hand",
+     "label": "把手里的驿符翻过来看",
+     "block": "branch:post_halt",
+     "shown_when": {
+      "and": [
+       {
+        "has": "item:relay_token",
+        "of": "player"
+       },
+       {
+        "not": {
+         "fact": "token_in_hand_seen"
+        }
+       }
+      ]
+     },
+     "changes": [
+      {
+       "now": "token_in_hand_seen"
+      }
+     ],
+     "text": "铜牌在你手里比在门框上沉一点。背面磨得发亮，比正面更亮——那是贴着胸口磨出来的。挂它的麻线还系着，死结打得很紧；你捏住两头试着松，越拉越紧。这种结不是给解开打的，是给「挂上去就不再拿下来」打的。你把它翻回正面，那道横和半个印还在。"
+    },
+    {
+     "id": "put_shoes_back",
+     "label": "把鞋放回槽底——谁来了都能穿",
+     "block": "branch:post_halt",
+     "shown_when": {
+      "and": [
+       {
+        "has": "item:left_shoes",
+        "of": "player"
+       },
+       {
+        "not": {
+         "fact": "shoes_put_back"
+        }
+       }
+      ]
+     },
+     "changes": [
+      {
+       "give": "item:left_shoes",
+       "to": null
+      },
+      {
+       "now": "shoes_put_back"
+      }
+     ],
+     "text": "你把鞋从包袱里拿出来，蹲下去，把槽底那层草重新拨开，鞋尖朝里、冲着槽底，塞进去，再把草盖回去。盖的时候你按了按，让草贴住鞋帮。草上你先前那两个鞋印已经看不清了。你站起来，拍了拍手上的草屑。"
+    },
+    {
+     "id": "sit_by_the_trough",
+     "label": "在槽边坐下，等一等",
+     "text": "你在槽边坐下。坡上的影子挪了一点，又挪了一点。雨落在塌下来的瓦上，声音一直没有变；有风的时候，檐下的雨丝会斜过来，打在鞋面上。坐得久了，坐着这件事本身也变成了一段时间：坡上草叶上的水攒满了，落下来一滴。",
+     "shown_when": {
+      "not": {
+       "fact": "rain_stopped"
+      }
+     }
+    },
+    {
+     "id": "look_halt_after_rain",
+     "label": "雨停了以后再看这座石亭",
+     "shown_when": {
+      "and": [
+       {
+        "fact": "rain_stopped"
+       },
+       {
+        "not": {
+         "fact": "halt_seen_after_rain"
+        }
+       },
+       {
+        "not": {
+         "fact": "trough_cleared"
+        }
+       }
+      ]
+     },
+     "event": "player: look(on=loc:post_halt)",
+     "changes": [
+      {
+       "now": "halt_seen_after_rain"
+      },
+      {
+       "learn": "post_halt_dry",
+       "kind": "thing"
+      }
+     ],
+     "text": "雨停了。塌下来的瓦缝里不再滴水，地上那排浅坑干成一个一个的硬圈。门轴眼里塞的木屑泡开了，现在又干成一层薄片，风一刮就掉。坡下的路是白的，车辙的两条沟硬邦邦的，踩上去硌脚。亭子里那股潮味淡了，剩下的是一种晒过头的草味。"
+    },
+    {
+     "id": "sit_by_the_trough_after_rain",
+     "label": "在槽边坐下，等一等",
+     "shown_when": {
+      "fact": "rain_stopped"
+     },
+     "text": "你在槽边坐下。坡上的影子挪了一点，又挪了一点。没有雨声了，能听见坡下的路上一颗小石子被风推着走，滚到沟里才停。",
+     "changes": [
+      {
+       "now": "halt_waited"
+      }
+     ]
+    },
+    {
+     "id": "wait_under_roof_after_rain",
+     "label": "在檐下站一会儿",
+     "shown_when": {
+      "and": [
+       {
+        "fact": "rain_stopped"
+       },
+       {
+        "not": {
+         "fact": "halt_waited"
+        }
+       }
+      ]
+     },
+     "event": "player: wait(in=loc:post_halt)",
+     "changes": [
+      {
+       "now": "halt_waited"
+      }
+     ],
+     "text": "你在没塌的那半边檐下站了一会儿。风是干的，瓦上积的灰被吹起来一点，落在袖子上。塌的地方不再滴水，地上那些浅坑一个也没再满过。"
+    },
+    {
+     "id": "look_from_rise_after_rain",
+     "label": "从后墙的豁口往外看",
+     "shown_when": {
+      "and": [
+       {
+        "fact": "rain_stopped"
+       },
+       {
+        "not": {
+         "fact": "saw_city_wall"
+        }
+       }
+      ]
+     },
+     "event": "player: look(on=loc:post_halt)",
+     "changes": [
+      {
+       "now": "saw_city_wall"
+      },
+      {
+       "learn": "city_wall_seen",
+       "kind": "thing"
+      }
+     ],
+     "text": "亭子后墙塌出一个豁口，从豁口下去是斜坡。坡下的路是白的，弯了一道，再往前就是城门；城墙是灰的，干透了，墙头一排垛口缺了几处，像缺了牙。城门那个洞里有灯，看不清有没有人。往回看，石桥那边只剩几个黑点，一动不动的。"
+    },
+    {
+     "id": "look_notice_after_regent",
+     "label": "看亭柱上新钉的那张条子",
+     "shown_when": {
+      "and": [
+       {
+        "fact": "regent_sealed"
+       },
+       {
+        "not": {
+         "fact": "halt_seen_after_regent"
+        }
+       }
+      ]
+     },
+     "event": "player: look(on=loc:post_halt)",
+     "changes": [
+      {
+       "now": "halt_seen_after_regent"
+      },
+      {
+       "learn": "relay_restart_notice",
+       "kind": "thing"
+      }
+     ],
+     "text": "亭柱上新钉着一张条子，纸是新的，印是新的，四角用铜钉压着：三站驿复设，凭印换马，马价另议。条子底下原来那圈旧钉眼还在，锈成了褐色。槽还是空的，风从槽里穿过去，带起一层灰。"
+    },
+    {
+     "id": "look_halt_cleared",
+     "label": "看清过草之后的石亭",
+     "shown_when": {
+      "and": [
+       {
+        "fact": "trough_cleared"
+       },
+       {
+        "not": {
+         "fact": "halt_seen_cleared"
+        }
+       }
+      ]
+     },
+     "event": "player: look(on=loc:post_halt)",
+     "changes": [
+      {
+       "now": "halt_seen_cleared"
+      }
+     ],
+     "text": "石槽空了，槽底那道裂缝露在外面，里面嵌着草根。清出来的干草散在柱子底下，被风吹得贴着墙根。四根柱子、半边塌顶、两个门轴的眼——没有草压着，这些东西看着比先前更旧。"
+    },
+    {
+     "id": "look_halt_emptied",
+     "label": "再看一眼这座空亭子",
+     "block": "branch:post_halt",
+     "shown_when": {
+      "and": [
+       {
+        "fact": "courier_left"
+       },
+       {
+        "fact": "boy_left"
+       },
+       {
+        "not": {
+         "fact": "halt_seen_emptied"
+        }
+       }
+      ]
+     },
+     "changes": [
+      {
+       "now": "halt_seen_emptied"
+      }
+     ],
+     "text": "四根柱子还立着，半边顶还塌着。槽里空着，槽沿上那块被蹭得发亮的地方还在——蹭它的人不在了，那块亮还在。门框上挂着驿符的那截麻线也还在，线头垂着，没有人来摘。地上一排浅坑里开始积新的水，是这一场雨。先前那些动静都不是亭子自己发出来的：补衣襟的针，压在草上的屁股，孩子蹲在槽边摸裂缝的手。现在这些都没有了，剩下的是一个石头做的东西，等着下一场雨把它再泡一遍。"
+    },
+    {
+     "id": "sit_by_the_trough_boy_here",
+     "label": "在槽边坐下，陪他一起等",
+     "shown_when": {
+      "and": [
+       {
+        "not": {
+         "fact": "rain_stopped"
+        }
+       },
+       {
+        "fact": "boy_arrived"
+       },
+       {
+        "not": {
+         "fact": "boy_left"
+        }
+       }
+      ]
+     },
+     "changes": [],
+     "text": "你在槽边坐下。那孩子还站在门洞边上，两只手抱着怀里的包，抱得很紧，没放下。坡上的影子挪了一点。他没说话，你也没说。站着的和坐着的，谁都没往对方那边看。檐下的雨丝被风斜着扫进来，打在你们两个之间的地上。"
+    },
+    {
+     "id": "sit_by_the_trough_alone",
+     "label": "在槽边坐下，再等一等",
+     "shown_when": {
+      "and": [
+       {
+        "not": {
+         "fact": "rain_stopped"
+        }
+       },
+       {
+        "fact": "courier_left"
+       },
+       {
+        "fact": "boy_left"
+       }
+      ]
+     },
+     "changes": [],
+     "text": "你在槽边坐下。亭子里只剩你一个——槽沿上还留着一处坐过的印子，被雨水洇开了。坡上的影子挪了一点，又挪了一点。没有人说话，也没有脚步从坡上来。等这件事，现在只有你一个人在做，而你已经不太确定自己在等什么了。"
+    },
+    {
+     "id": "wait_a_while",
+     "label": "再等一等",
+     "shown_when": {
+      "and": [
+       {
+        "not": {
+         "fact": "rain_stopped"
+        }
+       },
+       {
+        "compare": "wait",
+        "of": "player",
+        "op": ">=",
+        "to": 0
+       },
+       {
+        "compare": "wait",
+        "of": "player",
+        "op": "<",
+        "to": 1
+       },
+       {
+        "not": {
+         "fact": "waited_enough"
+        }
+       }
+      ]
+     },
+     "changes": [
+      {
+       "add": "wait",
+       "of": "player",
+       "by": 1
+      }
+     ],
+     "text": "你站着等。坡上那道影子从亭柱的这一侧挪到了那一侧。雨还是那个声音。檐下的水一滴一滴落进槽里，你数了十几滴，数着数着就断了。"
+    },
+    {
+     "id": "wait_a_while_2",
+     "label": "再等一等",
+     "shown_when": {
+      "and": [
+       {
+        "not": {
+         "fact": "rain_stopped"
+        }
+       },
+       {
+        "compare": "wait",
+        "of": "player",
+        "op": ">=",
+        "to": 1
+       },
+       {
+        "compare": "wait",
+        "of": "player",
+        "op": "<",
+        "to": 2
+       },
+       {
+        "not": {
+         "fact": "waited_enough"
+        }
+       }
+      ]
+     },
+     "changes": [
+      {
+       "add": "wait",
+       "of": "player",
+       "by": 1
+      }
+     ],
+     "text": "你站着等。风换了个向，雨丝斜过来打在袖口上，湿了一小片。坡上还是空的。你换了个脚站着——站久了，连站着这件事本身也需要调整。"
+    },
+    {
+     "id": "wait_a_while_3",
+     "label": "再等一等",
+     "shown_when": {
+      "and": [
+       {
+        "not": {
+         "fact": "rain_stopped"
+        }
+       },
+       {
+        "compare": "wait",
+        "of": "player",
+        "op": ">=",
+        "to": 2
+       },
+       {
+        "compare": "wait",
+        "of": "player",
+        "op": "<",
+        "to": 3
+       },
+       {
+        "not": {
+         "fact": "waited_enough"
+        }
+       }
+      ]
+     },
+     "changes": [
+      {
+       "add": "wait",
+       "of": "player",
+       "by": 1
+      }
+     ],
+     "text": "你站着等。这回你注意到别的：坡下那条路上，车辙被雨泡软了，边沿塌下去一点。门轴眼里塞的木屑涨开了。你等的时间已经长到能看见东西在变——而你要等的那件事还没来。"
+    },
+    {
+     "id": "wait_a_while_4",
+     "label": "再等一等",
+     "shown_when": {
+      "and": [
+       {
+        "not": {
+         "fact": "rain_stopped"
+        }
+       },
+       {
+        "compare": "wait",
+        "of": "player",
+        "op": ">=",
+        "to": 3
+       },
+       {
+        "compare": "wait",
+        "of": "player",
+        "op": "<",
+        "to": 4
+       },
+       {
+        "not": {
+         "fact": "waited_enough"
+        }
+       }
+      ]
+     },
+     "changes": [
+      {
+       "add": "wait",
+       "of": "player",
+       "by": 1
+      }
+     ],
+     "text": "你站着等。檐角滴水的节奏变了，从急的一串变成慢的一滴。你顺着那滴水看下去：它落在槽沿上，溅开，渗进石头缝里。你已经能预判它下一次落在哪儿。"
+    },
+    {
+     "id": "wait_a_while_5",
+     "label": "再等一等",
+     "shown_when": {
+      "and": [
+       {
+        "not": {
+         "fact": "rain_stopped"
+        }
+       },
+       {
+        "compare": "wait",
+        "of": "player",
+        "op": ">=",
+        "to": 4
+       },
+       {
+        "compare": "wait",
+        "of": "player",
+        "op": "<",
+        "to": 5
+       },
+       {
+        "not": {
+         "fact": "waited_enough"
+        }
+       }
+      ]
+     },
+     "changes": [
+      {
+       "add": "wait",
+       "of": "player",
+       "by": 1
+      }
+     ],
+     "text": "你站着等。腿开始发麻，你换了只手撑膝。坡上那条路还是空的。天光比刚才暗了一层——不是云更厚了，是下午过去了。"
+    },
+    {
+     "id": "wait_a_while_6",
+     "label": "再等一等",
+     "shown_when": {
+      "and": [
+       {
+        "not": {
+         "fact": "rain_stopped"
+        }
+       },
+       {
+        "compare": "wait",
+        "of": "player",
+        "op": ">=",
+        "to": 5
+       },
+       {
+        "compare": "wait",
+        "of": "player",
+        "op": "<",
+        "to": 6
+       },
+       {
+        "not": {
+         "fact": "waited_enough"
+        }
+       }
+      ]
+     },
+     "changes": [
+      {
+       "add": "wait",
+       "of": "player",
+       "by": 1
+      }
+     ],
+     "text": "你站着等。你已经等了很久，久到不再数水滴，也不再听雨声——只是站着，看着坡上那条路。它一直是空的。你开始怀疑自己等的到底是一个来的人，还是一件不会发生的事。"
+    },
+    {
+     "id": "wait_a_while_7",
+     "label": "再等一等",
+     "shown_when": {
+      "and": [
+       {
+        "not": {
+         "fact": "rain_stopped"
+        }
+       },
+       {
+        "compare": "wait",
+        "of": "player",
+        "op": ">=",
+        "to": 6
+       },
+       {
+        "compare": "wait",
+        "of": "player",
+        "op": "<",
+        "to": 7
+       },
+       {
+        "not": {
+         "fact": "waited_enough"
+        }
+       }
+      ]
+     },
+     "changes": [
+      {
+       "add": "wait",
+       "of": "player",
+       "by": 1
+      }
+     ],
+     "text": "你站着等。雨小了一点，落在槽里的声音变轻。你想起自己本来是要往哪儿去的——那个念头现在隔得很远，像别人的事。"
+    },
+    {
+     "id": "wait_a_while_8",
+     "label": "再等一等",
+     "shown_when": {
+      "and": [
+       {
+        "not": {
+         "fact": "rain_stopped"
+        }
+       },
+       {
+        "compare": "wait",
+        "of": "player",
+        "op": ">=",
+        "to": 7
+       },
+       {
+        "compare": "wait",
+        "of": "player",
+        "op": "<",
+        "to": 8
+       },
+       {
+        "not": {
+         "fact": "waited_enough"
+        }
+       }
+      ]
+     },
+     "changes": [
+      {
+       "add": "wait",
+       "of": "player",
+       "by": 1
+      }
+     ],
+     "text": "你站着等。天快黑了。你已经很久没想过「还要等多久」这个问题——不是不想，是那个问题本身也不再需要答案。坡上那条路，你看着它，它没有回应，而你也并不真的在等它的回应了。"
+    },
+    {
+     "id": "wait_a_while_9",
+     "label": "再等一等",
+     "shown_when": {
+      "and": [
+       {
+        "not": {
+         "fact": "rain_stopped"
+        }
+       },
+       {
+        "compare": "wait",
+        "of": "player",
+        "op": ">=",
+        "to": 8
+       },
+       {
+        "compare": "wait",
+        "of": "player",
+        "op": "<",
+        "to": 9
+       },
+       {
+        "not": {
+         "fact": "waited_enough"
+        }
+       }
+      ]
+     },
+     "changes": [
+      {
+       "add": "wait",
+       "of": "player",
+       "by": 1
+      }
+     ],
+     "text": "你站着等。天已经黑下来了，坡上那条路化成一道更深的影。雨还在下，而你已经不再去看它。你数不清自己站了多久——不是记不得，是那件事不再有界。剩下的只有等。"
+    },
+    {
+     "id": "wait_no_longer",
+     "label": "不再等了",
+     "shown_when": {
+      "and": [
+       {
+        "not": {
+         "fact": "rain_stopped"
+        }
+       },
+       {
+        "compare": "wait",
+        "of": "player",
+        "op": ">=",
+        "to": 9
+       },
+       {
+        "not": {
+         "fact": "waited_enough"
+        }
+       }
+      ]
+     },
+     "changes": [
+      {
+       "now": "waited_enough"
+      }
+     ],
+     "text": "你不再等了。不是想通了什么，也不是听见了脚步——只是站着这件事忽然到了头。你把肩上的包换了边，抬头看了一眼坡上那条路，然后不再看它。天已经黑透，雨还在下。你转身往亭子里走，把那一路的空留在身后。"
+    },
+    {
+     "id": "count_coins",
+     "label": "数一数身上还有几个铜板",
+     "shown_when": {
+      "and": [
+       {
+        "compare": "coins",
+        "of": "player",
+        "op": ">=",
+        "to": 2
+       },
+       {
+        "not": {
+         "fact": "coins_counted_rich"
+        }
+       }
+      ]
+     },
+     "changes": [
+      {
+       "now": "coins_counted_rich"
+      }
+     ],
+     "text": "你把钱袋里的铜板倒在手心里数了数——两枚，边缘都磨圆了。一枚能换一碗热的，两枚刚好够走到下一个能换饭吃的地方。你把它们收回去，绳口系紧了一扣。"
+    },
+    {
+     "id": "count_coins_low",
+     "label": "数一数身上还有几个铜板",
+     "shown_when": {
+      "and": [
+       {
+        "compare": "coins",
+        "of": "player",
+        "op": ">=",
+        "to": 1
+       },
+       {
+        "compare": "coins",
+        "of": "player",
+        "op": "<",
+        "to": 2
+       },
+       {
+        "not": {
+         "fact": "coins_counted_low"
+        }
+       }
+      ]
+     },
+     "changes": [
+      {
+       "now": "coins_counted_low"
+      }
+     ],
+     "text": "你把钱袋倒过来抖了抖，只掉出一枚铜板，在手心里转了两圈才停。剩下这枚，要么换一顿饭，要么留到下一站——不能两样都要。你把它收回袋里，绳口系得比刚才紧。"
+    },
+    {
+     "id": "count_coins_none",
+     "label": "翻一翻钱袋",
+     "shown_when": {
+      "and": [
+       {
+        "compare": "coins",
+        "of": "player",
+        "op": "<=",
+        "to": 0
+       },
+       {
+        "not": {
+         "fact": "coins_counted_none"
+        }
+       }
+      ]
+     },
+     "changes": [
+      {
+       "now": "coins_counted_none"
+      }
+     ],
+     "text": "你把钱袋翻过来，袋底只落出一点线头和一粒沙子。袋口的绳还是系着的——它不是一下子空的，是你一枚一枚数着用，数到最后一次，就没了。你把空袋折了一下塞回怀里，那地方忽然比别处凉。"
+    }
+   ]
+  },
+  {
+   "id": "menu:courier",
+   "block": "char:courier",
+   "options": [
+    {
+     "id": "look_courier",
+     "label": "打量他",
+     "shown_when": {
+      "not": {
+       "fact": "courier_seen"
+      }
+     },
+     "event": "player: look(on=char:courier)",
+     "changes": [
+      {
+       "now": "courier_seen"
+      },
+      {
+       "now": "courier_feet"
+      }
+     ],
+     "text": "看不出年纪——脸被雨泡得发白，手上的纹路却像刻进去的。袍子湿到胸口，袖口拿麻线扎着，扎过好几回，麻线新旧不一。他坐在槽沿上，膝头摊着一块油布，手里一根铜针，正往自己的衣襟上补线。脚上缠着一层一层的布，布是干的，渗出来的颜色是深的。他每补一针，脚就往前挪半寸，挪过了，再挪回来。"
+    },
+    {
+     "id": "ask_where",
+     "label": "问他从哪儿来",
+     "said": "{ask: at(char:courier, ?)}",
+     "changes": [
+      {
+       "now": "courier_route"
+      }
+     ],
+     "text": "「北边驿站的。」他往城门那边抬了一下下巴，又收回去，「这趟本来往上送。人家不收。」他把线咬断，重新穿。过了一会儿才接下去：「三天了，走过来的。一站马也没换到。」他把衣襟翻过来。缝歪了，他没拆。「我叫卡尔。」",
+     "shown_when": {
+      "and": [
+       {
+        "not": {
+         "fact": "courier_route"
+        }
+       }
+      ]
+     }
+    },
+    {
+     "id": "ask_horse",
+     "label": "问他马呢",
+     "shown_when": {
+      "and": [
+       {
+        "or": [
+         {
+          "fact": "courier_seen"
+         },
+         {
+          "fact": "trough_seen"
+         }
+        ]
+       },
+       {
+        "not": {
+         "fact": "courier_no_horse"
+        }
+       }
+      ]
+     },
+     "said": "{ask: wants(char:courier, ?)}",
+     "changes": [
+      {
+       "now": "courier_no_horse"
+      },
+      {
+       "learn": "relay_requisition",
+       "kind": "thing"
+      }
+     ],
+     "text": "「换马。」他抬脚给你看，「驿亭该有一匹马等着，我到了换马就走。槽是空的，喂马的人没了，管簿子的也没了。前头三站都一样——马凭印往北走，走的时候连槽里的草都刮干净了。」他把脚放回去，「印是真的。我这个不是。」"
+    },
+    {
+     "id": "ask_bundle",
+     "label": "问他衣襟里夹的那块布是什么",
+     "shown_when": {
+      "and": [
+       {
+        "fact": "courier_no_horse"
+       },
+       {
+        "compare": "trust",
+        "of": "char:courier",
+        "op": ">=",
+        "to": 1
+       },
+       {
+        "not": {
+         "fact": "courier_letter"
+        }
+       }
+      ]
+     },
+     "said": "{ask: wants(char:courier, item:relay_bundle)}",
+     "changes": [
+      {
+       "now": "courier_letter"
+      }
+     ],
+     "text": "他把铜针别在衣襟上，把油布往里按了一下。「南边县里报上来的册子。盖着驿站的木戳，戳是好的，不是假的。送到城门口，门房里翻了两遍，说这个不该往他们那儿送，让我带回去。」他低头看了一下自己的手，「我不拆。拆了我就不是跑信的了。」"
+    },
+    {
+     "id": "wrap_feet",
+     "label": "从自己包袱上撕一条布，替他包脚",
+     "shown_when": {
+      "not": {
+       "fact": "feet_wrapped"
+      }
+     },
+     "event": "player: help(on=char:courier)",
+     "changes": [
+      {
+       "now": "feet_wrapped"
+      },
+      {
+       "now": "courier_helped"
+      },
+      {
+       "add": "trust",
+       "of": "char:courier",
+       "by": 1
+      }
+     ],
+     "text": "你从包袱上撕下一条布。他愣了一下，把脚抬起来，没说话。布条缠到第三圈的时候渗红了，他伸手把位置挪正，说：「紧一点。紧一点能走。」他的手很凉，指甲缝里全是黑的。"
+    },
+    {
+     "id": "give_coins",
+     "label": "给他一枚铜板，他会记着这份情",
+     "needs": {
+      "compare": "coins",
+      "of": "player",
+      "op": ">=",
+      "to": 1
+     },
+     "reason": "你身上一枚铜板也没有了。",
+     "shown_when": {
+      "not": {
+       "fact": "courier_coins"
+      }
+     },
+     "said": "{promise: player: give(to=char:courier, thing=item:coin)}",
+     "changes": [
+      {
+       "add": "coins",
+       "of": "player",
+       "by": -1
+      },
+      {
+       "now": "courier_coins"
+      },
+      {
+       "add": "trust",
+       "of": "char:courier",
+       "by": 1
+      }
+     ],
+     "text": "他把铜板捏在手里翻过来看了看，塞进鞋帮里。「这个攒着。」他说，「攒够一枚马钱，我就能少走一站。」他停了一下，「我知道攒不够。攒够了也没马。」"
+    },
+    {
+     "id": "ask_boy",
+     "label": "问他簿子上那行孩子的字是谁写的",
+     "shown_when": {
+      "and": [
+       {
+        "fact": "book_line_boy"
+       },
+       {
+        "not": {
+         "fact": "courier_boy_known"
+        }
+       }
+      ]
+     },
+     "said": "{ask: is(char:relay_boy, ?)}",
+     "changes": [
+      {
+       "now": "courier_boy_known"
+      }
+     ],
+     "text": "他补线的手停了。「我带的。」他把线绕在手指上，「十三。他娘把他交给我，说跟着跑信饿不死。我让他昨天把鞋给我就别再来了——他说今天还来。」他把针插回衣襟，「你别在亭子里等这个。等人这事，等久了不好。」"
+    },
+    {
+     "id": "urge_wait",
+     "label": "劝他等到晌午，等那双鞋",
+     "shown_when": {
+      "and": [
+       {
+        "fact": "courier_boy_known"
+       },
+       {
+        "not": {
+         "fact": "courier_left"
+        }
+       },
+       {
+        "not": {
+         "fact": "courier_waits"
+        }
+       },
+       {
+        "not": {
+         "fact": "courier_refused"
+        }
+       }
+      ]
+     },
+     "said": "{request: char:courier: wait(on=char:relay_boy)}",
+     "check": {
+      "attribute": "charm",
+      "difficulty": 8,
+      "bonus": [
+       {
+        "when": {
+         "fact": "feet_wrapped"
+        },
+        "add": 2
+       },
+       {
+        "when": {
+         "fact": "courier_coins"
+        },
+        "add": 1
+       }
+      ]
+     },
+     "outcomes": {
+      "success": {
+       "label": "他留下了",
+       "changes": [
+        {
+         "now": "courier_waits"
+        }
+       ],
+       "text": "他把铜针从衣襟上抽出来，又插回去，才收进袖子。「晌午。」他说，「过了坡的影子还没人，我就走。」他把湿袍子的下摆拧了一下，重新坐回槽沿，往门洞外看。"
+      },
+      "partial": {
+       "label": "他答应了，嘴上还是不认",
+       "changes": [
+        {
+         "now": "courier_waits"
+        },
+        {
+         "now": "courier_waits_grudging"
+        }
+       ],
+       "text": "「等？」他哼了一声，把铜针插回衣襟，「我等了三天了。等到晌午，也就是多等半天。」他没站起来，反倒把脚往里收了收，「你去忙你的。我坐着也是坐着。」"
+      },
+      "failure": {
+       "label": "他站起来了",
+       "changes": [
+        {
+         "now": "courier_refused"
+        },
+        {
+         "add": "trust",
+         "of": "char:courier",
+         "by": -1
+        }
+       ],
+       "text": "他把油布包往怀里一塞，站起来，比你高半个头。「我等了三天了。」他说得很轻，「那孩子来不来，我都不该站在这儿等。」他没有再说，坐回去的时候把背对着门。"
+      }
+     }
+    },
+    {
+     "id": "send_on_helped",
+     "label": "让他趁天没黑走（他的脚上缠着你那条布）",
+     "block": "branch:post_halt",
+     "shown_when": {
+      "and": [
+       {
+        "fact": "courier_helped"
+       },
+       {
+        "not": {
+         "fact": "courier_left"
+        }
+       },
+       {
+        "not": {
+         "fact": "courier_waits"
+        }
+       },
+       {
+        "not": {
+         "fact": "relay_note_written"
+        }
+       }
+      ]
+     },
+     "changes": [
+      {
+       "now": "courier_left"
+      },
+      {
+       "move": "char:courier",
+       "to": "loc:stone_bridge"
+      },
+      {
+       "now": "note_by_courier"
+      }
+     ],
+     "text": "他站起来，先低头看了一眼脚上那条布——你撕的那一条，绕了两圈，结打在里侧。他把脚在地上顿了两下试了试，又蹲下去把结往里塞了塞，才走到墙边，从木匣里把簿子抽出来，翻到最后一页，就着门外的光写了一行。写完把簿子放回去，压平。出门的时候他停了一下，没回头。「要是有人来问，」他说，「就说我南边去了。」他下坡的时候脚步没停，也没绕开碎瓦。"
+    },
+    {
+     "id": "send_on",
+     "block": "branch:post_halt",
+     "label": "让他别再等了，趁天没黑走",
+     "shown_when": {
+      "and": [
+       {
+        "not": {
+         "fact": "courier_left"
+        }
+       },
+       {
+        "not": {
+         "fact": "courier_waits"
+        }
+       },
+       {
+        "not": {
+         "fact": "relay_note_written"
+        }
+       },
+       {
+        "not": {
+         "fact": "courier_helped"
+        }
+       }
+      ]
+     },
+     "said": "{request: char:courier: travel(to=loc:stone_bridge)}",
+     "changes": [
+      {
+       "now": "courier_left"
+      },
+      {
+       "move": "char:courier",
+       "to": "loc:stone_bridge"
+      },
+      {
+       "now": "note_by_courier"
+      }
+     ],
+     "text": "他站起来，把油布包按了按，走到墙边，从木匣里把簿子抽出来，翻到最后一页，就着门外的光写了一行。写完把簿子放回去，压平。出门的时候他停了一下，没回头。「要是有人来问，」他说，「就说我南边去了。」"
+    },
+    {
+     "id": "send_on_with_shoes_grudging",
+     "label": "让他穿新鞋走（他还嘴硬）",
+     "block": "branch:post_halt",
+     "shown_when": {
+      "and": [
+       {
+        "fact": "courier_waits"
+       },
+       {
+        "fact": "shoes_delivered"
+       },
+       {
+        "not": {
+         "fact": "courier_left"
+        }
+       },
+       {
+        "present": "char:relay_boy",
+        "at": "loc:post_halt"
+       },
+       {
+        "fact": "courier_waits_grudging"
+       }
+      ]
+     },
+     "changes": [
+      {
+       "now": "courier_left"
+      },
+      {
+       "now": "courier_went_with_shoes"
+      },
+      {
+       "move": "char:courier",
+       "to": "loc:stone_bridge"
+      }
+     ],
+     "text": "他把脚在亭子当中踩了踩，又退回去踩了踩，像在试一块地。「软的。」他说，话说得比刚才平，「走起来没声音。」他把旧布条卷成一团塞进槽里——塞的时候停了一下，像是要说什么，没说。出门的时候他拍了拍孩子的头，没说话，顺着坡下去了。"
+    },
+    {
+     "id": "send_on_with_shoes",
+     "block": "branch:post_halt",
+     "label": "让他换上鞋，趁天还亮走",
+     "shown_when": {
+      "and": [
+       {
+        "fact": "courier_waits"
+       },
+       {
+        "fact": "shoes_delivered"
+       },
+       {
+        "not": {
+         "fact": "courier_left"
+        }
+       },
+       {
+        "present": "char:relay_boy",
+        "at": "loc:post_halt"
+       },
+       {
+        "not": {
+         "fact": "courier_waits_grudging"
+        }
+       }
+      ]
+     },
+     "said": "{request: char:courier: travel(to=loc:stone_bridge)}",
+     "changes": [
+      {
+       "now": "courier_left"
+      },
+      {
+       "now": "courier_went_with_shoes"
+      },
+      {
+       "move": "char:courier",
+       "to": "loc:stone_bridge"
+      }
+     ],
+     "text": "他把脚在亭子当中踩了踩，又退回去踩了踩，像在试一块地。「软的。」他说，「走起来没声音。」他把旧布条卷成一团塞进槽里，出门的时候拍了拍孩子的头，没说话，顺着坡下去了。"
+    },
+    {
+     "id": "send_on_after_note",
+     "block": "branch:post_halt",
+     "label": "让他别再等了，趁天没黑走",
+     "shown_when": {
+      "and": [
+       {
+        "not": {
+         "fact": "courier_left"
+        }
+       },
+       {
+        "not": {
+         "fact": "courier_waits"
+        }
+       },
+       {
+        "fact": "relay_note_written"
+       }
+      ]
+     },
+     "said": "{request: char:courier: travel(to=loc:stone_bridge)}",
+     "changes": [
+      {
+       "now": "courier_left"
+      },
+      {
+       "move": "char:courier",
+       "to": "loc:stone_bridge"
+      },
+      {
+       "now": "player_left_the_line"
+      }
+     ],
+     "text": "他走过去把簿子翻开，看你写的那一行，看了两遍，把簿子合上放回木匣。「行。」他说，「你写字比我齐。」他把油布包往怀里按了按，出门，顺着坡下去了，脚落地的时候左边比右边轻一点。"
+    },
+    {
+     "id": "take_bundle",
+     "block": "branch:post_halt",
+     "label": "按住他，把油布包从他衣襟里撕出来",
+     "shown_when": {
+      "and": [
+       {
+        "fact": "courier_letter"
+       },
+       {
+        "not": {
+         "fact": "letter_taken"
+        }
+       },
+       {
+        "not": {
+         "fact": "courier_left"
+        }
+       }
+      ]
+     },
+     "said": "{request: char:courier: give(to=player, thing=item:relay_bundle)}",
+     "check": {
+      "attribute": "strength",
+      "difficulty": 9,
+      "bonus": [
+       {
+        "when": {
+         "fact": "courier_feet"
+        },
+        "add": 2
+       }
+      ]
+     },
+     "outcomes": {
+      "success": {
+       "label": "包到手了",
+       "changes": [
+        {
+         "now": "letter_taken"
+        },
+        {
+         "now": "letter_broken"
+        },
+        {
+         "now": "courier_robbed"
+        },
+        {
+         "now": "courier_left"
+        },
+        {
+         "move": "char:courier",
+         "to": "loc:stone_bridge"
+        },
+        {
+         "learn": "relay_order",
+         "kind": "thing"
+        },
+        {
+         "give": "item:relay_bundle",
+         "to": "player"
+        }
+       ],
+       "text": "他没怎么挣。你把他按在槽沿上的时候，他一只手还护着怀里；衣襟的线一断，油布包就出来了，封口的木戳裂成两半，正落在他脚边的湿草里。他坐起来，把撕开的衣襟往一处按，看着你把油布拆开。里头是一本册子，一页一页写着南边三县的秋粮，数目照旧，末尾盖着县里的戳。「看完了还我。」他说。然后他自己站起来，往南走了。"
+      },
+      "partial": {
+       "label": "包到手了，手腕上被针扎了一下",
+       "changes": [
+        {
+         "now": "letter_taken"
+        },
+        {
+         "now": "letter_broken"
+        },
+        {
+         "now": "courier_robbed"
+        },
+        {
+         "now": "courier_left"
+        },
+        {
+         "move": "char:courier",
+         "to": "loc:stone_bridge"
+        },
+        {
+         "learn": "relay_order",
+         "kind": "thing"
+        },
+        {
+         "add": "health",
+         "of": "player",
+         "by": -1
+        },
+        {
+         "give": "item:relay_bundle",
+         "to": "player"
+        }
+       ],
+       "text": "你抓住他的衣襟，他的手在你腕上带了一下，一根铜针断在你皮里。包还是撕出来了，木戳裂成两半。他坐在槽沿上喘，看着你把册子抽出来，一句没拦。「那上头写的是南边的粮，」他说，「你看了也没用。城门口不看这个。」他站起来，扶着柱子出门，往南去了。"
+      },
+      "failure": {
+       "label": "他比你快",
+       "changes": [
+        {
+         "now": "courier_fled"
+        },
+        {
+         "now": "courier_left"
+        },
+        {
+         "move": "char:courier",
+         "to": "loc:stone_bridge"
+        },
+        {
+         "add": "health",
+         "of": "player",
+         "by": -1
+        }
+       ],
+       "text": "你手还没扣实，他已经站起来了。铜针在你手背上划了一道，血冒出来。他退到门洞外，把油布包往怀里一塞，转身就往坡下走，走得比你想的快得多，脚上像没有伤。「这包东西不是我的命，」他在坡下回头喊了一句，喘着，「可也不是你的。」"
+      }
+     }
+    },
+    {
+     "id": "chat_road",
+     "label": "闲聊：问他这条路上以前一天过多少封信",
+     "shown_when": {
+      "not": {
+       "fact": "chat_road"
+      }
+     },
+     "said": "{ask: is(char:courier, role:courier)}",
+     "changes": [
+      {
+       "now": "chat_road"
+      },
+      {
+       "learn": "road_traffic",
+       "kind": "thing"
+      }
+     ],
+     "text": "「现在是。」他把针在头皮上蹭了一下，「以前这条路上一天四趟：早一趟，晚一趟，中间两趟驮信和官物。驿站上有喂马的，有管簿子的，有专门刷槽的。现在三天一趟，一趟就是我一个人，一双脚。」他低头补他的线，「前头还有一个亭子，比这个大，你要走那条路会看见——那边现在也没人了。」"
+    },
+    {
+     "id": "ask_city",
+     "label": "问他城里到底出了什么事",
+     "shown_when": {
+      "and": [
+       {
+        "or": [
+         {
+          "knows": "king_rumor",
+          "kind": "thing"
+         },
+         {
+          "knows": "king_asleep",
+          "kind": "thing"
+         },
+         {
+          "knows": "kings_sleep_suspected",
+          "kind": "thing"
+         },
+         {
+          "fact": "saw_king"
+         }
+        ]
+       },
+       {
+        "not": {
+         "fact": "courier_city_said"
+        }
+       }
+      ]
+     },
+     "said": "{ask: at(char:king, loc:silver_gate)}",
+     "changes": [
+      {
+       "now": "courier_city_said"
+      },
+      {
+       "learn": "city_shut",
+       "kind": "thing"
+      }
+     ],
+     "text": "「城门开着半扇。」他说，「门房把我前后翻了两遍，包袱拆开，连鞋都捏了。城里四十天没往外发过一个字；我递上去的册子，没人接，也没人回一句。你要想进城堡，趁早别想——上头的门一天比一天关得早。」他停了一下，「我听说那位还睡着。我不知道。跑信的不问这个。」"
+    },
+    {
+     "id": "look_gate_hours",
+     "label": "看城墙那头，估一估现在还进得去吗",
+     "block": "branch:post_halt",
+     "shown_when": {
+      "and": [
+       {
+        "fact": "courier_city_said"
+       },
+       {
+        "not": {
+         "fact": "gate_hours_seen"
+        }
+       }
+      ]
+     },
+     "changes": [
+      {
+       "now": "gate_hours_seen"
+      }
+     ],
+     "text": "你从豁口往下看，城门那个洞里有灯，只是灯比先前少了——原来一排，现在剩三盏，靠左。门洞里有人影动，动的方向和出城的一样。白天这扇门要过车队、过担子、过赶在关门前回来的人；这会儿门洞里只剩往里的。你听了那话，才把「一天比一天关得早」这句放到眼前看：它不是说门要关，是说关的时间一直在往前提半刻。"
+    },
+    {
+     "id": "send_on_with_shoes_alone",
+     "block": "branch:post_halt",
+     "label": "让他穿上新鞋走",
+     "shown_when": {
+      "and": [
+       {
+        "fact": "shoes_delivered"
+       },
+       {
+        "not": {
+         "fact": "courier_left"
+        }
+       },
+       {
+        "not": {
+         "present": "char:relay_boy",
+         "at": "loc:post_halt"
+        }
+       }
+      ]
+     },
+     "said": "{request: char:courier: travel(to=loc:stone_bridge)}",
+     "changes": [
+      {
+       "now": "courier_left"
+      },
+      {
+       "now": "courier_went_with_shoes"
+      },
+      {
+       "move": "char:courier",
+       "to": "loc:stone_bridge"
+      }
+     ],
+     "text": "他在亭子当中站了一会儿，把脚在石板上轻轻踩了踩，试了试鞋跟，又蹲下去把带子系紧。站起来的时候他看了你一眼，点了下头，没说谢，顺着坡下去了。"
+    },
+    {
+     "id": "chat_roll_carried",
+     "label": "问他：我包袱里那卷纸，你认得？",
+     "block": "branch:post_halt",
+     "shown_when": {
+      "and": [
+       {
+        "fact": "a23_roll_carried"
+       },
+       {
+        "not": {
+         "fact": "courier_roll_asked"
+        }
+       },
+       {
+        "not": {
+         "fact": "courier_left"
+        }
+       }
+      ]
+     },
+     "changes": [
+      {
+       "now": "courier_roll_asked"
+      }
+     ],
+     "text": "他往你包袱那边看了一眼，看得不久。「这纸是堡里的。」他把线绕回针上，「我这一趟，也是替一张纸跑。」他没再说下去，低头把衣襟那一针补完——针脚比刚才匀。"
+    }
+   ]
+  },
+  {
+   "id": "menu:relay_book",
+   "block": "branch:post_halt",
+   "options": [
+    {
+     "id": "read_stolen_ledger",
+     "label": "翻一翻身上那本册子（他自己往南走了，册子在你手里）",
+     "block": "branch:post_halt",
+     "shown_when": {
+      "and": [
+       {
+        "has": "item:relay_bundle",
+        "of": "player"
+       },
+       {
+        "not": {
+         "fact": "letter_returned"
+        }
+       },
+       {
+        "not": {
+         "fact": "stolen_read"
+        }
+       }
+      ]
+     },
+     "changes": [
+      {
+       "now": "stolen_read"
+      }
+     ],
+     "text": "册子边角被他体温焐得发软，翻开有股纸和汗混在一起的味道。三县的名字一行一行往下排，数目都填着实数，最后一页盖着县里的戳，戳的边上压着一道折痕——那是这一个月里被人揣在怀里翻过很多回留下的。你把它合上，指头顺着那道折痕压了一遍；纸比别处薄，折过的地方已经快断了。「看完了还我。」——他临走时那句，还在门洞外头。"
+    },
+    {
+     "id": "open_book",
+     "label": "翻开墙上木匣里的驿簿",
+     "shown_when": {
+      "not": {
+       "fact": "relay_book_read"
+      }
+     },
+     "event": "player: read(thing=item:relay_book)",
+     "changes": [
+      {
+       "now": "relay_book_read"
+      },
+      {
+       "learn": "relay_log",
+       "kind": "thing"
+      }
+     ],
+     "text": "簿子是对折的，纸角卷了。最后几页还留着字：「初二 马一 凭印 北」，「初五 马二 凭印 北」，再一行只剩半个「无」字，后面的字被水泡开了。往前翻，有一页上涂掉了一个名字，涂得很用力，纸都毛了。"
+    },
+    {
+     "id": "read_deeper",
+     "label": "再往前翻",
+     "shown_when": {
+      "and": [
+       {
+        "fact": "relay_book_read"
+       },
+       {
+        "not": {
+         "fact": "relay_book_deep"
+        }
+       }
+      ]
+     },
+     "event": "player: read(thing=item:relay_book)",
+     "changes": [
+      {
+       "now": "relay_book_deep"
+      },
+      {
+       "learn": "relay_dead",
+       "kind": "thing"
+      }
+     ],
+     "text": "被涂掉的那个名字底下压着两行小字：「此人自去岁不起工钱」。再往后是空的。页眉上有人用指甲刻了一个「北」字，刻得很深，边上还有几道横线，一道比一道浅，像是数过什么。簿子合起来的时候木匣里响了一下——三枚旧钉，钉头都锈死了。"
+    },
+    {
+     "id": "read_child_line",
+     "label": "看最后一页的空白处",
+     "shown_when": {
+      "and": [
+       {
+        "fact": "relay_book_read"
+       },
+       {
+        "not": {
+         "fact": "book_line_boy"
+        }
+       }
+      ]
+     },
+     "event": "player: read(thing=item:relay_book)",
+     "changes": [
+      {
+       "now": "book_line_boy"
+      },
+      {
+       "learn": "boy_note",
+       "kind": "thing"
+      }
+     ],
+     "text": "最后一页的空白处有一行孩子的字，歪的，墨里掺了水：「王家渡 阿桥 送鞋 未遇」。底下画了一道横；横的旁边还有一道，一共两道——他来过两次。"
+    },
+    {
+     "id": "compare_with_order",
+     "label": "把油布包里那本册子的数目和簿子上的对一对",
+     "shown_when": {
+      "and": [
+       {
+        "fact": "relay_book_deep"
+       },
+       {
+        "knows": "relay_order",
+        "kind": "thing"
+       },
+       {
+        "not": {
+         "fact": "relay_reconciled"
+        }
+       }
+      ]
+     },
+     "event": "player: read(thing=item:relay_book)",
+     "changes": [
+      {
+       "now": "relay_reconciled"
+      }
+     ],
+     "text": "册子上南边三县报的数目，一笔一笔都在；簿子上，收这些册子的那一行是空的，后头跟着三个字：「未入城」。马也是这么没的——上头要马，下头照办，办完了这条路上就再没有人了。你把册子合上，纸边上的水已经洇开了。"
+    },
+    {
+     "id": "write_line",
+     "label": "在簿子上添一行：写实的，还是写假的",
+     "shown_when": {
+      "and": [
+       {
+        "fact": "relay_book_read"
+       },
+       {
+        "not": {
+         "fact": "boy_has_bundle"
+        }
+       },
+       {
+        "or": [
+         {
+          "not": {
+           "fact": "relay_note_written"
+          }
+         },
+         {
+          "and": [
+           {
+            "fact": "relay_note_truth"
+           },
+           {
+            "not": {
+             "fact": "own_line_read"
+            }
+           }
+          ]
+         },
+         {
+          "and": [
+           {
+            "fact": "relay_note_lie"
+           },
+           {
+            "not": {
+             "fact": "own_line_read"
+            }
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     "menu": "menu:book_write",
+     "options": [
+      {
+       "id": "write_truth",
+       "label": "写实话：无马，人往南去了",
+       "event": "player: write(thing=item:relay_book)",
+       "changes": [
+        {
+         "now": "relay_note_written"
+        },
+        {
+         "now": "relay_note_truth"
+        }
+       ],
+       "text": "你蘸了他针线盒里的一点墨，在最后一行后面添：「十七 无马 人南去」。写完吹了吹，墨在湿纸上散开一点。字很小，压在原来那几行底下，不显眼，可看得清。",
+       "shown_when": {
+        "not": {
+         "fact": "relay_note_written"
+        }
+       }
+      },
+      {
+       "id": "write_lie",
+       "label": "写假的：马到了，人往北去了",
+       "event": "player: write(thing=item:relay_book)",
+       "changes": [
+        {
+         "now": "relay_note_written"
+        },
+        {
+         "now": "relay_note_lie"
+        }
+       ],
+       "text": "你蘸了墨，在最后一行后面添：「十七 马至 人北去」。落笔的地方小心避开底下那两道孩子的横线。写完把簿子吹了吹，压回木匣里。",
+       "shown_when": {
+        "not": {
+         "fact": "relay_note_written"
+        }
+       }
+      },
+      {
+       "id": "read_written_truth",
+       "label": "把你添的那一行再看一遍",
+       "shown_when": {
+        "and": [
+         {
+          "fact": "relay_note_truth"
+         },
+         {
+          "not": {
+           "fact": "own_line_read"
+          }
+         }
+        ]
+       },
+       "event": "player: read(thing=item:relay_book)",
+       "changes": [
+        {
+         "now": "own_line_read"
+        }
+       ],
+       "text": "你把它念了一遍：「十七 无马 人南去」。墨已经吃进纸里。你把簿子合上——这一行是你写的，路上再有人来，就照着它走。"
+      },
+      {
+       "id": "read_written_lie",
+       "label": "把你添的那一行再看一遍",
+       "shown_when": {
+        "and": [
+         {
+          "fact": "relay_note_lie"
+         },
+         {
+          "not": {
+           "fact": "own_line_read"
+          }
+         }
+        ]
+       },
+       "event": "player: read(thing=item:relay_book)",
+       "changes": [
+        {
+         "now": "own_line_read"
+        }
+       ],
+       "text": "你把它念了一遍：「十七 马至 人北去」。墨已经吃进纸里。你把簿子合上——这一行是你写的，后面来的人会信它。"
+      },
+      {
+       "id": "sign_own_name",
+       "label": "在最后一行后头签上自己的名字",
+       "event": "player: write(thing=item:relay_book)",
+       "block": "branch:post_halt",
+       "shown_when": {
+        "and": [
+         {
+          "fact": "relay_note_written"
+         },
+         {
+          "not": {
+           "fact": "ledger_signed_by_player"
+          }
+         },
+         {
+          "not": {
+           "fact": "own_line_read"
+          }
+         }
+        ]
+       },
+       "needs": {
+        "compare": "coins",
+        "of": "player",
+        "op": ">=",
+        "to": 1
+       },
+       "reason": "你身上一枚铜板也没有了——签名要递一枚铜板当印钱。",
+       "changes": [
+        {
+         "now": "ledger_signed_by_player"
+        },
+        {
+         "now": "name_in_relay_book"
+        },
+        {
+         "add": "coins",
+         "of": "player",
+         "by": -1
+        }
+       ],
+       "text": "你把铜板按在墨里蘸了一下，按在那一行后头。圆印边上缺一小块，像谁咬过一口。墨没干。你等着的时候，指头没离开纸边——这一行底下压着孩子画的两道横，一直没被人接过去。"
+      }
+     ]
+    },
+    {
+     "id": "read_own_truth_line",
+     "block": "branch:post_halt",
+     "label": "看自己在最后一页添的那一行",
+     "shown_when": {
+      "and": [
+       {
+        "fact": "relay_note_truth"
+       },
+       {
+        "not": {
+         "fact": "own_line_read"
+        }
+       }
+      ]
+     },
+     "event": "player: read(thing=item:relay_book)",
+     "changes": [
+      {
+       "now": "own_line_read"
+      },
+      {
+       "learn": "book_line_truth",
+       "kind": "thing"
+      }
+     ],
+     "text": "你添的那一行还在，墨已经干了，字比前头的都小：「十七 无马 人南去」。底下那两道孩子的横线压在它下面，像有人拿指头比过。"
+    },
+    {
+     "id": "read_own_lie_line",
+     "block": "branch:post_halt",
+     "label": "看自己在最后一页添的那一行",
+     "shown_when": {
+      "and": [
+       {
+        "fact": "relay_note_lie"
+       },
+       {
+        "not": {
+         "fact": "own_line_read"
+        }
+       }
+      ]
+     },
+     "event": "player: read(thing=item:relay_book)",
+     "changes": [
+      {
+       "now": "own_line_read"
+      },
+      {
+       "learn": "book_line_lie",
+       "kind": "thing"
+      }
+     ],
+     "text": "你添的那一行还在：「十七 马至 人北去」。墨干在纸上，边缘发白。你不知道马在哪儿，可簿子上这么写着，下一个翻到这一页的人就会这么信。"
+    },
+    {
+     "id": "read_courier_line",
+     "block": "branch:post_halt",
+     "label": "看他临走前写的那一行",
+     "shown_when": {
+      "and": [
+       {
+        "fact": "note_by_courier"
+       },
+       {
+        "not": {
+         "fact": "courier_line_read"
+        }
+       }
+      ]
+     },
+     "event": "player: read(thing=item:relay_book)",
+     "changes": [
+      {
+       "now": "courier_line_read"
+      },
+      {
+       "learn": "book_line_courier",
+       "kind": "thing"
+      }
+     ],
+     "text": "他留的那一行，笔很急，最后一笔拖出去很长：「无马。人南去。后来的别等。」写的时候纸是湿的，墨在笔画边上洇开一圈。"
+    },
+    {
+     "id": "read_book_after_rain",
+     "label": "雨停以后翻一翻这本簿子",
+     "shown_when": {
+      "and": [
+       {
+        "fact": "rain_stopped"
+       },
+       {
+        "not": {
+         "fact": "book_seen_after_rain"
+        }
+       },
+       {
+        "not": {
+         "fact": "relay_note_written"
+        }
+       }
+      ]
+     },
+     "event": "player: read(thing=item:relay_book)",
+     "changes": [
+      {
+       "now": "book_seen_after_rain"
+      },
+      {
+       "learn": "relay_log_dry",
+       "kind": "thing"
+      }
+     ],
+     "text": "簿子一翻，纸角就裂。前头那些「凭印 北」的字还认得出来；再往后，他写的那一行、或是你添的那一行，墨已经吃进纸里，成了褐色的影子，得侧过来对着光才看得清。最后一页最底下是空的——雨停了，这本簿子上再没有新的一行。"
+    },
+    {
+     "id": "read_book_after_the_gate",
+     "block": "branch:post_halt",
+     "label": "把城门门房那句话对着簿子想一想",
+     "shown_when": {
+      "and": [
+       {
+        "knows": "nobody_takes_letters",
+        "kind": "thing"
+       },
+       {
+        "fact": "letter_taken"
+       },
+       {
+        "not": {
+         "fact": "book_gate_thought"
+        }
+       }
+      ]
+     },
+     "event": "player: read(thing=item:relay_book)",
+     "changes": [
+      {
+       "now": "book_gate_thought"
+      },
+      {
+       "learn": "relay_gate_truth",
+       "kind": "thing"
+      }
+     ],
+     "text": "簿子上那些「凭印」「未入城」现在看着像同一件事：那扇门只认条子，不认人。马是因为一张条子没的，册子是因为没有条子退回来的，跑信的人两条腿走三站，也是因为缺一张纸。你合上簿子，木匣里三枚旧钉响了一下。"
+    },
+    {
+     "id": "read_book_after_inn_taken",
+     "block": "branch:post_halt",
+     "label": "想起南仓柜台上那本账",
+     "shown_when": {
+      "and": [
+       {
+        "fact": "grain_book_taken"
+       },
+       {
+        "not": {
+         "fact": "book_inn_thought"
+        }
+       }
+      ]
+     },
+     "event": "player: read(thing=item:relay_book)",
+     "changes": [
+      {
+       "now": "book_inn_thought"
+      },
+      {
+       "learn": "relay_ledger_housed",
+       "kind": "thing"
+      }
+     ],
+     "text": "那本册子现在压在南仓柜台账的边上，不算收，也不算退。这边驿簿上最后一行还是空的——路没有通，只是那本册子不至于丢在雨里。你把簿子合上，木匣里三枚旧钉响了一声。"
+    },
+    {
+     "id": "read_book_after_inn_refused",
+     "block": "branch:post_halt",
+     "label": "想起南仓柜台上那句话",
+     "shown_when": {
+      "and": [
+       {
+        "fact": "grain_book_refused"
+       },
+       {
+        "not": {
+         "fact": "book_inn_thought"
+        }
+       }
+      ]
+     },
+     "event": "player: read(thing=item:relay_book)",
+     "changes": [
+      {
+       "now": "book_inn_thought"
+      },
+      {
+       "learn": "relay_ledger_refused",
+       "kind": "thing"
+      }
+     ],
+     "text": "「不是我的东西。我这本账记的是铜板。」那本册子又回到你手里了。簿子最后一页还是空的，路没有通，也没有人肯替它签个名字。"
+    },
+    {
+     "id": "read_book_after_rain_written",
+     "block": "char:courier",
+     "label": "雨停以后翻一翻这本簿子",
+     "shown_when": {
+      "and": [
+       {
+        "fact": "rain_stopped"
+       },
+       {
+        "fact": "relay_note_written"
+       },
+       {
+        "not": {
+         "fact": "book_seen_after_rain"
+        }
+       }
+      ]
+     },
+     "event": "player: read(thing=item:relay_book)",
+     "changes": [
+      {
+       "now": "book_seen_after_rain"
+      },
+      {
+       "learn": "relay_log_dry",
+       "kind": "thing"
+      }
+     ],
+     "text": "簿子一翻，纸角就裂。前头那些「凭印 北」的字还认得出来；你添的那一行在最后一页上，墨吃进纸里，成了褐色的影子，侧过来对着光才看得清。雨停了，下面的空行没有再被谁写过。"
+    },
+    {
+     "id": "read_book_after_boy_return",
+     "block": "char:relay_boy",
+     "label": "看簿子最底下那行炭字",
+     "shown_when": {
+      "and": [
+       {
+        "fact": "boy_came_back"
+       },
+       {
+        "not": {
+         "fact": "book_second_line_read"
+        }
+       }
+      ]
+     },
+     "event": "player: read(thing=item:relay_book)",
+     "changes": [
+      {
+       "now": "book_second_line_read"
+      },
+      {
+       "learn": "boy_second_line",
+       "kind": "thing"
+      }
+     ],
+     "text": "最后一页最底下多了一行炭字，笔画很粗，压过纸背：「南边没有他。我回来了。」下面又挤着一小行：「鞋我带回去了，我娘说再做一双。」字歪，看得出是蹲着写的。写完这一行，他把炭条塞回墙缝里，转身又下去了。你读到这一行的时候，豁口那边的坡上已经没有人影——他往南去的时候是两条腿跑，回来这一趟走得比上次慢。"
+    },
+    {
+     "id": "read_book_after_gate_why",
+     "block": "branch:post_halt",
+     "label": "把门房那句「没人替他担着」对着簿子想一想",
+     "shown_when": {
+      "and": [
+       {
+        "fact": "doorman_refused_because"
+       },
+       {
+        "not": {
+         "fact": "book_gate_why_read"
+        }
+       },
+       {
+        "not": {
+         "knows": "paper_stands",
+         "kind": "thing"
+        }
+       }
+      ]
+     },
+     "event": "player: read(thing=item:relay_book)",
+     "changes": [
+      {
+       "now": "book_gate_why_read"
+      },
+      {
+       "learn": "relay_refusal_truth",
+       "kind": "thing"
+      }
+     ],
+     "text": "簿子上「送到城门，退回」那一行的墨迹边上，如今压着另一层意思：他退它不是不认，是没人替他担着。门房那句话里还有半句没说出口——他说这扇门只认条子，不认人。那么这册子退回南边，不是它不对，是它上头没有一个人。你把簿子合上，木匣里三枚旧钉响了一下。"
+    },
+    {
+     "id": "read_book_after_gate_why_vouched",
+     "block": "branch:post_halt",
+     "label": "把门房那句话，对着簿子再想一遍",
+     "shown_when": {
+      "and": [
+       {
+        "fact": "doorman_refused_because"
+       },
+       {
+        "knows": "paper_stands",
+        "kind": "thing"
+       },
+       {
+        "not": {
+         "fact": "book_gate_why_read"
+        }
+       }
+      ]
+     },
+     "changes": [
+      {
+       "now": "book_gate_why_read"
+      },
+      {
+       "learn": "relay_refusal_truth",
+       "kind": "thing"
+      }
+     ],
+     "text": "簿子上「送到城门，退回」那一行的墨迹边上，如今压着另一层意思：他退它不是不认，是没人替它担着。可你替人担过一回——在界碑那边把自己的名字写上去，纸才算数。这么一想，门房那句话还有下半句：不是没人肯担，是这条路上，担的人得先在这本簿子上有名有姓。你把簿子放回木匣，顺手把匣盖扶正，让它扣严——这屋子里的东西，往后都得扣严。"
+    },
+    {
+     "id": "read_book_after_signed",
+     "label": "把门房那句话对着自己签的那一行再想一想",
+     "block": "branch:post_halt",
+     "shown_when": {
+      "and": [
+       {
+        "fact": "name_in_relay_book"
+       },
+       {
+        "fact": "doorman_refused_because"
+       },
+       {
+        "not": {
+         "fact": "book_signed_shown"
+        }
+       }
+      ]
+     },
+     "changes": [
+      {
+       "now": "book_signed_shown"
+      }
+     ],
+     "text": "簿子最后一页，你按上去的那个印还在，边上缺一小块。你把门房那句话对着它想了一遍：他退那本册子，不是不认，是没人替它担着。如今这上头有一个名字了——你的。你把簿子合上，又把门轴那道缝里的木屑抠掉一点，门板顺过来半寸，木头撞在框上，响了一声。"
+    },
+    {
+     "id": "close_the_book",
+     "label": "把簿子合上，压回匣里",
+     "shown_when": {
+      "and": [
+       {
+        "not": {
+         "fact": "book_closed_once"
+        }
+       },
+       {
+        "not": {
+         "fact": "courier_left"
+        }
+       }
+      ]
+     },
+     "event": "player: read(thing=item:relay_book)",
+     "changes": [
+      {
+       "now": "book_closed_once"
+      }
+     ],
+     "text": "你把簿子合上，指头在封皮上按了按，把它压回墙上那只木匣里。匣口有一圈磨白的印子，是一年年开合留下的。推匣门的时候木头咬了一下，没咬严，还留着一道缝——潮气重，什么都合不死。"
+    },
+    {
+     "id": "close_the_book_after_he_left",
+     "label": "把簿子合上，压回匣里",
+     "shown_when": {
+      "fact": "courier_left"
+     },
+     "event": "player: read(thing=item:relay_book)",
+     "changes": [],
+     "text": "你把簿子合上，压回匣里。这一回匣口咬得紧——不是因为潮气退了，是这亭子里再没有人会来开它。你把匣门推严，手在木头上停了一下。檐外雨还在，只是听上去比刚才空。"
+    },
+    {
+     "id": "close_the_book_again",
+     "label": "把簿子合上，压回匣里",
+     "shown_when": {
+      "and": [
+       {
+        "fact": "book_closed_once"
+       },
+       {
+        "not": {
+         "fact": "courier_left"
+        }
+       }
+      ]
+     },
+     "event": "player: read(thing=item:relay_book)",
+     "changes": [],
+     "text": "你把簿子合上，压回匣里。匣门推到最后会往里陷半分，再弹回半分——它一直是这样，不是你没推严。那道缝留着。檐外雨还在下，落进槽里的声音是满的。"
+    }
+   ]
+  },
+  {
+   "id": "menu:trough",
+   "block": "branch:post_halt",
+   "options": [
+    {
+     "id": "look_trough",
+     "label": "看这个槽",
+     "shown_when": {
+      "and": [
+       {
+        "not": {
+         "fact": "trough_seen"
+        }
+       },
+       {
+        "not": {
+         "fact": "rain_stopped"
+        }
+       }
+      ]
+     },
+     "event": "player: look(on=item:horse_trough)",
+     "changes": [
+      {
+       "now": "trough_seen"
+      }
+     ],
+     "text": "石槽比人的腰低一点。槽底铺着一层草，草是干的，翻开来，底下石面也是干的。槽帮上一个「北」字，刀刻的，刻痕里塞着黑泥。靠里的一头压平了一块，边缘几根草茎折着。"
+    },
+    {
+     "id": "clear_trough",
+     "label": "把槽里泡烂的草清出去",
+     "shown_when": {
+      "and": [
+       {
+        "fact": "trough_seen"
+       },
+       {
+        "not": {
+         "fact": "trough_cleared"
+        }
+       },
+       {
+        "not": {
+         "fact": "rain_stopped"
+        }
+       }
+      ]
+     },
+     "event": "player: clear(on=item:horse_trough)",
+     "changes": [
+      {
+       "now": "trough_cleared"
+      }
+     ],
+     "text": "你把底下泡烂的那一层抱出去，石槽露出原来的底，槽底有一道裂缝，裂缝里嵌着草根。干草清出来的时候散了一地，那股潮味压下去，露出一点马的气味，很淡，像衣裳旧了的那种味道。"
+    },
+    {
+     "id": "look_trough_after_rain",
+     "label": "看槽里那层草",
+     "shown_when": {
+      "and": [
+       {
+        "fact": "rain_stopped"
+       },
+       {
+        "not": {
+         "fact": "trough_seen_after_rain"
+        }
+       },
+       {
+        "not": {
+         "fact": "trough_cleared"
+        }
+       }
+      ]
+     },
+     "event": "player: look(on=item:horse_trough)",
+     "changes": [
+      {
+       "now": "trough_seen_after_rain"
+      }
+     ],
+     "text": "槽里的草干了，抓一把碎成末。槽底那道裂缝里爬进一队蚂蚁，顺着缝走了半圈又折回来。槽帮上那个「北」字，刻痕里的黑泥干成壳，字反倒比下雨那几天清楚。"
+    },
+    {
+     "id": "look_trough_cleared",
+     "label": "看空了的槽",
+     "shown_when": {
+      "and": [
+       {
+        "fact": "trough_cleared"
+       },
+       {
+        "not": {
+         "fact": "trough_seen_cleared"
+        }
+       }
+      ]
+     },
+     "event": "player: look(on=item:horse_trough)",
+     "changes": [
+      {
+       "now": "trough_seen_cleared"
+      }
+     ],
+     "text": "槽底是块整石，中间一道裂缝，草根嵌在缝里拔不出来。槽帮那个「北」字这会儿看得最清楚：刀口一边深一边浅，刻的时候手是抖的。"
+    }
+   ]
+  },
+  {
+   "id": "menu:relay_token",
+   "block": "branch:post_halt",
+   "options": [
+    {
+     "id": "look_token",
+     "label": "看门框上那块东西",
+     "shown_when": {
+      "not": {
+       "fact": "token_seen"
+      }
+     },
+     "event": "player: look(on=item:relay_token)",
+     "changes": [
+      {
+       "now": "token_seen"
+      },
+      {
+       "learn": "relay_token",
+       "kind": "thing"
+      }
+     ],
+     "text": "门框的上面钉着一枚半旧的铜牌，铜面被手摸得发亮，边上磕掉一小块。挂它的是一小截麻线，绕了两圈，打的是驿路上系包的那种死结——是他走的时候挂上去的。牌子上的字磨平了，只剩一道横和半个印。"
+    },
+    {
+     "id": "take_token",
+     "label": "把驿符摘下来",
+     "event": "player: take(thing=item:relay_token)",
+     "changes": [
+      {
+       "give": "item:relay_token",
+       "to": "player"
+      }
+     ],
+     "text": "你把铜牌从麻线上解下来，绳头留在门框的钉子上，晃了两下。牌子在手里是凉的，背面原先刻着的东西磨平了。"
+    }
+   ]
+  },
+  {
+   "id": "menu:left_shoes",
+   "block": "branch:post_halt",
+   "options": [
+    {
+     "id": "look_shoes_cleared",
+     "label": "看槽底草底下那双鞋",
+     "shown_when": {
+      "and": [
+       {
+        "fact": "trough_cleared"
+       },
+       {
+        "not": {
+         "fact": "left_shoes_seen"
+        }
+       }
+      ]
+     },
+     "event": "player: look(on=item:left_shoes)",
+     "changes": [
+      {
+       "now": "left_shoes_seen"
+      }
+     ],
+     "text": "槽里空着，靠里的那一头摆着一双鞋，鞋尖朝里、冲着槽底。鞋底还是白的，鞋帮上接了一小块剩布，针脚密。鞋里塞着干草，草是新换的，已经压得贴在鞋上。"
+    },
+    {
+     "id": "look_shoes",
+     "label": "看槽底草底下那双鞋",
+     "shown_when": {
+      "and": [
+       {
+        "not": {
+         "fact": "left_shoes_seen"
+        }
+       },
+       {
+        "not": {
+         "fact": "trough_cleared"
+        }
+       }
+      ]
+     },
+     "event": "player: look(on=item:left_shoes)",
+     "changes": [
+      {
+       "now": "left_shoes_seen"
+      }
+     ],
+     "text": "干草底下露出两只鞋头，鞋底还是白的。你把草掀开一点：是一双新纳的布鞋，鞋帮上接了一小块剩布，针脚密。鞋里也塞着干草，草是新换的。鞋尖朝里，冲着槽底，摆得整整齐齐，像在等一双不在这里的脚。"
+    },
+    {
+     "id": "take_left_shoes",
+     "label": "把鞋拿走",
+     "event": "player: take(thing=item:left_shoes)",
+     "changes": [
+      {
+       "give": "item:left_shoes",
+       "to": "player"
+      }
+     ],
+     "text": "你把草掀开，把鞋收进包袱里。鞋很轻，塞的草是新的，秆还硬，扎手。草上留下两个浅浅的鞋印，风一吹就淡了。"
+    }
+   ]
+  },
+  {
+   "id": "menu:relay_boy",
+   "block": "char:relay_boy",
+   "options": [
+    {
+     "id": "look_boy",
+     "label": "打量他",
+     "shown_when": {
+      "not": {
+       "fact": "road_boy_seen"
+      }
+     },
+     "event": "player: look(on=char:relay_boy)",
+     "changes": [
+      {
+       "now": "road_boy_seen"
+      }
+     ],
+     "text": "个儿还没长开，身上的褂子却像大人的——袖子长出一截，卷了两道；裤脚也卷着，还是拖到脚踝。衣裳是干的，人是湿的：他一路没穿雨具，衣裳是到这儿才换上的，换了也没敢进来。怀里抱着一个油布小包，抱得很紧，像怕它跑了。脚上没穿鞋，脚趾缩在泥里。他站在门洞外面，先往亭子两边看。"
+    },
+    {
+     "id": "ask_boy_who",
+     "label": "问他在找谁",
+     "shown_when": {
+      "and": [
+       {
+        "not": {
+         "fact": "boy_who"
+        }
+       },
+       {
+        "not": {
+         "fact": "shoes_delivered"
+        }
+       },
+       {
+        "not": {
+         "fact": "boy_read_note"
+        }
+       },
+       {
+        "not": {
+         "present": "char:courier"
+        }
+       }
+      ]
+     },
+     "said": "{ask: is(char:courier, ?)}",
+     "changes": [
+      {
+       "now": "boy_who"
+      },
+      {
+       "now": "boy_shoes_seen"
+      }
+     ],
+     "text": "「找我师傅。」他把怀里的包往上托了托，「说好今天在这儿碰。他说他要一双干鞋，我娘给做的。」他把包打开一条缝，里头是一双鞋，鞋底还是白的，「他脚上那两只要是不行了，这双正好。」"
+    },
+    {
+     "id": "ask_boy_foot",
+     "label": "问他师傅的脚怎么了",
+     "shown_when": {
+      "and": [
+       {
+        "fact": "boy_who"
+       },
+       {
+        "not": {
+         "fact": "boy_foot"
+        }
+       },
+       {
+        "not": {
+         "present": "char:courier"
+        }
+       }
+      ]
+     },
+     "said": "{ask: broken(item:left_shoes)}",
+     "changes": [
+      {
+       "now": "boy_foot"
+      }
+     ],
+     "text": "「泡的。」他低着头说，「下雨这些天，他一趟趟走，鞋干不了，脚就烂了。上回在渡口那边，他脱下鞋给我看，脚底板白得像浸过的东西，一按一个坑。」他忽然抬头，「他让我别来。我不听。」"
+    },
+    {
+     "id": "tell_boy_where",
+     "label": "告诉他：那个人已经往南去了",
+     "shown_when": {
+      "and": [
+       {
+        "fact": "courier_left"
+       },
+       {
+        "not": {
+         "fact": "boy_told_where"
+        }
+       },
+       {
+        "not": {
+         "fact": "boy_read_note"
+        }
+       },
+       {
+        "not": {
+         "fact": "shoes_delivered"
+        }
+       },
+       {
+        "not": {
+         "fact": "boy_has_bundle"
+        }
+       }
+      ]
+     },
+     "said": "{tell: at(char:courier, loc:stone_bridge)}",
+     "changes": [
+      {
+       "now": "boy_told_where"
+      },
+      {
+       "now": "boy_knows_left"
+      },
+      {
+       "now": "boy_went_south"
+      }
+     ],
+     "text": "他站在门洞里听完，把油布包抱得更紧了一点。「南边。」他重复了一遍，「他脚那样，能走到哪儿。」他没哭，也没坐下，就站在那儿，眼睛看着亭子里的空槽。",
+     "block": "branch:post_halt"
+    },
+    {
+     "id": "tell_boy_helped",
+     "label": "告诉他：你替他包过脚",
+     "shown_when": {
+      "and": [
+       {
+        "fact": "feet_wrapped"
+       },
+       {
+        "not": {
+         "fact": "boy_told_helped"
+        }
+       },
+       {
+        "not": {
+         "fact": "shoes_delivered"
+        }
+       },
+       {
+        "not": {
+         "fact": "boy_read_note"
+        }
+       },
+       {
+        "not": {
+         "present": "char:courier"
+        }
+       }
+      ]
+     },
+     "said": "{tell: player: help(on=char:courier)}",
+     "changes": [
+      {
+       "now": "boy_told_helped"
+      },
+      {
+       "add": "trust",
+       "of": "char:relay_boy",
+       "by": 1
+      }
+     ],
+     "text": "他的眼睛落到你包袱上撕过的那一角，看了一会儿，手指在撕口上碰了一下又缩回来。「我娘做的那双，」他把包打开，「你替我给他行不行？我追不上他。」鞋是干的，鞋底还带着一点家里的土。"
+    },
+    {
+     "id": "admit_took",
+     "label": "跟他说实话：册子是你拿的",
+     "shown_when": {
+      "and": [
+       {
+        "fact": "letter_taken"
+       },
+       {
+        "not": {
+         "fact": "boy_knows_letter"
+        }
+       }
+      ]
+     },
+     "said": "{tell: holder(item:relay_book, player)}",
+     "changes": [
+      {
+       "now": "boy_knows_letter"
+      }
+     ],
+     "text": "他没有马上说话。他把怀里的包放下，看了你一会儿，看的不是你的脸，是你的手。「那本册子是南边报上来的。师傅说那是他这一趟唯一的东西。」他咽了一下，「我师傅呢？」"
+    },
+    {
+     "id": "give_bundle_back",
+     "label": "把册子还给他",
+     "shown_when": {
+      "and": [
+       {
+        "fact": "letter_taken"
+       },
+       {
+        "not": {
+         "fact": "letter_returned"
+        }
+       }
+      ]
+     },
+     "event": "player: give(to=char:relay_boy, thing=item:relay_bundle)",
+     "changes": [
+      {
+       "now": "letter_returned"
+      },
+      {
+       "now": "boy_has_bundle"
+      },
+      {
+       "add": "trust",
+       "of": "char:relay_boy",
+       "by": 1
+      },
+      {
+       "give": "item:relay_bundle",
+       "to": "char:relay_boy"
+      }
+     ],
+     "text": "他从你手里接过去，先用袖子把裂开的木戳上的泥擦掉，再把它塞进自己怀里，隔着一层衣服按了按。「我送。」他说，「他教我认过南边那几站。」他的下巴在抖，可话说得很稳。"
+    },
+    {
+     "id": "refuse_bundle",
+     "label": "不给，说那东西已经没用了",
+     "shown_when": {
+      "and": [
+       {
+        "fact": "letter_taken"
+       },
+       {
+        "not": {
+         "fact": "letter_returned"
+        }
+       },
+       {
+        "not": {
+         "fact": "boy_refused_bundle"
+        }
+       }
+      ]
+     },
+     "said": "{refuse: player: give(to=player, thing=item:relay_bundle)}",
+     "changes": [
+      {
+       "now": "boy_refused_bundle"
+      },
+      {
+       "now": "letter_kept"
+      }
+     ],
+     "text": "「没用了。」他跟着重复了一遍，声音很平。他没有伸手，也没有走，就站在槽沿旁边看着你手里那本册子，手在自己衣襟上按了一下。",
+     "block": "branch:letter"
+    },
+    {
+     "id": "give_token_boy",
+     "label": "把门框上那枚驿符给他",
+     "shown_when": {
+      "and": [
+       {
+        "has": "item:relay_token",
+        "of": "player"
+       },
+       {
+        "not": {
+         "fact": "boy_took_token"
+        }
+       }
+      ]
+     },
+     "event": "player: give(to=char:relay_boy, thing=item:relay_token)",
+     "changes": [
+      {
+       "give": "item:relay_token",
+       "to": "char:relay_boy"
+      },
+      {
+       "now": "boy_took_token"
+      },
+      {
+       "add": "trust",
+       "of": "char:relay_boy",
+       "by": 1
+      }
+     ],
+     "text": "他把铜牌翻过来，看背面磨平的那处，捏了捏，挂到自己脖子上，塞进衣领里。「师傅说这块牌子在，路就在。」他摸了一下胸口，「其实路不在。可我得带着。」"
+    },
+    {
+     "id": "send_boy_home",
+     "block": "branch:post_halt",
+     "label": "让他回去，别再往南追",
+     "shown_when": {
+      "and": [
+       {
+        "not": {
+         "fact": "boy_left"
+        }
+       },
+       {
+        "not": {
+         "fact": "boy_sent_home"
+        }
+       },
+       {
+        "not": {
+         "fact": "shoes_delivered"
+        }
+       },
+       {
+        "not": {
+         "present": "char:courier"
+        }
+       },
+       {
+        "not": {
+         "fact": "boy_read_note"
+        }
+       },
+       {
+        "not": {
+         "fact": "boy_went_south"
+        }
+       },
+       {
+        "not": {
+         "fact": "boy_has_bundle"
+        }
+       },
+       {
+        "not": {
+         "fact": "boy_took_token"
+        }
+       }
+      ]
+     },
+     "said": "{request: char:relay_boy: travel(to=loc:stone_bridge)}",
+     "changes": [
+      {
+       "now": "boy_sent_home"
+      },
+      {
+       "now": "boy_left"
+      },
+      {
+       "move": "char:relay_boy",
+       "to": "loc:stone_bridge"
+      },
+      {
+       "now": "boy_left_waiting"
+      }
+     ],
+     "text": "他站在那儿没动，把怀里的包往上抱了抱，才说：「我娘让我把鞋送到。」他把油布包打开，蹲下去把槽底的干草掀开，把鞋塞到草底下，鞋尖朝里、冲着槽底，再把草盖回去，「送到了。」然后他转身走了，走得很快，一次也没回头。"
+    },
+    {
+     "id": "send_boy_home_known",
+     "label": "让他回去（他知道册子的事）",
+     "block": "branch:post_halt",
+     "shown_when": {
+      "and": [
+       {
+        "fact": "boy_knows_letter"
+       },
+       {
+        "not": {
+         "fact": "boy_left"
+        }
+       },
+       {
+        "not": {
+         "has": "item:relay_bundle",
+         "of": "char:relay_boy"
+        }
+       }
+      ]
+     },
+     "changes": [
+      {
+       "now": "boy_left"
+      },
+      {
+       "now": "boy_left_knowing"
+      }
+     ],
+     "text": "他点了下头，把怀里的包换到另一边，没再问什么。走到门洞边上才回过头：「那本册子，你要是送回去，」他说得很慢，像在把话说得能落地，「别说是从我师傅手里拿的。就说是在亭子里捡的。他们不问这个。」他说完就走进坡下的灰里了，肩膀一高一低——右脚那只鞋大了，他踩着走。"
+    },
+    {
+     "id": "chat_boy_road",
+     "label": "闲聊：问他这条路他走过哪些地方",
+     "shown_when": {
+      "not": {
+       "fact": "chat_boy"
+      }
+     },
+     "said": "{ask: at(char:relay_boy, loc:stone_bridge)}",
+     "changes": [
+      {
+       "now": "chat_boy"
+      },
+      {
+       "learn": "boy_road",
+       "kind": "thing"
+      }
+     ],
+     "text": "「熟。」他掰手指，「从王家渡到桥，从桥到这儿，从这儿到城门。城门里头我没进过，师傅不让我进，说门房要捏人。」他想了想，「再往南还有一个亭子，塌得比这个还厉害，里头有一窝鸟。」他说到这儿才想起自己是来找人的，把嘴闭上了。"
+    },
+    {
+     "id": "chat_boy_trusted",
+     "label": "再问他一句：你自己怎么回去",
+     "block": "branch:post_halt",
+     "shown_when": {
+      "and": [
+       {
+        "compare": "trust",
+        "of": "char:relay_boy",
+        "op": ">=",
+        "to": 2
+       },
+       {
+        "not": {
+         "fact": "boy_left"
+        }
+       },
+       {
+        "not": {
+         "fact": "boy_said_home"
+        }
+       }
+      ]
+     },
+     "changes": [
+      {
+       "now": "boy_said_home"
+      }
+     ],
+     "text": "「走回去。」他说，「王家渡在南边，顺着水走，走到看见一排晒鱼的就到了。」他把怀里的包换了只手抱，「我娘说不许搭车，车上是别人的路。」他顿了一下，声音低下去，「其实我不认得路。我是跟着师傅走的。」他抬眼看你，那一眼不像十三岁，「你别告诉他。」"
+    },
+    {
+     "id": "send_boy_home_handed",
+     "block": "branch:post_halt",
+     "label": "让他把鞋交给师傅，然后自己回去",
+     "shown_when": {
+      "and": [
+       {
+        "not": {
+         "fact": "boy_left"
+        }
+       },
+       {
+        "not": {
+         "fact": "boy_sent_home"
+        }
+       },
+       {
+        "not": {
+         "fact": "shoes_delivered"
+        }
+       },
+       {
+        "present": "char:courier"
+       },
+       {
+        "not": {
+         "fact": "boy_read_note"
+        }
+       },
+       {
+        "not": {
+         "fact": "boy_went_south"
+        }
+       },
+       {
+        "not": {
+         "fact": "boy_has_bundle"
+        }
+       },
+       {
+        "not": {
+         "fact": "boy_took_token"
+        }
+       },
+       {
+        "not": {
+         "fact": "boy_shoes_seen"
+        }
+       }
+      ]
+     },
+     "said": "{request: char:relay_boy: give(to=char:courier, thing=item:left_shoes)}",
+     "changes": [
+      {
+       "now": "shoes_delivered"
+      },
+      {
+       "now": "boy_sent_home"
+      },
+      {
+       "now": "boy_left"
+      },
+      {
+       "move": "char:relay_boy",
+       "to": "loc:stone_bridge"
+      }
+     ],
+     "text": "孩子把油布包打开，把鞋捧到槽沿上，没敢直接往他手里塞——鞋底白，鞋帮上接了一小块剩布。卡尔伸手接过去，捏了捏鞋帮，说：「你娘的手艺。」孩子点了一下头，转身就下了坡，走得很快。"
+    },
+    {
+     "id": "send_boy_home_with_token",
+     "block": "branch:post_halt",
+     "label": "让他回去，别再往南追",
+     "shown_when": {
+      "and": [
+       {
+        "not": {
+         "fact": "boy_left"
+        }
+       },
+       {
+        "not": {
+         "fact": "boy_sent_home"
+        }
+       },
+       {
+        "not": {
+         "fact": "shoes_delivered"
+        }
+       },
+       {
+        "not": {
+         "present": "char:courier"
+        }
+       },
+       {
+        "not": {
+         "fact": "boy_read_note"
+        }
+       },
+       {
+        "not": {
+         "fact": "boy_went_south"
+        }
+       },
+       {
+        "not": {
+         "fact": "boy_has_bundle"
+        }
+       },
+       {
+        "fact": "boy_took_token"
+       }
+      ]
+     },
+     "said": "{request: char:relay_boy: travel(to=loc:stone_bridge)}",
+     "changes": [
+      {
+       "now": "boy_sent_home"
+      },
+      {
+       "now": "boy_left"
+      },
+      {
+       "move": "char:relay_boy",
+       "to": "loc:stone_bridge"
+      },
+      {
+       "now": "boy_left_waiting"
+      },
+      {
+       "now": "boy_left_with_token"
+      }
+     ],
+     "text": "他站在那儿没动，把怀里的包往上抱了抱，才说：「我娘让我把鞋送到。」他把油布包打开，蹲下去把槽底的干草掀开，把鞋塞到草底下，鞋尖朝里、冲着槽底，再把草盖回去，「送到了。」他抬手把脖子上那块铜牌塞进衣领，然后转身走了，走得很快，一次也没回头。"
+    },
+    {
+     "id": "send_boy_home_after_shoes",
+     "block": "branch:post_halt",
+     "label": "让他把空包袱收好，回去",
+     "shown_when": {
+      "and": [
+       {
+        "fact": "shoes_delivered"
+       },
+       {
+        "not": {
+         "fact": "boy_left"
+        }
+       },
+       {
+        "not": {
+         "fact": "boy_sent_home"
+        }
+       },
+       {
+        "not": {
+         "fact": "boy_read_note"
+        }
+       },
+       {
+        "not": {
+         "fact": "boy_went_south"
+        }
+       },
+       {
+        "not": {
+         "fact": "boy_went_home"
+        }
+       },
+       {
+        "not": {
+         "fact": "boy_has_bundle"
+        }
+       },
+       {
+        "not": {
+         "fact": "courier_left"
+        }
+       }
+      ]
+     },
+     "said": "{request: char:relay_boy: travel(to=loc:stone_bridge)}",
+     "changes": [
+      {
+       "now": "boy_sent_home"
+      },
+      {
+       "now": "boy_left"
+      },
+      {
+       "now": "boy_left_after_shoes"
+      },
+      {
+       "move": "char:relay_boy",
+       "to": "loc:stone_bridge"
+      }
+     ],
+     "text": "孩子把空油布包叠成一小块，收进怀里，又把槽沿上那片鞋底压出的印子抹了一下。「那我回去了。」他走到门洞底下回头看了一眼，那个人正低着头系鞋面上的带子，没抬头。他下坡去了。"
+    },
+    {
+     "id": "send_boy_home_after_shoes_gone",
+     "block": "branch:post_halt",
+     "label": "让他把空包袱收好，回去",
+     "shown_when": {
+      "and": [
+       {
+        "fact": "shoes_delivered"
+       },
+       {
+        "not": {
+         "fact": "boy_left"
+        }
+       },
+       {
+        "not": {
+         "fact": "boy_sent_home"
+        }
+       },
+       {
+        "not": {
+         "fact": "boy_read_note"
+        }
+       },
+       {
+        "not": {
+         "fact": "boy_went_south"
+        }
+       },
+       {
+        "not": {
+         "fact": "boy_went_home"
+        }
+       },
+       {
+        "not": {
+         "fact": "boy_has_bundle"
+        }
+       },
+       {
+        "fact": "courier_left"
+       }
+      ]
+     },
+     "said": "{request: char:relay_boy: travel(to=loc:stone_bridge)}",
+     "changes": [
+      {
+       "now": "boy_sent_home"
+      },
+      {
+       "now": "boy_left"
+      },
+      {
+       "now": "boy_left_after_shoes"
+      },
+      {
+       "move": "char:relay_boy",
+       "to": "loc:stone_bridge"
+      }
+     ],
+     "text": "孩子把空油布包叠成一小块，收进怀里，又把槽沿上那片鞋底压出的印子抹了一下。亭子里只剩他一个人了。「那我回去了。」他走到门洞底下停了一停，回头看了一眼空着的槽沿，下坡去了。"
+    },
+    {
+     "id": "chat_boy_roll",
+     "label": "看他盯着你包袱里露出来的那一角",
+     "block": "branch:post_halt",
+     "shown_when": {
+      "and": [
+       {
+        "fact": "a23_roll_carried"
+       },
+       {
+        "not": {
+         "fact": "boy_roll_seen"
+        }
+       },
+       {
+        "not": {
+         "fact": "boy_left"
+        }
+       }
+      ]
+     },
+     "changes": [
+      {
+       "now": "boy_roll_seen"
+      }
+     ],
+     "text": "他往你包袱那边看了一眼，没伸手。「这纸是堡里的。」他说得很轻，像怕说错，「我师傅那本也是纸。他跑了三天，就为一张纸。」他把怀里的包往紧里抱了抱，「纸有什么好跑的。」"
+    }
+   ]
+  },
+  {
+   "id": "menu:old_shoes_left",
+   "block": "branch:post_halt",
+   "options": [
+    {
+     "id": "look_old_shoes_left",
+     "block": "branch:post_halt",
+     "label": "看槽底那双旧鞋",
+     "text": "他脱在槽底的旧鞋，鞋尖朝里摆着，跟他人的习惯一样。鞋帮的布磨得只剩经纬，脚后跟处有一块补丁。补丁的线是新的，颜色跟鞋帮不一样。针脚很匀，一针压一针；收尾那个结打在外头，线头留了一小截，没剪干净。鞋帮内侧鼓起一小块，硬的。你捏了一下，是那枚铜板：它没跟着新鞋走，留在这双破的里头，卡在最不容易掉的地方。他把钱攒在一双自己不打算再穿的鞋里。",
+     "shown_when": {
+      "not": {
+       "fact": "old_shoes_left_seen"
+      }
+     },
+     "changes": [
+      {
+       "now": "old_shoes_left_seen"
+      }
+     ]
+    },
+    {
+     "id": "look_old_shoes_again",
+     "label": "再看一眼那双旧鞋",
+     "shown_when": {
+      "and": [
+       {
+        "not": {
+         "fact": "rain_stopped"
+        }
+       },
+       {
+        "fact": "old_shoes_left_seen"
+       }
+      ]
+     },
+     "changes": [],
+     "text": "那双旧鞋还摆在槽底，鞋尖朝里。雨落在鞋面上，把布洇成深色，那块补丁的线显得更亮了。这回你看见别的：补丁是拿他旧裤腿上剪下来的一块布，边剪得斜，因为那块布本来就不够；而针脚的走法是从脚跟外圈往里绕——那是照着鞋底原来磨破的样子补的，不是照着样子好看。他把一双不打算再穿的鞋，补成了还能再走三站的样子。鞋帮内侧那块硬东西还在，隔着布摸得出是圆的。"
+    },
+    {
+     "id": "look_old_shoes_again_after_rain",
+     "label": "再看一眼那双旧鞋",
+     "shown_when": {
+      "fact": "rain_stopped"
+     },
+     "changes": [],
+     "text": "雨停了。那双旧鞋还摆在槽底，鞋尖朝里。布已经半干，补丁那块颜色比周围深一圈——缝的时候手很稳。鞋帮内侧鼓起的一小块硬东西，隔着一层布也摸得出来。槽沿上的水迹正在退，退到鞋边就停下了。"
+    }
+   ]
+  }
+ ],
+ "rules": [
+  {
+   "id": "a8_boy_looks_around",
+   "who": "char:relay_boy",
+   "block": "branch:post_halt",
+   "when": {
+    "tick": true
+   },
+   "if": [
+    {
+     "present": "char:relay_boy"
+    },
+    {
+     "fact": "boy_arrived"
+    },
+    {
+     "not": {
+      "fact": "boy_looked"
+     }
+    },
+    {
+     "not": {
+      "fact": "trough_cleared"
+     }
+    }
+   ],
+   "then": [
+    {
+     "say": "{tell: at(char:relay_boy, loc:post_halt)}",
+     "to": "player",
+     "text": "他在亭子里绕了半圈，手在槽沿上摸了一下，又抬头看门框。槽里有一层草，草是干的。",
+     "changes": [
+      {
+       "now": "boy_looked"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "a8_courier_notes_you_waiting",
+   "who": "char:courier",
+   "block": "char:courier",
+   "when": {
+    "tick": true
+   },
+   "if": [
+    {
+     "present": "char:courier"
+    },
+    {
+     "not": {
+      "fact": "courier_left"
+     }
+    },
+    {
+     "fact": "halt_waited"
+    },
+    {
+     "not": {
+      "fact": "courier_noted_wait"
+     }
+    },
+    {
+     "not": {
+      "fact": "trough_cleared"
+     }
+    }
+   ],
+   "then": [
+    {
+     "say": "{tell: at(char:courier, loc:post_halt)}",
+     "to": "player",
+     "text": "「站着也淋。」他没抬头，把针往头皮上蹭了一下，「槽里那片干的地方借你。我不睡，我也睡不着。」",
+     "changes": [
+      {
+       "now": "courier_noted_wait"
+      },
+      {
+       "add": "trust",
+       "of": "char:courier",
+       "by": 1
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "a8_courier_sees_trough_cleared",
+   "who": "char:courier",
+   "block": "char:courier",
+   "when": {
+    "tick": true
+   },
+   "if": [
+    {
+     "present": "char:courier"
+    },
+    {
+     "not": {
+      "fact": "courier_left"
+     }
+    },
+    {
+     "fact": "trough_cleared"
+    },
+    {
+     "not": {
+      "knows": "trough_cleared_told",
+      "kind": "thing"
+     }
+    }
+   ],
+   "then": [
+    {
+     "say": "{tell: at(item:horse_trough, loc:post_halt)}",
+     "to": "player",
+     "text": "他看着你把那层湿草抱出去，把针停了。「那是我的床。」他说，停了停，「清就清了吧，反正也睡不了几晚。」",
+     "changes": [
+      {
+       "learn": "trough_cleared_told",
+       "kind": "thing"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "a8_boy_reads_the_book_truth",
+   "who": "char:relay_boy",
+   "block": "branch:post_halt",
+   "when": {
+    "tick": true
+   },
+   "if": [
+    {
+     "present": "char:relay_boy"
+    },
+    {
+     "not": {
+      "present": "char:courier"
+     }
+    },
+    {
+     "fact": "boy_arrived"
+    },
+    {
+     "or": [
+      {
+       "fact": "relay_note_truth"
+      },
+      {
+       "fact": "note_by_courier"
+      }
+     ]
+    },
+    {
+     "not": {
+      "fact": "boy_read_note"
+     }
+    },
+    {
+     "not": {
+      "fact": "shoes_delivered"
+     }
+    },
+    {
+     "fact": "boy_looked"
+    },
+    {
+     "not": {
+      "fact": "boy_told_where"
+     }
+    },
+    {
+     "not": {
+      "fact": "boy_knows_left"
+     }
+    },
+    {
+     "not": {
+      "fact": "relay_note_lie"
+     }
+    },
+    {
+     "not": {
+      "fact": "boy_took_token"
+     }
+    }
+   ],
+   "then": [
+    {
+     "say": "{tell: at(char:courier, loc:stone_bridge)}",
+     "to": "player",
+     "text": "他自己走到墙边，把木匣里的簿子抽出来，翻到最后一页，一只手按在纸边上没动。「人往南去了。」他把簿子放回去，说之前先咽了一下，声音出不来那么平，「他连等都没等我。」",
+     "changes": [
+      {
+       "now": "boy_read_note"
+      },
+      {
+       "now": "boy_went_south"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "a8_boy_reads_the_book_lie",
+   "who": "char:relay_boy",
+   "block": "branch:post_halt",
+   "when": {
+    "tick": true
+   },
+   "if": [
+    {
+     "present": "char:relay_boy"
+    },
+    {
+     "not": {
+      "present": "char:courier"
+     }
+    },
+    {
+     "fact": "boy_arrived"
+    },
+    {
+     "fact": "relay_note_lie"
+    },
+    {
+     "not": {
+      "fact": "boy_read_note"
+     }
+    },
+    {
+     "not": {
+      "fact": "shoes_delivered"
+     }
+    },
+    {
+     "fact": "boy_looked"
+    },
+    {
+     "not": {
+      "fact": "boy_told_where"
+     }
+    },
+    {
+     "not": {
+      "fact": "boy_knows_left"
+     }
+    }
+   ],
+   "then": [
+    {
+     "say": "{tell: at(item:horse_trough, loc:post_halt)}",
+     "to": "player",
+     "text": "他自己走到墙边，把簿子抽出来，翻到最后一页，看着那行字念了一遍，又念了一遍。「马到了。」他很轻地说，「那我就不用追了。」他把簿子放回去，压平，手在封面上按了一下。",
+     "changes": [
+      {
+       "now": "boy_read_note"
+      },
+      {
+       "now": "boy_went_home"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "a8_boy_sees_the_token",
+   "who": "char:relay_boy",
+   "block": "char:relay_boy",
+   "when": {
+    "tick": true
+   },
+   "if": [
+    {
+     "present": "char:relay_boy"
+    },
+    {
+     "fact": "boy_arrived"
+    },
+    {
+     "fact": "feet_wrapped"
+    },
+    {
+     "fact": "courier_left"
+    },
+    {
+     "not": {
+      "fact": "courier_robbed"
+     }
+    },
+    {
+     "not": {
+      "fact": "courier_fled"
+     }
+    },
+    {
+     "or": [
+      {
+       "fact": "boy_told_where"
+      },
+      {
+       "fact": "boy_read_note"
+      },
+      {
+       "fact": "boy_knows_left"
+      }
+     ]
+    },
+    {
+     "not": {
+      "fact": "boy_took_token"
+     }
+    },
+    {
+     "not": {
+      "has": "item:relay_token",
+      "of": "player"
+     }
+    }
+   ],
+   "then": [
+    {
+     "say": "{ask: holder(item:relay_token, char:relay_boy)}",
+     "to": "player",
+     "text": "他忽然抬头，往门框上看，看见那截麻线和那块铜牌。「那是他挂的。」他伸手摘下来，捏在手里，「他挂这个，是给下一个人的。他跟我说过，牌子在，路就在。」",
+     "changes": [
+      {
+       "now": "boy_took_token"
+      },
+      {
+       "give": "item:relay_token",
+       "to": "char:relay_boy"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "a8_courier_notes_you_waiting_cleared",
+   "who": "char:courier",
+   "block": "char:courier",
+   "when": {
+    "tick": true
+   },
+   "if": [
+    {
+     "present": "char:courier"
+    },
+    {
+     "not": {
+      "fact": "courier_left"
+     }
+    },
+    {
+     "fact": "halt_waited"
+    },
+    {
+     "not": {
+      "fact": "courier_noted_wait"
+     }
+    },
+    {
+     "fact": "trough_cleared"
+    }
+   ],
+   "then": [
+    {
+     "say": "{tell: at(char:courier, loc:post_halt)}",
+     "to": "player",
+     "text": "「站着也淋。」他没抬头，把针往头皮上蹭了一下，「槽是空的，石头湿。要坐就坐那块翻过来的，比站着强。」",
+     "changes": [
+      {
+       "now": "courier_noted_wait"
+      },
+      {
+       "add": "trust",
+       "of": "char:courier",
+       "by": 1
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "a8_boy_looks_around_cleared",
+   "who": "char:relay_boy",
+   "block": "branch:post_halt",
+   "when": {
+    "tick": true
+   },
+   "if": [
+    {
+     "present": "char:relay_boy"
+    },
+    {
+     "fact": "boy_arrived"
+    },
+    {
+     "not": {
+      "fact": "boy_looked"
+     }
+    },
+    {
+     "fact": "trough_cleared"
+    }
+   ],
+   "then": [
+    {
+     "say": "{tell: at(char:relay_boy, loc:post_halt)}",
+     "to": "player",
+     "text": "他在亭子里绕了半圈，手在槽沿上摸了一下，又低头看槽底，最后抬头看门框。槽是空的，石头是干的。",
+     "changes": [
+      {
+       "now": "boy_looked"
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "events": [
+  {
+   "id": "a8_courier_leaves_at_twentysix",
+   "character": "char:courier",
+   "at": 26,
+   "block": "branch:post_halt",
+   "if": [
+    {
+     "not": {
+      "fact": "courier_left"
+     }
+    },
+    {
+     "not": {
+      "fact": "courier_waits"
+     }
+    },
+    {
+     "not": {
+      "fact": "feet_wrapped"
+     }
+    }
+   ],
+   "then": [
+    {
+     "now": "courier_left"
+    },
+    {
+     "now": "courier_unseen"
+    },
+    {
+     "move": "char:courier",
+     "to": "loc:stone_bridge"
+    }
+   ],
+   "text": "他把油布包往怀里按了按，站起来，扶着柱子出了门洞，顺着坡往下去了。脚落地的时候左边比右边轻一点。",
+   "text_at": "loc:post_halt"
+  },
+  {
+   "id": "a8_boy_arrives_at_twentyeight",
+   "character": "char:relay_boy",
+   "at": 28,
+   "block": "char:relay_boy",
+   "if": [
+    {
+     "not": {
+      "fact": "boy_arrived"
+     }
+    },
+    {
+     "present": "char:courier",
+     "at": "loc:post_halt"
+    }
+   ],
+   "then": [
+    {
+     "now": "boy_arrived"
+    },
+    {
+     "move": "char:relay_boy",
+     "to": "loc:post_halt"
+    },
+    {
+     "say": "{ask: is(char:courier, ?)}",
+     "to": "player",
+     "text": "「师傅？」他在门洞外面站住，声音一下子低下去，「你怎么还在这儿。」"
+    },
+    {
+     "now": "boy_greeted"
+    }
+   ],
+   "text": "坡下有脚步声，踩得很实。一个孩子抱着一个油布小包走上来，站在门洞外面，先往里看，又往两边看。他浑身上下都湿了，脚上没穿鞋。",
+   "text_at": "loc:post_halt"
+  },
+  {
+   "id": "a8_shoes_handed_over",
+   "character": "char:relay_boy",
+   "at": 30,
+   "block": "branch:post_halt",
+   "if": [
+    {
+     "fact": "boy_arrived"
+    },
+    {
+     "fact": "courier_waits"
+    },
+    {
+     "not": {
+      "fact": "courier_left"
+     }
+    },
+    {
+     "not": {
+      "fact": "boy_left"
+     }
+    },
+    {
+     "not": {
+      "fact": "shoes_delivered"
+     }
+    },
+    {
+     "present": "char:relay_boy",
+     "at": "loc:post_halt"
+    }
+   ],
+   "then": [
+    {
+     "now": "shoes_delivered"
+    }
+   ],
+   "text": "孩子把油布包摊开，里头是一双新鞋，鞋底还是白的。他把鞋摆到槽沿上，退了一步。「我说了今天来。」他朝卡尔脚上那圈布抬了抬下巴，「换吧。」坐着的那个人低着头，先没动，后来伸手去解脚上的布，解得很慢。",
+   "text_at": "loc:post_halt"
+  },
+  {
+   "id": "a8_courier_leaves_with_shoes",
+   "character": "char:courier",
+   "at": 34,
+   "block": "branch:post_halt",
+   "if": [
+    {
+     "fact": "courier_waits"
+    },
+    {
+     "fact": "shoes_delivered"
+    },
+    {
+     "not": {
+      "fact": "courier_left"
+     }
+    },
+    {
+     "present": "char:relay_boy",
+     "at": "loc:post_halt"
+    }
+   ],
+   "then": [
+    {
+     "now": "courier_left"
+    },
+    {
+     "now": "courier_went_with_shoes"
+    },
+    {
+     "move": "char:courier",
+     "to": "loc:stone_bridge"
+    }
+   ],
+   "text": "他穿着那双新鞋站起来，在亭子里走了两步，又停下，把旧布条卷成一团塞进槽里。「软的。」他说，「走起来没声音。」他出门的时候拍了拍孩子的头，没说话，顺着坡下去了。",
+   "text_at": "loc:post_halt"
+  },
+  {
+   "id": "a8_boy_leaves_after_shoes",
+   "character": "char:relay_boy",
+   "at": 52,
+   "block": "char:relay_boy",
+   "if": [
+    {
+     "fact": "boy_arrived"
+    },
+    {
+     "not": {
+      "fact": "boy_left"
+     }
+    },
+    {
+     "fact": "shoes_delivered"
+    },
+    {
+     "fact": "feet_wrapped"
+    },
+    {
+     "not": {
+      "fact": "boy_took_token"
+     }
+    },
+    {
+     "not": {
+      "fact": "courier_robbed"
+     }
+    },
+    {
+     "not": {
+      "fact": "boy_has_bundle"
+     }
+    }
+   ],
+   "then": [
+    {
+     "now": "boy_left"
+    },
+    {
+     "now": "boy_left_after_shoes"
+    },
+    {
+     "move": "char:relay_boy",
+     "to": "loc:stone_bridge"
+    }
+   ],
+   "text": "孩子把空油布包叠成一小块，收进怀里，走到槽边，用手把槽沿上那道鞋底压出来的印子抹了一下。他出门的时候在门洞底下停了一会儿，抬头看门框上那截麻线，然后走了。",
+   "text_at": "loc:post_halt"
+  },
+  {
+   "id": "a8_boy_leaves_after_courier",
+   "character": "char:relay_boy",
+   "at": 52,
+   "block": "char:relay_boy",
+   "if": [
+    {
+     "fact": "boy_arrived"
+    },
+    {
+     "not": {
+      "fact": "boy_left"
+     }
+    },
+    {
+     "fact": "boy_went_south"
+    },
+    {
+     "not": {
+      "fact": "shoes_delivered"
+     }
+    },
+    {
+     "not": {
+      "fact": "boy_took_token"
+     }
+    },
+    {
+     "not": {
+      "fact": "boy_has_bundle"
+     }
+    }
+   ],
+   "then": [
+    {
+     "now": "boy_left"
+    },
+    {
+     "now": "boy_followed_courier"
+    },
+    {
+     "move": "char:relay_boy",
+     "to": "loc:stone_bridge"
+    }
+   ],
+   "text": "孩子把油布包重新叠好，塞进怀里，往坡下走。走到坡底他小跑起来，跑的方向是南边。",
+   "text_at": "loc:post_halt"
+  },
+  {
+   "id": "a8_boy_leaves_home",
+   "character": "char:relay_boy",
+   "at": 52,
+   "block": "char:relay_boy",
+   "if": [
+    {
+     "fact": "boy_arrived"
+    },
+    {
+     "not": {
+      "fact": "boy_left"
+     }
+    },
+    {
+     "fact": "boy_went_home"
+    },
+    {
+     "not": {
+      "fact": "shoes_delivered"
+     }
+    },
+    {
+     "not": {
+      "fact": "boy_took_token"
+     }
+    },
+    {
+     "not": {
+      "fact": "boy_has_bundle"
+     }
+    }
+   ],
+   "then": [
+    {
+     "now": "boy_left"
+    },
+    {
+     "now": "boy_went_home_left"
+    },
+    {
+     "move": "char:relay_boy",
+     "to": "loc:stone_bridge"
+    }
+   ],
+   "text": "孩子走的时候没看亭子里，把那包鞋抱得很稳。他是往回走的，脚步不快，走到坡边还回头看了一眼那座塌了半边的亭子。",
+   "text_at": "loc:post_halt"
+  },
+  {
+   "id": "a8_boy_leaves_waiting",
+   "character": "char:relay_boy",
+   "at": 52,
+   "block": "branch:post_halt",
+   "if": [
+    {
+     "fact": "boy_arrived"
+    },
+    {
+     "not": {
+      "fact": "boy_left"
+     }
+    },
+    {
+     "not": {
+      "fact": "shoes_delivered"
+     }
+    },
+    {
+     "not": {
+      "fact": "boy_went_south"
+     }
+    },
+    {
+     "not": {
+      "fact": "boy_went_home"
+     }
+    },
+    {
+     "not": {
+      "fact": "boy_has_bundle"
+     }
+    },
+    {
+     "not": {
+      "fact": "boy_took_token"
+     }
+    },
+    {
+     "not": {
+      "present": "char:courier",
+      "at": "loc:post_halt"
+     }
+    },
+    {
+     "not": {
+      "fact": "trough_cleared"
+     }
+    }
+   ],
+   "then": [
+    {
+     "now": "boy_left"
+    },
+    {
+     "now": "boy_left_waiting"
+    },
+    {
+     "move": "char:relay_boy",
+     "to": "loc:stone_bridge"
+    }
+   ],
+   "text": "孩子把那双鞋从包里拿出来，蹲下去，把槽底那层干草掀开，把鞋塞到草底下，鞋尖朝里、冲着槽底，再把草一层一层盖回去，拍了拍。「他回来的时候，鞋得是干的。」他把空油布包叠成一小块塞进怀里——那是他师傅的，得带回去。他站起来，两只手空着出了门洞。",
+   "text_at": "loc:post_halt"
+  },
+  {
+   "id": "a8_boy_arrives_to_empty_halt",
+   "character": "char:relay_boy",
+   "at": 28,
+   "block": "char:relay_boy",
+   "if": [
+    {
+     "not": {
+      "fact": "boy_arrived"
+     }
+    },
+    {
+     "not": {
+      "present": "char:courier",
+      "at": "loc:post_halt"
+     }
+    }
+   ],
+   "then": [
+    {
+     "now": "boy_arrived"
+    },
+    {
+     "move": "char:relay_boy",
+     "to": "loc:post_halt"
+    },
+    {
+     "say": "{ask: at(char:courier, loc:post_halt)}",
+     "to": "player",
+     "text": "「这儿有人吗？」他在门洞外面喊了一声，声音在石头上撞了一下，「我找跑信的。高个子，右肩低。」"
+    },
+    {
+     "now": "boy_greeted"
+    }
+   ],
+   "text": "坡下有脚步声，踩得很实。一个孩子抱着一个油布小包走上来，站在门洞外面，先往里看，又往两边看。他浑身上下都湿了，脚上没穿鞋。",
+   "text_at": "loc:post_halt"
+  },
+  {
+   "id": "a8_boy_leaves_with_the_bundle",
+   "character": "char:relay_boy",
+   "at": 52,
+   "block": "branch:post_halt",
+   "if": [
+    {
+     "fact": "boy_arrived"
+    },
+    {
+     "not": {
+      "fact": "boy_left"
+     }
+    },
+    {
+     "fact": "boy_has_bundle"
+    },
+    {
+     "not": {
+      "fact": "shoes_delivered"
+     }
+    },
+    {
+     "not": {
+      "fact": "trough_cleared"
+     }
+    }
+   ],
+   "then": [
+    {
+     "now": "boy_left"
+    },
+    {
+     "now": "boy_left_waiting"
+    },
+    {
+     "now": "boy_left_with_bundle"
+    },
+    {
+     "move": "char:relay_boy",
+     "to": "loc:stone_bridge"
+    }
+   ],
+   "text": "孩子把那双鞋从包里拿出来，蹲下去，把槽底那层干草掀开，把鞋塞到草底下，鞋尖朝里、冲着槽底，再把草一层一层盖回去，拍了拍。他又把那本册子从怀里拿出来，按了按，重新塞回去，隔着衣服拍了拍。他往坡下走，走了一段才小跑起来。",
+   "text_at": "loc:post_halt"
+  },
+  {
+   "id": "a8_courier_leaves_in_new_shoes",
+   "character": "char:courier",
+   "at": 40,
+   "block": "branch:post_halt",
+   "if": [
+    {
+     "fact": "courier_waits"
+    },
+    {
+     "fact": "shoes_delivered"
+    },
+    {
+     "not": {
+      "fact": "courier_left"
+     }
+    }
+   ],
+   "then": [
+    {
+     "now": "courier_left"
+    },
+    {
+     "now": "courier_went_with_shoes"
+    },
+    {
+     "move": "char:courier",
+     "to": "loc:stone_bridge"
+    }
+   ],
+   "text": "他在槽沿上又坐了一会儿，把新鞋的鞋帮捏了捏，站起来在亭子里走了两步。「走了。」他说，声音像是说给自己听的，「鞋是干的，路是湿的。」他顺着坡下去了。",
+   "text_at": "loc:post_halt"
+  },
+  {
+   "id": "a8_boy_leaves_after_shoes_no_token",
+   "character": "char:relay_boy",
+   "at": 52,
+   "block": "char:relay_boy",
+   "if": [
+    {
+     "fact": "boy_arrived"
+    },
+    {
+     "not": {
+      "fact": "boy_left"
+     }
+    },
+    {
+     "fact": "shoes_delivered"
+    },
+    {
+     "not": {
+      "fact": "boy_took_token"
+     }
+    },
+    {
+     "not": {
+      "fact": "boy_has_bundle"
+     }
+    },
+    {
+     "or": [
+      {
+       "not": {
+        "fact": "feet_wrapped"
+       }
+      },
+      {
+       "fact": "courier_robbed"
+      }
+     ]
+    }
+   ],
+   "then": [
+    {
+     "now": "boy_left"
+    },
+    {
+     "now": "boy_left_after_shoes"
+    },
+    {
+     "move": "char:relay_boy",
+     "to": "loc:stone_bridge"
+    }
+   ],
+   "text": "孩子把空油布包叠成一小块，收进怀里，走到槽边，用手把槽沿上那道鞋底压出来的印子抹了一下。他出门的时候在门洞底下停了一会儿，抬头看了看门框上那几个空着的门轴眼，然后走了。",
+   "text_at": "loc:post_halt"
+  },
+  {
+   "id": "a8_boy_leaves_after_courier_with_token",
+   "character": "char:relay_boy",
+   "at": 52,
+   "block": "char:relay_boy",
+   "if": [
+    {
+     "fact": "boy_arrived"
+    },
+    {
+     "not": {
+      "fact": "boy_left"
+     }
+    },
+    {
+     "fact": "boy_went_south"
+    },
+    {
+     "fact": "boy_took_token"
+    },
+    {
+     "not": {
+      "fact": "shoes_delivered"
+     }
+    },
+    {
+     "not": {
+      "fact": "boy_has_bundle"
+     }
+    }
+   ],
+   "then": [
+    {
+     "now": "boy_left"
+    },
+    {
+     "now": "boy_followed_courier"
+    },
+    {
+     "now": "boy_left_with_token"
+    },
+    {
+     "move": "char:relay_boy",
+     "to": "loc:stone_bridge"
+    }
+   ],
+   "text": "孩子把油布包叠好塞进怀里，伸手按了按脖子上那块铜牌，把它塞回衣领里头，然后往坡下走。走到坡底他小跑起来，跑的方向是南边；牌子在他衣襟里一跳一跳的。",
+   "text_at": "loc:post_halt"
+  },
+  {
+   "id": "a8_boy_leaves_home_with_token",
+   "character": "char:relay_boy",
+   "at": 52,
+   "block": "char:relay_boy",
+   "if": [
+    {
+     "fact": "boy_arrived"
+    },
+    {
+     "not": {
+      "fact": "boy_left"
+     }
+    },
+    {
+     "fact": "boy_went_home"
+    },
+    {
+     "fact": "boy_took_token"
+    },
+    {
+     "not": {
+      "fact": "boy_has_bundle"
+     }
+    }
+   ],
+   "then": [
+    {
+     "now": "boy_left"
+    },
+    {
+     "now": "boy_went_home_left"
+    },
+    {
+     "now": "boy_left_with_token"
+    },
+    {
+     "move": "char:relay_boy",
+     "to": "loc:stone_bridge"
+    }
+   ],
+   "text": "孩子走的时候没看亭子里，把那包鞋抱得很稳。他走了一段，停下来把衣领里的铜牌正了正，牌子在胸口底下硌着，他隔着衣服按了按，才接着往回走。",
+   "text_at": "loc:post_halt"
+  },
+  {
+   "id": "a8_boy_leaves_after_shoes_with_token",
+   "character": "char:relay_boy",
+   "at": 52,
+   "block": "char:relay_boy",
+   "if": [
+    {
+     "fact": "boy_arrived"
+    },
+    {
+     "not": {
+      "fact": "boy_left"
+     }
+    },
+    {
+     "fact": "shoes_delivered"
+    },
+    {
+     "fact": "boy_took_token"
+    },
+    {
+     "not": {
+      "fact": "boy_has_bundle"
+     }
+    }
+   ],
+   "then": [
+    {
+     "now": "boy_left"
+    },
+    {
+     "now": "boy_left_after_shoes"
+    },
+    {
+     "now": "boy_left_with_token"
+    },
+    {
+     "move": "char:relay_boy",
+     "to": "loc:stone_bridge"
+    }
+   ],
+   "text": "孩子把空油布包叠成一小块，收进怀里。他走到门洞底下，伸手把衣领里那块铜牌摸了一遍，塞回去，隔着衣服按了按，然后走了。",
+   "text_at": "loc:post_halt"
+  },
+  {
+   "id": "a8_boy_leaves_waiting_with_token",
+   "character": "char:relay_boy",
+   "at": 52,
+   "block": "branch:post_halt",
+   "if": [
+    {
+     "fact": "boy_arrived"
+    },
+    {
+     "not": {
+      "fact": "boy_left"
+     }
+    },
+    {
+     "not": {
+      "fact": "shoes_delivered"
+     }
+    },
+    {
+     "not": {
+      "fact": "boy_went_south"
+     }
+    },
+    {
+     "not": {
+      "fact": "boy_went_home"
+     }
+    },
+    {
+     "not": {
+      "fact": "boy_has_bundle"
+     }
+    },
+    {
+     "fact": "boy_took_token"
+    },
+    {
+     "not": {
+      "fact": "trough_cleared"
+     }
+    }
+   ],
+   "then": [
+    {
+     "now": "boy_left"
+    },
+    {
+     "now": "boy_left_waiting"
+    },
+    {
+     "now": "boy_left_with_token"
+    },
+    {
+     "move": "char:relay_boy",
+     "to": "loc:stone_bridge"
+    }
+   ],
+   "text": "孩子把那双鞋从包里拿出来，蹲下去，把槽底那层干草掀开，把鞋塞到草底下，鞋尖朝里、冲着槽底，再把草一层一层盖回去，拍了拍。「他回来的时候，鞋得是干的。」他抬手摸了摸脖子上那块铜牌，把它按进衣领里，然后什么也没带，走了。",
+   "text_at": "loc:post_halt"
+  },
+  {
+   "id": "a8_boy_leaves_after_shoes_with_bundle",
+   "character": "char:relay_boy",
+   "at": 52,
+   "block": "char:relay_boy",
+   "if": [
+    {
+     "fact": "boy_arrived"
+    },
+    {
+     "not": {
+      "fact": "boy_left"
+     }
+    },
+    {
+     "fact": "shoes_delivered"
+    },
+    {
+     "fact": "boy_has_bundle"
+    }
+   ],
+   "then": [
+    {
+     "now": "boy_left"
+    },
+    {
+     "now": "boy_left_after_shoes"
+    },
+    {
+     "now": "boy_left_with_bundle"
+    },
+    {
+     "move": "char:relay_boy",
+     "to": "loc:stone_bridge"
+    }
+   ],
+   "text": "孩子把空油布包叠成一小块，收进怀里。他走到槽边，用手把槽沿上那道鞋底压出来的印子抹了一下，又把怀里的册子按了按，然后走了。",
+   "text_at": "loc:post_halt"
+  },
+  {
+   "id": "a8_the_boy_comes_back",
+   "character": "char:relay_boy",
+   "at": 88,
+   "block": "branch:post_halt",
+   "if": [
+    {
+     "fact": "boy_went_south"
+    },
+    {
+     "not": {
+      "fact": "shoes_delivered"
+     }
+    },
+    {
+     "not": {
+      "fact": "boy_came_back"
+     }
+    }
+   ],
+   "then": [
+    {
+     "now": "boy_came_back"
+    },
+    {
+     "now": "boy_left_a_second_line"
+    }
+   ],
+   "text": "坡下上来一个人，是那个孩子。他背着空油布包走到墙边，踮脚把木匣打开，从怀里摸出一小截烧过的炭头，在簿子最底下添了一行字。他把簿子放回去，压平，又在门框上抹了一把，抹掉一层灰，然后顺着坡下去了。",
+   "text_at": "loc:post_halt"
+  },
+  {
+   "id": "a8_courier_leaves_at_twentysix_with_token",
+   "character": "char:courier",
+   "at": 26,
+   "block": "branch:post_halt",
+   "if": [
+    {
+     "not": {
+      "fact": "courier_left"
+     }
+    },
+    {
+     "not": {
+      "fact": "courier_waits"
+     }
+    },
+    {
+     "fact": "feet_wrapped"
+    }
+   ],
+   "then": [
+    {
+     "now": "courier_left"
+    },
+    {
+     "now": "courier_unseen"
+    },
+    {
+     "move": "char:courier",
+     "to": "loc:stone_bridge"
+    }
+   ],
+   "text": "他把油布包往怀里按了按，站起来，先走到门框底下，他从怀里摸出一枚半旧的铜牌，挂在门框上一枚歪钉上，用一小截麻线绕了两圈，推正。然后扶着柱子出了门洞，顺着坡往下去了。脚落地的时候左边比右边轻一点。",
+   "text_at": "loc:post_halt"
+  },
+  {
+   "id": "a8_boy_leaves_waiting_cleared",
+   "character": "char:relay_boy",
+   "at": 52,
+   "block": "branch:post_halt",
+   "if": [
+    {
+     "fact": "boy_arrived"
+    },
+    {
+     "not": {
+      "fact": "boy_left"
+     }
+    },
+    {
+     "not": {
+      "fact": "shoes_delivered"
+     }
+    },
+    {
+     "not": {
+      "fact": "boy_went_south"
+     }
+    },
+    {
+     "not": {
+      "fact": "boy_went_home"
+     }
+    },
+    {
+     "not": {
+      "fact": "boy_has_bundle"
+     }
+    },
+    {
+     "not": {
+      "fact": "boy_took_token"
+     }
+    },
+    {
+     "not": {
+      "present": "char:courier",
+      "at": "loc:post_halt"
+     }
+    },
+    {
+     "fact": "trough_cleared"
+    }
+   ],
+   "then": [
+    {
+     "now": "boy_left"
+    },
+    {
+     "now": "boy_left_waiting"
+    },
+    {
+     "move": "char:relay_boy",
+     "to": "loc:stone_bridge"
+    }
+   ],
+   "text": "孩子把那双鞋从包里拿出来，蹲下去，把鞋放进槽里靠里的那一头——那儿有一圈压平的旧印子。他摆正，鞋尖朝里、冲着槽底，又伸手把槽底摸了一遍，摸的是那道裂缝。「他回来的时候，鞋得是干的。」他把空油布包叠成一小块塞进怀里——那是他师傅的，得带回去。他站起来，两只手空着出了门洞。",
+   "text_at": "loc:post_halt"
+  },
+  {
+   "id": "a8_boy_leaves_with_the_bundle_cleared",
+   "character": "char:relay_boy",
+   "at": 52,
+   "block": "branch:post_halt",
+   "if": [
+    {
+     "fact": "boy_arrived"
+    },
+    {
+     "not": {
+      "fact": "boy_left"
+     }
+    },
+    {
+     "fact": "boy_has_bundle"
+    },
+    {
+     "not": {
+      "fact": "shoes_delivered"
+     }
+    },
+    {
+     "fact": "trough_cleared"
+    }
+   ],
+   "then": [
+    {
+     "now": "boy_left"
+    },
+    {
+     "now": "boy_left_waiting"
+    },
+    {
+     "now": "boy_left_with_bundle"
+    },
+    {
+     "move": "char:relay_boy",
+     "to": "loc:stone_bridge"
+    }
+   ],
+   "text": "孩子把那双鞋从包里拿出来，蹲下去，把鞋放进槽里靠里的那一头——那儿有一圈压平的旧印子。他摆正，鞋尖朝里、冲着槽底，又伸手把槽底摸了一遍，摸的是那道裂缝。他又把那本册子从怀里拿出来，按了按，重新塞回去，隔着衣服拍了拍。他往坡下走，走了一段才小跑起来。",
+   "text_at": "loc:post_halt"
+  },
+  {
+   "id": "a8_boy_leaves_waiting_with_token_cleared",
+   "character": "char:relay_boy",
+   "at": 52,
+   "block": "branch:post_halt",
+   "if": [
+    {
+     "fact": "boy_arrived"
+    },
+    {
+     "not": {
+      "fact": "boy_left"
+     }
+    },
+    {
+     "not": {
+      "fact": "shoes_delivered"
+     }
+    },
+    {
+     "not": {
+      "fact": "boy_went_south"
+     }
+    },
+    {
+     "not": {
+      "fact": "boy_went_home"
+     }
+    },
+    {
+     "not": {
+      "fact": "boy_has_bundle"
+     }
+    },
+    {
+     "fact": "boy_took_token"
+    },
+    {
+     "fact": "trough_cleared"
+    }
+   ],
+   "then": [
+    {
+     "now": "boy_left"
+    },
+    {
+     "now": "boy_left_waiting"
+    },
+    {
+     "now": "boy_left_with_token"
+    },
+    {
+     "move": "char:relay_boy",
+     "to": "loc:stone_bridge"
+    }
+   ],
+   "text": "孩子把那双鞋从包里拿出来，蹲下去，把鞋放进槽里靠里的那一头——那儿有一圈压平的旧印子。他摆正，鞋尖朝里、冲着槽底，又伸手把槽底摸了一遍，摸的是那道裂缝。「他回来的时候，鞋得是干的。」他抬手摸了摸脖子上那块铜牌，把它按进衣领里，然后什么也没带，走了。",
+   "text_at": "loc:post_halt"
+  }
+ ]
+}

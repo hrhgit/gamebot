@@ -10,6 +10,7 @@ import { copyWorldSnapshot, removeReviewTree } from '../team/branch_review.ts'
 import type { CheckProcess, RunCheckProcess } from '../team/checks.ts'
 import type { ReviewRequest, ReviewResult, ReviewRunner } from '../team/types.ts'
 import { feedback, freezeRecords, issues } from './feedback.ts'
+import { runnerFailure } from './runner_health.ts'
 import { inside, localFile, readJSON, readText, writeFile, writeJSON } from './files.ts'
 import { processOutput, succeeded, abortable, REVIEW_CANCELLED, type ReviewHost, type ReviewOptions, type ReviewProgress, type ReviewSession } from './types.ts'
 import { organizerPrompt, playerPrompt, type PlayerStart } from './prompts.ts'
@@ -93,7 +94,8 @@ class Round {
     this.services = services
     const work = realpathSync(request.workDir)
     const teamRoot = realpathSync(request.teamDir)
-    if (inside(work, teamRoot) || inside(dir, work)) throw new Error('工作目录和审查轮目录不能重叠')
+    if (inside(dir, work) || (inside(work, teamRoot) && teamRoot !== join(work, '.team')))
+      throw new Error('审查目录须在世界的 .team 子目录或独立状态目录中')
     localFile(teamRoot, dir)
     this.play = localFile(dir, 'play')
     this.reports = localFile(dir, 'reports')
@@ -130,7 +132,7 @@ class Round {
     const content = JSON.stringify(this.state, null, 2) + '\n'
     if (content !== this.saved) {
       writeJSON(localFile(this.control, 'state.json'), { ...this.state, reviewModels: this.reviewModels })
-      try { writeFile(localFile(this.dir, 'state.json'), content) } catch { /* The authoritative state is outside this workspace. */ }
+      try { writeFile(localFile(this.dir, 'state.json'), content) } catch { /* The authoritative state is in review-control. */ }
       this.saved = content
     }
     this.request.progress?.({
@@ -155,6 +157,7 @@ class Round {
 
   async run(): Promise<ReviewResult> {
     try {
+      if (runnerFailure(this.state.detail)) delete this.state.detail
       if (this.state.result) {
         if (this.state.phase !== 'finished') this.advance('finished')
         if (this.state.stopWarnings?.length) await this.stopSessions()
@@ -394,6 +397,15 @@ class Round {
     } catch (error) {
       if (signal.aborted) throw error
       if (row.session) await this.stopOne(row.session)
+      const fault = runnerFailure(error)
+      if (fault) {
+        delete row.session
+        row.sent = false
+        row.phase = 'pending'
+        row.message = playerPrompt(row.start)
+        this.save()
+        throw fault
+      }
       row.phase = 'failed'
       row.error = errorText(error)
       if (!row.start.retry) this.state.retries.push({ ...row.start, retry: 1 })
@@ -460,6 +472,14 @@ class Round {
         }
       } catch (error) {
         this.signal.throwIfAborted()
+        const fault = runnerFailure(error)
+        if (fault) {
+          if (row.session) await this.stopOne(row.session)
+          delete row.session
+          row.message = organizerPrompt()
+          this.save()
+          throw fault
+        }
         this.state.detail = errorText(error)
       }
     }

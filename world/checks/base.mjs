@@ -4,11 +4,12 @@
 // JSON result: { ok, at (ISO), checks: [{ name, title, ok, problems, total }],
 // rules: { count (without problems), counted (also excludes bundled example ids) } }.
 import { spawn } from 'node:child_process'
+import { createHash } from 'node:crypto'
 import { existsSync, readFileSync, realpathSync, statSync } from 'node:fs'
 import { isAbsolute, relative, resolve, sep } from 'node:path'
 import { createInterface } from 'node:readline'
 import { isDeepStrictEqual, parseArgs } from 'node:util'
-import { listStarts, readStart, validPosition } from './lib/starts.mjs'
+import { listStarts, readStart, StartFileError, validPosition } from './lib/starts.mjs'
 import { replayStart } from './kit/routes.mjs'
 import { dialogue, speechFields } from './lib/speech.mjs'
 import { auditContent } from './lib/content.mjs'
@@ -22,10 +23,14 @@ const checks = Object.fromEntries(names.map((name, i) => [name, { name, title: t
 const rules = { count: null, counted: null }
 const at = new Date().toISOString()
 const started = Date.now()
+class ApiCheckError extends Error {}
+
 class TimeLimit extends Error {
   constructor() { super('基础检查总时限到达，剩余内容未覆盖') }
 }
 const unavailable = '没法检查：api.mjs 不可用'
+const apiDependents = ['replay', ...outcomeChecks, 'rules', 'map', 'outcome_override', 'position', 'starts',
+  'content', 'option_visibility', 'character_plans', 'outlines']
 const missingMap = 'api.mjs 还不回答 map 请求（格式见 records/base-checks.md）'
 const lineLimit = 512 * 1024
 const problem = (name, text, items) => {
@@ -42,7 +47,8 @@ const problem = (name, text, items) => {
   else if (check.problems.length < 20) check.problems.push(text.length > 1000 ? `${text.slice(0, 1000)}…` : text)
 }
 const detail = error => error instanceof Error ? error.message : String(error)
-const hitLimit = error => error instanceof TimeLimit || error?.cause instanceof TimeLimit
+const causedBy = (error, type) => error instanceof type || (error?.cause != null && causedBy(error.cause, type))
+const hitLimit = error => causedBy(error, TimeLimit)
 const attempt = async (name, run) => {
   try { await run() } catch (error) {
     if (hitLimit(error)) observeLimit(name)
@@ -50,6 +56,22 @@ const attempt = async (name, run) => {
   }
 }
 const observeLimit = name => { checks[name].observation = [checks[name].observation, new TimeLimit().message].filter(Boolean).join(' ') }
+function skipApiChecks(world, names, reason) {
+  for (const name of names) {
+    const check = checks[name]
+    check.ok = false
+    check.title += '（未运行）'
+    check.observation = reason
+  }
+  if (!names.includes('starts')) return
+  const start = checks.starts
+  try {
+    const total = listStarts(world).length
+    start.observation = `已覆盖 0/${total} 条，本轮未验证任何起点。${reason}`
+  } catch (error) {
+    start.observation += `无法枚举起点：${detail(error)}。`
+  }
+}
 const fields = (object, keys) => Object.fromEntries(keys.map(key => [key, object[key]]))
 const string = value => typeof value === 'string'
 const object = value => value !== null && typeof value === 'object' && !Array.isArray(value)
@@ -58,7 +80,7 @@ const kinds = { walk: ['go', 'open'], menu: ['pick', 'cancel'] }
 
 function validate(op, answer) {
   if (!object(answer)) throw new Error('回答应当是 JSON 对象')
-  if ('error' in answer) throw new Error('请求收到错误回答')
+  if ('error' in answer) throw new Error(string(answer.error) ? answer.error : '请求收到错误回答')
   if (['new', 'choices', 'choose'].includes(op) && !validPosition(answer.position) &&
       !checks.position.problems.includes(`${op} 的 position 缺少有效的 stage 或 ending`)) {
     problem('position', `${op} 的 position 缺少有效的 stage 或 ending`)
@@ -186,6 +208,14 @@ function connect(transport, id, timeout, seed, select) {
   let buffer = ''
   let pending
   let failed = false
+  const invalidAnswer = (op, error) => {
+    problem('api', `${op}：${detail(error)}`)
+    return new ApiCheckError(`${op} 的回答无法验证：${detail(error)}`, { cause: error })
+  }
+  const validateAnswer = (op, answer) => {
+    try { return validate(op, answer) }
+    catch (error) { throw invalidAnswer(op, error) }
+  }
   const fail = (reason, badAnswer = false) => {
     if (failed) return
     failed = true
@@ -193,7 +223,7 @@ function connect(transport, id, timeout, seed, select) {
     else if (pending?.op === 'content') pending.finish(new Error(reason))
     else {
       problem('api', reason)
-      pending?.finish(new Error(unavailable))
+      pending?.finish(new ApiCheckError(`${unavailable}（${reason}）`))
     }
   }
   const child = transport.api(id, chunk => {
@@ -212,7 +242,7 @@ function connect(transport, id, timeout, seed, select) {
   async function ask(op, args, raw = false) {
     const left = deadline - Date.now()
     if (left <= 0) throw new TimeLimit()
-    if (failed) throw new Error(unavailable)
+    if (failed) throw new ApiCheckError(unavailable)
     const value = await new Promise((resolve, reject) => {
       const timer = setTimeout(() => {
         if (left < timeout) { failed = true; pending?.finish(new TimeLimit()) }
@@ -228,23 +258,41 @@ function connect(transport, id, timeout, seed, select) {
       child.write(`${JSON.stringify({ op, ...args })}\n`)
     })
     if (op === 'map' || raw) return value
-    try { return validate(op, value) } catch (error) {
-      problem('api', `${op}：${detail(error)}`)
-      throw new Error(unavailable)
-    }
+    return validateAnswer(op, value)
   }
   return {
-    opening: (seedOverride = seed) => ask('new', { seed: seedOverride }),
+    opening: (seedOverride = seed, withChoices = false) => ask('new', { seed: seedOverride, ...(withChoices && { withChoices }) }),
     async start(seedOverride = seed) { return (await ask('new', { seed: seedOverride })).state },
     choices: state => ask('choices', { state }),
     choose(state, choice) { select(); return ask('choose', { state, choice }) },
     override(state, choice, outcome) { select(); return ask('choose', { state, choice, outcome }, true) },
-    startChoice: (state, choice, outcome) => ask('choose', {
-      state, choice, ...(outcome === undefined ? {} : { outcome }),
+    startChoice: (state, choice, outcome, withChoices = false) => ask('choose', {
+      state, choice, ...(outcome === undefined ? {} : { outcome }), ...(withChoices && { withChoices }),
     }, true),
     rules: () => ask('rules'),
     map: () => ask('map'),
-    content: () => ask('content', {}, true),
+    async content() {
+      const first = await ask('content', { cursor: 0 }, true)
+      if (object(first) && 'error' in first) return ask('content', {}, true)
+      // Older worlds return the manifest directly and ignore the cursor.
+      if (!object(first) || !Object.hasOwn(first, 'chunk')) return first
+      const chunks = []
+      let cursor = 0
+      let page = first
+      for (;;) {
+        if (!object(page) || !string(page.chunk) || !page.chunk.length ||
+            (page.next !== null && page.next !== cursor + page.chunk.length)) {
+          throw new Error('content 分段回答的 chunk 或 next 格式有误')
+        }
+        chunks.push(page.chunk)
+        if (page.next === null) break
+        cursor = page.next
+        page = await ask('content', { cursor }, true)
+      }
+      return JSON.parse(chunks.join(''))
+    },
+    validateAnswer,
+    get failed() { return failed },
     close() { failed = true; child.close() },
   }
 }
@@ -391,13 +439,26 @@ function routeRoot(node) {
 const menuName = node => [routeRoot(node).start?.id ?? '开局', ...routeTo(node).map(({ via }) => choiceName(via))].join(' → ')
 
 async function followStart(api, id, entry, take) {
-  const checked = { ...api, async choose(state, option, want) {
-    take()
-    const result = await api.startChoice(state, option.id, want)
-    if (result?.error !== undefined) throw new Error(`公开接口拒绝选择：${result.error}`)
-    if (want !== undefined && result?.outcome !== want) throw new Error('公开接口没有执行指定的判定结果')
-    return validate('choose', result)
-  } }
+  let nextScreen
+  const checked = {
+    async opening(seed) {
+      const { screen, ...result } = await api.opening(seed, true)
+      nextScreen = screen
+      return result
+    },
+    choices(state) {
+      return nextScreen === undefined ? api.choices(state) : api.validateAnswer('choices', nextScreen)
+    },
+    async choose(state, option, want) {
+      take()
+      const result = await api.startChoice(state, option.id, want, true)
+      if (result?.error !== undefined) throw new Error(`公开接口拒绝选择：${result.error}`)
+      const choice = api.validateAnswer('choose', result)
+      if (want !== undefined && choice.outcome !== want) throw new Error('公开接口没有执行指定的判定结果')
+      nextScreen = result.screen
+      return choice
+    },
+  }
   return replayStart(checked, id, entry)
 }
 
@@ -645,21 +706,21 @@ async function sampleMenus(api, remaining, seed, world, take, content) {
     register(next, answer, undefined, !!entry)
   }
 
-  let fromStarts = 0, skippedStarts = 0
+  let fromStarts = 0
+  const startIds = listStarts(world)
   const startReserve = Math.floor((remaining() + reserve) / 2)
   const pending = kind => cursor[kind] < queues[kind].length
   let timeLimited = false
   try {
-  for (const id of listStarts(world)) {
+  for (const id of startIds) {
     try {
       const entry = readStart(world, id)
-      if (remaining() - startReserve < entry.actions.length) { skippedStarts++; continue }
+      if (remaining() - startReserve < entry.actions.length) continue
       const { position } = await followStart(api, id, entry, take)
       register({ state: position.state, start: { id, entry } }, position.menu)
       fromStarts++
     } catch (error) {
       if (hitLimit(error)) throw new TimeLimit()
-      skippedStarts++
     } // Dedicated start check reports broken routes.
   }
   const root = { state: await api.start() }
@@ -688,7 +749,7 @@ async function sampleMenus(api, remaining, seed, world, take, content) {
   const sampledMenus = menus.filter(node => node.entries.some(entry => entry.destination)).length
   const coverage = `试了 ${sampledMenus} 个菜单、${tried} 个选项。预算未试 ${budgetMenus} 个菜单、${budgetOptions} 个已知选项、${pendingEntrances} 个走路或打开入口、${cancelledSkipped} 个取消。深度或循环限制未试 ${depthSkipped.menus} 个菜单、${depthSkipped.options} 个已知选项。`
   for (const name of outcomeChecks) {
-    checks[name].observation = coverage + (fromStarts || skippedStarts ? ` 从 ${fromStarts} 个登记起点抽查，未用 ${skippedStarts} 个。` : '')
+    checks[name].observation = coverage + (startIds.length ? ` 从 ${fromStarts} 个登记起点抽查，未用 ${startIds.length - fromStarts} 个。` : '')
     if (timeLimited) observeLimit(name)
   }
 
@@ -711,7 +772,10 @@ async function sampleMenus(api, remaining, seed, world, take, content) {
     const complete = node.entries.filter(entry => entry.complete)
     const empty = complete.filter(entry => !entry.hasChanges)
     if (empty.length > 1) {
-      problem('option_effects', `菜单「${menuName(node)}」没有后果的选项：${empty.map(({ choice }) => choiceName(choice)).join('、')}`)
+      const menu = node.answer.audit?.menu
+      const options = empty.map(({ choice }) => content && menu
+        ? `${content.optionRef(menu, choice.id)}「${choice.label}」` : choiceName(choice)).join('；')
+      problem('option_effects', `同屏有多个选项没有后果：${options}。走法：${menuName(node)}`)
     }
     for (const group of groupBy(complete, entry => setKey(entry.signatures)).values()) {
       if (group.length > 1) candidates.push(group)
@@ -819,7 +883,7 @@ async function run(world, seed, budget, timeout, transport) {
   try {
     if (!existsSync(resolve(world, 'api.mjs'))) {
       problem('api', '工作目录根上没有 api.mjs')
-      for (const name of ['replay', ...outcomeChecks, 'rules', 'map', 'outcome_override', 'position', 'starts']) problem(name, unavailable)
+      skipApiChecks(world, apiDependents, '缺少 api.mjs，此项未运行。')
       return
     }
     let used = 0
@@ -828,7 +892,13 @@ async function run(world, seed, budget, timeout, transport) {
       if (remaining() === 0) throw new Error('基础检查的选择次数用完了')
       used++
     }
-    const api = connect(transport, 0, timeout, seed, select)
+    let api
+    try { api = connect(transport, 0, timeout, seed, select) }
+    catch (error) {
+      problem('api', detail(error))
+      skipApiChecks(world, apiDependents, '公开接口启动失败，此项未运行。原因见「出口」。')
+      return
+    }
     try {
       await attempt('rules', () => countRules(api))
       const content = await checkContent(api, world)
@@ -837,6 +907,12 @@ async function run(world, seed, budget, timeout, transport) {
         const replayBudget = Math.floor(budget / 5)
         try { await replay(api, other, seed, () => replayBudget - used) } finally { other.close() }
       })
+      await attempt('map', async () => {
+        const mapApi = connect(transport, 2, timeout, seed, select)
+        try { await checkMap(mapApi) } finally { mapApi.close() }
+      })
+      // Registered routes are exhaustive. Run them before spending the remaining time on menu sampling.
+      await checkStarts(world, transport, seed, timeout)
       try { await sampleMenus(api, remaining, seed, world, select, content) } catch (error) {
         for (const name of outcomeChecks) {
           if (error instanceof TimeLimit) observeLimit(name)
@@ -844,9 +920,6 @@ async function run(world, seed, budget, timeout, transport) {
         }
       }
     } finally { api.close() }
-    const mapApi = connect(transport, 2, timeout, seed, select)
-    try { await attempt('map', () => checkMap(mapApi)) } finally { mapApi.close() }
-    await checkStarts(world, transport, seed, timeout)
   } finally { await Promise.all([grammar, kit]); transport.close() }
 }
 
@@ -868,19 +941,128 @@ async function checkContent(api, world) {
   return content
 }
 
+function memoizeStartReplay(api) {
+  // An opaque state belongs only to the worker that produced it. The state
+  // already identifies the seed and every chosen transition in the prefix.
+  const replies = new Map()
+  const limit = 256
+  let reused = false
+  async function remember(key, request) {
+    if (replies.has(key)) {
+      const reply = replies.get(key)
+      replies.delete(key)
+      replies.set(key, reply)
+      reused = true
+      return reply
+    }
+    const reply = await request()
+    if (reply && reply.error === undefined) {
+      if (replies.size >= limit) replies.delete(replies.keys().next().value)
+      replies.set(key, reply)
+    }
+    return reply
+  }
+  return {
+    opening(seed, withChoices) {
+      reused = false
+      return remember(JSON.stringify(['new', seed, withChoices]), () => api.opening(seed, withChoices))
+    },
+    choices: state => remember(JSON.stringify(['choices', state]), () => api.choices(state)),
+    startChoice: (state, id, want, withChoices) => remember(JSON.stringify(['choose', state, id, want, withChoices]),
+      () => api.startChoice(state, id, want, withChoices)),
+    validateAnswer: api.validateAnswer,
+    get reused() { return reused },
+    clear() { replies.clear() },
+  }
+}
+
+async function followRegisteredStart(api, memo, id, entry) {
+  try {
+    await followStart(memo, id, entry, () => {})
+    return memo.reused
+  } catch (error) {
+    if (!memo.reused || hitLimit(error) || causedBy(error, ApiCheckError)) throw error
+    // Preserve an independent failure trace rather than diagnosing a reused state.
+    await followStart(api, id, entry, () => {})
+    memo.clear()
+    throw new Error(`复用前缀时失败，独立重放通过，两次结果不一致：${detail(error)}`, { cause: error })
+  }
+}
+
 async function checkStarts(world, transport, seed, timeout) {
   await attempt('starts', async () => {
     const ids = listStarts(world)
-    for (const id of ids) {
-      await attempt('starts', async () => {
-        const entry = readStart(world, id)
-        const api = connect(transport, 3, timeout, seed, () => {})
-        try {
-          await followStart(api, id, entry, () => {})
-        } finally { api.close() }
-      })
+    // Rotate workers to release the engine snapshots retained by the public API.
+    const routesPerWorker = 48
+    const check = checks.starts
+    let passed = 0, failed = 0, reused = 0
+    const unverified = []
+    let interrupted
+    for (let offset = 0; offset < ids.length && !interrupted; offset += routesPerWorker) {
+      let api, memo
+      try {
+        for (const id of ids.slice(offset, offset + routesPerWorker)) {
+          let entry
+          try {
+            if (Date.now() >= deadline) throw new TimeLimit()
+            entry = readStart(world, id)
+            if (!api || api.failed) {
+              api?.close()
+              api = connect(transport, 3, timeout, seed, () => {})
+              memo = memoizeStartReplay(api)
+            }
+            if (await followRegisteredStart(api, memo, id, entry)) reused++
+            passed++
+          } catch (error) {
+            const file = `records/starts/${id}.json`
+            const version = entry
+              ? ` · 起点 JSON 对象指纹 ${createHash('sha256').update(JSON.stringify(entry)).digest('hex').slice(0, 12)}（序列化后 SHA-256 前 12 位）`
+              : ''
+            const enumeration = error instanceof StartFileError
+              ? ` · 本轮枚举到 ${ids.length} 个起点编号，包含此编号`
+              : ''
+            const message = `${file}${version}${enumeration} · ${detail(error)}`
+            if (hitLimit(error)) {
+              interrupted = message
+              break
+            }
+            if (causedBy(error, ApiCheckError)) {
+              unverified.push(message)
+              api?.close()
+              api = undefined
+              continue
+            }
+            failed++
+            problem('starts', message)
+          }
+        }
+      } finally { api?.close() }
     }
-    checks.starts.observation = `已检查 ${ids.length} 条登记路线。`
+    const checked = passed + failed
+    const uncovered = ids.slice(checked + unverified.length)
+    const coverage = `已覆盖 ${checked}/${ids.length} 条`
+    const outcomes = checked ? `其中 ${passed} 条通过、${failed} 条实际失败` : '本轮未验证任何起点'
+    const pending = []
+    if (unverified.length) pending.push(`接口未验证 ${unverified.length} 条`)
+    if (uncovered.length) pending.push(`超时未覆盖 ${uncovered.length} 条`)
+    check.observation = `${coverage}，${outcomes}。${pending.length ? `其余起点未得出结果（${pending.join(' · ')}）。` : ''}`
+    if (pending.length) check.observation += '实际失败数只统计已覆盖的起点。'
+    if (reused) check.observation += `其中 ${reused} 条通过的起点复用了同种子的开局或行动前缀，逐条核对登记的判定结果。`
+    const heading = text => values.json ? '#### ' + text : text
+    if (failed || pending.length) {
+      check.ok = false
+      check.title += `（${[coverage, ...(checked ? [`其中实际失败 ${failed} 条`] : []), ...pending].join(' · ')}）`
+    }
+    if (unverified.length) {
+      const shown = unverified.slice(0, 20)
+      check.observation += `\n\n${heading('接口未验证')}\n\n${shown.map(row => '- ' + row).join('\n')}`
+      if (unverified.length > shown.length) check.observation += `\n- 另有 ${unverified.length - shown.length} 条接口未验证`
+    }
+    if (interrupted) {
+      check.observation += `\n\n${heading('超时未覆盖')}\n\n中断位置：${interrupted}\n\n未覆盖的起点：${uncovered.join('、')}。`
+    }
+    if (failed) check.observation += `\n\n${heading('实际失败')}`
+    if (!ids.length) problem('starts', 'records/starts/ 没有登记路线，本项未跑。')
   })
 }
 
@@ -917,15 +1099,21 @@ if (![seed, budget, timeout, timeLimit].every(Number.isSafeInteger) || budget < 
     console.log(JSON.stringify(checks.outlines.graph ?? null))
   } else if (values['starts-and-position-only']) {
     try {
-      const api = connect(transport, 0, timeout, seed, () => {})
-      try {
-        await attempt('position', async () => {
-          const state = await api.start()
-          const menu = await api.choices(state)
-          for (const choice of menu.choices.filter(choice => !choice.disabled)) await api.choose(state, choice.id)
-        })
-      } finally { api.close() }
-      await checkStarts(world, transport, seed, timeout)
+      let api
+      try { api = connect(transport, 0, timeout, seed, () => {}) }
+      catch (error) {
+        skipApiChecks(world, ['position', 'starts'], `公开接口启动失败：${detail(error)}。`)
+      }
+      if (api) {
+        try {
+          await attempt('position', async () => {
+            const state = await api.start()
+            const menu = await api.choices(state)
+            for (const choice of menu.choices.filter(choice => !choice.disabled)) await api.choose(state, choice.id)
+          })
+        } finally { api.close() }
+        await checkStarts(world, transport, seed, timeout)
+      }
     } finally { transport.close() }
     console.log(JSON.stringify([checks.position, checks.starts]))
   } else if (values['rules-only']) {

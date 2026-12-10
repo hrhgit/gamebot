@@ -1,0 +1,39 @@
+{
+  "name": "西野·藏种之前",
+  "why": "【入口型】不单独证明什么。用途：先问过稻草人身上那件衣裳——藏种那一条才出现的那一版。",
+  "author": "a6",
+  "seed": 1,
+  "actions": [
+    {
+      "choice": "go:loc:west_field"
+    },
+    {
+      "choice": "open:char:lao_jian"
+    },
+    {
+      "choice": "grp_field_rent"
+    },
+    {
+      "choice": "ask_this_year"
+    },
+    {
+      "choice": "back"
+    },
+    {
+      "choice": "grp_son"
+    },
+    {
+      "choice": "ask_the_scarecrow"
+    },
+    {
+      "choice": "back"
+    },
+    {
+      "choice": "grp_field_rent"
+    },
+    {
+      "choice": "ask_the_rent"
+    }
+  ],
+  "expect": "玩家在佃户老简的菜单里，稻草人衣裳那条也问过了。"
+}

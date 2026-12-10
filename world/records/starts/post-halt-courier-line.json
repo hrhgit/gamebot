@@ -1,0 +1,64 @@
+{
+ "name": "驿亭：送走他以后，回去读他临走写的那一行",
+ "why": "前缀型（不是收场）：玩家替卡尔包脚、让他好好走；他走了以后簿子上多了一行字，玩家回去翻开读它——「无马。人南去。后来的别等。」笔很急，纸是湿的，墨洇开一圈。这条证的是「一个人走之前留下的话，要等他走了以后才有人读」，并记住了那一行（book_line_courier）。不写收场事实，前缀型。",
+ "author": "a8",
+ "seed": 41,
+ "expect": "玩家送走卡尔后回到簿子上，读到他临走写的那一行「无马。人南去。后来的别等」，并记住了它。",
+ "actions": [
+  {
+   "choice": "go:loc:liudu_shallow"
+  },
+  {
+   "choice": "open:loc:liudu_shallow"
+  },
+  {
+   "choice": "sound_the_ford"
+  },
+  {
+   "choice": "wade",
+   "outcome": "success"
+  },
+  {
+   "choice": "go:loc:road_north"
+  },
+  {
+   "choice": "go:loc:caravan_camp"
+  },
+  {
+   "choice": "go:loc:stone_bridge"
+  },
+  {
+   "choice": "go:loc:post_halt"
+  },
+  {
+   "choice": "open:loc:post_halt"
+  },
+  {
+   "choice": "look_halt"
+  },
+  {
+   "choice": "back"
+  },
+  {
+   "choice": "open:char:courier"
+  },
+  {
+   "choice": "wrap_feet"
+  },
+  {
+   "choice": "send_on_helped"
+  },
+  {
+   "choice": "open:item:relay_book"
+  },
+  {
+   "choice": "open_book"
+  },
+  {
+   "choice": "read_courier_line"
+  },
+  {
+   "choice": "back"
+  }
+ ]
+}

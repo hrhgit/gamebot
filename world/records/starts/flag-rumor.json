@@ -1,0 +1,69 @@
+{
+  "name": "说给村里以后，他跪在祭坛前面",
+  "why": "证明型：这条证的是：flag_rumor（末步 a25_flag_tell_village 直接写、由不成立变成立）。同一条路顺带写下的 flag_confessed 是 rumor 的前置，不是沿途世界的产物；另证交情 2→0、那一晚那一项从此不出现。",
+  "author": "a25",
+  "seed": 1,
+  "actions": [
+    {
+      "choice": "open:item:notice"
+    },
+    {
+      "choice": "read"
+    },
+    {
+      "choice": "back"
+    },
+    {
+      "choice": "open:item:flagpole"
+    },
+    {
+      "choice": "a25_pole_look"
+    },
+    {
+      "choice": "a25_pole_rope"
+    },
+    {
+      "choice": "a25_pole_base"
+    },
+    {
+      "choice": "back"
+    },
+    {
+      "choice": "go:loc:liudu_chapel"
+    },
+    {
+      "choice": "open:item:royal_banner"
+    },
+    {
+      "choice": "a25_banner_look"
+    },
+    {
+      "choice": "a25_banner_unwrap"
+    },
+    {
+      "choice": "a25_banner_take"
+    },
+    {
+      "choice": "open:char:bran"
+    },
+    {
+      "choice": "talk"
+    },
+    {
+      "choice": "tell_village"
+    },
+    {
+      "choice": "a25_flag_talk"
+    },
+    {
+      "choice": "a25_flag_who"
+    },
+    {
+      "choice": "a25_flag_show"
+    },
+    {
+      "choice": "a25_flag_tell_village"
+    }
+  ],
+  "expect": "facts 里有 flag_rumor；trust(char:bran) 比 flag-confess 时低两点；菜单里 a25_flag_night 不出现、a25_flag_after_rumor 出现。"
+}

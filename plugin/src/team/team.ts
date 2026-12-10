@@ -5,21 +5,24 @@ import { appendFileSync, existsSync, mkdirSync, readFileSync, renameSync, writeF
 import { basename, dirname, join, isAbsolute } from 'node:path'
 import { createHash } from 'node:crypto'
 import { mkdir, rm } from 'node:fs/promises'
+import { setTimeout as delay } from 'node:timers/promises'
 import { LOOKING_TOOLS, clip, lineOf, show, size } from './activity.ts'
 import { advisoryOnly, archiveIncompleteReview, BranchContentError, BranchPreflightUnavailable, BranchReviewUnavailable, cleanSubmission, cleanupBranchWorkspace, copyWorldSnapshot, hardReturn, isBranchResponse, isRequired, prepareBranchReview, readVerdict, removeReviewTree, SnapshotChanged, validBranchStart } from './branch_review.ts'
 import { appendPrecedent, precedentGuide, type Precedent } from './precedents.ts'
-import { TeamChecks, productionFingerprint, productionVersions, summarizeChecks, workFingerprint, type CheckSummary, type RunCheckProcess } from './checks.ts'
+import { TeamChecks, productionFingerprint, summarizeChecks, workFingerprint, type RunCheckProcess } from './checks.ts'
 import {
-  BRANCH_TEXT, DIGEST_SYSTEM, SYSTEM_TAG, afterCompaction, branchArbitration, branchContentErrorNotice, branchRecheck, branchResult, branchReviewerPrompt, digestPrompt,
+  BRANCH_TEXT, DIGEST_SYSTEM, SYSTEM_TAG, branchArbitration, branchContentErrorNotice, branchRecheck, branchResult, branchReviewerPrompt, digestPrompt,
   fromPeer, maintainerOpening, listRow, newcomerOpening, nudge, opening, PEER_TEXT, peerOpening,
   recordsReport, resumed, TOOL_TEXT, withSharedFilesReminder,
 } from './prompts.ts'
 import { TeamPlaytests } from './playtests.ts'
+import { TaskResults, longTaskHint, longTaskKinds, type LongTaskKind } from './task_results.ts'
 import { Records } from './records.ts'
-import { describeLinks, outlineNotices, withCurrentOutlines } from './outlines.ts'
+import { describeLinks, withCurrentOutlines } from './outlines.ts'
 import type { OutlineGraph } from '../../seed/checks/lib/outlines.mjs'
 import { abortable, REVIEW_CANCELLED, type ReviewProgress } from '../review/types.ts'
 import { playerDeadline } from '../review/player_start.ts'
+import { RunnerFailure } from '../review/runner_health.ts'
 import { applyRuling, archivedRuling, rulingObservation } from './reader_verdict.ts'
 import type {
   ApprovedReplay, BranchIssue, BranchRecord, BranchReviewRequest, BranchSubmission, BranchVerdict, Digest, DiscussionItem, Line, Member, MemberView, Message, ReviewOutcome,
@@ -80,21 +83,21 @@ interface MemberDispute {
   revision?: number
   confirmed?: string[]
   retryAt?: number
+  requested?: true
   result?: string
 }
 
 interface ReviewState {
   version: 2
   round: number
-  autoReviewBase: number
   autoReviewTarget?: number
-  invitedBy?: Record<string, string>
   active: boolean
+  ownerSession?: string
   cancelRequested?: boolean
   last: ReviewOutcome | null
 }
 
-interface Delivery { memberId: string; text: string; wake: boolean; branchId?: string; review?: true; invitedBy?: string; pendingIds?: string[]; disputeNotice?: string }
+interface Delivery { memberId: string; text: string; wake: boolean; disputeNotice?: string; opening?: true; pull?: true }
 interface Discussion {
   branchId: string
   author: string
@@ -174,8 +177,7 @@ export class Team {
   private lastChangeAt = 0
   private watchTimer: ReturnType<typeof setInterval> | undefined
   private countedRules: number | null
-  private ruleCountJob: Promise<void> | undefined
-  private review: ReviewState = { version: 2, round: 0, autoReviewBase: 0, active: false, last: null }
+  private review: ReviewState = { version: 2, round: 0, active: false, last: null }
   private reviewJob: Promise<void> | undefined
   private maintainerAwake = false
   private maintainerCreating = false
@@ -184,23 +186,20 @@ export class Team {
   private reviewProgress: ReviewProgress | null = null
   private readonly queue: TeamQueueEntry[] = []
   private readonly outbox: Delivery[] = []
+  private readonly branchResults = new Map<TeamQueueEntry, ReturnType<typeof Promise.withResolvers<string>>>()
+  private readonly waitingForBranch = new Map<string, number>()
   private outlineGraph?: OutlineGraph
   private growth: Growth = {}
   private auditJob?: Promise<boolean>
   private lastAuditVersion?: string
-  private productionFiles = new Set<string>()
   private productionBlocks = new Map<string, Set<string>>()
-  private replayVersions = new Map<string, string>()
-  private replayAuditing = false
-  private replayCursor = 0
-  private readonly auditEditors = new Set<string>()
+  private productionFiles = new Set<string>()
   private recruiting = false
   private memberDisputes: MemberDispute[] = []
   private activeMemberDispute = false
   private precedentOutbox: NonNullable<Saved['precedentOutbox']> = []
   private nextReviewKind: 'branch' | 'dispute' | 'reply' = 'reply'
   private readingOutlines?: Promise<OutlineGraph>
-  private reviewRetryAt = 0
   private pendingReviewResult?: ReviewOutcome
   private readonly branchRetryAt = new WeakMap<TeamQueueEntry, number>()
   private sendingRun: number | undefined
@@ -222,6 +221,7 @@ export class Team {
   private readonly reviewRunner: ReviewRunner | undefined
   private readonly checks: TeamChecks | undefined
   private readonly playtests: TeamPlaytests
+  private readonly taskResults: TaskResults
   readonly records: Records
 
   constructor(
@@ -232,8 +232,8 @@ export class Team {
     this.host = host
     this.models = models
     this.reviewRunner = reviewRunner
-    this.playtests = new TeamPlaytests(options, host, (id, text) => { if (this.generating) this.tell('试玩', id, text) },
-      text => this.log(text))
+    this.playtests = new TeamPlaytests(options, host, (_id, text) => this.log(text.split('\n', 1)[0]!), text => this.log(text))
+    this.taskResults = new TaskResults(options.dir)
     mkdirSync(options.dir, { recursive: true })
     this.records = new Records(options.workDir, options.dir)
     if (runCheckProcess) this.checks = new TeamChecks(options, runCheckProcess)
@@ -244,7 +244,8 @@ export class Team {
       this.wasRunning = saved.running
       this.runId = saved.runId ?? 0
       if (saved.running) this.resumeStartedAt = saved.runStartedAt ?? null
-      if (saved.review?.version === 2) this.review = saved.review
+      if (saved.review?.version === 2) this.review = { ...saved.review,
+        ...(saved.review.autoReviewTarget !== undefined && { active: false, cancelRequested: false, autoReviewTarget: undefined }) }
       else if (saved.review) this.review.round = saved.review.round
       this.nextBranch = saved.nextBranch ?? 1
       for (const branch of saved.branches ?? []) this.branches.set(branch.id, {
@@ -263,9 +264,12 @@ export class Team {
         }
         this.queue.push(job)
       }
-      this.outbox.push(...(saved.outbox ?? []).filter(delivery =>
-        (delivery.memberId === MAINTAINER || /^a\d+$/.test(delivery.memberId)) &&
-        !delivery.text.startsWith(`${SYSTEM_TAG}records/ 的决定文件有`)))
+      for (const delivery of saved.outbox ?? []) {
+        if (delivery.memberId !== MAINTAINER && !/^a\d+$/.test(delivery.memberId)) continue
+        const opening = delivery.opening || /^【系统】(?:队伍刚刚启动。|队伍重新开始运转了。|你是同级成员 |先读 DIRECTION\.md，和最初成员|继续处理上次叫醒)/.test(delivery.text)
+        const peer = /^【(?:a\d+|maintainer|主人|r-[^ ]+) 对/.test(delivery.text)
+        if (opening || peer) this.outbox.push(delivery)
+      }
       for (const branch of this.branches.values()) {
         if (!/^b\d+$/.test(branch.id) || !branch.verdict?.ruling || !Number.isSafeInteger(branch.attempts)) continue
         const root = join(options.dir, 'branch-reviews', branch.id, String(branch.attempts))
@@ -280,24 +284,23 @@ export class Team {
             const next = join(dirname(root), String(branch.attempts + 1), 'verdict.json')
             if (pending >= 0 && !existsSync(next)) this.queue.splice(pending, 1)
           }
-          const pendingIds = recovered.pendingIssues?.filter(issue => !branch.pendingIssues?.some(row => row.pendingId === issue.pendingId))
-            .flatMap(issue => issue.pendingId ? [issue.pendingId] : [])
-          this.outbox.push({ memberId: branch.memberId, branchId: branch.id, wake: true, pendingIds,
-            text: branchResult(branch.id, branch.attempts, recovered.verdict, recovered.pendingIssues) })
         } catch { /* Some older reviews lack the route archive. */ }
       }
       this.outlineGraph = saved.outlineGraph
       this.growth = saved.growth ?? {}
       this.growth.recruit = this.growth.recruit ? 1 : 0
+      if (this.options.recruitAfterSleep === false && this.growth.recruitKind === 'sleep') this.growth.recruit = 0
       this.growth.createdAuthors ??= Math.max(0, saved.next - 1)
       this.growth.quietAt = undefined
       this.precedentOutbox = saved.precedentOutbox ?? []
       this.memberDisputes = (saved.memberDisputes ?? []).map(row => ({ ...row, from: row.from.toLowerCase(),
-        to: row.to.toLowerCase(), deadline: undefined, positions: Object.fromEntries(Object.entries(row.positions).map(([id, text]) => [id.toLowerCase(), text])) }))
+        to: row.to.toLowerCase(), deadline: undefined, positions: Object.fromEntries(Object.entries(row.positions).map(([id, text]) => [id.toLowerCase(), text])),
+        ...(row.state === 'queued' && !row.requested && { state: 'answered' as const, result: '旧裁定队列已暂停，等当事人发起。' }),
+      }))
       for (const row of this.memberDisputes) if (row.state === 'waiting' && !row.notified && !this.outbox.some(entry => entry.disputeNotice === row.id))
         this.outbox.push(this.disputeNotice(row))
       for (const id of saved.wakingAuthors ?? []) if (!this.outbox.some(entry => entry.memberId === id && entry.wake))
-        this.outbox.push({ memberId: id, wake: true, text: SYSTEM_TAG + '继续处理上次叫醒时收到的消息。' })
+        this.outbox.push({ memberId: id, wake: true, opening: true, text: nudge() })
       for (const { id, session, born, character, invitedBy, sleeping } of saved.members) {
         if (id !== MAINTAINER && !/^a\d+$/.test(id)) continue
         const runtime = this.adopt({ id, session, born, character, invitedBy, ...(sleeping && { sleeping }) })
@@ -418,6 +421,7 @@ export class Team {
 
   get isRunning(): boolean { return this.running }
   get shouldResume(): boolean { return this.wasRunning }
+  get reviewingWhilePaused(): boolean { return !this.running && this.branchRuns.size > 0 }
 
   // ---- running and stopping ----
 
@@ -426,6 +430,7 @@ export class Team {
   /** Starts the team, or sets it going again. The first start creates the initial members. */
   start(): Promise<void> {
     if (this.running) return this.starting ?? Promise.resolve()
+    if (this.reviewingWhilePaused) return Promise.resolve()
     this.checks?.cancel()
     const run = ++this.runId
     this.runAbort = new AbortController()
@@ -453,18 +458,17 @@ export class Team {
       this.starting = undefined
       this.resumeDisputeClocks()
       this.markUncoveredBranches()
-      if (this.checks) this.checkRecords()
       this.advanceReview()
-      this.considerReview()
       this.drainQueue()
       this.compactIdleMembers(Date.now())
-      if (this.acceptedBranches()) void this.auditProduction()
       void this.recruitNewcomers()
     })
     return this.starting
   }
 
   private async begin(run: number): Promise<void> {
+    for (const { member } of this.live()) for (const kind of ['playtest', 'replay'] as const)
+      this.taskResults.latest(member.session, kind)
     await this.playtests.recover()
     if (!this.current(run)) return
     if (this.live().length === 0) {
@@ -490,7 +494,6 @@ export class Team {
       }
       this.log(`team started with ${created.map(runtime => runtime.member.id).join(', ')}`)
       const ids = this.ids()
-      await this.refreshInitialRuleCount()
       if (!this.current(run)) return
       for (const { member } of created) if (this.generating) {
         this.host.deliver(member, opening(member.id, ids, !this.acceptedBranches()))
@@ -516,7 +519,6 @@ export class Team {
     if (!this.find(MAINTAINER) && this.options.maintainer) {
       await this.createMaintainer(run)
     }
-    await this.refreshInitialRuleCount()
     if (!this.current(run)) return
     for (const runtime of this.live()) {
       if (!this.generating || runtime.member.id === MAINTAINER || runtime.member.sleeping) continue
@@ -534,7 +536,7 @@ export class Team {
     if (!this.current(run)) return
     this.maintainerAwake = true
     const runtime = this.adopt({ id: MAINTAINER, session, born: new Date().toISOString() })
-    this.outbox.push({ memberId: MAINTAINER, text: maintainerOpening(), wake: true })
+    this.outbox.push({ memberId: MAINTAINER, text: maintainerOpening(), wake: true, opening: true })
     this.save()
     this.prepareRecords(MAINTAINER)
     return runtime
@@ -542,7 +544,7 @@ export class Team {
 
   private async sleepMaintainer(runtime: Runtime): Promise<void> {
     if (!this.running || !this.maintainerAwake || this.maintainerRelease || this.host.state(runtime.member) !== 'idle'
-      || this.outbox.some(entry => entry.memberId === MAINTAINER)) return
+      || this.waitingForBranch.has(MAINTAINER) || this.outbox.some(entry => entry.memberId === MAINTAINER && !entry.pull)) return
     const release = this.maintainerRelease = this.release(runtime)
     try {
       await release
@@ -581,44 +583,22 @@ export class Team {
 
   /** Refresh decision problems and log new findings. */
   private checkRecords(): void {
-    if ([...this.branches.values()].some(branch => branch.pendingIssues?.length)) this.writeBranches()
     let problems
     try { problems = this.records.scan(this.ids()) } catch (error) { this.log(`records check failed: ${error instanceof Error ? error.message : String(error)}`); return }
     for (const problem of problems) {
-      // Keep the existing log line for operators looking up decision problems.
-      this.log(`records: ${problem.text} (told ${problem.to.join(', ')})`)
+      this.log(`records: ${problem.text} (涉及 ${problem.to.join(', ')})`)
     }
   }
 
-  private async refreshInitialRuleCount(): Promise<void> {
-    await this.ruleCountJob
-    await this.refreshRuleCount()
-  }
-
-  private async refreshRuleCount(): Promise<void> {
-    if (!this.checks || this.checks.running || this.ruleCountJob || !this.generating) return
-    const run = this.runId
-    const job = this.checks.countRules(this.runAbort.signal).then(counted => {
-      if (!this.current(run) || !this.generating) return
-      this.observeRuleCount(counted)
-    })
-    this.ruleCountJob = job
-    try { await job } finally { this.ruleCountJob = undefined }
-  }
-
-  private observeRuleCount(counted: number | null): void {
-    this.countedRules = counted
+  private enforceRuleLimit(): void {
+    const counted = this.countedRules
     const maxRules = this.options.maxRules
     if (counted !== null && maxRules > 0 && counted >= maxRules && this.running) {
       this.stopForRules(counted)
     }
   }
 
-  async checkNow(): Promise<void> {
-    const run = this.runId
-    try { await this.runChecks() }
-    catch (error) { if (this.current(run)) this.note(`检查失败：${String(error)}`) }
-  }
+  async checkNow(): Promise<void> { await this.runChecks() }
 
   async checkForMember(by: string, signal: AbortSignal): Promise<string> {
     const member = this.find(by)?.member
@@ -627,33 +607,109 @@ export class Team {
     await abortable(this.checkNow(), signal)
     if (!this.current(run)) return '队伍已切换运行，检查中断。'
     this.checkRecords()
+    await abortable(this.auditProduction(), signal)
+    if (!this.current(run)) return '队伍已切换运行，检查中断。'
+    setImmediate(() => {
+      if (!this.current(run)) return
+      try { this.enforceRuleLimit() }
+      catch (error) { this.log('could not persist the rule limit stop: ' + String(error)) }
+    })
     const problems = this.records.problemsFor(member.id)
     const report = this.checks.memberReport()
     return problems.length ? report + '\n\n' + recordsReport(problems) : report
   }
 
-  private async runChecks(): Promise<CheckSummary | null> {
-    if (!this.checks) return null
+  async replayForMember(by: string, signal: AbortSignal): Promise<string> {
+    const session = this.find(by)?.member.session
+    if (!session || !this.host.productionAudit || !this.running) return '支线重放不可用。'
+    const run = this.runAbort.signal
+    const waiting = AbortSignal.any([signal, run])
+    if (waiting.aborted) return '这次等待已中断。' + longTaskHint('replay')
+    const work = this.taskResults.active(session, 'replay') ??
+      this.taskResults.track(session, 'replay', this.taskResults.begin(session, 'replay'), this.replayApprovedBranches(by, run))
+    return this.taskResults.wait('replay', work, this.readerWaitSignal(signal))
+  }
+
+  private readerWaitSignal(signal: AbortSignal): AbortSignal {
+    const runner = this.host.readerFailureSignal?.()
+    return AbortSignal.any([signal, this.runAbort.signal, ...(runner ? [runner] : [])])
+  }
+
+  private async replayApprovedBranches(by: string, control: AbortSignal): Promise<string> {
+    const lines: string[] = []
+    const branches = [...this.branches.values()].filter(row => row.everPassed || row.conclusion === 'passed')
+    for (const row of branches) if (!row.approvedReplay) lines.push(row.id + ' 缺少已验收的实走证据。')
+    const ready = branches.filter(row => row.approvedReplay)
+    for (let i = 0; i < ready.length; i += 4) {
+      const batch = ready.slice(i, i + 4)
+      const checks = await this.host.productionAudit!(batch.map(row => ({
+        id: row.id, submission: row.passedSubmission ?? row.submission, evidence: row.approvedReplay,
+      })), control, 'replay').catch(error => {
+        control.throwIfAborted()
+        this.log('手动支线重放未完成：' + String(error))
+        return { branches: [] }
+      })
+      control.throwIfAborted()
+      for (const row of batch) {
+        const result = checks.branches.find(value => value.id === row.id)
+        lines.push(row.id + ' · ' + (!result || result.unavailable ? '未能重放' :
+          result.error ?? ('重放通过 · ' + (result.closures ?? []).join('、'))))
+      }
+    }
+    this.log(by + ' 手动重放已通过支线 · ' + lines.length + ' 条')
+    return lines.join('\n') || '没有已通过的支线。'
+  }
+
+  async reviewForMember(by: string, signal: AbortSignal): Promise<string> {
+    const session = this.find(by)?.member.session
+    if (!session || !this.running) return '整体试玩不可用。'
+    const waiting = AbortSignal.any([signal, this.runAbort.signal])
+    if (waiting.aborted) return '这次等待已中断。' + longTaskHint('review')
+    if (!this.review.active && !this.requestReview(session)) return '整体试玩暂不可用。'
+    if (this.review.ownerSession !== session) return '已有另一位成员发起整体试玩。'
+    this.advanceReview()
+    const round = this.review.round
+    if (!this.reviewJob) return '本轮整体试玩仍在等待。' + longTaskHint('review')
+    return this.taskResults.wait('review', this.reviewJob.then(() => {
+      const outcome = this.review.last
+      return outcome?.round === round ? this.reviewText(outcome) : '本轮整体试玩未完成。' + longTaskHint('review')
+    }), this.readerWaitSignal(signal))
+  }
+
+  private reviewText(outcome: ReviewOutcome): string {
+    const result = outcome.result
+    return result ? [result.feedbackPath, ...Object.entries(result.deliveries).map(([target, text]) => target + '\n' + text)]
+      .filter(Boolean).join('\n\n') || '整体试玩已结束。' : outcome.error ?? '整体试玩已结束。'
+  }
+
+  taskResultFor(by: string, type: string, signal: AbortSignal): string | Promise<string> {
+    const session = this.find(by)?.member.session
+    if (!session || !longTaskKinds.some(kind => kind === type)) return '请选择 playtest、review 或 replay。'
+    const kind = type as LongTaskKind
+    if (kind === 'review' && this.review.active && this.review.ownerSession === session && this.running)
+      return this.reviewForMember(by, signal)
+    const work = this.taskResults.active(session, kind)
+    return work && this.running ? this.taskResults.wait(kind, work, this.readerWaitSignal(signal)) :
+      this.taskResults.latest(session, kind)
+  }
+
+  private async runChecks(): Promise<void> {
+    if (!this.checks) return
     const run = this.runId
-    let summary: CheckSummary | null = null
-    if (this.ruleCountJob) await this.ruleCountJob
     await this.checks.run(() => this.current(run), result => {
       if (!this.current(run)) return
-      const checks = summary = summarizeChecks(result)
+      const checks = summarizeChecks(result)
       const memberFailures = result.members.filter(check => !check.ok).length
       this.note(`检查完成｜${checks.baseError ?? `基础检查 ${checks.passed}/${checks.total} 项通过`}｜规则 ${checks.ruleCount ?? '未取得'} 条｜成员检查 ${memberFailures}/${result.members.length} 项未通过`)
-      this.observeRuleCount(checks.counted)
-    })
-    return this.current(run) ? summary : null
+      this.countedRules = checks.counted
+    }).catch(error => { if (this.current(run)) this.note(`检查失败：${String(error)}`) })
   }
 
   private watch(): void {
     clearInterval(this.watchTimer)
     this.watchTimer = setInterval(() => {
       const run = this.runId
-      void this.checkLimits().then(() => {
-        if (this.current(run)) return this.refreshRuleCount()
-      }).catch(error => { if (this.current(run)) this.log(`team watch failed: ${String(error)}`) })
+      void this.checkLimits().catch(error => { if (this.current(run)) this.log(String(error)) })
     }, 60_000)
     this.watchTimer.unref?.()
   }
@@ -695,14 +751,10 @@ export class Team {
     }
     if (!this.current(run)) return
     this.drainQueue(now)
-    this.advanceReview(now)
-    this.considerReview(now)
     this.compactIdleMembers(now)
     this.expireMemberDisputes(now)
     this.flushPrecedents()
     if (this.acceptedBranches() && this.current(run)) {
-      await this.auditProduction(now)
-      void this.auditReplays()
       if (!this.current(run) || !this.running) return
       const stall = (this.options.newcomerStallMinutes ?? 20) * 60_000
       this.updateQuiet(now)
@@ -711,7 +763,6 @@ export class Team {
       }
       await this.recruitNewcomers(now)
     }
-    void this.refreshOutlines().catch(error => this.log(`outline scan failed: ${String(error)}`))
     if (stallMinutes <= 0) return
     let print: string
     try { print = await workFingerprint(this.options.workDir) } catch (error) { this.log(`work directory scan failed: ${String(error)}`); return }
@@ -743,18 +794,13 @@ export class Team {
       this.save()
     }
     this.lastAuditVersion = undefined
-    this.replayVersions.delete(previous.id)
-    void this.auditProduction().then(() => this.auditReplays())
   }
 
-  private async captureApprovedReplay(branch: BranchRecord, snapshot: string, signal: AbortSignal): Promise<ApprovedReplay | undefined> {
-    if (!branch.submission.proofId || !this.host.productionAudit) return
+  private approvedReplayAt(dir: string): ApprovedReplay | undefined {
     try {
-      const result = await this.host.productionAudit([{ id: branch.id, submission: branch.submission }], signal, snapshot, 'capture')
-      return result.branches.find(row => row.id === branch.id)?.evidence
-    } catch (error) {
-      if (!signal.aborted) this.log(`could not save approved closure for ${branch.id}: ${String(error)}`)
-    }
+      const { approvedReplay } = JSON.parse(readFileSync(join(dir, 'review.json'), 'utf8'))
+      if (approvedReplay?.entry && approvedReplay.proof && approvedReplay.closures?.length) return approvedReplay
+    } catch { /* Legacy attempts may lack the frozen preflight proof. */ }
   }
 
   private markUncoveredBranches(): void {
@@ -762,8 +808,7 @@ export class Team {
     for (const branch of this.branches.values()) {
       if (!(branch.everPassed || branch.conclusion === 'passed') || branch.approvedReplay || branch.replayCheck) continue
       branch.replayCheck = '未纳入巡检'
-      this.outbox.push({ memberId: branch.memberId, branchId: branch.id, wake: true,
-        text: `${SYSTEM_TAG}${branch.id} 未纳入巡检。请补登记入口和实走证据，再提交验收。` })
+      this.log(branch.id + " 缺少重放证据。")
       changed = true
     }
     if (changed) this.save()
@@ -776,7 +821,7 @@ export class Team {
     return this.auditJob = (async () => {
       const version = await productionFingerprint(this.options.workDir, this.options.dir)
       if (version === this.lastAuditVersion) return true
-      const result = await this.host.productionAudit!([], this.runAbort.signal, undefined, 'inventory')
+      const result = await this.host.productionAudit!([], this.runAbort.signal, 'inventory')
       if (!this.current(run)) return false
       if (version !== await productionFingerprint(this.options.workDir, this.options.dir)) {
         return false
@@ -810,68 +855,6 @@ export class Team {
       if (this.current(run)) this.log(`production inventory failed: ${String(error)}`)
       return false
     }).finally(() => { this.auditJob = undefined })
-  }
-
-  private async auditReplays(): Promise<void> {
-    if (this.replayAuditing || !this.host.productionAudit) return
-    this.replayAuditing = true
-    const run = this.runId
-    const editors = [...this.auditEditors]
-    this.auditEditors.clear()
-    try {
-      const changedBranches = []
-      const versions = await productionVersions(this.options.workDir, this.options.dir)
-      for (const branch of this.branches.values()) {
-        const evidence = branch.approvedReplay
-        if (!evidence) continue
-        const scope = new Set(evidence.scope?.map(file => file.replaceAll('\\', '/').toLowerCase()))
-        const omit = new Set(scope.size ? [...this.productionFiles].filter(file => !scope.has(file)) : [])
-        for (const id of [branch.passedSubmission?.startId, branch.passedSubmission?.proofId]) if (id) omit.add(`records/starts/${id}.json`)
-        const version = versions(omit)
-        if (this.replayVersions.get(branch.id) !== version) changedBranches.push({ branch, evidence, version, omit })
-      }
-      changedBranches.sort((a, b) => Number(a.branch.id.slice(1)) - Number(b.branch.id.slice(1)))
-      const after = changedBranches.findIndex(row => Number(row.branch.id.slice(1)) > this.replayCursor)
-      const ordered = after <= 0 ? changedBranches : [...changedBranches.slice(after), ...changedBranches.slice(0, after)]
-      const batch = ordered.slice(0, 4)
-      if (!batch.length || !this.current(run)) return
-      // Rotate inconclusive batches so one slow branch cannot monopolize the scan.
-      this.replayCursor = Number(batch.at(-1)!.branch.id.slice(1))
-      const result = await this.host.productionAudit(batch.map(({ branch, evidence }) => ({
-        id: branch.id, submission: branch.passedSubmission ?? branch.submission, evidence,
-      })), this.runAbort.signal, undefined, 'replay')
-      if (!this.current(run)) return
-      const observedVersions = await productionVersions(this.options.workDir, this.options.dir)
-      let changed = false
-      for (const check of result.branches) {
-        const item = batch.find(({ branch }) => branch.id === check.id)
-        if (!item || check.unavailable || this.branches.get(check.id)?.approvedReplay !== item.evidence ||
-          item.version !== observedVersions(item.omit) || !this.current(run)) continue
-        const branch = this.branches.get(check.id)!
-        this.replayVersions.set(branch.id, item.version)
-        const pendingId = `${branch.id}:replay-regression`
-        const issue = branch.pendingIssues?.find(row => row.pendingId === pendingId)
-        if (check.error) {
-          if (issue && issue.verification !== '已修') continue
-          const who = editors.length === 1 ? editors[0] : undefined
-          const recipients = new Set([branch.memberId, ...editors])
-          if (!who && this.find(MAINTAINER)) recipients.add(MAINTAINER)
-          const error = `已通过的 ${branch.id} 重放回归：${check.error}。${who
-            ? `本次变化关联 ${who}，请 ${who} 先修。` : '改动人尚未确认，请相关成员核对。'}`
-          const row: BranchIssue = { id: 'replay-regression', kind: 'hard', pending: true, required: false, text: error,
-            pendingId, blockId: (branch.passedSubmission ?? branch.submission).blockId }
-          branch.pendingIssues = [...branch.pendingIssues?.filter(row => row.pendingId !== pendingId) ?? [], row]
-          for (const memberId of recipients) this.outbox.push({ memberId, branchId: branch.id, wake: true, pendingIds: [pendingId], text: SYSTEM_TAG + error })
-          changed = true
-        } else if (check.closures?.length) {
-          if (issue && issue.verification !== '已修') { issue.verification = '已修'; changed = true }
-        }
-      }
-      this.save()
-      if (changed) { this.writeBranches(); this.drainQueue() }
-    } catch (error) {
-      if (this.current(run)) this.log(`production replay will retry: ${String(error)}`)
-    } finally { this.replayAuditing = false }
   }
 
   private waitingForProgress(): boolean {
@@ -919,7 +902,7 @@ export class Team {
 
   private hasRepair(id: string): boolean {
     return this.memberDisputes.some(row => row.state !== 'closed' && (row.to === id || row.from === id && row.state !== 'waiting')) ||
-      this.outbox.some(row => row.wake && (row.memberId === id || this.deliveryTarget(row)?.member.id === id) && (row.pendingIds?.length || row.disputeNotice)) ||
+      this.outbox.some(row => row.memberId === id && row.disputeNotice) ||
       [...this.branches.values()].some(row => row.memberId === id && row.discussionItems?.some(item =>
         item.state === '待回应' || item.state === '已送裁定' && !item.receipt || item.state === '待作者' && this.discussions.has(row.id))) ||
       [...this.branches.values()].some(branch => branch.pendingIssues?.some(issue => issue.verification !== '已修' &&
@@ -929,16 +912,17 @@ export class Team {
   private async finishNudge(runtime: Runtime): Promise<void> {
     const run = this.runId
     const id = runtime.member.id
-    const ready = await this.auditProduction()
-    if (!this.current(run) || !this.running || runtime.gone || runtime.member.sleeping || this.host.state(runtime.member) !== 'idle') return
-    if (ready && !runtime.credited && !this.hasRepair(id)) {
+    if (!this.current(run) || !this.running || runtime.gone || runtime.member.sleeping || this.waitingForBranch.has(id) ||
+        this.host.state(runtime.member) !== 'idle') return
+    if (!runtime.credited && !this.hasRepair(id)) {
       const misses = this.growth.emptyWakes ??= {}
       misses[id] = (misses[id] ?? 0) + 1
       if (misses[id] >= (this.options.newcomerIdleWakes ?? 3)) {
         runtime.duty = true
         runtime.member.sleeping = true
         misses[id] = 0
-        this.queueNewcomers('sleep')
+        if (this.options.recruitAfterSleep !== false) this.queueNewcomers('sleep')
+        else this.save()
         await this.sleepAuthor(runtime)
         return
       }
@@ -948,7 +932,8 @@ export class Team {
   }
 
   private async sleepAuthor(runtime: Runtime): Promise<void> {
-    if (runtime.sleepJob || !runtime.member.sleeping || !runtime.duty || this.host.state(runtime.member) !== 'idle' || runtime.waiting) return
+    if (runtime.sleepJob || !runtime.member.sleeping || !runtime.duty || this.host.state(runtime.member) !== 'idle' ||
+      runtime.waiting || this.waitingForBranch.has(runtime.member.id)) return
     const job = runtime.sleepJob = this.release(runtime)
     try { await job }
     finally {
@@ -982,12 +967,34 @@ export class Team {
 
   private disputeWindow(): number { return (this.options.memberDisputeMinutes ?? 15) * 60_000 }
 
-  dispute(by: string, args: { action: string; id?: string; to?: string; topic?: string; text: string; agreed?: boolean }): string {
+  dispute(by: string, args: { action: string; id?: string; to?: string; topic?: string; text?: string; agreed?: boolean }): string {
     const actor = this.find(by)
+    const branch = args.id && this.branches.get(args.id)
+    if (actor && branch && branch.memberId === actor.member.id) {
+      if (args.action === 'status') return branch.discussionItems?.map(item =>
+        [item.id, item.state, item.receipt].filter(Boolean).join(' · ')).join('\n') || '没有支线异议。'
+      if (args.action === 'rule' && this.generating && this.host.arbitrateBranch) {
+        if (this.discussions.has(branch.id)) return '审读者仍在，请用 team_tell 与它讨论该异议。'
+        const issue = branch.discussionItems?.find(item => item.id === args.topic && item.attempt === branch.attempts &&
+          item.state === '待回应' && item.objection)
+        if (!issue) return '请用 topic 指定仍待回应的硬伤编号。'
+        issue.state = '已送裁定'
+        this.save()
+        this.drainQueue()
+        return '已排入单条裁定。'
+      }
+    }
+    if (args.action === 'status' && actor) {
+      const records = this.memberDisputes.filter(row => (!args.id || row.id === args.id) &&
+        (row.from === actor.member.id || row.to === actor.member.id))
+      return records.map(row => [row.id, row.topic, row.state, row.result,
+        row.state === 'confirm' ? '双方各用 team_dispute rule 确认仍需裁定。' :
+          row.state === 'answered' ? '可用 team_dispute rule 发起裁定。' : undefined].filter(Boolean).join(' · ')).join('\n') || '没有相关争执。'
+    }
     if (!this.generating || !actor || !this.acceptedBranches()) return '样板通过且队伍运行时可登记争执。'
     by = actor.member.id
     this.expireMemberDisputes(Date.now())
-    const text = args.text.trim()
+    const text = args.text?.trim()
     if (!text) return '请写明你的看法。'
     if (args.action === 'open') {
       const to = this.find(args.to?.trim() ?? '')?.member.id, topic = flat(args.topic ?? '').toLowerCase()
@@ -998,7 +1005,7 @@ export class Team {
       const id = `d${this.memberDisputes.length + 1}`
       const row: MemberDispute = { id, from: by, to, topic, positions: { [by]: text }, state: 'waiting' }
       this.memberDisputes.push(row)
-      this.outbox.push(this.disputeNotice(row))
+      this.queuePeerDelivery(this.disputeNotice(row))
       this.save()
       this.drainQueue()
       return `已登记 ${id}，送达后开始计时。`
@@ -1012,16 +1019,21 @@ export class Team {
     row.positions[by] = text
     if (args.agreed) { row.state = 'closed'; row.result = text }
     else if (row.state === 'confirm') {
+      if (args.action !== 'rule') {
+        this.save()
+        return '已记录说法。仍需裁定时请用 team_dispute rule 确认。'
+      }
       row.confirmed = [...new Set([...row.confirmed ?? [], by])]
-      if (row.confirmed.length === 2) row.state = 'queued'
+      if (row.confirmed.length === 2) { row.state = 'queued'; delete row.result }
     } else if (args.action === 'rule') { row.state = 'queued'; row.retryAt = undefined }
     else if (row.state === 'waiting' && by === row.to) {
       row.state = 'answered'
       row.notified = true
       row.deadline ??= Date.now() + this.disputeWindow()
     }
+    if (row.state === 'queued' && args.action === 'rule') row.requested = true
     if (args.action === 'reply') {
-      this.outbox.push({ memberId: by === row.from ? row.to : row.from, wake: true,
+      this.queuePeerDelivery({ memberId: by === row.from ? row.to : row.from, wake: true,
         text: `${fromPeer(by, false)}\n${row.id} · ${text}` })
     }
     this.save()
@@ -1031,12 +1043,11 @@ export class Team {
 
   private expireMemberDisputes(now: number): void {
     const expired = this.memberDisputes.filter(row =>
-      (row.state === 'waiting' || row.state === 'answered') && row.deadline !== undefined && row.deadline <= now)
+      row.state === 'waiting' && row.deadline !== undefined && row.deadline <= now)
     for (const row of expired) {
-      if (row.state === 'answered') { row.state = 'queued'; continue }
       row.state = 'closed'
       row.result = '未收到回应，提出方可以改动并留言说明。'
-      this.outbox.push({ memberId: row.from, wake: true, text: `${SYSTEM_TAG}${row.id} · ${row.result}` })
+      this.log(row.id + " · " + row.result)
     }
     if (expired.length) { this.save(); this.drainQueue(now) }
   }
@@ -1114,9 +1125,13 @@ export class Team {
       return undefined
     }).then(async outcome => {
       if (!this.current(run) || !this.running) return
-      if (!outcome) row.retryAt = Date.now() + 60_000
+      if (!outcome) {
+        row.state = 'answered'
+        row.result = '裁定未完成，已保留双方说法。'
+      }
       else if (outcome.stale) {
         row.state = 'confirm'
+        row.result = '目标版本或双方说法在裁定期间发生变化，旧结果未生效。'
         row.confirmed = []
         row.revision = (row.revision ?? 1) + 1
       } else {
@@ -1124,8 +1139,7 @@ export class Team {
         row.result = outcome.verdict.notes
       }
       const result = !outcome ? '暂未完成，已保留双方说法，可重试。' : outcome.stale ? '目标版本已变，请双方确认是否仍需裁定。' : outcome.verdict.notes
-      for (const memberId of [row.from, row.to])
-        this.outbox.push({ memberId, wake: true, text: `${SYSTEM_TAG}${row.id} 裁定 · ${result}` })
+      this.log(row.id + " 裁定 · " + result)
       if (outcome && !outcome.stale) this.stagePrecedent(`P-${row.id}`, `成员争执 ${row.id}`, outcome.verdict)
       this.save()
       this.flushPrecedents()
@@ -1154,17 +1168,11 @@ export class Team {
       const live = await this.checks?.outlineGraph(this.runAbort.signal)
       const graph = live ?? current
       if (!this.current(run) || JSON.stringify(previous) === JSON.stringify(graph)) return graph
-      const start = this.outbox.length
-      if (previous) for (const { to, text } of outlineNotices(previous, graph)) {
-        if (this.find(to)) this.outbox.push({ memberId: to, text: SYSTEM_TAG + '大纲关系有变化。\n' + text, wake: true })
-      }
       this.outlineGraph = graph
       try { this.save() } catch (error) {
         this.outlineGraph = previous
-        this.outbox.splice(start)
         throw error
       }
-      if (this.outbox.length > start) this.drainQueue()
       return graph
     })().finally(() => { this.readingOutlines = undefined })
   }
@@ -1208,7 +1216,7 @@ export class Team {
       runtime.waiting?.finish(waitMessage)
       if (was) {
         if (runtime.member.sleeping && runtime.duty && !this.outbox.some(entry => entry.memberId === runtime.member.id && entry.wake))
-          this.outbox.push({ memberId: runtime.member.id, wake: true, text: SYSTEM_TAG + '继续处理上次叫醒时收到的消息。' })
+          this.outbox.push({ memberId: runtime.member.id, wake: true, opening: true, text: nudge() })
         this.halt(runtime)
         const run = this.runId
         void this.release(runtime).then(() => {
@@ -1263,18 +1271,6 @@ export class Team {
 
   private samplePassed(): boolean { return this.acceptedBranches() > 0 }
 
-  private reviewBranchesLeft(): number | null {
-    const { reviewEveryBranches } = this.options
-    if (!this.reviewRunner || reviewEveryBranches <= 0) return null
-    const base = this.review.autoReviewBase
-    const next = base === 0 ? 1 : base + reviewEveryBranches
-    return Math.max(0, next - this.acceptedBranches())
-  }
-
-  private considerReview(now = Date.now()): void {
-    if (this.generating && now >= this.reviewRetryAt && this.reviewBranchesLeft() === 0) this.requestReview(true)
-  }
-
   private saveReview(update: Partial<ReviewState>): void {
     const previous = this.review
     this.review = { ...previous, ...update }
@@ -1283,19 +1279,15 @@ export class Team {
   }
 
   /** Schedule one background round without interrupting member turns. */
-  requestReview(automatic = false): boolean {
+  requestReview(ownerSession?: string): boolean {
     if (!this.running || this.starting || this.review.active || this.reviewJob) return false
     if (!this.reviewRunner) {
       this.log('review skipped: no review runner is configured')
       return false
     }
     this.saveReview({
-      active: true, round: this.review.round + 1, cancelRequested: false,
-      autoReviewTarget: automatic ? this.acceptedBranches() : undefined,
-      invitedBy: Object.fromEntries(this.live().flatMap(({ member }) =>
-        member.invitedBy ? [[member.id, member.invitedBy]] : [])),
+      active: true, round: this.review.round + 1, cancelRequested: false, ownerSession,
     })
-    this.reviewRetryAt = 0
     this.advanceReview()
     return true
   }
@@ -1303,14 +1295,13 @@ export class Team {
   abortReview(): boolean {
     if (!this.review.active || this.review.cancelRequested) return false
     this.saveReview({ cancelRequested: true })
-    this.reviewRetryAt = 0
     this.reviewAbort?.abort(REVIEW_CANCELLED)
     this.advanceReview()
     return true
   }
 
-  private advanceReview(now = Date.now()): void {
-    if (!this.running || this.starting || this.reviewJob || !this.review.active || !this.reviewRunner || now < this.reviewRetryAt) return
+  private advanceReview(): void {
+    if (!this.running || this.starting || this.reviewJob || !this.review.active || !this.reviewRunner) return
     const run = this.runId, round = this.review.round
     const abort = this.reviewAbort = new AbortController()
     if (this.review.cancelRequested) abort.abort(REVIEW_CANCELLED)
@@ -1332,75 +1323,81 @@ export class Team {
       if (this.current(run)) {
         this.finishReview(outcome)
         this.pendingReviewResult = undefined
-        this.reviewRetryAt = outcome.result?.incomplete ? Date.now() + 30_000 : 0
       }
     }).catch(error => {
       if (this.current(run)) {
-        this.log(`background review ${round} will retry: ${String(error)}`)
-        this.reviewRetryAt = Date.now() + 30_000
-        if (this.review.cancelRequested && !this.pendingReviewResult) {
-          try { this.finishReview({ round, error: String(error), aborted: true }) }
-          catch (saveError) { this.log(`could not save review result: ${String(saveError)}`) }
-        }
+        this.log(`整体试玩 r${round} 未完成：${String(error)}`)
+        if (!this.pendingReviewResult) this.finishReview({ round, error: String(error), aborted: this.review.cancelRequested })
       }
     }).finally(() => {
       this.reviewJob = undefined
       this.reviewAbort = undefined
       this.reviewProgress = null
       if (!this.current(run)) this.advanceReview()
-      if (!this.review.active && !this.review.last?.aborted) this.considerReview()
       this.drainQueue()
     })
   }
 
   private finishReview(outcome: ReviewOutcome): void {
-    const first = this.outbox.length
+    if (this.review.ownerSession) this.taskResults.save(this.review.ownerSession, 'review', this.reviewText(outcome))
     const result = outcome.result
     const updated: Array<() => void> = []
     for (const branch of this.branches.values()) for (const issue of branch.pendingIssues ?? []) {
-      if (issue.id === 'replay-regression') continue
       const status = issue.pendingId && result?.pending?.[issue.pendingId]
       if (!status) continue
       const { verification, verifiedRound } = issue
       updated.push(() => Object.assign(issue, { verification, verifiedRound }))
       Object.assign(issue, { verification: status, verifiedRound: outcome.round })
     }
-    if (result) {
-      const shared: string[] = []
-      for (const [target, text] of Object.entries(result.deliveries)) {
-        if (target === 'team') shared.push(text)
-        else this.outbox.push({ memberId: target, text: `${SYSTEM_TAG}整体试玩反馈 · ${result.feedbackPath}\n\n${text}`,
-          wake: true, review: true, invitedBy: this.members.get(target)?.member.invitedBy ?? this.review.invitedBy?.[target] })
-      }
-      if (shared.length || !Object.keys(result.deliveries).length) {
-        for (const { member } of this.live()) if (member.id !== MAINTAINER) {
-          this.outbox.push({ memberId: member.id,
-            text: `${SYSTEM_TAG}整体试玩反馈 · ${result.feedbackPath}\n\n${shared.join('\n\n')}`, wake: true })
-        }
-      }
-    }
-    const autoReviewBase = outcome.result && !outcome.result.incomplete && !outcome.aborted
-      ? this.review.autoReviewTarget ?? this.review.autoReviewBase : this.review.autoReviewBase
-    try { this.saveReview({ active: false, cancelRequested: false, last: outcome, autoReviewBase,
-      autoReviewTarget: undefined, invitedBy: undefined }) }
-    catch (error) { this.outbox.length = first; updated.forEach(undo => undo()); throw error }
+    try { this.saveReview({ active: false, cancelRequested: false, last: outcome }) }
+    catch (error) { updated.forEach(undo => undo()); throw error }
+    this.log('整体试玩 r' + outcome.round + ' · ' + (result?.feedbackPath ?? outcome.error ?? '已结束'))
     if (updated.length) this.writeBranches()
   }
 
   private deliveryTarget(entry: Delivery): Runtime | undefined {
-    const author = this.find(entry.memberId)
-    if (author && this.host.state(author.member) !== 'gone') return author
-    if (entry.pendingIds?.length) {
-      const branch = entry.branchId && this.branches.get(entry.branchId)
-      const takeover = branch ? this.find(branch.memberId) : undefined
-      if (takeover && this.host.state(takeover.member) !== 'gone') return takeover
-      const maintainer = this.find(MAINTAINER)
-      if (maintainer && this.host.state(maintainer.member) !== 'gone') return maintainer
-      return
+    const recipient = this.find(entry.memberId)
+    return recipient && this.host.state(recipient.member) !== 'gone' ? recipient : undefined
+  }
+
+  holdDelivery(by: string, text: string): boolean {
+    if (!this.waitingForBranch.has(by)) return false
+    const queued = this.outbox.find(row => row.memberId === by && row.text === text)
+    if (queued?.opening) return true
+    if (queued) queued.pull = true
+    else this.outbox.push({ memberId: by, text, wake: false, pull: true })
+    this.save()
+    return true
+  }
+
+  private queuePeerDelivery(entry: Delivery): void {
+    if (this.waitingForBranch.has(entry.memberId)) entry.pull = true
+    this.outbox.push(entry)
+  }
+
+  deferredToolMessages(by: string): () => string {
+    const eligible = this.waitingForBranch.has(by) ? [] : this.outbox.filter(row => row.memberId === by && row.pull)
+    return () => {
+      const rows = eligible.filter(row => this.outbox.includes(row))
+      if (!rows.length || this.waitingForBranch.has(by)) return ''
+      const previous = [...this.outbox]
+      const undo: Array<() => void> = []
+      for (const row of rows) {
+        this.outbox.splice(this.outbox.indexOf(row), 1)
+        const dispute = row.disputeNotice && this.memberDisputes.find(item => item.id === row.disputeNotice && item.state === 'waiting')
+        if (dispute && !dispute.notified) {
+          dispute.notified = true
+          dispute.deadline = Date.now() + this.disputeWindow()
+          undo.push(() => { delete dispute.notified; delete dispute.deadline })
+        }
+      }
+      try { this.save() } catch (error) {
+        this.outbox.splice(0, this.outbox.length, ...previous)
+        undo.forEach(restore => restore())
+        throw error
+      }
+      return '\n\n等待验收期间收到的消息\n' + rows.map(row => row.text).join('\n\n')
     }
-    const invitedBy = entry.invitedBy ?? (entry.branchId && this.branches.get(entry.branchId)?.invitedBy)
-    const inviter = invitedBy ? this.find(invitedBy) : undefined
-    if (inviter && this.host.state(inviter.member) !== 'gone') return inviter
   }
 
   /** Keep deliveries until the host acknowledges them or no recipient remains. */
@@ -1414,8 +1411,8 @@ export class Team {
       // A round can start while a send is awaited. Later entries wait for the handback.
       for (let index = 0; index < this.outbox.length && this.current(run) && this.generating;) {
         const entry = this.outbox[index]!
+        if (entry.pull || this.holdDelivery(entry.memberId, entry.text)) { index++; continue }
         const runtime = this.deliveryTarget(entry)
-        if (!runtime && entry.pendingIds?.length) { index++; continue }
         if (!runtime && entry.memberId === MAINTAINER && this.options.maintainer) { index++; continue }
         const recipient = runtime?.member.id ?? entry.memberId
         if (deferred.has(recipient)) { index++; continue }
@@ -1445,8 +1442,7 @@ export class Team {
               index++
               continue
             }
-            const text = recipient === entry.memberId ? entry.text
-              : `${SYSTEM_TAG}${entry.memberId} 已离队，转交${entry.review ? '整体试玩反馈' : `支线 ${entry.branchId} 的验收消息`}。\n\n${entry.text}`
+            const text = entry.text
             if (wake && runtime.waiting) {
               const waiting = runtime.waiting
               const from = /^【([^ ]+) 对/.exec(text)?.[1]
@@ -1456,29 +1452,19 @@ export class Team {
             else this.host.note(runtime.member, text)
           }
           if (!this.current(run)) return
+          if (entry.pull) { index++; continue }
           const dispute = runtime && entry.disputeNotice && this.memberDisputes.find(row => row.id === entry.disputeNotice && row.to === recipient && row.state === 'waiting')
           if (dispute && !dispute.notified) {
             dispute.notified = true
             dispute.deadline = Date.now() + this.disputeWindow()
           }
-          const pendingSample = entry.branchId && !this.samplePassed() && entry.branchId === this.branches.keys().next().value
-          const shared = !runtime && (entry.review || pendingSample) ? this.live().filter(({ member, duty }) =>
-            this.host.state(member) !== 'gone' && (!member.sleeping || duty))
-            .map(({ member }) => ({ memberId: member.id, text: entry.text, wake: true })) : []
-          if (!runtime && (entry.review || pendingSample) && !shared.length) { index++; continue }
-          this.outbox.splice(index, 1, ...shared)
-          const pending = entry.pendingIds?.length && entry.branchId ? this.branches.get(entry.branchId)?.pendingIssues : undefined
-          const delivered = pending?.filter(issue => issue.pendingId && entry.pendingIds?.includes(issue.pendingId)) ?? []
-          const before = delivered.map(issue => issue.deliveredTo)
-          for (const issue of delivered) issue.deliveredTo = [...new Set([...issue.deliveredTo ?? [], recipient])]
+          this.outbox.splice(index, 1)
           try { this.save() } catch (error) {
             if (dispute) { delete dispute.notified; delete dispute.deadline }
-            delivered.forEach((issue, offset) => { issue.deliveredTo = before[offset] })
-            this.outbox.splice(index, shared.length, entry); throw error
+            this.outbox.splice(index, 0, entry)
+            throw error
           }
-          if (delivered.length) this.writeBranches()
-          if (shared.length) continue
-          if (!runtime) this.log(`discarded delivery${entry.branchId ? ` for branch ${entry.branchId}` : ''} to ${entry.memberId}: no surviving recipient`)
+          if (!runtime) this.log('discarded delivery to ' + entry.memberId + ': no surviving recipient')
         } catch (error) {
           if (!this.current(run)) return
           if (runtime?.member.sleeping && this.host.online?.(runtime.member) !== true) runtime.duty = false
@@ -1501,8 +1487,6 @@ export class Team {
     if (!runtime || runtime.gone) return
     const line = lineOf(event)
     if (!line) return
-    if (line.kind === 'call' && /^(write|edit|apply_patch|bash|pwsh|powershell|terminal)(?:_|$)/.test(line.tool ?? ''))
-      this.auditEditors.add(runtime.member.id)
     if (line.kind === 'heard' && runtime.pending.length > 0) runtime.pending = runtime.pending.filter(item => !line.text.startsWith(item.head))
     if (line.kind === 'heard' && line.text.startsWith(SYSTEM_TAG)) return
     if (line.kind === 'call' && line.tool && !LOOKING_TOOLS.has(line.tool)) runtime.worked = true
@@ -1526,6 +1510,7 @@ export class Team {
       }
       return
     }
+    if (this.waitingForBranch.has(runtime.member.id)) return
     if (this.running && this.host.compact && this.options.compactIdleMinutes > 0 && runtime.idleCompactAt === undefined) {
       runtime.idleCompactAt = Date.now() + this.options.compactIdleMinutes * 60_000
       this.save()
@@ -1537,15 +1522,9 @@ export class Team {
     else if (this.generating) {
       const nudged = runtime.nudged
       runtime.nudged = false
-      if (runtime.member.sleeping) void this.auditProduction().then(() => {
-        if (runtime.member.sleeping) void this.sleepAuthor(runtime)
-        else if (this.generating && !runtime.timer) this.schedule(runtime)
-      })
+      if (runtime.member.sleeping) void this.sleepAuthor(runtime)
       else if (nudged && this.acceptedBranches()) void this.finishNudge(runtime)
-      else {
-        if (this.acceptedBranches() && this.auditEditors.size) void this.auditProduction()
-        this.schedule(runtime)
-      }
+      else this.schedule(runtime)
     }
   }
 
@@ -1553,7 +1532,7 @@ export class Team {
   canStep(session: string): boolean {
     const runtime = this.bySession.get(session)
     if (!runtime) return true
-    return !this.isCompacting(session) && (!runtime.member.sleeping || !!runtime.duty && !runtime.sleepJob) &&
+    return !this.waitingForBranch.has(runtime.member.id) && !this.isCompacting(session) && (!runtime.member.sleeping || !!runtime.duty && !runtime.sleepJob) &&
       (runtime.member.id !== MAINTAINER || this.maintainerAwake)
   }
 
@@ -1567,14 +1546,14 @@ export class Team {
     let armed = false
     for (const runtime of this.live()) {
       const { id, session } = runtime.member
-      if (id === MAINTAINER || runtime.member.sleeping || this.host.online?.(runtime.member) === false || this.host.state(runtime.member) !== 'idle' || runtime.waiting || this.isCompacting(session)
+      if (id === MAINTAINER || runtime.member.sleeping || this.waitingForBranch.has(id) || this.host.online?.(runtime.member) === false || this.host.state(runtime.member) !== 'idle' || runtime.waiting || this.isCompacting(session)
         || this.outbox.some(entry => entry.memberId === id && entry.wake)) continue
       if (runtime.idleCompactAt === undefined) {
         runtime.idleCompactAt = now + delay
         armed = true
       } else if (runtime.idleCompactAt !== null && now >= runtime.idleCompactAt) {
         this.log(`idle context compaction started for ${id}`)
-        void this.compact(runtime).then(() => { this.drainQueue(); this.advanceReview() })
+        void this.compact(runtime).then(() => this.drainQueue())
       }
     }
     if (armed) this.save()
@@ -1595,7 +1574,6 @@ export class Team {
       signal.throwIfAborted()
       await abortable(this.host.compact!(member, signal), signal)
       signal.throwIfAborted()
-      this.host.note(member, afterCompaction())
       if (this.current(run) && this.host.state(member) === 'idle') {
         runtime.idleCompactAt = null
         this.save()
@@ -1627,7 +1605,6 @@ export class Team {
       this.save()
     }
     runtime.error = null
-    if (this.generating) this.checkRecords()
   }
 
   /** A member's turn failed. */
@@ -1639,7 +1616,7 @@ export class Team {
   }
 
   private schedule(runtime: Runtime): void {
-    if (runtime.member.sleeping || runtime.timer) return
+    if (this.options.nudgeIdleMembers === false || runtime.member.sleeping || runtime.timer || this.waitingForBranch.has(runtime.member.id)) return
     const seconds = Math.min(this.options.nudgeSeconds * 2 ** runtime.emptyTurns, this.options.nudgeMaxSeconds)
     runtime.timer = setTimeout(() => {
       runtime.timer = undefined
@@ -1650,16 +1627,16 @@ export class Team {
 
   private async wake(runtime: Runtime): Promise<void> {
     const run = this.runId
-    const idle = () => this.current(run) && this.generating
+    const idle = () => this.options.nudgeIdleMembers !== false && this.current(run) && this.generating
       && !runtime.gone && !runtime.member.sleeping
       && this.host.state(runtime.member) === 'idle' && !runtime.timer
-    if (!idle()) return
+    if (!idle() || this.waitingForBranch.has(runtime.member.id)) return
     let ready = true
     try { if (this.host.ready) ready = await this.host.ready(runtime.member) }
     catch (error) { this.log(`Could not wake ${runtime.member.id}: ${String(error)}`); ready = false }
     const maintenance = this.compactions.get(runtime.member.session)
     if (maintenance) await maintenance
-    if (!idle()) return
+    if (!idle() || this.waitingForBranch.has(runtime.member.id)) return
     if (ready) {
       runtime.credited = false
       runtime.nudged = this.acceptedBranches() > 0 && !this.hasRepair(runtime.member.id)
@@ -1735,7 +1712,6 @@ export class Team {
     this.creationsInFlight.delete(slot)
     if (this.current(run)) {
       this.drainQueue()
-      this.advanceReview()
     }
   }
 
@@ -1764,7 +1740,7 @@ export class Team {
       const born = new Date().toISOString()
       this.adopt({ id, session, born, character: role, invitedBy: inviter?.member.id })
       this.growth.createdAuthors = (this.growth.createdAuthors ?? 0) + 1
-      this.outbox.push({ memberId: id, text: inviter ? peerOpening(id, inviter.member.id, task, role) : newcomerOpening(id), wake: true })
+      this.outbox.push({ memberId: id, text: inviter ? peerOpening(id, inviter.member.id, task, role) : newcomerOpening(id), wake: true, opening: true })
       const recruit = this.growth.recruit
       if (!inviter) this.growth.recruit = Math.max(0, (recruit ?? 0) - 1)
       // Persist the roster and first assignment together before any delivery or wake-up.
@@ -1794,21 +1770,46 @@ export class Team {
     this.creationsInFlight.clear()
   }
 
-  submitBranch(by: string, input: BranchSubmission & { title: string; branchId?: string }, signal: AbortSignal): string {
+  submitBranch(by: string, input: BranchSubmission & { title: string; branchId?: string }, signal: AbortSignal,
+    queued?: (job: TeamQueueEntry) => void): string {
+    return this.enqueueBranch(by, input, signal, false, queued)
+  }
+
+  /** Run a single owner-selected branch through formal review while authors remain paused. */
+  reviewBranchWhilePaused(id: string, draft?: { author: string; submission: BranchSubmission & { title: string } }): { accepted: boolean; result: string } {
+    if (this.running || this.starting || this.disposing || this.reviewingWhilePaused || !this.host.reviewBranch)
+      return { accepted: false, result: '需要暂停生成，并等当前支线验收结束。' }
+    if (!/^b[1-9]\d*$/.test(id)) return { accepted: false, result: '支线编号无效。' }
+    const old = this.branches.get(id)
+    const input = old && !draft ? { author: old.memberId, submission: { ...old.submission, title: old.title } } : !old ? draft : undefined
+    if (!input) return { accepted: false, result: '已有支线请按编号重验，新支线请附提交材料。' }
+    let job: TeamQueueEntry | undefined
+    const result = this.enqueueBranch(input.author, { ...input.submission, branchId: id }, this.abort.signal, true, queued => { job = queued })
+    if (job) this.startBranchReview(job, true)
+    return { accepted: !!job, result }
+  }
+
+  private enqueueBranch(by: string, input: BranchSubmission & { title: string; branchId?: string }, signal: AbortSignal,
+    whilePaused: boolean, queued?: (job: TeamQueueEntry) => void): string {
     const runtime = this.find(by)
-    if (!runtime || !this.generating || this.starting
+    if (!runtime || this.generating === whilePaused || this.starting
       || signal.aborted) return BRANCH_TEXT.unavailable
-    const id = input.branchId?.trim()
+    const block = input.blockId?.trim()
+    const id = input.branchId?.trim() || (block ? [...this.branches.values()].find(row =>
+      row.memberId === by && row.submission.blockId === block)?.id : undefined)
     const previous = id ? this.branches.get(id) : undefined
     const sample = this.branches.values().next().value
     const oldAuthor = previous && this.find(previous.memberId)
     const takeOverSample = !this.samplePassed() && previous && sample?.id === id &&
       (!oldAuthor || this.host.state(oldAuthor.member) === 'gone')
-    if (id && previous?.memberId !== by && !takeOverSample) return BRANCH_TEXT.notOwned
+    const requestedNumber = whilePaused && id && !previous ? Number(id.slice(1)) : undefined
+    const requested = requestedNumber !== undefined && Number.isSafeInteger(requestedNumber) &&
+      requestedNumber >= this.nextBranch && requestedNumber < Number.MAX_SAFE_INTEGER ? requestedNumber : undefined
+    if (id && previous?.memberId !== by && !takeOverSample && requested === undefined) return BRANCH_TEXT.notOwned
     if (!this.samplePassed() && sample && id !== sample.id) return BRANCH_TEXT.samplePending(sample.id)
-    if (id && this.queue.some(job => job.branchId === id)) return BRANCH_TEXT.pending(id)
-    if (this.playtests.awaitingReport(by)
-      || runtime.pending.some(item => item.head.startsWith(fromPeer('试玩', false)))) {
+    const oldJob = id ? this.queue.find(job => job.branchId === id) : undefined
+    if (oldJob && this.branchRuns.has(oldJob)) return '这版正在验收，请等结论后再重交。'
+    if (this.playtests.awaitingReport(by)) {
       return BRANCH_TEXT.playtestBeforeSubmit
     }
     const submission = cleanSubmission(input)
@@ -1821,8 +1822,11 @@ export class Team {
     }
     const evidence = this.host.validateBranchEvidence?.(by, submission)
     if (evidence) { undoTransfer?.(); return evidence }
+    const next = this.nextBranch
+    const number = requested ?? next
+    if (!previous) this.nextBranch = number + 1
     const branch: BranchRecord = {
-      id: previous?.id ?? `b${this.nextBranch++}`, memberId: by, title: flat(input.title), submission,
+      id: previous?.id ?? `b${number}`, memberId: by, title: flat(input.title), submission,
       invitedBy: runtime.member.invitedBy,
       attempts: previous?.attempts ?? 0, everPassed: previous?.everPassed, conclusion: previous?.conclusion, verdict: previous?.verdict,
       passedSubmission: previous?.passedSubmission ?? (previous?.conclusion === 'passed' ? previous.submission : undefined),
@@ -1834,22 +1838,88 @@ export class Team {
         row.state === '已送裁定' && !row.receipt ? { ...row, state: '结案', receipt: '作者已重交' } : row),
     }
     this.branches.set(branch.id, branch)
-    this.queue.push({ kind: 'branchReview', branchId: branch.id, failures: 0 })
+    const job: TeamQueueEntry = { kind: 'branchReview', branchId: branch.id, failures: 0 }
+    const position = oldJob ? this.queue.indexOf(oldJob) : this.queue.length
+    this.queue.splice(position, oldJob ? 1 : 0, job)
     try { this.save() } catch (error) {
-      this.queue.pop()
+      this.queue.splice(position, 1, ...oldJob ? [oldJob] : [])
       if (previous) this.branches.set(previous.id, previous)
-      else { this.branches.delete(branch.id); this.nextBranch-- }
+      else { this.branches.delete(branch.id); this.nextBranch = next }
       undoTransfer?.()
       throw error
     }
+    if (oldJob) {
+      const result = this.branchResults.get(oldJob)
+      if (result) {
+        this.branchResults.set(job, result)
+        this.branchResults.delete(oldJob)
+      }
+    }
     this.writeBranches()
-    if (!previous && this.acceptedBranches()) { this.markProduct(by); this.save() }
+    if (!whilePaused && !previous && this.acceptedBranches()) { this.markProduct(by); this.save() }
     this.closeDiscussion(branch.id)
     this.detachedDisputes.get(branch.id)?.abort()
+    queued?.(job)
     this.drainQueue()
     const involved = submission.involves.split(/[、，,；;\n]+/u).filter(value => value.trim())
     const oversized = involved.length > 8 || [...submission.involves].length > 120
     return BRANCH_TEXT.submitted(branch.id, !previous) + (oversized ? '\n「涉及」范围较大。请核对这是否是一个冲突、最多两三位主要人物；主线整段请拆成几条。' : '')
+  }
+
+  async submitBranchAndWait(by: string, input: Parameters<Team['submitBranch']>[1], signal: AbortSignal): Promise<string> {
+    let queued: TeamQueueEntry | undefined
+    const response = this.submitBranch(by, input, signal, job => { queued = job })
+    return queued ? response + '\n\n' + await this.waitForBranch(by, queued, signal) : response
+  }
+
+  branchResultFor(by: string, id: string, signal: AbortSignal): string | Promise<string> {
+    if (!this.find(by)) return '支线验收不可用。'
+    const branch = this.branches.get(id.trim())
+    if (!branch) return '没有这条支线。'
+    const job = this.queue.find(row => row.branchId === branch.id)
+    if (job && branch.memberId === by) return this.waitForBranch(by, job, signal)
+    if (job) return '支线正在等待验收。'
+    return this.branchConclusion(branch)
+  }
+
+  private async waitForBranch(by: string, job: TeamQueueEntry, signal: AbortSignal): Promise<string> {
+    let result = this.branchResults.get(job)
+    if (!result) {
+      result = Promise.withResolvers<string>()
+      this.branchResults.set(job, result)
+    }
+    this.waitingForBranch.set(by, (this.waitingForBranch.get(by) ?? 0) + 1)
+    const waiting = this.readerWaitSignal(signal)
+    try {
+      const queued = this.outbox.filter(row => row.memberId === by && !row.opening && !row.pull)
+      for (const row of queued) row.pull = true
+      try { if (queued.length) this.save() }
+      catch (error) { for (const row of queued) delete row.pull; throw error }
+      return await abortable(result.promise, waiting)
+    }
+    catch (error) {
+      if (!waiting.aborted) throw error
+      const reason = error instanceof RunnerFailure ? error.message + '\n恢复后会重试。' : ''
+      return reason + `支线 ${job.branchId} 的等待已中断。恢复后用 team_branch_result 按编号查看或接着等。`
+    }
+    finally {
+      const remaining = (this.waitingForBranch.get(by) ?? 1) - 1
+      if (remaining) this.waitingForBranch.set(by, remaining)
+      else this.waitingForBranch.delete(by)
+      const runtime = this.find(by)
+      if (runtime && this.running && this.host.state(runtime.member) === 'idle') this.schedule(runtime)
+    }
+  }
+
+  private branchConclusion(branch: BranchRecord): string {
+    if (branch.reviewError) return branchContentErrorNotice(branch.id, branch.reviewError)
+    const notes = branchResult(branch.id, branch.attempts, branch.verdict, branch.pendingIssues)
+    if (branch.reviewFailure) return notes + '\n' + branch.reviewFailure
+    const related = [...branch.verdict?.issues ?? [], ...branch.pendingIssues ?? []].flatMap(issue =>
+      [...this.branches.values()].filter(other => other.id !== branch.id && issue.blockId &&
+        other.submission.blockId === issue.blockId).map(other => other.id + ' · ' + issue.text))
+    return notes + (related.length ? '\n\n其他支线的问题\n' + [...new Set(related)].join('\n') : '') +
+      (this.discussions.has(branch.id) && branch.conclusion === 'failed' ? `\n可用 team_tell 和 r-${branch.id} 讨论。` : '')
   }
 
   private drainQueue(now = Date.now()): void {
@@ -1900,24 +1970,35 @@ export class Team {
     }
   }
 
-  private startBranchReview(job: TeamQueueEntry): void {
+  private startBranchReview(job: TeamQueueEntry, whilePaused = false): void {
     const abort = new AbortController()
     const run = this.runId
-    const done = this.runBranchReview(job, abort.signal).catch(error => {
+    const current = () => this.current(run) && !abort.signal.aborted && this.running !== whilePaused
+    const done = (async () => {
+      await this.runBranchReview(job, abort.signal, current, whilePaused)
+      const retryAt = this.branchRetryAt.get(job)
+      if (whilePaused && retryAt !== undefined && current()) {
+        await delay(Math.max(0, retryAt - Date.now()), undefined, { signal: abort.signal })
+        this.branchRetryAt.delete(job)
+        await this.runBranchReview(job, abort.signal, current, true)
+      }
+    })().catch(error => {
       if (this.current(run) && !abort.signal.aborted) {
         this.log(`branch review ${job.branchId} could not be recorded: ${String(error)}`)
-        try { this.stop('支线验收记录写入失败，已暂停。') }
-        catch (stopError) { this.log(`could not persist the team pause: ${String(stopError)}`) }
+        if (!whilePaused) {
+          try { this.stop('支线验收记录写入失败，已暂停。') }
+          catch (stopError) { this.log(`could not persist the team pause: ${String(stopError)}`) }
+        }
       }
     }).finally(() => {
+      if (whilePaused) this.branchRetryAt.delete(job)
       this.branchRuns.delete(job)
       this.drainQueue()
-      this.advanceReview()
     })
     this.branchRuns.set(job, { abort, done })
   }
 
-  private async runBranchReview(job: TeamQueueEntry, signal: AbortSignal): Promise<void> {
+  private async runBranchReview(job: TeamQueueEntry, signal: AbortSignal, current: () => boolean, whilePaused: boolean): Promise<void> {
     const branch = this.branches.get(job.branchId)!
     const attempt = branch.attempts + 1
     const workspaceDir = join(this.options.dir, 'branch-reviews')
@@ -1949,6 +2030,7 @@ export class Team {
         await prepareBranchReview(dir, this.options.workDir, this.options.dir, attemptSignal)
         writeFileSync(stamp, version)
         attemptSignal.throwIfAborted()
+        const prompt = branch.history?.length ? branchRecheck(branch.submission, branch.history) : branchReviewerPrompt(branch.submission)
         await this.host.reviewBranch({
           dir, workspaceDir, sessionTitle: `${branch.id} · 第 ${attempt} 次试玩`,
           startId: branch.submission.startId, proofId: branch.submission.proofId, blockId: branch.submission.blockId,
@@ -1956,11 +2038,9 @@ export class Team {
           notes: { file: join(notesDir, `${branch.id}-${attempt}.md`),
             ...(attempt > 1 && { previous: join(notesDir, `${branch.id}-*.md`) }) },
           requiresRich: !this.samplePassed() || /标准|长支线/.test(branch.submission.length ?? ''),
-          prompt: branch.history?.length
-            ? branchRecheck(branch.submission, branch.history)
-            : branchReviewerPrompt(branch.submission),
+          prompt: whilePaused ? prompt + '\n\n生成组已暂停。请按冻结快照独立完成本次正式验收，把需作者确认的问题写进结论。' : prompt,
           model: this.options.branchReviewer, signal: attemptSignal,
-          tell: (to, text) => this.discussions.get(branch.id) === activeDiscussion
+          tell: (to, text) => whilePaused ? '生成组已暂停，请把需要确认的问题写进结论。' : this.discussions.get(branch.id) === activeDiscussion
             ? this.tell(`r-${branch.id}`, to, text) : '本轮审读已结束。',
           contact: contact => {
             this.closeDiscussion(branch.id)
@@ -1983,7 +2063,9 @@ export class Team {
           this.log(`branch review ${branch.id}: ${error.message}`)
           break
         }
-        job.environmentFailure = delayed || error instanceof BranchReviewUnavailable || attemptSignal.aborted
+        job.environmentFailure = delayed || error instanceof BranchReviewUnavailable || error instanceof RunnerFailure || attemptSignal.aborted
+        job.lastError = (job.environmentFailure ? '基础设施或快照未就绪：' : '') +
+          (attemptSignal.aborted ? '验收超时。' : '') + (error instanceof Error ? error.message : String(error))
         if (delayed) {
           job.failures++
           this.save()
@@ -2002,9 +2084,9 @@ export class Team {
         deadline.close()
       }
     }
-    if (signal.aborted || !this.running) return
+    if (!current()) return
     if (!verdict && existsSync(dir)) await archiveIncompleteReview(dir, this.options.cleanupReviewWorkspaces !== false)
-    if (signal.aborted || !this.running) return
+    if (!current()) return
     const counted = verdict && !verdict.routesFailed ? verdict : undefined
     const history = [...branch.history ?? [], ...(counted ? [{ attempt, verdict: counted, responses: branch.submission.responses }] : [])]
     const sinceRuling = history.findLastIndex(row => row.verdict.ruling)
@@ -2050,14 +2132,15 @@ export class Team {
       row.contentId === issue.contentId && row.sceneId === issue.sceneId && row.text === issue.text))
       .map(issue => ({ ...issue, pendingId: `${branch.id}:${issue.id}` }))
     pendingIssues.push(...added)
-    const approvedReplay = verdict?.pass ? await this.captureApprovedReplay(branch, join(dir, 'world'), signal) : branch.approvedReplay
-    if (signal.aborted || !this.running) return
+    const approvedReplay = verdict?.pass ? this.approvedReplayAt(dir) : branch.approvedReplay
+    if (!current()) return
     const result: BranchRecord = {
       ...branch, attempts: counted ? attempt : branch.attempts, verdict, history, conclusion: verdict ? (verdict.pass ? 'passed' : 'failed') : 'unavailable',
+      reviewFailure: !verdict && !contentError ? job.lastError : undefined,
       ...(pendingIssues.length && { pendingIssues }),
       ...(verdict?.pass || branch.conclusion === 'passed' ? { everPassed: true } : {}),
       ...(verdict?.pass && { passedSubmission: branch.submission, approvedReplay, replayCheck: undefined }),
-      ...(!verdict?.pass && !verdict?.ruling && activeDiscussion && verdict?.issues?.length && {
+      ...(!whilePaused && !verdict?.pass && !verdict?.ruling && activeDiscussion && verdict?.issues?.length && {
         discussionItems: [...branch.discussionItems ?? [], ...verdict.issues.map(issue => ({
           id: issue.id, attempt, state: '待作者' as const,
         }))],
@@ -2068,41 +2151,26 @@ export class Team {
     if (verdict?.routesFailed && existsSync(dir)) await archiveIncompleteReview(dir, this.options.cleanupReviewWorkspaces !== false)
     const position = this.queue.indexOf(job)
     this.queue.splice(position, 1)
-    const first = this.outbox.length
-    const discussionNotice = verdict && !verdict.pass && !verdict.ruling && this.discussions.has(branch.id)
-      ? `\n可用 team_tell 给 r-${branch.id} 发“异议 编号 理由”，或发“接受 编号”。` : ''
-    const contentNotice = contentError && branchContentErrorNotice(branch.id, contentError.message)
-    if (verdict || contentNotice || !job.environmentFailure) {
-      this.outbox.push({ memberId: branch.memberId, branchId: branch.id,
-        text: contentNotice || branchResult(branch.id, attempt, verdict, pendingIssues) + discussionNotice, wake: true,
-        ...(added.length && { pendingIds: added.map(issue => issue.pendingId) }) })
-    }
-    this.queuePendingNotices(branch, added)
-    if (!verdict && (this.options.maintainer || this.find(MAINTAINER))) {
-      this.outbox.push({ memberId: MAINTAINER, branchId: branch.id, wake: true,
-        text: contentNotice || `${SYSTEM_TAG}支线 ${branch.id} 验收未完成，已达重试上限。请查看验收记录。` })
-    }
-    if (verdict?.ruling === 'hard' && (this.options.maintainer || this.find(MAINTAINER))) {
-      this.outbox.push({ memberId: MAINTAINER, text: `${SYSTEM_TAG}支线 ${branch.id} 裁定有硬伤，请核对是不是引擎问题。\n${verdict.notes}`, wake: true })
-    }
+    if (contentError) result.reviewError = contentError.message
     const precedents = this.precedentOutbox.length
     if (verdict?.ruling) this.stagePrecedent(`P-${branch.id}-${attempt}`, `支线 ${branch.id} 第 ${attempt} 次累计裁定`, verdict)
     try { this.save() } catch (error) {
       this.precedentOutbox.length = precedents
-      this.outbox.splice(first)
       this.queue.splice(position, 0, job)
       this.branches.set(branch.id, branch)
       throw error
     }
     this.writeBranches()
-    this.markUncoveredBranches()
+    this.branchResults.get(job)?.resolve(this.branchConclusion(result))
+    this.branchResults.delete(job)
+    if (!whilePaused) this.markUncoveredBranches()
     this.flushPrecedents()
     if (verdict?.pass) this.acceptedProduct(branch)
     const discussion = this.discussions.get(branch.id)
     let retirement: Promise<void> | undefined
     if (discussion && verdict) {
       discussion.initial = false
-      if (verdict.pass || verdict.ruling || this.discussionSettled(result)) retirement = this.closeDiscussion(branch.id, discussion)
+      if (whilePaused || verdict.pass || verdict.ruling || this.discussionSettled(result)) retirement = this.closeDiscussion(branch.id, discussion)
       else {
         discussion.timer = setTimeout(() => this.expireDiscussion(discussion), Math.max(1000, this.options.branchReviewMinutes * 60_000))
         discussion.timer.unref()
@@ -2110,29 +2178,8 @@ export class Team {
     } else {
       retirement = Promise.resolve(discussion && this.closeDiscussion(branch.id, discussion)).then(() => this.cleanupBranchAttempt(dir))
     }
-    this.considerReview()
     void this.flushOutbox()
     await retirement
-  }
-
-  private queuePendingNotices(branch: BranchRecord, added: NonNullable<BranchRecord['pendingIssues']>): void {
-    if (!added.length) return
-    const graph = withCurrentOutlines(this.options.workDir, this.outlineGraph)
-    const sources = new Set(added.flatMap(row => row.blockId ? [row.blockId] : branch.submission.blockId ? [branch.submission.blockId] : []))
-    const related = new Set(sources)
-    for (const block of graph.blocks) for (const link of block.relations) {
-      if (sources.has(block.id)) related.add(link.to)
-      if (sources.has(link.to)) related.add(block.id)
-    }
-    for (const row of graph.dependencies) {
-      if (row.readers.some(id => sources.has(id))) for (const id of row.writers) related.add(id)
-      if (row.writers.some(id => sources.has(id))) for (const id of row.readers) related.add(id)
-    }
-    const owners = new Set(graph.blocks.filter(block => related.has(block.id)).map(block => block.owner))
-    owners.delete(branch.memberId)
-    for (const memberId of owners) this.outbox.push({ memberId, wake: true, branchId: branch.id,
-      pendingIds: added.flatMap(issue => issue.pendingId ? [issue.pendingId] : []),
-      text: `${SYSTEM_TAG}支线 ${branch.id} 有相关的岔路待修问题。\n${added.map(row => `${row.id} ${row.contentId ?? ''} ${row.text}`).join('\n')}` })
   }
 
   private closeDiscussion(id: string, expected?: Discussion): Promise<void> | undefined {
@@ -2173,11 +2220,8 @@ export class Team {
     if (this.discussions.get(row.branchId) !== row) return
     const branch = this.branches.get(row.branchId)
     if (branch?.attempts === row.attempt) {
-      const pending = branch.discussionItems?.some(item => item.attempt === row.attempt && item.state === '待回应')
       this.branches.set(branch.id, { ...branch, discussionItems: branch.discussionItems?.map(item =>
         item.attempt === row.attempt && item.state === '待作者' ? { ...item, state: '结案', receipt: '讨论到期，保留原结论' } : item) })
-      this.outbox.push({ memberId: branch.memberId, branchId: branch.id, wake: true,
-        text: `${SYSTEM_TAG}${branch.id} 讨论到期。${pending ? '未处理的异议将逐条送裁定。' : '按现有结论结案。'}` })
       this.save()
     }
     this.closeDiscussion(row.branchId, row)
@@ -2226,7 +2270,7 @@ export class Team {
     for (const branch of this.branches.values()) {
       if (this.discussions.has(branch.id) || this.queue.some(job => job.branchId === branch.id)) continue
       const item = branch.discussionItems?.find(row => row.attempt === branch.attempts && row.objection &&
-        (row.state === '待回应' || row.state === '已送裁定' && !row.receipt))
+        row.state === '已送裁定' && !row.receipt)
       const issue = item && branch.verdict?.issues?.find(row => row.id === item.id)
       if (!item || !issue) continue
       const controller = new AbortController()
@@ -2234,8 +2278,6 @@ export class Team {
       const signal = AbortSignal.any([controller.signal, this.runAbort.signal])
       this.branches.set(branch.id, { ...branch, discussionItems: branch.discussionItems?.map(row =>
         row === item ? { ...row, state: '已送裁定' } : row) })
-      this.outbox.push({ memberId: branch.memberId, branchId: branch.id, wake: true,
-        text: `${SYSTEM_TAG}${branch.id} 的审读会话已结束。异议 ${item.id} 已转单条裁定。` })
       this.save()
       const dir = join(this.options.dir, 'branch-reviews', branch.id, String(branch.attempts))
       void this.judgeDiscussion(branch, issue, item.objection!, dir, signal).then(async result => {
@@ -2245,7 +2287,7 @@ export class Team {
             JSON.stringify(verdict.issues?.find(row => row.id === issue.id)) !== JSON.stringify(issue)) return
         const issues = verdict.issues?.filter(row => !result.resolved || row.id !== issue.id) ?? []
         const pass = !issues.some(isRequired)
-        const approvedReplay = pass ? await this.captureApprovedReplay(current, join(dir, 'world'), signal) : current.approvedReplay
+        const approvedReplay = pass ? this.approvedReplayAt(dir) : current.approvedReplay
         if (signal.aborted || this.branches.get(branch.id) !== current) return
         const updated = { ...verdict, pass, issues }
         this.branches.set(branch.id, { ...current, verdict: updated, conclusion: pass ? 'passed' : 'failed',
@@ -2255,15 +2297,12 @@ export class Team {
             { ...row, state: '已送裁定', receipt: result.text } : row),
           discussion: [...current.discussion ?? [], { attempt: branch.attempts, by: '裁定', text: `${item.id} ${result.text}` }],
         })
-        this.outbox.push({ memberId: branch.memberId, branchId: branch.id, wake: true,
-          text: `${item.id} 裁定 · ${result.text}\n${branchResult(branch.id, branch.attempts, updated, current.pendingIssues)}` })
         if (result.precedent) this.precedentOutbox.push(result.precedent)
         this.save()
         this.flushPrecedents()
         this.writeBranches()
         if (pass) this.markUncoveredBranches()
         if (pass) this.acceptedProduct(current)
-        this.considerReview()
       }).catch(error => {
         if (!signal.aborted) this.log(`recover discussion ${branch.id}: ${String(error)}`)
       }).finally(async () => {
@@ -2331,7 +2370,7 @@ export class Team {
       ...issue, pendingId: issue.pendingId ?? `${id}:${issue.id}`,
     }))].map(issue => [issue.pendingId, issue])).values()]
     const verdict = { ...current.verdict, pass: !merged.some(isRequired), issues: merged }
-    const approvedReplay = verdict.pass ? await this.captureApprovedReplay(current, join(row.dir, 'world'), signal) : current.approvedReplay
+    const approvedReplay = verdict.pass ? this.approvedReplayAt(row.dir) : current.approvedReplay
     if (signal.aborted || this.branches.get(id) !== current) return '提交已换版。'
     const next: BranchRecord = { ...current, verdict, pendingIssues: pending, conclusion: verdict.pass ? 'passed' : 'failed',
       ...(verdict.pass && { everPassed: true, passedSubmission: current.submission, approvedReplay, replayCheck: undefined }),
@@ -2343,17 +2382,11 @@ export class Team {
       })),
     }
     this.branches.set(id, next)
-    const first = this.outbox.length
-    const added = pending.filter(issue => !branch.pendingIssues?.some(prior => prior.pendingId === issue.pendingId))
-    this.outbox.push({ memberId: branch.memberId, branchId: id, wake: true,
-      text: `${events.join('\n')}\n${branchResult(id, row.attempt, verdict, pending)}`,
-      pendingIds: added.flatMap(issue => issue.pendingId ? [issue.pendingId] : []) })
-    this.queuePendingNotices(branch, added)
     const previousPrecedents = this.precedentOutbox.length
     this.precedentOutbox.push(...precedents)
     try { this.save() } catch (error) {
       this.precedentOutbox.length = previousPrecedents
-      this.outbox.length = first; this.branches.set(id, current); throw error
+      this.branches.set(id, current); throw error
     }
     this.flushPrecedents()
     this.writeBranches()
@@ -2361,7 +2394,6 @@ export class Team {
     if (verdict.pass) this.acceptedProduct(current)
     if (verdict.pass || this.discussionSettled(next)) this.closeDiscussion(id, row)
     this.drainQueue()
-    this.considerReview()
     return events.join('\n')
   }
 
@@ -2453,13 +2485,17 @@ export class Team {
     const outcomes: string[] = []
     const message = `${fromPeer(by, all)}\n${body}`
     if (toMaintainer) {
-      this.outbox.push({ memberId: MAINTAINER, text: message, wake: true })
+      this.queuePeerDelivery({ memberId: MAINTAINER, text: message, wake: true })
       try { this.save() } catch (error) { this.outbox.pop(); throw error }
       this.drainQueue()
       outcomes.push('维护者（已登记，投递失败会重试）')
     }
     for (const runtime of targets) {
       if (runtime.member.id === MAINTAINER) continue
+      if (this.holdDelivery(runtime.member.id, message)) {
+        outcomes.push(`${runtime.member.id}（等验收结束后随工具返回）`)
+        continue
+      }
       if (!this.running) { this.host.note(runtime.member, message); outcomes.push(`${runtime.member.id}（队伍停着，它下次被叫起时会看到）`); continue }
       if (runtime.member.sleeping) {
         this.outbox.push({ memberId: runtime.member.id, text: message, wake: true })
@@ -2557,6 +2593,26 @@ export class Team {
     return this.playtests.dispatch(runtime.member.id, focus, players, startId)
   }
 
+  async playtestAndWait(by: string, focus: string | undefined, players: number | undefined, startId: string | undefined, signal: AbortSignal): Promise<string> {
+    if (!this.running) return TOOL_TEXT.playtestStopped
+    const runtime = this.find(by)
+    if (!runtime || !this.host.playtest) return BRANCH_TEXT.unavailable
+    const waiting = AbortSignal.any([signal, this.runAbort.signal])
+    if (waiting.aborted) return '这次等待已中断。' + longTaskHint('playtest')
+    const session = runtime.member.session
+    const active = this.taskResults.active(session, 'playtest')
+    if (active) return this.taskResults.wait('playtest', active, this.readerWaitSignal(signal))
+    const result = Promise.withResolvers<string>()
+    let taskId: string | undefined
+    const started = this.playtests.dispatch(runtime.member.id, focus, players, startId, report => {
+      if (this.disposing && report === '试玩已中断。') result.reject(this.runAbort.signal.reason)
+      else result.resolve(report)
+    },
+      sequence => taskId = this.taskResults.begin(session, 'playtest', sequence))
+    if (!started.startsWith('已派出 ')) return started
+    return this.taskResults.wait('playtest', this.taskResults.track(session, 'playtest', taskId!, result.promise), this.readerWaitSignal(signal))
+  }
+
   // ---- for the panel ----
 
   status(): TeamStatus {
@@ -2575,12 +2631,13 @@ export class Team {
     })
     return {
       running: this.running, reason: this.reason,
+      nudgeIdleMembers: this.options.nudgeIdleMembers !== false,
       startedAt: this.runStartedAt === null ? null : new Date(this.runStartedAt).toISOString(), maxHours: this.options.maxHours, stallMinutes: this.options.stallMinutes,
       checks: this.checks?.summary ?? null, checking: this.checks?.running ?? false, checkError: this.checks?.error ?? null,
       countedRules: this.countedRules, maxRules: this.options.maxRules,
       playerCalls: this.playerCalls, workDir: this.options.workDir, members, messages: this.messages.slice(-60), log: this.logLines.slice(-80),
       playtestsInProgress: this.playtests.inProgress, playtestPlayers: this.playtests.players,
-      reviewActive: this.review.active, round: this.review.round, reviewBranchesLeft: this.reviewBranchesLeft(),
+      reviewActive: this.review.active, round: this.review.round,
       lastReview: structuredClone(this.review.last), maxAwake: this.reviewCapacity(), awake: this.awakeCount(),
       reviewProgress: this.running && this.reviewProgress ? { ...this.reviewProgress } : null,
       reviewAborting: this.review.cancelRequested === true,

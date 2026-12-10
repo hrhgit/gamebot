@@ -1,0 +1,40 @@
+{
+  "seed": 1,
+  "actions": [
+    {
+      "choice": "go:loc:liudu_shallow"
+    },
+    {
+      "choice": "open:loc:liudu_shallow"
+    },
+    {
+      "choice": "sound_the_ford"
+    },
+    {
+      "choice": "wade",
+      "actualOutcome": "partial"
+    },
+    {
+      "choice": "go:loc:road_north"
+    },
+    {
+      "choice": "go:loc:caravan_camp"
+    },
+    {
+      "choice": "go:loc:stone_bridge"
+    },
+    {
+      "choice": "go:loc:silver_gate"
+    },
+    {
+      "choice": "go:loc:herb_market"
+    },
+    {
+      "choice": "go:loc:pawnshop"
+    }
+  ],
+  "author": "a7",
+  "name": "药市后巷的当铺",
+  "why": "从药市背后进巷子就是当铺：高柜台、铁栅栏、墙上押赎卖；柜台边站着一个抱着刨子的女人。",
+  "expect": "玩家站在当铺门前，帘子后面是高柜台；崔嫂抱着用布包好的刨子站着，朝奉在拨算盘。"
+}

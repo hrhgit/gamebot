@@ -1,5 +1,5 @@
 /*
- * 显示成员分工、支线试玩、审查进度和队伍配置。
+ * 显示成员分工、支线试玩、审查进度和模型渠道配置。
  */
 import { useCallback, useEffect, useId, useRef, useState, type CSSProperties } from 'react'
 import type { ModelRoute, ModelView, PoolModel } from '../../team/pool.ts'
@@ -45,7 +45,7 @@ const styles: Record<string, CSSProperties> = {
 
 const STATE: Record<MemberView['state'], string> = { working: '正在工作', idle: '停着', gone: '不在运行' }
 const clock = (at: string | null): string => { if (!at) return ''; const date = new Date(at); return Number.isNaN(date.getTime()) ? '' : date.toTimeString().slice(0, 5) }
-const MODEL_STATE: Record<ModelView['status'], string> = { available: '可用', disabled: '已停用', missing: '查不到', resting: '休息中', blocked: '被拒绝' }
+const MODEL_STATE: Record<ModelView['status'], string> = { available: '可用', disabled: '已停用', missing: '查不到', resting: '休息中', blocked: '被拒绝', recovering: '暂时隔离' }
 const EMPTY_MODEL = { provider: '', model: '', effort: '' }
 const ROLE_LABEL: Record<RoleModelKey, string> = {
   reviewPlayer: '审查试玩者', reviewOrganizer: '试玩整理', maintainer: '维护者', branchReviewer: '支线试玩者',
@@ -188,7 +188,7 @@ function ModelPoolPanel({ models, teamDir, save }: { models: ModelView[]; teamDi
       <h2 style={{ ...styles.section, margin: 0 }}>成员模型池</h2>
       <button style={styles.small} disabled={saving || editing !== undefined} onClick={() => setEditing('new')}>添加模型</button>
     </div>
-    <p style={{ ...styles.dim, fontSize: 12, margin: '4px 0 8px' }}>成员优先使用排在最前的可用模型。</p>
+    <p style={{ ...styles.dim, fontSize: 12, margin: '4px 0 8px' }}>成员保留当前可用的模型。新成员优先分到成员较少的渠道。</p>
     {models.length === 0 && <div style={styles.dim}>当前没有模型。</div>}
     {models.map((entry, index) => {
       const id = JSON.stringify([entry.provider, entry.model])
@@ -196,7 +196,7 @@ function ModelPoolPanel({ models, teamDir, save }: { models: ModelView[]; teamDi
       return <div key={id} style={styles.message}>
         <div style={settingsRow}>
           <span style={{ ...routeText, color: text }}>{modelText(entry)}</span>
-          <span style={styles.dim}>{MODEL_STATE[entry.status]}{entry.restUntil ? ` · 休息到 ${new Date(entry.restUntil).toLocaleString('zh-CN')}` : ''}</span>
+          <span style={styles.dim}>{MODEL_STATE[entry.status]}{entry.restUntil ? ` · ${entry.status === 'recovering' ? '复测时间' : '休息到'} ${new Date(entry.restUntil).toLocaleString('zh-CN')}` : ''}</span>
           <button style={styles.small} disabled={disabled || index === 0} aria-label={`上移 ${entry.model}`} onClick={() => void update([...rows.slice(0, index - 1), rows[index]!, rows[index - 1]!, ...rows.slice(index + 1)])}>上移</button>
           <button style={styles.small} disabled={disabled} aria-label={`编辑 ${entry.model}`} onClick={() => setEditing(id)}>编辑</button>
           <button style={styles.small} disabled={disabled} onClick={() => void update(rows.map((row, i) => i === index ? { ...row, enabled: row.enabled === false } : row))}>{entry.enabled === false ? '启用' : '停用'}</button>
@@ -298,11 +298,10 @@ export function TeamPanel() {
     <section aria-label="审查轮" style={{ ...styles.card, marginTop: 16 }}>
       <div style={styles.head}>
         <h2 style={{ ...styles.section, margin: 0 }}>{state.reviewActive ? '后台试玩中' : '整体试玩'}{state.round > 0 && ` · 第 ${state.round} 轮`}</h2>
-        <button style={styles.small} disabled={busy || !state.running || state.reviewActive} onClick={() => void act('review')}>现在试玩</button>
         {canAbort && <button style={styles.small} disabled={busy || !state.running || state.reviewAborting} onClick={() => void act('review/abort')}>{state.reviewAborting ? '正在中止' : '中止这一轮试玩'}</button>}
       </div>
       {!state.reviewActive && <div style={styles.dim}>
-        {state.reviewBranchesLeft === null ? '可手动发起下一轮审查' : `离下一轮自动审查还差 ${state.reviewBranchesLeft} 条支线通过验收`}
+        成员可用 team_review 发起
       </div>}
       {state.reviewActive && progress && <div style={styles.dim} aria-live="polite">
         {({ snapshot: '复制世界', playing: '试玩', organizing: '整理反馈', finished: '已完成' })[progress.phase]} · 试玩 {progress.playersRunning} 个在跑、{progress.playersFinished} 个结束 · 待派分支 {progress.branchesPending} · 问题 {progress.issues}
@@ -317,7 +316,6 @@ export function TeamPanel() {
 
     <div style={{ ...styles.head, marginTop: 16 }}>
       <h2 style={{ ...styles.section, margin: 0 }}>基础检查</h2>
-      <button style={styles.small} disabled={busy || state.checking} onClick={() => void act('check')}>{state.checking ? '正在检查…' : '跑一次检查'}</button>
     </div>
     <div style={styles.dim}>
       {state.checks ? <>

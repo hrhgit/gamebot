@@ -1,0 +1,57 @@
+{
+  "name": "喂完过河：它跟到官道北段",
+  "why": "回声型 · 证的是「递到嘴边喂过」之后那一屏在不在，不到收场：喂完过河走到官道北段，它自己跟上来并在路边站住（places[char:dog] = loc:road_north）。到林口停下由 checks 第九段验，不占这条。",
+  "author": "a14",
+  "seed": 1,
+  "actions": [
+    {
+      "choice": "go:loc:liudu_inn"
+    },
+    {
+      "choice": "open:char:marta"
+    },
+    {
+      "choice": "buy_bread"
+    },
+    {
+      "choice": "back"
+    },
+    {
+      "choice": "go:loc:liudu_ferry"
+    },
+    {
+      "choice": "open:char:dog"
+    },
+    {
+      "choice": "feed_close"
+    },
+    {
+      "choice": "stay"
+    },
+    {
+      "choice": "back"
+    },
+    {
+      "choice": "go:loc:liudu_shallow"
+    },
+    {
+      "choice": "open:loc:liudu_shallow"
+    },
+    {
+      "choice": "sound_the_ford"
+    },
+    {
+      "choice": "back"
+    },
+    {
+      "choice": "open:loc:liudu_shallow"
+    },
+    {
+      "choice": "wade"
+    },
+    {
+      "choice": "go:loc:road_north"
+    }
+  ],
+  "expect": "玩家在官道·柳渡北段，dog_fed 与 dog_follows 成立，刚读到「一条黄狗从坡下赶上来……在路边站住」。"
+}

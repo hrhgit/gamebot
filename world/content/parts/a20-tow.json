@@ -1,0 +1,756 @@
+{
+  "owner": "a20",
+  "names": [
+    {
+      "id": "char:tow_five",
+      "label": "拉纤的陶五"
+    },
+    {
+      "id": "item:tow_line",
+      "label": "纤道边盘着的绳"
+    },
+    {
+      "id": "item:tow_ring",
+      "label": "拉纤用的铁环"
+    }
+  ],
+  "entities": [
+    {
+      "id": "char:tow_five",
+      "name": "陶五",
+      "at": "loc:riverbank_path",
+      "menu": "menu:tow_five",
+      "block": "char:tow_five",
+      "openLabel": "跟那个拖绳的人搭话",
+      "shown_when": {
+        "and": [
+          {
+            "not": {
+              "or": [
+                {
+                  "fact": "tow_sent_home"
+                },
+                {
+                  "fact": "tow_line_taken_by_player"
+                },
+                {
+                  "fact": "tow_line_taken"
+                }
+              ]
+            }
+          },
+          {
+            "present": "char:tow_five",
+            "at": "loc:riverbank_path"
+          }
+        ]
+      }
+    },
+    {
+      "id": "item:tow_post",
+      "name": "纤道上那根旧木桩",
+      "at": "loc:riverbank_path",
+      "menu": "menu:tow_post",
+      "block": "branch:tow_line",
+      "openLabel": "看纤道上那根旧木桩",
+      "shown_when": {
+        "and": [
+          {
+            "or": [
+              {
+                "fact": "tow_sent_home"
+              },
+              {
+                "fact": "tow_line_taken_by_player"
+              },
+              {
+                "fact": "tow_line_taken"
+              }
+            ]
+          },
+          {
+            "present": "item:tow_post",
+            "at": "loc:riverbank_path"
+          }
+        ]
+      }
+    }
+  ],
+  "blocks": [
+    {
+      "id": "char:tow_five",
+      "kind": "character",
+      "owner": "a20",
+      "title": "陶五：拖着一根空绳的纤夫"
+    },
+    {
+      "id": "branch:tow_line",
+      "kind": "branch",
+      "owner": "a20",
+      "title": "纤道上那根空绳：拉、劝、拿走、还是没人来",
+      "closures": [
+        {
+          "id": "tow_pulled_with_him",
+          "fact": "tow_pulled_with_him"
+        },
+        {
+          "id": "tow_sent_home",
+          "fact": "tow_sent_home"
+        },
+        {
+          "id": "tow_line_taken_by_player",
+          "fact": "tow_line_taken_by_player"
+        },
+        {
+          "id": "tow_line_taken",
+          "fact": "tow_line_taken"
+        }
+      ]
+    }
+  ],
+  "menus": [
+    {
+      "id": "menu:tow_five",
+      "block": "char:tow_five",
+      "options": [
+        {
+          "id": "look_tow",
+          "label": "打量这个拉纤的人",
+          "shown_when": {
+            "not": {
+              "knows": "appearance:char:tow_five",
+              "kind": "thing"
+            }
+          },
+          "changes": [
+            {
+              "now": "tow_seen"
+            },
+            {
+              "learn": "appearance:char:tow_five",
+              "kind": "thing"
+            }
+          ],
+          "event": "player: look(on=char:tow_five)",
+          "text": "四十上下，雨里光着上身。肩上勒出一道白沟，从左肩斜到右肋，皮肤在那里被磨得发亮，摸不出汗毛。绳子在他手里盘成两圈，一头还搭在背上，另一头垂在地上，绳头拖出一条湿印。\n他走几步就把绳往肩上送一下，像后头真有条船。后头没有船，后头是这一段空河。"
+        },
+        {
+          "id": "ask_what",
+          "label": "问他拉的是什么",
+          "shown_when": {
+            "and": [
+              {
+                "fact": "tow_seen"
+              },
+              {
+                "not": {
+                  "knows": "tow_work",
+                  "kind": "thing"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "learn": "tow_work",
+              "kind": "thing"
+            }
+          ],
+          "event": "player: ask(on=char:tow_five)",
+          "text": "他没停步，肩膀又往上送了一下。「拉纤。」\n你回头看，后头没有船。\n「船在上头。」他说得很平常，「不往这儿开。我一天拉一趟，绳就还是我的。」\n你问他，船上没有，拉的什么。他想了想，「拉的是这一趟。今天拉了，明天这个位子还在。」"
+        },
+        {
+          "id": "ask_line",
+          "label": "问他这根绳是谁的",
+          "shown_when": {
+            "and": [
+              {
+                "knows": "tow_work",
+                "kind": "thing"
+              },
+              {
+                "not": {
+                  "knows": "tow_line_owner",
+                  "kind": "thing"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "learn": "tow_line_owner",
+              "kind": "thing"
+            }
+          ],
+          "event": "player: ask(on=char:tow_five)",
+          "text": "「船行的。」他把绳头拎起来给你看，绳股里编着一圈褪色的红，「上头编红的都是他们的。我这条编红的地方磨没了，只剩一点。」\n「借的。借一条，拉一天，拉到船开那天。」他把绳放回肩上，「他们的规矩：一天不拉，绳就收回去，给别人。」\n他没说船行是谁的，你也没问出来。"
+        },
+        {
+          "id": "ask_shallow",
+          "label": "问他这一段水哪儿最浅",
+          "shown_when": {
+            "and": [
+              {
+                "knows": "tow_line_owner",
+                "kind": "thing"
+              },
+              {
+                "not": {
+                  "knows": "tow_shallow",
+                  "kind": "thing"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "learn": "tow_shallow",
+              "kind": "thing"
+            }
+          ],
+          "event": "player: ask(on=char:tow_five)",
+          "text": "他往下游那头点了点。「往南走到头，河汊子那里，水只到小腿。」\n他补一句，说得慢：「下雨天别从那儿过。看着浅，底下是活的。」\n再往下他没说，把绳又往肩上送了送。"
+        },
+        {
+          "id": "pull_with_him",
+          "label": "上去替他拉一趟",
+          "check": {
+            "attribute": "strength",
+            "difficulty": 8
+          },
+          "shown_when": {
+            "and": [
+              {
+                "knows": "tow_line_owner",
+                "kind": "thing"
+              },
+              {
+                "not": {
+                  "fact": "tow_pulled_with_him"
+                }
+              },
+              {
+                "not": {
+                  "fact": "tow_sent_home"
+                }
+              },
+              {
+                "not": {
+                  "fact": "tow_line_taken_by_player"
+                }
+              },
+              {
+                "not": {
+                  "fact": "tow_line_taken"
+                }
+              },
+              {
+                "not": {
+                  "fact": "tow_pulled_half"
+                }
+              },
+              {
+                "not": {
+                  "fact": "tow_slipped"
+                }
+              }
+            ]
+          },
+          "outcomes": {
+            "success": {
+              "label": "你和他并肩把这一趟拽完",
+              "changes": [
+                {
+                  "now": "tow_pulled_with_him"
+                },
+                {
+                  "give": "item:tow_ring",
+                  "to": "player"
+                },
+                {
+                  "learn": "item:tow_ring",
+                  "kind": "name"
+                },
+                {
+                  "add": "trust",
+                  "of": "char:tow_five",
+                  "by": 2
+                }
+              ],
+              "menuAfter": "back",
+              "text": "你把绳搭上肩，他从后头把那圈绳勒紧。两个人一起往前压，绳子绷直，背上那条沟压得更深。\n走了不到百步，你听见自己喘。他也喘，可没松。\n到南头那一截，他停下，把绳从肩上解下来，坐在地上。过一会儿，他从腰间解下一只铁环，比你的手掌小一圈，环上有一道磨出来的缺口。\n「拉纤用的。」他说，「你留着。环上这个缺口，是绳磨的——磨到这份上，得拉过好几年。你回头看路上：绳子拖过去那一段，是不是比别处平，也比别处亮？一样的。环磨成这样，路上也磨成这样。」\n他又往回抬了抬下巴，指的是南头：「那截浅水，你自己去看过了。记住下雨天别过。」"
+            },
+            "partial": {
+              "label": "绳子勒得手生疼，只拉到半途",
+              "changes": [
+                {
+                  "now": "tow_pulled_half"
+                },
+                {
+                  "add": "trust",
+                  "of": "char:tow_five",
+                  "by": 1
+                },
+                {
+                  "move": "char:tow_five",
+                  "to": "loc:upstream_landing"
+                }
+              ],
+              "menuAfter": "back",
+              "text": "绳搭上肩，你往前压了两步，绳子就往肉里去了。你换了个地方搭，还是勒。\n他回头看你一眼，把步子放慢了。「行了。」他说，「这一段我拉。」\n他把绳从你肩上取下来，重新搭回自己的肩，走的时候比刚才慢了半拍。\n他没给你什么，也没再多说。他走的时候，绳头还是拖出一条湿印。"
+            },
+            "failure": {
+              "label": "你在湿泥上滑了一跤，绳松开了",
+              "changes": [
+                {
+                  "now": "tow_slipped"
+                },
+                {
+                  "add": "health",
+                  "of": "player",
+                  "by": -1
+                },
+                {
+                  "move": "char:tow_five",
+                  "to": "loc:upstream_landing"
+                }
+              ],
+              "menuAfter": "back",
+              "text": "你往前压，脚下一滑，整个人往河边侧过去，绳从手里松了。手肘先着地，泥水灌进袖子。\n他回头把绳捞起来，看也没看你。「湿泥上别踩那块。」他说，「那是草底子，底下是空的。」\n他把绳重新盘好，往肩上送了一下，接着往前走。你站在原地，手肘上一道擦痕。"
+            }
+          },
+          "block": "branch:tow_line"
+        },
+        {
+          "id": "send_him_home",
+          "label": "劝他把绳收回家，别拉了",
+          "shown_when": {
+            "and": [
+              {
+                "knows": "tow_line_owner",
+                "kind": "thing"
+              },
+              {
+                "not": {
+                  "fact": "tow_pulled_with_him"
+                }
+              },
+              {
+                "not": {
+                  "fact": "tow_sent_home"
+                }
+              },
+              {
+                "not": {
+                  "fact": "tow_line_taken_by_player"
+                }
+              },
+              {
+                "not": {
+                  "fact": "tow_line_taken"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "now": "tow_sent_home"
+            },
+            {
+              "add": "trust",
+              "of": "char:tow_five",
+              "by": 1
+            },
+            {
+              "move": "char:tow_five",
+              "to": "loc:upstream_landing"
+            }
+          ],
+          "menuAfter": "back",
+          "text": "他听完，站住了，第一次把绳从肩上解下来。\n「收回去？」他低头看那两圈绳，「收回去，明天就没这趟了。」\n他把绳盘好，盘得很齐，走到边上那根旧木桩跟前，一圈一圈绕上去，绕完把绳头塞进最里头那一圈。\n「他们来收，看见绳在这儿，就知道这个位子还在他们账上。」他站起来拍了拍手上的泥，「我不拉了。可位子不归别人。我保住的是这个名分，丢的是工钱。」\n他往东边走了，走得不快，到坡上回头看了一眼那根桩，没再看第二眼。",
+          "block": "branch:tow_line"
+        },
+        {
+          "id": "take_the_line",
+          "label": "把绳从他手上拿走",
+          "shown_when": {
+            "and": [
+              {
+                "knows": "tow_line_owner",
+                "kind": "thing"
+              },
+              {
+                "not": {
+                  "fact": "tow_sent_home"
+                }
+              },
+              {
+                "not": {
+                  "fact": "tow_line_taken_by_player"
+                }
+              },
+              {
+                "not": {
+                  "fact": "tow_line_taken"
+                }
+              },
+              {
+                "not": {
+                  "fact": "tow_pulled_with_him"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "now": "tow_line_taken_by_player"
+            },
+            {
+              "give": "item:tow_line",
+              "to": "player"
+            },
+            {
+              "learn": "item:tow_line",
+              "kind": "name"
+            },
+            {
+              "add": "trust",
+              "of": "char:tow_five",
+              "by": -2
+            },
+            {
+              "move": "char:tow_five",
+              "to": "loc:upstream_landing"
+            }
+          ],
+          "menuAfter": "close",
+          "text": "你伸手去接绳头。他没有攥紧。\n他把绳一圈一圈从肩上解下来，交到你手里，动作比平时慢。等你把绳盘进怀里，他才开口，声音很平：「那绳上编红的地方磨没了，你拎着它也认不出是谁的。」\n他把手在裤子上擦了一下，转身往上游走。走到坡那边，他没有回头。\n那一段纤道上，从此没有绳子拖着走了。",
+          "block": "branch:tow_line"
+        },
+        {
+          "id": "look_after_pull",
+          "label": "看他坐上地上以后的样子",
+          "shown_when": {
+            "and": [
+              {
+                "fact": "tow_pulled_with_him"
+              },
+              {
+                "not": {
+                  "knows": "tow_after_pull",
+                  "kind": "thing"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "learn": "tow_after_pull",
+              "kind": "thing"
+            }
+          ],
+          "text": "他坐在那儿，把绳在膝头上盘，一圈一圈的，盘得比刚才整齐。脚踝上沾着干了的泥浆，一道是绳磨的。\n「这一趟拉完了。」他说，「明天他们要是来查，问我今天拉没拉，我拉过。」\n他把盘好的绳搭回肩上，站起来。"
+        },
+        {
+          "id": "look_after_half",
+          "label": "看他坐下以后的样子",
+          "shown_when": {
+            "and": [
+              {
+                "fact": "tow_pulled_half"
+              },
+              {
+                "not": {
+                  "knows": "tow_after_half",
+                  "kind": "thing"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "learn": "tow_after_half",
+              "kind": "thing"
+            }
+          ],
+          "text": "他坐在绳圈上歇气，一只手在揉肩膀。\n「这一趟算两个人的。」他说，「你拉了一半，我拉了一半。明天我照旧来。」\n他把绳盘好，站起来，没再看你。"
+        },
+        {
+          "id": "look_after_slip",
+          "label": "看他怎么看你那一下",
+          "shown_when": {
+            "and": [
+              {
+                "fact": "tow_slipped"
+              },
+              {
+                "not": {
+                  "knows": "tow_after_slip",
+                  "kind": "thing"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "learn": "tow_after_slip",
+              "kind": "thing"
+            }
+          ],
+          "text": "他把绳重新盘好，绕在手上，才回头看你一眼。\n「湿泥上别踩那块。」他又说了一遍，声音没变，「不是每回都有人从后头拉得住。」\n他往上游走了，步子比刚才快一点。"
+        },
+        {
+          "id": "ask_ahead",
+          "label": "问他再往上游是什么",
+          "shown_when": {
+            "and": [
+              {
+                "compare": "trust",
+                "of": "char:tow_five",
+                "op": ">=",
+                "to": 2
+              },
+              {
+                "not": {
+                  "knows": "tow_ahead",
+                  "kind": "thing"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "learn": "tow_ahead",
+              "kind": "thing"
+            }
+          ],
+          "text": "他往上游看了很久才开口。\n「再往上，河窄，两边是石。绳子过不去。」他在肩上换了个位置，「船到那儿就得停，得有人从岸上拉过去。」\n你问他自己拉过没有。\n「拉过两回。」他说，「一回是别人替我，一回是我替别人。」\n他没说是谁。"
+        },
+        {
+          "id": "wait_here",
+          "label": "在纤道上站一会儿，听水",
+          "changes": [],
+          "text": "雨落在水上，声音是碎的。纤道这边比河面高一点，能看见水底下那些石头被冲得发白。\n绳子磨过的那一段路面，比别处平，也比别处亮——那是常年拖出来的。"
+        }
+      ]
+    },
+    {
+      "id": "menu:tow_post",
+      "block": "branch:tow_line",
+      "options": [
+        {
+          "id": "look_after_home",
+          "label": "看那根绕了绳的木桩",
+          "shown_when": {
+            "and": [
+              {
+                "fact": "tow_sent_home"
+              },
+              {
+                "not": {
+                  "knows": "tow_after_home",
+                  "kind": "thing"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "learn": "tow_after_home",
+              "kind": "thing"
+            }
+          ],
+          "text": "桩上那两圈绳还在。绳头塞在最里头那一圈，塞得很紧，得拽才能出来。\n桩底下的泥地上，脚印朝着东边，只有一个方向——没有回来的。"
+        },
+        {
+          "id": "look_after_take",
+          "label": "看那根空了的木桩",
+          "shown_when": {
+            "and": [
+              {
+                "or": [
+                  {
+                    "fact": "tow_line_taken_by_player"
+                  },
+                  {
+                    "fact": "tow_line_taken"
+                  }
+                ]
+              },
+              {
+                "not": {
+                  "knows": "tow_after_take",
+                  "kind": "thing"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "learn": "tow_after_take",
+              "kind": "thing"
+            }
+          ],
+          "text": "桩上只剩绳勒过的一圈浅印，压得木头有点发毛。桩脚的地上积着雨水，水面漂着几根断草。\n从这儿往上游看，纤道上没有人。"
+        },
+        {
+          "id": "not_coming_back",
+          "label": "顺着纤道往上游看",
+          "shown_when": {
+            "and": [
+              {
+                "fact": "tow_sent_home"
+              },
+              {
+                "not": {
+                  "knows": "tow_looked_upstream",
+                  "kind": "thing"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "learn": "tow_looked_upstream",
+              "kind": "thing"
+            }
+          ],
+          "text": "纤道贴着河往上，走出一段就拐进坡后头。路面还是湿的，中间那一条被绳磨亮的印子还在。\n再往前，没有脚印回来。"
+        },
+        {
+          "id": "not_coming_back_after_take",
+          "label": "顺着纤道往上游看",
+          "shown_when": {
+            "and": [
+              {
+                "or": [
+                  {
+                    "fact": "tow_line_taken_by_player"
+                  },
+                  {
+                    "fact": "tow_line_taken"
+                  }
+                ]
+              },
+              {
+                "not": {
+                  "knows": "tow_looked_upstream_late",
+                  "kind": "thing"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "learn": "tow_looked_upstream_late",
+              "kind": "thing"
+            }
+          ],
+          "text": "纤道贴着河往上，走出一段就拐进坡后头。磨亮的那一条还在，边上多了一串脚印，是往上去的，没有再下来。\n再往上，看不见人。"
+        }
+      ]
+    }
+  ],
+  "events": [
+    {
+      "id": "a20_tow_walks",
+      "character": "char:tow_five",
+      "at": 16,
+      "every": 32,
+      "block": "branch:tow_line",
+      "if": {
+        "and": [
+          {
+            "not": {
+              "fact": "tow_sent_home"
+            }
+          },
+          {
+            "not": {
+              "fact": "tow_line_taken_by_player"
+            }
+          },
+          {
+            "not": {
+              "fact": "tow_line_taken"
+            }
+          },
+          {
+            "present": "char:tow_five",
+            "at": "loc:riverbank_path"
+          }
+        ]
+      },
+      "then": [],
+      "text_at": "loc:riverbank_path",
+      "text": "纤道那头有人走过来。绳子拖在他身后，在湿泥上压出一条线。他走几步把绳往肩上送一下，走到这一段，步子没停。"
+    },
+    {
+      "id": "a20_tow_line_collected",
+      "character": "player",
+      "at": 88,
+      "block": "branch:tow_line",
+      "if": {
+        "and": [
+          {
+            "not": {
+              "fact": "tow_sent_home"
+            }
+          },
+          {
+            "not": {
+              "fact": "tow_line_taken_by_player"
+            }
+          },
+          {
+            "not": {
+              "fact": "tow_line_taken"
+            }
+          },
+          {
+            "not": {
+              "fact": "tow_pulled_with_him"
+            }
+          }
+        ]
+      },
+      "text_at": "loc:riverbank_path",
+      "then": [
+        {
+          "now": "tow_line_taken"
+        },
+        {
+          "move": "char:tow_five",
+          "to": "loc:upstream_landing"
+        }
+      ],
+      "text": "下游那头上来两个人，肩上挎着空筐。他们走到那根旧木桩跟前站住，其中一个弯腰把桩上那盘绳解下来，绕了两圈塞进筐里。\n「他没来拉。」解绳的那个人说。另一个往上游看了一眼，没说话。\n两个人顺原路回去了。纤道上没有绳子了。"
+    },
+    {
+      "id": "a20_tow_line_collected_pulled",
+      "character": "player",
+      "at": 88,
+      "block": "branch:tow_line",
+      "if": {
+        "and": [
+          {
+            "fact": "tow_pulled_with_him"
+          },
+          {
+            "not": {
+              "fact": "tow_line_taken"
+            }
+          }
+        ]
+      },
+      "text_at": "loc:riverbank_path",
+      "then": [
+        {
+          "now": "tow_line_taken"
+        }
+      ],
+      "text": "下游那头上来两个人，肩上挎着空筐。他们走到那根旧木桩跟前站住。\n「今天拉过？」其中一个问。\n「拉过。」坡上传回来的声音很远，「两个人的。」\n那两个人对看了一眼，把筐换到另一边肩上，顺原路回去了。纤道上没有绳子了。桩上只剩圈绳磨出的浅印。"
+    }
+  ],
+  "readers": []
+}

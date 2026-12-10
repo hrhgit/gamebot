@@ -1,0 +1,55 @@
+{
+ "name": "驿亭：替他包了脚，再让他趁天没黑走",
+ "why": "收场型：玩家从自己包袱上撕一条布替他包脚（脚上不再渗血），然后趁天没黑让他走。他走的时候脚上缠着那条布，册子上多一行他写的字。这条起点证的是「帮过之后送走」这一条路——它和「什么也没帮就让他走」差的是一个 courier_helped。",
+ "author": "a8",
+ "seed": 17,
+ "expect": "玩家替他包了脚再送他走；册子上留着他的字，亭子空了。",
+ "actions": [
+  {
+   "choice": "go:loc:liudu_shallow"
+  },
+  {
+   "choice": "open:loc:liudu_shallow"
+  },
+  {
+   "choice": "sound_the_ford"
+  },
+  {
+   "choice": "wade",
+   "outcome": "success"
+  },
+  {
+   "choice": "go:loc:road_north"
+  },
+  {
+   "choice": "go:loc:caravan_camp"
+  },
+  {
+   "choice": "go:loc:stone_bridge"
+  },
+  {
+   "choice": "go:loc:post_halt"
+  },
+  {
+   "choice": "open:loc:post_halt"
+  },
+  {
+   "choice": "look_halt"
+  },
+  {
+   "choice": "back"
+  },
+  {
+   "choice": "open:char:courier"
+  },
+  {
+   "choice": "look_courier"
+  },
+  {
+   "choice": "wrap_feet"
+  },
+  {
+   "choice": "send_on_helped"
+  }
+ ]
+}

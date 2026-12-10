@@ -1,0 +1,33 @@
+{
+  "name": "空着手站在门梁底下（入口走到收场）",
+  "why": "【证明型】这条证的是：点了「空着手站到门梁底下」以后，什么都没换到、hanging_empty 真的成立，并且押铜板那一档在同一屏收起。",
+  "author": "a12",
+  "seed": 1,
+  "actions": [
+    {
+      "choice": "go:loc:marsh_edge"
+    },
+    {
+      "choice": "go:loc:witch_hut"
+    },
+    {
+      "choice": "open:item:morga_bones"
+    },
+    {
+      "choice": "look_hanging"
+    },
+    {
+      "choice": "ask_hanging"
+    },
+    {
+      "choice": "ask_smoke"
+    },
+    {
+      "choice": "ask_keeper"
+    },
+    {
+      "choice": "hang_empty"
+    }
+  ],
+  "expect": "玩家空着手，没有拿到骨片；hanging_empty 成立，押铜板那一项永久收起。"
+}

@@ -7,6 +7,7 @@ import { copyFile, lstat, mkdir, readFile, readdir, realpath, rename, rm, writeF
 import { basename, dirname, join, resolve } from 'node:path'
 import { BRANCH_DESTINATIONS } from './prompts.ts'
 import { readClassification, splitInvolves } from './branch_classification.ts'
+import { isGeneratedCheckReport } from './checks.ts'
 import type { BranchIssue, BranchResponse, BranchSubmission, BranchVerdict } from './types.ts'
 import { proofEntry } from '../../seed/checks/lib/branch.mjs'
 import { readOutlines } from '../../seed/checks/lib/outlines.mjs'
@@ -128,13 +129,13 @@ export async function copyWorldSnapshot(dir: string, workDir: string, teamDir: s
       const path = folder ? `${folder}/${name}` : name
       const source = join(sourceRoot, path)
       if (source === state || source === join(state, 'branch-reviews') || source === destination || ['data/light', 'records/reviews'].includes(path.toLowerCase())
-        || ['node_modules', '.git'].includes(name.toLowerCase())) continue
+        || ['node_modules', '.git', '.team'].includes(name.toLowerCase())) continue
       try {
         const stat = await lstat(source)
         if (stat.isDirectory()) {
           await handle(path, true)
           await visit(sourceRoot, path, handle)
-        } else if (stat.isFile()) await handle(path, false)
+        } else if (stat.isFile() && !isGeneratedCheckReport(path)) await handle(path, false)
       } catch (error) { if (!absent(error)) throw error }
     }
   }
@@ -160,10 +161,11 @@ export async function copyWorldSnapshot(dir: string, workDir: string, teamDir: s
       if (isDirectory) await mkdir(target)
       else await copyFile(join(root, path), target)
     })
-    const captured = await fingerprint(world)
     const after = await fingerprint(root)
+    // Check the live tree as soon as copying finishes. Verifying the frozen copy
+    // afterward does not require the live tree to stay quiet any longer.
+    const consistent = before === after && before === await fingerprint(world)
     signal.throwIfAborted()
-    const consistent = before === after && before === captured
     if (consistent || attempt === 3) {
       await writeFile(join(destination, 'snapshot.json'), JSON.stringify({
         attempts: attempt,

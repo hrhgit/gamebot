@@ -1,0 +1,46 @@
+{
+  "seed": 1,
+  "actions": [
+    {
+      "choice": "open:char:peer"
+    },
+    {
+      "choice": "talk"
+    },
+    {
+      "choice": "ask_accounts"
+    },
+    {
+      "choice": "back"
+    },
+    {
+      "choice": "back"
+    },
+    {
+      "choice": "open:char:cloaked"
+    },
+    {
+      "choice": "look_cloak"
+    },
+    {
+      "choice": "ask_wait"
+    },
+    {
+      "choice": "tell_one"
+    },
+    {
+      "choice": "ask_seal"
+    },
+    {
+      "choice": "ask_king_first"
+    },
+    {
+      "choice": "press_him",
+      "outcome": "failure"
+    }
+  ],
+  "author": "a13",
+  "name": "逼问他的名分（逼崩）",
+  "why": "【岔口起点，不单独证明收场：证明在 cloak-gone。】逼崩以后他当场走、纸留在缝里——这一条验的是「话说完了人也走了」那一下。",
+  "expect": "【岔口起点，不单独证明收场：证明在 cloak-gone。】逼崩以后他当场走、纸留在缝里——这一条验的是「话说完了人也走了」那一下。"
+}

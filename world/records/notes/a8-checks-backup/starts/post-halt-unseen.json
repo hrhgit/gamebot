@@ -1,0 +1,91 @@
+{
+  "seed": 1,
+  "actions": [
+    {
+      "choice": "go:loc:liudu_shallow"
+    },
+    {
+      "choice": "open:loc:liudu_shallow"
+    },
+    {
+      "choice": "sound_the_ford"
+    },
+    {
+      "choice": "wade",
+      "outcome": "success"
+    },
+    {
+      "choice": "go:loc:road_north"
+    },
+    {
+      "choice": "go:loc:caravan_camp"
+    },
+    {
+      "choice": "go:loc:stone_bridge"
+    },
+    {
+      "choice": "go:loc:post_halt"
+    },
+    {
+      "choice": "open:loc:post_halt"
+    },
+    {
+      "choice": "sit_by_the_trough"
+    },
+    {
+      "choice": "sit_by_the_trough"
+    },
+    {
+      "choice": "sit_by_the_trough"
+    },
+    {
+      "choice": "sit_by_the_trough"
+    },
+    {
+      "choice": "sit_by_the_trough"
+    },
+    {
+      "choice": "sit_by_the_trough"
+    },
+    {
+      "choice": "sit_by_the_trough"
+    },
+    {
+      "choice": "sit_by_the_trough"
+    },
+    {
+      "choice": "sit_by_the_trough"
+    },
+    {
+      "choice": "sit_by_the_trough"
+    },
+    {
+      "choice": "sit_by_the_trough"
+    },
+    {
+      "choice": "sit_by_the_trough"
+    },
+    {
+      "choice": "sit_by_the_trough"
+    },
+    {
+      "choice": "sit_by_the_trough"
+    },
+    {
+      "choice": "sit_by_the_trough"
+    },
+    {
+      "choice": "sit_by_the_trough"
+    },
+    {
+      "choice": "sit_by_the_trough"
+    },
+    {
+      "choice": "sit_by_the_trough"
+    }
+  ],
+  "author": "a8",
+  "name": "旧驿亭：什么也不做，看他自己走",
+  "why": "回声型：证的是第二十六拍之后那一屏在不在：他走了，回来时亭子里那一屏换成了「他坐过的地方」。**不到收场。**",
+  "expect": "courier_unseen + courier_left 成立，玩家仍在亭子里，槽沿上没有人。"
+}

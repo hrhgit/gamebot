@@ -1,0 +1,53 @@
+{
+  "seed": 1,
+  "actions": [
+    {
+      "choice": "go:loc:liudu_chapel"
+    },
+    {
+      "choice": "open:item:letter_half"
+    },
+    {
+      "choice": "read"
+    },
+    {
+      "choice": "back"
+    },
+    {
+      "choice": "go:loc:liudu_shallow"
+    },
+    {
+      "choice": "open:loc:liudu_shallow"
+    },
+    {
+      "choice": "sound_the_ford"
+    },
+    {
+      "choice": "wade",
+      "outcome": "success"
+    },
+    {
+      "choice": "go:loc:road_north"
+    },
+    {
+      "choice": "go:loc:caravan_camp"
+    },
+    {
+      "choice": "open:char:barto"
+    },
+    {
+      "choice": "ask_letter"
+    },
+    {
+      "choice": "deal_letter",
+      "outcome": "success"
+    },
+    {
+      "choice": "burn_letter"
+    }
+  ],
+  "author": "a2",
+  "name": "把剩下的半张烧掉",
+  "why": "【证明型】核实收场三：从巴托那儿要出剩下半张，当着他的面烧掉，巴托欠人情、车尾的票还在。",
+  "expect": "letter_burned 与 barto_owes_you 成立，巴托说「这封信从来就没写过」，下一拍补一句车尾还留着。"
+}

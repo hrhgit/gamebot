@@ -1,0 +1,109 @@
+{
+  "name": "北门·巡夜棚：一袋干粮、两副绳子",
+  "why": "【回声型】这条证的是：走到巡夜棚，棚里的灯、干粮、绳子都在，戚九在。（不证棚里两个人各自的话）",
+  "author": "a5",
+  "seed": 1,
+  "actions": [
+    {
+      "choice": "go:loc:liudu_shallow"
+    },
+    {
+      "choice": "open:loc:liudu_shallow"
+    },
+    {
+      "choice": "sound_the_ford"
+    },
+    {
+      "choice": "wade",
+      "outcome": "success"
+    },
+    {
+      "choice": "go:loc:road_north"
+    },
+    {
+      "choice": "go:loc:caravan_camp"
+    },
+    {
+      "choice": "open:char:barto"
+    },
+    {
+      "choice": "ask_stop"
+    },
+    {
+      "choice": "back"
+    },
+    {
+      "choice": "go:loc:stone_bridge"
+    },
+    {
+      "choice": "go:loc:silver_gate"
+    },
+    {
+      "choice": "go:loc:north_gate"
+    },
+    {
+      "choice": "open:loc:north_gate"
+    },
+    {
+      "choice": "look_north"
+    },
+    {
+      "choice": "look_traffic"
+    },
+    {
+      "choice": "back"
+    },
+    {
+      "choice": "open:char:ge_liu"
+    },
+    {
+      "choice": "look_ge_liu"
+    },
+    {
+      "choice": "ask_gate"
+    },
+    {
+      "choice": "ask_paper"
+    },
+    {
+      "choice": "ask_leg"
+    },
+    {
+      "choice": "back"
+    },
+    {
+      "choice": "open:item:north_stone"
+    },
+    {
+      "choice": "look_stone"
+    },
+    {
+      "choice": "back"
+    },
+    {
+      "choice": "open:char:ge_liu"
+    },
+    {
+      "choice": "ask_stone"
+    },
+    {
+      "choice": "ask_wall"
+    },
+    {
+      "choice": "ask_bundle"
+    },
+    {
+      "choice": "offer_path"
+    },
+    {
+      "choice": "back"
+    },
+    {
+      "choice": "go:loc:north_watch"
+    },
+    {
+      "choice": "open:loc:north_watch"
+    }
+  ],
+  "expect": "玩家在巡夜棚、地点菜单开着；north_food_told 成立；先说「墙根底下住着人」，这一屏就多出「把墙根的事全说了」「只说那块石头是松的」两项。"
+}

@@ -1,0 +1,139 @@
+{
+  "name": "三年画押的账卷：告诉她实情（a23_roll_told）",
+  "why": "这条证的是：点了 a23_tell 以后，a23_roll_told 真的成立、菜单关回院子，那卷纸仍在背包里（B 类：一个动作）。整条是 a23-ledger 的严格延伸——前 40 步一字不差（就是 a23-ledger 那 40 步），只多摊开、问她自己的账、说出口三下。",
+  "author": "a23",
+  "seed": 1,
+  "actions": [
+    {
+      "choice": "go:loc:liudu_ferry"
+    },
+    {
+      "choice": "open:char:grimm"
+    },
+    {
+      "choice": "coin"
+    },
+    {
+      "choice": "talk"
+    },
+    {
+      "choice": "ask_price"
+    },
+    {
+      "choice": "back"
+    },
+    {
+      "choice": "back"
+    },
+    {
+      "choice": "go:loc:liudu_forge"
+    },
+    {
+      "choice": "open:char:alma"
+    },
+    {
+      "choice": "pull_bellows",
+      "actualOutcome": "partial"
+    },
+    {
+      "choice": "back"
+    },
+    {
+      "choice": "go:loc:liudu_ferry"
+    },
+    {
+      "choice": "open:char:grimm"
+    },
+    {
+      "choice": "hoop"
+    },
+    {
+      "choice": "cross"
+    },
+    {
+      "choice": "go:loc:road_north"
+    },
+    {
+      "choice": "go:loc:caravan_camp"
+    },
+    {
+      "choice": "go:loc:stone_bridge"
+    },
+    {
+      "choice": "go:loc:silver_gate"
+    },
+    {
+      "choice": "go:loc:market_west"
+    },
+    {
+      "choice": "go:loc:market_butcher"
+    },
+    {
+      "choice": "open:loc:market_butcher"
+    },
+    {
+      "choice": "a10_slip"
+    },
+    {
+      "choice": "back"
+    },
+    {
+      "choice": "go:loc:cooper"
+    },
+    {
+      "choice": "open:loc:cooper"
+    },
+    {
+      "choice": "a10_barrels"
+    },
+    {
+      "choice": "back"
+    },
+    {
+      "choice": "go:loc:market_west"
+    },
+    {
+      "choice": "go:loc:silver_gate"
+    },
+    {
+      "choice": "go:loc:castle_gate"
+    },
+    {
+      "choice": "open:char:seville"
+    },
+    {
+      "choice": "a10_ask_ledger"
+    },
+    {
+      "choice": "see_roll"
+    },
+    {
+      "choice": "promise_hold"
+    },
+    {
+      "choice": "go:loc:silver_gate"
+    },
+    {
+      "choice": "go:loc:capital_inn"
+    },
+    {
+      "choice": "open:char:tong_sao"
+    },
+    {
+      "choice": "tong_ask_accounts"
+    },
+    {
+      "choice": "a23_roll"
+    },
+    {
+      "choice": "a23_lay"
+    },
+    {
+      "choice": "a23_ask_own"
+    },
+    {
+      "choice": "a23_tell"
+    }
+  ],
+  "expect": "a23_roll_told 成立；回到 walk；再打开那一屏只剩 a23_wait 与 a23_after_told，a23_tell／a23_hush／a23_lay 都不在；背包里仍有 item:a10_ledger_roll。"
+}

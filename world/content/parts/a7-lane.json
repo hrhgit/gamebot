@@ -1,0 +1,1281 @@
+{
+  "owner": "a7",
+  "places": [
+    {
+      "id": "loc:pawnshop",
+      "name": "药市后巷·当铺",
+      "area": "银冠城·药市后巷",
+      "menu": "menu:pawnshop",
+      "block": "loc:pawnshop"
+    },
+    {
+      "id": "loc:back_lane",
+      "name": "药市后巷·深处",
+      "area": "银冠城·药市后巷",
+      "menu": "menu:back_lane",
+      "block": "loc:back_lane"
+    }
+  ],
+  "ways": [
+    {
+      "from": "loc:herb_market",
+      "to": "loc:pawnshop",
+      "dir": "in",
+      "how": "walk",
+      "length": 1,
+      "block": "branch:pawned_tools",
+      "label": "绕到药摊背后，进那条巷子",
+      "text": "你绕到药摊背后，从两个棚子中间挤过去。巷子窄，两边的墙是湿的，墙根一层绿苔。走几步，右手边有一扇门，门上挂着半旧的布帘。帘子后面是一张很高的柜台，柜台边站着一个抱布包的女人，柜台后头有人在拨算盘。"
+    },
+    {
+      "from": "loc:pawnshop",
+      "to": "loc:herb_market",
+      "dir": "out",
+      "how": "walk",
+      "length": 1,
+      "block": "branch:pawned_tools",
+      "label": "退回药市",
+      "text": "你掀开布帘退出来，巷子口就是药摊，一股甜苦的药味压过来。"
+    }
+  ],
+  "entities": [
+    {
+      "id": "char:pawnbroker",
+      "name": "当铺的朝奉老隋",
+      "at": "loc:pawnshop",
+      "menu": "menu:pawnbroker",
+      "block": "char:pawnbroker",
+      "openLabel": "跟柜台后面的朝奉说话",
+      "goLabel": "去柜台后面找老隋"
+    },
+    {
+      "id": "char:cui_sao",
+      "name": "来当东西的崔嫂",
+      "at": "loc:pawnshop",
+      "menu": "menu:cui_sao",
+      "block": "char:cui_sao",
+      "shown_when": {
+        "not": {
+          "fact": "cui_left"
+        }
+      },
+      "openLabel": "跟柜台边那个女人说话"
+    },
+    {
+      "id": "char:lao_kuang",
+      "name": "来赎铜壶的老头",
+      "at": "loc:pawnshop",
+      "menu": "menu:kuang",
+      "block": "char:lao_kuang",
+      "shown_when": {
+        "and": [
+          {
+            "fact": "kuang_came"
+          },
+          {
+            "not": {
+              "fact": "kuang_left"
+            }
+          }
+        ]
+      },
+      "openLabel": "跟柜台边那个老头说话"
+    }
+  ],
+  "menus": [
+    {
+      "id": "menu:pawnshop",
+      "block": "branch:pawned_tools",
+      "options": [
+        {
+          "id": "look_shop",
+          "label": "看这间当铺",
+          "shown_when": {
+            "and": [
+              {
+                "not": {
+                  "knows": "pawnshop_seen",
+                  "kind": "thing"
+                }
+              },
+              {
+                "not": {
+                  "fact": "pot_redeemed"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "learn": "pawnshop_seen",
+              "kind": "thing"
+            }
+          ],
+          "text": "柜台很高，台面让胳膊肘磨出两个浅坑；柜台后头一道铁栅栏，栅栏里码着当死的东西：一只铜壶、两把刀、一副银扣子，都用纸条拴着，写上年月。墙上钉着一块木板，刻着三个字：押、赎、卖。"
+        },
+        {
+          "id": "look_shelf_plane",
+          "label": "看栅栏后头多出来的那把刨子",
+          "shown_when": {
+            "and": [
+              {
+                "and": [
+                  {
+                    "or": [
+                      {
+                        "fact": "plane_pawned_fair"
+                      },
+                      {
+                        "fact": "plane_pawned_cheap"
+                      }
+                    ]
+                  },
+                  {
+                    "not": {
+                      "knows": "shelf_plane_seen",
+                      "kind": "thing"
+                    }
+                  }
+                ]
+              },
+              {
+                "not": {
+                  "fact": "pawn_limit_short"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "learn": "shelf_plane_seen",
+              "kind": "thing"
+            }
+          ],
+          "text": "栅栏后头的架子上多了一把刨子，刨刃用布包着，放得很平。拴着的纸条上写着日子和「押」字，字很小，是朝奉那种一笔一划的写法。",
+          "block": "branch:pawned_tools"
+        },
+        {
+          "id": "look_shelf_plane_short",
+          "label": "看栅栏后头那把押十五天的刨子",
+          "shown_when": {
+            "and": [
+              {
+                "fact": "pawn_limit_short"
+              },
+              {
+                "not": {
+                  "knows": "shelf_plane_short",
+                  "kind": "thing"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "learn": "shelf_plane_short",
+              "kind": "thing"
+            }
+          ],
+          "text": "栅栏后头的刨子上拴着纸条，日子写得比旁边那几张都近——十五天。坯布还包得好好的，没拆开过。"
+        },
+        {
+          "id": "look_shop_night",
+          "label": "夜里看当铺",
+          "shown_when": {
+            "and": [
+              {
+                "and": [
+                  {
+                    "fact": "market_night"
+                  },
+                  {
+                    "not": {
+                      "knows": "pawnshop_night_seen",
+                      "kind": "thing"
+                    }
+                  }
+                ]
+              },
+              {
+                "not": {
+                  "fact": "pot_redeemed"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "learn": "pawnshop_night_seen",
+              "kind": "thing"
+            }
+          ],
+          "text": "当铺的铁栅栏拉下来了，帘子后头留一盏灯。朝奉坐在灯底下，一笔一笔地记，算盘珠子碰在一起，声音很轻。柜台上摆着那只押死的铜壶，灯照在壶身上那个坑里。"
+        },
+        {
+          "id": "look_shop_after_pot",
+          "label": "看少了一只壶的货架",
+          "shown_when": {
+            "and": [
+              {
+                "fact": "pot_redeemed"
+              },
+              {
+                "not": {
+                  "knows": "shop_after_pot",
+                  "kind": "thing"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "learn": "shop_after_pot",
+              "kind": "thing"
+            }
+          ],
+          "text": "铁栅栏里还码着当死的东西：两把刀、一副银扣子，都用纸条拴着。刚才放铜壶的那一块空了，架子上留着一个圆印子，朝奉还没擦。"
+        },
+        {
+          "id": "look_shop_counter",
+          "label": "看柜台上那把算盘",
+          "changes": [],
+          "text": "算盘搁在柜台靠里那一头，横档上的木漆磨掉了，珠子倒是亮。旁边压着一本账，翻开着，笔搭在上面，笔尖朝里。"
+        }
+      ]
+    },
+    {
+      "id": "menu:back_lane",
+      "block": "loc:back_lane",
+      "options": [
+        {
+          "id": "look_lane",
+          "label": "看巷子深处",
+          "shown_when": {
+            "not": {
+              "knows": "lane_seen",
+              "kind": "thing"
+            }
+          },
+          "changes": [
+            {
+              "learn": "lane_seen",
+              "kind": "thing"
+            }
+          ],
+          "text": "巷子深处有一口药炉，炉口的火压得小；竹匾上摊着切好的药，让雨打湿了边。一只水缸靠墙立着，缸沿上搭着一块布。再往里没有路了。"
+        },
+        {
+          "id": "look_lane_night",
+          "label": "夜里看巷子深处",
+          "shown_when": {
+            "and": [
+              {
+                "and": [
+                  {
+                    "fact": "market_night"
+                  },
+                  {
+                    "not": {
+                      "knows": "lane_night_seen",
+                      "kind": "thing"
+                    }
+                  }
+                ]
+              },
+              {
+                "not": {
+                  "fact": "rain_stopped"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "learn": "lane_night_seen",
+              "kind": "thing"
+            }
+          ],
+          "text": "巷子里只有药炉那一点火。竹匾收进去了，水缸上盖了块板，雨点打上去，一声一声。墙根的绿苔让灯照着，比白天还绿。再往里没有路。"
+        },
+        {
+          "id": "look_lane_night_after_rain",
+          "label": "夜里看巷子深处",
+          "shown_when": {
+            "and": [
+              {
+                "fact": "market_night"
+              },
+              {
+                "fact": "rain_stopped"
+              },
+              {
+                "not": {
+                  "knows": "lane_night_rain_seen",
+                  "kind": "thing"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "learn": "lane_night_rain_seen",
+              "kind": "thing"
+            }
+          ],
+          "text": "巷子里只有药炉那一点火。水缸上盖的板掀开了一半，缸沿结着一圈白印。墙根的绿苔这些天干下去一层，颜色发暗。竹匾还摊着，药早收进去了。再往里没有路。"
+        },
+        {
+          "id": "listen_lane",
+          "label": "在巷子里听一会儿",
+          "changes": [],
+          "text": "巷子里回着一点声音：药炉的火在低低地响，檐上往下滴水，水滴落在一只空桶里，隔一会儿一声。"
+        }
+      ]
+    },
+    {
+      "id": "menu:pawnbroker",
+      "block": "char:pawnbroker",
+      "options": [
+        {
+          "id": "look_pawnbroker",
+          "label": "打量他",
+          "shown_when": {
+            "not": {
+              "knows": "appearance:char:pawnbroker",
+              "kind": "thing"
+            }
+          },
+          "changes": [
+            {
+              "learn": "appearance:char:pawnbroker",
+              "kind": "thing"
+            }
+          ],
+          "text": "五十来岁，一件洗得发白的褂子，袖口套着两个布套；手指头上有一层老茧，算盘拨得极快。他说话时眼睛看着算盘，不看人。"
+        },
+        {
+          "id": "ask_rules",
+          "label": "问他当铺的规矩",
+          "shown_when": {
+            "not": {
+              "fact": "pawn_rules_known"
+            }
+          },
+          "changes": [
+            {
+              "now": "pawn_rules_known"
+            }
+          ],
+          "text": "「押，就是拿东西换钱，限期来赎；赎不回，东西归我。」他指了指墙上的字，「值三枚的，我只押一枚。这不是黑心，是规矩——押的东西十件里有七件赎不回去。」"
+        },
+        {
+          "id": "ask_woman",
+          "label": "问柜台边那个女人来当什么",
+          "shown_when": {
+            "and": [
+              {
+                "not": {
+                  "fact": "pawn_woman_known"
+                }
+              },
+              {
+                "not": {
+                  "fact": "cui_left"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "now": "pawn_woman_known"
+            }
+          ],
+          "text": "「来了半天了。」他朝柜台外头抬了抬下巴，「一把刨子，说要两枚药钱。我给她一枚。多一枚，我就得自己贴。」"
+        },
+        {
+          "id": "ask_child_helped",
+          "label": "问他药市今天怎么这么吵",
+          "shown_when": {
+            "and": [
+              {
+                "fact": "child_helped"
+              },
+              {
+                "not": {
+                  "fact": "pawn_child_helped"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "now": "pawn_child_helped"
+            }
+          ],
+          "text": "「药市今天人多。」他拨了一下算盘珠，「都是来抓药的。人多的时候，当东西的也多——病了总要钱。」他看了你一眼，「你这趟不像是来当东西的。」"
+        },
+        {
+          "id": "ask_child_gone",
+          "label": "问他巷子口怎么安静了",
+          "shown_when": {
+            "and": [
+              {
+                "fact": "child_gone"
+              },
+              {
+                "not": {
+                  "fact": "pawn_child_gone"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "now": "pawn_child_gone"
+            }
+          ],
+          "text": "「外头那孩子没再来。」他头也没抬，「少一个哭的，我这柜台前清静些。这话不中听，是实话。」"
+        },
+        {
+          "id": "ask_after_kept",
+          "label": "问他那女人后来来过没有",
+          "shown_when": {
+            "and": [
+              {
+                "fact": "plane_kept"
+              },
+              {
+                "not": {
+                  "fact": "pawn_kept_told"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "now": "pawn_kept_told"
+            }
+          ],
+          "text": "「没来。」他把算盘归位，「押出去才来赎，没押的自然不来。你把钱给她，她就不用再进这道门——这道门，进来的人都不愿意进来。」"
+        },
+        {
+          "id": "ask_after_bought",
+          "label": "问他本人买走算不算坏了规矩",
+          "shown_when": {
+            "and": [
+              {
+                "fact": "plane_bought"
+              },
+              {
+                "not": {
+                  "fact": "pawn_bought_told"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "now": "pawn_bought_told"
+            }
+          ],
+          "text": "「你出三枚，她自己愿意卖，我抽什么？」他把手一摊，「我这儿只吃押的利，不吃人的急。你倒是让她少跑一趟。」"
+        },
+        {
+          "id": "ask_after_pawned",
+          "label": "问他那把刨子还在不在",
+          "shown_when": {
+            "and": [
+              {
+                "or": [
+                  {
+                    "fact": "plane_pawned_fair"
+                  },
+                  {
+                    "fact": "plane_pawned_cheap"
+                  }
+                ]
+              },
+              {
+                "not": {
+                  "fact": "pawn_limit_short"
+                }
+              },
+              {
+                "not": {
+                  "fact": "pawn_pawned_told"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "now": "pawn_pawned_told"
+            }
+          ],
+          "text": "「在架子上。」他没抬头，「三十天不来赎，我就摆出去卖。买的人不会知道它原来跟过一个做木活的。」"
+        },
+        {
+          "id": "ask_pawned_just_now",
+          "label": "问他刚才柜台边怎么了",
+          "shown_when": {
+            "and": [
+              {
+                "fact": "plane_pawned_cheap"
+              },
+              {
+                "not": {
+                  "fact": "pawn_cheap_told"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "now": "pawn_cheap_told"
+            }
+          ],
+          "text": "「刚走。一枚。」他把刨子往架子上搁，搁得很平，「她数了一遍，没数第二遍。」"
+        },
+        {
+          "id": "ask_after_pawned_short",
+          "label": "问他那把刨子几天不来赎",
+          "shown_when": {
+            "and": [
+              {
+                "fact": "pawn_limit_short"
+              },
+              {
+                "not": {
+                  "fact": "pawn_pawned_short"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "now": "pawn_pawned_short"
+            }
+          ],
+          "text": "「十五天。」他把算盘归位，「讲价的押，日子也短。十五天不来，我就摆出去。」"
+        },
+        {
+          "id": "ask_brass",
+          "label": "问他柜角那只铜壶",
+          "shown_when": {
+            "and": [
+              {
+                "and": [
+                  {
+                    "fact": "broker_sorted"
+                  },
+                  {
+                    "not": {
+                      "fact": "brass_told"
+                    }
+                  }
+                ]
+              },
+              {
+                "not": {
+                  "fact": "pot_redeemed"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "now": "brass_told"
+            }
+          ],
+          "text": "「这壶押了两年。」他把壶往这边转了转，「押的人不来了。按规矩，早归我了；可我一直搁在架子上——摆出来，兴许有人看着顺眼，愿意出两枚。」"
+        },
+        {
+          "id": "ask_pot_price",
+          "label": "问那老头要赎的铜壶",
+          "shown_when": {
+            "and": [
+              {
+                "fact": "kuang_came"
+              },
+              {
+                "not": {
+                  "or": [
+                    {
+                      "fact": "pot_price_known"
+                    },
+                    {
+                      "fact": "pot_lost"
+                    },
+                    {
+                      "fact": "pot_redeemed"
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "now": "pot_price_known"
+            }
+          ],
+          "text": "「押了两年，利滚利，赎要三枚。」他拨了一下算盘，「他只有一枚。」说完就低头记他的账，不再看谁。"
+        },
+        {
+          "id": "ask_after_pot_redeemed",
+          "label": "问他那只铜壶的事",
+          "shown_when": {
+            "and": [
+              {
+                "fact": "pot_redeemed"
+              },
+              {
+                "not": {
+                  "fact": "pot_after_told"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "now": "pot_after_told"
+            }
+          ],
+          "text": "「赎走了。」他把架子上那块空出来的地方擦了擦，「两年前是我手接的壶，今天也是我手递回去的。这行做久了，就这点好：东西有来有回。」"
+        },
+        {
+          "id": "ask_after_pot_lost",
+          "label": "问他那只铜壶还在不在",
+          "shown_when": {
+            "and": [
+              {
+                "fact": "pot_lost"
+              },
+              {
+                "not": {
+                  "fact": "pot_lost_told"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "now": "pot_lost_told"
+            }
+          ],
+          "text": "「在架子上。」他往那边看了一眼，「他走了，壶没走。三十天以后我摆出去卖——兴许买的人会拿它装炭。」"
+        },
+        {
+          "id": "a7_broker_chip",
+          "label": "把那片骨头拿给朝奉看",
+          "shown_when": {
+            "has": "item:morga_chip"
+          },
+          "changes": [
+            {
+              "now": "broker_chip_priced"
+            }
+          ],
+          "text": "「这个不值钱。」朝奉接过去看了一眼就放下，「可你要押，我收——押东西的人，从来不是为钱。」"
+        },
+        {
+          "id": "a7_pawn_chip",
+          "label": "那就押在你这儿",
+          "shown_when": {
+            "and": [
+              {
+                "has": "item:morga_chip"
+              },
+              {
+                "fact": "broker_chip_priced"
+              }
+            ]
+          },
+          "changes": [
+            {
+              "to": "char:pawnbroker",
+              "give": "item:morga_chip"
+            },
+            {
+              "add": "coins",
+              "of": "player",
+              "by": 1
+            }
+          ],
+          "text": "他把骨片收进抽屉，抽出一枚铜板推过来，回手在账上写了一行。「押一个月。」他说，「来赎的时候带这一枚回来。」"
+        },
+        {
+          "id": "ask_kuang_gone",
+          "label": "问刚才那个老头走了以后怎么样",
+          "shown_when": {
+            "and": [
+              {
+                "fact": "kuang_left"
+              },
+              {
+                "not": {
+                  "fact": "pot_redeemed"
+                }
+              },
+              {
+                "not": {
+                  "fact": "kuang_gone_told"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "now": "kuang_gone_told"
+            }
+          ],
+          "text": "「走了。」朝奉把柜台角上那点灰抹开，「站了一会儿就走了，没说话。」他把抹布叠起来，「押死的东西他赎不回去，我也不会白给。」"
+        }
+      ]
+    },
+    {
+      "id": "menu:cui_sao",
+      "block": "branch:pawned_tools",
+      "options": [
+        {
+          "id": "look_cui",
+          "label": "打量她",
+          "shown_when": {
+            "not": {
+              "knows": "appearance:char:cui_sao",
+              "kind": "thing"
+            }
+          },
+          "changes": [
+            {
+              "learn": "appearance:char:cui_sao",
+              "kind": "thing"
+            }
+          ],
+          "text": "四十上下，头发用一根木簪别着，肩上搭着一块旧布；手里抱着一把刨子，刨刃用布包着，怕碰坏了。她站着，没有坐——当铺里好像没有给客人坐的地方。",
+          "block": "branch:pawned_tools"
+        },
+        {
+          "id": "ask_why",
+          "label": "问她当刨子做什么",
+          "shown_when": {
+            "not": {
+              "fact": "cui_reason_known"
+            }
+          },
+          "changes": [
+            {
+              "now": "cui_reason_known"
+            }
+          ],
+          "text": "「我男人在城南的工上摔了腰，躺着起不来。」她把刨子往怀里收了收，「药钱两枚。家里能当的都当了，就剩这把刨子。」",
+          "block": "branch:pawned_tools"
+        },
+        {
+          "id": "ask_plane",
+          "label": "问她这把刨子值多少",
+          "shown_when": {
+            "and": [
+              {
+                "fact": "cui_reason_known"
+              },
+              {
+                "not": {
+                  "fact": "cui_plane_known"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "now": "cui_plane_known"
+            }
+          ],
+          "text": "「他的。」她把布解开一角，露出刨刃，「他做木活的，这把刨子跟了他十几年。朝奉说值三枚，只肯押一枚。一枚不够抓药。」",
+          "block": "branch:pawned_tools"
+        },
+        {
+          "id": "offer_two",
+          "label": "把两枚铜板给她",
+          "shown_when": {
+            "and": [
+              {
+                "fact": "cui_plane_known"
+              },
+              {
+                "not": {
+                  "or": [
+                    {
+                      "fact": "plane_kept"
+                    },
+                    {
+                      "fact": "plane_bought"
+                    },
+                    {
+                      "fact": "plane_pawned_fair"
+                    },
+                    {
+                      "fact": "plane_pawned_cheap"
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          "needs": {
+            "compare": "coins",
+            "of": "player",
+            "op": ">=",
+            "to": 2
+          },
+          "reason": "两枚铜板才够她的药钱，你身上不够。",
+          "changes": [
+            {
+              "now": "plane_kept"
+            },
+            {
+              "add": "coins",
+              "of": "player",
+              "by": -2
+            },
+            {
+              "now": "cui_left"
+            }
+          ],
+          "text": "你把两枚铜板放在柜台上，推到她那边。她没马上拿，先看你：「我不白要。算我借的，等他能下地，我们还。」她把钱收进袖子，把刨子重新包好，抱在怀里，弯腰道了个谢，掀帘子走了。",
+          "block": "branch:pawned_tools"
+        },
+        {
+          "id": "buy_plane",
+          "label": "出三枚，把刨子买下来",
+          "shown_when": {
+            "and": [
+              {
+                "fact": "cui_plane_known"
+              },
+              {
+                "not": {
+                  "or": [
+                    {
+                      "fact": "plane_kept"
+                    },
+                    {
+                      "fact": "plane_bought"
+                    },
+                    {
+                      "fact": "plane_pawned_fair"
+                    },
+                    {
+                      "fact": "plane_pawned_cheap"
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          "needs": {
+            "compare": "coins",
+            "of": "player",
+            "op": ">=",
+            "to": 3
+          },
+          "reason": "三枚铜板才够，你身上不够。",
+          "changes": [
+            {
+              "now": "plane_bought"
+            },
+            {
+              "add": "coins",
+              "of": "player",
+              "by": -3
+            },
+            {
+              "give": "item:plane",
+              "to": "player"
+            },
+            {
+              "now": "cui_left"
+            }
+          ],
+          "text": "「三枚，我买了。」朝奉愣了一下，把刨子从她手里接过去，又推到柜台上。她拿了钱，数了两遍，把包刨子的布解下来留给你：「这个也给你，他缝的套子。」她掀帘子走了，走得很急。",
+          "block": "branch:pawned_tools"
+        },
+        {
+          "id": "press_broker",
+          "label": "替她跟朝奉讲讲价",
+          "shown_when": {
+            "and": [
+              {
+                "fact": "cui_plane_known"
+              },
+              {
+                "not": {
+                  "or": [
+                    {
+                      "fact": "plane_kept"
+                    },
+                    {
+                      "fact": "plane_bought"
+                    },
+                    {
+                      "fact": "plane_pawned_fair"
+                    },
+                    {
+                      "fact": "plane_pawned_cheap"
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          "check": {
+            "attribute": "charm",
+            "difficulty": 8
+          },
+          "outcomes": {
+            "success": {
+              "label": "他肯了",
+              "changes": [
+                {
+                  "now": "plane_pawned_fair"
+                },
+                {
+                  "now": "cui_left"
+                }
+              ],
+              "text": "「两枚。」朝奉盯着她看了一会儿，把算盘往旁边一推，「就这一回。」他数出两枚铜板，把刨子收进栅栏后头，拴上纸条写上年月。她接过钱，数了，没道谢，掀帘子走了。"
+            },
+            "partial": {
+              "label": "他肯了，限期压短",
+              "changes": [
+                {
+                  "now": "plane_pawned_fair"
+                },
+                {
+                  "now": "pawn_limit_short"
+                },
+                {
+                  "now": "cui_left"
+                }
+              ],
+              "text": "「两枚，限期十五天。」朝奉把算盘珠子拨回去，「到期不赎，我照规矩卖。」她点头，接过钱，把刨子往前推了推，没再多说，掀帘子走了。"
+            },
+            "failure": {
+              "label": "规矩就是规矩",
+              "changes": [
+                {
+                  "now": "plane_pawned_cheap"
+                },
+                {
+                  "now": "cui_left"
+                }
+              ],
+              "text": "「规矩就是规矩。」朝奉把头低下去，「一枚，当不当？」她站了一会儿，把刨子放上柜台，接过一枚铜板，掀帘子走了。"
+            }
+          },
+          "text": "",
+          "block": "branch:pawned_tools"
+        }
+      ]
+    },
+    {
+      "id": "menu:kuang",
+      "block": "branch:brass_pot",
+      "options": [
+        {
+          "id": "look_kuang",
+          "label": "打量他",
+          "shown_when": {
+            "not": {
+              "knows": "appearance:char:lao_kuang",
+              "kind": "thing"
+            }
+          },
+          "changes": [
+            {
+              "learn": "appearance:char:lao_kuang",
+              "kind": "thing"
+            }
+          ],
+          "text": "七十上下，一件旧棉袄，帽檐还在滴水。他两只手撑着柜台边，好像不撑着就站不稳；指甲缝里是干的土。"
+        },
+        {
+          "id": "ask_kuang_pot",
+          "label": "问他那铜壶是什么来路",
+          "shown_when": {
+            "not": {
+              "fact": "kuang_story_known"
+            }
+          },
+          "changes": [
+            {
+              "now": "kuang_story_known"
+            },
+            {
+              "now": "pot_price_known"
+            }
+          ],
+          "text": "「我女人的嫁妆。」他清了清嗓子，「两年前她病，押在这儿换了药钱。人没了，壶还在。」他低头看柜台，「我攒了一年，攒回一枚。朝奉说要三枚才赎得回。」"
+        },
+        {
+          "id": "pay_pot",
+          "label": "替他补上缺的两枚",
+          "shown_when": {
+            "and": [
+              {
+                "fact": "pot_price_known"
+              },
+              {
+                "not": {
+                  "or": [
+                    {
+                      "fact": "pot_redeemed"
+                    },
+                    {
+                      "fact": "pot_lost"
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          "needs": {
+            "compare": "coins",
+            "of": "player",
+            "op": ">=",
+            "to": 2
+          },
+          "reason": "两枚铜板才够，你身上不够。",
+          "changes": [
+            {
+              "now": "pot_redeemed"
+            },
+            {
+              "add": "coins",
+              "of": "player",
+              "by": -2
+            },
+            {
+              "now": "kuang_left"
+            }
+          ],
+          "text": "你把两枚铜板放在柜台上，朝奉收了，数了一遍，从架子上把铜壶取下来，用一块布擦了擦，推给老头。老头双手接住，抱在怀里。过了一会儿，他说了句「够了」，掀帘子走了。"
+        },
+        {
+          "id": "leave_pot",
+          "label": "不介入，看他怎么办",
+          "shown_when": {
+            "and": [
+              {
+                "fact": "pot_price_known"
+              },
+              {
+                "not": {
+                  "or": [
+                    {
+                      "fact": "pot_redeemed"
+                    },
+                    {
+                      "fact": "pot_lost"
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "now": "pot_lost"
+            },
+            {
+              "now": "kuang_left"
+            }
+          ],
+          "text": "老头把一枚铜板放在柜台上，又推了推，朝奉没动，也没说话。他把铜板收回去，看了看架子上那只壶，把帽檐压低，掀帘子走了。"
+        }
+      ]
+    }
+  ],
+  "events": [
+    {
+      "id": "a7_cui_gives_up",
+      "character": "char:cui_sao",
+      "block": "branch:pawned_tools",
+      "at": 30,
+      "if": [
+        {
+          "not": {
+            "or": [
+              {
+                "fact": "plane_kept"
+              },
+              {
+                "fact": "plane_bought"
+              },
+              {
+                "fact": "plane_pawned_fair"
+              },
+              {
+                "fact": "plane_pawned_cheap"
+              }
+            ]
+          }
+        }
+      ],
+      "then": [
+        {
+          "now": "plane_pawned_cheap"
+        },
+        {
+          "now": "cui_left"
+        }
+      ],
+      "text": "柜台外头那个女人把刨子放上柜台，接过一枚铜板，数了，掀帘子走了。朝奉把刨子收进栅栏后头，拴上纸条，写上年月。",
+      "text_at": "loc:pawnshop"
+    },
+    {
+      "id": "a7_broker_sorts_the_pledges",
+      "character": "char:pawnbroker",
+      "block": "branch:pawned_tools",
+      "at": 45,
+      "if": [
+        {
+          "not": {
+            "fact": "broker_sorted"
+          }
+        }
+      ],
+      "then": [
+        {
+          "now": "broker_sorted"
+        }
+      ],
+      "text": "朝奉把柜台上的东西一件一件挪开，擦了一遍台面，又把栅栏后头押死的那只铜壶拿出来，摆在柜台角上——壶盖没了，壶身上一个坑。「卖不掉的，就摆出来看。」",
+      "text_at": "loc:pawnshop"
+    },
+    {
+      "id": "a7_kuang_comes",
+      "character": "char:lao_kuang",
+      "block": "branch:pawned_tools",
+      "at": 51,
+      "if": [
+        {
+          "not": {
+            "fact": "kuang_came"
+          }
+        }
+      ],
+      "then": [
+        {
+          "now": "kuang_came"
+        }
+      ],
+      "text": "一个老头掀帘子进来，帽檐还在滴水。他两只手撑着柜台边，问朝奉：两年前押在这儿的那只铜壶，还在不在。",
+      "text_at": "loc:pawnshop"
+    },
+    {
+      "id": "a7_kuang_gives_up",
+      "character": "char:lao_kuang",
+      "block": "branch:brass_pot",
+      "at": 59,
+      "if": [
+        {
+          "fact": "kuang_came"
+        },
+        {
+          "not": {
+            "or": [
+              {
+                "fact": "pot_redeemed"
+              },
+              {
+                "fact": "pot_lost"
+              }
+            ]
+          }
+        }
+      ],
+      "then": [
+        {
+          "now": "pot_lost"
+        },
+        {
+          "now": "kuang_left"
+        }
+      ],
+      "text": "老头把帽檐压低，掀帘子走了。柜台上什么也没多，什么也没少。",
+      "text_at": "loc:pawnshop"
+    }
+  ],
+  "blocks": [
+    {
+      "id": "branch:pawned_tools",
+      "kind": "branch",
+      "title": "当掉的那把刨子",
+      "closures": [
+        {
+          "id": "plane_kept",
+          "fact": "plane_kept"
+        },
+        {
+          "id": "plane_bought",
+          "fact": "plane_bought"
+        },
+        {
+          "id": "plane_pawned_fair",
+          "fact": "plane_pawned_fair"
+        },
+        {
+          "id": "plane_pawned_cheap",
+          "fact": "plane_pawned_cheap"
+        }
+      ]
+    },
+    {
+      "id": "char:pawnbroker",
+      "kind": "character",
+      "title": "当铺朝奉老隋：值三枚只押一枚"
+    },
+    {
+      "id": "char:cui_sao",
+      "kind": "character",
+      "title": "崔嫂：药钱两枚，一把刨子"
+    },
+    {
+      "id": "loc:pawnshop",
+      "kind": "place",
+      "title": "药市后巷·当铺"
+    },
+    {
+      "id": "loc:back_lane",
+      "kind": "place",
+      "title": "药市后巷·深处：药炉与湿竹匾"
+    },
+    {
+      "id": "char:lao_kuang",
+      "kind": "character",
+      "title": "来赎铜壶的老头：攒回一枚"
+    },
+    {
+      "id": "branch:brass_pot",
+      "kind": "branch",
+      "title": "赎壶：两年前的嫁妆",
+      "closures": [
+        {
+          "id": "pot_redeemed",
+          "fact": "pot_redeemed"
+        },
+        {
+          "id": "pot_lost",
+          "fact": "pot_lost"
+        }
+      ]
+    }
+  ],
+  "names": [
+    {
+      "id": "item:plane",
+      "label": "一把木刨"
+    }
+  ]
+}

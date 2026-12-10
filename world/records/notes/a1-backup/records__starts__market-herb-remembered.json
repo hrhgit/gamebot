@@ -1,0 +1,94 @@
+{
+  "id": "market-herb-remembered",
+  "author": "a1",
+  "name": "买药给她，然后问她药够不够、孩子叫什么",
+  "why": "证明自己买药那条路的两句后续：问她药够不够——她把药往怀里收了收说「剩下的我留着，万一他又烧」「这药是你给的，我记着」；问她孩子叫什么——「叫阿远」「他爹走的时候说的，走得远一点好」，而她补了一句「我那时候没懂这话是什么意思」。这两项都需要 child_helped_by_player（自己给的那条路），从没有起点走过。本起点接在 market 的前 20 步之后（完整动作仍写齐）。",
+  "seed": 1,
+  "expect": "位置 loc:herb_market；正文里有「剩下的我留着，万一他又烧」「这药是你给的，我记着」「叫阿远」「我那时候没懂这话是什么意思」。",
+  "actions": [
+    {
+      "choice": "go:loc:liudu_ferry"
+    },
+    {
+      "choice": "open:char:grimm"
+    },
+    {
+      "choice": "coin"
+    },
+    {
+      "choice": "talk"
+    },
+    {
+      "choice": "ask_price"
+    },
+    {
+      "choice": "back"
+    },
+    {
+      "choice": "back"
+    },
+    {
+      "choice": "go:loc:liudu_forge"
+    },
+    {
+      "choice": "open:char:alma"
+    },
+    {
+      "choice": "pull_bellows"
+    },
+    {
+      "choice": "back"
+    },
+    {
+      "choice": "go:loc:liudu_ferry"
+    },
+    {
+      "choice": "open:char:grimm"
+    },
+    {
+      "choice": "hoop"
+    },
+    {
+      "choice": "cross"
+    },
+    {
+      "choice": "go:loc:road_north"
+    },
+    {
+      "choice": "go:loc:caravan_camp"
+    },
+    {
+      "choice": "go:loc:stone_bridge"
+    },
+    {
+      "choice": "go:loc:silver_gate"
+    },
+    {
+      "choice": "go:loc:herb_market"
+    },
+    {
+      "choice": "open:item:herb_stall"
+    },
+    {
+      "choice": "ask_price"
+    },
+    {
+      "choice": "buy_herb"
+    },
+    {
+      "choice": "back"
+    },
+    {
+      "choice": "open:char:sick_mother"
+    },
+    {
+      "choice": "give_herb"
+    },
+    {
+      "choice": "ask_after_help_herb"
+    },
+    {
+      "choice": "ask_child_name"
+    }
+  ]
+}

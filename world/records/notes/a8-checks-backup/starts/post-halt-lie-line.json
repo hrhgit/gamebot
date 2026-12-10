@@ -1,0 +1,52 @@
+{
+ "name": "驿亭：在簿子上写一句假话，然后自己再读一遍",
+ "why": "前缀型（不是收场）：玩家翻开驿簿，在最后一页添了一行假话——「十七 马至 人北去」，把「无马」写成「马至」，把「人南去」写成「人北去」。写完自己又念了一遍。这条起点停在「读过自己写的那一行」，不写收场事实。它证的是「写假话的人也会回头看自己写的字」。**注：屏上的选项是 read_written_lie（分组里的那条），而菜单 2 的顶层同义选项 read_own_lie_line 当时不在列表里。**",
+ "author": "a8",
+ "seed": 19,
+ "expect": "玩家在簿子上写了一句假话（说马到过人往北去了），并且自己又读了一遍；他学到了一行字是假的。",
+ "actions": [
+  {
+   "choice": "go:loc:liudu_shallow"
+  },
+  {
+   "choice": "open:loc:liudu_shallow"
+  },
+  {
+   "choice": "sound_the_ford"
+  },
+  {
+   "choice": "wade",
+   "outcome": "success"
+  },
+  {
+   "choice": "go:loc:road_north"
+  },
+  {
+   "choice": "go:loc:caravan_camp"
+  },
+  {
+   "choice": "go:loc:stone_bridge"
+  },
+  {
+   "choice": "go:loc:post_halt"
+  },
+  {
+   "choice": "open:item:relay_book"
+  },
+  {
+   "choice": "open_book"
+  },
+  {
+   "choice": "write_line"
+  },
+  {
+   "choice": "write_lie"
+  },
+  {
+   "choice": "read_written_lie"
+  },
+  {
+   "choice": "back"
+  }
+ ]
+}

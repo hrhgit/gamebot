@@ -1,0 +1,357 @@
+{
+  "owner": "a28",
+  "blocks": [
+    {
+      "id": "branch:a28_mud_words",
+      "kind": "branch",
+      "owner": "a28",
+      "title": "水底下的字：同一句话，写过不止一次",
+      "closures": [
+        {
+          "id": "a28_words_traced",
+          "fact": "a28_words_traced",
+          "why": "顺着描一遍，泥把前几段吃了回去"
+        },
+        {
+          "id": "a28_words_lifted",
+          "fact": "a28_words_lifted",
+          "why": "挪开压在上头的石头，看见底下反向的那一道"
+        },
+        {
+          "id": "a28_words_left",
+          "fact": "a28_words_left",
+          "why": "什么也没碰，站起来退回去"
+        }
+      ]
+    }
+  ],
+  "entities": [
+    {
+      "id": "item:a28_mud_words",
+      "name": "泥里压出来的印子",
+      "at": "loc:marsh_deep",
+      "menu": "menu:a28_mud_words",
+      "block": "branch:a28_mud_words",
+      "openLabel": "蹲下来，看泥里压出来的那道印子",
+      "goLabel": "走到那道印子跟前",
+      "shown_when": {
+        "fact": "deep_looked_steps"
+      }
+    }
+  ],
+  "menus": [
+    {
+      "id": "menu:a28_mud_words",
+      "block": "branch:a28_mud_words",
+      "options": [
+        {
+          "id": "look_words",
+          "label": "先看清那是什么",
+          "shown_when": {
+            "not": {
+              "knows": "a28_words_shaped",
+              "kind": "thing"
+            }
+          },
+          "changes": [
+            {
+              "learn": "a28_words_shaped",
+              "kind": "thing"
+            }
+          ],
+          "text": "泥里压着一道印子，一指宽，比周围的泥亮一点。不是刻的，是拿什么东西压进去的，压完泥干在半路，边缘起了毛。\n同一句话，一段接一段横着排开，排了六七段，每一段的笔锋都不一样：头两段下笔重，末尾都带一个小小的钩；中间三段浅，像压的时候没按到底；最后一段最深，也最短。\n它们不是一次压的。"
+        },
+        {
+          "id": "trace_it",
+          "label": "把手指按进印子里，顺着描一遍",
+          "shown_when": {
+            "and": [
+              {
+                "knows": "a28_words_shaped",
+                "kind": "thing"
+              },
+              {
+                "not": {
+                  "or": [
+                    {
+                      "fact": "a28_words_traced"
+                    },
+                    {
+                      "fact": "a28_words_lifted"
+                    },
+                    {
+                      "fact": "a28_words_left"
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "now": "a28_words_traced"
+            },
+            {
+              "learn": "a28_mud_comes_back",
+              "kind": "thing"
+            }
+          ],
+          "text": "你按下去，指腹正好填满那道沟。往右拖，泥跟着回过来，把沟一点点填上。描完一段抬头看，那一段已经不是一句话了，是一道平的、略湿的痕。\n泥从两边往沟里合，合到中间就慢下来，慢得像停住了。\n手指上留了一圈灰白的泥，搓不掉，得等它自己干。最后那段最深的还在——它比别的深，没那么容易填。",
+          "menuAfter": "back"
+        },
+        {
+          "id": "lift_the_stone",
+          "label": "把压在最上面的那块石头挪开",
+          "shown_when": {
+            "and": [
+              {
+                "knows": "a28_words_shaped",
+                "kind": "thing"
+              },
+              {
+                "not": {
+                  "or": [
+                    {
+                      "fact": "a28_words_traced"
+                    },
+                    {
+                      "fact": "a28_words_lifted"
+                    },
+                    {
+                      "fact": "a28_words_left"
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          "check": {
+            "attribute": "strength",
+            "difficulty": 8
+          },
+          "outcomes": {
+            "success": {
+              "label": "挪开了，底下还有一层",
+              "changes": [
+                {
+                  "now": "a28_words_lifted"
+                },
+                {
+                  "learn": "a28_words_underneath",
+                  "kind": "thing"
+                }
+              ],
+              "text": "石头比看上去沉，边缘还吸在泥里，得先拿手指抠松一圈才抬得动。你把它挪开半尺，一股更凉的气从底下上来。\n底下不是石头，是另一层泥。泥上还有一道印子，是同一句话，方向是反的——像是隔着上面这一层压下去的，或者照着镜子里那样抄的。这一道比上面所有道都清楚，边缘还没被泥吃掉。\n你把它挪回原位。它坐下去的时候声音很闷，泥从底下挤上来，把那道反向的盖掉了一半。",
+              "menuAfter": "back"
+            },
+            "partial": {
+              "label": "抬起一条缝，石头偏了半指",
+              "changes": [
+                {
+                  "now": "a28_words_shifted"
+                },
+                {
+                  "add": "health",
+                  "of": "player",
+                  "by": -1
+                }
+              ],
+              "text": "石头抬起一条缝，泥浆顺着缝往里灌，你手上一滑，它落回去——没落回原处，偏了半指。边上一圈泥被挤出来，堆成一道浅色的缝。\\n缝里黑着，你把眼睛凑过去，只看得见有地方是空的，看不清是什么。再想抬，石头已经坐实了，抬不动。",
+              "menuAfter": "back"
+            },
+            "failure": {
+              "label": "挪不动，指甲先断了",
+              "changes": [
+                {
+                  "add": "health",
+                  "of": "player",
+                  "by": -2
+                }
+              ],
+              "text": "你扣住石头的边往上抬，它纹丝不动。换个角度再抬，还是不动。第三次你把手整个插到泥里去撬，指甲刮在石头底边上，断了半片，泥水渗进去，辣得眼睛发酸。\n石头还在原处。泥上那道印子也还在原处，没有变。"
+            }
+          },
+          "text": ""
+        },
+        {
+          "id": "stand_and_watch",
+          "label": "什么也不动，就蹲在这儿看着",
+          "shown_when": {
+            "and": [
+              {
+                "knows": "a28_words_shaped",
+                "kind": "thing"
+              },
+              {
+                "not": {
+                  "fact": "a28_water_seen_rising"
+                }
+              },
+              {
+                "not": {
+                  "or": [
+                    {
+                      "fact": "a28_words_traced"
+                    },
+                    {
+                      "fact": "a28_words_lifted"
+                    },
+                    {
+                      "fact": "a28_words_left"
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "now": "a28_water_seen_rising"
+            },
+            {
+              "learn": "a28_water_moves_slow",
+              "kind": "thing"
+            }
+          ],
+          "text": "你蹲下来，手搭在膝盖上，什么也没碰。\n过了很久——久到你数完两轮气泡——你才看出水在动。它在往上涨，涨得极慢，慢到要盯住泥和水的交界那条线才看得出来。\n那条线已经从印子下面爬到印子中间了。\n你走的时候它还在涨。等你回来，它不会还停在这儿。"
+        },
+        {
+          "id": "leave_words",
+          "label": "站起来，退回去",
+          "shown_when": {
+            "and": [
+              {
+                "knows": "a28_words_shaped",
+                "kind": "thing"
+              },
+              {
+                "not": {
+                  "or": [
+                    {
+                      "fact": "a28_words_traced"
+                    },
+                    {
+                      "fact": "a28_words_lifted"
+                    },
+                    {
+                      "fact": "a28_words_left"
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "now": "a28_words_left"
+            }
+          ],
+          "text": "你站起来，膝盖上的泥拍掉一半。印子还在你脚边的水里，一段一段横着。你没有碰它。",
+          "menuAfter": "close"
+        },
+        {
+          "id": "look_after_traced",
+          "label": "再低头看一眼",
+          "shown_when": {
+            "fact": "a28_words_traced"
+          },
+          "changes": [
+            {
+              "learn": "a28_traced_trace_seen",
+              "kind": "thing"
+            }
+          ],
+          "text": "你描过的那几段现在是一片平的泥，颜色比旁边浅，像刚被抹过。手指印还在——五个并排的浅坑，只剩最上面那段最深的话。\n水正在往这边爬，爬到那些浅坑里就停一停，再往前。"
+        },
+        {
+          "id": "look_after_shifted",
+          "label": "再看一眼那块石头",
+          "shown_when": {
+            "fact": "a28_words_shifted"
+          },
+          "changes": [
+            {
+              "learn": "a28_shifted_trace_seen",
+              "kind": "thing"
+            }
+          ],
+          "text": "石头偏了半指，边上一圈泥被挤出来，晒成一道浅色的缝。\\n缝里什么也看不见。印子还是原来那几段，一段也没少——你没碰到它们。"
+        },
+        {
+          "id": "look_after_lifted",
+          "label": "再看一眼那块石头",
+          "shown_when": {
+            "fact": "a28_words_lifted"
+          },
+          "changes": [
+            {
+              "learn": "a28_lifted_trace_seen",
+              "kind": "thing"
+            }
+          ],
+          "text": "石头坐回去了，但位置比原来偏了半指，边上一圈泥被挤出来，晒成一道浅色的缝。\n印子的最后一段被那道缝压住了一小截，剩下的还是原来那样。"
+        },
+        {
+          "id": "look_after_left",
+          "label": "再看一眼，这回没有碰",
+          "shown_when": {
+            "fact": "a28_words_left"
+          },
+          "changes": [
+            {
+              "learn": "a28_left_trace_seen",
+              "kind": "thing"
+            }
+          ],
+          "text": "还是那几段，一段接一段。水面比刚才高了一线，泡到第三段的下半截，那半截的字看起来比上半截深，像刚压下去的时候。\n你没有伸手。"
+        },
+        {
+          "id": "look_after_water",
+          "label": "看水面到哪儿了",
+          "shown_when": {
+            "fact": "a28_water_rose_once"
+          },
+          "changes": [
+            {
+              "learn": "a28_water_half_seen",
+              "kind": "thing"
+            }
+          ],
+          "text": "水涨上来了。印子有一半沉在水底下，隔着水看，那几段的边是虚的，晃。剩下的还露在水面上，泥已经干到发白。\n你蹲下去，又站起来。水里那半截还在，只是看不清了。"
+        }
+      ]
+    }
+  ],
+  "events": [
+    {
+      "id": "a28_water_comes_up",
+      "character": "player",
+      "at": 40,
+      "block": "branch:a28_mud_words",
+      "if": {
+        "and": [
+          {
+            "fact": "deep_looked_steps"
+          },
+          {
+            "not": {
+              "fact": "a28_words_lifted"
+            }
+          },
+          {
+            "not": {
+              "fact": "a28_water_rose_once"
+            }
+          }
+        ]
+      },
+      "text": "沼泽深处那片浅水往上爬了一线。泥里那道印子有一半沉到水底下了，剩下的几段还在水面上，边缘被水泡得发亮。",
+      "text_at": "loc:marsh_deep",
+      "then": [
+        {
+          "now": "a28_water_rose_once"
+        }
+      ]
+    }
+  ]
+}

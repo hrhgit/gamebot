@@ -1,0 +1,131 @@
+diff --git a/lib/index.js b/lib/index.js
+index 658667d01cb203341d4385ef307c7790cea3b0e6..a26dca8dc0d634108b7f7172e7ba4a2658677172 100644
+--- a/lib/index.js
++++ b/lib/index.js
+@@ -440,7 +440,6 @@ var AgentRegistry = class extends Service {
+ 	turnBoundaryProjectionHandle;
+ 	store = /* @__PURE__ */ new Map();
+ 	factory;
+-	initiators = new AsyncLocalStorage();
+ 	initiatorRuns = new AsyncLocalStorage();
+ 	initiatorState = "active";
+ 	activeInitiatorRuns = 0;
+@@ -498,7 +497,8 @@ var AgentRegistry = class extends Service {
+ 	*/
+ 	currentInitiator() {
+ 		this.assertInitiatorsReadable();
+-		return this.initiators.getStore();
++		const run = this.initiatorRuns.getStore();
++		return run?.agent ?? run?.agentRef?.deref();
+ 	}
+ 	/**
+ 	* Read the initiating Agent and fail when no initiator boundary is active.
+@@ -741,7 +741,6 @@ var AgentRegistry = class extends Service {
+ 				await this.initiatorDrain.promise;
+ 			}
+ 			this.initiatorState = "disposed";
+-			this.initiators.disable();
+ 			this.initiatorRuns.disable();
+ 		})();
+ 	}
+@@ -750,12 +749,14 @@ var AgentRegistry = class extends Service {
+ 		if (this.initiatorState !== "active") throw new Error(DISPOSED_INITIATOR_MESSAGE);
+ 		const run = {
+ 			active: true,
++			agent,
++			agentRef: agent === void 0 ? void 0 : new WeakRef(agent),
+ 			parent: this.initiatorRuns.getStore()
+ 		};
+ 		this.activeInitiatorRuns += 1;
+ 		let result;
+ 		try {
+-			result = this.initiatorRuns.run(run, () => this.initiators.run(agent, operation));
++			result = this.initiatorRuns.run(run, operation);
+ 		} catch (error) {
+ 			this.releaseInitiatorRun(run);
+ 			throw error;
+@@ -796,6 +797,8 @@ var AgentRegistry = class extends Service {
+ 	releaseInitiatorRun(run) {
+ 		if (!run.active) return;
+ 		run.active = false;
++		// Pooled sockets, timers and lazy module promises can outlive this boundary.
++		run.agent = void 0;
+ 		this.activeInitiatorRuns -= 1;
+ 		if (this.activeInitiatorRuns !== 0) return;
+ 		this.initiatorDrain?.resolve();
+diff --git a/lib/types/index.d.ts b/lib/types/index.d.ts
+index 57dc7e5ea3d31d03ee74956501f822cd27ac9d5c..6e3425ea93a7149f6aff48953db81e0703e7fdce 100644
+--- a/lib/types/index.d.ts
++++ b/lib/types/index.d.ts
+@@ -201,7 +201,6 @@ export declare class AgentRegistry extends Service {
+     private turnBoundaryProjectionHandle;
+     private store;
+     private factory;
+-    private readonly initiators;
+     private readonly initiatorRuns;
+     private initiatorState;
+     private activeInitiatorRuns;
+diff --git a/src/index.ts b/src/index.ts
+index 374be301803f7100b3c349ddd857178817d6eb68..b0bb0265ab0fcc80245b31b5a940720c176beffb 100644
+--- a/src/index.ts
++++ b/src/index.ts
+@@ -223,6 +223,8 @@ interface AgentEntry {
+ /** One tracked boundary plus its inherited nesting chain. */
+ interface InitiatorRun {
+   active: boolean
++  agent: Agent | undefined
++  readonly agentRef: WeakRef<Agent> | undefined
+   readonly parent: InitiatorRun | undefined
+ }
+ 
+@@ -249,7 +251,6 @@ export class AgentRegistry extends Service {
+   private turnBoundaryProjectionHandle!: ProjectionHandle<TurnBoundaryProjection>
+   private store = new Map<SessionId, AgentEntry>()
+   private factory: FactorySlot | undefined
+-  private readonly initiators = new AsyncLocalStorage<Agent | undefined>()
+   private readonly initiatorRuns = new AsyncLocalStorage<InitiatorRun>()
+   private initiatorState: 'active' | 'closing' | 'disposed' = 'active'
+   private activeInitiatorRuns = 0
+@@ -313,7 +314,8 @@ export class AgentRegistry extends Service {
+    */
+   currentInitiator(): Agent | undefined {
+     this.assertInitiatorsReadable()
+-    return this.initiators.getStore()
++    const run = this.initiatorRuns.getStore()
++    return run?.agent ?? run?.agentRef?.deref()
+   }
+ 
+   /**
+@@ -604,7 +606,6 @@ export class AgentRegistry extends Service {
+         await this.initiatorDrain.promise
+       }
+       this.initiatorState = 'disposed'
+-      this.initiators.disable()
+       this.initiatorRuns.disable()
+     })())
+   }
+@@ -614,12 +615,14 @@ export class AgentRegistry extends Service {
+     if (this.initiatorState !== 'active') throw new Error(DISPOSED_INITIATOR_MESSAGE)
+     const run: InitiatorRun = {
+       active: true,
++      agent,
++      agentRef: agent === undefined ? undefined : new WeakRef(agent),
+       parent: this.initiatorRuns.getStore(),
+     }
+     this.activeInitiatorRuns += 1
+     let result: T
+     try {
+-      result = this.initiatorRuns.run(run, () => this.initiators.run(agent, operation))
++      result = this.initiatorRuns.run(run, operation)
+     } catch (error: unknown) {
+       this.releaseInitiatorRun(run)
+       throw error
+@@ -669,6 +672,8 @@ export class AgentRegistry extends Service {
+   private releaseInitiatorRun(run: InitiatorRun): void {
+     if (!run.active) return
+     run.active = false
++    // Pooled sockets, timers and lazy module promises can outlive this boundary.
++    run.agent = undefined
+     this.activeInitiatorRuns -= 1
+     if (this.activeInitiatorRuns !== 0) return
+     this.initiatorDrain?.resolve()

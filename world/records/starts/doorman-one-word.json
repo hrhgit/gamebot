@@ -1,0 +1,103 @@
+{
+  "id": "doorman-one-word",
+  "author": "a1",
+  "name": "问门房那天在楼梯底下说的那两个字是什么",
+  "why": "这条是我新写的一个选项（`door_man_suspects` 以前只有写者、没人读它，是个死事实）：在楼梯上往下看一眼（门房抬头看你、转身继续翻文书、你听见他对旁边的人说了两个字）→ 回外庭问他。他翻文书的手停了一下，说「不是两个字。是一个字，我重复了一遍」，把那页纸按平说「记」；又说上头交代过谁从后头上来就记一笔，他记了二十年从来没真记过谁——记了要交上去，交上去就有人来找你；然后说「那天我记了。我记了，可我没交」，把文书合上说「你走吧。趁我还想不起交」。这一项把 `door_man_suspects` 那条死事实接上了回响。本起点接在 stair-look-below 的 27 步之后（完整动作仍写齐）。",
+  "seed": 1,
+  "expect": "位置 loc:castle_gate；正文里有「不是两个字。是一个字」「『记。』」「我记了二十一年，从来没真记过谁」「我记了，可我没交」。",
+  "actions": [
+    {
+      "choice": "go:loc:liudu_ferry"
+    },
+    {
+      "choice": "open:char:grimm"
+    },
+    {
+      "choice": "coin"
+    },
+    {
+      "choice": "talk"
+    },
+    {
+      "choice": "ask_price"
+    },
+    {
+      "choice": "back"
+    },
+    {
+      "choice": "back"
+    },
+    {
+      "choice": "go:loc:liudu_forge"
+    },
+    {
+      "choice": "open:char:alma"
+    },
+    {
+      "choice": "ask_son"
+    },
+    {
+      "choice": "promise_son"
+    },
+    {
+      "choice": "back"
+    },
+    {
+      "choice": "go:loc:liudu_ferry"
+    },
+    {
+      "choice": "open:char:grimm"
+    },
+    {
+      "choice": "hoop"
+    },
+    {
+      "choice": "cross"
+    },
+    {
+      "choice": "go:loc:road_north"
+    },
+    {
+      "choice": "go:loc:caravan_camp"
+    },
+    {
+      "choice": "go:loc:stone_bridge"
+    },
+    {
+      "choice": "go:loc:silver_gate"
+    },
+    {
+      "choice": "go:loc:herb_market"
+    },
+    {
+      "choice": "go:loc:silver_gate"
+    },
+    {
+      "choice": "go:loc:castle_gate"
+    },
+    {
+      "choice": "open:loc:castle_gate"
+    },
+    {
+      "choice": "slip_in"
+    },
+    {
+      "choice": "open:loc:castle_stair"
+    },
+    {
+      "choice": "check_below"
+    },
+    {
+      "choice": "back"
+    },
+    {
+      "choice": "go:loc:castle_gate"
+    },
+    {
+      "choice": "open:char:doorman"
+    },
+    {
+      "choice": "ask_doorman_two_words"
+    }
+  ]
+}

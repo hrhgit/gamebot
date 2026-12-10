@@ -1,0 +1,48 @@
+{
+  "seed": 1,
+  "actions": [
+    {
+      "choice": "open:char:peer"
+    },
+    {
+      "choice": "talk"
+    },
+    {
+      "choice": "ask_accounts"
+    },
+    {
+      "choice": "back"
+    },
+    {
+      "choice": "back"
+    },
+    {
+      "choice": "open:char:cloaked"
+    },
+    {
+      "choice": "look_cloak"
+    },
+    {
+      "choice": "ask_wait"
+    },
+    {
+      "choice": "tell_one"
+    },
+    {
+      "choice": "ask_seal"
+    },
+    {
+      "choice": "ask_king_first"
+    },
+    {
+      "choice": "grp_after"
+    },
+    {
+      "choice": "tell_go"
+    }
+  ],
+  "author": "a13",
+  "name": "让他现在就回城里去",
+  "why": "【证明型：末步落在收场 cloak_gone。】玩家赶他走，他当场消失，界石缝里留下那张纸与一个指印。",
+  "expect": "【证明型：末步落在收场 cloak_gone。】玩家赶他走，他当场消失，界石缝里留下那张纸与一个指印。"
+}

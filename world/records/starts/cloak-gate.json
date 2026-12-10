@@ -1,0 +1,42 @@
+{
+  "seed": 1,
+  "actions": [
+    {
+      "choice": "open:char:peer"
+    },
+    {
+      "choice": "talk"
+    },
+    {
+      "choice": "ask_accounts"
+    },
+    {
+      "choice": "back"
+    },
+    {
+      "choice": "back"
+    },
+    {
+      "choice": "open:char:cloaked"
+    },
+    {
+      "choice": "look_cloak"
+    },
+    {
+      "choice": "ask_wait"
+    },
+    {
+      "choice": "tell_one"
+    },
+    {
+      "choice": "ask_seal"
+    },
+    {
+      "choice": "ask_king_first"
+    }
+  ],
+  "author": "a13",
+  "name": "界石边的披斗篷的人（入口）",
+  "why": "【岔口起点，不单独证明收场：证明在 cloak-stays / cloak-pledged / cloak-gone / cloak-left-alone 四条。】玩家在柳渡村口，刚跟佩尔问过账（村里今年没人来对账这件事），能把这件事说给披斗篷的人听。",
+  "expect": "【岔口起点，不单独证明收场：证明在 cloak-stays / cloak-pledged / cloak-gone / cloak-left-alone 四条。】玩家在柳渡村口，刚跟佩尔问过账（村里今年没人来对账这件事），能把这件事说给披斗篷的人听。"
+}

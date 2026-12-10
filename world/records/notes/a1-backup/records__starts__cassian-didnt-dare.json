@@ -1,0 +1,184 @@
+{
+  "id": "cassian-didnt-dare",
+  "author": "a1",
+  "name": "问他找到没有，他说没敢认",
+  "why": "证明「他从北边回来之后」的第二句能走通：他停了很久说「没有」「也可能有，我没敢认」，把账本抱起来抱得像抱一件外衣，然后说「我要是认错了，就白走一趟；我要是没认，就当我没走到那儿」。这一项（ask_cassian_son_back）需要 cassian_told_north，从没有起点走过。本起点接在 cassian-back-north 的前 57 步之后（完整动作仍写齐）。",
+  "seed": 1,
+  "expect": "位置 loc:herb_market；正文里有「也可能有，我没敢认」「抱得像抱一件外衣」「就当我没走到那儿」。",
+  "actions": [
+    {
+      "choice": "go:loc:liudu_ferry"
+    },
+    {
+      "choice": "open:char:grimm"
+    },
+    {
+      "choice": "back"
+    },
+    {
+      "choice": "go:loc:liudu_forge"
+    },
+    {
+      "choice": "open:char:alma"
+    },
+    {
+      "choice": "pull_bellows"
+    },
+    {
+      "choice": "back"
+    },
+    {
+      "choice": "go:loc:liudu_ferry"
+    },
+    {
+      "choice": "open:char:grimm"
+    },
+    {
+      "choice": "hoop"
+    },
+    {
+      "choice": "cross"
+    },
+    {
+      "choice": "go:loc:road_north"
+    },
+    {
+      "choice": "go:loc:barrow"
+    },
+    {
+      "choice": "open:char:hake"
+    },
+    {
+      "choice": "ask_strangers"
+    },
+    {
+      "choice": "back"
+    },
+    {
+      "choice": "go:loc:road_north"
+    },
+    {
+      "choice": "go:loc:caravan_camp"
+    },
+    {
+      "choice": "go:loc:stone_bridge"
+    },
+    {
+      "choice": "go:loc:silver_gate"
+    },
+    {
+      "choice": "go:loc:herb_market"
+    },
+    {
+      "choice": "open:char:cassian"
+    },
+    {
+      "choice": "ask_cassian_north"
+    },
+    {
+      "choice": "back"
+    },
+    {
+      "choice": "open:char:cassian"
+    },
+    {
+      "choice": "cassian_son_north"
+    },
+    {
+      "choice": "ask_old_ledger"
+    },
+    {
+      "choice": "ask_son_letter"
+    },
+    {
+      "choice": "tell_pages"
+    },
+    {
+      "choice": "pay_him_north"
+    },
+    {
+      "choice": "open:loc:herb_market"
+    },
+    {
+      "choice": "look_market"
+    },
+    {
+      "choice": "look_market_again"
+    },
+    {
+      "choice": "look_market_again"
+    },
+    {
+      "choice": "look_market_again"
+    },
+    {
+      "choice": "look_market_again"
+    },
+    {
+      "choice": "look_market_again"
+    },
+    {
+      "choice": "look_market_again"
+    },
+    {
+      "choice": "look_market_again"
+    },
+    {
+      "choice": "look_market_again"
+    },
+    {
+      "choice": "look_market_again"
+    },
+    {
+      "choice": "look_market_again"
+    },
+    {
+      "choice": "look_market_again"
+    },
+    {
+      "choice": "look_market_again"
+    },
+    {
+      "choice": "look_market_again"
+    },
+    {
+      "choice": "look_market_again"
+    },
+    {
+      "choice": "look_market_again"
+    },
+    {
+      "choice": "look_market_again"
+    },
+    {
+      "choice": "look_market_again"
+    },
+    {
+      "choice": "look_market_again"
+    },
+    {
+      "choice": "look_market_again"
+    },
+    {
+      "choice": "look_market_again"
+    },
+    {
+      "choice": "look_market_again"
+    },
+    {
+      "choice": "look_market_again"
+    },
+    {
+      "choice": "back"
+    },
+    {
+      "choice": "open:char:cassian"
+    },
+    {
+      "choice": "ask_cassian_back"
+    },
+    {
+      "choice": "ask_cassian_son_back"
+    }
+  ]
+}

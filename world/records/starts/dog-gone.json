@@ -1,0 +1,18 @@
+{
+  "name": "赶开以后：渡口没有它了",
+  "why": "回声型 · 证的是「赶开」之后那一屏在不在，不到收场：点了挥赶以后 dog_gone 成立、渡口不再挂着它（草垫那一项还在）。回身再看草垫由 dog-end-gone 接 pad_gone 证。",
+  "author": "a14",
+  "seed": 1,
+  "actions": [
+    {
+      "choice": "go:loc:liudu_ferry"
+    },
+    {
+      "choice": "open:char:dog"
+    },
+    {
+      "choice": "drive_off"
+    }
+  ],
+  "expect": "玩家在渡口栈桥，dog_gone 成立，界面上不再有「和一条黄狗打交道」，草垫那一项还在。"
+}

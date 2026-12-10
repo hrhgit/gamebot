@@ -1,0 +1,22 @@
+{
+  "id": "ferry-close-deck",
+  "author": "a1",
+  "name": "掀开船板看见那包钱，又把它盖回去",
+  "why": "证明 menu:boat 的 close_deck（条件：knows grimm_purse）能走通：玩家掀开船板，看见底下压着一小块布、包的是一把钱，早就压得没了形状——钱一枚也没花，边角上沾着河泥；然后把船板放回去，用脚尖踩了踩，让它和别处一样平，雨落在上面，响声和别处一样了。这一项从没有起点走过，而它是「看见了却不拿走」这个动作本身。",
+  "seed": 1,
+  "expect": "位置 loc:liudu_ferry；正文里有「放回去」「用脚尖踩了踩」「响声和别处一样了」。",
+  "actions": [
+    {
+      "choice": "go:loc:liudu_ferry"
+    },
+    {
+      "choice": "open:item:boat"
+    },
+    {
+      "choice": "lift"
+    },
+    {
+      "choice": "close_deck"
+    }
+  ]
+}

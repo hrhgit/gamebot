@@ -1,5 +1,5 @@
 /*
- * 管理成员会话、工具、模型分配、消息与卸载，并转交验收环境故障。
+ * 管理成员会话、工具、渠道分配、消息与卸载，并转交验收环境故障。
  */
 import type { Context } from '@deepseek-ai/cordis'
 import type { Agent, AgentHandle } from '@deepseek-ai/dsh-agent'
@@ -13,21 +13,25 @@ import { setApprovalPolicy } from '@deepseek-ai/dsh-user-approval'
 import { join } from 'node:path'
 import { mkdir, mkdtemp, realpath, rm, writeFile } from 'node:fs/promises'
 import { abortable } from '../review/types.ts'
-import { BLOCKED, EXHAUSTED, Team, charter, createFallback } from '../team/index.ts'
+import { Team, charter, createFallback } from '../team/index.ts'
 import type { Member, MemberState, ProductionAudit, ReviewRunner, TeamHost, TeamModels, TeamOptions } from '../team/index.ts'
 import { SEED_DIR } from './review_kit.ts'
 import { ModelPool, modelKey, modelLabel } from '../team/pool.ts'
 import type { ModelRoute, PoolModel } from '../team/pool.ts'
 import { PoolFile } from '../team/pool_file.ts'
+import { classifyModelFailure } from '../team/model_failure.ts'
+import { watchModelRecovery } from './model_recovery.ts'
 import { MAINTAINER } from '../team/team.ts'
 import { openRoleModels } from '../team/role_models.ts'
 import { sandboxedChecks } from './check_runner.ts'
 import { prepareBranchEntry, runBranchArbiter, runBranchReviewer, verifyRoutes } from './branch_reviewer.ts'
 import { BranchReviewUnavailable, copyWorldSnapshot, validateBranchEvidence } from '../team/branch_review.ts'
 import { grantReviewWorkspace } from './grant_workspace.ts'
+import { checkReaderRunnerResult, probeReaderRunner, readerRunner } from './reader_runner.ts'
 import { compactMember } from './member_compaction.ts'
 import { equipMemberTools } from './member_tools.ts'
-import { cleanupPlaytest, runPlaytestPlayer } from './playtest_player.ts'
+import { worldWorkspace } from './review_workspaces.ts'
+import { runPlaytestPlayer } from './playtest_player.ts'
 import { agentPresetOf, MEMBER_PRESET, movePreset, requireSessionPreset } from './session_preset.ts'
 import { reasoning } from './reasoning.ts'
 import { newSessionId, observedPreset, observeSession, ownedSessions } from './owned_sessions.ts'
@@ -65,7 +69,7 @@ const describe = (error: unknown): string => {
 }
 
 function isMemberSession(header: Agent['session']['header'], id: SessionId): boolean {
-  return header.id === id && header.cwd !== undefined && header.origin !== 'subagent'
+  return header.id === id && header.origin !== 'subagent'
 }
 
 function isMissingSession(error: unknown): boolean {
@@ -82,9 +86,10 @@ export const PRIVATE_TOOLS = [
  * opened, read and typed into from the web interface like any other conversation.
  */
 export async function mountTeam(ctx: Context, config: TeamHostConfig, options: TeamOptions, reviewRunner?: ReviewRunner) {
-  const workspace = await ctx.workspaceRegistry.create(options.workDir, config.workspaceTitle)
+  const workspace = await worldWorkspace(ctx, options.workDir, config.workspaceTitle)
   const sessions = ownedSessions(ctx, 'gamebot team', { orderedTeardown: true })
   const live = new Map<string, Agent>()
+  const joining = new Set<string>()
   const resolving = new Map<string, Promise<Agent>>()
   const lost = new Set<string>()
   const halts = new Map<string, number>()
@@ -102,7 +107,7 @@ export async function mountTeam(ctx: Context, config: TeamHostConfig, options: T
   const pool = new ModelPool(config.fallbackRestMs, notice)
   const file = new PoolFile(pool, {
     dir: options.dir, note: notice,
-    async exists({ provider, model }) { return Boolean(await ctx.llm.resolveModelInfo(provider, model)) },
+    async exists(route) { return Boolean(await modelInfo(route)) },
   })
   async function modelInfo({ provider, model }: ModelRoute) {
     const deadline = AbortSignal.timeout(10_000)
@@ -203,7 +208,7 @@ export async function mountTeam(ctx: Context, config: TeamHostConfig, options: T
   function distribute(extra?: { id: string; agent: Agent }) {
     const roster = team.roster()
     const available = new Map(pool.available().map(route => [modelKey(route), route]))
-    const planned = file.plan([...roster.map(member => member.id), ...(extra ? [extra.id] : [])].filter(id => id !== MAINTAINER), [...available.values()])
+    const planned = file.plan([...roster.map(member => member.id), ...joining].filter(id => id !== MAINTAINER), [...available.values()])
     const target = (id: string): PoolModel | undefined => {
       if (id === MAINTAINER) return roleModels.read().models.maintainer
       const route = planned.get(id)
@@ -218,7 +223,7 @@ export async function mountTeam(ctx: Context, config: TeamHostConfig, options: T
       const route = target(extra.id)
       if (route && extra.agent.status === 'idle') select(extra.agent, extra.id, route)
     }
-    return { available, target }
+    return target
   }
 
   async function refreshModels(): Promise<void> {
@@ -278,7 +283,7 @@ export async function mountTeam(ctx: Context, config: TeamHostConfig, options: T
       if (payload.agent !== agent) return next()
       const session = String(agent.id)
       await file.refresh()
-      const { available, target } = distribute()
+      const target = distribute()
       if (disposed || payload.signal.aborted) return { kind: 'reject' }
       if (!team.canStep(session)) {
         agent.inbox.splice('next-step', 0, 0, payload.messages)
@@ -286,8 +291,8 @@ export async function mountTeam(ctx: Context, config: TeamHostConfig, options: T
       }
       const route = target(id)
       if (route) select(agent, id, route)
-      // dsh already captured this step's route. Requeue input if it cannot be used.
-      if (id === MAINTAINER ? modelKey(payload.modelSelection) !== modelKey(route!) : !available.has(modelKey(payload.modelSelection))) {
+      // dsh already captured this step's route. Requeue input if the assignment differs.
+      if (!route || modelKey(payload.modelSelection) !== modelKey(route)) {
         agent.inbox.splice('next-step', 0, 0, payload.messages)
         return { kind: 'reject' }
       }
@@ -340,6 +345,7 @@ export async function mountTeam(ctx: Context, config: TeamHostConfig, options: T
       equip(agent, member.id)
       await migrate(agent, member.id)
       signal?.throwIfAborted()
+      if (team.holdDelivery(member.id, text)) return
       // A halt during activation or migration keeps the input without starting a turn.
       if (wake && !disposed && haltCount(session) === admittedAt) agent.steer(message(text))
       else agent.inject(message(text))
@@ -357,6 +363,9 @@ export async function mountTeam(ctx: Context, config: TeamHostConfig, options: T
     const session = String(agent.id)
     settle(agent, id)
     equip(agent, id)
+    // Count members selected by concurrent creates while their callers adopt them into the roster.
+    joining.add(id)
+    setImmediate(() => joining.delete(id)).unref()
     distribute({ id, agent })
     live.set(session, agent)
     return session
@@ -370,25 +379,31 @@ export async function mountTeam(ctx: Context, config: TeamHostConfig, options: T
     }
   }
 
+  const runner = readerRunner(ctx)
+  const probe = probeReaderRunner(ctx, options.workDir)
+  const audit: NonNullable<TeamHost['productionAudit']> = async (branches, signal, mode = 'inventory') => {
+    const parent = await realpath(options.dir)
+    const world = await realpath(options.workDir)
+    const scratch = await mkdtemp(join(parent, 'production-audit-'))
+    const script = join(SEED_DIR, 'checks/base.mjs')
+    const input = join(scratch, 'branches.json')
+    try {
+      await writeFile(input, JSON.stringify({ mode, branches }), { signal })
+      await grantReviewWorkspace(scratch, signal)
+      const run = sandboxedChecks(ctx, ['--permission', `--allow-fs-read=${world}`, `--allow-fs-read=${SEED_DIR}`,
+        `--allow-fs-read=${script}`, `--allow-fs-read=${input}`], { workspaceRoot: scratch, outputLimit: 1024 * 1024 })
+      const result = await run([script, '--world', world, '--production-input', input], scratch, mode === 'inventory' ? 8_000 : 30_000, signal, false)
+      if (mode === 'replay') checkReaderRunnerResult(result)
+      if (result.code !== 0 || result.truncated || result.timedOut) throw new Error(result.stderr.trim() || '产出检查未完成')
+      return JSON.parse(result.stdout) as ProductionAudit
+    } finally {
+      if (await realpath(scratch) === scratch) await rm(scratch, { recursive: true, force: true })
+    }
+  }
   const host: TeamHost = {
-    async productionAudit(branches, signal, snapshot, mode = 'inventory') {
-      const parent = await realpath(options.dir)
-      const world = await realpath(snapshot ?? options.workDir)
-      const scratch = await mkdtemp(join(parent, 'production-audit-'))
-      const script = join(SEED_DIR, 'checks/base.mjs')
-      const input = join(scratch, 'branches.json')
-      try {
-        await writeFile(input, JSON.stringify({ mode, branches }), { signal })
-        await grantReviewWorkspace(scratch, signal)
-        const run = sandboxedChecks(ctx, ['--permission', `--allow-fs-read=${world}`, `--allow-fs-read=${SEED_DIR}`,
-          `--allow-fs-read=${script}`, `--allow-fs-read=${input}`], { workspaceRoot: scratch, outputLimit: 1024 * 1024 })
-        const result = await run([script, '--world', world, '--production-input', input], scratch, mode === 'inventory' ? 8_000 : 30_000, signal, false)
-        if (result.code !== 0 || result.truncated || result.timedOut) throw new Error(result.stderr.trim() || '产出检查未完成')
-        return JSON.parse(result.stdout) as ProductionAudit
-      } finally {
-        if (await realpath(scratch) === scratch) await rm(scratch, { recursive: true, force: true })
-      }
-    },
+    readerFailureSignal: () => runner.signal,
+    productionAudit: (branches, signal, mode) => mode === 'replay' ?
+      runner.run(signal, probe, () => audit(branches, signal, mode)) : audit(branches, signal, mode),
     async create(id, signal) {
       signal?.throwIfAborted()
       const agentPreset = await requireSessionPreset(ctx, MEMBER_PRESET)
@@ -402,18 +417,20 @@ export async function mountTeam(ctx: Context, config: TeamHostConfig, options: T
       }, discard)
     },
     async reviewBranch(request) {
-      // These directories sit under team/, where the account only holds Modify.
-      const unavailable = (error: unknown): never => {
-        throw new BranchReviewUnavailable(error instanceof Error ? error.message : String(error), { cause: error })
-      }
-      const prepared = { ...request, prepare: (dir: string, signal: AbortSignal) =>
-        grantReviewWorkspace(dir, signal).catch(unavailable) }
-      if (!await prepareBranchEntry(ctx, prepared)) return
-      await refreshModels().catch(unavailable)
-      request.signal.throwIfAborted()
-      const route = roleModels.read().models.branchReviewer ?? pool.available()[0]
-      if (!route) throw new BranchReviewUnavailable('branch reviewer model unavailable')
-      await runBranchReviewer(ctx, { ...request, structure: prepared.structure }, route, config.agentEffort, fallback, config.executor).catch(unavailable)
+      await runner.run(request.signal, probe, async () => {
+        // Host evidence checks use their own scratch sandbox.
+        const unavailable = (error: unknown): never => {
+          throw new BranchReviewUnavailable(error instanceof Error ? error.message : String(error), { cause: error })
+        }
+        const prepared = { ...request, prepare: (dir: string, signal: AbortSignal) =>
+          grantReviewWorkspace(dir, signal).catch(unavailable) }
+        if (!await prepareBranchEntry(ctx, prepared)) return
+        await refreshModels().catch(unavailable)
+        request.signal.throwIfAborted()
+        const route = roleModels.read().models.branchReviewer ?? pool.available()[0]
+        if (!route) throw new BranchReviewUnavailable('branch reviewer model unavailable')
+        await runBranchReviewer(ctx, { ...request, structure: prepared.structure }, route, config.agentEffort, fallback, workspace, config.executor).catch(unavailable)
+      })
     },
     validateBranchEvidence: (author, submission) => validateBranchEvidence(options.workDir, author, submission),
     async recheckDiscussionRoute(route, signal, issue) {
@@ -435,10 +452,10 @@ export async function mountTeam(ctx: Context, config: TeamHostConfig, options: T
       const route = request.alternate ? pool.available().find(row => modelKey(row) !== modelKey(primary)) : primary
       if (!route || !await modelInfo(route)) throw new Error('branch arbitration model unavailable')
       request.signal.throwIfAborted()
-      await runBranchArbiter(ctx, request, route, config.executor)
+      await runner.run(request.signal, probe, () => runBranchArbiter(ctx, request, route, workspace, config.executor))
     },
-    playtest: request => runPlaytestPlayer(ctx, { ...request, prepare: grantReviewWorkspace }, roleModels.read().models.memberPlaytest, config.agentEffort, config.executor),
-    cleanupPlaytest: dir => cleanupPlaytest(ctx, dir),
+    playtest: request => runner.run(request.signal, probe, () => runPlaytestPlayer(ctx, { ...request, prepare: grantReviewWorkspace },
+      roleModels.read().models.memberPlaytest, config.agentEffort, workspace, config.executor)),
     async compact(member, signal) {
       const agent = await resolve(member.session)
       // Compaction looks up the service of the member's current preset, so a move in progress finishes first.
@@ -478,12 +495,11 @@ export async function mountTeam(ctx: Context, config: TeamHostConfig, options: T
       })
     },
     async ready(member) {
-      await refreshModels()
-      const route = file.assigned(member.id)
-      return pool.available().some(candidate => route && modelKey(candidate) === modelKey(route))
+      await file.refresh()
+      return Boolean(distribute()(member.id))
     },
     selection: member => member.id === MAINTAINER ? roleModels.read().models.maintainer : file.assigned(member.id),
-    anyModel: () => pool.available().length > 0,
+    anyModel: () => pool.view().some(({ status }) => status === 'available' || status === 'resting' || status === 'recovering'),
     online: member => live.has(member.session) || Boolean(ctx.agents.get(SessionId(member.session))),
     sessionExists(member) {
       const id = SessionId(member.session)
@@ -505,6 +521,7 @@ export async function mountTeam(ctx: Context, config: TeamHostConfig, options: T
 
   const team = new Team(options, host, models, sandboxedChecks(ctx), reviewRunner)
   await file.init(config.agentPool)
+  watchModelRecovery(ctx, pool, config.agentEffort)
 
   ctx.on('agent/created', async ({ agent }) => {
     const session = String(agent.id)
@@ -532,35 +549,48 @@ export async function mountTeam(ctx: Context, config: TeamHostConfig, options: T
       team.onError(session, detail)
       return false
     }
-    const blocked = BLOCKED.test(detail)
-    const exhausted = !blocked && EXHAUSTED.test(detail)
-    if (blocked || exhausted) {
+    const failure = classifyModelFailure(error)
+    if (failure) {
       const snapshot = stepRoutes.get(agent)
       const failed = snapshot?.turn === turn && snapshot.step === step ? snapshot : undefined
       if (failed?.handled) return true
       if (failed) failed.handled = true
       const route = failed?.route ?? agent.model.current()
       if (route) {
-        if (blocked) pool.block(route, detail)
-        else pool.rest(route)
+        pool.recordFailure(route, failure, detail)
         distribute()
       }
     }
-    team.onError(session, blocked ? `Request refused: ${detail}` : exhausted ? `Request allowance exhausted: ${detail}` : detail)
-    return blocked || exhausted
+    const prefix = failure === 'blocked' ? 'Request refused: ' : failure === 'quota' ? 'Request allowance exhausted: '
+      : failure === 'temporary' ? 'Gateway unavailable: ' : ''
+    team.onError(session, prefix + detail)
+    return failure !== undefined
   }
   ctx.on('agent/request-error', (payload, next) => {
     if (onError(payload.agent, payload.turn, payload.step, payload.failure)) return Promise.resolve(undefined)
     return next()
   }, { prepend: true })
   ctx.on('agent/error', ({ agent, turn, step, error }) => { onError(agent, turn, step, error) })
+  const deferredToolReturns = new WeakMap<object, () => string>()
+  ctx.on('tools/execute', (exec, next) => {
+    const member = !exec.parent && exec.agent && team.memberOfSession(String(exec.agent.id))
+    if (member) deferredToolReturns.set(exec, team.deferredToolMessages(member.id))
+    return next()
+  }, { prepend: true })
   ctx.on('tools/post-execute', async (exec, result, next) => {
-    if (!result.isError || !exec.agent || !team.memberOfSession(String(exec.agent.id))) return next()
-    const detail = result.error.message
-    const modelError = BLOCKED.test(detail) || EXHAUSTED.test(detail) || /model (?:changed|")|switch to an? .*model/i.test(detail)
-      || pool.entries.some(({ route }) => detail.includes(modelLabel(route)) || detail.includes(route.model))
-    if (!modelError) return next()
-    return { kind: 'block', feedback: [{ type: 'text', text: '工具调用失败。' }] }
+    if (!exec.agent || !team.memberOfSession(String(exec.agent.id))) return next()
+    const detail = result.isError ? result.error.message : ''
+    const modelError = !!detail && (classifyModelFailure(detail) || /model (?:changed|")|switch to an? .*model/i.test(detail)
+      || pool.entries.some(({ route }) => detail.includes(modelLabel(route)) || detail.includes(route.model)))
+    const decision = modelError ? { kind: 'block' as const, feedback: [{ type: 'text' as const, text: '工具调用失败。' }] } : await next()
+    const deferred = deferredToolReturns.get(exec)
+    deferredToolReturns.delete(exec)
+    if (!deferred || exec.signal.aborted || 'value' in decision) return decision
+    const text = deferred()
+    if (!text) return decision
+    const block = { type: 'text' as const, text }
+    return decision.kind === 'block' ? { ...decision, feedback: [...decision.feedback, block] } :
+      { ...decision, content: [...decision.content ?? result.content, block] }
   }, { prepend: true })
   ctx.effect(() => async () => {
     disposed = true

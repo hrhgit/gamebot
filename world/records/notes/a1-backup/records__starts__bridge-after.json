@@ -1,0 +1,77 @@
+{
+  "seed": 1,
+  "actions": [
+    {
+      "choice": "go:loc:liudu_shallow"
+    },
+    {
+      "choice": "open:loc:liudu_shallow"
+    },
+    {
+      "choice": "sound_the_ford"
+    },
+    {
+      "choice": "wade",
+      "outcome": "success"
+    },
+    {
+      "choice": "go:loc:road_north"
+    },
+    {
+      "choice": "open:loc:road_north"
+    },
+    {
+      "choice": "look_bridge"
+    },
+    {
+      "choice": "back"
+    },
+    {
+      "choice": "go:loc:caravan_camp"
+    },
+    {
+      "choice": "open:char:barto"
+    },
+    {
+      "choice": "ask_stop"
+    },
+    {
+      "choice": "back"
+    },
+    {
+      "choice": "go:loc:stone_bridge"
+    },
+    {
+      "choice": "open:char:troll"
+    },
+    {
+      "choice": "pay_toll",
+      "outcome": "success"
+    },
+    {
+      "choice": "back"
+    },
+    {
+      "choice": "go:loc:caravan_camp"
+    },
+    {
+      "choice": "open:char:barto"
+    },
+    {
+      "choice": "lead_over_bridge"
+    },
+    {
+      "choice": "back"
+    },
+    {
+      "choice": "go:loc:road_north"
+    },
+    {
+      "choice": "open:loc:road_north"
+    }
+  ],
+  "author": "a1",
+  "name": "先看过堵车的桥，车队走了以后再回来",
+  "why": "r3-组18：原来 look_bridge_after 也挂着「没见过桥」这个知识条件，先看过堵车桥的玩家在车队收场后就看不到新现场了。这条按 p18 的走法（先在官道看桥 → 涉水 → 车队 → 付过桥钱 → 带车过桥 → 回官道）重放，证明现在能看到「车走了，辙还在」。 ｜ 这条证的是：走到官道北段，桥那边车队的后续都在。 ｜ 回声型：证的是车队走了以后官道北段那一屏换了版，不到收场。",
+  "expect": "最终回到官道北段时，屏上有 look_bridge_after。"
+}

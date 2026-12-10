@@ -1,0 +1,58 @@
+{
+  "seed": 1,
+  "id": "flag-hoisted",
+  "name": "旗挂回去了",
+  "why": "自己解开那卷布、把旗带走，再挂回杆子——flag_hoisted 成立，杆子那一屏换成「挂上去的旗」。｜ 这条证的是：点了「把旗重新挂上杆子」以后，flag_hoisted 成立、那一屏换版。",
+  "expect": "flag_hoisted 成立；旗杆那屏有 a25_pole_stand_hoisted / a25_pole_after_hoist。",
+  "author": "a1",
+  "actions": [
+    {
+      "choice": "open:item:notice"
+    },
+    {
+      "choice": "read"
+    },
+    {
+      "choice": "back"
+    },
+    {
+      "choice": "open:item:flagpole"
+    },
+    {
+      "choice": "a25_pole_look"
+    },
+    {
+      "choice": "a25_pole_rope"
+    },
+    {
+      "choice": "a25_pole_base"
+    },
+    {
+      "choice": "back"
+    },
+    {
+      "choice": "go:loc:liudu_chapel"
+    },
+    {
+      "choice": "open:item:royal_banner"
+    },
+    {
+      "choice": "a25_banner_look"
+    },
+    {
+      "choice": "a25_banner_unwrap"
+    },
+    {
+      "choice": "a25_banner_take"
+    },
+    {
+      "choice": "go:item:flagpole"
+    },
+    {
+      "choice": "open:item:flagpole"
+    },
+    {
+      "choice": "a25_pole_hoist"
+    }
+  ]
+}

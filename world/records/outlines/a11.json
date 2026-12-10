@@ -1,0 +1,217 @@
+{
+  "blocks": [
+    {
+      "id": "branch:golden_deer",
+      "kind": "branch",
+      "owner": "a11",
+      "title": "金鹿客栈：最里面那张桌子",
+      "bones": {
+        "start": "店里最里面那张桌子坐着总管的人，只要一壶水，从早坐到晚，杯子永远是满的；伙计奇普知道他是谁，但不敢说。",
+        "turn": "卖酒不牵进这条线：酒是柜台上的东西，桌子那边的人不喝（杯子永远是满的）。 另：某一拍他会起身走到门口看一会儿街再回来，奇普会补一句「一天总有一回……就当没看见」——他仍然一个字不说。 玩家整晚不问他，世界也走：打烊以后他还坐到最后，掌柜的看一眼、没过去；第二天他又来了，杯子是新的、桌面留着一圈浅印。",
+        "ends": [
+          {
+            "choice": "答应他别说是听来的",
+            "result": "chip_told_and_kept：柜台边多一碗热的和「那人从不喝」；奇普还会问一句「你答应过我不说，算数吗」。"
+          },
+          {
+            "choice": "当场把话抬出来",
+            "result": "chip_told_and_named ＋ chip_afraid_of_you：他此后只看门口，那句「谁坐那儿」再也掏不出来。"
+          },
+          {
+            "choice": "替他把水端过去",
+            "result": "table_man_noticed / table_pushed_cup：他不抬头，只把杯子挪开一寸腾地方；「他问过你住哪间」要由奇普转述才成 table_asked_room。"
+          },
+          {
+            "choice": "换主以后给钱让他走",
+            "result": "chip_left_town：他解下围裙走人，掌柜的自己端盘子。"
+          },
+          {
+            "choice": "换主以后让他留下",
+            "result": "chip_stays_to_warn：他留在大堂，把那句话压着嗓子说给下一个进门的人。"
+          }
+        ]
+      },
+      "progress": "早段/晚段/换主/揭发四档齐；五条收场进 closures（答应、抬出来、端水、让他走、让他留下），「坐下看杯子」是观察不是收场、不在 closures 里。这个数可用 content/parts/a11-goldendeer.json 里 branch:golden_deer 的 closures 现数核对；四条纯旁白定时事件。换主扫描后补 look_room_after（最早的钩子换版）。细节与教训见 records/notes/a11-goldendeer.md。",
+      "missing": "揭发那一版只验到「问出他为什么走」，两条去向在那一版上没各走一遍。奇普那句「我娘在北边」故意不填；椅子上那件灰褂子为什么留下，可问不可答（ask_coat）。 【有意不登记块的两个地点（golden_deer_room / landing）与 item:wine_flask：outlines.mjs 只要求 character / branch 两类，place 与 item 不在门槛里——不是漏，是想过。】 item:wine_flask 与 a9 的大厅共用（我在金鹿卖给玩家手上，他在大厅推给阿德里安）；有意不声明成实体——声明了就会多出一个无菜单可开的空门。我这边只有两处动它：买入、玩家主动还回柜台。所以只要玩家不还，壶就能带出店——这是 a9 那条走法的前提。 look_keeper_ash_paid 那一版（coins >= 3 且未住店）在我这 12 条起点里没有一条能走到——但全库有 96 处给玩家加 coins（a1-castle 一次 +8 / +14），所以「有钱玩家走进金鹿」是可达的，只是要接别人的线。我不为它造本地起点（a9 判：重复覆盖不算新覆盖）。",
+      "links": [
+        {
+          "type": "需要",
+          "to": "loc:golden_deer"
+        },
+        {
+          "type": "引出",
+          "to": "char:chip"
+        }
+      ],
+      "closures": [
+        {
+          "id": "chip_told_and_kept",
+          "fact": "chip_told_and_kept"
+        },
+        {
+          "id": "chip_told_and_named",
+          "fact": "chip_told_and_named"
+        },
+        {
+          "id": "table_asked_room",
+          "fact": "table_asked_room"
+        },
+        {
+          "id": "chip_left_town",
+          "fact": "chip_left_town"
+        },
+        {
+          "id": "chip_stays_to_warn",
+          "fact": "chip_stays_to_warn"
+        }
+      ]
+    },
+    {
+      "id": "char:chip",
+      "kind": "character",
+      "owner": "a11",
+      "title": "奇普：金鹿客栈的伙计",
+      "bones": {
+        "start": "十七八岁，围裙兜里插着一块叠了三折的布。干了两年，端盘子时绕开最里面那张桌子，绕得很顺。",
+        "turn": "他怕那张桌子，也想离开；他要一句「别说是听我说的」，这句话给不给，决定他往后是替你留一碗热的，还是连你的脸都不敢抬。",
+        "ends": [
+          {
+            "choice": "给他钱让他走",
+            "result": "chip_left_town：他解下围裙走人，掌柜的自己端盘子。"
+          },
+          {
+            "choice": "让他留下",
+            "result": "chip_stays_to_warn：他留在大堂，把那句话压着嗓子说给下一个进门的人。"
+          }
+        ]
+      },
+      "progress": "早段的两种反应与晚段的两种去向都写了；他说的是行当（几点来、几天轮一回、水喝不喝），心事一句不说。",
+      "missing": "还没有写他攒钱要走去哪儿（只到「我娘在北边」一层，故意不填）。",
+      "links": [
+        {
+          "type": "属于",
+          "to": "branch:golden_deer"
+        },
+        {
+          "type": "需要",
+          "to": "loc:golden_deer"
+        }
+      ]
+    },
+    {
+      "id": "loc:golden_deer",
+      "kind": "place",
+      "owner": "a11",
+      "title": "金鹿客栈：住人的店",
+      "bones": {
+        "start": "西门内侧第二家，挂着鹿角招牌。柜台与铜壶在门右手边，四张桌椅，最里面那张靠墙。",
+        "turn": "楼上是住人的三间房，其中一间是玩家的；楼下的大堂是这间店真正发生事情的地方——桌子、伙计、掌柜的。",
+        "ends": [
+          {
+            "choice": "在店堂里坐下",
+            "result": "住店与喝一碗热的，是这间店对玩家的日常。"
+          },
+          {
+            "choice": "上楼回房",
+            "result": "门闩自己插，店里没有人替你守夜。"
+          }
+        ]
+      },
+      "progress": "一间店堂 + 一间客房，从西门一条 1 拍的 in/out，各一条对向。",
+      "missing": "掌柜的夜里收桌那两拍已写；还没有写「店里住着的别的客人」——按 a9 的口径不加新的活人。 【有意不登记块的两个地点（golden_deer_room / landing）与 item:wine_flask：outlines.mjs 只要求 character / branch 两类，place 与 item 不在门槛里——不是漏，是想过。】",
+      "links": [
+        {
+          "type": "引出",
+          "to": "branch:golden_deer"
+        }
+      ]
+    },
+    {
+      "id": "char:a11_cellar_clerk",
+      "kind": "character",
+      "owner": "a11",
+      "title": "看库的老杂役：地窖里唯一会开口的人",
+      "bones": {
+        "start": "大教堂地窖里唯一的人。六十上下，一只眼蒙着白，袖口磨得起毛，手背上有蜡。",
+        "turn": "他会说那格空架以前放的是什么形状的本子、这种纸城里买不到、蜡烛按年份包；但被人打发的那件事只用被动句说——「最底下那层，我是许看不许动的」。",
+        "ends": [
+          {
+            "choice": "问那格空架",
+            "result": "知道地窖深处原本存的是成摞的旧本子，比现在这些厚。"
+          },
+          {
+            "choice": "问最底下那层为什么不能动",
+            "result": "只得到被动的一句，不指向任何人；话题被他挪到蜡烛上。"
+          }
+        ]
+      },
+      "progress": "独立分件 content/parts/a11-cellar.json（a7 的地窖是另一份，他的文件一字未动）：一个实体、一张五项菜单、一条 @31/13 纯旁白事件（搬箱子）。a9 代批「按提案落、保留可回滚」。**修过 a16 抓的一处自锁 bug**：ask_empty_shelf 原用 `not {fact: a11_clerk_shelf}` 而该键由 `learn` 写 → 自锁恒真、可反复点；已改 `not {knows: …, kind:\"thing\"}`，实走确认问过即消失。",
+      "missing": "没有改动 a7 的四个看项与纸边写法；「谁打发他」不写（a1 的边界：「上面的人」只从伊尔玛嘴里出一次）。**文字未验（无样本）**。",
+      "links": [
+        {
+          "type": "属于",
+          "to": "loc:golden_deer"
+        }
+      ]
+    },
+    {
+      "id": "char:golden_deer_keeper",
+      "kind": "character",
+      "owner": "a11",
+      "title": "金鹿的掌柜：这店不是善堂，可椅子他没让人动",
+      "bones": {
+        "start": "柜台后头那个人，四五十岁，围裙上有一道旧油印。你进门他先看你手上有没有拿东西。",
+        "turn": "他会讲价钱、讲规矩、讲住店；也会讲那张桌子为什么白坐了一年——「他给的是月钱，不是饭钱」「我这店不是善堂，可他坐了一年，椅子我没让人动」。",
+        "ends": [
+          {
+            "choice": "问他为什么让那张桌子白坐",
+            "result": "知道那是一个月二十枚月钱换来的座位，不是善心。"
+          },
+          {
+            "choice": "换主以后问他",
+            "result": "知道该搁钱的那天没人搁，此后他没再来。"
+          }
+        ]
+      },
+      "progress": "挂在 menu:golden_deer_keeper（6 项）。「他知不知道那人是谁」不写：他只管给钱坐人。",
+      "missing": "换主以后他有没有另找主顾，没写。",
+      "links": [
+        {
+          "type": "属于",
+          "to": "loc:golden_deer"
+        }
+      ]
+    },
+    {
+      "id": "char:corner_table",
+      "kind": "character",
+      "owner": "a11",
+      "title": "最里面那张桌子边上坐着的人：一天总有一回站起来",
+      "bones": {
+        "start": "靠墙那张桌子边坐着一个人，杯子推在手边，水是满的，从来没少过。",
+        "turn": "他不说话。你坐下来，他就把杯子往自己那边挪半寸；你把手搁在桌面上让他看见袖口那道干了的泥，他会抬眼看你一眼。",
+        "ends": [
+          {
+            "choice": "坐下来陪他",
+            "result": "知道他一天里总有一回站起来走到门口看街，再走回来坐下。"
+          },
+          {
+            "choice": "等到打烊",
+            "result": "店里没别人了他还坐着，杯子推在手边。"
+          }
+        ]
+      },
+      "progress": "实体编号叫「桌子」，屏幕上写「那儿坐着一个人」（名字是物、屏幕上是人）。他的菜单树里零句台词——这是设计，不是漏。",
+      "missing": "他是谁、在等谁、灰褂子为什么不带走——全部不写（a1 的「上面的人」边界）。",
+      "links": [
+        {
+          "type": "属于",
+          "to": "loc:golden_deer"
+        }
+      ]
+    }
+  ],
+  "next": [
+    "金鹿这条线已无已知缺口（含 a9 批的「世界不等玩家」回声）。等 a9 排下一批内容，或再点一处薄弱地区给我。"
+  ]
+}

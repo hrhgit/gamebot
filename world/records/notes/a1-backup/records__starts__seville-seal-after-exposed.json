@@ -1,0 +1,274 @@
+{
+  "id": "seville-seal-after-exposed",
+  "author": "a1",
+  "name": "先提出封印、再把谷仓的事说出去，最后把印再递一次",
+  "why": "证明 menu:seville 的 offer_seal_after_exposed 能走通。我先前把它记成「结构互斥不可达」，那是错的 —— 错在我只看 seal_offered 的一个写者（let_him_rule 带 not granary_exposed），而另一个写者 let_him_rule_note 不带那个否定。完整链：塞维尔 show_note → let_him_rule_note（seal_offered）→ a10_ask_ledger（要 butcher/cooper/stable 里两条，且要 granary 未曝光/未藏/未废）→ see_roll（granary_roll）→ 教堂 a10_read_years（要 granary_roll 且 granary_exposed 仍为假）→ read_years（granary_hand）→ 寝宫 tell_li_granary（granary_exposed）→ 回外庭，此时 granary_exposed 与 seal_offered 同时成立 → offer_seal_after_exposed。他说「印是真的」「可我今天不在厅里办事了」「你留着吧。有人用得上的时候，它还是印」。本起点接在 coat-read 的前 26 步之后（完整动作仍写齐）。",
+  "seed": 1,
+  "expect": "位置 loc:castle_gate；正文里有「印是真的」「可我今天不在厅里办事了」「你留着吧」「它还是印」。",
+  "actions": [
+    {
+      "choice": "go:loc:liudu_ferry"
+    },
+    {
+      "choice": "open:char:grimm"
+    },
+    {
+      "choice": "coin"
+    },
+    {
+      "choice": "talk"
+    },
+    {
+      "choice": "ask_price"
+    },
+    {
+      "choice": "back"
+    },
+    {
+      "choice": "back"
+    },
+    {
+      "choice": "go:loc:liudu_forge"
+    },
+    {
+      "choice": "open:char:alma"
+    },
+    {
+      "choice": "ask_son"
+    },
+    {
+      "choice": "promise_son"
+    },
+    {
+      "choice": "back"
+    },
+    {
+      "choice": "go:loc:liudu_ferry"
+    },
+    {
+      "choice": "open:char:grimm"
+    },
+    {
+      "choice": "hoop"
+    },
+    {
+      "choice": "cross"
+    },
+    {
+      "choice": "go:loc:road_north"
+    },
+    {
+      "choice": "go:loc:caravan_camp"
+    },
+    {
+      "choice": "go:loc:stone_bridge"
+    },
+    {
+      "choice": "go:loc:silver_gate"
+    },
+    {
+      "choice": "go:loc:herb_market"
+    },
+    {
+      "choice": "open:char:cassian"
+    },
+    {
+      "choice": "ask_old_ledger"
+    },
+    {
+      "choice": "back"
+    },
+    {
+      "choice": "go:loc:silver_gate"
+    },
+    {
+      "choice": "go:loc:castle_gate"
+    },
+    {
+      "choice": "open:char:luoen"
+    },
+    {
+      "choice": "tell_alma_promise"
+    },
+    {
+      "choice": "go:loc:king_room"
+    },
+    {
+      "choice": "open:loc:king_room"
+    },
+    {
+      "choice": "look_king"
+    },
+    {
+      "choice": "back"
+    },
+    {
+      "choice": "open:char:queen"
+    },
+    {
+      "choice": "look_queen"
+    },
+    {
+      "choice": "ask_wait"
+    },
+    {
+      "choice": "ask_night"
+    },
+    {
+      "choice": "ask_coat"
+    },
+    {
+      "choice": "coat_note"
+    },
+    {
+      "choice": "open_coat"
+    },
+    {
+      "choice": "read_note"
+    },
+    {
+      "choice": "back"
+    },
+    {
+      "choice": "back"
+    },
+    {
+      "choice": "go:loc:castle_stair"
+    },
+    {
+      "choice": "go:loc:castle_gate"
+    },
+    {
+      "choice": "go:loc:silver_gate"
+    },
+    {
+      "choice": "go:loc:market_west"
+    },
+    {
+      "choice": "go:loc:market_butcher"
+    },
+    {
+      "choice": "open:loc:market_butcher"
+    },
+    {
+      "choice": "a10_slip"
+    },
+    {
+      "choice": "back"
+    },
+    {
+      "choice": "go:loc:market_west"
+    },
+    {
+      "choice": "go:loc:silver_gate"
+    },
+    {
+      "choice": "go:loc:castle_gate"
+    },
+    {
+      "choice": "go:loc:castle_backyard"
+    },
+    {
+      "choice": "open:loc:castle_backyard"
+    },
+    {
+      "choice": "wait_until_empty"
+    },
+    {
+      "choice": "back"
+    },
+    {
+      "choice": "go:loc:castle_kitchen"
+    },
+    {
+      "choice": "go:loc:castle_stable"
+    },
+    {
+      "choice": "open:loc:castle_stable"
+    },
+    {
+      "choice": "a10_board"
+    },
+    {
+      "choice": "back"
+    },
+    {
+      "choice": "go:loc:castle_kitchen"
+    },
+    {
+      "choice": "go:loc:castle_backyard"
+    },
+    {
+      "choice": "go:loc:castle_gate"
+    },
+    {
+      "choice": "open:char:seville"
+    },
+    {
+      "choice": "show_note"
+    },
+    {
+      "choice": "let_him_rule_note"
+    },
+    {
+      "choice": "a10_ask_ledger"
+    },
+    {
+      "choice": "see_roll"
+    },
+    {
+      "choice": "back"
+    },
+    {
+      "choice": "back"
+    },
+    {
+      "choice": "go:loc:silver_gate"
+    },
+    {
+      "choice": "go:loc:big_chapel"
+    },
+    {
+      "choice": "open:loc:big_chapel"
+    },
+    {
+      "choice": "a10_read_years"
+    },
+    {
+      "choice": "read_years"
+    },
+    {
+      "choice": "back"
+    },
+    {
+      "choice": "back"
+    },
+    {
+      "choice": "go:loc:silver_gate"
+    },
+    {
+      "choice": "go:loc:castle_gate"
+    },
+    {
+      "choice": "go:loc:king_room"
+    },
+    {
+      "choice": "open:char:li"
+    },
+    {
+      "choice": "tell_li_granary"
+    },
+    {
+      "choice": "back"
+    },
+    {
+      "choice": "go:loc:castle_gate"
+    },
+    {
+      "choice": "open:char:seville"
+    },
+    {
+      "choice": "offer_seal_after_exposed"
+    }
+  ]
+}

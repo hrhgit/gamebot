@@ -1,0 +1,143 @@
+{
+  "name": "劈柴把手磨破了（partial 分支与蓟那一版）",
+  "why": "【回声型】不证收场，证的是判定分支的差别：help_firewood 的 partial 写 hand_skinned（手磨破），而 failure 写 firewood_stuck（柴卡住了）。两者原来共用一条 ask_about_firewood，而那条只讲「你使的劲全让水吃了」——那是 firewood_stuck 的事。现在 partial 有自己的 ask_about_the_hand：「你是攥着劈的。攥着，劲全在自己手上，柴一点也不动」。",
+  "author": "a6",
+  "seed": 1,
+  "actions": [
+    {
+      "choice": "go:loc:liudu_ferry"
+    },
+    {
+      "choice": "open:char:grimm"
+    },
+    {
+      "choice": "coin"
+    },
+    {
+      "choice": "talk"
+    },
+    {
+      "choice": "ask_price"
+    },
+    {
+      "choice": "back"
+    },
+    {
+      "choice": "back"
+    },
+    {
+      "choice": "go:loc:liudu_forge"
+    },
+    {
+      "choice": "open:char:alma"
+    },
+    {
+      "choice": "ask_son"
+    },
+    {
+      "choice": "promise_son"
+    },
+    {
+      "choice": "back"
+    },
+    {
+      "choice": "go:loc:liudu_ferry"
+    },
+    {
+      "choice": "open:char:grimm"
+    },
+    {
+      "choice": "hoop"
+    },
+    {
+      "choice": "cross"
+    },
+    {
+      "choice": "go:loc:road_north"
+    },
+    {
+      "choice": "go:loc:caravan_camp"
+    },
+    {
+      "choice": "go:loc:stone_bridge"
+    },
+    {
+      "choice": "go:loc:silver_gate"
+    },
+    {
+      "choice": "go:loc:herb_market"
+    },
+    {
+      "choice": "go:loc:silver_gate"
+    },
+    {
+      "choice": "go:loc:castle_gate"
+    },
+    {
+      "choice": "go:loc:castle_backyard"
+    },
+    {
+      "choice": "open:loc:castle_backyard"
+    },
+    {
+      "choice": "wait_until_empty"
+    },
+    {
+      "choice": "back"
+    },
+    {
+      "choice": "go:loc:castle_kitchen"
+    },
+    {
+      "choice": "go:loc:castle_watch"
+    },
+    {
+      "choice": "open:item:watch_book"
+    },
+    {
+      "choice": "read_book"
+    },
+    {
+      "choice": "back"
+    },
+    {
+      "choice": "open:char:wei_qi"
+    },
+    {
+      "choice": "ask_who_is_that_name"
+    },
+    {
+      "choice": "press_the_name",
+      "outcome": "success"
+    },
+    {
+      "choice": "ask_the_purse"
+    },
+    {
+      "choice": "back"
+    },
+    {
+      "choice": "go:loc:castle_stable"
+    },
+    {
+      "choice": "open:char:bei_en"
+    },
+    {
+      "choice": "ask_the_trip"
+    },
+    {
+      "choice": "back"
+    },
+    {
+      "choice": "go:loc:castle_kitchen"
+    },
+    {
+      "choice": "open:char:ji"
+    },
+    {
+      "choice": "help_firewood",
+      "outcome": "partial"
+    }
+  ],
+  "expect": "走到蓟那一屏，玩家已经劈柴磨破了手，于是她那句「劈柴要松着手」在。"
+}

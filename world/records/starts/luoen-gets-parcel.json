@@ -1,0 +1,118 @@
+{
+  "id": "luoen-gets-parcel",
+  "author": "a1",
+  "name": "把阿尔玛打的那枚护身牌送到洛恩手上",
+  "why": "证明 menu:luoen 的 give_parcel 能走通（条件：手上要有 item:alma_parcel）：他解开布包，里面是一副护腕，皮子还硬着，边上缝得歪歪扭扭；他捏了半天没说话，最后把护腕套在手臂上，正好——「我娘手抖」「她以前缝得比这个齐」，然后抬头看你「你回去跟她说，我一顿吃三碗」。这一项从没有起点走过，而它要一整条跨村的链：商队先过桥（铁到）→ 蹚水回柳渡 → 替阿尔玛办点事、拿到那枚牌 → 再蹚水过来 → 走到西门 → 上城堡。本起点接在 caravan-bridge 的前 16 步之后（完整动作仍写齐）。",
+  "seed": 1,
+  "expect": "位置 loc:castle_gate；正文里有「皮子还硬着，边上缝得歪歪扭扭」「正好」「我娘手抖」「我一顿吃三碗」。",
+  "actions": [
+    {
+      "choice": "go:loc:liudu_shallow"
+    },
+    {
+      "choice": "open:loc:liudu_shallow"
+    },
+    {
+      "choice": "sound_the_ford"
+    },
+    {
+      "choice": "wade"
+    },
+    {
+      "choice": "go:loc:road_north"
+    },
+    {
+      "choice": "go:loc:caravan_camp"
+    },
+    {
+      "choice": "open:char:barto"
+    },
+    {
+      "choice": "ask_stop"
+    },
+    {
+      "choice": "back"
+    },
+    {
+      "choice": "go:loc:stone_bridge"
+    },
+    {
+      "choice": "open:char:troll"
+    },
+    {
+      "choice": "pay_toll"
+    },
+    {
+      "choice": "back"
+    },
+    {
+      "choice": "go:loc:caravan_camp"
+    },
+    {
+      "choice": "open:char:barto"
+    },
+    {
+      "choice": "lead_over_bridge"
+    },
+    {
+      "choice": "back"
+    },
+    {
+      "choice": "go:loc:road_north"
+    },
+    {
+      "choice": "go:loc:east_landing"
+    },
+    {
+      "choice": "way_landing_back"
+    },
+    {
+      "choice": "go:loc:liudu_forge"
+    },
+    {
+      "choice": "open:char:alma"
+    },
+    {
+      "choice": "ask_son"
+    },
+    {
+      "choice": "promise_son"
+    },
+    {
+      "choice": "parcel"
+    },
+    {
+      "choice": "back"
+    },
+    {
+      "choice": "go:loc:liudu_shallow"
+    },
+    {
+      "choice": "open:loc:liudu_shallow"
+    },
+    {
+      "choice": "wade"
+    },
+    {
+      "choice": "go:loc:road_north"
+    },
+    {
+      "choice": "go:loc:caravan_camp"
+    },
+    {
+      "choice": "go:loc:stone_bridge"
+    },
+    {
+      "choice": "go:loc:silver_gate"
+    },
+    {
+      "choice": "go:loc:castle_gate"
+    },
+    {
+      "choice": "open:char:luoen"
+    },
+    {
+      "choice": "give_parcel"
+    }
+  ]
+}

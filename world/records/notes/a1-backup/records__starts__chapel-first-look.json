@@ -1,0 +1,79 @@
+{
+  "id": "chapel-first-look",
+  "author": "a1",
+  "name": "头一回走进那间大教堂",
+  "why": "证明 menu:big_chapel 的 look_chapel（条件：还没看见过）能走通：穹顶高得听不见自己的脚步，长凳空着大半、只有前面跪着两三个人；祭坛左边是书柜，柜门开着，里面一排厚书，书脊上有几本颜色比别的新——像是补过的。这一项从没有起点走过，而那句「书脊上有几本颜色比别的新」是后来问伊尔玛年志那件事的伏笔。本起点接在 market 的前 20 步之后（完整动作仍写齐）。",
+  "seed": 1,
+  "expect": "位置 loc:big_chapel；正文里有「穹顶高得听不见自己的脚步」「书脊上有几本颜色比别的新」「像是补过的」。",
+  "actions": [
+    {
+      "choice": "go:loc:liudu_ferry"
+    },
+    {
+      "choice": "open:char:grimm"
+    },
+    {
+      "choice": "coin"
+    },
+    {
+      "choice": "talk"
+    },
+    {
+      "choice": "ask_price"
+    },
+    {
+      "choice": "back"
+    },
+    {
+      "choice": "back"
+    },
+    {
+      "choice": "go:loc:liudu_forge"
+    },
+    {
+      "choice": "open:char:alma"
+    },
+    {
+      "choice": "pull_bellows"
+    },
+    {
+      "choice": "back"
+    },
+    {
+      "choice": "go:loc:liudu_ferry"
+    },
+    {
+      "choice": "open:char:grimm"
+    },
+    {
+      "choice": "hoop"
+    },
+    {
+      "choice": "cross"
+    },
+    {
+      "choice": "go:loc:road_north"
+    },
+    {
+      "choice": "go:loc:caravan_camp"
+    },
+    {
+      "choice": "go:loc:stone_bridge"
+    },
+    {
+      "choice": "go:loc:silver_gate"
+    },
+    {
+      "choice": "go:loc:herb_market"
+    },
+    {
+      "choice": "go:loc:big_chapel"
+    },
+    {
+      "choice": "open:loc:big_chapel"
+    },
+    {
+      "choice": "look_chapel"
+    }
+  ]
+}

@@ -1,0 +1,4003 @@
+{
+  "owner": "a18",
+  "names": [
+    {
+      "id": "loc:three_trees",
+      "label": "三棵树"
+    },
+    {
+      "id": "loc:tt_head",
+      "label": "水闸"
+    },
+    {
+      "id": "loc:tt_mill",
+      "label": "三棵树·磨坊"
+    },
+    {
+      "id": "char:tt_quan",
+      "label": "全叔"
+    },
+    {
+      "id": "char:tt_ran",
+      "label": "冉婆"
+    },
+    {
+      "id": "char:tt_dou",
+      "label": "斗八"
+    },
+    {
+      "id": "item:tt_quern",
+      "label": "磨石"
+    },
+    {
+      "id": "item:tt_headgate",
+      "label": "渠首那道闸"
+    },
+    {
+      "id": "item:tt_plank",
+      "label": "一根檩条"
+    },
+    {
+      "id": "item:tt_flour",
+      "label": "一袋面"
+    },
+    {
+      "id": "item:tt_beans",
+      "label": "一把豆种"
+    }
+  ],
+  "places": [
+    {
+      "id": "loc:three_trees",
+      "name": "三棵树",
+      "area": "三棵树",
+      "menu": "menu:tt_place",
+      "block": "loc:three_trees",
+      "goLabel": "走到三棵老树底下"
+    },
+    {
+      "id": "loc:tt_head",
+      "name": "三棵树·水闸",
+      "area": "三棵树·水闸",
+      "menu": "menu:tt_head",
+      "block": "loc:tt_head",
+      "goLabel": "走过去看那道水闸"
+    },
+    {
+      "id": "loc:tt_mill",
+      "name": "三棵树·磨坊",
+      "area": "三棵树·磨坊",
+      "menu": "menu:tt_mill",
+      "block": "branch:three_trees",
+      "goLabel": "走到磨坊门口"
+    }
+  ],
+  "ways": [
+    {
+      "from": "loc:milestone",
+      "to": "loc:three_trees",
+      "dir": "west",
+      "how": "walk",
+      "length": 2,
+      "label": "下坡往西，去三棵树",
+      "shown_when": {
+        "not": {
+          "fact": "rain_stopped"
+        }
+      },
+      "text": "过了那块石头，路就往下走了。草长到膝盖，草叶上的水蹭在裤腿上，越蹭越凉。走了一段，坡底下露出三棵并排的老树，树后面是几间矮屋，屋后头有一道土堤，堤上的水声比你一路听见的河都要细。走到近处，泥地上有车辙，很旧，边沿被雨泡圆了。"
+    },
+    {
+      "from": "loc:milestone",
+      "to": "loc:three_trees",
+      "dir": "west",
+      "how": "walk",
+      "length": 2,
+      "label": "下坡往西，去三棵树",
+      "shown_when": {
+        "fact": "rain_stopped"
+      },
+      "text": "过了那块石头，路就往下走了。土是白的，踩上去干、松，一脚下去腾起一层灰。坡底下露出三棵并排的老树，树后面是几间矮屋，屋后头有一道土堤，堤上有一线水在流，声音很细。泥地上留着两道很旧的车辙，干了，裂成一块一块的。"
+    },
+    {
+      "from": "loc:three_trees",
+      "to": "loc:milestone",
+      "dir": "east",
+      "how": "walk",
+      "length": 2,
+      "label": "顺坡往上，回界碑",
+      "text": "你顺原路往上走。走到坡顶的时候回头看了一眼：三棵树在底下，树冠是三个黑点，磨坊的屋顶压得比树还低。再往上就是那块半人高的石头。"
+    },
+    {
+      "from": "loc:three_trees",
+      "to": "loc:tt_head",
+      "dir": "north",
+      "how": "walk",
+      "length": 1,
+      "label": "沿土堤往北，去看水是从哪儿下来的",
+      "text": "土堤不宽，一边是坡下的地，一边是水。走到堤尽头，水从上游拐进来，撞在一道木闸上，闸板底下漏出一条白线。"
+    },
+    {
+      "from": "loc:tt_head",
+      "to": "loc:three_trees",
+      "dir": "south",
+      "how": "walk",
+      "length": 1,
+      "label": "沿土堤回树底下",
+      "text": "你顺着土堤往回走，脚底下的土是软的。三棵树在坡下，磨坊在树后面，烟囱凉的。"
+    },
+    {
+      "from": "loc:three_trees",
+      "to": "loc:tt_mill",
+      "dir": "in",
+      "how": "walk",
+      "length": 1,
+      "label": "走进那座磨坊",
+      "text": "磨坊的门是两扇，只开了一扇，底下一道门槛被踩得凹进去。进去以后光暗下来，空气里有股放久了的面粉味，很干。"
+    },
+    {
+      "from": "loc:tt_mill",
+      "to": "loc:three_trees",
+      "dir": "out",
+      "how": "walk",
+      "length": 1,
+      "label": "出磨坊，回树底下",
+      "text": "你从门槛上跨出来。外面的天光晃得眼睛一缩，树叶子在响。"
+    }
+  ],
+  "entities": [
+    {
+      "id": "char:tt_quan",
+      "name": "全叔",
+      "at": "loc:tt_mill",
+      "menu": "menu:tt_quan",
+      "block": "char:tt_quan",
+      "openLabel": "跟全叔说话"
+    },
+    {
+      "id": "char:tt_ran",
+      "name": "冉婆",
+      "at": "loc:tt_head",
+      "menu": "menu:tt_ran",
+      "block": "char:tt_ran",
+      "openLabel": "跟闸边蹲着的老太太说话",
+      "goLabel": "去找蹲在闸边的老太太"
+    },
+    {
+      "id": "char:tt_dou",
+      "name": "斗八",
+      "at": "loc:three_trees",
+      "menu": "menu:tt_dou",
+      "block": "char:tt_dou",
+      "shown_when": {
+        "and": [
+          {
+            "fact": "tt_dou_came_once"
+          },
+          {
+            "not": {
+              "fact": "tt_mill_sold"
+            }
+          },
+          {
+            "not": {
+              "fact": "tt_dou_left"
+            }
+          }
+        ]
+      },
+      "openLabel": "跟收粮的斗八说话"
+    },
+    {
+      "id": "item:tt_quern",
+      "name": "磨石",
+      "at": "loc:tt_mill",
+      "menu": "menu:tt_quern",
+      "block": "branch:three_trees",
+      "openLabel": "看那两块没转起来的磨石"
+    },
+    {
+      "id": "item:tt_headgate",
+      "name": "渠首那道闸",
+      "at": "loc:tt_head",
+      "menu": "menu:tt_headgate",
+      "block": "branch:three_trees",
+      "openLabel": "查看压在水上的那块石头"
+    }
+  ],
+  "menus": [
+    {
+      "id": "menu:tt_place",
+      "block": "loc:three_trees",
+      "options": [
+        {
+          "id": "look_place",
+          "label": "看这个地方",
+          "shown_when": {
+            "not": {
+              "knows": "tt_place_seen",
+              "kind": "thing"
+            }
+          },
+          "changes": [
+            {
+              "learn": "tt_place_seen",
+              "kind": "thing"
+            }
+          ],
+          "text": "五间屋，三间还住着人，两间的门是钉死的。三棵树并排长在当中，树身要两个人抱，树根把地面拱得高低不平。树底下有一口井，井台是新的，井上有盖。村东头有一座磨坊，屋顶比别的屋子高，顶上压着几块石头。往北是一道土堤，堤上有水；往南是一片坡地，地里的土翻过了，没种东西。"
+        },
+        {
+          "id": "look_trees",
+          "label": "看那三棵老树",
+          "shown_when": {
+            "and": [
+              {
+                "not": {
+                  "knows": "tt_trees_seen",
+                  "kind": "thing"
+                }
+              },
+              {
+                "not": {
+                  "fact": "rain_stopped"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "learn": "tt_trees_seen",
+              "kind": "thing"
+            }
+          ],
+          "text": "三棵是一样的树，一样高，一样粗，枝子却朝三个方向长：一棵往东，一棵往西，一棵直直往上。树皮上有很多旧刻痕，有的被树自己长歪了，有的还很新。最靠西那棵离地一人高的地方钉着一块木牌，牌子上的字被雨泡开了，只剩最后一个笔画深的字：「庄」。"
+        },
+        {
+          "id": "look_channel",
+          "label": "看地里那道水渠",
+          "shown_when": {
+            "and": [
+              {
+                "not": {
+                  "knows": "tt_channel_seen",
+                  "kind": "thing"
+                }
+              },
+              {
+                "not": {
+                  "fact": "tt_water_to_field"
+                }
+              },
+              {
+                "not": {
+                  "fact": "tt_mill_turns"
+                }
+              },
+              {
+                "not": {
+                  "fact": "tt_both_lean"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "learn": "tt_channel_seen",
+              "kind": "thing"
+            }
+          ],
+          "text": "渠是从土堤那边引下来的，土沟不深，底上垫着石头。水在沟里走得很慢，走到地头就断了——沟的两壁被踩塌过好几回，水从塌口渗到草里去了。沟尽头有一块石头横着，石头旁边插着一根木棍，棍上系着一截烂了的绳子。"
+        },
+        {
+          "id": "look_field_down",
+          "label": "看坡下那块地",
+          "shown_when": {
+            "and": [
+              {
+                "knows": "tt_channel_seen",
+                "kind": "thing"
+              },
+              {
+                "not": {
+                  "knows": "tt_field_seen",
+                  "kind": "thing"
+                }
+              },
+              {
+                "not": {
+                  "fact": "tt_water_to_field"
+                }
+              },
+              {
+                "not": {
+                  "fact": "tt_both_lean"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "learn": "tt_field_seen",
+              "kind": "thing"
+            }
+          ],
+          "text": "地不大，一亩出头，土翻得很深，一脚踩下去要陷到脚踝。地里什么都没种，也没有杂草——草被拔干净了，拔下来的草堆在地头，已经烂成一堆黑泥。地中间有一道浅浅的沟，一直通到渠的尽头，沟是干的。"
+        },
+        {
+          "id": "look_field_wet",
+          "label": "看坡下那块地",
+          "shown_when": {
+            "and": [
+              {
+                "knows": "tt_channel_seen",
+                "kind": "thing"
+              },
+              {
+                "not": {
+                  "knows": "tt_field_seen",
+                  "kind": "thing"
+                }
+              },
+              {
+                "fact": "tt_water_to_field"
+              }
+            ]
+          },
+          "changes": [
+            {
+              "learn": "tt_field_seen",
+              "kind": "thing"
+            }
+          ],
+          "text": "地里的沟有水了，水是浑的，慢慢往前爬，把土浸成深色。地头的草堆被水泡开，散成一片。有一畦已经灌满了，水面平得像一块铁，映着天。"
+        },
+        {
+          "id": "look_sang",
+          "label": "看水渠边的那个人",
+          "shown_when": {
+            "and": [
+              {
+                "fact": "sang_across"
+              },
+              {
+                "not": {
+                  "fact": "sang_stopped"
+                }
+              },
+              {
+                "not": {
+                  "knows": "tt_sang_seen",
+                  "kind": "thing"
+                }
+              },
+              {
+                "not": {
+                  "fact": "took_shuttle"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "learn": "tt_sang_seen",
+              "kind": "thing"
+            }
+          ],
+          "text": "一个女人蹲在渠边，背篓搁在脚旁，正拿手把渠边的土往塌口上推。她推几下就停下来，看看水有没有走新的路。孩子坐在她身后三步远的地方，膝盖上放着一样东西，低着头摆弄。她没有回头看这边。"
+        },
+        {
+          "id": "look_sang_loom",
+          "label": "看水渠边的那个人",
+          "shown_when": {
+            "and": [
+              {
+                "fact": "sang_across"
+              },
+              {
+                "not": {
+                  "fact": "sang_stopped"
+                }
+              },
+              {
+                "not": {
+                  "knows": "tt_sang_seen",
+                  "kind": "thing"
+                }
+              },
+              {
+                "fact": "took_shuttle"
+              }
+            ]
+          },
+          "changes": [
+            {
+              "learn": "tt_sang_seen",
+              "kind": "thing"
+            }
+          ],
+          "text": "一个女人蹲在渠边，背上斜挎着一根木头，用布缠着。她拿手把渠边的土往塌口上推，推几下就停下来听水。孩子坐在她身后三步远的地方，膝盖上放着一样东西，低着头摆弄。她没有回头看这边。"
+        },
+        {
+          "id": "look_road_back",
+          "label": "回头看界碑那条路",
+          "shown_when": {
+            "not": {
+              "knows": "tt_road_back_seen",
+              "kind": "thing"
+            }
+          },
+          "changes": [
+            {
+              "learn": "tt_road_back_seen",
+              "kind": "thing"
+            }
+          ],
+          "text": "坡顶上那块石头立着，从这里看只有一个黑点。路是这地方唯一通外面的路：往东上去是界碑，过了碑就是王法管得着的地方。再往东，没有人说过这地方——你问起三棵树，人家只知道有这么个名字。"
+        },
+        {
+          "id": "look_road_back_after",
+          "label": "回头看界碑那条路",
+          "shown_when": {
+            "and": [
+              {
+                "knows": "tt_road_back_seen",
+                "kind": "thing"
+              },
+              {
+                "fact": "tt_mill_turns"
+              },
+              {
+                "not": {
+                  "knows": "tt_road_back_turns",
+                  "kind": "thing"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "learn": "tt_road_back_turns",
+              "kind": "thing"
+            }
+          ],
+          "text": "磨在响，声音顺着坡传上来，一顿一顿的。坡顶上那个黑点还在。\n往东去的人从这里过界，身上带的东西要在碑边过秤。往西来的路上空着，只有一道车辙，压得很深。"
+        },
+        {
+          "id": "wait_mill_empty",
+          "label": "在空磨坊里站一会儿",
+          "shown_when": {
+            "and": [
+              {
+                "knows": "tt_mill_seen",
+                "kind": "thing"
+              },
+              {
+                "fact": "tt_mill_sold"
+              }
+            ]
+          },
+          "text": "没有声音。屋梁上那只斗被风吹得轻轻晃，晃到木头槽沿上，「笃」一下，再晃回去。\n地上那道亮线还在，从屋顶的破口一直落到木盘边上。光里的灰落得很慢。"
+        },
+        {
+          "id": "look_channel_wet",
+          "label": "看地里那道水渠",
+          "shown_when": {
+            "and": [
+              {
+                "not": {
+                  "knows": "tt_channel_seen",
+                  "kind": "thing"
+                }
+              },
+              {
+                "fact": "tt_water_to_field"
+              }
+            ]
+          },
+          "changes": [
+            {
+              "learn": "tt_channel_seen",
+              "kind": "thing"
+            }
+          ],
+          "text": "渠里的水比从前多，涨到沟沿，流得很急，撞在沟底的石头上一跳一跳。原来被踩塌的那几处沟壁，土被水冲开，露出发黑的草根。\n渠尽头那块横着的石头不见了，换成一堆新垒的土，土上插着一根木棍。"
+        },
+        {
+          "id": "look_trees_dry",
+          "label": "看那三棵老树",
+          "shown_when": {
+            "and": [
+              {
+                "not": {
+                  "knows": "tt_trees_seen",
+                  "kind": "thing"
+                }
+              },
+              {
+                "fact": "rain_stopped"
+              }
+            ]
+          },
+          "changes": [
+            {
+              "learn": "tt_trees_seen",
+              "kind": "thing"
+            }
+          ],
+          "text": "三棵是一样的树，一样高，一样粗，枝子却朝三个方向长：一棵往东，一棵往西，一棵直直往上。树皮上有很多旧刻痕，有的被树自己长歪了，有的还很新。\n最靠西那棵离地一人高的地方钉着一块木牌，牌子是干的，开裂了，字掉得只剩最后一个笔画深的「庄」。"
+        },
+        {
+          "id": "look_channel_dry_bed",
+          "label": "看地里那道水渠",
+          "shown_when": {
+            "and": [
+              {
+                "not": {
+                  "knows": "tt_channel_seen",
+                  "kind": "thing"
+                }
+              },
+              {
+                "fact": "tt_mill_turns"
+              }
+            ]
+          },
+          "changes": [
+            {
+              "learn": "tt_channel_seen",
+              "kind": "thing"
+            }
+          ],
+          "text": "渠里的水浅得只剩一线，贴着沟底走，走到半路就渗进土里，到地头已经没了。沟壁上原来被水冲塌的那几处，土是干的，裂着缝。\n沟尽头横着那块石头还在，石头旁边的木棍倒在草里。"
+        },
+        {
+          "id": "look_field_half",
+          "label": "看坡下那块地",
+          "shown_when": {
+            "and": [
+              {
+                "knows": "tt_channel_seen",
+                "kind": "thing"
+              },
+              {
+                "not": {
+                  "knows": "tt_field_seen",
+                  "kind": "thing"
+                }
+              },
+              {
+                "fact": "tt_both_lean"
+              }
+            ]
+          },
+          "changes": [
+            {
+              "learn": "tt_field_seen",
+              "kind": "thing"
+            }
+          ],
+          "text": "地里的沟只湿了一截，水在最前面那半畦停住了，剩下的一半还是干土，翻开的土块被晒得发白。\n地头的草堆湿了一半，另一半还散着。"
+        },
+        {
+          "id": "look_channel_half",
+          "label": "看地里那道水渠",
+          "shown_when": {
+            "and": [
+              {
+                "not": {
+                  "knows": "tt_channel_seen",
+                  "kind": "thing"
+                }
+              },
+              {
+                "fact": "tt_both_lean"
+              }
+            ]
+          },
+          "changes": [
+            {
+              "learn": "tt_channel_seen",
+              "kind": "thing"
+            }
+          ],
+          "text": "渠里的水只有浅浅一层，慢慢往前爬，走了一段就停在沟底，剩下那一截沟是干的、裂着缝。\n水是从闸那边一阵一阵过来的：来一阵，往前走一点；断一阵，就停在那儿。"
+        },
+        {
+          "id": "look_dou_gone",
+          "label": "看树底下原来拴骡子的地方",
+          "shown_when": {
+            "and": [
+              {
+                "fact": "tt_dou_left"
+              },
+              {
+                "not": {
+                  "knows": "tt_dou_trace_seen",
+                  "kind": "thing"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "learn": "tt_dou_trace_seen",
+              "kind": "thing"
+            }
+          ],
+          "text": "最靠西那棵树的树皮上勒出一道白印，离地一人高，绕了半圈——骡子的缰绳在那儿拴过。印子底下的草被踩平了一小片，草根还立着，是新的。\n地上有一小截断麻绳，断口散着，两头都磨毛了。骡子蹄印从这儿往西去，走到坡边就浅了，让土吃掉了。"
+        }
+      ]
+    },
+    {
+      "id": "menu:tt_mill",
+      "block": "branch:three_trees",
+      "options": [
+        {
+          "id": "look_mill",
+          "label": "看这间磨坊",
+          "shown_when": {
+            "and": [
+              {
+                "not": {
+                  "knows": "tt_mill_seen",
+                  "kind": "thing"
+                }
+              },
+              {
+                "not": {
+                  "fact": "tt_mill_turns"
+                }
+              },
+              {
+                "not": {
+                  "fact": "tt_both_lean"
+                }
+              },
+              {
+                "not": {
+                  "fact": "tt_mill_sold"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "learn": "tt_mill_seen",
+              "kind": "thing"
+            }
+          ],
+          "text": "屋子中间是一整套磨：底下那块磨石嵌在木盘里，上面那块压在它上头，两块之间垫着一层干了的浆壳。木轴很粗，轴头上缠着旧麻绳。靠墙的木槽空了，槽底有一层灰，手指一划能划到底。屋梁上吊着一只斗，斗里搭着一块布。\n再往里有台阶通向下面，底下是水轮的位置——从上面听，下面没有水声。"
+        },
+        {
+          "id": "look_quern_idle",
+          "label": "看那两块磨石",
+          "shown_when": {
+            "and": [
+              {
+                "knows": "tt_mill_seen",
+                "kind": "thing"
+              },
+              {
+                "not": {
+                  "fact": "tt_mill_turns"
+                }
+              },
+              {
+                "not": {
+                  "fact": "tt_both_lean"
+                }
+              },
+              {
+                "not": {
+                  "fact": "tt_mill_sold"
+                }
+              },
+              {
+                "not": {
+                  "knows": "tt_quern_seen",
+                  "kind": "thing"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "learn": "tt_quern_seen",
+              "kind": "thing"
+            }
+          ],
+          "text": "上面那块磨石有半人高，边上凿着几道槽，槽里填满了干浆。近看才发现它是两半拼起来的，接缝里塞着铁楔，铁楔已经锈进石头里去了。石面上有一道很浅的弧，是磨了太多年磨出来的。\n全叔说这两块石头是从上游拉来的：「一块要六个人，路上走了十天。」"
+        },
+        {
+          "id": "look_quern_turning",
+          "label": "看那两块磨石",
+          "shown_when": {
+            "and": [
+              {
+                "knows": "tt_mill_seen",
+                "kind": "thing"
+              },
+              {
+                "fact": "tt_mill_turns"
+              },
+              {
+                "not": {
+                  "knows": "tt_quern_seen",
+                  "kind": "thing"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "learn": "tt_quern_seen",
+              "kind": "thing"
+            }
+          ],
+          "text": "上面那块磨石在转，转得不快，一圈一圈，接缝里那几道铁楔跟着一起转。石头和石头之间有一线白的东西在往下走，落进底下的木槽，堆成一个小小的尖。\n石面上那道浅弧亮了一层，是被新的磨面磨出来的。"
+        },
+        {
+          "id": "look_quern_gone",
+          "label": "看磨石原来待的地方",
+          "shown_when": {
+            "and": [
+              {
+                "knows": "tt_mill_seen",
+                "kind": "thing"
+              },
+              {
+                "fact": "tt_mill_sold"
+              },
+              {
+                "not": {
+                  "knows": "tt_quern_seen",
+                  "kind": "thing"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "learn": "tt_quern_seen",
+              "kind": "thing"
+            }
+          ],
+          "text": "木盘还在，盘底那圈石头座还在，上面空着。盘底留着两道压痕，一道深，一道浅，是石头的边压出来的。盘中央的木轴断了一截，断口是新的，木头还是白的。"
+        },
+        {
+          "id": "look_below",
+          "label": "下到水轮那儿看",
+          "shown_when": {
+            "and": [
+              {
+                "knows": "tt_mill_seen",
+                "kind": "thing"
+              },
+              {
+                "not": {
+                  "knows": "tt_below_seen",
+                  "kind": "thing"
+                }
+              },
+              {
+                "not": {
+                  "fact": "rain_stopped"
+                }
+              },
+              {
+                "not": {
+                  "fact": "tt_mill_turns"
+                }
+              },
+              {
+                "not": {
+                  "fact": "tt_both_lean"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "learn": "tt_below_seen",
+              "kind": "thing"
+            }
+          ],
+          "text": "台阶只有六级，底下很窄，转个身都难。水轮有一人多高，一半浸在泥水里，轮上的叶片烂掉了四片，剩下的挂着水草。进水那道口子被石头和黄泥堵着，只从边上渗过来一线水，落到轮上，轮不动。\n墙上钉着一根铁钩，钩上挂着一把铲子，铲刃亮得像没用过。"
+        },
+        {
+          "id": "look_below_dry",
+          "label": "下到水轮那儿看",
+          "shown_when": {
+            "and": [
+              {
+                "knows": "tt_mill_seen",
+                "kind": "thing"
+              },
+              {
+                "not": {
+                  "knows": "tt_below_seen",
+                  "kind": "thing"
+                }
+              },
+              {
+                "fact": "rain_stopped"
+              },
+              {
+                "not": {
+                  "fact": "tt_mill_turns"
+                }
+              },
+              {
+                "not": {
+                  "fact": "tt_both_lean"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "learn": "tt_below_seen",
+              "kind": "thing"
+            }
+          ],
+          "text": "台阶只有六级，底下很窄。水轮有一人多高，叶片烂掉四片，轮子底下是一摊黑泥，泥已经干了，裂成一块块。进水那道口子堵着石头和黄泥，一滴水也没有。\n墙上钉着一根铁钩，钩上挂着一把铲子，铲刃亮得像没用过。"
+        },
+        {
+          "id": "wait_mill",
+          "label": "在磨坊里站一会儿",
+          "shown_when": {
+            "and": [
+              {
+                "knows": "tt_mill_seen",
+                "kind": "thing"
+              },
+              {
+                "not": {
+                  "fact": "tt_mill_turns"
+                }
+              },
+              {
+                "not": {
+                  "fact": "tt_both_lean"
+                }
+              },
+              {
+                "not": {
+                  "fact": "tt_mill_sold"
+                }
+              }
+            ]
+          },
+          "text": "有风从门缝里进来，把梁上那只斗吹得轻轻晃。灰在光里飘，落得很慢。整个屋子只有你一个会动的东西——除了全叔，他坐在门槛上，手搭在膝盖上，看着外头。"
+        },
+        {
+          "id": "cut_plank",
+          "label": "拆磨坊顶上那根横木（屋顶会开个洞）",
+          "shown_when": {
+            "and": [
+              {
+                "knows": "tt_mill_can",
+                "kind": "thing"
+              },
+              {
+                "not": {
+                  "has": "item:tt_plank",
+                  "of": "player"
+                }
+              },
+              {
+                "not": {
+                  "fact": "tt_plank_cut"
+                }
+              },
+              {
+                "not": {
+                  "fact": "tt_mill_sold"
+                }
+              },
+              {
+                "not": {
+                  "fact": "tt_mill_turns"
+                }
+              }
+            ]
+          },
+          "event": "player: take(thing=item:tt_plank)",
+          "check": {
+            "attribute": "strength",
+            "difficulty": 8
+          },
+          "outcomes": {
+            "success": {
+              "label": "檩条取下来了，顶上也开了个口子",
+              "changes": [
+                {
+                  "now": "tt_plank_cut"
+                },
+                {
+                  "learn": "item:tt_plank",
+                  "kind": "name"
+                },
+                {
+                  "give": "item:tt_plank",
+                  "to": "player"
+                }
+              ],
+              "text": "你搬来梯子，把梁上那根短檩条两头的泥巴抠开。它在槽里待了很多年，木头是干的，敲上去「笃笃」响。\n撬到第三下，它整个掉下来，砸在你肩上。上面那道口子从屋脊一直裂到墙脚，光进来了，灰下雨一样往下掉。\n全叔在底下看了一眼，没说什么，只伸手把瓦片扶正了两块。"
+            },
+            "partial": {
+              "label": "檩条取下来了，瓦掉了一片",
+              "changes": [
+                {
+                  "now": "tt_plank_cut"
+                },
+                {
+                  "learn": "item:tt_plank",
+                  "kind": "name"
+                },
+                {
+                  "give": "item:tt_plank",
+                  "to": "player"
+                },
+                {
+                  "add": "health",
+                  "of": "player",
+                  "by": -1
+                }
+              ],
+              "text": "你踩在梯子上够不着，只好拿手去捅。檩条松了一下，连着一片瓦一起下来，瓦在你肩膀上砸碎了。\n你从梯子上下来，肩膀抬不太起来。檩条还在手里，头上一小块天。"
+            },
+            "failure": {
+              "label": "木头削缺了，檩条取不下来",
+              "changes": [
+                {
+                  "add": "health",
+                  "of": "player",
+                  "by": -1
+                }
+              ],
+              "text": "你从底下撬，撬不动，就拿手去抠。木头是死的，可它卡得比你想的紧。你把靠外那头削缺了一块，木屑掉了一脸。\n全叔在底下说：「别弄了。再弄顶就塌了。」"
+            }
+          }
+        },
+        {
+          "id": "look_plank_gap",
+          "label": "看房顶上那个口子",
+          "shown_when": {
+            "and": [
+              {
+                "fact": "tt_plank_cut"
+              },
+              {
+                "not": {
+                  "knows": "tt_plank_gap",
+                  "kind": "thing"
+                }
+              },
+              {
+                "not": {
+                  "fact": "tt_mill_sold"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "learn": "tt_plank_gap",
+              "kind": "thing"
+            }
+          ],
+          "text": "口子有一臂长，两指宽，从屋脊那边裂过来。光从缝里落下来，落在地上是一道亮线，灰在亮线里飘。\n全叔说：「冬天雪化了，从这儿往下漏。得找块板子补上。」他自己好像也不急。"
+        },
+        {
+          "id": "mill_grain",
+          "label": "把梁上那只斗里的麦子磨了",
+          "shown_when": {
+            "and": [
+              {
+                "or": [
+                  {
+                    "fact": "tt_mill_turns"
+                  },
+                  {
+                    "fact": "tt_both_lean"
+                  }
+                ]
+              },
+              {
+                "not": {
+                  "knows": "tt_flour_made",
+                  "kind": "thing"
+                }
+              },
+              {
+                "not": {
+                  "fact": "tt_mill_sold"
+                }
+              }
+            ]
+          },
+          "event": "player: use(thing=item:tt_quern)",
+          "check": {
+            "attribute": "strength",
+            "difficulty": 9
+          },
+          "outcomes": {
+            "success": {
+              "label": "磨出来了，一袋面",
+              "changes": [
+                {
+                  "learn": "tt_flour_made",
+                  "kind": "thing"
+                },
+                {
+                  "learn": "item:tt_flour",
+                  "kind": "name"
+                },
+                {
+                  "give": "item:tt_flour",
+                  "to": "player"
+                }
+              ],
+              "text": "你把斗里的麦子匀着往磨眼里倒，一边倒一边看着石缝里出来多少。出来多了就倒慢一点，出来少了就倒快一点。\n两个来回以后你摸到手感了。木槽里的面越堆越高，你拿手背拨开一道，底下还是白的。\n全叔在旁边看着，过了一会儿说：「行。你比我想的会。」"
+            },
+            "partial": {
+              "label": "磨出来了，可你手一滑，撒了一地",
+              "changes": [
+                {
+                  "learn": "tt_flour_made",
+                  "kind": "thing"
+                },
+                {
+                  "learn": "item:tt_flour",
+                  "kind": "name"
+                },
+                {
+                  "give": "item:tt_flour",
+                  "to": "player"
+                },
+                {
+                  "add": "health",
+                  "of": "player",
+                  "by": -1
+                },
+                {
+                  "now": "tt_flour_spilled"
+                }
+              ],
+              "text": "你倒得太急，磨眼里塞了一下，磨石发出「咯」的一声。你伸手进去掏，手背在石头上蹭掉一层皮。\n面还是出来了，一袋，可地上也撒了一片。全叔蹲下去，把地上的面连土一起扫进一只破碗里，放在墙角：「喂鸡。」"
+            },
+            "failure": {
+              "label": "石头卡住了，磨不动",
+              "changes": [
+                {
+                  "add": "health",
+                  "of": "player",
+                  "by": -1
+                }
+              ],
+              "text": "你倒得太满，磨眼里塞死了。石头停在原来的地方，底下的轴「咯吱咯吱」响，磨就是不转。\n你伸手去掏，掏出来一把结块的麦子。全叔在门口说：「得抬起来清。今天别做了。」"
+            }
+          }
+        },
+        {
+          "id": "look_mill_turning",
+          "label": "看这间磨坊",
+          "shown_when": {
+            "fact": "tt_mill_turns"
+          },
+          "changes": [
+            {
+              "learn": "tt_mill_seen",
+              "kind": "thing"
+            }
+          ],
+          "text": "屋子中间那两块石头在转。木轴跟着转，轴上的麻绳散了一半，甩起来打在木头槽沿上，一下一下。\n木槽底下那一线白的东西没停过，槽底积着一层新的面，中间被划开过一道。\n底下有水声，闷，一顿一顿，是水轮在动。屋梁上那只斗空了一半。"
+        },
+        {
+          "id": "look_mill_empty",
+          "label": "看这间空了的磨坊",
+          "shown_when": {
+            "fact": "tt_mill_sold"
+          },
+          "changes": [
+            {
+              "learn": "tt_mill_seen",
+              "kind": "thing"
+            }
+          ],
+          "text": "屋子中间的木盘还在，盘上那块石头不在了，剩下一个空的圆。盘底积着水，水面上浮着一层灰。\n木轴断了一截，剩下的一半搭在盘沿上。木槽里的灰被人用手抹过一道，露出底下的木纹。\n梁上那只斗还挂着，斗底下那块布不见了。"
+        },
+        {
+          "id": "look_turning_below",
+          "label": "下到水轮那儿看",
+          "shown_when": {
+            "and": [
+              {
+                "knows": "tt_mill_seen",
+                "kind": "thing"
+              },
+              {
+                "not": {
+                  "knows": "tt_below_seen",
+                  "kind": "thing"
+                }
+              },
+              {
+                "fact": "tt_mill_turns"
+              }
+            ]
+          },
+          "changes": [
+            {
+              "learn": "tt_below_seen",
+              "kind": "thing"
+            }
+          ],
+          "text": "台阶只有六级，底下很窄，水汽扑脸。水轮在转，转得不快，叶片带起来的水打在墙上，墙上是一片深色的湿。\n进水那道口子被人清过，石头和黄泥都弄走大半，水从整道口子下来，落在轮上。\n墙上那根铁钩还钉着，钩上那把铲子不见了。"
+        },
+        {
+          "id": "wait_mill_turning",
+          "label": "在磨坊里站一会儿",
+          "shown_when": {
+            "and": [
+              {
+                "knows": "tt_mill_seen",
+                "kind": "thing"
+              },
+              {
+                "fact": "tt_mill_turns"
+              }
+            ]
+          },
+          "text": "石头转，轴转，水在底下转。整间屋子都是这一种声音，一圈一圈压过来。\n灰还是那样飘，可已经不落地了——风从破口里进来，把它们带出去。全叔坐在门槛上，肩膀跟着那声音一点一点。"
+        },
+        {
+          "id": "look_mill_both",
+          "label": "看这间磨坊",
+          "shown_when": {
+            "and": [
+              {
+                "not": {
+                  "knows": "tt_mill_seen",
+                  "kind": "thing"
+                }
+              },
+              {
+                "fact": "tt_both_lean"
+              }
+            ]
+          },
+          "changes": [
+            {
+              "learn": "tt_mill_seen",
+              "kind": "thing"
+            }
+          ],
+          "text": "上面那块石头在动，动得很慢：转半圈，停一下，再转半圈。木槽里下来的东西不成线，是一阵一阵往下掉。\n底下有水声，可那声音是断的——水一阵大一阵小。屋梁上那只斗还搭着布，一点没动。"
+        },
+        {
+          "id": "look_both_below",
+          "label": "下到水轮那儿看",
+          "shown_when": {
+            "and": [
+              {
+                "knows": "tt_mill_seen",
+                "kind": "thing"
+              },
+              {
+                "not": {
+                  "knows": "tt_below_seen",
+                  "kind": "thing"
+                }
+              },
+              {
+                "fact": "tt_both_lean"
+              }
+            ]
+          },
+          "changes": [
+            {
+              "learn": "tt_below_seen",
+              "kind": "thing"
+            }
+          ],
+          "text": "台阶只有六级，底下很窄。水轮在转，可它转得一顿一顿的：叶片上来了，停一停，再下去。进水那道口子被清出了一半，水一涌一停，砸在轮上的声音也是断的。\n墙上那根铁钩还钉着，钩上那把铲子还在，铲刃上的锈被蹭掉了一道。"
+        },
+        {
+          "id": "wait_mill_both",
+          "label": "在磨坊里站一会儿",
+          "shown_when": {
+            "and": [
+              {
+                "knows": "tt_mill_seen",
+                "kind": "thing"
+              },
+              {
+                "fact": "tt_both_lean"
+              }
+            ]
+          },
+          "text": "石头转一下、停一下，屋梁跟着一响一静。灰被震下来一点，又飘回去。\n全叔坐在门槛上，手搭在膝盖上，眼睛看着那道慢慢转的石头，没说话。"
+        },
+        {
+          "id": "look_quern_half",
+          "label": "看那两块磨石",
+          "shown_when": {
+            "and": [
+              {
+                "knows": "tt_mill_seen",
+                "kind": "thing"
+              },
+              {
+                "fact": "tt_both_lean"
+              },
+              {
+                "not": {
+                  "knows": "tt_quern_seen",
+                  "kind": "thing"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "learn": "tt_quern_seen",
+              "kind": "thing"
+            }
+          ],
+          "text": "上面那块石头在转，转半圈停一下。接缝里那几道铁楔跟着一起转，转到某个位置就磨出一点白的东西，落进木槽——不是线，是一星一星地掉。\n石面上那道浅弧亮了一半，另一半还蒙着干浆。"
+        },
+        {
+          "id": "touch_meal",
+          "label": "伸手抹一下磨盘沿上的灰",
+          "shown_when": {
+            "and": [
+              {
+                "not": {
+                  "knows": "tt_dust_touched",
+                  "kind": "thing"
+                }
+              },
+              {
+                "not": {
+                  "fact": "tt_mill_turns"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "learn": "tt_dust_touched",
+              "kind": "thing"
+            }
+          ],
+          "text": "你伸手在磨盘外沿抹了一道。灰是干的，抹开的地方露出底下的颜色。指头上沾了一层，搓一搓就散，散完手上还是干的。"
+        },
+        {
+          "id": "feel_wheel_cold",
+          "label": "把手贴在木轴上，试试它还动不动",
+          "shown_when": {
+            "and": [
+              {
+                "not": {
+                  "knows": "tt_axle_felt",
+                  "kind": "thing"
+                }
+              },
+              {
+                "not": {
+                  "fact": "tt_mill_turns"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "learn": "tt_axle_felt",
+              "kind": "thing"
+            }
+          ],
+          "text": "木轴比你的手掌还粗。你把手掌贴上去，用力推——它没有动，只是里面发出一声很闷的响，像谁在很远的地方咳了一下。轴上缠着的旧麻绳散了几股，毛得发亮。"
+        },
+        {
+          "id": "pour_flour",
+          "label": "把手里那袋面倒进梁上那只斗",
+          "shown_when": {
+            "and": [
+              {
+                "has": "item:tt_flour",
+                "of": "player"
+              },
+              {
+                "not": {
+                  "knows": "tt_flour_poured",
+                  "kind": "thing"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "learn": "tt_flour_poured",
+              "kind": "thing"
+            },
+            {
+              "give": "item:tt_flour",
+              "to": null
+            }
+          ],
+          "text": "你踩上那只矮凳，把布包搁在斗沿上，一提底，面就下去了。斗底积了一层，中间高一点。\n落下去的时候有一点粉飘起来，在光里散了。"
+        },
+        {
+          "id": "look_haul_marks",
+          "label": "看地上那几道压痕",
+          "shown_when": {
+            "and": [
+              {
+                "fact": "tt_mill_sold"
+              },
+              {
+                "not": {
+                  "knows": "tt_haul_seen",
+                  "kind": "thing"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "learn": "tt_haul_seen",
+              "kind": "thing"
+            }
+          ],
+          "text": "门槛两边的土被压出两道很宽的槽，槽底嵌着碎木屑——是滚木碾出来的。槽从磨盘那边一直通到门口，然后拐向西。\n门槛上留着一块补过的痕迹：新钉的钉子头还是亮的，钉进去三根，间距一样。这是被人抬着东西出门的时候磕坏的，磕了以后又有人回来把它钉上了。"
+        },
+        {
+          "id": "patch_roof",
+          "label": "把这根横木拿去补屋顶的洞",
+          "shown_when": {
+            "and": [
+              {
+                "has": "item:tt_plank",
+                "of": "player"
+              },
+              {
+                "knows": "tt_plank_gap",
+                "kind": "thing"
+              },
+              {
+                "not": {
+                  "fact": "tt_gate_fixed"
+                }
+              },
+              {
+                "not": {
+                  "fact": "tt_mill_turns"
+                }
+              },
+              {
+                "not": {
+                  "fact": "tt_roof_patched"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "now": "tt_roof_patched"
+            },
+            {
+              "give": "item:tt_plank",
+              "to": null
+            },
+            {
+              "add": "trust",
+              "of": "char:tt_quan",
+              "by": 1
+            }
+          ],
+          "text": "你把那根木头递上去，他接过去，先在手里掂了掂，然后踩着梯子把它架到裂口底下。\n「先对付着。」他说，「冬天再看。」\n他从梯子上下来，拍了拍手上的灰，抬头看那条被垫住的缝：「转不了了。」他说得很平，「水管够，可板做不成了。磨还是停着。」",
+          "block": "branch:three_trees"
+        },
+        {
+          "id": "look_plank_hand",
+          "label": "看看手上这根檩条",
+          "shown_when": {
+            "and": [
+              {
+                "has": "item:tt_plank",
+                "of": "player"
+              },
+              {
+                "knows": "item:tt_plank",
+                "kind": "name"
+              },
+              {
+                "not": {
+                  "knows": "tt_item_named_look_plank_hand",
+                  "kind": "thing"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "learn": "tt_item_named_look_plank_hand",
+              "kind": "thing"
+            }
+          ],
+          "text": "一根短檩条，比你想象的沉。两头是平的，一头有槽，是当年卡在梁上压出来的印子。\n木头上有一道裂缝，不深，用指甲能刮出粉来——干了很久了。"
+        },
+        {
+          "id": "look_flour_hand",
+          "label": "看看手上这袋面",
+          "shown_when": {
+            "and": [
+              {
+                "has": "item:tt_flour",
+                "of": "player"
+              },
+              {
+                "knows": "item:tt_flour",
+                "kind": "name"
+              },
+              {
+                "not": {
+                  "knows": "tt_item_named_look_flour_hand",
+                  "kind": "thing"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "learn": "tt_item_named_look_flour_hand",
+              "kind": "thing"
+            }
+          ],
+          "text": "布袋是旧的，口上系着一根麻绳，解开来，面是温的，细，一捏就从指缝里漏。\n袋角有一块补丁，针脚很大，是男人的手。"
+        },
+        {
+          "id": "look_spilled_bowl",
+          "label": "看墙角那只破碗",
+          "shown_when": {
+            "and": [
+              {
+                "fact": "tt_flour_spilled"
+              },
+              {
+                "not": {
+                  "knows": "tt_spilled_bowl",
+                  "kind": "thing"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "learn": "tt_spilled_bowl",
+              "kind": "thing"
+            }
+          ],
+          "text": "碗里是面，混着土和几根草屑。面上头有一层已经结住了，边上让鸡啄出一个豁口。\n全叔把碗往里推了推：「晒干了还能喂。这地方没有一样东西是白扔的。」"
+        }
+      ]
+    },
+    {
+      "id": "menu:tt_quan",
+      "block": "char:tt_quan",
+      "options": [
+        {
+          "id": "look_quan",
+          "label": "打量这个老人",
+          "shown_when": {
+            "not": {
+              "knows": "appearance:char:tt_quan",
+              "kind": "thing"
+            }
+          },
+          "changes": [
+            {
+              "learn": "appearance:char:tt_quan",
+              "kind": "thing"
+            }
+          ],
+          "text": "肩膀一边高一边低，是常年侧着身子扛东西扛出来的。脸上有极细的一层白粉，扑在眉毛和鬓角上，擦过，没擦干净。手指节粗，指甲很短，指缝里嵌着洗不掉的黑。\n他坐在磨坊门口的门槛上，背对着屋子，脸朝外，看坡上的路。"
+        },
+        {
+          "id": "ask_mill",
+          "label": "问他磨为什么不动",
+          "shown_when": {
+            "and": [
+              {
+                "or": [
+                  {
+                    "knows": "appearance:char:tt_quan",
+                    "kind": "thing"
+                  },
+                  {
+                    "fact": "tt_quan_spoke"
+                  }
+                ]
+              },
+              {
+                "not": {
+                  "knows": "tt_mill_stopped",
+                  "kind": "thing"
+                }
+              },
+              {
+                "not": {
+                  "fact": "tt_mill_turns"
+                }
+              },
+              {
+                "not": {
+                  "fact": "tt_mill_sold"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "learn": "tt_mill_stopped",
+              "kind": "thing"
+            }
+          ],
+          "event": "player: ask(on=char:tt_quan)",
+          "text": "「水不够。」他说，没有回头，「上头那道闸早就不是个闸了，是块堵水的石头。水一半漏到渠外头去了，剩一半下不来。」\n他抬起下巴指了指屋子里面：「底下那个轮子，两年没转。头一个月我还下去铲，后来不铲了——铲干净也没水。」"
+        },
+        {
+          "id": "ask_why_stay",
+          "label": "问他为什么不走",
+          "shown_when": {
+            "and": [
+              {
+                "knows": "tt_mill_stopped",
+                "kind": "thing"
+              },
+              {
+                "not": {
+                  "knows": "tt_quan_why",
+                  "kind": "thing"
+                }
+              },
+              {
+                "not": {
+                  "fact": "tt_mill_sold"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "learn": "tt_quan_why",
+              "kind": "thing"
+            },
+            {
+              "add": "trust",
+              "of": "char:tt_quan",
+              "by": 1
+            }
+          ],
+          "event": "player: ask(on=char:tt_quan)",
+          "text": "「走了谁看着水。」他说，「水是会自己找路的。你一天不看，它就换一条走，换完了就不回来了。」\n他停了一下，把手上的一点面粉在裤子上蹭掉：「我爹在这儿磨了三十年。他死的那年，磨停过一个月。后来有人来把闸重新立起来，磨又转了。我当时二十。」\n他说完就不说了，低头把鞋尖前面的一小块石灰蹭掉。"
+        },
+        {
+          "id": "ask_quern_price",
+          "label": "问他这两块石头值多少",
+          "shown_when": {
+            "and": [
+              {
+                "knows": "tt_quern_seen",
+                "kind": "thing"
+              },
+              {
+                "not": {
+                  "knows": "tt_quern_worth",
+                  "kind": "thing"
+                }
+              },
+              {
+                "not": {
+                  "fact": "tt_mill_sold"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "learn": "tt_quern_worth",
+              "kind": "thing"
+            }
+          ],
+          "event": "player: ask(on=char:tt_quan)",
+          "text": "「石头不值钱。」他说，「值钱的是它磨了三十年。」他伸出手比了比，「西边收粮的人来过两回，头一回出四枚，我让他走了。第二回他没说价，围着石头转，摸那几道槽。」\n他把手放下：「他摸得对。槽磨得越匀，越说明石头是好的。可石头挪了地方，就不磨了——磨要配着水、配着轴、配着这间屋子。」"
+        },
+        {
+          "id": "ask_flour_left",
+          "label": "问他还有没有面",
+          "shown_when": {
+            "and": [
+              {
+                "knows": "tt_mill_stopped",
+                "kind": "thing"
+              },
+              {
+                "not": {
+                  "knows": "tt_flour_told",
+                  "kind": "thing"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "learn": "tt_flour_told",
+              "kind": "thing"
+            }
+          ],
+          "event": "player: ask(on=char:tt_quan)",
+          "text": "「梁上那只斗里还有半斗。」他说，「去年秋天磨的最后一遍，我自己留的。谁家来要，我就舀一瓢给他。」\n他往坡下抬了抬下巴：「坡底下那个老太太，一个月来舀一回。她舀的时候不看我，我也不看她。」"
+        },
+        {
+          "id": "ask_ran",
+          "label": "问他水闸边那个老太太",
+          "shown_when": {
+            "and": [
+              {
+                "knows": "tt_flour_told",
+                "kind": "thing"
+              },
+              {
+                "not": {
+                  "knows": "tt_ran_told",
+                  "kind": "thing"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "learn": "tt_ran_told",
+              "kind": "thing"
+            }
+          ],
+          "event": "player: ask(on=char:tt_quan)",
+          "text": "「冉家的。」他说，「她儿子在这地方长大，后来往南走了。她一个人住渠首那边，看水。」\n他顿了一下：「她把闸口拿土堵着。堵一小截，水就多走一点到渠里。她天天堵，我天天看着。谁也不点破。」"
+        },
+        {
+          "id": "ask_rain",
+          "label": "问他雨停了以后这里会怎么样",
+          "shown_when": {
+            "and": [
+              {
+                "fact": "rain_stopped"
+              },
+              {
+                "not": {
+                  "knows": "tt_rain_told",
+                  "kind": "thing"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "learn": "tt_rain_told",
+              "kind": "thing"
+            }
+          ],
+          "event": "player: ask(on=char:tt_quan)",
+          "text": "「雨停了好。」他说得很快，像是早就想好了，「雨是天上下来的，从上头来，不归谁管。水就这么多，天上下多少，地上分多少。」\n他往坡下看：「停了，那就要有人分了。分得匀不匀，看的是渠，不是天。」"
+        },
+        {
+          "id": "ask_dou",
+          "label": "问他西边收粮的那个人",
+          "shown_when": {
+            "and": [
+              {
+                "knows": "tt_quern_worth",
+                "kind": "thing"
+              },
+              {
+                "not": {
+                  "knows": "tt_dou_told",
+                  "kind": "thing"
+                }
+              },
+              {
+                "not": {
+                  "fact": "tt_mill_sold"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "learn": "tt_dou_told",
+              "kind": "thing"
+            }
+          ],
+          "event": "player: ask(on=char:tt_quan)",
+          "text": "「斗八。」他说，「赶一头骡子，一年来两回。他收粮，也收别的——凡是能挪走的，他都收。」\n他看了一眼磨石：「他说这两块石头拉回去能磨盐。盐要在石头里磨，磨盐的石头比磨面的还金贵。」\n他说到这儿就停了，把手在膝盖上拍了一下：「他要是再来，我拦不住。我一个老头子。」"
+        },
+        {
+          "id": "sit_quan",
+          "label": "在他旁边坐一会儿",
+          "shown_when": {
+            "and": [
+              {
+                "knows": "tt_quan_why",
+                "kind": "thing"
+              },
+              {
+                "not": {
+                  "knows": "tt_sat_quan",
+                  "kind": "thing"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "learn": "tt_sat_quan",
+              "kind": "thing"
+            },
+            {
+              "add": "trust",
+              "of": "char:tt_quan",
+              "by": 1
+            }
+          ],
+          "text": "你在门槛另一头坐下。他不说话，你也不说。坡上的路空着，风把草吹得一边倒。过了一会儿，他站起来，走到磨盘边，用手掌把盘沿上的灰抹掉一层，又走回来坐下。"
+        },
+        {
+          "id": "ask_start_mill",
+          "label": "问他：要是水够，这磨还能转吗",
+          "shown_when": {
+            "and": [
+              {
+                "knows": "tt_quan_why",
+                "kind": "thing"
+              },
+              {
+                "not": {
+                  "knows": "tt_mill_can",
+                  "kind": "thing"
+                }
+              },
+              {
+                "not": {
+                  "fact": "tt_mill_sold"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "learn": "tt_mill_can",
+              "kind": "thing"
+            }
+          ],
+          "event": "player: ask(on=char:tt_quan)",
+          "text": "「能。」他说得很干脆，「轴是好的，石头是好的，轮子烂了四片叶，补得上。」\n他没再说下去，站起来走到门口，往坡上抬了抬下巴：「水是从上头下来的，先撞在土堤尽头那块石头上——你从这儿出去，顺堤往北，走到头就是。」\n「那块石头压着的，从前是一块能提能放的板。板烂了，就拿石头压。压了两年。」他走回来坐下，「要把水弄回来，得重新做一块板，搁回那个槽里。」\n他竖起一根手指，又添上第二根：「板要木头。这地方没有一根多余的，能用的只有这屋的梁。」\n「梁上那根短的，是老料，干透了，正好做一块板。可它撑着这几片瓦——拆下来，屋顶上就开一个洞，冬天得补。」"
+        },
+        {
+          "id": "ask_help_mill",
+          "label": "跟他说：我来帮你想办法",
+          "shown_when": {
+            "and": [
+              {
+                "knows": "tt_mill_can",
+                "kind": "thing"
+              },
+              {
+                "not": {
+                  "fact": "tt_mill_turns"
+                }
+              },
+              {
+                "not": {
+                  "fact": "tt_mill_sold"
+                }
+              },
+              {
+                "not": {
+                  "fact": "tt_water_to_field"
+                }
+              },
+              {
+                "not": {
+                  "knows": "tt_promise",
+                  "kind": "thing"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "learn": "tt_promise",
+              "kind": "thing"
+            },
+            {
+              "add": "trust",
+              "of": "char:tt_quan",
+              "by": 1
+            }
+          ],
+          "event": "player: promise(to=char:tt_quan)",
+          "text": "他回过头来看你，看了有一会儿，眼睛里没有多少光。「你出界来的。」他说，「出界的人，过几天就走了。」\n他把手在膝盖上抹了抹，还是站了起来：「你要真想帮，先去渠首看看那块石头。看完了，你要是还这么说，我就信。」"
+        },
+        {
+          "id": "quan_after_turns",
+          "label": "问他磨转起来以后的事",
+          "shown_when": {
+            "and": [
+              {
+                "fact": "tt_mill_turns"
+              },
+              {
+                "not": {
+                  "knows": "tt_after_turns",
+                  "kind": "thing"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "learn": "tt_after_turns",
+              "kind": "thing"
+            }
+          ],
+          "event": "player: ask(on=char:tt_quan)",
+          "text": "「声音不对。」他说，一边拿手背擦脸上的粉，「转是转了，可这屋子的檩条少了一根，风一过就响。今年冬天得重做顶，不然明年开春石头就冻裂了。」\n他说这话的时候是在笑：「值。冻裂了我再想办法。不转，就什么都没有。」"
+        },
+        {
+          "id": "quan_after_sold",
+          "label": "问他磨石被抬走那天",
+          "shown_when": {
+            "and": [
+              {
+                "fact": "tt_mill_sold"
+              },
+              {
+                "not": {
+                  "knows": "tt_after_sold",
+                  "kind": "thing"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "learn": "tt_after_sold",
+              "kind": "thing"
+            }
+          ],
+          "event": "player: ask(on=char:tt_quan)",
+          "text": "「六个人抬，抬了半天。」他坐在原来的门槛上，还是那个姿势，「他给了八枚，我一枚没要。石头是他抬走的，钱是他自己的。」\n他把手上的面粉吹掉：「我爹那块石头，是走到上游去挑的。挑回来以后，在这屋里转了三十年。」\n他没有再说下去，也没让你走。"
+        },
+        {
+          "id": "quan_after_field",
+          "label": "问他水都让给坡下以后",
+          "shown_when": {
+            "and": [
+              {
+                "fact": "tt_water_to_field"
+              },
+              {
+                "not": {
+                  "knows": "tt_after_field",
+                  "kind": "thing"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "learn": "tt_after_field",
+              "kind": "thing"
+            }
+          ],
+          "event": "player: ask(on=char:tt_quan)",
+          "text": "「她不欠我。」他说，「那块地是她儿子的，儿子没了，地还在。」\n他把梁上那只斗取下来，倒过来抖了抖，抖出两把面，用布包了：「我明天走。这地方水改道了，磨在这儿就是块石头。」\n「往哪儿去还没想。往东过界要凭印。」他说完就笑了一下，「我这辈子没出过界。」"
+        },
+        {
+          "id": "sit_quan_again",
+          "label": "再在门槛边坐一会儿",
+          "shown_when": {
+            "and": [
+              {
+                "knows": "tt_sat_quan",
+                "kind": "thing"
+              },
+              {
+                "not": {
+                  "fact": "tt_mill_sold"
+                }
+              }
+            ]
+          },
+          "text": "你坐下。他往旁边挪了一点，给你让出半个门槛。太阳走到树那边去了，坡上的路一半亮一半暗。\n过了一会儿他说：「你要是路过上游，看看那边的水是从哪儿来的。」他说完就不说了，也没解释为什么要看。"
+        },
+        {
+          "id": "ask_who_fixed_before",
+          "label": "问他：上一回是谁把闸重新立起来的",
+          "shown_when": {
+            "and": [
+              {
+                "knows": "tt_mill_can",
+                "kind": "thing"
+              },
+              {
+                "compare": "trust",
+                "of": "char:tt_quan",
+                "op": ">=",
+                "to": 2
+              },
+              {
+                "not": {
+                  "knows": "tt_last_fix",
+                  "kind": "thing"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "learn": "tt_last_fix",
+              "kind": "thing"
+            }
+          ],
+          "event": "player: ask(on=char:tt_quan)",
+          "text": "「我爹死的那年。」他说，「来的是个过路的，姓什么不知道，只在我们这儿住了三天。」\n他抬手比了比闸的方向：「他立板子的时候我帮着抬。抬完了他说，这东西三年得换一次，木头会烂。」\n他的手在膝盖上按了一下，往坡上看，才开口：「我没换。头一年它还立着，第二年就歪了，第三年我搬了块石头压上去。」"
+        },
+        {
+          "id": "show_plank",
+          "label": "把手里那根檩条给他看",
+          "shown_when": {
+            "and": [
+              {
+                "has": "item:tt_plank",
+                "of": "player"
+              },
+              {
+                "not": {
+                  "knows": "tt_plank_shown",
+                  "kind": "thing"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "learn": "tt_plank_shown",
+              "kind": "thing"
+            }
+          ],
+          "text": "他伸手在木头上按了按，又翻过来看断口。「干透了。」他说，「这根够。」\n他把木头还给你，手上留了一层灰：「做的时候两头别削平，留一线缝。板子要能动，动不了就压死了。」"
+        },
+        {
+          "id": "quan_saw_dou_go",
+          "label": "问他收粮的那个人是不是走了",
+          "shown_when": {
+            "and": [
+              {
+                "fact": "tt_dou_left"
+              },
+              {
+                "not": {
+                  "knows": "tt_dou_go_told",
+                  "kind": "thing"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "learn": "tt_dou_go_told",
+              "kind": "thing"
+            }
+          ],
+          "event": "player: ask(on=char:tt_quan)",
+          "text": "「牵骡子走了。」他说，「筐还空着，一路往西去。」\n他停了停：「他走以前站在门口，头先点了一下，又摇了一下。我说石头在转，他听懂了。」"
+        },
+        {
+          "id": "quan_after_patch",
+          "label": "问他补了屋顶以后打算怎么办",
+          "shown_when": {
+            "and": [
+              {
+                "fact": "tt_roof_patched"
+              },
+              {
+                "not": {
+                  "knows": "tt_after_patch",
+                  "kind": "thing"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "learn": "tt_after_patch",
+              "kind": "thing"
+            }
+          ],
+          "event": "player: ask(on=char:tt_quan)",
+          "text": "「撑住了。」他抬头看了看：「这个冬天能过去。」\n他走到磨盘边上，手掌在上面抹了一道，像每天那样：「明年开春，我去上游看看。要是能找到一根，我把它劈开，一半补这儿，一半做板。」\n他顿了一下：「要是找不到——那就再等一年。这地方等得起，人等不等得起就不知道了。」"
+        },
+        {
+          "id": "look_quan_out",
+          "label": "看门槛上还有没有人",
+          "shown_when": {
+            "and": [
+              {
+                "fact": "tt_quan_out_sitting"
+              },
+              {
+                "not": {
+                  "knows": "tt_quan_out_seen",
+                  "kind": "thing"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "learn": "tt_quan_out_seen",
+              "kind": "thing"
+            }
+          ],
+          "text": "门槛上空了。门口的土上有一个浅浅的印子，是天天坐出来的，比别处平，颜色也深。\n往坡上看，堤上有个背影，坐得很直，没在干活。\n磨盘边上的灰是新抹过的——他出去以前抹过一道。"
+        },
+        {
+          "id": "ask_help_again_after_gate",
+          "label": "跟他说：渠首那块石头我看了",
+          "shown_when": {
+            "and": [
+              {
+                "knows": "tt_promise",
+                "kind": "thing"
+              },
+              {
+                "or": [
+                  {
+                    "fact": "tt_gate_fixed"
+                  },
+                  {
+                    "knows": "tt_why_no_gate",
+                    "kind": "thing"
+                  },
+                  {
+                    "fact": "tt_mill_sold"
+                  }
+                ]
+              },
+              {
+                "not": {
+                  "knows": "tt_promise_kept",
+                  "kind": "thing"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "learn": "tt_promise_kept",
+              "kind": "thing"
+            },
+            {
+              "add": "trust",
+              "of": "char:tt_quan",
+              "by": 1
+            }
+          ],
+          "text": "「看了。」你说，「那块石头压着的地方，从前是一块板。」\n他把手里的东西放下，第一次正面看你：「那你现在知道了。压了两年，不是没人想提，是提了没人来换板。」\n他站起来，走到门口：「你要真想帮，就把那根梁上的木头拿下来。别问我。」\n他往外看了一眼坡：「我不催你。这地方等得起。」"
+        }
+      ]
+    },
+    {
+      "id": "menu:tt_head",
+      "block": "loc:tt_head",
+      "options": [
+        {
+          "id": "look_head",
+          "label": "看这道水闸",
+          "shown_when": {
+            "not": {
+              "knows": "tt_head_seen",
+              "kind": "thing"
+            }
+          },
+          "changes": [
+            {
+              "learn": "tt_head_seen",
+              "kind": "thing"
+            }
+          ],
+          "text": "水从上游拐进来，撞在一排木桩上。桩与桩之间塞着枝条、草，还有泥。正中间那一道是新的：一块石头横着压在草上，石头底下垫着两层破席子，水从席子缝里挤过去，白得发亮。\n堤上有一间半塌的小屋，屋里一张床、一只锅、一堆晒干的草。"
+        },
+        {
+          "id": "look_leak",
+          "label": "看闸下面那道漏",
+          "shown_when": {
+            "and": [
+              {
+                "knows": "tt_head_seen",
+                "kind": "thing"
+              },
+              {
+                "not": {
+                  "knows": "tt_leak_seen",
+                  "kind": "thing"
+                }
+              },
+              {
+                "not": {
+                  "fact": "tt_water_to_field"
+                }
+              },
+              {
+                "not": {
+                  "fact": "tt_gate_fixed"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "learn": "tt_leak_seen",
+              "kind": "thing"
+            }
+          ],
+          "text": "水从石头底下挤出来以后分成两股：一股顺着渠往下走，一股从堤边的塌口漏进草里。漏下去的地方土已经被冲空了，底下是一层石头。\n那股漏的水比走渠的还多一点。你伸手试了试，水是凉的，冲在手上不轻。"
+        },
+        {
+          "id": "look_leak_gate",
+          "label": "看闸下面那道漏",
+          "shown_when": {
+            "and": [
+              {
+                "knows": "tt_head_seen",
+                "kind": "thing"
+              },
+              {
+                "not": {
+                  "knows": "tt_leak_seen",
+                  "kind": "thing"
+                }
+              },
+              {
+                "fact": "tt_gate_fixed"
+              },
+              {
+                "not": {
+                  "fact": "tt_water_to_field"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "learn": "tt_leak_seen",
+              "kind": "thing"
+            }
+          ],
+          "text": "新做的板子立在槽里，底下只留一条缝。水从缝里出来，一路顺着渠走，堤边那个旧塌口干了，露出发黄的草根。\n你把耳朵凑近木头，能听见板子后面水在顶它，一下一下。"
+        },
+        {
+          "id": "look_leak_cut",
+          "label": "看闸下面那道漏",
+          "shown_when": {
+            "and": [
+              {
+                "knows": "tt_head_seen",
+                "kind": "thing"
+              },
+              {
+                "not": {
+                  "knows": "tt_leak_seen",
+                  "kind": "thing"
+                }
+              },
+              {
+                "fact": "tt_water_to_field"
+              }
+            ]
+          },
+          "changes": [
+            {
+              "learn": "tt_leak_seen",
+              "kind": "thing"
+            }
+          ],
+          "text": "石头被挪开了，横在堤上，石头底下那两层席子被水冲出来，挂在枝条上。水从整道口子放下来，全下到渠里去了，渠两边的土被冲得翻起来，水是浑的。\n堤边那个塌口还在，但已经没有水往那儿去了。"
+        },
+        {
+          "id": "look_ran_place",
+          "label": "看她住的那间屋子",
+          "shown_when": {
+            "and": [
+              {
+                "knows": "tt_head_seen",
+                "kind": "thing"
+              },
+              {
+                "not": {
+                  "knows": "tt_ran_place_seen",
+                  "kind": "thing"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "learn": "tt_ran_place_seen",
+              "kind": "thing"
+            }
+          ],
+          "text": "屋里的土是干的，床上的草压出一个人躺过的形状，后来又被人用手拨平了。锅挂在墙上，锅底黑得发亮。\n墙角有一双鞋，鞋底朝上，是男人的尺码，泥干了，一块块往下掉。"
+        },
+        {
+          "id": "watch_flow",
+          "label": "站着看一会儿水怎么走",
+          "shown_when": {
+            "not": {
+              "knows": "tt_flow_watched",
+              "kind": "thing"
+            }
+          },
+          "changes": [
+            {
+              "learn": "tt_flow_watched",
+              "kind": "thing"
+            }
+          ],
+          "text": "你站着看了一会儿。水从石头底下挤出来，一路往下，走到堤边那个塌口就分出去一股，钻进草里，看不见了。\n再往下，渠里的水才慢慢往前走。石头上撞出来的声音是碎的，一直没停。"
+        },
+        {
+          "id": "look_gate_heavy",
+          "label": "再试一次那道闸",
+          "shown_when": {
+            "and": [
+              {
+                "fact": "tt_gate_heavy"
+              },
+              {
+                "not": {
+                  "knows": "tt_gate_heavy_seen",
+                  "kind": "thing"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "learn": "tt_gate_heavy_seen",
+              "kind": "thing"
+            }
+          ],
+          "text": "你蹲下去，一只手按着板沿，另一只手去抠那个槽。板子起来了，半截，然后就卡。\n得两只手一起往上提，提的时候手背绷着疼。\n全叔在堤上看着：「你这只手，三天别提水。」"
+        }
+      ]
+    },
+    {
+      "id": "menu:tt_ran",
+      "block": "char:tt_ran",
+      "options": [
+        {
+          "id": "look_ran",
+          "label": "打量这个老太太",
+          "shown_when": {
+            "not": {
+              "knows": "appearance:char:tt_ran",
+              "kind": "thing"
+            }
+          },
+          "changes": [
+            {
+              "learn": "appearance:char:tt_ran",
+              "kind": "thing"
+            }
+          ],
+          "text": "个子很小，背驼着，走路的时候手在前面扶着空气。脸缩成一把，皮松着，看不出年纪；手上的皮薄得能看见骨头，反倒比脸老。\n她抬手把布角往耳后掖了一下，才弯腰去塞草——布是白的，掖起来的那一角比别处淡。指甲缝里全是黑泥。"
+        },
+        {
+          "id": "ask_ran_water",
+          "label": "问她这是在做什么",
+          "shown_when": {
+            "and": [
+              {
+                "or": [
+                  {
+                    "knows": "appearance:char:tt_ran",
+                    "kind": "thing"
+                  },
+                  {
+                    "fact": "tt_ran_spoke"
+                  }
+                ]
+              },
+              {
+                "not": {
+                  "knows": "tt_ran_water",
+                  "kind": "thing"
+                }
+              },
+              {
+                "not": {
+                  "fact": "tt_water_to_field"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "learn": "tt_ran_water",
+              "kind": "thing"
+            }
+          ],
+          "event": "player: ask(on=char:tt_ran)",
+          "text": "「挡水。」她说，声音哑，说话的时候还在塞草，「水往那边走，这边就不够了。我挡一点，这边就多一点。」\n她抬头看你一眼，又低下去：「一天两天看不出。一个月就看得出。」"
+        },
+        {
+          "id": "ask_ran_field",
+          "label": "问她挡下的水是要给谁",
+          "shown_when": {
+            "and": [
+              {
+                "knows": "tt_ran_water",
+                "kind": "thing"
+              },
+              {
+                "not": {
+                  "knows": "tt_ran_field",
+                  "kind": "thing"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "learn": "tt_ran_field",
+              "kind": "thing"
+            }
+          ],
+          "event": "player: ask(on=char:tt_ran)",
+          "text": "「坡下那块地。」她往南边抬了抬下巴，「我儿子的。他走的时候把地翻了两遍，说等他回来种。」\n她把手上的泥拍掉：「地不能空着。空一年，草根就扎进去了，再种地要翻三年。」"
+        },
+        {
+          "id": "ask_ran_boy",
+          "label": "问她儿子现在在哪儿",
+          "shown_when": {
+            "and": [
+              {
+                "knows": "tt_ran_field",
+                "kind": "thing"
+              },
+              {
+                "not": {
+                  "knows": "tt_ran_boy",
+                  "kind": "thing"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "learn": "tt_ran_boy",
+              "kind": "thing"
+            }
+          ],
+          "event": "player: ask(on=char:tt_ran)",
+          "text": "「两年前有个人从界上下来。」她说，「在我这儿喝了水。」\n她把手在裤子上擦了擦，抬手指了指西边，指出很远：「往更西去了。」\n她说完就回去塞草了，一只手扶着石头，一只手往缝里捅。"
+        },
+        {
+          "id": "ask_ran_rule",
+          "label": "问她为什么天天来",
+          "shown_when": {
+            "and": [
+              {
+                "knows": "tt_ran_boy",
+                "kind": "thing"
+              },
+              {
+                "not": {
+                  "knows": "tt_ran_rule",
+                  "kind": "thing"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "learn": "tt_ran_rule",
+              "kind": "thing"
+            }
+          ],
+          "event": "player: ask(on=char:tt_ran)",
+          "text": "「不来，水就白过去了。」她说，「我这把年纪，能干的事不多了。就这一件：早上来塞一遍，晚上来压一遍。塞的时候想不起别的，压的时候也顾不上。」\n她直起腰来，喘了一口气：「这就够了。」"
+        },
+        {
+          "id": "ask_ran_gate",
+          "label": "问她这块石头是不是原来就在这儿",
+          "shown_when": {
+            "and": [
+              {
+                "knows": "tt_leak_seen",
+                "kind": "thing"
+              },
+              {
+                "not": {
+                  "knows": "tt_gate_told",
+                  "kind": "thing"
+                }
+              },
+              {
+                "not": {
+                  "fact": "tt_water_to_field"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "learn": "tt_gate_told",
+              "kind": "thing"
+            }
+          ],
+          "event": "player: ask(on=char:tt_ran)",
+          "text": "「原来是块板。」她说，「木头的，能提起来，放下。我男人提了一辈子。他死那年木头烂了，我就搬了块石头来压。」\n她慢慢地说：「石头压不住。石头一动缝就开。你看底下那两层席子——那是我想的法子，管一时。」"
+        },
+        {
+          "id": "ask_ran_mill",
+          "label": "问她知不知道磨坊的事",
+          "shown_when": {
+            "and": [
+              {
+                "knows": "tt_gate_told",
+                "kind": "thing"
+              },
+              {
+                "not": {
+                  "knows": "tt_ran_mill",
+                  "kind": "thing"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "learn": "tt_ran_mill",
+              "kind": "thing"
+            }
+          ],
+          "event": "player: ask(on=char:tt_ran)",
+          "text": "「全家的。」她说，「他爹磨了一辈子，现在他在磨坊里坐着。磨不转，他也不走。」\n她把一只手摊开，五个手指，一个一个数：「我挡水，他看磨。水从上面下来，只够一个人用。谁先拿，谁就拿走了。」"
+        },
+        {
+          "id": "ask_ran_dou",
+          "label": "问她西边那个收粮的",
+          "shown_when": {
+            "and": [
+              {
+                "knows": "tt_ran_mill",
+                "kind": "thing"
+              },
+              {
+                "not": {
+                  "knows": "tt_ran_dou",
+                  "kind": "thing"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "learn": "tt_ran_dou",
+              "kind": "thing"
+            }
+          ],
+          "event": "player: ask(on=char:tt_ran)",
+          "text": "「斗八。」她说得很轻，「他来过我家门口，问我要不要卖地。我没卖。」\n她抬眼看你：「他说西边收粮的价钱好。地卖了，钱在有生之年花得完。可钱花完了地还在——不卖，还是我的。」\n她把最后一把草塞进去：「他要买磨石，我知道。他买什么，都是要挪走。」"
+        },
+        {
+          "id": "ran_after_field",
+          "label": "问她水全下来那天",
+          "shown_when": {
+            "and": [
+              {
+                "fact": "tt_water_to_field"
+              },
+              {
+                "not": {
+                  "knows": "tt_ran_after_field",
+                  "kind": "thing"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "learn": "tt_ran_after_field",
+              "kind": "thing"
+            }
+          ],
+          "event": "player: ask(on=char:tt_ran)",
+          "text": "「下来了。」她说，坐在地上，仰着头看渠，「一晚上，沟里都是水，我半夜起来看了一回。」\n她把手按在土上：「明天把土再翻一遍，种下去。今年就种这一块，够了。」\n她又说：「全家的磨不转了。他要是来问我，我就说，水只有这么多。」"
+        },
+        {
+          "id": "ran_after_turns",
+          "label": "问她磨转起来以后呢",
+          "shown_when": {
+            "and": [
+              {
+                "fact": "tt_mill_turns"
+              },
+              {
+                "not": {
+                  "knows": "tt_ran_after_turns",
+                  "kind": "thing"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "learn": "tt_ran_after_turns",
+              "kind": "thing"
+            },
+            {
+              "add": "trust",
+              "of": "char:tt_ran",
+              "by": 1
+            }
+          ],
+          "event": "player: ask(on=char:tt_ran)",
+          "text": "「转了就好。」她说，声音比平时还平。\n她扶着堤往下看了一会儿——坡下那条沟是干的，沟底裂着缝，她自己的地还在等着水。\n「水从渠里过一遍，磨一遍面，再下到地里。」她说得很慢，像在把这句话说给自己听，「这样最好。」\n她站起来，扶着堤走了一段，回头看你：「你要是不来，我明天还来塞草。塞一年、两年。塞到塞不动。」"
+        },
+        {
+          "id": "ran_wait",
+          "label": "陪她在堤上蹲一会儿",
+          "shown_when": {
+            "knows": "appearance:char:tt_ran",
+            "kind": "thing"
+          },
+          "text": "她不说话，你也不说。水从闸口挤出来，声音细，细得像有人在很远的地方筛东西。\n她伸手把堤上一块松了的土按回去，按完又看水。"
+        },
+        {
+          "id": "ran_days_few",
+          "label": "问她这样堵了多久了",
+          "shown_when": {
+            "and": [
+              {
+                "knows": "appearance:char:tt_ran",
+                "kind": "thing"
+              },
+              {
+                "compare": "yet_days",
+                "of": "char:tt_ran",
+                "op": "<",
+                "to": 3
+              },
+              {
+                "not": {
+                  "fact": "tt_water_to_field"
+                }
+              }
+            ]
+          },
+          "changes": [],
+          "text": "「从水少下来那天就堵。」她说，手上没停，「一天堵一点。堵多了，水就不肯往这边来了。」\n她把一把草按进石头底下，抬头看了看天：「再堵些日子，等土喝饱了，就不用天天来了。」"
+        },
+        {
+          "id": "ran_days_some",
+          "label": "问她这样堵了多久了",
+          "shown_when": {
+            "and": [
+              {
+                "knows": "appearance:char:tt_ran",
+                "kind": "thing"
+              },
+              {
+                "compare": "yet_days",
+                "of": "char:tt_ran",
+                "op": ">=",
+                "to": 3
+              },
+              {
+                "compare": "yet_days",
+                "of": "char:tt_ran",
+                "op": "<",
+                "to": 6
+              },
+              {
+                "not": {
+                  "fact": "tt_water_to_field"
+                }
+              }
+            ]
+          },
+          "changes": [],
+          "text": "「有些日子了。」她把手上的泥在堤上蹭掉，「你上回来那天，水还从塌口漏得多。现在少一点了。」\n她指了指石头底下那一层压得发黑的草：「这些不是我一个人塞的。夜里水冲开，早上我再来。」"
+        },
+        {
+          "id": "ran_days_many",
+          "label": "问她这样堵了多久了",
+          "shown_when": {
+            "and": [
+              {
+                "knows": "appearance:char:tt_ran",
+                "kind": "thing"
+              },
+              {
+                "compare": "yet_days",
+                "of": "char:tt_ran",
+                "op": ">=",
+                "to": 6
+              },
+              {
+                "not": {
+                  "fact": "tt_water_to_field"
+                }
+              }
+            ]
+          },
+          "changes": [],
+          "text": "「数不清了。」她直起腰，手撑在膝盖上歇了一会儿，「眼睛一睁开就想着这个。石头一动，水就开一条新路，我这条命就是跟着它走。」\n她把最后一小把草塞进去，拍了拍：「你看见了。看见了就好。总得有人知道。」"
+        },
+        {
+          "id": "ask_ran_ditch",
+          "label": "问她地里那道沟是谁挖的",
+          "shown_when": {
+            "and": [
+              {
+                "knows": "tt_ran_field",
+                "kind": "thing"
+              },
+              {
+                "compare": "trust",
+                "of": "char:tt_ran",
+                "op": ">=",
+                "to": 2
+              },
+              {
+                "not": {
+                  "knows": "tt_ditch_told",
+                  "kind": "thing"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "learn": "tt_ditch_told",
+              "kind": "thing"
+            }
+          ],
+          "event": "player: ask(on=char:tt_ran)",
+          "text": "「他挖的。」她说，「挖了好几个晚上，说水要顺着沟走，不能漫。挖完了拿脚踩实，一脚一脚踩。」\n她低头看了一眼自己的鞋：「我后来也踩过。踩的时候不觉得什么，踩完了腰疼。」"
+        },
+        {
+          "id": "show_beans",
+          "label": "把手里那把豆种给她看",
+          "shown_when": {
+            "and": [
+              {
+                "has": "item:tt_beans",
+                "of": "player"
+              },
+              {
+                "not": {
+                  "knows": "tt_beans_shown",
+                  "kind": "thing"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "learn": "tt_beans_shown",
+              "kind": "thing"
+            }
+          ],
+          "text": "她伸手挑了两粒，放在手心里看，又放回去。「今年的种。」她说，「壳厚。壳厚出芽慢，可耐得住。」\n她把布包的口给你系紧了：「收着。别一路上颠。颠松了壳就掉。」"
+        },
+        {
+          "id": "ran_heard_mill_gone",
+          "label": "问她知不知道磨坊那边出了什么事",
+          "shown_when": {
+            "and": [
+              {
+                "fact": "tt_mill_sold"
+              },
+              {
+                "not": {
+                  "knows": "tt_ran_heard_sold",
+                  "kind": "thing"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "learn": "tt_ran_heard_sold",
+              "kind": "thing"
+            }
+          ],
+          "event": "player: ask(on=char:tt_ran)",
+          "text": "「听见了。」她说，「六个人，从西边那条路来，抬东西的号子喊了半上午。」\n她把手上那把草搁下来：「我没过去。过去了能说什么。」\n她顿了顿：「全家的那个，坐在门槛上没起身。我远远看了一眼，他坐着。」"
+        },
+        {
+          "id": "give_flour_ran",
+          "label": "把这袋面给她",
+          "shown_when": {
+            "and": [
+              {
+                "has": "item:tt_flour",
+                "of": "player"
+              },
+              {
+                "not": {
+                  "fact": "tt_flour_given"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "now": "tt_flour_given"
+            },
+            {
+              "give": "item:tt_flour",
+              "to": null
+            },
+            {
+              "add": "trust",
+              "of": "char:tt_ran",
+              "by": 2
+            }
+          ],
+          "event": "player: give(to=char:tt_ran, item=item:tt_flour)",
+          "text": "你把那袋面放在她面前的石头上。\n她看了一眼，没有立刻伸手：「哪儿来的？」\n听完，她把手上那把草放下，才伸手过来，提了提，又放下：「这袋面够我吃到化冻。」\n「我不白拿。」她说，「坡下那块地，你要真有办法，我记着。」"
+        },
+        {
+          "id": "ran_after_flour_mill",
+          "label": "问她那袋面吃完没有",
+          "shown_when": {
+            "and": [
+              {
+                "fact": "tt_flour_given"
+              },
+              {
+                "fact": "tt_mill_turns"
+              },
+              {
+                "not": {
+                  "knows": "tt_flour_after",
+                  "kind": "thing"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "learn": "tt_flour_after",
+              "kind": "thing"
+            }
+          ],
+          "event": "player: ask(on=char:tt_ran)",
+          "text": "「那袋面我还没吃完。」她说，「省着吃的。」\n她把手上那把草放下，抬头看坡上：「你听见没有——磨在转。」\n「你上回说地的事。」她说得很慢，「我记着。可我也记得那袋面是你给的。」"
+        },
+        {
+          "id": "look_beans_hand",
+          "label": "看看手上那把豆种",
+          "shown_when": {
+            "and": [
+              {
+                "has": "item:tt_beans",
+                "of": "player"
+              },
+              {
+                "knows": "item:tt_beans",
+                "kind": "name"
+              },
+              {
+                "not": {
+                  "knows": "tt_item_named_look_beans_hand",
+                  "kind": "thing"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "learn": "tt_item_named_look_beans_hand",
+              "kind": "thing"
+            }
+          ],
+          "text": "一小把豆子，有几颗已经发了白芽。她给你的不是新种，是去年剩下的。\n手心里还带着她手上的土。"
+        }
+      ]
+    },
+    {
+      "id": "menu:tt_headgate",
+      "block": "branch:three_trees",
+      "options": [
+        {
+          "id": "look_stone_gate",
+          "label": "看这块压在水上的石头",
+          "shown_when": {
+            "not": {
+              "knows": "tt_leak_seen",
+              "kind": "thing"
+            }
+          },
+          "changes": [
+            {
+              "learn": "tt_leak_seen",
+              "kind": "thing"
+            }
+          ],
+          "text": "石头是一整块，边上有凿过的印子，像是从别处搬来的。它压在草和枝条上，枝条底下垫着两层破席子，席子早烂了，只靠水泡着糊在一起。\n水从席子缝里挤过去，分成两股：一股往渠里，一股顺着堤边的塌口钻进草里。钻进去那股比走渠的还粗。\n石头边上还插着半截木桩，桩顶被磨圆了，是被人长年扶着磨出来的。"
+        },
+        {
+          "id": "pull_stone",
+          "label": "把压在水上的石头推开",
+          "shown_when": {
+            "and": [
+              {
+                "and": [
+                  {
+                    "not": {
+                      "fact": "tt_mill_turns"
+                    }
+                  },
+                  {
+                    "not": {
+                      "fact": "tt_water_to_field"
+                    }
+                  },
+                  {
+                    "not": {
+                      "fact": "tt_both_lean"
+                    }
+                  },
+                  {
+                    "not": {
+                      "fact": "tt_gate_fixed"
+                    }
+                  }
+                ]
+              },
+              {
+                "not": {
+                  "fact": "tt_mill_sold"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "now": "tt_water_to_field"
+            },
+            {
+              "add": "trust",
+              "of": "char:tt_ran",
+              "by": 2
+            },
+            {
+              "add": "trust",
+              "of": "char:tt_quan",
+              "by": -1
+            }
+          ],
+          "event": "player: remove(thing=item:tt_headgate)",
+          "text": "石头比看上去的轻。你拿肩膀顶住它，往堤那边一推，它滚了半圈，砸在堤上。\n底下那两层席子被水一冲就散了，水整片地泻下来，声音一下子大起来。渠两边的土被冲开，水是浑的，一路往前推。\n冉婆站在堤上，没有出声。她看着水过去——水先漫到畦头，再退回去，她才把手上那把草慢慢放下来。\n渠壁上有一块被冲塌了，土掉进水里，跟着水走。这一处明年还得补。"
+        },
+        {
+          "id": "make_gate",
+          "label": "拿手上这根木头做一块能开能合的闸板",
+          "shown_when": {
+            "and": [
+              {
+                "and": [
+                  {
+                    "and": [
+                      {
+                        "has": "item:tt_plank",
+                        "of": "player"
+                      },
+                      {
+                        "knows": "tt_gate_told",
+                        "kind": "thing"
+                      },
+                      {
+                        "not": {
+                          "fact": "tt_gate_fixed"
+                        }
+                      }
+                    ]
+                  },
+                  {
+                    "not": {
+                      "fact": "tt_mill_sold"
+                    }
+                  }
+                ]
+              },
+              {
+                "not": {
+                  "fact": "tt_water_to_field"
+                }
+              }
+            ]
+          },
+          "event": "player: build(thing=item:tt_headgate)",
+          "check": {
+            "attribute": "strength",
+            "difficulty": 9
+          },
+          "outcomes": {
+            "success": {
+              "label": "闸板装上了，能提能放",
+              "changes": [
+                {
+                  "now": "tt_gate_fixed"
+                },
+                {
+                  "give": "item:tt_plank",
+                  "to": null
+                }
+              ],
+              "text": "你把檩条劈成三段，拿中间那段当板，两头垫上石头做槽。板子下去的时候卡了一下，你拿脚踹进去，再提起来——能动了。\n水从板子底下过去，比原来多两倍，声音是整的。冉婆站在堤上看着，没有说话；全叔从坡下上来，站在堤脚，也没说话。"
+            },
+            "partial": {
+              "label": "闸板做好了，可你手伤得不轻",
+              "changes": [
+                {
+                  "now": "tt_gate_fixed"
+                },
+                {
+                  "give": "item:tt_plank",
+                  "to": null
+                },
+                {
+                  "add": "health",
+                  "of": "player",
+                  "by": -1
+                },
+                {
+                  "now": "tt_gate_heavy"
+                }
+              ],
+              "text": "板子卡在槽里，怎么也推不进去。你拿石头砸，砸偏了，砸在自己手背上。砸到第三下，板子「咔」一声滑进去了。\n你能提能放，就是提起来的时候得用两只手。手背肿了一块，袖口上是血。\n全叔走过来看了一眼：「能用了。你先坐会儿。」"
+            },
+            "failure": {
+              "label": "板子裂了，白费一根檩条",
+              "changes": [
+                {
+                  "add": "health",
+                  "of": "player",
+                  "by": -1
+                }
+              ],
+              "text": "你把檩条劈得太狠，中间那一段裂了一道口子，往两边开。裂的那截削下来太短，塞不进槽，你把它扔在堤上。\n整根还剩大半，只是短了一截——兴许还够。\n全叔从坡下上来看了看：「再短就不行了。」"
+            }
+          }
+        },
+        {
+          "id": "divide_water",
+          "label": "水该往哪边走",
+          "shown_when": {
+            "and": [
+              {
+                "and": [
+                  {
+                    "fact": "tt_gate_fixed"
+                  },
+                  {
+                    "not": {
+                      "fact": "tt_mill_turns"
+                    }
+                  },
+                  {
+                    "not": {
+                      "fact": "tt_water_to_field"
+                    }
+                  },
+                  {
+                    "not": {
+                      "fact": "tt_both_lean"
+                    }
+                  }
+                ]
+              },
+              {
+                "not": {
+                  "fact": "tt_mill_sold"
+                }
+              }
+            ]
+          },
+          "menu": "menu:tt_divide",
+          "changes": [],
+          "text": "闸板提起来一半，水冲过去。你可以把板子放下来锁住，也可以再提。这道口子往下只够一件事用——这一点，全叔和冉婆心里都清楚。"
+        },
+        {
+          "id": "look_gate_after",
+          "label": "看这道新做的闸",
+          "shown_when": {
+            "and": [
+              {
+                "knows": "tt_gate_told",
+                "kind": "thing"
+              },
+              {
+                "not": {
+                  "knows": "tt_gate_after",
+                  "kind": "thing"
+                }
+              },
+              {
+                "or": [
+                  {
+                    "fact": "tt_water_to_field"
+                  },
+                  {
+                    "fact": "tt_mill_turns"
+                  },
+                  {
+                    "fact": "tt_both_lean"
+                  }
+                ]
+              }
+            ]
+          },
+          "changes": [
+            {
+              "learn": "tt_gate_after",
+              "kind": "thing"
+            }
+          ],
+          "text": "闸口这一处彻底变了样。原来垫在底下的破席子、塞着的草，都被水冲干净了。\n无论现在是什么样子，水都比从前多——多到能听见，一路下去，没有在半路漏光。"
+        },
+        {
+          "id": "why_no_gate",
+          "label": "看看那个空着的槽",
+          "shown_when": {
+            "and": [
+              {
+                "fact": "tt_roof_patched"
+              },
+              {
+                "not": {
+                  "knows": "tt_why_no_gate",
+                  "kind": "thing"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "learn": "tt_why_no_gate",
+              "kind": "thing"
+            }
+          ],
+          "text": "顺着渠往南看，坡上那座磨坊的屋顶上有一样东西不对：一根木头横在瓦面上，压着一块补上去的旧板，两头用绳子勒住。\n那是这屋唯一一根能用的木头。现在它在屋顶上。\n槽还是那个槽，水还是从石头底下挤过去。要做板，得再有一根。"
+        }
+      ]
+    },
+    {
+      "id": "menu:tt_divide",
+      "block": "branch:three_trees",
+      "options": [
+        {
+          "id": "give_mill",
+          "label": "把水多给磨坊",
+          "changes": [
+            {
+              "now": "tt_mill_turns"
+            },
+            {
+              "add": "trust",
+              "of": "char:tt_quan",
+              "by": 2
+            },
+            {
+              "add": "trust",
+              "of": "char:tt_ran",
+              "by": -1
+            },
+            {
+              "learn": "item:tt_flour",
+              "kind": "name"
+            },
+            {
+              "give": "item:tt_flour",
+              "to": "player"
+            }
+          ],
+          "text": "你把板子往上提到最上头，锁住。水几乎全进了北边那一支。\n坡下传来声音：先是水轮转起来的那种闷响，接着是石头压在石头上的磨声，一圈，一圈，一顿。\n全叔站在堤脚，仰头听着，磨转过三圈，他才把眼睛闭上。他上来的时候手上端着一只斗，斗里是面，塞给你：「今年头一斗。你拿着。」",
+          "shown_when": {
+            "and": [
+              {
+                "and": [
+                  {
+                    "not": {
+                      "fact": "tt_mill_turns"
+                    }
+                  },
+                  {
+                    "not": {
+                      "fact": "tt_water_to_field"
+                    }
+                  },
+                  {
+                    "not": {
+                      "fact": "tt_both_lean"
+                    }
+                  }
+                ]
+              },
+              {
+                "not": {
+                  "fact": "tt_mill_sold"
+                }
+              }
+            ]
+          },
+          "menuAfter": "back",
+          "block": "branch:three_trees"
+        },
+        {
+          "id": "give_field",
+          "label": "把水多给坡下那块地",
+          "changes": [
+            {
+              "now": "tt_water_to_field"
+            },
+            {
+              "add": "trust",
+              "of": "char:tt_ran",
+              "by": 2
+            },
+            {
+              "add": "trust",
+              "of": "char:tt_quan",
+              "by": -1
+            },
+            {
+              "learn": "item:tt_beans",
+              "kind": "name"
+            },
+            {
+              "give": "item:tt_beans",
+              "to": "player"
+            }
+          ],
+          "text": "你把板子放下来锁在最底下，把北边那一支拿石头堵了。水全从南边下去。\n渠里的水慢慢涨起来，涨到沟沿，浑的，一路往坡下爬。\n冉婆蹲在渠边，伸手去试了试水，然后站起来，往坡下走。走到一半她回过头，从怀里摸出一个小布包，走回来塞进你手里：「豆种。就这些。」\n北边磨坊那边，一点水声都没有了。",
+          "shown_when": {
+            "and": [
+              {
+                "and": [
+                  {
+                    "not": {
+                      "fact": "tt_mill_turns"
+                    }
+                  },
+                  {
+                    "not": {
+                      "fact": "tt_water_to_field"
+                    }
+                  },
+                  {
+                    "not": {
+                      "fact": "tt_both_lean"
+                    }
+                  }
+                ]
+              },
+              {
+                "not": {
+                  "fact": "tt_mill_sold"
+                }
+              }
+            ]
+          },
+          "menuAfter": "back",
+          "block": "branch:three_trees"
+        },
+        {
+          "id": "give_both",
+          "label": "两边各分一半",
+          "changes": [
+            {
+              "now": "tt_both_lean"
+            },
+            {
+              "add": "trust",
+              "of": "char:tt_ran",
+              "by": 1
+            },
+            {
+              "add": "trust",
+              "of": "char:tt_quan",
+              "by": 1
+            }
+          ],
+          "text": "你把板子提到一半，锁在一根木楔上。水从板子底下过去，一半往北，一半往南。\n磨坊那边响了——不是整声，是一顿一顿的，转半圈停一下。坡下那边水慢慢爬，只灌到半畦就慢了。\n全叔站在堤脚听了一会儿，说：「慢是慢。」冉婆蹲在渠边看了一会儿，说：「够了，够了就行。」\n两个人谁也没有再看谁。",
+          "shown_when": {
+            "and": [
+              {
+                "and": [
+                  {
+                    "not": {
+                      "fact": "tt_mill_turns"
+                    }
+                  },
+                  {
+                    "not": {
+                      "fact": "tt_water_to_field"
+                    }
+                  },
+                  {
+                    "not": {
+                      "fact": "tt_both_lean"
+                    }
+                  }
+                ]
+              },
+              {
+                "not": {
+                  "fact": "tt_mill_sold"
+                }
+              }
+            ]
+          },
+          "menuAfter": "back",
+          "block": "branch:three_trees"
+        }
+      ]
+    },
+    {
+      "id": "menu:tt_dou",
+      "block": "char:tt_dou",
+      "options": [
+        {
+          "id": "look_dou",
+          "label": "打量这个人",
+          "shown_when": {
+            "not": {
+              "knows": "appearance:char:tt_dou",
+              "kind": "thing"
+            }
+          },
+          "changes": [
+            {
+              "learn": "appearance:char:tt_dou",
+              "kind": "thing"
+            }
+          ],
+          "text": "脸晒成深褐色，下巴上一道刮破的口子。穿一件洗得发白的短褂，腰上系着钱袋，袋口用一根皮绳扎着，扎了两道。\n骡子拴在树底下，驮着两只空筐，筐底垫着草。他蹲在磨坊门口，手里拿着一块石头在地上划，划一道，看一道。"
+        },
+        {
+          "id": "ask_dou_here",
+          "label": "问他来这儿做什么",
+          "shown_when": {
+            "and": [
+              {
+                "or": [
+                  {
+                    "knows": "appearance:char:tt_dou",
+                    "kind": "thing"
+                  },
+                  {
+                    "fact": "tt_dou_spoke"
+                  }
+                ]
+              },
+              {
+                "not": {
+                  "knows": "tt_dou_here",
+                  "kind": "thing"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "learn": "tt_dou_here",
+              "kind": "thing"
+            }
+          ],
+          "event": "player: ask(on=char:tt_dou)",
+          "text": "「收粮。」他说，没抬头，「今年这地方没粮收。那就收别的。」\n他把手里的石头翻过来，让你看划出来的印子：「石头是好石头。西边磨盐，缺这个。」"
+        },
+        {
+          "id": "ask_dou_his",
+          "label": "问他：收走的石头运到哪儿去",
+          "shown_when": {
+            "and": [
+              {
+                "knows": "tt_dou_here",
+                "kind": "thing"
+              },
+              {
+                "not": {
+                  "knows": "tt_dou_place",
+                  "kind": "thing"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "learn": "tt_dou_place",
+              "kind": "thing"
+            }
+          ],
+          "event": "player: ask(on=char:tt_dou)",
+          "text": "「三天。」他伸出三根手指，「往西南，盐井边上。那儿有六盘磨，都等着上石头。石头到了，盐就能出来。」\n他站起来，拍了拍膝盖上的土：「这地方的人不懂。他们觉得石头是他们的。石头在哪儿都是石头。」"
+        },
+        {
+          "id": "ask_dou_price",
+          "label": "问他一共出多少",
+          "shown_when": {
+            "and": [
+              {
+                "knows": "tt_dou_place",
+                "kind": "thing"
+              },
+              {
+                "not": {
+                  "knows": "tt_dou_price",
+                  "kind": "thing"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "learn": "tt_dou_price",
+              "kind": "thing"
+            }
+          ],
+          "event": "player: ask(on=char:tt_dou)",
+          "text": "「八枚。」他说，「上回四枚他不要，这回八枚。」\n他从钱袋里数出八枚，在手上掂了掂，又放回去：「我给的是石头的价。石头不种不收，放那儿也是放着。」\n他抬头看了一眼磨坊：「他要是不卖，我就等。反正这磨不转，石头就在那儿躺着。」"
+        },
+        {
+          "id": "dou_after_sold",
+          "label": "问他石头卖了以后呢",
+          "shown_when": {
+            "and": [
+              {
+                "fact": "tt_mill_sold"
+              },
+              {
+                "not": {
+                  "knows": "tt_dou_after",
+                  "kind": "thing"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "learn": "tt_dou_after",
+              "kind": "thing"
+            }
+          ],
+          "event": "player: ask(on=char:tt_dou)",
+          "text": "「三天到。」他把缰绳往手上绕了两圈，「盐井那边的人等着呢，他们可比他急。」\n他往骡子背上的一只筐看了一眼，筐里用草垫着，石头搁在上面，露出一角：「这石头重。路上要走慢些。」"
+        },
+        {
+          "id": "dou_wait",
+          "label": "看他怎么估价",
+          "shown_when": {
+            "knows": "tt_dou_here",
+            "kind": "thing"
+          },
+          "text": "他蹲下去，拿指节敲石头，敲一下，把头偏一偏。敲过三处，他从腰里摸出一根线，把线绷直了量槽口。\n量完他把线收起来，把石头上的土吹掉：「好石头。磨盐能用十年。」"
+        },
+        {
+          "id": "ask_dou_why_here",
+          "label": "问他为什么年年走这条路",
+          "shown_when": {
+            "and": [
+              {
+                "knows": "tt_dou_here",
+                "kind": "thing"
+              },
+              {
+                "not": {
+                  "knows": "tt_dou_road",
+                  "kind": "thing"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "learn": "tt_dou_road",
+              "kind": "thing"
+            }
+          ],
+          "event": "player: ask(on=char:tt_dou)",
+          "text": "「路好走。」他说，「这条线上磨多。磨停了，石头就在那儿，白放着。」\n他把骡子的缰绳松开一点：「盐井那边一年要六块。磨停的地方一年比一年多，可石头就那么多。」\n他笑了一下，是那种没什么意思的笑：「我这行是跟着旱走的。」\n「空跑一趟就是赔。」他把缰绳又绕了一圈，「骡子吃得比人贵。这一趟要是一块都收不到，下趟我就不来了。」"
+        },
+        {
+          "id": "haggle_dou",
+          "label": "跟他还价：四枚",
+          "shown_when": {
+            "and": [
+              {
+                "knows": "tt_dou_price",
+                "kind": "thing"
+              },
+              {
+                "not": {
+                  "knows": "tt_dou_haggled",
+                  "kind": "thing"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "learn": "tt_dou_haggled",
+              "kind": "thing"
+            }
+          ],
+          "event": "player: offer(to=char:tt_dou)",
+          "text": "「四枚。」你说。\n他没有立刻答。他把那块划字的石头在手心里翻了个面：「四枚是我上回的价。」\n「上回他没卖。」他把石头放回地上，「这回我还给四枚，你要不要问他？」\n他顿了一下，补上一句：「你要替他讲价，就别挑我最不肯让的地方讲。」"
+        }
+      ]
+    },
+    {
+      "id": "menu:tt_quern",
+      "block": "branch:three_trees",
+      "options": [
+        {
+          "id": "look_quern_close",
+          "label": "凑近看这块石头",
+          "shown_when": {
+            "and": [
+              {
+                "not": {
+                  "knows": "tt_quern_close",
+                  "kind": "thing"
+                }
+              },
+              {
+                "not": {
+                  "fact": "tt_mill_sold"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "learn": "tt_quern_close",
+              "kind": "thing"
+            }
+          ],
+          "text": "石头上有一层干了的浆壳，拿指甲一刮就掉，底下是青灰色的石头。它被凿得很圆，圆心那一块比边上低一点，是磨了太多年磨出来的凹。\n接缝里的铁楔你拿手推了推，纹丝不动。这块石头要是挪走，得先把铁楔撬出来——撬出来以后，它就不是同一块石头了。"
+        },
+        {
+          "id": "look_quern_gone_close",
+          "label": "看木头盘上那个空位",
+          "shown_when": {
+            "and": [
+              {
+                "fact": "tt_mill_sold"
+              },
+              {
+                "not": {
+                  "knows": "tt_quern_close",
+                  "kind": "thing"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "learn": "tt_quern_close",
+              "kind": "thing"
+            }
+          ],
+          "text": "盘底那圈石头座还在，边上一层石粉。空出来的地方积了水，水面映着屋顶破洞里的天。\n盘中央那根断了的木轴，断口上还挂着一小片没刮干净的浆。"
+        },
+        {
+          "id": "try_turn_quern",
+          "label": "抓住接缝里的铁楔，试着推一下",
+          "shown_when": {
+            "and": [
+              {
+                "not": {
+                  "knows": "tt_quern_pushed",
+                  "kind": "thing"
+                }
+              },
+              {
+                "not": {
+                  "fact": "tt_mill_sold"
+                }
+              },
+              {
+                "not": {
+                  "fact": "tt_mill_turns"
+                }
+              },
+              {
+                "not": {
+                  "fact": "tt_both_lean"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "learn": "tt_quern_pushed",
+              "kind": "thing"
+            }
+          ],
+          "text": "你两手抓住铁楔，往一边推。石头纹丝不动，铁楔也不动——它们长在一起了。你换了个姿势再推，手掌在铁上滑了一下，蹭出一道白印。"
+        }
+      ]
+    }
+  ],
+  "events": [
+    {
+      "id": "a18_dou_first_look",
+      "character": "char:tt_dou",
+      "at": 24,
+      "block": "branch:three_trees",
+      "if": {
+        "and": [
+          {
+            "not": {
+              "fact": "tt_dou_came_once"
+            }
+          },
+          {
+            "not": {
+              "fact": "tt_mill_sold"
+            }
+          }
+        ]
+      },
+      "text_at": "loc:three_trees",
+      "then": [
+        {
+          "now": "tt_dou_came_once"
+        }
+      ],
+      "text": "树底下那头骡子拴在最靠西那棵树上，筐还空着垫在树下。磨坊门口，收粮的那个男人蹲在地上拿石头划，划一道，抬头看看坡上的路，又低下去。"
+    },
+    {
+      "id": "a18_dou_returns",
+      "character": "char:tt_dou",
+      "at": 40,
+      "block": "branch:three_trees",
+      "if": {
+        "and": [
+          {
+            "not": {
+              "fact": "tt_mill_sold"
+            }
+          },
+          {
+            "not": {
+              "fact": "tt_mill_turns"
+            }
+          },
+          {
+            "not": {
+              "fact": "tt_water_to_field"
+            }
+          }
+        ]
+      },
+      "text_at": "loc:three_trees",
+      "then": [
+        {
+          "now": "tt_dou_came_twice"
+        }
+      ],
+      "text": "坡上传来说话声。斗八把骡子牵到了磨坊门口，筐卸在地上，筐底垫的草抖了一地。他没进磨坊，站在门口跟里面的人说了几句什么，声音不大。过了一会儿，他弯腰进了门。"
+    },
+    {
+      "id": "a18_dou_hauls_away",
+      "character": "char:tt_dou",
+      "at": 56,
+      "block": "branch:three_trees",
+      "if": {
+        "and": [
+          {
+            "fact": "tt_dou_came_twice"
+          },
+          {
+            "not": {
+              "fact": "tt_mill_sold"
+            }
+          },
+          {
+            "not": {
+              "fact": "tt_mill_turns"
+            }
+          },
+          {
+            "not": {
+              "fact": "tt_both_lean"
+            }
+          },
+          {
+            "not": {
+              "fact": "tt_water_to_field"
+            }
+          }
+        ]
+      },
+      "text_at": "loc:three_trees",
+      "then": [
+        {
+          "now": "tt_mill_sold"
+        },
+        {
+          "add": "trust",
+          "of": "char:tt_quan",
+          "by": -1
+        }
+      ],
+      "text": "六个人从西边的路上过来，麻绳在肩上绕了两圈。他们进了磨坊，过了很久才出来，抬着上面那块磨石，一步一停，石头底下垫着滚木。\n石头装上骡子背的时候，骡子的腿弯了一下。斗八扶着筐，等它站稳。\n磨坊的门开着，里面没有声音。全叔坐在门口的门槛上，没有站起来，也没有看那六个人。"
+    },
+    {
+      "id": "a18_ran_plugs",
+      "character": "char:tt_ran",
+      "at": 32,
+      "block": "char:tt_ran",
+      "every": 24,
+      "if": {
+        "and": [
+          {
+            "not": {
+              "fact": "tt_water_to_field"
+            }
+          },
+          {
+            "not": {
+              "fact": "tt_both_lean"
+            }
+          }
+        ]
+      },
+      "text_at": "loc:tt_head",
+      "then": [
+        {
+          "add": "yet_days",
+          "of": "char:tt_ran",
+          "by": 1
+        }
+      ],
+      "text": "冉婆蹲在闸口，把新抱来的一捆草塞进石头底下的缝里，塞完拿膝盖压了压。水声细了一点点。"
+    },
+    {
+      "id": "a18_quan_sits_out",
+      "character": "char:tt_quan",
+      "at": 48,
+      "block": "char:tt_quan",
+      "every": 32,
+      "if": {
+        "not": {
+          "fact": "tt_mill_turns"
+        }
+      },
+      "text_at": "loc:tt_mill",
+      "then": [
+        {
+          "now": "tt_quan_out_sitting"
+        }
+      ],
+      "text": "全叔从门槛上站起来，走到磨盘边，用手掌把盘沿上的灰抹掉一层，又走回来坐下。他每天都这么做，磨不转也做。"
+    },
+    {
+      "id": "a18_mill_first_turn",
+      "character": "char:tt_quan",
+      "at": 36,
+      "block": "branch:three_trees",
+      "text_at": "loc:tt_mill",
+      "then": [],
+      "text": "磨声忽然变了，从「空空」变成「沙沙」——有人在磨眼里倒了麦子。全叔站在磨盘边上，两只手垂着，看着石缝里下来那一线白的。他没伸手去接，就那么看着。",
+      "if": {
+        "fact": "tt_mill_turns"
+      }
+    },
+    {
+      "id": "a18_field_first_water",
+      "character": "char:tt_ran",
+      "at": 36,
+      "block": "char:tt_ran",
+      "text_at": "loc:three_trees",
+      "then": [],
+      "text": "坡下传来锄头的声音，一下一下，不快。冉婆在地里，把翻起来的土一块一块打碎。\n水已经灌到半畦——不是满的，灌到那儿就慢了，土面上还留着一半干的。",
+      "if": {
+        "or": [
+          {
+            "fact": "tt_water_to_field"
+          },
+          {
+            "fact": "tt_both_lean"
+          }
+        ]
+      }
+    },
+    {
+      "id": "a18_dou_leaves_empty",
+      "character": "char:tt_dou",
+      "at": 48,
+      "block": "branch:three_trees",
+      "if": {
+        "and": [
+          {
+            "fact": "tt_mill_turns"
+          },
+          {
+            "not": {
+              "fact": "tt_mill_sold"
+            }
+          },
+          {
+            "not": {
+              "fact": "tt_dou_left"
+            }
+          }
+        ]
+      },
+      "text_at": "loc:three_trees",
+      "then": [
+        {
+          "now": "tt_dou_left"
+        }
+      ],
+      "text": "斗八站在磨坊门口听了很久，没有进去。里面的石头在转，声音一顿一顿地传出来。\n他把骡子的缰绳解开，往回走了两步，又停住，朝里面喊了一句什么。里面没有回话。他牵着骡子往西去了，筐还空着。"
+    },
+    {
+      "id": "a18_mill_keeps_running",
+      "character": "char:tt_quan",
+      "at": 72,
+      "every": 48,
+      "block": "branch:three_trees",
+      "if": {
+        "and": [
+          {
+            "fact": "tt_mill_turns"
+          },
+          {
+            "not": {
+              "fact": "tt_mill_sold"
+            }
+          }
+        ]
+      },
+      "text_at": "loc:tt_mill",
+      "then": [],
+      "text": "磨声从坡上传下来，一顿一顿的。屋梁上那只斗里的面又下去了一截——今天有人来磨过，磨完了没把斗盖回去。"
+    },
+    {
+      "id": "a18_mill_roof_weeps",
+      "character": "char:tt_quan",
+      "at": 96,
+      "every": 72,
+      "block": "branch:three_trees",
+      "if": {
+        "fact": "tt_mill_turns"
+      },
+      "text_at": "loc:tt_mill",
+      "then": [],
+      "text": "顶上那道口子边上，木头被潮气泡得发黑了。下雨的时候水顺着那道口子往下走，一直滴到磨盘边上，石头上洇出一小片深色。\n全叔在底下放了一只盆。"
+    },
+    {
+      "id": "a18_field_greens",
+      "character": "char:tt_ran",
+      "at": 72,
+      "block": "branch:three_trees",
+      "if": {
+        "or": [
+          {
+            "fact": "tt_water_to_field"
+          },
+          {
+            "fact": "tt_both_lean"
+          }
+        ]
+      },
+      "text_at": "loc:three_trees",
+      "then": [],
+      "text": "坡下那块地现在能看出来种过人。土垄一行一行抬起来，垄背上压着新土，种子埋在里面，还没出。\n冉婆每天早上还是一趟，只是不再拿草，手里换了一把小锄。"
+    },
+    {
+      "id": "a18_quan_after_leaving",
+      "character": "char:tt_quan",
+      "at": 96,
+      "every": 72,
+      "block": "branch:three_trees",
+      "if": {
+        "fact": "tt_water_to_field"
+      },
+      "text_at": "loc:tt_mill",
+      "then": [],
+      "text": "磨坊的门开着，里头没有人。磨盘上的灰又积起来了，木槽里那层干浆壳的边缘翘起来一片。\n门槛上的土被踩过，脚印朝外——他走的那一天也是这样。"
+    }
+  ],
+  "blocks": [
+    {
+      "id": "loc:three_trees",
+      "kind": "place",
+      "owner": "a18",
+      "title": "三棵树：界碑那头的三棵老树与五间屋"
+    },
+    {
+      "id": "loc:tt_head",
+      "kind": "place",
+      "owner": "a18",
+      "title": "三棵树·渠首：一道拿石头堵着的闸"
+    },
+    {
+      "id": "loc:tt_mill",
+      "kind": "place",
+      "owner": "a18",
+      "title": "三棵树·磨坊：两年没转的两块石头"
+    },
+    {
+      "id": "char:tt_quan",
+      "kind": "character",
+      "owner": "a18",
+      "title": "全叔：磨不转，他也不走"
+    },
+    {
+      "id": "char:tt_ran",
+      "kind": "character",
+      "owner": "a18",
+      "title": "冉婆：拿草堵水，堵了两年"
+    },
+    {
+      "id": "char:tt_dou",
+      "kind": "character",
+      "owner": "a18",
+      "title": "斗八：收粮的，也收磨石"
+    },
+    {
+      "id": "branch:three_trees",
+      "kind": "branch",
+      "owner": "a18",
+      "title": "三棵树：水、磨和一块石头",
+      "closures": [
+        {
+          "id": "mill_turns",
+          "fact": "tt_mill_turns"
+        },
+        {
+          "id": "water_to_field",
+          "fact": "tt_water_to_field"
+        },
+        {
+          "id": "both_lean",
+          "fact": "tt_both_lean"
+        },
+        {
+          "id": "mill_sold",
+          "fact": "tt_mill_sold"
+        },
+        {
+          "id": "dou_went_away_empty",
+          "fact": "tt_dou_left"
+        },
+        {
+          "id": "roof_patched",
+          "fact": "tt_roof_patched"
+        }
+      ]
+    }
+  ],
+  "rules": [
+    {
+      "id": "a18_quan_greets",
+      "who": "char:tt_quan",
+      "block": "char:tt_quan",
+      "when": {
+        "tick": true
+      },
+      "if": [
+        {
+          "present": "char:tt_quan"
+        },
+        {
+          "not": {
+            "fact": "tt_quan_spoke"
+          }
+        }
+      ],
+      "then": [
+        {
+          "say": "{tell: not at(char:tt_quan, loc:tt_mill)}",
+          "to": "player",
+          "text": "「你是从界碑那边过来的？」他坐在门槛上没动，只把头转过来，「那上头还有人在走？」\n他抬手往坡上指了指，手停在半空，又放下来：「坐下吧。这地方水不够，也没什么好招待的。」",
+          "changes": [
+            {
+              "now": "tt_quan_spoke"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "a18_ran_greets",
+      "who": "char:tt_ran",
+      "block": "char:tt_ran",
+      "when": {
+        "tick": true
+      },
+      "if": [
+        {
+          "present": "char:tt_ran"
+        },
+        {
+          "not": {
+            "fact": "tt_ran_spoke"
+          }
+        }
+      ],
+      "then": [
+        {
+          "say": "{tell: not at(char:tt_ran, loc:tt_head)}",
+          "to": "player",
+          "text": "老太太直起腰，把手在裤子上擦了擦。「堤上滑。」她说，往旁边让出半步，「你从东边下来的？那条路上，这两天有没有人往西去？」",
+          "changes": [
+            {
+              "now": "tt_ran_spoke"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "a18_dou_greets",
+      "who": "char:tt_dou",
+      "block": "char:tt_dou",
+      "when": {
+        "tick": true
+      },
+      "if": [
+        {
+          "present": "char:tt_dou"
+        },
+        {
+          "fact": "tt_dou_came_once"
+        },
+        {
+          "not": {
+            "fact": "tt_dou_spoke"
+          }
+        }
+      ],
+      "then": [
+        {
+          "say": "{ask: at(char:tt_dou, loc:three_trees)}",
+          "to": "player",
+          "text": "蹲着的男人站起来，先把骡子的缰绳在手上绕了一道，才开口：「你也是来收东西的？」\n他上下看了你一遍，自己摇了摇头：「不像。收东西的人手里都提着秤。」\n他往磨坊抬了抬下巴：「这地方的人不卖东西。我跟他们说了两回了。」",
+          "changes": [
+            {
+              "now": "tt_dou_spoke"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

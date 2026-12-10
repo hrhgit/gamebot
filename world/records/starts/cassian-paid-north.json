@@ -1,0 +1,100 @@
+{
+  "id": "cassian-paid-north",
+  "author": "a1",
+  "name": "给他三枚铜板，让他自己走这一趟",
+  "why": "证明 menu:cassian 的 pay_him_north 能走通（它需要 3 枚铜板，而 tell_pages 给 2 枚、ask_old_ledger 读年志、ask_son_letter 问三月那封信）：他数了一遍，把铜板推回来一半又收回去，「五天去，五天回」「我要是回不来，这本账你替我交回药市」；第二天柜台就空了，席子上留着一块压平的草。我上一轮曾误报它「永远不出现」，实际是停在 urge_him_north 之前就能点。",
+  "seed": 1,
+  "expect": "位置 loc:herb_market；正文里有「把铜板推回来一半，又收回去」「五天去，五天回」「这本账你替我交回药市」「席子上留着一块压平的草」。",
+  "actions": [
+    {
+      "choice": "go:loc:liudu_ferry"
+    },
+    {
+      "choice": "open:char:grimm"
+    },
+    {
+      "choice": "back"
+    },
+    {
+      "choice": "go:loc:liudu_forge"
+    },
+    {
+      "choice": "open:char:alma"
+    },
+    {
+      "choice": "pull_bellows"
+    },
+    {
+      "choice": "back"
+    },
+    {
+      "choice": "go:loc:liudu_ferry"
+    },
+    {
+      "choice": "open:char:grimm"
+    },
+    {
+      "choice": "hoop"
+    },
+    {
+      "choice": "cross"
+    },
+    {
+      "choice": "go:loc:road_north"
+    },
+    {
+      "choice": "go:loc:barrow"
+    },
+    {
+      "choice": "open:char:hake"
+    },
+    {
+      "choice": "ask_strangers"
+    },
+    {
+      "choice": "back"
+    },
+    {
+      "choice": "go:loc:road_north"
+    },
+    {
+      "choice": "go:loc:caravan_camp"
+    },
+    {
+      "choice": "go:loc:stone_bridge"
+    },
+    {
+      "choice": "go:loc:silver_gate"
+    },
+    {
+      "choice": "go:loc:herb_market"
+    },
+    {
+      "choice": "open:char:cassian"
+    },
+    {
+      "choice": "ask_cassian_north"
+    },
+    {
+      "choice": "back"
+    },
+    {
+      "choice": "open:char:cassian"
+    },
+    {
+      "choice": "cassian_son_north"
+    },
+    {
+      "choice": "ask_old_ledger"
+    },
+    {
+      "choice": "ask_son_letter"
+    },
+    {
+      "choice": "tell_pages"
+    },
+    {
+      "choice": "pay_him_north"
+    }
+  ]
+}

@@ -1,0 +1,36 @@
+{
+  "name": "柳渡村口，佩尔和他的簿子",
+  "why": "入口型：走到村口界碑边，佩尔、他那本簿子、撕掉的那一页、折成四折的纸都在。不单独证明什么。",
+  "author": "a3",
+  "seed": 1,
+  "expect": "玩家站在柳渡村口，佩尔在界碑边，簿子摊在石头上，玩家已经翻到撕掉的那一页。",
+  "actions": [
+    {
+      "choice": "open:char:peer"
+    },
+    {
+      "choice": "look"
+    },
+    {
+      "choice": "back"
+    },
+    {
+      "choice": "open:char:peer"
+    },
+    {
+      "choice": "talk"
+    },
+    {
+      "choice": "ask_accounts"
+    },
+    {
+      "choice": "flip_ledger"
+    },
+    {
+      "choice": "ask_torn"
+    },
+    {
+      "choice": "ask_paper"
+    }
+  ]
+}

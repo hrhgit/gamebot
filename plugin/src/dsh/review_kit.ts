@@ -7,6 +7,7 @@ import { dirname, join } from 'node:path'
 import { randomUUID } from 'node:crypto'
 import { rm, writeFile } from 'node:fs/promises'
 import { sandboxedChecks } from './check_runner.ts'
+import { checkReaderRunnerResult } from './reader_runner.ts'
 import { BranchContentError, BranchPreflightUnavailable } from '../team/branch_review.ts'
 import type { EvidenceCheck, EvidenceInput } from '../team/reader_verdict.ts'
 
@@ -23,6 +24,7 @@ export async function runReviewKit<T>(ctx: Context, world: string, scratch: stri
   const result = await run([KIT_HOST, command, world, '@' + file], scratch, 120_000, signal, false)
     .catch(error => { throw new BranchPreflightUnavailable(error instanceof Error ? error.message : String(error), { cause: error }) })
     .finally(() => rm(file, { force: true }))
+  checkReaderRunnerResult(result)
   signal.throwIfAborted()
   if (result.code === 4 && !result.timedOut && !result.truncated) throw Object.assign(new Error(result.stderr.trim()), { entryFailed: true })
   if (command === 'preflight' && result.code === 5 && !result.timedOut && !result.truncated)

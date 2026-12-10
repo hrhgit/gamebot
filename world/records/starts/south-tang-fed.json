@@ -1,0 +1,78 @@
+{
+  "name": "south-tang-fed",
+  "why": "短证明：喂这一条收场，走完以后栏里不再少，泥台上留下一片鳞。 【证明型：末步落在收场 south_beast_fed。】",
+  "author": "a24",
+  "seed": 1,
+  "expect": "south_beast_fed 成立，小羊离手。",
+  "actions": [
+    {
+      "choice": "go:loc:liudu_shallow"
+    },
+    {
+      "choice": "open:loc:liudu_shallow"
+    },
+    {
+      "choice": "sound_the_ford"
+    },
+    {
+      "choice": "wade"
+    },
+    {
+      "choice": "go:loc:road_north"
+    },
+    {
+      "choice": "go:loc:caravan_camp"
+    },
+    {
+      "choice": "go:loc:stone_bridge"
+    },
+    {
+      "choice": "go:loc:silver_gate"
+    },
+    {
+      "choice": "go:loc:market_west"
+    },
+    {
+      "choice": "go:loc:market_east"
+    },
+    {
+      "choice": "go:loc:south_watergate"
+    },
+    {
+      "choice": "go:loc:south_road"
+    },
+    {
+      "choice": "go:loc:south_tang"
+    },
+    {
+      "choice": "open:char:lu_wu"
+    },
+    {
+      "choice": "l_ask_work"
+    },
+    {
+      "choice": "l_ask_lamb"
+    },
+    {
+      "choice": "l_buy_lamb"
+    },
+    {
+      "choice": "back"
+    },
+    {
+      "choice": "go:loc:mud_flat"
+    },
+    {
+      "choice": "open:loc:mud_flat"
+    },
+    {
+      "choice": "m_look"
+    },
+    {
+      "choice": "m_follow"
+    },
+    {
+      "choice": "m_lamb"
+    }
+  ]
+}

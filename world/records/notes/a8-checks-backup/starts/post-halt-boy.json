@@ -1,0 +1,100 @@
+{
+  "name": "官道·旧驿亭（孩子来了）",
+  "why": "回声型：证的是退回到外屏以后，孩子那一屏的入口（他的菜单、簿子、石槽）都在。**不到收场。**",
+  "author": "a8",
+  "seed": 1,
+  "expect": "玩家在旧驿亭，跑信的人不在；孩子在门洞外，能问他找谁、告诉他师傅往南去了、让他把鞋交代了再走，或者让他回去。孩子读到簿子上那一行，是在他不在场、簿子上确实有字的时候自己走过去翻。",
+  "actions": [
+    {
+      "choice": "go:loc:liudu_shallow"
+    },
+    {
+      "choice": "open:loc:liudu_shallow"
+    },
+    {
+      "choice": "sound_the_ford"
+    },
+    {
+      "choice": "wade",
+      "outcome": "success"
+    },
+    {
+      "choice": "go:loc:road_north"
+    },
+    {
+      "choice": "go:loc:caravan_camp"
+    },
+    {
+      "choice": "go:loc:stone_bridge"
+    },
+    {
+      "choice": "go:loc:post_halt"
+    },
+    {
+      "choice": "open:loc:post_halt"
+    },
+    {
+      "choice": "sit_by_the_trough"
+    },
+    {
+      "choice": "sit_by_the_trough"
+    },
+    {
+      "choice": "sit_by_the_trough"
+    },
+    {
+      "choice": "sit_by_the_trough"
+    },
+    {
+      "choice": "sit_by_the_trough"
+    },
+    {
+      "choice": "sit_by_the_trough"
+    },
+    {
+      "choice": "sit_by_the_trough"
+    },
+    {
+      "choice": "sit_by_the_trough"
+    },
+    {
+      "choice": "sit_by_the_trough"
+    },
+    {
+      "choice": "sit_by_the_trough"
+    },
+    {
+      "choice": "sit_by_the_trough"
+    },
+    {
+      "choice": "sit_by_the_trough"
+    },
+    {
+      "choice": "sit_by_the_trough"
+    },
+    {
+      "choice": "sit_by_the_trough"
+    },
+    {
+      "choice": "sit_by_the_trough"
+    },
+    {
+      "choice": "sit_by_the_trough"
+    },
+    {
+      "choice": "sit_by_the_trough"
+    },
+    {
+      "choice": "sit_by_the_trough"
+    },
+    {
+      "choice": "sit_by_the_trough"
+    },
+    {
+      "choice": "sit_by_the_trough"
+    },
+    {
+      "choice": "back"
+    }
+  ]
+}

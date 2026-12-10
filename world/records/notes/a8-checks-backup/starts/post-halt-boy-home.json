@@ -1,0 +1,109 @@
+{
+  "name": "驿亭：孩子刚上来，先跟他聊路，再让他自己回去",
+  "why": "收场（closure）：孩子背着空包上来，玩家先问他驿路断了以后人怎么绕（他知道），再让他自己回去——他往南走了，这一局到此为止。",
+  "author": "a8",
+  "seed": 1,
+  "expect": "玩家知道了驿路断了以后人怎么绕，也让孩子自己走了；孩子往南走。",
+  "actions": [
+    {
+      "choice": "go:loc:liudu_shallow"
+    },
+    {
+      "choice": "open:loc:liudu_shallow"
+    },
+    {
+      "choice": "sound_the_ford"
+    },
+    {
+      "choice": "wade",
+      "outcome": "success"
+    },
+    {
+      "choice": "go:loc:road_north"
+    },
+    {
+      "choice": "go:loc:caravan_camp"
+    },
+    {
+      "choice": "go:loc:stone_bridge"
+    },
+    {
+      "choice": "go:loc:post_halt"
+    },
+    {
+      "choice": "open:loc:post_halt"
+    },
+    {
+      "choice": "sit_by_the_trough"
+    },
+    {
+      "choice": "sit_by_the_trough"
+    },
+    {
+      "choice": "sit_by_the_trough"
+    },
+    {
+      "choice": "sit_by_the_trough"
+    },
+    {
+      "choice": "sit_by_the_trough"
+    },
+    {
+      "choice": "sit_by_the_trough"
+    },
+    {
+      "choice": "sit_by_the_trough"
+    },
+    {
+      "choice": "sit_by_the_trough"
+    },
+    {
+      "choice": "sit_by_the_trough"
+    },
+    {
+      "choice": "sit_by_the_trough"
+    },
+    {
+      "choice": "sit_by_the_trough"
+    },
+    {
+      "choice": "sit_by_the_trough"
+    },
+    {
+      "choice": "sit_by_the_trough"
+    },
+    {
+      "choice": "sit_by_the_trough"
+    },
+    {
+      "choice": "sit_by_the_trough"
+    },
+    {
+      "choice": "sit_by_the_trough"
+    },
+    {
+      "choice": "sit_by_the_trough"
+    },
+    {
+      "choice": "sit_by_the_trough"
+    },
+    {
+      "choice": "sit_by_the_trough"
+    },
+    {
+      "choice": "sit_by_the_trough"
+    },
+    {
+      "choice": "back"
+    },
+    {
+      "choice": "open:char:relay_boy"
+    },
+    {
+      "choice": "chat_boy_road"
+    },
+    {
+      "choice": "send_boy_home"
+    }
+  ]
+}

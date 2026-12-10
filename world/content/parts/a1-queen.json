@@ -1,0 +1,965 @@
+{
+  "owner": "a1",
+  "entities": [
+    {
+      "id": "char:queen",
+      "name": "王后伊瑟",
+      "at": "loc:king_room",
+      "menu": "menu:queen",
+      "block": "char:queen"
+    },
+    {
+      "id": "char:li",
+      "name": "莉",
+      "at": "loc:king_room",
+      "menu": "menu:li",
+      "openLabel": "跟王后的侍女说话"
+    }
+  ],
+  "menus": [
+    {
+      "id": "menu:queen",
+      "file": "content/parts/a1-queen.json",
+      "owner": "a1",
+      "block": "branch:queen_word",
+      "options": [
+        {
+          "id": "look_queen",
+          "label": "看她",
+          "shown_when": {
+            "and": [
+              {
+                "not": {
+                  "knows": "appearance:char:queen",
+                  "kind": "thing"
+                }
+              },
+              {
+                "not": {
+                  "fact": "queen_told_letter"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "learn": "appearance:char:queen",
+              "kind": "thing"
+            }
+          ],
+          "event": "player: look(on=char:queen)",
+          "text": "素色的衣服，袖口磨得发白。手上没有戒指，指根留着一圈没晒到太阳的白。她背对着门站着，肩膀很直，像站了很久。椅子脚下放着一只小竹筐，里面是针线、几块碎布，还有一把剪刀。"
+        },
+        {
+          "id": "look_queen_after",
+          "label": "看她现在的样子",
+          "shown_when": {
+            "and": [
+              {
+                "fact": "queen_told_letter"
+              },
+              {
+                "not": {
+                  "fact": "queen_after_seen"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "now": "queen_after_seen"
+            }
+          ],
+          "text": "她把外袍抱在怀里，不再是叠好放在椅子上的样子——是抱着，像抱着一个睡着的人。「衣裳我不会再叠了。」她说，「叠完放着，是给不在的人留位置。我得留着它有用。」她看了你一眼，那一眼很短：「你替我把它弄成这样，你就看着我把它弄回去。」"
+        },
+        {
+          "id": "look_queen_wears",
+          "label": "看她一眼（椅子上那件不见了）",
+          "shown_when": {
+            "and": [
+              {
+                "fact": "queen_told_letter"
+              },
+              {
+                "not": {
+                  "fact": "queen_wears_coat"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "now": "queen_wears_coat"
+            }
+          ],
+          "text": "椅子上是空的。那件外袍穿在她身上，袖子长出一截，她卷了两道，卷得很整齐。\n「太长了。」她说，「可穿着比放着暖。」她把袖口那处拆过又缝回去的衬里按了按，\n「他要是回来问，就说我穿旧了一件衣裳。」"
+        },
+        {
+          "id": "ask_wait",
+          "label": "问她站在这儿等什么",
+          "shown_when": {
+            "and": [
+              {
+                "fact": "saw_king"
+              },
+              {
+                "not": {
+                  "fact": "asked_queen_wait"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "now": "asked_queen_wait"
+            },
+            {
+              "learn": "queen_waits",
+              "kind": "thing"
+            },
+            {
+              "add": "trust",
+              "of": "char:queen",
+              "by": 1
+            }
+          ],
+          "event": "player: ask_wait(on=char:queen)",
+          "text": "「等一个人来问。」她终于转过身，眼睛很干。「四十天了，来的人都在问御医、问总管、问什么时候能有条子。没有一个人问那天晚上他说了什么。」"
+        },
+        {
+          "id": "ask_night",
+          "label": "问她那天晚上他说了什么",
+          "shown_when": {
+            "and": [
+              {
+                "fact": "asked_queen_wait"
+              },
+              {
+                "not": {
+                  "fact": "asked_queen_night"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "now": "asked_queen_night"
+            },
+            {
+              "learn": "queen_order",
+              "kind": "thing"
+            }
+          ],
+          "event": "player: ask_night(on=char:queen)",
+          "text": "她走到床边，把手放在被角上，没有碰那个人。「他说：别去找我，也别找人救我。」她顿了很久，「他还说，别去找神父。说完就睡了，睡得很安稳。」"
+        },
+        {
+          "id": "ask_ring",
+          "label": "问她手上的戒指哪去了",
+          "shown_when": {
+            "and": [
+              {
+                "fact": "asked_queen_night"
+              },
+              {
+                "not": {
+                  "fact": "asked_queen_ring"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "now": "asked_queen_ring"
+            },
+            {
+              "learn": "queen_ring_given",
+              "kind": "thing"
+            },
+            {
+              "add": "trust",
+              "of": "char:queen",
+              "by": 1
+            }
+          ],
+          "event": "player: ask_ring(on=char:queen)",
+          "text": "她把手收进袖子里，动作很快，像被人看见就输了。「我给了他。他要是没还回来，就是押在别处了。」她抬眼看你，「押在哪儿，他没说。」"
+        },
+        {
+          "id": "tell_healer",
+          "label": "把年志缺了三个月的事告诉她",
+          "shown_when": {
+            "and": [
+              {
+                "knows": "yearbook_gap",
+                "kind": "thing"
+              },
+              {
+                "not": {
+                  "fact": "told_queen_healer"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "now": "told_queen_healer"
+            },
+            {
+              "learn": "queen_healer",
+              "kind": "thing"
+            },
+            {
+              "add": "trust",
+              "of": "char:queen",
+              "by": 1
+            }
+          ],
+          "event": "player: tell(on=char:queen)",
+          "text": "「三十七天。没病，没毒，没伤。」你还没说完，她点了一下头。「我知道。他查完那天就站在这个门口，站了一刻钟，没进来。」她看着你，「他还跟你说了年志缺三个月的事？」"
+        },
+        {
+          "id": "put_together",
+          "label": "把年志那三个月和他说的话对起来",
+          "shown_when": {
+            "and": [
+              {
+                "knows": "queen_order",
+                "kind": "thing"
+              },
+              {
+                "knows": "yearbook_gap",
+                "kind": "thing"
+              },
+              {
+                "not": {
+                  "knows": "kings_sleep_suspected",
+                  "kind": "thing"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "now": "kings_sleep_suspected"
+            },
+            {
+              "learn": "kings_sleep_suspected",
+              "kind": "thing"
+            }
+          ],
+          "text": "二十一年前那三个月被人从年志里取走；今年他在收获节的夜里睡前说「别救我」。两边一对，答案只有一个方向：他不是病了，是自己睡下去的。可为什么、拿什么换的、能不能还回去——这儿还差一层。她看着你不说话，像是知道你还差那一层。"
+        },
+        {
+          "id": "ask_coat",
+          "label": "问椅子上那件外袍",
+          "shown_when": {
+            "and": [
+              {
+                "fact": "asked_queen_night"
+              },
+              {
+                "not": {
+                  "knows": "queen_coat",
+                  "kind": "thing"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "learn": "queen_coat",
+              "kind": "thing"
+            },
+            {
+              "add": "trust",
+              "of": "char:queen",
+              "by": 1
+            }
+          ],
+          "event": "player: ask_coat(on=char:queen)",
+          "text": "「那天早上他穿的就是这件。」她的手指顺着折痕走了一遍，「我每天叠一次，叠完放回椅子上。叠了四十次。」她把袖口理平，「大夫说人睡着不动，衣裳不会皱。我叠的是他最后脱下来的样子。」",
+          "triggers": []
+        },
+        {
+          "id": "ask_coat_folded",
+          "label": "问她那件外袍又叠了一回",
+          "shown_when": {
+            "and": [
+              {
+                "fact": "queen_folded_again"
+              },
+              {
+                "not": {
+                  "fact": "queen_asked_me_back"
+                }
+              }
+            ]
+          },
+          "text": "「刚才又叠了一次。」她的手在那道新折痕上停了一下，「叠完了还是放回去。放回去他要是回来，就不用找。」她抬起眼看你，「你觉得他会回来吗。」",
+          "changes": [
+            {
+              "now": "queen_asked_me_back"
+            },
+            {
+              "learn": "queen_folds_by_eye",
+              "kind": "thing"
+            }
+          ]
+        },
+        {
+          "id": "stay_with_queen",
+          "label": "陪她站一会儿",
+          "shown_when": {
+            "and": [
+              {
+                "fact": "asked_queen_night"
+              },
+              {
+                "not": {
+                  "fact": "stayed_with_queen"
+                }
+              }
+            ]
+          },
+          "text": "房间里只有雨在窗上。她站回去，背对着门，肩膀很直。你站得比她矮一点，能看见被角被她掖了两次，第二次是多余的。",
+          "changes": [
+            {
+              "now": "stayed_with_queen"
+            },
+            {
+              "add": "trust",
+              "of": "char:queen",
+              "by": 1
+            }
+          ]
+        },
+        {
+          "id": "coat_note",
+          "label": "问她外袍里缝着什么",
+          "shown_when": {
+            "and": [
+              {
+                "knows": "queen_coat",
+                "kind": "thing"
+              },
+              {
+                "not": {
+                  "fact": "coat_note_out"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "now": "coat_note_asked"
+            }
+          ],
+          "event": "player: ask(on=char:queen)",
+          "text": "她的手停在袖口上，停得很久。「我知道它在里头。四十天前他脱下这件衣裳，我接过来的时候摸到了。」「我没打开。打开了就得知道，知道了就得做点什么。」她把手收回去，「你要是想看，就拿去。看完了别告诉我。」",
+          "block": "branch:coat"
+        },
+        {
+          "id": "open_coat",
+          "label": "把衬里拆开，看那张纸",
+          "shown_when": {
+            "and": [
+              {
+                "fact": "coat_note_asked"
+              },
+              {
+                "not": {
+                  "fact": "coat_note_out"
+                }
+              }
+            ]
+          },
+          "menu": "menu:coat",
+          "block": "branch:coat"
+        },
+        {
+          "id": "ask_what_she_keeps",
+          "label": "问她打算把那件外袍怎么办",
+          "shown_when": {
+            "and": [
+              {
+                "fact": "coat_opened_queen"
+              },
+              {
+                "not": {
+                  "knows": "queen_keeps_note",
+                  "kind": "thing"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "learn": "queen_keeps_note",
+              "kind": "thing"
+            }
+          ],
+          "event": "player: ask_what_she_keeps(on=char:queen)",
+          "text": "「就挂在椅子上。」她把针别回袖口，「他不回来，这件衣裳也得在这儿。」停了一下，她补了一句：「你要是哪天知道了他写的那句话是什么意思——告诉我。」"
+        },
+        {
+          "id": "tell_her_truth",
+          "label": "告诉她：他是自己睡下去的，为了这场雨",
+          "shown_when": {
+            "and": [
+              {
+                "and": [
+                  {
+                    "or": [
+                      {
+                        "knows": "kings_sleep",
+                        "kind": "thing"
+                      },
+                      {
+                        "knows": "kings_sleep_suspected",
+                        "kind": "thing"
+                      }
+                    ]
+                  },
+                  {
+                    "or": [
+                      {
+                        "fact": "asked_queen_night"
+                      },
+                      {
+                        "fact": "coat_opened_queen"
+                      },
+                      {
+                        "knows": "queen_keeps_note",
+                        "kind": "thing"
+                      }
+                    ]
+                  },
+                  {
+                    "not": {
+                      "fact": "told_queen_truth"
+                    }
+                  }
+                ]
+              },
+              {
+                "not": {
+                  "fact": "rain_stopped"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "now": "told_queen_truth"
+            },
+            {
+              "learn": "queen_knows_truth",
+              "kind": "thing"
+            },
+            {
+              "add": "trust",
+              "of": "char:queen",
+              "by": 2
+            }
+          ],
+          "event": "player: tell(on=char:queen)",
+          "text": "她听完，很久没有说话。窗外还在下雨，雨声把屋子填得很满。「所以这四十天，他是在给我们下雨。」她走到床边，把手放在被角上，这次碰到了他的肩膀。「你要去还它吗？」她回过头看你，「我不问你拿什么还。我只问，你还会不会回来。」"
+        },
+        {
+          "id": "tell_her_truth_after",
+          "label": "告诉她：他是自己睡下去的，为了这场雨",
+          "shown_when": {
+            "and": [
+              {
+                "and": [
+                  {
+                    "or": [
+                      {
+                        "knows": "kings_sleep",
+                        "kind": "thing"
+                      },
+                      {
+                        "knows": "kings_sleep_suspected",
+                        "kind": "thing"
+                      }
+                    ]
+                  },
+                  {
+                    "or": [
+                      {
+                        "fact": "asked_queen_night"
+                      },
+                      {
+                        "fact": "coat_opened_queen"
+                      },
+                      {
+                        "knows": "queen_keeps_note",
+                        "kind": "thing"
+                      }
+                    ]
+                  },
+                  {
+                    "not": {
+                      "fact": "told_queen_truth"
+                    }
+                  }
+                ]
+              },
+              {
+                "fact": "rain_stopped"
+              }
+            ]
+          },
+          "changes": [
+            {
+              "now": "told_queen_truth"
+            },
+            {
+              "learn": "queen_knows_truth",
+              "kind": "thing"
+            },
+            {
+              "add": "trust",
+              "of": "char:queen",
+              "by": 2
+            }
+          ],
+          "text": "她听完，很久没有说话。窗外没有雨声，屋子里第一次安静得能听见她自己的呼吸。「所以这四十天，他是在给我们下雨。」她走到床边，把手放在被角上，这次碰到了他的肩膀。「你要去还它吗？」她回过头看你，「我不问你拿什么还。我只问，你还会不会回来。」"
+        },
+        {
+          "id": "promise_return",
+          "label": "答应她：不管怎么还，回来一趟",
+          "shown_when": {
+            "and": [
+              {
+                "fact": "told_queen_truth"
+              },
+              {
+                "not": {
+                  "fact": "queen_promise"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "now": "queen_promise"
+            },
+            {
+              "learn": "queen_will_wait",
+              "kind": "thing"
+            }
+          ],
+          "event": "player: promise(on=char:queen)",
+          "text": "她点头，点得很轻。「那我就在这儿等。」她坐回床边那张椅子上，「这件衣裳我照样叠，叠到你回来。」你走到门口，她补了一句：「要是回来的时候雨停了，别跟我说是为了我。」"
+        },
+        {
+          "id": "ask_wait_letter",
+          "label": "问她等的人有没有回来",
+          "shown_when": {
+            "and": [
+              {
+                "fact": "asked_queen_wait"
+              },
+              {
+                "not": {
+                  "knows": "queen_still_waits",
+                  "kind": "thing"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "learn": "queen_still_waits",
+              "kind": "thing"
+            }
+          ],
+          "text": "「没有。」她把衣裳叠好，放回椅子，「他没有回来，我就还在这儿。」"
+        },
+        {
+          "id": "ask_what_she_wants",
+          "label": "等她先开口",
+          "shown_when": {
+            "and": [
+              {
+                "compare": "trust",
+                "of": "char:queen",
+                "op": ">=",
+                "to": 2
+              },
+              {
+                "not": {
+                  "fact": "queen_asked_back"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "now": "queen_asked_back"
+            }
+          ],
+          "text": "「你说，他醒过来以后，我该不该先怪他？」问完她自己怔了一下。她把袖子往下拉了一点，没再往下说。"
+        },
+        {
+          "id": "a10_tell_queen",
+          "label": "把总管那卷纸上的事告诉她",
+          "shown_when": {
+            "and": [
+              {
+                "knows": "granary_hand",
+                "kind": "thing"
+              },
+              {
+                "not": {
+                  "fact": "granary_hidden"
+                }
+              },
+              {
+                "not": {
+                  "fact": "granary_exposed"
+                }
+              },
+              {
+                "not": {
+                  "fact": "granary_abandoned"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "now": "granary_exposed"
+            },
+            {
+              "now": "queen_goes_hall"
+            }
+          ],
+          "block": "branch:granary",
+          "text": "她把你放在桌上的纸拿起来，一页一页看完，没有问你是怎么拿到的。看完她只问一句：「你要我怎么办？」你说：让厅里知道。她把纸按回桌上，走向门口。她下楼的声音很稳，一级一级，没有停。"
+        },
+        {
+          "id": "queen_answers_herself",
+          "label": "把那个问题还给她",
+          "shown_when": {
+            "and": [
+              {
+                "fact": "queen_asked_me_back"
+              },
+              {
+                "not": {
+                  "knows": "queen_answer",
+                  "kind": "thing"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "learn": "queen_answer",
+              "kind": "thing"
+            },
+            {
+              "add": "trust",
+              "of": "char:queen",
+              "by": 1
+            }
+          ],
+          "text": "「会。」她替你把那个问题答了，声音很平，「他要去的那一趟，他以为一夜就回来了。」她把外袍的领口压平，「我不怪他。我怪没人拦他。」"
+        }
+      ]
+    },
+    {
+      "id": "menu:coat",
+      "file": "content/parts/a1-queen.json",
+      "owner": "a1",
+      "block": "branch:coat",
+      "options": [
+        {
+          "id": "read_note",
+          "label": "拆开看（她自己不肯看，你看）",
+          "changes": [
+            {
+              "now": "coat_note_out"
+            },
+            {
+              "now": "coat_opened_player"
+            },
+            {
+              "learn": "note_text",
+              "kind": "thing"
+            }
+          ],
+          "text": "衬里缝得很密，拆开的时候线一根根断。里头是一张对折的纸，字是国王自己的：「若我不醒：印在印匣里，别给塞维尔。年志里那三个月，是我撕的，不干别人事。还有一个人——埃德——名字在戒指里。别找他。」纸角有一小块干掉的印泥，像是写完以后按过指头。"
+        },
+        {
+          "id": "give_her_note",
+          "label": "拿着纸，回到她跟前",
+          "changes": [
+            {
+              "now": "coat_note_out"
+            },
+            {
+              "now": "coat_opened_queen"
+            },
+            {
+              "add": "trust",
+              "of": "char:queen",
+              "by": 2
+            }
+          ],
+          "text": "她接过去，没有展开，只捏了捏厚度。「他写的时候我在隔壁。」她说，「砚台响了一夜。」然后她把纸放回外袍的衬里，弯腰从椅子脚下那只小竹筐里拿出针线，坐下来，一针一针把它缝回去。「这样他就还是穿着它睡的。」"
+        },
+        {
+          "id": "tell_her_what_it_says",
+          "label": "把纸上写的念给她听",
+          "shown_when": {
+            "and": [
+              {
+                "fact": "coat_opened_player"
+              },
+              {
+                "not": {
+                  "fact": "queen_told_letter"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "now": "queen_told_letter"
+            },
+            {
+              "add": "trust",
+              "of": "char:queen",
+              "by": -1
+            }
+          ],
+          "text": "「我说过。」她的声音很轻，没有变冷，「看完了别告诉我。」「可你已经告诉我了。」她转过身去，背对着你站了一会儿，和你进来时一模一样。「现在我知道了。」她说，「所以现在我得做点什么了。」"
+        }
+      ]
+    },
+    {
+      "id": "menu:li",
+      "block": "char:queen",
+      "options": [
+        {
+          "id": "look_li",
+          "label": "打量这个侍女",
+          "shown_when": {
+            "not": {
+              "knows": "appearance:char:li",
+              "kind": "thing"
+            }
+          },
+          "changes": [
+            {
+              "learn": "appearance:char:li",
+              "kind": "thing"
+            }
+          ],
+          "text": "二十多岁，站在门里侧，背贴着墙。手上什么也没拿，可手一直是摆好的样子——像随时要接住什么。"
+        },
+        {
+          "id": "ask_li_last_words",
+          "label": "问她那天国王最后说了什么",
+          "shown_when": {
+            "not": {
+              "knows": "king_last_words",
+              "kind": "thing"
+            }
+          },
+          "changes": [
+            {
+              "learn": "king_last_words",
+              "kind": "thing"
+            }
+          ],
+          "text": "她先看了一眼床那边，才低声说：「他说『别叫大夫』。」「他说这话的时候是笑着的。」她补了一句，声音更低了，「我那时候以为他是嫌药苦。」"
+        },
+        {
+          "id": "ask_li_seville",
+          "label": "问她总管这个人",
+          "shown_when": {
+            "not": {
+              "knows": "li_on_seville",
+              "kind": "thing"
+            }
+          },
+          "changes": [
+            {
+              "learn": "li_on_seville",
+              "kind": "thing"
+            }
+          ],
+          "text": "「每年冬天他往楼上报一次账。」她说，「报完那天，楼上那盏灯就灭一夜。」她把手指从门框上收回来，「别问我怎么知道的。我在门里侧站了六年。」"
+        },
+        {
+          "id": "tell_li_coat",
+          "label": "告诉她外袍里缝着一张纸",
+          "shown_when": {
+            "and": [
+              {
+                "or": [
+                  {
+                    "fact": "coat_opened_player"
+                  },
+                  {
+                    "fact": "coat_opened_queen"
+                  }
+                ]
+              },
+              {
+                "not": {
+                  "knows": "li_on_coat",
+                  "kind": "thing"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "learn": "li_on_coat",
+              "kind": "thing"
+            },
+            {
+              "add": "trust",
+              "of": "char:queen",
+              "by": 1
+            }
+          ],
+          "text": "「缝了四十次。」她说，「我数过。缝一次，就当他还会穿一次。」她抬眼看你：「你要是有办法，别让她再缝了。」说完她又把背贴回墙上，像刚才那句话不是她说的。"
+        },
+        {
+          "id": "tell_li_granary",
+          "label": "把总管那卷纸上的事告诉她",
+          "shown_when": {
+            "and": [
+              {
+                "knows": "granary_hand",
+                "kind": "thing"
+              },
+              {
+                "not": {
+                  "fact": "granary_exposed"
+                }
+              },
+              {
+                "not": {
+                  "fact": "granary_hidden"
+                }
+              },
+              {
+                "not": {
+                  "fact": "granary_abandoned"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "now": "granary_exposed"
+            },
+            {
+              "now": "queen_goes_hall"
+            }
+          ],
+          "text": "她听完，没有惊讶。「我知道。」她说，「我每天往楼上端水端饭，仓里剩什么，我比账上清楚。」「我没说。」她把背从墙上直起来，「不是因为那是他的事。是因为那是她这四十天里唯一没问过的事。」她往门口走了一步，又停住：「我这就上楼。你不用跟来——她不会当着人问第二遍。」",
+          "block": "branch:granary"
+        },
+        {
+          "id": "ask_li_coat_worn",
+          "label": "问她：那件外袍她穿上了吗",
+          "shown_when": {
+            "and": [
+              {
+                "fact": "queen_wears_coat"
+              },
+              {
+                "knows": "queen_coat",
+                "kind": "thing"
+              }
+            ]
+          },
+          "text": "「她穿上了。」莉说，声音很低，像怕被谁听见。\n「今天早上她自己拆的线。我在门外站着，听见她拆了很久——那两道线是我缝的，我知道要拆多久。」\n她低头看了看自己的手，「她没说为什么。穿好了才叫水，洗了脸，把头发重新抿了一遍。」\n「我没敢问。」"
+        },
+        {
+          "id": "look_li_again",
+          "label": "再看她一眼",
+          "shown_when": {
+            "and": [
+              {
+                "knows": "appearance:char:li",
+                "kind": "thing"
+              },
+              {
+                "not": {
+                  "fact": "coat_opened_player"
+                }
+              }
+            ]
+          },
+          "changes": [],
+          "text": "她还站在门里侧，背贴着墙。手还是那样摆着，只是这回她看见你在看，把手往袖子里收了半寸。"
+        },
+        {
+          "id": "look_li_again_after",
+          "label": "再看她一眼",
+          "shown_when": {
+            "and": [
+              {
+                "knows": "appearance:char:li",
+                "kind": "thing"
+              },
+              {
+                "fact": "coat_opened_player"
+              }
+            ]
+          },
+          "changes": [],
+          "text": "她不在门里侧了，站在窗跟前，手里捏着一根线头，捏了很久也没剪。"
+        }
+      ]
+    }
+  ],
+  "rules": [],
+  "events": [],
+  "blocks": [
+    {
+      "id": "char:queen",
+      "kind": "character",
+      "owner": "a1",
+      "title": "王后伊瑟：她说别去救我"
+    },
+    {
+      "id": "branch:queen_word",
+      "kind": "branch",
+      "owner": "a1",
+      "title": "他说别去救我",
+      "closures": [
+        {
+          "id": "kings_sleep_suspected",
+          "fact": "kings_sleep_suspected"
+        }
+      ]
+    },
+    {
+      "id": "branch:coat",
+      "kind": "branch",
+      "owner": "a1",
+      "title": "她不肯拆开的那件外袍",
+      "closures": [
+        {
+          "id": "coat_opened_player",
+          "fact": "coat_opened_player"
+        },
+        {
+          "id": "coat_opened_queen",
+          "fact": "coat_opened_queen"
+        }
+      ]
+    }
+  ]
+}

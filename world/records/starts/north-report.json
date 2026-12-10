@@ -1,0 +1,100 @@
+{
+  "name": "北门：门洞另一头就是巡夜棚",
+  "why": "【回声型】这条证的是：点了「我想帮一趟」以后，葛六真的说了绕出去的路，北门那一屏多出「从坡上绕到墙根」。（不证清场之后北门变什么样）",
+  "author": "a5",
+  "seed": 1,
+  "actions": [
+    {
+      "choice": "go:loc:liudu_shallow"
+    },
+    {
+      "choice": "open:loc:liudu_shallow"
+    },
+    {
+      "choice": "sound_the_ford"
+    },
+    {
+      "choice": "wade",
+      "outcome": "success"
+    },
+    {
+      "choice": "go:loc:road_north"
+    },
+    {
+      "choice": "go:loc:caravan_camp"
+    },
+    {
+      "choice": "open:char:barto"
+    },
+    {
+      "choice": "ask_stop"
+    },
+    {
+      "choice": "back"
+    },
+    {
+      "choice": "go:loc:stone_bridge"
+    },
+    {
+      "choice": "go:loc:silver_gate"
+    },
+    {
+      "choice": "go:loc:north_gate"
+    },
+    {
+      "choice": "open:loc:north_gate"
+    },
+    {
+      "choice": "look_north"
+    },
+    {
+      "choice": "look_traffic"
+    },
+    {
+      "choice": "back"
+    },
+    {
+      "choice": "open:char:ge_liu"
+    },
+    {
+      "choice": "look_ge_liu"
+    },
+    {
+      "choice": "ask_gate"
+    },
+    {
+      "choice": "ask_paper"
+    },
+    {
+      "choice": "ask_leg"
+    },
+    {
+      "choice": "back"
+    },
+    {
+      "choice": "open:item:north_stone"
+    },
+    {
+      "choice": "look_stone"
+    },
+    {
+      "choice": "back"
+    },
+    {
+      "choice": "open:char:ge_liu"
+    },
+    {
+      "choice": "ask_stone"
+    },
+    {
+      "choice": "ask_wall"
+    },
+    {
+      "choice": "ask_bundle"
+    },
+    {
+      "choice": "offer_path"
+    }
+  ],
+  "expect": "玩家在北门、地点菜单开着；north_food_told 成立；步行里有「去门洞另一头的巡夜棚」。"
+}

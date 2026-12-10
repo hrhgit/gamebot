@@ -1,0 +1,227 @@
+{
+  "owner": "a27",
+  "names": [
+    {
+      "id": "item:lake_shore_stones",
+      "label": "北岸那几块洗白的石头"
+    },
+    {
+      "id": "appearance:item:lake_shore_stones",
+      "label": "那排洗白的石头"
+    },
+    {
+      "id": "shore_stones_ends",
+      "label": "这一排石头的两头"
+    }
+  ],
+  "entities": [
+    {
+      "id": "item:lake_shore_stones",
+      "name": "摆成一排的石头",
+      "at": "loc:lake_north",
+      "menu": "menu:lake_shore_stones",
+      "openLabel": "蹲下去看岸上那几块石头",
+      "goLabel": "去北岸看那几块石头"
+    }
+  ],
+  "menus": [
+    {
+      "id": "menu:lake_shore_stones",
+      "block": "branch:lake_shore_stones",
+      "options": [
+        {
+          "id": "look_the_row",
+          "label": "顺着岸边把这一排看过去",
+          "shown_when": {
+            "not": {
+              "knows": "appearance:item:lake_shore_stones",
+              "kind": "thing"
+            }
+          },
+          "changes": [
+            {
+              "learn": "appearance:item:lake_shore_stones",
+              "kind": "thing"
+            }
+          ],
+          "text": "石头一共十来块，都不是这岸上的：这一带岸上是泥，泥里嵌的只有碎瓦。它们通体发白，棱角磨圆了，表面有一层被水泡久了的旧皮——是从水里捞上来的。摆得不成样子，可也不是随手丢的：大的一块挨着大的一块，小的一块挨着小的一块，小的那些塞进大的缝里，把整排垫得平平的。靠水那头的几块陷得深，离水远的几块陷得浅。最东头那一块底下垫着一块薄片，露出来一半。"
+        },
+        {
+          "id": "look_the_ends",
+          "label": "蹲下来，看这一排的两头",
+          "shown_when": {
+            "and": [
+              {
+                "knows": "appearance:item:lake_shore_stones",
+                "kind": "thing"
+              },
+              {
+                "not": {
+                  "knows": "shore_stones_ends",
+                  "kind": "thing"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "learn": "shore_stones_ends",
+              "kind": "thing"
+            }
+          ],
+          "text": "东头是收口的：石头一块比一块小，最后一块只有拳头大，压在最外那块底下，像把一排东西别住。西头不是——西头最末一块是断的，断口上有青苔，往泥里陷了半截；按这一排的厚薄，后面本来还该有两三块。这排石头没有摆完，或者摆完以后被人从西头拿走了一截。"
+        },
+        {
+          "id": "lift_the_end_stone",
+          "label": "把最东头那块搬下来，看看底下垫的是什么",
+          "shown_when": {
+            "and": [
+              {
+                "knows": "appearance:item:lake_shore_stones",
+                "kind": "thing"
+              },
+              {
+                "not": {
+                  "fact": "shore_stones_moved"
+                }
+              },
+              {
+                "not": {
+                  "fact": "shore_stones_put_back"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "now": "shore_stones_moved"
+            }
+          ],
+          "text": "你两手扣住那块石头，往后一提。它比看上去的沉，底下那块薄片跟石头一起被带起来，噌地一声，石头晃了一下。垫在底下的是几条压扁的芦苇和一截柳枝，捆法很笨：一圈一圈绕着，绕到中间打了个结。柳枝是从外头插进去的，一头削尖了。你把石头端着，能看见整排的底：底下不是泥，是压平了的芦苇，一直铺到西头。这排石头不是一块块摆上去的。整排先在地上一层一层码好，再一路推到现在的地方。设置这东西的人，没打算一块一块改。"
+        },
+        {
+          "id": "put_it_back",
+          "label": "按原来的样子把它摆回去",
+          "shown_when": {
+            "and": [
+              {
+                "fact": "shore_stones_moved"
+              },
+              {
+                "not": {
+                  "fact": "shore_stones_put_back"
+                }
+              }
+            ]
+          },
+          "menu": "menu:lake_put_back",
+          "options": [
+            {
+              "id": "put_flat",
+              "label": "照原来的角度摆回去，柳枝照原样插进去",
+              "changes": [
+                {
+                  "now": "shore_stones_put_back"
+                }
+              ],
+              "text": "你把石头放回原处，转了半圈对回原来的角度：对着水那一面朝下，缺口朝东。柳枝顺着原来的孔插进去，插到底，露在外头的那一截跟你拿到时一样长。你退开半步看：这一排又是连着的了。可是压扁的芦苇被你翻了开来，一时铺不回去——那一块的形状变了。你自己看得出来，别的人走上来未必看得出来。",
+              "menuAfter": "close"
+            },
+            {
+              "id": "put_on_top",
+              "label": "不摆回去，把它搁在这一排的最上面",
+              "changes": [
+                {
+                  "now": "shore_stones_put_back"
+                },
+                {
+                  "now": "shore_stones_left_loose"
+                }
+              ],
+              "text": "你把它搁在最上面，没有对角度，也没有再插柳枝。底下那块薄片从石缝里探出半截，风一吹，它自己颤。你退开的时候，这一排石头看着没变，走近一步就看得出来：最上面多了一块。",
+              "menuAfter": "close"
+            }
+          ]
+        },
+        {
+          "id": "go_away",
+          "label": "什么也不动，回岸上去",
+          "shown_when": {
+            "not": {
+              "fact": "shore_stones_moved"
+            }
+          },
+          "text": "你直起身，往岸上退了两步。石头还是那些石头，还是那样摆着。芦苇那头的地是干的，没有人来过的样子——可这排石头之所以在这儿，本身就说明有人来过。",
+          "menuAfter": "close"
+        },
+        {
+          "id": "look_after_flat",
+          "label": "顺着这一排再走一遍，看现在是什么样子",
+          "shown_when": {
+            "and": [
+              {
+                "fact": "shore_stones_put_back"
+              },
+              {
+                "not": {
+                  "fact": "shore_stones_left_loose"
+                }
+              }
+            ]
+          },
+          "changes": [],
+          "text": "你从东头走到西头。石头又连上了，摆的顺序跟原来一样；只有你搬过的那一头，角度差了那么一点——走远两步再看，整排比原来歪了一指。底下的芦苇你翻开了，现在还翻着，颜色比周围新。这一排躺在那儿，和三十年里任何一天一样，只是今天有人碰过它。"
+        },
+        {
+          "id": "look_after_loose",
+          "label": "顺着这一排再走一遍，看现在是什么样子",
+          "shown_when": {
+            "fact": "shore_stones_left_loose"
+          },
+          "changes": [],
+          "text": "你从东头走到西头。最上面那块还在，没有对角度，底下那块薄片探出半截，风一吹就轻轻颤。整排的厚薄跟原来不一样了：东头高出一层，影子也跟着高。你走近了才看得出来——谁走近了都会看出来。"
+        },
+        {
+          "id": "look_after_lifted",
+          "label": "顺着这一排再走一遍，看现在是什么样子",
+          "shown_when": {
+            "and": [
+              {
+                "fact": "shore_stones_moved"
+              },
+              {
+                "not": {
+                  "fact": "shore_stones_put_back"
+                }
+              }
+            ]
+          },
+          "changes": [],
+          "text": "你从东头走到西头。石头还在原处，可最东头空出一块——那块底下的芦苇露在外面，边上还压着柳枝插过的那个孔。整排从西头断到东头，两头都是断的。"
+        }
+      ]
+    }
+  ],
+  "blocks": [
+    {
+      "id": "branch:lake_shore_stones",
+      "kind": "branch",
+      "owner": "a27",
+      "title": "北岸那排摆过又断过的石头",
+      "closures": [
+        {
+          "id": "stone_lifted",
+          "fact": "shore_stones_moved"
+        },
+        {
+          "id": "put_back_as_was",
+          "fact": "shore_stones_put_back"
+        },
+        {
+          "id": "left_on_top",
+          "fact": "shore_stones_left_loose"
+        }
+      ]
+    }
+  ]
+}

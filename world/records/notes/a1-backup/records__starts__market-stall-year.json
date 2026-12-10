@@ -1,0 +1,76 @@
+{
+  "id": "market-stall-year",
+  "author": "a1",
+  "name": "问药摊那位瘦老头，这摊子摆了几年",
+  "why": "证明 menu:herb_stall 的 ask_stall_year 能走通：「商路断了两个月。」他用指甲刮罐子口，「真的那味长在南边，商队不来，就只剩替的。」这一项从没有起点走过，而它和塞维尔在外庭说的「粮道从南边来，雨太大，路烂了两个月」是同一件事在两个地方的说法——一个在朝上，一个在摊子上。本起点接在 market 的前 20 步之后（完整动作仍写齐）。",
+  "seed": 1,
+  "expect": "位置 loc:herb_market；正文里有「商路断了两个月」「真的那味长在南边」「就只剩替的」。",
+  "actions": [
+    {
+      "choice": "go:loc:liudu_ferry"
+    },
+    {
+      "choice": "open:char:grimm"
+    },
+    {
+      "choice": "coin"
+    },
+    {
+      "choice": "talk"
+    },
+    {
+      "choice": "ask_price"
+    },
+    {
+      "choice": "back"
+    },
+    {
+      "choice": "back"
+    },
+    {
+      "choice": "go:loc:liudu_forge"
+    },
+    {
+      "choice": "open:char:alma"
+    },
+    {
+      "choice": "pull_bellows"
+    },
+    {
+      "choice": "back"
+    },
+    {
+      "choice": "go:loc:liudu_ferry"
+    },
+    {
+      "choice": "open:char:grimm"
+    },
+    {
+      "choice": "hoop"
+    },
+    {
+      "choice": "cross"
+    },
+    {
+      "choice": "go:loc:road_north"
+    },
+    {
+      "choice": "go:loc:caravan_camp"
+    },
+    {
+      "choice": "go:loc:stone_bridge"
+    },
+    {
+      "choice": "go:loc:silver_gate"
+    },
+    {
+      "choice": "go:loc:herb_market"
+    },
+    {
+      "choice": "open:item:herb_stall"
+    },
+    {
+      "choice": "ask_stall_year"
+    }
+  ]
+}

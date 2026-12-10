@@ -1,0 +1,131 @@
+{
+  "seed": 5,
+  "actions": [
+    {
+      "choice": "go:loc:liudu_shallow"
+    },
+    {
+      "choice": "open:loc:liudu_shallow"
+    },
+    {
+      "choice": "sound_the_ford"
+    },
+    {
+      "choice": "wade",
+      "outcome": "success"
+    },
+    {
+      "choice": "go:loc:road_north"
+    },
+    {
+      "choice": "go:loc:caravan_camp"
+    },
+    {
+      "choice": "go:loc:stone_bridge"
+    },
+    {
+      "choice": "go:loc:post_halt"
+    },
+    {
+      "choice": "open:item:relay_book"
+    },
+    {
+      "choice": "open_book"
+    },
+    {
+      "choice": "read_child_line"
+    },
+    {
+      "choice": "back"
+    },
+    {
+      "choice": "open:char:courier"
+    },
+    {
+      "choice": "ask_boy"
+    },
+    {
+      "choice": "urge_wait",
+      "outcome": "partial"
+    },
+    {
+      "choice": "back"
+    },
+    {
+      "choice": "go:loc:stone_bridge"
+    },
+    {
+      "choice": "go:loc:post_halt"
+    },
+    {
+      "choice": "go:loc:stone_bridge"
+    },
+    {
+      "choice": "go:loc:post_halt"
+    },
+    {
+      "choice": "go:loc:stone_bridge"
+    },
+    {
+      "choice": "go:loc:post_halt"
+    },
+    {
+      "choice": "go:loc:stone_bridge"
+    },
+    {
+      "choice": "go:loc:post_halt"
+    },
+    {
+      "choice": "go:loc:stone_bridge"
+    },
+    {
+      "choice": "go:loc:post_halt"
+    },
+    {
+      "choice": "go:loc:stone_bridge"
+    },
+    {
+      "choice": "go:loc:post_halt"
+    },
+    {
+      "choice": "go:loc:stone_bridge"
+    },
+    {
+      "choice": "go:loc:post_halt"
+    },
+    {
+      "choice": "go:loc:stone_bridge"
+    },
+    {
+      "choice": "go:loc:post_halt"
+    },
+    {
+      "choice": "go:loc:stone_bridge"
+    },
+    {
+      "choice": "go:loc:post_halt"
+    },
+    {
+      "choice": "open:char:courier"
+    },
+    {
+      "choice": "send_on_with_shoes_grudging"
+    },
+    {
+      "choice": "open:char:relay_boy"
+    },
+    {
+      "choice": "look_boy"
+    },
+    {
+      "choice": "chat_boy_road"
+    },
+    {
+      "choice": "send_boy_home_after_shoes_gone"
+    }
+  ],
+  "author": "a8",
+  "name": "驿亭：鞋送到之后，跟这孩子说几句话再让他回去",
+  "why": "收场（closure）：鞋已经送到、师傅换上走了；孩子还在。这一屏能做的三件事——打量他（他脚上这回有鞋了）、问他路上怎么走（他知道驿路断了以后人怎么绕）、**让他自己回去**（他背着空包往南走了，这一局到此为止）。",
+  "expect": "玩家看清了这个孩子（鞋穿上了、瘦、路熟），知道驿路断了以后人怎么绕，最后让他自己回去；他往南走了。"
+}

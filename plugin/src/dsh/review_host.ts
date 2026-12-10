@@ -1,5 +1,5 @@
 /*
- * 负责审查会话的运行、恢复、工具防护和停止。
+ * 负责整体审读会话的运行、恢复、工具防护、结论收录和停止。
  */
 import type {} from '@deepseek-ai/dsh-api-session-controller'
 import { defineTool } from '@deepseek-ai/dsh-tools'
@@ -8,18 +8,21 @@ import { type Agent, type AgentHandle } from '@deepseek-ai/dsh-agent'
 import { createUserMessage } from '@deepseek-ai/dsh-llm'
 import { newSessionId, ownedSessions, sessionQueryOf } from './owned_sessions.ts'
 import { SessionId } from '@deepseek-ai/dsh-session'
-import { existsSync, mkdirSync, unlinkSync } from 'node:fs'
+import { existsSync, mkdirSync, readFileSync, unlinkSync } from 'node:fs'
 import { basename, join, resolve } from 'node:path'
 import { setTimeout as wait } from 'node:timers/promises'
 import { localFile, writeFile, writeJSON } from '../review/files.ts'
 import { resumeTurn } from '../review/prompts.ts'
 import { abortable, type ReviewHost, type ReviewOptions, type ReviewSession, type Turn } from '../review/types.ts'
-import { BLOCKED, EXHAUSTED } from '../team/fallback.ts'
+import { classifyModelFailure, type ModelFailureKind } from '../team/model_failure.ts'
 import { ModelPool, modelKey, type PoolModel } from '../team/pool.ts'
+import { watchModelRecovery } from './model_recovery.ts'
 import { parseOrganizedFeedback, summaryIssues, type Issue } from '../review/feedback.ts'
+import { worldWorkspace } from './review_workspaces.ts'
 import { grantReviewWorkspace } from './grant_workspace.ts'
+import { readerRunner, watchReaderRunner } from './reader_runner.ts'
 import { MEMBER_PRESET, requireSessionPreset } from './session_preset.ts'
-import { allowReaderNotes, configureReader, equipFreeReader, readerPaths } from './free_reader.ts'
+import { configureReader, equipFreeReader, readerPaths, saveReaderNotes } from './free_reader.ts'
 import { parseHard } from '../team/reader_verdict.ts'
 import { verifyRoutes } from './branch_reviewer.ts'
 import { reasoning } from './reasoning.ts'
@@ -31,7 +34,7 @@ interface Live {
   spec: ReviewSession
   last: number
   route?: PoolModel
-  error?: { message: string; kind?: 'quota' | 'blocked' }
+  error?: { message: string; kind?: ModelFailureKind }
   retry?: Promise<void>
   interrupted?: boolean
   endedWithError?: string
@@ -45,13 +48,7 @@ const errorMessage = (error: unknown) =>
   typeof error === 'object' && error !== null && 'message' in error ? String(error.message) : String(error)
 
 export function reviewFailure(error: unknown): NonNullable<Live['error']> {
-  const info = error as { code?: string; status?: number; statusCode?: number; response?: { status?: number } } | undefined
-  const status = info?.status ?? info?.statusCode ?? info?.response?.status
-  const message = errorMessage(error)
-  const code = info?.code ?? ''
-  if (status === 429 || EXHAUSTED.test(code)) return { message, kind: 'quota' }
-  if (status === 401 || status === 403 || BLOCKED.test(code)) return { message, kind: 'blocked' }
-  return { message, kind: BLOCKED.test(message) ? 'blocked' : EXHAUSTED.test(message) ? 'quota' : undefined }
+  return { message: errorMessage(error), kind: classifyModelFailure(error) }
 }
 
 /** Bind conclusion submission to the current free reader. */
@@ -60,7 +57,7 @@ export function equipReviewTools(ctx: Context, agent: Agent, spec: ReviewSession
   const scratch = join(dir, 'scratch'), world = localFile(roundDir, 'play')
   const close = equipFreeReader(agent, {
     signal, tell: spec.tell,
-    async finish({ text, pending = [], hard = [], advice = [] }, callSignal) {
+    async finish({ text, notes, pending = [], hard = [], advice = [] }, callSignal) {
       if (!text.trim()) return '总结不能为空。'
       const assigned = (spec.pending ?? []).map(row => row.pendingId ?? row.id)
       const receipts = pending.map(line => /^(\S+)\s+(仍在|已修|未核实)(?:\s+(\S[\s\S]*))?$/.exec(line.trim()))
@@ -80,6 +77,7 @@ export function equipReviewTools(ctx: Context, agent: Agent, spec: ReviewSession
       writeJSON(localFile(dir, 'pending-review.json'), Object.fromEntries(statuses))
       writeJSON(localFile(dir, 'pending-evidence.json'), Object.fromEntries(receipts.map(row => [row![1], row![3] ?? ''])))
       writeFile(localFile(dir, 'summary.md'), text)
+      saveReaderNotes(ctx, spec.notes, notes)
       return '已提交审读结论。'
     },
   })
@@ -112,18 +110,23 @@ export function equipOrganizerTools(agent: Agent, spec: ReviewSession, signal: A
 }
 
 export function createReviewHost(
-  ctx: Context, options: ReviewOptions, backup: PoolModel[], restMs: number, teamDir: string, _hiddenTools: readonly string[] = [], executor?: import('@deepseek-ai/dsh-tools').ToolExecutor,
+  ctx: Context, options: ReviewOptions, backup: PoolModel[], restMs: number, teamDir: string, workDir: string, executor?: import('@deepseek-ai/dsh-tools').ToolExecutor,
 ): ReviewHost {
   const live = new Map<string, Live>()
   const sessions = ownedSessions(ctx, 'gamebot review', { sessionName: '审查会话' })
   const opening = new Map<string, { spec: ReviewSession; signal: AbortSignal }>()
   const protectedAgents = new WeakSet<Agent>()
-  const reviewRoot = resolve(teamDir, 'review')
   const hasPendingInput = (agent: Agent) => agent.inbox.nextStep.length > 0 || agent.inbox.nextTurn.length > 0
   const retryFile = (slot: Live) => localFile(teamDir, join('review-control', basename(slot.spec.roundDir), `${slot.spec.name}-retry.txt`))
-  const workspace = new Map<string, Awaited<ReturnType<Context['workspaceRegistry']['create']>>>()
+  const ownerDir = join(teamDir, 'reader-sessions')
+  const ownerFile = (id: string) => localFile(ownerDir, id + '.json')
+  const owner = (id: string): string | undefined => {
+    if (!/^[a-z0-9_-]+$/i.test(id)) return
+    try { return JSON.parse(readFileSync(ownerFile(id), 'utf8')) } catch { return undefined }
+  }
   const log = (text: string) => ctx.logger.info('gamebot review: %s', text)
   const pool = new ModelPool(restMs, log)
+  watchModelRecovery(ctx, pool, 'high')
   const hasModel = async (route: PoolModel): Promise<boolean> => {
     const deadline = AbortSignal.timeout(10_000)
     try { return Boolean(await abortable(ctx.llm.resolveModelInfo(route.provider, route.model, deadline), deadline)) }
@@ -144,9 +147,11 @@ export function createReviewHost(
         slot.route = route
         return
       }
-      const earliest = Math.min(...pool.view().filter(route => route.status === 'resting' && route.restUntil).map(route => Date.parse(route.restUntil!)))
+      const earliest = Math.min(...pool.view()
+        .filter(route => (route.status === 'resting' || route.status === 'recovering') && route.restUntil)
+        .map(route => Date.parse(route.restUntil!)))
       if (!Number.isFinite(earliest)) throw new Error('当前没有可用的审查模型')
-      await wait(Math.min(2_147_483_647, Math.max(1, earliest - Date.now())), undefined, { signal })
+      await wait(Math.min(2_147_483_647, Math.max(1000, earliest - Date.now())), undefined, { signal })
     }
   }
 
@@ -161,7 +166,7 @@ export function createReviewHost(
   }
 
   function install(id: string, agent: Agent, spec: ReviewSession, signal: AbortSignal): void {
-    if (resolve(agent.session.header.cwd ?? '') !== resolve(spec.dir, 'scratch')) throw new Error('审查会话的工作区不符')
+    if (String(agent.id) !== id || owner(id) !== resolve(spec.dir)) throw new Error('审读会话的归属记录不符')
     protect(agent)
     if (live.has(id)) return
     try { ctx.get('sessionTitle')?.rename(agent.session, spec.name) } catch { /* The session id remains usable. */ }
@@ -181,11 +186,14 @@ export function createReviewHost(
     try {
       if (executor) undo.push(agent.ctx.tools.setExecutor(executor))
       configureReader(ctx, agent)
-      undo.push(allowReaderNotes(ctx, agent, spec.notes))
       if (spec.role === 'player') closeTools = equipReviewTools(ctx, agent, spec, combined)
       else undo.push(...equipOrganizerTools(agent, spec, combined))
       combined.addEventListener('abort', abortTurn, { once: true })
       const slot: Live = { agent, spec, last: Date.now(), controller, signal: combined, cleanup }
+      undo.push(watchReaderRunner(ctx, agent, fault => {
+        slot.error = { message: fault.message }
+        agent.cancel({ kind: 'user' })
+      }))
       if (existsSync(retryFile(slot))) slot.error = { message: '继续上次中断的会话', kind: 'quota' }
       live.set(id, slot)
     } catch (error) {
@@ -200,17 +208,8 @@ export function createReviewHost(
   }
 
   ctx.on('agent/created', ({ agent }) => {
-    const cwd = agent.session.header.cwd
     const id = String(agent.id)
-    const pending = opening.get(id)
-    if (!cwd) return
-    if (pending && !pending.signal.aborted && resolve(cwd) === resolve(pending.spec.dir, 'scratch')) {
-      protect(agent)
-      return
-    }
-    const round = basename(resolve(cwd, '..')) === 'players' ? resolve(cwd, '../..')
-      : /^p\d+$/.test(basename(resolve(cwd, '..'))) ? resolve(cwd, '../../..') : resolve(cwd, '..')
-    if (basename(cwd) === 'scratch' && resolve(round, '..') === reviewRoot && /^r\d+$/.test(basename(round))) protect(agent)
+    if (opening.has(id) || owner(id)) protect(agent)
   })
 
   ctx.on('session/event', (session, event) => {
@@ -238,8 +237,7 @@ export function createReviewHost(
     if (slot && error.kind) {
       slot.error = error
       const route = slot.route ?? slot.spec.model
-      if (error.kind === 'quota') pool.rest(route)
-      else pool.block(route, '提供方拒绝请求')
+      pool.recordFailure(route, error.kind, '提供方拒绝请求')
       return Promise.resolve(undefined)
     }
     return next()
@@ -261,19 +259,19 @@ export function createReviewHost(
   return {
     hasModel,
     async create(spec, signal) {
+      readerRunner(ctx).assertReady()
       signal.throwIfAborted()
       // Checked first, so a missing preset leaves no workspace behind.
       const agentPreset = await abortable(requireSessionPreset(ctx, MEMBER_PRESET), signal)
       const scratch = localFile(spec.dir, 'scratch')
       mkdirSync(scratch, { recursive: true })
       await grantReviewWorkspace(scratch, signal)
-      let root = workspace.get(scratch)
-      if (!root) {
-        root = await abortable(ctx.workspaceRegistry.create(scratch, `Gamebot 审读 ${spec.name}`), signal)
-        workspace.set(scratch, root)
-      }
+      const root = await abortable(worldWorkspace(ctx, workDir), signal)
       signal.throwIfAborted()
+      readerRunner(ctx).assertReady()
       const id = newSessionId()
+      mkdirSync(ownerDir, { recursive: true })
+      writeJSON(ownerFile(id), resolve(spec.dir))
       opening.set(id, { spec, signal })
       try {
         return await sessions.create(root, { sessionId: id, meta: { agentPreset } }, signal, handle => {
@@ -291,7 +289,9 @@ export function createReviewHost(
       }
     },
     restore: (id, spec, signal) => sessions.inOrder(id, async () => {
+      readerRunner(ctx).assertReady()
       signal.throwIfAborted()
+      if (owner(id) !== resolve(spec.dir)) return false
       const current = live.get(id)
       if (current?.signal.aborted === false) return true
       if (current) await retire(id, current)
@@ -308,7 +308,7 @@ export function createReviewHost(
           agent = result.agent
         }
         signal.throwIfAborted()
-        if (!agent || resolve(agent.session.header.cwd ?? '') !== resolve(spec.dir, 'scratch')) return false
+        if (!agent) return false
         install(id, agent, spec, signal)
         if (spec.role === 'organizer' && agent.status === 'idle') {
           const history = await abortable(sessionQueryOf(ctx).readSession(SessionId(id)), signal)
@@ -334,6 +334,7 @@ export function createReviewHost(
       }
     }),
     async send(id, text, signal, recovering) {
+      readerRunner(ctx).assertReady()
       const slot = live.get(id)
       if (!slot) throw new Error('会话已消失')
       if (!recovering) text += '\n' + readerPaths(localFile(slot.spec.roundDir, 'play'), join(slot.spec.dir, 'scratch'),
@@ -354,6 +355,7 @@ export function createReviewHost(
       }
       if (slot.agent.status === 'idle') await pick(slot, combined)
       combined.throwIfAborted()
+      readerRunner(ctx).assertReady()
       delete slot.error
       delete slot.endedWithError
       delete slot.interrupted
@@ -374,8 +376,7 @@ export function createReviewHost(
       if (!failure) return { status: 'idle', activity: slot.last, interrupted: slot.interrupted }
       const route = slot.route ?? slot.spec.model
       if (failure.kind) {
-        if (failure.kind === 'blocked') pool.block(route, '提供方拒绝请求')
-        else pool.rest(route)
+        pool.recordFailure(route, failure.kind, '提供方拒绝请求')
         const file = retryFile(slot)
         writeFile(file, resumeTurn)
         slot.retry = pick(slot, slot.signal).then(async () => {

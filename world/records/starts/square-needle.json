@@ -1,0 +1,21 @@
+{
+  "name": "货郎：买了针，掏出来看",
+  "why": "【入口型】不单独证明什么——这条只证那一屏开得起来：买下一包针以后，针包能掏出来看——十二根针粗细不一、最长那根针鼻磨得发亮，是使过久的针。",
+  "author": "a21",
+  "seed": 1,
+  "expect": "玩家手里有 item:needle_pack，菜单里多出「把刚买的针包掏出来看」，读得到针的来历（老针，不是新的）。",
+  "actions": [
+    {
+      "choice": "go:loc:liudu_square"
+    },
+    {
+      "choice": "open:char:pedlar"
+    },
+    {
+      "choice": "buy_needle"
+    },
+    {
+      "choice": "look_needle_pack"
+    }
+  ]
+}

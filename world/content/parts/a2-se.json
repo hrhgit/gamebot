@@ -1,0 +1,378 @@
+{
+  "owner": "a2",
+  "menus": [
+    {
+      "id": "menu:se",
+      "block": "char:se",
+      "options": [
+        {
+          "id": "ask_river",
+          "label": "问他这河怎么浅成这样",
+          "shown_when": {
+            "not": {
+              "fact": "se_asked_river"
+            }
+          },
+          "changes": [
+            {
+              "now": "se_asked_river"
+            }
+          ],
+          "text": "“早些年这河得撑二十下才到对岸。”他把补网的针别在耳朵上，“现在十二下就到。水一年比一年浅，鱼也一年比一年少。”他朝下游抬了抬下巴，“你要过河，别指望船天天在。”"
+        },
+        {
+          "id": "ask_ford",
+          "label": "问他下游的水深不深",
+          "shown_when": {
+            "and": [
+              {
+                "not": {
+                  "fact": "ford_known"
+                }
+              },
+              {
+                "not": {
+                  "fact": "se_told_ford"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "now": "ford_known"
+            },
+            {
+              "now": "se_told_ford"
+            }
+          ],
+          "text": "“浅滩那儿？”他看了你一眼，“水才到腰，底下是卵石，不是泥。你自己下去试试就知道。”他顿了顿，把针从耳朵上取下来，“可这河不认人。急的时候，它能把一头牛带走。”"
+        },
+        {
+          "id": "help_net",
+          "label": "帮他把网拉上来",
+          "shown_when": {
+            "not": {
+              "fact": "se_net_done"
+            }
+          },
+          "check": {
+            "attribute": "strength",
+            "difficulty": 8
+          },
+          "outcomes": {
+            "success": {
+              "label": "网是空的，他松了口气",
+              "changes": [
+                {
+                  "now": "se_net_done"
+                },
+                {
+                  "learn": "thrown_ring",
+                  "kind": "thing"
+                }
+              ],
+              "text": "网拉上来是空的，只有几根水草。老塞盯着网看了半天，才说：“前些天捞上来过一枚戒指。素的，没花样。我没敢留，扔回河里去了。”"
+            },
+            "partial": {
+              "label": "网撕了，他还说了",
+              "changes": [
+                {
+                  "now": "se_net_done"
+                },
+                {
+                  "learn": "thrown_ring",
+                  "kind": "thing"
+                },
+                {
+                  "add": "health",
+                  "of": "player",
+                  "by": -1
+                }
+              ],
+              "text": "网在石头上一挂，撕了个口子，你的手也划了。老塞蹲下去理那几根线，一边理一边说：“前些天我还捞上来过一枚戒指，素的，没花样。我扔回去了。这河里有些东西不该捞。”"
+            },
+            "failure": {
+              "label": "网沉回去，他摆摆手",
+              "changes": [
+                {
+                  "add": "health",
+                  "of": "player",
+                  "by": -1
+                }
+              ],
+              "text": "网太沉，你拉了一把就滑了手，网又沉回去。老塞摆摆手：“算了，它自己会回来。”他没再说话，低头补他的线。"
+            }
+          }
+        },
+        {
+          "id": "chat",
+          "label": "陪他补一会儿网",
+          "shown_when": {
+            "not": {
+              "fact": "se_chatted"
+            }
+          },
+          "changes": [
+            {
+              "now": "se_chatted"
+            }
+          ],
+          "text": "他补一针，看一眼河。补一针，又看一眼。“你知道网怎么补才牢？”他问，也不等你答，“不是把洞填上，是把两边的线都往洞里拉一拉。填上了，下次还从旁边破。”"
+        },
+        {
+          "id": "watch_net",
+          "label": "看他把网拖上岸",
+          "changes": [],
+          "text": "网拖上来的时候带着半网水草和一条小得可怜的鱼。他把鱼摘下来，看了看，又放回水里。“这么小的，回去也没用。”"
+        },
+        {
+          "id": "ask_ladle",
+          "label": "让他看从沉船里带上来的那只铜舀子",
+          "shown_when": {
+            "and": [
+              {
+                "has": "item:brass_bailer",
+                "of": "player"
+              },
+              {
+                "not": {
+                  "fact": "se_said_ladle"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "now": "se_said_ladle"
+            }
+          ],
+          "text": "老塞把舀子接过去，翻过来看底。「铜的舀子，这河上没几条船用得起。」他用指甲刮了刮斗底那一层，「斗底这层是河沙，不是沼泽泥——它下过河。」他把舀子放回你手上，「水里的东西，你把它带上岸，它就不认得水了。别拿它舀河水。」"
+        },
+        {
+          "id": "ask_ladle_home",
+          "label": "跟他说：那只舀子放回去了",
+          "shown_when": {
+            "and": [
+              {
+                "fact": "wreck_bailer_home"
+              },
+              {
+                "not": {
+                  "fact": "se_said_ladle_home"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "now": "se_said_ladle_home"
+            }
+          ],
+          "text": "“放回去了。”他把网上的水抖掉，想了想，“回去好。它在那儿待的年头，比你我加起来都长。东西搁回原处，水声才不闹。”"
+        },
+        {
+          "id": "ask_se_deep",
+          "label": "把沼泽深处数气泡的事说给他听",
+          "shown_when": {
+            "and": [
+              {
+                "fact": "deep_counted"
+              },
+              {
+                "not": {
+                  "fact": "se_counted_bubbles"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "now": "se_counted_bubbles"
+            }
+          ],
+          "text": "你把数到二十一的事说了。老塞把网收了一半，停下来。“二十。”他念了一遍，“我下过那一带的网，网下去的时候比别处沉。”他把网重新抖开，“底下有东西，我不问。你要问，就自己下去。”"
+        },
+        {
+          "id": "ask_ring_again",
+          "label": "问他那枚素银戒指扔回去以后有没有再见过",
+          "shown_when": {
+            "and": [
+              {
+                "knows": "thrown_ring",
+                "kind": "thing"
+              },
+              {
+                "not": {
+                  "fact": "se_said_ring_again"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "now": "se_said_ring_again"
+            }
+          ],
+          "text": "“没见过。”他把网上的水抖掉，“那东西沉。丢下去就落进泥里，泥会把它裹住。”他想了想，“也说不定有人又捞上来了。这河里什么都捞得上来，就是捞上来的没人认得。”"
+        },
+        {
+          "id": "se_on_weir_down",
+          "label": "跟他说：沿河那道鱼梁被拆了",
+          "shown_when": {
+            "and": [
+              {
+                "fact": "weir_broken"
+              },
+              {
+                "not": {
+                  "fact": "se_heard_weir"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "now": "se_heard_weir"
+            }
+          ],
+          "text": "“谁拆的？”他先问这一句。你说了，他没接。他把网从水里提起来，抖了两下，水珠落在脚边。“浅不浅是水的事。”他说，“停不停是人的事。”他把网往肩上一搭，“这网我明天往下挪一截。再往下就是那棵枯树，网会挂。”他走了两步又回头，“我不是算出来的。我打了三十年鱼。”"
+        },
+        {
+          "id": "ask_the_brass_pin",
+          "label": "问他船板缝里那根铜的",
+          "shown_when": {
+            "and": [
+              {
+                "fact": "pins_taken"
+              },
+              {
+                "not": {
+                  "fact": "se_said_the_pin"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "now": "se_said_the_pin"
+            }
+          ],
+          "text": "“船板缝里卡着一根铜的。”他翻过船板给你看，“我拿它当钉用一个多月了。不知道是什么，细，有刃，扎线头正好。”他把船板翻回去，“你要就拿去。我这儿不缺一根钉。”"
+        },
+        {
+          "id": "ask_net_drying",
+          "label": "问他这么早收网，今天是不是不下了",
+          "shown_when": {
+            "and": [
+              {
+                "fact": "se_net_drying"
+              },
+              {
+                "not": {
+                  "fact": "se_asked_drying"
+                }
+              }
+            ]
+          },
+          "changes": [
+            {
+              "now": "se_asked_drying"
+            }
+          ],
+          "text": "“水浅了，网下去也是白下。”他把线头咬断，“早些年这个时节，一网上来能有一桶。现在一网下去，捞上来的先是水草，再是泥。”他把网往架子上又搭高一点，“鱼也学乖了，不往浅处来。”"
+        }
+      ]
+    }
+  ],
+  "rules": [
+    {
+      "id": "se_after_you_wade",
+      "who": "char:se",
+      "block": "char:se",
+      "when": {
+        "tick": true
+      },
+      "if": [
+        {
+          "present": "char:se"
+        },
+        {
+          "fact": "crossed_river"
+        },
+        {
+          "not": {
+            "fact": "se_saw_you_wet"
+          }
+        }
+      ],
+      "then": [
+        {
+          "say": "{ask: at(item:river, loc:liudu_shallow)}",
+          "to": "player",
+          "text": "他看了看你湿到膝盖的裤脚。“从浅滩过来的？”他点点头，“行。这条河，以后就靠人走了。”他把补好的网搭在肩上，往村里去了。",
+          "changes": [
+            {
+              "now": "se_saw_you_wet"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "se_after_the_rain_stops",
+      "who": "char:se",
+      "block": "char:se",
+      "when": {
+        "tick": true
+      },
+      "if": [
+        {
+          "present": "char:se"
+        },
+        {
+          "fact": "rain_stopped"
+        },
+        {
+          "not": {
+            "fact": "se_noted_dry"
+          }
+        }
+      ],
+      "then": [
+        {
+          "say": "{tell: not at(item:river, loc:liudu_shallow)}",
+          "to": "player",
+          "text": "“雨停了。”他蹲在滩上，手伸进水里又收回来，“水还要浅。鱼会往下游去，人在上游等不到它们。”",
+          "changes": [
+            {
+              "now": "se_noted_dry"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "blocks": [
+    {
+      "id": "char:se",
+      "kind": "character",
+      "owner": "a2",
+      "title": "渔夫老塞：这条河一年比一年浅"
+    }
+  ],
+  "events": [
+    {
+      "id": "se_puts_the_net_up",
+      "character": "char:se",
+      "at": 26,
+      "block": "char:se",
+      "text": "老塞把网收起来，搭在架子上晾，然后坐到那块磨得发亮的石头上，把线头一根一根解开。河面上什么也没有。",
+      "text_at": "loc:liudu_shallow",
+      "then": [
+        {
+          "now": "se_net_drying"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,49 @@
+{
+ "name": "驿亭：给卡尔一枚铜板之后，数了数自己还剩几枚",
+ "why": "前缀型（不是收场）：玩家把钱袋里一枚铜板塞给了卡尔（他说攒够一枚马钱就能少走一站，又说「我知道攒不够」）；然后回到亭子里把钱袋倒出来数——只剩一枚了。这一条补的是「给出去的钱在屏幕上没有回声」那个缺口：coins 从 2 变成 1，而此前没有任何一屏读它。",
+ "author": "a8",
+ "seed": 77,
+ "expect": "玩家把一枚铜板给了卡尔之后，在亭子里数了数钱袋，看到只剩一枚，并读到这枚不能两样都要。",
+ "actions": [
+  {
+   "choice": "go:loc:liudu_shallow"
+  },
+  {
+   "choice": "open:loc:liudu_shallow"
+  },
+  {
+   "choice": "sound_the_ford"
+  },
+  {
+   "choice": "wade",
+   "outcome": "success"
+  },
+  {
+   "choice": "go:loc:road_north"
+  },
+  {
+   "choice": "go:loc:caravan_camp"
+  },
+  {
+   "choice": "go:loc:stone_bridge"
+  },
+  {
+   "choice": "go:loc:post_halt"
+  },
+  {
+   "choice": "open:char:courier"
+  },
+  {
+   "choice": "give_coins"
+  },
+  {
+   "choice": "back"
+  },
+  {
+   "choice": "open:loc:post_halt"
+  },
+  {
+   "choice": "count_coins_low"
+  }
+ ]
+}
